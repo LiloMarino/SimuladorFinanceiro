@@ -94,9 +94,7 @@ export function ContributeDialog({ open, onOpenChange, fundId, fundName, quotaPr
         </DialogHeader>
         {operatingAsFund ? (
           <DialogBody>
-            <PersonalAccountNotice>
-              O que você leva sai da sua carteira pessoal. Volte para ela para escolher caixa e ações.
-            </PersonalAccountNotice>
+            <PersonalAccountNotice>O caixa e as ações que você leva saem da sua carteira pessoal</PersonalAccountNotice>
           </DialogBody>
         ) : portfolio ? (
           <ContributeForm onOpenChange={onOpenChange} fundId={fundId} quotaPrice={quotaPrice} portfolio={portfolio} />

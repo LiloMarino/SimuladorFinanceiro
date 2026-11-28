@@ -39,7 +39,7 @@ from backend.core.dto.simulation import SimulationDTO, SimulationSettingsDTO
 from backend.core.enum import BacktestPriceImpact
 from backend.core.metrics import ENGINE_DAY, metrics
 from backend.core.player_colors import PLAYER_COLORS
-from backend.core.profiling import mark_engine_thread, profiler
+from backend.core.profiling import engine_day, profiler
 from backend.core.runtime.realtime_broker import RealtimeBroker
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
@@ -198,7 +198,6 @@ def main(argv: list[str]) -> None:
                 sim.set_my_strategy(user, player.strategy_key, player.params)
         durations.clear()
 
-        mark_engine_thread()
         with profile_for(args.profile):
             run_days(sim, args.days, durations, ENGINE_DAY, args.checkpoint)
     finally:
@@ -305,7 +304,7 @@ def run_days(
     for day in range(1, days + 1):
         day_started = time.perf_counter()
         try:
-            sim.next_tick()
+            engine_day(sim.next_tick)
         except StopIteration:
             print(f"A partida acabou no dia {day - 1}.")
             break

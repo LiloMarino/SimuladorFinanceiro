@@ -11,7 +11,7 @@ type BatchChoice = {
   params: ParamValues;
   quantity: number;
   profession: Profession | null;
-  /** Liga "Alavancar" em todo bot do lote cuja estratégia suporta crédito */
+  /** Liga "Alavancar" nos bots sorteados cuja estratégia suporta crédito; numa estratégia escolhida vale o parâmetro dela */
   leverage: boolean;
 };
 
@@ -20,7 +20,8 @@ type BatchChoice = {
  * fora dos nomes da sala e dos já sorteados no lote. Uma profissão escolhida vale para o lote todo; sem ela
  * (nula), o servidor sorteia uma para cada bot. `RANDOM_STRATEGY` sorteia a estratégia
  * de cada bot, com os parâmetros padrão; uma estratégia escolhida leva os parâmetros do formulário.
- * Com `leverage`, todo bot cuja estratégia suporta crédito nasce com "Alavancar" ligado e as demais seguem como estão.
+ * Com `leverage`, todo bot sorteado cuja estratégia suporta crédito nasce com "Alavancar" ligado e as demais seguem como estão;
+ * uma estratégia escolhida segue o "Alavancar" dos parâmetros dela.
  * Cor e equipe ficam por conta do servidor.
  */
 export function batchRequests(
@@ -32,19 +33,19 @@ export function batchRequests(
   const taken = [...takenNames];
   const requests: RoomBotRequest[] = [];
   for (let i = 0; i < quantity; i++) {
-    const strategy =
-      strategyKey === RANDOM_STRATEGY
-        ? strategies[Math.floor(random() * strategies.length)]
-        : strategies.find((s) => s.key === strategyKey);
+    const drawn = strategyKey === RANDOM_STRATEGY;
+    const strategy = drawn
+      ? strategies[Math.floor(random() * strategies.length)]
+      : strategies.find((s) => s.key === strategyKey);
     if (!strategy) break;
 
     const nickname = drawBotName(strategy, taken, random);
     taken.push(nickname);
-    const chosen = strategyKey === RANDOM_STRATEGY ? defaultValues(strategy) : params;
+    const chosen = drawn ? defaultValues(strategy) : params;
     requests.push({
       nickname,
       strategy_key: strategy.key,
-      params: leverage && strategy.supports_leverage ? { ...chosen, [LEVERAGE_KEY]: true } : chosen,
+      params: drawn && leverage && strategy.supports_leverage ? { ...chosen, [LEVERAGE_KEY]: true } : chosen,
       profession,
     });
   }

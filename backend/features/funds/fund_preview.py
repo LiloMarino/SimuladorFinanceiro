@@ -84,6 +84,12 @@ class FundPreviewBuilder:
         payable = fund.terms.fee_payable
         to_payable = min(payable, fund_cash + cost) - min(payable, fund_cash)
         room = self._book.directed_room(fund)
+        # Sem teto (`room` infinito) o limite é só o caixa
+        affordable = (
+            (cash / price).to_integral_value(rounding=ROUND_FLOOR)
+            if price > 0
+            else Decimal(0)
+        )
         mine = self._book.quotas_of(fund, self._manager)
         operators = self._book.operators_quotas(fund)
         # Se quem consulta é operador, as cotas novas entram na soma dele; senão só nas dele
@@ -102,6 +108,7 @@ class FundPreviewBuilder:
             to_cash=cost - to_payable,
             room=room if room.is_finite() else None,
             manager_cap=self._book.manager_cap,
+            max_quotas=max(Decimal(0), min(room, affordable)),
             total_after=total_after,
             nav_after=(nav * total + cost) / total_after,
             my_quotas_after=mine + quotas,

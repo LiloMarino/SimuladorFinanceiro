@@ -5,8 +5,8 @@ abrir no snakeviz (`pnpm profile:view profiles/<arquivo>.prof`).
 Dois perfis usam o mesmo `Profiler`: o das rotas (um interruptor no painel; ligado, cada
 requisição às rotas da API vira um perfil) e o do motor (gravado por um botão do painel).
 No Python 3.12+ o yappi conta as funções de todas as threads; o que separa cada perfil é
-a etiqueta (tag) que o yappi carimba em cada chamada, lida de uma ContextVar: a de uma
-requisição perfilada, a da thread do motor enquanto grava ou 0 para todo o resto. O
+a etiqueta (tag) que o yappi carimba em cada chamada: a de uma requisição perfilada
+(lida de uma ContextVar), a do dia do motor enquanto grava ou 0 para todo o resto. O
 relógio é o de parede: a espera pelo banco entra no tempo da função que a fez.
 """
 
@@ -36,11 +36,12 @@ MAX_PROFILES_PER_ROUTE = 3
 # As rotas do painel se consultam a cada 2 s e ocupariam a lista sozinhas
 UNPROFILED_PREFIX = "/api/debug/"
 
-# A etiqueta das chamadas da thread em curso: a da requisição perfilada, o marcador da
-# thread do motor ou 0
+# A etiqueta das chamadas da thread em curso: a da requisição perfilada ou 0
 _UNTAGGED = 0
-_ENGINE_THREAD = -1
 _tag: ContextVar[int] = ContextVar("profile_tag", default=_UNTAGGED)
+# Diz se a thread em curso está dentro de um dia do motor. É um atributo, e não uma
+# chamada, para que ligar e desligar a marca não apareçam no perfil
+_engine_day = threading.local()
 
 
 @dataclass(frozen=True)
@@ -83,7 +84,9 @@ class Profiler:
 
     def _current_tag(self) -> int:
         tag = _tag.get()
-        return self._engine_tag if tag == _ENGINE_THREAD else tag
+        if tag != _UNTAGGED:
+            return tag
+        return self._engine_tag if getattr(_engine_day, "active", False) else _UNTAGGED
 
     def _reserve_tag(self) -> int:
         tag = self._next_tag
@@ -189,9 +192,17 @@ class Profiler:
 profiler = Profiler()
 
 
-def mark_engine_thread() -> None:
-    """As chamadas da thread em curso entram no perfil do motor enquanto ele grava."""
-    _tag.set(_ENGINE_THREAD)
+def engine_day[T](day: Callable[[], T]) -> T:
+    """
+    Executa um dia do motor: suas chamadas entram no perfil do motor enquanto ele grava,
+    do primeiro ao último instante de `day`, e a espera da thread entre um dia e outro
+    fica fora. `day` é a raiz do perfil: o yappi etiqueta cada função ao entrar nela.
+    """
+    _engine_day.active = True
+    try:
+        return day()
+    finally:
+        _engine_day.active = False
 
 
 def _slug(route: str) -> str:

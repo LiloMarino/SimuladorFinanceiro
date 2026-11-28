@@ -64,9 +64,11 @@ function OffersBody({ offers }: { offers: FundOffers }) {
           count={preference.length}
           hint="Na emissão, quem já é cotista compra primeiro, até a parte que tem."
         >
-          {preference.map((offer) => (
-            <PreferenceOfferRow key={offer.fund_id} offer={offer} />
-          ))}
+          <div className="grid gap-4 px-5">
+            {preference.map((offer) => (
+              <PreferenceOfferRow key={offer.fund_id} offer={offer} />
+            ))}
+          </div>
         </OffersSection>
       )}
 

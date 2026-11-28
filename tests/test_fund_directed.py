@@ -342,3 +342,27 @@ def test_the_preview_is_the_view_of_the_buyer_who_asks(match):
     assert preview.cash_enough is True
     with pytest.raises(ForbiddenError):
         sim.preview_fund_directed(bruno, fund_id, 10)
+
+
+def test_the_max_quotas_is_the_lower_of_the_ceiling_and_what_the_cash_pays(match):
+    sim, ana, _bruno, fund_id = match
+    set_ranking_price(sim, "120")
+    room = book_of(sim).directed_room(book_of(sim).get(TICKER))
+
+    # Caixa farto: o teto manda
+    sim._engine.add_cash(
+        ana.client_id, room * 120 + 1000 - sim._engine.get_cash(ana.client_id)
+    )
+    assert sim.preview_fund_directed(ana, fund_id, 1).max_quotas == room
+
+    # Caixa curto: manda o que ele paga em cotas inteiras, ao preço de R$ 120
+    sim._engine.add_cash(ana.client_id, 1000 - sim._engine.get_cash(ana.client_id))
+    assert sim.preview_fund_directed(ana, fund_id, 1).max_quotas == 8
+
+
+def test_the_max_quotas_is_zero_when_the_cash_does_not_pay_one_quota(match):
+    sim, ana, _bruno, fund_id = match
+    set_ranking_price(sim, "120")
+    sim._engine.add_cash(ana.client_id, -sim._engine.get_cash(ana.client_id) + 119)
+
+    assert sim.preview_fund_directed(ana, fund_id, 1).max_quotas == 0

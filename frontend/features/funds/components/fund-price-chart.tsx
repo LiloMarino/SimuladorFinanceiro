@@ -5,7 +5,7 @@ import { MetricLabel } from "@/shared/components/metric-hint";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { FundSection } from "@/shared/components/fund-section";
 import { CHART_TICK } from "@/shared/lib/chart-text";
-import { RANKING_BAND, RANKING_PRICE } from "@/shared/lib/fund-metrics";
+import { MARKET_PRICE, RANKING_BAND, RANKING_PRICE } from "@/shared/lib/fund-metrics";
 import { cn } from "@/shared/lib/utils";
 import {
   displayMoney,
@@ -90,7 +90,7 @@ function PriceChart({ rows }: { rows: Row[] }) {
               <div className="grid gap-0.5 rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md">
                 <span className="text-muted-foreground">{displayShortDate(row.day)}</span>
                 <span className="font-mono font-semibold">
-                  Preço: {row.price === null ? "sem negócio" : displayMoney(row.price)}
+                  {MARKET_PRICE.label}: {row.price === null ? "sem negócio" : displayMoney(row.price)}
                 </span>
                 <span className="font-mono text-muted-foreground">Patrimônio por cota: {displayMoney(row.nav)}</span>
                 <span className="font-mono text-muted-foreground">

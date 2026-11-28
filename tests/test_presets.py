@@ -232,3 +232,53 @@ def test_update_rules_overwrites_a_host_preset(api: TestClient) -> None:
 
     assert Decimal(str(updated["config"]["starting_cash"])) == 777
     assert updated["name"] == "Meu"
+
+
+def test_the_applied_preset_comes_back_after_the_memory_is_cleared(
+    api: TestClient,
+) -> None:
+    ready = by_name(api, "Clássico")
+    api.post(f"/api/presets/{ready['id']}/load")
+    SettingsManager.update(
+        SettingsManager.get().model_copy(update={"starting_cash": Decimal(50000)})
+    )
+
+    # Iniciar partida zera a memória; a sala seguinte lê o banco
+    SettingsManager.clear()
+    applied = SettingsManager.applied_preset()
+
+    assert applied is not None
+    assert applied.id == ready["id"]
+    assert applied.changed == [PresetRuleGroup.STARTING_CASH]
+
+
+def test_the_applied_preset_survives_a_restart_of_the_server(api: TestClient) -> None:
+    saved = api.post("/api/presets", json={"name": "Meu", "rules": rules()}).json()
+    assert repository.last_simulation_settings.get_applied_preset_id() == saved["id"]
+
+    # Servidor novo: nada em memória
+    SettingsManager._settings = None
+    SettingsManager._applied_preset_id = None
+
+    assert SettingsManager.applied_preset_id() == saved["id"]
+
+
+def test_deleting_the_preset_clears_it_from_the_stored_rules(api: TestClient) -> None:
+    saved = api.post("/api/presets", json={"name": "Meu", "rules": rules()}).json()
+
+    # Apagado direto no banco, a chave estrangeira solta o id gravado
+    repository.preset.delete(saved["id"])
+    SettingsManager.clear()
+
+    assert repository.last_simulation_settings.get_applied_preset_id() is None
+    assert SettingsManager.applied_preset() is None
+
+
+def test_restoring_the_defaults_drops_the_stored_preset(api: TestClient) -> None:
+    api.post("/api/presets", json={"name": "Meu", "rules": rules()})
+
+    SettingsManager.restore_defaults()
+    SettingsManager.clear()
+
+    assert repository.last_simulation_settings.get_applied_preset_id() is None
+    assert SettingsManager.applied_preset() is None

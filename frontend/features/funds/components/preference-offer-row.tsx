@@ -14,7 +14,7 @@ export function PreferenceOfferRow({ offer }: PreferenceOfferRowProps) {
   const endsOn = displayNumericDayMonth(offer.preference_ends_on);
 
   return (
-    <div className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 border-y border-border px-5 py-3.5">
+    <div className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 rounded-xl border border-border px-5 py-3.5">
       {/* Ícone */}
       <span className="row-span-5 grid size-9 place-items-center rounded-[10px] bg-warning-soft text-warning">
         <ShoppingCart className="size-4.5" />

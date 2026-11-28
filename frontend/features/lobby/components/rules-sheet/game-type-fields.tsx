@@ -12,7 +12,7 @@ import {
   FieldTitle,
 } from "@/shared/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
-import type { ExpansionKey } from "@/shared/lib/expansions";
+import { EXPANSIONS, type ExpansionKey } from "@/shared/lib/expansions";
 import { BASE_GAME_TYPE_OPTIONS, EXPANSION_GAME_TYPE_OPTIONS } from "@/shared/lib/game-types";
 import type { GameType } from "@/types";
 import type { SimulationFormValues } from "../../lib/simulation-form";
@@ -85,6 +85,11 @@ export function GameTypeFields({ form, readOnly, expansions, grouping, onSelect 
                         <FieldContent>
                           <FieldTitle>{type.label}</FieldTitle>
                           <FieldDescription>{type.description}</FieldDescription>
+                          {!expansionOn && !readOnly && (
+                            <Badge variant="secondary" size="sm" className="w-fit">
+                              Ligue a expansão {EXPANSIONS[type.expansion].label}
+                            </Badge>
+                          )}
                           {expansionOn && teamsBlock && (
                             <Badge variant="secondary" size="sm" className="w-fit">
                               Só em Todos contra todos

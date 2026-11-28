@@ -57,7 +57,7 @@ type OrderTicketProps = {
   fund?: FundDetails | undefined;
 };
 
-const PERSONAL_QUOTA_NOTICE = "As cotas entram e saem da sua carteira pessoal. Volte para ela para comprar ou vender.";
+const PERSONAL_QUOTA_NOTICE = "Cota de gestora se compra na sua carteira pessoal.";
 
 /** O texto com que o servidor recusa a compra de cota por conta de gestora. */
 const MANAGED_FUND_QUOTA_REFUSAL = "A gestora não compra cota de gestora.";

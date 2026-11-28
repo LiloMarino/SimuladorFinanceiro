@@ -24,12 +24,13 @@ import type { FundDetails } from "@/types";
 import { useIssueDirectedFundQuotas } from "../hooks/mutations/useIssueDirectedFundQuotas";
 import { useFundDirectedIssuancePreview } from "../hooks/queries/useFundDirectedIssuancePreview";
 import {
-  ceilingHint,
   destinationNote,
   directedActionLabel,
   directedBuyers,
+  maxQuotas,
   overCeiling,
   priceNote,
+  quantityLimitsHint,
   shareNote,
 } from "../lib/fund-directed";
 
@@ -53,7 +54,7 @@ export function DirectedIssuanceDialog({ open, onOpenChange, fund }: DirectedIss
 
   const quotas = Number(quotasText);
   const deferredQuotas = useDeferredValue(quotas);
-  // A prévia de 1 cota já traz o teto, que os atalhos de porcentagem usam
+  // A prévia de 1 cota já traz os limites, que os atalhos de porcentagem usam
   const { preview } = useFundDirectedIssuancePreview(fund.id, Math.max(deferredQuotas, 1));
   const issue = useIssueDirectedFundQuotas(fund.id);
 
@@ -61,7 +62,8 @@ export function DirectedIssuanceDialog({ open, onOpenChange, fund }: DirectedIss
   const overLimit = valid && preview !== undefined && overCeiling(quotas, preview.room);
   const noCash = valid && forMe && preview !== undefined && !preview.cash_enough;
   const ready = valid && preview !== undefined && deferredQuotas === quotas && !overLimit && !noCash;
-  const hint = preview ? ceilingHint(preview) : null;
+  const hint = preview ? quantityLimitsHint(preview, forMe) : null;
+  const max = preview ? maxQuotas(preview, forMe) : null;
 
   const submit = () => {
     if (!ready || issue.isPending) return;
@@ -130,8 +132,8 @@ export function DirectedIssuanceDialog({ open, onOpenChange, fund }: DirectedIss
             <QuantityShortcuts
               size="sm"
               className="*:flex-1"
-              disabled={preview?.room == null}
-              onPick={(share) => preview?.room != null && setQuotasText(quantityOfShare(preview.room, share, false))}
+              disabled={max === null}
+              onPick={(share) => max !== null && setQuotasText(quantityOfShare(max, share, false))}
             />
             {overLimit && hint ? <FieldError>{hint}</FieldError> : hint && <FieldDescription>{hint}</FieldDescription>}
           </Field>

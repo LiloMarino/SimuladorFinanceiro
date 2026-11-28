@@ -9552,6 +9552,8 @@ export interface components {
             room: string | null;
             /** Manager Cap */
             manager_cap: string | null;
+            /** Max Quotas */
+            max_quotas: string;
             /** Total After */
             total_after: string;
             /** Nav After */

@@ -142,7 +142,7 @@ function EconomicIndicators() {
     : [];
 
   return (
-    <div className="grid content-start gap-2 rounded-lg bg-subtle p-4 lg:ml-6 lg:border-l">
+    <div className="grid content-start gap-2 lg:border-l lg:px-6">
       <span className="text-xs font-medium text-muted-foreground">Indicadores hoje</span>
       {isLoading && <Skeleton className="h-20" />}
       {isError && (

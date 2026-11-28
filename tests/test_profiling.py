@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from backend import config
 from backend.core import profiling
 from backend.core.dto.user import UserDTO
-from backend.core.profiling import mark_engine_thread, profile_routes
+from backend.core.profiling import engine_day, profile_routes
 from backend.routes.debug import debug_router
 from backend.routes.dependencies import get_current_user
 
@@ -33,15 +33,26 @@ def bystander() -> int:
     return sum(n * n for n in range(1000))
 
 
+def wait_between_days() -> None:
+    time.sleep(0.02)
+
+
 def functions_in(path: str | Path) -> set[str]:
     return {name for _, _, name in pstats.Stats(str(path)).stats}  # pyright: ignore[reportAttributeAccessIssue]
+
+
+def roots_in(path: str | Path) -> set[str]:
+    """As funções que nenhuma outra do arquivo chama: as raízes do perfil."""
+    stats = pstats.Stats(str(path)).stats  # pyright: ignore[reportAttributeAccessIssue]
+    return {key[2] for key, value in stats.items() if not value[4]}
 
 
 def run_in_thread(target, *, engine: bool = False) -> None:
     def body() -> None:
         if engine:
-            mark_engine_thread()
-        target()
+            engine_day(target)
+        else:
+            target()
 
     thread = threading.Thread(target=body)
     thread.start()
@@ -168,3 +179,32 @@ def test_engine_stop_without_any_day_saves_no_file(client: TestClient) -> None:
     client.post("/api/debug/profile/engine/start")
 
     assert client.post("/api/debug/profile/engine/stop").json() == {"file": None}
+
+
+def test_engine_profile_skips_the_wait_between_days(client: TestClient) -> None:
+    client.post("/api/debug/profile/engine/start")
+
+    def two_days() -> None:
+        engine_day(engine_tick)
+        wait_between_days()
+        engine_day(engine_tick)
+
+    run_in_thread(two_days)
+    saved = client.post("/api/debug/profile/engine/stop").json()["file"]
+
+    names = functions_in(saved)
+    assert "engine_tick" in names
+    assert "wait_between_days" not in names
+    assert "sleep" not in names
+    # O dia é a raiz do perfil: nenhuma outra função solta entra ao lado dele
+    assert roots_in(saved) == {"engine_tick"}
+
+
+def test_engine_day_returns_what_the_day_returns_and_clears_the_mark() -> None:
+    def failing_day() -> None:
+        raise RuntimeError("fim da partida")
+
+    assert engine_day(lambda: 7) == 7
+    with pytest.raises(RuntimeError):
+        engine_day(failing_day)
+    assert not getattr(profiling._engine_day, "active", False)

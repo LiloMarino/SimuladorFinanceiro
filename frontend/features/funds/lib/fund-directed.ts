@@ -9,14 +9,34 @@ export type DirectedOffer = NonNullable<FundDetails["directed_issuance"]>;
 export const directedBuyers = (comanagers: Comanager[]) =>
   comanagers.filter((comanager) => comanager.status === "ACTIVE");
 
+type LimitsPreview = Pick<FundDirectedIssuancePreview, "room" | "manager_cap" | "max_quotas">;
+
 /** O teto da emissão: o do mercado (com limite de participação) ou só o espaço da emissão; sem teto não há dica. */
-export function ceilingHint(preview: Pick<FundDirectedIssuancePreview, "room" | "manager_cap">): string | null {
+function ceilingHint(preview: Pick<LimitsPreview, "room" | "manager_cap">): string | null {
   if (preview.room === null) return null;
   const room = displayQuantity(preview.room);
   if (preview.manager_cap === null) return `Até ${room} cotas nesta emissão`;
   const market = displayPercent(1 - Number(preview.manager_cap), 0, { trim: true });
   return `Seu teto: ${room} cotas, porque o mercado fica com pelo menos ${market} das cotas`;
 }
+
+/**
+ * Os limites da quantidade. Quem compra para si tem dois: o teto e o que o caixa paga (`max_quotas` já é o menor
+ * dos dois, então o caixa só limita quando `max_quotas` fica abaixo do teto). O co-gestor paga ao aceitar, do caixa
+ * dele, e só o teto vale agora.
+ */
+export function quantityLimitsHint(preview: LimitsPreview, forMe: boolean): string | null {
+  if (!forMe) return ceilingHint(preview);
+  const cash = displayQuantity(preview.max_quotas);
+  if (preview.room === null) return `O seu caixa paga ${cash} cotas`;
+  if (Number(preview.max_quotas) < Number(preview.room)) {
+    return `O teto é ${displayQuantity(preview.room)} cotas; o seu caixa paga ${cash}`;
+  }
+  return ceilingHint(preview);
+}
+
+/** O Máx dos atalhos: quem compra para si, o menor entre o teto e o caixa; o co-gestor, o teto. Sem limite, nulo. */
+export const maxQuotas = (preview: LimitsPreview, forMe: boolean) => (forMe ? preview.max_quotas : preview.room);
 
 /** Quantas cotas passam do teto da emissão; teto nulo nunca é ultrapassado. */
 export const overCeiling = (quotas: number, room: FundDirectedIssuancePreview["room"]) =>

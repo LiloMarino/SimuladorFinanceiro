@@ -27,7 +27,8 @@ class SettingsManager:
     Armazena o SimulationSettingsDTO enquanto a simulação não foi iniciada.
     Inicializa defaults a partir de config e repository quando necessário.
     Guarda também a partida salva que o host selecionou para continuar e o
-    preset de onde vieram as regras de agora.
+    preset de onde vieram as regras de agora; o preset é gravado com as regras
+    e volta com elas quando a memória é zerada.
     """
 
     _lock = Lock()
@@ -88,26 +89,34 @@ class SettingsManager:
         return merged, defaulted
 
     @classmethod
-    def _load(cls, defaults: SimulationSettingsDTO) -> SimulationSettingsDTO:
-        """Aplica a cópia persistida aos defaults, tolerando campos novos no app."""
+    def _load(
+        cls, defaults: SimulationSettingsDTO
+    ) -> tuple[SimulationSettingsDTO, int | None]:
+        """Aplica a cópia persistida aos defaults, tolerando campos novos no app, e traz o preset gravado com ela."""
         stored = repository.last_simulation_settings.get()
         if not isinstance(stored, dict):
-            return defaults
+            return defaults, None
 
         try:
-            return cls._merge(defaults, stored)[0]
+            merged = cls._merge(defaults, stored)[0]
         except ValidationError:
             logger.warning(
                 "Ignorando a última configuração da simulação: dados inválidos."
             )
-            return defaults
+            return defaults, None
+        return merged, repository.last_simulation_settings.get_applied_preset_id()
+
+    @classmethod
+    def _ensure_loaded(cls) -> SimulationSettingsDTO:
+        """As regras e o preset de agora, lidos do banco quando a memória está zerada; chamado com o lock tomado."""
+        if cls._settings is None:
+            cls._settings, cls._applied_preset_id = cls._load(cls._defaults())
+        return cls._settings
 
     @classmethod
     def get(cls) -> SimulationSettingsDTO:
         with cls._lock:
-            if cls._settings is None:
-                cls._settings = cls._load(cls._defaults())
-            return cls._settings
+            return cls._ensure_loaded()
 
     @classmethod
     def update(cls, settings: SimulationSettingsDTO) -> SimulationSettingsDTO:
@@ -140,8 +149,8 @@ class SettingsManager:
             merged, defaulted = cls._merge(defaults, config)
             name = cls._settings.name if cls._settings is not None else defaults.name
             settings = merged.model_copy(update={"name": name})
-            repository.last_simulation_settings.save(
-                settings.model_dump(mode="json", exclude={"name"})
+            repository.last_simulation_settings.save_with_preset(
+                settings.model_dump(mode="json", exclude={"name"}), preset_id
             )
             cls._settings = settings
             cls._applied_preset_id = preset_id
@@ -151,38 +160,42 @@ class SettingsManager:
     def mark_preset(cls, preset_id: int | None) -> None:
         """Diz de qual preset vêm as regras de agora; None quando foram montadas à mão."""
         with cls._lock:
+            settings = cls._ensure_loaded()
+            if preset_id is None:
+                repository.last_simulation_settings.forget_preset()
+            else:
+                repository.last_simulation_settings.save_with_preset(
+                    settings.model_dump(mode="json", exclude={"name"}), preset_id
+                )
             cls._applied_preset_id = preset_id
 
     @classmethod
     def applied_preset_id(cls) -> int | None:
         with cls._lock:
+            cls._ensure_loaded()
             return cls._applied_preset_id
 
     @classmethod
     def applied_preset(cls) -> AppliedPresetDTO | None:
         """O preset aplicado e o que mudou nas regras desde que foi carregado."""
         with cls._lock:
+            current = cls._ensure_loaded()
             preset_id = cls._applied_preset_id
-            current = cls._settings
         if preset_id is None:
             return None
         preset = repository.preset.get(preset_id)
         if preset is None:
             cls.mark_preset(None)
             return None
-        changed: list[PresetRuleGroup] = []
-        if current is not None:
-            try:
-                saved, _ = cls._merge(
-                    cls._factory_defaults(current.name), preset.config
-                )
-            except ValidationError:
-                saved = current
-            changed = [
-                group
-                for group, fields in RULE_GROUP_FIELDS.items()
-                if any(getattr(saved, f) != getattr(current, f) for f in fields)
-            ]
+        try:
+            saved, _ = cls._merge(cls._factory_defaults(current.name), preset.config)
+        except ValidationError:
+            saved = current
+        changed = [
+            group
+            for group, fields in RULE_GROUP_FIELDS.items()
+            if any(getattr(saved, f) != getattr(current, f) for f in fields)
+        ]
         return AppliedPresetDTO(
             id=preset.id, name=preset.name, built_in=preset.built_in, changed=changed
         )

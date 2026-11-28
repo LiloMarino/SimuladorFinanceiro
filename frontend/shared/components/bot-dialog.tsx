@@ -49,7 +49,7 @@ type BotMode = "batch" | "single";
 /**
  * O que o diálogo entrega ao confirmar: os campos do formulário e os parâmetros já como números.
  * `batch` diz qual aba confirmou; no lote `quantity` é a quantidade e fora dele vale 1.
- * `leverage` só vale no lote: liga "Alavancar" nos bots cuja estratégia suporta crédito.
+ * `leverage` só chega ligado no lote com estratégia sorteada: liga "Alavancar" nos bots sorteados cuja estratégia suporta crédito.
  * `strategyKey` é `RANDOM_STRATEGY` quando cada bot do lote leva uma estratégia sorteada (sem parâmetros).
  */
 export type BotSubmit = BotDialogValues & { params: ParamValues; batch: boolean };
@@ -337,7 +337,7 @@ function BotForm({
         ...formValues,
         nickname: formValues.nickname.trim(),
         quantity: batch ? formValues.quantity : 1,
-        leverage: batch && formValues.leverage,
+        leverage: random && formValues.leverage,
         strategyKey: random ? RANDOM_STRATEGY : strategy.key,
         params,
         batch,
@@ -451,8 +451,8 @@ function BotForm({
               />
             )}
 
-            {/* Alavancagem do lote */}
-            {batch && (
+            {/* Alavancagem do lote sorteado */}
+            {random && (
               <Field orientation="horizontal" className="items-center">
                 <Switch
                   id="bot-batch-leverage"

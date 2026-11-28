@@ -998,6 +998,8 @@ class FundDirectedIssuancePreviewDTO(BaseDTO):
     # O máximo de cotas novas agora (nulo sem limite) e o teto de participação do modo aquisição hostil (nulo fora dele)
     room: Decimal | None
     manager_cap: Decimal | None
+    # O máximo que quem consulta compra para si: o menor entre o teto (`room`, quando há) e as cotas inteiras que o caixa pessoal paga
+    max_quotas: Decimal
     total_after: Decimal
     # PL por cota de quem já tem cotas depois da emissão
     nav_after: Decimal

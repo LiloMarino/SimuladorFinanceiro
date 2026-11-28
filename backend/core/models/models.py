@@ -203,11 +203,19 @@ class LastSimulationSettings(Base):
     __tablename__ = "last_simulation_settings"
     __table_args__ = (
         CheckConstraint("id = 1", name="last_simulation_settings_single_row"),
+        ForeignKeyConstraint(
+            ["applied_preset_id"],
+            ["preset.id"],
+            ondelete="SET NULL",
+            name="last_simulation_settings_applied_preset_id_fkey",
+        ),
         PrimaryKeyConstraint("id", name="last_simulation_settings_pkey"),
     )
 
     id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
     settings: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    # O preset de onde vêm as regras; nulo quando foram montadas à mão
+    applied_preset_id: Mapped[int | None] = mapped_column(Integer)
 
 
 class ImportSettings(Base):

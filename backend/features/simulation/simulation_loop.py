@@ -11,7 +11,7 @@ from backend.core.dto.backtest import BacktestEndedEventDTO
 from backend.core.exceptions import NoActiveSimulationError
 from backend.core.exceptions.http_exceptions import ServiceUnavailableError
 from backend.core.metrics import ENGINE_DAY, metrics
-from backend.core.profiling import mark_engine_thread
+from backend.core.profiling import engine_day
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.realtime import notify
@@ -118,7 +118,6 @@ class SimulationLoopController:
             )
 
     def _run(self):
-        mark_engine_thread()
         try:
             simulation = SimulationManager.get_active_simulation()
         except NoActiveSimulationError:
@@ -152,7 +151,7 @@ class SimulationLoopController:
                         if not backtest:
                             metrics.set_engine_speed(speed)
                         with metrics.measure("engine", ENGINE_DAY):
-                            simulation.next_tick()
+                            engine_day(simulation.next_tick)
                 except StopIteration:
                     reason = "completed"
                     break

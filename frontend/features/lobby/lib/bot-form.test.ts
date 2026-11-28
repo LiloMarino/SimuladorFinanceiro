@@ -94,7 +94,7 @@ describe("batchRequests", () => {
     expect(requests.map((r) => r.profession)).toEqual([null, null]);
   });
 
-  it("liga Alavancar só nos bots cuja estratégia suporta crédito", () => {
+  it("numa estratégia escolhida o Alavancar segue os parâmetros dela, não o do lote", () => {
     const requests = batchRequests([hold, leveraged], [], {
       strategyKey: "momentum",
       params: { window: 12 },
@@ -103,21 +103,10 @@ describe("batchRequests", () => {
       leverage: true,
     });
 
-    expect(requests.map((r) => r.params)).toEqual([
-      { window: 12, leverage: true },
-      { window: 12, leverage: true },
-    ]);
-    const [plain] = batchRequests([hold], [], {
-      strategyKey: "buy_and_hold",
-      params: {},
-      quantity: 1,
-      profession: null,
-      leverage: true,
-    });
-    expect(plain?.params).toEqual({});
+    expect(requests.map((r) => r.params)).toEqual([{ window: 12 }, { window: 12 }]);
   });
 
-  it("liga Alavancar também nos bots de estratégia sorteada, só onde há suporte", () => {
+  it("liga Alavancar nos bots de estratégia sorteada, só onde há suporte", () => {
     // Cada bot gasta dois sorteios: a estratégia (0 → 1ª, 0,99 → última) e depois o nome
     const draws = [0, 0, 0.99, 0];
     const requests = batchRequests(

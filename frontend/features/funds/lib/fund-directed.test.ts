@@ -1,23 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { ceilingHint, destinationNote, directedActionLabel, overCeiling, priceNote, shareNote } from "./fund-directed";
+import {
+  destinationNote,
+  directedActionLabel,
+  maxQuotas,
+  overCeiling,
+  priceNote,
+  quantityLimitsHint,
+  shareNote,
+} from "./fund-directed";
 
 // O dinheiro formatado separa "R$" do valor com espaço não separável
 const plain = (text: string) => text.replaceAll(" ", " ");
 
-describe("ceilingHint", () => {
-  it("com limite de participação diz o teto e a parte que fica com o mercado", () => {
-    // Teto de 70% para os gestores deixa 30% para o mercado
-    expect(ceilingHint({ room: "18093", manager_cap: "0.7" })).toBe(
-      "Seu teto: 18.093 cotas, porque o mercado fica com pelo menos 30% das cotas",
+describe("quantityLimitsHint", () => {
+  it("quem compra para si vê o teto e o que o caixa paga quando o caixa limita", () => {
+    expect(quantityLimitsHint({ room: "1200", manager_cap: null, max_quotas: "274" }, true)).toBe(
+      "O teto é 1.200 cotas; o seu caixa paga 274",
     );
   });
 
-  it("sem limite de participação diz só o espaço da emissão", () => {
-    expect(ceilingHint({ room: "35740", manager_cap: null })).toBe("Até 35.740 cotas nesta emissão");
+  it("sem teto quem compra para si vê só o que o caixa paga", () => {
+    expect(quantityLimitsHint({ room: null, manager_cap: null, max_quotas: "274" }, true)).toBe(
+      "O seu caixa paga 274 cotas",
+    );
   });
 
-  it("sem teto não há dica", () => {
-    expect(ceilingHint({ room: null, manager_cap: null })).toBeNull();
+  it("com o caixa cobrindo o teto, vale a dica do teto", () => {
+    // Teto de 70% para os gestores deixa 30% para o mercado
+    expect(quantityLimitsHint({ room: "18093", manager_cap: "0.7", max_quotas: "18093" }, true)).toBe(
+      "Seu teto: 18.093 cotas, porque o mercado fica com pelo menos 30% das cotas",
+    );
+    expect(quantityLimitsHint({ room: "35740", manager_cap: null, max_quotas: "35740" }, true)).toBe(
+      "Até 35.740 cotas nesta emissão",
+    );
+  });
+
+  it("o co-gestor vê só o teto, mesmo que o caixa do gestor seja menor", () => {
+    expect(quantityLimitsHint({ room: "1200", manager_cap: null, max_quotas: "274" }, false)).toBe(
+      "Até 1.200 cotas nesta emissão",
+    );
+  });
+
+  it("o co-gestor sem teto não vê dica", () => {
+    expect(quantityLimitsHint({ room: null, manager_cap: null, max_quotas: "274" }, false)).toBeNull();
+  });
+});
+
+describe("maxQuotas", () => {
+  it("quem compra para si usa o menor entre teto e caixa; o co-gestor, o teto", () => {
+    const preview = { room: "1200", manager_cap: null, max_quotas: "274" };
+    expect(maxQuotas(preview, true)).toBe("274");
+    expect(maxQuotas(preview, false)).toBe("1200");
+    expect(maxQuotas({ ...preview, room: null }, false)).toBeNull();
   });
 });
 

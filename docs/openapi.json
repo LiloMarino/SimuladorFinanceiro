@@ -28496,6 +28496,10 @@
             ],
             "title": "Manager Cap"
           },
+          "max_quotas": {
+            "type": "string",
+            "title": "Max Quotas"
+          },
           "total_after": {
             "type": "string",
             "title": "Total After"
@@ -28539,6 +28543,7 @@
           "to_cash",
           "room",
           "manager_cap",
+          "max_quotas",
           "total_after",
           "nav_after",
           "my_quotas_after",

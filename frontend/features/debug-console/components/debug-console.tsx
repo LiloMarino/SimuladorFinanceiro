@@ -49,7 +49,8 @@ function ConsolePanel() {
   const run = useRunDebugCommand();
   const completion = completionOf(line, catalog?.commands ?? []);
 
-  // A tecla do console abre e fecha de qualquer tela, exceto enquanto outro campo recebe texto
+  // A tecla do console abre e fecha de qualquer tela, inclusive com o foco no campo do console; só este handler a trata.
+  // Outro campo recebendo texto fica com a tecla
   useEffect(() => {
     function onKeyDown(event: globalThis.KeyboardEvent) {
       if (!isToggleKey(event) || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -91,7 +92,7 @@ function ConsolePanel() {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (isToggleKey(event.nativeEvent) || event.key === "Escape") {
+    if (event.key === "Escape") {
       event.preventDefault();
       setOpen(false);
       return;
