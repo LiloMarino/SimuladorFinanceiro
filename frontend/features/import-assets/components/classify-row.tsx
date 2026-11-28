@@ -19,7 +19,7 @@ type ClassifyRowProps = {
   onClose: () => void;
 };
 
-/** Classificação aberta na própria linha da tabela: sugestão do yFinance no topo, setor e segmento lado a lado. */
+/** Classificação aberta na própria linha da tabela: sugestão do yFinance numa linha acima dos campos de setor, segmento e controle. */
 export function ClassifyRow({ series, columns, onClose }: ClassifyRowProps) {
   const { data: sectors } = useSectors();
   const { data: suggestion } = useSegmentSuggestion(series.key);
@@ -37,6 +37,7 @@ export function ClassifyRow({ series, columns, onClose }: ClassifyRowProps) {
   const segmentOptions = sectors?.find((s) => s.name === sector)?.segments ?? [];
   const sectorId = `classify-sector-${series.key}`;
   const segmentId = `classify-segment-${series.key}`;
+  const controlId = `classify-control-${series.key}`;
   const datalistId = `segments-${series.key}`;
 
   const save = useSaveStockSegment(series.key);
@@ -59,15 +60,14 @@ export function ClassifyRow({ series, columns, onClose }: ClassifyRowProps) {
         <div className="grid gap-4 py-2 whitespace-normal">
           {/* Sugestão do yFinance */}
           {suggestion ? (
-            <div className="flex items-center gap-3 rounded-lg border border-info-border bg-card px-3 py-2">
+            <div className="flex items-center gap-2 text-[13px]">
               <Sparkles className="size-4 shrink-0 text-primary" />
-              <span className="flex-1 text-[13px]">
+              <span className="min-w-0 flex-1">
                 O yFinance sugere{" "}
                 <b>
                   {suggestion.sector} › {suggestion.segment}
                 </b>
               </span>
-              {refreshButton}
               <Button
                 variant="outline"
                 size="sm"
@@ -78,17 +78,18 @@ export function ClassifyRow({ series, columns, onClose }: ClassifyRowProps) {
               >
                 Usar sugestão
               </Button>
+              {refreshButton}
             </div>
           ) : (
-            <div className="flex items-center gap-3 rounded-lg border border-dashed border-input px-3 py-2 text-[13px] text-muted-foreground">
+            <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
               <Info className="size-4 shrink-0" />
-              <span className="flex-1">O yFinance não sugeriu setor pra esse código. Escolha um ou crie.</span>
+              <span className="min-w-0 flex-1">O yFinance não sugeriu setor pra esse código. Escolha um ou crie.</span>
               {refreshButton}
             </div>
           )}
 
-          {/* Setor e segmento */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* Setor, segmento e controle */}
+          <div className="grid grid-cols-3 gap-4">
             <Field>
               <FieldLabel htmlFor={sectorId}>Setor</FieldLabel>
               <OptionSelect
@@ -114,23 +115,26 @@ export function ClassifyRow({ series, columns, onClose }: ClassifyRowProps) {
                 ))}
               </datalist>
             </Field>
+            <Field>
+              <FieldLabel htmlFor={controlId}>Controle</FieldLabel>
+              <StateOwnedPopover id={controlId} ticker={series.key} />
+            </Field>
           </div>
 
-          {/* Ações */}
+          {/* Rodapé */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              {current && (
-                <Button
-                  variant="link-destructive"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => remove.mutate(undefined, { onSuccess: onClose })}
-                >
-                  Tirar classificação
-                </Button>
-              )}
-              <StateOwnedPopover ticker={series.key} />
-            </div>
+            {current ? (
+              <Button
+                variant="outline-destructive"
+                size="sm"
+                disabled={busy}
+                onClick={() => remove.mutate(undefined, { onSuccess: onClose })}
+              >
+                Tirar classificação
+              </Button>
+            ) : (
+              <span />
+            )}
             <div className="flex gap-2">
               <Button variant="outline" size="sm" disabled={busy} onClick={onClose}>
                 Cancelar

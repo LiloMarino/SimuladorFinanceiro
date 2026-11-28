@@ -18,15 +18,24 @@ const DEFAULT_SHARE_PERCENT = "51";
 
 type StateOwnedPopoverProps = {
   ticker: string;
+  id?: string;
 };
 
-/** O botão "Estatal" do ativo: marca a empresa como estatal, com a fatia do governo, as ações e a alavanca do preço. */
-export function StateOwnedPopover({ ticker }: StateOwnedPopoverProps) {
+/** Gatilho do campo "Controle" do ativo: marca a empresa como estatal, com a fatia do governo, as ações e a alavanca do preço. */
+export function StateOwnedPopover({ ticker, id }: StateOwnedPopoverProps) {
   const { data: owned, isPending } = useStateOwnedStock(ticker);
   const { data: suggestion } = useSegmentSuggestion(ticker);
   const [open, setOpen] = useState(false);
 
-  if (isPending) return null;
+  // O gatilho ocupa o lugar do campo desde o início; abre quando a participação chega
+  if (isPending) {
+    return (
+      <Button id={id} variant="field" size="field" className="w-full" disabled>
+        <Landmark data-icon="inline-start" />
+        Carregando…
+      </Button>
+    );
+  }
 
   // A marcação salva vale; sem ela, a sugestão do yFinance preenche as ações e a alavanca
   const initial = owned
@@ -43,9 +52,9 @@ export function StateOwnedPopover({ ticker }: StateOwnedPopoverProps) {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button variant="outline" size="sm" />}>
+      <PopoverTrigger render={<Button id={id} variant="field" size="field" className="w-full" />}>
         <Landmark data-icon="inline-start" />
-        {owned ? `Estatal · ${initial.share}%` : "Estatal"}
+        {owned ? `Estatal · ${initial.share}%` : "Sem participação estatal"}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-88">
         <PopoverHeader>

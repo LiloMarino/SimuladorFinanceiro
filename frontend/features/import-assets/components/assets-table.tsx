@@ -69,6 +69,9 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
       !s.real_end ? "Sem dado" : isOutdatedStock(s) ? `Parou em ${s.real_end}` : !s.segment ? "Sem setor" : "Em dia",
   });
 
+  // O mesmo gatilho que abriu a linha de classificação a fecha
+  const toggleClassify = (key: string) => onClassify(classifying === key ? null : key);
+
   const busy = refreshOne.isPending || refreshOutdated.isPending || correctErrors.isPending;
   const updatingThis = (item: SeriesCoverage) => refreshOne.isPending && refreshOne.variables.key === item.key;
 
@@ -157,7 +160,7 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
                     {item.segment ? (
                       <button
                         type="button"
-                        onClick={() => onClassify(item.key)}
+                        onClick={() => toggleClassify(item.key)}
                         className="flex max-w-full items-start gap-1.5 text-left"
                         aria-label={`Trocar o setor de ${item.key}`}
                       >
@@ -168,7 +171,7 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
                         <ChevronDown className="mt-0.5 size-3.5 shrink-0 text-faint-foreground" />
                       </button>
                     ) : (
-                      <Button variant="outline" size="sm" onClick={() => onClassify(item.key)}>
+                      <Button variant="outline" size="sm" onClick={() => toggleClassify(item.key)}>
                         Classificar
                       </Button>
                     )}
