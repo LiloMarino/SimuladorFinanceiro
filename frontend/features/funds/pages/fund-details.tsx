@@ -29,6 +29,7 @@ import { FundTop } from "../components/fund-top";
 import { IssuanceDialog } from "../components/issuance-dialog";
 import { MergeDialog } from "../components/merge-dialog";
 import { OfferDialog } from "../components/offer-dialog";
+import { PreferenceDialog } from "../components/preference-dialog";
 import type { Comanager } from "../lib/fund-comanagers";
 import { FIRST_QUOTA_PRICE } from "../lib/fund-math";
 import { votesToCastOf } from "../lib/fund-assembly";
@@ -163,6 +164,8 @@ function FundDetailsContent({ fund, userId }: DetailsContentProps) {
           </TabsContent>
         )}
       </Tabs>
+
+      <PreferenceDialog fundId={fund.id} open={dialog === "preference"} onOpenChange={closeDialog} />
 
       {manager && (
         <>

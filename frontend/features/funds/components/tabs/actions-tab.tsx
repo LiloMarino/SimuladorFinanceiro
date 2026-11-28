@@ -143,7 +143,7 @@ export function ActionsTab({ fund, userId, actions }: ActionsTabProps) {
               description={`A ${fund.name} emitiu ${displayQuantity(issuance.quotas)} cotas novas a ${displayMoney(issuance.price)}. Com ${displayPercent(share, 1)} das cotas, você compra até ${displayQuantity(String(pending.preferenceLeft))} antes de todos; depois, a sobra abre a qualquer investidor. Sem comprar, sua fatia cai.`}
               alsoIn="Cotas"
               actionLabel="Comprar com preferência"
-              onAction={() => actions.goTo("quotas")}
+              onAction={() => actions.open("preference")}
               primary
             />
           )}

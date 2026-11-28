@@ -238,7 +238,7 @@ export function QuotasTab({ fund, userId, actions }: QuotasTabProps) {
       {directed && directed.buyer_user_id !== userId && (
         <DirectedIssuanceAlert fund={fund} offer={directed} isBuyer={false} />
       )}
-      <FundIssuanceCard fund={fund} />
+      <FundIssuanceCard fund={fund} onBuyPreference={() => actions.open("preference")} />
       <FundBuybackCard fund={fund} viewer={viewer} />
 
       {/* Cotistas */}

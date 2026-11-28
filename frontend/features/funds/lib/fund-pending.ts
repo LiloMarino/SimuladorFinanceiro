@@ -9,6 +9,10 @@ type Issuance = NonNullable<FundDetails["issuance"]>;
 export const rightsLeftOf = (issuance: Pick<Issuance, "my_rights" | "my_bought">) =>
   issuance.my_rights === null ? 0 : Math.max(Number(issuance.my_rights) - Number(issuance.my_bought ?? 0), 0);
 
+/** O direito que o jogador ainda pode comprar agora: só a emissão aberta na fase de preferência o tem; fora dela, 0. */
+export const preferenceLeftOf = (issuance: Pick<Issuance, "closed_on" | "phase" | "my_rights" | "my_bought"> | null) =>
+  issuance !== null && issuance.closed_on === null && issuance.phase === "preference" ? rightsLeftOf(issuance) : 0;
+
 export type FundPending = {
   /** O convite de co-gestão feito ao jogador */
   invite: Comanager | undefined;
@@ -22,14 +26,12 @@ export type FundPending = {
 
 /** O que espera decisão do jogador nesta gestora: convite, oferta dirigida, preferência da emissão e votação aberta. */
 export function fundPending(fund: FundDetails, userId: number): FundPending {
-  const issuance = fund.issuance;
-  const preferenceOpen = issuance !== null && issuance.closed_on === null && issuance.phase === "preference";
   const directed = fund.directed_issuance;
 
   return {
     invite: myInviteOf(fund, userId),
     directed: directed !== null && directed.buyer_user_id === userId ? directed : undefined,
-    preferenceLeft: preferenceOpen ? rightsLeftOf(issuance) : 0,
+    preferenceLeft: preferenceLeftOf(fund.issuance),
     votes: votesToCastOf(fund.assembly),
   };
 }

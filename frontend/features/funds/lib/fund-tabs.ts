@@ -8,6 +8,7 @@ export type FundDialog =
   | "offer"
   | "issuance"
   | "directed"
+  | "preference"
   | "buyback"
   | "contribute"
   | "merge";

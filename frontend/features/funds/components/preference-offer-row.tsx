@@ -1,5 +1,4 @@
 import { Clock, Info, ShoppingCart } from "lucide-react";
-import { Link } from "react-router-dom";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
@@ -7,10 +6,10 @@ import { displayMoney, displayNumericDayMonth, displayPercent, displayQuantity }
 import type { FundOffers } from "@/types";
 import { holdersBoughtPercent, preferenceCost, preferenceShare, sessionsLeftLabel } from "../lib/fund-offers";
 
-type PreferenceOfferRowProps = { offer: FundOffers["preference"][number] };
+type PreferenceOfferRowProps = { offer: FundOffers["preference"][number]; onBuy: () => void };
 
 /** A preferência do cotista numa emissão: quanto ele pode comprar antes dos outros, a que preço, e como anda a compra dos cotistas. */
-export function PreferenceOfferRow({ offer }: PreferenceOfferRowProps) {
+export function PreferenceOfferRow({ offer, onBuy }: PreferenceOfferRowProps) {
   const endsOn = displayNumericDayMonth(offer.preference_ends_on);
 
   return (
@@ -52,13 +51,7 @@ export function PreferenceOfferRow({ offer }: PreferenceOfferRowProps) {
       </p>
 
       {/* Compra */}
-      <Button
-        className="col-start-3 row-span-5 row-start-1"
-        variant="fund"
-        size="sm"
-        nativeButton={false}
-        render={<Link to={`/funds/${offer.fund_id}?tab=quotas`} />}
-      >
+      <Button className="col-start-3 row-span-5 row-start-1" variant="fund" size="sm" onClick={onBuy}>
         <ShoppingCart />
         Comprar até {displayQuantity(offer.my_left)} cotas
       </Button>

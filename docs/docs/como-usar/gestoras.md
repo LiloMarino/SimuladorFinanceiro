@@ -87,7 +87,7 @@ Só funda quem **não tem gestora**: quem já tem uma não funda outra, e a gest
 
 O menu **Ofertas públicas**, logo depois de Gestoras, reúne as vendas de cotas novas a preço fixo e por tempo limitado. O número ao lado do nome é a quantidade de ofertas abertas agora. A página tem três blocos:
 
-- **Sua preferência:** as emissões em que você já é cotista e ainda pode comprar antes dos outros, com a quantidade a que você tem direito, o custo, o prazo e quanto dos cotistas já comprou. Só aparece quando você tem direito a comprar.
+- **Sua preferência:** as emissões em que você já é cotista e ainda pode comprar antes dos outros, com a quantidade a que você tem direito, o custo, o prazo e quanto dos cotistas já comprou. Só aparece quando você tem direito a comprar. O botão **Comprar até N cotas** abre o diálogo de compra: você escolhe a quantidade (com os atalhos 25%, 50% e Máx, o menor entre o seu direito e o que o caixa paga), vê o preço fixo, o total e o prazo, e a compra sai direto da gestora, fora do livro de ofertas. A sobra da emissão se compra depois, pelo livro.
 - **Abertas a qualquer investidor:** a oferta pública inicial de uma gestora nova e a sobra de uma emissão, depois da preferência dos cotistas. Cada cartão mostra o preço fixo, quantas cotas ainda estão à venda, até quando vai e as taxas. Se o seu caixa compra menos do que resta, o cartão avisa quantas cotas ele alcança. Com uma gestora ativa, o cartão avisa que a compra sai da carteira pessoal e oferece voltar para ela.
 - **Encerradas:** as ofertas que já fecharam, com o preço pago na oferta ao lado do preço da cota hoje no mercado e a diferença entre os dois. Ex.: uma oferta a R$ 100,00 com a cota hoje a R$ 101,80 aparece como "1,8% acima da oferta".
 

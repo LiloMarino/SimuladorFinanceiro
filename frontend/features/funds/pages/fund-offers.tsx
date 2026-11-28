@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Clock, History, Info, Megaphone } from "lucide-react";
 import { Card } from "@/shared/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
@@ -10,6 +11,7 @@ import type { FundOffers } from "@/types";
 import { ClosedOffersTable } from "../components/closed-offers-table";
 import { OpenOfferCard, type OfferWallet } from "../components/open-offer-card";
 import { OffersSection } from "../components/offers-section";
+import { PreferenceDialog } from "../components/preference-dialog";
 import { PreferenceOfferRow } from "../components/preference-offer-row";
 
 /** Quem compra: a carteira pessoal (com o caixa dela, quando já chegou) ou a de uma gestora, de onde a compra não sai. */
@@ -51,6 +53,8 @@ function OpenOffersEmpty() {
 /** As ofertas já carregadas, em três blocos: a preferência de quem consulta, as abertas a todos e as encerradas. */
 function OffersBody({ offers }: { offers: FundOffers }) {
   const wallet = useOfferWallet();
+  // A gestora cuja preferência o diálogo de compra mostra; sem ela, o diálogo não existe
+  const [buyingFundId, setBuyingFundId] = useState<number | null>(null);
   const { preference, open, closed } = offers;
 
   return (
@@ -66,10 +70,14 @@ function OffersBody({ offers }: { offers: FundOffers }) {
         >
           <div className="grid gap-4 px-5">
             {preference.map((offer) => (
-              <PreferenceOfferRow key={offer.fund_id} offer={offer} />
+              <PreferenceOfferRow key={offer.fund_id} offer={offer} onBuy={() => setBuyingFundId(offer.fund_id)} />
             ))}
           </div>
         </OffersSection>
+      )}
+
+      {buyingFundId !== null && (
+        <PreferenceDialog fundId={buyingFundId} open onOpenChange={() => setBuyingFundId(null)} />
       )}
 
       {/* Abertas a qualquer investidor */}
