@@ -84,13 +84,12 @@
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | M29 · 4.3 | — | Médio | Bom | ⏳ |
-| [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | M29 · 4.3 | — | Médio | Bom | ⏳ |
 | [**F342**](#f342) | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | M29 · 4.3 | — | Médio | Bom | ⏳ |
 | [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | M29 · 4.3 | — | Baixo | Bom | ⏳ |
 | [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | M29 · 4.3 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (46 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (47 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -140,6 +139,7 @@
 | [**F337**](#f337) | Feature | Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio | M29 · 4.3 | — | — | — | ✅ |
 | [**F339**](#f339) | Correção | Partida com gestora incorporada volta a carregar | M29 · 4.3 | — | — | — | ✅ |
 | [**F340**](#f340) | Feature | Página Profissão e os blocos das mecânicas | M29 · 4.3 | — | — | — | ✅ |
+| [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | M29 · 4.3 | — | — | — | ✅ |
 
 </details>
 
@@ -155,7 +155,7 @@
 >
 > **Serve:** N39, N23, N4, N40, N15, N34
 >
-> **Progresso:** 24/30 concluídos
+> **Progresso:** 25/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -182,7 +182,7 @@
 | 21 | [**F333**](#f333) | Feature | Administrador, a profissão que troca de setor | — | ✅ Concluído |
 | 22 | [**F111**](#f111) | Feature | Crédito para estratégias e bots | — | ✅ Concluído |
 | 23 | [**F286**](#f286) | Feature | Console de trapaça no modo debug | — | ✅ Concluído |
-| 24 | [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | — | ⏳ Pendente |
+| 24 | [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | — | ✅ Concluído |
 | 25 | [**F342**](#f342) | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | — | ⏳ Pendente |
 | 26 | [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | — | ⏳ Pendente |
 | 27 | [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | — | ⏳ Pendente |
@@ -283,7 +283,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | M29 · 4.3 · 24º | 0 | Médio | Bom | ⏳ |
 | [**F342**](#f342) | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | M29 · 4.3 · 25º | 0 | Médio | Bom | ⏳ |
 | [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | M29 · 4.3 · 26º | 0 | Baixo | Bom | ⏳ |
 | [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | M29 · 4.3 · 27º | 0 | Médio | Bom | ⏳ |
@@ -350,7 +349,6 @@
 | **F335** | Feature | Venda a descoberto e aluguel de ações | N43 | — | M24 · 4.4 | — | Alto | Alto | Alto | Médio |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F338** | Performance | Dia da partida mais rápido com gestoras e bots | N40 | — | M29 · 4.3 | — | Médio | Médio | Bom | Bom |
-| **F341** | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | N15 | — | M29 · 4.3 | — | Médio | Baixo | Alto | Bom |
 | **F342** | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | N15 | — | M29 · 4.3 | — | Médio | Médio | Alto | Bom |
 | **F343** | Melhoria | Linha de classificação do ativo reorganizada | N15 | — | M29 · 4.3 | — | Baixo | Baixo | Médio | Bom |
 | **F344** | Melhoria | Console do modo debug com autocompletar de terminal | — | — | M29 · 4.3 | — | Médio | Baixo | Médio | Bom |
@@ -570,21 +568,6 @@ Primeira leitura, pelos perfis do motor de 28/11 (`profiles/motor-20261128-01060
 
 Os perfis gravam a espera entre os dias (70 s de `lock.acquire` no segundo); a soma acima já a desconta.
 
-<a id="f341"></a>
-**F341 — Correções do playtest: lobby, carteira, cotas, console e perfil do motor.** Do playtest de 28/11. Onze consertos:
-
-- **Tipo de partida com a expansão desligada:** com Gestoras ou Governo desligado, os cartões da Aquisição hostil e da Política têm a mesma cara dos outros e o clique não faz nada. O `disabled` (`game-type-fields.tsx:82`) só apaga a bolinha do radio (`radio-group.tsx`), e o cartão não muda. O cartão inteiro passa a ter cara de desabilitado (mais escuro, sem hover, cursor de bloqueio), como a correção do lobby da 4.3 já pedia, e a dica diz qual expansão ligar.
-- **Resumo sticky com o jornal em faixa:** o resumo de Fundar gestora usa `xl:top-4` (`fund-found-form.tsx:197`) e o painel da renda variável usa `lg:top-[89px]` (`variable-income-details.tsx:171`). Nenhum dos dois conta a faixa do jornal, que tem 40 px dentro da topbar, e o resumo some por baixo dela. Os dois passam a usar `--topbar-height`, que a topbar publica já com a faixa, como `journal-archive.tsx` faz.
-- **Vazio no card Sua preferência:** em Ofertas públicas sobra um vão embaixo da linha da emissão (`fund-offers.tsx:58-71`, `preference-offer-row.tsx`).
-- **Indicadores hoje na Carteira:** o bloco é um quadro cinza (`bg-subtle`) com borda à esquerda e margem (`portfolio-summary.tsx:145`), entre Alocação e Proventos, que são colunas soltas, e parece recortado. Vira uma coluna igual às vizinhas, com o mesmo separador e sem o quadro.
-- **Máx da emissão dirigida:** o Máx usa só o teto de cotas emitíveis (`preview.room`, `directed-issuance-dialog.tsx:130-135`) e cai em "O seu caixa pessoal não cobre". Para o gestor, o Máx passa a ser o menor entre o teto e o que o caixa paga; para o co-gestor, continua o teto. A dica embaixo do campo dá os dois limites ("o teto é 1.200 cotas; o seu caixa paga 274").
-- **"Preço" no gráfico da cota:** o tooltip diz só "Preço" (`fund-price-chart.tsx:92-98`), ao lado de outros dois preços. Ganha o nome de `MARKET_PRICE` em `fund-metrics.ts` (o preço do último negócio no livro).
-- **Aviso da carteira de gestora:** na coluna estreita da boleta, `personal-account-notice.tsx` quebra título e texto em onze linhas. Vira uma frase ("Cota de gestora se compra na sua carteira pessoal") com o botão embaixo, na largura toda.
-- **Preset do lobby entre partidas:** o preset aplicado vive só em memória (`settings_manager.py:36`), e a configuração da sala persiste (`LastSimulationSettings`, `models.py:200-210`). Na partida seguinte, a configuração é a do preset, mas nenhum preset aparece escolhido, e mexer nela parece editar o preset. O id do preset aplicado passa a ser salvo junto da configuração e volta com ela, e a marca de alterado que já existe (`applied.changed`, `preset-bar.tsx`) segue valendo.
-- **Tecla do console com o foco no campo:** a tecla dispara dois handlers. O do campo fecha o console (`debug-console.tsx:93-96`), o da janela inverte de volta (`:53-67`), e o console continua aberto. A tecla passa a ter um handler só.
-- **Perfil do motor:** a gravação etiqueta a thread do motor inteira (`mark_engine_thread` em `simulation_loop.py:121`), com relógio de parede (`profiling.py`). Entra a espera entre um dia e outro, que vira a maior caixa no snakeviz. As funções que já estavam na pilha quando a gravação começou (o laço do motor) ficam de fora, e os filhos delas aparecem como raízes soltas. A etiqueta passa a valer só dentro do dia, do começo ao fim do pregão. O arquivo continua cobrindo a gravação inteira, com todos os dias que ela pegou somados sob o dia como raiz, e só a espera entre um e outro sai.
-- **Alavancar no lote de bots:** "Alavancar os bots que suportam" (`bot-dialog.tsx:455-470`) aparece no Em lote com qualquer estratégia e repete o "Alavancar" dos parâmetros dela. Passa a aparecer só com "Sortear para cada bot".
-
 <a id="f342"></a>
 **F342 — Compra da preferência num diálogo de Ofertas públicas, e o card da emissão enxuto.** Do playtest de 28/11. Hoje a compra da preferência fica no card "Emissão de cotas em andamento" da aba Cotas da gestora (`fund-issuance-card.tsx`), junto com o bloco "Quem compra e quando", que descreve a regra dos bots e do Mercado. O "Comprar até N cotas" de Ofertas públicas (`preference-offer-row.tsx:55-64`) e o atalho de Suas ações levam para lá. A queixa: o card é poluído e mostra regra de motor na tela. Decidido em 28/11: a preferência se compra num diálogo próprio, fora do livro, como pela corretora na B3, e não pela boleta.
 
@@ -703,6 +686,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F337** | Feature | Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio | N23 | — | M29 · 4.3 |
 | **F339** | Correção | Partida com gestora incorporada volta a carregar | — | — | M29 · 4.3 |
 | **F340** | Feature | Página Profissão e os blocos das mecânicas | N39 | D23 | M29 · 4.3 |
+| **F341** | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | N15 | — | M29 · 4.3 |
 
 <a id="f111"></a>
 **F111 — Crédito para estratégias e bots.** Serve N4 e N33; segue a D8. O contexto da estratégia ganha a dívida, a nota de risco, a oferta do dia e os empréstimos abertos, e as ações ganham pegar empréstimo, amortizar, quitar e pagar atraso, que chamam o mesmo serviço da tela de Crédito em nome do jogador (a recusa da tela vira linha "Recusada"). O caixa que a estratégia enxerga desconta as parcelas dos próximos 30 dias e o dinheiro separado para quitar. Toda estratégia que compra ativo de risco ganha o switch **Alavancar** e a **dívida-alvo** (padrão 20% do patrimônio líquido), nos parâmetros do modo automático, do bot e do backtest; o 100% CDI fica sem, porque o juro do empréstimo é sempre maior que a renda fixa. No diálogo de bots, o lote ganha "Alavancar os bots que suportam", que liga em todo bot gerado cuja estratégia suporta, inclusive no sorteio; a partida não tem switch próprio. Uma política comum decide pela estratégia: toma só com o Ibovespa acima da média de 200 pregões, até a dívida-alvo e dentro do teto da nota, com faixa de tolerância para não tomar e devolver na mesma semana; na virada para baixa vende ações na proporção da carteira e quita; caixa parado além da reserva amortiza o empréstimo de taxa mais alta. Nas estratégias mistas a dívida vai inteira para a parte de risco, e a renda fixa continua a da meta. O log registra cada contratação, amortização, quitação e pagamento de atraso com o motivo; as parcelas automáticas ficam no histórico do Crédito. Gatilho: F8 e F94 concluídas.
@@ -811,6 +795,21 @@ Decidido:
 **F340 — Página Profissão e os blocos das mecânicas.** Serve N39; segue a D23. Implementada a partir dos boards do canvas, desenhados numa sessão de criação antes do card. A página Profissão fica no grupo Você, ao lado de Meta, só no modo profissões (`frontend/features/profession/pages/profession.tsx`, item em `App.tsx`): o card da profissão (o `ProfessionBadge` e as `ProfessionTags` que hoje moram no card de vida da Meta), as séries que movem a renda (gráfico curto do indicador da profissão), o histórico de uso e o molde do bloco da mecânica. Entram os blocos das mecânicas que já têm motor: o do CLT (saldo do FGTS e o botão da hora extra), o do Servidor (consignado) e o do Bancário (CDB da casa), mais o cartão do Consignado com o selo "da sua profissão" na tela Crédito. As mecânicas seguintes chegam com o board pronto e fazem o motor e o bloco no próprio card.
 
 **Aceite:** a página mostra o card e as séries para toda profissão; os três blocos e o cartão do Consignado seguem os boards; `pnpm run check` verde.
+
+<a id="f341"></a>
+**F341 — Correções do playtest: lobby, carteira, cotas, console e perfil do motor.** Do playtest de 28/11. Onze consertos:
+
+- **Tipo de partida com a expansão desligada:** com Gestoras ou Governo desligado, os cartões da Aquisição hostil e da Política têm a mesma cara dos outros e o clique não faz nada. O `disabled` (`game-type-fields.tsx:82`) só apaga a bolinha do radio (`radio-group.tsx`), e o cartão não muda. O cartão inteiro passa a ter cara de desabilitado (mais escuro, sem hover, cursor de bloqueio), como a correção do lobby da 4.3 já pedia, e a dica diz qual expansão ligar.
+- **Resumo sticky com o jornal em faixa:** o resumo de Fundar gestora usa `xl:top-4` (`fund-found-form.tsx:197`) e o painel da renda variável usa `lg:top-[89px]` (`variable-income-details.tsx:171`). Nenhum dos dois conta a faixa do jornal, que tem 40 px dentro da topbar, e o resumo some por baixo dela. Os dois passam a usar `--topbar-height`, que a topbar publica já com a faixa, como `journal-archive.tsx` faz.
+- **Vazio no card Sua preferência:** em Ofertas públicas sobra um vão embaixo da linha da emissão (`fund-offers.tsx:58-71`, `preference-offer-row.tsx`).
+- **Indicadores hoje na Carteira:** o bloco é um quadro cinza (`bg-subtle`) com borda à esquerda e margem (`portfolio-summary.tsx:145`), entre Alocação e Proventos, que são colunas soltas, e parece recortado. Vira uma coluna igual às vizinhas, com o mesmo separador e sem o quadro.
+- **Máx da emissão dirigida:** o Máx usa só o teto de cotas emitíveis (`preview.room`, `directed-issuance-dialog.tsx:130-135`) e cai em "O seu caixa pessoal não cobre". Para o gestor, o Máx passa a ser o menor entre o teto e o que o caixa paga; para o co-gestor, continua o teto. A dica embaixo do campo dá os dois limites ("o teto é 1.200 cotas; o seu caixa paga 274").
+- **"Preço" no gráfico da cota:** o tooltip diz só "Preço" (`fund-price-chart.tsx:92-98`), ao lado de outros dois preços. Ganha o nome de `MARKET_PRICE` em `fund-metrics.ts` (o preço do último negócio no livro).
+- **Aviso da carteira de gestora:** na coluna estreita da boleta, `personal-account-notice.tsx` quebra título e texto em onze linhas. Vira uma frase ("Cota de gestora se compra na sua carteira pessoal") com o botão embaixo, na largura toda.
+- **Preset do lobby entre partidas:** o preset aplicado vive só em memória (`settings_manager.py:36`), e a configuração da sala persiste (`LastSimulationSettings`, `models.py:200-210`). Na partida seguinte, a configuração é a do preset, mas nenhum preset aparece escolhido, e mexer nela parece editar o preset. O id do preset aplicado passa a ser salvo junto da configuração e volta com ela, e a marca de alterado que já existe (`applied.changed`, `preset-bar.tsx`) segue valendo.
+- **Tecla do console com o foco no campo:** a tecla dispara dois handlers. O do campo fecha o console (`debug-console.tsx:93-96`), o da janela inverte de volta (`:53-67`), e o console continua aberto. A tecla passa a ter um handler só.
+- **Perfil do motor:** a gravação etiqueta a thread do motor inteira (`mark_engine_thread` em `simulation_loop.py:121`), com relógio de parede (`profiling.py`). Entra a espera entre um dia e outro, que vira a maior caixa no snakeviz. As funções que já estavam na pilha quando a gravação começou (o laço do motor) ficam de fora, e os filhos delas aparecem como raízes soltas. A etiqueta passa a valer só dentro do dia, do começo ao fim do pregão. O arquivo continua cobrindo a gravação inteira, com todos os dias que ela pegou somados sob o dia como raiz, e só a espera entre um e outro sai.
+- **Alavancar no lote de bots:** "Alavancar os bots que suportam" (`bot-dialog.tsx:455-470`) aparece no Em lote com qualquer estratégia e repete o "Alavancar" dos parâmetros dela. Passa a aparecer só com "Sortear para cada bot".
 
 ---
 
