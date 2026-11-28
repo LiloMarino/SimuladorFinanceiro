@@ -84,11 +84,10 @@
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | M29 · 4.3 | — | Médio | Bom | ⏳ |
-| [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | M29 · 4.3 | — | Baixo | Bom | ⏳ |
 | [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | M29 · 4.3 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (49 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -140,6 +139,7 @@
 | [**F340**](#f340) | Feature | Página Profissão e os blocos das mecânicas | M29 · 4.3 | — | — | — | ✅ |
 | [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | M29 · 4.3 | — | — | — | ✅ |
 | [**F342**](#f342) | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | M29 · 4.3 | — | — | — | ✅ |
+| [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | M29 · 4.3 | — | — | — | ✅ |
 
 </details>
 
@@ -155,7 +155,7 @@
 >
 > **Serve:** N39, N23, N4, N40, N15, N34
 >
-> **Progresso:** 26/30 concluídos
+> **Progresso:** 27/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -184,7 +184,7 @@
 | 23 | [**F286**](#f286) | Feature | Console de trapaça no modo debug | — | ✅ Concluído |
 | 24 | [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | — | ✅ Concluído |
 | 25 | [**F342**](#f342) | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | — | ✅ Concluído |
-| 26 | [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | — | ⏳ Pendente |
+| 26 | [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | — | ✅ Concluído |
 | 27 | [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | — | ⏳ Pendente |
 | 28 | [**F334**](#f334) | Feature | Calibração das profissões pelos três alarmes | [F322](#f322), [F323](#f323), [F324](#f324), [F325](#f325), [F326](#f326), [F327](#f327), [F328](#f328), [F329](#f329), [F330](#f330), [F331](#f331), [F332](#f332), [F333](#f333) | ⏳ Pendente |
 | 29 | [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | — | ⏳ Pendente |
@@ -283,7 +283,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | M29 · 4.3 · 26º | 0 | Baixo | Bom | ⏳ |
 | [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | M29 · 4.3 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F334**](#f334) | Feature | Calibração das profissões pelos três alarmes | M29 · 4.3 · 28º | 0 | Médio | Bom | ⏳ |
 | [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | M29 · 4.3 · 29º | 0 | Médio | Bom | ⏳ |
@@ -348,7 +347,6 @@
 | **F335** | Feature | Venda a descoberto e aluguel de ações | N43 | — | M24 · 4.4 | — | Alto | Alto | Alto | Médio |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F338** | Performance | Dia da partida mais rápido com gestoras e bots | N40 | — | M29 · 4.3 | — | Médio | Médio | Bom | Bom |
-| **F343** | Melhoria | Linha de classificação do ativo reorganizada | N15 | — | M29 · 4.3 | — | Baixo | Baixo | Médio | Bom |
 | **F344** | Melhoria | Console do modo debug com autocompletar de terminal | — | — | M29 · 4.3 | — | Médio | Baixo | Médio | Bom |
 
 <a id="f6"></a>
@@ -566,9 +564,6 @@ Primeira leitura, pelos perfis do motor de 28/11 (`profiles/motor-20261128-01060
 
 Os perfis gravam a espera entre os dias (70 s de `lock.acquire` no segundo); a soma acima já a desconta.
 
-<a id="f343"></a>
-**F343 — Linha de classificação do ativo reorganizada.** Do playtest de 28/11. Na importação de ativos, a linha aberta (`classify-row.tsx`, `state-owned-popover.tsx`) traz a sugestão do yFinance num quadro no topo e, embaixo, Setor e Segmento. No rodapé ficam "Tirar classificação", um link vermelho ao lado do botão "Estatal", e o Cancelar e o Salvar à direita. O link parece texto e não botão, o Estatal parece fazer parte de tirar a classificação, e a linha aberta só fecha pelo Cancelar. Muda: (1) clicar no ativo de novo fecha a linha sem salvar (`onClassify` em `assets-table.tsx`); (2) Estatal sai do rodapé e vira o campo "Controle" no grid, ao lado de Segmento, com o mesmo popover da participação; (3) "Tirar classificação" vira botão do DS, com variante destrutiva discreta (adicionada ao `Button` se faltar), sozinho à esquerda do rodapé; Cancelar e Salvar ficam à direita; (4) a sugestão do yFinance vira uma linha compacta acima dos campos, com "Usar sugestão" e "Atualizar perfil". Sem canvas: confere no próximo playtest.
-
 <a id="f344"></a>
 **F344 — Console do modo debug com autocompletar de terminal.** Do playtest de 28/11. Hoje as sugestões são uma fileira de chips embaixo do log (`debug-console.tsx:138-149`, até 12), que tira espaço do log (`ScrollArea h-56`). A tela do modo debug não diz que o console existe. Referências: o console da Valve abre uma lista embaixo do campo com o que começa pelo digitado; o do Minecraft mostra a lista acima do campo e a assinatura do comando em cinza, com o argumento da vez destacado; o zsh-autosuggestions completa em cinza dentro do campo, e a seta para a direita aceita; o PowerShell (PSReadLine) faz a previsão em cinza e lista as opções do argumento. Plano: (1) os chips saem; (2) texto fantasma: a primeira sugestão completa em cinza o que está sendo digitado, e Tab ou seta para a direita aceita; (3) uma lista flutuante acima do campo, só enquanto houver o que sugerir, com até 8 linhas: nome, assinatura em cinza e ajuda curta; as setas escolhem, Tab aceita, o primeiro Esc fecha a lista e o segundo fecha o console; (4) a assinatura do comando atual fica em cinza, com o argumento da vez destacado; (5) o log ocupa a altura toda do console menos o campo, e a lista flutua por cima dele; (6) a tela do modo debug ganha a linha "Console de comandos: tecla ' (à esquerda do 1), só para o host".
 
@@ -680,6 +675,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F340** | Feature | Página Profissão e os blocos das mecânicas | N39 | D23 | M29 · 4.3 |
 | **F341** | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | N15 | — | M29 · 4.3 |
 | **F342** | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | N15 | — | M29 · 4.3 |
+| **F343** | Melhoria | Linha de classificação do ativo reorganizada | N15 | — | M29 · 4.3 |
 
 <a id="f111"></a>
 **F111 — Crédito para estratégias e bots.** Serve N4 e N33; segue a D8. O contexto da estratégia ganha a dívida, a nota de risco, a oferta do dia e os empréstimos abertos, e as ações ganham pegar empréstimo, amortizar, quitar e pagar atraso, que chamam o mesmo serviço da tela de Crédito em nome do jogador (a recusa da tela vira linha "Recusada"). O caixa que a estratégia enxerga desconta as parcelas dos próximos 30 dias e o dinheiro separado para quitar. Toda estratégia que compra ativo de risco ganha o switch **Alavancar** e a **dívida-alvo** (padrão 20% do patrimônio líquido), nos parâmetros do modo automático, do bot e do backtest; o 100% CDI fica sem, porque o juro do empréstimo é sempre maior que a renda fixa. No diálogo de bots, o lote ganha "Alavancar os bots que suportam", que liga em todo bot gerado cuja estratégia suporta, inclusive no sorteio; a partida não tem switch próprio. Uma política comum decide pela estratégia: toma só com o Ibovespa acima da média de 200 pregões, até a dívida-alvo e dentro do teto da nota, com faixa de tolerância para não tomar e devolver na mesma semana; na virada para baixa vende ações na proporção da carteira e quita; caixa parado além da reserva amortiza o empréstimo de taxa mais alta. Nas estratégias mistas a dívida vai inteira para a parte de risco, e a renda fixa continua a da meta. O log registra cada contratação, amortização, quitação e pagamento de atraso com o motivo; as parcelas automáticas ficam no histórico do Crédito. Gatilho: F8 e F94 concluídas.
@@ -809,6 +805,9 @@ Decidido:
 
 (1) **Diálogo de compra da preferência**, aberto pelo botão da linha em Ofertas públicas, pelo atalho de Suas ações e pelo card da gestora. Traz quantas cotas (atalhos 25%, 50% e Máx; o Máx é o menor entre o direito e o que o caixa paga), o preço fixo, o total, quantas cotas mantêm a participação de hoje e o prazo. A sobra continua no livro, pela boleta da cota ("Comprar na oferta" em `open-offer-card.tsx`).
 (2) **Card da emissão na gestora vira resumo:** vendidas de total, prazos da preferência e da sobra, captação estimada e, quando a estimativa é zero, o motivo numa frase. O formulário e o bloco "Quem compra e quando" saem. A regra de quem compra fica na dica ⓘ da captação estimada.
+
+<a id="f343"></a>
+**F343 — Linha de classificação do ativo reorganizada.** Do playtest de 28/11. Na importação de ativos, a linha aberta (`classify-row.tsx`, `state-owned-popover.tsx`) traz a sugestão do yFinance num quadro no topo e, embaixo, Setor e Segmento. No rodapé ficam "Tirar classificação", um link vermelho ao lado do botão "Estatal", e o Cancelar e o Salvar à direita. O link parece texto e não botão, o Estatal parece fazer parte de tirar a classificação, e a linha aberta só fecha pelo Cancelar. Muda: (1) clicar no ativo de novo fecha a linha sem salvar (`onClassify` em `assets-table.tsx`); (2) Estatal sai do rodapé e vira o campo "Controle" no grid, ao lado de Segmento, com o mesmo popover da participação; (3) "Tirar classificação" vira botão do DS, com variante destrutiva discreta (adicionada ao `Button` se faltar), sozinho à esquerda do rodapé; Cancelar e Salvar ficam à direita; (4) a sugestão do yFinance vira uma linha compacta acima dos campos, com "Usar sugestão" e "Atualizar perfil". Sem canvas: confere no próximo playtest.
 
 ---
 
