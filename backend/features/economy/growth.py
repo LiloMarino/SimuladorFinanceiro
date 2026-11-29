@@ -9,6 +9,7 @@ fechamento de mês por vez e guarda o que já andou: um mês fechado nunca muda.
 """
 
 import threading
+from bisect import bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -392,6 +393,15 @@ class MacroCourse:
 
     def months_until(self, day: date) -> list[MacroMonth]:
         """Os meses já fechados em `day`: o fim do mês é hoje ou já passou."""
+        return self._months[: self._closed_count(day)]
+
+    def latest(self, day: date) -> MacroMonth:
+        """O último mês fechado em `day`; antes do primeiro, o ponto de partida."""
+        count = self._closed_count(day)
+        return self._months[count - 1] if count else self._initial
+
+    def _closed_count(self, day: date) -> int:
+        """Fecha os meses que faltam até `day` e diz quantos da lista já fecharam nele."""
         with self._lock:
             while True:
                 last = self._months[-1] if self._months else self._initial
@@ -408,12 +418,7 @@ class MacroCourse:
                         self._payroll_on(following),
                     )
                 )
-            return [m for m in self._months if m.month_end <= day]
-
-    def latest(self, day: date) -> MacroMonth:
-        """O último mês fechado em `day`; antes do primeiro, o ponto de partida."""
-        closed = self.months_until(day)
-        return closed[-1] if closed else self._initial
+            return bisect_right(self._months, day, key=lambda month: month.month_end)
 
 
 def history_dollar(day: date, macro: MacroCourse) -> Decimal:

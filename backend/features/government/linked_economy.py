@@ -141,7 +141,10 @@ class LinkedEconomy:
             while (
                 month_end := last_day_of_month(self._closed_through + timedelta(days=1))
             ) <= day:
-                self._close(month_end)
+                # O mês que fecha lê as séries até o fim dele, e o replay dos meses ao
+                # carregar a partida refaz cada dia uma vez só
+                with self.layer.reading_until(month_end):
+                    self._close(month_end)
                 self._closed_through = month_end
 
     def _close(self, month_end: date) -> None:

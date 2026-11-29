@@ -189,6 +189,18 @@ def test_before_the_first_close_the_country_is_at_the_starting_point(
     assert start.unemployment == growth.NEUTRAL_UNEMPLOYMENT
 
 
+def test_the_latest_month_is_the_last_one_closed_on_the_day(flat_economy: None):
+    course = MacroCourse(START)
+    course.months_until(date(2020, 6, 30))
+
+    # A lista já vai até junho, e maio é o último fechado no meio de junho
+    assert (
+        course.latest(date(2020, 6, 15)) == course.months_until(date(2020, 6, 15))[-1]
+    )
+    assert course.latest(date(2020, 6, 15)).month_end == date(2020, 5, 31)
+    assert course.latest(date(2020, 6, 30)).month_end == date(2020, 6, 30)
+
+
 def test_works_add_their_part_to_the_aim_and_the_growth_climbs_toward_it(
     flat_economy: None,
 ):

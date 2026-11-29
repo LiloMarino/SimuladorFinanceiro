@@ -564,6 +564,44 @@ def test_moving_the_horizon_through_new_links_matches_a_reading_without_horizon(
         assert [again[d] for d in until_today] == [expected[d] for d in until_today]
 
 
+def test_reading_until_a_past_day_matches_a_fresh_reading_and_brings_the_horizon_back(
+    indicators,
+):
+    spending = fx.SpendingEconomy()
+    spending.update([measure(AUX, "0.02", "0.015")])
+    links = GrowingLinks()
+    links.added.append((LINKED_FROM, premium_link("0.01")))
+    today = date(2021, 8, 10)
+    stepped = EconomyLayer(1, START, spending, links)
+    stepped.advance_to(today)
+    fresh = EconomyLayer(1, START, spending, links)
+    fresh.advance_to(today)
+    month_end = date(2021, 5, 31)
+    history = history_of(IndicatorSeries.IBOV)
+
+    with stepped.reading_until(month_end):
+        inside = stepped.adjust(IndicatorSeries.IBOV, history).values
+    after = stepped.adjust(IndicatorSeries.IBOV, history).values
+    expected = fresh.adjust(IndicatorSeries.IBOV, history).values
+
+    assert inside[month_end] == expected[month_end]
+    assert inside[today] == history.values[today]
+    assert after[today] == expected[today]
+
+
+def test_the_dollar_follows_the_link_that_a_refresh_brings(indicators):
+    links = GrowingLinks()
+    economy = EconomyLayer(1, START, fx.SpendingEconomy(), links)
+    links.added.append((LINKED_FROM, premium_link("0.01")))
+    day = date(2021, 6, 1)
+    first = economy.dollar_factor(day)
+
+    links.added.append((day, premium_link("0.03")))
+    economy.refresh_from(day)
+
+    assert economy.dollar_factor(day) > first
+
+
 # A surpresa do Copom: o esperado se dilui no trimestre e a decisão fora dele entra no dia
 
 # Os pontos de IPCA da pressão são constantes; a regra do Banco Central soma 1,5 por ponto

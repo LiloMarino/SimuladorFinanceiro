@@ -481,7 +481,7 @@ from backend.features.profession.welfare import (
     release,
     release_due,
 )
-from backend.features.realtime import notify
+from backend.features.realtime import notify, subscribed_clients
 from backend.features.realtime.schemas import (
     ComanagerEventDTO,
     ComanagerEventKind,
@@ -3254,24 +3254,30 @@ class Simulation:
             with self._publishing():
                 self._day_feed.publish(month_changed=month_changed)
             self._publish_government_panels()
+            # A carteira é montada só para quem a assina
+            watching = subscribed_clients("portfolio_update")
             for player in UserManager.list_active_players():
-                notify(
-                    "portfolio_update",
-                    PortfolioUpdateEventDTO(
-                        portfolio=self.get_portfolio(player.client_id), account=None
-                    ).to_json(),
-                    to=player.client_id,
-                )
-                # Cada gestora que o jogador gere vai ao gestor marcada com o id dela
-                for fund in self._funds.operated_by(player.id) if self._funds else []:
+                if player.client_id in watching:
                     notify(
                         "portfolio_update",
                         PortfolioUpdateEventDTO(
-                            portfolio=self.get_portfolio(fund.account.client_id),
-                            account=fund.terms.id,
+                            portfolio=self.get_portfolio(player.client_id),
+                            account=None,
                         ).to_json(),
                         to=player.client_id,
                     )
+                    # Cada gestora que o jogador gere vai ao gestor marcada com o id dela
+                    for fund in (
+                        self._funds.operated_by(player.id) if self._funds else []
+                    ):
+                        notify(
+                            "portfolio_update",
+                            PortfolioUpdateEventDTO(
+                                portfolio=self.get_portfolio(fund.account.client_id),
+                                account=fund.terms.id,
+                            ).to_json(),
+                            to=player.client_id,
+                        )
                 # Só quem tinha o ativo na abertura recebe o aviso do pregão
                 actions = corporate_actions.get(player.client_id)
                 if actions is not None:

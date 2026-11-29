@@ -3,6 +3,7 @@
 import random
 from collections.abc import Sequence
 from decimal import Decimal
+from functools import lru_cache
 
 # A média fica abaixo do juro real histórico por este desconto
 MEAN_RETURN_DISCOUNT = Decimal("0.02")
@@ -27,6 +28,7 @@ def mean_annual_return(real_interest: Decimal) -> Decimal:
     return real_interest - MEAN_RETURN_DISCOUNT
 
 
+@lru_cache(maxsize=4096)
 def annual_return(seed: int, year: int, mean: Decimal) -> float:
     """Retorno do ano: o mesmo (seed, year) dá sempre o mesmo valor."""
     draw = random.Random(f"{seed}:{year}").gauss(float(mean), ANNUAL_VOLATILITY)

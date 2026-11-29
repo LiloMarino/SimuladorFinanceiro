@@ -11,7 +11,8 @@ no dia em que a decisão passa a valer. As séries guardadas seguem como estavam
 
 import math
 from bisect import bisect_left, bisect_right
-from collections.abc import Callable
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -194,6 +195,7 @@ class EconomyLayer:
         # Os pontos que o Banco Central autônomo fixou em cada reunião, pelo dia dela
         self._autonomous: dict[date, float] = {}
         self._levels: dict[date, float] = {}
+        self._dollars: dict[date, float] = {}
         self._values: dict[IndicatorSeries, dict[date, Decimal]] = {}
         # O dia que a partida alcançou: a série ajustada vale até ele, e os dias seguintes
         # chegam como guardados até a partida passar por eles. Sem horizonte, vale a série inteira
@@ -219,6 +221,7 @@ class EconomyLayer:
         self._gaps = {}
         self._autonomous = {}
         self._levels = {}
+        self._dollars = {}
         self._values = {}
         repository.economic.refresh_adjusted(self._simulation_id)
 
@@ -226,6 +229,21 @@ class EconomyLayer:
         """A partida chegou a `day`: as séries lidas de novo ganham o efeito até ele."""
         self._horizon = day
         repository.economic.refresh_adjusted(self._simulation_id)
+
+    @contextmanager
+    def reading_until(self, day: date) -> Generator[None]:
+        """
+        Dentro do bloco as séries valem até `day`, e depois o horizonte volta ao da partida.
+        Quem lê um mês já passado paga só os dias até ele.
+        """
+        horizon = self._horizon
+        self._horizon = day
+        repository.economic.refresh_adjusted(self._simulation_id)
+        try:
+            yield
+        finally:
+            self._horizon = horizon
+            repository.economic.refresh_adjusted(self._simulation_id)
 
     def refresh_from(self, day: date) -> None:
         """
@@ -240,6 +258,7 @@ class EconomyLayer:
         self._gaps = {d: v for d, v in self._gaps.copy().items() if d < day}
         self._autonomous = {d: v for d, v in self._autonomous.copy().items() if d < day}
         self._levels = {d: v for d, v in self._levels.copy().items() if d < day}
+        self._dollars = {d: v for d, v in self._dollars.copy().items() if d < day}
         self._values = {
             series: {d: v for d, v in values.copy().items() if d < day}
             for series, values in self._values.copy().items()
@@ -452,7 +471,9 @@ class EconomyLayer:
 
     def dollar_factor(self, day: date) -> float:
         """O dólar da partida contra o da história."""
-        return math.exp(sum(self.dollar_exponents(day)))
+        if day not in self._dollars:
+            self._dollars[day] = math.exp(sum(self.dollar_exponents(day)))
+        return self._dollars[day]
 
     def founded(self, ticker: str) -> bool:
         """A ação é uma estatal fundada na partida."""

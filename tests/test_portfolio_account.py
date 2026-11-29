@@ -121,7 +121,9 @@ def test_fund_cash_goes_to_the_manager_marked_with_the_fund(match, sent: _Sent):
     ]
 
 
-def test_tick_sends_one_portfolio_per_account_the_player_runs(match, sent: _Sent):
+def test_tick_sends_one_portfolio_per_account_the_player_runs(
+    match, sent: _Sent, monkeypatch: pytest.MonkeyPatch
+):
     sim, user_id = match
     assert sim._funds is not None
     fund = sim._funds.get(TICKER)
@@ -129,6 +131,9 @@ def test_tick_sends_one_portfolio_per_account_the_player_runs(match, sent: _Sent
         u
         for u in repository.simulation_player.participants(sim.settings.id)
         if u.id == user_id
+    )
+    monkeypatch.setattr(
+        simulation_module, "subscribed_clients", lambda _event: {manager.client_id}
     )
     sent.items.clear()
 
@@ -138,6 +143,15 @@ def test_tick_sends_one_portfolio_per_account_the_player_runs(match, sent: _Sent
         (None, manager.client_id),
         (fund.terms.id, manager.client_id),
     ]
+
+
+def test_tick_builds_no_portfolio_for_who_is_not_watching(match, sent: _Sent):
+    sim, _ = match
+    sent.items.clear()
+
+    sim.next_tick()
+
+    assert sent.of("portfolio_update") == []
 
 
 def test_fund_portfolio_reads_the_fund_cash(match):
