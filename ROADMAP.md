@@ -83,10 +83,9 @@
 | [**F334**](#f334) | Feature | Calibração das profissões pelos três alarmes | M29 · 4.3 | — | Médio | Bom | ⏳ |
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | Médio | Bom | ⏳ |
-| [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | M29 · 4.3 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (50 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -134,6 +133,7 @@
 | [**F332**](#f332) | Feature | Imóveis do Locador | M29 · 4.3 | — | — | — | ✅ |
 | [**F333**](#f333) | Feature | Administrador, a profissão que troca de setor | M29 · 4.3 | — | — | — | ✅ |
 | [**F337**](#f337) | Feature | Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio | M29 · 4.3 | — | — | — | ✅ |
+| [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | M29 · 4.3 | — | — | — | ✅ |
 | [**F339**](#f339) | Correção | Partida com gestora incorporada volta a carregar | M29 · 4.3 | — | — | — | ✅ |
 | [**F340**](#f340) | Feature | Página Profissão e os blocos das mecânicas | M29 · 4.3 | — | — | — | ✅ |
 | [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | M29 · 4.3 | — | — | — | ✅ |
@@ -155,7 +155,7 @@
 >
 > **Serve:** N39, N23, N4, N40, N15, N34
 >
-> **Progresso:** 28/30 concluídos
+> **Progresso:** 29/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -187,7 +187,7 @@
 | 26 | [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | — | ✅ Concluído |
 | 27 | [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | — | ✅ Concluído |
 | 28 | [**F334**](#f334) | Feature | Calibração das profissões pelos três alarmes | [F322](#f322), [F323](#f323), [F324](#f324), [F325](#f325), [F326](#f326), [F327](#f327), [F328](#f328), [F329](#f329), [F330](#f330), [F331](#f331), [F332](#f332), [F333](#f333) | ⏳ Pendente |
-| 29 | [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | — | ⏳ Pendente |
+| 29 | [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | — | ✅ Concluído |
 | 30 | [**F339**](#f339) | Correção | Partida com gestora incorporada volta a carregar | — | ✅ Concluído |
 
 ### 4.4 — Mesa do trader (M24)
@@ -284,7 +284,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F334**](#f334) | Feature | Calibração das profissões pelos três alarmes | M29 · 4.3 · 28º | 0 | Médio | Bom | ⏳ |
-| [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | M29 · 4.3 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 · 1º | 0 | Médio | Bom | ⏳ |
 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 · 2º | 0 | — | — | 🔍 |
 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com várias classes | M24 · 4.4 · 3º | 0 | Médio | Bom | ⏳ |
@@ -345,7 +344,6 @@
 | **F334** | Feature | Calibração das profissões pelos três alarmes | N39 | D23 | M29 · 4.3 | [F322](#f322), [F323](#f323), [F324](#f324), [F325](#f325), [F326](#f326), [F327](#f327), [F328](#f328), [F329](#f329), [F330](#f330), [F331](#f331), [F332](#f332), [F333](#f333) | Médio | Médio | Alto | Bom |
 | **F335** | Feature | Venda a descoberto e aluguel de ações | N43 | — | M24 · 4.4 | — | Alto | Alto | Alto | Médio |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
-| **F338** | Performance | Dia da partida mais rápido com gestoras e bots | N40 | — | M29 · 4.3 | — | Médio | Médio | Bom | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -550,18 +548,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f336"></a>
 **F336 — Ordem stop e validade na boleta.** Serve N43. A boleta ganha um "Avançado" recolhido, fechado por padrão, com o stop (vira ordem a mercado ou limitada quando o preço cruza o gatilho: o stop loss limita a perda, o stop gain realiza o lucro) e a validade (vale hoje ou até cancelar). `OrderType` ganha o stop e o stop limitado, o `order_book` dispara o gatilho a cada pregão e a lista de ordens pendentes mostra o gatilho. A boleta padrão continua com a ordem a mercado e a limitada. Fica fora a OCO e as outras ordens de nicho.
 
-<a id="f338"></a>
-**F338 — Dia da partida mais rápido com gestoras e bots.** Do playtest de 20/11 e da medição pela CLI. Na partida com gestoras e bots (salva 10 do banco de teste, 200 dias a 100x), um dia leva 0,34 s na metade dos casos, 0,95 s em 95% deles (as viradas de mês) e chega a 1,5 s. A 100x o jogo entrega cerca de 1 dia por segundo, e toda leitura e ação do jogador espera o dia em andamento, porque o loop segura a trava da partida o dia inteiro. Ceder a vez entre um dia e outro foi medido e descartado: só baixa os picos. Medir com o modo debug (`backend/core/metrics.py`, `GET /api/debug/metrics`) onde o dia gasta o tempo, por etapa (gestoras, bots, estratégias, idas ao banco), comparar com uma partida sem gestoras e otimizar o que pesa mais. O alvo sai da medição; a régua é a 100x passar de 1 dia por segundo nessa partida. O script da medição de espera e de duração do dia está em `.claude/trabalho/medicao-dia/`.
-
-Primeira leitura, pelos perfis do motor de 28/11 (`profiles/motor-20261128-010608-2455.prof`, 133 dias, e `motor-20261128-023332-4921.prof`, 57 dias com a página da gestora aberta), em ordem de peso:
-
-1. **Séries da partida refeitas até o fim dos dados.** `EconomyLayer.adjust` (`backend/features/economy/layer.py:391`) leva 28 s dos 63,6 s do primeiro perfil (44%). Cada `refresh_from` (reunião do Copom, fechamento mensal das ligações em `linked_economy.py:209`, medida do governo em `government_book.py:1417` e `:3985`) descarta o cache, e a leitura seguinte recalcula todo dia de `history.dates` desde o primeiro efeito, inclusive os anos que a partida ainda não alcançou: 48 refeituras em 133 dias, cerca de 4.600 dias cada. Quem dispara são `StateCompanyMarket.deviation` e `Newsroom._market` lendo o IBOV, cujo `level` passa por `stocks_parts`/`quarter_mean`. Caminho: calcular só até o dia corrente (ou sob demanda, dia a dia), para que o custo de um refresh acompanhe os dias desde a mudança. Antes, conferir quem lê a série além de hoje.
-2. **Página da gestora recarrega todos os negócios da cota.** Com a página aberta, `FundsFeed.flush` → `FundDetailsBuilder.build` (`backend/features/funds/fund_details.py:138`) custa 0,63 s por publicação, e 24 s dos 62 s do segundo perfil (39%). `quota_trades` (`backend/core/repository/fund.py:752`) traz as compras e vendas da cota de todas as carteiras, cerca de 9 mil linhas por chamada, para o builder ficar só com as do gestor (`fund_details.py:205`). E o builder roda uma vez por assinante. Caminho: filtrar pela carteira do gestor na consulta e montar a parte comum uma vez por publicação.
-3. **Idas ao banco.** psycopg e SQLAlchemy somam cerca de 17 s no primeiro perfil, com cerca de 145 consultas por dia. Vale contar por etapa depois de 1 e 2.
-4. **Carteira do jogador dentro da trava.** `Simulation.get_portfolio` leva 37 ms por chamada (266 chamadas, 9,8 s). Não é o dia, mas segura a trava que o dia espera.
-
-Os perfis gravam a espera entre os dias (70 s de `lock.acquire` no segundo); a soma acima já a desconta.
-
 ---
 
 ## 🔍 Em avaliação
@@ -666,6 +652,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F332** | Feature | Imóveis do Locador | N39 | D23 | M29 · 4.3 |
 | **F333** | Feature | Administrador, a profissão que troca de setor | N39 | D23 | M29 · 4.3 |
 | **F337** | Feature | Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio | N23 | — | M29 · 4.3 |
+| **F338** | Performance | Dia da partida mais rápido com gestoras e bots | N40 | — | M29 · 4.3 |
 | **F339** | Correção | Partida com gestora incorporada volta a carregar | — | — | M29 · 4.3 |
 | **F340** | Feature | Página Profissão e os blocos das mecânicas | N39 | D23 | M29 · 4.3 |
 | **F341** | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | N15 | — | M29 · 4.3 |
@@ -772,6 +759,18 @@ Decidido:
 - **% e quantidade nos formulários de cota:** anunciar emissão, comprar na preferência ou na sobra e emitir para si ou para um co-gestor ganham os atalhos de percentual e o campo de quantidade inteira da boleta de ações, sobre o teto de cada um (o teto da emissão, o direito de preferência, o caixa).
 
 **Aceite:** testes da compra do Mercado (fração pela atratividade, zero sem atratividade, depois de jogadores e bots) e do bot cotista com ágio; a estimativa bate com a compra numa emissão de teste sem opinião do dia; `pnpm run check` verde.
+
+<a id="f338"></a>
+**F338 — Dia da partida mais rápido com gestoras e bots.** Do playtest de 20/11 e da medição pela CLI. Na partida com gestoras e bots (salva 10 do banco de teste, 200 dias a 100x), um dia leva 0,34 s na metade dos casos, 0,95 s em 95% deles (as viradas de mês) e chega a 1,5 s. A 100x o jogo entrega cerca de 1 dia por segundo, e toda leitura e ação do jogador espera o dia em andamento, porque o loop segura a trava da partida o dia inteiro. Ceder a vez entre um dia e outro foi medido e descartado: só baixa os picos. Medir com o modo debug (`backend/core/metrics.py`, `GET /api/debug/metrics`) onde o dia gasta o tempo, por etapa (gestoras, bots, estratégias, idas ao banco), comparar com uma partida sem gestoras e otimizar o que pesa mais. O alvo sai da medição; a régua é a 100x passar de 1 dia por segundo nessa partida. O script da medição de espera e de duração do dia está em `.claude/trabalho/medicao-dia/`.
+
+Primeira leitura, pelos perfis do motor de 28/11 (`profiles/motor-20261128-010608-2455.prof`, 133 dias, e `motor-20261128-023332-4921.prof`, 57 dias com a página da gestora aberta), em ordem de peso:
+
+1. **Séries da partida refeitas até o fim dos dados.** `EconomyLayer.adjust` (`backend/features/economy/layer.py:391`) leva 28 s dos 63,6 s do primeiro perfil (44%). Cada `refresh_from` (reunião do Copom, fechamento mensal das ligações em `linked_economy.py:209`, medida do governo em `government_book.py:1417` e `:3985`) descarta o cache, e a leitura seguinte recalcula todo dia de `history.dates` desde o primeiro efeito, inclusive os anos que a partida ainda não alcançou: 48 refeituras em 133 dias, cerca de 4.600 dias cada. Quem dispara são `StateCompanyMarket.deviation` e `Newsroom._market` lendo o IBOV, cujo `level` passa por `stocks_parts`/`quarter_mean`. Caminho: calcular só até o dia corrente (ou sob demanda, dia a dia), para que o custo de um refresh acompanhe os dias desde a mudança. Antes, conferir quem lê a série além de hoje.
+2. **Página da gestora recarrega todos os negócios da cota.** Com a página aberta, `FundsFeed.flush` → `FundDetailsBuilder.build` (`backend/features/funds/fund_details.py:138`) custa 0,63 s por publicação, e 24 s dos 62 s do segundo perfil (39%). `quota_trades` (`backend/core/repository/fund.py:752`) traz as compras e vendas da cota de todas as carteiras, cerca de 9 mil linhas por chamada, para o builder ficar só com as do gestor (`fund_details.py:205`). E o builder roda uma vez por assinante. Caminho: filtrar pela carteira do gestor na consulta e montar a parte comum uma vez por publicação.
+3. **Idas ao banco.** psycopg e SQLAlchemy somam cerca de 17 s no primeiro perfil, com cerca de 145 consultas por dia. Vale contar por etapa depois de 1 e 2.
+4. **Carteira do jogador dentro da trava.** `Simulation.get_portfolio` leva 37 ms por chamada (266 chamadas, 9,8 s). Não é o dia, mas segura a trava que o dia espera.
+
+Os perfis gravam a espera entre os dias (70 s de `lock.acquire` no segundo); a soma acima já a desconta.
 
 <a id="f339"></a>
 **F339 — Partida com gestora incorporada volta a carregar.** Achado na cópia das salvas do usuário: a partida de id 14 quebra no primeiro dia depois de recarregada, com `KeyError: 'BBMM11'` em `income_tax.category` (`assess`, chamado por `SimulationEngine._assess`). A gestora Banco Master (fundo 6, cota BBMM11) foi incorporada numa fusão em 14/12/2028 (`merged_into_fund_id` 5, 0 cotas). Ao carregar, a cota incorporada fica fora de `engine.stocks`, mas as compras e vendas dela continuam nos eventos de renda variável dos portfólios, e o IR monta `asset_classes` só a partir de `engine.stocks`. A cota incorporada segue conhecida pela classe dela (`stock.asset_class` = FUND) em todo lugar que lê o histórico: IR, extrato, carteira e relatórios. Achar onde o carregamento a deixa de fora e conferir os outros leitores do histórico. Teste: fundir duas gestoras, salvar, recarregar e rodar um dia com o IR apurado.
