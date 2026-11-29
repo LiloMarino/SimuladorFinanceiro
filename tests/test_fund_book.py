@@ -310,8 +310,10 @@ class MemoryFunds:
         ]
         return closes[-1] if closes else None
 
-    def quota_trades(self, simulation_id: int, stock_id: int) -> list[EquityEventDTO]:
-        return self.trades
+    def quota_trades(
+        self, simulation_id: int, stock_id: int, portfolio_id: int, limit: int
+    ) -> list[EquityEventDTO]:
+        return [t for t in self.trades if t.portfolio_id == portfolio_id][-limit:]
 
     def portfolio_equity_events(
         self, simulation_id: int, portfolio_id: int

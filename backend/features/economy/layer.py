@@ -10,6 +10,7 @@ no dia em que a decisão passa a valer. As séries guardadas seguem como estavam
 """
 
 import math
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -194,6 +195,9 @@ class EconomyLayer:
         self._autonomous: dict[date, float] = {}
         self._levels: dict[date, float] = {}
         self._values: dict[IndicatorSeries, dict[date, Decimal]] = {}
+        # O dia que a partida alcançou: a série ajustada vale até ele, e os dias seguintes
+        # chegam como guardados até a partida passar por eles. Sem horizonte, vale a série inteira
+        self._horizon: date | None = None
         self._betas: dict[str, float] | None = None
         self._classification: dict[str, StockSegmentDTO] | None = None
         self._origins: dict[str, AssetOrigin] | None = None
@@ -218,10 +222,15 @@ class EconomyLayer:
         self._values = {}
         repository.economic.refresh_adjusted(self._simulation_id)
 
+    def advance_to(self, day: date) -> None:
+        """A partida chegou a `day`: as séries lidas de novo ganham o efeito até ele."""
+        self._horizon = day
+        repository.economic.refresh_adjusted(self._simulation_id)
+
     def refresh_from(self, day: date) -> None:
         """
-        As ligações mudaram a partir de `day`: as séries lidas de novo refazem só os dias
-        dali em diante. Cada dia depende só dele e dos anteriores, então os de antes valem.
+        As ligações mudaram a partir de `day`: as séries lidas de novo refazem os dias
+        dali até o horizonte. Cada dia depende só dele e dos anteriores, então os de antes valem.
         """
         self._selic_points = {
             d: v for d, v in self._selic_points.copy().items() if d < day
@@ -395,12 +404,18 @@ class EconomyLayer:
         if first is None or series.is_macro or series.is_expectation:
             return history
         known = self._values.get(series, {})
+        horizon = self._horizon
+        low = bisect_left(history.dates, first)
+        high = (
+            len(history.dates)
+            if horizon is None
+            else bisect_right(history.dates, horizon)
+        )
         computed = {
             day: known[day]
             if day in known
             else self._adjusted(series, history.values[day], day)
-            for day in history.dates
-            if day >= first
+            for day in history.dates[low:high]
         }
         self._values = {**self._values, series: computed}
         return IndicatorHistory(

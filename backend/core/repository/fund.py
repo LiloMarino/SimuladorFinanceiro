@@ -751,22 +751,29 @@ class FundRepository:
 
     @transactional
     def quota_trades(
-        self, session: Session, simulation_id: int, stock_id: int
+        self,
+        session: Session,
+        simulation_id: int,
+        stock_id: int,
+        portfolio_id: int,
+        limit: int,
     ) -> list[EquityEventDTO]:
-        """As compras e vendas da cota em todas as carteiras da partida, na ordem em que aconteceram."""
+        """As `limit` últimas compras e vendas da cota pela carteira, na ordem em que aconteceram."""
         rows = session.execute(
             select(EventEquity, Stock.ticker)
             .join(Stock, Stock.id == EventEquity.stock_id)
             .where(
                 EventEquity.simulation_id == simulation_id,
+                EventEquity.portfolio_id == portfolio_id,
                 EventEquity.stock_id == stock_id,
                 EventEquity.event_type.in_(
                     [EquityEventType.BUY.value, EquityEventType.SELL.value]
                 ),
             )
-            .order_by(EventEquity.event_date, EventEquity.id)
+            .order_by(EventEquity.event_date.desc(), EventEquity.id.desc())
+            .limit(limit)
         ).all()
-        return [_equity_event(event, ticker) for event, ticker in rows]
+        return [_equity_event(event, ticker) for event, ticker in reversed(rows)]
 
     @transactional
     def portfolio_equity_events(

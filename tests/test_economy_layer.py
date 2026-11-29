@@ -522,6 +522,48 @@ def test_a_new_link_redoes_only_the_days_from_it_and_matches_a_fresh_reading(
         assert again.values[later] != old.values[later]
 
 
+# O horizonte: a série ajustada vale até o dia que a partida alcançou
+
+
+def test_the_days_after_the_horizon_come_as_stored(economy):
+    today = date(2021, 9, 15)
+    economy.advance_to(today)
+    history = history_of(IndicatorSeries.IBOV)
+    adjusted = economy.adjust(IndicatorSeries.IBOV, history)
+    tomorrow = date(2021, 9, 16)
+
+    assert adjusted.values[today] != history.values[today]
+    assert adjusted.values[tomorrow] == history.values[tomorrow]
+
+
+def test_moving_the_horizon_through_new_links_matches_a_reading_without_horizon(
+    indicators,
+):
+    spending = fx.SpendingEconomy()
+    spending.update([measure(AUX, "0.02", "0.015")])
+    links = GrowingLinks()
+    stepped = EconomyLayer(1, START, spending, links)
+    links.added.append((LINKED_FROM, premium_link("0.01")))
+    stepped.advance_to(date(2021, 5, 20))
+    stepped.refresh_from(LINKED_FROM)
+    for series in (IndicatorSeries.IPCA, IndicatorSeries.SELIC, IndicatorSeries.IBOV):
+        stepped.adjust(series, history_of(series))
+
+    june = date(2021, 6, 1)
+    links.added.append((june, premium_link("0.03")))
+    today = date(2021, 8, 10)
+    stepped.advance_to(today)
+    stepped.refresh_from(june)
+    fresh = EconomyLayer(1, START, spending, links)
+
+    for series in (IndicatorSeries.IPCA, IndicatorSeries.SELIC, IndicatorSeries.IBOV):
+        history = history_of(series)
+        until_today = [d for d in history.dates if d <= today]
+        again = stepped.adjust(series, history).values
+        expected = fresh.adjust(series, history).values
+        assert [again[d] for d in until_today] == [expected[d] for d in until_today]
+
+
 # A surpresa do Copom: o esperado se dilui no trimestre e a decisão fora dele entra no dia
 
 # Os pontos de IPCA da pressão são constantes; a regra do Banco Central soma 1,5 por ponto

@@ -794,6 +794,7 @@ class Simulation:
         self._engine.fixed_income_market.use_house_cdb(self._house_cdb_caps)
         if self._government is not None:
             self._government.use_fund_lookup(self._fund_quotas_of)
+        self._advance_economy(self._current_date)
         if self._funds is not None:
             # Toda captação de gestora paga a comissão aos Banqueiros de ofertas da partida
             self._engine.use_offer_bankers(self._bankers_of_offers)
@@ -3122,7 +3123,9 @@ class Simulation:
         if self._current_date > self.settings.end_date:
             logger.info("Fim da simulação")
             raise StopIteration()
-        # O mês que fechou ontem já vale nas séries e nos preços de hoje
+        # O efeito do governo nas séries chega até hoje antes de o mês que fechou ontem
+        # refazer os dias dele, e os dois valem nas séries e nos preços de hoje
+        self._advance_economy(self._current_date)
         self._close_months(self._current_date)
 
         # O impacto é lido dos eventos no banco: o flush leva antes as ordens que
@@ -3354,6 +3357,11 @@ class Simulation:
         if self._government is None:
             return 0.0
         return self._government.linked().layer.inflation_points(day)
+
+    def _advance_economy(self, day: date) -> None:
+        """As séries da partida passam a levar o efeito do governo até `day`."""
+        if self._government is not None:
+            self._government.linked().layer.advance_to(day)
 
     def _close_months(self, day: date) -> None:
         """Fecha os meses da economia até `day`; com o governo, na ordem da economia interligada."""

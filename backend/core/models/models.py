@@ -942,6 +942,8 @@ class StrategyLog(Base):
         ),
         PrimaryKeyConstraint("id", name="strategy_log_pkey"),
         Index("strategy_log_user_idx", "simulation_id", "user_id", "event_date"),
+        # A ordem que sai do book acha a linha dela pelo id da ordem
+        Index("strategy_log_order_idx", "simulation_id", "order_id"),
     )
 
     id: Mapped[int] = mapped_column(

@@ -12,8 +12,32 @@ from backend.core.repository.user import user_dto
 
 
 class SimulationPlayerRepository:
-    @transactional
+    def __init__(self) -> None:
+        # As cores por partida, lidas a cada ordem convertida para a tela; o `save` é quem
+        # grava a cor e descarta a partida depois de gravar, e cada troca substitui o dict inteiro
+        self._colors: dict[int, dict[int, str]] = {}
+
     def save(
+        self,
+        simulation_id: int,
+        colors: dict[int, str],
+        teams: dict[int, int] | None = None,
+        professions: dict[int, Profession] | None = None,
+        parties: dict[int, str] | None = None,
+    ) -> None:
+        """
+        Grava a cor de cada jogador na partida; quem já tem linha troca de cor.
+        `teams` (user_id -> equipe) só vem em partida em equipes e grava junto com a cor;
+        `professions` (user_id -> profissão) só vem no viver de renda com profissões;
+        `parties` (user_id -> sigla) é o partido de quem joga de Comissionado.
+        """
+        self._save(simulation_id, colors, teams, professions, parties)
+        self._colors = {
+            key: value for key, value in self._colors.items() if key != simulation_id
+        }
+
+    @transactional
+    def _save(
         self,
         session: Session,
         simulation_id: int,
@@ -21,13 +45,7 @@ class SimulationPlayerRepository:
         teams: dict[int, int] | None = None,
         professions: dict[int, Profession] | None = None,
         parties: dict[int, str] | None = None,
-    ):
-        """
-        Grava a cor de cada jogador na partida; quem já tem linha troca de cor.
-        `teams` (user_id -> equipe) só vem em partida em equipes e grava junto com a cor;
-        `professions` (user_id -> profissão) só vem no viver de renda com profissões;
-        `parties` (user_id -> sigla) é o partido de quem joga de Comissionado.
-        """
+    ) -> None:
         if not colors:
             return
         teams = teams or {}
@@ -60,9 +78,16 @@ class SimulationPlayerRepository:
             )
         )
 
-    @transactional
-    def colors(self, session: Session, simulation_id: int) -> dict[int, str]:
+    def colors(self, simulation_id: int) -> dict[int, str]:
         """Cor de cada participante da partida, por `user_id`."""
+        colors = self._colors.get(simulation_id)
+        if colors is None:
+            colors = self._load_colors(simulation_id)
+            self._colors = {**self._colors, simulation_id: colors}
+        return dict(colors)
+
+    @transactional
+    def _load_colors(self, session: Session, simulation_id: int) -> dict[int, str]:
         rows = session.execute(
             select(SimulationPlayers.user_id, SimulationPlayers.color).where(
                 SimulationPlayers.simulation_id == simulation_id

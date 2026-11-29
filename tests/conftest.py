@@ -459,6 +459,12 @@ def isolated_economy_adjustments(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(repository.economic, "_adjustments", {})
 
 
+@pytest.fixture(autouse=True)
+def isolated_player_colors(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cada teste começa sem cores de partida em memória: o banco de teste reaproveita os ids."""
+    monkeypatch.setattr(repository.simulation_player, "_colors", {})
+
+
 @pytest.fixture
 def team_room(monkeypatch: pytest.MonkeyPatch) -> Join:
     """Sala vazia, em equipes e sem partida; `join("Ana")` conecta um jogador."""

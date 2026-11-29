@@ -165,7 +165,6 @@ class FundDetailsBuilder:
         fund_equity = repository.fund.portfolio_equity_events(
             self._simulation_id, terms.portfolio_id
         )
-        trades = repository.fund.quota_trades(self._simulation_id, terms.stock_id)
 
         series = self._series(fund, today)
         return_12m, return_since, cdi_12m = self._returns(
@@ -175,8 +174,16 @@ class FundDetailsBuilder:
         manager = next(
             (user for user in users if user.id == terms.manager_user_id), None
         )
-        manager_portfolio = (
-            UserManager.get_portfolio_id(manager.client_id) if manager else None
+        # O corte do movements fica com os mais novos: os últimos negócios do gestor bastam
+        manager_trades = (
+            repository.fund.quota_trades(
+                self._simulation_id,
+                terms.stock_id,
+                UserManager.get_portfolio_id(manager.client_id),
+                fund_ledger.MOVEMENTS_LIMIT,
+            )
+            if manager
+            else []
         )
         my_quotas, my_value, my_return = self._mine(fund, viewer)
 
@@ -202,9 +209,7 @@ class FundDetailsBuilder:
             movements=fund_ledger.movements(
                 cash_events=cash_events,
                 contributed_stocks=fund_equity,
-                manager_trades=[
-                    trade for trade in trades if trade.portfolio_id == manager_portfolio
-                ],
+                manager_trades=manager_trades,
                 offer=offer.facts,
                 issuances=repository.fund.issuances(terms.id),
                 buybacks=repository.fund.buybacks(terms.id),

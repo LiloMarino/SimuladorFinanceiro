@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
@@ -10,8 +10,14 @@ import pytest
 
 from backend.core import repository
 from backend.core.dto.candle import CandleDTO
+from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fund import FundAssemblyDTO, FundAssemblyVoteDTO, FundDayDTO
-from backend.core.enum import AssetClass, FundAssemblyAgenda, FundAssemblyStatus
+from backend.core.enum import (
+    AssetClass,
+    EquityEventType,
+    FundAssemblyAgenda,
+    FundAssemblyStatus,
+)
 from tests.fakes import client, simulation_settings
 
 DAY = date(2020, 1, 6)
@@ -157,6 +163,36 @@ def test_quota_stays_out_of_the_imported_stock_lists(match: Match):
     assert TICKER not in {
         c.ticker for c in repository.stock.get_stocks_by_date(DAY, match.simulation_id)
     }
+
+
+def _quota_trade(match: Match, portfolio_id: int, when: date) -> EquityEventDTO:
+    return EquityEventDTO(
+        simulation_id=match.simulation_id,
+        portfolio_id=portfolio_id,
+        event_date=when,
+        ticker=TICKER,
+        event_type=EquityEventType.BUY,
+        quantity=Decimal(10),
+        price=Decimal(100),
+    )
+
+
+def test_quota_trades_bring_the_last_ones_of_the_portfolio_oldest_first(match: Match):
+    mine = repository.portfolio.create(match.simulation_id, [match.user_id])[
+        match.user_id
+    ]
+    days = [DAY + timedelta(days=offset) for offset in range(4)]
+    repository.event.insert_many(
+        [
+            *(_quota_trade(match, mine, when) for when in days),
+            _quota_trade(match, match.fund.portfolio_id, days[-1]),
+        ]
+    )
+
+    trades = repository.fund.quota_trades(match.simulation_id, match.stock_id, mine, 3)
+
+    assert [trade.event_date for trade in trades] == days[1:]
+    assert {trade.portfolio_id for trade in trades} == {mine}
 
 
 def _assembly(match: Match, status: FundAssemblyStatus) -> FundAssemblyDTO:
