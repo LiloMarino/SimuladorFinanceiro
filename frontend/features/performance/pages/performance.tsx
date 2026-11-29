@@ -5,6 +5,7 @@ import { useDebugStatus } from "@/shared/hooks/queries/useDebugMode";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { Kbd } from "@/shared/components/ui/kbd";
 import type ApiError from "@/shared/lib/models/ApiError";
 import { ErrorState } from "@/shared/components/error-state";
 import { displayDuration } from "@/shared/lib/utils/display";
@@ -116,6 +117,9 @@ export default function PerformancePage() {
           <RouteProfilesCard />
           <EngineProfileCard />
           <PySpyCard pid={data.pid} />
+          <p className="text-[13px] text-muted-foreground">
+            Console de comandos: tecla <Kbd className="ml-0">'</Kbd> (à esquerda do 1), só para o host.
+          </p>
         </>
       )}
     </div>

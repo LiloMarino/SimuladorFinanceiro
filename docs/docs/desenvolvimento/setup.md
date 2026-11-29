@@ -208,7 +208,7 @@ O servidor informa o modo em `GET /api/settings` (campo `debug`, somente leitura
 
 ### Console do modo debug
 
-Com o modo debug ligado, o host ganha um console de comandos para montar situações de teste sem esperar o jogo chegar nelas. Abra e feche com `´` (ou `` ` `` ou `~`, a tecla à esquerda do `1` e a do acento agudo, conforme o teclado). `Tab` completa o comando e os argumentos (jogadores da sala, ativos, títulos em oferta, imprevistos, siglas de partido), as setas para cima e para baixo voltam nos comandos já enviados, e `Esc` fecha.
+Com o modo debug ligado, o host ganha um console de comandos para montar situações de teste sem esperar o jogo chegar nelas. Abra e feche com `´` (ou `` ` `` ou `~`, a tecla à esquerda do `1` e a do acento agudo, conforme o teclado). Enquanto você digita, uma lista acima do campo mostra as sugestões para a palavra em curso (comandos e, depois, os argumentos: jogadores da sala, ativos, títulos em oferta, imprevistos, siglas de partido), e a sugestão em destaque aparece em cinza dentro do campo. As setas para cima e para baixo escolhem a linha, `Tab` (ou a seta para a direita, com o cursor no fim) aceita, e logo acima do campo uma linha em cinza mostra a assinatura do comando, com o argumento da vez em destaque. Sem a lista, as setas voltam nos comandos já enviados. `Esc` fecha a lista e, apertado de novo, o console.
 
 Os comandos valem para a partida em andamento (sem partida, o console recusa), levam o jogador pelo apelido e rodam sob o lock da partida:
 

@@ -51,19 +51,27 @@ describe("completionOf", () => {
   });
 });
 
+describe("completionOf nas linhas de comando", () => {
+  it("leva a assinatura só nas sugestões de comando", () => {
+    const [addCash, giveStock] = completionOf("", commands).options;
+    expect(addCash?.signature).toBe("<jogador> <valor>");
+    expect(giveStock?.signature).toBeNull();
+    expect(completionOf("add_cash a", commands).options[0]?.signature).toBeNull();
+  });
+});
+
 describe("applyCompletion", () => {
-  it("completa a única opção com um espaço no fim", () => {
-    expect(applyCompletion("add_c", completionOf("add_c", commands))).toBe("add_cash ");
-    expect(applyCompletion("add_cash an", completionOf("add_cash an", commands))).toBe("add_cash ana ");
+  it("troca a palavra em curso pela sugestão em destaque, com um espaço no fim", () => {
+    expect(applyCompletion("add_c", completionOf("add_c", commands), 0)).toBe("add_cash ");
+    expect(applyCompletion("add_cash an", completionOf("add_cash an", commands), 0)).toBe("add_cash ana ");
   });
 
-  it("avança até o prefixo comum quando há várias opções", () => {
-    expect(applyCompletion("g", completionOf("g", commands))).toBe("give_");
-    expect(applyCompletion("add_cash m", completionOf("add_cash m", commands))).toBe("add_cash m");
-    expect(applyCompletion("add_cash mari", completionOf("add_cash mari", commands))).toBe("add_cash marina ");
+  it("aceita a sugestão escolhida, não a primeira", () => {
+    expect(applyCompletion("g", completionOf("g", commands), 1)).toBe("give_title ");
+    expect(applyCompletion("add_cash ", completionOf("add_cash ", commands), 2)).toBe("add_cash ana ");
   });
 
-  it("deixa a linha como está sem opção", () => {
-    expect(applyCompletion("xyz", completionOf("xyz", commands))).toBe("xyz");
+  it("deixa a linha como está sem sugestão", () => {
+    expect(applyCompletion("xyz", completionOf("xyz", commands), 0)).toBe("xyz");
   });
 });
