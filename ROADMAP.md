@@ -80,14 +80,13 @@
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M24 · 4.4 | — | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
-| [**F334**](#f334) | Feature | Calibração das profissões pelos três alarmes | M29 · 4.3 | — | Médio | Bom | ⏳ |
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -134,6 +133,7 @@
 | [**F331**](#f331) | Feature | Escada acadêmica do Recém-formado | M29 · 4.3 | — | — | — | ✅ |
 | [**F332**](#f332) | Feature | Imóveis do Locador | M29 · 4.3 | — | — | — | ✅ |
 | [**F333**](#f333) | Feature | Administrador, a profissão que troca de setor | M29 · 4.3 | — | — | — | ✅ |
+| [**F334**](#f334) | Feature | Calibração das profissões pelo poupador da sala | M29 · 4.3 | — | — | — | ✅ |
 | [**F337**](#f337) | Feature | Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio | M29 · 4.3 | — | — | — | ✅ |
 | [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | M29 · 4.3 | — | — | — | ✅ |
 | [**F339**](#f339) | Correção | Partida com gestora incorporada volta a carregar | M29 · 4.3 | — | — | — | ✅ |
@@ -157,7 +157,7 @@
 >
 > **Serve:** N39, N23, N4, N40, N15, N34
 >
-> **Progresso:** 29/30 concluídos
+> **Progresso:** 30/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -188,7 +188,7 @@
 | 25 | [**F342**](#f342) | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | — | ✅ Concluído |
 | 26 | [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | — | ✅ Concluído |
 | 27 | [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | — | ✅ Concluído |
-| 28 | [**F334**](#f334) | Feature | Calibração das profissões pelos três alarmes | [F322](#f322), [F323](#f323), [F324](#f324), [F325](#f325), [F326](#f326), [F327](#f327), [F328](#f328), [F329](#f329), [F330](#f330), [F331](#f331), [F332](#f332), [F333](#f333) | ⏳ Pendente |
+| 28 | [**F334**](#f334) | Feature | Calibração das profissões pelo poupador da sala | — | ✅ Concluído |
 | 29 | [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | — | ✅ Concluído |
 | 30 | [**F339**](#f339) | Correção | Partida com gestora incorporada volta a carregar | — | ✅ Concluído |
 
@@ -287,7 +287,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F334**](#f334) | Feature | Calibração das profissões pelos três alarmes | M29 · 4.3 · 28º | 0 | Médio | Bom | ⏳ |
 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 · 1º | 0 | Médio | Bom | ⏳ |
 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 · 2º | 0 | — | — | 🔍 |
 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com várias classes | M24 · 4.4 · 3º | 0 | Médio | Bom | ⏳ |
@@ -347,7 +346,6 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 4.7 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 4.7 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F334** | Feature | Calibração das profissões pelos três alarmes | N39 | D23 | M29 · 4.3 | [F322](#f322), [F323](#f323), [F324](#f324), [F325](#f325), [F326](#f326), [F327](#f327), [F328](#f328), [F329](#f329), [F330](#f330), [F331](#f331), [F332](#f332), [F333](#f333) | Médio | Médio | Alto | Bom |
 | **F335** | Feature | Venda a descoberto e aluguel de ações | N43 | — | M24 · 4.4 | — | Alto | Alto | Alto | Médio |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
@@ -547,9 +545,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
-<a id="f334"></a>
-**F334 — Calibração das profissões pelos três alarmes.** Serve N39; segue a D23. Com o `calibrate.py` importando as políticas razoáveis, roda as salas com e sem correção pelo IPCA em 5, 10, 20 e 26 anos contra o poupador da sala e confere os três alarmes da D23: mecânica que não vale a pena, profissão primeira em todos os horizontes, profissão última em todos. Ajusta os números das regras até nenhum alarme soar, Comissionado e Banqueiro de ofertas incluídos; a taxa da herança do Herdeiro só muda se soar alarme para ele. A docs das profissões e os cards de `professions.ts` passam a descrever a mecânica e o formato da curva de cada uma (começo forte, constante, fim de jogo), com a dica explicando cada número. A tabela final fica registrada no card ao concluir.
-
 <a id="f335"></a>
 **F335 — Venda a descoberto e aluguel de ações.** Serve N43. Qualquer jogador pode vender uma ação que não tem: a venda abre uma posição negativa, que paga o aluguel da ação (taxa ao ano cobrada por dia) e trava uma garantia em caixa ou títulos (ex.: 150% do valor vendido). Se a perda come a garantia além de um limite, vem a chamada de margem: o jogador repõe em 1 dia ou a posição é zerada a mercado. O outro lado, o comum no varejo: o jogador marca na carteira que empresta as próprias ações e recebe a taxa do aluguel. Motor: posição negativa no `broker`/`matching_engine`, aluguel e garantia num livro novo, eventos no histórico e aviso da chamada. Na boleta, vender sem ter a ação abre a confirmação de venda a descoberto com o custo e o risco (perda sem teto). Jogo base, sem expansão; nenhuma estratégia dos bots usa por enquanto.
 
@@ -689,6 +684,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F331** | Feature | Escada acadêmica do Recém-formado | N39 | D23 | M29 · 4.3 |
 | **F332** | Feature | Imóveis do Locador | N39 | D23 | M29 · 4.3 |
 | **F333** | Feature | Administrador, a profissão que troca de setor | N39 | D23 | M29 · 4.3 |
+| **F334** | Feature | Calibração das profissões pelo poupador da sala | N39 | D23 | M29 · 4.3 |
 | **F337** | Feature | Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio | N23 | — | M29 · 4.3 |
 | **F338** | Performance | Dia da partida mais rápido com gestoras e bots | N40 | — | M29 · 4.3 |
 | **F339** | Correção | Partida com gestora incorporada volta a carregar | — | — | M29 · 4.3 |
@@ -785,6 +781,35 @@ Comandos: `add_cash` e `set_cash` (o caixa nunca fica negativo; a diferença ent
 
 <a id="f333"></a>
 **F333 — Administrador, a profissão que troca de setor.** Serve N39; segue a D23. Profissão nova (enum, regra, card e textos em `professions.ts`, elegível para bots). Setores: CLT, Empreendedor, Exportador, Bancário, Autônomo e Corretor; ele leva só a renda do setor (múltiplo, indicador e demissão), não a mecânica. **Experiência por setor:** entra júnior (0,85x a renda do setor) e chega a sênior (1,0x) em 12 meses no setor; sair não apaga a experiência, e voltar retoma o nível. Trocar toda hora o deixa júnior em tudo; trocar de vez em quando o deixa sênior nos setores onde mais ficou. A troca leva 1 mês, com a renda do mês pela metade, pela troca de profissão da base. **Servidor por concurso:** edital aberto algumas vezes por ano (mais com o gasto do governo alto), inscrição com meses de estudo e renda menor, e chance de aprovação; aprovado, vira Servidor com estabilidade e a perde se sair. A página Profissão mostra a experiência em cada setor e a renda que cada um daria hoje. Política razoável: troca para o setor de maior renda esperada quando a diferença passa de 20% e o setor atual já está sênior.
+
+<a id="f334"></a>
+**F334 — Calibração das profissões pelo poupador da sala.** Serve N39; segue a D23. O `scripts/calibrate_professions.py` (`pnpm calibrate:professions`) roda a simulação básica de orçamento das 15 profissões, com as políticas razoáveis dos bots, nas salas com e sem correção pelo IPCA, em 5, 10, 20 e 26 anos, contra o poupador da sala, e grava texto, JSON e um HTML local com as curvas. São cinco alarmes: mecânica que não vale a pena (mediana com a mecânica menor ou igual à sem), profissão primeira em todos os horizontes, última em todos, abaixo do piso de 0,8 do poupador e acima do teto de 3 vezes o poupador em algum horizonte. O Comissionado entra em todos pela média das duas fases (começa no governo e começa fora). Os cards de `professions.ts` e a docs descrevem a mecânica de cada profissão, com uma dica ⓘ por número citado; o formato da curva fica só aqui e na saída do calibrador. A recusa do banco ao consignado do bot (falta de margem) deixou de escapar do pregão.
+
+Números ajustados: Corretor e Banqueiro de ofertas com fixo de 0,7× para 1,05×; Comissionado fora do governo de 0,5× para 0,6×; Servidor com 1% de reajuste real ao ano de base (a alavanca do governo soma por cima) e consignado do bot só a partir de 30% de queda do Ibovespa (era 20%); Herdeiro com taxa real da herança de 5% para 4,8%; Empreendedor com `RATE_DOWN_REFERENCE` de 0,014 para 0,012; Exportador-bot pendendo o mix para 85/15 quando só o dólar sobe (era 70/30); Locador com 20% da renda em aluguel dos 3 imóveis iniciais e 80% em salário corrigido pelo IPCA (antes a renda inteira vinha dos imóveis, que valiam cerca de R$ 1,76 milhão com salário de R$ 8.000; agora cerca de R$ 352 mil). Recém-formado sem mudança.
+
+Alarme aceito: teto do Locador na sala sem correção aos 5 anos (3,11 vezes o poupador), por decisão do usuário.
+
+Tabela final, mediana com a mecânica contra o poupador (5 / 10 / 20 / 26 anos) e o formato pela sala com IPCA:
+
+| Profissão | Com IPCA | Sem correção | Formato |
+|---|---|---|---|
+| CLT | 1,56 / 1,47 / 1,46 / 1,47 | 1,58 / 1,53 / 1,57 / 1,57 | constante |
+| Servidor | 0,88 / 0,86 / 0,82 / 0,81 | 0,90 / 0,90 / 0,90 / 0,88 | constante |
+| Empreendedor | 1,33 / 1,16 / 1,12 / 1,10 | 1,39 / 1,31 / 1,59 / 1,59 | começo forte |
+| Aposentado | 1,48 / 1,21 / 0,99 / 0,91 | 1,60 / 1,41 / 1,40 / 1,39 | começo forte |
+| Auxílio | 1,23 / 1,40 / 1,40 / 1,41 | 1,31 / 1,39 / 1,46 / 1,42 | fim de jogo |
+| Locador | 2,67 / 1,74 / 1,23 / — | 3,11 / 2,30 / 2,10 / — | começo forte |
+| Exportador | 1,28 / 1,20 / 1,02 / 0,99 | 1,35 / 1,39 / 1,35 / 1,41 | começo forte |
+| Bancário | 1,06 / 0,98 / 1,07 / 1,10 | 1,12 / 1,14 / 1,60 / 1,72 | constante |
+| Autônomo | 2,00 / 1,84 / 1,03 / 1,09 | — | começo forte |
+| Corretor | 1,07 / 0,99 / 0,85 / 0,81 | 1,14 / 1,14 / 1,14 / 1,14 | começo forte |
+| Herdeiro | 0,95 / 0,82 / 1,15 / 1,22 | 0,91 / 0,93 / 1,59 / 1,89 | fim de jogo |
+| Recém-formado | 1,24 / 1,48 / 2,24 / 2,66 | 1,24 / 1,46 / 1,91 / 1,90 | fim de jogo |
+| Administrador | 1,37 / 1,47 / 1,37 / 1,35 | 0,90 / 1,24 / 1,38 / 1,44 | constante |
+| Comissionado (média) | 1,06 / 0,98 / 0,84 / 0,80 | 1,12 / 1,13 / 1,13 / 1,13 | começo forte |
+| Banqueiro de ofertas | 1,08 / 0,99 / 0,85 / 0,81 | 1,16 / 1,16 / 1,16 / 1,15 | começo forte |
+
+O n de cenários cai com o horizonte (26 anos tem 1 a 8), então a coluna de 26 anos é frágil.
 
 <a id="f337"></a>
 **F337 — Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio.** Do playtest de 20/11. A sobra de uma emissão de cotas só tem dois compradores além dos jogadores: os bots da estratégia "Cotas de gestoras" (Cotista, Caçador de Ágio, Dona Cota), que compram só no último pregão da sobra e só se o preço couber no valor que dão à cota (patrimônio por cota mais um prêmio de até ±20% pelo desempenho acima do CDI, em `fund_quotas.py`); e mais ninguém, porque o Mercado (formador de mercado) nunca compra do emissor (`bid_ceiling` em `maker.py`). Numa sala com um bot cotista ou nenhum, a emissão não capta, o que não vendeu não nasce (`_close_issuance` em `fund_book.py`) e a cota fica sem liquidez. O ágio, que o jogador espera que ajude a captar, não entra em conta nenhuma.
