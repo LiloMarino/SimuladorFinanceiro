@@ -7,10 +7,35 @@ quando a campanha abre.
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from typing import NotRequired, TypedDict
 
 from backend.core import repository
 from backend.core.dto.events.government import GovernmentEventDTO
 from backend.core.enum import GovernmentEventType, VoterValue
+
+
+class PartyIdentityPayload(TypedDict):
+    name: str
+    abbr: str
+    color: str
+    flags: list[str]
+
+
+class PreparedPayload(TypedDict):
+    """A preparação de um jogador como vai gravada no evento; só o jogador é obrigatório."""
+
+    user_id: int
+    found: NotRequired[PartyIdentityPayload | None]
+    join_id: NotRequired[int | None]
+    candidate_id: NotRequired[int | None]
+    vice_id: NotRequired[int | None]
+    vice_accepted: NotRequired[bool]
+    vice_declined_id: NotRequired[int | None]
+    contribution: NotRequired[str]
+    federation_partner_id: NotRequired[int | None]
+    federation_name: NotRequired[str | None]
+    federation_candidate_id: NotRequired[int | None]
+    federation_accepted: NotRequired[bool]
 
 
 @dataclass(frozen=True)
@@ -44,7 +69,7 @@ class Prepared:
     federation_candidate_id: int | None = None
     federation_accepted: bool = False
 
-    def to_payload(self) -> dict[str, object]:
+    def to_payload(self) -> PreparedPayload:
         return {
             "user_id": self.user_id,
             "found": None
@@ -68,36 +93,29 @@ class Prepared:
         }
 
     @classmethod
-    def from_payload(cls, data: dict[str, object]) -> "Prepared":
+    def from_payload(cls, data: PreparedPayload) -> "Prepared":
         found = data.get("found")
         return cls(
-            user_id=int(data["user_id"]),  # type: ignore[call-overload]
+            user_id=data["user_id"],
             found=None
             if found is None
             else PartyIdentity(
-                name=str(found["name"]),  # type: ignore[index]
-                abbr=str(found["abbr"]),  # type: ignore[index]
-                color=str(found["color"]),  # type: ignore[index]
-                flags=tuple(VoterValue(str(v)) for v in found["flags"]),  # type: ignore[index]
+                name=found["name"],
+                abbr=found["abbr"],
+                color=found["color"],
+                flags=tuple(VoterValue(v) for v in found["flags"]),
             ),
-            join_id=_opt(data, "join_id"),
-            candidate_id=_opt(data, "candidate_id"),
-            vice_id=_opt(data, "vice_id"),
-            vice_accepted=bool(data.get("vice_accepted", False)),
-            vice_declined_id=_opt(data, "vice_declined_id"),
+            join_id=data.get("join_id"),
+            candidate_id=data.get("candidate_id"),
+            vice_id=data.get("vice_id"),
+            vice_accepted=data.get("vice_accepted", False),
+            vice_declined_id=data.get("vice_declined_id"),
             contribution=Decimal(str(data.get("contribution", "0"))),
-            federation_partner_id=_opt(data, "federation_partner_id"),
-            federation_name=None
-            if data.get("federation_name") is None
-            else str(data["federation_name"]),
-            federation_candidate_id=_opt(data, "federation_candidate_id"),
-            federation_accepted=bool(data.get("federation_accepted", False)),
+            federation_partner_id=data.get("federation_partner_id"),
+            federation_name=data.get("federation_name"),
+            federation_candidate_id=data.get("federation_candidate_id"),
+            federation_accepted=data.get("federation_accepted", False),
         )
-
-
-def _opt(data: dict[str, object], key: str) -> int | None:
-    value = data.get(key)
-    return None if value is None else int(value)  # type: ignore[call-overload]
 
 
 def record(simulation_id: int, day: date, players: list[Prepared]) -> None:

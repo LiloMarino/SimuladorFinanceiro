@@ -539,19 +539,19 @@ class RoomPreparation:
         with cls._lock:
             own = cls._entries.get(me.id)
             owners = [
-                e
+                (e, found)
                 for uid, e in cls._entries.items()
                 if uid in present
-                and e.found is not None
+                and (found := e.found) is not None
                 and e.vice_id == me.id
                 and not e.vice_accepted
             ]
             left = cls._left.get(me.id)
             offers = [
-                e
+                (e, found)
                 for uid, e in cls._entries.items()
                 if uid in present
-                and e.found is not None
+                and (found := e.found) is not None
                 and e.federation_partner_id == me.id
                 and not e.federation_accepted
             ]
@@ -559,10 +559,10 @@ class RoomPreparation:
         invites = [
             ViceInviteDTO(
                 owner=present[e.user_id].nickname,
-                abbr=e.found.abbr,  # type: ignore[union-attr]
+                abbr=found.abbr,
                 candidate=name_of(present, e.candidate_id or e.user_id) or "",
             )
-            for e in owners
+            for e, found in owners
         ]
         invited = None
         if own is not None and own.vice_id is not None and not own.vice_accepted:
@@ -571,12 +571,12 @@ class RoomPreparation:
         federation_invites = [
             FederationInviteDTO(
                 owner=present[e.user_id].nickname,
-                abbr=e.found.abbr,  # type: ignore[union-attr]
+                abbr=found.abbr,
                 name=e.federation_name or "",
                 candidate=name_of(present, e.federation_candidate_id or e.user_id)
                 or "",
             )
-            for e in offers
+            for e, found in offers
         ]
         federation_invited = None
         if (

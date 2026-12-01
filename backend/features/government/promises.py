@@ -8,7 +8,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import NotRequired, TypedDict
 
 from backend.core.enum import MeasureKind, PromiseState, VoterGroup, VoterValue
 from backend.core.utils import required
@@ -240,7 +240,23 @@ def _dropped(
     return None
 
 
-def to_payload(promise: Promise) -> dict[str, object]:
+class PromisePayload(TypedDict):
+    """A promessa como vai gravada no evento."""
+
+    kind: str
+    target: NotRequired[str | None]
+    baseline: NotRequired[str | None]
+    sector: NotRequired[str | None]
+    segment: NotRequired[str | None]
+    announced: str
+
+
+class EffectPayload(TypedDict):
+    loyalty: str
+    rejection: str
+
+
+def to_payload(promise: Promise) -> PromisePayload:
     return {
         "kind": promise.kind.value,
         "target": None if promise.target is None else str(promise.target),
@@ -251,14 +267,14 @@ def to_payload(promise: Promise) -> dict[str, object]:
     }
 
 
-def effects_to_payload(effects_: GroupEffects) -> dict[str, dict[str, str]]:
+def effects_to_payload(effects_: GroupEffects) -> dict[str, EffectPayload]:
     return {
         g.value: {"loyalty": str(e.loyalty), "rejection": str(e.rejection)}
         for g, e in effects_.items()
     }
 
 
-def effects_from_payload(payload: Mapping[str, Mapping[str, Any]]) -> GroupEffects:
+def effects_from_payload(payload: Mapping[str, EffectPayload]) -> GroupEffects:
     return {
         VoterGroup(key): GroupEffect(
             Decimal(str(values["loyalty"])), Decimal(str(values["rejection"]))
@@ -267,7 +283,7 @@ def effects_from_payload(payload: Mapping[str, Mapping[str, Any]]) -> GroupEffec
     }
 
 
-def from_payload(payload: Mapping[str, Any]) -> Promise:
+def from_payload(payload: PromisePayload) -> Promise:
     target = payload.get("target")
     baseline = payload.get("baseline")
     sector = payload.get("sector")
