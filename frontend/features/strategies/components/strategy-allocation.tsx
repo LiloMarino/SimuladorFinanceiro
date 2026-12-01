@@ -1,15 +1,18 @@
 import { InfoHint } from "@/shared/components/info-hint";
 import { Badge } from "@/shared/components/ui/badge";
 import { Progress } from "@/shared/components/ui/progress";
-import { displayMoney, displayPercent, displayPercentagePoints } from "@/shared/lib/utils/display";
+import { displayMoney, displayNumber, displayPercent, displayPercentagePoints } from "@/shared/lib/utils/display";
 import type { StrategyAllocation } from "@/types";
 
 type AllocationBlockProps = {
   allocation: StrategyAllocation;
 };
 
-/** A carteira da estratégia, lado a lado contra a meta, e o que ela faria hoje. */
+/** A carteira da estratégia, item a item contra a meta, o desbalanceamento e o que ela faria hoje. */
 export function AllocationBlock({ allocation }: AllocationBlockProps) {
+  const imbalance = Number(allocation.imbalance_pp);
+  const imbalanceOutside = imbalance > allocation.imbalance_limit_pp;
+
   return (
     <div className="grid gap-3.5">
       <div className="grid gap-4">
@@ -34,21 +37,36 @@ export function AllocationBlock({ allocation }: AllocationBlockProps) {
         })}
       </div>
 
-      <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-        <span>
-          Limite de desvio: {allocation.limit_pp} p.p. Dentro dele, o caixa parado vai para o lado mais abaixo da meta;
-          fora, ela vende ou resgata para voltar.
-        </span>
-        <InfoHint label="O que é p.p.">
-          p.p. é a diferença entre dois percentuais: 66% de ações contra a meta de 60% são 6 p.p. acima. Com limite de 5
-          p.p., esse desvio já faria a estratégia vender.
-        </InfoHint>
-      </p>
+      {/* Limites */}
+      <div className="grid gap-1.5 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-3">
+          <span className="flex items-center gap-1.5">
+            Desbalanceamento da carteira
+            <InfoHint label="O que é desbalanceamento">
+              Junta os desvios de todos os itens, a renda fixa incluída, num número só: a raiz da soma dos quadrados.
+              Desvios de +4, +3, -2 e -5 p.p. dão a raiz de 16+9+4+25, perto de 7,3 p.p. Zero é a carteira exatamente
+              nas metas; passou do limite, a carteira inteira volta a elas, mesmo que nenhum item passe do desvio
+              máximo.
+            </InfoHint>
+          </span>
+          <Badge variant={imbalanceOutside ? "warning" : "secondary"} size="tag" numeric>
+            {displayNumber(imbalance, 1)} de {allocation.imbalance_limit_pp} p.p.
+          </Badge>
+        </div>
+        <p className="flex items-start gap-1.5">
+          <span>
+            Desvio máximo de um item: {allocation.limit_pp} p.p. Dentro dos limites, o caixa parado vai para o item mais
+            abaixo da meta; fora, ela vende ou resgata para voltar.
+          </span>
+          <InfoHint label="O que é p.p.">
+            p.p. é a diferença entre dois percentuais: 66% em um item contra a meta de 60% são 6 p.p. acima. Com desvio
+            máximo de 5 p.p., esse item já faria a estratégia vender.
+          </InfoHint>
+        </p>
+      </div>
 
       {!allocation.has_liquid_offer && (
-        <p className="text-xs text-warning">
-          Não há renda fixa de liquidez diária à venda hoje: só o lado das ações opera.
-        </p>
+        <p className="text-xs text-warning">Não há renda fixa de liquidez diária à venda hoje: só as ações operam.</p>
       )}
 
       <div className="grid gap-1 rounded-lg bg-subtle px-2.5 py-2 text-xs">
@@ -60,7 +78,7 @@ export function AllocationBlock({ allocation }: AllocationBlockProps) {
             ))}
           </ul>
         ) : (
-          <span className="text-muted-foreground">Nada: a carteira está dentro do limite e não há caixa parado.</span>
+          <span className="text-muted-foreground">Nada: a carteira está dentro dos limites e não há caixa parado.</span>
         )}
       </div>
     </div>

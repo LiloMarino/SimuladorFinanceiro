@@ -16,6 +16,7 @@ import { GROUP_LABEL } from "@/shared/lib/strategy-groups";
 import {
   defaultValues,
   draftErrors,
+  draftTickers,
   fromDraft,
   sameValues,
   toDraft,
@@ -79,7 +80,7 @@ export function StrategyDetail({
   const tickersParam = strategy.params.find((param) => param.kind === "tickers");
   const assetParam = strategy.params.find((param) => param.kind === "ticker");
   const tickersEntry = tickersParam ? draft[tickersParam.key] : undefined;
-  const tickers = Array.isArray(tickersEntry) ? tickersEntry : [];
+  const tickers = draftTickers(tickersEntry);
   const assetEntry = assetParam ? draft[assetParam.key] : undefined;
   const watched = assetParam
     ? typeof assetEntry === "string" && assetEntry !== ""

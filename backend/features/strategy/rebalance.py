@@ -22,7 +22,7 @@ from backend.features.strategy.base_strategy import (
     ParamSpec,
     param_fraction,
     param_int,
-    param_ticker,
+    param_targets,
 )
 from backend.features.strategy.buy_and_hold import DEFAULT_ASSET
 from backend.features.strategy.context import StrategyContext
@@ -31,149 +31,188 @@ from backend.features.strategy.liquidity import liquid_offer, redeem_liquid
 
 ZERO = Decimal(0)
 TENTH = Decimal("0.1")
+HUNDRED = Decimal(100)
 # Abaixo disto o dinheiro parado não vale uma ordem
 MIN_MOVE = Decimal(1)
 
+TARGETS_KEY = "targets"
+MAX_DEVIATION_KEY = "max_deviation"
+MAX_IMBALANCE_KEY = "max_imbalance"
+FIXED_INCOME_LABEL = "Renda fixa"
+
 
 @dataclass(frozen=True)
-class _Holdings:
-    """A carteira da estratégia, de cada lado, e a parte de cada lado que ela não mexe."""
+class _Position:
+    """
+    Um item da carteira da estratégia: o valor de hoje, a parte que ela não mexe e a meta
+    como fração da carteira. `ticker` é nulo na renda fixa de liquidez diária.
+    """
 
-    stock_value: Decimal
-    stock_floor: Decimal
-    fixed_value: Decimal
-    fixed_floor: Decimal
+    ticker: str | None
+    value: Decimal
+    floor: Decimal
+    target: Decimal
+
+    @property
+    def label(self) -> str:
+        return self.ticker or FIXED_INCOME_LABEL
+
+
+@dataclass(frozen=True)
+class _Portfolio:
+    """Os alvos de ações, na ordem da lista, e a renda fixa por último."""
+
+    positions: list[_Position]
 
     @property
     def total(self) -> Decimal:
-        return self.stock_value + self.fixed_value
+        return sum((p.value for p in self.positions), ZERO)
 
-    def stock_share(self) -> Decimal:
-        """Fração das ações na carteira; zero sem nada investido."""
-        return self.stock_value / self.total if self.total > 0 else ZERO
+    def share(self, position: _Position) -> Decimal:
+        """Fração do item na carteira; zero sem nada investido."""
+        return position.value / self.total if self.total > 0 else ZERO
+
+    def deviation(self, position: _Position) -> Decimal:
+        return self.share(position) - position.target
+
+    def imbalance_squared(self) -> Decimal:
+        """A soma dos quadrados dos desvios de todos os itens, a renda fixa incluída."""
+        return sum((self.deviation(p) ** 2 for p in self.positions), ZERO)
+
+    @property
+    def fixed(self) -> _Position:
+        return self.positions[-1]
+
+    @property
+    def stocks(self) -> list[_Position]:
+        return self.positions[:-1]
 
 
 class TargetRebalance(BaseStrategy):
     """
-    Mantém a carteira na divisão escolhida entre um ativo de renda variável e a renda
-    fixa de liquidez diária. Todo dia confere o desvio das ações contra a meta: acima do
-    limite, vende ou resgata para voltar à meta; dentro dele, o caixa parado é um aporte
-    que vai primeiro para o lado mais abaixo da meta.
+    Mantém a carteira nas metas escolhidas para cada ativo de renda variável, com a renda
+    fixa de liquidez diária no que sobra até 100%. Todo dia confere o desvio de cada item
+    e o desbalanceamento da carteira toda contra os limites: se um deles estoura, vende e
+    resgata o que passou da meta e compra o que ficou abaixo; dentro deles, o caixa parado
+    é um aporte que vai primeiro para o item mais abaixo da meta.
     """
 
     key = "target_rebalance"
     name = "Rebalanceamento por meta"
     bot_names = ("Equilibrista", "Mestre da Meta", "Balanceado")
-    summary = "Volta à divisão escolhida quando ela sai da meta."
+    summary = "Volta às metas escolhidas quando a carteira sai delas."
     description = (
-        "Mantém uma divisão entre ações e renda fixa de liquidez diária. Quando as "
-        "ações passam do limite de desvio da meta, vende ou resgata para voltar a ela; "
-        "dentro do limite, o caixa parado vai para o lado mais abaixo da meta."
+        "Mantém uma meta para cada ação ou ETF da lista, e a renda fixa de liquidez "
+        "diária fica com o que sobra até 100%. Quando um item passa do desvio máximo, "
+        "ou a carteira toda passa do desbalanceamento máximo, vende o que está acima e "
+        "compra o que está abaixo para voltar às metas; dentro dos limites, o caixa "
+        "parado vai para o item mais abaixo da meta."
     )
     group = StrategyGroup.REFERENCE
     supports_leverage = True
     view_kind = StrategyView.ALLOCATION
     term_hint = (
-        "Rebalancear é voltar à divisão que você escolheu. p.p. é a diferença entre "
-        "dois percentuais: 66% de ações contra a meta de 60% são 6 p.p. acima."
+        "Rebalancear é voltar às metas que você escolheu. p.p. é a diferença entre "
+        "dois percentuais: 66% em um item contra a meta de 60% são 6 p.p. acima. O "
+        "desbalanceamento junta os desvios de todos os itens num número só (a raiz da "
+        "soma dos quadrados): desvios de +4, +3 e -5 p.p. dão √(16+9+25) ≈ 7,1 p.p. "
+        "Perto de zero, a carteira está nas metas; acima do limite escolhido, ela "
+        "inteira volta a elas."
     )
     params = (
         ParamSpec(
-            key="asset",
-            label="Ativo",
-            kind=StrategyParamKind.TICKER,
-            default=DEFAULT_ASSET,
-            hint=(
-                "A ação ou o ETF que representa o lado das ações: é a única que a "
-                "estratégia compra e vende. O padrão é o BOVA11; se a partida não tem "
-                "o BOVA11, o padrão é a ação mais negociada dela."
-            ),
-        ),
-        ParamSpec(
-            key="stock_target",
-            label="Meta em ações",
-            kind=StrategyParamKind.INT,
-            default=60,
-            min=10,
-            max=90,
+            key=TARGETS_KEY,
+            label="Alvos",
+            kind=StrategyParamKind.TARGETS,
+            default=[{"ticker": DEFAULT_ASSET, "target_pct": 60}],
+            min=1,
+            max=100,
             unit="%",
             hint=(
-                "Quanto da carteira fica nas ações; a renda fixa fica com o resto. "
-                "Com 60%, R$ 10.000 viram R$ 6.000 em ações e R$ 4.000 na renda fixa."
+                "As ações ou ETFs que a estratégia compra e vende, cada um com a sua meta "
+                "em % da carteira; a renda fixa de liquidez diária fica com o que sobra "
+                "até 100%. Para uma classe inteira (FII, por exemplo), escolha um FII ou "
+                "um ETF dela. Com BOVA11 em 40%, um FII em 20% e outra ação em 10%, a "
+                "renda fixa fica com 30%. As ações fora da lista não entram na conta. O "
+                "padrão é 60% no BOVA11; se a partida não tem o BOVA11, o padrão é a "
+                "ação mais negociada dela."
             ),
         ),
         ParamSpec(
-            key="max_deviation",
-            label="Desvio máximo",
+            key=MAX_DEVIATION_KEY,
+            label="Desvio máximo de um item",
             kind=StrategyParamKind.INT,
             default=5,
             min=1,
             max=20,
             unit="p.p.",
             hint=(
-                "Quanto as ações podem se afastar da meta antes de a estratégia vender "
-                "ou resgatar. Com meta de 60% e limite de 5 p.p., ela age quando as "
-                "ações passam de 65% ou caem de 55%. Quanto menor, mais ordens (e mais "
+                "Quanto um item (uma ação da lista ou a renda fixa) pode se afastar da "
+                "meta antes de a carteira inteira voltar a ela. Com meta de 60% e limite "
+                "de 5 p.p., ela age quando o item passa de 65% ou cai de 55%. Quanto "
+                "menor, mais ordens (e mais custo)."
+            ),
+        ),
+        ParamSpec(
+            key=MAX_IMBALANCE_KEY,
+            label="Desbalanceamento máximo",
+            kind=StrategyParamKind.INT,
+            default=8,
+            min=1,
+            max=30,
+            unit="p.p.",
+            hint=(
+                "Junta os desvios de todos os itens, a renda fixa incluída, num número "
+                "só: a raiz da soma dos quadrados. Desvios de +4, +3 e -5 p.p. dão "
+                "√(16+9+25) ≈ 7,1 p.p., mesmo que nenhum passe do desvio máximo de 5. "
+                "Passou do limite, a carteira inteira volta às metas: com limite 8 esse "
+                "exemplo fica quieto, com 7 ela age. Quanto menor, mais ordens (e mais "
                 "custo)."
             ),
         ),
     )
 
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
-        asset = param_ticker(params, "asset")
-        limit = param_fraction(params, "max_deviation")
-        held = _holdings(ctx, asset)
-        target = _target(ctx, params, held)
+        portfolio = _portfolio(ctx, params)
+        breach = _breach(portfolio, params)
 
-        # Fora do limite a carteira volta à meta com venda e resgate; dentro dele só o
-        # caixa se move, e nenhum lado desce do valor de hoje
-        rebalancing = held.total > 0 and abs(held.stock_share() - target) > limit
+        # Fora dos limites a carteira volta às metas com venda e resgate; dentro deles só o
+        # caixa se move, e nenhum item desce do valor de hoje
+        rebalancing = portfolio.total > 0 and breach is not None
         if not rebalancing and ctx.cash < MIN_MOVE:
             return
 
-        stock_floor = held.stock_floor if rebalancing else held.stock_value
-        fixed_floor = held.fixed_floor if rebalancing else held.fixed_value
-        new_stock, new_fixed = distribute(
+        values = distribute(
             [
-                Item(value=held.stock_value, target=target, floor=stock_floor),
-                Item(value=held.fixed_value, target=1 - target, floor=fixed_floor),
+                Item(
+                    value=p.value,
+                    target=p.target,
+                    floor=p.floor if rebalancing else p.value,
+                )
+                for p in portfolio.positions
             ],
             ctx.cash,
         )
-        stock_move = new_stock - held.stock_value
-        fixed_move = new_fixed - held.fixed_value
-        why = _why(held, target, rebalancing)
+        moves = {
+            p.label: new - p.value
+            for p, new in zip(portfolio.positions, values, strict=True)
+        }
+        why = breach if rebalancing and breach else _CASH_REASON
 
-        # Cada ordem conta com o caixa que as anteriores deixam
+        # Cada ordem conta com o caixa que as anteriores deixam: o resgate e as vendas
+        # entram antes das compras, e a mais abaixo da meta compra primeiro
         available = ctx.cash
+        fixed_move = moves[portfolio.fixed.label]
         if fixed_move <= -MIN_MOVE:
             available += redeem_liquid(ctx, -fixed_move, why)
 
-        quote = ctx.quotes.get(asset)
-        if quote is not None:
-            price = Decimal(str(quote.close))
-            shares = whole_shares(stock_move, price, fractional=quote.fractional)
-            if stock_move < 0:
-                holding = ctx.holdings.get(asset)
-                shares = (
-                    min(shares, holding.size - holding.reserved) if holding else ZERO
-                )
-                if shares > 0:
-                    ctx.sell(
-                        asset,
-                        shares,
-                        f"{why}: vendeu {format_quantity(shares)} {asset}",
-                    )
-                    available += price * shares
-            elif stock_move > 0:
-                shares = min(shares, ctx.affordable(asset, available))
-                if shares > 0:
-                    ctx.buy(
-                        asset,
-                        shares,
-                        f"{why}: comprou {format_quantity(shares)} {asset}",
-                    )
-                    available -= price * shares
+        stocks = portfolio.stocks
+        for position in stocks:
+            if moves[position.label] < 0:
+                available += _sell(ctx, position, moves[position.label], why)
+        for position in sorted(stocks, key=portfolio.deviation):
+            if moves[position.label] > 0:
+                available -= _buy(ctx, position, moves[position.label], available, why)
 
         offer = liquid_offer(ctx)
         value = min(fixed_move, available).quantize(CENT, ROUND_DOWN)
@@ -187,15 +226,14 @@ class TargetRebalance(BaseStrategy):
     def view(
         self, ctx: StrategyContext, params: dict[str, StrategyParamValue]
     ) -> RankingViewDTO | AllocationViewDTO | None:
-        asset = param_ticker(params, "asset")
-        held = _holdings(ctx, asset)
-        target = _target(ctx, params, held) * 100
+        portfolio = _portfolio(ctx, params)
 
-        def item(label: str, value: Decimal, goal: Decimal) -> AllocationItemDTO:
-            current = value / held.total * 100 if held.total > 0 else ZERO
+        def item(position: _Position) -> AllocationItemDTO:
+            current = portfolio.share(position) * 100
+            goal = position.target * 100
             return AllocationItemDTO(
-                label=label,
-                value=round_cents(value, ROUND_HALF_EVEN),
+                label=position.label,
+                value=round_cents(position.value, ROUND_HALF_EVEN),
                 current_pct=current.quantize(TENTH),
                 target_pct=goal.quantize(TENTH),
                 deviation_pp=(current - goal).quantize(TENTH),
@@ -204,56 +242,141 @@ class TargetRebalance(BaseStrategy):
         # O que ela faria hoje sai da própria regra, sobre uma fila de intenções vazia
         self.next(ctx, params)
         return AllocationViewDTO(
-            items=[
-                item(f"Ações ({asset})", held.stock_value, target),
-                item("Renda fixa", held.fixed_value, 100 - target),
-            ],
-            limit_pp=param_int(params, "max_deviation"),
+            items=[item(p) for p in portfolio.positions],
+            limit_pp=param_int(params, MAX_DEVIATION_KEY),
+            imbalance_pp=(portfolio.imbalance_squared().sqrt() * 100).quantize(TENTH),
+            imbalance_limit_pp=param_int(params, MAX_IMBALANCE_KEY),
             has_liquid_offer=liquid_offer(ctx) is not None,
             today=[intent.reason for intent in ctx.intents],
         )
 
 
-def _target(
-    ctx: StrategyContext, params: dict[str, StrategyParamValue], held: _Holdings
-) -> Decimal:
-    """
-    A fração das ações na carteira inteira. Com dívida, ela toda financia as ações e a renda
-    fixa fica na meta sobre o patrimônio próprio: patrimônio de 100, dívida de 20 e meta de
-    60% são 80 em ações e 40 em renda fixa, ou seja, 66,7% da carteira de 120.
-    """
-    share = param_fraction(params, "stock_target")
-    total = held.total + ctx.cash
-    if total <= 0:
-        return share
-    return risk_budget(share, total, financed_debt(ctx, params)) / total
+_CASH_REASON = "O caixa parado foi para o item abaixo da meta"
 
 
-def _holdings(ctx: StrategyContext, asset: str) -> _Holdings:
+def _portfolio(
+    ctx: StrategyContext, params: dict[str, StrategyParamValue]
+) -> _Portfolio:
     """
-    Valor a preço de hoje de cada lado. O piso é o que a estratégia não mexe: as ações
-    que não são o ativo, a parte do ativo presa em ordens abertas e os títulos sem
-    liquidez diária.
+    A carteira da estratégia a preço de hoje: cada alvo e a renda fixa de liquidez
+    diária. O piso é o que ela não mexe: a parte do alvo presa em ordens abertas e os
+    títulos sem liquidez diária. As ações fora da lista não entram na conta.
     """
-    stock_value = ZERO
-    stock_floor = ZERO
-    for ticker, holding in ctx.holdings.items():
-        quote = ctx.quotes.get(ticker)
+    targets = param_targets(params, TARGETS_KEY)
+    stock_values: list[tuple[Decimal, Decimal]] = []
+    for target in targets:
+        holding = ctx.holdings.get(target["ticker"])
+        if holding is None:
+            stock_values.append((ZERO, ZERO))
+            continue
+        quote = ctx.quotes.get(holding.ticker)
         price = Decimal(str(quote.close)) if quote else holding.avg_price
-        stock_value += price * holding.size
-        stock_floor += price * (holding.reserved if ticker == asset else holding.size)
+        stock_values.append((price * holding.size, price * holding.reserved))
 
     fixed_value = sum((h.current_value for h in ctx.fixed_holdings), ZERO)
     fixed_floor = sum(
         (h.current_value for h in ctx.fixed_holdings if not h.daily_liquidity), ZERO
     )
-    return _Holdings(stock_value, stock_floor, fixed_value, fixed_floor)
+    held = sum((value for value, _ in stock_values), ZERO) + fixed_value
+    fractions = _target_fractions(ctx, params, [t["target_pct"] for t in targets], held)
 
-
-def _why(held: _Holdings, target: Decimal, rebalancing: bool) -> str:
-    if not rebalancing:
-        return "O caixa parado foi para o lado abaixo da meta"
-    return (
-        f"As ações estavam em {format_percent_one_decimal(held.stock_share())} e a meta é "
-        f"{format_percent_one_decimal(target)}"
+    positions = [
+        _Position(target["ticker"], value, floor, fraction)
+        for target, (value, floor), fraction in zip(
+            targets, stock_values, fractions, strict=True
+        )
+    ]
+    positions.append(
+        _Position(None, fixed_value, fixed_floor, 1 - sum(fractions, ZERO))
     )
+    return _Portfolio(positions)
+
+
+def _target_fractions(
+    ctx: StrategyContext,
+    params: dict[str, StrategyParamValue],
+    percents: list[int],
+    held: Decimal,
+) -> list[Decimal]:
+    """
+    A fração de cada alvo na carteira inteira. Com dívida, ela toda financia as ações e a
+    renda fixa fica na meta sobre o patrimônio próprio: patrimônio de 100, dívida de 20 e
+    metas de ações que somam 60% são 80 em ações e 40 em renda fixa, ou seja, 66,7% da
+    carteira de 120. A dívida se divide entre os alvos na proporção das metas.
+    """
+    total = held + ctx.cash
+    if total <= 0:
+        return [Decimal(percent) / 100 for percent in percents]
+    stock_share = Decimal(sum(percents)) / 100
+    budget = risk_budget(stock_share, total, financed_debt(ctx, params))
+    return [
+        budget * (Decimal(percent) / Decimal(sum(percents))) / total
+        for percent in percents
+    ]
+
+
+def _breach(portfolio: _Portfolio, params: dict[str, StrategyParamValue]) -> str | None:
+    """
+    O motivo de a carteira voltar às metas, ou nulo dentro dos limites: um item passou do
+    desvio máximo (o que mais se afastou fala por todos) ou a carteira toda passou do
+    desbalanceamento máximo.
+    """
+    item_limit = param_fraction(params, MAX_DEVIATION_KEY)
+    imbalance_limit = param_fraction(params, MAX_IMBALANCE_KEY)
+    worst = max(portfolio.positions, key=lambda p: abs(portfolio.deviation(p)))
+    if abs(portfolio.deviation(worst)) > item_limit:
+        return (
+            f"{worst.label} estava em {format_percent_one_decimal(portfolio.share(worst))} "
+            f"e a meta é {format_percent_one_decimal(worst.target)}"
+        )
+    # Compara os quadrados: a raiz só entra para mostrar o número
+    if portfolio.imbalance_squared() > imbalance_limit**2:
+        shown = portfolio.imbalance_squared().sqrt() * 100
+        return (
+            f"A carteira estava {shown.quantize(TENTH)} p.p. desbalanceada e o limite é "
+            f"{imbalance_limit * 100:.0f} p.p."
+        )
+    return None
+
+
+def _sell(
+    ctx: StrategyContext, position: _Position, move: Decimal, why: str
+) -> Decimal:
+    """Vende o alvo até a meta, sem tocar na parte presa em ordens abertas; devolve o que entra no caixa."""
+    ticker = position.ticker
+    quote = ctx.quotes.get(ticker) if ticker else None
+    holding = ctx.holdings.get(ticker) if ticker else None
+    if ticker is None or quote is None or holding is None:
+        return ZERO
+    price = Decimal(str(quote.close))
+    shares = min(
+        whole_shares(move, price, fractional=quote.fractional),
+        holding.size - holding.reserved,
+    )
+    if shares <= 0:
+        return ZERO
+    ctx.sell(ticker, shares, f"{why}: vendeu {format_quantity(shares)} {ticker}")
+    return price * shares
+
+
+def _buy(
+    ctx: StrategyContext,
+    position: _Position,
+    move: Decimal,
+    available: Decimal,
+    why: str,
+) -> Decimal:
+    """Compra o alvo até a meta com o caixa disponível; devolve o que sai do caixa."""
+    ticker = position.ticker
+    quote = ctx.quotes.get(ticker) if ticker else None
+    if ticker is None or quote is None:
+        return ZERO
+    price = Decimal(str(quote.close))
+    shares = min(
+        whole_shares(move, price, fractional=quote.fractional),
+        ctx.affordable(ticker, available),
+    )
+    if shares <= 0:
+        return ZERO
+    ctx.buy(ticker, shares, f"{why}: comprou {format_quantity(shares)} {ticker}")
+    return price * shares

@@ -478,7 +478,11 @@ def test_the_allocation_view_reads_the_players_portfolio_without_running_anythin
     sim, ana, _ = match
     before = sim.get_cash(ana.client_id)
 
-    view = sim.get_strategy_view(ana, "target_rebalance", {})
+    view = sim.get_strategy_view(
+        ana,
+        "target_rebalance",
+        {"targets": [{"ticker": "BANK_A", "target_pct": 60}]},
+    )
 
     assert view.errors == {}
     assert view.ranking is None

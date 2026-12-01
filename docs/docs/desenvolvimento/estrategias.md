@@ -51,8 +51,9 @@ Cada parâmetro é um `ParamSpec` com `key`, `label`, `kind`, `hint` (a dica da 
 | `BOOLEAN` | Ligado ou desligado, mostrado como interruptor | Alavancar |
 | `TICKER` | Uma ação da partida | Ativo que recebe o caixa |
 | `TICKERS` | Lista de ações (até 30) | Ações que a estratégia opera |
+| `TARGETS` | Lista de `{ticker, target_pct}`: cada ação com a meta em % inteira (dentro de `min` e `max`, sem repetir ação e com a soma até 100) | Alvos do rebalanceamento por meta |
 
-`TICKER` e `TICKERS` não têm padrão fixo: o catálogo ([catalog.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/catalog.py)) calcula o padrão para a partida ao ligar. Em `TICKERS` são as 10 ações de maior volume financeiro dos últimos 60 pregões; em `TICKER`, o `default` é o ativo preferido e cede à ação mais negociada quando a partida não o tem.
+`TICKER`, `TICKERS` e `TARGETS` não têm padrão fixo: o catálogo ([catalog.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/catalog.py)) calcula o padrão para a partida ao ligar. Em `TICKERS` são as 10 ações de maior volume financeiro dos últimos 60 pregões; em `TICKER`, o `default` é o ativo preferido e cede à ação mais negociada quando a partida não o tem; em `TARGETS`, cada ação preferida que a partida não tem cede, com a meta dela, à ação mais negociada que a lista ainda não usa.
 
 Os parâmetros com que o jogador liga uma estratégia ficam salvos no perfil (`strategy_params`, gravado também por `PUT /api/settings/strategy-params/{key}`) e abrem o formulário dela nas próximas partidas; o padrão completa o que não foi salvo, e as ações salvas que a partida não tem saem da lista com um aviso.
 

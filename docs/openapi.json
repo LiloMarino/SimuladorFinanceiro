@@ -16996,6 +16996,14 @@
             "type": "integer",
             "title": "Limit Pp"
           },
+          "imbalance_pp": {
+            "type": "string",
+            "title": "Imbalance Pp"
+          },
+          "imbalance_limit_pp": {
+            "type": "integer",
+            "title": "Imbalance Limit Pp"
+          },
           "has_liquid_offer": {
             "type": "boolean",
             "title": "Has Liquid Offer"
@@ -17013,6 +17021,8 @@
         "required": [
           "items",
           "limit_pp",
+          "imbalance_pp",
+          "imbalance_limit_pp",
           "has_liquid_offer",
           "today"
         ],
@@ -17643,6 +17653,26 @@
           "origin"
         ],
         "title": "AssetOriginRequest"
+      },
+      "AssetTargetDTO": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "target_pct": {
+            "type": "integer",
+            "title": "Target Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "target_pct"
+        ],
+        "title": "AssetTargetDTO",
+        "description": "Um alvo da carteira: a ação e a meta dela em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava."
       },
       "AutoRedeemEventDTO": {
         "properties": {
@@ -50568,6 +50598,7 @@
           "percent",
           "ticker",
           "tickers",
+          "targets",
           "boolean"
         ],
         "title": "StrategyParamKind"
@@ -50586,6 +50617,12 @@
           {
             "items": {
               "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/AssetTargetDTO"
             },
             "type": "array"
           }

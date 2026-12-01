@@ -5633,6 +5633,10 @@ export interface components {
             items: components["schemas"]["AllocationItemDTO"][];
             /** Limit Pp */
             limit_pp: number;
+            /** Imbalance Pp */
+            imbalance_pp: string;
+            /** Imbalance Limit Pp */
+            imbalance_limit_pp: number;
             /** Has Liquid Offer */
             has_liquid_offer: boolean;
             /** Today */
@@ -5865,6 +5869,16 @@ export interface components {
         /** AssetOriginRequest */
         AssetOriginRequest: {
             origin: components["schemas"]["AssetOrigin"];
+        };
+        /**
+         * AssetTargetDTO
+         * @description Um alvo da carteira: a ação e a meta dela em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava.
+         */
+        AssetTargetDTO: {
+            /** Ticker */
+            ticker: string;
+            /** Target Pct */
+            target_pct: number;
         };
         /**
          * AutoRedeemEventDTO
@@ -17134,8 +17148,8 @@ export interface components {
          * StrategyParamKind
          * @enum {string}
          */
-        StrategyParamKind: "int" | "percent" | "ticker" | "tickers" | "boolean";
-        StrategyParamValue: boolean | number | string | string[];
+        StrategyParamKind: "int" | "percent" | "ticker" | "tickers" | "targets" | "boolean";
+        StrategyParamValue: boolean | number | string | string[] | components["schemas"]["AssetTargetDTO"][];
         /**
          * StrategyUpdateEventDTO
          * @description O automático de uma conta mudou: ligou, trocou, desligou, deu erro ou o painel andou com as ordens.

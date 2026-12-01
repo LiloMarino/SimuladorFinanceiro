@@ -424,7 +424,11 @@ def test_a_saved_strategy_without_the_key_is_not_leveraged():
 
 def test_the_debt_goes_entirely_to_the_risk_side_of_a_mixed_strategy():
     liquid = offer(daily_liquidity=True, name="CDB Liquidez Diária")
-    params = {"asset": "AAA", "stock_target": 60, "max_deviation": 5}
+    params = {
+        "targets": [{"ticker": "AAA", "target_pct": 60}],
+        "max_deviation": 5,
+        "max_imbalance": 8,
+    }
 
     def run(extra):
         # Patrimônio de R$ 100.000 mais R$ 20.000 emprestados, tudo em caixa
@@ -444,6 +448,33 @@ def test_the_debt_goes_entirely_to_the_risk_side_of_a_mixed_strategy():
     assert run(OFF) == (720, Decimal("48000.00"))
 
 
+def test_the_debt_is_shared_among_the_targets_in_proportion_to_their_goals():
+    liquid = offer(daily_liquidity=True, name="CDB Liquidez Diária")
+    params = {
+        "targets": [
+            {"ticker": "AAA", "target_pct": 40},
+            {"ticker": "BBB", "target_pct": 20},
+        ],
+        "max_deviation": 5,
+        "max_imbalance": 8,
+        **ON,
+    }
+    ctx = context(
+        cash="120000",
+        history={"AAA": closes([100.0]), "BBB": closes([100.0])},
+        offers=[liquid],
+        debt="20000",
+    )
+
+    TargetRebalance().next(ctx, params)
+
+    # 80.000 em ações (60% do patrimônio mais a dívida) divididos 2 para 1
+    buy_a, buy_b, invest = ctx.intents
+    assert (buy_a.ticker, buy_a.quantity) == ("AAA", 533)
+    assert (buy_b.ticker, buy_b.quantity) == ("BBB", 266)
+    assert invest.value == Decimal("40000.00")
+
+
 def test_the_view_shows_the_effective_target_with_debt():
     held = {"AAA": Holding("AAA", Decimal(800), Decimal(0), Decimal(100))}
     fixed = FixedHolding(uuid.uuid4(), "CDB", Decimal(40000), True, Decimal(40000))
@@ -457,7 +488,13 @@ def test_the_view_shows_the_effective_target_with_debt():
     )
 
     view = TargetRebalance().view(
-        ctx, {"asset": "AAA", "stock_target": 60, "max_deviation": 5, **ON}
+        ctx,
+        {
+            "targets": [{"ticker": "AAA", "target_pct": 60}],
+            "max_deviation": 5,
+            "max_imbalance": 8,
+            **ON,
+        },
     )
 
     assert view is not None

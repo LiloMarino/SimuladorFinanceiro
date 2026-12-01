@@ -11,6 +11,7 @@ from datetime import date
 
 from backend.core import repository
 from backend.core.dto.strategy import (
+    AssetTargetDTO,
     StrategyInfoDTO,
     StrategyParamDTO,
     StrategyParamValue,
@@ -92,6 +93,8 @@ def with_defaults(
             resolved[spec.key] = default_tickers(today, simulation_id)
         elif spec.kind is StrategyParamKind.TICKER:
             resolved[spec.key] = default_asset(spec, today, simulation_id, known)
+        elif spec.kind is StrategyParamKind.TARGETS:
+            resolved[spec.key] = default_targets(spec, today, simulation_id, known)
         elif spec.default is not None:
             resolved[spec.key] = spec.default
     return resolved
@@ -113,6 +116,22 @@ def default_asset(
     return most_traded[0] if most_traded else str(spec.default)
 
 
+def default_targets(
+    spec: ParamSpec, today: date, simulation_id: int | None, known: Collection[str]
+) -> list[AssetTargetDTO]:
+    """Os alvos preferidos do parâmetro; cada ação que a partida não tem cede à mais negociada que ainda não é alvo."""
+    preferred = spec.default if isinstance(spec.default, list) else []
+    taken = {t["ticker"] for t in preferred if t["ticker"] in known}
+    fallback = (t for t in default_tickers(today, simulation_id) if t not in taken)
+    targets: list[AssetTargetDTO] = []
+    for target in preferred:
+        ticker = target["ticker"]
+        if ticker not in known:
+            ticker = next(fallback, ticker)
+        targets.append({"ticker": ticker, "target_pct": target["target_pct"]})
+    return targets
+
+
 def param_dto(
     spec: ParamSpec,
     tickers: list[str],
@@ -131,6 +150,15 @@ def param_dto(
         default = default_asset(spec, today, simulation_id, known)
         if default != spec.default:
             hint += f" Esta partida não tem o {spec.default}: o padrão é {default}."
+    elif spec.kind is StrategyParamKind.TARGETS:
+        default = default_targets(spec, today, simulation_id, known)
+        preferred = spec.default if isinstance(spec.default, list) else []
+        for standard, chosen in zip(preferred, default, strict=True):
+            if chosen["ticker"] != standard["ticker"]:
+                hint += (
+                    f" Esta partida não tem o {standard['ticker']}: "
+                    f"o padrão é {chosen['ticker']}."
+                )
     elif spec.kind is StrategyParamKind.BOOLEAN:
         default = bool(spec.default)
     else:

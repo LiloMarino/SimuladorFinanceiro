@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { StrategyInfo } from "@/types";
-import { inOptionOrder, paramPills, profileValues, sameTickerSet } from "./strategy-params";
+import {
+  draftErrors,
+  fromDraft,
+  inOptionOrder,
+  paramPills,
+  profileValues,
+  sameTickerSet,
+  sameValues,
+  toDraft,
+  type ParamDraft,
+  targetsTotal,
+} from "./strategy-params";
 
 const options = (...tickers: string[]) => tickers.map((ticker) => ({ ticker, name: `Empresa ${ticker}` }));
 
@@ -78,5 +89,83 @@ describe("profileValues", () => {
     const { values, missing } = profileValues(strategy, { tickers: ["XPTO3"] }, tickers);
     expect(values.tickers).toEqual(["PETR4", "VALE3"]);
     expect(missing).toEqual(["XPTO3"]);
+  });
+});
+
+describe("lista de alvos", () => {
+  const rebalance = {
+    key: "target_rebalance",
+    params: [
+      {
+        key: "targets",
+        label: "Alvos",
+        kind: "targets",
+        default: [{ ticker: "PETR4", target_pct: 60 }],
+        min: 1,
+        max: 100,
+        unit: "%",
+        hint: "",
+      },
+    ],
+  } as unknown as StrategyInfo;
+  const params = rebalance.params;
+  const tickers = options("PETR4", "VALE3", "ITUB4");
+  const three = [
+    { ticker: "PETR4", target_pct: 40 },
+    { ticker: "VALE3", target_pct: 20 },
+    { ticker: "ITUB4", target_pct: 10 },
+  ];
+  const draftOf = (rows: { ticker: string; target_pct: string }[]): ParamDraft => ({ targets: rows });
+
+  it("soma as metas digitadas e deixa a sobra para a renda fixa", () => {
+    const rows = toDraft({ targets: three }).targets;
+    expect(targetsTotal(Array.isArray(rows) ? rows.filter((row) => typeof row !== "string") : [])).toBe(70);
+  });
+
+  it("vai ao rascunho com a meta em texto e volta a número", () => {
+    const draft = toDraft({ targets: three });
+    expect(draft.targets).toEqual([
+      { ticker: "PETR4", target_pct: "40" },
+      { ticker: "VALE3", target_pct: "20" },
+      { ticker: "ITUB4", target_pct: "10" },
+    ]);
+    expect(fromDraft(params, draft)).toEqual({ targets: three });
+  });
+
+  it("não vira valor quando uma meta ainda não é número", () => {
+    expect(fromDraft(params, draftOf([{ ticker: "PETR4", target_pct: "" }]))).toBeNull();
+  });
+
+  it("tira do perfil o alvo cuja ação a partida não tem e devolve a ação para o aviso", () => {
+    const saved = { targets: [...three, { ticker: "XPTO3", target_pct: 10 }] };
+    const { values, missing } = profileValues(rebalance, saved, tickers);
+    expect(values.targets).toEqual(three);
+    expect(missing).toEqual(["XPTO3"]);
+  });
+
+  it("recusa soma acima de 100%, ação repetida, lista vazia e meta fora da faixa", () => {
+    const row = (ticker: string, target_pct: string) => ({ ticker, target_pct });
+    expect(draftErrors(params, draftOf([row("PETR4", "70"), row("VALE3", "40")])).targets).toBe(
+      "As metas somam 110%: o máximo é 100%.",
+    );
+    expect(draftErrors(params, draftOf([row("PETR4", "30"), row("PETR4", "30")])).targets).toBe(
+      "Cada ação aparece uma vez só.",
+    );
+    expect(draftErrors(params, draftOf([])).targets).toBe("Escolha ao menos uma ação.");
+    expect(draftErrors(params, draftOf([row("PETR4", "0")])).targets).toBe("Use metas de 1% a 100%.");
+    expect(draftErrors(params, draftOf([row("PETR4", "60"), row("VALE3", "40")])).targets).toBeUndefined();
+  });
+
+  it("escreve as metas na etiqueta e conta as ações quando são muitas", () => {
+    expect(paramPills(rebalance, { targets: three })[0]?.value).toBe("PETR4 40%, VALE3 20%, ITUB4 10%");
+    const many = [...three, { ticker: "BBAS3", target_pct: 5 }];
+    expect(paramPills(rebalance, { targets: many })[0]?.value).toBe("4 ações");
+  });
+
+  it("compara as listas de alvos pela ordem e pelo conteúdo", () => {
+    expect(sameValues({ targets: three }, { targets: [...three] })).toBe(true);
+    expect(sameValues({ targets: three }, { targets: [...three].reverse() })).toBe(false);
+    expect(paramPills(rebalance, { targets: [{ ticker: "PETR4", target_pct: 60 }] })[0]?.changed).toBe(false);
+    expect(paramPills(rebalance, { targets: [{ ticker: "PETR4", target_pct: 50 }] })[0]?.changed).toBe(true);
   });
 });

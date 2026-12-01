@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
 import { InfoHint } from "@/shared/components/info-hint";
 import { OptionSelect } from "@/shared/components/option-select";
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
@@ -7,7 +9,18 @@ import { Switch } from "@/shared/components/ui/switch";
 import { cashShare } from "@/shared/lib/strategy-orders";
 import { displayMoney } from "@/shared/lib/utils/display";
 import type { BotTicker, StrategyInfo, StrategyParam } from "@/types";
-import { rangeHint, tickerOption, type ParamDraft, type ParamValues } from "@/shared/lib/strategy-params";
+import {
+  draftTargets,
+  draftTickers,
+  rangeHint,
+  paramText,
+  targetsTotal,
+  tickerList,
+  tickerOption,
+  type ParamDraft,
+  type ParamValues,
+  type TargetDraft,
+} from "@/shared/lib/strategy-params";
 import { TickerPicker } from "@/shared/components/ticker-picker";
 
 type StrategyParamsFormProps = {
@@ -31,7 +44,7 @@ type StrategyParamsFormProps = {
   onChange: (draft: ParamDraft) => void;
 };
 
-/** Os parâmetros da estratégia: números com unidade, o ativo, a lista de ações e o exemplo em reais. */
+/** Os parâmetros da estratégia: números com unidade, o ativo, a lista de ações, a lista de alvos e o exemplo em reais. */
 export function StrategyParamsForm({
   strategy,
   draft,
@@ -57,50 +70,67 @@ export function StrategyParamsForm({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {strategy.params.map((param) => {
-          if (param.kind === "tickers")
-            return (
-              <TickersField
-                key={param.key}
-                param={param}
-                tickers={Array.isArray(draft[param.key]) ? (draft[param.key] as string[]) : []}
-                error={errors[param.key]}
-                options={tickerOptions}
-                held={heldTickers}
-                onChange={(tickers) => onChange({ ...draft, [param.key]: tickers })}
-              />
-            );
-          if (param.kind === "ticker")
-            return (
-              <AssetField
-                key={param.key}
-                param={param}
-                ticker={String(draft[param.key] ?? "")}
-                error={errors[param.key]}
-                options={tickerOptions}
-                onChange={(ticker) => onChange({ ...draft, [param.key]: ticker })}
-              />
-            );
-          if (param.kind === "boolean")
-            return (
-              <BooleanField
-                key={param.key}
-                param={param}
-                checked={draft[param.key] === true}
-                onChange={(checked) => onChange({ ...draft, [param.key]: checked })}
-              />
-            );
-          return (
-            <NumberField
-              key={param.key}
-              param={param}
-              disabled={param.enabled_by != null && draft[param.enabled_by] !== true}
-              text={String(draft[param.key] ?? "")}
-              saved={saved[param.key]}
-              compareToDefault={compareToDefault}
-              error={errors[param.key]}
-              onChange={(text) => onChange({ ...draft, [param.key]: text })}
-            />
-          );
+          switch (param.kind) {
+            case "tickers":
+              return (
+                <TickersField
+                  key={param.key}
+                  param={param}
+                  tickers={draftTickers(draft[param.key])}
+                  error={errors[param.key]}
+                  options={tickerOptions}
+                  held={heldTickers}
+                  onChange={(tickers) => onChange({ ...draft, [param.key]: tickers })}
+                />
+              );
+            case "targets":
+              return (
+                <TargetsField
+                  key={param.key}
+                  param={param}
+                  rows={draftTargets(draft[param.key])}
+                  error={errors[param.key]}
+                  options={tickerOptions}
+                  onChange={(rows) => onChange({ ...draft, [param.key]: rows })}
+                />
+              );
+            case "ticker":
+              return (
+                <AssetField
+                  key={param.key}
+                  param={param}
+                  ticker={paramText(draft[param.key])}
+                  error={errors[param.key]}
+                  options={tickerOptions}
+                  onChange={(ticker) => onChange({ ...draft, [param.key]: ticker })}
+                />
+              );
+            case "boolean":
+              return (
+                <BooleanField
+                  key={param.key}
+                  param={param}
+                  checked={draft[param.key] === true}
+                  onChange={(checked) => onChange({ ...draft, [param.key]: checked })}
+                />
+              );
+            case "int":
+            case "percent":
+              return (
+                <NumberField
+                  key={param.key}
+                  param={param}
+                  disabled={param.enabled_by != null && draft[param.enabled_by] !== true}
+                  text={paramText(draft[param.key])}
+                  saved={saved[param.key]}
+                  compareToDefault={compareToDefault}
+                  error={errors[param.key]}
+                  onChange={(text) => onChange({ ...draft, [param.key]: text })}
+                />
+              );
+            default:
+              return param.kind satisfies never;
+          }
         })}
       </div>
 
@@ -129,7 +159,7 @@ type NumberFieldProps = {
 function NumberField({ param, disabled, text, saved, compareToDefault, error, onChange }: NumberFieldProps) {
   const unit = param.unit === "%" ? "%" : "";
   const savedNumber = typeof saved === "number" ? saved : null;
-  const changed = compareToDefault && text.trim() !== String(param.default);
+  const changed = compareToDefault && text.trim() !== paramText(param.default);
   const description =
     !compareToDefault && savedNumber !== null && text.trim() !== String(savedNumber)
       ? `Era ${savedNumber}${unit} · de ${param.min}${unit} a ${param.max}${unit}`
@@ -235,7 +265,7 @@ type TickersFieldProps = {
 
 function TickersField({ param, tickers, error, options, held, onChange }: TickersFieldProps) {
   const id = `strategy-param-${param.key}`;
-  const standard = Array.isArray(param.default) ? param.default : [];
+  const standard = tickerList(param.default);
 
   return (
     <Field data-invalid={!!error}>
@@ -258,6 +288,87 @@ function TickersField({ param, tickers, error, options, held, onChange }: Ticker
         {options.length === 0
           ? "O host importa ações na Central de dados."
           : `Padrão: as ${standard.length} ações mais negociadas.`}
+      </FieldDescription>
+    </Field>
+  );
+}
+
+type TargetsFieldProps = {
+  param: StrategyParam;
+  rows: TargetDraft[];
+  error: string | undefined;
+  options: BotTicker[];
+  onChange: (rows: TargetDraft[]) => void;
+};
+
+function TargetsField({ param, rows, error, options, onChange }: TargetsFieldProps) {
+  const id = `strategy-param-${param.key}`;
+  const total = targetsTotal(rows);
+  const used = new Set(rows.map((row) => row.ticker));
+  const free = options.filter((option) => !used.has(option.ticker));
+
+  const update = (index: number, patch: Partial<TargetDraft>) =>
+    onChange(rows.map((row, position) => (position === index ? { ...row, ...patch } : row)));
+  const add = () => {
+    const [next] = free;
+    if (!next) return;
+    onChange([...rows, { ticker: next.ticker, target_pct: String(Math.max(1, Math.min(10, 100 - total))) }]);
+  };
+
+  return (
+    <Field data-invalid={!!error} className="sm:col-span-2">
+      <div className="flex items-center gap-1.5">
+        <FieldLabel htmlFor={`${id}-0`}>{param.label}</FieldLabel>
+        <InfoHint label={`Como ${param.label} muda a estratégia`}>{param.hint}</InfoHint>
+      </div>
+      <div className="grid gap-2">
+        {rows.map((row, index) => (
+          <div key={index} className="grid grid-cols-[minmax(0,1fr)_7.5rem_auto] items-center gap-2">
+            <OptionSelect
+              id={`${id}-${index}`}
+              options={options
+                .filter((option) => option.ticker === row.ticker || !used.has(option.ticker))
+                .map(tickerOption)}
+              value={row.ticker === "" ? null : row.ticker}
+              onChange={(ticker) => update(index, { ticker })}
+              placeholder="Escolha uma ação"
+              searchPlaceholder="Buscar ação por código ou nome"
+              emptyText="Nenhuma ação encontrada."
+              invalid={!!error}
+              className="w-full"
+            />
+            <InputGroup size="lg">
+              <InputGroupInput
+                numeric
+                inputMode="numeric"
+                value={row.target_pct}
+                aria-label={`Meta de ${row.ticker || "a ação"}`}
+                aria-invalid={!!error}
+                onChange={(event) => update(index, { target_pct: event.target.value.replace(/\D/g, "") })}
+              />
+              <InputGroupAddon align="inline-end">%</InputGroupAddon>
+            </InputGroup>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Remover ${row.ticker || "a ação"}`}
+              disabled={rows.length === 1}
+              onClick={() => onChange(rows.filter((_, position) => position !== index))}
+            >
+              <Trash2 />
+            </Button>
+          </div>
+        ))}
+        <Button type="button" variant="outline" size="sm" disabled={free.length === 0} onClick={add}>
+          <Plus />
+          Adicionar ação
+        </Button>
+      </div>
+      {error && <FieldError>{error}</FieldError>}
+      <FieldDescription>
+        Metas somam <b className="font-mono font-semibold text-foreground">{total}%</b> · Renda fixa fica com{" "}
+        <b className="font-mono font-semibold text-foreground">{Math.max(0, 100 - total)}%</b>
       </FieldDescription>
     </Field>
   );

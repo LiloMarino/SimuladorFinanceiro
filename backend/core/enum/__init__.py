@@ -755,6 +755,7 @@ class StrategyParamKind(Enum):
     PERCENT = "percent"
     TICKER = "ticker"
     TICKERS = "tickers"
+    TARGETS = "targets"
     BOOLEAN = "boolean"
 
 

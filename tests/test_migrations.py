@@ -3,6 +3,7 @@ backups mais recentes e recomeça o banco que a linha de revisões não cobre.""
 
 from __future__ import annotations
 
+import json
 import uuid
 from collections.abc import Iterator
 from decimal import Decimal
@@ -392,3 +393,191 @@ def test_saved_match_gets_the_profession_state_and_the_first_period_per_player(
         (1, "RETIREE", "2004-03-29"),
         (2, "CLT", "2004-03-29"),
     ]
+
+
+BEFORE_REBALANCE_BY_TARGETS = "5b7e2f91c4a3"
+OLD_REBALANCE = {
+    "asset": "BOVA11",
+    "stock_target": 60,
+    "max_deviation": 7,
+    "leverage": True,
+    "target_debt": 20,
+}
+NEW_REBALANCE = {
+    "targets": [{"ticker": "BOVA11", "target_pct": 60}],
+    "max_deviation": 7,
+    "max_imbalance": 10,
+    "leverage": True,
+    "target_debt": 20,
+}
+
+
+def test_rebalance_params_become_a_target_list_and_back(scratch_url: URL) -> None:
+    """
+    Os parâmetros gravados do rebalanceamento (o registro da estratégia e os últimos
+    ajustes do jogador) viram a lista de um alvo com o desbalanceamento derivado do desvio, as outras
+    estratégias ficam como estão, e o downgrade devolve o formato de um ativo.
+    """
+    url = scratch_url.render_as_string(hide_password=False)
+    command.upgrade(alembic_config(url), BEFORE_REBALANCE_BY_TARGETS)
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    other = {"window": 20}
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO users (client_id, nickname, created_at, settings) VALUES "
+                "(gen_random_uuid(), 'ana', :now, CAST(:settings AS jsonb))"
+            ),
+            {
+                "now": NOW,
+                "settings": json.dumps(
+                    {
+                        "strategy_params": {
+                            "target_rebalance": OLD_REBALANCE,
+                            "momentum": other,
+                        }
+                    }
+                ),
+            },
+        )
+        connection.execute(
+            text(
+                "INSERT INTO simulations (name, random_seed, rules, created_at, "
+                "last_simulated_at) VALUES ('Partida', 7, '{}', :now, :now)"
+            ),
+            {"now": NOW},
+        )
+        for kind, key, params in (
+            ("switched", "target_rebalance", OLD_REBALANCE),
+            ("switched", "momentum", other),
+            ("order", "target_rebalance", None),
+        ):
+            connection.execute(
+                text(
+                    "INSERT INTO strategy_log (simulation_id, user_id, event_date, "
+                    "created_at, kind, strategy_key, params) VALUES (1, 1, "
+                    "'2000-01-03', :now, :kind, :key, CAST(:params AS jsonb))"
+                ),
+                {
+                    "now": NOW,
+                    "kind": kind,
+                    "key": key,
+                    "params": None if params is None else json.dumps(params),
+                },
+            )
+    engine.dispose()
+
+    migrate_database(url)
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.connect() as connection:
+        assert _rebalance_rows(connection) == (
+            NEW_REBALANCE,
+            other,
+            None,
+            {"target_rebalance": NEW_REBALANCE, "momentum": other},
+        )
+        assert schema_diff(engine) == []
+    engine.dispose()
+
+    command.downgrade(alembic_config(url), BEFORE_REBALANCE_BY_TARGETS)
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.connect() as connection:
+        assert _rebalance_rows(connection) == (
+            OLD_REBALANCE,
+            other,
+            None,
+            {"target_rebalance": OLD_REBALANCE, "momentum": other},
+        )
+    engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("max_deviation", "max_imbalance"),
+    [(5, 8), (10, 15), (20, 29), (None, 8)],
+)
+def test_imbalance_limit_follows_the_old_deviation_limit(
+    scratch_url: URL, max_deviation: int | None, max_imbalance: int
+) -> None:
+    url = scratch_url.render_as_string(hide_password=False)
+    command.upgrade(alembic_config(url), BEFORE_REBALANCE_BY_TARGETS)
+    old = {k: v for k, v in OLD_REBALANCE.items() if k != "max_deviation"}
+    if max_deviation is not None:
+        old["max_deviation"] = max_deviation
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO users (client_id, nickname, created_at, settings) VALUES "
+                "(gen_random_uuid(), 'ana', :now, CAST(:settings AS jsonb))"
+            ),
+            {
+                "now": NOW,
+                "settings": json.dumps({"strategy_params": {"target_rebalance": old}}),
+            },
+        )
+    engine.dispose()
+
+    migrate_database(url)
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.connect() as connection:
+        saved = connection.execute(
+            text(
+                "SELECT settings -> 'strategy_params' -> 'target_rebalance' FROM users"
+            )
+        ).scalar_one()
+    engine.dispose()
+    assert saved["max_imbalance"] == max_imbalance
+
+
+def test_the_downgrade_keeps_the_first_target_within_the_old_range(
+    scratch_url: URL,
+) -> None:
+    url = scratch_url.render_as_string(hide_password=False)
+    migrate_database(url)
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    several = {
+        **NEW_REBALANCE,
+        "targets": [
+            {"ticker": "BOVA11", "target_pct": 5},
+            {"ticker": "IVVB11", "target_pct": 30},
+        ],
+    }
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO users (client_id, nickname, created_at, settings) VALUES "
+                "(gen_random_uuid(), 'ana', :now, CAST(:settings AS jsonb))"
+            ),
+            {
+                "now": NOW,
+                "settings": json.dumps(
+                    {"strategy_params": {"target_rebalance": several}}
+                ),
+            },
+        )
+    engine.dispose()
+
+    command.downgrade(alembic_config(url), BEFORE_REBALANCE_BY_TARGETS)
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.connect() as connection:
+        saved = connection.execute(
+            text(
+                "SELECT settings -> 'strategy_params' -> 'target_rebalance' FROM users"
+            )
+        ).scalar_one()
+    engine.dispose()
+    assert saved == {**OLD_REBALANCE, "stock_target": 10}
+
+
+def _rebalance_rows(connection: Connection) -> tuple[object, ...]:
+    logged = connection.execute(
+        text("SELECT params FROM strategy_log ORDER BY id")
+    ).scalars()
+    saved = connection.execute(
+        text("SELECT settings -> 'strategy_params' FROM users")
+    ).scalar_one()
+    return (*logged, saved)

@@ -1,9 +1,9 @@
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, TypedDict
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from backend.core.dto.base import BaseDTO
 from backend.core.enum import (
@@ -18,8 +18,18 @@ from backend.core.enum import (
     StrategyView,
 )
 
-# Valor de um parâmetro: chave liga/desliga, número (dias, percentual), um ticker ou uma lista de tickers
-type StrategyParamValue = bool | int | str | list[str]
+
+class AssetTargetDTO(TypedDict):
+    """Um alvo da carteira: a ação e a meta dela em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava."""
+
+    __pydantic_config__ = ConfigDict(extra="forbid")  # type: ignore[misc]
+
+    ticker: str
+    target_pct: int
+
+
+# Valor de um parâmetro: chave liga/desliga, número (dias, percentual), um ticker, uma lista de tickers ou uma lista de alvos
+type StrategyParamValue = bool | int | str | list[str] | list[AssetTargetDTO]
 
 
 class StrategyParamDTO(BaseDTO):
@@ -205,7 +215,11 @@ class AllocationViewDTO(BaseDTO):
     """A carteira da estratégia contra a meta e o que ela faria hoje."""
 
     items: list[AllocationItemDTO]
+    # Desvio máximo de um item, em pontos percentuais
     limit_pp: int
+    # Raiz da soma dos quadrados dos desvios de todos os itens, e o limite dela, em pontos percentuais
+    imbalance_pp: Decimal
+    imbalance_limit_pp: int
     # Existe oferta de renda fixa de liquidez diária para receber o dinheiro
     has_liquid_offer: bool
     # As ordens que ela mandaria hoje, com o motivo de cada uma
