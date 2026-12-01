@@ -125,3 +125,37 @@ def test_import_with_the_correction_off_keeps_the_source_prices(
 
     assert _closes(stock.id) == [10.0, 0.05, 10.0]
     assert _coverage("GOAU4").corrected_days == 0
+
+
+def test_price_corrections_touch_only_the_real_days_of_the_stock(
+    database: Engine,
+) -> None:
+    stock = repository.stock.add_stock("VALE3", "Vale", AssetClass.STOCK)
+    other = repository.stock.add_stock("ITUB4", "Itaú", AssetClass.STOCK)
+    repository.stock.save_real_prices(
+        stock.id, [_row(stock.id, i, 10.0) for i in range(4)]
+    )
+    repository.stock.save_real_prices(
+        other.id, [_row(other.id, i, 20.0) for i in range(4)]
+    )
+    history = repository.stock.get_real_history(stock.id)
+    fixed = [
+        history[0].model_copy(update={"close": 11.0, "volume": 0}),
+        history[2].model_copy(update={"close": 12.5, "volume": 7}),
+    ]
+
+    repository.stock.save_price_corrections(stock.id, fixed)
+
+    assert _closes(stock.id) == [11.0, 10.0, 12.5, 10.0]
+    assert [row.volume for row in repository.stock.get_real_history(stock.id)] == [
+        0,
+        500,
+        7,
+        500,
+    ]
+    assert _closes(other.id) == [20.0] * 4
+    assert _coverage("VALE3").corrected_days == 2
+    assert _coverage("ITUB4").corrected_days == 0
+
+    repository.stock.save_price_corrections(stock.id, [])
+    assert _closes(stock.id) == [11.0, 10.0, 12.5, 10.0]

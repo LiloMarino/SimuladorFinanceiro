@@ -96,16 +96,20 @@ class HouseReportRepository:
         self, session: Session, verdicts: dict[int, Verdict], day: date
     ) -> None:
         """Grava o desfecho de cada recomendação, dado no dia `day`."""
-        for recommendation_id, verdict in verdicts.items():
-            session.execute(
-                update(HouseRecommendations)
-                .where(HouseRecommendations.id == recommendation_id)
-                .values(
-                    result=verdict.result.value,
-                    result_price=verdict.price,
-                    resolved_on=day,
-                )
-            )
+        if not verdicts:
+            return
+        session.execute(
+            update(HouseRecommendations),
+            [
+                {
+                    "id": recommendation_id,
+                    "result": verdict.result.value,
+                    "result_price": verdict.price,
+                    "resolved_on": day,
+                }
+                for recommendation_id, verdict in verdicts.items()
+            ],
+        )
 
     @transactional
     def scoreboard(self, session: Session, simulation_id: int) -> tuple[int, int]:

@@ -71,28 +71,37 @@ class ProfessionRepository:
         Abre a profissão de quem entra na partida: o estado inicial e o primeiro período,
         desde `start`. Quem já tem estado e período os mantém.
         """
-        for user_id, profession in professions.items():
-            states = insert(ProfessionStates).values(
-                simulation_id=simulation_id,
-                user_id=user_id,
-                state=initial_state(profession).to_json(),
+        if not professions:
+            return
+        states = insert(ProfessionStates).values(
+            [
+                {
+                    "simulation_id": simulation_id,
+                    "user_id": user_id,
+                    "state": initial_state(profession).to_json(),
+                }
+                for user_id, profession in professions.items()
+            ]
+        )
+        session.execute(
+            states.on_conflict_do_nothing(index_elements=["simulation_id", "user_id"])
+        )
+        periods = insert(ProfessionPeriods).values(
+            [
+                {
+                    "simulation_id": simulation_id,
+                    "user_id": user_id,
+                    "start_date": start,
+                    "profession": profession.value,
+                }
+                for user_id, profession in professions.items()
+            ]
+        )
+        session.execute(
+            periods.on_conflict_do_nothing(
+                index_elements=["simulation_id", "user_id", "start_date"]
             )
-            session.execute(
-                states.on_conflict_do_nothing(
-                    index_elements=["simulation_id", "user_id"]
-                )
-            )
-            periods = insert(ProfessionPeriods).values(
-                simulation_id=simulation_id,
-                user_id=user_id,
-                start_date=start,
-                profession=profession.value,
-            )
-            session.execute(
-                periods.on_conflict_do_nothing(
-                    index_elements=["simulation_id", "user_id", "start_date"]
-                )
-            )
+        )
 
     @transactional
     def states(self, session: Session, simulation_id: int) -> dict[int, MechanicState]:

@@ -9,6 +9,7 @@ from uuid import UUID
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
 
 from backend.core import repository
 from backend.core.dto.life import DEFAULT_LIFE_EVENTS
@@ -29,7 +30,7 @@ from backend.core.enum import (
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.life_budget import LifeBudget
 from backend.core.life_events import BOOM_KEY, life_event_label
-from backend.core.player_colors import first_free_color
+from backend.core.player_colors import PLAYER_COLORS, first_free_color
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
@@ -46,7 +47,7 @@ from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.strategy.bots import resolve_bot
 from backend.routes.dependencies import get_client_id
 from backend.routes.simulation import simulation_router
-from tests.fakes import macro_month, simulation_settings
+from tests.fakes import client, macro_month, simulation_settings
 from tests.test_bots import (  # noqa: F401
     person,
     professions_rules,
@@ -415,3 +416,29 @@ def test_the_route_returns_the_state_of_who_asks(bonus_for_clt, monkeypatch):
     assert response.status_code == 200
     assert response.json() == {"profession": "CLT", "state": {"count": 1}}
     assert SimulationManager.get_active_simulation() is sim
+
+
+def test_opening_the_professions_of_the_whole_room_keeps_who_already_has_them(
+    database: Engine,
+):
+    ana = repository.user.create_user(client("Ana"), "Ana")
+    bia = repository.user.create_user(client("Bia"), "Bia")
+    simulation_id = repository.simulation.create_simulation(simulation_settings())
+    repository.simulation_player.save(
+        simulation_id,
+        {ana.id: PLAYER_COLORS[0], bia.id: PLAYER_COLORS[1]},
+        professions={ana.id: Profession.CLT, bia.id: Profession.CLT},
+    )
+    start = date(2004, 3, 29)
+
+    repository.profession.open(
+        simulation_id, {ana.id: Profession.CLT, bia.id: Profession.CLT}, start
+    )
+    repository.profession.open(simulation_id, {ana.id: Profession.CLT}, start)
+    repository.profession.open(simulation_id, {}, start)
+
+    assert set(repository.profession.states(simulation_id)) == {ana.id, bia.id}
+    assert repository.profession.periods(simulation_id) == {
+        ana.id: [ProfessionPeriodDTO(profession=Profession.CLT, start=start)],
+        bia.id: [ProfessionPeriodDTO(profession=Profession.CLT, start=start)],
+    }

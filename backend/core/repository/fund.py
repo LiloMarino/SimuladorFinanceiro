@@ -440,14 +440,17 @@ class FundRepository:
             .where(FundIssuances.id == issuance.id)
             .values(sold=issuance.sold, closed_on=issuance.closed_on)
         )
-        for right in rights:
+        if rights:
             session.execute(
-                update(FundIssuanceRights)
-                .where(
-                    FundIssuanceRights.issuance_id == issuance.id,
-                    FundIssuanceRights.user_id == right.user_id,
-                )
-                .values(bought=right.bought)
+                update(FundIssuanceRights),
+                [
+                    {
+                        "issuance_id": issuance.id,
+                        "user_id": right.user_id,
+                        "bought": right.bought,
+                    }
+                    for right in rights
+                ],
             )
 
     @transactional

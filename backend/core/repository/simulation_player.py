@@ -86,6 +86,40 @@ class SimulationPlayerRepository:
             self._colors = {**self._colors, simulation_id: colors}
         return dict(colors)
 
+    def colors_by_simulation(
+        self, simulation_ids: list[int]
+    ) -> dict[int, dict[int, str]]:
+        """Cor de cada participante, por `user_id`, de cada partida pedida: uma consulta só para as que não estão no cache."""
+        missing = [
+            simulation_id
+            for simulation_id in dict.fromkeys(simulation_ids)
+            if simulation_id not in self._colors
+        ]
+        if missing:
+            self._colors = {**self._colors, **self._load_colors_of(missing)}
+        return {
+            simulation_id: dict(self._colors[simulation_id])
+            for simulation_id in simulation_ids
+        }
+
+    @transactional
+    def _load_colors_of(
+        self, session: Session, simulation_ids: list[int]
+    ) -> dict[int, dict[int, str]]:
+        loaded: dict[int, dict[int, str]] = {
+            simulation_id: {} for simulation_id in simulation_ids
+        }
+        rows = session.execute(
+            select(
+                SimulationPlayers.simulation_id,
+                SimulationPlayers.user_id,
+                SimulationPlayers.color,
+            ).where(SimulationPlayers.simulation_id.in_(simulation_ids))
+        ).all()
+        for simulation_id, user_id, color in rows:
+            loaded[simulation_id][user_id] = color
+        return loaded
+
     @transactional
     def _load_colors(self, session: Session, simulation_id: int) -> dict[int, str]:
         rows = session.execute(

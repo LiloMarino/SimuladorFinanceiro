@@ -3,7 +3,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import Date, column, func, insert, or_, select
+from sqlalchemy import values as values_table
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.orm import Session
 
@@ -60,26 +61,34 @@ class GeneratedFutureRepository:
 
     def _count_saved_on_future(self, session: Session) -> int:
         """Partidas salvas que já jogaram algum dia do futuro gerado comum."""
-        count = 0
-        for _, start, end in played_periods(session):
-            count += any(
-                session.execute(
-                    select(
-                        select(model)
-                        .where(
-                            model.version == COMMON_VERSION,
-                            model.origin == DataOrigin.GENERATED.value,
-                            day.between(start, end),
-                        )
-                        .exists()
-                    )
-                ).scalar_one()
-                for model, day in (
-                    (StockPriceHistory, StockPriceHistory.price_date),
-                    (EconomicIndicatorHistory, EconomicIndicatorHistory.ref_date),
-                )
+        periods = played_periods(session)
+        if not periods:
+            return 0
+        played = (
+            values_table(
+                column("start", Date),
+                column("end", Date),
+                name="played",
             )
-        return count
+            .data([(start, end) for _, start, end in periods])
+            .alias("played")
+        )
+        on_generated = [
+            select(model)
+            .where(
+                model.version == COMMON_VERSION,
+                model.origin == DataOrigin.GENERATED.value,
+                day.between(played.c.start, played.c.end),
+            )
+            .exists()
+            for model, day in (
+                (StockPriceHistory, StockPriceHistory.price_date),
+                (EconomicIndicatorHistory, EconomicIndicatorHistory.ref_date),
+            )
+        ]
+        return session.execute(
+            select(func.count()).select_from(played).where(or_(*on_generated))
+        ).scalar_one()
 
     @transactional
     def get_real_prices(self, session: Session) -> Sequence[PriceRow]:

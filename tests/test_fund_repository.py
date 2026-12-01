@@ -11,7 +11,13 @@ import pytest
 from backend.core import repository
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.events.equity import EquityEventDTO
-from backend.core.dto.fund import FundAssemblyDTO, FundAssemblyVoteDTO, FundDayDTO
+from backend.core.dto.fund import (
+    FundAssemblyDTO,
+    FundAssemblyVoteDTO,
+    FundDayDTO,
+    FundIssuanceDTO,
+    FundIssuanceRightDTO,
+)
 from backend.core.enum import (
     AssetClass,
     EquityEventType,
@@ -268,3 +274,49 @@ def test_last_removal_counts_only_replaced_assemblies(match: Match):
     assert repository.fund.last_removal(match.simulation_id, match.user_id) == date(
         2020, 1, 10
     )
+
+
+def test_save_issuance_keeps_the_sold_quotas_and_what_each_player_bought(match: Match):
+    other = repository.user.create_user(client("Bia"), "Bia")
+    issuance = repository.fund.create_issuance(
+        match.fund.id,
+        FundIssuanceDTO(
+            id=0,
+            announced_on=DAY,
+            quotas=Decimal(100),
+            price=Decimal(10),
+            preference_ends_on=DAY + timedelta(days=5),
+            ends_on=DAY + timedelta(days=10),
+            sold=Decimal(0),
+            closed_on=None,
+            book_price=None,
+        ),
+        [
+            FundIssuanceRightDTO(
+                user_id=match.user_id, rights=Decimal(60), bought=Decimal(0)
+            ),
+            FundIssuanceRightDTO(
+                user_id=other.id, rights=Decimal(40), bought=Decimal(0)
+            ),
+        ],
+    )
+
+    repository.fund.save_issuance(
+        issuance.model_copy(update={"sold": Decimal(70), "closed_on": DAY}),
+        [
+            FundIssuanceRightDTO(
+                user_id=match.user_id, rights=Decimal(60), bought=Decimal(50)
+            ),
+            FundIssuanceRightDTO(
+                user_id=other.id, rights=Decimal(40), bought=Decimal(20)
+            ),
+        ],
+    )
+
+    [saved] = repository.fund.issuances(match.fund.id)
+    assert (saved.sold, saved.closed_on) == (Decimal(70), DAY)
+    rights = repository.fund.issuance_rights(issuance.id)
+    assert {r.user_id: r.bought for r in rights} == {
+        match.user_id: Decimal(50),
+        other.id: Decimal(20),
+    }

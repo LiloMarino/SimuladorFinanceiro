@@ -1051,34 +1051,55 @@ class UserManager:
                 raise ConflictError(BOT_NAME_TAKEN)
             for nickname in nicknames:
                 cls._ensure_name_free(nickname)
+            # As regras da sala valem para o lote inteiro: o sorteio de profissão parte de um pool só
+            profession_pool = cls._bot_profession_pool()
             for nickname, (_, config) in zip(nicknames, bots, strict=True):
                 chosen = cls._free_color()
                 created.append(
-                    (cls._create_bot(nickname, config, chosen, None), chosen)
+                    (
+                        cls._create_bot(
+                            nickname, config, chosen, None, profession_pool
+                        ),
+                        chosen,
+                    )
                 )
 
+        # A atividade da sala é lida uma vez para o lote: bot não tem aba, então sai sem atividade
+        activities = cls.room_activities()
         for bot, chosen in created:
             cls._client_user_cache[bot.client_id] = bot
-            cls._emit_player_join(bot, chosen)
+            cls._emit_player_join(bot, chosen, activities)
         return [bot for bot, _ in created]
 
     @classmethod
+    def _bot_profession_pool(cls) -> list[Profession]:
+        """As profissões que um bot sem escolha pode sortear com as regras de agora da sala."""
+        return available_bot_professions(
+            inflation_adjusted=SettingsManager.effective_inflation_adjusted(),
+            government_enabled=SettingsManager.effective_government_enabled(),
+            funds_enabled=SettingsManager.effective_funds_enabled(),
+            start_date=SettingsManager.effective_start_date(),
+        )
+
+    @classmethod
     def _create_bot(
-        cls, nickname: str, config: BotConfig, color: str, team: int | None
+        cls,
+        nickname: str,
+        config: BotConfig,
+        color: str,
+        team: int | None,
+        profession_pool: list[Profession] | None = None,
     ) -> UserDTO:
-        """O chamador segura o `_lock` e já conferiu vaga, nome e cor."""
+        """O chamador segura o `_lock` e já conferiu vaga, nome e cor. `profession_pool` vem pronto quando o chamador cria vários bots."""
         bot = repository.user.create_user(uuid4(), nickname, is_bot=True)
         cls._active_players[bot.client_id] = bot
         cls._colors[bot.id] = color
         cls._bots[bot.client_id] = config
         # A profissão do bot é a escolhida ou sai no sorteio de quando ele entra, e fica com ele
         cls._professions[bot.id] = config.profession or random.choice(
-            available_bot_professions(
-                inflation_adjusted=SettingsManager.effective_inflation_adjusted(),
-                government_enabled=SettingsManager.effective_government_enabled(),
-                funds_enabled=SettingsManager.effective_funds_enabled(),
-                start_date=SettingsManager.effective_start_date(),
-            )
+            profession_pool
+            if profession_pool is not None
+            else cls._bot_profession_pool()
         )
         if team is not None:
             cls._teams[bot.id] = team
@@ -1321,7 +1342,15 @@ class UserManager:
     # =========================
 
     @classmethod
-    def _emit_player_join(cls, user: UserDTO, color: str):
+    def _emit_player_join(
+        cls,
+        user: UserDTO,
+        color: str,
+        activities: dict[int, PlayerActivity | None] | None = None,
+    ):
+        """`activities` vem pronto quando o chamador anuncia vários jogadores de uma vez."""
+        if activities is None:
+            activities = cls.room_activities()
         logger.info("Jogador entrou na partida: %s", user.nickname)
         RealtimeBrokerManager.get_broker().notify(
             "player_join",
@@ -1331,7 +1360,7 @@ class UserManager:
                 team=cls.get_team(user.id),
                 profession=cls.get_profession(user.id),
                 party=cls.get_party(user.id),
-                activity=cls.room_activities().get(user.id),
+                activity=activities.get(user.id),
                 bot=cls.room_bot(user),
             ).to_json(),
         )

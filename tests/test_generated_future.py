@@ -428,3 +428,13 @@ def test_real_arriving_takes_the_place_of_the_generated_dividends(base: Engine):
 
     # O dividendo gerado coberto pelo real sai; o que ficou depois dele permanece
     assert events_of(base, 0) == [date(2005, 4, 11)]
+
+
+def test_the_saved_matches_on_the_future_are_counted_in_one_go(base: Engine):
+    future.record(params(1))
+    saved_match(base, date(2004, 10, 1), PLAYED_UNTIL)
+    saved_match(base, date(2004, 11, 1), PLAYED_UNTIL)
+    # Jogou só o que já era real: não passou pelo futuro gerado
+    saved_match(base, date(2003, 1, 2), date(2003, 3, 3))
+
+    assert stored_future().saved_simulations_on_future == 2

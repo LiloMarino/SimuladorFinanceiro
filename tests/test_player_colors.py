@@ -8,7 +8,8 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from backend.core import repository
@@ -26,6 +27,8 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
+from backend.routes.dependencies import get_client_id
+from backend.routes.simulation import simulation_router
 from tests.conftest import _SilentRealtimeBroker
 from tests.fakes import client, simulation_settings
 
@@ -588,3 +591,58 @@ def test_simulation_keeps_the_grouping_and_the_team_naming(database: Engine):
     assert saved is not None
     assert saved.player_grouping is PlayerGrouping.TEAMS
     assert saved.team_naming is TeamNaming.NUMBER
+
+
+def test_the_colors_of_several_matches_come_in_one_lookup(database: Engine):
+    ana = repository.user.create_user(client("Ana"), "Ana")
+    bia = repository.user.create_user(client("Bia"), "Bia")
+    first = new_simulation("Primeira")
+    second = new_simulation("Segunda")
+    empty = new_simulation("Vazia")
+    repository.simulation_player.save(
+        first, {ana.id: PLAYER_COLORS[1], bia.id: PLAYER_COLORS[2]}
+    )
+    repository.simulation_player.save(second, {bia.id: PLAYER_COLORS[4]})
+
+    colors = repository.simulation_player.colors_by_simulation(
+        [first, second, empty, first]
+    )
+
+    assert colors == {
+        first: {ana.id: PLAYER_COLORS[1], bia.id: PLAYER_COLORS[2]},
+        second: {bia.id: PLAYER_COLORS[4]},
+        empty: {},
+    }
+    # O que veio em lote já vale para a consulta de uma partida só
+    assert repository.simulation_player.colors(second) == colors[second]
+    repository.simulation_player.save(second, {bia.id: PLAYER_COLORS[5]})
+    assert repository.simulation_player.colors_by_simulation([second]) == {
+        second: {bia.id: PLAYER_COLORS[5]}
+    }
+
+
+def test_the_saved_list_tells_per_match_who_of_the_room_does_not_fit(
+    join: Join, database: Engine
+):
+    newcomer = repository.user.create_user(client("Novato"), "Novato")
+    UserManager._client_user_cache[newcomer.client_id] = newcomer
+    UserManager.player_auth(newcomer.client_id)
+    full = new_simulation("Cheia")
+    small = new_simulation("Pequena")
+    users = [
+        repository.user.create_user(client(f"P{n}"), f"P{n}")
+        for n in range(MAX_PLAYERS)
+    ]
+    repository.simulation_player.save(
+        full, {u.id: PLAYER_COLORS[n] for n, u in enumerate(users)}
+    )
+    repository.simulation_player.save(small, {users[0].id: PLAYER_COLORS[0]})
+    app = FastAPI()
+    app.include_router(simulation_router)
+    app.dependency_overrides[get_client_id] = lambda: client("Novato")
+
+    response = TestClient(app).get("/api/simulation/list")
+
+    assert response.status_code == 200
+    overflow = {item["name"]: item["room_overflow"] for item in response.json()}
+    assert overflow == {"Cheia": ["Novato"], "Pequena": []}

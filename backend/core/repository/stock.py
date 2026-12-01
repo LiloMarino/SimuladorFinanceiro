@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 
 import pandas as pd
-from sqlalchemy import delete, func, or_, select, true, update
+from sqlalchemy import bindparam, delete, func, or_, select, true, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased, selectinload
 
@@ -457,24 +457,37 @@ class StockRepository:
         self, session: Session, stock_id: int, rows: list[StockPriceHistoryDTO]
     ) -> None:
         """Troca o preço dos pregões reais de `rows` pelo corrigido e os marca."""
-        for row in rows:
-            session.execute(
-                update(StockPriceHistory)
-                .where(
-                    StockPriceHistory.stock_id == stock_id,
-                    StockPriceHistory.version == COMMON_VERSION,
-                    StockPriceHistory.origin == DataOrigin.REAL.value,
-                    StockPriceHistory.price_date == row.price_date,
-                )
-                .values(
-                    open=row.open,
-                    high=row.high,
-                    low=row.low,
-                    close=row.close,
-                    volume=row.volume,
-                    price_corrected=True,
-                )
+        if not rows:
+            return
+        # Uma instrução, executada por linha em lote: o filtro pelo real fica no WHERE
+        session.connection().execute(
+            update(StockPriceHistory)
+            .where(
+                StockPriceHistory.stock_id == stock_id,
+                StockPriceHistory.version == COMMON_VERSION,
+                StockPriceHistory.origin == DataOrigin.REAL.value,
+                StockPriceHistory.price_date == bindparam("day"),
             )
+            .values(
+                open=bindparam("new_open"),
+                high=bindparam("new_high"),
+                low=bindparam("new_low"),
+                close=bindparam("new_close"),
+                volume=bindparam("new_volume"),
+                price_corrected=True,
+            ),
+            [
+                {
+                    "day": row.price_date,
+                    "new_open": row.open,
+                    "new_high": row.high,
+                    "new_low": row.low,
+                    "new_close": row.close,
+                    "new_volume": row.volume,
+                }
+                for row in rows
+            ],
+        )
 
     @transactional
     def get_coverage(self, session: Session) -> list[OriginCoverageDTO]:

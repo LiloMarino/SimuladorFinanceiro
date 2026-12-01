@@ -12,12 +12,15 @@ from datetime import date
 from sqlalchemy import (
     ColumnElement,
     Date,
+    Integer,
+    column,
     delete,
     func,
     literal,
     select,
     union_all,
     update,
+    values,
 )
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import InstrumentedAttribute, Session
@@ -93,19 +96,40 @@ def freeze_generated(
     Copia o gerado comum que cada partida salva jogou para a versão dela. Cópia
     que já existe fica: a partida continua vendo o que viu da primeira vez.
     """
+    periods = played_periods(session)
+    if not periods:
+        return
     columns = [c.name for c in model.__table__.columns if c.name != "version"]
     day = _date_column(model)
-    for simulation_id, start, end in played_periods(session):
-        last = min(end, until) if until else end
-        source = select(
-            *(model.__table__.c[name] for name in columns),
-            literal(simulation_id).label("version"),
-        ).where(*_generated(model, where), day.between(start, last))
-        session.execute(
-            insert(model)
-            .from_select([*columns, "version"], source)
-            .on_conflict_do_nothing()
+    played = (
+        values(
+            column("simulation_id", Integer),
+            column("start", Date),
+            column("last", Date),
+            name="played",
         )
+        .data(
+            [
+                (simulation_id, start, min(end, until) if until else end)
+                for simulation_id, start, end in periods
+            ]
+        )
+        .alias("played")
+    )
+    # Uma cópia só para todas as partidas: cada dia gerado vai para a versão de quem o jogou
+    source = (
+        select(
+            *(model.__table__.c[name] for name in columns),
+            played.c.simulation_id.label("version"),
+        )
+        .join(played, day.between(played.c.start, played.c.last))
+        .where(*_generated(model, where))
+    )
+    session.execute(
+        insert(model)
+        .from_select([*columns, "version"], source)
+        .on_conflict_do_nothing()
+    )
 
 
 def drop_generated(
