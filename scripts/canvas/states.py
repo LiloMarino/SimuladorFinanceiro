@@ -1714,6 +1714,75 @@ def turn_on_fund_strategy(page: Page, fund_id: int) -> str:
     raise RuntimeError("Nenhuma estratégia aceitou os parâmetros padrão.")
 
 
+# Rebalanceamento por meta com três alvos: ações da demo que a partida sempre tem
+TARGET_REBALANCE_KEY = "target_rebalance"
+THREE_TARGETS = {
+    "targets": [
+        {"ticker": "PETR4", "target_pct": 40},
+        {"ticker": "VALE3", "target_pct": 20},
+        {"ticker": "ITUB4", "target_pct": 10},
+    ],
+    "max_deviation": 5,
+    "max_imbalance": 8,
+}
+
+
+def open_target_rebalance(page: Page) -> None:
+    """Abre a página Estratégias com o Rebalanceamento por meta escolhido na lista."""
+    page.goto("/strategies")
+    page.get_by_role(
+        "button", name=re.compile(r"^Rebalanceamento por meta")
+    ).first.click()
+    page.get_by_role("heading", name="Rebalanceamento por meta").wait_for()
+
+
+def strategies_target_form(page: Page) -> None:
+    """
+    A página Estratégias com o formulário do Rebalanceamento por meta e três alvos (PETR4 40%,
+    VALE3 20%, ITUB4 10%): a linha de baixo soma 70% e deixa 30% para a renda fixa.
+    Dado real: os parâmetros vêm do perfil salvo do jogador, com a estratégia desligada.
+    """
+    start_match(page)
+    api_send(page, "PUT", "/api/strategies/me", {"key": None, "params": {}})
+    api_send(
+        page,
+        "PUT",
+        f"/api/settings/strategy-params/{TARGET_REBALANCE_KEY}",
+        THREE_TARGETS,
+    )
+    open_target_rebalance(page)
+    expect(page.get_by_label("Meta de PETR4")).to_have_value("40")
+    expect(page.get_by_label("Meta de VALE3")).to_have_value("20")
+    expect(page.get_by_label("Meta de ITUB4")).to_have_value("10")
+    expect(page.get_by_text("Metas somam")).to_be_visible()
+    expect(page.get_by_role("button", name="Adicionar ação")).to_be_visible()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def strategies_target_allocation(page: Page) -> None:
+    """
+    A página Estratégias com o Rebalanceamento por meta ligado nos três alvos: o painel de
+    alocação mostra um item por alvo e a renda fixa, cada um com o desvio, e o desbalanceamento
+    da carteira contra o limite. Dado real: a estratégia roda na simulação.
+    """
+    start_match(page)
+    api_send(
+        page,
+        "PUT",
+        "/api/strategies/me",
+        {"key": TARGET_REBALANCE_KEY, "params": THREE_TARGETS},
+    )
+    open_target_rebalance(page)
+    panel = page.get_by_text("Desbalanceamento da carteira")
+    panel.wait_for()
+    for label in ("PETR4", "VALE3", "ITUB4", "Renda fixa"):
+        expect(page.get_by_text(label, exact=True).first).to_be_visible()
+    expect(page.get_by_text(re.compile(r"\d+,\d de 8 p\.p\."))).to_be_visible()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
 def fund_automatic_presidency(page: Page) -> None:
     """Dado forjado sobre a estratégia real da gestora: o gestor governa e a carteira segue o automático, que o aviso do topo anuncia."""
     fund_match(page, stage="offer-closed")
@@ -4067,6 +4136,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestoras/config-automatico": settings_automatic,
     "gestora/configuracoes-resumo-automatico": settings_automatic_summary,
     "estrategias/conta-gestora": strategies_fund_account,
+    "estrategias/rebalanceamento-alvos": strategies_target_form,
+    "estrategias/painel-alocacao": strategies_target_allocation,
     "gestoras/carteira-automatico": fund_automatic_presidency,
     "gestoras/aba-assembleia": tab_assembly,
     "gestoras/aba-assembleia-taxa": tab_assembly_fee,
