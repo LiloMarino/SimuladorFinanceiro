@@ -21,7 +21,7 @@
 | **N1** | — | Baixar o executável e jogar, sem instalar nem configurar nada ⭐ | — | — | — | — | — |
 | **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | [F5](#f5), [F6](#f6) | — | — | — |
 | **N3** | — | Confiar que os números do simulador são exatos e reprodutíveis | — | [F346](#f346) | — | — | — |
-| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F111](#f111), [F197](#f197), [F279](#f279), [F319](#f319) | — | — | — |
+| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F197](#f197), [F279](#f279) | — | — | — |
 | **N7** | — | Que o simulador cobre os custos de operar do mercado real | — | — | — | — | — |
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279) | — | — | — |
 | **N9** | — | Saber num número só quem jogou melhor, pesando retorno e risco — e entender de onde vem esse número | — | — | — | — | — |
@@ -30,22 +30,22 @@
 | **N12** | — | Continuar jogando depois do último dia com dado real | — | — | — | — | — |
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F72](#f72), [F123](#f123), [F316](#f316), [F317](#f317), [F341](#f341), [F342](#f342), [F343](#f343), [F345](#f345) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F72](#f72), [F123](#f123), [F345](#f345) | — | — | — |
 | **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F34](#f34), [F131](#f131), [F193](#f193) | — | — | — |
 | **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | [F285](#f285) | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F90](#f90), [F123](#f123), [F159](#f159) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F316](#f316), [F317](#f317), [F318](#f318), [F319](#f319), [F337](#f337) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F93](#f93) | — | — | — |
-| **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F111](#f111) | — | — | — |
-| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F317](#f317) | — | — | — |
-| **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | [F315](#f315), [F321](#f321), [F322](#f322), [F323](#f323), [F324](#f324), [F325](#f325), [F326](#f326), [F327](#f327), [F328](#f328), [F329](#f329), [F330](#f330), [F331](#f331), [F332](#f332), [F333](#f333), [F334](#f334), [F340](#f340) | — | — | — |
-| **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F221](#f221), [F320](#f320), [F338](#f338) | — | — | — |
+| **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
+| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284) | — | — | — |
+| **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
+| **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F221](#f221) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
-| **N42** | — | Chegar a um estado da partida sem jogar até ele | — | [F286](#f286) | — | — | — |
+| **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F335](#f335), [F336](#f336) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 4.6 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 4.6 | — | Médio | Bom | ⏳ |
@@ -86,7 +86,7 @@
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (22 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -96,7 +96,7 @@
 | **D4** | — | Banco de dados embarcado no executável | — | — | — | — | ✅ |
 | **D6** | — | A retomada continua no dia seguinte ao último evento | — | — | — | — | ✅ |
 | **D7** | — | O simulador lê as séries sem saber a origem | — | [F28](#f28) | — | — | ✅ |
-| **D8** | — | Bot, modo automático e backtest são o mesmo mecanismo | — | [F110](#f110), [F111](#f111), [F202](#f202) | — | — | ✅ |
+| **D8** | — | Bot, modo automático e backtest são o mesmo mecanismo | — | [F110](#f110), [F202](#f202) | — | — | ✅ |
 | **D9** | — | De onde nasce uma mudança de schema | — | — | — | — | ✅ |
 | **D10** | — | Como a nota geral é calculada | — | — | — | — | ✅ |
 | **D11** | — | Sobre qual base o shadcn monta os componentes: Radix ou Base UI | — | — | — | — | ✅ |
@@ -111,37 +111,7 @@
 | **D20** | — | A economia da partida é a história mais o desvio que o governo causa | — | [F227](#f227) | — | — | ✅ |
 | **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F132](#f132), [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F227](#f227) | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
-| **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | [F315](#f315), [F321](#f321), [F322](#f322), [F323](#f323), [F324](#f324), [F325](#f325), [F326](#f326), [F327](#f327), [F328](#f328), [F329](#f329), [F330](#f330), [F331](#f331), [F332](#f332), [F333](#f333), [F334](#f334), [F340](#f340) | — | — | ✅ |
-| [**F111**](#f111) | Feature | Crédito para estratégias e bots | M29 · 4.3 | — | — | — | ✅ |
-| [**F286**](#f286) | Feature | Console de trapaça no modo debug | M29 · 4.3 | — | — | — | ✅ |
-| [**F315**](#f315) | Feature | Base das mecânicas de profissão: estado por jogador, política razoável e troca no meio da partida | M29 · 4.3 | — | — | — | ✅ |
-| [**F316**](#f316) | Correção | Correções do playtest: gestoras e cotas | M29 · 4.3 | — | — | — | ✅ |
-| [**F317**](#f317) | Correção | Correções do playtest: lobby, aporte no Fundo Soberano, dicas ⓘ e fim da aquisição hostil | M29 · 4.3 | — | — | — | ✅ |
-| [**F318**](#f318) | Feature | Bots cotistas e o Mercado votam o aumento de taxa pelo desempenho | M29 · 4.3 | — | — | — | ✅ |
-| [**F319**](#f319) | Melhoria | Página Estratégias segue a conta ativa | M29 · 4.3 | — | — | — | ✅ |
-| [**F320**](#f320) | Correção | Ações do jogador respondem com o jogo andando | M29 · 4.3 | — | — | — | ✅ |
-| [**F321**](#f321) | Feature | Séries do preço de imóvel, do IGP-M e da TR | M29 · 4.3 | — | — | — | ✅ |
-| [**F322**](#f322) | Feature | FGTS e hora extra do CLT | M29 · 4.3 | — | — | — | ✅ |
-| [**F323**](#f323) | Feature | Consignado do Servidor | M29 · 4.3 | — | — | — | ✅ |
-| [**F324**](#f324) | Feature | CDB da casa do Bancário | M29 · 4.3 | — | — | — | ✅ |
-| [**F325**](#f325) | Feature | Trava de câmbio e mix de exportação do Exportador | M29 · 4.3 | — | — | — | ✅ |
-| [**F326**](#f326) | Feature | Tabela de preços do Autônomo | M29 · 4.3 | — | — | — | ✅ |
-| [**F327**](#f327) | Feature | Reinvestimento do Empreendedor | M29 · 4.3 | — | — | — | ✅ |
-| [**F328**](#f328) | Feature | Previdência do Aposentado | M29 · 4.3 | — | — | — | ✅ |
-| [**F329**](#f329) | Feature | Pé-de-Meia, tarifa social e curso técnico do Auxílio | M29 · 4.3 | — | — | — | ✅ |
-| [**F330**](#f330) | Feature | Relatório da casa do Corretor | M29 · 4.3 | — | — | — | ✅ |
-| [**F331**](#f331) | Feature | Escada acadêmica do Recém-formado | M29 · 4.3 | — | — | — | ✅ |
-| [**F332**](#f332) | Feature | Imóveis do Locador | M29 · 4.3 | — | — | — | ✅ |
-| [**F333**](#f333) | Feature | Administrador, a profissão que troca de setor | M29 · 4.3 | — | — | — | ✅ |
-| [**F334**](#f334) | Feature | Calibração das profissões pelo poupador da sala | M29 · 4.3 | — | — | — | ✅ |
-| [**F337**](#f337) | Feature | Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio | M29 · 4.3 | — | — | — | ✅ |
-| [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | M29 · 4.3 | — | — | — | ✅ |
-| [**F339**](#f339) | Correção | Partida com gestora incorporada volta a carregar | M29 · 4.3 | — | — | — | ✅ |
-| [**F340**](#f340) | Feature | Página Profissão e os blocos das mecânicas | M29 · 4.3 | — | — | — | ✅ |
-| [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | M29 · 4.3 | — | — | — | ✅ |
-| [**F342**](#f342) | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | M29 · 4.3 | — | — | — | ✅ |
-| [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | M29 · 4.3 | — | — | — | ✅ |
-| [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | M29 · 4.3 | — | — | — | ✅ |
+| **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
 
 </details>
 
@@ -150,47 +120,6 @@
 ## 🚀 Próximas versões
 
 > O que entra em cada versão, na ordem de trabalho. Item arquivado conta como concluído.
-
-### 4.3 — Profissões (M29)
-
-> **Objetivo:** Cada profissão ganha uma mecânica própria ligada à macroeconomia, como uma classe de RPG: nenhuma é ruim e cada uma tem como sair na frente se bem jogada; chega o Administrador, que troca de setor, os bots usam as mecânicas e tomam crédito, o modo debug ganha comandos para testar, e a calibração confere três alarmes contra o poupador da sala.
->
-> **Serve:** N39, N23, N4, N40, N15, N34
->
-> **Progresso:** 30/30 concluídos
-
-| # | ID | Tipo | Resumo | Depende de | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | [**F316**](#f316) | Correção | Correções do playtest: gestoras e cotas | — | ✅ Concluído |
-| 2 | [**F317**](#f317) | Correção | Correções do playtest: lobby, aporte no Fundo Soberano, dicas ⓘ e fim da aquisição hostil | — | ✅ Concluído |
-| 3 | [**F318**](#f318) | Feature | Bots cotistas e o Mercado votam o aumento de taxa pelo desempenho | — | ✅ Concluído |
-| 4 | [**F337**](#f337) | Feature | Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio | — | ✅ Concluído |
-| 5 | [**F319**](#f319) | Melhoria | Página Estratégias segue a conta ativa | — | ✅ Concluído |
-| 6 | [**F320**](#f320) | Correção | Ações do jogador respondem com o jogo andando | — | ✅ Concluído |
-| 7 | [**F315**](#f315) | Feature | Base das mecânicas de profissão: estado por jogador, política razoável e troca no meio da partida | — | ✅ Concluído |
-| 8 | [**F321**](#f321) | Feature | Séries do preço de imóvel, do IGP-M e da TR | — | ✅ Concluído |
-| 9 | [**F322**](#f322) | Feature | FGTS e hora extra do CLT | — | ✅ Concluído |
-| 10 | [**F323**](#f323) | Feature | Consignado do Servidor | — | ✅ Concluído |
-| 11 | [**F324**](#f324) | Feature | CDB da casa do Bancário | — | ✅ Concluído |
-| 12 | [**F340**](#f340) | Feature | Página Profissão e os blocos das mecânicas | — | ✅ Concluído |
-| 13 | [**F325**](#f325) | Feature | Trava de câmbio e mix de exportação do Exportador | — | ✅ Concluído |
-| 14 | [**F326**](#f326) | Feature | Tabela de preços do Autônomo | — | ✅ Concluído |
-| 15 | [**F327**](#f327) | Feature | Reinvestimento do Empreendedor | — | ✅ Concluído |
-| 16 | [**F328**](#f328) | Feature | Previdência do Aposentado | — | ✅ Concluído |
-| 17 | [**F329**](#f329) | Feature | Pé-de-Meia, tarifa social e curso técnico do Auxílio | — | ✅ Concluído |
-| 18 | [**F330**](#f330) | Feature | Relatório da casa do Corretor | — | ✅ Concluído |
-| 19 | [**F331**](#f331) | Feature | Escada acadêmica do Recém-formado | — | ✅ Concluído |
-| 20 | [**F332**](#f332) | Feature | Imóveis do Locador | — | ✅ Concluído |
-| 21 | [**F333**](#f333) | Feature | Administrador, a profissão que troca de setor | — | ✅ Concluído |
-| 22 | [**F111**](#f111) | Feature | Crédito para estratégias e bots | — | ✅ Concluído |
-| 23 | [**F286**](#f286) | Feature | Console de trapaça no modo debug | — | ✅ Concluído |
-| 24 | [**F341**](#f341) | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | — | ✅ Concluído |
-| 25 | [**F342**](#f342) | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | — | ✅ Concluído |
-| 26 | [**F343**](#f343) | Melhoria | Linha de classificação do ativo reorganizada | — | ✅ Concluído |
-| 27 | [**F344**](#f344) | Melhoria | Console do modo debug com autocompletar de terminal | — | ✅ Concluído |
-| 28 | [**F334**](#f334) | Feature | Calibração das profissões pelo poupador da sala | — | ✅ Concluído |
-| 29 | [**F338**](#f338) | Performance | Dia da partida mais rápido com gestoras e bots | — | ✅ Concluído |
-| 30 | [**F339**](#f339) | Correção | Partida com gestora incorporada volta a carregar | — | ✅ Concluído |
 
 ### 4.4 — Mesa do trader (M24)
 
@@ -661,214 +590,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 
 ## ✅ Concluído
 
-| ID | Tipo | Resumo | Serve | D# | Marco |
-| --- | --- | --- | --- | --- | --- |
-| **F111** | Feature | Crédito para estratégias e bots | N4, N33 | D8 | M29 · 4.3 |
-| **F286** | Feature | Console de trapaça no modo debug | N42 | — | M29 · 4.3 |
-| **F315** | Feature | Base das mecânicas de profissão: estado por jogador, política razoável e troca no meio da partida | N39 | D23 | M29 · 4.3 |
-| **F316** | Correção | Correções do playtest: gestoras e cotas | N23, N15 | — | M29 · 4.3 |
-| **F317** | Correção | Correções do playtest: lobby, aporte no Fundo Soberano, dicas ⓘ e fim da aquisição hostil | N23, N34, N15 | — | M29 · 4.3 |
-| **F318** | Feature | Bots cotistas e o Mercado votam o aumento de taxa pelo desempenho | N23 | — | M29 · 4.3 |
-| **F319** | Melhoria | Página Estratégias segue a conta ativa | N4, N23 | — | M29 · 4.3 |
-| **F320** | Correção | Ações do jogador respondem com o jogo andando | N40 | — | M29 · 4.3 |
-| **F321** | Feature | Séries do preço de imóvel, do IGP-M e da TR | N39 | D23 | M29 · 4.3 |
-| **F322** | Feature | FGTS e hora extra do CLT | N39 | D23 | M29 · 4.3 |
-| **F323** | Feature | Consignado do Servidor | N39 | D23 | M29 · 4.3 |
-| **F324** | Feature | CDB da casa do Bancário | N39 | D23 | M29 · 4.3 |
-| **F325** | Feature | Trava de câmbio e mix de exportação do Exportador | N39 | D23 | M29 · 4.3 |
-| **F326** | Feature | Tabela de preços do Autônomo | N39 | D23 | M29 · 4.3 |
-| **F327** | Feature | Reinvestimento do Empreendedor | N39 | D23 | M29 · 4.3 |
-| **F328** | Feature | Previdência do Aposentado | N39 | D23 | M29 · 4.3 |
-| **F329** | Feature | Pé-de-Meia, tarifa social e curso técnico do Auxílio | N39 | D23 | M29 · 4.3 |
-| **F330** | Feature | Relatório da casa do Corretor | N39 | D23 | M29 · 4.3 |
-| **F331** | Feature | Escada acadêmica do Recém-formado | N39 | D23 | M29 · 4.3 |
-| **F332** | Feature | Imóveis do Locador | N39 | D23 | M29 · 4.3 |
-| **F333** | Feature | Administrador, a profissão que troca de setor | N39 | D23 | M29 · 4.3 |
-| **F334** | Feature | Calibração das profissões pelo poupador da sala | N39 | D23 | M29 · 4.3 |
-| **F337** | Feature | Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio | N23 | — | M29 · 4.3 |
-| **F338** | Performance | Dia da partida mais rápido com gestoras e bots | N40 | — | M29 · 4.3 |
-| **F339** | Correção | Partida com gestora incorporada volta a carregar | — | — | M29 · 4.3 |
-| **F340** | Feature | Página Profissão e os blocos das mecânicas | N39 | D23 | M29 · 4.3 |
-| **F341** | Correção | Correções do playtest: lobby, carteira, cotas, console e perfil do motor | N15 | — | M29 · 4.3 |
-| **F342** | Melhoria | Compra da preferência num diálogo de Ofertas públicas e card da emissão enxuto | N15 | — | M29 · 4.3 |
-| **F343** | Melhoria | Linha de classificação do ativo reorganizada | N15 | — | M29 · 4.3 |
-| **F344** | Melhoria | Console do modo debug com autocompletar de terminal | — | — | M29 · 4.3 |
-
-<a id="f111"></a>
-**F111 — Crédito para estratégias e bots.** Serve N4 e N33; segue a D8. O contexto da estratégia ganha a dívida, a nota de risco, a oferta do dia e os empréstimos abertos, e as ações ganham pegar empréstimo, amortizar, quitar e pagar atraso, que chamam o mesmo serviço da tela de Crédito em nome do jogador (a recusa da tela vira linha "Recusada"). O caixa que a estratégia enxerga desconta as parcelas dos próximos 30 dias e o dinheiro separado para quitar. Toda estratégia que compra ativo de risco ganha o switch **Alavancar** e a **dívida-alvo** (padrão 20% do patrimônio líquido), nos parâmetros do modo automático, do bot e do backtest; o 100% CDI fica sem, porque o juro do empréstimo é sempre maior que a renda fixa. No diálogo de bots, o lote ganha "Alavancar os bots que suportam", que liga em todo bot gerado cuja estratégia suporta, inclusive no sorteio; a partida não tem switch próprio. Uma política comum decide pela estratégia: toma só com o Ibovespa acima da média de 200 pregões, até a dívida-alvo e dentro do teto da nota, com faixa de tolerância para não tomar e devolver na mesma semana; na virada para baixa vende ações na proporção da carteira e quita; caixa parado além da reserva amortiza o empréstimo de taxa mais alta. Nas estratégias mistas a dívida vai inteira para a parte de risco, e a renda fixa continua a da meta. O log registra cada contratação, amortização, quitação e pagamento de atraso com o motivo; as parcelas automáticas ficam no histórico do Crédito. Gatilho: F8 e F94 concluídas.
-
-<a id="f286"></a>
-**F286 — Console de trapaça no modo debug.** Com o modo debug ligado, o host ganha um console de comandos, como os dos jogos de estratégia, que leva a partida a um estado sem jogar até ele. Serve para conferir telas, montar o antes de um redesenho no canvas, reproduzir um bug e testar regras no app de teste. O catálogo de comandos mora no backend: cada comando tem nome, argumentos com tipo, ajuda e a ação, e o backend entrega a lista com as escolhas de cada argumento (apelidos, tickers, títulos em oferta, eventos, siglas de partido). O front é um console genérico aberto pela tecla ´ ou ~, com autocompletar de comando e de argumento, `help`, `help <comando>` e histórico na seta para cima; a mesma linha de texto vai a uma rota só, que também se chama pelo terminal. Com o modo debug desligado, o console não existe no front e a rota não responde.
-
-Comandos: `add_cash` e `set_cash` (o caixa nunca fica negativo; a diferença entra no extrato como depósito ou saque); `give_stock` (ação ou cota de fundo de graça, com o custo no preço do dia); `give_title` (título de renda fixa em oferta, de graça); `give_event` (um imprevisto ou evento de vida do catálogo, com o valor calculado como no sorteio e o FGTS na demissão); `give_presidency` (o jogador assume hoje pelo partido dele e governa até a próxima posse, com os efeitos de uma troca de mandato; fora de partido, recusa); `start_impeachment` (abre o pedido como no 6º mês abaixo do piso); `set_selic` (uma decisão do Copom valendo até a próxima reunião, só com o governo no controle da SELIC); `join_party` (filia com a filiação valendo para a próxima eleição); `pass_exam` (a inscrição atual do Administrador no concurso sai aprovada); `unban_fund` (zera a quarentena de fundar fundo depois de uma destituição). Pular para uma data ficou de fora: rodar os dias é o que a velocidade já faz, e o teleporte cria um estado que o jogo nunca produz.
-
-**Aceite:** com o modo debug desligado a rota responde 404 e o console não aparece; para quem não é host, 403; cada comando grava o efeito pelo caminho do jogo (linha no extrato, evento do governo) e recusa com o motivo nos limites acima; a posse e a SELIC sobrevivem ao replay do governo; o console autocompleta e guarda o histórico; `docs/docs/desenvolvimento/setup.md` lista os comandos e o uso pelo terminal.
-
-<a id="f315"></a>
-**F315 — Base das mecânicas de profissão.** Serve N39; segue a D23. A fundação onde cada profissão pendura a mecânica dela, só no motor: a página Profissão e os blocos das mecânicas moram no card "Página Profissão e os blocos das mecânicas", desenhados antes no canvas.
-- **Estado da mecânica por jogador** em `backend/features/profession/`: tabela com o estado tipado de cada profissão (migração própria), rota de leitura e uma rota de ação por mecânica; o `LifeBudget` lê o estado ao calcular a renda; cada uso vira evento no histórico de vida.
-- **Política razoável**: uma função pura por mecânica que, dado o estado, o dia e a macro, devolve a ação de um jogador razoável. O motor a chama todo mês para os bots (junto do pagamento em `_live`, em `simulation.py`), pelo mesmo serviço da rota de ação, e o `calibrate.py` importa a mesma função.
-- **Troca de profissão no meio da partida**: a troca que hoje só vale no lobby ganha uma via interna, chamada pelas mecânicas (curso técnico do Auxílio, Administrador), que registra a data no histórico e mantém o capital inicial do jogador; o histórico de vida lê a profissão por período.
-- **Calibração** (`calibrate.py`, fora do git): o poupador da sala como régua e a coluna "sem a mecânica".
-
-**Aceite:** a troca no meio da partida tem teste; o estado volta ao carregar a partida; a política roda só para os bots, na virada do mês; `pnpm run check` verde.
-
-<a id="f316"></a>
-**F316 — Correções do playtest: gestoras e cotas.** Do playtest de 20/11 (partida de aquisição hostil). Sete consertos nas telas e regras da gestora:
-
-- **Comprar com preferência para o gestor:** o atalho de Suas ações leva à aba Cotas, mas o formulário de compra da emissão aparece só para quem não é o gestor (`viewer = fund.my_role !== "manager"` em `quotas-tab.tsx`, condição em `fund-issuance-card.tsx`). O backend aceita a compra do gestor; o formulário passa a aparecer para todo cotista com direito, gestor incluído.
-- **Meses do Relatório:** com muitos meses, o seletor de mês (ToggleGroup em `report-tab.tsx`) passa da largura da tela. Segue o molde do mapa das eleições (`map-timeline-years.tsx`): os meses mais recentes à vista e um botão "Anteriores · N" que abre a grade com todos. Com dois consumidores, o seletor sobe para `shared/components`.
-- **Emissão que não capta:** o cartão da emissão explica quem compra e quando: cotistas na fase de preferência (10 pregões); na sobra (5 pregões), qualquer um, e os bots só no último pregão, se o preço da emissão couber no valor que dão à cota (patrimônio por cota mais um prêmio de até ±20% pelo desempenho acima do CDI). Encerrada sem venda, o cartão diz por quê.
-- **Gestora paga com a liquidez diária:** parcela, taxa a pagar e as outras saídas da gestora resgatam primeiro a renda fixa de liquidez diária dela, como a conta pessoal já faz (`cover_before_debit` em `simulation_engine.py`, que hoje pula a gestora).
-- **Rendimentos na renda variável:** o cartão de rendimentos da cota no detalhe da renda variável (`fund-distributions-card.tsx`) lista todos os meses. Ganha a paginação da aba Rendimentos da gestora (`HistoryCard` em `income-tab.tsx`), que sobe para `shared` com os dois consumidores.
-- **Comprar a própria cota na emissão:** teste que reproduz o gestor comprando na preferência e na sobra pública e confere que a participação dele depois fica acima da que teria sem comprar. O cartão mostra quantas cotas mantêm a participação de hoje.
-- **Gestora comprando cota de outra gestora:** o backend recusa ("A gestora não compra cota de gestora.", em `create_order`), mas a boleta não diz nada antes. Com uma gestora ativa no topo, a boleta de uma cota fica desabilitada com o motivo.
-
-<a id="f317"></a>
-**F317 — Correções do playtest: lobby, aporte no Fundo Soberano, dicas ⓘ e fim da aquisição hostil.** Do playtest de 20/11 (partida de aquisição hostil). Sete consertos fora das telas da gestora:
-
-- **Tipo de partida sem trava de expansão no lobby:** o tipo Aquisição hostil deixa de travar a expansão Gestoras, e o tipo Político deixa de travar a expansão Governo, pela mesma regra. Sai o selo "expansão ligada e travada" e a nota `ExpansionLockNote`. Desligar a expansão com o tipo que depende dela escolhido volta o tipo para o clássico. Com a expansão desligada, o cartão do tipo fica só com a cara de desabilitado, mais escuro, sem o selo "Ligue a expansão" (`game-type-fields.tsx`, `funds-card.tsx`, `expansion-fields.tsx`).
-- **Fundar gestora mais enxuto na preparação:** comparada a criar partido, a aba tem blocos que não pedem decisão. Sai "Como a sala vai ver" (repete o nome três vezes); a linha do tempo "Como ela nasce" vira uma frase curta sob a identidade. Ficam Identidade, Co-gestores, Taxas e Nesta sala (`fund-found-tab.tsx`).
-- **Aporte no Fundo Soberano recusado:** o aporte de 100 bi volta "O campo value é inválido.". O `value` de `ProposeMeasureRequest` (`core/dto/government.py`) tem `max_digits=14, decimal_places=4`, então não passa de R$ 9.999.999.999,9999, e os quatro atalhos do diálogo (10, 25, 50 e 100 bi) passam desse teto. O campo passa a aceitar o maior valor que uma medida pode ter (conferir obras e estatal fundada), e o erro `decimal_max_digits` ganha frase própria em `validation_messages.py`. Sem aporte o caixa do Fundo é zero, e por isso ele não comprava nada: confirmar na salva que, com o aporte aprovado, a compra pela conta do Fundo sai. A boleta na conta do Fundo mostra o caixa e, sem caixa, o caminho do aporte.
-- **Dicas ⓘ que não abrem:** as dicas de "Faixa de hoje", "Preço de ranking" e de outras telas não abrem. O app não monta `TooltipProvider` desde a troca do Radix pelo Base UI (`App.tsx`), e o `InfoHint` só abre por hover. Toda ⓘ abre no hover e no clique, conferido no navegador. Dentro de boleta travada (`inert`), a dica continua acessível.
-- **Estatísticas da aquisição hostil:** o layout das estatísticas do fim de partida em aquisição hostil quebra. Sem print: reproduzir na salva da partida e consertar o que passar da borda ou desalinhar.
-- **Vencedor da aquisição hostil:** o título diz "Thales venceu: restou uma gestora", enquanto o pódio e o "Você venceu." põem em 1º quem tem mais patrimônio, eliminado ou não (`match-hero.tsx` usa `survivor_nickname`; o pódio usa a `position` de `ranking.py`, que ignora eliminação). Na aquisição hostil, quem restou fica em 1º e os eliminados vêm depois, de quem caiu por último para quem caiu primeiro; título, pódio e "Você venceu." usam a mesma ordem.
-
-<a id="f318"></a>
-**F318 — Bots cotistas e o Mercado votam o aumento de taxa pelo desempenho.** Do playtest de 20/11. Hoje as cotas do gestor e dos co-gestores não votam o aumento de taxa, e bots e o formador de mercado também não. Com os outros cotistas todos bots, ninguém vota, e empate ou zero votos mantém a taxa: o gestor nunca sobe a taxa, mesmo com 90% das cotas. Decidido: o bot cotista vota, com o peso das cotas dele, a favor quando a gestora bateu o CDI nos últimos 6 meses (126 pregões, a janela de desempenho de `performance.py`, rendimentos incluídos, a mesma que dá o prêmio que o bot paga pela cota) e contra quando não bateu. O Mercado (formador de mercado), que junta cotas comprando de quem vende, vota com a mesma regra, para a taxa nunca travar com as cotas paradas nele. A aba Assembleia mostra no placar "Bots cotistas" e "Mercado" separados, e a regra numa dica.
-
-<a id="f319"></a>
-**F319 — Página Estratégias segue a conta ativa.** Do playtest de 20/11. O automático da gestora mora na aba Configurações e não tem o que a página Estratégias tem: gráfico de sinais, prévia antes de salvar, confirmação ao desligar ou trocar, registro completo, painel de resultado e parâmetros salvos no perfil. A página Estratégias opera só a conta pessoal (`useMyStrategy` busca `/api/strategies/me`) e não diz isso, e quem gere a gestora acha que ela mexe no automático da gestora. Decidido: a página Estratégias opera a conta escolhida no topo, como a boleta, e diz no cabeçalho qual conta é; a aba Configurações da gestora fica com um resumo do automático e o link para a página. O aviso de boleta travada (`trade-lock-notice.tsx`) desliga o automático de qualquer conta, não só da pessoal.
-
-<a id="f320"></a>
-**F320 — Ações do jogador respondem com o jogo andando.** Do playtest de 20/11: com o jogo andando, a boleta e os diálogos (os do presidente, por exemplo) ficam com o botão desabilitado por vários dias de jogo, como se a ação não tivesse ido, e o Máx da boleta dá "caixa não cobre". Na medição pela CLI (salva 10 do banco de teste, 100x, 396 ordens), criar a ordem levou 2 ms na metade dos casos: quem prende o botão é a tela. `useSubmitOrder` devolve no `onSettled` a promessa do `revalidateOrder`, e o TanStack Query mantém a ação pendente até as 8 leituras que ela afeta voltarem, cada uma esperando o dia em andamento (0,5 s típico, 1 s em 95% dos casos). Passos: (1) reproduzir no app de teste a 100x com o modo debug, pela aba Network do DevTools, a boleta (compra a mercado, limitada com Máx, cancelamento) e os diálogos do presidente, e anotar em cada um se o pedido fica pendente no servidor ou volta e a tela não destrava; (2) o botão libera quando o servidor confirma, e as releituras seguem em segundo plano, com o estado novo chegando pelo aviso de dia do websocket, em toda ação que hoje espera releitura; (3) o Máx da ordem limitada vai ao servidor como intenção (todo o caixa, tudo o que tenho), e o servidor calcula a quantidade no preço do dia, como a compra a mercado por valor já faz; (4) conferir se a fila de threads do FastAPI (40 por padrão, e 301 das 303 rotas são síncronas) enche de pedidos parados na trava da partida e segura até rota que não precisa dela. Se encher, a saída se decide com o usuário. O dia lento é a F338.
-
-<a id="f321"></a>
-**F321 — Séries do preço de imóvel, do IGP-M e da TR.** Serve N39; segue a D23. Três séries novas em `IndicatorSeries`, do cliente do Banco Central que o jogo já usa (`bcb_sgs.py`, entradas em `INDICATOR_SOURCES` de `indicators.py`): o IVG-R (índice de valores de garantia dos imóveis residenciais financiados, mensal desde março de 2001), o IGP-M (o índice que reajusta os contratos de aluguel) e a TR (a Taxa Referencial, que rende o FGTS); os códigos SGS se conferem na importação. O futuro se gera em `synthetic.py`/`future.py` como nas outras séries mensais. O IVG-R não ganha preenchimento antes de março de 2001: o Locador, que passa a usá-lo, fica só nas salas que começam a partir dessa data. As três entram na Central como séries da economia, com uma linha dizendo o que medem. Testes do importador com resposta gravada.
-
-<a id="f322"></a>
-**F322 — FGTS e hora extra do CLT.** Serve N39; segue a D23. **FGTS** (passivo, só do CLT): todo mês 8% do salário bruto entram numa conta travada do jogador, sem sair do salário, rendendo 3% ao ano mais a TR; na demissão sorteada o saldo e a multa de 40% sobre ele caem no caixa e a conta recomeça. O saldo conta no patrimônio e aparece na carteira; o bloco do CLT na página Profissão vem no card da página. É o que separa o CLT do Autônomo na demissão. **Hora extra** (ativa): o jogador liga ou desliga por uma rota de ação, e o botão mora no bloco do CLT da página Profissão; ligada, a renda sobe 25% (no salário bruto, e portanto na base do FGTS) e o imprevisto de saúde custa o dobro, pelo mesmo multiplicador da saúde do Aposentado; a oferta de hora extra segue o PIB de 12 meses: só existe com ele a partir de zero, e desliga sozinha na recessão. Campos novos na `ProfessionRule`, aplicados pelo `LifeBudget`; só no modo profissões. Política razoável: liga a hora extra com o PIB acima do neutro e reserva que cubra um imprevisto.
-
-<a id="f323"></a>
-**F323 — Consignado do Servidor.** Serve N39; segue a D23. Um produto Consignado só para o Servidor: juro de SELIC + 2% ao ano (abaixo da nota AAA), prazo até 60 meses e parcela descontada do salário antes de entrar no caixa, sem atraso possível. O limite é a margem consignável (soma das parcelas até 35% do salário líquido), independente da nota e do patrimônio: dá crédito no começo da partida, quando o patrimônio é pequeno. Reaproveita `credit_book.py` e a tabela Price de `loan.py`, com a regra nova em `rules.py`; o consignado conta como dívida na nota de risco. Aqui entram o motor e as rotas; o cartão na tela Crédito, com o selo da profissão, e o bloco da página Profissão vêm no card da página. Política razoável: toma metade da margem pelo motor quando o Ibovespa está 20% abaixo do topo de 12 meses; o dinheiro cai no caixa e a estratégia do bot o investe; quando o índice recupera, quita, vendendo o que faltar.
-
-<a id="f324"></a>
-**F324 — CDB da casa do Bancário.** Serve N39; segue a D23. Todo primeiro dia do mês o banco oferece ao Bancário um CDB prefixado de 1, 2 ou 3 anos, com taxa igual à do prefixado do Tesouro do jogo no mesmo prazo mais 1 ponto e teto de aplicação de 1 salário por mês, sem resgate antes do vencimento. Como o salário dele cai quando a SELIC cai, travar com juro alto protege a renda. Aparece na Renda fixa com o selo "da sua profissão" (variante nova do `Badge`, que nasce aqui); o bloco da página Profissão vem no card da página. Reaproveita o `fixed_broker` e o CDB prefixado que já existe, com a oferta criada por jogador em vez da fábrica de ofertas raras. Política razoável: aplica o teto quando a SELIC está acima da média de 24 meses.
-
-<a id="f325"></a>
-**F325 — Trava de câmbio e mix de exportação do Exportador.** Serve N39; segue a D23. **Trava:** na página Profissão o Exportador contrata um câmbio futuro para até 100% da receita de 6 ou 12 meses, ao dólar do dia corrigido pela diferença de juros (dólar x (1 + CDI) / (1 + Fed Funds) no prazo, com as séries que já existem); enquanto vale, a parte travada da renda usa o dólar travado no lugar do fator do dólar. Uma trava por vez. **Mix:** escolhe a fração exportada (0 a 100%, mudança no máximo uma vez por trimestre); a parte exportada segue o dólar e a vendida no Brasil segue o PIB, pelas curvas que já existem em `DRIVER_CURVES`, somadas pelo peso. Política razoável: trava 50% por 12 meses com o dólar acima da média de 12 meses; mix 50/50, puxado para o lado cujo indicador está acima do neutro.
-
-<a id="f326"></a>
-**F326 — Tabela de preços do Autônomo.** Serve N39; segue a D23. O Autônomo define o preço em reais, uma vez por mês, contra uma referência de mercado que sobe com o IPCA. A renda é preço x clientes: cobrar acima da referência rende mais por cliente e perde clientes, e a perda cresce com o desemprego acima do neutro; a chance do mês sem clientes também sobe com o preço. Sem reajuste, o preço fica para trás da referência e a inflação corrói a renda, como hoje: a identidade dele fica, e quem reajusta bem resolve o tombo das partidas longas. O mecanismo substitui o `inflation_indexed=False` da regra. Política razoável: repassa o IPCA de 12 meses uma vez por ano, mais 5% com o desemprego abaixo do neutro e nada acima.
-
-<a id="f327"></a>
-**F327 — Reinvestimento do Empreendedor.** Serve N39; segue a D23. Todo mês o Empreendedor escolhe a fração do lucro (a renda do mês) que volta para a empresa. O capital da empresa rende uma renda extra ligada ao PIB de 12 meses (alta no crescimento, negativa na recessão), conta no patrimônio como uma linha da carteira e só vira caixa vendendo uma parte da empresa com desconto de 20%. Estado na tabela da base; controles no bloco da página Profissão. Política razoável: reinveste 30% com o PIB acima do neutro e nada abaixo, e vende 25% quando o PIB fica negativo por dois trimestres.
-
-<a id="f328"></a>
-**F328 — Previdência do Aposentado.** Serve N39; segue a D23. O Aposentado entra com um saldo de previdência privada além do capital da sala, travado e rendendo o CDI menos 1% ao ano de taxa. Na página Profissão ele pode converter parte ou todo o saldo em renda vitalícia, com a renda do mês calculada pelo juro real do dia (SELIC menos o IPCA esperado pelo Focus) e fixada daí em diante (corrigida pelo IPCA na sala com correção): converter com juro alto dá renda maior para sempre. Ou pode resgatar pagando IR regressivo pelo tempo do saldo no plano (35% até 2 anos, caindo 5 pontos a cada 2 anos, até 10% depois de 10). O saldo conta no patrimônio; o convertido vira renda. A saúde em dobro continua. Política razoável: converte metade quando o juro real passa de 6% ao ano e resgata o resto depois de 10 anos.
-
-<a id="f329"></a>
-**F329 — Pé-de-Meia, tarifa social e curso técnico do Auxílio.** Serve N39; segue a D23. **Tarifa social** (passivo): a despesa do Auxílio é 15% menor, por um campo novo na `ProfessionRule`. **Pé-de-Meia:** todo mês em que o caixa termina maior do que começou, o governo deposita 20% dessa sobra (teto de 10% do salário) numa conta travada, liberada a cada 2 anos se o caixa não ficou negativo no período; o bônus escala com o gasto com auxílio das alavancas do governo. **Curso técnico:** o jogador se matricula (12 meses com a renda do bico pela metade) e, ao concluir, vira CLT pela troca de profissão da base, perdendo o benefício e mantendo o saldo do Pé-de-Meia. Política razoável: poupa todo mês e faz o curso no começo quando a partida tem 10 anos ou mais.
-
-<a id="f330"></a>
-**F330 — Relatório da casa do Corretor.** Serve N39; segue a D23. Todo mês o Corretor recebe, no bloco da página Profissão, o relatório da corretora: de 3 a 5 ações com recomendação de compra ou venda e preço-alvo, calculados pelos fundamentos, pelo noticiário agendado e pela macro que o jogo já tem, dias antes de as notícias saírem, com acerto acima do acaso mas não garantido (ruído calibrado). A vantagem é informação: bem jogado é saber quando seguir e quando ignorar. Passivo: a renda troca o vínculo com o Ibovespa por salário fixo mais comissão sobre o volume negociado na sala no mês, paga pela casa e dividida entre os Corretores, como a comissão do Banqueiro de ofertas (`simulation_engine.py`). Política razoável: compra as recomendações de compra com 20% do patrimônio e vende no prazo do preço-alvo.
-
-<a id="f331"></a>
-**F331 — Escada acadêmica do Recém-formado.** Serve N39; segue a D23. A classe de maior escala da partida, fraca no começo e com o maior salário numa partida longa. Degraus em ordem: especialização (1 ano, mensalidade, trabalha junto), mestrado (2 anos, renda da bolsa no lugar do salário) e doutorado (4 anos, bolsa). Cada degrau concluído sobe o múltiplo final da carreira (ex.: 1,3x, depois 1,6x, 2,2x e 3,0x) e estica a curva (`CareerCurve` por degrau). Matricular com o desemprego acima do neutro dá desconto na mensalidade e bolsa maior. **Mora com os pais:** despesa 40% menor nos 3 primeiros anos, ou até sair de casa por um botão na página. Sem teto de calibração: os alarmes só conferem que ele não é o primeiro em todos os horizontes. Política razoável: sobe um degrau só quando os anos que faltam pagam o degrau (valor presente simples) e sai de casa no prazo.
-
-<a id="f332"></a>
-**F332 — Imóveis do Locador.** Serve N39; segue a D23. A renda do Locador passa a ser o aluguel dos imóveis dele: começa com imóveis cujo aluguel soma o múltiplo de hoje, no lugar do 1,1x do salário. Cada imóvel tem preço pelo IVG-R e aluguel de 0,5% do preço ao mês na assinatura, reajustado pelo IGP-M a cada 12 meses do contrato. A vacância é sorteada por imóvel todo mês, com chance que sobe com o desemprego e a queda do PIB, e substitui a vacância de hoje; vago, o imóvel volta ao mercado com aluguel pelo preço do dia. Compra e venda no bloco Imóveis da página Profissão, com custo de transação de cerca de 5% (ITBI e corretagem) e venda concluída em até 1 mês. O valor dos imóveis conta no patrimônio e aparece na carteira. Tabela nova de imóveis por jogador, com migração. Como o IVG-R começa em março de 2001, o Locador só existe nas salas que começam a partir dessa data: a regra ganha a data mínima e `available_professions` filtra pelo início da sala. Política razoável: compra quando o aluguel do dia rende mais que o CDI menos 2 pontos e vende quando rende menos que o CDI menos 5.
-
-<a id="f333"></a>
-**F333 — Administrador, a profissão que troca de setor.** Serve N39; segue a D23. Profissão nova (enum, regra, card e textos em `professions.ts`, elegível para bots). Setores: CLT, Empreendedor, Exportador, Bancário, Autônomo e Corretor; ele leva só a renda do setor (múltiplo, indicador e demissão), não a mecânica. **Experiência por setor:** entra júnior (0,85x a renda do setor) e chega a sênior (1,0x) em 12 meses no setor; sair não apaga a experiência, e voltar retoma o nível. Trocar toda hora o deixa júnior em tudo; trocar de vez em quando o deixa sênior nos setores onde mais ficou. A troca leva 1 mês, com a renda do mês pela metade, pela troca de profissão da base. **Servidor por concurso:** edital aberto algumas vezes por ano (mais com o gasto do governo alto), inscrição com meses de estudo e renda menor, e chance de aprovação; aprovado, vira Servidor com estabilidade e a perde se sair. A página Profissão mostra a experiência em cada setor e a renda que cada um daria hoje. Política razoável: troca para o setor de maior renda esperada quando a diferença passa de 20% e o setor atual já está sênior.
-
-<a id="f334"></a>
-**F334 — Calibração das profissões pelo poupador da sala.** Serve N39; segue a D23. O `scripts/calibrate_professions.py` (`pnpm calibrate:professions`) roda a simulação básica de orçamento das 15 profissões, com as políticas razoáveis dos bots, nas salas com e sem correção pelo IPCA, em 5, 10, 20 e 26 anos, contra o poupador da sala, e grava texto, JSON e um HTML local com as curvas. São cinco alarmes: mecânica que não vale a pena (mediana com a mecânica menor ou igual à sem), profissão primeira em todos os horizontes, última em todos, abaixo do piso de 0,8 do poupador e acima do teto de 3 vezes o poupador em algum horizonte. O Comissionado entra em todos pela média das duas fases (começa no governo e começa fora). Os cards de `professions.ts` e a docs descrevem a mecânica de cada profissão, com uma dica ⓘ por número citado; o formato da curva fica só aqui e na saída do calibrador. A recusa do banco ao consignado do bot (falta de margem) deixou de escapar do pregão.
-
-Números ajustados: Corretor e Banqueiro de ofertas com fixo de 0,7× para 1,05×; Comissionado fora do governo de 0,5× para 0,6×; Servidor com 1% de reajuste real ao ano de base (a alavanca do governo soma por cima) e consignado do bot só a partir de 30% de queda do Ibovespa (era 20%); Herdeiro com taxa real da herança de 5% para 4,8%; Empreendedor com `RATE_DOWN_REFERENCE` de 0,014 para 0,012; Exportador-bot pendendo o mix para 85/15 quando só o dólar sobe (era 70/30); Locador com 20% da renda em aluguel dos 3 imóveis iniciais e 80% em salário corrigido pelo IPCA (antes a renda inteira vinha dos imóveis, que valiam cerca de R$ 1,76 milhão com salário de R$ 8.000; agora cerca de R$ 352 mil). Recém-formado sem mudança.
-
-Alarme aceito: teto do Locador na sala sem correção aos 5 anos (3,11 vezes o poupador), por decisão do usuário.
-
-Tabela final, mediana com a mecânica contra o poupador (5 / 10 / 20 / 26 anos) e o formato pela sala com IPCA:
-
-| Profissão | Com IPCA | Sem correção | Formato |
-|---|---|---|---|
-| CLT | 1,56 / 1,47 / 1,46 / 1,47 | 1,58 / 1,53 / 1,57 / 1,57 | constante |
-| Servidor | 0,88 / 0,86 / 0,82 / 0,81 | 0,90 / 0,90 / 0,90 / 0,88 | constante |
-| Empreendedor | 1,33 / 1,16 / 1,12 / 1,10 | 1,39 / 1,31 / 1,59 / 1,59 | começo forte |
-| Aposentado | 1,48 / 1,21 / 0,99 / 0,91 | 1,60 / 1,41 / 1,40 / 1,39 | começo forte |
-| Auxílio | 1,23 / 1,40 / 1,40 / 1,41 | 1,31 / 1,39 / 1,46 / 1,42 | fim de jogo |
-| Locador | 2,67 / 1,74 / 1,23 / — | 3,11 / 2,30 / 2,10 / — | começo forte |
-| Exportador | 1,28 / 1,20 / 1,02 / 0,99 | 1,35 / 1,39 / 1,35 / 1,41 | começo forte |
-| Bancário | 1,06 / 0,98 / 1,07 / 1,10 | 1,12 / 1,14 / 1,60 / 1,72 | constante |
-| Autônomo | 2,00 / 1,84 / 1,03 / 1,09 | — | começo forte |
-| Corretor | 1,07 / 0,99 / 0,85 / 0,81 | 1,14 / 1,14 / 1,14 / 1,14 | começo forte |
-| Herdeiro | 0,95 / 0,82 / 1,15 / 1,22 | 0,91 / 0,93 / 1,59 / 1,89 | fim de jogo |
-| Recém-formado | 1,24 / 1,48 / 2,24 / 2,66 | 1,24 / 1,46 / 1,91 / 1,90 | fim de jogo |
-| Administrador | 1,37 / 1,47 / 1,37 / 1,35 | 0,90 / 1,24 / 1,38 / 1,44 | constante |
-| Comissionado (média) | 1,06 / 0,98 / 0,84 / 0,80 | 1,12 / 1,13 / 1,13 / 1,13 | começo forte |
-| Banqueiro de ofertas | 1,08 / 0,99 / 0,85 / 0,81 | 1,16 / 1,16 / 1,16 / 1,15 | começo forte |
-
-O n de cenários cai com o horizonte (26 anos tem 1 a 8), então a coluna de 26 anos é frágil.
-
-<a id="f337"></a>
-**F337 — Mercado e bots cotistas compram a emissão pelo desempenho e pelo ágio.** Do playtest de 20/11. A sobra de uma emissão de cotas só tem dois compradores além dos jogadores: os bots da estratégia "Cotas de gestoras" (Cotista, Caçador de Ágio, Dona Cota), que compram só no último pregão da sobra e só se o preço couber no valor que dão à cota (patrimônio por cota mais um prêmio de até ±20% pelo desempenho acima do CDI, em `fund_quotas.py`); e mais ninguém, porque o Mercado (formador de mercado) nunca compra do emissor (`bid_ceiling` em `maker.py`). Numa sala com um bot cotista ou nenhum, a emissão não capta, o que não vendeu não nasce (`_close_issuance` em `fund_book.py`) e a cota fica sem liquidez. O ágio, que o jogador espera que ajude a captar, não entra em conta nenhuma.
-
-Decidido:
-
-- **Mercado compra a sobra:** no último pregão da sobra, depois dos jogadores e dos bots, o Mercado mede a atratividade da cota como o maior entre o prêmio do desempenho (o mesmo dos bots, sem a opinião do dia) e o ágio do livro (P/VP menos 1, com o P/VP sendo o preço da cota dividido pelo patrimônio por cota). Leva da sobra a fração atratividade ÷ 20%, até a sobra inteira, e revende essas cotas na escada dele. Atratividade zero ou negativa, não compra. Exemplos: gestora 3 pontos acima do CDI dá prêmio de 6% e o Mercado leva 30% da sobra; cota a P/VP 1,12 dá 12% e ele leva 60%. Só o ágio não basta porque a escada do Mercado se centra no patrimônio por cota, e numa sala com poucos compradores o P/VP fica perto de 1: o Mercado nunca compraria justo onde falta comprador. Só o desempenho ignora a demanda que o livro mostra.
-- **Bots cotistas pesam o ágio na emissão:** na oferta e na sobra, o bot compara o preço com o maior entre o valor que dá à cota e o preço do livro, sem passar do teto de 1,2 vez o patrimônio por cota. Cota a P/VP 1,15 faz a emissão a R$ 100 sair 13% abaixo do que o livro paga (R$ 115), e o bot compra mesmo com a gestora um pouco abaixo do CDI. A descrição da estratégia diz isso.
-- **Estimativa de captação:** o diálogo de anunciar e o cartão da emissão mostram uma faixa de quanto o mercado deve levar (a opinião diária dos bots varia ±5%), somando os bots da sala, pelo valor e pelo caixa de cada um, e o Mercado, pela fração acima. Quando a faixa é zero, o cartão diz o que falta: "a gestora rende 2 pontos abaixo do CDI e a cota não tem ágio". Diz também em que pregão bots e Mercado decidem.
-- **% e quantidade nos formulários de cota:** anunciar emissão, comprar na preferência ou na sobra e emitir para si ou para um co-gestor ganham os atalhos de percentual e o campo de quantidade inteira da boleta de ações, sobre o teto de cada um (o teto da emissão, o direito de preferência, o caixa).
-
-**Aceite:** testes da compra do Mercado (fração pela atratividade, zero sem atratividade, depois de jogadores e bots) e do bot cotista com ágio; a estimativa bate com a compra numa emissão de teste sem opinião do dia; `pnpm run check` verde.
-
-<a id="f338"></a>
-**F338 — Dia da partida mais rápido com gestoras e bots.** Do playtest de 20/11 e da medição pela CLI. Na partida com gestoras e bots (salva 10 do banco de teste, 200 dias a 100x), um dia leva 0,34 s na metade dos casos, 0,95 s em 95% deles (as viradas de mês) e chega a 1,5 s. A 100x o jogo entrega cerca de 1 dia por segundo, e toda leitura e ação do jogador espera o dia em andamento, porque o loop segura a trava da partida o dia inteiro. Ceder a vez entre um dia e outro foi medido e descartado: só baixa os picos. Medir com o modo debug (`backend/core/metrics.py`, `GET /api/debug/metrics`) onde o dia gasta o tempo, por etapa (gestoras, bots, estratégias, idas ao banco), comparar com uma partida sem gestoras e otimizar o que pesa mais. O alvo sai da medição; a régua é a 100x passar de 1 dia por segundo nessa partida. O script da medição de espera e de duração do dia está em `.claude/trabalho/medicao-dia/`.
-
-Primeira leitura, pelos perfis do motor de 28/11 (`profiles/motor-20261128-010608-2455.prof`, 133 dias, e `motor-20261128-023332-4921.prof`, 57 dias com a página da gestora aberta), em ordem de peso:
-
-1. **Séries da partida refeitas até o fim dos dados.** `EconomyLayer.adjust` (`backend/features/economy/layer.py:391`) leva 28 s dos 63,6 s do primeiro perfil (44%). Cada `refresh_from` (reunião do Copom, fechamento mensal das ligações em `linked_economy.py:209`, medida do governo em `government_book.py:1417` e `:3985`) descarta o cache, e a leitura seguinte recalcula todo dia de `history.dates` desde o primeiro efeito, inclusive os anos que a partida ainda não alcançou: 48 refeituras em 133 dias, cerca de 4.600 dias cada. Quem dispara são `StateCompanyMarket.deviation` e `Newsroom._market` lendo o IBOV, cujo `level` passa por `stocks_parts`/`quarter_mean`. Caminho: calcular só até o dia corrente (ou sob demanda, dia a dia), para que o custo de um refresh acompanhe os dias desde a mudança. Antes, conferir quem lê a série além de hoje.
-2. **Página da gestora recarrega todos os negócios da cota.** Com a página aberta, `FundsFeed.flush` → `FundDetailsBuilder.build` (`backend/features/funds/fund_details.py:138`) custa 0,63 s por publicação, e 24 s dos 62 s do segundo perfil (39%). `quota_trades` (`backend/core/repository/fund.py:752`) traz as compras e vendas da cota de todas as carteiras, cerca de 9 mil linhas por chamada, para o builder ficar só com as do gestor (`fund_details.py:205`). E o builder roda uma vez por assinante. Caminho: filtrar pela carteira do gestor na consulta e montar a parte comum uma vez por publicação.
-3. **Idas ao banco.** psycopg e SQLAlchemy somam cerca de 17 s no primeiro perfil, com cerca de 145 consultas por dia. Vale contar por etapa depois de 1 e 2.
-4. **Carteira do jogador dentro da trava.** `Simulation.get_portfolio` leva 37 ms por chamada (266 chamadas, 9,8 s). Não é o dia, mas segura a trava que o dia espera.
-
-Os perfis gravam a espera entre os dias (70 s de `lock.acquire` no segundo); a soma acima já a desconta.
-
-<a id="f339"></a>
-**F339 — Partida com gestora incorporada volta a carregar.** Achado na cópia das salvas do usuário: a partida de id 14 quebra no primeiro dia depois de recarregada, com `KeyError: 'BBMM11'` em `income_tax.category` (`assess`, chamado por `SimulationEngine._assess`). A gestora Banco Master (fundo 6, cota BBMM11) foi incorporada numa fusão em 14/12/2028 (`merged_into_fund_id` 5, 0 cotas). Ao carregar, a cota incorporada fica fora de `engine.stocks`, mas as compras e vendas dela continuam nos eventos de renda variável dos portfólios, e o IR monta `asset_classes` só a partir de `engine.stocks`. A cota incorporada segue conhecida pela classe dela (`stock.asset_class` = FUND) em todo lugar que lê o histórico: IR, extrato, carteira e relatórios. Achar onde o carregamento a deixa de fora e conferir os outros leitores do histórico. Teste: fundir duas gestoras, salvar, recarregar e rodar um dia com o IR apurado.
-
-<a id="f340"></a>
-**F340 — Página Profissão e os blocos das mecânicas.** Serve N39; segue a D23. Implementada a partir dos boards do canvas, desenhados numa sessão de criação antes do card. A página Profissão fica no grupo Você, ao lado de Meta, só no modo profissões (`frontend/features/profession/pages/profession.tsx`, item em `App.tsx`): o card da profissão (o `ProfessionBadge` e as `ProfessionTags` que hoje moram no card de vida da Meta), as séries que movem a renda (gráfico curto do indicador da profissão), o histórico de uso e o molde do bloco da mecânica. Entram os blocos das mecânicas que já têm motor: o do CLT (saldo do FGTS e o botão da hora extra), o do Servidor (consignado) e o do Bancário (CDB da casa), mais o cartão do Consignado com o selo "da sua profissão" na tela Crédito. As mecânicas seguintes chegam com o board pronto e fazem o motor e o bloco no próprio card.
-
-**Aceite:** a página mostra o card e as séries para toda profissão; os três blocos e o cartão do Consignado seguem os boards; `pnpm run check` verde.
-
-<a id="f341"></a>
-**F341 — Correções do playtest: lobby, carteira, cotas, console e perfil do motor.** Do playtest de 28/11. Onze consertos:
-
-- **Tipo de partida com a expansão desligada:** com Gestoras ou Governo desligado, os cartões da Aquisição hostil e da Política têm a mesma cara dos outros e o clique não faz nada. O `disabled` (`game-type-fields.tsx:82`) só apaga a bolinha do radio (`radio-group.tsx`), e o cartão não muda. O cartão inteiro passa a ter cara de desabilitado (mais escuro, sem hover, cursor de bloqueio), como a correção do lobby da 4.3 já pedia, e a dica diz qual expansão ligar.
-- **Resumo sticky com o jornal em faixa:** o resumo de Fundar gestora usa `xl:top-4` (`fund-found-form.tsx:197`) e o painel da renda variável usa `lg:top-[89px]` (`variable-income-details.tsx:171`). Nenhum dos dois conta a faixa do jornal, que tem 40 px dentro da topbar, e o resumo some por baixo dela. Os dois passam a usar `--topbar-height`, que a topbar publica já com a faixa, como `journal-archive.tsx` faz.
-- **Vazio no card Sua preferência:** em Ofertas públicas sobra um vão embaixo da linha da emissão (`fund-offers.tsx:58-71`, `preference-offer-row.tsx`).
-- **Indicadores hoje na Carteira:** o bloco é um quadro cinza (`bg-subtle`) com borda à esquerda e margem (`portfolio-summary.tsx:145`), entre Alocação e Proventos, que são colunas soltas, e parece recortado. Vira uma coluna igual às vizinhas, com o mesmo separador e sem o quadro.
-- **Máx da emissão dirigida:** o Máx usa só o teto de cotas emitíveis (`preview.room`, `directed-issuance-dialog.tsx:130-135`) e cai em "O seu caixa pessoal não cobre". Para o gestor, o Máx passa a ser o menor entre o teto e o que o caixa paga; para o co-gestor, continua o teto. A dica embaixo do campo dá os dois limites ("o teto é 1.200 cotas; o seu caixa paga 274").
-- **"Preço" no gráfico da cota:** o tooltip diz só "Preço" (`fund-price-chart.tsx:92-98`), ao lado de outros dois preços. Ganha o nome de `MARKET_PRICE` em `fund-metrics.ts` (o preço do último negócio no livro).
-- **Aviso da carteira de gestora:** na coluna estreita da boleta, `personal-account-notice.tsx` quebra título e texto em onze linhas. Vira uma frase ("Cota de gestora se compra na sua carteira pessoal") com o botão embaixo, na largura toda.
-- **Preset do lobby entre partidas:** o preset aplicado vive só em memória (`settings_manager.py:36`), e a configuração da sala persiste (`LastSimulationSettings`, `models.py:200-210`). Na partida seguinte, a configuração é a do preset, mas nenhum preset aparece escolhido, e mexer nela parece editar o preset. O id do preset aplicado passa a ser salvo junto da configuração e volta com ela, e a marca de alterado que já existe (`applied.changed`, `preset-bar.tsx`) segue valendo.
-- **Tecla do console com o foco no campo:** a tecla dispara dois handlers. O do campo fecha o console (`debug-console.tsx:93-96`), o da janela inverte de volta (`:53-67`), e o console continua aberto. A tecla passa a ter um handler só.
-- **Perfil do motor:** a gravação etiqueta a thread do motor inteira (`mark_engine_thread` em `simulation_loop.py:121`), com relógio de parede (`profiling.py`). Entra a espera entre um dia e outro, que vira a maior caixa no snakeviz. As funções que já estavam na pilha quando a gravação começou (o laço do motor) ficam de fora, e os filhos delas aparecem como raízes soltas. A etiqueta passa a valer só dentro do dia, do começo ao fim do pregão. O arquivo continua cobrindo a gravação inteira, com todos os dias que ela pegou somados sob o dia como raiz, e só a espera entre um e outro sai.
-- **Alavancar no lote de bots:** "Alavancar os bots que suportam" (`bot-dialog.tsx:455-470`) aparece no Em lote com qualquer estratégia e repete o "Alavancar" dos parâmetros dela. Passa a aparecer só com "Sortear para cada bot".
-
-<a id="f342"></a>
-**F342 — Compra da preferência num diálogo de Ofertas públicas, e o card da emissão enxuto.** Do playtest de 28/11. Hoje a compra da preferência fica no card "Emissão de cotas em andamento" da aba Cotas da gestora (`fund-issuance-card.tsx`), junto com o bloco "Quem compra e quando", que descreve a regra dos bots e do Mercado. O "Comprar até N cotas" de Ofertas públicas (`preference-offer-row.tsx:55-64`) e o atalho de Suas ações levam para lá. A queixa: o card é poluído e mostra regra de motor na tela. Decidido em 28/11: a preferência se compra num diálogo próprio, fora do livro, como pela corretora na B3, e não pela boleta.
-
-(1) **Diálogo de compra da preferência**, aberto pelo botão da linha em Ofertas públicas, pelo atalho de Suas ações e pelo card da gestora. Traz quantas cotas (atalhos 25%, 50% e Máx; o Máx é o menor entre o direito e o que o caixa paga), o preço fixo, o total, quantas cotas mantêm a participação de hoje e o prazo. A sobra continua no livro, pela boleta da cota ("Comprar na oferta" em `open-offer-card.tsx`).
-(2) **Card da emissão na gestora vira resumo:** vendidas de total, prazos da preferência e da sobra, captação estimada e, quando a estimativa é zero, o motivo numa frase. O formulário e o bloco "Quem compra e quando" saem. A regra de quem compra fica na dica ⓘ da captação estimada.
-
-<a id="f343"></a>
-**F343 — Linha de classificação do ativo reorganizada.** Do playtest de 28/11. Na importação de ativos, a linha aberta (`classify-row.tsx`, `state-owned-popover.tsx`) traz a sugestão do yFinance num quadro no topo e, embaixo, Setor e Segmento. No rodapé ficam "Tirar classificação", um link vermelho ao lado do botão "Estatal", e o Cancelar e o Salvar à direita. O link parece texto e não botão, o Estatal parece fazer parte de tirar a classificação, e a linha aberta só fecha pelo Cancelar. Muda: (1) clicar no ativo de novo fecha a linha sem salvar (`onClassify` em `assets-table.tsx`); (2) Estatal sai do rodapé e vira o campo "Controle" no grid, ao lado de Segmento, com o mesmo popover da participação; (3) "Tirar classificação" vira botão do DS, com variante destrutiva discreta (adicionada ao `Button` se faltar), sozinho à esquerda do rodapé; Cancelar e Salvar ficam à direita; (4) a sugestão do yFinance vira uma linha compacta acima dos campos, com "Usar sugestão" e "Atualizar perfil". Sem canvas: confere no próximo playtest.
-
-<a id="f344"></a>
-**F344 — Console do modo debug com autocompletar de terminal.** Do playtest de 28/11. Hoje as sugestões são uma fileira de chips embaixo do log (`debug-console.tsx:138-149`, até 12), que tira espaço do log (`ScrollArea h-56`). A tela do modo debug não diz que o console existe. Referências: o console da Valve abre uma lista embaixo do campo com o que começa pelo digitado; o do Minecraft mostra a lista acima do campo e a assinatura do comando em cinza, com o argumento da vez destacado; o zsh-autosuggestions completa em cinza dentro do campo, e a seta para a direita aceita; o PowerShell (PSReadLine) faz a previsão em cinza e lista as opções do argumento. Plano: (1) os chips saem; (2) texto fantasma: a primeira sugestão completa em cinza o que está sendo digitado, e Tab ou seta para a direita aceita; (3) uma lista flutuante acima do campo, só enquanto houver o que sugerir, com até 8 linhas: nome, assinatura em cinza e ajuda curta; as setas escolhem, Tab aceita, o primeiro Esc fecha a lista e o segundo fecha o console; (4) a assinatura do comando atual fica em cinza, com o argumento da vez destacado; (5) o log ocupa a altura toda do console menos o campo, e a lista flutua por cima dele; (6) a tela do modo debug ganha a linha "Console de comandos: tecla ' (à esquerda do 1), só para o host".
+> Nenhum item neste status.
 
 ---
 
