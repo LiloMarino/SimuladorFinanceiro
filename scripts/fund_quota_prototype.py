@@ -50,6 +50,7 @@ from backend.features.variable_income.entities.order import (
     LimitOrder,
     MarketOrder,
     Order,
+    StopOrder,
 )
 from backend.features.variable_income.matching_engine import MatchingEngine
 
@@ -203,12 +204,12 @@ class MemoryBroker(Broker):
     def _add_position(self, client: uuid.UUID, ticker: str, qty: float) -> None:
         self.position[(client, ticker)] = self.holding(client, ticker) + qty
 
-    def reserve_limit_order(self, order: LimitOrder) -> None:
+    def reserve_limit_order(self, order: LimitOrder | StopOrder) -> None:
         if order.client_id == MAKER_ID:
             return
         qty = float(order.size)
         if order.action == OrderAction.BUY:
-            cost = order.price * qty
+            cost = order.reserved_price * qty
             if self.cash.get(order.client_id, 0.0) < cost:
                 raise InsufficentCashError()
             self.cash[order.client_id] -= cost
@@ -217,12 +218,12 @@ class MemoryBroker(Broker):
                 raise InsufficentPositionError()
             self._add_position(order.client_id, order.ticker, -qty)
 
-    def release_limit_order(self, order: LimitOrder) -> None:
+    def release_limit_order(self, order: LimitOrder | StopOrder) -> None:
         if order.client_id == MAKER_ID:
             return
         qty = float(order.remaining)
         if order.action == OrderAction.BUY:
-            self.cash[order.client_id] += order.price * qty
+            self.cash[order.client_id] += order.reserved_price * qty
         else:
             self._add_position(order.client_id, order.ticker, qty)
 

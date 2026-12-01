@@ -1,3 +1,4 @@
+import { ORDER_KIND_LABEL } from "@/shared/lib/order-kind";
 import { actionLabel, creditTitle, isCreditAction, plural } from "@/shared/lib/strategy-orders";
 import { displayDayMonth, displayQuantity } from "@/shared/lib/utils/display";
 import type { StrategyOrderStatus, StrategyPanel } from "@/types";
@@ -38,6 +39,6 @@ export function lastOrderTitle(last: NonNullable<StrategyPanel["last_order"]>) {
 export function lastOrderWhen(last: NonNullable<StrategyPanel["last_order"]>, currentDate: string | undefined) {
   const day = displayDayMonth(last.order_date);
   const when = last.order_date === currentDate ? `Hoje, ${day}` : day;
-  const kind = last.order_type === "limit" ? "limitada" : last.order_type === "market" ? "a mercado" : null;
+  const kind = last.order_type ? ORDER_KIND_LABEL[last.order_type] : null;
   return kind ? `${when}, ${kind}` : when;
 }

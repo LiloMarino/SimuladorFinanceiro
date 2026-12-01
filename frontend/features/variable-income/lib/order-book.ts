@@ -20,9 +20,12 @@ export const isOpenOrder = (order: Order) => order.status === "pending" || order
 
 const hasPrice = (order: Order): order is PricedOrder => order.limit_price !== null;
 
+/** Só a ordem limitada está no livro de ofertas; a stop armada espera o gatilho fora dele. */
+const isListed = (order: Order) => order.order_type === "limit";
+
 /** Separa as ordens abertas com preço em compras e vendas, mantendo a prioridade do backend. */
 export function splitBook(orders: Order[]): OrderBook {
-  const priced = orders.filter(isOpenOrder).filter(hasPrice);
+  const priced = orders.filter(isOpenOrder).filter(isListed).filter(hasPrice);
   return {
     buys: priced.filter((order) => order.action === "buy"),
     sells: priced.filter((order) => order.action === "sell"),

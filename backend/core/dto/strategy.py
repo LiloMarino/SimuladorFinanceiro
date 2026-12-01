@@ -7,6 +7,7 @@ from pydantic import Field
 
 from backend.core.dto.base import BaseDTO
 from backend.core.enum import (
+    OrderType,
     SignalLineStyle,
     SignalPane,
     StrategyAction,
@@ -87,7 +88,7 @@ class StrategyLastOrderDTO(BaseDTO):
     term_months: int | None
     loan_number: int | None
     order_date: date
-    order_type: str | None
+    order_type: OrderType | None
 
 
 class StrategyPanelDTO(BaseDTO):
@@ -231,7 +232,7 @@ class StrategyLogRowDTO(BaseDTO):
     asset_name: str | None
     quantity: Decimal | None
     price: Decimal | None
-    order_type: str | None
+    order_type: OrderType | None
     reason: str | None
     status: StrategyOrderStatus | None
     # Por que o mercado ou o caixa recusou a ordem

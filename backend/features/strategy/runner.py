@@ -788,8 +788,8 @@ class StrategyRunner:
                     update={
                         "ticker": resting.ticker,
                         "quantity": resting.size,
-                        "price": to_decimal(resting.price),
-                        "order_type": "limit",
+                        "price": to_decimal(resting.reserved_price),
+                        "order_type": resting.order_type.value,
                         "status": StrategyOrderStatus.CANCELED,
                     }
                 )

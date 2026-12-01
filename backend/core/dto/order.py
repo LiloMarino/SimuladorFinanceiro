@@ -4,7 +4,14 @@ from datetime import date
 from decimal import Decimal
 
 from backend.core.dto.base import BaseDTO
-from backend.core.enum import OrderAction, OrderOwner, OrderStatus, OrderType
+from backend.core.enum import (
+    OrderAction,
+    OrderOwner,
+    OrderStatus,
+    OrderType,
+    OrderValidity,
+    TriggerDirection,
+)
 
 
 class OrderDTO(BaseDTO):
@@ -20,5 +27,9 @@ class OrderDTO(BaseDTO):
     size: Decimal
     remaining: Decimal
     limit_price: float | None
+    # Só nas ordens stop: o preço que arma a ordem e o lado em que ela dispara
+    trigger_price: float | None
+    trigger_direction: TriggerDirection | None
+    validity: OrderValidity
     # O dia da partida em que a ordem foi criada
     placed_on: date

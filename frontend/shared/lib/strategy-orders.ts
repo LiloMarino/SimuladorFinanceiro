@@ -1,3 +1,4 @@
+import { hasLimit } from "@/shared/lib/order-kind";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { StrategyAction, StrategyLogRow, StrategyOrderLine } from "@/types";
 
@@ -115,6 +116,6 @@ export function rowQuantity(row: StrategyLogRow) {
 /** Preço da linha: "lim. R$ 18,40" enquanto a ordem limitada não executou por inteiro. */
 export function rowPrice(row: StrategyLogRow) {
   if (row.price === null) return "—";
-  const limited = row.order_type === "limit" && row.status !== "executed";
+  const limited = row.order_type !== null && hasLimit(row.order_type) && row.status !== "executed";
   return `${limited ? "lim. " : ""}${displayMoney(row.price)}`;
 }

@@ -65,6 +65,7 @@ from backend.features.variable_income.entities.order import (
     LimitOrder,
     MarketOrder,
     Order,
+    StopOrder,
 )
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.income_tax import (
@@ -633,7 +634,10 @@ class SimulationEngine:
         # A compra a mercado gasta no máximo o caixa de agora, como a compra por valor
         if isinstance(order, MarketOrder):
             order.budget = cash
-        limit = order.price if isinstance(order, LimitOrder) else None
+        # A limitada e a stop pesam no caixa pelo preço que reservam
+        limit = (
+            order.reserved_price if isinstance(order, LimitOrder | StopOrder) else None
+        )
         price = self.estimated_price(order.ticker, order.action, limit)
         order.size = order.remaining = self.affordable(order.ticker, cash, price)
         if order.size <= 0:

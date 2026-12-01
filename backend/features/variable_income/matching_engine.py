@@ -3,8 +3,13 @@ from collections.abc import Callable
 from decimal import Decimal
 from uuid import UUID
 
-from backend.core.enum import OrderAction, OrderStatus
-from backend.core.exceptions import InsufficentCashError
+from backend.core.enum import (
+    OrderAction,
+    OrderStatus,
+    OrderValidity,
+    TriggerDirection,
+)
+from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     ForbiddenError,
@@ -25,10 +30,12 @@ from backend.features.variable_income.broker import (
     UNRESERVED_CLIENT_IDS,
     Broker,
 )
+from backend.features.variable_income.entities.candle import Candle
 from backend.features.variable_income.entities.order import (
     LimitOrder,
     MarketOrder,
     Order,
+    StopOrder,
 )
 from backend.features.variable_income.market_data import MarketData
 from backend.features.variable_income.market_liquidity import MarketLiquidity
@@ -40,6 +47,26 @@ SAME_OWNER_CANCEL_REASON = (
     "O resto da ordem foi cancelado: ele negociaria com uma ordem sua "
     "ou da gestora que você gere"
 )
+
+EXPIRED_REASON = "A ordem valia só para hoje e não executou"
+EXPIRED_STOP_REASON = "A ordem stop valia só para hoje e o preço não chegou ao gatilho"
+
+
+def trigger_direction(trigger: float, current: float) -> TriggerDirection:
+    """O lado do gatilho a partir do preço atual: abaixo dele dispara na queda, acima na alta."""
+    if trigger == current:
+        raise UnprocessableEntityError(
+            "O gatilho precisa ficar acima ou abaixo do preço atual, "
+            f"{format_money(to_decimal(current))}"
+        )
+    return TriggerDirection.FALL if trigger < current else TriggerDirection.RISE
+
+
+def touches_trigger(stop: StopOrder, candle: Candle) -> bool:
+    """A vela do pregão tocou o gatilho: a mínima na queda, a máxima na alta."""
+    if stop.direction is TriggerDirection.FALL:
+        return candle.low <= stop.trigger_price
+    return candle.high >= stop.trigger_price
 
 
 class MatchingEngine:
@@ -88,28 +115,46 @@ class MatchingEngine:
                     )
                 raise ConflictError("Sem liquidez no mercado")
 
+        if isinstance(order, StopOrder):
+            self._arm_stop(order)
+
         if isinstance(order, LimitOrder):
             # Reserva o cash/posição em LIMIT para evitar que seja gasto em outro trade antes de ser executado
             self.broker.reserve_limit_order(order)
+            self._rest_limit(order)
 
-            # LIMIT tenta consumir o book
-            self._consume_book(order)
+    def _rest_limit(self, order: LimitOrder) -> None:
+        """A limitada com a reserva já feita consome o book e deixa a sobra nele."""
+        self._consume_book(order)
 
-            # A sobra que cruzaria uma ordem do mesmo dono sai; o livro nunca fica cruzado
-            if order.remaining > 0 and self._crosses_own_order(order):
-                self._cancel_same_owner_remainder(order)
+        # A sobra que cruzaria uma ordem do mesmo dono sai; o livro nunca fica cruzado
+        if order.remaining > 0 and self._crosses_own_order(order):
+            self._cancel_same_owner_remainder(order)
 
-            # LIMIT que sobrou → entra no book
-            elif order.remaining > 0:
-                self.order_book.add(order)
-                notify(
-                    event=f"order_added:{order.ticker}",
-                    payload=OrderEventDTO(order=order.to_dto()).to_json(),
-                )
+        # A sobra entra no book
+        elif order.remaining > 0:
+            self.order_book.add(order)
+            notify(
+                event=f"order_added:{order.ticker}",
+                payload=OrderEventDTO(order=order.to_dto()).to_json(),
+            )
+
+    def _arm_stop(self, order: StopOrder) -> None:
+        """O stop guarda o lado do gatilho pelo último fechamento, reserva o que segura e fica armado."""
+        last = self.market_data.get_last(order.ticker)
+        if last is None:
+            raise ConflictError("Sem preço atual para comparar o gatilho")
+        order.direction = trigger_direction(order.trigger_price, last.close)
+        self.broker.reserve_limit_order(order)
+        self.order_book.add_stop(order)
+        notify(
+            event=f"order_added:{order.ticker}",
+            payload=OrderEventDTO(order=order.to_dto()).to_json(),
+        )
 
     def on_tick(self, ticker: str) -> None:
         """
-        Candle injeta liquidez sintética no book.
+        Candle injeta liquidez sintética no book, dispara os stops que ela tocou e vence as ordens do dia.
         """
         candle = self.market_data.get_last(ticker)
         if not candle:
@@ -118,6 +163,10 @@ class MatchingEngine:
         # Um papel de preço sintético tem a liquidez do formador de mercado dele, não a da vela
         if ticker not in self.broker.maker_accounts:
             self.market_liquidity.refresh(candle, self._process_market_order)
+
+        # O gatilho confere a vela e o disparo executa contra a liquidez deste pregão
+        self._fire_triggered_stops(candle)
+        self._expire_day_orders(candle)
 
         notify(
             event=f"order_book_snapshot:{candle.ticker}",
@@ -149,6 +198,28 @@ class MatchingEngine:
         self._closed(order)
         return True
 
+    def _cancel_with_reason(self, order: Order, reason: str) -> None:
+        """Cancela a ordem aberta e conta o motivo ao dono."""
+        quantity = order.remaining
+        self.cancel(order_id=order.id, client_id=order.client_id)
+        self._notify_canceled(order, quantity, reason)
+
+    def _notify_canceled(self, order: Order, quantity: Decimal, reason: str) -> None:
+        # O aviso da ordem de estratégia é o `strategy_orders`
+        if order.automatic or order.client_id in UNRESERVED_CLIENT_IDS:
+            return
+        notify(
+            event="order_canceled",
+            payload=OrderCanceledEventDTO(
+                order_id=order.id,
+                ticker=order.ticker,
+                action=order.action,
+                quantity=quantity,
+                reason=reason,
+            ).to_json(),
+            to=order.client_id,
+        )
+
     def cancel_ticker(self, ticker: str) -> int:
         """Cancela as ordens abertas dos jogadores no ativo, devolvendo caixa e posição reservados."""
         canceled = 0
@@ -177,6 +248,111 @@ class MatchingEngine:
             if self.cancel(order_id=order.id, client_id=order.client_id):
                 canceled += 1
         return canceled
+
+    # =========================
+    # Stop e validade
+    # =========================
+
+    def _fire_triggered_stops(self, candle: Candle) -> None:
+        """Dispara os stops do ativo que a vela tocou; o pregão de envio não conta."""
+        for stop in self.order_book.stops_of_ticker(candle.ticker):
+            if candle.price_date > stop.placed_on and touches_trigger(stop, candle):
+                self._fire_stop(stop)
+
+    def _fire_stop(self, stop: StopOrder) -> None:
+        """O stop sai da fila de armadas e entra no book como limitada, ou executa como ordem a mercado."""
+        self.order_book.remove(stop)
+        if stop.price is not None:
+            self._fire_stop_limit(stop, stop.price)
+        else:
+            self._fire_stop_market(stop)
+
+    def _fire_stop_limit(self, stop: StopOrder, price: float) -> None:
+        """O stop limitado vira limitada com o mesmo id e a mesma reserva."""
+        limit = LimitOrder(
+            id=stop.id,
+            placed_on=stop.placed_on,
+            client_id=stop.client_id,
+            ticker=stop.ticker,
+            size=stop.size,
+            action=stop.action,
+            price=price,
+            validity=stop.validity,
+        )
+        self._rest_limit(limit)
+        # A limitada que ficou no book entra por `order_added`; a cancelada atualiza a lista do dono
+        if limit.status is OrderStatus.CANCELED:
+            self._notify_book_update(limit)
+
+    def _fire_stop_market(self, stop: StopOrder) -> None:
+        """O stop a mercado devolve a reserva e executa contra o book; na compra, o gatilho x quantidade é o teto de gasto."""
+        self.broker.release_limit_order(stop)
+        market = MarketOrder(
+            id=stop.id,
+            placed_on=stop.placed_on,
+            client_id=stop.client_id,
+            ticker=stop.ticker,
+            size=stop.size,
+            action=stop.action,
+            validity=stop.validity,
+            budget=to_decimal(stop.trigger_price) * stop.size
+            if stop.action is OrderAction.BUY
+            else None,
+        )
+        has_counter = self._has_counter(market)
+        try:
+            executed = self._consume_book(market)
+        except (InsufficentCashError, InsufficentPositionError):
+            executed = Decimal(0)
+
+        if executed == 0:
+            market.status = OrderStatus.CANCELED
+            market.remaining = Decimal(0)
+            self._notify_canceled(
+                market, stop.size, self._unfilled_stop_reason(stop, has_counter)
+            )
+        elif market.remaining > 0:
+            self._close_at_executed(market)
+
+        notify(
+            event=f"order_updated:{market.ticker}",
+            payload=OrderEventDTO(order=market.to_dto()).to_json(),
+        )
+
+    def _has_counter(self, order: Order) -> bool:
+        """Existe oferta do outro lado para a ordem a mercado."""
+        skip = self._same_owner_as(order)
+        best = (
+            self.order_book.best_sell(order.ticker, skip)
+            if order.action == OrderAction.BUY
+            else self.order_book.best_buy(order.ticker, skip)
+        )
+        return best is not None
+
+    @staticmethod
+    def _unfilled_stop_reason(stop: StopOrder, has_counter: bool) -> str:
+        if not has_counter:
+            side = "venda" if stop.action is OrderAction.BUY else "compra"
+            return f"O stop disparou, mas não havia oferta de {side} no mercado"
+        if stop.action is OrderAction.BUY:
+            ceiling = format_money(to_decimal(stop.trigger_price))
+            return f"O stop disparou, mas ninguém vendia até {ceiling}, o gatilho"
+        return "O stop disparou, mas nenhuma compra aceitou executar"
+
+    def _expire_day_orders(self, candle: Candle) -> None:
+        """No fim do pregão, a ordem com validade de hoje que sobrou no book ou armada é cancelada."""
+        for order in self.order_book.get_orders(candle.ticker):
+            if (
+                order.validity is OrderValidity.DAY
+                and order.placed_on < candle.price_date
+                and order.client_id not in UNRESERVED_CLIENT_IDS
+            ):
+                reason = (
+                    EXPIRED_STOP_REASON
+                    if isinstance(order, StopOrder)
+                    else EXPIRED_REASON
+                )
+                self._cancel_with_reason(order, reason)
 
     def _process_market_order(self, mo: LimitOrder) -> bool:
         """Callback usado por MarketLiquidity.refresh.
@@ -299,20 +475,7 @@ class MatchingEngine:
         order.status = OrderStatus.CANCELED
         order.remaining = Decimal(0)
 
-        # O aviso da ordem de estratégia é o `strategy_orders`
-        if order.automatic or order.client_id in UNRESERVED_CLIENT_IDS:
-            return
-        notify(
-            event="order_canceled",
-            payload=OrderCanceledEventDTO(
-                order_id=order.id,
-                ticker=order.ticker,
-                action=order.action,
-                quantity=canceled,
-                reason=SAME_OWNER_CANCEL_REASON,
-            ).to_json(),
-            to=order.client_id,
-        )
+        self._notify_canceled(order, canceled, SAME_OWNER_CANCEL_REASON)
 
     def _execute_trade(
         self, taker: Order, maker: LimitOrder, price: float, qty: Decimal

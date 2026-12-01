@@ -16,6 +16,7 @@ from backend.features.variable_income.entities.order import (
     MARKET_CLIENT_ID,
     LimitOrder,
     MarketOrder,
+    StopOrder,
 )
 from backend.features.variable_income.matching_engine import MatchingEngine
 
@@ -24,18 +25,18 @@ class FakeBroker(Broker):
     def __init__(self, *, fail_for: dict[str, Exception] | None = None):
         self.fail_for = fail_for or {}
         self.calls: list[dict] = []
-        self.released: list[LimitOrder] = []
+        self.released: list[LimitOrder | StopOrder] = []
         # Converter chaves string para UUID
         self._fail_for_uuids = {
             uuid.uuid5(uuid.NAMESPACE_DNS, k): v for k, v in self.fail_for.items()
         }
 
-    def reserve_limit_order(self, order: LimitOrder) -> None:
+    def reserve_limit_order(self, order: LimitOrder | StopOrder) -> None:
         client_id = order.client_id
         if client_id in self._fail_for_uuids:
             raise self._fail_for_uuids[client_id]
 
-    def release_limit_order(self, order: LimitOrder) -> None:
+    def release_limit_order(self, order: LimitOrder | StopOrder) -> None:
         self.released.append(order)
 
     def market_buy_limit(self, order: MarketOrder, price: float) -> Decimal:

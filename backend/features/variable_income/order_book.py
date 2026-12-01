@@ -5,7 +5,11 @@ from datetime import datetime
 from uuid import UUID
 
 from backend.core.enum import OrderAction
-from backend.features.variable_income.entities.order import LimitOrder, Order
+from backend.features.variable_income.entities.order import (
+    LimitOrder,
+    Order,
+    StopOrder,
+)
 
 
 class OrderBook:
@@ -17,6 +21,7 @@ class OrderBook:
     - Indexar ordens por ID para lookup e cancelamento em O(1)
     - Implementar lazy deletion de ordens canceladas nos heaps
     - Fornecer best buy/sell e listar ordens pendentes por ticker
+    - Guardar as ordens stop armadas fora dos heaps: elas não casam até o gatilho disparar
     """
 
     def __init__(self):
@@ -27,6 +32,7 @@ class OrderBook:
             defaultdict(list)
         )  # min-heap (preço mais baixo primeiro)
         self._orders_by_id: dict[str, LimitOrder] = {}
+        self._stops: dict[str, StopOrder] = {}
 
     def add(self, order: LimitOrder):
         """Adiciona ordem ao book
@@ -43,19 +49,28 @@ class OrderBook:
 
         self._orders_by_id[order.id] = order  # O(1)
 
-    def find(self, order_id: str) -> LimitOrder | None:
+    def add_stop(self, order: StopOrder) -> None:
+        """Arma a ordem stop; ela só entra nos heaps se virar limitada."""
+        self._stops[order.id] = order
+
+    def stops_of_ticker(self, ticker: str) -> list[StopOrder]:
+        """As ordens stop armadas do ativo, na ordem em que chegaram."""
+        return [stop for stop in self._stops.values() if stop.ticker == ticker]
+
+    def find(self, order_id: str) -> LimitOrder | StopOrder | None:
         """Lookup instantâneo pela id da ordem.
         Custo: O(1)
         """
-        return self._orders_by_id.get(order_id)
+        return self._orders_by_id.get(order_id) or self._stops.get(order_id)
 
-    def remove(self, order: LimitOrder):
+    def remove(self, order: Order):
         """
         Remove ordem do book.
         Usamos lazy delete: apenas removemos do dict, o heap será limpo no pop.
         Custo: O(1)
         """
         self._orders_by_id.pop(order.id, None)
+        self._stops.pop(order.id, None)
 
     def best_buy(
         self, ticker: str, skip: Callable[[LimitOrder], bool] | None = None
@@ -101,19 +116,19 @@ class OrderBook:
                 return candidate
         return None
 
-    def all_open(self) -> list[LimitOrder]:
-        """Todas as ordens válidas do book, de qualquer ticker."""
-        return list(self._orders_by_id.values())
+    def all_open(self) -> list[Order]:
+        """Todas as ordens válidas do book e as stop armadas, de qualquer ticker."""
+        return [*self._orders_by_id.values(), *self._stops.values()]
 
-    def orders_of(self, client_id: UUID) -> list[LimitOrder]:
-        """Ordens válidas de um cliente, de qualquer ticker."""
-        return [o for o in self._orders_by_id.values() if o.client_id == client_id]
+    def orders_of(self, client_id: UUID) -> list[Order]:
+        """Ordens válidas de um cliente, de qualquer ticker, com as stop armadas."""
+        return [o for o in self.all_open() if o.client_id == client_id]
 
     def get_orders(self, ticker: str) -> list[Order]:
         """Ordens válidas do ticker na ordem de prioridade do casamento.
 
         Compras do maior para o menor preço, depois vendas do menor para o maior;
-        no mesmo preço, quem chegou primeiro vem antes.
+        no mesmo preço, quem chegou primeiro vem antes. As stop armadas do ativo vêm por último.
         """
         buys = sorted(
             (
@@ -133,4 +148,5 @@ class OrderBook:
         )
         orders: list[Order] = [order for _, _, order in buys]
         orders.extend(order for _, _, order in sells)
+        orders.extend(self.stops_of_ticker(ticker))
         return orders

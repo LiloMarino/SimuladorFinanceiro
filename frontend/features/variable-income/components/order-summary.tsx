@@ -1,6 +1,7 @@
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { OrderPreview, OrderType } from "@/types";
+import { hasLimit } from "@/shared/lib/order-kind";
 
 type OrderSummaryProps = {
   preview: OrderPreview;
@@ -49,7 +50,13 @@ export function OrderSummary({
       ) : (
         <>
           <Row
-            label={kind === "limit" ? "Preço limite" : "Preço estimado · melhor venda no book"}
+            label={
+              hasLimit(kind)
+                ? "Preço limite"
+                : kind === "stop"
+                  ? "Teto da compra · o gatilho"
+                  : "Preço estimado · melhor venda no book"
+            }
             value={preview.price ? displayMoney(preview.price) : "—"}
           />
           {byAmount && (

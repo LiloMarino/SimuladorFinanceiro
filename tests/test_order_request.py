@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+import uuid
+from datetime import date
 from decimal import Decimal
 
 import pytest
 from pydantic import ValidationError
 
-from backend.core.enum import OrderAction
-from backend.routes.operation import OrderPreviewRequest, SubmitOrderRequest
+from backend.core.enum import OrderAction, OrderType, OrderValidity
+from backend.core.exceptions.http_exceptions import UnprocessableEntityError
+from backend.features.variable_income.entities.order import StopOrder
+from backend.routes.operation import (
+    OrderPreviewRequest,
+    SubmitOrderRequest,
+    _build_order,
+)
 
 
 def test_submit_accepts_quantity_or_amount_but_not_both_or_none():
@@ -51,3 +59,53 @@ def test_preview_accepts_the_max_only_as_the_single_size():
         OrderPreviewRequest(action=OrderAction.BUY, max_size=True, quantity=Decimal(1))
     with pytest.raises(ValidationError):
         OrderPreviewRequest(action=OrderAction.BUY, max_size=True, amount=Decimal(100))
+
+
+def _build(request: SubmitOrderRequest, order_type: OrderType):
+    return _build_order(
+        order_type,
+        request,
+        placed_on=date(2020, 1, 2),
+        client_id=uuid.uuid4(),
+        ticker="ABCD",
+        size=Decimal(10),
+        action=OrderAction.BUY,
+    )
+
+
+def test_build_order_stop_needs_the_trigger_and_stop_limit_needs_the_limit_too():
+    only_trigger = SubmitOrderRequest(
+        quantity=Decimal(10), type="stop", action="buy", trigger_price=22
+    )
+    stop = _build(only_trigger, OrderType.STOP)
+    assert isinstance(stop, StopOrder)
+    assert (stop.trigger_price, stop.price) == (22, None)
+
+    with pytest.raises(UnprocessableEntityError, match="trigger_price"):
+        _build(
+            SubmitOrderRequest(quantity=Decimal(10), type="stop", action="buy"),
+            OrderType.STOP,
+        )
+    with pytest.raises(UnprocessableEntityError, match="limit_price"):
+        _build(only_trigger, OrderType.STOP_LIMIT)
+    limited = _build(
+        SubmitOrderRequest(
+            quantity=Decimal(10),
+            type="stop_limit",
+            action="buy",
+            trigger_price=22,
+            limit_price=22.5,
+            validity=OrderValidity.DAY,
+        ),
+        OrderType.STOP_LIMIT,
+    )
+    assert isinstance(limited, StopOrder)
+    assert (limited.price, limited.validity) == (22.5, OrderValidity.DAY)
+
+
+def test_build_order_market_has_no_validity():
+    request = SubmitOrderRequest(
+        quantity=Decimal(10), type="market", action="buy", validity=OrderValidity.DAY
+    )
+    with pytest.raises(UnprocessableEntityError, match="validade"):
+        _build(request, OrderType.MARKET)

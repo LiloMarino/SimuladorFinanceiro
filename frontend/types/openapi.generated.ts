@@ -139,7 +139,7 @@ export interface paths {
         put?: never;
         /**
          * Submeter ordem de compra/venda
-         * @description Cria e submete uma nova ordem (MARKET ou LIMIT) para o ativo especificado.
+         * @description Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado.
          */
         post: operations["submit_order_api_variable_income__asset__orders_post"];
         /**
@@ -13040,6 +13040,10 @@ export interface components {
             remaining: string;
             /** Limit Price */
             limit_price: number | null;
+            /** Trigger Price */
+            trigger_price: number | null;
+            trigger_direction: components["schemas"]["TriggerDirection"] | null;
+            validity: components["schemas"]["OrderValidity"];
             /**
              * Placed On
              * Format: date
@@ -13164,7 +13168,13 @@ export interface components {
          * OrderType
          * @enum {string}
          */
-        OrderType: "market" | "limit";
+        OrderType: "market" | "limit" | "stop" | "stop_limit";
+        /**
+         * OrderValidity
+         * @description Até quando a ordem aberta vale.
+         * @enum {string}
+         */
+        OrderValidity: "until_canceled" | "day";
         /** OverallItem */
         OverallItem: {
             /**
@@ -16975,8 +16985,7 @@ export interface components {
              * Format: date
              */
             order_date: string;
-            /** Order Type */
-            order_type: string | null;
+            order_type: components["schemas"]["OrderType"] | null;
         };
         /**
          * StrategyLogEventDTO
@@ -17030,8 +17039,7 @@ export interface components {
             quantity: string | null;
             /** Price */
             price: string | null;
-            /** Order Type */
-            order_type: string | null;
+            order_type: components["schemas"]["OrderType"] | null;
             /** Reason */
             reason: string | null;
             status: components["schemas"]["StrategyOrderStatus"] | null;
@@ -17176,6 +17184,10 @@ export interface components {
             action: string;
             /** Limit Price */
             limit_price?: number | null;
+            /** Trigger Price */
+            trigger_price?: number | null;
+            /** @default until_canceled */
+            validity: components["schemas"]["OrderValidity"];
         };
         /** SubmitOrderResponse */
         SubmitOrderResponse: {
@@ -17848,6 +17860,12 @@ export interface components {
             /** Replacement Name */
             replacement_name: string | null;
         };
+        /**
+         * TriggerDirection
+         * @description O lado do preço em que o gatilho da ordem stop dispara, contado a partir do preço do envio.
+         * @enum {string}
+         */
+        TriggerDirection: "fall" | "rise";
         /** TunnelStatusDTO */
         TunnelStatusDTO: {
             /** Active */

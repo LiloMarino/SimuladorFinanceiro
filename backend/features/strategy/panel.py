@@ -4,7 +4,7 @@ from datetime import date
 
 from backend.core import repository
 from backend.core.dto.strategy import StrategyLastOrderDTO, StrategyPanelDTO
-from backend.core.enum import StrategyOrderStatus
+from backend.core.enum import OrderType, StrategyOrderStatus
 from backend.core.repository.strategy import (
     contract_rate,
     contract_term,
@@ -59,7 +59,7 @@ def build_panel(
             term_months=contract_term(last.params),
             loan_number=loan_number(last.params),
             order_date=last.event_date,
-            order_type=last.order_type,
+            order_type=OrderType(last.order_type) if last.order_type else None,
         )
         if last and last.action
         else None,

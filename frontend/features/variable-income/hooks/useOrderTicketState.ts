@@ -21,8 +21,8 @@ export function useOrderTicketState(assetClass: AssetClass, prefill: OrderPrefil
   if (prefill && prefill.id !== state.appliedPrefill) dispatch({ type: "prefill", prefill });
 
   const sizing = orderTicketSizeOf(state, assetClass);
-  const [request] = useDebounce({ action: state.action, ...sizing.size, limit_price: sizing.limitPrice }, 250);
-  const requestMatches = previewRequestMatches(request, state.action, sizing.size, sizing.limitPrice);
+  const [request] = useDebounce({ action: state.action, ...sizing.size, limit_price: sizing.previewPrice }, 250);
+  const requestMatches = previewRequestMatches(request, state.action, sizing.size, sizing.previewPrice);
   const ticket: OrderTicketDraft = { ...state, ...sizing, requestMatches };
 
   return { ticket, request, dispatch };

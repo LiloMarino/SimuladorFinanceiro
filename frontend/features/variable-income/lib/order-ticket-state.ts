@@ -2,8 +2,16 @@ import { quantityOfShare } from "@/shared/lib/quantity-shortcuts";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { toCentsString } from "@/shared/lib/utils/display";
 import { formatMoney } from "@/shared/lib/utils/format";
-import type { AssetClass, OrderAction, OrderPreviewRequest, OrderType, SubmitOrderRequest } from "@/types";
+import type {
+  AssetClass,
+  OrderAction,
+  OrderPreviewRequest,
+  OrderType,
+  OrderValidity,
+  SubmitOrderRequest,
+} from "@/types";
 import { orderSizeOf } from "./order-size";
+import { hasLimit, hasTrigger, staysOpen } from "@/shared/lib/order-kind";
 
 export type SizeMode = "quantity" | "amount";
 
@@ -24,6 +32,10 @@ export type OrderTicketState = {
   quantityText: string;
   amountText: string;
   limitText: string;
+  /** O preço que arma a ordem stop */
+  triggerText: string;
+  /** Até quando a ordem aberta vale */
+  validity: OrderValidity;
   /** O Máx vai ao servidor como intenção: a quantidade final é contada na hora em que a ordem chega */
   maxChosen: boolean;
   /** O último clique do livro já aplicado */
@@ -39,6 +51,8 @@ export type OrderTicketEvent =
   | { type: "typeQuantity"; text: string }
   | { type: "typeAmount"; text: string }
   | { type: "typeLimit"; text: string }
+  | { type: "typeTrigger"; text: string }
+  | { type: "selectValidity"; validity: OrderValidity }
   | { type: "chooseMax" }
   | { type: "fillQuantity"; text: string }
   | { type: "fillAmount"; text: string }
@@ -53,6 +67,8 @@ export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketStat
     quantityText: "",
     amountText: "",
     limitText: "",
+    triggerText: "",
+    validity: "until_canceled",
     maxChosen: false,
     appliedPrefill: prefill?.id,
     pickSource: null,
@@ -80,6 +96,10 @@ export function orderTicketReducer(state: OrderTicketState, event: OrderTicketEv
       return { ...state, amountText: event.text, maxChosen: false };
     case "typeLimit":
       return { ...state, limitText: event.text, pickSource: null };
+    case "typeTrigger":
+      return { ...state, triggerText: event.text };
+    case "selectValidity":
+      return { ...state, validity: event.validity };
     case "chooseMax":
       return { ...state, mode: isBuyingAtMarket(state) ? "amount" : state.mode, maxChosen: true };
     case "sent":
@@ -107,12 +127,15 @@ export function orderTicketSizeOf(state: OrderTicketState, assetClass: AssetClas
   const fractional = assetClass === "CRYPTO";
   const quantity = state.quantityText.replace(",", ".").replace(/\.$/, "") || "0";
   const amount = normalizeNumberString(state.amountText) || "0";
-  const limitPrice = state.kind === "limit" ? Number(normalizeNumberString(state.limitText)) || null : null;
+  const limitPrice = hasLimit(state.kind) ? Number(normalizeNumberString(state.limitText)) || null : null;
+  const triggerPrice = hasTrigger(state.kind) ? Number(normalizeNumberString(state.triggerText)) || null : null;
+  // A prévia estima pelo preço que a ordem reserva: o limite, ou o gatilho no stop a mercado
+  const previewPrice = state.kind === "stop" ? triggerPrice : limitPrice;
   // O valor em reais só existe na compra a mercado; venda e Limitada medem a ordem em quantidade
   const buyingAtMarket = isBuyingAtMarket(state);
   const byAmount = buyingAtMarket && state.mode === "amount";
   const size: TicketSize = orderSizeOf({ maxChosen: state.maxChosen, byAmount, quantity, amount });
-  return { fractional, quantity, amount, limitPrice, buyingAtMarket, byAmount, size };
+  return { fractional, quantity, amount, limitPrice, triggerPrice, previewPrice, buyingAtMarket, byAmount, size };
 }
 
 /** O pedido da prévia que chegou ainda é o da boleta de agora (a digitação é atrasada antes de consultar). */
@@ -153,9 +176,24 @@ export function shortcutEventOf(
 
 /** O corpo da ordem; `quantityOverride` vende outra quantidade pelo mesmo tipo de ordem (o "Vender só N" da cota). */
 export function orderBodyOf(
-  { action, kind, size, limitPrice }: Pick<OrderTicketDraft, "action" | "kind" | "size" | "limitPrice">,
+  {
+    action,
+    kind,
+    size,
+    limitPrice,
+    triggerPrice,
+    validity,
+  }: Pick<OrderTicketDraft, "action" | "kind" | "size" | "limitPrice" | "triggerPrice" | "validity">,
   quantityOverride?: string,
 ): SubmitOrderRequest {
   const sized = quantityOverride !== undefined ? { quantity: quantityOverride } : size;
-  return { action, type: kind, ...sized, limit_price: limitPrice };
+  // A ordem a mercado executa na hora: a validade dela é sempre "até cancelar"
+  return {
+    action,
+    type: kind,
+    ...sized,
+    limit_price: limitPrice,
+    trigger_price: triggerPrice,
+    validity: staysOpen(kind) ? validity : "until_canceled",
+  };
 }

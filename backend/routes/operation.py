@@ -1,4 +1,5 @@
 import logging
+from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Annotated
 from uuid import UUID
@@ -33,7 +34,7 @@ from backend.core.dto.treasury import (
     TreasuryPositionDTO,
     TreasurySaleQuoteDTO,
 )
-from backend.core.enum import OrderAction, OrderType
+from backend.core.enum import OrderAction, OrderType, OrderValidity
 from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
@@ -42,7 +43,12 @@ from backend.core.money import round_cents, to_decimal
 from backend.features.technical_analysis.assistance import ensure_chart_hints
 from backend.features.technical_analysis.patterns import build_candle_patterns
 from backend.features.technical_analysis.summary import price_frame
-from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
+from backend.features.variable_income.entities.order import (
+    LimitOrder,
+    MarketOrder,
+    Order,
+    StopOrder,
+)
 from backend.routes.dependencies import (
     AccountId,
     ActingClient,
@@ -65,6 +71,10 @@ class SubmitOrderRequest(BaseModel):
     type: str
     action: str
     limit_price: float | None = None
+    # Só na ordem stop: o preço que arma a ordem
+    trigger_price: float | None = Field(default=None, gt=0)
+    # Até quando a ordem aberta vale; a mercado executa na hora e não tem validade
+    validity: OrderValidity = OrderValidity.UNTIL_CANCELED
 
     @model_validator(mode="after")
     def exactly_one_size(self):
@@ -209,11 +219,67 @@ def get_variable_income_patterns(simulation: ActiveSimulation, asset: str):
     return build_candle_patterns(price_frame(stock.history))
 
 
+def _build_order(
+    order_type: OrderType,
+    payload: SubmitOrderRequest,
+    *,
+    placed_on: date,
+    client_id: UUID,
+    ticker: str,
+    size: Decimal,
+    action: OrderAction,
+) -> Order:
+    """A ordem do tipo pedido, com o que cada tipo exige no corpo."""
+    if order_type == OrderType.MARKET:
+        if payload.validity is not OrderValidity.UNTIL_CANCELED:
+            raise UnprocessableEntityError(
+                "A validade vale para a ordem que fica aberta"
+            )
+        return MarketOrder(
+            placed_on=placed_on,
+            client_id=client_id,
+            ticker=ticker,
+            size=size,
+            action=action,
+            budget=payload.amount,
+        )
+    if order_type == OrderType.LIMIT:
+        if payload.limit_price is None:
+            raise UnprocessableEntityError(
+                "limit_price é obrigatório para ordem limitada"
+            )
+        return LimitOrder(
+            placed_on=placed_on,
+            client_id=client_id,
+            ticker=ticker,
+            size=size,
+            action=action,
+            price=payload.limit_price,
+            validity=payload.validity,
+        )
+    if payload.trigger_price is None:
+        raise UnprocessableEntityError("trigger_price é obrigatório para ordem stop")
+    if order_type == OrderType.STOP_LIMIT and payload.limit_price is None:
+        raise UnprocessableEntityError(
+            "limit_price é obrigatório para ordem stop limitada"
+        )
+    return StopOrder(
+        placed_on=placed_on,
+        client_id=client_id,
+        ticker=ticker,
+        size=size,
+        action=action,
+        trigger_price=payload.trigger_price,
+        price=payload.limit_price if order_type == OrderType.STOP_LIMIT else None,
+        validity=payload.validity,
+    )
+
+
 @operation_router.post(
     "/variable-income/{asset}/orders",
     response_model=SubmitOrderResponse,
     summary="Submeter ordem de compra/venda",
-    description="Cria e submete uma nova ordem (MARKET ou LIMIT) para o ativo especificado.",
+    description="Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado.",
 )
 def submit_order(
     simulation: ActiveSimulation,
@@ -244,29 +310,15 @@ def submit_order(
 
     # Na compra por valor a quantidade nasce no create_order, com o book de agora
     size = payload.quantity if payload.quantity is not None else Decimal(0)
-    if order_type_enum == OrderType.MARKET:
-        order = MarketOrder(
-            placed_on=simulation.get_current_date(),
-            client_id=client_id,
-            ticker=asset,
-            size=size,
-            action=action_enum,
-            budget=payload.amount,
-        )
-    else:
-        price = payload.limit_price
-        if price is None:
-            raise UnprocessableEntityError(
-                "limit_price é obrigatório para ordem limitada"
-            )
-        order = LimitOrder(
-            placed_on=simulation.get_current_date(),
-            client_id=client_id,
-            ticker=asset,
-            size=size,
-            action=action_enum,
-            price=price,
-        )
+    order = _build_order(
+        order_type_enum,
+        payload,
+        placed_on=simulation.get_current_date(),
+        client_id=client_id,
+        ticker=asset,
+        size=size,
+        action=action_enum,
+    )
 
     logger.debug(
         "Ordem recebida: %s %s %sx %s (cliente %s)",

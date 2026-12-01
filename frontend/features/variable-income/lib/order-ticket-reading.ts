@@ -3,6 +3,8 @@ import { displayMoney, displayQuantity, toCentsString } from "@/shared/lib/utils
 import { formatMoney } from "@/shared/lib/utils/format";
 import type { OrderPreview } from "@/types";
 import type { OrderTicketDraft } from "./order-ticket-state";
+import { triggerDirectionOf } from "./order-trigger";
+import { hasLimit, hasTrigger } from "@/shared/lib/order-kind";
 
 /** O texto com que o servidor recusa a compra de cota por conta de gestora. */
 export const MANAGED_FUND_QUOTA_REFUSAL = "A gestora não compra cota de gestora.";
@@ -19,6 +21,8 @@ type ReadingContext = {
   /** A cota entra e sai da carteira pessoal: com qualquer conta de fundo ativa a ordem fica bloqueada */
   quotaOnFundAccount: boolean;
   managedFundBuysQuota: boolean;
+  /** Último fechamento: o preço que o gatilho da ordem stop é comparado */
+  todayPrice: number;
 };
 
 /**
@@ -34,8 +38,10 @@ export function readOrderTicket({
   sovereign,
   quotaOnFundAccount,
   managedFundBuysQuota,
+  todayPrice,
 }: ReadingContext) {
-  const { action, kind, maxChosen, byAmount, buyingAtMarket, fractional, limitPrice, requestMatches } = ticket;
+  const { action, kind, maxChosen, byAmount, buyingAtMarket, fractional, limitPrice, triggerPrice, requestMatches } =
+    ticket;
   const selling = action === "sell";
   // A fatia e o teto do fundo só existem na compra pela conta dele
   const sovereignStake = !selling && requestMatches ? (preview?.sovereign ?? null) : null;
@@ -67,6 +73,11 @@ export function readOrderTicket({
   const emptyMax = maxChosen && requestMatches && preview !== undefined && Number(preview.quantity) === 0;
   const invalidSize = overMax || overCash || belowUnit || emptyMax;
   const noPosition = selling && requestMatches && preview !== undefined && Number(preview.held) === 0;
+  // O gatilho igual ao preço de agora não tem lado: a ordem não sai
+  const triggerDirection = triggerPrice === null ? null : triggerDirectionOf(triggerPrice, todayPrice);
+  const triggerMissing = hasTrigger(kind) && triggerPrice === null;
+  const triggerEqualsPrice = hasTrigger(kind) && triggerPrice !== null && triggerDirection === null;
+  const limitMissing = hasLimit(kind) && !limitPrice;
   const hasSize = maxChosen || (byAmount ? amountNumber > 0 : quantityNumber > 0);
   const canSubmit =
     !locked &&
@@ -77,7 +88,9 @@ export function readOrderTicket({
     !invalidSize &&
     sovereignRefusal === null &&
     !!preview?.price &&
-    (kind === "market" || !!limitPrice);
+    !limitMissing &&
+    !triggerMissing &&
+    !triggerEqualsPrice;
 
   const maxHint = `${selling ? "Máx: tudo o que está livre" : byAmount ? "Tudo: o caixa inteiro" : "Máx: tudo o que o caixa paga"}. A quantidade final é contada no envio.`;
   const quantityHint = maxChosen
@@ -117,20 +130,24 @@ export function readOrderTicket({
             ? byAmount
               ? "Digite o valor da ordem."
               : "Digite a quantidade."
-            : kind === "limit" && !limitPrice
-              ? "Digite o preço limite."
-              : invalidSize
-                ? byAmount
-                  ? amountError
-                  : quantityError
-                : sovereignRefusal !== null
-                  ? sovereignRefusal
-                  : !preview.price
-                    ? "Não há preço de mercado agora."
-                    : null;
+            : triggerMissing
+              ? "Digite o preço do gatilho."
+              : triggerEqualsPrice
+                ? `O gatilho precisa ficar acima ou abaixo do preço atual, ${displayMoney(todayPrice)}.`
+                : limitMissing
+                  ? "Digite o preço limite."
+                  : invalidSize
+                    ? byAmount
+                      ? amountError
+                      : quantityError
+                    : sovereignRefusal !== null
+                      ? sovereignRefusal
+                      : !preview.price
+                        ? "Não há preço de mercado agora."
+                        : null;
 
   // O texto do botão da conta pessoal; as contas de fundo dizem a conta
-  const submitLabel = `${selling ? "Vender" : "Comprar"} ${
+  const submitLabel = `${hasTrigger(kind) ? (selling ? "Programar venda de" : "Programar compra de") : selling ? "Vender" : "Comprar"} ${
     byAmount
       ? amountNumber > 0
         ? `${amountShown} em ${ticker}`
@@ -138,9 +155,11 @@ export function readOrderTicket({
       : `${maxChosen ? "≈ " : ""}${quantityShown} ${ticker}`
   }${
     !byAmount && preview?.price && quantityNumber > 0
-      ? kind === "limit"
+      ? hasLimit(kind)
         ? ` a ${displayMoney(preview.price)}`
-        : ` · ${displayMoney(preview.total)}`
+        : hasTrigger(kind)
+          ? ""
+          : ` · ${displayMoney(preview.total)}`
       : ""
   }`;
 
@@ -173,5 +192,6 @@ export function readOrderTicket({
     quantityError,
     amountError,
     blockedReason,
+    triggerDirection,
   };
 }

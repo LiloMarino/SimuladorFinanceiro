@@ -5,6 +5,9 @@ import { Progress } from "@/shared/components/ui/progress";
 import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
 import type { Order } from "@/types";
 import { displayDayMonth } from "../lib/order-book";
+import { ORDER_KIND_LABEL } from "@/shared/lib/order-kind";
+import { VALIDITY_LABEL, triggerSentence } from "../lib/order-trigger";
+import { hasTrigger } from "@/shared/lib/order-kind";
 import { OrderOwnerBadge } from "./order-owner-badge";
 
 type MyOrdersStripProps = {
@@ -29,7 +32,13 @@ function MyOrder({
 }: Omit<MyOrdersStripProps, "orders"> & { order: Order }) {
   const partial = order.status === "partial";
   const gap =
-    order.action === "buy" && order.limit_price !== null && bestBuy !== undefined ? bestBuy - order.limit_price : 0;
+    order.order_type === "limit" && order.action === "buy" && order.limit_price !== null && bestBuy !== undefined
+      ? bestBuy - order.limit_price
+      : 0;
+  const trigger =
+    hasTrigger(order.order_type) && order.trigger_price !== null && order.trigger_direction !== null
+      ? triggerSentence(order.action, order.trigger_direction, order.trigger_price)
+      : null;
 
   return (
     <li data-book-row className="grid gap-1 px-3 py-2">
@@ -45,7 +54,10 @@ function MyOrder({
           {displayQuantity(order.size)}{" "}
           {order.limit_price === null ? "a mercado" : `a ${displayMoney(order.limit_price)}`}
         </span>
-        <span className="text-xs text-muted-foreground">limitada · desde {displayDayMonth(order.placed_on)}</span>
+        <span className="text-xs text-muted-foreground">
+          {ORDER_KIND_LABEL[order.order_type]} · {VALIDITY_LABEL[order.validity]} · desde{" "}
+          {displayDayMonth(order.placed_on)}
+        </span>
         {partial && (
           <span className="flex items-center gap-2 text-xs text-warning">
             <Progress
@@ -70,6 +82,7 @@ function MyOrder({
           </Button>
         )}
       </div>
+      {trigger && <p className="text-xs text-muted-foreground">{trigger}.</p>}
       {gap > 0 && bestBuy !== undefined && (
         <p className="text-xs text-muted-foreground">
           {displayMoney(gap)} abaixo da melhor compra ({displayMoney(bestBuy)}): executa se o preço cair até lá.

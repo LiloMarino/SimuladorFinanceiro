@@ -178,6 +178,24 @@ CONTRIBUTION_TYPES = frozenset(
 class OrderType(Enum):
     MARKET = "market"
     LIMIT = "limit"
+    # Fica armada até o preço tocar o gatilho; então vira ordem a mercado (STOP) ou limitada (STOP_LIMIT)
+    STOP = "stop"
+    STOP_LIMIT = "stop_limit"
+
+
+class OrderValidity(Enum):
+    """Até quando a ordem aberta vale."""
+
+    UNTIL_CANCELED = "until_canceled"
+    # Vale só para o próximo pregão: a que não executou nele é cancelada no fim dele
+    DAY = "day"
+
+
+class TriggerDirection(Enum):
+    """O lado do preço em que o gatilho da ordem stop dispara, contado a partir do preço do envio."""
+
+    FALL = "fall"
+    RISE = "rise"
 
 
 class OrderAction(Enum):

@@ -9,6 +9,7 @@ from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.strategy import StrategyLogRowDTO
 from backend.core.enum import (
+    OrderType,
     StrategyAction,
     StrategyLogKind,
     StrategyOrderStatus,
@@ -80,7 +81,7 @@ def row_dto(row: StrategyLog) -> StrategyLogRowDTO:
         asset_name=row.asset_name,
         quantity=row.quantity,
         price=row.price,
-        order_type=row.order_type,
+        order_type=OrderType(row.order_type) if row.order_type else None,
         reason=row.reason,
         status=StrategyOrderStatus(row.status) if row.status else None,
         # O rastro do erro fica na faixa de erro; na tabela só a causa da recusa

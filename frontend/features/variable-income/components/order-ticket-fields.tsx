@@ -1,13 +1,17 @@
+import { ChevronDownIcon } from "lucide-react";
 import type { Dispatch } from "react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/components/ui/collapsible";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { QuantityShortcuts } from "@/shared/components/quantity-shortcuts";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { displayMoney } from "@/shared/lib/utils/display";
-import type { OrderAction, OrderType } from "@/types";
+import type { OrderAction, OrderType, OrderValidity, TriggerDirection } from "@/types";
 import { formatMoney, formatQuantityInput } from "@/shared/lib/utils/format";
 import type { OrderTicketDraft, OrderTicketEvent, SizeMode } from "../lib/order-ticket-state";
+import { triggerSentence } from "../lib/order-trigger";
+import { hasTrigger, staysOpen } from "@/shared/lib/order-kind";
 
 type OrderSizeFieldProps = {
   ticket: Pick<OrderTicketDraft, "mode" | "byAmount" | "buyingAtMarket" | "fractional">;
@@ -129,13 +133,13 @@ export function OrderActionToggle({ action, dispatch }: { action: OrderAction; d
   );
 }
 
-/** A mercado ou Limitada. */
+/** A mercado ou Limitada; com uma ordem stop escolhida em Avançado nenhuma das duas fica marcada. */
 export function OrderKindToggle({ kind, dispatch }: { kind: OrderType; dispatch: Dispatch<OrderTicketEvent> }) {
   return (
     <ToggleGroup
       variant="segmented"
       aria-label="Tipo de ordem"
-      value={[kind]}
+      value={hasTrigger(kind) ? [] : [kind]}
       onValueChange={(values) => {
         if (!values[0]) return;
         dispatch({ type: "selectKind", kind: values[0] as OrderType });
@@ -157,5 +161,128 @@ export function NoPositionNotice({ ticker }: { ticker: string }) {
         <EmptyDescription>Pra vender, primeiro compre. Venda a descoberto não existe no simulador.</EmptyDescription>
       </EmptyHeader>
     </Empty>
+  );
+}
+
+type OrderTriggerFieldProps = {
+  kind: OrderType;
+  action: OrderAction;
+  value: string;
+  triggerPrice: number | null;
+  direction: TriggerDirection | null;
+  /** Último fechamento: a referência de hoje sob o gatilho */
+  todayPrice: number;
+  dispatch: Dispatch<OrderTicketEvent>;
+};
+
+/** Preço do gatilho da ordem stop, com a frase da regra que ele cria. */
+export function OrderTriggerField({
+  kind,
+  action,
+  value,
+  triggerPrice,
+  direction,
+  todayPrice,
+  dispatch,
+}: OrderTriggerFieldProps) {
+  const invalid = triggerPrice !== null && direction === null;
+  const next = kind === "stop_limit" ? "vira uma ordem limitada" : "executa a mercado";
+  return (
+    <Field data-invalid={invalid}>
+      <FieldLabel htmlFor="order-trigger">Preço do gatilho</FieldLabel>
+      <Input
+        id="order-trigger"
+        numeric
+        inputMode="decimal"
+        value={value}
+        aria-invalid={invalid}
+        onChange={(e) => dispatch({ type: "typeTrigger", text: e.target.value })}
+        placeholder="0,00"
+      />
+      {invalid ? (
+        <FieldError>O gatilho precisa ficar acima ou abaixo do preço atual, {displayMoney(todayPrice)}.</FieldError>
+      ) : (
+        <FieldDescription>
+          {triggerPrice !== null && direction !== null ? (
+            <b className="text-foreground">{triggerSentence(action, direction, triggerPrice)}</b>
+          ) : (
+            "Dispara quando o preço tocar este valor."
+          )}{" "}
+          A partir do próximo pregão, se a vela tocar o gatilho, a ordem {next}. Hoje:{" "}
+          <b className="font-mono text-foreground">{displayMoney(todayPrice)}</b>.
+        </FieldDescription>
+      )}
+    </Field>
+  );
+}
+
+const VALIDITY_OPTIONS: { value: OrderValidity; label: string }[] = [
+  { value: "until_canceled", label: "Até cancelar" },
+  { value: "day", label: "Vale hoje" },
+];
+
+type OrderAdvancedProps = {
+  kind: OrderType;
+  validity: OrderValidity;
+  dispatch: Dispatch<OrderTicketEvent>;
+};
+
+/** Seção Avançado, recolhida: a ordem stop e a validade das ordens que ficam abertas. */
+export function OrderAdvanced({ kind, validity, dispatch }: OrderAdvancedProps) {
+  return (
+    <Collapsible>
+      <CollapsibleTrigger>
+        Avançado
+        <ChevronDownIcon className="size-4" aria-hidden />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <Field>
+          <FieldLabel>Ordem com gatilho</FieldLabel>
+          <ToggleGroup
+            variant="segmented"
+            size="xs"
+            aria-label="Ordem com gatilho"
+            value={hasTrigger(kind) ? [kind] : []}
+            onValueChange={(values) => {
+              // Desmarcar o gatilho volta para a ordem a mercado
+              dispatch({ type: "selectKind", kind: (values[0] as OrderType | undefined) ?? "market" });
+            }}
+          >
+            <ToggleGroupItem value="stop">Stop</ToggleGroupItem>
+            <ToggleGroupItem value="stop_limit">Stop limitada</ToggleGroupItem>
+          </ToggleGroup>
+          <FieldDescription>
+            A ordem espera o preço tocar o gatilho. A reserva do caixa ou das ações vale até ela executar, vencer ou ser
+            cancelada.
+          </FieldDescription>
+        </Field>
+        {staysOpen(kind) && (
+          <Field>
+            <FieldLabel>Validade</FieldLabel>
+            <ToggleGroup
+              variant="segmented"
+              size="xs"
+              aria-label="Validade da ordem"
+              value={[validity]}
+              onValueChange={(values) => {
+                if (!values[0]) return;
+                dispatch({ type: "selectValidity", validity: values[0] as OrderValidity });
+              }}
+            >
+              {VALIDITY_OPTIONS.map((option) => (
+                <ToggleGroupItem key={option.value} value={option.value}>
+                  {option.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <FieldDescription>
+              {validity === "day"
+                ? "Se não executar até o fim do próximo pregão, a ordem é cancelada e o bloqueio volta."
+                : "A ordem fica aberta até executar ou você cancelar."}
+            </FieldDescription>
+          </Field>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

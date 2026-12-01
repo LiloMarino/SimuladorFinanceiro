@@ -5,7 +5,14 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from backend.core.dto.order import OrderDTO
-from backend.core.enum import OrderAction, OrderOwner, OrderStatus, OrderType
+from backend.core.enum import (
+    OrderAction,
+    OrderOwner,
+    OrderStatus,
+    OrderType,
+    OrderValidity,
+    TriggerDirection,
+)
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 
@@ -42,6 +49,8 @@ class Order(ABC):
     automatic: bool = False
     # Soma de quantidade x preço das execuções, para o preço médio
     notional: float = 0.0
+    # Só a ordem que fica aberta (limitada e stop) tem validade; a mercado executa na hora
+    validity: OrderValidity = OrderValidity.UNTIL_CANCELED
 
     def __post_init__(self):
         self.remaining = self.size
@@ -54,15 +63,24 @@ class Order(ABC):
             player_color=color,
             owner=owner,
             action=self.action,
-            order_type=OrderType.LIMIT
-            if isinstance(self, LimitOrder)
-            else OrderType.MARKET,
-            limit_price=getattr(self, "price", None),
+            order_type=self.order_type,
+            limit_price=self._listed_price(),
+            trigger_price=None,
+            trigger_direction=None,
+            validity=self.validity,
             size=self.size,
             remaining=self.remaining,
             status=self.status,
             placed_on=self.placed_on,
         )
+
+    @property
+    def order_type(self) -> OrderType:
+        return OrderType.MARKET
+
+    def _listed_price(self) -> float | None:
+        """O preço limite que a ordem mostra; a mercado não tem."""
+        return None
 
     def _owner(self) -> tuple[str, OrderOwner, str | None]:
         """O apelido, o tipo de dono e a cor da paleta de quem pôs a ordem."""
@@ -92,3 +110,54 @@ class LimitOrder(Order):
     price: float
     # Como taker, executa ao preço da própria ordem, e não ao da ordem do livro que ela casa
     fills_at_own_price: bool = False
+
+    @property
+    def reserved_price(self) -> float:
+        """O preço por unidade que a reserva da ordem segura."""
+        return self.price
+
+    @property
+    def order_type(self) -> OrderType:
+        return OrderType.LIMIT
+
+    def _listed_price(self) -> float | None:
+        return self.price
+
+
+@dataclass(kw_only=True)
+class StopOrder(Order):
+    """Ordem armada: espera o preço tocar o gatilho e então vira a mercado, ou limitada se tem `price`.
+
+    A reserva (caixa na compra, ações na venda) é feita no envio e dura até executar, vencer
+    ou ser cancelada.
+    """
+
+    trigger_price: float
+    # O preço limite da ordem em que o stop limitado se transforma; nulo no stop a mercado
+    price: float | None = None
+    # O lado do gatilho, decidido no envio pelo preço de então
+    direction: TriggerDirection | None = None
+
+    @property
+    def reserved_price(self) -> float:
+        """Stop limitado reserva o preço limite; o stop a mercado, o gatilho."""
+        return self.trigger_price if self.price is None else self.price
+
+    @property
+    def order_type(self) -> OrderType:
+        return OrderType.STOP if self.price is None else OrderType.STOP_LIMIT
+
+    def _listed_price(self) -> float | None:
+        return self.price
+
+    def to_dto(self) -> OrderDTO:
+        return (
+            super()
+            .to_dto()
+            .model_copy(
+                update={
+                    "trigger_price": self.trigger_price,
+                    "trigger_direction": self.direction,
+                }
+            )
+        )

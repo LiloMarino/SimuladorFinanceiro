@@ -363,7 +363,7 @@
           "Operations"
         ],
         "summary": "Submeter ordem de compra/venda",
-        "description": "Cria e submete uma nova ordem (MARKET ou LIMIT) para o ativo especificado.",
+        "description": "Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado.",
         "operationId": "submit_order_api_variable_income__asset__orders_post",
         "security": [
           {
@@ -38637,6 +38637,30 @@
             ],
             "title": "Limit Price"
           },
+          "trigger_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Price"
+          },
+          "trigger_direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TriggerDirection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validity": {
+            "$ref": "#/components/schemas/OrderValidity"
+          },
           "placed_on": {
             "type": "string",
             "format": "date",
@@ -38656,6 +38680,9 @@
           "size",
           "remaining",
           "limit_price",
+          "trigger_price",
+          "trigger_direction",
+          "validity",
           "placed_on"
         ],
         "title": "OrderDTO"
@@ -39074,9 +39101,20 @@
         "type": "string",
         "enum": [
           "market",
-          "limit"
+          "limit",
+          "stop",
+          "stop_limit"
         ],
         "title": "OrderType"
+      },
+      "OrderValidity": {
+        "type": "string",
+        "enum": [
+          "until_canceled",
+          "day"
+        ],
+        "title": "OrderValidity",
+        "description": "Até quando a ordem aberta vale."
       },
       "OverallItem": {
         "properties": {
@@ -49918,13 +49956,12 @@
           "order_type": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/OrderType"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Order Type"
+            ]
           }
         },
         "additionalProperties": false,
@@ -50118,13 +50155,12 @@
           "order_type": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/OrderType"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Order Type"
+            ]
           },
           "reason": {
             "anyOf": [
@@ -50710,6 +50746,22 @@
               }
             ],
             "title": "Limit Price"
+          },
+          "trigger_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Price"
+          },
+          "validity": {
+            "$ref": "#/components/schemas/OrderValidity",
+            "default": "until_canceled"
           }
         },
         "type": "object",
@@ -52841,6 +52893,15 @@
         ],
         "title": "TreasuryTitleDTO",
         "description": "Um título do catálogo no mês: a taxa travada de quem compra hoje, aberta em base e prêmio."
+      },
+      "TriggerDirection": {
+        "type": "string",
+        "enum": [
+          "fall",
+          "rise"
+        ],
+        "title": "TriggerDirection",
+        "description": "O lado do preço em que o gatilho da ordem stop dispara, contado a partir do preço do envio."
       },
       "TunnelStatusDTO": {
         "properties": {

@@ -14,14 +14,17 @@ import { useOrderPreview } from "../hooks/queries/useOrderPreview";
 import { useOrderTicketState } from "../hooks/useOrderTicketState";
 import { MANAGED_FUND_QUOTA_REFUSAL, readOrderTicket } from "../lib/order-ticket-reading";
 import { orderBodyOf, shortcutEventOf, type OrderPrefill } from "../lib/order-ticket-state";
+import { hasLimit, hasTrigger } from "@/shared/lib/order-kind";
 import { ticketAccountHeading, ticketAccountSubmitLabel } from "../lib/order-ticket-account";
 import { FundQuotaBlock } from "./fund-quota-block";
 import {
   NoPositionNotice,
   OrderActionToggle,
+  OrderAdvanced,
   OrderKindToggle,
   OrderLimitField,
   OrderSizeField,
+  OrderTriggerField,
 } from "./order-ticket-fields";
 import { OrderSummary, SummarySkeleton } from "./order-summary";
 import { TaxEstimate } from "./order-tax-estimate";
@@ -45,7 +48,7 @@ const PERSONAL_QUOTA_NOTICE = "Cota de gestora se compra na sua carteira pessoal
 /** Boleta: escolhe a ordem e mostra, antes de enviar, o que ela faz com o caixa e o IR. */
 export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quotaFund }: OrderTicketProps) {
   const { ticket, request, dispatch } = useOrderTicketState(assetClass, prefill);
-  const { action, kind, pickSource, limitPrice, byAmount, fractional } = ticket;
+  const { action, kind, pickSource, limitPrice, triggerPrice, validity, byAmount, fractional } = ticket;
 
   const { preview, refused, error, isLoading, refetch } = useOrderPreview(ticker, request);
   const previewFailed = !!error || refused !== null;
@@ -81,6 +84,7 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
     quantityError,
     amountError,
     blockedReason,
+    triggerDirection,
   } = readOrderTicket({
     ticket,
     ticker,
@@ -90,6 +94,7 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
     sovereign,
     quotaOnFundAccount,
     managedFundBuysQuota,
+    todayPrice,
   });
 
   const fillShortcut = (share: number) => {
@@ -144,7 +149,18 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
                   dispatch={dispatch}
                   onPick={fillShortcut}
                 />
-                {kind === "limit" && (
+                {hasTrigger(kind) && (
+                  <OrderTriggerField
+                    kind={kind}
+                    action={action}
+                    value={ticket.triggerText}
+                    triggerPrice={triggerPrice}
+                    direction={triggerDirection}
+                    todayPrice={todayPrice}
+                    dispatch={dispatch}
+                  />
+                )}
+                {hasLimit(kind) && (
                   <OrderLimitField
                     value={ticket.limitText}
                     limitPrice={limitPrice}
@@ -155,6 +171,9 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
                   />
                 )}
               </form>
+
+              {/* Ordem stop e validade */}
+              <OrderAdvanced kind={kind} validity={validity} dispatch={dispatch} />
 
               {previewFailed && (
                 <ErrorState

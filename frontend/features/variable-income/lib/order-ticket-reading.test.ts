@@ -34,7 +34,11 @@ const draft = (events: OrderTicketEvent[], requestMatches = true): OrderTicketDr
   return { ...state, ...orderTicketSizeOf(state, "STOCK"), requestMatches };
 };
 
-const read = (ticket: OrderTicketDraft, order: OrderPreview | undefined, flags: { previewFailed?: boolean } = {}) =>
+const read = (
+  ticket: OrderTicketDraft,
+  order: OrderPreview | undefined,
+  flags: { previewFailed?: boolean; todayPrice?: number } = {},
+) =>
   readOrderTicket({
     ticket,
     ticker: "PETR4",
@@ -44,6 +48,7 @@ const read = (ticket: OrderTicketDraft, order: OrderPreview | undefined, flags: 
     sovereign: false,
     quotaOnFundAccount: false,
     managedFundBuysQuota: false,
+    todayPrice: flags.todayPrice ?? 10,
   });
 
 describe("leitura da boleta", () => {
@@ -91,5 +96,38 @@ describe("leitura da boleta", () => {
   it("o Máx usa a quantidade estimada pela prévia", () => {
     const reading = read(draft([{ type: "chooseMax" }]), preview({ quantity: "40" }));
     expect(reading).toMatchObject({ quantityNumber: 40, amountNumber: 1000, canSubmit: true });
+  });
+
+  it("a stop sem gatilho digitado pede o gatilho", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "selectKind", kind: "stop" },
+      { type: "typeQuantity", text: "10" },
+    ];
+    expect(read(draft(events), preview()).blockedReason).toBe("Digite o preço do gatilho.");
+  });
+
+  it("gatilho igual ao preço atual trava a ordem e diz o preço", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "selectKind", kind: "stop" },
+      { type: "typeQuantity", text: "10" },
+      { type: "typeTrigger", text: "10" },
+    ];
+    const reading = read(draft(events), preview(), { todayPrice: 10 });
+    expect(reading).toMatchObject({ canSubmit: false, triggerDirection: null });
+    expect(reading.blockedReason?.replace(/\s/g, " ")).toBe(
+      "O gatilho precisa ficar acima ou abaixo do preço atual, R$ 10,00.",
+    );
+  });
+
+  it("gatilho abaixo do preço atual dispara na queda e libera a ordem", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "selectKind", kind: "stop" },
+      { type: "typeQuantity", text: "10" },
+      { type: "typeTrigger", text: "9" },
+    ];
+    expect(read(draft(events), preview(), { todayPrice: 10 })).toMatchObject({
+      canSubmit: true,
+      triggerDirection: "fall",
+    });
   });
 });

@@ -37,6 +37,7 @@ from backend.features.variable_income.entities.order import (
     LimitOrder,
     MarketOrder,
     Order,
+    StopOrder,
 )
 from backend.features.variable_income.entities.position import Position
 
@@ -372,13 +373,14 @@ class Broker:
                 return Decimal(0)
             return max(Decimal(0), position.size - position.reserved)
 
-    def reserve_limit_order(self, order: LimitOrder) -> None:
+    def reserve_limit_order(self, order: LimitOrder | StopOrder) -> None:
+        """Reserva o que a ordem aberta segura: o preço reservado x a quantidade na compra, as ações na venda."""
         if order.client_id in UNRESERVED_CLIENT_IDS:
             return
 
         with self._lock:
             if order.action == OrderAction.BUY:
-                cost = to_decimal(order.price) * order.size
+                cost = to_decimal(order.reserved_price) * order.size
                 if self._simulation_engine.get_cash(order.client_id) < cost:
                     raise InsufficentCashError()
 
@@ -395,13 +397,13 @@ class Broker:
                     mutation=lambda p: p.reserve(order.size),
                 )
 
-    def release_limit_order(self, order: LimitOrder) -> None:
+    def release_limit_order(self, order: LimitOrder | StopOrder) -> None:
         if order.client_id in UNRESERVED_CLIENT_IDS:
             return
 
         with self._lock:
             if order.action == OrderAction.BUY:
-                cost = to_decimal(order.price) * order.remaining
+                cost = to_decimal(order.reserved_price) * order.remaining
                 self._simulation_engine.add_cash(order.client_id, cost)
 
             elif order.action == OrderAction.SELL:
