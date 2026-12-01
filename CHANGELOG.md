@@ -4,6 +4,63 @@ Mudanças de cada versão do Simulador Financeiro, da mais nova para a mais anti
 O número segue o [SemVer](https://semver.org/lang/pt-BR/): a versão maior avisa quando algo
 deixa de funcionar para quem atualiza, a menor traz novidade e a de correção conserta bug.
 
+## 4.3.0 Profissões (01/12/2026)
+
+Cada profissão ganha uma mecânica própria ligada à economia da partida, como as classes de um RPG: o Locador compra e vende imóveis que podem ficar vagos, o Exportador escolhe quanto exporta e trava o câmbio, o Empreendedor reinveste o lucro, o Aposentado decide a previdência, o Recém-formado sobe a escada acadêmica, o Corretor recebe o relatório da casa e a comissão do volume da sala, e cada uma das outras tem a sua. Chega o Administrador, que troca de setor seguindo a economia, e qualquer jogador pode trocar de profissão no meio da partida. A página Profissão mostra a renda, a mecânica e o que a economia está fazendo com ela. Os bots passam a jogar a profissão com uma política razoável, as estratégias ganham crédito, e o modo debug ganha comandos de trapaça e o console com autocompletar. As profissões foram calibradas contra o poupador da sala, em partidas de 5 a 26 anos, para que nenhuma seja sempre a melhor nem sempre a pior. Nas gestoras, os bots cotistas e o Mercado votam o aumento de taxa e compram a sobra da emissão pelo desempenho e pelo ágio, e a página Estratégias passa a operar a conta ativa, inclusive a gestora. O dia da partida também ficou mais rápido com gestoras e bots.
+
+Suas partidas salvas e o `config.toml` continuam valendo.
+
+
+### Novidades
+
+- Adicionado o voto dos bots cotistas e do Mercado no aumento de taxa
+- Adicionada a compra da sobra da emissão pelo Mercado e pelos bots conforme o desempenho e o ágio
+- Adicionada a página Estratégias operando a conta ativa, inclusive a gestora
+- Adicionada a base das mecânicas de profissão, com estado por jogador, política dos bots e troca no meio da partida
+- Adicionadas as séries do preço de imóvel, do IGP-M e da TR, com futuro gerado e fonte na Central
+- Adicionados o FGTS e a hora extra do CLT, com o saldo travado no patrimônio, na carteira e no histórico
+- Adicionado o consignado do Servidor, com a parcela descontada do salário, a margem de 35% e a política dos bots
+- Adicionado o CDB da casa do Bancário, com 1, 2 e 3 anos a 1 ponto acima do Tesouro prefixado, o teto de 1 salário e a política dos bots
+- Adicionada a página Profissão, com os indicadores que mexem na renda, os blocos do CLT, do Servidor e do Bancário, o consignado na Crédito e o patrimônio travado na Carteira
+- Adicionada a trava de câmbio e o mix de exportação do Exportador, com o bloco na página Profissão
+- Adicionada a tabela de preços do Autônomo, com a referência do mercado corrigida pelo IPCA e o bloco na página Profissão
+- Adicionado o reinvestimento do Empreendedor, com o capital da empresa no patrimônio, a venda com desconto e o bloco na página Profissão
+- Adicionada a previdência do Aposentado, com a conversão em renda vitalícia pelo juro real, o resgate com IR regressivo e o bloco na página Profissão
+- Adicionados o Pé-de-Meia, a tarifa social e o curso técnico do Auxílio, com a liberação a cada 2 anos, a troca para CLT e o bloco na página Profissão
+- Adicionado o relatório da casa do Corretor, com o salário fixo mais a comissão sobre o volume da sala, o placar das recomendações, o selo na Renda variável e o bloco na página Profissão
+- Adicionada a escada acadêmica do Recém-formado, com a especialização, o mestrado e o doutorado esticando a carreira, a bolsa isenta, a casa dos pais e o bloco na página Profissão
+- Adicionados os imóveis do Locador, com as ofertas pelo IVG-R, o aluguel reajustado pelo IGP-M, a vacância pelo desemprego e pelo PIB, a linha Imóveis na Carteira e o bloco na página Profissão
+- Adicionado o Administrador, com a troca de setor, a experiência por setor, o concurso para Servidor e o bloco na página Profissão
+- Adicionado o crédito às estratégias e bots, com a alavancagem pelo Ibovespa acima da média de 200 pregões
+- Adicionado o console de trapaça do modo debug, com comandos de caixa, ativos, eventos, governo e gestora
+- Adicionado o diálogo de compra da preferência e enxugado o card da emissão
+- Reorganizada a linha de classificação do ativo
+- Adicionado o autocompletar de terminal ao console do modo debug
+- Calibradas as profissões contra o poupador da sala e descrita a mecânica de cada uma
+
+### Correções
+
+- Corrigido o diagrama do banco que sumiu da docs com o erd-editor 5
+- Corrigidas as telas da gestora e a liquidez diária do caixa dela
+- Contada a renda fixa de liquidez diária no caixa que paga a saída da fusão
+- Corrigidos o lobby, o aporte no Fundo Soberano, as dicas e o fim da aquisição hostil
+- Corrigido o carregamento da partida com gestora incorporada
+- Corrigido o botão da boleta preso com o jogo andando e o Máx passado a ser contado no envio
+- Corrigida a página do ativo para receber pelos avisos a prévia, os indicadores, os padrões e a estatal já calculados
+- Corrigidos os avisos diários do websocket para carregarem o dado das telas
+- Corrigidos os avisos das prévias da gestora, da estratégia e do crédito para carregarem o dado
+- Corrigidos os avisos do governo para carregarem os painéis prontos
+- Corrigidos os avisos do governo em toda página para um resumo leve, e os proventos e as prévias do crédito para acompanharem o dia
+- Corrigido o juro do empréstimo comum, que voltava arredondado e com outro saldo ao recarregar a partida
+- Corrigido o espaço que faltava no aviso de k alto do impacto de preço
+- Corrigido o pregão sem fechamento que entrava na importação e travava o motor
+- Corrigidos o lobby, a carteira, as cotas, o console e o perfil do motor apontados no playtest
+
+### Desempenho
+
+- Limitada a série ajustada ao dia da partida e aliviada a página da gestora
+- Acelerado o carregamento da partida e montada a carteira só para quem a assina
+
 ## 4.2.0 Expansão Gestoras (20/11/2026)
 
 Cada jogador pode fundar a própria gestora, abrir capital numa oferta pública e disputar as cotas na sala. A gestora tem tela própria em abas, carteira separada com o automático, co-gestores, emissão de novas cotas, recompra, rendimentos mensais e uma assembleia de cotistas que troca o gestor ou aumenta a taxa. Duas gestoras podem se fundir, e o tipo de partida novo, a aquisição hostil, começa com todos dentro da própria gestora e dá a vitória ao último de pé, também no modo Equipes. O governo entra no mercado: funda estatais, segura o preço e os dividendos, privatiza e investe pelo Fundo Soberano. A preparação ganha profissões novas, com as vantagens e desvantagens à vista e as rendas das mais desequilibradas ajustadas, e a meta da partida passa a ficar acima do capital inicial de todos na sala. O livro de ofertas do detalhe do ativo foi redesenhado, a topbar ganhou a velocidade em tracinhos e atalhos de teclado, e dá para pôr vários bots de uma vez.
