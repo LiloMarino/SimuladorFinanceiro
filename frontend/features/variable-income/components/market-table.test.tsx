@@ -25,15 +25,13 @@ const quote = (ticker: string): MarketQuote => ({
   fund: false,
 });
 
-function render(housePicks: ReadonlyMap<string, HousePick["side"]>) {
+function render(
+  housePicks: ReadonlyMap<string, HousePick["side"]>,
+  quotes: MarketQuote[] = [quote("PETR4"), quote("VALE3")],
+) {
   return renderToStaticMarkup(
     <MemoryRouter>
-      <MarketTable
-        quotes={[quote("PETR4"), quote("VALE3")]}
-        holdings={new Map()}
-        housePicks={housePicks}
-        message={null}
-      />
+      <MarketTable quotes={quotes} holdings={new Map()} housePicks={housePicks} message={null} />
     </MemoryRouter>,
   );
 }
@@ -53,5 +51,29 @@ describe("MarketTable", () => {
   it("sem relatório, nenhuma ação leva o selo", () => {
     const html = render(new Map());
     expect(html).not.toContain("Casa:");
+  });
+
+  it("com base pequena, desenha todas as linhas, sem espaçador", () => {
+    const quotes = Array.from({ length: 100 }, (_, i) => quote(`T${String(i).padStart(3, "0")}`));
+    const html = render(new Map(), quotes);
+    expect(html.match(/data-index="/g)).toHaveLength(100);
+    expect(html).not.toContain('class="p-0"');
+  });
+
+  it("com base grande, só uma parte vira linha, na ordem de sorting.rows, e o resto vira espaçador", () => {
+    const quotes = Array.from({ length: 500 }, (_, i) => quote(`T${String(i).padStart(3, "0")}`));
+    const html = render(new Map(), quotes);
+
+    const indexes = [...html.matchAll(/data-index="(\d+)"/g)].map((match) => Number(match[1]));
+    expect(indexes.length).toBeGreaterThan(0);
+    expect(indexes.length).toBeLessThan(100);
+    expect(indexes).toEqual(indexes.map((_, position) => position));
+
+    const tickers = [...html.matchAll(/font-mono font-semibold">(T\d{3})</g)].map((match) => match[1]);
+    expect(tickers).toEqual(indexes.map((index) => quotes[index]?.ticker));
+    expect(html).not.toContain("T499");
+
+    // Espaçador abaixo da janela: as linhas fora dela ficam representadas por altura
+    expect(html).toMatch(/<td colSpan="7" class="p-0" style="height:\d+px"/);
   });
 });

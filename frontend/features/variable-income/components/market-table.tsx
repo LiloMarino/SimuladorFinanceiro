@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { useNavigate } from "react-router-dom";
 import { AssetOriginFlag } from "@/shared/components/asset-origin-flag";
 import { Badge } from "@/shared/components/ui/badge";
@@ -7,9 +7,24 @@ import { displayCompactNumber, displayMoney, displayQuantity, displaySignedPerce
 import type { HousePick, MarketQuote } from "@/types";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { useTableSort } from "@/shared/hooks/useTableSort";
+import { useVirtualRows } from "../hooks/useVirtualRows";
 import { HousePickBadge } from "./house-pick-badge";
 
 const COLUMNS = 7;
+
+// Base de ações a partir da qual só as linhas visíveis ficam no DOM
+const VIRTUALIZE_FROM = 100;
+
+// Larguras fixas (soma 100%): com parte das linhas no DOM, a largura automática mudaria ao rolar
+const COLUMN_WIDTHS = {
+  ticker: "w-[22%]",
+  price: "w-[11.5%]",
+  day: "w-[11.5%]",
+  range: "w-[18%]",
+  month: "w-[13.5%]",
+  volume: "w-[11.5%]",
+  held: "w-[12%]",
+};
 
 const CLASS_LABELS: Record<MarketQuote["asset_class"], string | null> = {
   STOCK: null,
@@ -63,6 +78,16 @@ function Sparkline({ values }: { values: number[] }) {
   );
 }
 
+/** Linha sem conteúdo que ocupa a altura das linhas que ficaram fora da janela. */
+function VirtualSpacer({ height, ref }: { height: number; ref?: Ref<HTMLTableRowElement> | undefined }) {
+  return (
+    <tr ref={ref} aria-hidden="true">
+      {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
+      <td colSpan={COLUMNS} className="p-0" style={{ height }} />
+    </tr>
+  );
+}
+
 type MarketTableProps = {
   quotes: MarketQuote[];
   holdings: Map<string, string>;
@@ -88,8 +113,23 @@ export function MarketTable({ quotes, holdings, housePicks, message }: MarketTab
     held: (q) => Number(holdings.get(q.ticker) ?? 0),
   });
 
+  // O modo vem do tamanho da base inteira: filtrar e ordenar não trocam o layout da tabela
+  const virtualized = quotes.length > VIRTUALIZE_FROM;
+  const { markStart, items, spaceBefore, spaceAfter, measureRow } = useVirtualRows(
+    sorting.rows,
+    (q) => q.ticker,
+    virtualized,
+  );
+
   return (
-    <Table>
+    <Table className={virtualized ? "min-w-[860px] table-fixed" : undefined}>
+      {virtualized && (
+        <colgroup>
+          {Object.entries(COLUMN_WIDTHS).map(([column, width]) => (
+            <col key={column} className={width} />
+          ))}
+        </colgroup>
+      )}
       <TableHeader>
         <TableRow>
           <SortableTableHead {...sorting.header("ticker")} label="Ativo" />
@@ -107,12 +147,18 @@ export function MarketTable({ quotes, holdings, housePicks, message }: MarketTab
       </TableHeader>
       <TableBody>
         {message && <TableEmptyRow colSpan={COLUMNS}>{message}</TableEmptyRow>}
-        {sorting.rows.map((q) => {
+        {virtualized && <VirtualSpacer ref={markStart} height={spaceBefore} />}
+        {items.map(({ row: q, index }) => {
           const held = holdings.get(q.ticker);
           const classLabel = CLASS_LABELS[q.asset_class];
           const housePick = housePicks.get(q.ticker);
           return (
-            <TableRow key={q.ticker} onActivate={() => void navigate(`/variable-income/${q.ticker}`)}>
+            <TableRow
+              key={q.ticker}
+              ref={measureRow}
+              data-index={index}
+              onActivate={() => void navigate(`/variable-income/${q.ticker}`)}
+            >
               <TableCell>
                 <div className="grid">
                   <span className="flex items-center gap-2">
@@ -166,6 +212,7 @@ export function MarketTable({ quotes, holdings, housePicks, message }: MarketTab
             </TableRow>
           );
         })}
+        {virtualized && spaceAfter > 0 && <VirtualSpacer height={spaceAfter} />}
       </TableBody>
     </Table>
   );
