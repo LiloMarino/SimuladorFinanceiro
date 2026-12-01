@@ -12,8 +12,6 @@ from backend.core.dto.profession import (
     ExporterAction,
     ExporterState,
     LockExchange,
-    MechanicAction,
-    MechanicState,
     SetExportMix,
 )
 from backend.core.exceptions.http_exceptions import ConflictError
@@ -45,10 +43,9 @@ def mix_change_allowed(state: ExporterState, day: date) -> bool:
 
 
 def apply_exporter(
-    state: MechanicState, action: MechanicAction, day: date, macro: MacroMonth
+    state: ExporterState, action: ExporterAction, day: date, macro: MacroMonth
 ) -> ExporterState:
     """Contrata a trava ou muda o mix, recusando o que o estado ou o calendário não permitem."""
-    state, action = cast(ExporterState, state), cast(ExporterAction, action)
     if isinstance(action, LockExchange):
         return lock_exchange(state, action, day)
     return set_export_mix(state, cast(SetExportMix, action), day)
@@ -59,7 +56,8 @@ def lock_exchange(
 ) -> ExporterState:
     """Contrata a trava: uma por vez, para 1% a 100% da receita exportada, por 6 ou 12 meses."""
     if action.months not in LOCK_TERMS_MONTHS:
-        raise ConflictError("O prazo da trava é de 6 ou 12 meses.")
+        terms = " ou ".join(str(months) for months in LOCK_TERMS_MONTHS)
+        raise ConflictError(f"O prazo da trava é de {terms} meses.")
     if not MIN_LOCK_SHARE <= action.share <= MAX_LOCK_SHARE:
         raise ConflictError("A trava cobre de 1% a 100% da receita exportada.")
     if state.lock is not None:

@@ -331,7 +331,7 @@ def _living(
     fake._with_mechanic = partial(Simulation._with_mechanic, living)
     fake._run_bot_policies = partial(Simulation._run_bot_policies, living)
     fake._apply_life_event = partial(Simulation._apply_life_event, living)
-    fake._clt_state_of = partial(Simulation._clt_state_of, living)
+    fake._state_of = partial(Simulation._state_of, living)
     fake._end_overtime_in_recession = partial(
         Simulation._end_overtime_in_recession, living
     )
@@ -342,21 +342,16 @@ def _living(
     fake._conclude_courses = partial(Simulation._conclude_courses, living)
     fake._conclude_steps = partial(Simulation._conclude_steps, living)
     fake._conclude_property_sales = partial(Simulation._conclude_property_sales, living)
-    fake._graduate_state_of = partial(Simulation._graduate_state_of, living)
-    fake._welfare_state_of = partial(Simulation._welfare_state_of, living)
     fake._run_welfare_month = partial(Simulation._run_welfare_month, living)
     fake._run_welfare_policy = partial(Simulation._run_welfare_policy, living)
     fake._run_exchange_lock_month = partial(Simulation._run_exchange_lock_month, living)
-    fake._broker_state_of = partial(Simulation._broker_state_of, living)
     fake._run_broker_month = partial(Simulation._run_broker_month, living)
     # Estes testes não têm Locador: a virada do mês dos imóveis não tem o que sortear
     fake._run_landlord_month = lambda _users, _day: None
     # Sem Administrador nestes testes: a virada do mês dos setores não tem o que mexer
     fake._run_administrator_month = lambda _users, _day: None
     fake._grow_administrator_experience = lambda _users: None
-    fake._administrator_state_of = partial(Simulation._administrator_state_of, living)
     fake._run_administrator_policy = lambda _user, _budget, _day: None
-    fake._exporter_state_of = partial(Simulation._exporter_state_of, living)
     fake.apply_profession_action = partial(Simulation.apply_profession_action, living)
     fake._life_budget = partial(Simulation._life_budget, living)
     fake._notify_life_event = partial(Simulation._notify_life_event, living)

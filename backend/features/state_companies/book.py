@@ -56,7 +56,9 @@ FOUNDING_PRICE = Decimal(10)
 BILLION = Decimal(10) ** 9
 
 # O código da ação da estatal: quatro letras e um número, como PNOV3
-TICKER_PATTERN = re.compile(r"[A-Z]{4}[0-9]")
+TICKER_LETTERS = 4
+TICKER_DIGITS = 1
+TICKER_PATTERN = re.compile(rf"[A-Z]{{{TICKER_LETTERS}}}[0-9]{{{TICKER_DIGITS}}}")
 
 # A oferta de privatização vale por cinco pregões, contando o da abertura
 PRIVATIZATION_SESSIONS = 5

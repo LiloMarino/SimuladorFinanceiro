@@ -5,13 +5,12 @@ curso técnico e a política dos bots. Só funções do estado, do dia e dos val
 
 from datetime import date
 from decimal import Decimal
-from typing import NamedTuple, cast
+from typing import NamedTuple
 
 from backend.core.clt import MONTHS_PER_YEAR
 from backend.core.dates import add_months
 from backend.core.dto.profession import (
-    MechanicAction,
-    MechanicState,
+    WelfareAction,
     WelfareState,
 )
 from backend.core.exceptions.http_exceptions import ConflictError
@@ -40,10 +39,9 @@ class SavingsRelease(NamedTuple):
 
 
 def apply_welfare(
-    state: MechanicState, action: MechanicAction, day: date, macro: MacroMonth
+    state: WelfareState, action: WelfareAction, day: date, macro: MacroMonth
 ) -> WelfareState:
     """Matricula no curso técnico, recusando quem já está matriculado."""
-    state = cast(WelfareState, state)
     if state.in_course:
         raise ConflictError("Você já está matriculado no curso técnico.")
     return state.model_copy(update={"course_enrolled_on": day})

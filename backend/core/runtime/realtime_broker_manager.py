@@ -27,8 +27,3 @@ class RealtimeBrokerManager:
         if not broker:
             raise RuntimeError("RealtimeBroker não está inicializado")
         return broker
-
-    @classmethod
-    def clear_broker(cls) -> None:
-        with cls._lock:
-            cls._broker = None

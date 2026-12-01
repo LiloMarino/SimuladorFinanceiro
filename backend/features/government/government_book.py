@@ -12,10 +12,12 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 
 from backend.core import repository
-from backend.core.copom import meeting_days, next_meeting, to_step
+from backend.core.copom import SELIC_STEP, meeting_days, next_meeting, to_step
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.events.government import GovernmentEventDTO
 from backend.core.dto.government import (
+    PARTY_ABBR_MAX_LENGTH,
+    PARTY_ABBR_MIN_LENGTH,
     PARTY_ABBR_PATTERN,
     ImpeachmentDTO,
     MeasurePreviewDTO,
@@ -78,7 +80,12 @@ from backend.core.indicators import (
     inflation_tolerance,
 )
 from backend.core.runtime.simulation_manager import SimulationManager
-from backend.core.utils import format_money, next_business_day, required
+from backend.core.utils import (
+    format_money,
+    format_quantity,
+    next_business_day,
+    required,
+)
 from backend.features.economy import monetary
 from backend.features.economy.growth import TREND, MacroCourse
 from backend.features.economy.layer import StateFactors
@@ -142,6 +149,8 @@ from backend.features.state_companies import levers as state_levers
 from backend.features.state_companies import panel as state_panel
 from backend.features.state_companies.accounts import EngineOfferAccounts
 from backend.features.state_companies.book import (
+    TICKER_DIGITS,
+    TICKER_LETTERS,
     TICKER_PATTERN,
     StateCompanyBook,
     government_shares,
@@ -158,6 +167,15 @@ logger = logging.getLogger(__name__)
 IMPEACHMENT_REF = "impeachment"
 # A reunião do Copom sem SELIC marcada vira pendência do presidente nos 7 dias antes
 SELIC_REMINDER_DAYS = 7
+# O passo da SELIC dito em pontos percentuais
+SELIC_STEP_MESSAGE = (
+    f"A SELIC anda em passos de {format_quantity(SELIC_STEP * 100)} ponto."
+)
+# As regras do texto livre que o jogador digita, ditas com os mesmos limites que as validam
+PARTY_ABBR_MESSAGE = (
+    f"A sigla tem de {PARTY_ABBR_MIN_LENGTH} a {PARTY_ABBR_MAX_LENGTH} letras."
+)
+STATE_TICKER_MESSAGE = f"O código da ação tem {TICKER_LETTERS} letras e {TICKER_DIGITS} número, como PNOV3."
 
 
 def measure_ref(measure_id: int | None) -> str:
@@ -1153,7 +1171,7 @@ class GovernmentBook:
         self._ensure_valid_flags(flags)
         self._ensure_contribution(contribution, congress)
         if not PARTY_ABBR_PATTERN.match(abbr):
-            raise UnprocessableEntityError("A sigla tem de 2 a 8 letras.")
+            raise UnprocessableEntityError(PARTY_ABBR_MESSAGE)
         parties = self.state.parties.values()
         if abbr in house.COMPUTER_KEYS or any(p.abbr == abbr for p in parties):
             raise ConflictError(f"Já existe um partido com a sigla {abbr}.")
@@ -1388,7 +1406,7 @@ class GovernmentBook:
                 "governo não decide."
             )
         if selic != to_step(selic):
-            raise UnprocessableEntityError("A SELIC anda em passos de 0,25 ponto.")
+            raise UnprocessableEntityError(SELIC_STEP_MESSAGE)
         floor = self.selic_floor(today)
         if selic < floor:
             raise UnprocessableEntityError(
@@ -3619,9 +3637,7 @@ class GovernmentBook:
         if value is not None or sector is not None or segment is not None:
             raise UnprocessableEntityError("Essa medida não leva valor nem setor.")
         if ticker is None or TICKER_PATTERN.fullmatch(ticker) is None:
-            raise UnprocessableEntityError(
-                "O código da ação tem 4 letras e 1 número, como PNOV3."
-            )
+            raise UnprocessableEntityError(STATE_TICKER_MESSAGE)
         if kind is MeasureKind.PRIVATIZE_STATE_COMPANY:
             if name is not None or size is not None or lever is not None:
                 raise UnprocessableEntityError("A privatização pede só o código.")
@@ -3754,7 +3770,7 @@ class GovernmentBook:
             raise ForbiddenError("Só o presidente marca a SELIC.")
         if selic is not None:
             if selic != to_step(selic):
-                raise UnprocessableEntityError("A SELIC anda em passos de 0,25 ponto.")
+                raise UnprocessableEntityError(SELIC_STEP_MESSAGE)
             current = self.selic_now(today)
             cap = self.selic_cap()
             history = self.selic_history(today)

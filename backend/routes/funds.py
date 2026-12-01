@@ -46,6 +46,13 @@ from backend.core.dto.strategy import (
     StrategyViewRequestDTO,
 )
 from backend.core.repository.strategy import LogFilter
+from backend.features.simulation.fund_preview_feed import (
+    BUYBACK,
+    DIRECTED,
+    ISSUANCE,
+    MERGE,
+    SUBSCRIPTION,
+)
 from backend.routes.dependencies import ActiveSimulation, CurrentUser
 
 funds_router = APIRouter(prefix="/api/funds", tags=["Funds"])
@@ -212,7 +219,7 @@ def preview_fund_issuance(
     fund_id: int,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_issuance_preview(user, fund_id, quotas)
+    return simulation.watch_fund_preview(ISSUANCE, user, fund_id, (quotas,))
 
 
 @funds_router.post(
@@ -281,7 +288,7 @@ def preview_fund_directed(
     fund_id: int,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_directed_preview(user, fund_id, quotas)
+    return simulation.watch_fund_preview(DIRECTED, user, fund_id, (quotas,))
 
 
 @funds_router.get(
@@ -296,7 +303,7 @@ def preview_fund_subscription(
     fund_id: int,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_subscription_preview(user, fund_id, quotas)
+    return simulation.watch_fund_preview(SUBSCRIPTION, user, fund_id, (quotas,))
 
 
 @funds_router.post(
@@ -382,7 +389,7 @@ def preview_fund_merge(
     fund_id: int,
     daughter_fund_id: int,
 ):
-    return simulation.watch_fund_merge_preview(user, fund_id, daughter_fund_id)
+    return simulation.watch_fund_preview(MERGE, user, fund_id, (daughter_fund_id,))
 
 
 @funds_router.delete(
@@ -529,7 +536,7 @@ def preview_fund_buyback(
     quantity: Annotated[int, Query(gt=0)],
     max_price: Annotated[Decimal, Query(gt=0, decimal_places=2)],
 ):
-    return simulation.watch_fund_buyback_preview(user, fund_id, quantity, max_price)
+    return simulation.watch_fund_preview(BUYBACK, user, fund_id, (quantity, max_price))
 
 
 @funds_router.put(

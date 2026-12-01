@@ -7,7 +7,6 @@ Só funções do estado, do dia e dos valores da partida.
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
-from typing import cast
 
 from backend.core.clt import MONTHS_PER_YEAR
 from backend.core.dates import add_months
@@ -15,10 +14,9 @@ from backend.core.dto.profession import (
     CompletedStep,
     CurveSegment,
     EnrollStep,
+    GraduateAction,
     GraduateState,
     LeaveHome,
-    MechanicAction,
-    MechanicState,
     StepEnrollment,
 )
 from backend.core.enum import AcademicStep
@@ -35,14 +33,13 @@ from backend.features.economy.growth import NEUTRAL_UNEMPLOYMENT, MacroMonth
 
 
 def apply_graduate(
-    state: MechanicState, action: MechanicAction, day: date, macro: MacroMonth
+    state: GraduateState, action: GraduateAction, day: date, macro: MacroMonth
 ) -> GraduateState:
     """
     Matricula no degrau seguinte da escada ou sai da casa dos pais. A matrícula com o
     desemprego acima do neutro fixa o desconto da mensalidade e a bolsa maior até o
     degrau acabar.
     """
-    state = cast(GraduateState, state)
     if isinstance(action, LeaveHome):
         if state.left_home_on is not None:
             raise ConflictError("Você já saiu da casa dos pais.")

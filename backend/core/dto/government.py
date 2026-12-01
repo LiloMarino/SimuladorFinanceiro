@@ -41,7 +41,12 @@ from backend.core.enum import (
 PARTY_NAME_MAX_LENGTH = 60
 # Nome de programa de governo (auxílio, obras)
 PROGRAM_NAME_MAX_LENGTH = 30
-PARTY_ABBR_PATTERN = re.compile(r"^[A-ZÀ-Ý]{2,8}$")
+# A sigla do partido tem de 2 a 8 letras
+PARTY_ABBR_MIN_LENGTH = 2
+PARTY_ABBR_MAX_LENGTH = 8
+PARTY_ABBR_PATTERN = re.compile(
+    rf"^[A-ZÀ-Ý]{{{PARTY_ABBR_MIN_LENGTH},{PARTY_ABBR_MAX_LENGTH}}}$"
+)
 PARTY_COLOR_PATTERN = r"^#[0-9A-Fa-f]{6}$"
 
 PartyName = Annotated[
@@ -52,7 +57,12 @@ PartyName = Annotated[
 ]
 PartyAbbr = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, to_upper=True, min_length=2, max_length=8),
+    StringConstraints(
+        strip_whitespace=True,
+        to_upper=True,
+        min_length=PARTY_ABBR_MIN_LENGTH,
+        max_length=PARTY_ABBR_MAX_LENGTH,
+    ),
 ]
 Contribution = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2)]
 

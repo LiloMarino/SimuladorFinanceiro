@@ -10,8 +10,6 @@ from typing import cast
 from backend.core.dto.profession import (
     EntrepreneurAction,
     EntrepreneurState,
-    MechanicAction,
-    MechanicState,
     SellCapital,
     SetReinvestShare,
 )
@@ -31,11 +29,12 @@ from backend.features.economy.growth import MacroMonth
 
 
 def apply_entrepreneur(
-    state: MechanicState, action: MechanicAction, day: date, macro: MacroMonth
+    state: EntrepreneurState,
+    action: EntrepreneurAction,
+    day: date,
+    macro: MacroMonth,
 ) -> EntrepreneurState:
     """Salva a fração reinvestida ou vende parte do capital, recusando o que o estado ou as opções não permitem."""
-    state = cast(EntrepreneurState, state)
-    action = cast(EntrepreneurAction, action)
     if isinstance(action, SellCapital):
         return sell_capital(state, action)
     return set_reinvest_share(state, cast(SetReinvestShare, action))

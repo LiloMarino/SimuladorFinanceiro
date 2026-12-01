@@ -1,7 +1,7 @@
 import logging
 import tomllib
 
-import toml
+import tomli_w
 from pydantic import BaseModel, field_validator
 
 from backend.config.paths import app_files_dir
@@ -73,10 +73,11 @@ class TomlSettings(BaseModel):
 
 def load_toml_settings() -> TomlSettings:
     if not CONFIG_PATH.exists():
-        defaults = TomlSettings().model_dump()
+        # O TOML não tem nulo: o campo sem valor fica fora do arquivo
+        defaults = TomlSettings().model_dump(mode="json", exclude_none=True)
 
-        with CONFIG_PATH.open("w") as f:
-            toml.dump(defaults, f)
+        with CONFIG_PATH.open("wb") as f:
+            tomli_w.dump(defaults, f)
 
         logger.info("config.toml criado com defaults")
 

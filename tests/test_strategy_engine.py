@@ -229,6 +229,25 @@ def test_an_error_in_the_strategy_returns_the_player_to_manual_with_the_cause(ma
     )
 
 
+def test_an_engine_error_surfaces_and_keeps_the_strategy_on(
+    match, monkeypatch: pytest.MonkeyPatch
+):
+    sim, ana, _ = match
+    sim.set_my_strategy(ana, "buy_one", {})
+
+    def broken(*_args, **_kwargs):
+        raise RuntimeError("falha do motor")
+
+    monkeypatch.setattr(sim._strategies, "_execute", broken)
+
+    with pytest.raises(RuntimeError, match="falha do motor"):
+        sim.next_tick()
+
+    mine = sim.get_my_strategy(ana)
+    assert mine.active is not None
+    assert mine.error is None
+
+
 def test_the_strategy_error_is_a_pending_until_the_player_turns_one_on_again(match):
     sim, ana, bia = match
     sim.set_my_strategy(ana, "boom", {})

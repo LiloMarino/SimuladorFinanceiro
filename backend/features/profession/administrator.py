@@ -6,7 +6,6 @@ por setor e a política dos bots. Só funções do estado, do dia e dos valores 
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
-from typing import cast
 
 from backend.core.administrator import (
     BOT_SWITCH_GAIN,
@@ -16,10 +15,9 @@ from backend.core.administrator import (
     switch_concluded,
 )
 from backend.core.dto.profession import (
+    AdministratorAction,
     AdministratorState,
     EnrollExam,
-    MechanicAction,
-    MechanicState,
     SwitchSector,
 )
 from backend.core.enum import Profession
@@ -28,10 +26,12 @@ from backend.features.economy.growth import MacroMonth
 
 
 def apply_administrator(
-    state: MechanicState, action: MechanicAction, day: date, macro: MacroMonth
+    state: AdministratorState,
+    action: AdministratorAction,
+    day: date,
+    macro: MacroMonth,
 ) -> AdministratorState:
     """Começa a troca de setor ou a inscrição no concurso, recusando o que a troca e o estudo em andamento não permitem."""
-    state = cast(AdministratorState, state)
     if state.switching:
         raise ConflictError("A troca de setor já está em andamento.")
     if isinstance(action, SwitchSector):

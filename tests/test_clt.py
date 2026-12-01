@@ -536,7 +536,7 @@ def test_the_locked_balance_is_zero_outside_the_clt_and_outside_the_professions_
 
     assert sim.get_portfolio(ana.client_id).locked_value == 0
     assert type(sim.get_profession_state(ana.client_id).state) is MechanicState
-    assert sim._clt_state_of(ana.id) is None
+    assert sim._state_of(ana.id, CltState) is None
 
 
 def test_a_match_without_professions_has_no_fgts_and_no_overtime(monkeypatch):
@@ -547,7 +547,7 @@ def test_a_match_without_professions_has_no_fgts_and_no_overtime(monkeypatch):
     sim = SimulationManager.get_active_simulation()
     turn_of_month(sim)
 
-    assert sim._clt_state_of(ana.id) is None
+    assert sim._state_of(ana.id, CltState) is None
     assert sim.get_portfolio(ana.client_id).locked_value == 0
     assert "profissões" in refusal(
         lambda: sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))

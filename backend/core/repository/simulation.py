@@ -112,15 +112,6 @@ class SimulationRepository:
         )
 
     @transactional
-    def get_last_simulated(self, session: Session) -> SimulationSummaryDTO | None:
-        simulation = session.scalars(
-            select(Simulations).order_by(Simulations.last_simulated_at.desc()).limit(1)
-        ).first()
-        if simulation is None:
-            return None
-        return self._to_summary(simulation)
-
-    @transactional
     def get_random_seed(self, session: Session, simulation_id: int) -> int:
         return session.execute(
             select(Simulations.random_seed).where(Simulations.id == simulation_id)

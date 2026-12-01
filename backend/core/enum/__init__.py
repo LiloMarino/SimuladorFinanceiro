@@ -463,10 +463,6 @@ class Profession(Enum):
     COMMISSIONED = "COMMISSIONED"
     OFFERS_BANKER = "OFFERS_BANKER"
 
-    @property
-    def voter_group(self) -> "VoterGroup":
-        return _PROFESSION_GROUPS[self]
-
 
 class IncomeLoss(Enum):
     """O que a demissão sorteada do mês faz com a renda de quem está exposto a ela."""
@@ -1285,26 +1281,6 @@ class VoterGroup(Enum):
     PUBLIC_SERVANTS = "PUBLIC_SERVANTS"
     RETIREES = "RETIREES"
     WELFARE = "WELFARE"
-
-
-# O grupo do eleitorado de cada profissão
-_PROFESSION_GROUPS = {
-    Profession.CLT: VoterGroup.FORMAL_WORKERS,
-    Profession.PUBLIC_SERVANT: VoterGroup.PUBLIC_SERVANTS,
-    Profession.ENTREPRENEUR: VoterGroup.ENTREPRENEURS,
-    Profession.RETIREE: VoterGroup.RETIREES,
-    Profession.WELFARE: VoterGroup.WELFARE,
-    Profession.LANDLORD: VoterGroup.INVESTORS,
-    Profession.EXPORTER: VoterGroup.ENTREPRENEURS,
-    Profession.BANKER: VoterGroup.FORMAL_WORKERS,
-    Profession.FREELANCER: VoterGroup.ENTREPRENEURS,
-    Profession.BROKER: VoterGroup.INVESTORS,
-    Profession.HEIR: VoterGroup.INVESTORS,
-    Profession.NEW_GRADUATE: VoterGroup.FORMAL_WORKERS,
-    Profession.ADMINISTRATOR: VoterGroup.FORMAL_WORKERS,
-    Profession.COMMISSIONED: VoterGroup.PUBLIC_SERVANTS,
-    Profession.OFFERS_BANKER: VoterGroup.INVESTORS,
-}
 
 
 class BrazilState(Enum):

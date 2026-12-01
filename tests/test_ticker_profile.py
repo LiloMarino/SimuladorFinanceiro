@@ -134,7 +134,7 @@ def test_source_failure_stores_nothing(
     database: Engine, source: type[FakeTicker]
 ) -> None:
     """Se o yfinance falhar, nada é gravado e a próxima leitura tenta de novo."""
-    source.info = RuntimeError("sem rede")
+    source.info = ConnectionError("sem rede")
     assert importer_service.fetch_info("PETR4") == {}
     assert repository.stock.get_ticker_profile("PETR4") is None
     source.info = {"sector": "Energy"}
@@ -186,7 +186,7 @@ def test_refresh_source_failure_becomes_bad_gateway(
             industry=None,
         )
     )
-    source.info = RuntimeError("sem rede")
+    source.info = ConnectionError("sem rede")
     with pytest.raises(BadGatewayError):
         importer_service.refresh_profile("PETR4")
     profile = repository.stock.get_ticker_profile("PETR4")

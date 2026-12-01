@@ -1,5 +1,11 @@
 """O modo debug vem desligado e só o liga quem pede no boot."""
 
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from backend.config import toml_settings
 from backend.config.toml_settings import TomlSettings
 
 
@@ -40,3 +46,17 @@ def test_removed_keys_in_an_old_config_are_ignored() -> None:
     )
 
     assert settings.logging.logs_path == "meus_logs"
+
+
+def test_first_boot_writes_a_config_the_loader_reads_back(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path = tmp_path / "config.toml"
+    monkeypatch.setattr(toml_settings, "CONFIG_PATH", path)
+
+    created = toml_settings.load_toml_settings()
+    reloaded = toml_settings.load_toml_settings()
+
+    written = tomllib.loads(path.read_text(encoding="utf-8"))
+    assert written == TomlSettings().model_dump(mode="json", exclude_none=True)
+    assert created == reloaded == TomlSettings()

@@ -548,24 +548,27 @@ class StrategyRunner:
         account = active.account
         account_market = self._account_market(market, account)
         lines: list[StrategyOrderLineDTO] = []
-        try:
-            # A política de crédito opera primeiro: a estratégia lê o caixa e a dívida já atualizados
-            if _leverages(active):
-                credit_ctx = self._context(account, account_market, today)
-                leverage.plan(credit_ctx, active.params, uptrend)
-                lines += [
-                    self._execute(account, active, intent, today)
-                    for intent in credit_ctx.intents
-                ]
-            ctx = self._context(account, account_market, today)
-            active.cls().next(ctx, active.params)
+        # A política de crédito opera primeiro: a estratégia lê o caixa e a dívida já atualizados
+        if _leverages(active):
+            credit_ctx = self._context(account, account_market, today)
+            if not self._call_strategy(
+                active,
+                today,
+                lambda: leverage.plan(credit_ctx, active.params, uptrend),
+            ):
+                return
             lines += [
-                self._execute(account, active, intent, today) for intent in ctx.intents
+                self._execute(account, active, intent, today)
+                for intent in credit_ctx.intents
             ]
-        # A estratégia é código de terceiro: qualquer erro dela volta a conta ao manual
-        except Exception as exc:  # noqa: BLE001
-            self._fail(active, exc, today)
+        ctx = self._context(account, account_market, today)
+        if not self._call_strategy(
+            active, today, lambda: active.cls().next(ctx, active.params)
+        ):
             return
+        lines += [
+            self._execute(account, active, intent, today) for intent in ctx.intents
+        ]
 
         if lines:
             for client_id in self._engine.audience(account.client_id)[0]:
@@ -574,6 +577,21 @@ class StrategyRunner:
                     StrategyOrdersEventDTO(orders=lines).to_json(),
                     to=client_id,
                 )
+
+    def _call_strategy(
+        self, active: ActiveStrategy, today: date, call: Callable[[], object]
+    ) -> bool:
+        """
+        Roda o código da estratégia; só o erro dele volta a conta ao manual, e o do motor sobe.
+        Devolve False quando a estratégia falhou.
+        """
+        try:
+            call()
+        # A estratégia é código de terceiro: qualquer erro dela volta a conta ao manual
+        except Exception as exc:  # noqa: BLE001
+            self._fail(active, exc, today)
+            return False
+        return True
 
     def _fail(self, active: ActiveStrategy, exc: Exception, today: date) -> None:
         """A estratégia que dá erro volta a conta ao manual, com a causa no registro."""

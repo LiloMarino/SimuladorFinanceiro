@@ -6,6 +6,7 @@ da economia, para que quem simula fora do motor use a mesma regra do bot.
 
 from collections.abc import Callable
 from datetime import date
+from typing import Any
 
 from backend.core.dto.profession import MechanicAction, MechanicState
 from backend.core.enum import Profession
@@ -14,9 +15,11 @@ from backend.features.profession.clt import overtime_policy
 from backend.features.profession.reserve import Reserve
 
 # Devolve a ação do mês ou nulo quando a política não faz nada
-Policy = Callable[[MechanicState, date, MacroMonth, Reserve], MechanicAction | None]
+type Policy[S: MechanicState] = Callable[
+    [S, date, MacroMonth, Reserve], MechanicAction | None
+]
 
-POLICIES: dict[Profession, Policy] = {
+POLICIES: dict[Profession, Policy[Any]] = {
     Profession.CLT: overtime_policy,
 }
 

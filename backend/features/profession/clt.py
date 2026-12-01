@@ -5,7 +5,6 @@ e a demissão fazem com o FGTS e com ela. Só funções do estado, do dia e da e
 
 from datetime import date
 from decimal import Decimal
-from typing import cast
 
 from backend.core.clt import (
     OVERTIME_HEALTH_MULTIPLE,
@@ -19,7 +18,6 @@ from backend.core.dto.profession import (
     OVERTIME_ON,
     CltState,
     MechanicAction,
-    MechanicState,
     SetOvertime,
 )
 from backend.core.exceptions.http_exceptions import ConflictError
@@ -34,10 +32,9 @@ def overtime_offered(macro: MacroMonth) -> bool:
 
 
 def set_overtime(
-    state: MechanicState, action: MechanicAction, day: date, macro: MacroMonth
+    state: CltState, action: SetOvertime, day: date, macro: MacroMonth
 ) -> CltState:
     """Liga ou desliga a hora extra; ligar pede o PIB de 12 meses a partir de zero."""
-    state, action = cast(CltState, state), cast(SetOvertime, action)
     if action.enabled == state.overtime:
         raise ConflictError(
             "A hora extra já está ligada."
@@ -77,13 +74,12 @@ def clear_overtime_waiting(state: CltState) -> CltState:
 
 
 def overtime_policy(
-    state: MechanicState, day: date, macro: MacroMonth, reserve: Reserve
+    state: CltState, day: date, macro: MacroMonth, reserve: Reserve
 ) -> MechanicAction | None:
     """
     Liga a hora extra com o PIB de 12 meses acima do neutro e o caixa cobrindo um
     imprevisto de saúde em dobro; desliga quando uma das duas condições falha.
     """
-    state = cast(CltState, state)
     growing = macro.growth > DRIVER_CURVES[IncomeDriver.GDP].neutral
     covered = reserve.cash >= reserve.health_cost * OVERTIME_HEALTH_MULTIPLE
     wanted = growing and covered

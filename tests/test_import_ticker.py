@@ -118,3 +118,48 @@ def test_requests_carry_the_code_without_the_suffix() -> None:
     single = importer.ImportYFinanceRequest(ticker="PETR4.SA")
     batch = importer.ImportYFinanceBatchRequest(tickers=["vale3.sa", "BTC-USD"])
     assert (single.ticker, batch.tickers) == ("PETR4", ["VALE3", "BTC-USD"])
+
+
+class _NotFoundError(OSError):
+    """O erro de HTTP do yfinance: carrega a resposta que o originou."""
+
+    def __init__(self) -> None:
+        super().__init__("404 Not Found")
+        self.response = type("Response", (), {"status_code": 404})()
+
+
+def _profile_source(monkeypatch: pytest.MonkeyPatch, error: Exception) -> list[object]:
+    """Perfil sem cópia guardada e fonte que levanta `error`; devolve o que foi gravado."""
+    saved: list[object] = []
+
+    def download(_ticker: str) -> object:
+        raise error
+
+    monkeypatch.setattr(
+        importer_service.repository.stock, "get_ticker_profile", lambda _t: None
+    )
+    monkeypatch.setattr(
+        importer_service.repository.stock, "save_ticker_profile", saved.append
+    )
+    monkeypatch.setattr(importer_service, "_download_profile", download)
+    return saved
+
+
+@pytest.mark.parametrize("error", [ConnectionError("sem rede"), _NotFoundError()])
+def test_a_source_failure_returns_nothing_and_saves_nothing(
+    monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    saved = _profile_source(monkeypatch, error)
+
+    assert importer_service.fetch_profile("PETR4") is None
+    assert saved == []
+
+
+def test_a_bug_in_reading_the_profile_surfaces(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    saved = _profile_source(monkeypatch, ValueError("campo inesperado"))
+
+    with pytest.raises(ValueError, match="campo inesperado"):
+        importer_service.fetch_profile("PETR4")
+    assert saved == []

@@ -10,8 +10,6 @@ from typing import cast
 from backend.core.clt import cents
 from backend.core.dto.profession import (
     ConvertPension,
-    MechanicAction,
-    MechanicState,
     PensionConversion,
     RedeemPension,
     RetireeAction,
@@ -43,11 +41,9 @@ def open_balance(
 
 
 def apply_retiree(
-    state: MechanicState, action: MechanicAction, day: date, macro: MacroMonth
+    state: RetireeState, action: RetireeAction, day: date, macro: MacroMonth
 ) -> RetireeState:
     """Converte ou resgata parte do saldo, recusando o que o estado ou o valor não permitem."""
-    state = cast(RetireeState, state)
-    action = cast(RetireeAction, action)
     if isinstance(action, ConvertPension):
         return convert(state, action, day)
     return redeem(state, cast(RedeemPension, action))

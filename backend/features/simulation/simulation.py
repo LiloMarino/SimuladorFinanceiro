@@ -9,7 +9,7 @@ from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_FLOOR, Decimal
 from functools import wraps
-from typing import Concatenate, ParamSpec, TypeVar
+from typing import Any, Concatenate, ParamSpec, TypeVar
 from uuid import UUID
 
 from backend import config
@@ -21,6 +21,7 @@ from backend.core.administrator import (
     exam_passed,
 )
 from backend.core.dates import MONTHS_PER_QUARTER, add_months
+from backend.core.dto.base import BaseDTO
 from backend.core.dto.budget import BudgetDTO
 from backend.core.dto.campaign import (
     CampaignActionRequest,
@@ -502,12 +503,8 @@ from backend.features.simulation.asset_page_feed import AssetPageFeed
 from backend.features.simulation.cash_feed import CashFeed
 from backend.features.simulation.day_feed import DayFeed
 from backend.features.simulation.fund_preview_feed import (
-    BUYBACK,
-    DIRECTED,
-    ISSUANCE,
-    MERGE,
-    SUBSCRIPTION,
     FundPreviewFeed,
+    FundPreviewKind,
 )
 from backend.features.simulation.funds_feed import FundsFeed
 from backend.features.simulation.government_feed import GovernmentFeed
@@ -2165,41 +2162,15 @@ class Simulation:
         return self._fund_previews(user).buyback(fund, Decimal(quantity), max_price)
 
     @synchronized
-    def watch_fund_issuance_preview(
-        self, user: UserDTO, fund_id: int, quotas: int
-    ) -> FundIssuancePreviewDTO:
-        """A prévia de agora; o pedido fica registrado e a prévia nova chega pelo aviso `fund_issuance_preview:{fund_id}`."""
-        return self._fund_preview_feed.watch(ISSUANCE, user, fund_id, (quotas,))
-
-    @synchronized
-    def watch_fund_subscription_preview(
-        self, user: UserDTO, fund_id: int, quotas: int
-    ) -> FundIssuanceSubscriptionPreviewDTO:
-        """A prévia de agora; o pedido fica registrado e a prévia nova chega pelo aviso `fund_subscription_preview:{fund_id}`."""
-        return self._fund_preview_feed.watch(SUBSCRIPTION, user, fund_id, (quotas,))
-
-    @synchronized
-    def watch_fund_directed_preview(
-        self, user: UserDTO, fund_id: int, quotas: int
-    ) -> FundDirectedIssuancePreviewDTO:
-        """A prévia de agora; o pedido fica registrado e a prévia nova chega pelo aviso `fund_directed_preview:{fund_id}`."""
-        return self._fund_preview_feed.watch(DIRECTED, user, fund_id, (quotas,))
-
-    @synchronized
-    def watch_fund_merge_preview(
-        self, user: UserDTO, fund_id: int, daughter_fund_id: int
-    ) -> FundMergePreviewDTO:
-        """A prévia de agora; o pedido fica registrado e a prévia nova chega pelo aviso `fund_merge_preview:{fund_id}`."""
-        return self._fund_preview_feed.watch(MERGE, user, fund_id, (daughter_fund_id,))
-
-    @synchronized
-    def watch_fund_buyback_preview(
-        self, user: UserDTO, fund_id: int, quantity: int, max_price: Decimal
-    ) -> FundBuybackPreviewDTO:
-        """A prévia de agora; o pedido fica registrado e a prévia nova chega pelo aviso `fund_buyback_preview:{fund_id}`."""
-        return self._fund_preview_feed.watch(
-            BUYBACK, user, fund_id, (quantity, max_price)
-        )
+    def watch_fund_preview[T: BaseDTO](
+        self,
+        kind: FundPreviewKind[T],
+        user: UserDTO,
+        fund_id: int,
+        params: tuple[Any, ...],
+    ) -> T:
+        """A prévia de agora; o pedido fica registrado e a prévia nova chega pelo aviso `{kind.prefix}:{fund_id}`."""
+        return self._fund_preview_feed.watch(kind, user, fund_id, params)
 
     def _fund_previews(self, manager: UserDTO) -> FundPreviewBuilder:
         book = self._ensure_funds()
@@ -2590,7 +2561,7 @@ class Simulation:
     @synchronized
     def debug_pass_exam(self, user: UserDTO) -> None:
         """Garante a aprovação da inscrição aberta do Administrador no concurso; o resultado sai na data de sempre."""
-        state = self._administrator_state_of(user)
+        state = self._state_of(user.id, AdministratorState)
         if state is None:
             raise ConflictError(f"{user.nickname} não é Administrador.")
         if not state.studying:
@@ -3305,11 +3276,9 @@ class Simulation:
             with metrics.measure("engine", ENGINE_SUMMARIES):
                 self._deliver_summaries(users)
         with metrics.measure("engine", ENGINE_ACHIEVEMENTS):
+            humans = self._human_snapshots(users)
             self._unlock_achievements(
-                users,
-                lambda: self._achievements.on_tick(
-                    self._human_snapshots(users), month_changed
-                ),
+                users, lambda: self._achievements.on_tick(humans, month_changed)
             )
 
     def _advance_eliminations(self, users: list[UserDTO]) -> None:
@@ -3438,11 +3407,11 @@ class Simulation:
         do último flush.
         """
         users = repository.simulation_player.participants(self.settings.id)
+        humans = self._human_snapshots(users)
         self._unlock_achievements(
             users,
             lambda: self._achievements.on_match_end(
-                self._human_snapshots(users),
-                match_result(self.settings.id, users, self._goal_reached),
+                humans, match_result(self.settings.id, users, self._goal_reached)
             ),
         )
 
@@ -3771,6 +3740,13 @@ class Simulation:
             return self._seed_properties(user_id, state)
         return state
 
+    def _state_of[S: MechanicState](self, user_id: int, kind: type[S]) -> S | None:
+        """O estado da mecânica do tipo `kind` de quem exerce a profissão dele; nulo para as demais ou sem profissões na partida."""
+        if not self.settings.uses_professions:
+            return None
+        state = self._mechanic_state_of(user_id)
+        return state if isinstance(state, kind) else None
+
     def _seed_properties(self, user_id: int, state: LandlordState) -> LandlordState:
         """Os 3 imóveis iniciais nascem na primeira leitura do Locador, alugados pelo preço do dia; a marca no estado impede que quem vendeu tudo os ganhe de novo."""
         if self._life is None or not self.settings.uses_professions:
@@ -3867,7 +3843,7 @@ class Simulation:
         """O bloco da mecânica da profissão do jogador; as sem mecânica devolvem o bloco vazio."""
         match budget.profession:
             case Profession.CLT:
-                state = self._clt_state_of(user_id)
+                state = self._state_of(user_id, CltState)
                 if state is None:
                     return no_block()
                 tr = last_known_rate(IndicatorSeries.TR, day)
@@ -4472,7 +4448,7 @@ class Simulation:
     @synchronized
     def leave_home(self, user: UserDTO) -> MechanicState:
         """O Recém-formado sai da casa dos pais: a despesa volta ao normal, sem volta."""
-        state = self._graduate_state_of(user)
+        state = self._state_of(user.id, GraduateState)
         if state is None:
             raise ConflictError("Só o Recém-formado mora com os pais.")
         start = self._profession_periods(user.id)[-1].start
@@ -4484,17 +4460,10 @@ class Simulation:
             )
         return self.apply_profession_action(user, LeaveHome())
 
-    def _graduate_state_of(self, user: UserDTO) -> GraduateState | None:
-        """O estado do Recém-formado de quem exerce a profissão; nulo para as demais ou sem profissões na partida."""
-        if not self.settings.uses_professions:
-            return None
-        state = self._mechanic_state_of(user.id)
-        return state if isinstance(state, GraduateState) else None
-
     def _conclude_steps(self, users: list[UserDTO], day: date) -> None:
         """Na virada do mês em que os meses do degrau fecham, ele conclui: nasce o trecho novo da curva, sem salto, e a conclusão vai ao histórico da vida."""
         for user in users:
-            state = self._graduate_state_of(user)
+            state = self._state_of(user.id, GraduateState)
             if state is None or state.current is None:
                 continue
             if not step_concluded(state.current.enrolled_on, state.current.step, day):
@@ -4514,7 +4483,7 @@ class Simulation:
         self, user: UserDTO, budget: LifeBudget, day: date, macro: MacroMonth
     ) -> None:
         """O Recém-formado-bot sobe o degrau seguinte só quando o que sobra da partida o paga, pela mesma ação dos jogadores."""
-        state = self._graduate_state_of(user)
+        state = self._state_of(user.id, GraduateState)
         if state is None:
             return
         step = policy_step(
@@ -4530,17 +4499,10 @@ class Simulation:
         if step is not None:
             self.enroll_step(user, step)
 
-    def _welfare_state_of(self, user: UserDTO) -> WelfareState | None:
-        """O estado do Auxílio de quem exerce a profissão; nulo para as demais ou sem profissões na partida."""
-        if not self.settings.uses_professions:
-            return None
-        state = self._mechanic_state_of(user.id)
-        return state if isinstance(state, WelfareState) else None
-
     def _conclude_courses(self, users: list[UserDTO], day: date) -> None:
         """Na virada do mês em que os 12 meses fecham, o curso técnico conclui: o jogador vira CLT e o Pé-de-Meia cai no caixa pela regra de saída."""
         for user in users:
-            state = self._welfare_state_of(user)
+            state = self._state_of(user.id, WelfareState)
             if (
                 state is not None
                 and state.course_enrolled_on is not None
@@ -4554,7 +4516,7 @@ class Simulation:
         depósito da sobra do mês que fechou, e o patrimônio líquido de hoje fica
         guardado como o início do mês que abre. O dinheiro é do governo: o caixa não muda.
         """
-        state = self._welfare_state_of(user)
+        state = self._state_of(user.id, WelfareState)
         if state is None:
             return
         turn = month_turn(
@@ -4574,7 +4536,7 @@ class Simulation:
         day = self._current_date
         start = self.settings.start_date
         for user in users:
-            state = self._welfare_state_of(user)
+            state = self._state_of(user.id, WelfareState)
             if state is None:
                 continue
             marked = mark_negative_cash(state, self.get_cash(user.client_id))
@@ -4592,20 +4554,6 @@ class Simulation:
             elif marked is not state:
                 self._profession_book.save_state(user.id, marked)
 
-    def _broker_state_of(self, user: UserDTO) -> BrokerState | None:
-        """O estado do Corretor de quem exerce a profissão; nulo para as demais ou sem profissões na partida."""
-        if not self.settings.uses_professions:
-            return None
-        state = self._mechanic_state_of(user.id)
-        return state if isinstance(state, BrokerState) else None
-
-    def _administrator_state_of(self, user: UserDTO) -> AdministratorState | None:
-        """O estado do Administrador de quem exerce a profissão; nulo para as demais ou sem profissões na partida."""
-        if not self.settings.uses_professions:
-            return None
-        state = self._mechanic_state_of(user.id)
-        return state if isinstance(state, AdministratorState) else None
-
     def _run_broker_month(self, users: list[UserDTO], day: date) -> None:
         """
         Na virada do mês cada Corretor, e cada Administrador, guarda o volume que a sala
@@ -4617,8 +4565,8 @@ class Simulation:
             (user, state)
             for user in users
             if (
-                state := self._broker_state_of(user)
-                or self._administrator_state_of(user)
+                state := self._state_of(user.id, BrokerState)
+                or self._state_of(user.id, AdministratorState)
             )
             is not None
         ]
@@ -4644,7 +4592,7 @@ class Simulation:
     @synchronized
     def switch_sector(self, user: UserDTO, sector: Profession) -> MechanicState:
         """O Administrador começa a troca para o setor, pelo mesmo caminho das ações da mecânica."""
-        if self._administrator_state_of(user) is None:
+        if self._state_of(user.id, AdministratorState) is None:
             raise ConflictError("Só o Administrador troca de setor.")
         if sector not in SECTORS:
             raise ConflictError("Esse setor não existe para o Administrador.")
@@ -4655,7 +4603,7 @@ class Simulation:
     @synchronized
     def enroll_exam(self, user: UserDTO) -> MechanicState:
         """O Administrador se inscreve no concurso para Servidor, que só aceita inscrição no mês do edital."""
-        if self._administrator_state_of(user) is None:
+        if self._state_of(user.id, AdministratorState) is None:
             raise ConflictError("Só o Administrador presta o concurso.")
         if not self._exam_open(self._current_date):
             raise ConflictError("Não há edital aberto neste mês.")
@@ -4678,7 +4626,7 @@ class Simulation:
         aprovado vira Servidor e o reprovado volta ao setor com a inscrição livre.
         """
         for user in users:
-            state = self._administrator_state_of(user)
+            state = self._state_of(user.id, AdministratorState)
             if state is None:
                 continue
             if switch_due(state, day):
@@ -4707,7 +4655,7 @@ class Simulation:
     def _grow_administrator_experience(self, users: list[UserDTO]) -> None:
         """Depois do pagamento do mês, soma o mês trabalhado ao setor atual do Administrador; o mês da troca não soma."""
         for user in users:
-            state = self._administrator_state_of(user)
+            state = self._state_of(user.id, AdministratorState)
             if state is not None:
                 self._profession_book.save_state(user.id, grow_experience(state))
 
@@ -4715,7 +4663,7 @@ class Simulation:
         self, user: UserDTO, budget: LifeBudget, day: date
     ) -> None:
         """O Administrador-bot troca de setor quando outro rende mais de 20% acima do atual, já sênior, e presta o concurso quando o Servidor paga mais; as duas pelas mesmas ações dos jogadores."""
-        state = self._administrator_state_of(user)
+        state = self._state_of(user.id, AdministratorState)
         if state is None:
             return
         sector = policy_sector(
@@ -4821,7 +4769,7 @@ class Simulation:
         self._house_months_issued().add(month)
         self._house_open = [*self._house_open_ones(), *items]
         for user in users:
-            if user.is_bot or self._broker_state_of(user) is None:
+            if user.is_bot or self._state_of(user.id, BrokerState) is None:
                 continue
             notify(
                 "house_report_issued",
@@ -4843,7 +4791,7 @@ class Simulation:
         if not buys:
             return
         for user in users:
-            state = self._broker_state_of(user)
+            state = self._state_of(user.id, BrokerState)
             if not user.is_bot or state is None:
                 continue
             sheet = self._engine.balance_sheet(user.client_id)
@@ -4879,7 +4827,7 @@ class Simulation:
         """O Corretor-bot vende o que comprou de cada recomendação no último pregão do prazo dela."""
         next_day = next_business_day(day)
         for user in users:
-            state = self._broker_state_of(user)
+            state = self._state_of(user.id, BrokerState)
             if not user.is_bot or state is None or not state.bought:
                 continue
             recommendations = repository.house_report.by_ids(
@@ -4919,7 +4867,7 @@ class Simulation:
 
     def _run_welfare_policy(self, user: UserDTO, day: date) -> None:
         """O Auxílio-bot se matricula no curso técnico no primeiro mês da partida com 10 anos ou mais, pela mesma ação dos jogadores."""
-        state = self._welfare_state_of(user)
+        state = self._state_of(user.id, WelfareState)
         if state is not None and policy_enroll(
             state, self.settings.start_date, self.settings.end_date
         ):
@@ -4989,20 +4937,13 @@ class Simulation:
         O pagamento do mês com a trava de câmbio: soma o que a trava rendeu e conta o
         mês; no último pagamento a trava vence e o histórico registra o fim.
         """
-        state = self._exporter_state_of(user.id)
+        state = self._state_of(user.id, ExporterState)
         if state is None or state.lock is None or not salary_paid:
             return
         state, ended = after_payment(state, budget.lock_gain_on(day))
         self._profession_book.save_state(user.id, state)
         if ended:
             self._engine.record_profession_action(user.client_id, EXCHANGE_LOCK_ENDED)
-
-    def _exporter_state_of(self, user_id: int) -> ExporterState | None:
-        """O estado do Exportador de quem exerce a profissão na partida com profissões; nulo para as demais."""
-        if not self.settings.uses_professions:
-            return None
-        state = self._mechanic_state_of(user_id)
-        return state if isinstance(state, ExporterState) else None
 
     def _house_cdb_caps(self, day: date) -> dict[UUID, Decimal]:
         """O teto do CDB da casa de cada Bancário da partida: um salário líquido do mês de `day`."""
@@ -5046,13 +4987,6 @@ class Simulation:
                     # Sem caixa nem renda fixa para vender, a quitação fica para o mês seguinte
                     return
 
-    def _clt_state_of(self, user_id: int) -> CltState | None:
-        """O estado do CLT de quem exerce a profissão na partida com profissões; nulo para as demais."""
-        if not self.settings.uses_professions:
-            return None
-        state = self._mechanic_state_of(user_id)
-        return state if isinstance(state, CltState) else None
-
     def _locked_assets_of(self, client_id: UUID) -> list[LockedAssetDTO]:
         """Os patrimônios travados da conta `client_id`, que entram no patrimônio dela; só o jogador com mecânica tem."""
         user = UserManager.get_user(client_id)
@@ -5093,7 +5027,7 @@ class Simulation:
         """
         macro = self._macro.latest(day)
         for user in users:
-            state = self._clt_state_of(user.id)
+            state = self._state_of(user.id, CltState)
             if state is None:
                 continue
             if overtime_ends_with_recession(state, macro):
@@ -5116,7 +5050,7 @@ class Simulation:
         self, user: UserDTO, budget: LifeBudget, day: date, salary_paid: bool
     ) -> None:
         """O FGTS do mês: o saldo rende com a TR e, com o salário pago, recebe o depósito sobre o bruto da renda de CLT."""
-        state = self._clt_state_of(user.id)
+        state = self._state_of(user.id, CltState)
         if state is None:
             return
         tr = last_known_rate(IndicatorSeries.TR, day)
@@ -5135,7 +5069,7 @@ class Simulation:
 
     def _pay_out_fgts(self, user: UserDTO) -> None:
         """Na demissão sorteada o saldo do FGTS e a multa caem no caixa, a conta recomeça do zero e a hora extra desliga."""
-        state = self._clt_state_of(user.id)
+        state = self._state_of(user.id, CltState)
         if state is None:
             return
         reset, payout = after_layoff(state)

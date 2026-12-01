@@ -3,10 +3,12 @@ from __future__ import annotations
 import logging
 import re
 from datetime import datetime
+from http import HTTPStatus
 
 import pandas as pd
 import yfinance as yf
 from fastapi import UploadFile
+from yfinance.exceptions import YFException
 
 from backend.core import repository
 from backend.core.dto.generated_future import ReplacedGeneratedDTO
@@ -309,6 +311,11 @@ def _profile_to_info(profile: TickerProfileDTO) -> dict[str, str | None]:
     }
 
 
+def _status_of(error: Exception) -> int | None:
+    """O código HTTP da resposta que originou o erro, quando houve resposta."""
+    return getattr(getattr(error, "response", None), "status_code", None)
+
+
 def fetch_profile(ticker: str) -> TickerProfileDTO | None:
     """O perfil do ativo: lê o guardado e só vai ao yfinance quando não há. A resposta
     vazia também é guardada; se a fonte falhar, nada é gravado e volta None."""
@@ -316,7 +323,11 @@ def fetch_profile(ticker: str) -> TickerProfileDTO | None:
         return profile
     try:
         profile = _download_profile(ticker)
-    except Exception as e:  # noqa: BLE001
+    except (OSError, YFException) as e:
+        # O yfinance responde 404 quando não conhece o ativo: não é falha da fonte
+        if _status_of(e) == HTTPStatus.NOT_FOUND:
+            logger.info(f"O yfinance não conhece o ativo '{ticker}'")
+            return None
         logger.warning(f"Não foi possível obter dados de '{ticker}' no yfinance: {e}")
         return None
     repository.stock.save_ticker_profile(profile)

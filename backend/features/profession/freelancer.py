@@ -11,8 +11,6 @@ from backend.core.dates import add_months
 from backend.core.dto.profession import (
     FreelancerAction,
     FreelancerState,
-    MechanicAction,
-    MechanicState,
     SetPrice,
 )
 from backend.core.exceptions.http_exceptions import ConflictError
@@ -20,9 +18,11 @@ from backend.core.freelancer import (
     BOT_LOW_UNEMPLOYMENT_RAISE,
     BOT_RAISE_MONTHS,
     CENT,
+    MAX_PRICE_DEVIATION,
+    MIN_PRICE_DEVIATION,
     price_range,
 )
-from backend.core.utils import format_money
+from backend.core.utils import format_money, format_quantity
 from backend.features.economy.growth import MacroMonth
 
 
@@ -40,10 +40,9 @@ def price_change_allowed(state: FreelancerState, day: date) -> bool:
 
 
 def apply_freelancer(
-    state: MechanicState, action: MechanicAction, day: date, macro: MacroMonth
+    state: FreelancerState, action: FreelancerAction, day: date, macro: MacroMonth
 ) -> FreelancerState:
     """Salva o preço, recusando o que sai da faixa da referência ou cai antes do mês seguinte ao último ajuste."""
-    state, action = cast(FreelancerState, state), cast(FreelancerAction, action)
     return set_price(state, cast(SetPrice, action), day)
 
 
@@ -53,7 +52,7 @@ def set_price(state: FreelancerState, action: SetPrice, day: date) -> Freelancer
     low, high = price_range(action.reference)
     if not low <= price <= high:
         raise ConflictError(
-            f"O preço vai de {format_money(low)} a {format_money(high)}: de 20% abaixo a 50% acima da referência do mercado."
+            f"O preço vai de {format_money(low)} a {format_money(high)}: de {format_quantity(-MIN_PRICE_DEVIATION * 100)}% abaixo a {format_quantity(MAX_PRICE_DEVIATION * 100)}% acima da referência do mercado."
         )
     if not price_change_allowed(state, day):
         release = cast(date, next_price_change(state))

@@ -7,6 +7,7 @@ da profissão dele. Uma profissão com mecânica tem entrada aqui e o tipo do es
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
+from typing import Any
 
 from backend.core.dto.profession import (
     AdministratorAction,
@@ -34,15 +35,17 @@ from backend.features.profession.welfare import apply_welfare
 
 
 @dataclass(frozen=True)
-class Mechanic:
+class Mechanic[S: MechanicState, A: MechanicAction]:
     """A mecânica de uma profissão: o tipo da ação e a regra que valida a ação e devolve o estado novo."""
 
-    action_type: type[MechanicAction]
+    action_type: type[A]
     # Recusa a ação que o estado ou o dia não permitem levantando um erro de requisição
-    apply: Callable[[MechanicState, MechanicAction, date, MacroMonth], MechanicState]
+    apply: Callable[[S, A, date, MacroMonth], S]
 
 
-MECHANICS: dict[Profession, Mechanic] = {
+# O estado de cada profissão é o de `STATE_TYPES` e `apply_action` confere o tipo da ação:
+# a regra de cada mecânica recebe os dois já no tipo dela
+MECHANICS: dict[Profession, Mechanic[Any, Any]] = {
     Profession.ADMINISTRATOR: Mechanic(AdministratorAction, apply_administrator),
     Profession.CLT: Mechanic(SetOvertime, set_overtime),
     Profession.ENTREPRENEUR: Mechanic(EntrepreneurAction, apply_entrepreneur),
