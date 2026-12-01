@@ -320,3 +320,53 @@ def test_save_issuance_keeps_the_sold_quotas_and_what_each_player_bought(match: 
         match.user_id: Decimal(50),
         other.id: Decimal(20),
     }
+
+
+def test_days_of_portfolio_follow_the_fund_that_owns_the_portfolio(match: Match):
+    fund_id = match.fund.id
+    for offset in range(5):
+        repository.fund.save_day(fund_id, day(date(2020, 1, 6 + offset)))
+    portfolio_id = match.fund.portfolio_id
+
+    everything = repository.fund.days_of_portfolio(portfolio_id)
+    recent = repository.fund.days_of_portfolio(portfolio_id, date(2020, 1, 10), 2)
+
+    assert [d.day.day for d in everything] == [6, 7, 8, 9, 10]
+    # Os dois mais recentes antes de 10/01, em ordem de data
+    assert [d.day.day for d in recent] == [8, 9]
+    assert repository.fund.days_of_portfolio(portfolio_id + 1000) == []
+
+
+def test_replaced_founders_come_with_the_first_removal_day(match: Match):
+    for closed_on in (date(2020, 2, 3), date(2020, 1, 20)):
+        assembly = repository.fund.create_assembly(
+            match.fund.id, _assembly(match, FundAssemblyStatus.REPLACED)
+        )
+        repository.fund.save_assembly(
+            assembly.model_copy(update={"closed_on": closed_on})
+        )
+    # Uma assembleia que não afastou ninguém não conta
+    repository.fund.create_assembly(
+        match.fund.id, _assembly(match, FundAssemblyStatus.VOTING)
+    )
+
+    founders = repository.fund.replaced_founders([match.simulation_id])
+
+    assert founders == [(match.simulation_id, match.user_id, "Ana", date(2020, 1, 20))]
+
+
+def test_team_members_list_only_the_players_with_a_team(match: Match):
+    other = repository.user.create_user(client("Bia"), "Bia")
+    solo = repository.user.create_user(client("Caio"), "Caio")
+    repository.simulation_player.save(
+        match.simulation_id,
+        {match.user_id: "c1", other.id: "c2", solo.id: "c3"},
+        teams={match.user_id: 1, other.id: 1},
+    )
+
+    members = repository.fund.team_members([match.simulation_id])
+
+    assert sorted(members) == [
+        (match.simulation_id, match.user_id, 1, "Ana"),
+        (match.simulation_id, other.id, 1, "Bia"),
+    ]

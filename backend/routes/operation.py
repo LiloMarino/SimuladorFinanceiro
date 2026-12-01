@@ -334,8 +334,8 @@ TRADES_LIMIT = 50
     summary="Execuções da sala no ativo",
     description="As últimas compras e vendas executadas por todos os jogadores da partida no ativo, mais recentes primeiro.",
 )
-def list_trades(_: ActiveSimulation, asset: str):
-    return repository.portfolio.get_trades(asset, TRADES_LIMIT)
+def list_trades(simulation: ActiveSimulation, asset: str):
+    return repository.portfolio.get_trades(simulation.settings.id, asset, TRADES_LIMIT)
 
 
 @operation_router.get(

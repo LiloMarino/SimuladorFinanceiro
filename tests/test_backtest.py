@@ -194,6 +194,7 @@ def test_light_snapshots_match_the_values_the_events_add_up_to(events, market: E
         portfolio_id = portfolios[bot.id]
         # O caminho completo soma o caixa e o aporte direto dos eventos
         full = repository.snapshot.create_snapshot(
+            simulation_id=simulation_id,
             portfolio_id=portfolio_id,
             snapshot_date=last_day,
             total_equity=Decimal(0),

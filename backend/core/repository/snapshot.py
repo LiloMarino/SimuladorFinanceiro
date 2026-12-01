@@ -14,12 +14,12 @@ from backend.core.models.models import (
 )
 from backend.core.networth import networth
 from backend.core.repository.cashflow import cash_delta
-from backend.core.runtime.simulation_manager import SimulationManager
 
 
 class SnapshotRepository:
     def create_snapshot(
         self,
+        simulation_id: int,
         portfolio_id: int,
         snapshot_date: date,
         total_equity: Decimal,
@@ -32,13 +32,17 @@ class SnapshotRepository:
         balance = DayBalanceDTO(
             total_equity, total_fixed, total_debt, equity_by_class, total_locked
         )
-        return self.create_snapshots(snapshot_date, {portfolio_id: balance})[
-            portfolio_id
-        ]
+        return self.create_snapshots(
+            simulation_id, snapshot_date, {portfolio_id: balance}
+        )[portfolio_id]
 
     @transactional
     def create_snapshots(
-        self, session: Session, snapshot_date: date, balances: dict[int, DayBalanceDTO]
+        self,
+        session: Session,
+        simulation_id: int,
+        snapshot_date: date,
+        balances: dict[int, DayBalanceDTO],
     ) -> dict[int, SnapshotDTO]:
         """
         Grava o snapshot do dia de cada `portfolio_id` numa ida ao banco para ler e outra
@@ -48,7 +52,6 @@ class SnapshotRepository:
         do dia: o patrimônio é o que a carteira tem menos o que deve. O caixa e o aporte
         são a soma dos eventos de caixa até o dia.
         """
-        simulation_id = SimulationManager.get_active_simulation_id()
         cashflow = {
             portfolio_id: (Decimal(cash), Decimal(contribution))
             for portfolio_id, cash, contribution in session.execute(

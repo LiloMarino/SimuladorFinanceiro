@@ -58,10 +58,14 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
     10 ações compradas a R$ 10 e R$ 1.000 num CDB aplicado hoje.
     """
     monkeypatch.setattr(
-        repository.user, "get_user_balance", lambda _portfolio_id: Decimal("880")
+        repository.user,
+        "get_user_balance",
+        lambda _simulation_id, _portfolio_id: Decimal("880"),
     )
     monkeypatch.setattr(
-        repository.user, "get_total_contribution", lambda _portfolio_id: Decimal("600")
+        repository.user,
+        "get_total_contribution",
+        lambda _simulation_id, _portfolio_id: Decimal("600"),
     )
     monkeypatch.setattr(
         repository.portfolio,
@@ -71,9 +75,9 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
     monkeypatch.setattr(
         repository.user,
         "get_total_cashflow",
-        lambda _portfolio_id, event_type: {CashflowEventType.TAX: Decimal("0")}[
-            event_type
-        ],
+        lambda _simulation_id, _portfolio_id, event_type: {
+            CashflowEventType.TAX: Decimal("0")
+        }[event_type],
     )
     monkeypatch.setattr(
         repository.credit, "get_events", lambda _simulation_id, _portfolio_id: []
@@ -98,7 +102,7 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
     monkeypatch.setattr(
         repository.portfolio,
         "get_equity_events",
-        lambda _user_id: [
+        lambda _simulation_id, _user_id: [
             EquityEventDTO(
                 simulation_id=1,
                 portfolio_id=PORTFOLIO_ID,
@@ -221,7 +225,7 @@ def test_balance_sheet_splits_equity_by_asset_class(
     monkeypatch.setattr(
         repository.portfolio,
         "get_equity_events",
-        lambda _user_id: [
+        lambda _simulation_id, _user_id: [
             EquityEventDTO(
                 simulation_id=1,
                 portfolio_id=PORTFOLIO_ID,

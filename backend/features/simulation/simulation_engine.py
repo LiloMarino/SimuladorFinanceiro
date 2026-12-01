@@ -137,7 +137,7 @@ class SimulationEngine:
         self.matching_engine = MatchingEngine(self.broker)
         self._cash: LazyDict[UUID, Decimal] = LazyDict(
             loader=lambda client_id: repository.user.get_user_balance(
-                UserManager.get_portfolio_id(client_id)
+                simulation_id, UserManager.get_portfolio_id(client_id)
             )
         )
         self.current_date: date = current_date
@@ -560,7 +560,8 @@ class SimulationEngine:
 
     def assess_income_tax(self, portfolio_id: int) -> list[MonthlyTax]:
         return self._assess(
-            repository.portfolio.get_equity_events(portfolio_id), self.current_date
+            repository.portfolio.get_equity_events(self.simulation_id, portfolio_id),
+            self.current_date,
         )
 
     def _assess(
@@ -703,7 +704,9 @@ class SimulationEngine:
 
         # IR da venda: o imposto do mês com a venda hipotética menos o imposto sem ela
         portfolio_id = UserManager.get_portfolio_id(client_id)
-        events = repository.portfolio.get_equity_events(portfolio_id)
+        events = repository.portfolio.get_equity_events(
+            self.simulation_id, portfolio_id
+        )
         sale = EquityEventDTO(
             simulation_id=self.simulation_id,
             portfolio_id=portfolio_id,
@@ -889,13 +892,13 @@ class SimulationEngine:
         portfolio_id = UserManager.get_portfolio_id(client_id)
         starting_cash = repository.portfolio.starting_cash([portfolio_id])[portfolio_id]
         capital_provided = starting_cash + repository.user.get_total_contribution(
-            portfolio_id
+            self.simulation_id, portfolio_id
         )
 
         # A pagar: o apurado que ainda não venceu, o saldo abaixo do mínimo do DARF
         # e o mês corrente até agora
         income_tax_paid = repository.user.get_total_cashflow(
-            portfolio_id, CashflowEventType.TAX
+            self.simulation_id, portfolio_id, CashflowEventType.TAX
         )
         months = self.assess_income_tax(portfolio_id)
         income_tax_assessed = sum((m.tax for m in months), Decimal(0))
@@ -915,7 +918,7 @@ class SimulationEngine:
 
         # Proventos: a soma por ativo vem do caixa; o rendimento usa o provento por ação do dia
         received = repository.portfolio.get_dividend_totals(
-            portfolio_id, trailing_window_start(today)
+            self.simulation_id, portfolio_id, trailing_window_start(today)
         )
         per_share = self.dividends_per_share(today)
 

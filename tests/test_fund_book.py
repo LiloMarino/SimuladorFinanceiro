@@ -324,7 +324,7 @@ class MemoryFunds:
 def isolated(
     captured_events: list[BaseEventDTO], monkeypatch: pytest.MonkeyPatch
 ) -> list[BaseEventDTO]:
-    monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda _: [])
+    monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda *_args: [])
     monkeypatch.setattr(SimulationManager, "_fund_portfolios", {})
     monkeypatch.setattr(fund_book_module, "index_daily_rate", lambda *_: DAILY_CDI)
     return captured_events

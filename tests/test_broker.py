@@ -22,6 +22,7 @@ from backend.features.variable_income.entities.order import (
 from backend.features.variable_income.matching_engine import MatchingEngine
 from tests.fakes import FakeSimulationEngine, client
 
+SIMULATION_ID = 1
 BUYER = client("buyer")
 SELLER = client("seller")
 MARKET = MARKET_CLIENT_ID
@@ -58,7 +59,7 @@ def history(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEventDTO]
         monkeypatch.setattr(
             repository.portfolio,
             "get_equity_events",
-            lambda portfolio_id: events.get(portfolio_id, []),
+            lambda _simulation_id, portfolio_id: events.get(portfolio_id, []),
         )
 
     _set({})
@@ -113,12 +114,12 @@ def test_load_positions_replays_and_drops_closed(history):
         }
     )
 
-    position = load_positions(BUYER)["ABCD"]
+    position = load_positions(SIMULATION_ID, BUYER)["ABCD"]
 
     assert position.size == 9
     assert position.avg_price == Decimal("11")
     history({"buyer": [(EquityEventType.BUY, "10", 3), (EquityEventType.SELL, "0", 3)]})
-    assert load_positions(BUYER) == {}
+    assert load_positions(SIMULATION_ID, BUYER) == {}
 
 
 def test_reserve_buy_debits_limit_cost(history):

@@ -195,8 +195,10 @@ def test_replay_reaches_the_same_state_as_the_live_game(
 
     history = [buy, *_equity(captured_events)]
     monkeypatch.setattr(UserManager, "get_user_id", lambda _: 1)
-    monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda _: history)
-    replayed = load_positions(HOLDER)["ABCD"]
+    monkeypatch.setattr(
+        repository.portfolio, "get_equity_events", lambda *_args: history
+    )
+    replayed = load_positions(1, HOLDER)["ABCD"]
 
     assert (replayed.size, replayed.total_cost, replayed.avg_price) == (
         live.size,

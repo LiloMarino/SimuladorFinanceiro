@@ -50,6 +50,7 @@ from backend.core.volatility import (
     annual_volatility,
     daily_returns,
 )
+from backend.features.funds.eliminations import eliminations
 from backend.features.government.standings import party_ranking
 from backend.features.statistics import operations, returns, risk, sectors
 from backend.features.statistics.credit import CreditStanding, credit_standing
@@ -106,7 +107,7 @@ def _eliminations(simulation_ids: list[int]) -> dict[tuple[int, str], date]:
         return {}
     return {
         (simulation_id, nickname): day
-        for simulation_id, _, nickname, day in repository.fund.eliminations(takeover)
+        for simulation_id, _, nickname, day in eliminations(takeover)
     }
 
 

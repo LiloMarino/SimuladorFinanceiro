@@ -47,7 +47,7 @@ def _cashflow(
 def test_dividend_totals_split_the_match_from_the_recent_window(
     match: tuple[int, int],
 ):
-    portfolio_id, _simulation_id = match
+    portfolio_id, simulation_id = match
     repository.event.insert_many(
         [
             _cashflow(
@@ -60,7 +60,9 @@ def test_dividend_totals_split_the_match_from_the_recent_window(
         ]
     )
 
-    totals = repository.portfolio.get_dividend_totals(portfolio_id, date(2020, 7, 1))
+    totals = repository.portfolio.get_dividend_totals(
+        simulation_id, portfolio_id, date(2020, 7, 1)
+    )
 
     # O depósito não é provento; a janela recente só pega o de agosto
     assert totals["ABCD"].total == Decimal("65.50")
@@ -68,7 +70,7 @@ def test_dividend_totals_split_the_match_from_the_recent_window(
 
 
 def test_dividend_payments_come_in_date_order_with_the_asset(match: tuple[int, int]):
-    portfolio_id, _simulation_id = match
+    portfolio_id, simulation_id = match
     repository.event.insert_many(
         [
             _cashflow(
@@ -80,7 +82,7 @@ def test_dividend_payments_come_in_date_order_with_the_asset(match: tuple[int, i
         ]
     )
 
-    payments = repository.portfolio.get_dividend_payments(portfolio_id)
+    payments = repository.portfolio.get_dividend_payments(simulation_id, portfolio_id)
 
     assert [(p.ticker, p.event_date, p.amount) for p in payments] == [
         ("ABCD", date(2020, 1, 6), Decimal("40")),

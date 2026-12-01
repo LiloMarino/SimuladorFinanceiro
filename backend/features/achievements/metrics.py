@@ -119,7 +119,9 @@ class Context:
 
     @cached_property
     def history(self) -> list[PatrimonialHistoryDTO]:
-        return repository.portfolio.get_patrimonial_history(self.portfolio_id)
+        return repository.portfolio.get_patrimonial_history(
+            self.settings.id, self.portfolio_id
+        )
 
     @cached_property
     def days(self) -> DailyReturns:

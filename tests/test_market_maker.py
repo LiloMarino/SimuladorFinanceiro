@@ -148,7 +148,7 @@ class Market:
 def isolated(
     captured_events: list[BaseEventDTO], monkeypatch: pytest.MonkeyPatch
 ) -> list[BaseEventDTO]:
-    monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda _: [])
+    monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda *_args: [])
     return captured_events
 
 

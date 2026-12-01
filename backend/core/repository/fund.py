@@ -22,7 +22,6 @@ from backend.core.dto.fund import (
     FundIssuanceRightDTO,
     FundOfferSaleDTO,
 )
-from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.enum import (
     AssetClass,
@@ -267,19 +266,14 @@ class FundRepository:
         return [FundDayDTO.model_validate(row) for row in reversed(list(rows))]
 
     @transactional
-    def credit_history(
+    def days_of_portfolio(
         self,
         session: Session,
         portfolio_id: int,
         before: date | None = None,
         last: int | None = None,
-    ) -> list[PatrimonialHistoryDTO]:
-        """O histórico patrimonial da gestora, lido dos fechamentos dela, em ordem de data.
-
-        O patrimônio é o PL por cota vezes as cotas; o aporte acumulado soma a variação de cotas
-        vezes o PL por cota do dia; a dívida é o empréstimo mais a taxa a pagar. Com `last`, só os
-        `last` mais recentes antes de `before`.
-        """
+    ) -> list[FundDayDTO]:
+        """Os fechamentos da gestora dona da carteira, em ordem de data; com `last`, só os `last` mais recentes antes de `before`."""
         stmt = (
             select(FundDays)
             .join(Funds, Funds.id == FundDays.fund_id)
@@ -288,34 +282,11 @@ class FundRepository:
         if before is not None:
             stmt = stmt.where(FundDays.day < before)
         if last is None:
-            rows = list(session.scalars(stmt.order_by(FundDays.day)).all())
+            rows = session.scalars(stmt.order_by(FundDays.day)).all()
         else:
             recent = stmt.order_by(FundDays.day.desc()).limit(last)
             rows = list(reversed(session.scalars(recent).all()))
-
-        history: list[PatrimonialHistoryDTO] = []
-        contribution = Decimal(0)
-        previous_quotas: Decimal | None = None
-        for row in rows:
-            networth = row.nav * row.quotas
-            if previous_quotas is None:
-                contribution = networth
-            else:
-                contribution += (row.quotas - previous_quotas) * row.nav
-            previous_quotas = row.quotas
-            history.append(
-                PatrimonialHistoryDTO(
-                    snapshot_date=row.day,
-                    total_networth=networth,
-                    total_equity=Decimal(0),
-                    total_fixed=Decimal(0),
-                    total_cash=Decimal(0),
-                    total_contribution=contribution,
-                    total_debt=row.loan_debt + row.fee_payable,
-                    total_locked=Decimal(0),
-                )
-            )
-        return history
+        return [FundDayDTO.model_validate(row) for row in rows]
 
     @transactional
     def drop_days_from(self, session: Session, fund_id: int, day: date) -> None:
@@ -604,14 +575,10 @@ class FundRepository:
         ).scalar_one_or_none()
 
     @transactional
-    def eliminations(
+    def replaced_founders(
         self, session: Session, simulation_ids: list[int]
-    ) -> list[tuple[int, int, str, date]]:
-        """Os eliminados da aquisição hostil: simulação, id, apelido e o dia do primeiro afastamento.
-
-        Eliminado é o fundador afastado da própria gestora por assembleia e, em equipes, a
-        equipe dele inteira, no mesmo dia.
-        """
+    ) -> list[tuple[int, int, str, date | None]]:
+        """Os fundadores afastados da própria gestora por assembleia: simulação, id, apelido e o dia do primeiro afastamento."""
         rows = session.execute(
             select(
                 Funds.simulation_id,
@@ -629,12 +596,14 @@ class FundRepository:
             )
             .group_by(Funds.simulation_id, Users.id, Users.nickname)
         ).all()
-        founders = [
-            (sim, user, name, day) for sim, user, name, day in rows if day is not None
-        ]
-        if not founders:
-            return []
-        members = session.execute(
+        return [(sim, user, name, day) for sim, user, name, day in rows]
+
+    @transactional
+    def team_members(
+        self, session: Session, simulation_ids: list[int]
+    ) -> list[tuple[int, int, int, str]]:
+        """Os jogadores com equipe nas partidas: simulação, id, equipe e apelido."""
+        rows = session.execute(
             select(
                 SimulationPlayers.simulation_id,
                 SimulationPlayers.user_id,
@@ -647,22 +616,10 @@ class FundRepository:
                 SimulationPlayers.team.is_not(None),
             )
         ).all()
-        team_of = {(sim, user): team for sim, user, team, _ in members}
-        eliminated: dict[tuple[int, int], tuple[str, date]] = {
-            (sim, user): (name, day) for sim, user, name, day in founders
-        }
-        for sim, user, _, day in founders:
-            team = team_of.get((sim, user))
-            if team is None:
-                continue
-            for member_sim, member, member_team, nickname in members:
-                if member_sim != sim or member_team != team:
-                    continue
-                previous = eliminated.get((sim, member))
-                if previous is None or day < previous[1]:
-                    eliminated[(sim, member)] = (nickname, day)
         return [
-            (sim, user, name, day) for (sim, user), (name, day) in eliminated.items()
+            (sim, user, team, name)
+            for sim, user, team, name in rows
+            if team is not None
         ]
 
     @transactional

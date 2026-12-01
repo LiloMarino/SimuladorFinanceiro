@@ -157,7 +157,9 @@ class FakeAchievements:
 def fake(monkeypatch: pytest.MonkeyPatch) -> FakeAchievements:
     fake = FakeAchievements()
     monkeypatch.setattr(repository, "achievements", fake)
-    monkeypatch.setattr(repository.portfolio, "get_patrimonial_history", lambda _: [])
+    monkeypatch.setattr(
+        repository.portfolio, "get_patrimonial_history", lambda *_args: []
+    )
     monkeypatch.setattr(repository.candle_challenge, "total_hits", lambda _: 0)
     monkeypatch.setattr(EventManager, "pop_touched_portfolios", lambda: set())
     return fake
@@ -362,7 +364,7 @@ def risk_month(month: date, value: str, cdi: str):
 def test_history_metrics_read_the_history_once(monkeypatch: pytest.MonkeyPatch):
     reads = []
 
-    def history(_portfolio_id: int) -> list[PatrimonialHistoryDTO]:
+    def history(*_args: int) -> list[PatrimonialHistoryDTO]:
         reads.append(1)
         return []
 
@@ -431,7 +433,9 @@ def test_beyond_horizon_starts_the_day_after_the_last_real_one():
 def test_overall_score_is_the_total_and_zero_before_there_is_one(
     monkeypatch: pytest.MonkeyPatch,
 ):
-    monkeypatch.setattr(repository.portfolio, "get_patrimonial_history", lambda _: [])
+    monkeypatch.setattr(
+        repository.portfolio, "get_patrimonial_history", lambda *_args: []
+    )
     assert context(snapshot()).value("overall_score") == Decimal(0)
 
     monkeypatch.setattr(

@@ -534,10 +534,10 @@ def test_the_bot_runs_its_strategy_and_receives_the_contribution(room):
 
     assert sim.get_portfolio(bot.client_id).variable_income
     # O aporte vale para o bot como para a pessoa
-    assert repository.user.get_total_contribution(bot.id) > 0
-    assert repository.user.get_total_contribution(
-        bot.id
-    ) == repository.user.get_total_contribution(ana.id)
+    simulation_id = SimulationManager.get_active_simulation_id()
+    contribution = repository.user.get_total_contribution
+    assert contribution(simulation_id, bot.id) > 0
+    assert contribution(simulation_id, bot.id) == contribution(simulation_id, ana.id)
 
 
 def test_the_profession_is_saved_in_the_match_and_returns_to_the_room_afterwards(

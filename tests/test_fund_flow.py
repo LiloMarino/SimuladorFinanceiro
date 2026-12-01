@@ -283,7 +283,7 @@ def test_stock_contribution_is_a_transfer_without_sale_or_darf(flow):
     # O custo médio acompanha as ações até a gestora
     assert held.avg_price == average_price
     portfolio_id = SimulationManager.get_portfolio_id(ana.id)
-    events = repository.portfolio.get_equity_events(portfolio_id)
+    events = repository.portfolio.get_equity_events(sim.settings.id, portfolio_id)
     assert [e.event_type for e in events if e.ticker == "BANK_A"] == [
         EquityEventType.BUY,
         EquityEventType.TRANSFER_OUT,

@@ -80,10 +80,12 @@ def replay_positions(events: Iterable[EquityEventDTO]) -> dict[str, Position]:
     return {ticker: p for ticker, p in positions.items() if p.size > 0}
 
 
-def load_positions(client_id: UUID) -> dict[str, Position]:
+def load_positions(simulation_id: int, client_id: UUID) -> dict[str, Position]:
     """Reconstrói as posições da carteira do cliente a partir dos eventos dela."""
     portfolio_id = UserManager.get_portfolio_id(client_id)
-    return replay_positions(repository.portfolio.get_equity_events(portfolio_id))
+    return replay_positions(
+        repository.portfolio.get_equity_events(simulation_id, portfolio_id)
+    )
 
 
 class Broker:
@@ -108,7 +110,9 @@ class Broker:
     ):
         self._simulation_engine = simulation_engine
         self._lock = lock
-        self._positions: LazyDict[UUID, dict[str, Position]] = LazyDict(load_positions)
+        self._positions: LazyDict[UUID, dict[str, Position]] = LazyDict(
+            lambda client_id: load_positions(simulation_engine.simulation_id, client_id)
+        )
         # A gestora de cada cota negociada, pelo ticker
         # Os papéis de preço sintético: a cota de gestora e a ação de estatal fundada
         self.maker_accounts: dict[str, MakerAccount] = {}

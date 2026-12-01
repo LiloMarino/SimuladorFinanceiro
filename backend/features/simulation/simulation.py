@@ -3057,7 +3057,9 @@ class Simulation:
         portfolio_id = UserManager.get_portfolio_id(client_id)
         return [
             self._history_point(point, portfolio_id)
-            for point in repository.portfolio.get_patrimonial_history(portfolio_id)
+            for point in repository.portfolio.get_patrimonial_history(
+                self.settings.id, portfolio_id
+            )
         ]
 
     def _portfolio_starting_cash(self, portfolio_id: int) -> Decimal:
@@ -5366,7 +5368,7 @@ class Simulation:
     def get_dividends(self, client_id: UUID) -> PortfolioDividendsDTO:
         """Os proventos que o jogador recebeu na partida, até hoje."""
         payments = repository.portfolio.get_dividend_payments(
-            UserManager.get_portfolio_id(client_id)
+            self.settings.id, UserManager.get_portfolio_id(client_id)
         )
         return build_portfolio_dividends(payments, self._current_date)
 
@@ -5391,12 +5393,16 @@ class Simulation:
             ),
             equity_events=[
                 e
-                for e in repository.portfolio.get_equity_events(portfolio_id)
+                for e in repository.portfolio.get_equity_events(
+                    self.settings.id, portfolio_id
+                )
                 if e.ticker == ticker
             ],
             payments=[
                 p
-                for p in repository.portfolio.get_dividend_payments(portfolio_id)
+                for p in repository.portfolio.get_dividend_payments(
+                    self.settings.id, portfolio_id
+                )
                 if p.ticker == ticker
             ],
             match_start=self.settings.start_date,
@@ -5601,7 +5607,9 @@ class Simulation:
                 balance.equity_by_class,
                 balance.total_locked,
             )
-        snapshots = repository.snapshot.create_snapshots(self._current_date, balances)
+        snapshots = repository.snapshot.create_snapshots(
+            self.settings.id, self._current_date, balances
+        )
 
         entries = []
         for user in users:

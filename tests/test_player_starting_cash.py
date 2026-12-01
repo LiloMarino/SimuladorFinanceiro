@@ -38,6 +38,7 @@ def room(database: Engine, monkeypatch: pytest.MonkeyPatch) -> int:
     monkeypatch.setattr(SimulationManager, "_active_simulation", object())
     monkeypatch.setattr(SimulationManager, "_simulation_id", simulation_id)
     repository.snapshot.create_snapshots(
+        simulation_id,
         DAY,
         {
             portfolios[heir.id]: _balance(Decimal(0)),

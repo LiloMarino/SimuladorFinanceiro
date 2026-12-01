@@ -27,7 +27,9 @@ def build_panel(
     history = (
         [
             point
-            for point in repository.portfolio.get_patrimonial_history(user_id)
+            for point in repository.portfolio.get_patrimonial_history(
+                simulation_id, user_id
+            )
             if point.snapshot_date >= since
         ]
         if fund_id is None

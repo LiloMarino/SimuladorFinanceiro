@@ -65,6 +65,7 @@ from backend.features.credit.rules import (
     tier_of,
 )
 from backend.features.fixed_income.accrual import offer as fixed_income_offer
+from backend.features.funds.patrimonial_history import fund_patrimonial_history
 from backend.features.notifications import registry
 from backend.features.realtime.schemas import (
     CreditInstallmentLateEventDTO,
@@ -376,8 +377,10 @@ class CreditBook:
         """O histórico gravado da conta: os snapshots do jogador ou os fechamentos da gestora."""
         portfolio_id = UserManager.get_portfolio_id(client_id)
         if SimulationManager.find_fund_portfolio(client_id) is not None:
-            return repository.fund.credit_history(portfolio_id, before, last)
-        return repository.portfolio.get_patrimonial_history(portfolio_id, before, last)
+            return fund_patrimonial_history(portfolio_id, before, last)
+        return repository.portfolio.get_patrimonial_history(
+            self._engine.simulation_id, portfolio_id, before, last
+        )
 
     def _changed(self, client_id: UUID) -> None:
         if self.on_changed is not None:

@@ -21,7 +21,6 @@ from backend.core.models.models import (
     Stock,
     Users,
 )
-from backend.core.runtime.simulation_manager import SimulationManager
 
 
 class DividendTotal(NamedTuple):
@@ -142,12 +141,12 @@ class PortfolioRepository:
     def get_patrimonial_history(
         self,
         session: Session,
+        simulation_id: int,
         portfolio_id: int,
         before: date | None = None,
         last: int | None = None,
     ) -> list[PatrimonialHistoryDTO]:
         """Os snapshots em ordem de data; com `last`, só os `last` mais recentes antes de `before`."""
-        simulation_id = SimulationManager.get_active_simulation_id()
         stmt = select(Snapshots).where(
             Snapshots.portfolio_id == portfolio_id,
             Snapshots.simulation_id == simulation_id,
@@ -176,9 +175,10 @@ class PortfolioRepository:
         ]
 
     @transactional
-    def get_trades(self, session: Session, ticker: str, limit: int) -> list[TradeDTO]:
+    def get_trades(
+        self, session: Session, simulation_id: int, ticker: str, limit: int
+    ) -> list[TradeDTO]:
         """As últimas execuções de todos os jogadores da partida em `ticker`."""
-        simulation_id = SimulationManager.get_active_simulation_id()
         rows = session.execute(
             select(EventEquity, Users.nickname, SimulationPlayers.color)
             .join(Stock, Stock.id == EventEquity.stock_id)
@@ -214,10 +214,9 @@ class PortfolioRepository:
 
     @transactional
     def get_dividend_payments(
-        self, session: Session, portfolio_id: int
+        self, session: Session, simulation_id: int, portfolio_id: int
     ) -> list[DividendPaymentDTO]:
         """Os créditos de provento no caixa da carteira, em ordem de data."""
-        simulation_id = SimulationManager.get_active_simulation_id()
         rows = session.execute(
             select(EventCashflow, Stock.ticker, Stock.name, Stock.asset_class)
             .join(Stock, Stock.id == EventCashflow.stock_id)
@@ -241,10 +240,9 @@ class PortfolioRepository:
 
     @transactional
     def get_dividend_totals(
-        self, session: Session, portfolio_id: int, since: date
+        self, session: Session, simulation_id: int, portfolio_id: int, since: date
     ) -> dict[str, DividendTotal]:
         """Quanto cada ativo pagou à carteira na partida inteira e de `since` em diante."""
-        simulation_id = SimulationManager.get_active_simulation_id()
         since_total = func.coalesce(
             func.sum(
                 case((EventCashflow.event_date >= since, EventCashflow.amount), else_=0)
@@ -268,10 +266,9 @@ class PortfolioRepository:
 
     @transactional
     def get_equity_events(
-        self, session: Session, portfolio_id: int
+        self, session: Session, simulation_id: int, portfolio_id: int
     ) -> list[EquityEventDTO]:
         """Eventos de renda variável da carteira, em ordem cronológica."""
-        simulation_id = SimulationManager.get_active_simulation_id()
         rows = session.execute(
             select(EventEquity, Stock.ticker)
             .join(Stock, Stock.id == EventEquity.stock_id)

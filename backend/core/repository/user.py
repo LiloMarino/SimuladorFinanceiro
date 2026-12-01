@@ -13,7 +13,6 @@ from backend.core.models.models import (
     Users,
 )
 from backend.core.repository.cashflow import cash_delta
-from backend.core.runtime.simulation_manager import SimulationManager
 
 
 def user_dto(user: Users) -> UserDTO:
@@ -56,9 +55,10 @@ class UserRepository:
         return user_dto(user) if user else None
 
     @transactional
-    def get_user_balance(self, session: Session, portfolio_id: int) -> Decimal:
+    def get_user_balance(
+        self, session: Session, simulation_id: int, portfolio_id: int
+    ) -> Decimal:
         """O caixa da carteira: a soma dos eventos de caixa dela na partida ativa."""
-        simulation_id = SimulationManager.get_active_simulation_id()
         return Decimal(
             session.execute(
                 select(cash_delta()).where(
@@ -70,9 +70,12 @@ class UserRepository:
 
     @transactional
     def get_total_cashflow(
-        self, session: Session, portfolio_id: int, event_type: CashflowEventType
+        self,
+        session: Session,
+        simulation_id: int,
+        portfolio_id: int,
+        event_type: CashflowEventType,
     ) -> Decimal:
-        simulation_id = SimulationManager.get_active_simulation_id()
         return Decimal(
             session.execute(
                 select(func.coalesce(func.sum(EventCashflow.amount), 0)).where(
@@ -84,9 +87,10 @@ class UserRepository:
         )
 
     @transactional
-    def get_total_contribution(self, session: Session, portfolio_id: int) -> Decimal:
+    def get_total_contribution(
+        self, session: Session, simulation_id: int, portfolio_id: int
+    ) -> Decimal:
         """Capital que a carteira recebeu além do saldo inicial: aportes, salários, despesas e imprevistos."""
-        simulation_id = SimulationManager.get_active_simulation_id()
         return Decimal(
             session.execute(
                 select(cash_delta(CONTRIBUTION_TYPES)).where(

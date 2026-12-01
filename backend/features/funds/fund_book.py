@@ -78,6 +78,7 @@ from backend.features.funds.distribution import (
     realized_profit,
     settle_month,
 )
+from backend.features.funds.eliminations import eliminations
 from backend.features.funds.fees import (
     management_fee,
     performance_charge,
@@ -370,8 +371,7 @@ class FundBook:
         self._eliminated: dict[int, date] = {}
         if manager_cap is not None:
             self._eliminated = {
-                user_id: day
-                for _, user_id, _, day in repository.fund.eliminations([simulation_id])
+                user_id: day for _, user_id, _, day in eliminations([simulation_id])
             }
         self._funds: dict[str, Fund] = {}
         # As gestoras incorporadas por fusão, por id: saíram do mercado e só guardam o nome
