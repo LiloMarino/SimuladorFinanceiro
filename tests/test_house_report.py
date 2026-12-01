@@ -76,14 +76,14 @@ def broker_budget(state: BrokerState | None = None) -> LifeBudget:
 # --- A renda: a parte fixa e a comissão
 
 
-def test_the_fixed_part_is_seventy_percent_of_the_room_salary():
-    assert broker_budget().net_salary_on(START) == Decimal(3500)
-    assert broker_budget().fixed_income_on(START) == Decimal(3500)
+def test_the_fixed_part_is_one_point_zero_five_times_the_room_salary():
+    assert broker_budget().net_salary_on(START) == Decimal(5250)
+    assert broker_budget().fixed_income_on(START) == Decimal(5250)
 
 
 def test_the_commission_is_the_fraction_of_the_volume_split_among_the_brokers():
     # 0,05% de R$ 2.000.000 = R$ 1.000, dividido entre 4 Corretores
-    result = commission(Decimal(2_000_000), 4, Decimal(3500))
+    result = commission(Decimal(2_000_000), 4, Decimal(5250))
 
     assert Decimal("0.0005") == COMMISSION_RATE
     assert result.amount == Decimal(250)
@@ -91,11 +91,11 @@ def test_the_commission_is_the_fraction_of_the_volume_split_among_the_brokers():
 
 
 def test_the_commission_stops_at_one_times_the_fixed_part():
-    # 0,05% de R$ 20.000.000 = R$ 10.000 para um Corretor só: corta em R$ 3.500
-    result = commission(Decimal(20_000_000), 1, Decimal(3500))
+    # 0,05% de R$ 20.000.000 = R$ 10.000 para um Corretor só: corta em R$ 5.250
+    result = commission(Decimal(20_000_000), 1, Decimal(5250))
 
     assert COMMISSION_CAP == 1
-    assert result.amount == Decimal(3500)
+    assert result.amount == Decimal(5250)
     assert result.uncapped == Decimal(10_000)
     assert result.capped
 
@@ -103,16 +103,16 @@ def test_the_commission_stops_at_one_times_the_fixed_part():
 def test_a_room_that_traded_nothing_pays_only_the_fixed_part():
     state = BrokerState(volume=Decimal(0), brokers=3)
 
-    assert commission(Decimal(0), 3, Decimal(3500)).amount == 0
-    assert broker_budget(state).net_salary_on(START) == Decimal(3500)
+    assert commission(Decimal(0), 3, Decimal(5250)).amount == 0
+    assert broker_budget(state).net_salary_on(START) == Decimal(5250)
 
 
-def test_the_income_adds_the_commission_to_the_fixed_part_up_to_one_point_four():
+def test_the_income_adds_the_commission_to_the_fixed_part_up_to_two_point_one():
     split = BrokerState(volume=Decimal(2_000_000), brokers=4)
     capped = BrokerState(volume=Decimal(200_000_000), brokers=1)
 
-    assert broker_budget(split).net_salary_on(START) == Decimal(3750)
-    assert broker_budget(capped).net_salary_on(START) == Decimal(7000)
+    assert broker_budget(split).net_salary_on(START) == Decimal(5500)
+    assert broker_budget(capped).net_salary_on(START) == Decimal(10500)
 
 
 def test_the_broker_has_no_layoff_and_no_market_driver():
@@ -120,7 +120,7 @@ def test_the_broker_has_no_layoff_and_no_market_driver():
 
     assert budget.income_loss() is None
     assert budget.rule.driver is None
-    assert budget.net_salary_on(START, income_lost=True) == Decimal(3750)
+    assert budget.net_salary_on(START, income_lost=True) == Decimal(5500)
 
 
 def test_the_commission_belongs_to_the_broker_only():
@@ -701,7 +701,7 @@ def test_before_the_first_report_the_block_is_available_and_names_the_day(monkey
     assert block.next_report_on == date(2004, 4, 7)
     assert (block.hits, block.resolved, block.hit_rate) == (0, 0, None)
     assert block.volume == 0 and block.commission == 0
-    assert block.income == block.fixed_income == Decimal("5600")
+    assert block.income == block.fixed_income == Decimal("8400")
     assert sim.get_house_picks(ana.client_id) == []
 
 

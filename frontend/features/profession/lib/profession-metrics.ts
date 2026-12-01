@@ -103,7 +103,7 @@ export const PARTY_MULTIPLE: MetricInfo = {
   definition:
     "A renda do Comissionado depende de o partido dele estar no governo: dentro, ela é maior; se o partido perde a eleição, cai.",
   example:
-    "Ex.: 1,5× o salário com o partido no governo, 0,5× se ele perder → de R$ 5.000 de base, R$ 7.500 ou R$ 2.500.",
+    "Ex.: 1,5× o salário com o partido no governo, 0,6× se ele perder → de R$ 5.000 de base, R$ 7.500 ou R$ 3.000.",
   reading: "Acompanhe a eleição: é nela que a renda do Comissionado muda de patamar.",
   format: (value) => `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(Number(value))}× o salário`,
 };
@@ -163,8 +163,9 @@ export const TARGET_PRICE: MetricInfo = {
 export const SERVANT_RAISE: MetricInfo = {
   label: "Aumento dos servidores",
   description: "O reajuste acima do IPCA que o governo da sala decidiu",
-  definition: "Quanto o salário dos servidores sobe por ano além da inflação. É decisão do governo, não do mercado.",
-  example: "Ex.: +1,5% ao ano com o IPCA a 4% → o salário sobe 5,5% na virada do ano.",
+  definition:
+    "Quanto o salário dos servidores sobe por ano além da inflação, por decisão do governo. Soma-se ao 1% ao ano que todo servidor ganha de base.",
+  example: "Ex.: +1,5% do governo, mais 1% de base, com o IPCA a 4% → o salário sobe 6,5% na virada do ano.",
   reading: "Acompanhe as medidas do governo: cada mudança aparece na lista de mudanças recentes.",
   format: (value) => displaySignedPercent(value, 1),
 };

@@ -28,7 +28,10 @@ describe("visibleProfession", () => {
     const noGovernment = room({ government_enabled: false });
     expect(visibleProfession("CLT", noGovernment).tags).toEqual(["unemployment", "gdp"]);
     expect(visibleProfession("PUBLIC_SERVANT", noGovernment).tags).toEqual([]);
-    expect(visibleProfession("PUBLIC_SERVANT", noGovernment).gains).toEqual([{ text: "Nunca é demitido" }]);
+    expect(visibleProfession("PUBLIC_SERVANT", noGovernment).gains.map((point) => point.text)).toEqual([
+      "Nunca é demitido",
+      "Aumento de 1% ao ano acima da inflação",
+    ]);
     expect(visibleProfession("WELFARE", noGovernment).tags).toEqual(["unemployment"]);
   });
 
@@ -42,6 +45,7 @@ describe("visibleProfession", () => {
   it("o Locador mostra as vantagens, as desvantagens e as etiquetas dos imóveis em qualquer sala", () => {
     const landlord = visibleProfession("LANDLORD", room({ inflation_adjusted: false }));
     expect(landlord.gains).toHaveLength(2);
+    expect(visibleProfession("LANDLORD", room()).gains).toHaveLength(3);
     expect(landlord.losses).toHaveLength(2);
     expect(landlord.tags).toEqual(["unemployment", "gdp", "personalTax"]);
     expect(visibleProfession("LANDLORD", room({ government_enabled: false })).tags).toEqual(["unemployment", "gdp"]);

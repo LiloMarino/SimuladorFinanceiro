@@ -61,11 +61,11 @@ describe("tagTable", () => {
   });
 
   it("aumento dos servidores e dos aposentados: IPCA de 4% mais o aumento sobre a renda de partida", () => {
-    // Servidor 4.750 × 1,04 = 4.940; × 1,06 = 5.035; × 1,09 = 5.177,5
+    // Servidor 4.750 × 1,05 (IPCA e 1% de base) = 4.987,5; × 1,07 = 5.082,5; × 1,10 = 5.225
     expect(rows(tagTable("servantRaise", "PUBLIC_SERVANT", 5000))).toEqual([
-      ["0%", "R$ 4.940 (só o IPCA)"],
-      ["2%", "R$ 5.035"],
-      ["5%", "R$ 5.178"],
+      ["0%", "R$ 4.988 (IPCA e a base de 1%)"],
+      ["2%", "R$ 5.083"],
+      ["5%", "R$ 5.225"],
     ]);
     // Aposentado 4.750 × 1,04 = 4.940
     expect(rows(tagTable("retireeRaise", "RETIREE", 5000))[0]).toEqual(["0%", "R$ 4.940 (só o IPCA)"]);

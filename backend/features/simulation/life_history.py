@@ -127,7 +127,11 @@ def budget_changes(
     for anniversary in life.readjustments(until)[1:]:
         ipca, growth = life.salary_raise_inputs(anniversary)
         expense = format_money(life.expense_on(anniversary))
-        if life.rule.inflation_indexed and life.rule.income_multiple > 0:
+        if (
+            life.rule.inflation_indexed
+            and life.rule.income_multiple > 0
+            and life.rule.rent_share == 0
+        ):
             salary = format_money(life.salary_on(anniversary))
             changes.append(
                 BudgetChange(

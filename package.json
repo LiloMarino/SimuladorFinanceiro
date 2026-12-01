@@ -34,6 +34,7 @@
     "profile": "uv run python -m cProfile -o cprofile.prof main.py && uv run snakeviz cprofile.prof",
     "profile:view": "uv run snakeviz",
     "profile:match": "uv run python -m scripts.profile_match",
+    "calibrate:professions": "uv run python -m scripts.calibrate_professions",
     "clean": "uv run python -c \"from pathlib import Path; [f.unlink() for pattern in ['*.prof', 'cc.json', 'mi.json', 'hal.json'] for f in Path('.').glob(pattern)]\"",
     "clean:build": "uv run python -c \"import shutil; [shutil.rmtree(d, ignore_errors=True) for d in ['backend/static', 'build', 'dist']]\""
   },

@@ -171,11 +171,11 @@ def rent_on(item: PropertyDTO, day: date) -> Decimal:
 
 
 def initial_drafts(
-    room_salary: Decimal, income_multiple: Decimal, start: date, day: date
+    room_salary: Decimal, rented_multiple: Decimal, start: date, day: date
 ) -> list[PropertyDraft]:
     """
     Os 3 imóveis de quem começa Locador, todos alugados: o aluguel de cada um é a sua
-    parte (2:3:4) de `income_multiple` salários da sala, e o preço base é o que rende
+    parte (2:3:4) de `rented_multiple` salários da sala, e o preço base é o que rende
     0,5% ao mês naquele aluguel. Nascidos depois do início da partida, o contrato abre
     pelo preço do dia.
     """
@@ -183,7 +183,7 @@ def initial_drafts(
     factor = price_factor(start, day)
     drafts: list[PropertyDraft] = []
     for size, name, share in INITIAL_PROPERTIES:
-        rent = room_salary * income_multiple * share / shares
+        rent = room_salary * rented_multiple * share / shares
         base_price = cents(rent / RENT_RATE)
         drafts.append(
             PropertyDraft(

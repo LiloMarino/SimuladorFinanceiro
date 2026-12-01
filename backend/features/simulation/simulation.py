@@ -3776,9 +3776,10 @@ class Simulation:
         if self._life is None or not self.settings.uses_professions:
             return state
         start = self.settings.start_date
+        rule = PROFESSIONS[Profession.LANDLORD]
         drafts = initial_drafts(
             self._life.monthly_salary,
-            PROFESSIONS[Profession.LANDLORD].income_multiple,
+            rule.income_multiple * rule.rent_share,
             start,
             max(self._current_date, start),
         )
@@ -5027,7 +5028,13 @@ class Simulation:
             margin = book.payroll_margin(user.client_id, budget.net_salary_on(day))
             amount = payroll_amount(margin, book.payroll_rate(day))
             if amount > 0:
-                self.contract_payroll(user, user.client_id, amount, PAYROLL_TERM_MONTHS)
+                try:
+                    self.contract_payroll(
+                        user, user.client_id, amount, PAYROLL_TERM_MONTHS
+                    )
+                except ConflictError:
+                    # O banco recusa o que passa da margem ou do limite de dívida: o bot fica sem o consignado no mês e decide de novo na virada seguinte
+                    return
         elif move is PayrollMove.PAY_OFF:
             for loan in loans:
                 self._engine.cover_before_debit(

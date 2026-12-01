@@ -81,13 +81,13 @@ def test_reference_rates_match_the_default_tax_policy():
         (Profession.BANKER, "5500"),
         (Profession.FREELANCER, "7000"),
         # Parte fixa de 0,7x; a comissão da sala soma por cima
-        (Profession.BROKER, "3500"),
+        (Profession.BROKER, "5250"),
         # Vive do capital da herança: sem renda de trabalho
         (Profession.HEIR, "0"),
         # Começa em 0,85x e sobe com a carreira
         (Profession.NEW_GRADUATE, "4250"),
         # Salário fixo do Banqueiro de ofertas; a comissão entra pelo caixa
-        (Profession.OFFERS_BANKER, "3500"),
+        (Profession.OFFERS_BANKER, "5250"),
     ],
 )
 def test_each_profession_earns_its_multiple_of_the_host_salary(
@@ -97,7 +97,7 @@ def test_each_profession_earns_its_multiple_of_the_host_salary(
 
 
 def test_public_servant_raise_follows_the_servants_measure(indicators: SetIndicator):
-    # IPCA de ~12,68% no ano mais 3% de reajuste dos servidores
+    # IPCA de ~12,68% no ano, mais 1% de reajuste real de base e 3% de reajuste dos servidores
     indicators(IndicatorSeries.IPCA, monthly_series(date(2019, 1, 1), 36, "1"))
     ipca = Decimal("1.01") ** 12 - 1
     levers = LifeLevers(servant_raise=Decimal("0.03"))
@@ -105,7 +105,7 @@ def test_public_servant_raise_follows_the_servants_measure(indicators: SetIndica
     life = budget(Profession.PUBLIC_SERVANT, inflation_adjusted=True, levers=levers)
 
     assert life.salary_on(date(2021, 6, 1)) == (
-        SALARY * Decimal("0.95") * (1 + ipca + Decimal("0.03"))
+        SALARY * Decimal("0.95") * (1 + ipca + Decimal("0.01") + Decimal("0.03"))
     ).quantize(Decimal("0.01"))
 
 
@@ -141,7 +141,7 @@ def test_welfare_income_doubles_when_the_government_doubles_the_spending():
         (Profession.BANKER, "0"),
         # O mês sem cliente tira toda a renda
         (Profession.FREELANCER, "0"),
-        (Profession.BROKER, "3500"),
+        (Profession.BROKER, "5250"),
         (Profession.HEIR, "0"),
         (Profession.NEW_GRADUATE, "0"),
     ],
@@ -395,8 +395,8 @@ def test_the_commissioned_earns_one_and_a_half_with_the_party_in_government():
     assert commissioned(True).net_salary_on(START) == Decimal("7500")
 
 
-def test_the_commissioned_earns_half_with_the_party_out_of_government():
-    assert commissioned(False).net_salary_on(START) == Decimal("2500")
+def test_the_commissioned_earns_six_tenths_with_the_party_out_of_government():
+    assert commissioned(False).net_salary_on(START) == Decimal("3000")
 
 
 def test_the_commissioned_income_follows_the_party_day_by_day():
@@ -404,7 +404,7 @@ def test_the_commissioned_income_follows_the_party_day_by_day():
     life = budget(Profession.COMMISSIONED).with_party(lambda day: day < handover)
 
     assert life.net_salary_on(START) == Decimal("7500")
-    assert life.net_salary_on(handover) == Decimal("2500")
+    assert life.net_salary_on(handover) == Decimal("3000")
 
 
 def test_the_room_without_inflation_correction_discounts_the_inheritance_at_a_higher_rate():

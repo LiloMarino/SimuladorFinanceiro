@@ -686,9 +686,10 @@ def test_the_drawdown_is_null_where_the_series_does_not_cover(
 @pytest.mark.parametrize(
     ("drawdown", "has_payroll", "expected"),
     [
-        (Decimal("0.20"), False, PayrollMove.TAKE),
+        (Decimal("0.30"), False, PayrollMove.TAKE),
         (Decimal("0.35"), False, PayrollMove.TAKE),
-        (Decimal("0.19"), False, None),
+        (Decimal("0.29"), False, None),
+        (Decimal("0.20"), False, None),
         (Decimal("0"), False, None),
         (Decimal("0.20"), True, None),
         (Decimal("0.10"), True, None),
@@ -699,7 +700,7 @@ def test_the_drawdown_is_null_where_the_series_does_not_cover(
         (None, True, None),
     ],
 )
-def test_the_policy_takes_at_minus_twenty_and_pays_off_under_five(
+def test_the_policy_takes_at_minus_thirty_and_pays_off_under_five(
     drawdown, has_payroll, expected
 ):
     assert payroll_policy(drawdown, has_payroll) is expected

@@ -8,8 +8,8 @@ from enum import Enum
 
 from backend.features.credit.price import affordable_principal
 
-# O Ibovespa 20% ou mais abaixo do topo dos últimos 12 meses abre a compra
-TAKE_DRAWDOWN = Decimal("0.20")
+# O Ibovespa 30% ou mais abaixo do topo dos últimos 12 meses abre a compra
+TAKE_DRAWDOWN = Decimal("0.30")
 # De volta a menos de 5% abaixo do topo, o consignado é quitado
 PAY_OFF_DRAWDOWN = Decimal("0.05")
 PAYROLL_TERM_MONTHS = 24

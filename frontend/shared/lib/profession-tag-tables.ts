@@ -189,18 +189,22 @@ function welfareSpendingTable(salary: number): TagTable {
   };
 }
 
+/** O reajuste real de base que o servidor ganha todo ano, somado ao que o governo aprova. */
+const SERVANT_BASE_RAISE = 0.01;
+
 function raiseTable(tag: "servantRaise" | "retireeRaise", base: number): TagTable {
-  const income = (raise: number) => base * (1 + EXAMPLE_INFLATION + raise);
+  const baseRaise = tag === "servantRaise" ? SERVANT_BASE_RAISE : 0;
+  const income = (raise: number) => base * (1 + EXAMPLE_INFLATION + baseRaise + raise);
   return {
     title: TAG_NAMES[tag],
     subtitle: "O reajuste acima da inflação que o governo aprova",
     header: ["Aumento", "Renda após o aniversário"],
     rows: [
-      ["0%", `${displayMoneyWhole(income(0))} (só o IPCA)`],
+      ["0%", `${displayMoneyWhole(income(0))} (${baseRaise > 0 ? "IPCA e a base de 1%" : "só o IPCA"})`],
       ["2%", displayMoneyWhole(income(0.02))],
       ["5%", displayMoneyWhole(income(0.05))],
     ],
-    footnote: "Com IPCA de 4% no ano. Sobe uma vez por ano.",
+    footnote: `Com IPCA de 4% no ano${baseRaise > 0 ? " e 1% de base do servidor" : ""}. Sobe uma vez por ano.`,
   };
 }
 

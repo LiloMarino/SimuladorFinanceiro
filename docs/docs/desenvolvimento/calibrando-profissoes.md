@@ -1,0 +1,13 @@
+---
+sidebar_position: 11
+---
+
+# Calibrando as profissões
+
+O script `scripts/calibrate_professions.py` mede se cada profissão rende o que deveria, sem subir a partida: a cada mês a renda líquida menos a despesa entra num caixa que rende o CDI, e a mecânica da profissão age pela política do bot dela. O patrimônio final é comparado ao do **poupador da sala** (o mesmo salário, com o mesmo reajuste, sem demissão nem mecânica, com a sobra no CDI). A razão 1,20 quer dizer 20% a mais de patrimônio que o poupador, e 0,80, 20% a menos. A **mediana** é o valor do meio entre os cenários (ano de início e semente do sorteio), e o **n** é quantos cenários ela resume.
+
+```bash
+pnpm calibrate:professions --json logs/calibration.json --html logs/calibration.html
+```
+
+A saída em texto traz, para cada sala (com e sem correção do salário pelo IPCA) e para os horizontes de 5, 10, 20 e 26 anos, a mediana com e sem a mecânica, a posição no ranking pela mediana com a mecânica e o n, mais o formato da curva (começo forte, constante ou fim de jogo) e cinco alarmes: a mecânica não vale (mediana com menor ou igual à sem), a profissão é a primeira em todo horizonte, a última em todos, fica abaixo do piso de 0,8 do poupador em algum horizonte, ou passa de 3,0 vezes o poupador em algum horizonte. O Comissionado entra no ranking e em todos os alarmes como uma linha só, pela média das duas fases (começa no governo, começa fora) em cada cenário. O `--html` grava um relatório que abre direto do disco, com um gráfico por profissão (as duas fases do Comissionado vão em linhas finas de apoio), e o `--compare` desenha nele, tracejada, uma rodada anterior gravada com `--json`. `--only CLT,BANKER` limita as linhas, `--rooms ipca|flat` uma das salas e `--tuning ajuste.json` troca números só durante a rodada: da regra (`rules`), da curva (`curves`), dos degraus da escada acadêmica (`academic_steps`), constantes de módulo por módulo e nome (`constants`, por exemplo `BOT_MIX_DOLLAR_LEAN` e `BOT_LOCK_SHARE` do Exportador, em `backend.core.exporter`) e as taxas da herança. Dois campos da regra entram em `rules`: `rent_share`, a fração da renda do Locador que vem dos aluguéis (o resto é salário, corrigido pelo IPCA na sala que o corrige), e `base_real_raise`, o reajuste real ao ano que o Servidor ganha de base, somado ao da alavanca do governo. Os padrões da rodada são os do jogo. A política do consignado do Servidor-bot também se calibra por `constants`: `TAKE_DRAWDOWN` e `PAY_OFF_DRAWDOWN`, em `backend.features.profession.public_servant`; a recusa do banco (margem ou limite de dívida) deixa o bot sem o consignado no mês, e o script conta cada uma delas. O padrão é o banco de teste; `--database current` usa o do ambiente.

@@ -27,7 +27,7 @@ DOLLAR_WINDOW_DAYS = 365
 # A taxa ao ano que traz a herança do Herdeiro a valor presente: o patrimônio que rende
 # os salários da partida inteira. Com correção pela inflação o salário sobe com o IPCA e
 # o patrimônio rende juro real; sem ela o salário é fixo e o patrimônio rende o CDI nominal.
-REAL_INHERITANCE_RATE = Decimal("0.05")
+REAL_INHERITANCE_RATE = Decimal("0.048")
 NOMINAL_INHERITANCE_RATE = Decimal("0.10")
 
 
@@ -201,6 +201,11 @@ class ProfessionRule:
     # A fração que a tarifa social tira da despesa paga todo mês; a meta e os imprevistos
     # ficam pela despesa cheia
     expense_discount: Decimal = Decimal(0)
+    # A fração da renda que vem de aluguel, em imóveis que o jogador possui; o resto é
+    # salário corrigido pelo IPCA. Zero nas profissões sem imóveis alugados
+    rent_share: Decimal = Decimal(0)
+    # O reajuste real ao ano que a profissão ganha de base, somado ao da fonte `real_raise`
+    base_real_raise: Decimal = Decimal(0)
 
 
 _CLT_RULE = ProfessionRule(
@@ -216,6 +221,7 @@ PROFESSIONS: dict[Profession, ProfessionRule] = {
         income_multiple=Decimal("0.95"),
         tax=TaxBase.PERSONAL,
         real_raise=RealRaise.SERVANTS,
+        base_real_raise=Decimal("0.01"),
     ),
     Profession.ENTREPRENEUR: ProfessionRule(
         income_multiple=Decimal("1.1"),
@@ -238,7 +244,7 @@ PROFESSIONS: dict[Profession, ProfessionRule] = {
     Profession.LANDLORD: ProfessionRule(
         income_multiple=Decimal("1.1"),
         tax=TaxBase.PERSONAL,
-        inflation_indexed=False,
+        rent_share=Decimal("0.2"),
         min_start_date=IVG_R_START,
     ),
     Profession.EXPORTER: ProfessionRule(
@@ -261,7 +267,7 @@ PROFESSIONS: dict[Profession, ProfessionRule] = {
     ),
     # O salário fixo; a comissão sobre o volume da sala entra no pagamento do mês seguinte
     Profession.BROKER: ProfessionRule(
-        income_multiple=Decimal("0.7"),
+        income_multiple=Decimal("1.05"),
         tax=TaxBase.PERSONAL,
     ),
     Profession.HEIR: ProfessionRule(
@@ -280,16 +286,16 @@ PROFESSIONS: dict[Profession, ProfessionRule] = {
     # A regra de base do Administrador é a do CLT, o setor onde ele começa; a regra do
     # dia vem do setor que ele trabalha (`LifeBudget.rule`)
     Profession.ADMINISTRATOR: _CLT_RULE,
-    # Rende 1,5x com o partido escolhido no governo (presidência ou base) e 0,5x fora dele
+    # Rende 1,5x com o partido escolhido no governo (presidência ou base) e 0,6x fora dele
     Profession.COMMISSIONED: ProfessionRule(
         income_multiple=Decimal("1.5"),
         tax=TaxBase.PERSONAL,
         requires_expansion=Expansion.GOVERNMENT,
-        outside_multiple=Decimal("0.5"),
+        outside_multiple=Decimal("0.6"),
     ),
     # O salário fixo; a comissão das ofertas e emissões entra pelo caixa, a cada captação
     Profession.OFFERS_BANKER: ProfessionRule(
-        income_multiple=Decimal("0.7"),
+        income_multiple=Decimal("1.05"),
         tax=TaxBase.PERSONAL,
         loss=IncomeLoss.LAYOFF,
         requires_expansion=Expansion.FUNDS,

@@ -273,8 +273,16 @@ class LifeBudget:
         if self.profession is Profession.LANDLORD:
             rent = self.rented_income_on(day)
             if rent is None:
-                rent = cents(self.monthly_salary * rule.income_multiple)
-            return rent, self._benefit_on(day)
+                rent = cents(
+                    self.monthly_salary * rule.income_multiple * rule.rent_share
+                )
+            salary = cents(
+                self.monthly_salary
+                * rule.income_multiple
+                * (1 - rule.rent_share)
+                * factor
+            )
+            return rent + salary, self._benefit_on(day)
         if self.worked_profession is Profession.FREELANCER:
             exposed = (
                 self.price_on(day)
@@ -604,7 +612,9 @@ class LifeBudget:
         source = self.rule.real_raise
         if source is RealRaise.GDP_SHARE:
             return SALARY_GDP_SHARE * max(self.growth_on(anniversary), Decimal(0))
-        return self.levers_on(anniversary).real_raise_of(source)
+        return self.rule.base_real_raise + self.levers_on(anniversary).real_raise_of(
+            source
+        )
 
     def expense_on(self, day: date) -> Decimal:
         """A despesa cheia do mês, que a meta e os imprevistos usam."""

@@ -247,7 +247,7 @@ def test_the_bot_does_not_lock_without_twelve_samples_or_with_a_lock_active():
         ("0.05", "0.03", "0.5"),
         ("-0.05", "0.01", "0.5"),
         # Só o dólar acima do neutro: pende para exportar
-        ("0.05", "0.01", "0.7"),
+        ("0.05", "0.01", "0.85"),
         # Só o PIB acima do neutro: pende para o Brasil
         ("-0.05", "0.03", "0.3"),
         # No neutro, nenhum dos dois está acima
@@ -408,7 +408,7 @@ def test_the_bot_leans_to_the_dollar_when_only_the_dollar_is_above_the_neutral(
 
     turn_of_month(sim)
 
-    assert exporter_state_of(sim, bot).export_share == Decimal("0.7")
+    assert exporter_state_of(sim, bot).export_share == Decimal("0.85")
 
 
 def test_the_bot_locks_fifty_percent_for_twelve_months_with_the_dollar_above_the_average(

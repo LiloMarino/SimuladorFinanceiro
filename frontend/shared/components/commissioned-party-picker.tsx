@@ -39,7 +39,7 @@ export function CommissionedPartyPicker({ options, value, disabled, onChange }: 
         ))}
       </div>
       <span className="text-xs text-muted-foreground">
-        Com o partido na presidência ou na base do governo, a renda é 1,5× o salário; fora dele, 0,5×. A troca de
+        Com o partido na presidência ou na base do governo, a renda é 1,5× o salário; fora dele, 0,6×. A troca de
         governo vale a partir do mês seguinte.
       </span>
     </div>

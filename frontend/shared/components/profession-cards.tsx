@@ -6,11 +6,13 @@ import {
   PROFESSIONS,
   professionIncome,
   visibleProfession,
+  type ProfessionPoint,
   type RoomRules,
 } from "@/shared/lib/professions";
 import { cn } from "@/shared/lib/utils";
 import { displayDecimal, displayMoneyWhole } from "@/shared/lib/utils/display";
 import type { Profession } from "@/types";
+import { InfoHint } from "./info-hint";
 import { Badge } from "./ui/badge";
 import { FieldCaption } from "./ui/field";
 import { ProfessionTags } from "./profession-tags";
@@ -72,7 +74,7 @@ export function ProfessionCards({
             <div
               key={profession}
               className={cn(
-                "flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-input",
+                "relative flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-input",
                 isMine && "bg-subtle ring-2 ring-foreground",
                 disabled && "opacity-55",
               )}
@@ -84,7 +86,7 @@ export function ProfessionCards({
                 tabIndex={profession === tabStop ? 0 : -1}
                 disabled={disabled}
                 onClick={() => onSelect(profession)}
-                className="grid cursor-pointer content-start gap-3 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default"
+                className="grid cursor-pointer content-start gap-3 rounded-lg text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default"
               >
                 {/* Cabeçalho */}
                 <span className="flex items-start gap-2.5">
@@ -131,16 +133,16 @@ export function ProfessionCards({
                     )}
                   </span>
                 </span>
-
-                {/* Ganha e Perde */}
-                <span className="grid grid-cols-2 gap-4">
-                  <PointList title="Ganha" tone="gain" points={gains.map((point) => point.text)} />
-                  <PointList title="Perde" tone="loss" points={losses.map((point) => point.text)} />
-                </span>
               </button>
 
+              {/* Ganha e Perde */}
+              <div className="grid grid-cols-2 gap-4">
+                <PointList title="Ganha" tone="gain" points={gains} />
+                <PointList title="Perde" tone="loss" points={losses} />
+              </div>
+
               {/* Afetado por */}
-              <div className="mt-auto flex flex-wrap items-center gap-2.5 border-t border-muted pt-3">
+              <div className="relative mt-auto flex flex-wrap items-center gap-2.5 border-t border-muted pt-3">
                 <FieldCaption>Afetado por</FieldCaption>
                 {tags.length > 0 ? (
                   <ProfessionTags profession={profession} tags={tags} salary={salary} />
@@ -157,7 +159,7 @@ export function ProfessionCards({
 
               {/* Partido do Comissionado */}
               {isMine && profession === "COMMISSIONED" && partyPicker && (
-                <div className="border-t border-muted pt-3">{partyPicker}</div>
+                <div className="relative border-t border-muted pt-3">{partyPicker}</div>
               )}
             </div>
           );
@@ -167,7 +169,7 @@ export function ProfessionCards({
   );
 }
 
-type PointListProps = { title: string; tone: "gain" | "loss"; points: string[] };
+type PointListProps = { title: string; tone: "gain" | "loss"; points: ProfessionPoint[] };
 
 function PointList({ title, tone, points }: PointListProps) {
   const Mark = tone === "gain" ? Check : X;
@@ -175,10 +177,17 @@ function PointList({ title, tone, points }: PointListProps) {
     <span className="grid content-start gap-1.5">
       <FieldCaption tone={tone === "gain" ? "success" : "destructive"}>{title}</FieldCaption>
       <span className="grid gap-1.5">
-        {points.map((point) => (
-          <span key={point} className="flex items-start gap-1.5 text-[13px]">
+        {points.map(({ text, hint }) => (
+          <span key={text} className="flex items-start gap-1.5 text-[13px]">
             <Mark className={cn("mt-0.5 size-3.5 shrink-0", tone === "gain" ? "text-success" : "text-destructive")} />
-            <span>{point}</span>
+            <span>
+              {text}
+              {hint && (
+                <span className="relative ml-1 inline-flex align-middle">
+                  <InfoHint label={`Como funciona: ${text}`}>{hint}</InfoHint>
+                </span>
+              )}
+            </span>
           </span>
         ))}
       </span>

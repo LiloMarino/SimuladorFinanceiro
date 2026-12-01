@@ -424,11 +424,11 @@ def payroll_of(sim: Simulation, user):
     return sim._engine.credit_book.payroll_loans(user.client_id)
 
 
-def test_the_bot_takes_the_consignado_at_minus_twenty_in_24_months(
+def test_the_bot_takes_the_consignado_at_minus_thirty_in_24_months(
     idle_strategy, monkeypatch
 ):
     sim, bot = servant_bot_match(monkeypatch)
-    with_drawdown(monkeypatch, "0.20")
+    with_drawdown(monkeypatch, "0.30")
     cash = sim.get_cash(bot.client_id)
 
     turn_of_month(sim)
@@ -440,9 +440,23 @@ def test_the_bot_takes_the_consignado_at_minus_twenty_in_24_months(
     assert sim.get_cash(bot.client_id) > cash
 
 
-def test_the_bot_does_not_take_at_minus_nineteen(idle_strategy, monkeypatch):
+def test_the_bot_does_not_take_at_minus_twenty_nine(idle_strategy, monkeypatch):
     sim, bot = servant_bot_match(monkeypatch)
-    with_drawdown(monkeypatch, "0.19")
+    with_drawdown(monkeypatch, "0.29")
+
+    turn_of_month(sim)
+
+    assert payroll_of(sim, bot) == []
+
+
+def test_the_bot_skips_the_month_when_the_bank_refuses_the_consignado(
+    idle_strategy, monkeypatch
+):
+    sim, bot = servant_bot_match(monkeypatch)
+    with_drawdown(monkeypatch, "0.30")
+    monkeypatch.setattr(
+        type(sim._engine.credit_book), "payroll_room", lambda self, client_id, day: 0
+    )
 
     turn_of_month(sim)
 

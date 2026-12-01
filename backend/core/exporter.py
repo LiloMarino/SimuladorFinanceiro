@@ -23,9 +23,9 @@ MIX_CHANGE_QUARTER_MONTHS = 3
 BOT_LOCK_SHARE = Decimal("0.5")
 BOT_LOCK_MONTHS = 12
 BOT_DOLLAR_AVERAGE_MONTHS = 12
-# O mix do bot parte de 50/50 e pende para 70/30 ou 30/70 pelo indicador acima do neutro
+# O mix do bot parte de 50/50 e pende para 85/15 (só o dólar acima do neutro) ou 30/70 (só o PIB)
 BOT_MIX_BALANCED = Decimal("0.5")
-BOT_MIX_DOLLAR_LEAN = Decimal("0.7")
+BOT_MIX_DOLLAR_LEAN = Decimal("0.85")
 BOT_MIX_GDP_LEAN = Decimal("0.3")
 
 

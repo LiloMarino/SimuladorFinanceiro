@@ -125,7 +125,7 @@ def lock_wanted(
 
 def mix_target(dollar_change: Decimal, growth: Decimal) -> Decimal:
     """
-    A fração exportada da política do bot: 50/50, ou 70/30 quando só o dólar de 12
+    A fração exportada da política do bot: 50/50, ou 85/15 quando só o dólar de 12
     meses está acima do neutro, ou 30/70 quando só o PIB de 12 meses está.
     """
     dollar_up = dollar_change > DRIVER_CURVES[IncomeDriver.DOLLAR].neutral

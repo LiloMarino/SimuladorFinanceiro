@@ -16,8 +16,8 @@ const MECHANIC_INCOME_NAMES: Partial<Record<ProfessionPage["profession"], string
   RETIREE: "renda vitalícia",
 };
 
-// O que explica a renda quando a profissão não sobe pelo IPCA
-const UNINDEXED_NOTES: Partial<Record<ProfessionPage["profession"], string>> = {
+// O que explica a renda das profissões que não sobem só pelo IPCA
+const OWN_RAISE_NOTES: Partial<Record<ProfessionPage["profession"], string>> = {
   FREELANCER: "a renda sobe pelo preço que você cobra",
   LANDLORD: "o aluguel se reajusta pelo IGP-M a cada 12 meses de contrato",
 };
@@ -25,7 +25,7 @@ const UNINDEXED_NOTES: Partial<Record<ProfessionPage["profession"], string>> = {
 // O que compõe a renda do mês de quem não vive de salário
 const INCOME_NOTES: Partial<Record<ProfessionPage["profession"], string>> = {
   ADMINISTRATOR: "a renda do setor onde você trabalha, com a experiência nele",
-  LANDLORD: "a soma dos aluguéis dos imóveis alugados",
+  LANDLORD: "os aluguéis dos imóveis alugados mais o salário",
 };
 
 const RAISE_NOTES: Record<ProfessionPage["header"]["real_raise_source"], string> = {
@@ -102,9 +102,12 @@ export function ProfessionHeader({ page, match }: ProfessionHeaderProps) {
               label={<MetricLabel metric={REAL_RAISE} />}
               value={header.real_raise === null ? "—" : `${displaySignedPercent(header.real_raise, 1)} ao ano`}
               note={
-                header.inflation_indexed
-                  ? RAISE_NOTES[header.real_raise_source]
-                  : (UNINDEXED_NOTES[profession] ?? "esta partida não corrige pelo IPCA")
+                profession === "LANDLORD" && header.inflation_indexed
+                  ? `${OWN_RAISE_NOTES.LANDLORD}, e o salário pelo IPCA`
+                  : (OWN_RAISE_NOTES[profession] ??
+                    (header.inflation_indexed
+                      ? RAISE_NOTES[header.real_raise_source]
+                      : "esta partida não corrige pelo IPCA"))
               }
               tone={raiseTone(header.real_raise)}
             />

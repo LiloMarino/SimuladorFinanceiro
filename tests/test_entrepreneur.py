@@ -105,18 +105,18 @@ def spy_capital_moves(sim, monkeypatch) -> dict[str, list[Decimal]]:
 
 
 def test_the_rate_follows_the_two_lines_through_zero():
-    # Com o PIB em 1,4% rende 0,9% ao mês; com o PIB em -1,2% rende -1,4% ao mês
+    # Com o PIB em 1,4% rende 0,9% ao mês; com o PIB em -1,2% rende -1,2% ao mês
     assert capital_rate(Decimal("0.014")) == Decimal("0.009")
-    assert capital_rate(Decimal("-0.012")) == Decimal("-0.014")
+    assert capital_rate(Decimal("-0.012")) == Decimal("-0.012")
     assert capital_rate(Decimal(0)) == 0
     # Cada lado é uma reta: o dobro do PIB dá o dobro da taxa
     assert capital_rate(Decimal("0.028")) == Decimal("0.018")
-    assert capital_rate(Decimal("-0.006")) == Decimal("-0.007")
+    assert capital_rate(Decimal("-0.006")) == Decimal("-0.006")
 
 
 def test_the_income_is_the_rate_on_the_capital_in_cents():
     assert capital_income(Decimal(38000), Decimal("0.014")) == Decimal("342.00")
-    assert capital_income(Decimal("36480"), Decimal("-0.012")) == Decimal("-510.72")
+    assert capital_income(Decimal("36480"), Decimal("-0.012")) == Decimal("-437.76")
     assert capital_income(Decimal(38000), Decimal(0)) == 0
 
 
@@ -143,8 +143,8 @@ def test_a_negative_income_shrinks_the_capital_and_never_below_zero():
         Decimal(36480), Decimal("-0.012"), Decimal(7200), Decimal(0)
     )
 
-    assert income == Decimal("-510.72")
-    assert capital == Decimal("35969.28")
+    assert income == Decimal("-437.76")
+    assert capital == Decimal("36042.24")
     # O capital que o rendimento negativo zera fica em zero, sem passar para baixo dele
     capital, _, _ = after_payment(
         Decimal(0), Decimal("-0.5"), Decimal(7200), Decimal(0)
@@ -158,7 +158,7 @@ def test_the_payment_moves_a_negative_income_out_of_the_cash_flow():
 
     paid, reinvested, positive = pay_month(state, Decimal("-0.012"), Decimal(7200))
 
-    assert paid.capital == Decimal("35969.28")
+    assert paid.capital == Decimal("36042.24")
     assert (reinvested, positive) == (0, 0)
 
 
@@ -484,7 +484,7 @@ def test_the_page_reads_the_block_before_and_after_saving_and_in_the_recession(
     )
     shrinking = page_of(sim, ana)
     assert shrinking.recession and shrinking.negative_quarters == 2
-    assert shrinking.income == Decimal("-532.00")
+    assert shrinking.income == Decimal("-456.00")
     assert shrinking.rate < 0
 
 

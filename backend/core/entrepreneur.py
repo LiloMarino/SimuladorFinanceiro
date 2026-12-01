@@ -10,7 +10,7 @@ from backend.core.clt import cents
 GROWTH_UP_REFERENCE = Decimal("0.014")
 RATE_UP_REFERENCE = Decimal("0.009")
 GROWTH_DOWN_REFERENCE = Decimal("0.012")
-RATE_DOWN_REFERENCE = Decimal("0.014")
+RATE_DOWN_REFERENCE = Decimal("0.012")
 
 # A fração reinvestida do lucro vai de 0 a 1, em passos de 1%
 REINVEST_STEP = Decimal("0.01")

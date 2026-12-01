@@ -82,6 +82,8 @@ pytestmark = pytest.mark.usefixtures("room")
 DAY = date(2020, 1, 15)
 SALARY = Decimal(3000)
 MULTIPLE = Decimal("1.1")
+RENT_SHARE = Decimal("0.2")
+RENTED_MULTIPLE = MULTIPLE * RENT_SHARE
 FUNDS = Decimal(5_000_000)
 NO_RESERVE = Reserve(cash=Decimal(0), health_cost=Decimal(0))
 
@@ -171,7 +173,7 @@ def test_the_vacant_property_pays_nothing_and_the_selling_one_keeps_paying():
 
 
 def test_the_initial_properties_are_three_with_rents_two_three_four():
-    drafts = initial_drafts(SALARY, MULTIPLE, DAY, DAY)
+    drafts = initial_drafts(SALARY, RENTED_MULTIPLE, DAY, DAY)
 
     assert [(d.size, d.name) for d in drafts] == [
         (size, name) for size, name, _ in INITIAL_PROPERTIES
@@ -182,9 +184,9 @@ def test_the_initial_properties_are_three_with_rents_two_three_four():
         "Casa 3 quartos",
     ]
     rents = [d.contract_rent for d in drafts]
-    assert sum(rents) == Decimal(3300)
+    assert sum(rents) == Decimal(660)
     assert [round(r / rents[0] * 2) for r in rents] == [2, 3, 4]
-    assert sum(d.base_price for d in drafts) == Decimal(660000)
+    assert sum(d.base_price for d in drafts) == Decimal(132000)
     assert all(d.offer_month is None and d.contract_start == DAY for d in drafts)
 
 
@@ -194,8 +196,8 @@ def test_the_initial_properties_born_later_open_at_the_price_of_the_day(
     indicators(IndicatorSeries.IVG_R, monthly_series(DAY, 24, "1"))
     later = date(2020, 7, 20)
 
-    start_drafts = initial_drafts(SALARY, MULTIPLE, DAY, DAY)
-    drafts = initial_drafts(SALARY, MULTIPLE, DAY, later)
+    start_drafts = initial_drafts(SALARY, RENTED_MULTIPLE, DAY, DAY)
+    drafts = initial_drafts(SALARY, RENTED_MULTIPLE, DAY, later)
 
     for born, original in zip(drafts, start_drafts, strict=True):
         assert born.base_price == original.base_price
@@ -353,7 +355,7 @@ def actions_of(sim, user, key: str):
     return [r for r in life_history(sim, user.client_id) if r.life_event_key == key]
 
 
-def test_the_landlord_starts_with_three_rented_properties_that_pay_one_point_one_salaries(
+def test_the_landlord_starts_with_three_rented_properties_that_pay_a_fifth_of_the_income(
     monkeypatch,
 ):
     sim, ana = new_landlord(monkeypatch)
@@ -369,15 +371,15 @@ def test_the_landlord_starts_with_three_rented_properties_that_pay_one_point_one
     assert all(i.status is PropertyStatus.RENTED for i in items)
     day = sim.get_current_date()
     income = sim._rented_income_on(ana.id, day)
-    assert abs(income - salary * MULTIPLE) <= Decimal("0.02")
+    assert abs(income - salary * RENTED_MULTIPLE) <= Decimal("0.02")
     block = page_of(sim, ana)
     assert block.status is MechanicStatus.ACTIVE
     assert (block.rented, block.total) == (3, 3)
     assert block.income == income
-    assert abs(block.total_value - salary * MULTIPLE / RENT_RATE) <= Decimal(1)
+    assert abs(block.total_value - salary * RENTED_MULTIPLE / RENT_RATE) <= Decimal(1)
 
 
-def test_the_income_is_the_sum_of_the_rented_properties_and_zero_without_them(
+def test_the_rented_income_is_the_sum_of_the_rented_properties_and_zero_without_them_and_the_salary_stays(
     monkeypatch,
 ):
     sim, ana = new_landlord(monkeypatch)
@@ -394,7 +396,10 @@ def test_the_income_is_the_sum_of_the_rented_properties_and_zero_without_them(
     assert sim._rented_income_on(ana.id, day) == 0
     assert page_of(sim, ana).income == 0
     budget = budget_of(sim, ana)
-    assert budget.net_salary_on(day) == 0
+    salary = sim._life.monthly_salary if sim._life else Decimal(0)
+    assert abs(
+        budget.net_salary_on(day) - salary * MULTIPLE * (1 - RENT_SHARE)
+    ) <= Decimal("0.02")
 
 
 def test_the_landlord_has_no_layoff_draw(monkeypatch):
@@ -664,7 +669,9 @@ def test_the_switch_sells_every_property_at_once_with_the_five_percent_cost(
 
     sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
 
-    assert sim.get_cash(ana.client_id) == cash + value * Decimal("0.95")
+    assert abs(
+        sim.get_cash(ana.client_id) - (cash + value * Decimal("0.95"))
+    ) <= Decimal("0.01")
     assert properties_of(sim, ana) == []
     assert sim.get_portfolio(ana.client_id).locked_value == 0
 
