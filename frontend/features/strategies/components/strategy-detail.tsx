@@ -24,7 +24,7 @@ import {
 } from "@/shared/lib/strategy-params";
 import { ActiveMark } from "@/shared/components/active-mark";
 import { SignalChart, type SavedSignalLine } from "./signal-chart";
-import { StrategyDataBlock } from "@/shared/components/strategy-data-block";
+import { StrategyDataBlock } from "@/features/strategies/components/strategy-data-block";
 import { StrategyParamsForm } from "@/shared/components/strategy-params-form";
 import { DisabledHint } from "@/shared/components/disabled-hint";
 

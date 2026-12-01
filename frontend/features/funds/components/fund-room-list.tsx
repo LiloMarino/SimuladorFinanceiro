@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
-import { usePending } from "@/features/pending/hooks/queries/usePending";
+import { usePending } from "@/shared/hooks/queries/usePending";
 import { displayDayMonth, displayMoney, displayQuantity } from "@/shared/lib/utils/display";
 import type { FundRoomItem } from "@/types";
 import { isHeldBy, managedHint, roomBlocks, roomLostFund, roomTotalNetWorth } from "../lib/fund-room";

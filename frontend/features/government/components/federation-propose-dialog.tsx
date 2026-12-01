@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Ban, CircleCheck, Coins, Flag, Mic, ShieldAlert, Users } from "lucide-react";
 import { PartyMark } from "@/shared/components/party-mark";
-import { PartyMarkPair } from "@/shared/components/party-mark-pair";
+import { PartyMarkPair } from "@/features/government/components/party-mark-pair";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,

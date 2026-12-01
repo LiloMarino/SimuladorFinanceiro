@@ -1,5 +1,5 @@
 import { CircleCheck, TriangleAlert } from "lucide-react";
-import { useNow } from "@/shared/hooks/useNow";
+import { useNow } from "@/features/lobby/hooks/useNow";
 
 /** O que aconteceu com a última mudança das regras, como o hook de sincronização informa. */
 export type RulesSaveStatus = {

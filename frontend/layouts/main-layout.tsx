@@ -1,4 +1,4 @@
-import useActivePage from "@/shared/hooks/useActivePage";
+import useActivePage from "@/layouts/useActivePage";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import Sidebar from "@/layouts/partial/sidebar";
 import Topbar from "@/layouts/partial/topbar";

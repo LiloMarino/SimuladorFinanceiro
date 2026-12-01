@@ -4,7 +4,7 @@ import { useDebounce } from "use-debounce";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import type { CreateSimulationRequest, SimulationSettingsData } from "@/types";
 import type { SimulationFormValues } from "../lib/simulation-form";
-import { useAsyncLock } from "@/shared/hooks/useAsyncLock";
+import { useAsyncLock } from "@/features/lobby/hooks/useAsyncLock";
 import { ASSISTANCES, type AssistanceField } from "@/shared/lib/assistance";
 import { toFormValues, toSettingsBody } from "../lib/simulation-form";
 import { useRestoreSimulationSettings } from "./mutations/useRestoreSimulationSettings";

@@ -1,6 +1,6 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import type { MapPlace } from "@/types";
+import type { MapPlace, Region } from "@/types";
 import {
   MAP_VIEW_BOX,
   REGION_LABELS,
@@ -8,7 +8,6 @@ import {
   REGION_SHORT_NAMES,
   STATE_LABELS,
   STATE_PATHS,
-  type BrazilRegionCode,
   type BrazilStateCode,
 } from "../lib/brazil-geometry";
 import type { MapDivision } from "../lib/map-lenses";
@@ -168,10 +167,10 @@ export function BrazilMap({
               const point =
                 division === "state"
                   ? STATE_LABELS[place.code as BrazilStateCode]
-                  : REGION_LABELS[place.code as BrazilRegionCode];
+                  : REGION_LABELS[place.code as Region];
               if (!point) return null;
               const fill = fills[place.code];
-              const text = division === "state" ? place.code : REGION_SHORT_NAMES[place.code as BrazilRegionCode];
+              const text = division === "state" ? place.code : REGION_SHORT_NAMES[place.code as Region];
               return (
                 <text
                   key={place.code}

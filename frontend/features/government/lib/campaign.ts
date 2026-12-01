@@ -1,3 +1,4 @@
+import { capitalize } from "@/shared/lib/utils";
 import { displayDayMonth, displayMonthShort } from "@/shared/lib/utils/display";
 import type {
   CampaignActionKind,
@@ -259,8 +260,6 @@ export function freshGroup(targets: CampaignTarget[]) {
   const normal = best?.bands.find((band) => band.band === "NORMAL");
   return best?.group && normal ? { group: best.group, effect: bandEffect(normal) } : null;
 }
-
-const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 /**
  * O aviso de uma ação de campanha para quem o recebe: o ataque contra o partido dele e a ação de outro

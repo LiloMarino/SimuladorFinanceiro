@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { FUND_NAME_MAX_LENGTH, FUND_NAME_MIN_LENGTH, TICKER_LETTERS, tickerOf } from "@/shared/lib/fund-ticker";
-import type { BotTicker, FundIdentity, MyPreparation, Preparations, SimulationSettings } from "@/types";
+import type {
+  BotTicker,
+  FundIdentity,
+  FundPreparationKind,
+  MyPreparation,
+  Preparations,
+  SimulationSettings,
+} from "@/types";
 
 /** Uma gestora que um jogador da sala vai fundar no 1º dia. */
 export type PreparedFund = Preparations["funds"][number];
@@ -86,7 +93,7 @@ export function fundTabBadge(enabled: boolean, preparations: Preparations, nickn
 }
 
 /** A escolha que a aba abre mostrando: a que o servidor guarda para o jogador. */
-export const fundChoice = (preparations: Preparations, nickname: string): "FOUND" | "NONE" =>
+export const fundChoice = (preparations: Preparations, nickname: string): FundPreparationKind =>
   preparations.funds.some((fund) => fund.nickname === nickname) ? "FOUND" : "NONE";
 
 type GroupRules = Pick<SimulationSettings["simulation"], "game_type" | "player_grouping">;

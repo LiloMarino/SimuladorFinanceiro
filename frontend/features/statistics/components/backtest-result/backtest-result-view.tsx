@@ -3,7 +3,7 @@ import { ErrorState } from "@/shared/components/error-state";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { useBacktestResult } from "@/shared/hooks/queries/useBacktestResult";
+import { useBacktestResult } from "@/features/statistics/hooks/queries/useBacktestResult";
 import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
 import { StatisticsReport } from "../statistics-report";
 import { BacktestHeader } from "./backtest-header";

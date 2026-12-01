@@ -1,0 +1,117 @@
+import { Skeleton } from "@/shared/components/ui/skeleton";
+import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
+import type { OrderPreview, OrderType } from "@/types";
+
+type OrderSummaryProps = {
+  preview: OrderPreview;
+  selling: boolean;
+  kind: OrderType;
+  byAmount: boolean;
+  /** A compra por valor passa do caixa: o que dependeria da quantidade vira "—" */
+  overCash: boolean;
+  quantityNumber: number;
+  ticker: string;
+  cashLabel: string;
+  /** Conta de gestora (não o Fundo Soberano) ativa: mostra a fatia da gestora no ativo */
+  showFundShare: boolean;
+};
+
+/** Resumo da ordem: a venda mostra só o total e o lucro; a compra, o preço, o total e o caixa. */
+export function OrderSummary({
+  preview,
+  selling,
+  kind,
+  byAmount,
+  overCash,
+  quantityNumber,
+  ticker,
+  cashLabel,
+  showFundShare,
+}: OrderSummaryProps) {
+  const shareAfter = `${displayPercent(preview.networth_share_after, 1)} do patrimônio`;
+  // Na compra por valor a quantidade é estimada: o resumo marca com ≈ enquanto houver o que estimar
+  const approx = Number(preview.quantity) > 0 ? "≈ " : "";
+
+  return (
+    <dl className="grid gap-1.5 border-t border-muted pt-3 text-[13px]">
+      {selling ? (
+        <>
+          <Row label="Total se executar" value={displayMoney(preview.total)} strong />
+          {preview.profit !== null && (
+            <Row
+              label={`Lucro estimado · sobre preço médio ${displayMoney(averagePrice(preview, quantityNumber))}`}
+              value={`${Number(preview.profit) >= 0 ? "+" : "-"}${displayMoney(Math.abs(Number(preview.profit)))}`}
+              tone={Number(preview.profit) >= 0 ? "positive" : "negative"}
+            />
+          )}
+          {showFundShare && <Row label={`${ticker} na gestora depois`} value={shareAfter} />}
+        </>
+      ) : (
+        <>
+          <Row
+            label={kind === "limit" ? "Preço limite" : "Preço estimado · melhor venda no book"}
+            value={preview.price ? displayMoney(preview.price) : "—"}
+          />
+          {byAmount && (
+            <Row label="Quantidade estimada" value={overCash ? "—" : `${approx}${displayQuantity(preview.quantity)}`} />
+          )}
+          <Row
+            label="Total estimado"
+            value={overCash ? "—" : `${byAmount ? approx : ""}${displayMoney(preview.total)}`}
+            strong
+          />
+          <Row label={`${cashLabel} agora`} value={displayMoney(preview.cash_before)} />
+          <Row
+            label={`${cashLabel} depois`}
+            value={overCash ? "—" : `${byAmount ? approx : ""}${displayMoney(preview.cash_after)}`}
+          />
+          {showFundShare && (
+            <Row
+              label={`${ticker} na gestora depois`}
+              value={overCash ? "—" : `${byAmount ? approx : ""}${shareAfter}`}
+            />
+          )}
+        </>
+      )}
+    </dl>
+  );
+}
+
+/** Linhas do resumo enquanto a prévia carrega. */
+export function SummarySkeleton({ rows }: { rows: number }) {
+  return (
+    <div className="grid gap-2.5 border-t border-muted pt-3">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex justify-between">
+          <Skeleton className="h-3.5 w-[150px]" />
+          <Skeleton className="h-3.5 w-20" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Preço médio da posição: o preço da ordem menos o lucro por ação. */
+function averagePrice(preview: OrderPreview, quantity: number) {
+  return Number(preview.price) - Number(preview.profit) / quantity;
+}
+
+function Row({
+  label,
+  value,
+  strong = false,
+  tone,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  tone?: "positive" | "negative" | undefined;
+}) {
+  const color = tone === "positive" ? "text-success" : tone === "negative" ? "text-destructive" : "";
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={`font-mono ${strong ? "font-semibold" : ""} ${color}`}>{value}</dd>
+    </div>
+  );
+}

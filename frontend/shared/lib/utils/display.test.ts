@@ -99,6 +99,13 @@ describe("percentuais", () => {
     expect(displayPercentagePoints(0)).toBe("0,00 p.p.");
   });
 
+  it("pontos percentuais com o menos tipográfico", () => {
+    const typographic = { typographicMinus: true };
+    expect(displayPercentagePoints(-0.041, 2, typographic)).toBe("−4,10 p.p.");
+    expect(displayPercentagePoints(0.04, 0, typographic)).toBe("+4 p.p.");
+    expect(displayPercentagePoints(0, 0, typographic)).toBe("0 p.p.");
+  });
+
   it("taxa da renda fixa", () => {
     expect(displayRateLabel("CDI", "1.1")).toBe("110,00% do CDI");
     expect(displayRateLabel("IPCA", "0.055")).toBe("IPCA + 5,50%");

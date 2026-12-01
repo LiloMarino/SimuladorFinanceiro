@@ -3,12 +3,12 @@ import { KeyValueRow } from "@/shared/components/key-value-row";
 import { Button } from "@/shared/components/ui/button";
 import { fundStage } from "@/shared/lib/fund-view";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
-import type { FundDetails } from "@/types";
+import type { FundDetails, OrderAction } from "@/types";
 import { quotaOrderOutlook } from "../lib/fund-quota-order";
 
 type FundQuotaBlockProps = {
   fund: FundDetails;
-  action: "buy" | "sell";
+  action: OrderAction;
   /** Preço por cota da ordem, da prévia */
   price: number;
   quantity: number;

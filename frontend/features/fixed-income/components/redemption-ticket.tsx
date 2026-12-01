@@ -25,7 +25,7 @@ import {
   parseLocalDate,
 } from "@/shared/lib/utils/display";
 import type { FixedIncomeOffer, FixedIncomePosition, FixedIncomeRedemptionQuote } from "@/types";
-import { useRedeemFixedIncome } from "@/shared/hooks/mutations/useRedeemFixedIncome";
+import { useRedeemFixedIncome } from "@/features/fixed-income/hooks/mutations/useRedeemFixedIncome";
 import { useFixedIncomeRedemption } from "../hooks/queries/useFixedIncomeRedemption";
 import { isDollarAccount } from "../lib/daily-liquidity";
 

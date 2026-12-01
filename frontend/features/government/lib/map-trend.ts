@@ -1,3 +1,4 @@
+import { displayPercent } from "@/shared/lib/utils/display";
 import type { TimelinePoint } from "@/types";
 import { pointLabel } from "./map-timeline";
 
@@ -61,7 +62,7 @@ export function runoffStart(rows: TrendRow[]) {
 }
 
 function percent(value: number) {
-  return `${Math.round(value)}%`;
+  return displayPercent(Math.round(value) / 100, 0);
 }
 
 /** A frase que resume o gráfico para o partido: o ponto de partida, a última mensal e o 2º turno. */

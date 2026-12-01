@@ -1,3 +1,4 @@
+import type { OrderAction } from "@/types";
 import { premium, quotasToControl, sellableKeepingControl } from "@/shared/lib/fund-quota";
 
 /** Quanto do que o comprador paga é ágio: quantidade × (preço − patrimônio por cota). */
@@ -19,7 +20,7 @@ export function holdingAfterSell(mine: number, total: number, quantity: number) 
 }
 
 type QuotaOrderInput = {
-  action: "buy" | "sell";
+  action: OrderAction;
   mine: number;
   total: number;
   /** Patrimônio por cota; nulo antes do primeiro dia da gestora */

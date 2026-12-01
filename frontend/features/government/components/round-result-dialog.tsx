@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { displayDayMonth, displayShortDate, displayMoney, displayPercent } from "@/shared/lib/utils/display";
-import { useGovernment } from "@/shared/hooks/queries/useGovernment";
+import { useGovernment } from "@/features/government/hooks/queries/useGovernment";
 import type { ElectionPanel, ElectionRound } from "@/types";
 import { ElectedHouse } from "./elected-house";
 import { PartyMark, PersonMark } from "@/shared/components/party-mark";

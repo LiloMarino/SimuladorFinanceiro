@@ -3,7 +3,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
 import { displayMoney } from "@/shared/lib/utils/display";
-import type { Order } from "@/types";
+import type { Order, OrderAction } from "@/types";
 import { type BookViewer, isSyntheticOwner, ownsOrder } from "../lib/order-owner";
 import { OrderOwnerBadge } from "./order-owner-badge";
 import { BOOK_ROWS, type OrderBook, barShare, displayBookQuantity, largestQuantity } from "../lib/order-book";
@@ -230,12 +230,14 @@ export function OrderBookColumns({ book, viewer, pickable, expanded, onToggle, o
   );
 }
 
+const BOOK_SIDES = ["buy", "sell"] as const satisfies readonly OrderAction[];
+
 const SKELETON_NAME_WIDTHS = ["60%", "77%", "94%", "71%", "88%", "65%", "82%", "70%"];
 
 export function OrderBookColumnsSkeleton() {
   return (
     <div className="grid grid-cols-2">
-      {(["buy", "sell"] as const).map((side) => (
+      {BOOK_SIDES.map((side) => (
         <div key={side} className="min-w-0">
           <Skeleton className="h-7" />
           {SKELETON_NAME_WIDTHS.map((width) => (

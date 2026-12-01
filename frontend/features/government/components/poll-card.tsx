@@ -17,7 +17,7 @@ import {
 } from "../lib/voters";
 import { GroupPollRows } from "./group-poll-rows";
 import { PartyMark } from "@/shared/components/party-mark";
-import { PartyMarkPair } from "@/shared/components/party-mark-pair";
+import { PartyMarkPair } from "@/features/government/components/party-mark-pair";
 import { PollChart } from "./poll-chart";
 import { PollLegend } from "./poll-legend";
 import { PromiseBadges } from "./promise-badges";

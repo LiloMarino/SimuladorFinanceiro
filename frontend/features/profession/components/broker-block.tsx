@@ -3,6 +3,7 @@ import { MetricHint } from "@/shared/components/metric-hint";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
+import { capitalize } from "@/shared/lib/utils";
 import {
   displayMoney,
   displayMoneyLarge,
@@ -22,8 +23,6 @@ type Recommendation = HouseReport["items"][number];
 type BrokerBlockProps = { mechanic: BrokerMechanic };
 
 const SCOREBOARD_NOTE = "só conta recomendação com o prazo vencido · o acaso daria 50%";
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "Sua mecânica: relatório da casa" do Corretor: as recomendações do mês, o placar da casa e a comissão sobre o volume da sala. */
 export function BrokerBlock({ mechanic }: BrokerBlockProps) {

@@ -4,7 +4,7 @@ import { MetricHint } from "@/shared/components/metric-hint";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
-import { cn } from "@/shared/lib/utils";
+import { capitalize, cn } from "@/shared/lib/utils";
 import { displayMoney, displayMonthYear, displayPercent } from "@/shared/lib/utils/display";
 import type { ProfessionMechanic } from "@/types";
 import { displayMultiple, displayStepDuration, STEP_TEXTS, type GraduateStep } from "../lib/graduate-steps";
@@ -130,10 +130,6 @@ export function GraduateBlock({ mechanic }: GraduateBlockProps) {
       <LeaveHomeDialog open={leaving} onOpenChange={setLeaving} mechanic={mechanic} />
     </MechanicBlock>
   );
-}
-
-function capitalize(text: string) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** O cartão da casa dos pais: o desconto na despesa enquanto mora com eles e o estado sem desconto depois. */

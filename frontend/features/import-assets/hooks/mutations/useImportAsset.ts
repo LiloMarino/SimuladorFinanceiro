@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/lib/api/apiFetch";
-import { toFormData } from "@/shared/lib/api/toFormData";
+import { toFormData } from "@/features/import-assets/lib/toFormData";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { ImportResult } from "@/types";
 import { toastReplacedGenerated } from "../../lib/replaced-toast";

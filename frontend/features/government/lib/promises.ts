@@ -21,12 +21,7 @@ export type PromiseOption = PromisesPanel["options"][number];
 export type PromiseRow = PromisesPreview["items"][number]["rows"][number];
 
 /** O rascunho de uma promessa na lista da chapa: o que o servidor recebe. */
-export type PromiseDraft = {
-  kind: MeasureKind;
-  target: string | null;
-  sector: string | null;
-  segment: string | null;
-};
+export type PromiseDraft = Pick<CampaignPromise, "kind" | "target" | "sector" | "segment">;
 
 export const PROMISE_STATE: Record<
   PromiseState,

@@ -1,11 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { MetricHint } from "@/shared/components/metric-hint";
+import { capitalize } from "@/shared/lib/utils";
 import { displayList, displayNumber } from "@/shared/lib/utils/display";
 import type { CorrelationMatrix } from "@/types";
 import { COMMON_DAYS, REFERENCE, correlationReading, gapReason, pairExplanation, valueColor } from "../lib/correlation";
 import type { PairPosition } from "./correlation-matrix";
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 const nameOf = (label: string) => (label === REFERENCE ? "Ibovespa" : label);
 

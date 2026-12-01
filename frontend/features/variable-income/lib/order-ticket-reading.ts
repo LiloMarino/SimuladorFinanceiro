@@ -1,0 +1,177 @@
+import { quantityOfShare } from "@/shared/lib/quantity-shortcuts";
+import { displayMoney, displayQuantity, toCentsString } from "@/shared/lib/utils/display";
+import { formatMoney } from "@/shared/lib/utils/format";
+import type { OrderPreview } from "@/types";
+import type { OrderTicketDraft } from "./order-ticket-state";
+
+/** O texto com que o servidor recusa a compra de cota por conta de gestora. */
+export const MANAGED_FUND_QUOTA_REFUSAL = "A gestora não compra cota de gestora.";
+
+type ReadingContext = {
+  ticket: OrderTicketDraft;
+  ticker: string;
+  preview: OrderPreview | undefined;
+  previewFailed: boolean;
+  /** O automático está ligado: a boleta fica só para leitura */
+  locked: boolean;
+  /** O Fundo Soberano é a conta ativa */
+  sovereign: boolean;
+  /** A cota entra e sai da carteira pessoal: com qualquer conta de fundo ativa a ordem fica bloqueada */
+  quotaOnFundAccount: boolean;
+  managedFundBuysQuota: boolean;
+};
+
+/**
+ * O que a prévia diz da ordem digitada: os números que a tela mostra, se o tamanho cabe,
+ * os textos de apoio e o motivo de o botão estar apagado (nulo quando a ordem pode sair).
+ */
+export function readOrderTicket({
+  ticket,
+  ticker,
+  preview,
+  previewFailed,
+  locked,
+  sovereign,
+  quotaOnFundAccount,
+  managedFundBuysQuota,
+}: ReadingContext) {
+  const { action, kind, maxChosen, byAmount, buyingAtMarket, fractional, limitPrice, requestMatches } = ticket;
+  const selling = action === "sell";
+  // A fatia e o teto do fundo só existem na compra pela conta dele
+  const sovereignStake = !selling && requestMatches ? (preview?.sovereign ?? null) : null;
+  const sovereignRefusal = sovereignStake?.refusal ?? null;
+  const maxQuantity = preview?.max_quantity ?? "0";
+  const cash = Number(preview?.cash_before ?? 0);
+  // No Máx o valor é o caixa inteiro e a quantidade, a estimada pela prévia
+  const amountNumber = maxChosen ? cash : Number(ticket.amount);
+  // No Máx a quantidade do campo é a estimada pela prévia; o servidor conta a final no envio
+  const estimatedQuantity = maxChosen && requestMatches && preview ? preview.quantity : null;
+  const quantityNumber = estimatedQuantity !== null ? Number(estimatedQuantity) : Number(ticket.quantity);
+  const quantityShown =
+    estimatedQuantity !== null
+      ? quantityOfShare(estimatedQuantity, 1, fractional)
+      : maxChosen
+        ? ""
+        : ticket.quantityText;
+  const amountShown = maxChosen ? (preview ? formatMoney(toCentsString(preview.cash_before)) : "") : ticket.amountText;
+  const overMax = !byAmount && !maxChosen && quantityNumber > Number(maxQuantity);
+  const overCash = byAmount && preview !== undefined && amountNumber > cash;
+  // Por valor, o preço estimado não paga nem uma unidade
+  const belowUnit =
+    byAmount &&
+    requestMatches &&
+    preview?.price != null &&
+    amountNumber > 0 &&
+    !overCash &&
+    Number(preview.quantity) === 0;
+  const emptyMax = maxChosen && requestMatches && preview !== undefined && Number(preview.quantity) === 0;
+  const invalidSize = overMax || overCash || belowUnit || emptyMax;
+  const noPosition = selling && requestMatches && preview !== undefined && Number(preview.held) === 0;
+  const hasSize = maxChosen || (byAmount ? amountNumber > 0 : quantityNumber > 0);
+  const canSubmit =
+    !locked &&
+    !quotaOnFundAccount &&
+    requestMatches &&
+    !previewFailed &&
+    hasSize &&
+    !invalidSize &&
+    sovereignRefusal === null &&
+    !!preview?.price &&
+    (kind === "market" || !!limitPrice);
+
+  const maxHint = `${selling ? "Máx: tudo o que está livre" : byAmount ? "Tudo: o caixa inteiro" : "Máx: tudo o que o caixa paga"}. A quantidade final é contada no envio.`;
+  const quantityHint = maxChosen
+    ? maxHint
+    : selling
+      ? preview && Number(preview.reserved) > 0
+        ? `Máx = ${displayQuantity(maxQuantity)}: ${displayQuantity(preview.reserved)} das suas ${displayQuantity(preview.held)} já estão em ordens abertas.`
+        : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.`
+      : buyingAtMarket
+        ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
+        : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
+  const amountHint = maxChosen
+    ? maxHint
+    : amountNumber === 0 || previewFailed
+      ? null
+      : requestMatches && preview
+        ? `≈ ${displayQuantity(preview.quantity)} ${ticker} (estimado) ao melhor preço de venda, ${displayMoney(preview.price ?? 0)}.`
+        : `≈ … ${ticker} (estimado)`;
+  const quantityError = selling
+    ? `Você tem ${displayQuantity(maxQuantity)} disponíveis${preview && Number(preview.reserved) > 0 ? ` (${displayQuantity(preview.reserved)} já estão em ordens abertas)` : ""}.`
+    : `O caixa paga até ${displayQuantity(maxQuantity)}.`;
+  const minimumUnit = fractional ? "0,00000001" : "1";
+  const amountError = overCash
+    ? `O caixa tem ${displayMoney(cash)}.`
+    : `${displayMoney(amountNumber)} não paga ${minimumUnit} ${ticker} (${displayMoney(preview?.price ?? 0)}).`;
+
+  // O motivo do botão apagado: o primeiro que impede a ordem
+  const blockedReason = managedFundBuysQuota
+    ? MANAGED_FUND_QUOTA_REFUSAL
+    : quotaOnFundAccount
+      ? "Volte para a carteira pessoal para negociar a cota."
+      : previewFailed
+        ? "Atualize a prévia antes de enviar."
+        : !requestMatches || !preview
+          ? "Conferindo a ordem…"
+          : !hasSize
+            ? byAmount
+              ? "Digite o valor da ordem."
+              : "Digite a quantidade."
+            : kind === "limit" && !limitPrice
+              ? "Digite o preço limite."
+              : invalidSize
+                ? byAmount
+                  ? amountError
+                  : quantityError
+                : sovereignRefusal !== null
+                  ? sovereignRefusal
+                  : !preview.price
+                    ? "Não há preço de mercado agora."
+                    : null;
+
+  // O texto do botão da conta pessoal; as contas de fundo dizem a conta
+  const submitLabel = `${selling ? "Vender" : "Comprar"} ${
+    byAmount
+      ? amountNumber > 0
+        ? `${amountShown} em ${ticker}`
+        : ticker
+      : `${maxChosen ? "≈ " : ""}${quantityShown} ${ticker}`
+  }${
+    !byAmount && preview?.price && quantityNumber > 0
+      ? kind === "limit"
+        ? ` a ${displayMoney(preview.price)}`
+        : ` · ${displayMoney(preview.total)}`
+      : ""
+  }`;
+
+  // Destino do que o Fundo Soberano negocia
+  const sovereignNote = !sovereign
+    ? null
+    : selling
+      ? "O dinheiro da venda volta ao Tesouro e abate a dívida. Sai no Diário do Pregão de amanhã."
+      : `Sai no Diário do Pregão de amanhã: Fundo Soberano compra ${
+          preview && !overCash ? displayMoney(preview.total) : "—"
+        } em ${sovereignStake?.is_fund ? "cotas" : "ações"} da ${sovereignStake?.issuer ?? ticker}.`;
+
+  return {
+    selling,
+    submitLabel,
+    sovereignNote,
+    sovereignStake,
+    maxQuantity,
+    cash,
+    amountNumber,
+    quantityNumber,
+    quantityShown,
+    amountShown,
+    overCash,
+    invalidSize,
+    noPosition,
+    canSubmit,
+    quantityHint,
+    amountHint,
+    quantityError,
+    amountError,
+    blockedReason,
+  };
+}

@@ -5,6 +5,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** A primeira letra em maiúscula ("sem rendimento" → "Sem rendimento"). */
+export function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function isSameSet(a: Set<unknown>, b: Set<unknown>): boolean {
   if (a.size !== b.size) return false;
   for (const value of a) {

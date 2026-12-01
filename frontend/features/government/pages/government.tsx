@@ -4,7 +4,7 @@ import { CardState } from "@/shared/components/card-state";
 import { Badge } from "@/shared/components/ui/badge";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
-import { useGovernment } from "@/shared/hooks/queries/useGovernment";
+import { useGovernment } from "@/features/government/hooks/queries/useGovernment";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import type { GovernmentPanel, MeasureKind } from "@/types";
 import { ActionsTab } from "../components/actions-tab";

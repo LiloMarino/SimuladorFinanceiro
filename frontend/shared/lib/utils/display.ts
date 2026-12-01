@@ -88,14 +88,18 @@ export function displayPercent(value: Numeric, digits = 2, { trim = false }: { t
   }).format(value as Intl.StringNumericLiteral | number);
 }
 
-/** Diferença em pontos percentuais com sinal (0.041 → "+4,10 p.p."). */
-export function displayPercentagePoints(fraction: Numeric, digits = 2) {
+/** Diferença em pontos percentuais com sinal (0.041 → "+4,10 p.p."); com `typographicMinus`, o negativo leva o "−" (−0.041 → "−4,10 p.p."). */
+export function displayPercentagePoints(
+  fraction: Numeric,
+  digits = 2,
+  { typographicMinus = false }: { typographicMinus?: boolean } = {},
+) {
   const points = new Intl.NumberFormat("pt-BR", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
     signDisplay: "exceptZero",
   }).format(Number(fraction) * 100);
-  return `${points} p.p.`;
+  return `${typographicMinus ? points.replace("-", "−") : points} p.p.`;
 }
 
 /** Percentual com sinal explícito (0.0141 → "+1,41%"), para variações. */

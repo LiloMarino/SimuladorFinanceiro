@@ -10,7 +10,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
-import { useBacktestResult } from "@/shared/hooks/queries/useBacktestResult";
+import { useBacktestResult } from "@/features/statistics/hooks/queries/useBacktestResult";
 import { useBotStrategies } from "@/shared/hooks/queries/useBotStrategies";
 import { useStatisticsReport } from "@/shared/hooks/queries/useStatisticsReport";
 import { referenceSeries } from "@/shared/lib/backtest-chart-series";

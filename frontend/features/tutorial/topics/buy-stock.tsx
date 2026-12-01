@@ -4,6 +4,7 @@ import { MarketTable } from "@/features/variable-income/components/market-table"
 import { OrderTicket } from "@/features/variable-income/components/order-ticket";
 import { PositionCard } from "@/features/variable-income/components/position-card";
 import { StockHeader } from "@/features/variable-income/components/stock-header";
+import type { OrderAction } from "@/types";
 import type { IllustrationProps } from "../lib/topics";
 import { STAGE_POSITION, STAGE_QUOTES, STAGE_STOCK } from "../stage/stage-data";
 import { Cursor, Highlight, StageToast, StepMarker, TypeInto } from "../stage/stage-kit";
@@ -31,7 +32,7 @@ const BOUGHT = 7;
 const PORTFOLIO = 8;
 
 const NO_HOLDINGS = new Map<string, string>();
-const NO_HOUSE_PICKS = new Map<string, "buy" | "sell">();
+const NO_HOUSE_PICKS = new Map<string, OrderAction>();
 const SIZE = byId("order-size");
 
 interface Target {

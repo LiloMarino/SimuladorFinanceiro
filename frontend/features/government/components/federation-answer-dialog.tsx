@@ -1,5 +1,5 @@
 import { CircleCheck, Flag, Lock, Mic, Users } from "lucide-react";
-import { PartyMarkPair } from "@/shared/components/party-mark-pair";
+import { PartyMarkPair } from "@/features/government/components/party-mark-pair";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import {

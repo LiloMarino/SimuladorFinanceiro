@@ -32,7 +32,7 @@ import { hasGoal, hasProfessions } from "@/shared/lib/game-types";
 import { TutorialMenuItem } from "@/features/tutorial/components/menu-item";
 import { PendingMenuItem } from "@/features/pending/components/pending-menu-item";
 import { PendingDot } from "@/features/pending/components/pending-dot";
-import { usePending } from "@/features/pending/hooks/queries/usePending";
+import { usePending } from "@/shared/hooks/queries/usePending";
 import { menuDotSeverity } from "@/features/pending/lib/pending";
 
 interface SidebarProps {

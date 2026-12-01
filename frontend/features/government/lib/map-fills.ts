@@ -1,4 +1,5 @@
 import { partyColor, partyForeground } from "@/shared/lib/party-colors";
+import { displayPercentagePoints } from "@/shared/lib/utils/display";
 import type { ElectionMap, MapParty, VoterGroup } from "@/types";
 import type { MapFill } from "../components/brazil-map";
 import {
@@ -184,8 +185,7 @@ export function lensView(
 }
 
 function signedPercent(value: number) {
-  const rounded = Math.round(value);
-  return `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${Math.abs(rounded)} p.p.`;
+  return displayPercentagePoints(Math.round(value) / 100, 0, { typographicMinus: true });
 }
 
 function leaderView(map: ElectionMap, division: MapDivision, head: { title: string; explanation: string }): LensView {

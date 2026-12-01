@@ -1,5 +1,5 @@
 import { isSovereignAccount } from "@/shared/lib/active-account";
-import type { FundAccount } from "@/types";
+import type { FundAccount, OrderAction } from "@/types";
 
 type TicketAccount = Pick<FundAccount, "fund_id" | "name" | "role">;
 
@@ -10,7 +10,7 @@ export function ticketAccountHeading(account: TicketAccount) {
 }
 
 /** O texto do botão da boleta de uma conta que opera; comprar e vender dizem a conta, e o lado da ordem se lê no seletor. */
-export function ticketAccountSubmitLabel(account: TicketAccount, action: "buy" | "sell", ticker: string) {
+export function ticketAccountSubmitLabel(account: TicketAccount, action: OrderAction, ticker: string) {
   const verb = action === "sell" ? "Vender" : "Comprar";
   return isSovereignAccount(account) ? `${verb} pelo ${account.name}` : `${verb} ${ticker} pela gestora`;
 }

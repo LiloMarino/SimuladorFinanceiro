@@ -2,6 +2,8 @@ import type { components, operations } from "@/types/openapi";
 
 // Stock
 export type MarketQuote = components["schemas"]["MarketQuoteDTO"];
+export type OrderAction = components["schemas"]["OrderAction"];
+export type OrderType = components["schemas"]["OrderType"];
 export type OrderPreview = components["schemas"]["OrderPreviewDTO"];
 export type OrderPreviewRequest = components["schemas"]["OrderPreviewRequest-Input"];
 export type SubmitOrderRequest = components["schemas"]["SubmitOrderRequest"];
@@ -13,6 +15,7 @@ export type StockDetails = Omit<components["schemas"]["StockDetailsDTO"], "id">;
 // Gestoras
 export type FundAccount = components["schemas"]["FundAccountDTO"];
 export type FundIdentity = components["schemas"]["FundIdentityDTO"];
+export type FundPreparationKind = components["schemas"]["FundPreparationKind"];
 export type FundPreparationRequest = components["schemas"]["FundPreparationRequest"];
 export type FundSummary = components["schemas"]["FundSummaryDTO"];
 export type FundRoomItem = components["schemas"]["FundRoomItemDTO"];
@@ -250,6 +253,7 @@ export type TeamNaming = components["schemas"]["TeamNaming"];
 // Viver de renda: salário igual para todos ou uma profissão por jogador
 export type SalaryMode = components["schemas"]["SalaryMode"];
 export type Profession = components["schemas"]["Profession"];
+export type JoinMatchRequest = components["schemas"]["JoinMatchRequest"];
 // O caixa com que o Herdeiro entra na sala
 export type HeirCapital = components["schemas"]["HeirCapitalDTO"];
 export type IncomeLoss = components["schemas"]["IncomeLoss"];
@@ -258,6 +262,7 @@ export type IncomeLoss = components["schemas"]["IncomeLoss"];
 export type ElectionPanel = components["schemas"]["ElectionPanelDTO"];
 export type ElectionPhase = components["schemas"]["ElectionPhase"];
 export type ElectionParty = ElectionPanel["parties"][number];
+export type Region = components["schemas"]["Region"];
 export type PoliticalCapital = components["schemas"]["PoliticalCapitalDTO"];
 export type ElectionRound = components["schemas"]["RoundResultDTO"];
 export type PartyCandidate = components["schemas"]["PartyCandidateDTO"];
@@ -426,6 +431,7 @@ export type BacktestSetup = components["schemas"]["BacktestSetupDTO"];
 export type BacktestCoverage = components["schemas"]["BacktestCoverageDTO"];
 export type BacktestStatus = components["schemas"]["BacktestStatusDTO"];
 export type BacktestProgress = NonNullable<BacktestStatus["progress"]>;
+export type BacktestProgressEvent = components["schemas"]["BacktestProgressEventDTO"];
 export type BacktestPoint = components["schemas"]["BacktestPointDTO"];
 export type BacktestFailure = components["schemas"]["BacktestFailureDTO"];
 export type BacktestResult = components["schemas"]["BacktestResultDTO"];

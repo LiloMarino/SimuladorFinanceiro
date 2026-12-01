@@ -7,7 +7,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { DEBT_GDP, displayPremiumPoints } from "@/shared/lib/budget-metrics";
-import { cn } from "@/shared/lib/utils";
+import { capitalize, cn } from "@/shared/lib/utils";
 import { displayMonthName, displayMoneyLarge, displayPercent, displayDayMonth } from "@/shared/lib/utils/display";
 import type { Budget } from "@/types";
 import {
@@ -27,7 +27,6 @@ import { INTEREST, PRIMARY_RESULT, RESULT, REVENUE } from "../lib/government-met
 type BudgetCardProps = { budget: Budget };
 
 /** "março" → "Março", para o título dos botões. */
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 type SegmentProps = { width: number; className: string; label: string; value: string; children?: ReactNode };
 

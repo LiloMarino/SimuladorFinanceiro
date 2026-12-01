@@ -230,9 +230,9 @@ function JoinMatchContent({ match, players }: JoinMatchContentProps) {
                   selected &&
                   join({
                     color: selected,
-                    team: team ?? undefined,
-                    profession: profession ?? undefined,
-                    party: commissioned ? (party ?? undefined) : undefined,
+                    team,
+                    profession,
+                    party: commissioned ? party : null,
                   })
                 }
               >

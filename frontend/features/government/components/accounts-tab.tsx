@@ -1,7 +1,7 @@
 import { CardState } from "@/shared/components/card-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import type { GovernmentPanel, MeasureKind } from "@/types";
-import { useBudget } from "@/shared/hooks/queries/useBudget";
+import { useBudget } from "@/features/government/hooks/queries/useBudget";
 import { BaseCard } from "./base-card";
 import { BudgetCard } from "./budget-card";
 import { useToday } from "../hooks/useToday";

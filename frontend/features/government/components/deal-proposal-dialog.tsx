@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
-import { useGovernment } from "@/shared/hooks/queries/useGovernment";
+import { useGovernment } from "@/features/government/hooks/queries/useGovernment";
 import { displayDayMonth } from "@/shared/lib/utils/display";
 import { useAnswerDeal } from "../hooks/mutations/useAnswerDeal";
 import { useBase } from "../hooks/queries/useBase";

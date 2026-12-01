@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { editValues, type BotFormValues } from "@/shared/lib/bot-form";
+import { editValues } from "@/shared/lib/bot-form";
 import { nameTaken } from "@/shared/lib/bot-names";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG } from "@/shared/lib/name-limit";
 import { MAX_PLAYERS } from "@/shared/lib/player-colors";
@@ -8,27 +8,14 @@ import { dateFieldError, isIsoDate, toIso } from "@/shared/lib/utils/date-field"
 import { displayIsoDate, parseLocalDate } from "@/shared/lib/utils/display";
 import { moneyToBody, moneyToField } from "@/shared/lib/utils/money-field";
 import { draftErrors, fromDraft, type ParamDraft } from "@/shared/lib/strategy-params";
-import type {
-  BacktestConfigRequest,
-  BacktestCoverage,
-  BacktestPriceImpact,
-  BacktestSetup,
-  StrategyInfo,
-} from "@/types";
+import type { BacktestConfigRequest, BacktestCoverage, BacktestSetup, StrategyInfo } from "@/types";
 import { MIN_TRADING_DAYS, weekdaysBetween } from "./period";
 
 /** O teto é o das vagas da sala. */
 export const MAX_PARTICIPANTS = MAX_PLAYERS;
 
-export type BacktestFormValues = {
-  name: string;
-  startDate: string;
-  endDate: string;
-  startingCash: string;
-  monthlyContribution: string;
-  priceImpact: BacktestPriceImpact;
-  participants: BotFormValues[];
-};
+/** Os valores do formulário, como o `backtestSchema` os descreve. */
+export type BacktestFormValues = z.infer<ReturnType<typeof backtestSchema>>;
 
 const DEFAULT_STARTING_CASH = "100000.00";
 const DEFAULT_CONTRIBUTION = "1000.00";

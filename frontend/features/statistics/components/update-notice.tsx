@@ -1,7 +1,7 @@
 import { differenceInCalendarDays } from "date-fns";
 import { InfoHint } from "@/shared/components/info-hint";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
-import { useStatisticsNextUpdate } from "@/shared/hooks/queries/useStatisticsNextUpdate";
+import { useStatisticsNextUpdate } from "@/features/statistics/hooks/queries/useStatisticsNextUpdate";
 import { displayIsoDate, parseLocalDate } from "@/shared/lib/utils/display";
 
 /** Avisa que as estatísticas fecham uma vez por mês de jogo: o dia da última atualização e, com a partida andando, quantos dias faltam para a próxima. */

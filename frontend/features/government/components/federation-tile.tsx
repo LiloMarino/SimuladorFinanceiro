@@ -1,5 +1,5 @@
 import { PartyMark, PersonMark } from "@/shared/components/party-mark";
-import { PartyMarkPair } from "@/shared/components/party-mark-pair";
+import { PartyMarkPair } from "@/features/government/components/party-mark-pair";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { ValueChips } from "@/shared/components/value-chip";
