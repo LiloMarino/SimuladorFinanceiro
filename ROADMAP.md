@@ -82,11 +82,10 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | Médio | Bom | ⏳ |
-| [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (22 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (23 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -112,6 +111,7 @@
 | **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F132](#f132), [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F227](#f227) | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
+| [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -127,7 +127,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 0/10 concluídos
+> **Progresso:** 1/10 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -137,7 +137,7 @@
 | 4 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | — | ⏳ Pendente |
 | 5 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | — | ⏳ Pendente |
 | 6 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | — | 🔍 Em avaliação |
-| 7 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | — | ⏳ Pendente |
+| 7 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | — | ✅ Concluído |
 | 8 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ⏳ Pendente |
 | 9 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | — | ⏳ Pendente |
 | 10 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ⏳ Pendente |
@@ -222,7 +222,6 @@
 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | M24 · 4.4 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | M24 · 4.4 · 5º | 0 | Médio | Bom | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M24 · 4.4 · 6º | 0 | — | — | 🔍 |
-| [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 · 7º | 0 | Médio | Bom | ⏳ |
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 · 8º | 0 | Alto | Médio | ⏳ |
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 · 9º | 0 | Alto | Médio | ⏳ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 · 10º | 0 | Médio | Bom | ⏳ |
@@ -277,7 +276,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F335** | Feature | Venda a descoberto e aluguel de ações | N43 | — | M24 · 4.4 | — | Alto | Alto | Alto | Médio |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
-| **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
 | **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 | — | Alto | Médio | Médio | Médio |
 
 <a id="f6"></a>
@@ -480,11 +478,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f336"></a>
 **F336 — Ordem stop e validade na boleta.** Serve N43. A boleta ganha um "Avançado" recolhido, fechado por padrão, com o stop (vira ordem a mercado ou limitada quando o preço cruza o gatilho: o stop loss limita a perda, o stop gain realiza o lucro) e a validade (vale hoje ou até cancelar; o padrão é até cancelar, como a limitada de hoje). `OrderType` ganha o stop e o stop limitado, o `order_book` dispara o gatilho a cada pregão e a lista de ordens pendentes mostra o gatilho. O stop bloqueia o dinheiro (na compra) ou as ações (na venda) ao ser enviado, como a limitada, e o bloqueio dura até executar ou ser cancelado: assim o stop sempre consegue executar quando o preço bate no gatilho. A boleta padrão continua com a ordem a mercado e a limitada. Fica fora a OCO e as outras ordens de nicho.
 
-<a id="f345"></a>
-**F345 — Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar.** Serve N15 pela base que sustenta a interface; vem da varredura de dívida técnica do frontend. Entra antes da venda a descoberto e da ordem stop, que acrescentam valores justamente às uniões e à boleta que este card arruma. Por dentro muda: (1) **tipos da API**: `"buy" | "sell"` e `"market" | "limit"` escritos à mão em `order-ticket.tsx`, `order-ticket-account.ts`, `fund-quota-block.tsx`, `fund-quota-order.ts` e `tutorial/topics/buy-stock.tsx` passam a vir de `OrderAction` e `OrderType` exportados em `types/api.ts`; `PromiseDraft` (`government/lib/promises.ts`) vira o `PromiseRequest`; o argumento inline de `useJoinMatch` vira o `JoinMatchRequest`; `ProgressEvent` (`shared/lib/backtest-progress.ts`), `BrazilRegionCode` (`brazil-geometry.ts`) e o retorno `"FOUND" | "NONE"` de `fund-preparation.ts` puxam o schema ou o enum que repetem; o `BacktestFormValues` de `backtest/lib/form.ts` passa a ser inferido do zod do mesmo arquivo; (2) **boleta**: `order-ticket.tsx` (558 linhas, 198 caminhos, 9 `useState`) se divide em um hook com o estado e a conta do tamanho da ordem (texto de quantidade, valor e limite, `orderSizeOf`, o preenchimento vindo do livro), com teste, e em componentes para o resumo e a estimativa de imposto; o componente que sobra só monta; (3) **dependências**: `shadcn` vai para `devDependencies` e o `pnpm install` acerta o `@hookform/resolvers` instalado (7.0.0) com o que o `package.json` pede (^7.0.6); (4) **utilitárias**: o `capitalize` copiado em 5 arquivos vira um só em `shared/lib`, e `map-trend.ts` e `map-fills.ts` formatam percentual e "p.p." pelo `displayPercent` e pelo `displayPercentagePoints`; (5) **o que tem um consumidor desce**: `useGovernment`, `useBudget` e `party-mark-pair` vão para `government`; `useSubmitOrder` e `fund-distributions-card` para `variable-income`; `useRedeemFixedIncome` para `fixed-income`; `useBacktestResult` e `useStatisticsNextUpdate` para `statistics`; `useNow` e `useAsyncLock` para `lobby`; `strategy-data-block` para `strategies`; `toFormData` para `import-assets`; `useActivePage` para `layouts`. A pasta `player-line-chart/` fica com o card dos gráficos padronizados, que a reorganiza; (6) **import cruzado**: o `usePending`, usado também por `funds/components/fund-room-list.tsx`, sobe para `shared/hooks/queries/`. O tutorial segue importando os componentes da renda variável: ele é composição, como `layouts/` e `App.tsx`. Por fora nada muda: mesmas telas, mesmos textos, mesma boleta. Confere-se pelo `pnpm run check` (o `tsc` acusa união divergente e import quebrado, o `knip` acusa arquivo órfão), pelo teste novo do hook da boleta e por uma compra e uma venda a mercado e limitada no app de teste, inclusive pelo livro de ofertas e no tutorial "comprar ação". Gatilho: antes da venda a descoberto e da ordem stop.
-
-**Aceite:** `order-ticket.tsx` com nota do FTA abaixo de 60 (hoje 88), e nenhuma união `"buy" | "sell"` ou `"market" | "limit"` fora de `types/`.
-
 <a id="f346"></a>
 **F346 — Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo.** Serve N3 pelos helpers de dinheiro e pelas mensagens que dizem o número certo; vem da varredura de dívida técnica do backend e é o par do card da dívida do frontend. Entra antes da venda a descoberto e da ordem stop, que mexem no corretor e no livro de ofertas, justamente onde estão os ciclos de `variable_income`. O jogo não muda por fora: mesmos valores, mesmos textos (exceto onde o número escrito à mão já divergia da constante) e mesma API. Por dentro muda:
 
@@ -590,7 +583,14 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 
 ## ✅ Concluído
 
-> Nenhum item neste status.
+| ID | Tipo | Resumo | Serve | D# | Marco |
+| --- | --- | --- | --- | --- | --- |
+| **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 |
+
+<a id="f345"></a>
+**F345 — Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar.** Serve N15 pela base que sustenta a interface; vem da varredura de dívida técnica do frontend. Entra antes da venda a descoberto e da ordem stop, que acrescentam valores justamente às uniões e à boleta que este card arruma. Por dentro muda: (1) **tipos da API**: `"buy" | "sell"` e `"market" | "limit"` escritos à mão em `order-ticket.tsx`, `order-ticket-account.ts`, `fund-quota-block.tsx`, `fund-quota-order.ts` e `tutorial/topics/buy-stock.tsx` passam a vir de `OrderAction` e `OrderType` exportados em `types/api.ts`; `PromiseDraft` (`government/lib/promises.ts`) vira o `PromiseRequest`; o argumento inline de `useJoinMatch` vira o `JoinMatchRequest`; `ProgressEvent` (`shared/lib/backtest-progress.ts`), `BrazilRegionCode` (`brazil-geometry.ts`) e o retorno `"FOUND" | "NONE"` de `fund-preparation.ts` puxam o schema ou o enum que repetem; o `BacktestFormValues` de `backtest/lib/form.ts` passa a ser inferido do zod do mesmo arquivo; (2) **boleta**: `order-ticket.tsx` (558 linhas, 198 caminhos, 9 `useState`) se divide em um hook com o estado e a conta do tamanho da ordem (texto de quantidade, valor e limite, `orderSizeOf`, o preenchimento vindo do livro), com teste, e em componentes para o resumo e a estimativa de imposto; o componente que sobra só monta; (3) **dependências**: `shadcn` vai para `devDependencies` e o `pnpm install` acerta o `@hookform/resolvers` instalado (7.0.0) com o que o `package.json` pede (^7.0.6); (4) **utilitárias**: o `capitalize` copiado em 5 arquivos vira um só em `shared/lib`, e `map-trend.ts` e `map-fills.ts` formatam percentual e "p.p." pelo `displayPercent` e pelo `displayPercentagePoints`; (5) **o que tem um consumidor desce**: `useGovernment`, `useBudget` e `party-mark-pair` vão para `government`; `useSubmitOrder` e `fund-distributions-card` para `variable-income`; `useRedeemFixedIncome` para `fixed-income`; `useBacktestResult` e `useStatisticsNextUpdate` para `statistics`; `useNow` e `useAsyncLock` para `lobby`; `strategy-data-block` para `strategies`; `toFormData` para `import-assets`; `useActivePage` para `layouts`. A pasta `player-line-chart/` fica com o card dos gráficos padronizados, que a reorganiza; (6) **import cruzado**: o `usePending`, usado também por `funds/components/fund-room-list.tsx`, sobe para `shared/hooks/queries/`. O tutorial segue importando os componentes da renda variável: ele é composição, como `layouts/` e `App.tsx`. Por fora nada muda: mesmas telas, mesmos textos, mesma boleta. Confere-se pelo `pnpm run check` (o `tsc` acusa união divergente e import quebrado, o `knip` acusa arquivo órfão), pelo teste novo do hook da boleta e por uma compra e uma venda a mercado e limitada no app de teste, inclusive pelo livro de ofertas e no tutorial "comprar ação". Gatilho: antes da venda a descoberto e da ordem stop.
+
+**Aceite:** `order-ticket.tsx` com nota do FTA abaixo de 60 (hoje 88), e nenhuma união `"buy" | "sell"` ou `"market" | "limit"` fora de `types/`.
 
 ---
 
