@@ -82,10 +82,9 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | Médio | Bom | ⏳ |
-| [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (23 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (24 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -112,6 +111,7 @@
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 | — | — | — | ✅ |
+| [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -127,7 +127,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 1/10 concluídos
+> **Progresso:** 2/10 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -138,7 +138,7 @@
 | 5 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | — | ⏳ Pendente |
 | 6 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | — | 🔍 Em avaliação |
 | 7 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | — | ✅ Concluído |
-| 8 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ⏳ Pendente |
+| 8 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ✅ Concluído |
 | 9 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | — | ⏳ Pendente |
 | 10 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ⏳ Pendente |
 
@@ -222,7 +222,6 @@
 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | M24 · 4.4 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | M24 · 4.4 · 5º | 0 | Médio | Bom | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M24 · 4.4 · 6º | 0 | — | — | 🔍 |
-| [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 · 8º | 0 | Alto | Médio | ⏳ |
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 · 9º | 0 | Alto | Médio | ⏳ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 · 10º | 0 | Médio | Bom | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 · 1º | 0 | — | — | 🔍 |
@@ -276,7 +275,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F335** | Feature | Venda a descoberto e aluguel de ações | N43 | — | M24 · 4.4 | — | Alto | Alto | Alto | Médio |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
-| **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 | — | Alto | Médio | Médio | Médio |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -478,31 +476,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f336"></a>
 **F336 — Ordem stop e validade na boleta.** Serve N43. A boleta ganha um "Avançado" recolhido, fechado por padrão, com o stop (vira ordem a mercado ou limitada quando o preço cruza o gatilho: o stop loss limita a perda, o stop gain realiza o lucro) e a validade (vale hoje ou até cancelar; o padrão é até cancelar, como a limitada de hoje). `OrderType` ganha o stop e o stop limitado, o `order_book` dispara o gatilho a cada pregão e a lista de ordens pendentes mostra o gatilho. O stop bloqueia o dinheiro (na compra) ou as ações (na venda) ao ser enviado, como a limitada, e o bloqueio dura até executar ou ser cancelado: assim o stop sempre consegue executar quando o preço bate no gatilho. A boleta padrão continua com a ordem a mercado e a limitada. Fica fora a OCO e as outras ordens de nicho.
 
-<a id="f346"></a>
-**F346 — Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo.** Serve N3 pelos helpers de dinheiro e pelas mensagens que dizem o número certo; vem da varredura de dívida técnica do backend e é o par do card da dívida do frontend. Entra antes da venda a descoberto e da ordem stop, que mexem no corretor e no livro de ofertas, justamente onde estão os ciclos de `variable_income`. O jogo não muda por fora: mesmos valores, mesmos textos (exceto onde o número escrito à mão já divergia da constante) e mesma API. Por dentro muda:
-
-(1) **exceções que escondem erro**: o `except Exception` de `strategy/runner.py` (`_run_one`) passa a cobrir só a chamada ao código da estratégia, e o erro do próprio motor sobe; `fetch_profile` em `import_data/importer_service.py` separa falha de rede (registra e devolve a falha) de perfil que não existe; os blocos de `simulation.py` (noticiário, conquistas, retrospectiva, prévias de ordem) e o de `feed_support.py` encolhem para a chamada ao subsistema, que continua isolada do pregão. Os três de `simulation_loop.py` ficam como a guarda final do loop.
-
-(2) **dinheiro e calendário num lugar só**, no `core`: `CENT` (hoje em 16 arquivos) e uma conversão para dinheiro só, no lugar de `to_money` (`variable_income/broker.py`), `money` (`strategy/fair_value_trading.py`) e `money` (`credit/price.py`), recebendo o modo de arredondamento do chamador, que fica explícito (para baixo nas taxas das gestoras, bancário no crédito); `log_return` e `dividend_factor` com uma versão cada, em vez da de `float` e da de `Decimal`; a diferença de meses (`months_between` de `funds/fund_book.py` e as cópias em `state_companies/book.py`, `state_companies/detail.py`, `variable_income/income_tax.py`, `profession/page.py` e `landlord.py`) e o `_next_month` de `strategy/momentum.py` e `state_companies/book.py` juntam-se ao `subtract_months` de `core/utils`, e o `timedelta(days=32)` de `funds/fund_details.py` vira esse helper; as três tabelas de meses (`government/measures.py`, `newsroom/text.py` e a das regras) e os formatadores de data do governo (`_day_month`, `_month_year`, `month_label`, `short_date`) viram uma só; o `_percent` copiado em `funds/headlines.py`, `state_companies/headlines.py` e três estratégias vira um; o `param_int(...) / 100` das estratégias ganha um helper de percentual; o bloco `urlopen` com timeout de `bcb_focus.py`, `bcb_sgs.py` e `fred.py` vira uma função. O `float` do preço de ordem, do livro e do PL dos fundos fica fora: é decisão separada.
-
-(3) **ciclos de execução entre features**: hoje 12 pares se importam nos dois sentidos fora de `TYPE_CHECKING` (`backtest`↔`simulation`, `candle_challenge`↔`realtime`, `credit`↔`statistics`, `economy`↔`government`, `funds`↔`simulation`, `funds`↔`variable_income`, `government`↔`simulation`, `market_maker`↔`variable_income`, `profession`↔`simulation`, `realtime`↔`variable_income`, `simulation`↔`strategy`, `statistics`↔`strategy`). Fica a direção de quem orquestra para quem é orquestrado. Na outra ponta, o import que só anota tipo vai para `TYPE_CHECKING` (é o caso do `SimulationEngine` em `funds`, `government` e `profession`, que fora da simulação nunca é instanciado), e o valor usado de verdade sobe para o ancestral comum (`RealizedKind`, `variable_income/quantity.py`, `variable_income/price_impact.py`, `funds/fund_account.py`, o `log_return` do item 2). Um teste em `tests/` percorre os imports de `backend/features` e falha quando aparece par em ciclo fora de `TYPE_CHECKING`. Par que só se desfaz com redesenho vira pergunta antes de ser contornado.
-
-(4) **mensagens montadas da constante**: "0,25 ponto" do passo da SELIC (`government_book.py`) sai de `SELIC_STEP`; "6 ou 12 meses" (`profession/exporter.py`) de `LOCK_TERMS_MONTHS`; "20% abaixo a 50% acima" (`profession/freelancer.py`) dos limites do freelancer; "2 a 8 letras" e "4 letras e 1 número" (`government_book.py`) da regra da sigla.
-
-(5) **cópias mecânicas**: os seis `_*_state_of` de `simulation.py` (graduado, assistência, corretor, administrador, CLT, exportador) viram um `_state_of(user_id, tipo)` tipado, que também apaga os cerca de 20 `cast()` de estado em `profession/`; os cinco `watch_fund_*_preview` viram um, recebendo o tipo da prévia.
-
-(6) **eventos do governo tipados**: cada evento de `government/state.py` ganha o seu `TypedDict` de payload (o JSON gravado não muda), o `apply` (267 linhas, 48 casos) vira um caso de uma linha por evento chamando o handler dele, e a regra `next_X_id = max(next_X_id, id + 1)`, copiada em seis handlers, vira um helper. Saem os `type: ignore` de `state.py`, `preparation.py` e `room_preparation.py`.
-
-(7) **consultas em loop**: `list_simulations` (`routes/simulation.py`) busca as cores de todas as partidas salvas numa consulta só; `add_bots` lê o estado da sala uma vez, e não cinco cópias de dicionário por bot; `house_report.resolve`, `stock.save_price_corrections`, `fund.save_issuance`, o INSERT por usuário de `repository/profession.py` e as consultas por período e por série de `generated_future.py` viram operação em lote.
-
-(8) **repositório só acessa dado**: a conta de `credit_history` e a propagação de aquisição hostil de `eliminations` (`core/repository/fund.py`) vão para `funds`, conferindo antes se os cinco campos fixos em `Decimal(0)` de `credit_history` são intenção; `portfolio.py`, `user.py`, `snapshot.py` e `series_version.py` recebem o `simulation_id` em vez de ler o `SimulationManager`.
-
-(9) **código morto e dependência**: saem `clear_broker` (`realtime_broker_manager.py`), `get_last_simulated` (`repository/simulation.py`) e `voter_group` (`core/enum`); a gravação do `config.toml` (`backend/config/toml_settings.py`) troca a biblioteca `toml`, sem versão nova desde 2020, pelo `tomli-w`, e a leitura segue no `tomllib`.
-
-Como se confere que nada quebrou: `pnpm run check` verde a cada item, com o pytest rodando os testes de banco; o item 2 roda antes do 3, porque é ele que tira o `log_return` de `statistics`; o `config.toml` gravado pelo `tomli-w` relido pelo `tomllib` dá o mesmo dicionário.
-
-**Aceite:** o teste de ciclos passa com zero pares fora de `TYPE_CHECKING`; nenhum `type: ignore` em `government/`; `CENT` definido uma vez; `toml` fora do `pyproject.toml`.
-
 ---
 
 ## 🔍 Em avaliação
@@ -586,11 +559,37 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 |
+| **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 |
 
 <a id="f345"></a>
 **F345 — Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar.** Serve N15 pela base que sustenta a interface; vem da varredura de dívida técnica do frontend. Entra antes da venda a descoberto e da ordem stop, que acrescentam valores justamente às uniões e à boleta que este card arruma. Por dentro muda: (1) **tipos da API**: `"buy" | "sell"` e `"market" | "limit"` escritos à mão em `order-ticket.tsx`, `order-ticket-account.ts`, `fund-quota-block.tsx`, `fund-quota-order.ts` e `tutorial/topics/buy-stock.tsx` passam a vir de `OrderAction` e `OrderType` exportados em `types/api.ts`; `PromiseDraft` (`government/lib/promises.ts`) vira o `PromiseRequest`; o argumento inline de `useJoinMatch` vira o `JoinMatchRequest`; `ProgressEvent` (`shared/lib/backtest-progress.ts`), `BrazilRegionCode` (`brazil-geometry.ts`) e o retorno `"FOUND" | "NONE"` de `fund-preparation.ts` puxam o schema ou o enum que repetem; o `BacktestFormValues` de `backtest/lib/form.ts` passa a ser inferido do zod do mesmo arquivo; (2) **boleta**: `order-ticket.tsx` (558 linhas, 198 caminhos, 9 `useState`) se divide em um hook com o estado e a conta do tamanho da ordem (texto de quantidade, valor e limite, `orderSizeOf`, o preenchimento vindo do livro), com teste, e em componentes para o resumo e a estimativa de imposto; o componente que sobra só monta; (3) **dependências**: `shadcn` vai para `devDependencies` e o `pnpm install` acerta o `@hookform/resolvers` instalado (7.0.0) com o que o `package.json` pede (^7.0.6); (4) **utilitárias**: o `capitalize` copiado em 5 arquivos vira um só em `shared/lib`, e `map-trend.ts` e `map-fills.ts` formatam percentual e "p.p." pelo `displayPercent` e pelo `displayPercentagePoints`; (5) **o que tem um consumidor desce**: `useGovernment`, `useBudget` e `party-mark-pair` vão para `government`; `useSubmitOrder` e `fund-distributions-card` para `variable-income`; `useRedeemFixedIncome` para `fixed-income`; `useBacktestResult` e `useStatisticsNextUpdate` para `statistics`; `useNow` e `useAsyncLock` para `lobby`; `strategy-data-block` para `strategies`; `toFormData` para `import-assets`; `useActivePage` para `layouts`. A pasta `player-line-chart/` fica com o card dos gráficos padronizados, que a reorganiza; (6) **import cruzado**: o `usePending`, usado também por `funds/components/fund-room-list.tsx`, sobe para `shared/hooks/queries/`. O tutorial segue importando os componentes da renda variável: ele é composição, como `layouts/` e `App.tsx`. Por fora nada muda: mesmas telas, mesmos textos, mesma boleta. Confere-se pelo `pnpm run check` (o `tsc` acusa união divergente e import quebrado, o `knip` acusa arquivo órfão), pelo teste novo do hook da boleta e por uma compra e uma venda a mercado e limitada no app de teste, inclusive pelo livro de ofertas e no tutorial "comprar ação". Gatilho: antes da venda a descoberto e da ordem stop.
 
 **Aceite:** `order-ticket.tsx` com nota do FTA abaixo de 60 (hoje 88), e nenhuma união `"buy" | "sell"` ou `"market" | "limit"` fora de `types/`.
+
+<a id="f346"></a>
+**F346 — Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo.** Serve N3 pelos helpers de dinheiro e pelas mensagens que dizem o número certo; vem da varredura de dívida técnica do backend e é o par do card da dívida do frontend. Entra antes da venda a descoberto e da ordem stop, que mexem no corretor e no livro de ofertas, justamente onde estão os ciclos de `variable_income`. O jogo não muda por fora: mesmos valores, mesmos textos (exceto onde o número escrito à mão já divergia da constante) e mesma API. Por dentro muda:
+
+(1) **exceções que escondem erro**: o `except Exception` de `strategy/runner.py` (`_run_one`) passa a cobrir só a chamada ao código da estratégia, e o erro do próprio motor sobe; `fetch_profile` em `import_data/importer_service.py` separa falha de rede (registra e devolve a falha) de perfil que não existe; os blocos de `simulation.py` (noticiário, conquistas, retrospectiva, prévias de ordem) e o de `feed_support.py` encolhem para a chamada ao subsistema, que continua isolada do pregão. Os três de `simulation_loop.py` ficam como a guarda final do loop.
+
+(2) **dinheiro e calendário num lugar só**, no `core`: `CENT` (hoje em 16 arquivos) e uma conversão para dinheiro só, no lugar de `to_money` (`variable_income/broker.py`), `money` (`strategy/fair_value_trading.py`) e `money` (`credit/price.py`), recebendo o modo de arredondamento do chamador, que fica explícito (para baixo nas taxas das gestoras, bancário no crédito); `log_return` e `dividend_factor` com uma versão cada, em vez da de `float` e da de `Decimal`; a diferença de meses (`months_between` de `funds/fund_book.py` e as cópias em `state_companies/book.py`, `state_companies/detail.py`, `variable_income/income_tax.py`, `profession/page.py` e `landlord.py`) e o `_next_month` de `strategy/momentum.py` e `state_companies/book.py` juntam-se ao `subtract_months` de `core/utils`, e o `timedelta(days=32)` de `funds/fund_details.py` vira esse helper; as três tabelas de meses (`government/measures.py`, `newsroom/text.py` e a das regras) e os formatadores de data do governo (`_day_month`, `_month_year`, `month_label`, `short_date`) viram uma só; o `_percent` copiado em `funds/headlines.py`, `state_companies/headlines.py` e três estratégias vira um; o `param_int(...) / 100` das estratégias ganha um helper de percentual; o bloco `urlopen` com timeout de `bcb_focus.py`, `bcb_sgs.py` e `fred.py` vira uma função. O `float` do preço de ordem, do livro e do PL dos fundos fica fora: é decisão separada.
+
+(3) **ciclos de execução entre features**: hoje 12 pares se importam nos dois sentidos fora de `TYPE_CHECKING` (`backtest`↔`simulation`, `candle_challenge`↔`realtime`, `credit`↔`statistics`, `economy`↔`government`, `funds`↔`simulation`, `funds`↔`variable_income`, `government`↔`simulation`, `market_maker`↔`variable_income`, `profession`↔`simulation`, `realtime`↔`variable_income`, `simulation`↔`strategy`, `statistics`↔`strategy`). Fica a direção de quem orquestra para quem é orquestrado. Na outra ponta, o import que só anota tipo vai para `TYPE_CHECKING` (é o caso do `SimulationEngine` em `funds`, `government` e `profession`, que fora da simulação nunca é instanciado), e o valor usado de verdade sobe para o ancestral comum (`RealizedKind`, `variable_income/quantity.py`, `variable_income/price_impact.py`, `funds/fund_account.py`, o `log_return` do item 2). Um teste em `tests/` percorre os imports de `backend/features` e falha quando aparece par em ciclo fora de `TYPE_CHECKING`. Par que só se desfaz com redesenho vira pergunta antes de ser contornado.
+
+(4) **mensagens montadas da constante**: "0,25 ponto" do passo da SELIC (`government_book.py`) sai de `SELIC_STEP`; "6 ou 12 meses" (`profession/exporter.py`) de `LOCK_TERMS_MONTHS`; "20% abaixo a 50% acima" (`profession/freelancer.py`) dos limites do freelancer; "2 a 8 letras" e "4 letras e 1 número" (`government_book.py`) da regra da sigla.
+
+(5) **cópias mecânicas**: os seis `_*_state_of` de `simulation.py` (graduado, assistência, corretor, administrador, CLT, exportador) viram um `_state_of(user_id, tipo)` tipado, que também apaga os cerca de 20 `cast()` de estado em `profession/`; os cinco `watch_fund_*_preview` viram um, recebendo o tipo da prévia.
+
+(6) **eventos do governo tipados**: cada evento de `government/state.py` ganha o seu `TypedDict` de payload (o JSON gravado não muda), o `apply` (267 linhas, 48 casos) vira um caso de uma linha por evento chamando o handler dele, e a regra `next_X_id = max(next_X_id, id + 1)`, copiada em seis handlers, vira um helper. Saem os `type: ignore` de `state.py`, `preparation.py` e `room_preparation.py`.
+
+(7) **consultas em loop**: `list_simulations` (`routes/simulation.py`) busca as cores de todas as partidas salvas numa consulta só; `add_bots` lê o estado da sala uma vez, e não cinco cópias de dicionário por bot; `house_report.resolve`, `stock.save_price_corrections`, `fund.save_issuance`, o INSERT por usuário de `repository/profession.py` e as consultas por período e por série de `generated_future.py` viram operação em lote.
+
+(8) **repositório só acessa dado**: a conta de `credit_history` e a propagação de aquisição hostil de `eliminations` (`core/repository/fund.py`) vão para `funds`, conferindo antes se os cinco campos fixos em `Decimal(0)` de `credit_history` são intenção; `portfolio.py`, `user.py`, `snapshot.py` e `series_version.py` recebem o `simulation_id` em vez de ler o `SimulationManager`.
+
+(9) **código morto e dependência**: saem `clear_broker` (`realtime_broker_manager.py`), `get_last_simulated` (`repository/simulation.py`) e `voter_group` (`core/enum`); a gravação do `config.toml` (`backend/config/toml_settings.py`) troca a biblioteca `toml`, sem versão nova desde 2020, pelo `tomli-w`, e a leitura segue no `tomllib`.
+
+Como se confere que nada quebrou: `pnpm run check` verde a cada item, com o pytest rodando os testes de banco; o item 2 roda antes do 3, porque é ele que tira o `log_return` de `statistics`; o `config.toml` gravado pelo `tomli-w` relido pelo `tomllib` dá o mesmo dicionário.
+
+**Aceite:** o teste de ciclos passa com zero pares fora de `TYPE_CHECKING`; nenhum `type: ignore` em `government/`; `CENT` definido uma vez; `toml` fora do `pyproject.toml`.
 
 ---
 
