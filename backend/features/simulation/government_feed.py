@@ -20,8 +20,8 @@ from fastapi import HTTPException
 
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.user import UserDTO
+from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.runtime.user_manager import UserManager
-from backend.features.realtime import notify, subscribed_clients
 from backend.features.simulation.feed_support import guarded
 from backend.types import JSONValue
 

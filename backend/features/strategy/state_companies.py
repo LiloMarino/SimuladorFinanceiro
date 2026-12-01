@@ -4,12 +4,13 @@ from decimal import Decimal
 
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.enum import StrategyGroup, StrategyParamKind
+from backend.core.money import to_decimal
 from backend.core.professions import Expansion
 from backend.core.utils import format_quantity
 from backend.features.strategy.base_strategy import (
     BaseStrategy,
     ParamSpec,
-    param_int,
+    param_fraction,
 )
 from backend.features.strategy.context import StrategyContext
 from backend.features.strategy.fair_value_trading import (
@@ -17,7 +18,6 @@ from backend.features.strategy.fair_value_trading import (
     Candidate,
     cancel_open_orders,
     equity,
-    money,
     opinion,
     place_purchases,
     plan_purchases,
@@ -89,8 +89,8 @@ class StateCompanies(BaseStrategy):
     )
 
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
-        state_pct = Decimal(param_int(params, "state_pct")) / 100
-        company_pct = Decimal(param_int(params, "company_pct")) / 100
+        state_pct = param_fraction(params, "state_pct")
+        company_pct = param_fraction(params, "company_pct")
         companies = sorted(
             (
                 (quote, quote.state_fair_value)
@@ -131,7 +131,9 @@ class StateCompanies(BaseStrategy):
                 )
                 continue
 
-            held_value = money(quote.close) * held.size if held is not None else ZERO
+            held_value = (
+                to_decimal(quote.close) * held.size if held is not None else ZERO
+            )
             candidates.append(
                 Candidate(
                     quote,
@@ -158,5 +160,5 @@ def _state_value(ctx: StrategyContext) -> Decimal:
     for ticker, holding in ctx.holdings.items():
         quote = ctx.quotes.get(ticker)
         if quote is not None and quote.state_fair_value is not None:
-            total += money(quote.close) * holding.size
+            total += to_decimal(quote.close) * holding.size
     return total

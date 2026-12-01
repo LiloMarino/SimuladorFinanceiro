@@ -3,6 +3,8 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
+from backend.core.dates import add_months, next_month_start
+
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -19,6 +21,16 @@ def required[T](value: T | None) -> T:
 
 def format_percent(rate: float | Decimal) -> str:
     return f"{rate * 100:.2f}%"
+
+
+def format_percent_compact(rate: Decimal) -> str:
+    """Percentual sem zeros à direita: 0,25 vira 25% e 0,005 vira 0,5%."""
+    return format_quantity(rate * 100) + "%"
+
+
+def format_percent_one_decimal(fraction: Decimal) -> str:
+    """Percentual com uma casa e vírgula: 0,0315 vira 3,2%."""
+    return f"{fraction * 100:.1f}".replace(".", ",") + "%"
 
 
 def format_money(value: Decimal) -> str:
@@ -69,16 +81,14 @@ def next_business_day(d: date) -> date:
 
 def next_month_turn(d: date) -> date:
     """Primeiro dia útil do mês seguinte ao de `d`: o dia em que a partida vira de mês."""
-    last_day_of_month = d.replace(day=1) + timedelta(days=32)
-    last_day_of_month = last_day_of_month.replace(day=1) - timedelta(days=1)
-    return next_business_day(last_day_of_month)
+    return next_business_day(last_day_of_month(d))
 
 
 def last_month_turn(d: date) -> date:
     """Primeira virada de mês em `d` ou antes: o primeiro dia útil do mês de `d`, ou do mês anterior se ainda não chegou."""
     first_of_month = d.replace(day=1)
     turn = next_month_turn(first_of_month - timedelta(days=1))
-    return turn if turn <= d else next_month_turn(first_of_month - timedelta(days=32))
+    return turn if turn <= d else next_month_turn(add_months(first_of_month, -2))
 
 
 def business_days_between(start: date, end: date) -> int:
@@ -105,21 +115,10 @@ def subtract_business_days(d: date, n: int) -> date:
 
 def last_day_of_month(d: date) -> date:
     """O último dia do mês de `d`."""
-    return (d.replace(day=1) + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+    return next_month_start(d) - timedelta(days=1)
 
 
 def business_days_in_month(d: date) -> int:
     """Quantos dias úteis tem o mês de `d`."""
     first = d.replace(day=1)
-    next_month = (first + timedelta(days=32)).replace(day=1)
-    return business_days_between(
-        first - timedelta(days=1), next_month - timedelta(days=1)
-    )
-
-
-def subtract_months(d: date, months: int) -> date:
-    """Mesmo dia `months` meses antes; num mês mais curto, o último dia dele."""
-    year, month = divmod(d.year * 12 + d.month - 1 - months, 12)
-    first = date(year, month + 1, 1)
-    last_day = ((first + timedelta(days=32)).replace(day=1) - timedelta(days=1)).day
-    return first.replace(day=min(d.day, last_day))
+    return business_days_between(first - timedelta(days=1), last_day_of_month(first))

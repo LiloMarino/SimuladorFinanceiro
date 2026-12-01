@@ -5,7 +5,7 @@ import traceback
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -47,6 +47,8 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.fund_reference import FundReference, price_ceiling
 from backend.core.indicators import annual_index_rate
+from backend.core.maker_account import bot_room
+from backend.core.money import round_cents, to_decimal
 from backend.core.repository.strategy import (
     ANNUAL_RATE,
     LOAN_NUMBER,
@@ -57,19 +59,17 @@ from backend.core.repository.strategy import (
     loan_number,
 )
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.utils import required
 from backend.features.credit.overview import loan_dto, offer_dto
 from backend.features.fixed_income.accrual import offer
 from backend.features.fixed_income.liquidity import redeemable_today
-from backend.features.market_maker.account import bot_room
 from backend.features.notifications import registry
-from backend.features.realtime import notify, subscribed_clients
 from backend.features.realtime.schemas import (
     StrategyLogEventDTO,
     StrategyOrdersEventDTO,
     StrategyUpdateEventDTO,
 )
-from backend.features.simulation.feed_support import guarded
 from backend.features.strategy import catalog, leverage
 from backend.features.strategy.base_strategy import (
     CHART_DAYS,
@@ -96,7 +96,6 @@ from backend.features.strategy.registry import (
     get_strategy,
 )
 from backend.features.strategy.state import ModeState, derive_state
-from backend.features.variable_income.broker import to_money
 from backend.features.variable_income.entities.order import (
     LimitOrder,
     MarketOrder,
@@ -789,7 +788,7 @@ class StrategyRunner:
                     update={
                         "ticker": resting.ticker,
                         "quantity": resting.size,
-                        "price": to_money(resting.price),
+                        "price": to_decimal(resting.price),
                         "order_type": "limit",
                         "status": StrategyOrderStatus.CANCELED,
                     }
@@ -828,7 +827,7 @@ class StrategyRunner:
                 )
                 if asset is None:
                     raise ConflictError("O título não está mais disponível")
-                net = intent.value.quantize(Decimal("0.01"))
+                net = round_cents(intent.value, ROUND_HALF_EVEN)
                 engine.fixed_broker.redeem(account.client_id, asset, net)
                 return row.model_copy(
                     update={
@@ -1115,7 +1114,11 @@ class StrategyRunner:
         """
         changed, self._changed = self._changed, {}
         for change in changed.values():
-            guarded(lambda change=change: self._publish_account(change), "a estratégia")
+            # Uma falha ao publicar uma conta não derruba o dia nem as demais contas
+            try:
+                self._publish_account(change)
+            except Exception:
+                logger.exception("Erro ao publicar a estratégia")
 
     def _publish_account(self, change: _Change) -> None:
         account = change.account
@@ -1216,7 +1219,7 @@ def _order_action(action: StrategyAction) -> OrderAction:
 def _order_result(order: Order) -> dict:
     """Situação, quantidade e preço da ordem logo depois de enviada."""
     executed = order.size - order.remaining
-    average = to_money(order.notional / float(executed)) if executed else None
+    average = to_decimal(order.notional / float(executed)) if executed else None
     if isinstance(order, LimitOrder):
         done = order.remaining == 0
         if order.status is OrderStatus.CANCELED:
@@ -1226,7 +1229,7 @@ def _order_result(order: Order) -> dict:
         return {
             "order_id": order.id,
             "quantity": order.size,
-            "price": average if done and average else to_money(order.price),
+            "price": average if done and average else to_decimal(order.price),
             "status": status,
         }
     return {

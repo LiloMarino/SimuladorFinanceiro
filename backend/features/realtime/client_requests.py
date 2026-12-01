@@ -1,5 +1,5 @@
 from backend.core.dto.base import BaseDTO
-from backend.features.realtime import get_broker, notify, subscribed_clients
+from backend.core.runtime.realtime import get_broker, notify, subscribed_clients
 from backend.types import ClientID
 
 

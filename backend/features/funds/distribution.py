@@ -4,8 +4,8 @@ from datetime import date
 from decimal import ROUND_DOWN, Decimal
 
 from backend.core.dto.fund import FundDistributionDTO
+from backend.core.money import CENT
 
-CENT = Decimal("0.01")
 PER_QUOTA_STEP = Decimal("0.000001")
 
 

@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 from backend.core.enum import OrderAction
-from backend.features.market_maker.account import MakerAccount
+from backend.core.maker_account import MakerAccount
 from backend.features.variable_income.entities.order import (
     MARKET_MAKER_CLIENT_ID,
     LimitOrder,

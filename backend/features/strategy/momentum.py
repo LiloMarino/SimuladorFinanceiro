@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from datetime import date
 from decimal import Decimal
 from typing import cast
 
 import pandas as pd
 
+from backend.core.dates import next_month_start
 from backend.core.dto.strategy import (
     AllocationViewDTO,
     RankingRowDTO,
@@ -149,7 +149,7 @@ class TwelveMonthMomentum(BaseStrategy):
                 )
                 for ticker in ranked
             ],
-            next_switch=_next_month(ctx.date),
+            next_switch=next_month_start(ctx.date),
             needed_days=self.needed_days(params),
         )
 
@@ -181,9 +181,3 @@ def _chosen(returns: dict[str, float | None], top: int) -> list[str]:
     rising = [(ret, ticker) for ticker, ret in returns.items() if ret and ret > 0]
     rising.sort(key=lambda pair: (-pair[0], pair[1]))
     return [ticker for _, ticker in rising[:top]]
-
-
-def _next_month(today: date) -> date:
-    if today.month == 12:
-        return date(today.year + 1, 1, 1)
-    return date(today.year, today.month + 1, 1)

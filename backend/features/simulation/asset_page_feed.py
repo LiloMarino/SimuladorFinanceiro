@@ -27,8 +27,8 @@ from backend.core.dto.technical_indicators import (
     IndicatorsRequestDTO,
     TechnicalIndicatorsDTO,
 )
+from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.runtime.user_manager import UserManager
-from backend.features.realtime import notify, subscribed_clients
 from backend.features.realtime.client_requests import ClientRequests
 from backend.features.realtime.schemas import (
     IndicatorsUpdateEventDTO,

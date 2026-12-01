@@ -11,8 +11,8 @@ from backend.core import repository
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.state_company import StateCompanyDTO
 from backend.core.enum import IndicatorSeries, StateCompanyStatus
+from backend.core.maker_account import MakerAccount
 from backend.core.utils import required
-from backend.features.market_maker.account import MakerAccount
 from backend.features.market_maker.candle import close_candle
 from backend.features.market_maker.maker import MarketMaker
 from backend.features.simulation.simulation_engine import SimulationEngine

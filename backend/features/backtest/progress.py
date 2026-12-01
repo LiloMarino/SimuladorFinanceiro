@@ -14,8 +14,8 @@ from backend.core.dto.backtest import (
     BacktestStatusDTO,
 )
 from backend.core.dto.snapshot import SnapshotDTO
+from backend.core.runtime.realtime import notify
 from backend.features.backtest.reference import ReferenceWallet
-from backend.features.realtime import notify
 
 # O gráfico anda a cada tantos pregões
 SAMPLE_EVERY = 20

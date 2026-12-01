@@ -17,7 +17,7 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from backend.features.realtime import notify, subscribed_clients
+from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.features.realtime.schemas import (
     TreasuryHistoryUpdateEventDTO,
     TreasuryPositionsUpdateEventDTO,

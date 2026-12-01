@@ -18,8 +18,8 @@ from backend.core.enum import (
     StateCompanyStatus,
     StateLever,
 )
+from backend.core.maker_account import DayTrades
 from backend.core.repository.economic import IndicatorHistory
-from backend.features.market_maker.account import DayTrades
 from backend.features.market_maker.candle import close_candle
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.state_companies import fair_value, reference

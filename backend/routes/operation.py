@@ -1,5 +1,5 @@
 import logging
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Annotated
 from uuid import UUID
 
@@ -38,10 +38,10 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
+from backend.core.money import round_cents, to_decimal
 from backend.features.technical_analysis.assistance import ensure_chart_hints
 from backend.features.technical_analysis.patterns import build_candle_patterns
 from backend.features.technical_analysis.summary import price_frame
-from backend.features.variable_income.broker import to_money
 from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
 from backend.routes.dependencies import (
     AccountId,
@@ -281,7 +281,7 @@ def submit_order(
         order_id=order.id,
         status=order.status.name,
         quantity=order.size,
-        total=to_money(order.notional).quantize(Decimal("0.01")),
+        total=round_cents(to_decimal(order.notional), ROUND_HALF_EVEN),
     )
 
 

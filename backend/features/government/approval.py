@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
+from backend.core.dates import month_year, months_between
 from backend.core.enum import (
     ApprovalFactorKind,
     IndicatorSeries,
@@ -194,10 +195,6 @@ def rounded(value: Decimal) -> int:
     return int(value.quantize(Decimal(1), ROUND_HALF_UP))
 
 
-def month_label(day: date) -> str:
-    return f"{rules.MONTHS[day.month - 1]} {day.year}"
-
-
 def overall(
     values: Mapping[VoterGroup, Decimal],
     weights: Mapping[VoterGroup, Decimal] = voters.WEIGHTS,
@@ -330,7 +327,7 @@ def measure_factors(
             Factor(
                 ApprovalFactorKind.MEASURE,
                 points,
-                f"Medida: {rules.title(measure)}, valendo desde {month_label(effective)}",
+                f"Medida: {rules.title(measure)}, valendo desde {month_year(effective)}",
                 measure.id,
             )
         )
@@ -404,7 +401,7 @@ def next_satisfaction(current: Decimal, target: Decimal) -> Decimal:
 
 def months_in_office(term: Term, month: date) -> int:
     """O mês do fechamento contado desde a posse: o mês da posse é o 1º."""
-    return (month.year - term.start.year) * 12 + month.month - term.start.month + 1
+    return months_between(term.start, month) + 1
 
 
 def in_grace(term: Term, month: date) -> bool:

@@ -66,6 +66,14 @@ US_INFLATION = Decimal("0.025")
 GrowthSource = Callable[[date], Decimal]
 
 
+def layoff_factor_of(unemployment: Decimal) -> float:
+    """
+    Quantas vezes a chance de demissão do neutro: o desemprego da partida sobre o
+    neutro. Com 18% de desemprego é o dobro; com 4%, menos da metade.
+    """
+    return float(unemployment / NEUTRAL_UNEMPLOYMENT)
+
+
 def no_push(_day: date) -> Decimal:
     return ZERO
 

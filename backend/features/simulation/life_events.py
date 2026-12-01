@@ -15,22 +15,13 @@ from decimal import Decimal
 
 from backend.core.dto.life import LifeEventTypeDTO, LifeFrequenciesDTO
 from backend.core.enum import LifeEventEffect
-from backend.core.life_budget import cents
+from backend.core.money import cents
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR, MONTHS_PER_YEAR
 from backend.core.rates import compound
 from backend.core.utils import is_business_day, next_business_day
-from backend.features.economy.growth import NEUTRAL_UNEMPLOYMENT
 
 # Todas as famílias em Normal: a frequência geral vale como escrita
 NORMAL_FREQUENCIES = LifeFrequenciesDTO()
-
-
-def layoff_factor_of(unemployment: Decimal) -> float:
-    """
-    Quantas vezes a chance de demissão do neutro: o desemprego da partida sobre o
-    neutro. Com 18% de desemprego é o dobro; com 4%, menos da metade.
-    """
-    return float(unemployment / NEUTRAL_UNEMPLOYMENT)
 
 
 def neutral_layoff_factor(day: date) -> float:

@@ -41,19 +41,18 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.core.fund_reference import FundReference
+from backend.core.maker_account import DayTrades
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.funds import fund_book as fund_book_module
 from backend.features.funds.fund_book import (
     FundBook,
     cdi_growth,
-    months_between,
     nav_per_quota,
     offer_ends_on,
     offer_session,
 )
 from backend.features.funds.performance import PERFORMANCE_WINDOW
 from backend.features.funds.ranking_price import RANKING_WINDOW
-from backend.features.market_maker.account import DayTrades
 from backend.features.market_maker.candle import close_candle
 from backend.features.notifications.news import Headline
 from backend.features.simulation.simulation_engine import (
@@ -514,11 +513,6 @@ def test_candle_without_trades_repeats_previous_close_with_zero_volume():
 
     assert (repeated.open, repeated.close, repeated.volume) == (103.5, 103.5, 0)
     assert debut.close == 100.0
-
-
-def test_months_between_counts_calendar_months():
-    assert months_between(date(2020, 1, 31), date(2020, 7, 1)) == 6
-    assert months_between(date(2020, 11, 5), date(2021, 2, 1)) == 3
 
 
 def test_cdi_growth_compounds_the_business_days_after_the_start():

@@ -11,8 +11,9 @@ from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.enum import AssetClass, EquityEventType, OrderAction, OrderStatus
 from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
+from backend.core.money import to_decimal
 from backend.core.runtime.user_manager import UserManager
-from backend.features.variable_income.broker import Broker, load_positions, to_money
+from backend.features.variable_income.broker import Broker, load_positions
 from backend.features.variable_income.entities.order import (
     MARKET_CLIENT_ID,
     LimitOrder,
@@ -96,8 +97,8 @@ def _market(client_id, action: OrderAction, size: Decimal | int) -> MarketOrder:
 
 def test_to_money_keeps_decimal_text():
     """Preço float vira Decimal pelo texto, sem a expansão binária."""
-    assert to_money(0.1) == Decimal("0.1")
-    assert to_money(10.25) == Decimal("10.25")
+    assert to_decimal(0.1) == Decimal("0.1")
+    assert to_decimal(10.25) == Decimal("10.25")
 
 
 def test_load_positions_replays_and_drops_closed(history):

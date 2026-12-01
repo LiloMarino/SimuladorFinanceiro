@@ -49,12 +49,12 @@ import numpy as np
 import pandas as pd
 
 from backend.core.copom import SELIC_STEP, meeting_days
+from backend.core.dates import add_months
 from backend.core.enum import CorporateEventKind, IndicatorSeries
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR, MONTHS_PER_YEAR
 from backend.core.utils import (
     business_days_between,
     next_business_day,
-    subtract_months,
 )
 
 logger = logging.getLogger(__name__)
@@ -356,7 +356,7 @@ class SeriesGenerator:
             accumulated = dict(zip(months, rolling.to_numpy(), strict=True))
             for i, day in enumerate(self.calendar_days):
                 month = day.replace(day=1)
-                before = subtract_months(month, 3)
+                before = add_months(month, -3)
                 ipca12[i] = accumulated.get(month, np.nan)
                 trend[i] = ipca12[i] - accumulated.get(before, np.nan)
 

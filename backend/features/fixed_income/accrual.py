@@ -29,12 +29,11 @@ from backend.core.indicators import (
     index_daily_rate,
     last_known_rate,
 )
+from backend.core.money import CENT
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
 from backend.core.rates import compose, period_rate
 from backend.core.utils import is_business_day, next_business_day
 from backend.features.tax_policy import DEFAULT_TAX_POLICY, TaxPolicy
-
-CENT = Decimal("0.01")
 
 # IOF regressivo sobre o rendimento: alíquota do 1º ao 29º dia corrido; do 30º em diante é zero
 IOF_TABLE: tuple[Decimal, ...] = tuple(

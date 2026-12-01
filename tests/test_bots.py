@@ -31,9 +31,9 @@ from backend.core.runtime.user_manager import BotConfig, UserManager
 from backend.features.achievements import evaluator
 from backend.features.simulation.saved_bots import saved_bots
 from backend.features.simulation.simulation_loader import SimulationLoader
-from backend.features.statistics.bots import bot_orders, build_bots_report
 from backend.features.strategy import catalog
 from backend.features.strategy.bots import resolve_bot
+from backend.features.strategy.bots_report import bot_orders, build_bots_report
 from backend.routes.dependencies import get_client_id
 from backend.routes.simulation import simulation_router
 from tests.fakes import simulation_settings

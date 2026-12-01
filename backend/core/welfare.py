@@ -6,8 +6,9 @@ em Decimal e sem estado.
 from datetime import date
 from decimal import Decimal
 
-from backend.core.clt import MONTHS_PER_YEAR, cents
-from backend.core.dates import add_months
+from backend.core.clt import MONTHS_PER_YEAR
+from backend.core.dates import add_months, months_between
+from backend.core.money import cents
 from backend.core.professions import REFERENCE_WELFARE_SPENDING
 
 # O governo deposita esta fração da sobra do mês no Pé-de-Meia, até esta fração da renda líquida do mês
@@ -67,9 +68,7 @@ def next_release_on(start: date, reached: int) -> date:
 
 def course_months_done(enrolled_on: date, day: date) -> int:
     """Os meses do curso que passaram em `day`, pela virada do calendário, de 0 até a duração do curso."""
-    months = (
-        (day.year - enrolled_on.year) * MONTHS_PER_YEAR + day.month - enrolled_on.month
-    )
+    months = months_between(enrolled_on, day)
     return min(max(months, 0), COURSE_MONTHS)
 
 

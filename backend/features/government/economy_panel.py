@@ -34,6 +34,7 @@ from backend.core.rates import Percent
 from backend.features.economy.debt import nominal_growth, stabilizing_primary
 from backend.features.economy.growth import INFLATION_THRESHOLD, MacroCourse
 from backend.features.economy.layer import central_bank_reaction
+from backend.features.economy.monetary import MIN_COPOM_STEP
 from backend.features.government import measures as rules
 from backend.features.government import spending_effects
 from backend.features.government.budget import DebtChange
@@ -41,8 +42,6 @@ from backend.features.government.linked_economy import LinkedEconomy
 from backend.features.government.spending_effects import SpendingEconomy
 from backend.features.government.state import Measure
 
-# Degrau mínimo para contar como mudança da SELIC (0.1 ponto); abaixo disso é ruído da série
-MIN_COPOM_STEP = Decimal("0.001")
 # A variação da dívida por causa soma os últimos 12 meses fechados
 CAUSES_MONTHS = 12
 

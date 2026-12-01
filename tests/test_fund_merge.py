@@ -25,7 +25,7 @@ from backend.core.exceptions.http_exceptions import (
     ForbiddenError,
     UnprocessableEntityError,
 )
-from backend.core.life_budget import cents
+from backend.core.money import cents
 from backend.features.funds.fund_assembly import block_message
 from backend.features.funds.fund_book import Fund
 from backend.features.funds.fund_merge import (

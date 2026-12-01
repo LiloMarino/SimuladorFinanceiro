@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 
+from backend.core.dates import next_month_start
 from backend.core.dto.events.government import GovernmentEventDTO
 from backend.core.enum import (
     CampaignActionKind,
@@ -1025,7 +1026,7 @@ def apply(state: GovernmentState, event: GovernmentEventDTO) -> None:
         case Event.STATE_ORDER_SET:
             _apply_state_order(state, p)
         case Event.STATE_ORDERS_IN_FORCE:
-            state.state_order_history[_next_month_start(day)] = dict(state.state_orders)
+            state.state_order_history[next_month_start(day)] = dict(state.state_orders)
         case Event.SOVEREIGN_FAVORITISM:
             _apply_sovereign_favoritism(state, p)
         case Event.FEDERATION_PROPOSED:
@@ -1042,10 +1043,6 @@ def apply(state: GovernmentState, event: GovernmentEventDTO) -> None:
             for federation_id in _list(p, "federation_ids"):
                 state.federations[int(federation_id)].status = FederationStatus.ENDED  # type: ignore[call-overload]
     _link_partners(state)
-
-
-def _next_month_start(day: date) -> date:
-    return (day.replace(day=1) + timedelta(days=32)).replace(day=1)
 
 
 def _apply_sovereign_favoritism(state: GovernmentState, p: dict[str, object]) -> None:

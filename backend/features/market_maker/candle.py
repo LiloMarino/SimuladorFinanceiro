@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.stock import StockDTO
-from backend.features.market_maker.account import DayTrades
+from backend.core.maker_account import DayTrades
 
 
 def close_candle(

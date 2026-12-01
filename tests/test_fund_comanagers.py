@@ -25,10 +25,10 @@ from backend.core.exceptions.http_exceptions import (
     ForbiddenError,
     UnprocessableEntityError,
 )
+from backend.core.money import CENT
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_month_turn
-from backend.features.funds.fees import CENT
 from backend.features.funds.fund_comanagers import INVITE_DAYS, MAX_COMANAGERS
 from backend.features.simulation.simulation import Simulation
 from tests.test_fund_flow import (

@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import Decimal
 
 from backend.core.dates import add_months
 from backend.core.dto.profession import (
@@ -31,6 +31,7 @@ from backend.core.indicators import (
     inflation_factor,
     monthly_inflation_factor,
 )
+from backend.core.money import cents
 from backend.core.periods import MONTHS_PER_YEAR
 from backend.core.professions import (
     DAYS_PER_YEAR,
@@ -48,8 +49,6 @@ from backend.core.professions import (
     inheritance_rate,
     no_levers,
 )
-
-CENT = Decimal("0.01")
 
 # Parte do crescimento real do PIB de 12 meses que entra no salário, além do IPCA
 SALARY_GDP_SHARE = Decimal("0.5")
@@ -660,7 +659,3 @@ class LifeBudget:
             ipca = annual_index_rate(IndicatorSeries.IPCA, anniversary)
             factor *= 1 + ipca + self.real_raise_on(anniversary)
         return factor
-
-
-def cents(value: Decimal) -> Decimal:
-    return value.quantize(CENT, rounding=ROUND_HALF_EVEN)

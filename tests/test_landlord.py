@@ -9,7 +9,6 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from backend.core.clt import cents
 from backend.core.dates import add_months
 from backend.core.dto.profession import (
     PROPERTY_BOUGHT,
@@ -34,6 +33,7 @@ from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.indicators import annual_index_rate
 from backend.core.life_budget import LifeBudget
 from backend.core.locked_assets import LOCKED_EXITS, PROPERTY_COST_RATE
+from backend.core.money import cents
 from backend.core.real_estate import (
     INITIAL_PROPERTIES,
     OFFER_SPREAD,

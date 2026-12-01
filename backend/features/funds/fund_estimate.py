@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 from collections.abc import Callable
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from backend.core.dto.fund import FundIssuanceEstimateDTO
 from backend.core.fund_reference import (
@@ -8,8 +11,10 @@ from backend.core.fund_reference import (
     maker_leftover,
 )
 from backend.features.funds.fund_book import Fund, FundBook
-from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.strategy.fair_value_trading import OPINION_RANGE
+
+if TYPE_CHECKING:
+    from backend.features.simulation.simulation_engine import SimulationEngine
 
 # As cotas que os bots cotistas compram de `ticker` no último pregão da sobra: recebe a referência
 # da cota, a opinião dos bots sobre ela (fração do valor) e as cotas em circulação

@@ -10,9 +10,9 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from urllib.parse import quote
-from urllib.request import Request, urlopen
 
-from backend.features.import_data.bcb_sgs import MAX_WINDOW, TIMEOUT_SECONDS
+from backend.features.import_data.bcb_sgs import MAX_WINDOW
+from backend.features.import_data.request import open_url
 
 FOCUS_URL = (
     "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/{resource}"
@@ -114,11 +114,9 @@ def _fetch_window(
         f"&$select={fields}"
         f"&$filter={quote(' and '.join(conditions), safe='')}"
     )
-    request = Request(  # noqa: S310
-        FOCUS_URL.format(resource=resource) + query,
-        headers={"Accept": "application/json", "User-Agent": "SimuladorFinanceiro"},
-    )
-    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
+    with open_url(
+        FOCUS_URL.format(resource=resource) + query, "application/json"
+    ) as response:
         # A mediana vem como número JSON e vira Decimal direto do texto
         payload = json.load(response, parse_float=Decimal)
     return [

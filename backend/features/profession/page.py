@@ -30,7 +30,7 @@ from backend.core.clt import (
     fgts_deposit,
     fgts_payout,
 )
-from backend.core.dates import add_months
+from backend.core.dates import add_months, months_between
 from backend.core.dto.credit import PayrollLoanDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.dto.profession import (
@@ -107,7 +107,6 @@ from backend.core.graduate import (
     ends_on,
     home_ends_on,
     lives_with_parents,
-    months_between,
     months_done,
     stipend_of,
     tuition_of,
@@ -117,7 +116,8 @@ from backend.core.house_report import (
     hit_rate,
     next_report_on,
 )
-from backend.core.life_budget import LifeBudget, cents, no_mechanic_state
+from backend.core.life_budget import LifeBudget, no_mechanic_state
+from backend.core.money import cents
 from backend.core.pension import (
     REDEEM_BRACKETS,
     annual_yield,
@@ -147,7 +147,7 @@ from backend.core.welfare import (
     spending_factor,
 )
 from backend.features.credit.rules import PAYROLL_SPREAD
-from backend.features.economy.growth import NEUTRAL_UNEMPLOYMENT
+from backend.features.economy.growth import NEUTRAL_UNEMPLOYMENT, layoff_factor_of
 from backend.features.fixed_income.house_cdb import HOUSE_CDB_SPREAD
 from backend.features.profession.entrepreneur import capital_months_ago
 from backend.features.profession.exporter import mix_change_allowed, next_mix_change
@@ -159,7 +159,6 @@ from backend.features.profession.pension import (
     converted_amount,
     converted_real_rate,
 )
-from backend.features.simulation.life_events import layoff_factor_of
 
 # Quantos meses o gráfico de cada indicador mostra, contando o de hoje
 SERIES_MONTHS = 12
@@ -552,9 +551,7 @@ def freelancer_block(
         max_price=high,
         can_change_price=price_change_allowed(state, day),
         next_price_change=next_price_change(state),
-        stalled_months=(day.year - since.year) * MONTHS_PER_YEAR
-        + day.month
-        - since.month,
+        stalled_months=months_between(since, day),
         stale=stale,
         rows=rows,
     )
@@ -989,12 +986,7 @@ def appointee_block(
         multiple_in_government=rule.income_multiple,
         multiple_outside=rule.outside_multiple or rule.income_multiple,
         election_in_months=(
-            None
-            if election_day is None
-            else max(
-                (election_day.year - day.year) * 12 + election_day.month - day.month,
-                0,
-            )
+            None if election_day is None else max(months_between(day, election_day), 0)
         ),
     )
 

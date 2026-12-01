@@ -7,7 +7,6 @@ from datetime import date
 from decimal import Decimal
 from typing import cast
 
-from backend.core.clt import cents
 from backend.core.dto.profession import (
     ConvertPension,
     PensionConversion,
@@ -16,6 +15,7 @@ from backend.core.dto.profession import (
     RetireeState,
 )
 from backend.core.exceptions.http_exceptions import ConflictError
+from backend.core.money import cents
 from backend.core.pension import (
     BOT_CONVERT_MIN_REAL_RATE,
     BOT_CONVERT_SHARE,

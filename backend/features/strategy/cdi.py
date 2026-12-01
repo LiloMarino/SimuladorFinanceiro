@@ -5,10 +5,10 @@ from decimal import ROUND_DOWN, Decimal
 from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.enum import RateIndexType, StrategyGroup
+from backend.core.money import CENT
 from backend.features.strategy.base_strategy import BaseStrategy
 from backend.features.strategy.context import StrategyContext
 
-CENT = Decimal("0.01")
 # Abaixo disto o caixa parado não vale uma aplicação
 MIN_INVESTMENT = Decimal(1)
 
@@ -52,7 +52,7 @@ class CdiReference(BaseStrategy):
         ctx.invest(
             best.asset_uuid,
             value,
-            f"Aplicou o caixa parado em {best.name}, que paga {_percent(best)}% do CDI",
+            f"Aplicou o caixa parado em {best.name}, que paga {_cdi_whole_percent(best)}% do CDI",
         )
 
 
@@ -61,5 +61,5 @@ def _net_rate(offer: FixedIncomeOfferDTO) -> Decimal:
     return offer.interest_rate * (1 - offer.income_tax_rate_at_maturity)
 
 
-def _percent(offer: FixedIncomeOfferDTO) -> str:
+def _cdi_whole_percent(offer: FixedIncomeOfferDTO) -> str:
     return f"{offer.interest_rate * 100:.0f}".replace(".", ",")

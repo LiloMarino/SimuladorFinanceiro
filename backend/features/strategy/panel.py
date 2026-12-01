@@ -10,8 +10,8 @@ from backend.core.repository.strategy import (
     contract_term,
     loan_number,
 )
+from backend.core.volatility import daily_returns
 from backend.features.statistics.returns import cumulative_returns, ibov_cumulative
-from backend.features.statistics.risk import daily_returns
 
 
 def build_panel(

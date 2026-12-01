@@ -7,8 +7,9 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from backend.core.clt import MONTHS_PER_YEAR, cents
-from backend.core.dates import add_months
+from backend.core.clt import MONTHS_PER_YEAR
+from backend.core.dates import add_months, months_between
+from backend.core.money import cents
 from backend.core.rates import period_rate
 
 # O saldo de quem entra na profissão são 24 rendas do mês
@@ -88,7 +89,7 @@ def amount_valid(amount: Decimal, balance: Decimal) -> bool:
 
 def months_in_plan(since: date, day: date) -> int:
     """Os meses completos que o saldo está no plano em `day`."""
-    months = (day.year - since.year) * MONTHS_PER_YEAR + day.month - since.month
+    months = months_between(since, day)
     if add_months(since, months) > day:
         months -= 1
     return max(months, 0)

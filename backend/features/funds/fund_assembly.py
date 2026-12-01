@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from datetime import date
@@ -32,10 +34,10 @@ from backend.core.exceptions.http_exceptions import (
 from backend.core.utils import next_month_turn, ratio
 from backend.features.funds.fund_comanagers import operators_of
 from backend.features.market_maker.sessions import window_end, window_session
-from backend.features.simulation.simulation_engine import SimulationEngine
 
 if TYPE_CHECKING:
     from backend.features.funds.fund_book import Fund
+    from backend.features.simulation.simulation_engine import SimulationEngine
 
 # Pregões da votação, contando o da abertura, e pregões que o aliado tem para aceitar o convite
 ASSEMBLY_SESSIONS = 5
@@ -176,7 +178,7 @@ def fee_tally(
     )
 
 
-def raises_fee(fund: "Fund", management_fee: Decimal, performance_fee: Decimal) -> bool:
+def raises_fee(fund: Fund, management_fee: Decimal, performance_fee: Decimal) -> bool:
     """Se alguma taxa pedida passa da que está em vigor: só a alta passa pela votação."""
     terms = fund.terms
     return (
@@ -288,7 +290,7 @@ class FundAssemblies:
         simulation_id: int,
         engine: SimulationEngine,
         participants: Callable[[], list[UserDTO]],
-        beat_cdi: Callable[["Fund", date], bool],
+        beat_cdi: Callable[[Fund, date], bool],
         grace_ends: date | None = None,
     ) -> None:
         self._simulation_id = simulation_id
@@ -338,11 +340,11 @@ class FundAssemblies:
     # Cotas
     # =========================
 
-    def holdings(self, fund: "Fund") -> dict[int, Decimal]:
+    def holdings(self, fund: Fund) -> dict[int, Decimal]:
         """As cotas dos jogadores (sem bots) na carteira pessoal, por id de usuário."""
         return self._held_by(fund, bots=False)
 
-    def _held_by(self, fund: "Fund", *, bots: bool) -> dict[int, Decimal]:
+    def _held_by(self, fund: Fund, *, bots: bool) -> dict[int, Decimal]:
         """As cotas na carteira pessoal dos participantes que são bots (`bots`) ou jogadores."""
         held: dict[int, Decimal] = {}
         for user in self._participants():
@@ -355,7 +357,7 @@ class FundAssemblies:
                 held[user.id] = position.size
         return held
 
-    def auto_vote(self, fund: "Fund") -> AutoVote:
+    def auto_vote(self, fund: Fund) -> AutoVote:
         """O voto dos bots cotistas e do formador de mercado no aumento de taxa, pelas cotas e pelo desempenho de agora.
 
         O voto é calculado a cada consulta: acompanha o desempenho até o fechamento.
@@ -379,7 +381,7 @@ class FundAssemblies:
 
     def score(
         self,
-        fund: "Fund",
+        fund: Fund,
         agenda: FundAssemblyAgenda,
         holdings: Mapping[int, Decimal] | None = None,
     ) -> Tally:
@@ -410,7 +412,7 @@ class FundAssemblies:
 
     def can_vote(
         self,
-        fund: "Fund",
+        fund: Fund,
         agenda: FundAssemblyAgenda,
         user: UserDTO,
         holdings: Mapping[int, Decimal],
@@ -424,7 +426,7 @@ class FundAssemblies:
             return user.id not in operators_of(fund)
         return user.id != fund.terms.manager_user_id
 
-    def open_votes_for(self, fund: "Fund", user: UserDTO) -> list[FundAssemblyDTO]:
+    def open_votes_for(self, fund: Fund, user: UserDTO) -> list[FundAssemblyDTO]:
         """As votações abertas em que `user` pode votar e ainda não votou."""
         holdings = self.holdings(fund)
         return [
@@ -441,7 +443,7 @@ class FundAssemblies:
 
     def block_for(
         self,
-        fund: "Fund",
+        fund: Fund,
         user: UserDTO,
         today: date,
         agenda: FundAssemblyAgenda = SWAP,
@@ -488,7 +490,7 @@ class FundAssemblies:
 
     def convene(
         self,
-        fund: "Fund",
+        fund: Fund,
         convener: UserDTO,
         candidate_nickname: str | None,
         today: date,
@@ -538,7 +540,7 @@ class FundAssemblies:
 
     def propose_fee(
         self,
-        fund: "Fund",
+        fund: Fund,
         proposer: UserDTO,
         management_fee: Decimal,
         performance_fee: Decimal,
@@ -580,7 +582,7 @@ class FundAssemblies:
         return assembly
 
     def propose_merge(
-        self, mother: "Fund", daughter: "Fund", proposer: UserDTO, today: date
+        self, mother: Fund, daughter: Fund, proposer: UserDTO, today: date
     ) -> None:
         """O gestor principal das duas leva a fusão às assembleias, que abrem hoje juntas e fecham no mesmo pregão.
 
@@ -619,7 +621,7 @@ class FundAssemblies:
             fund.assembly_votes[MERGE] = {}
             self._record_vote(fund, created, proposer.id, True, today)
 
-    def merge_ready(self, fund: "Fund", today: date) -> bool:
+    def merge_ready(self, fund: Fund, today: date) -> bool:
         """Se a votação da fusão da gestora chegou ao último pregão."""
         assembly = fund.assemblies.get(MERGE)
         return (
@@ -630,7 +632,7 @@ class FundAssemblies:
 
     def close_merge(
         self,
-        fund: "Fund",
+        fund: Fund,
         today: date,
         approved: bool,
         shortfall: Decimal = Decimal(0),
@@ -654,7 +656,7 @@ class FundAssemblies:
         wins, loses = OUTCOMES[MERGE]
         return self._conclude(fund, counted, wins if approved else loses, today)
 
-    def answer(self, fund: "Fund", user: UserDTO, accept: bool, today: date) -> None:
+    def answer(self, fund: Fund, user: UserDTO, accept: bool, today: date) -> None:
         """O aliado indicado responde ao convite: aceitar abre a votação, recusar encerra."""
         assembly = fund.assemblies.get(SWAP)
         if (
@@ -668,7 +670,7 @@ class FundAssemblies:
         else:
             self._conclude(fund, assembly, FundAssemblyStatus.DECLINED, today)
 
-    def cancel(self, fund: "Fund", user: UserDTO, today: date) -> None:
+    def cancel(self, fund: Fund, user: UserDTO, today: date) -> None:
         """Quem convocou cancela o convite que o aliado ainda não respondeu."""
         assembly = fund.assemblies.get(SWAP)
         if assembly is None or assembly.status is not FundAssemblyStatus.INVITED:
@@ -677,7 +679,7 @@ class FundAssemblies:
             raise ForbiddenError("Só quem convocou cancela o convite")
         self._conclude(fund, assembly, FundAssemblyStatus.CANCELLED, today)
 
-    def expire_invite(self, fund: "Fund", today: date) -> bool:
+    def expire_invite(self, fund: Fund, today: date) -> bool:
         """O convite que passou do último pregão sem resposta cai como recusa."""
         assembly = fund.assemblies.get(SWAP)
         if (
@@ -690,7 +692,7 @@ class FundAssemblies:
         return True
 
     def _open_voting(
-        self, fund: "Fund", assembly: FundAssemblyDTO, today: date
+        self, fund: Fund, assembly: FundAssemblyDTO, today: date
     ) -> FundAssemblyDTO:
         """A votação abre hoje por 5 pregões, com quem convocou a favor."""
         voting = assembly.model_copy(
@@ -707,7 +709,7 @@ class FundAssemblies:
 
     def _conclude(
         self,
-        fund: "Fund",
+        fund: Fund,
         assembly: FundAssemblyDTO,
         status: FundAssemblyStatus,
         today: date,
@@ -721,9 +723,7 @@ class FundAssemblies:
             fund.assembly_history.append(closed)
         return closed
 
-    def cancel_open(
-        self, fund: "Fund", agenda: FundAssemblyAgenda, today: date
-    ) -> None:
+    def cancel_open(self, fund: Fund, agenda: FundAssemblyAgenda, today: date) -> None:
         """Encerra sem resultado a assembleia aberta da pauta, quando o motivo dela deixa de existir."""
         assembly = fund.assemblies.get(agenda)
         if assembly is not None:
@@ -735,7 +735,7 @@ class FundAssemblies:
 
     def vote(
         self,
-        fund: "Fund",
+        fund: Fund,
         agenda: FundAssemblyAgenda,
         user: UserDTO,
         in_favor: bool,
@@ -757,7 +757,7 @@ class FundAssemblies:
 
     def _record_vote(
         self,
-        fund: "Fund",
+        fund: Fund,
         assembly: FundAssemblyDTO,
         user_id: int,
         in_favor: bool,
@@ -771,7 +771,7 @@ class FundAssemblies:
         votes[user_id] = in_favor
 
     def close_voting(
-        self, fund: "Fund", agenda: FundAssemblyAgenda, today: date
+        self, fund: Fund, agenda: FundAssemblyAgenda, today: date
     ) -> tuple[FundAssemblyDTO, Tally] | None:
         """Fecha a votação da pauta que chegou ao último pregão, pelas cotas de agora; nulo antes disso.
 
@@ -803,12 +803,12 @@ class FundAssemblies:
 
     def panel(
         self,
-        fund: "Fund",
+        fund: Fund,
         viewer: UserDTO,
         today: date,
         nicknames: Mapping[int, str],
         colors: Mapping[int, str],
-        merge_view: Callable[["Fund", FundAssemblyDTO], FundAssemblyMergeDTO | None],
+        merge_view: Callable[[Fund, FundAssemblyDTO], FundAssemblyMergeDTO | None],
         partners: Mapping[int, tuple[str, str]],
         merge_partners: list[FundMergeSideDTO],
     ) -> FundAssemblyPanelDTO:
@@ -860,7 +860,7 @@ class FundAssemblies:
 
     def _status(
         self,
-        fund: "Fund",
+        fund: Fund,
         assembly: FundAssemblyDTO,
         viewer: UserDTO,
         today: date,

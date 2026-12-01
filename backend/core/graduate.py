@@ -7,9 +7,10 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from backend.core.clt import MONTHS_PER_YEAR, cents
-from backend.core.dates import add_months
+from backend.core.clt import MONTHS_PER_YEAR
+from backend.core.dates import add_months, months_between
 from backend.core.enum import AcademicStep
+from backend.core.money import cents
 
 
 @dataclass(frozen=True)
@@ -65,11 +66,6 @@ def next_step(completed: list[AcademicStep]) -> AcademicStep | None:
         if step not in completed:
             return step
     return None
-
-
-def months_between(start: date, day: date) -> int:
-    """Os meses que passaram de `start` a `day`, pela virada do calendário."""
-    return (day.year - start.year) * MONTHS_PER_YEAR + day.month - start.month
 
 
 def months_done(enrolled_on: date, step: AcademicStep, day: date) -> int:

@@ -17,10 +17,10 @@ from itertools import pairwise
 import yfinance as yf
 
 from backend.core import repository
+from backend.core.dates import add_months
 from backend.core.dto.generated_future import ReplacedGeneratedDTO
 from backend.core.enum import IndicatorSeries
 from backend.core.periods import IVG_R_START
-from backend.core.utils import subtract_months
 from backend.features.import_data.bcb_focus import (
     fetch_focus_annual,
     fetch_focus_ipca,
@@ -112,7 +112,7 @@ def fetch_ivg_r(start: date, end: date) -> list[tuple[date, Decimal]]:
     A variação mensal do IVG-R entre `start` e `end`; o índice vem desde o mês anterior a
     `start`, porque a variação de um mês pede o valor do mês que o precede.
     """
-    index = fetch_sgs(IVG_R_SGS, max(subtract_months(start, 1), IVG_R_START), end)
+    index = fetch_sgs(IVG_R_SGS, max(add_months(start, -1), IVG_R_START), end)
     return [(day, value) for day, value in monthly_change(index) if day >= start]
 
 

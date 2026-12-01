@@ -6,6 +6,7 @@ na terceira pessoa; os números de campanha (dado, pontos de apoio) ficam com o 
 from datetime import date
 from decimal import Decimal
 
+from backend.core.dates import day_month, month_year
 from backend.core.enum import (
     CampaignActionKind,
     DiceBand,
@@ -14,7 +15,7 @@ from backend.core.enum import (
     VoterGroup,
 )
 from backend.core.utils import format_money
-from backend.features.government.measures import MONTHS, number, percent
+from backend.features.government.measures import number, percent
 from backend.features.newsroom.text import number as precise_number
 from backend.features.newsroom.text import pick
 from backend.features.notifications.news import Headline
@@ -43,14 +44,6 @@ SPENDING_NOUNS: dict[MeasureKind, str] = {
     MeasureKind.PUBLIC_WORKS: "obras",
     MeasureKind.OPERATING_COST: "custeio",
 }
-
-
-def _day_month(day: date) -> str:
-    return f"{day.day:02d}/{day.month:02d}"
-
-
-def _month_year(day: date) -> str:
-    return f"{MONTHS[day.month - 1]} {day.year}"
 
 
 def _share(share: Decimal) -> str:
@@ -90,15 +83,15 @@ def _join(items: list[str]) -> str:
 def campaign_opened(
     first_round: date, ticket_deadline: date, *, seed: Seed
 ) -> Headline:
-    deadline = _day_month(ticket_deadline)
-    vote = _day_month(first_round)
+    deadline = day_month(ticket_deadline)
+    vote = day_month(first_round)
     return Headline(
         NewsType.CAMPAIGN_OPENED,
         _wording(
             (
-                f"Começa a campanha para a eleição de {_month_year(first_round)}",
-                f"Abre a campanha eleitoral de {_month_year(first_round)}",
-                f"Está aberta a campanha para a eleição de {_month_year(first_round)}",
+                f"Começa a campanha para a eleição de {month_year(first_round)}",
+                f"Abre a campanha eleitoral de {month_year(first_round)}",
+                f"Está aberta a campanha para a eleição de {month_year(first_round)}",
             ),
             seed,
         ),
@@ -119,7 +112,7 @@ def campaign_opened(
 
 
 def tickets_closing(ticket_deadline: date, *, seed: Seed) -> Headline:
-    deadline = _day_month(ticket_deadline)
+    deadline = day_month(ticket_deadline)
     return Headline(
         NewsType.ELECTION_CALENDAR,
         _wording(
@@ -176,7 +169,7 @@ def tickets_closed(
 
 
 def election_eve(first_round: date, *, seed: Seed) -> Headline:
-    vote = _day_month(first_round)
+    vote = day_month(first_round)
     return Headline(
         NewsType.ELECTION_CALENDAR,
         _wording(
@@ -273,7 +266,7 @@ def runoff_called(
     """`finalists` traz a sigla e a fatia dos válidos de cada finalista, do 1º para o 2º."""
     (first, first_share), (second, second_share) = finalists
     first_votes, second_votes = _share(first_share), _share(second_share)
-    vote = _day_month(runoff)
+    vote = day_month(runoff)
     return Headline(
         NewsType.ELECTION_RESULT,
         _wording(

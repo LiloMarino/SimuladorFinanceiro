@@ -12,12 +12,12 @@ from functools import cache
 
 from backend.core.enum import CampaignActionKind, DiceBand, VoterGroup
 from backend.core.indicators import inflation_factor
+from backend.core.money import CENT
 
 K = CampaignActionKind
 B = DiceBand
 
 ZERO = Decimal(0)
-CENT = Decimal("0.01")
 
 # Todo apoio de campanha (verba, doações e ações) cai pela metade em 3 meses
 HALF_LIFE_DAYS = 91

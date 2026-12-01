@@ -17,12 +17,13 @@ from backend.core.enum import (
     OrderAction,
 )
 from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
+from backend.core.fund_account import FundAccount
+from backend.core.maker_account import MakerAccount
+from backend.core.money import CENT, to_decimal
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils.lazy_dict import LazyDict
-from backend.features.funds.fund_account import FundAccount
-from backend.features.market_maker.account import MakerAccount
-from backend.features.realtime import notify
 from backend.features.realtime.schemas import PositionUpdateEventDTO
 from backend.features.variable_income.corporate_actions import (
     DividendReceived,
@@ -45,7 +46,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-CENT = Decimal("0.01")
 # Quantidade negocia com oito casas, como a coluna dos eventos
 QUANTITY_STEP = Decimal("1e-8")
 
@@ -53,11 +53,6 @@ QUANTITY_STEP = Decimal("1e-8")
 UNRESERVED_CLIENT_IDS = frozenset(
     {MARKET_CLIENT_ID, MARKET_MAKER_CLIENT_ID, FUND_ISSUER_CLIENT_ID}
 )
-
-
-def to_money(price: float) -> Decimal:
-    """Preço de ação (float na origem) em Decimal pelo texto, sem a expansão binária."""
-    return Decimal(str(price))
 
 
 def replay_positions(events: Iterable[EquityEventDTO]) -> dict[str, Position]:
@@ -379,7 +374,7 @@ class Broker:
 
         with self._lock:
             if order.action == OrderAction.BUY:
-                cost = to_money(order.price) * order.size
+                cost = to_decimal(order.price) * order.size
                 if self._simulation_engine.get_cash(order.client_id) < cost:
                     raise InsufficentCashError()
 
@@ -402,7 +397,7 @@ class Broker:
 
         with self._lock:
             if order.action == OrderAction.BUY:
-                cost = to_money(order.price) * order.remaining
+                cost = to_decimal(order.price) * order.remaining
                 self._simulation_engine.add_cash(order.client_id, cost)
 
             elif order.action == OrderAction.SELL:
@@ -452,7 +447,7 @@ class Broker:
             # Cada negócio da cota de gestora conta uma vez, para a vela e o giro do dia
             account = self.maker_accounts.get(taker_order.ticker)
             if account is not None:
-                account.record_trade(size, to_money(price))
+                account.record_trade(size, to_decimal(price))
 
     def market_buy_limit(self, order: MarketOrder, price: float) -> Decimal:
         """Quanto a compra a mercado ainda pode comprar a este preço com o caixa e o valor da ordem.
@@ -475,7 +470,7 @@ class Broker:
             return min(
                 order.remaining,
                 self._simulation_engine.affordable(
-                    order.ticker, money, to_money(price)
+                    order.ticker, money, to_decimal(price)
                 ),
             )
 
@@ -490,7 +485,7 @@ class Broker:
             return
         if order.client_id == MARKET_MAKER_CLIENT_ID:
             self.maker_accounts[order.ticker].maker_trade(
-                order.action, size, to_money(price)
+                order.action, size, to_decimal(price)
             )
             return
         if order.client_id == FUND_ISSUER_CLIENT_ID:
@@ -518,7 +513,7 @@ class Broker:
         account = self._fund_account(order.ticker)
         account.issue(size)
         self._simulation_engine.credit_fund_offer(
-            account.client_id, to_money(price) * size
+            account.client_id, to_decimal(price) * size
         )
         if self.on_fund_offer_sale is not None:
             self.on_fund_offer_sale(
@@ -527,7 +522,7 @@ class Broker:
                 if buyer.client_id == MARKET_MAKER_CLIENT_ID
                 else UserManager.get_user_id(buyer.client_id),
                 size,
-                to_money(price),
+                to_decimal(price),
             )
 
     def _validate_market_order(self, order: MarketOrder, size: Decimal, price: float):
@@ -541,7 +536,7 @@ class Broker:
             if (
                 order.action == OrderAction.BUY
                 and self._simulation_engine.get_cash(order.client_id)
-                < to_money(price) * size
+                < to_decimal(price) * size
             ):
                 raise InsufficentCashError()
 
@@ -583,14 +578,14 @@ class Broker:
     def _execute_buy(self, order: Order, size: Decimal, price: float):
         client_id = order.client_id
         ticker = order.ticker
-        money_price = to_money(price)
+        money_price = to_decimal(price)
         cost = money_price * size
 
         if isinstance(order, MarketOrder):
             self._simulation_engine.add_cash(client_id, -cost)
 
         if isinstance(order, LimitOrder):
-            refund = (to_money(order.price) - money_price) * size
+            refund = (to_decimal(order.price) - money_price) * size
             self._simulation_engine.add_cash(client_id, refund)
 
         account = self.maker_accounts.get(ticker)
@@ -634,7 +629,7 @@ class Broker:
             order.client_id,
             order.ticker,
             size,
-            to_money(price),
+            to_decimal(price),
             release=isinstance(order, LimitOrder),
         )
         logger.debug("Venda executada: %sx %s a R$ %s", size, order.ticker, price)

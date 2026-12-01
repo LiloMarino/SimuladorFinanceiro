@@ -10,9 +10,9 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
-from backend.core.clt import cents
 from backend.core.dates import add_months
 from backend.core.enum import HouseResult, OrderAction
+from backend.core.money import cents
 from backend.core.utils import is_business_day, last_day_of_month
 
 # A comissão é esta fração do volume negociado na sala no mês, dividida entre os Corretores

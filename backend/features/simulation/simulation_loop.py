@@ -13,8 +13,8 @@ from backend.core.exceptions.http_exceptions import ServiceUnavailableError
 from backend.core.metrics import ENGINE_DAY, metrics
 from backend.core.profiling import engine_day
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.simulation_manager import SimulationManager
-from backend.features.realtime import notify
 from backend.features.realtime.schemas import SimulationEndedEventDTO
 
 if TYPE_CHECKING:

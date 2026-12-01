@@ -5,8 +5,8 @@ from backend.core import repository
 from backend.core.dto.user import UserDTO
 from backend.core.enum import IndicatorSeries
 from backend.core.indicators import last_known_value
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.simulation_manager import SimulationManager
-from backend.features.realtime import notify
 from backend.features.summaries.summary import year_review
 
 

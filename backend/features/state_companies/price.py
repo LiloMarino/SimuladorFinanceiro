@@ -44,6 +44,6 @@ def sustained_policy_factor(
     return policy_price_factor(gdp.size_path(repeat(policy, months)))
 
 
-def dividend_factor(order: StateOrder) -> float:
+def dividend_factor(order: StateOrder) -> Decimal:
     """O provento histórico da estatal importada sob a ordem, contra o provento sem ordem."""
-    return float(payout.dividend_factor(order.dividend_policy, order.control))
+    return payout.dividend_factor(order.dividend_policy, order.control)

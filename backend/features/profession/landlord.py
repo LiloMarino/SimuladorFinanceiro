@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
 
-from backend.core.dates import add_months
+from backend.core.dates import add_months, months_between
 from backend.core.dto.profession_page import (
     LandlordMechanicDTO,
     LandlordPropertyDTO,
@@ -51,8 +51,7 @@ def annual_yield(rent: Decimal, value: Decimal) -> Decimal | None:
 
 
 def _months_vacant(since: date, day: date) -> int:
-    months = (day.year - since.year) * MONTHS_PER_YEAR + day.month - since.month
-    return max(months, 1)
+    return max(months_between(since, day), 1)
 
 
 def property_row(item: PropertyDTO, start: date, day: date) -> LandlordPropertyDTO:

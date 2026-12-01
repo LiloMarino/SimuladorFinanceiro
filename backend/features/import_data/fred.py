@@ -8,9 +8,8 @@ import csv
 import io
 from datetime import date, datetime
 from decimal import Decimal
-from urllib.request import Request, urlopen
 
-from backend.features.import_data.bcb_sgs import TIMEOUT_SECONDS
+from backend.features.import_data.request import open_url
 
 FRED_URL = (
     "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
@@ -23,11 +22,9 @@ _MISSING = "."
 
 def fetch_fed_funds(start: date, end: date) -> list[tuple[date, Decimal]]:
     """O Fed Funds em % ao ano em cada dia entre `start` e `end`."""
-    request = Request(  # noqa: S310
-        FRED_URL.format(series=FED_FUNDS_ID, start=start, end=end),
-        headers={"Accept": "text/csv", "User-Agent": "SimuladorFinanceiro"},
-    )
-    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
+    with open_url(
+        FRED_URL.format(series=FED_FUNDS_ID, start=start, end=end), "text/csv"
+    ) as response:
         return parse_fred_csv(response.read().decode("utf-8"))
 
 

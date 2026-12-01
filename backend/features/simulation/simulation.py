@@ -7,9 +7,9 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
-from decimal import ROUND_FLOOR, Decimal
+from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
 from functools import wraps
-from typing import Any, Concatenate, ParamSpec, TypeVar
+from typing import TYPE_CHECKING, Any, Concatenate, ParamSpec, TypeVar
 from uuid import UUID
 
 from backend import config
@@ -20,7 +20,7 @@ from backend.core.administrator import (
     exam_open,
     exam_passed,
 )
-from backend.core.dates import MONTHS_PER_QUARTER, add_months
+from backend.core.dates import MONTHS_PER_QUARTER, add_months, short_date
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.budget import BudgetDTO
 from backend.core.dto.campaign import (
@@ -267,6 +267,7 @@ from backend.core.metrics import (
     ENGINE_TAXES,
     metrics,
 )
+from backend.core.money import round_cents, to_decimal
 from backend.core.networth import networth
 from backend.core.pension import months_in_plan, real_rate, redeem_net
 from backend.core.periods import MONTHS_PER_YEAR
@@ -299,6 +300,7 @@ from backend.core.real_estate import (
 )
 from backend.core.repository.strategy import LogFilter
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import (
@@ -316,7 +318,6 @@ from backend.features.achievements.evaluator import (
     match_result,
     unlocked_event,
 )
-from backend.features.backtest.progress import BacktestProgress
 from backend.features.credit.overview import (
     build_overview,
     build_payroll_loan,
@@ -330,9 +331,9 @@ from backend.features.economy.growth import (
     MacroCourse,
     MacroMonth,
     history_dollar,
+    layoff_factor_of,
     stocks_drawdown,
 )
-from backend.features.economy.panel import build_economy_panel
 from backend.features.fixed_income import treasury, treasury_panel
 from backend.features.fixed_income.accrual import (
     income_tax_brackets,
@@ -367,6 +368,7 @@ from backend.features.government.campaign_panel import (
     build_history,
     build_roll,
 )
+from backend.features.government.economy_panel import build_economy_panel
 from backend.features.government.federation_panel import preview_dto
 from backend.features.government.governance import (
     build_governance,
@@ -376,7 +378,6 @@ from backend.features.government.governance import (
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.map_panel import build_map
 from backend.features.government.map_timeline import build_timeline
-from backend.features.government.measures import short_date
 from backend.features.government.panel import build_panel
 from backend.features.government.promise_panel import (
     build_balances,
@@ -482,7 +483,6 @@ from backend.features.profession.welfare import (
     release,
     release_due,
 )
-from backend.features.realtime import notify, subscribed_clients
 from backend.features.realtime.schemas import (
     ComanagerEventDTO,
     ComanagerEventKind,
@@ -509,7 +509,6 @@ from backend.features.simulation.fund_preview_feed import (
 from backend.features.simulation.funds_feed import FundsFeed
 from backend.features.simulation.government_feed import GovernmentFeed
 from backend.features.simulation.life_events import (
-    layoff_factor_of,
     layoff_in,
     overdraft_interest,
     salary_skipped,
@@ -537,13 +536,15 @@ from backend.features.strategy.runner import (
 )
 from backend.features.summaries.service import SummaryDelivery
 from backend.features.tax_policy import TaxPolicy
-from backend.features.variable_income.broker import to_money
 from backend.features.variable_income.dividends import (
     build_asset_events,
     build_portfolio_dividends,
 )
 from backend.features.variable_income.entities.order import MarketOrder, Order
 from backend.features.variable_income.price_impact import PriceImpact
+
+if TYPE_CHECKING:
+    from backend.features.backtest.progress import BacktestProgress
 
 # Pregões no mini gráfico da lista de mercado
 SPARKLINE_DAYS = 30
@@ -2494,7 +2495,7 @@ class Simulation:
         last = self._engine.matching_engine.market_data.get_last(ticker)
         if last is None:
             raise ConflictError(f"O ativo {ticker} ainda não tem preço hoje.")
-        price = to_money(last.close)
+        price = to_decimal(last.close)
         self._engine.broker.receive_position(user.client_id, ticker, quantity, price)
         EventManager.flush()
         return price
@@ -4355,7 +4356,9 @@ class Simulation:
             reserve,
         )
         # O caixa que a reserva enxerga é o que um débito alcança; a compra sai do caixa de fato
-        amount = min(amount, self.get_cash(user.client_id)).quantize(Decimal("0.01"))
+        amount = round_cents(
+            min(amount, self.get_cash(user.client_id)), ROUND_HALF_EVEN
+        )
         if amount <= 0:
             return
         self._buy_fixed_income(user.client_id, asset, amount)
@@ -5400,7 +5403,7 @@ class Simulation:
             per_share=self._engine.dividends_per_share(self._current_date).get(
                 stock.id, Decimal(0)
             ),
-            price=to_money(last.close) if last else Decimal(0),
+            price=to_decimal(last.close) if last else Decimal(0),
             avg_price=position.avg_price if position and position.size > 0 else None,
         )
 

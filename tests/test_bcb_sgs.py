@@ -10,7 +10,7 @@ from urllib.request import Request
 
 import pytest
 
-from backend.features.import_data import bcb_sgs
+from backend.features.import_data import request as request_module
 from backend.features.import_data.bcb_sgs import fetch_sgs
 
 
@@ -28,7 +28,7 @@ def sgs(monkeypatch: pytest.MonkeyPatch):
             raise response
         return io.BytesIO(json.dumps(response).encode())
 
-    monkeypatch.setattr(bcb_sgs, "urlopen", fake_urlopen)
+    monkeypatch.setattr(request_module, "urlopen", fake_urlopen)
     return windows, responses
 
 

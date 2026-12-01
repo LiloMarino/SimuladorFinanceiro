@@ -11,9 +11,10 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from backend.core import repository
+from backend.core.dates import months_between
 from backend.core.enum import IndicatorSeries
 from backend.core.exceptions.http_exceptions import ConflictError
-from backend.core.periods import BUSINESS_DAYS_PER_YEAR, MONTHS_PER_YEAR
+from backend.core.periods import BUSINESS_DAYS_PER_YEAR
 from backend.core.rates import Percent, compose, compound, from_percent, period_rate
 from backend.core.utils import business_days_in_month, next_month_turn
 
@@ -320,7 +321,7 @@ def monthly_index_factor(series: IndicatorSeries, start: date, day: date) -> Dec
     IGP-M, IVG-R) corrida mês a mês: a variação de cada mês depois do de `start`, até o
     de `day`. No aniversário de `start` o fator é o acumulado de 12 meses da série.
     """
-    months = (day.year - start.year) * MONTHS_PER_YEAR + day.month - start.month
+    months = months_between(start, day)
     if months <= 0:
         return Decimal(1)
     history = repository.economic.get_history(series)

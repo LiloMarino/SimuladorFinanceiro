@@ -1,11 +1,15 @@
+from __future__ import annotations
+
 import math
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from backend.core import repository
+from backend.core.dates import next_month_start
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fund import (
@@ -52,9 +56,11 @@ from backend.features.funds.fund_book import (
 from backend.features.funds.fund_comanagers import expires_on, manager_share
 from backend.features.funds.fund_directed import expires_on as directed_expires_on
 from backend.features.funds.fund_estimate import IssuanceEstimator
-from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.strategy.fair_value_trading import OPINION_RANGE
 from backend.features.variable_income.broker import replay_positions
+
+if TYPE_CHECKING:
+    from backend.features.simulation.simulation_engine import SimulationEngine
 
 # Pregões lidos da série de fechamentos: de sobra para os últimos 12 meses
 SERIES_LIMIT = 500
@@ -488,7 +494,7 @@ class FundDetailsBuilder:
         while (turn := next_month_turn(month)) <= last:
             if turn > listed_on:
                 months.append(month)
-            month = (month + timedelta(days=32)).replace(day=1)
+            month = next_month_start(month)
         return months
 
     def monthly_report(self, fund: Fund, month: date) -> FundMonthlyReportDTO:
@@ -720,7 +726,7 @@ class FundDetailsBuilder:
     # Oferta
     # =========================
 
-    def _offer(self, fund: Fund, users: list[UserDTO]) -> "_Offer":
+    def _offer(self, fund: Fund, users: list[UserDTO]) -> _Offer:
         """A oferta como a gestora a gravou e quem comprou nela; sem oferta fica vazia."""
         terms = fund.terms
         if terms.listed_on is None:

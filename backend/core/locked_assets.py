@@ -5,9 +5,9 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from backend.core.clt import cents
 from backend.core.entrepreneur import SALE_PROCEEDS_RATE
 from backend.core.enum import LockedAssetKind
+from backend.core.money import cents
 from backend.core.pension import months_in_plan, redeem_net
 
 # ITBI e corretagem sobre o preço do imóvel, na compra e na venda; a saída do patrimônio de imóveis entrega o complemento

@@ -9,6 +9,7 @@ from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
 from backend.core.dates import add_months
 from backend.core.enum import CreditGrade
+from backend.core.money import CENT
 from backend.features.credit.price import ZERO
 from backend.features.credit.rules import (
     LATE_WINDOW_MONTHS,
@@ -23,7 +24,6 @@ from backend.features.credit.rules import (
     next_tier,
 )
 
-CENT = Decimal("0.01")
 POINT = Decimal(1)
 
 

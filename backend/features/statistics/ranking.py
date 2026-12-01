@@ -18,6 +18,7 @@ from backend.core.dto.statistics_report import (
     TeamRankingDTO,
 )
 from backend.core.enum import GameType, PlayerGrouping, TeamNaming, VictoryCriterion
+from backend.core.volatility import annual_volatility, daily_returns
 from backend.features.statistics import risk
 from backend.features.statistics.score import MIN_SCORE_DAYS, player_score
 from backend.features.statistics.teams import mean
@@ -99,7 +100,7 @@ def build_overview(
             return_value=return_value,
             return_percent=return_percent,
             days=len(player.history),
-            months=len(risk.monthly_returns(risk.daily_returns(player.history))),
+            months=len(risk.monthly_returns(daily_returns(player.history))),
             score=score,
             sharpe_ratio=sharpe,
             criterion_value=measure(performance),
@@ -388,7 +389,7 @@ def _performance(player: PlayerHistoryDTO) -> Performance:
     capital = capital_provided(player)
     return_value = last.total_networth - capital
     return_percent = return_value / capital if capital > 0 else Decimal(0)
-    days = risk.daily_returns(player.history)
-    sharpe = risk.sharpe_ratio(days, risk.annual_volatility([r for _, r in days]))
+    days = daily_returns(player.history)
+    sharpe = risk.sharpe_ratio(days, annual_volatility([r for _, r in days]))
     score = player_score(player.history)
     return player, return_percent, last.total_networth, return_value, score, sharpe

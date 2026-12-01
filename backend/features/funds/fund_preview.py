@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 from decimal import ROUND_FLOOR, Decimal
+from typing import TYPE_CHECKING
 
 from backend.core.dto.fund import (
     FundBuybackPreviewDTO,
@@ -16,7 +19,9 @@ from backend.features.funds.fund_book import (
 )
 from backend.features.funds.fund_details import control_quotas
 from backend.features.funds.fund_estimate import IssuanceEstimator
-from backend.features.simulation.simulation_engine import SimulationEngine
+
+if TYPE_CHECKING:
+    from backend.features.simulation.simulation_engine import SimulationEngine
 
 
 def _share(quotas: Decimal, total: Decimal) -> Decimal:

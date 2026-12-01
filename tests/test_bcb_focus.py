@@ -9,7 +9,7 @@ from urllib.request import Request
 
 import pytest
 
-from backend.features.import_data import bcb_focus
+from backend.features.import_data import request as request_module
 from backend.features.import_data.bcb_focus import (
     fetch_focus_annual,
     fetch_focus_ipca,
@@ -32,7 +32,7 @@ def focus(monkeypatch: pytest.MonkeyPatch):
         body = json.dumps({"value": rows})
         return io.BytesIO(body.encode())
 
-    monkeypatch.setattr(bcb_focus, "urlopen", fake_urlopen)
+    monkeypatch.setattr(request_module, "urlopen", fake_urlopen)
     return requests, responses
 
 

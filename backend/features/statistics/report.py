@@ -42,7 +42,14 @@ from backend.core.enum import (
     TeamNaming,
     VictoryCriterion,
 )
+from backend.core.money import to_decimal
 from backend.core.sectors import allocate_by_sector
+from backend.core.volatility import (
+    ROLLING_WINDOW,
+    DailyReturns,
+    annual_volatility,
+    daily_returns,
+)
 from backend.features.government.standings import party_ranking
 from backend.features.statistics import operations, returns, risk, sectors
 from backend.features.statistics.credit import CreditStanding, credit_standing
@@ -58,7 +65,6 @@ from backend.features.statistics.teams import (
     team_risk,
     team_score_history,
 )
-from backend.features.variable_income.broker import to_money
 from backend.features.variable_income.price_impact import PriceImpact
 
 
@@ -266,7 +272,7 @@ def build_returns_report(simulation_ids: list[int]) -> ReturnsReportDTO:
     entries = []
     for player in players:
         key = (player.simulation_id, player.player_nickname)
-        days = risk.daily_returns(player.history)
+        days = daily_returns(player.history)
         months = risk.monthly_returns(days)
         entries.append(
             PlayerReturnsDTO(
@@ -299,7 +305,7 @@ def build_returns_report(simulation_ids: list[int]) -> ReturnsReportDTO:
 
     benchmarks = []
     for simulation_id, simulation_name, dates in _simulation_dates(players):
-        references: list[tuple[BenchmarkSeries, risk.DailyReturns]] = [
+        references: list[tuple[BenchmarkSeries, DailyReturns]] = [
             ("CDI", returns.cdi_cumulative(dates)),
             ("IBOV", returns.ibov_cumulative(dates)),
         ]
@@ -332,8 +338,8 @@ def build_risk_report(simulation_ids: list[int]) -> RiskReportDTO:
     entries = []
     for player in players:
         standing = standings[(player.simulation_id, player.player_nickname)]
-        days = risk.daily_returns(player.history)
-        volatility = risk.annual_volatility([r for _, r in days])
+        days = daily_returns(player.history)
+        volatility = annual_volatility([r for _, r in days])
         months = risk.monthly_returns(days)
         entries.append(
             PlayerRiskDTO(
@@ -358,7 +364,7 @@ def build_risk_report(simulation_ids: list[int]) -> RiskReportDTO:
         team_naming=team_naming,
         players=entries,
         teams=team_risk(entries, _team_names(simulation_ids)) if in_teams else [],
-        rolling_window=risk.ROLLING_WINDOW,
+        rolling_window=ROLLING_WINDOW,
     )
 
 
@@ -481,9 +487,7 @@ def _ref(player: PlayerHistoryDTO) -> dict:
     }
 
 
-def _points(
-    series: risk.DailyReturns, period: ChartPeriod = "day"
-) -> list[SeriesPointDTO]:
+def _points(series: DailyReturns, period: ChartPeriod = "day") -> list[SeriesPointDTO]:
     return [
         SeriesPointDTO(date=day, value=value)
         for day, value in thin(series, lambda point: point[0], period)
@@ -516,7 +520,7 @@ def _last_day_prices(trades, day: date, impact: PriceImpact) -> dict[str, Decima
         return {}
     closes = repository.stock.get_closes_on(day, simulation_id=impact.simulation_id)
     return {
-        ticker: to_money(
+        ticker: to_decimal(
             closes.get(ticker, 0.0) * impact.factors_on(ticker, [day])[day]
         )
         for ticker in held
@@ -572,7 +576,7 @@ def build_highlights(simulation_ids: list[int], nickname: str | None) -> Highlig
     your_best: BestMonthDTO | None = None
     for player in players:
         key = (player.simulation_id, player.player_nickname)
-        days = risk.daily_returns(player.history)
+        days = daily_returns(player.history)
         capital = capital_provided(player)
         if capital > 0:
             returns.append(

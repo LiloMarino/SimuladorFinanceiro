@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from backend.features.realtime import subscribed_clients
+from backend.core.runtime.realtime import subscribed_clients
 from backend.features.realtime.schemas import (
     FundAccountsUpdateEventDTO,
     FundRoomUpdateEventDTO,

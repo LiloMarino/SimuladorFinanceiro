@@ -14,7 +14,7 @@ from urllib.request import Request
 import pytest
 
 from backend.core.enum import IndicatorSeries
-from backend.features.import_data import bcb_sgs
+from backend.features.import_data import request as request_module
 from backend.features.import_data.indicators import (
     INDICATOR_SOURCES,
     monthly_change,
@@ -49,7 +49,7 @@ def sgs(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, date, date]]:
         inside = [item for item in payload if start <= _day(item["data"]) <= end]
         return io.BytesIO(json.dumps(inside).encode())
 
-    monkeypatch.setattr(bcb_sgs, "urlopen", fake_urlopen)
+    monkeypatch.setattr(request_module, "urlopen", fake_urlopen)
     return requests
 
 

@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from backend.core import repository
+from backend.core.dates import add_months
 from backend.core.dto.generated_future import (
     DrawdownDTO,
     FutureParamsDTO,
@@ -39,11 +40,11 @@ from backend.core.enum import (
 )
 from backend.core.exceptions.http_exceptions import BadRequestError, ConflictError
 from backend.core.repository.generated_future import GeneratedRows
+from backend.core.runtime.realtime import notify
 from backend.core.utils import (
     business_days_between,
     last_day_of_month,
     next_business_day,
-    subtract_months,
 )
 from backend.features.economy import growth
 from backend.features.import_data.synthetic import (
@@ -54,7 +55,6 @@ from backend.features.import_data.synthetic import (
     SeriesGenerator,
     to_annual,
 )
-from backend.features.realtime import notify
 from backend.features.realtime.schemas import FutureRecordingProgressEventDTO
 
 logger = logging.getLogger(__name__)
@@ -188,7 +188,7 @@ class _Line:
         """Os últimos `months` meses da série, contados do último dia dela."""
         if not self.days:
             return self
-        since = subtract_months(self.days[-1], months)
+        since = add_months(self.days[-1], -months)
         start = next((i for i, day in enumerate(self.days) if day > since), 0)
         return _Line(self.days[start:], self.values[start:])
 
@@ -371,7 +371,7 @@ def preview(request: FuturePreviewRequest) -> FuturePreviewDTO:
         _join(selic_real, selic),
         _join(ipca_real, ipca),
         _join(ibov_real, ibov),
-        subtract_months(generator.calendar_days[-1], PREVIEW_REAL_MONTHS),
+        add_months(generator.calendar_days[-1], -PREVIEW_REAL_MONTHS),
         request.until,
     )
 

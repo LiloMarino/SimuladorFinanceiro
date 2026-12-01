@@ -14,7 +14,7 @@ from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.series_coverage import OriginCoverageDTO
 from backend.core.enum import DataOrigin, IndicatorSeries
 from backend.core.runtime.simulation_manager import SimulationManager
-from backend.core.utils import next_business_day, subtract_months
+from backend.core.utils import next_business_day
 from backend.features.correlation import correlation
 from tests.conftest import SetIndicator
 
@@ -118,11 +118,6 @@ def test_invalid_price_counts_as_a_day_without_trading():
 
     assert list(returns) == [days[2], days[3]]
     assert returns[days[2]] == pytest.approx(0.1)
-
-
-def test_subtract_months_lands_on_the_last_day_of_a_shorter_month():
-    assert subtract_months(date(2024, 3, 31), 1) == date(2024, 2, 29)
-    assert subtract_months(date(2024, 1, 15), 6) == date(2023, 7, 15)
 
 
 def test_matrix_is_symmetric_with_ibov_last(market):

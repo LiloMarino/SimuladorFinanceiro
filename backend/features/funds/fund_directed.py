@@ -1,5 +1,5 @@
 from datetime import date, timedelta
-from decimal import ROUND_FLOOR, Decimal
+from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
 from typing import TYPE_CHECKING
 
 from backend.core import repository
@@ -11,7 +11,7 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
-from backend.features.funds.fees import CENT
+from backend.core.money import round_cents
 from backend.features.funds.fund_comanagers import INVITE_DAYS
 
 if TYPE_CHECKING:
@@ -23,7 +23,7 @@ def directed_price(nav: Decimal, ranking: Decimal) -> Decimal:
 
     Quem compra não entra abaixo do que o mercado paga pela cota.
     """
-    return max(nav, ranking).quantize(CENT)
+    return round_cents(max(nav, ranking), ROUND_HALF_EVEN)
 
 
 def cap_room(held: Decimal, total: Decimal, cap: Decimal) -> Decimal:

@@ -12,6 +12,7 @@ from datetime import date
 from decimal import ROUND_DOWN, ROUND_HALF_EVEN, Decimal
 
 from backend.core.dates import add_months
+from backend.core.money import CENT, round_cents
 from backend.core.periods import MONTHS_PER_YEAR
 from backend.core.rates import compound, period_rate
 from backend.features.credit.rules import (
@@ -20,12 +21,7 @@ from backend.features.credit.rules import (
     MONTH_DAYS,
 )
 
-CENT = Decimal("0.01")
 ZERO = Decimal(0)
-
-
-def money(value: Decimal) -> Decimal:
-    return value.quantize(CENT, ROUND_HALF_EVEN)
 
 
 def monthly_rate(annual_rate: Decimal) -> Decimal:
@@ -35,7 +31,7 @@ def monthly_rate(annual_rate: Decimal) -> Decimal:
 def installment(principal: Decimal, annual_rate: Decimal, months: int) -> Decimal:
     """Parcela fixa da Price: P·i / (1 - (1+i)^-n)."""
     rate = monthly_rate(annual_rate)
-    return money(principal * rate / (1 - (1 + rate) ** -months))
+    return round_cents(principal * rate / (1 - (1 + rate) ** -months), ROUND_HALF_EVEN)
 
 
 def affordable_principal(
@@ -104,10 +100,10 @@ def schedule(
             ScheduleRow(
                 number=number,
                 due_date=add_months(contract_date, number),
-                interest=money(interest),
-                principal=money(paid - interest),
-                payment=money(paid),
-                balance=money(balance),
+                interest=round_cents(interest, ROUND_HALF_EVEN),
+                principal=round_cents(paid - interest, ROUND_HALF_EVEN),
+                payment=round_cents(paid, ROUND_HALF_EVEN),
+                balance=round_cents(balance, ROUND_HALF_EVEN),
             )
         )
         if is_last:
@@ -136,6 +132,8 @@ def overdue_charges(amount: Decimal, due_date: date, today: date) -> OverdueChar
     days = max((today - due_date).days, 0)
     return OverdueCharges(
         installment=amount,
-        fee=money(amount * LATE_FEE),
-        interest=money(amount * LATE_INTEREST_PER_MONTH * days / MONTH_DAYS),
+        fee=round_cents(amount * LATE_FEE, ROUND_HALF_EVEN),
+        interest=round_cents(
+            amount * LATE_INTEREST_PER_MONTH * days / MONTH_DAYS, ROUND_HALF_EVEN
+        ),
     )

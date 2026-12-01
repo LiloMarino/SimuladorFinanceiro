@@ -25,6 +25,9 @@ AUTONOMOUS_CAP = 1.0
 # Central Europeu, e com o IPCA de volta a zero ou mais a reunião seguinte volta a 0%
 DEFLATION_SELIC_FLOOR = Decimal("-0.005")
 
+# Degrau mínimo para contar como mudança da SELIC (0.1 ponto); abaixo disso é ruído da série
+MIN_COPOM_STEP = Decimal("0.001")
+
 # Cada ponto de juro real abaixo da história soma 0,3 ponto ao IPCA em 12 meses, um ano
 # depois (a ordem de grandeza do modelo Samba do Banco Central). O efeito de cada mês se
 # espalha pelos 12 meses seguintes, com o pico no 2º e no 3º trimestres

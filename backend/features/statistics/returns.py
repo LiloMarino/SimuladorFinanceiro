@@ -6,8 +6,8 @@ from decimal import Decimal
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.enum import IndicatorSeries
 from backend.core.indicators import last_known_value
+from backend.core.volatility import DailyReturns
 from backend.features.statistics.risk import (
-    DailyReturns,
     annualize_growth,
     cdi_return,
     quota_series,

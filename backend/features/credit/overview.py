@@ -37,6 +37,7 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.core.utils import next_month_turn
+from backend.core.volatility import daily_returns
 from backend.features.credit.credit_book import (
     ClientCredit,
     CreditBook,
@@ -73,7 +74,6 @@ from backend.features.credit.rules import (
     payroll_first_collection,
     payroll_next_collection,
 )
-from backend.features.statistics.risk import daily_returns
 
 HISTORY_MONTHS = 12
 UPCOMING_COUNT = 3

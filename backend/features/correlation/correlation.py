@@ -11,6 +11,7 @@ from decimal import Decimal
 from itertools import pairwise
 
 from backend.core import repository
+from backend.core.dates import add_months
 from backend.core.dto.correlation import (
     CorrelationAssetDTO,
     CorrelationAssetsDTO,
@@ -24,7 +25,6 @@ from backend.core.dto.correlation import (
 from backend.core.dto.series_coverage import OriginCoverageDTO
 from backend.core.enum import IndicatorSeries
 from backend.core.runtime.simulation_manager import SimulationManager
-from backend.core.utils import subtract_months
 
 # Pregões em comum abaixo dos quais a correlação é ruído: ~3 meses
 MIN_COMMON_DAYS = 63
@@ -122,7 +122,7 @@ def build_correlation_matrix(
     held: set[str] | None = None,
 ) -> CorrelationMatrixDTO:
     end = resolve_end(end)
-    start = subtract_months(end, WINDOW_MONTHS[window])
+    start = add_months(end, -WINDOW_MONTHS[window])
     closes = repository.stock.get_closes_between(tickers, start, end)
     series = {ticker: daily_returns(closes[ticker]) for ticker in tickers}
     series[REFERENCE] = daily_returns(_reference_levels(start, end))

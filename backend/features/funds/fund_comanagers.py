@@ -12,8 +12,8 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
+from backend.core.money import CENT
 from backend.core.utils import next_month_turn
-from backend.features.funds.fees import CENT
 
 if TYPE_CHECKING:
     from backend.features.funds.fund_book import Fund

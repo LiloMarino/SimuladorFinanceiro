@@ -1,12 +1,15 @@
+from __future__ import annotations
+
 import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from decimal import ROUND_FLOOR, Decimal
-from typing import Literal
+from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID, uuid4
 
 from backend.core import repository
+from backend.core.dates import months_between
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.fund import (
     FundAssemblyBlock,
@@ -51,12 +54,15 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
+from backend.core.fund_account import FundAccount
 from backend.core.fund_reference import (
     FundReference,
     maker_attractiveness,
     maker_leftover,
 )
 from backend.core.indicators import index_daily_rate
+from backend.core.maker_account import DayTrades
+from backend.core.money import RealizedKind, round_cents, to_decimal
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.utils import (
     format_quantity,
@@ -77,7 +83,6 @@ from backend.features.funds.fees import (
     performance_charge,
     split_payable,
 )
-from backend.features.funds.fund_account import FundAccount
 from backend.features.funds.fund_assembly import (
     FEE,
     MERGE,
@@ -123,17 +128,14 @@ from backend.features.funds.ranking_price import (
     TradedDay,
     ranking_price,
 )
-from backend.features.market_maker.account import DayTrades
 from backend.features.market_maker.candle import close_candle
 from backend.features.market_maker.maker import MarketMaker
 from backend.features.market_maker.sessions import window_end, window_session
 from backend.features.notifications.news import Headline
-from backend.features.simulation.simulation_engine import (
-    RealizedKind,
-    SimulationEngine,
-)
-from backend.features.variable_income.broker import to_money
 from backend.features.variable_income.entities.order import LimitOrder
+
+if TYPE_CHECKING:
+    from backend.features.simulation.simulation_engine import SimulationEngine
 
 # Fração das cotas que o formador subscreve na oferta pública
 STOCK_SHARE = 0.10
@@ -255,10 +257,6 @@ _REALIZED_FIELDS: dict[RealizedKind, str] = {
     "interest": "month_interest",
     "sales_gain": "month_sales_gain",
 }
-
-
-def months_between(start: date, end: date) -> int:
-    return (end.year - start.year) * 12 + end.month - start.month
 
 
 def _decimal_or_none(value: float | None) -> Decimal | None:
@@ -1219,7 +1217,7 @@ class FundBook:
             raise UnprocessableEntityError("Informe uma quantidade inteira de cotas")
         if quantity >= account.quotas:
             raise UnprocessableEntityError("A recompra não pode levar todas as cotas")
-        price = max_price.quantize(Decimal("0.01"))
+        price = round_cents(max_price, ROUND_HALF_EVEN)
         if price <= 0:
             raise UnprocessableEntityError("O preço máximo precisa ser maior que zero")
         if self._engine.get_cash(account.client_id) < price * quantity:
@@ -2748,7 +2746,7 @@ class FundBook:
             or order.status not in (OrderStatus.PENDING, OrderStatus.PARTIAL)
         ):
             return Decimal(0)
-        return to_money(order.price) * order.remaining
+        return to_decimal(order.price) * order.remaining
 
     def listed_candles(self, today: date) -> list[CandleDTO]:
         """A última vela de cada cota listada, da memória do motor.

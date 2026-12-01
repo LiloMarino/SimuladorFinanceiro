@@ -3,10 +3,11 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import date
 from decimal import Decimal
 from functools import cached_property
-from typing import Literal, NamedTuple
+from typing import NamedTuple
 from uuid import UUID
 
 from backend.core import repository
+from backend.core.dates import add_months
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.events.cashflow import CashflowEventDTO
@@ -28,14 +29,15 @@ from backend.core.enum import (
 )
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.fund_reference import FundReference
-from backend.core.life_budget import cents
+from backend.core.money import RealizedKind, cents, to_decimal
 from backend.core.networth import assets_value as assets_of
 from backend.core.networth import networth as networth_of
 from backend.core.repository.portfolio import DividendTotal
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
 from backend.core.sectors import allocate_by_sector
-from backend.core.utils import ratio, required, subtract_months
+from backend.core.utils import ratio, required
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.credit.credit_book import CreditBook
 from backend.features.fixed_income.entities.fixed_income_position import (
@@ -45,11 +47,10 @@ from backend.features.fixed_income.fixed_broker import FixedBroker
 from backend.features.fixed_income.liquidity import redeemable_today, total_redeemable
 from backend.features.fixed_income.market import FixedIncomeMarket
 from backend.features.fixed_income.quotes import FixedIncomeQuotes
-from backend.features.realtime import notify
 from backend.features.realtime.schemas import AutoRedeemEventDTO, CashUpdateEventDTO
 from backend.features.statistics.sectors import effective_sectors
 from backend.features.tax_policy import DEFAULT_TAX_POLICY, PolicyOn, TaxPolicy
-from backend.features.variable_income.broker import Broker, to_money
+from backend.features.variable_income.broker import Broker
 from backend.features.variable_income.corporate_actions import PlayerCorporateActions
 from backend.features.variable_income.dividends import (
     TRAILING_MONTHS,
@@ -73,9 +74,6 @@ from backend.features.variable_income.income_tax import (
 )
 from backend.features.variable_income.matching_engine import MatchingEngine
 from backend.features.variable_income.quantity import affordable_quantity
-
-# A origem de um lucro realizado: dividendos, juros da renda fixa ou ganho nas vendas
-RealizedKind = Literal["dividends", "interest", "sales_gain"]
 
 
 class BalanceSheet(NamedTuple):
@@ -383,7 +381,7 @@ class SimulationEngine:
         for stock_id in splits:
             if stock_id in tickers:
                 self.matching_engine.cancel_ticker(tickers[stock_id])
-        closes = {c.ticker: to_money(c.close) for c in candles}
+        closes = {c.ticker: to_decimal(c.close) for c in candles}
         classes = {ticker: stock.asset_class for ticker, stock in self.stocks.items()}
         return self.broker.apply_corporate_events(
             events, tickers, classes, closes, client_ids
@@ -601,7 +599,7 @@ class SimulationEngine:
     ) -> Decimal | None:
         """O limite; a mercado, o melhor do outro lado do book; sem book, o último fechamento."""
         if limit_price is not None:
-            return to_money(limit_price)
+            return to_decimal(limit_price)
         book = self.matching_engine.order_book
         best = (
             book.best_sell(ticker)
@@ -609,9 +607,9 @@ class SimulationEngine:
             else book.best_buy(ticker)
         )
         if best is not None:
-            return to_money(best.price)
+            return to_decimal(best.price)
         last = self.matching_engine.market_data.get_last(ticker)
-        return to_money(last.close) if last else None
+        return to_decimal(last.close) if last else None
 
     def size_budget_order(self, order: MarketOrder) -> None:
         """Dá à compra por valor a quantidade que o valor paga ao melhor preço de hoje."""
@@ -757,7 +755,7 @@ class SimulationEngine:
         if ranking is not None:
             return ranking
         candle = self.matching_engine.market_data.get_last(position.ticker)
-        return to_money(candle.close) if candle else position.avg_price
+        return to_decimal(candle.close) if candle else position.avg_price
 
     @cached_property
     def stocks(self) -> dict[str, StockDTO]:
@@ -1019,7 +1017,7 @@ class SimulationEngine:
             return cached[1]
         events = self.corporate_events(
             repository.corporate_event.get_between(
-                subtract_months(today, TRAILING_MONTHS), today, self.simulation_id
+                add_months(today, -TRAILING_MONTHS), today, self.simulation_id
             )
         )
         per_share = trailing_per_share(events, today)

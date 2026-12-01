@@ -4,7 +4,8 @@ import json
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+
+from backend.features.import_data.request import open_url
 
 SGS_URL = (
     "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados"
@@ -12,7 +13,6 @@ SGS_URL = (
 )
 # A API recusa consultas acima de 10 anos
 MAX_WINDOW = timedelta(days=3650)
-TIMEOUT_SECONDS = 30
 
 
 def fetch_sgs(code: int, start: date, end: date) -> list[tuple[date, Decimal]]:
@@ -28,12 +28,10 @@ def fetch_sgs(code: int, start: date, end: date) -> list[tuple[date, Decimal]]:
 
 
 def _fetch_window(code: int, start: date, end: date) -> list[tuple[date, Decimal]]:
-    request = Request(  # noqa: S310
-        SGS_URL.format(code=code, start=start, end=end),
-        headers={"Accept": "application/json", "User-Agent": "SimuladorFinanceiro"},
-    )
     try:
-        with urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
+        with open_url(
+            SGS_URL.format(code=code, start=start, end=end), "application/json"
+        ) as response:
             payload = json.load(response)
     except HTTPError as error:
         # O SGS responde 404 quando a janela não tem nenhum valor

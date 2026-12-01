@@ -76,12 +76,12 @@ from backend.core.exceptions import NoActiveSimulationError
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.life_budget import LifeBudget
 from backend.core.player_colors import MAX_PLAYERS
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.backtest import service as backtest_service
 from backend.features.government.room_preparation import RoomPreparation
-from backend.features.realtime import notify
 from backend.features.realtime.schemas import (
     SimulationDeletedEventDTO,
     SimulationEndedEventDTO,

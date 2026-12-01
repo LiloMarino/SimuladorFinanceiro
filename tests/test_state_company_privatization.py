@@ -27,11 +27,11 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
+from backend.core.maker_account import MakerAccount
 from backend.features.economy.growth import MacroCourse
 from backend.features.government import budget
 from backend.features.government.budget import BudgetCourse
 from backend.features.government.government_book import GovernmentBook
-from backend.features.market_maker.account import MakerAccount
 from backend.features.state_companies.book import (
     StateCompanyBook,
     government_shares,

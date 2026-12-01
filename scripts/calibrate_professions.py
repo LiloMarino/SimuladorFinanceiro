@@ -40,7 +40,7 @@ from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Decimal
 from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
@@ -103,6 +103,7 @@ from backend.core.indicators import (
 )
 from backend.core.life_budget import LifeBudget, no_mechanic_state
 from backend.core.locked_assets import LOCKED_EXITS
+from backend.core.money import round_cents
 from backend.core.pension import months_in_plan, real_rate, redeem_net
 from backend.core.professions import HEALTH_EVENT_KEY, inheritance_rate
 from backend.core.rates import STORED_RATE_STEP, from_percent
@@ -123,7 +124,6 @@ from backend.core.utils import is_business_day, next_business_day
 from backend.core.welfare import course_concluded
 from backend.features.credit.credit_book import PayrollLoan
 from backend.features.credit.loan import LoanState
-from backend.features.credit.price import money
 from backend.features.credit.rules import (
     PAYROLL_MARGIN,
     PAYROLL_SPREAD,
@@ -132,6 +132,7 @@ from backend.features.economy.growth import (
     NEUTRAL_UNEMPLOYMENT,
     MacroCourse,
     history_dollar,
+    layoff_factor_of,
     stocks_drawdown,
 )
 from backend.features.fixed_income import treasury
@@ -201,7 +202,7 @@ from backend.features.profession.welfare import (
     release,
     release_due,
 )
-from backend.features.simulation.life_events import layoff_factor_of, salary_skipped
+from backend.features.simulation.life_events import salary_skipped
 from backend.features.simulation.simulation_engine import OFFER_COMMISSION_RATE
 
 DATABASE_CHOICES = ("test", "current")
@@ -730,7 +731,7 @@ class Life:
             rate = (
                 self.world.rate(IndicatorSeries.SELIC, day) + PAYROLL_SPREAD
             ).quantize(STORED_RATE_STEP)
-            amount = money(payroll_amount(Decimal(margin), rate))
+            amount = round_cents(payroll_amount(Decimal(margin), rate), ROUND_HALF_EVEN)
             if amount <= 0:
                 return
             # Limite de dívida da nota AAA: a dívida total cabe no patrimônio líquido

@@ -9,7 +9,8 @@ import pytest
 
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.enum import IndicatorSeries
-from backend.features.statistics import returns, risk
+from backend.core.volatility import daily_returns
+from backend.features.statistics import returns
 from tests.conftest import SetIndicator
 from tests.fakes import daily_series
 
@@ -34,7 +35,7 @@ def test_cumulative_return_starts_at_zero_and_ignores_contributions():
         snapshot(DAYS[1], "11000"),
         snapshot(DAYS[2], "12000", contribution="1000"),
     ]
-    series = returns.cumulative_returns(history, risk.daily_returns(history))
+    series = returns.cumulative_returns(history, daily_returns(history))
 
     assert series == [
         (DAYS[0], Decimal(0)),

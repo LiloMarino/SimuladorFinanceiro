@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from decimal import Decimal
 
-from backend.core.clt import cents
+from backend.core.money import cents
 
 # O rendimento do capital ao mês é uma reta pelo zero em cada lado do PIB de 12 meses: com o PIB
 # em `GROWTH_UP_REFERENCE` rende `RATE_UP_REFERENCE`; com o PIB em -`GROWTH_DOWN_REFERENCE` rende -`RATE_DOWN_REFERENCE`

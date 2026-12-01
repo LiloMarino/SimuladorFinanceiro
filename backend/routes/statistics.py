@@ -19,7 +19,6 @@ from backend.core.dto.statistics_report import (
 )
 from backend.core.dto.strategy import StrategyLogPageDTO
 from backend.core.runtime.user_manager import UserManager
-from backend.features.statistics.bots import bot_orders, build_bots_report
 from backend.features.statistics.cache import match_cache
 from backend.features.statistics.report import (
     build_composition_report,
@@ -30,6 +29,7 @@ from backend.features.statistics.report import (
     build_risk_report,
     build_score_history_report,
 )
+from backend.features.strategy.bots_report import bot_orders, build_bots_report
 from backend.routes.dependencies import ActiveSimulation, ClientID
 
 statistics_router = APIRouter(prefix="/api", tags=["Statistics"])

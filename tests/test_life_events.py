@@ -24,8 +24,8 @@ from backend.core.life_budget import LifeBudget
 from backend.core.life_events import LIFE_EVENT_CATALOG
 from backend.core.professions import no_levers
 from backend.core.utils import next_business_day
+from backend.features.economy.growth import layoff_factor_of
 from backend.features.simulation.life_events import (
-    layoff_factor_of,
     layoff_in,
     overdraft_interest,
     salary_skipped,

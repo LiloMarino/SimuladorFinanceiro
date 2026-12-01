@@ -4,7 +4,7 @@ política dos bots. Só funções do estado, do dia e da economia.
 """
 
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import cast
 
 from backend.core.dates import add_months
@@ -17,11 +17,11 @@ from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.freelancer import (
     BOT_LOW_UNEMPLOYMENT_RAISE,
     BOT_RAISE_MONTHS,
-    CENT,
     MAX_PRICE_DEVIATION,
     MIN_PRICE_DEVIATION,
     price_range,
 )
+from backend.core.money import round_cents
 from backend.core.utils import format_money, format_quantity
 from backend.features.economy.growth import MacroMonth
 
@@ -48,7 +48,7 @@ def apply_freelancer(
 
 def set_price(state: FreelancerState, action: SetPrice, day: date) -> FreelancerState:
     """Salva o preço, de -20% a +50% da referência do dia, no máximo uma vez por mês do calendário."""
-    price = action.price.quantize(CENT)
+    price = round_cents(action.price, ROUND_HALF_EVEN)
     low, high = price_range(action.reference)
     if not low <= price <= high:
         raise ConflictError(

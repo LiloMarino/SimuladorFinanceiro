@@ -3,7 +3,7 @@ from datetime import date
 
 from backend.core import repository
 from backend.core.enum import NewsType
-from backend.features.realtime import notify
+from backend.core.runtime.realtime import notify
 
 
 @dataclass(frozen=True)

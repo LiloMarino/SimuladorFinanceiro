@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import date
 from decimal import Decimal
 
+from backend.core.dates import add_months
 from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.dividends import (
     AssetCorporateEventDTO,
@@ -21,7 +22,7 @@ from backend.core.dto.dividends import (
 )
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.enum import AssetClass, CorporateEventKind, EquityEventType
-from backend.core.utils import ratio, subtract_months
+from backend.core.utils import ratio
 
 TRAILING_MONTHS = 12
 
@@ -58,7 +59,7 @@ def trailing_per_share(
     desdobramento ou grupamento é dividido pela razão dos eventos que vieram depois
     dele. Um desdobramento na mesma data ex já está na unidade do provento.
     """
-    start = subtract_months(today, TRAILING_MONTHS)
+    start = add_months(today, -TRAILING_MONTHS)
     window = [e for e in events if start < e.ex_date <= today]
     splits: dict[int, list[CorporateEventDTO]] = defaultdict(list)
     for event in window:
@@ -105,7 +106,7 @@ def month_start(day: date) -> date:
 
 def trailing_window_start(today: date) -> date:
     """O primeiro dia dos 12 meses-calendário que terminam no mês de `today`."""
-    return subtract_months(month_start(today), TRAILING_MONTHS - 1)
+    return add_months(month_start(today), -(TRAILING_MONTHS - 1))
 
 
 def _bucket(period: date, payments: Sequence[DividendPaymentDTO]) -> DividendBucketDTO:
@@ -137,7 +138,7 @@ def monthly_buckets(
     for payment in payments:
         if payment.event_date >= first:
             by_month[month_start(payment.event_date)].append(payment)
-    months = [subtract_months(first, -i) for i in range(TRAILING_MONTHS)]
+    months = [add_months(first, i) for i in range(TRAILING_MONTHS)]
     return [_bucket(month, by_month[month]) for month in months]
 
 

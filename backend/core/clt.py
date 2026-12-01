@@ -1,10 +1,10 @@
 """As regras do CLT: o FGTS (a conta travada) e a hora extra, em Decimal e sem estado."""
 
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import Decimal
 
+from backend.core.money import cents
 from backend.core.rates import compose, period_rate
 
-CENT = Decimal("0.01")
 MONTHS_PER_YEAR = 12
 
 # Todo mês com salário pago, o empregador deposita esta fração do salário bruto na conta
@@ -19,10 +19,6 @@ OVERTIME_INCOME_RATE = Decimal("0.25")
 OVERTIME_HEALTH_MULTIPLE = Decimal(2)
 # A hora extra só existe com o PIB de 12 meses a partir deste valor, em fração
 OVERTIME_MIN_GROWTH = Decimal(0)
-
-
-def cents(value: Decimal) -> Decimal:
-    return value.quantize(CENT, rounding=ROUND_HALF_EVEN)
 
 
 def fgts_deposit(gross: Decimal) -> Decimal:

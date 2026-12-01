@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from datetime import date, timedelta
 from decimal import Decimal
 
+from backend.core.dates import months_between
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.dto.treasury import (
     TreasuryCatalogDTO,
@@ -48,10 +49,6 @@ def _shown(
     return effective_annual_rate(asset, index_rate_on(asset.rate_index, on))
 
 
-def _months_between(start: date, end: date) -> int:
-    return max((end.year - start.year) * MONTHS_PER_YEAR + end.month - start.month, 0)
-
-
 def build_catalog(
     start: date,
     today: date,
@@ -75,7 +72,7 @@ def build_catalog(
                 name=asset.name,
                 rate_index=asset.rate_index,
                 maturity_date=asset.maturity_date,
-                months_to_maturity=_months_between(today, asset.maturity_date),
+                months_to_maturity=max(months_between(today, asset.maturity_date), 0),
                 base_rate=asset.interest_rate - premium,
                 premium=premium,
                 rate=asset.interest_rate,

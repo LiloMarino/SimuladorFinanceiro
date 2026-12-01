@@ -17,11 +17,11 @@ from backend.core.dto.simulation import SimulationDTO
 from backend.core.enum import Profession, StrategyLogKind
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.indicators import ensure_indicator_coverage
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.backtest import config as backtest_config
 from backend.features.backtest.progress import BacktestProgress
 from backend.features.backtest.reference import references_from_contributions
-from backend.features.realtime import notify
 from backend.features.simulation.saved_simulation import is_finished, resume_point
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loop import simulation_controller

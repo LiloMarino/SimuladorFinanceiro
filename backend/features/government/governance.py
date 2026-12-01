@@ -1,10 +1,14 @@
 """A página Governo: impostos em vigor, aprovação, fila do Congresso e a carteira do presidente."""
 
+from __future__ import annotations
+
 from collections.abc import Callable
 from datetime import date, timedelta
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from backend.core.copom import SELIC_STEP
+from backend.core.dates import short_date
 from backend.core.dto.government import (
     ApprovalDTO,
     ApprovalFactorDTO,
@@ -69,8 +73,10 @@ from backend.features.government.state import (
     Measure,
     Term,
 )
-from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.tax_policy import DEFAULT_TAX_POLICY, TaxPolicy
+
+if TYPE_CHECKING:
+    from backend.features.simulation.simulation_engine import SimulationEngine
 
 
 def _tax_value(policy: TaxPolicy, kind: MeasureKind) -> tuple[Decimal, Decimal | None]:
@@ -452,7 +458,7 @@ def _approval(
                 measure_id=m.id,
                 description=(
                     f"A caminho: {rules.title(m)}, aprovada em "
-                    f"{rules.short_date(m.decided or today)}, pesa quando valer"
+                    f"{short_date(m.decided or today)}, pesa quando valer"
                 ),
                 effective=m.effective or today,
                 impact=approval_rules.measure_impact(m),

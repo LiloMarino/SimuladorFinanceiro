@@ -1,7 +1,7 @@
 from datetime import date
 
 from backend.core.enum import OrderAction
-from backend.features.funds.fund_account import FundAccount
+from backend.core.fund_account import FundAccount
 from backend.features.variable_income.entities.order import (
     FUND_ISSUER_CLIENT_ID,
     LimitOrder,

@@ -30,12 +30,12 @@ from decimal import ROUND_HALF_UP, Decimal
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.enum import AssetClass, EquityEventType
+from backend.core.money import CENT
 from backend.core.utils import is_business_day
 from backend.features.tax_policy import LossPool, PolicyOn, default_policy_on
 from backend.features.variable_income.entities.position import Position
 
 ZERO = Decimal(0)
-CENT = Decimal("0.01")
 DARF_MINIMUM = Decimal(10)
 
 

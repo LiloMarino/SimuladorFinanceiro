@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from uuid import UUID
 
-from backend.features.market_maker.account import MakerAccount
+from backend.core.maker_account import MakerAccount
 
 
 @dataclass(kw_only=True)

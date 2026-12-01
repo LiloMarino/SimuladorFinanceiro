@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import ClassVar
 
 import pandas as pd
@@ -184,6 +185,11 @@ def param_int(params: dict[str, StrategyParamValue], key: str) -> int:
     if not isinstance(value, int):
         raise TypeError(f"O parâmetro {key} precisa ser inteiro")
     return value
+
+
+def param_fraction(params: dict[str, StrategyParamValue], key: str) -> Decimal:
+    """O parâmetro em percentual inteiro (25) como fração (0,25)."""
+    return Decimal(param_int(params, key)) / 100
 
 
 def param_bool(params: dict[str, StrategyParamValue], key: str) -> bool:

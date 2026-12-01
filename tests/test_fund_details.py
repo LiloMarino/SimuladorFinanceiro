@@ -11,8 +11,8 @@ import pytest
 
 from backend.core.dto.fund import FundDTO, FundOfferSaleDTO, FundSeriesPointDTO
 from backend.core.dto.user import UserDTO
+from backend.core.fund_account import FundAccount
 from backend.features.funds import fund_details
-from backend.features.funds.fund_account import FundAccount
 from backend.features.funds.fund_book import Fund, FundBook
 from backend.features.funds.fund_details import (
     FundDetailsBuilder,

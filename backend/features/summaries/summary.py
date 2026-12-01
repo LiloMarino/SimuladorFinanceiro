@@ -10,6 +10,7 @@ from decimal import Decimal
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.summaries import YearMonthDTO, YearReviewDTO
 from backend.core.rates import compose
+from backend.core.volatility import daily_returns
 from backend.features.statistics import risk
 
 
@@ -31,7 +32,7 @@ def year_review(
     start = before[-1] if before else None
     end = during[-1]
 
-    days = [d for d in risk.daily_returns(list(history)) if d[0].year == year]
+    days = [d for d in daily_returns(list(history)) if d[0].year == year]
     monthly = risk.monthly_returns(days)
     # O último snapshot de cada mês é o patrimônio com que ele fechou
     month_ends = OrderedDict((h.snapshot_date.replace(day=1), h) for h in during)

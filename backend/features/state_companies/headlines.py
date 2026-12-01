@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 from backend.core.enum import DividendPolicy, NewsType, StateCompanySize
-from backend.core.utils import format_money, format_quantity
+from backend.core.utils import format_money, format_percent_compact, format_quantity
 from backend.features.notifications.news import Headline
 from backend.features.state_companies import payout
 
@@ -25,10 +25,6 @@ def _abbrs(party: str | None) -> tuple[str, ...]:
     return (party,) if party else ()
 
 
-def _percent(rate: Decimal) -> str:
-    return format_quantity(rate * 100) + "%"
-
-
 def founded(
     name: str, ticker: str, size: StateCompanySize, share: Decimal, party: str | None
 ) -> Headline:
@@ -36,7 +32,7 @@ def founded(
     return Headline(
         NewsType.STATE_COMPANY_FOUNDED,
         f"{_government(party)} funda a {name} ({ticker}) com R$ {capital} bi",
-        f"O Tesouro fica com {_percent(share)} das ações; o restante vai ao mercado.",
+        f"O Tesouro fica com {format_percent_compact(share)} das ações; o restante vai ao mercado.",
         (ticker,),
         party_abbrs=_abbrs(party),
     )
@@ -124,7 +120,7 @@ def dividend_policy_changed(
     return Headline(
         NewsType.STATE_DIVIDEND_POLICY_CHANGED,
         f"{_government(party)} {verb}",
-        f"A política passa a pagar {_percent(payout.payout_ratio(policy))} do lucro aos acionistas.",
+        f"A política passa a pagar {format_percent_compact(payout.payout_ratio(policy))} do lucro aos acionistas.",
         (ticker,),
         party_abbrs=_abbrs(party),
     )

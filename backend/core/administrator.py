@@ -9,7 +9,7 @@ import random
 from datetime import date
 from decimal import Decimal
 
-from backend.core.dates import add_months
+from backend.core.dates import add_months, months_between
 from backend.core.enum import Profession
 
 # Os setores onde o Administrador trabalha
@@ -52,11 +52,6 @@ def experience_factor(months: int) -> Decimal:
 
 def is_senior(months: int) -> bool:
     return months >= SENIOR_MONTHS
-
-
-def months_between(start: date, day: date) -> int:
-    """Quantas viradas de mês do calendário passaram de `start` até `day`."""
-    return (day.year - start.year) * 12 + day.month - start.month
 
 
 def switch_entry_on(started_on: date) -> date:

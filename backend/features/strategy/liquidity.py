@@ -4,11 +4,11 @@ from decimal import ROUND_DOWN, Decimal
 
 from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
 from backend.core.enum import RateIndexType
+from backend.core.money import CENT
 from backend.core.utils import format_money, required
 from backend.features.strategy.context import StrategyContext
 
 ZERO = Decimal(0)
-CENT = Decimal("0.01")
 # Abaixo disto o dinheiro parado não vale uma ordem
 MIN_MOVE = Decimal(1)
 

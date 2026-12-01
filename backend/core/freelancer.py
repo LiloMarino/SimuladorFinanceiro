@@ -3,7 +3,7 @@
 from decimal import ROUND_HALF_EVEN, Decimal
 from itertools import pairwise
 
-CENT = Decimal("0.01")
+from backend.core.money import CENT
 
 # Os clientes do mês no preço da referência, com o desemprego no neutro
 REFERENCE_CLIENTS = Decimal(34)

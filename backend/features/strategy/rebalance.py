@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import ROUND_DOWN, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_EVEN, Decimal
 
 from backend.core.dto.strategy import (
     AllocationItemDTO,
@@ -14,11 +14,13 @@ from backend.core.enum import (
     StrategyParamKind,
     StrategyView,
 )
-from backend.core.utils import format_money, format_quantity
+from backend.core.money import CENT, round_cents
+from backend.core.utils import format_money, format_percent_one_decimal, format_quantity
 from backend.features.strategy.allocation import Item, distribute, whole_shares
 from backend.features.strategy.base_strategy import (
     BaseStrategy,
     ParamSpec,
+    param_fraction,
     param_int,
     param_ticker,
 )
@@ -28,7 +30,6 @@ from backend.features.strategy.leverage import financed_debt, risk_budget
 from backend.features.strategy.liquidity import liquid_offer, redeem_liquid
 
 ZERO = Decimal(0)
-CENT = Decimal("0.01")
 TENTH = Decimal("0.1")
 # Abaixo disto o dinheiro parado não vale uma ordem
 MIN_MOVE = Decimal(1)
@@ -120,7 +121,7 @@ class TargetRebalance(BaseStrategy):
 
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
         asset = param_ticker(params, "asset")
-        limit = Decimal(param_int(params, "max_deviation")) / 100
+        limit = param_fraction(params, "max_deviation")
         held = _holdings(ctx, asset)
         target = _target(ctx, params, held)
 
@@ -194,7 +195,7 @@ class TargetRebalance(BaseStrategy):
             current = value / held.total * 100 if held.total > 0 else ZERO
             return AllocationItemDTO(
                 label=label,
-                value=value.quantize(CENT),
+                value=round_cents(value, ROUND_HALF_EVEN),
                 current_pct=current.quantize(TENTH),
                 target_pct=goal.quantize(TENTH),
                 deviation_pp=(current - goal).quantize(TENTH),
@@ -221,7 +222,7 @@ def _target(
     fixa fica na meta sobre o patrimônio próprio: patrimônio de 100, dívida de 20 e meta de
     60% são 80 em ações e 40 em renda fixa, ou seja, 66,7% da carteira de 120.
     """
-    share = Decimal(param_int(params, "stock_target")) / 100
+    share = param_fraction(params, "stock_target")
     total = held.total + ctx.cash
     if total <= 0:
         return share
@@ -253,10 +254,6 @@ def _why(held: _Holdings, target: Decimal, rebalancing: bool) -> str:
     if not rebalancing:
         return "O caixa parado foi para o lado abaixo da meta"
     return (
-        f"As ações estavam em {_percent(held.stock_share())} e a meta é "
-        f"{_percent(target)}"
+        f"As ações estavam em {format_percent_one_decimal(held.stock_share())} e a meta é "
+        f"{format_percent_one_decimal(target)}"
     )
-
-
-def _percent(fraction: Decimal) -> str:
-    return f"{fraction * 100:.1f}%".replace(".", ",")

@@ -1,12 +1,13 @@
 """A linha do console vira um comando do registro com os argumentos convertidos."""
 
 import shlex
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 
 from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
+from backend.core.money import round_cents
 from backend.features.debug_console.commands import COMMANDS
 from backend.features.debug_console.registry import (
     Argument,
@@ -15,7 +16,6 @@ from backend.features.debug_console.registry import (
     ConsoleContext,
 )
 
-CENTS = Decimal("0.01")
 HUNDRED = Decimal(100)
 
 
@@ -61,7 +61,7 @@ def _convert(argument: Argument, text: str, context: ConsoleContext) -> object:
         case ArgumentKind.PARTY:
             return _party(text, context)
         case ArgumentKind.MONEY:
-            return _number(argument, text).quantize(CENTS)
+            return round_cents(_number(argument, text), ROUND_HALF_EVEN)
         case ArgumentKind.QUANTITY:
             return _number(argument, text)
         case ArgumentKind.PERCENT:

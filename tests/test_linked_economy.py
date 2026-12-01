@@ -32,9 +32,9 @@ from backend.features.economy.growth import (
     starting_month,
 )
 from backend.features.economy.monetary import Monetary, SelicBoard, SelicDecision
-from backend.features.economy.panel import build_economy_panel
 from backend.features.government import budget
 from backend.features.government.budget import base_spending_on
+from backend.features.government.economy_panel import build_economy_panel
 from backend.features.government.linked_economy import LinkedEconomy
 from backend.features.government.spending_effects import SpendingEconomy
 from backend.features.government.state import Measure

@@ -11,7 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Protocol
 
 from backend.core import repository
-from backend.core.dates import add_months
+from backend.core.dates import add_months, months_between, next_month_start
 from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.state_company import StateCompanyDTO, StateCompanyMonthDTO
 from backend.core.enum import (
@@ -29,11 +29,11 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
+from backend.core.money import CENT
 from backend.core.utils import (
     last_day_of_month,
     next_business_day,
     required,
-    subtract_months,
 )
 from backend.features.market_maker.sessions import window_end
 from backend.features.state_companies import (
@@ -63,7 +63,6 @@ TICKER_PATTERN = re.compile(rf"[A-Z]{{{TICKER_LETTERS}}}[0-9]{{{TICKER_DIGITS}}}
 # A oferta de privatização vale por cinco pregões, contando o da abertura
 PRIVATIZATION_SESSIONS = 5
 
-CENT = Decimal("0.01")
 
 type OrderHistory = Callable[[], Mapping[date, Mapping[str, StateOrder]]]
 
@@ -123,14 +122,6 @@ def _month_start(day: date) -> date:
 def _effect_month(day: date) -> date:
     """O primeiro dia do mês do orçamento em que o fato do dia entra: o do dia, ou o seguinte se o dia é o último."""
     return _month_start(day + timedelta(days=1))
-
-
-def _next_month(month: date) -> date:
-    return date(month.year + month.month // 12, month.month % 12 + 1, 1)
-
-
-def _months_between(start: date, end: date) -> int:
-    return (end.year - start.year) * 12 + end.month - start.month
 
 
 def _month_fraction(day: date) -> float:
@@ -360,7 +351,7 @@ class StateCompanyBook:
         growth_path: list[Decimal] = []
         if company.founded_on is not None:
             founded_month = _month_start(company.founded_on)
-            first = _next_month(founded_month)
+            first = next_month_start(founded_month)
             policies = self._policies(
                 company.ticker, first, add_months(first, months - 1), through
             )
@@ -386,7 +377,7 @@ class StateCompanyBook:
         if founded_on is None or day <= founded_on:
             return self.fair_value_after(company, 0)
         elapsed = (
-            _months_between(founded_on, day)
+            months_between(founded_on, day)
             + _month_fraction(day)
             - _month_fraction(founded_on)
         )
@@ -400,14 +391,14 @@ class StateCompanyBook:
     def _month_profit_missing(self, company: StateCompanyDTO, month: date) -> bool:
         """A fundada ainda não fechou um mês inteiro em `month`: é o da fundação."""
         return (
-            company.founded_on is None or _months_between(company.founded_on, month) < 1
+            company.founded_on is None or months_between(company.founded_on, month) < 1
         )
 
     def _month_profit(self, company: StateCompanyDTO, month: date) -> Decimal | None:
         """O que o valor justo andou no mês; None enquanto a fundada não fechou um mês inteiro."""
         if self._month_profit_missing(company, month):
             return None
-        months = _months_between(required(company.founded_on), month)
+        months = months_between(required(company.founded_on), month)
         return self.fair_value_after(company, months) - self.fair_value_after(
             company, months - 1
         )
@@ -485,9 +476,7 @@ class StateCompanyBook:
             if self._privatized_by(company, event.ex_date):
                 factor = Decimal(0)
             else:
-                factor = Decimal(
-                    str(self.dividend_factor(company.ticker, event.ex_date))
-                )
+                factor = self._dividend_multiplier(company.ticker, event.ex_date)
             scale = factor - 1 if deviation else factor
             total += Decimal(str(event.value)) * scale * held
         return total
@@ -531,7 +520,7 @@ class StateCompanyBook:
         this_month = _month_start(today)
         return self._imported_dividend(
             company,
-            subtract_months(this_month, 12),
+            add_months(this_month, -12),
             this_month - timedelta(days=1),
             deviation=False,
         )
@@ -541,12 +530,12 @@ class StateCompanyBook:
     ) -> Decimal:
         """O provento por ação da importada nos 12 meses fechados antes do mês de `today`, com o fator da ordem de cada data ex."""
         this_month = _month_start(today)
-        first = subtract_months(this_month, 12)
+        first = add_months(this_month, -12)
         last = this_month - timedelta(days=1)
         return sum(
             (
                 Decimal(str(event.value))
-                * Decimal(str(self.dividend_factor(company.ticker, event.ex_date)))
+                * self._dividend_multiplier(company.ticker, event.ex_date)
                 for event in self._dividend_events(company, last)
                 if event.ex_date >= first
             ),
@@ -569,16 +558,12 @@ class StateCompanyBook:
         if in_month:
             per_share = sum((Decimal(str(e.value)) for e in in_month), Decimal(0))
         else:
-            window_start = subtract_months(first, 12)
+            window_start = add_months(first, -12)
             per_share = sum(
                 (Decimal(str(e.value)) for e in events if e.ex_date >= window_start),
                 Decimal(0),
             ) / Decimal(12)
-        return (
-            per_share
-            * Decimal(str(price.dividend_factor(order)))
-            * government_shares(company)
-        )
+        return per_share * price.dividend_factor(order) * government_shares(company)
 
     def on_month(self, today: date) -> list[StateCompanyMonthDTO]:
         """
@@ -593,7 +578,7 @@ class StateCompanyBook:
             profit = self._month_profit(company, month)
             if profit is None or not self._pays_dividends(company, month):
                 continue
-            months = _months_between(required(company.founded_on), month)
+            months = months_between(required(company.founded_on), month)
             dividend = self.month_dividend(company, month)
             row = StateCompanyMonthDTO(
                 state_company_id=company.id,
@@ -652,10 +637,13 @@ class StateCompanyBook:
             return 1.0
         return price.price_factor(order) * self._policy_price_factor(ticker, day)
 
+    def _dividend_multiplier(self, ticker: str, day: date) -> Decimal:
+        order = self._order_of(ticker, day)
+        return Decimal(1) if order is None else price.dividend_factor(order)
+
     def dividend_factor(self, ticker: str, day: date) -> float:
         """O fator da ordem sobre o provento histórico da estatal importada; 1 sem ordem."""
-        order = self._order_of(ticker, day)
-        return 1.0 if order is None else price.dividend_factor(order)
+        return float(self._dividend_multiplier(ticker, day))
 
     def founded_price_factor(self, ticker: str, day: date) -> float:
         """O fator do controle de preço sobre o valor justo por ação da estatal fundada; 1 sem ordem e depois da venda. A política de dividendos já está no valor justo."""
@@ -711,7 +699,7 @@ class StateCompanyBook:
         month = min(history)
         while month <= last:
             series.append(self.held_points(month))
-            month = _next_month(month)
+            month = next_month_start(month)
         return series
 
     def inflation_points(self, month: date) -> Decimal:
@@ -753,7 +741,7 @@ class StateCompanyBook:
             first = self._first_month(company)
             if (
                 first is not None
-                and 0 <= _months_between(first, start) < gdp.FOUNDING_MONTHS
+                and 0 <= months_between(first, start) < gdp.FOUNDING_MONTHS
             ):
                 total += gdp.founding_installment(company.invested)
         return total
@@ -776,7 +764,7 @@ class StateCompanyBook:
                 started += 1
             orders = history[starts[started - 1]] if started else {}
             policies.append(orders.get(ticker, StateOrder()).dividend_policy)
-            month = _next_month(month)
+            month = next_month_start(month)
         return policies
 
     def _sector_billions(self, month: date) -> dict[StateLever | None, Decimal]:

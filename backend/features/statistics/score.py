@@ -22,10 +22,11 @@ from backend.core.dto.statistics_report import (
 from backend.core.enum import IndicatorSeries
 from backend.core.indicators import last_known_value
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
+from backend.core.volatility import ROLLING_WINDOW, VOLATILITY_ANNUALIZER, log_return
 from backend.features.statistics import risk
 
 # Abaixo de ~3 meses, anualizar engana: 10 dias com +2% viram ~64% ao ano
-MIN_SCORE_DAYS = risk.ROLLING_WINDOW
+MIN_SCORE_DAYS = ROLLING_WINDOW
 
 
 @dataclass(frozen=True)
@@ -135,7 +136,7 @@ class _ScoreWalk:
         self._longest_underwater = max(self._longest_underwater, self._underwater)
 
         # Volatilidade, Sharpe e Sortino somam o retorno em escala logarítmica
-        logged = risk.log_return(daily)
+        logged = log_return(daily)
         self._sum += logged
         self._squares += logged * logged
 
@@ -172,9 +173,9 @@ class _ScoreWalk:
         variance = max(
             (self._squares - self._sum * self._sum / n) / (n - 1), Decimal(0)
         )
-        volatility = variance.sqrt() * risk.VOLATILITY_ANNUALIZER
+        volatility = variance.sqrt() * VOLATILITY_ANNUALIZER
         mean_excess = self._excess / n
-        downside = (self._downside / n).sqrt() * risk.VOLATILITY_ANNUALIZER
+        downside = (self._downside / n).sqrt() * VOLATILITY_ANNUALIZER
 
         # O mês corrente entra como na amostra: composto até o último dia visto
         month_value, month_cdi = self._month_value - 1, self._month_cdi - 1

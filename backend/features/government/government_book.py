@@ -4,15 +4,19 @@ da eleição a cada pregão e grava cada fato como evento. O estado nasce do rep
 eventos e só muda por `_emit`, que grava o evento e o aplica.
 """
 
+from __future__ import annotations
+
 import logging
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from backend.core import repository
 from backend.core.copom import SELIC_STEP, meeting_days, next_meeting, to_step
+from backend.core.dates import MONTH_NAMES, short_date
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.events.government import GovernmentEventDTO
 from backend.core.dto.government import (
@@ -79,6 +83,8 @@ from backend.core.indicators import (
     inflation_target,
     inflation_tolerance,
 )
+from backend.core.money import to_decimal
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.utils import (
     format_money,
@@ -133,12 +139,9 @@ from backend.features.government.state import (
     apply,
     replay,
 )
-from backend.features.newsroom.text import MONTH_NAMES
 from backend.features.notifications import registry
 from backend.features.notifications.news import Headline
-from backend.features.realtime import notify
 from backend.features.realtime.schemas import GovernmentUpdateEventDTO
-from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.sovereign_fund import headlines as fund_headlines
 from backend.features.sovereign_fund import panel as fund_panel
 from backend.features.sovereign_fund import rules as fund_rules
@@ -159,7 +162,9 @@ from backend.features.state_companies.book import (
 from backend.features.state_companies.market import StateCompanyMarket
 from backend.features.state_companies.orders import order_changes
 from backend.features.tax_policy import TaxPolicy
-from backend.features.variable_income.broker import to_money
+
+if TYPE_CHECKING:
+    from backend.features.simulation.simulation_engine import SimulationEngine
 
 logger = logging.getLogger(__name__)
 
@@ -455,7 +460,7 @@ class GovernmentBook:
     def _market_price(self, ticker: str) -> Decimal | None:
         """O último fechamento da ação importada, que é o preço da oferta de privatização dela."""
         candle = self._engine.matching_engine.market_data.get_last(ticker)
-        return None if candle is None else to_money(candle.close)
+        return None if candle is None else to_decimal(candle.close)
 
     def _offer_client(self, portfolio_id: int) -> UUID | None:
         """A conta que opera a carteira na oferta: a da gestora, ou a do jogador da partida."""
@@ -624,7 +629,7 @@ class GovernmentBook:
         end = required(self.term_end())
         raise ConflictError(
             "Presidente não compra nem vende enquanto governa: sua carteira volta a "
-            f"operar em {rules.short_date(end + timedelta(days=1))}."
+            f"operar em {short_date(end + timedelta(days=1))}."
         )
 
     def approval(self, today: date) -> approval_rules.Approval | None:
@@ -1671,13 +1676,13 @@ class GovernmentBook:
         active = self.state.deal_of(bloc.key, today)
         if active is not None and active.end is not None:
             return (
-                f"O {bloc.abbr} já está na base até {rules.short_date(active.end)}.",
+                f"O {bloc.abbr} já está na base até {short_date(active.end)}.",
                 None,
             )
         refused = self.state.last_refusal(bloc.key)
         if refused is not None and (retry := deals.retry_from(refused)) > today:
             return (
-                f"O {bloc.abbr} recusou: nova proposta a partir de {rules.short_date(retry)}.",
+                f"O {bloc.abbr} recusou: nova proposta a partir de {short_date(retry)}.",
                 retry,
             )
         return None
@@ -2114,7 +2119,7 @@ class GovernmentBook:
         if today < cycle.campaign_start:
             raise ConflictError(
                 f"A chapa se inscreve na campanha, a partir de "
-                f"{rules.short_date(cycle.campaign_start)}."
+                f"{short_date(cycle.campaign_start)}."
             )
         if today > cycle.ticket_deadline:
             raise ConflictError("A inscrição de chapas já fechou.")
@@ -2219,7 +2224,7 @@ class GovernmentBook:
         if joined is not None and joined > cycle.affiliation_deadline:
             raise ConflictError(
                 f"{user.nickname} se filiou depois de "
-                f"{rules.short_date(cycle.affiliation_deadline)}: é filiado, mas não "
+                f"{short_date(cycle.affiliation_deadline)}: é filiado, mas não "
                 "concorre nesta eleição."
             )
 

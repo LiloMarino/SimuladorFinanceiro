@@ -9,7 +9,6 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from backend.core.clt import cents
 from backend.core.dates import add_months
 from backend.core.dto.real_estate import PropertyDraft, PropertyDTO
 from backend.core.enum import IndicatorSeries, PropertySize, PropertyStatus
@@ -19,6 +18,7 @@ from backend.core.indicators import (
     monthly_index_factor,
 )
 from backend.core.locked_assets import PROPERTY_COST_RATE
+from backend.core.money import cents
 from backend.core.periods import MONTHS_PER_YEAR
 
 # O aluguel inicial é esta fração do preço do dia, ao mês

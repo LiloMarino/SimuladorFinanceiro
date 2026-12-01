@@ -10,16 +10,16 @@ cronograma.
 
 from dataclasses import dataclass, replace
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Decimal
 
 from backend.core.dates import add_months
 from backend.core.enum import PrepaymentMode
+from backend.core.money import round_cents
 from backend.features.credit.price import (
     ZERO,
     ScheduleRow,
     grown_balance,
     installment,
-    money,
     monthly_rate,
     schedule,
 )
@@ -82,7 +82,7 @@ class LoanState:
         """Valor da parcela que vence; a última paga o que sobra do saldo."""
         owed = self.cycle_balance * (1 + monthly_rate(self.annual_rate))
         if self.remaining == 1 or owed <= self.installment:
-            return money(owed)
+            return round_cents(owed, ROUND_HALF_EVEN)
         return self.installment
 
     def advance(self) -> "LoanState":

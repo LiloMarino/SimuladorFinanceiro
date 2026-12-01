@@ -5,7 +5,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
@@ -30,17 +30,19 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.core.indicators import annual_index_rate
+from backend.core.money import round_cents
 from backend.core.rates import STORED_RATE_STEP
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import format_money, next_business_day, required
 from backend.core.utils.lazy_dict import LazyDict
+from backend.core.volatility import ROLLING_WINDOW, annual_volatility, daily_returns
 from backend.features.credit.loan import LoanState
 from backend.features.credit.price import (
     ZERO,
     OverdueCharges,
-    money,
     overdue_charges,
 )
 from backend.features.credit.rating import (
@@ -64,7 +66,6 @@ from backend.features.credit.rules import (
 )
 from backend.features.fixed_income.accrual import offer as fixed_income_offer
 from backend.features.notifications import registry
-from backend.features.realtime import notify
 from backend.features.realtime.schemas import (
     CreditInstallmentLateEventDTO,
     CreditInstallmentPaidEventDTO,
@@ -72,11 +73,6 @@ from backend.features.realtime.schemas import (
     CreditLoanPaidOffEventDTO,
     CreditMonthlySummaryEventDTO,
     CreditRatingChangedEventDTO,
-)
-from backend.features.statistics.risk import (
-    ROLLING_WINDOW,
-    annual_volatility,
-    daily_returns,
 )
 from backend.types import Event
 
@@ -145,7 +141,7 @@ class LoanContract:
 
     def payoff_on(self, day: date) -> Decimal:
         """O que zera o contrato hoje: o saldo do dia e o atraso com multa e mora."""
-        return money(self.debt_on(day))
+        return round_cents(self.debt_on(day), ROUND_HALF_EVEN)
 
 
 @dataclass
@@ -842,7 +838,7 @@ class CreditBook:
             raise UnprocessableEntityError(
                 "O valor do empréstimo deve ser maior que zero."
             )
-        amount = money(amount)
+        amount = round_cents(amount, ROUND_HALF_EVEN)
         with self._lock:
             day = self._engine.current_date
             offer = self.offer(client_id, day)
@@ -888,7 +884,7 @@ class CreditBook:
             raise UnprocessableEntityError(
                 "O valor do empréstimo deve ser maior que zero."
             )
-        amount = money(amount)
+        amount = round_cents(amount, ROUND_HALF_EVEN)
         with self._lock:
             day = self._engine.current_date
             rate = self.payroll_rate(day)
@@ -954,7 +950,7 @@ class CreditBook:
     def prepay(
         self, client_id: UUID, loan_id: UUID, amount: Decimal, mode: PrepaymentMode
     ) -> LoanContract:
-        amount = money(amount)
+        amount = round_cents(amount, ROUND_HALF_EVEN)
         with self._lock:
             loan = self.loan_contract(client_id, loan_id)
             day = self._engine.current_date

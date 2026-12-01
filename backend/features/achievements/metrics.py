@@ -17,6 +17,7 @@ from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.enum import GameType, PlayerGrouping
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
 from backend.core.utils import next_business_day
+from backend.core.volatility import DailyReturns, daily_returns
 from backend.features.statistics import returns, risk, score
 from backend.features.variable_income.income_tax import MonthlyTax
 from backend.features.variable_income.price_impact import (
@@ -121,8 +122,8 @@ class Context:
         return repository.portfolio.get_patrimonial_history(self.portfolio_id)
 
     @cached_property
-    def days(self) -> risk.DailyReturns:
-        return risk.daily_returns(self.history)
+    def days(self) -> DailyReturns:
+        return daily_returns(self.history)
 
     @cached_property
     def won(self) -> bool:
@@ -330,7 +331,7 @@ def beat_ibov_year(ctx: Context) -> Decimal:
     ibov = returns.ibov_cumulative([h.snapshot_date for h in window])
     if not ibov:
         return ZERO
-    quota = returns.cumulative_returns(window, risk.daily_returns(window))
+    quota = returns.cumulative_returns(window, daily_returns(window))
     return _flag(quota[-1][1] > ibov[-1][1])
 
 

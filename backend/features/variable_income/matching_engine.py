@@ -11,8 +11,9 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.core.fund_reference import MAX_PREMIUM
+from backend.core.money import to_decimal
+from backend.core.runtime.realtime import notify
 from backend.core.utils import format_money
-from backend.features.realtime import notify
 from backend.features.realtime.schemas import (
     OrderBookSnapshotEventDTO,
     OrderCanceledEventDTO,
@@ -23,7 +24,6 @@ from backend.features.realtime.schemas import (
 from backend.features.variable_income.broker import (
     UNRESERVED_CLIENT_IDS,
     Broker,
-    to_money,
 )
 from backend.features.variable_income.entities.order import (
     LimitOrder,
@@ -346,7 +346,7 @@ class MatchingEngine:
 
         if isinstance(taker, MarketOrder):
             if taker.budget is not None:
-                taker.budget -= to_money(price) * qty
+                taker.budget -= to_decimal(price) * qty
             # Nem mais uma unidade a este preço: a ordem termina com o que comprou
             if taker.remaining > 0 and self.broker.market_buy_limit(taker, price) <= 0:
                 self._close_at_executed(taker)
@@ -393,7 +393,7 @@ class MatchingEngine:
                 order_id=order.id,
                 ticker=order.ticker,
                 action=order.action,
-                price=to_money(price),
+                price=to_decimal(price),
                 quantity=quantity,
                 remaining=order.remaining,
             ).to_json()
@@ -402,7 +402,7 @@ class MatchingEngine:
                 order_id=order.id,
                 ticker=order.ticker,
                 action=order.action,
-                price=to_money(price),
+                price=to_decimal(price),
                 quantity=quantity,
             ).to_json()
 

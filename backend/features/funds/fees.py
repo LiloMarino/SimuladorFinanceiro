@@ -2,7 +2,8 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_DOWN, Decimal
 
-CENT = Decimal("0.01")
+from backend.core.money import CENT
+
 MONTHS_PER_YEAR = 12
 
 

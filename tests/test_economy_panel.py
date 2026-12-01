@@ -11,7 +11,7 @@ from backend.core.enum import EffectPhase, IndicatorSeries, MeasureKind, Measure
 from backend.core.indicators import annualize_daily, inflation_tolerance
 from backend.core.rates import Percent
 from backend.features.economy.growth import MacroCourse
-from backend.features.economy.panel import build_economy_panel, month_ends
+from backend.features.government.economy_panel import build_economy_panel, month_ends
 from backend.features.government.spending_effects import SpendingEconomy
 from backend.features.government.state import Measure
 from tests.conftest import SetIndicator

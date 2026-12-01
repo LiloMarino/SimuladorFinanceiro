@@ -18,6 +18,7 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.indicators import ensure_indicator_coverage
 from backend.core.life_budget import LifeBudget
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
@@ -25,7 +26,6 @@ from backend.core.utils import format_money
 from backend.features.candle_challenge.game import candle_game
 from backend.features.government import preparation
 from backend.features.government.room_preparation import RoomPreparation
-from backend.features.realtime import notify
 from backend.features.simulation.room_fund_preparation import RoomFundPreparation
 from backend.features.simulation.saved_simulation import (
     is_finished,

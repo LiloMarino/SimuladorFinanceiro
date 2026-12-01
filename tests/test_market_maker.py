@@ -12,10 +12,10 @@ from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.enum import OrderAction
 from backend.core.exceptions import InsufficentPositionError
-from backend.features.funds.fund_account import FundAccount
+from backend.core.fund_account import FundAccount
+from backend.core.maker_account import MakerAccount
 from backend.features.funds.fund_offer import FundOffer
 from backend.features.funds.ranking_price import TradedDay, ranking_price
-from backend.features.market_maker.account import MakerAccount
 from backend.features.market_maker.maker import BAND, DEPTH, MarketMaker
 from backend.features.variable_income.broker import Broker
 from backend.features.variable_income.entities.order import (

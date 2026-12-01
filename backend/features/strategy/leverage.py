@@ -9,17 +9,18 @@ dívida já atualizados.
 
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Decimal
 
 from backend.core.dto.credit import LoanDTO
 from backend.core.dto.strategy import StrategyParamValue
-from backend.core.utils import format_money, format_quantity
+from backend.core.money import CENT, round_cents
+from backend.core.utils import format_money, format_percent_one_decimal, format_quantity
 from backend.features.strategy.allocation import whole_shares
 from backend.features.strategy.base_strategy import (
     LEVERAGE_KEY,
     TARGET_DEBT_KEY,
     param_bool,
-    param_int,
+    param_fraction,
 )
 from backend.features.strategy.context import INSTALLMENT_RESERVE_DAYS, StrategyContext
 from backend.features.strategy.liquidity import ZERO
@@ -36,7 +37,6 @@ MIN_MOVE = Decimal(500)
 HOLD_DAYS = 30
 # A venda para quitar sobra esta margem sobre a dívida: o preço de execução pode ficar abaixo do fechamento
 SALE_MARGIN = Decimal("1.01")
-CENT = Decimal("0.01")
 
 
 def is_uptrend(levels: list[Decimal]) -> bool:
@@ -72,7 +72,7 @@ def plan(
         _exit(ctx, ctx.cash)
         return
     cash = _pay_overdue(ctx, _cover_installments(ctx))
-    target = Decimal(param_int(params, TARGET_DEBT_KEY)) / 100
+    target = param_fraction(params, TARGET_DEBT_KEY)
     if not _take(ctx, cash, target):
         _amortize(ctx, cash)
 
@@ -136,15 +136,15 @@ def _take(ctx: StrategyContext, cash: Decimal, target: Decimal) -> bool:
     offer = ctx.offer
     if offer is None or not offer.available or offer.annual_rate is None:
         return False
-    amount = min(gap - cash, offer.max_amount).quantize(CENT)
+    amount = round_cents(min(gap - cash, offer.max_amount), ROUND_HALF_EVEN)
     if amount < MIN_MOVE:
         return False
     ctx.take_loan(
         amount,
         TERM_MONTHS,
         f"Ibovespa acima da média de {MA_DAYS} pregões: tomou {format_money(amount)} "
-        f"em {TERM_MONTHS}x a {_percent(offer.annual_rate)} a.a. para chegar à dívida-alvo "
-        f"de {_percent(target)} do patrimônio",
+        f"em {TERM_MONTHS}x a {format_percent_one_decimal(offer.annual_rate)} a.a. para chegar à dívida-alvo "
+        f"de {format_percent_one_decimal(target)} do patrimônio",
     )
     return True
 
@@ -166,7 +166,7 @@ def _amortize(ctx: StrategyContext, cash: Decimal) -> None:
             )
             idle -= payoff
             continue
-        amount = min(idle, loan.balance - CENT).quantize(CENT)
+        amount = round_cents(min(idle, loan.balance - CENT), ROUND_HALF_EVEN)
         if amount >= MIN_MOVE:
             ctx.prepay_loan(
                 loan.id,
@@ -218,7 +218,7 @@ def _exit(ctx: StrategyContext, cash: Decimal) -> None:
                     f"{format_money(late)} do empréstimo nº {loan.number}",
                 )
             return
-        amount = min(safe, loan.balance - CENT).quantize(CENT)
+        amount = round_cents(min(safe, loan.balance - CENT), ROUND_HALF_EVEN)
         if amount >= MIN_MOVE:
             ctx.prepay_loan(
                 loan.id,
@@ -270,7 +270,3 @@ def _sell_for(
         )
         proceeds += price * shares
     return proceeds
-
-
-def _percent(fraction: Decimal) -> str:
-    return f"{fraction * 100:.1f}%".replace(".", ",")

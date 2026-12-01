@@ -10,6 +10,7 @@ from uuid import uuid4
 import pytest
 
 from backend.core import repository
+from backend.core.dates import short_date
 from backend.core.dto.fund import (
     FundComanagerInviteRequest,
     FundContributionRequest,
@@ -26,7 +27,6 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.funds.fund_book import FundBook
-from backend.features.government.measures import short_date
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.variable_income.entities.order import (

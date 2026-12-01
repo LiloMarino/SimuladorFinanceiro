@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from decimal import ROUND_FLOOR, Decimal
 
-from backend.core.life_budget import cents
+from backend.core.money import cents
 
 
 def exchange_ratio(daughter_nav: Decimal, mother_nav: Decimal) -> Decimal:

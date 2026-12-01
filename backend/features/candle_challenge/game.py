@@ -40,6 +40,7 @@ from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
 )
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
 from backend.features.achievements.evaluator import (
     unlock_from_lobby,
@@ -50,7 +51,6 @@ from backend.features.candle_challenge.question import (
     Question,
     QuestionSource,
 )
-from backend.features.realtime import notify
 
 logger = logging.getLogger(__name__)
 

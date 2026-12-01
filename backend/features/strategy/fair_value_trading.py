@@ -12,10 +12,10 @@ from datetime import date
 from decimal import ROUND_DOWN, Decimal
 
 from backend.core.enum import OrderAction
+from backend.core.money import CENT, to_decimal
 from backend.core.utils import format_money
 from backend.features.strategy.context import Quote, StrategyContext
 from backend.features.strategy.liquidity import (
-    CENT,
     MIN_MOVE,
     ZERO,
     liquid_offer,
@@ -53,15 +53,11 @@ class Purchase:
 
     @property
     def cost(self) -> Decimal:
-        return money(self.candidate.limit) * self.shares
-
-
-def money(value: float) -> Decimal:
-    return Decimal(str(value))
+        return to_decimal(self.candidate.limit) * self.shares
 
 
 def price_text(value: float) -> str:
-    return format_money(money(value))
+    return format_money(to_decimal(value))
 
 
 def equity(ctx: StrategyContext, cash: Decimal) -> Decimal:
@@ -69,7 +65,7 @@ def equity(ctx: StrategyContext, cash: Decimal) -> Decimal:
     stocks = ZERO
     for ticker, holding in ctx.holdings.items():
         quote = ctx.quotes.get(ticker)
-        price = money(quote.close) if quote else holding.avg_price
+        price = to_decimal(quote.close) if quote else holding.avg_price
         stocks += price * holding.size
     fixed = sum((h.current_value for h in ctx.fixed_holdings), ZERO)
     return cash + stocks + fixed
@@ -79,7 +75,7 @@ def quantity(cash: Decimal, price: float, quote: Quote) -> Decimal:
     """Quantas unidades `cash` paga ao preço; zero sem dinheiro."""
     if cash <= 0 or price <= 0:
         return ZERO
-    return affordable_quantity(cash, money(price), fractional=quote.fractional)
+    return affordable_quantity(cash, to_decimal(price), fractional=quote.fractional)
 
 
 def cancel_open_orders(ctx: StrategyContext, tickers: set[str]) -> Decimal:
@@ -89,7 +85,7 @@ def cancel_open_orders(ctx: StrategyContext, tickers: set[str]) -> Decimal:
         if order.ticker in tickers:
             ctx.cancel(order.id, f"Refez a ordem de {order.ticker} do dia")
             if order.action == OrderAction.BUY and order.price is not None:
-                available += money(order.price) * order.remaining
+                available += to_decimal(order.price) * order.remaining
     return available
 
 
@@ -102,7 +98,7 @@ def plan_purchases(
         limit_room = min(slice_value, cap - candidate.held_value, room)
         shares = quantity(limit_room, candidate.limit, candidate.quote)
         if shares > 0:
-            room -= shares * money(candidate.limit)
+            room -= shares * to_decimal(candidate.limit)
             purchases.append(Purchase(candidate, shares))
     return purchases
 
@@ -131,7 +127,7 @@ def place_purchases(
         if shares <= 0:
             continue
         ctx.buy(candidate.quote.ticker, shares, candidate.why, candidate.limit)
-        available -= shares * money(candidate.limit)
+        available -= shares * to_decimal(candidate.limit)
 
     offer = liquid_offer(ctx)
     idle = available.quantize(CENT, rounding=ROUND_DOWN)

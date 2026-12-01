@@ -9,7 +9,7 @@ Servem para dois propósitos:
 
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
 from backend.core.dto.achievements import AchievementUnlockedEventDTO
@@ -97,7 +97,11 @@ from backend.core.enum import (
     PauseReason,
     VoterGroup,
 )
-from backend.features.variable_income.corporate_actions import PlayerCorporateActions
+
+if TYPE_CHECKING:
+    from backend.features.variable_income.corporate_actions import (
+        PlayerCorporateActions,
+    )
 
 
 class CashUpdateEventDTO(BaseDTO):
@@ -403,7 +407,7 @@ class CorporateActionsEventDTO(BaseDTO):
     splits: list[SplitLineDTO]
 
     @staticmethod
-    def from_actions(actions: PlayerCorporateActions) -> "CorporateActionsEventDTO":
+    def from_actions(actions: "PlayerCorporateActions") -> "CorporateActionsEventDTO":
         dividends = sorted(
             (
                 DividendLineDTO(ticker=d.ticker, amount=d.amount)

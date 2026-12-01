@@ -10,12 +10,13 @@ from backend.core.fund_reference import (
     performance_premium,
     price_ceiling,
 )
+from backend.core.money import to_decimal
 from backend.core.professions import Expansion
 from backend.core.utils import format_quantity
 from backend.features.strategy.base_strategy import (
     BaseStrategy,
     ParamSpec,
-    param_int,
+    param_fraction,
 )
 from backend.features.strategy.context import StrategyContext
 from backend.features.strategy.fair_value_trading import (
@@ -23,7 +24,6 @@ from backend.features.strategy.fair_value_trading import (
     Candidate,
     cancel_open_orders,
     equity,
-    money,
     opinion,
     place_purchases,
     plan_purchases,
@@ -119,8 +119,8 @@ class FundQuotas(BaseStrategy):
         bias_of: Callable[[str], float],
     ) -> None:
         """O dia da estratégia com a opinião de cada cota dada por `bias_of(ticker)`."""
-        quota_pct = Decimal(param_int(params, "quota_pct")) / 100
-        fund_pct = Decimal(param_int(params, "fund_pct")) / 100
+        quota_pct = param_fraction(params, "quota_pct")
+        fund_pct = param_fraction(params, "fund_pct")
         funds = sorted(
             (
                 (quote, quote.fund)
@@ -145,7 +145,9 @@ class FundQuotas(BaseStrategy):
         for quote, fund in funds:
             value = fair_value(fund, bias_of(quote.ticker))
             held = ctx.holdings.get(quote.ticker)
-            held_value = money(quote.close) * held.size if held is not None else ZERO
+            held_value = (
+                to_decimal(quote.close) * held.size if held is not None else ZERO
+            )
             worth = round(value, 2)
 
             # A venda do emissor: compra só no último pregão, e só se o preço fixo cabe no valor
@@ -204,5 +206,5 @@ def _quota_value(ctx: StrategyContext) -> Decimal:
     for ticker, holding in ctx.holdings.items():
         quote = ctx.quotes.get(ticker)
         if quote is not None and quote.fund is not None:
-            total += money(quote.close) * holding.size
+            total += to_decimal(quote.close) * holding.size
     return total

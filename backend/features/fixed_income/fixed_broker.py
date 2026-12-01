@@ -21,6 +21,7 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
+from backend.core.money import CENT
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import format_money, next_business_day
@@ -38,7 +39,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-CENT = Decimal("0.01")
 # O saldo em US$ vai ao evento com a precisão da coluna: o centavo de dólar vale mais de R$ 0,02
 MICRO_DOLLAR = Decimal("0.000001")
 

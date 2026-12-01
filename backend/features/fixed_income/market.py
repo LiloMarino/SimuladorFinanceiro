@@ -6,9 +6,9 @@ from uuid import UUID
 
 from backend.core import repository
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
+from backend.core.runtime.realtime import notify
 from backend.features.fixed_income import house_cdb, treasury
 from backend.features.fixed_income.factory import FixedIncomeFactory
-from backend.features.realtime import notify
 from backend.features.realtime.schemas import FixedAssetsUpdateEventDTO
 
 logger = logging.getLogger(__name__)

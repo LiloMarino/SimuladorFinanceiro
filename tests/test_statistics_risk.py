@@ -11,6 +11,12 @@ from backend.core import repository
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
 from backend.core.enum import IndicatorSeries
+from backend.core.volatility import (
+    DailyReturns,
+    annual_volatility,
+    daily_returns,
+    log_return,
+)
 from backend.features.statistics import risk
 from backend.features.statistics.report import build_risk_report
 from tests.conftest import SetIndicator
@@ -39,8 +45,8 @@ def history(
     return snapshots
 
 
-def returns_of(*days: str | tuple[str, str]) -> risk.DailyReturns:
-    return risk.daily_returns(history(*days))
+def returns_of(*days: str | tuple[str, str]) -> DailyReturns:
+    return daily_returns(history(*days))
 
 
 @pytest.fixture(autouse=True)
@@ -96,13 +102,13 @@ def test_contribution_alone_is_not_return():
     days = returns_of("10000", ("11000", "1000"), ("12000", "2000"))
 
     assert risk.max_drawdown(days) == Decimal("0")
-    assert risk.annual_volatility([r for _, r in days]) == Decimal("0")
+    assert annual_volatility([r for _, r in days]) == Decimal("0")
 
 
 def test_flat_series_has_no_volatility_and_no_sharpe():
     """Sem oscilação não há risco para dividir: Sharpe e Sortino ficam indefinidos."""
     days = returns_of("10000", "10000", "10000")
-    volatility = risk.annual_volatility([r for _, r in days])
+    volatility = annual_volatility([r for _, r in days])
 
     assert volatility == Decimal("0")
     assert risk.sharpe_ratio(days, volatility) is None
@@ -113,7 +119,7 @@ def test_volatility_and_sharpe_of_a_known_series(cdi):
     """Retornos de +2% e -1% em escala logarítmica, anualizados por 252."""
     cdi("0.04")
     days = returns_of("10000", "10200", "10098")
-    volatility = risk.annual_volatility([r for _, r in days])
+    volatility = annual_volatility([r for _, r in days])
     sharpe = risk.sharpe_ratio(days, volatility)
 
     logs = [math.log(1.02), math.log(0.99)]
@@ -146,13 +152,11 @@ def test_a_drop_and_the_rise_that_undoes_it_cancel_in_the_average():
     """-50% e +100% deixam o patrimônio igual: a média dos retornos logarítmicos é 0."""
     days = returns_of("10000", "5000", "10000")
 
-    assert [round(float(risk.log_return(r)), 6) for _, r in days] == [
+    assert [round(float(log_return(r)), 6) for _, r in days] == [
         round(-math.log(2), 6),
         round(math.log(2), 6),
     ]
-    assert float(sum(risk.log_return(r) for _, r in days)) == pytest.approx(
-        0, abs=1e-20
-    )
+    assert float(sum(log_return(r) for _, r in days)) == pytest.approx(0, abs=1e-20)
 
 
 def test_near_zero_networth_counts_as_oscillation_and_not_as_gain(cdi):
@@ -168,7 +172,7 @@ def test_near_zero_networth_counts_as_oscillation_and_not_as_gain(cdi):
     values = [*before, Decimal("0.01"), Decimal(7500), *after]
     days = returns_of(*[str(v) for v in values])
 
-    volatility = risk.annual_volatility([r for _, r in days])
+    volatility = annual_volatility([r for _, r in days])
     sharpe = risk.sharpe_ratio(days, volatility)
     sortino = risk.sortino_ratio(days)
 
@@ -186,7 +190,7 @@ def test_short_series_leaves_metrics_undefined():
     assert risk.time_underwater(one_day) is None
     assert risk.annual_return(one_day) is None
     assert risk.max_drawdown(two_days) == Decimal("0.1")
-    assert risk.annual_volatility([r for _, r in two_days]) is None
+    assert annual_volatility([r for _, r in two_days]) is None
     assert risk.sortino_ratio(two_days) is None
 
 
@@ -211,7 +215,7 @@ def test_rolling_volatility_starts_after_a_full_window():
     rolling = risk.rolling_volatility(days, window=3)
 
     assert [day for day, _ in rolling] == [days[2][0], days[3][0]]
-    first = risk.annual_volatility([r for _, r in days[:3]])
+    first = annual_volatility([r for _, r in days[:3]])
     assert first is not None
     assert float(rolling[0][1]) == pytest.approx(float(first))
 
@@ -225,7 +229,7 @@ def test_rolling_volatility_matches_the_sample_deviation_of_every_window():
     assert len(rolling) == len(days) - 4
     for index, (_, volatility) in enumerate(rolling):
         window = [r for _, r in days[index : index + 5]]
-        expected = risk.annual_volatility(window)
+        expected = annual_volatility(window)
         assert expected is not None
         assert float(volatility) == pytest.approx(float(expected), abs=1e-12)
 
@@ -246,7 +250,7 @@ def test_monthly_returns_compound_days_and_cdi_by_calendar_month(cdi):
         *history("100", "110", start=date(2020, 1, 30)),
         *history("104.5", start=date(2020, 2, 3)),
     ]
-    months = risk.monthly_returns(risk.daily_returns(snapshots))
+    months = risk.monthly_returns(daily_returns(snapshots))
 
     assert [(m.month, m.value) for m in months] == [
         (date(2020, 1, 1), Decimal("0.1")),

@@ -4,21 +4,6 @@ import re
 from decimal import ROUND_HALF_UP, Decimal
 from random import Random
 
-MONTH_NAMES = (
-    "janeiro",
-    "fevereiro",
-    "março",
-    "abril",
-    "maio",
-    "junho",
-    "julho",
-    "agosto",
-    "setembro",
-    "outubro",
-    "novembro",
-    "dezembro",
-)
-
 # Sufixos de razão social que a manchete dispensa: "WEG S.A." vira "WEG"
 _LEGAL_SUFFIX = re.compile(r"[\s,.-]+(S\.?\s?/?\s?A\.?|SA|S/A|LTDA\.?|N\.?V\.?)$", re.I)
 MAX_NAME_LENGTH = 22

@@ -8,10 +8,11 @@ orçamento e entram na ordem das datas.
 
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 from typing import Literal
 
+from backend.core.dates import MONTH_NAMES, next_month_start
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.life import (
     LifeEventTypeDTO,
@@ -39,7 +40,7 @@ from backend.core.professions import (
     TaxBase,
     driver_factor,
 )
-from backend.core.utils import format_money
+from backend.core.utils import format_money, format_percent_one_decimal
 
 
 @dataclass(frozen=True)
@@ -144,7 +145,7 @@ def budget_changes(
             BudgetChange(
                 anniversary,
                 LifeHistoryKind.EXPENSE_READJUSTED,
-                f"Despesa reajustada para {expense}: IPCA de {_percent(ipca)}",
+                f"Despesa reajustada para {expense}: IPCA de {format_percent_one_decimal(ipca)}",
             )
         )
 
@@ -163,7 +164,7 @@ def budget_changes(
                 BudgetChange(
                     day,
                     LifeHistoryKind.OVERDRAFT_RATE_CHANGED,
-                    f"Juro do cheque especial a {_percent(rate)} ao mês: SELIC de {_percent(selic)} ao ano",
+                    f"Juro do cheque especial a {format_percent_one_decimal(rate)} ao mês: SELIC de {format_percent_one_decimal(selic)} ao ano",
                 )
             )
         current = life.tax_rate_on(day)
@@ -174,7 +175,7 @@ def budget_changes(
                 BudgetChange(
                     day,
                     LifeHistoryKind.SALARY_TAX_CHANGED,
-                    f"{tax_name} em {_percent(current)} (referência de {_percent(reference)}): renda líquida de {net}",
+                    f"{tax_name} em {format_percent_one_decimal(current)} (referência de {format_percent_one_decimal(reference)}): renda líquida de {net}",
                 )
             )
         if life.rule.benefit_multiple > 0:
@@ -186,7 +187,7 @@ def budget_changes(
                         BudgetChange(
                             day,
                             LifeHistoryKind.SALARY_TAX_CHANGED,
-                            f"Auxílio do governo a {_percent(welfare)} do PIB: renda líquida de {net}",
+                            f"Auxílio do governo a {format_percent_one_decimal(welfare)} do PIB: renda líquida de {net}",
                         )
                     )
                 shown_welfare = welfare
@@ -204,7 +205,7 @@ def budget_changes(
                     BudgetChange(
                         day,
                         LifeHistoryKind.SALARY_TAX_CHANGED,
-                        f"Renda do mês com {_DRIVER_NAMES[driver].format(_percent(value))} (fator de {factor:.2f}): {net} líquidos",
+                        f"Renda do mês com {_DRIVER_NAMES[driver].format(format_percent_one_decimal(value))} (fator de {factor:.2f}): {net} líquidos",
                     )
                 )
             shown_driver = round(value * 100, 1)
@@ -221,13 +222,13 @@ def _raise_origin(
     source = life.rule.real_raise
     if source is RealRaise.GDP_SHARE:
         return (
-            f"IPCA de {_percent(ipca)} e PIB de {_percent(growth)}"
+            f"IPCA de {format_percent_one_decimal(ipca)} e PIB de {format_percent_one_decimal(growth)}"
             if growth > 0
-            else f"IPCA de {_percent(ipca)}, sem reajuste real (PIB de {_percent(growth)})"
+            else f"IPCA de {format_percent_one_decimal(ipca)}, sem reajuste real (PIB de {format_percent_one_decimal(growth)})"
         )
     if source is RealRaise.NONE:
-        return f"IPCA de {_percent(ipca)}"
-    return f"IPCA de {_percent(ipca)} e {_RAISE_NAMES[source]} de {_percent(life.real_raise_on(anniversary))}"
+        return f"IPCA de {format_percent_one_decimal(ipca)}"
+    return f"IPCA de {format_percent_one_decimal(ipca)} e {_RAISE_NAMES[source]} de {format_percent_one_decimal(life.real_raise_on(anniversary))}"
 
 
 def build_history(
@@ -411,25 +412,11 @@ def history_page(
 
 def _description_key(row: LifeHistoryRowDTO) -> str:
     """Mesmos textos da coluna de descrição; a taxa de juros é igual em todas as linhas."""
-    months = (
-        "janeiro",
-        "fevereiro",
-        "março",
-        "abril",
-        "maio",
-        "junho",
-        "julho",
-        "agosto",
-        "setembro",
-        "outubro",
-        "novembro",
-        "dezembro",
-    )
     match row.kind:
         case LifeHistoryKind.UNEXPECTED_EXPENSE | LifeHistoryKind.UNEXPECTED_INCOME:
             return (row.label or "Imprevisto").casefold()
         case LifeHistoryKind.LAYOFF:
-            text = f"salário de {months[row.event_date.month % 12]} não entrou"
+            text = f"salário de {MONTH_NAMES[row.event_date.month % 12]} não entrou"
             return f"{text} · {row.label.casefold()}" if row.label else text
         case LifeHistoryKind.OVERDRAFT_STARTED:
             return "caixa ficou negativo"
@@ -465,7 +452,7 @@ def _unexpected_row(
         if unemployment_on is None:
             label = name or kind.label
         else:
-            unemployment = _percent(unemployment_on(event.event_date))
+            unemployment = format_percent_one_decimal(unemployment_on(event.event_date))
             label = (
                 f"{name} com desemprego de {unemployment}"
                 if name
@@ -523,9 +510,4 @@ def _month_starts(start: date, until: date) -> Iterator[date]:
     day = start
     while day <= until:
         yield day
-        day = (day.replace(day=1) + timedelta(days=32)).replace(day=1)
-
-
-def _percent(value: Decimal) -> str:
-    """Fração em percentual com uma casa e vírgula: 0.0315 vira 3,2%."""
-    return f"{value * 100:.1f}".replace(".", ",") + "%"
+        day = next_month_start(day)

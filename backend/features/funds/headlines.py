@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from backend.core.enum import NewsType
-from backend.core.utils import format_money, format_quantity
+from backend.core.utils import format_money, format_percent_compact, format_quantity
 from backend.features.notifications.news import Headline
 
 FEE_DEK = "A taxa nova vale a partir do primeiro dia útil do mês seguinte."
@@ -115,7 +115,7 @@ def funds_merged(
 def management_fee_changed(ticker: str, rate: Decimal) -> Headline:
     return Headline(
         NewsType.FUND_FEE_CHANGED,
-        f"{ticker} muda a taxa de administração para {_percent(rate)} ao ano",
+        f"{ticker} muda a taxa de administração para {format_percent_compact(rate)} ao ano",
         FEE_DEK,
         (ticker,),
     )
@@ -124,7 +124,7 @@ def management_fee_changed(ticker: str, rate: Decimal) -> Headline:
 def performance_fee_changed(ticker: str, rate: Decimal) -> Headline:
     return Headline(
         NewsType.FUND_FEE_CHANGED,
-        f"{ticker} muda a taxa de performance para {_percent(rate)} do que passar do CDI",
+        f"{ticker} muda a taxa de performance para {format_percent_compact(rate)} do que passar do CDI",
         FEE_DEK,
         (ticker,),
     )
@@ -133,7 +133,3 @@ def performance_fee_changed(ticker: str, rate: Decimal) -> Headline:
 def _whole_money(value: Decimal) -> str:
     """Real sem centavos quando o valor é inteiro: R$ 100; com centavos, R$ 104,30."""
     return format_money(value).removesuffix(",00")
-
-
-def _percent(rate: Decimal) -> str:
-    return format_quantity(rate * 100) + "%"

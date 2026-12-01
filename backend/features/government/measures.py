@@ -20,21 +20,6 @@ from backend.features.tax_policy import (
     TaxPolicy,
 )
 
-MONTHS = (
-    "jan",
-    "fev",
-    "mar",
-    "abr",
-    "mai",
-    "jun",
-    "jul",
-    "ago",
-    "set",
-    "out",
-    "nov",
-    "dez",
-)
-
 HUNDRED = Decimal(100)
 
 
@@ -255,8 +240,3 @@ def money_per_month(value: Decimal) -> str:
     if value >= 1000 and value % 1000 == 0:
         return f"até R$ {int(value) // 1000} mil/mês"
     return f"até R$ {int(value):,}/mês".replace(",", ".")
-
-
-def short_date(day: date) -> str:
-    """O dia como o jogo escreve: 29 mai 2026."""
-    return f"{day.day:02d} {MONTHS[day.month - 1]} {day.year}"

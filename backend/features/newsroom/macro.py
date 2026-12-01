@@ -4,12 +4,13 @@ import itertools
 from datetime import date, timedelta
 from decimal import Decimal
 
+from backend.core.dates import MONTH_NAMES
 from backend.core.enum import NewsType
 from backend.core.indicators import annualize_daily
 from backend.core.rates import Percent
-from backend.features.economy.panel import MIN_COPOM_STEP
+from backend.features.economy.monetary import MIN_COPOM_STEP
 from backend.features.newsroom.market import MarketDay
-from backend.features.newsroom.text import MONTH_NAMES, grouped, number, pick
+from backend.features.newsroom.text import grouped, number, pick
 from backend.features.notifications.news import Headline
 
 # Queda diária do Ibovespa abaixo da qual ainda não é "a maior queda do ano"
