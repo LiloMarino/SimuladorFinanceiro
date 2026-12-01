@@ -72,7 +72,6 @@
 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | — | Médio | Médio | 💤 |
 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | M28 · 4.7 | — | — | — | 🔍 |
-| [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 | — | — | — | 🔍 |
 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 4.7 | — | Alto | Bom | ⏳ |
@@ -83,7 +82,7 @@
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (25 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (26 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -109,6 +108,7 @@
 | **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F132](#f132), [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F227](#f227) | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
+| [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | M24 · 4.4 | — | — | — | ✅ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | — | — | ✅ |
 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 | — | — | — | ✅ |
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | — | — | ✅ |
@@ -127,13 +127,13 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 3/10 concluídos
+> **Progresso:** 4/10 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | — | ⏳ Pendente |
 | 2 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | — | 🔍 Em avaliação |
-| 3 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | — | ⏳ Pendente |
+| 3 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | — | ✅ Concluído |
 | 4 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | — | ⏳ Pendente |
 | 5 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | — | ⏳ Pendente |
 | 6 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | — | 🔍 Em avaliação |
@@ -218,7 +218,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 · 1º | 0 | Médio | Bom | ⏳ |
 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 · 2º | 0 | — | — | 🔍 |
-| [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | M24 · 4.4 · 3º | 0 | Médio | Bom | ⏳ |
 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | M24 · 4.4 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | M24 · 4.4 · 5º | 0 | Médio | Bom | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M24 · 4.4 · 6º | 0 | — | — | 🔍 |
@@ -267,7 +266,6 @@
 | **F140** | Docs | Docs reorganizada por tipo de leitor | N25 | D21 | M28 · 4.7 | — | Alto | Baixo | Alto | Bom |
 | **F141** | Docs | README com as features de hoje | N25 | — | M28 · 4.7 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
 | **F167** | Feature | Notícias do ativo como marcadores no gráfico de preço | — | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
-| **F197** | Melhoria | Rebalanceamento por meta com vários ativos | N4 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
 | **F221** | Performance | Lista de ações que aguenta muitas ações | N40 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 4.7 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 4.7 | — | Alto | Médio | Médio | Médio |
@@ -395,11 +393,6 @@
 
 <a id="f167"></a>
 **F167 — Notícias do ativo como marcadores no gráfico de preço.** Serve N31. As manchetes de empresas do noticiário (F92) aparecem também na tela do ativo, como marcadores no gráfico de preço, com a manchete ao passar o mouse. Separada da F92 em 29/out: o noticiário sai na 3.1 só com as manchetes, e os marcadores pedem desenho no canvas antes do código. Gatilho: F92 concluída.
-
-<a id="f197"></a>
-**F197 — Rebalanceamento por meta com vários ativos.** Serve N4. Hoje o `TargetRebalance` (`backend/features/strategy/rebalance.py:55`) divide só entre um ativo de ações (BOVA11 por padrão) e a renda fixa de liquidez diária: a meta em ações vai de 10% a 90% (padrão 60%), e o desvio máximo, de 1 a 20 pontos (padrão 5). O playtest de 31/out pediu configurar a meta de cada classe.
-
-**O que muda:** os parâmetros viram uma lista de alvos, cada um com um ticker e a sua meta; a renda fixa de liquidez diária fica com o resto até 100%. Quem quer uma classe inteira (FII, por exemplo) escolhe um FII ou um ETF dela. Ações fora da lista ficam fora da conta: as metas valem sobre a soma dos alvos e da renda fixa. O limite é o do rebalanceamento por meta do Finance Manager, com dois números para a carteira toda: o **desvio máximo de um item** (padrão 5 pontos) e o **desbalanceamento máximo** (padrão 8 pontos), que junta os desvios de todos os itens num número só, a raiz da soma dos quadrados: desvios de +4, +3 e −5 pontos dão √(16+9+25) ≈ 7,1 pontos. Se um dos dois estoura, a carteira inteira volta à meta, vendendo o que passou antes de comprar o que ficou abaixo; dentro dos limites, só o caixa parado se move, primeiro para quem está mais abaixo da meta. Com alavancagem, a dívida financia os alvos de ações na proporção das metas. O formulário da estratégia mostra a lista com o total e o que sobra para a renda fixa, e recusa a lista que passa de 100%; o painel da estratégia mostra o desvio de cada item e o desbalanceamento com o limite. O padrão continua 60% em BOVA11 e 40% em renda fixa com 5 pontos por item; com dois itens o desbalanceamento é 1,41 vez o desvio, e o limite de 8 deixa o do item agir primeiro, então partidas salvas e backtests antigos dão o mesmo resultado; um teste compara os dois. Os parâmetros gravados (perfil, histórico da estratégia, bots e backtests) passam para a lista por uma migração.
 
 <a id="f221"></a>
 **F221 — Lista de ações que aguenta muitas ações.** Serve N40. A tela de ações (`variable-income.tsx`) busca todas as cotações de uma vez (`useVariableIncomeStocks`), filtra e ordena no navegador e desenha um mini gráfico por linha. A cada pregão chega um `stocks_update` com todas as ações, e a tabela inteira renderiza de novo. Com poucas ações não pesa; com muitas (uma base importada grande) o navegador trava. O playtest de 05/11 sugeriu paginar com carregamento por rolagem (como no Jornal) e só atualizar o que está na tela. O primeiro passo é medir: o custo do render por pregão com 100, 1.000 e 5.000 ações, para escolher entre paginar a busca, virtualizar as linhas (só as visíveis existem no DOM) ou assinar a atualização só das linhas visíveis. O filtro e a ordenação hoje são do navegador; paginar do lado do servidor leva os dois junto.
@@ -553,9 +546,15 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F197** | Melhoria | Rebalanceamento por meta com vários ativos | N4 | — | M24 · 4.4 |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 |
 | **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 |
 | **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 |
+
+<a id="f197"></a>
+**F197 — Rebalanceamento por meta com vários ativos.** Serve N4. Hoje o `TargetRebalance` (`backend/features/strategy/rebalance.py:55`) divide só entre um ativo de ações (BOVA11 por padrão) e a renda fixa de liquidez diária: a meta em ações vai de 10% a 90% (padrão 60%), e o desvio máximo, de 1 a 20 pontos (padrão 5). O playtest de 31/out pediu configurar a meta de cada classe.
+
+**O que muda:** os parâmetros viram uma lista de alvos, cada um com um ticker e a sua meta; a renda fixa de liquidez diária fica com o resto até 100%. Quem quer uma classe inteira (FII, por exemplo) escolhe um FII ou um ETF dela. Ações fora da lista ficam fora da conta: as metas valem sobre a soma dos alvos e da renda fixa. O limite é o do rebalanceamento por meta do Finance Manager, com dois números para a carteira toda: o **desvio máximo de um item** (padrão 5 pontos) e o **desbalanceamento máximo** (padrão 8 pontos), que junta os desvios de todos os itens num número só, a raiz da soma dos quadrados: desvios de +4, +3 e −5 pontos dão √(16+9+25) ≈ 7,1 pontos. Se um dos dois estoura, a carteira inteira volta à meta, vendendo o que passou antes de comprar o que ficou abaixo; dentro dos limites, só o caixa parado se move, primeiro para quem está mais abaixo da meta. Com alavancagem, a dívida financia os alvos de ações na proporção das metas. O formulário da estratégia mostra a lista com o total e o que sobra para a renda fixa, e recusa a lista que passa de 100%; o painel da estratégia mostra o desvio de cada item e o desbalanceamento com o limite. O padrão continua 60% em BOVA11 e 40% em renda fixa com 5 pontos por item; com dois itens o desbalanceamento é 1,41 vez o desvio, e o limite de 8 deixa o do item agir primeiro, então partidas salvas e backtests antigos dão o mesmo resultado; um teste compara os dois. Os parâmetros gravados (perfil, histórico da estratégia, bots e backtests) passam para a lista por uma migração.
 
 <a id="f336"></a>
 **F336 — Ordem stop e validade na boleta.** Serve N43. A boleta ganha um "Avançado" recolhido, fechado por padrão, com o stop (vira ordem a mercado ou limitada quando o preço cruza o gatilho: o stop loss limita a perda, o stop gain realiza o lucro) e a validade (vale hoje ou até cancelar; o padrão é até cancelar, como a limitada de hoje). `OrderType` ganha o stop e o stop limitado, o `order_book` dispara o gatilho a cada pregão e a lista de ordens pendentes mostra o gatilho. O stop bloqueia o dinheiro (na compra) ou as ações (na venda) ao ser enviado, como a limitada, e o bloqueio dura até executar ou ser cancelado: assim o stop sempre consegue executar quando o preço bate no gatilho. A boleta padrão continua com a ordem a mercado e a limitada. Fica fora a OCO e as outras ordens de nicho.
