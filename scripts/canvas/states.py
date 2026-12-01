@@ -155,6 +155,47 @@ def stock_detail_with_order(page: Page) -> None:
     page.wait_for_load_state("networkidle")
 
 
+def today_price_in_ticket(page: Page) -> float:
+    """O preço de hoje que a boleta mostra sob o campo de preço."""
+    hint = page.get_by_text(re.compile(r"Hoje:")).first.inner_text()
+    today = re.search(r"Hoje:\s*R\$\s*([\d.,]+)", hint)
+    assert today, f"o preço de hoje não apareceu na boleta: {hint!r}"
+    return float(today.group(1).replace(".", "").replace(",", "."))
+
+
+def ticket_stop(page: Page) -> None:
+    """
+    Boleta da PETR4 com a seção Avançado aberta e a ordem stop escolhida: a compra de 100 com o
+    gatilho 10% acima do preço de hoje, com a frase da regra sob o campo.
+    """
+    stock_detail(page)
+    page.locator("#order-size").fill("100")
+    page.get_by_role("button", name="Avançado").click()
+    page.get_by_label("Ordem com gatilho").get_by_text("Stop", exact=True).click()
+    # O Hoje: da boleta só aparece com o campo do gatilho montado
+    page.locator("#order-trigger").wait_for()
+    trigger = today_price_in_ticket(page) * 1.1
+    page.locator("#order-trigger").fill(f"{trigger:.2f}".replace(".", ","))
+    expect(page.get_by_text(re.compile(r"Compra se subir até"))).to_be_visible()
+    expect(page.get_by_text("Conferindo a ordem…")).to_be_hidden()
+    page.wait_for_load_state("networkidle")
+
+
+def stop_order_pending(page: Page) -> None:
+    """
+    Detalhe da PETR4 com uma compra stop do jogador enviada: a ordem fica armada na lista das
+    suas ordens, com o tipo, o gatilho e a validade, fora do livro de ofertas.
+    """
+    ticket_stop(page)
+    page.get_by_role(
+        "button", name=re.compile(r"^Programar compra de 100 PETR4")
+    ).click()
+    orders = page.get_by_role("region", name="Suas ordens")
+    orders.get_by_text(re.compile(r"stop · até cancelar")).wait_for()
+    expect(page.get_by_text("Conferindo a ordem…")).to_be_hidden()
+    page.wait_for_load_state("networkidle")
+
+
 def saved_match() -> tuple[str, str]:
     """
     O nickname e o nome da simulação salva que as receitas do Mapa abrem, lidos de
@@ -3942,6 +3983,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "carteira/locador": portfolio_landlord,
     "renda-variavel/detalhe": stock_detail,
     "renda-variavel/livro-com-ordem": stock_detail_with_order,
+    "renda-variavel/boleta-stop": ticket_stop,
+    "renda-variavel/ordem-stop-pendente": stop_order_pending,
     "renda-variavel/lista": stocks_list,
     "mapa/padrao": map_default,
     "mapa/estados-expandido": map_states_expanded,
