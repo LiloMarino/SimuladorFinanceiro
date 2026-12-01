@@ -78,8 +78,8 @@ def test_path_continues_from_where_it_stopped():
 
 
 def test_log_return_without_a_valid_previous_level_is_zero():
-    assert reference.log_return(0.0, 100.0) == 0.0
-    assert reference.log_return(100.0, 110.0) == pytest.approx(math.log(1.1))
+    assert reference.log_return(Decimal(0), Decimal(100)) == 0
+    assert reference.log_return(Decimal(100), Decimal(110)) == Decimal("1.1").ln()
 
 
 def test_gdp_growth_above_trend_raises_the_fair_value():

@@ -1,9 +1,11 @@
 """Desvio do preço da estatal fundada em volta do valor justo: a bolsa da partida mais um ruído próprio, que volta ao valor justo com o tempo."""
 
-import math
 import random
 from collections.abc import Callable, Sequence
 from datetime import date
+from decimal import Decimal
+
+from backend.core.volatility import log_return as daily_log_return
 
 # Quanto do retorno diário do Ibovespa da partida (em log) a ação acompanha
 MARKET_BETA = 0.8
@@ -56,8 +58,8 @@ def deviation_path(
     return path
 
 
-def log_return(previous: float, current: float) -> float:
+def log_return(previous: Decimal, current: Decimal) -> Decimal:
     """O retorno em log entre dois níveis; 0 quando o anterior não vale."""
     if previous <= 0 or current <= 0:
-        return 0.0
-    return math.log(current / previous)
+        return Decimal(0)
+    return daily_log_return(current / previous - 1)

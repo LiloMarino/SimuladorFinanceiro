@@ -115,9 +115,11 @@ class StateCompanyMarket:
             returns = [
                 (
                     dates[i],
-                    reference.log_return(
-                        float(history.values[dates[i - 1]]) if i > 0 else 0.0,
-                        float(history.values[dates[i]]),
+                    float(
+                        reference.log_return(
+                            history.values[dates[i - 1]] if i > 0 else Decimal(0),
+                            history.values[dates[i]],
+                        )
                     ),
                 )
                 for i in range(start, end)
