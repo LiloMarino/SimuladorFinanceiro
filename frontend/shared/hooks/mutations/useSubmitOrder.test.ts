@@ -1,16 +1,20 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 import { notifyExecution } from "./useSubmitOrder";
 
-vi.mock("sonner", () => ({ toast: { info: vi.fn() } }));
+const info = vi.fn();
 
 // O Intl separa o R$ do número com espaço não separável
-const lastMessage = () => (vi.mocked(toast.info).mock.calls[0]![0] as string).replace(/\s/g, " ");
+const lastMessage = () => (info.mock.calls[0]![0] as string).replace(/\s/g, " ");
 
 const response = (quantity: string, total: string) => ({ order_id: "a", status: "EXECUTED", quantity, total });
 
 describe("aviso depois da compra a mercado", () => {
-  beforeEach(() => vi.mocked(toast.info).mockClear());
+  beforeEach(() => {
+    info.mockClear();
+    vi.spyOn(toast, "info").mockImplementation(info);
+  });
+  afterEach(() => vi.restoreAllMocks());
 
   it("por quantidade, avisa quando saiu menos que o pedido, com o preço que valeu", () => {
     notifyExecution("PETR4", { type: "market", action: "buy", quantity: "568" }, response("541", "18404.82"));
@@ -19,7 +23,7 @@ describe("aviso depois da compra a mercado", () => {
 
   it("por quantidade, fica quieto quando saiu o que foi pedido", () => {
     notifyExecution("PETR4", { type: "market", action: "buy", quantity: "568" }, response("568", "18403.20"));
-    expect(toast.info).not.toHaveBeenCalled();
+    expect(info).not.toHaveBeenCalled();
   });
 
   it("por valor, avisa sempre, com o total gasto e o que sobrou", () => {

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { mutationOptions, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiFetch } from "@/shared/lib/api/apiFetch";
 import { revalidateOrder } from "@/shared/lib/simulation-cache";
@@ -27,10 +27,8 @@ export function notifyExecution(ticker: string, order: SubmitOrderRequest, respo
   }
 }
 
-export function useSubmitOrder(ticker: string) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
+export function submitOrderOptions(queryClient: QueryClient, ticker: string) {
+  return mutationOptions({
     mutationFn: (order: SubmitOrderRequest) =>
       apiFetch<SubmitOrderResponse>(`/api/variable-income/${ticker}/orders`, {
         method: "POST",
@@ -43,4 +41,8 @@ export function useSubmitOrder(ticker: string) {
     onSettled: () => void revalidateOrder(queryClient, ticker),
     onError: (err) => toastApiError(err),
   });
+}
+
+export function useSubmitOrder(ticker: string) {
+  return useMutation(submitOrderOptions(useQueryClient(), ticker));
 }

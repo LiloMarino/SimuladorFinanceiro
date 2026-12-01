@@ -1,14 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as api from "@/shared/lib/api/apiFetch";
 import ApiError from "@/shared/lib/models/ApiError";
 import { fetchPreviewOutcome, outcomeOfPreviewEvent } from "./preview-outcome";
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock("@/shared/lib/api/apiFetch", () => ({ apiFetch }));
+const apiFetch = vi.fn();
 
 describe("fetchPreviewOutcome", () => {
   beforeEach(() => {
     apiFetch.mockReset();
+    vi.spyOn(api, "apiFetch").mockImplementation(apiFetch);
   });
+  afterEach(() => vi.restoreAllMocks());
 
   it("devolve a prévia quando a leitura responde", async () => {
     apiFetch.mockResolvedValue({ quantity: "10" });
