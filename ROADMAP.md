@@ -73,7 +73,6 @@
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | — | Médio | Médio | 💤 |
 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | M28 · 4.7 | — | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 | — | — | — | 🔍 |
-| [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 4.7 | — | Alto | Bom | ⏳ |
 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 4.7 | — | Alto | Médio | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M24 · 4.4 | — | — | — | 🔍 |
@@ -82,7 +81,7 @@
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (26 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (27 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -109,6 +108,7 @@
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | M24 · 4.4 | — | — | — | ✅ |
+| [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 | — | — | — | ✅ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | — | — | ✅ |
 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 | — | — | — | ✅ |
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | — | — | ✅ |
@@ -127,11 +127,11 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 4/10 concluídos
+> **Progresso:** 5/10 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | — | ⏳ Pendente |
+| 1 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | — | ✅ Concluído |
 | 2 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | — | 🔍 Em avaliação |
 | 3 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | — | ✅ Concluído |
 | 4 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | — | ⏳ Pendente |
@@ -216,7 +216,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 · 1º | 0 | Médio | Bom | ⏳ |
 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 · 2º | 0 | — | — | 🔍 |
 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | M24 · 4.4 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | M24 · 4.4 · 5º | 0 | Médio | Bom | ⏳ |
@@ -266,7 +265,6 @@
 | **F140** | Docs | Docs reorganizada por tipo de leitor | N25 | D21 | M28 · 4.7 | — | Alto | Baixo | Alto | Bom |
 | **F141** | Docs | README com as features de hoje | N25 | — | M28 · 4.7 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
 | **F167** | Feature | Notícias do ativo como marcadores no gráfico de preço | — | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
-| **F221** | Performance | Lista de ações que aguenta muitas ações | N40 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 4.7 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 4.7 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
@@ -393,9 +391,6 @@
 
 <a id="f167"></a>
 **F167 — Notícias do ativo como marcadores no gráfico de preço.** Serve N31. As manchetes de empresas do noticiário (F92) aparecem também na tela do ativo, como marcadores no gráfico de preço, com a manchete ao passar o mouse. Separada da F92 em 29/out: o noticiário sai na 3.1 só com as manchetes, e os marcadores pedem desenho no canvas antes do código. Gatilho: F92 concluída.
-
-<a id="f221"></a>
-**F221 — Lista de ações que aguenta muitas ações.** Serve N40. A tela de ações (`variable-income.tsx`) busca todas as cotações de uma vez (`useVariableIncomeStocks`), filtra e ordena no navegador e desenha um mini gráfico por linha. A cada pregão chega um `stocks_update` com todas as ações, e a tabela inteira renderiza de novo. Com poucas ações não pesa; com muitas (uma base importada grande) o navegador trava. O playtest de 05/11 sugeriu paginar com carregamento por rolagem (como no Jornal) e só atualizar o que está na tela. O primeiro passo é medir: o custo do render por pregão com 100, 1.000 e 5.000 ações, para escolher entre paginar a busca, virtualizar as linhas (só as visíveis existem no DOM) ou assinar a atualização só das linhas visíveis. O filtro e a ordenação hoje são do navegador; paginar do lado do servidor leva os dois junto.
 
 <a id="f225"></a>
 **F225 — Conceitos de economia real na docs e nomeados na tela.** Serve N41 e N25; condicionado por D21. **Para quem:** quem joga e quer entender por que a economia da partida reagiu como reagiu, e quem lê a docs sem jogar. **O que cobre:** uma página por conceito na categoria de explicação que a reorganização da docs cria: juro real e juro real neutro, curva IS, lei de Okun, curva de Phillips, princípio de Taylor e a reação do Banco Central, defasagem da política monetária, meta de inflação e tolerância, credibilidade e expectativas, prêmio de risco, dinâmica da dívida (r − g) e espiral da dívida, primário que estabiliza a dívida e dominância fiscal. Cada página diz o que o conceito mede, um exemplo numérico, o que é valor bom e ruim, a fonte (relatório do Banco Central, artigo ou livro-texto) e como o jogo o implementa, com a fórmula e os coeficientes: é o lugar único dos números do modelo (D21), e a seção de economia interligada de `docs/docs/como-usar/governo.md` passa a apontar para as páginas. Cada página fecha com o que o jogo simplifica em relação à economia real, e uma página própria reúne as simplificações do modelo inteiro: as defasagens comprimidas, os coeficientes fixos em todas as épocas, o Banco Central que reage só à inflação (e não ao hiato do PIB) e o câmbio representado pelo prêmio de risco enquanto o dólar não entra na partida. O conteúdo parte dos conceitos e das explicações do [EconomicStatistics](https://github.com/LiloMarino/EconomicStatistics) (`frontend/shared/concepts/concepts.tsx` e `frontend/features/explainers/`), adaptado ao que o jogo faz, e as fórmulas entram com KaTeX no Docusaurus (`remark-math` e `rehype-katex`). **Na tela:** onde um texto do jogo cita um conceito ("segue o princípio de Taylor"), o nome dele vem com o sublinhado pontilhado do app e o cursor de interrogação, o mesmo `HoverCardTrigger term` de `frontend/shared/components/ui/hover-card.tsx` que o nome do padrão de candle usa no desafio. Passar o mouse ou focar abre um cartão no molde de `pattern-hint.tsx`, com três blocos. Primeiro, o nome e uma frase do que o conceito é, sem fórmula. Depois, "Na partida agora": o conceito aplicado ao estado da partida, como "IPCA 6,2% contra meta de 3,0%: o Copom tende a subir a SELIC na próxima reunião". Por fim, o "Saiba mais" para a página da docs. Os dois primeiros funcionam sem rede, e só o link depende dela. **Mecanismo:** um componente `ConceptTerm` em `frontend/shared/components/` e um catálogo dos conceitos em `frontend/shared/lib/` (chave, nome, frase e caminho da página da docs). Cada tela que cita o conceito passa o trecho da partida que o cartão lê, já resolvido pela tela, e o "Na partida agora" é montado a partir desse trecho. No mesmo bloco de texto, só a primeira menção ao conceito leva o sublinhado. Um teste confere que o caminho de cada conceito do catálogo existe em `docs/docs/`. Os pontos de partida são o painel da Economia (cada parcela leva o nome do conceito), a decisão do Copom, o prêmio de risco do Tesouro e o card da dívida. **Onde mora:** `docs/docs/`, na categoria de explicação. **Gatilho:** depois da reorganização da docs.
@@ -547,6 +542,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F197** | Melhoria | Rebalanceamento por meta com vários ativos | N4 | — | M24 · 4.4 |
+| **F221** | Performance | Lista de ações que aguenta muitas ações | N40 | — | M24 · 4.4 |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 |
 | **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 |
 | **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 |
@@ -555,6 +551,9 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 **F197 — Rebalanceamento por meta com vários ativos.** Serve N4. Hoje o `TargetRebalance` (`backend/features/strategy/rebalance.py:55`) divide só entre um ativo de ações (BOVA11 por padrão) e a renda fixa de liquidez diária: a meta em ações vai de 10% a 90% (padrão 60%), e o desvio máximo, de 1 a 20 pontos (padrão 5). O playtest de 31/out pediu configurar a meta de cada classe.
 
 **O que muda:** os parâmetros viram uma lista de alvos, cada um com um ticker e a sua meta; a renda fixa de liquidez diária fica com o resto até 100%. Quem quer uma classe inteira (FII, por exemplo) escolhe um FII ou um ETF dela. Ações fora da lista ficam fora da conta: as metas valem sobre a soma dos alvos e da renda fixa. O limite é o do rebalanceamento por meta do Finance Manager, com dois números para a carteira toda: o **desvio máximo de um item** (padrão 5 pontos) e o **desbalanceamento máximo** (padrão 8 pontos), que junta os desvios de todos os itens num número só, a raiz da soma dos quadrados: desvios de +4, +3 e −5 pontos dão √(16+9+25) ≈ 7,1 pontos. Se um dos dois estoura, a carteira inteira volta à meta, vendendo o que passou antes de comprar o que ficou abaixo; dentro dos limites, só o caixa parado se move, primeiro para quem está mais abaixo da meta. Com alavancagem, a dívida financia os alvos de ações na proporção das metas. O formulário da estratégia mostra a lista com o total e o que sobra para a renda fixa, e recusa a lista que passa de 100%; o painel da estratégia mostra o desvio de cada item e o desbalanceamento com o limite. O padrão continua 60% em BOVA11 e 40% em renda fixa com 5 pontos por item; com dois itens o desbalanceamento é 1,41 vez o desvio, e o limite de 8 deixa o do item agir primeiro, então partidas salvas e backtests antigos dão o mesmo resultado; um teste compara os dois. Os parâmetros gravados (perfil, histórico da estratégia, bots e backtests) passam para a lista por uma migração.
+
+<a id="f221"></a>
+**F221 — Lista de ações que aguenta muitas ações.** Serve N40. A tela de ações (`variable-income.tsx`) busca todas as cotações de uma vez (`useVariableIncomeStocks`), filtra e ordena no navegador e desenha um mini gráfico por linha. A cada pregão chega um `stocks_update` com todas as ações, e a tabela inteira renderiza de novo. Com poucas ações não pesa; com muitas (uma base importada grande) o navegador trava. O playtest de 05/11 sugeriu paginar com carregamento por rolagem (como no Jornal) e só atualizar o que está na tela. O primeiro passo é medir: o custo do render por pregão com 100, 1.000 e 5.000 ações, para escolher entre paginar a busca, virtualizar as linhas (só as visíveis existem no DOM) ou assinar a atualização só das linhas visíveis. O filtro e a ordenação hoje são do navegador; paginar do lado do servidor leva os dois junto.
 
 <a id="f336"></a>
 **F336 — Ordem stop e validade na boleta.** Serve N43. A boleta ganha um "Avançado" recolhido, fechado por padrão, com o stop (vira ordem a mercado ou limitada quando o preço cruza o gatilho: o stop loss limita a perda, o stop gain realiza o lucro) e a validade (vale hoje ou até cancelar; o padrão é até cancelar, como a limitada de hoje). `OrderType` ganha o stop e o stop limitado, o `order_book` dispara o gatilho a cada pregão e a lista de ordens pendentes mostra o gatilho. O stop bloqueia o dinheiro (na compra) ou as ações (na venda) ao ser enviado, como a limitada, e o bloqueio dura até executar ou ser cancelado: assim o stop sempre consegue executar quando o preço bate no gatilho. A boleta padrão continua com a ordem a mercado e a limitada. Fica fora a OCO e as outras ordens de nicho.
