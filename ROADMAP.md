@@ -30,7 +30,7 @@
 | **N12** | — | Continuar jogando depois do último dia com dado real | — | — | — | — | — |
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F72](#f72), [F123](#f123), [F345](#f345) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F123](#f123), [F345](#f345) | — | — | — |
 | **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F34](#f34), [F131](#f131), [F193](#f193) | — | — | — |
 | **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | [F285](#f285) | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
@@ -55,7 +55,6 @@
 | [**F37**](#f37) | Feature | Tema escuro | M28 · 4.7 | — | Médio | Médio | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 4.6 | — | Baixo | Bom | ⏳ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 4.6 | — | Baixo | Bom | ⏳ |
-| [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 4.6 | — | Baixo | Médio | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 4.5 | — | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 4.5 | — | Médio | Médio | ⏳ |
@@ -81,7 +80,7 @@
 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (27 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (28 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -107,6 +106,7 @@
 | **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F132](#f132), [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F227](#f227) | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
+| [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | — | — | — | — | 🚫 |
 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | M24 · 4.4 | — | — | — | ✅ |
 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 | — | — | — | ✅ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | — | — | ✅ |
@@ -127,7 +127,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 5/9 concluídos
+> **Progresso:** 5/8 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -135,11 +135,10 @@
 | 2 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | — | 🔍 Em avaliação |
 | 3 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | — | ✅ Concluído |
 | 4 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | [F34](#f34) | ⏳ Pendente |
-| 5 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | — | ⏳ Pendente |
-| 6 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | — | ✅ Concluído |
-| 7 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ✅ Concluído |
-| 8 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | — | ⏳ Pendente |
-| 9 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ✅ Concluído |
+| 5 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | — | ✅ Concluído |
+| 6 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ✅ Concluído |
+| 7 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | — | ⏳ Pendente |
+| 8 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ✅ Concluído |
 
 ### 4.5 — Futuros, cenários e estratégias (M25)
 
@@ -217,8 +216,7 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 · 2º | 1 | — | — | 🔍 |
-| [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | M24 · 4.4 · 5º | 0 | Médio | Bom | ⏳ |
-| [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 · 8º | 0 | Alto | Médio | ⏳ |
+| [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 · 7º | 0 | Alto | Médio | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 · 1º | 1 | — | — | 🔍 |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 4.5 · 3º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 4.5 · 4º | 0 | Alto | Bom | ⏳ |
@@ -252,7 +250,6 @@
 | **F37** | Feature | Tema escuro | N15 | — | M28 · 4.7 | — | Médio | Baixo | Médio | Médio |
 | **F56** | Feature | Novidades no app | N14 | — | M27 · 4.6 | — | Baixo | Baixo | Médio | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 4.6 | — | Baixo | Baixo | Baixo | Bom |
-| **F72** | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | N15 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 4.6 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F90** | Feature | Cenários | N22 | D18 | M25 · 4.5 | — | Alto | Médio | Alto | Bom |
 | **F93** | Feature | Rumores antecipados | N31 | D18 | M25 · 4.5 | — | Médio | Médio | Médio | Médio |
@@ -315,9 +312,6 @@
 
 <a id="f60"></a>
 **F60 — Modo servidor dedicado (`--headless`).** O mesmo executável, sem o navegador: para rodar numa VPS ou num PC ligado direto, sem ninguém jogando nele. `--headless` na linha de comando, ou `[server] headless = true` no `config.toml`, pula o `webbrowser.open` do `main.py`, que hoje roda sempre que o app é o executável, e imprime no terminal os endereços para entrar (o da rede local e, com a F6, o do túnel). O administrador é quem entra com o apelido de `[host] nickname`, que é como o host é definido hoje (`routes/simulation.py`). Como a recuperação de login é por apelido, num servidor exposto à internet qualquer um que digite esse apelido viraria o host; por isso, no modo servidor, o `config.toml` ganha `[host] pin`, e o login com o apelido do host só passa com ele. Serve a quem quer deixar uma sala aberta para os amigos entrarem quando quiserem, sem depender de o host estar com o computador ligado jogando.
-
-<a id="f72"></a>
-**F72 — Gráficos padronizados sobre o `ChartContainer` do shadcn.** Serve N15; continua a padronização da interface no shadcn, que deixou o `shared/components/ui/chart.tsx` sem nenhum consumidor. Hoje cada gráfico Recharts repete o `ResponsiveContainer`, a cor da grade e um array `{ key, label, color }` de séries (que é o `ChartConfig`), e uns cinco cards de tooltip feitos à mão reimplementam o `ChartTooltipContent`. Plano: (1) antes|depois no canvas de `player-line-chart` e `networth-chart` com `ChartContainer` + `ChartTooltipContent`, para aprovar o visual do tooltip (texto menor, indicador) e decidir se o `ui/chart.tsx` ganha variante; (2) convenção de pasta por gráfico: `<nome>-chart/` com `<nome>-chart.tsx` (componente puro, recebe o dado da API por prop), `chart-data.ts` (`ChartConfig`, tipos de linha e `build*`), `chart-legend.tsx` opcional (a legenda clicável que liga e desliga série continua própria) e `index.ts` exportando só o componente; gráfico sem legenda nem transformação fica arquivo solto `<nome>-chart.tsx`; (3) migrar `player-line-chart/` (`utils.ts` + `series.ts` → `chart-data.ts`, sai o tooltip próprio), `networth-chart`, `allocation-donut` e os gráficos embutidos em `composition-tab.tsx` (`AreaChart`) e `risk-tab.tsx` (`ScatterChart`), extraídos para pastas próprias; o `stock-chart` (lightweight-charts, imperativo) fica fora do `ChartContainer`; (4) a seção Gráficos entra em `docs/docs/desenvolvimento/convencoes-frontend.md`. Gatilho: a próxima rodada de design no canvas, ou o próximo gráfico novo.
 
 <a id="f81"></a>
 **F81 — CORS restrito à mesma origem.** O backend libera CORS para qualquer origem com credenciais (`allow_origins=["*"]` e `allow_credentials=True` no FastAPI, `cors_allowed_origins="*"` no Socket.IO). Não é necessário: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Hoje o que protege o jogador de um site malicioso aberto durante a partida é o cookie `client_id` com `SameSite=Lax`, que o navegador não manda em requisição de outro site; o CORS liberado só deixa outro site ler as rotas que não pedem identidade. (1) Sai o `CORSMiddleware` de `main.py`. (2) O Socket.IO fica com `cors_allowed_origins` na mesma origem, mais `http://localhost:5173` quando o modo debug estiver ligado: o proxy do Vite troca o `Host` (`changeOrigin: true`) mas mantém o `Origin` do Vite, e o Socket.IO recusaria a conexão em dev sem essa exceção. (3) Teste manual antes de fechar: jogo pelo `localhost`, por outro computador da LAN pelo IP e pelo `pnpm dev`. Gatilho: junto com o link de convite pela internet, quando o servidor passa a ficar exposto fora da LAN.
@@ -605,4 +599,9 @@ Como se confere que nada quebrou: `pnpm run check` verde a cada item, com o pyte
 
 ## 🚫 Descartado
 
-> Nenhum item neste status.
+| ID | Tipo | Resumo | Serve |
+| --- | --- | --- | --- |
+| **F72** | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | N15 |
+
+<a id="f72"></a>
+**F72 — Descartado.** 🚫 O jogador não veria diferença: as cores dos gráficos já vêm das variáveis do tema, então o tema escuro funciona sem a padronização, e o que sobrava era deixar os arquivos parecidos entre si (5 tooltips próprios e o mesmo esqueleto em 17 gráficos), ao custo de uma sessão de canvas e da migração de todos. O componente de gráfico do shadcn, sem nenhum uso, saiu do código.
