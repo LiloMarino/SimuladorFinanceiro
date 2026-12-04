@@ -134,7 +134,21 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="grid gap-5">
           {indicatorSettings ? (
-            <StockAnalysis ticker={stock.ticker} history={stock.history} settings={indicatorSettings} />
+            <StockAnalysis
+              ticker={stock.ticker}
+              history={stock.history}
+              settings={indicatorSettings}
+              ticket={
+                <OrderTicket
+                  compact
+                  key={stock.ticker}
+                  ticker={stock.ticker}
+                  assetClass={stock.asset_class}
+                  todayPrice={stock.close}
+                  fund={fund ?? undefined}
+                />
+              }
+            />
           ) : (
             <Skeleton className="h-96" />
           )}

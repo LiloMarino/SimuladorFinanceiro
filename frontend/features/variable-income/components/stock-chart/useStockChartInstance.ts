@@ -7,6 +7,7 @@ import {
   HistogramSeries,
   LineSeries,
   LineStyle,
+  PriceScaleMode,
   type AreaData,
   type AreaSeriesOptions,
   type AreaStyleOptions,
@@ -22,12 +23,12 @@ import {
   type WhitespaceData,
 } from "lightweight-charts";
 import type { IndicatorPoint, IndicatorSettings, StockCandle, TechnicalIndicators } from "@/types";
+import type { ComparePoint, ScaleChoice } from "../../lib/chart-compare";
 import { averageColor, type PANEL_KEYS } from "../../lib/indicators";
 import {
   MONEY_FORMAT,
   NO_SERIES,
   NUMBER_FORMAT,
-  PRICE_HEIGHT,
   VOLUME_FORMAT,
   ZERO_TO_HUNDRED,
   type ChartType,
@@ -69,10 +70,22 @@ type StockChartInstanceParams = {
   rsiOverbought: number;
   rsiOversold: number;
   panelHeight: number;
+  /** A altura do painel do preço; os painéis dos indicadores seguem a proporção dela */
+  priceHeight: number;
   height: number;
+  /** A escala do preço: normal, logarítmica ou em % (a comparação usa %) */
+  scale: ScaleChoice;
+  /** A série comparada, um valor por pregão; `null` quando não há comparação */
+  compare: ComparePoint[] | null;
   /** Resume painéis, médias, Bollinger e níveis do RSI: o gráfico é recriado quando ele muda */
   layout: string;
   onHover: (hover: CrosshairHover | null) => void;
+};
+
+const SCALE_MODES: Record<ScaleChoice, PriceScaleMode> = {
+  normal: PriceScaleMode.Normal,
+  log: PriceScaleMode.Logarithmic,
+  percentage: PriceScaleMode.Percentage,
 };
 
 /** O dia ISO de um ponto do eixo de tempo, venha ele como texto ou como dia útil. */
@@ -99,7 +112,10 @@ export function useStockChartInstance({
   rsiOverbought,
   rsiOversold,
   panelHeight,
+  priceHeight,
   height,
+  scale,
+  compare,
   layout,
   onHover,
 }: StockChartInstanceParams) {
@@ -109,6 +125,8 @@ export function useStockChartInstance({
   const linesRef = useRef(new Map<string, LineSeriesRef>());
   const barsRef = useRef(new Map<string, HistogramSeriesRef>());
   const historyRef = useRef<StockCandle[]>([...history]);
+  const compareRef = useRef<ComparePoint[]>(compare ?? []);
+  const hasCompare = compare !== null;
 
   // Preenche o preço e cada indicador com os pontos do período escolhido
   const fill = useCallback(() => {
@@ -150,6 +168,7 @@ export function useStockChartInstance({
     );
     lines.get("stochastic:k")?.setData(toData(series.stochastic?.k));
     lines.get("stochastic:d")?.setData(toData(series.stochastic?.d));
+    lines.get("compare")?.setData(compareRef.current.filter((point) => from === null || point.time >= from));
     lines.get("atr")?.setData(toData(series.atr));
     lines.get("obv")?.setData(toData(series.obv));
     bars.get("volume")?.setData(
@@ -163,8 +182,9 @@ export function useStockChartInstance({
 
   useEffect(() => {
     historyRef.current = [...history];
+    compareRef.current = compare ?? [];
     fill();
-  }, [history, ticker, fill]);
+  }, [history, compare, ticker, fill]);
 
   useEffect(() => {
     if (!chartRef.current) return;
@@ -246,6 +266,7 @@ export function useStockChartInstance({
         title: "",
       });
 
+    if (hasCompare) addLine("compare", "--compare-canvas", 0, { lastValueVisible: true });
     averages.forEach((_, index) => addLine(`average:${index}`, averageColor(index), 0));
     if (showBollinger) {
       addLine("bollinger:upper", "--chart-2", 0, { lineWidth: 1 });
@@ -325,7 +346,7 @@ export function useStockChartInstance({
     barsRef.current = bars;
 
     const [pricePane, ...panes] = chart.panes();
-    pricePane?.setStretchFactor(PRICE_HEIGHT);
+    pricePane?.setStretchFactor(priceHeight);
     for (const pane of panes) pane.setStretchFactor(panelHeight);
 
     // A mira leva a legenda e os rótulos dos painéis para o dia apontado
@@ -345,13 +366,18 @@ export function useStockChartInstance({
       linesRef.current = new Map();
       barsRef.current = new Map();
     };
-    // O gráfico é recriado quando `chartType`, `selectedScale`, `ticker`, `hasHistory`, `layout` ou `height` mudam.
+    // O gráfico é recriado quando `chartType`, `selectedScale`, `ticker`, `hasHistory`, `hasCompare`, `layout` ou `height` mudam.
     // `layout` resume painéis, médias, Bollinger e níveis do RSI, e `height` acompanha a quantidade de painéis:
     // `panels`, `averages`, `showBollinger`, `rsiOverbought`, `rsiOversold` e `panelHeight` lidos aqui coincidem
     // com o `layout` da criação. O `fill` troca a cada dado novo de indicador, e quem repreenche as séries
     // é o efeito do histórico, sem recriar o gráfico.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartType, selectedScale, ticker, hasHistory, layout, height]);
+  }, [chartType, selectedScale, ticker, hasHistory, hasCompare, layout, height]);
+
+  // A escala muda sem recriar o gráfico; depois de recriado, o gráfico novo recebe a escolhida
+  useEffect(() => {
+    chartInstance.current?.priceScale("right").applyOptions({ mode: SCALE_MODES[scale] });
+  }, [scale, chartType, selectedScale, ticker, hasHistory, layout, height, hasCompare]);
 
   return { chartRef, chartInstance, seriesRef, linesRef };
 }

@@ -17,6 +17,7 @@ import { useOrderTicketState } from "../hooks/useOrderTicketState";
 import { MANAGED_FUND_QUOTA_REFUSAL, readOrderTicket } from "../lib/order-ticket-reading";
 import { orderBodyOf, shortcutEventOf, type OrderPrefill } from "../lib/order-ticket-state";
 import { hasLimit, hasTrigger } from "@/shared/lib/order-kind";
+import { orderFieldId } from "../lib/order-field-id";
 import { ticketAccountHeading, ticketAccountSubmitLabel } from "../lib/order-ticket-account";
 import { FundQuotaBlock } from "./fund-quota-block";
 import { LeverageConfirmDialog } from "./leverage-confirm-dialog";
@@ -44,12 +45,21 @@ type OrderTicketProps = {
   prefill?: OrderPrefill | undefined;
   /** A gestora dona da cota; só existe quando o ativo é cota de gestora */
   fund?: FundDetails | undefined;
+  /** Boleta estreita do diálogo do gráfico: mais densa e com ids próprios */
+  compact?: boolean;
 };
 
 const PERSONAL_QUOTA_NOTICE = "Cota de gestora se compra na sua carteira pessoal.";
 
 /** Boleta: escolhe a ordem e mostra, antes de enviar, o que ela faz com o caixa e o IR. */
-export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quotaFund }: OrderTicketProps) {
+export function OrderTicket({
+  ticker,
+  assetClass,
+  todayPrice,
+  prefill,
+  fund: quotaFund,
+  compact = false,
+}: OrderTicketProps) {
   // Só a conta pessoal vende a descoberto e compra com margem
   const { fund } = useActiveAccount();
   const canLeverage = fund === null && isLeverageable(assetClass);
@@ -120,7 +130,7 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
   };
 
   return (
-    <Card variant={tone === "personal" ? "default" : tone}>
+    <Card size={compact ? "sm" : "default"} variant={tone === "personal" ? "default" : tone}>
       {/* Cabeçalho: a conta que opera ou o título da boleta pessoal */}
       {fund && tone !== "personal" ? (
         <TicketAccountBand tone={tone}>{ticketAccountHeading(fund)}</TicketAccountBand>
@@ -132,7 +142,7 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
       <CardContent>
         {tradeLock && <TradeLockNotice lock={tradeLock} />}
         {sovereign && fund && <SovereignCashNotice account={fund} />}
-        <div inert={locked} className={cn("grid gap-4", locked && "mt-4 opacity-55")}>
+        <div inert={locked} className={cn("grid", compact ? "gap-3" : "gap-4", locked && "mt-4 opacity-55")}>
           {!locked && quotaOnFundAccount && (
             <PersonalAccountNotice>
               {managedFundBuysQuota ? `${MANAGED_FUND_QUOTA_REFUSAL} ${PERSONAL_QUOTA_NOTICE}` : PERSONAL_QUOTA_NOTICE}
@@ -145,8 +155,8 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
 
             {/* Quantidade ou valor */}
             <form
-              id="order-form"
-              className="grid gap-4"
+              id={orderFieldId("form", compact)}
+              className={cn("grid", compact ? "gap-3" : "gap-4")}
               onSubmit={(event) => {
                 event.preventDefault();
                 if (canSubmit && !submit.isPending) submitForm();
@@ -158,10 +168,11 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
                 invalid={invalidSize}
                 error={byAmount ? amountError : quantityError}
                 hint={byAmount ? amountHint : quantityHint}
+                compact={compact}
                 dispatch={dispatch}
                 onPick={fillShortcut}
               />
-              {canLeverage && !selling && <OrderMarginField margin={margin} dispatch={dispatch} />}
+              {canLeverage && !selling && <OrderMarginField margin={margin} compact={compact} dispatch={dispatch} />}
               {hasTrigger(kind) && (
                 <OrderTriggerField
                   kind={kind}
@@ -170,6 +181,7 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
                   triggerPrice={triggerPrice}
                   direction={triggerDirection}
                   todayPrice={todayPrice}
+                  compact={compact}
                   dispatch={dispatch}
                 />
               )}
@@ -180,6 +192,7 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
                   selling={selling}
                   todayPrice={todayPrice}
                   pickSource={pickSource}
+                  compact={compact}
                   dispatch={dispatch}
                 />
               )}
@@ -244,7 +257,7 @@ export function OrderTicket({ ticker, assetClass, todayPrice, prefill, fund: quo
             <DisabledHint reason={submit.isPending ? null : blockedReason} className="flex *:flex-1">
               <Button
                 type="submit"
-                form="order-form"
+                form={orderFieldId("form", compact)}
                 size="lg"
                 variant={tone === "personal" ? (selling ? "destructive" : "success") : tone}
                 disabled={!canSubmit || submit.isPending}

@@ -27,6 +27,7 @@ from backend.core.dto.candle_challenge import (
     ChallengeNoticeEventDTO,
 )
 from backend.core.dto.candle_patterns import CandlePatternsUpdateDTO
+from backend.core.dto.chart import IbovespaPointDTO
 from backend.core.dto.credit import CreditOverviewDTO
 from backend.core.dto.dividends import AssetCorporateEventsDTO
 from backend.core.dto.economy import EconomyPanelDTO
@@ -243,6 +244,12 @@ class IndicatorsUpdateEventDTO(BaseDTO):
     previous_date: date | None
     # `series` traz só o ponto novo de cada série pedida; o resumo vem inteiro
     update: TechnicalIndicatorsDTO
+
+
+class IbovespaUpdateEventDTO(BaseDTO):
+    """O fechamento do Ibovespa no pregão do dia, entregue a quem compara o gráfico com o índice."""
+
+    point: IbovespaPointDTO
 
 
 class StateCompanyUpdateEventDTO(BaseDTO):
@@ -715,6 +722,7 @@ class RealtimeEventCatalog(BaseDTO):
     order_preview: OrderPreviewEventDTO
     indicators_update: IndicatorsUpdateEventDTO
     candle_patterns_update: CandlePatternsUpdateDTO
+    ibovespa_update: IbovespaUpdateEventDTO
     state_company_update: StateCompanyUpdateEventDTO
     future_recording_progress: FutureRecordingProgressEventDTO
     achievement_unlocked: AchievementUnlockedEventDTO

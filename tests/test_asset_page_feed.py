@@ -14,6 +14,7 @@ from fastapi import HTTPException
 from socketio import AsyncServer
 
 from backend.core.dto.candle import CandleDTO
+from backend.core.dto.chart import IbovespaPointDTO
 from backend.core.dto.order_preview import OrderPreviewDTO, OrderPreviewRequest
 from backend.core.dto.state_company import StateCompanyDetailDTO
 from backend.core.dto.stock_price_history import StockPriceHistoryDTO
@@ -29,6 +30,7 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.realtime import ws_broker
 from backend.features.realtime.ws_broker import SocketBroker
+from backend.features.simulation import asset_page_feed
 from backend.features.simulation.asset_page_feed import AssetPageFeed
 
 START = date(2023, 1, 2)
@@ -128,7 +130,7 @@ class FakeSimulation:
 
     def __init__(self, rows: list[StockPriceHistoryDTO]) -> None:
         self.rows = rows
-        self.settings = SimpleNamespace(show_chart_hints=True)
+        self.settings = SimpleNamespace(show_chart_hints=True, id=7)
         self.cash = D(1000)
         self.refuse: str | None = None
         self.refuse_status = 422
@@ -141,6 +143,9 @@ class FakeSimulation:
             leverage=SimpleNamespace(fi_blocked=lambda _client: D(0)),
             estimated_price=lambda _ticker, _action, _limit: D(10),
         )
+
+    def get_current_date(self) -> date:
+        return self.rows[-1].price_date
 
     def acting_client(self, requester: UUID, _account: int | None) -> UUID:
         return requester
@@ -430,3 +435,49 @@ def test_the_day_that_is_not_saved_yet_still_enters_the_chart(
     [(_, payload)] = server.of(f"indicators_update:{TICKER}")
     assert payload["update"]["summary"]["date"] == today.price_date.isoformat()
     assert payload["previous_date"] == sim.rows[-1].price_date.isoformat()
+
+
+def test_the_ibovespa_close_goes_to_whoever_watches_it(
+    server: RecordingServer,
+    sim: FakeSimulation,
+    feed: AssetPageFeed,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    day = sim.rows[-1].price_date
+    monkeypatch.setattr(
+        asset_page_feed,
+        "ibovespa_on",
+        lambda simulation_id, on: (
+            IbovespaPointDTO(date=on, value=120_500.0) if simulation_id == 7 else None
+        ),
+    )
+    open_tab(server, "ana", ["ibovespa_update"])
+    open_tab(server, "bia", [f"indicators_update:{TICKER}"])
+
+    publish(feed, sim)
+
+    [(sid, payload)] = server.of("ibovespa_update")
+    assert sid == "ana"
+    assert payload == {"point": {"date": day.isoformat(), "value": 120_500.0}}
+
+
+def test_no_ibovespa_notice_without_a_watcher_or_a_close(
+    server: RecordingServer,
+    sim: FakeSimulation,
+    feed: AssetPageFeed,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    reads: list[date] = []
+
+    def read(_simulation_id: int, day: date) -> None:
+        reads.append(day)
+
+    monkeypatch.setattr(asset_page_feed, "ibovespa_on", read)
+
+    publish(feed, sim)
+    assert reads == []
+
+    open_tab(server, "ana", ["ibovespa_update"])
+    publish(feed, sim)
+    assert reads == [sim.rows[-1].price_date]
+    assert server.of("ibovespa_update") == []

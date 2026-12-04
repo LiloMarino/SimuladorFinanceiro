@@ -412,6 +412,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/variable-income/{asset}/drawings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Desenhos do gráfico de um ativo
+         * @description Os desenhos que o jogador fez no gráfico em tela cheia do ativo, nesta partida, na ordem em que foram feitos. Cada ponto traz a data do pregão e o preço.
+         */
+        get: operations["get_chart_drawings_api_variable_income__asset__drawings_get"];
+        /**
+         * Salvar os desenhos do gráfico de um ativo
+         * @description A lista enviada passa a ser a do jogador no ativo nesta partida: o que não está nela é apagado.
+         */
+        put: operations["put_chart_drawings_api_variable_income__asset__drawings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/market/ibovespa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Série diária do Ibovespa
+         * @description O fechamento do Ibovespa em cada pregão, do começo da série até a data atual da partida. A comparação do gráfico do ativo usa essa série.
+         */
+        get: operations["get_ibovespa_api_market_ibovespa_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portfolio": {
         parameters: {
             query?: never;
@@ -7063,6 +7107,38 @@ export interface components {
             /** Wins */
             wins: number;
         };
+        /** ChartDrawingDTO */
+        "ChartDrawingDTO-Input": {
+            kind: components["schemas"]["DrawingKind"];
+            /** Points */
+            points: components["schemas"]["DrawingPointDTO"][];
+            /** Text */
+            text?: string | null;
+        };
+        /** ChartDrawingDTO */
+        "ChartDrawingDTO-Output": {
+            kind: components["schemas"]["DrawingKind"];
+            /** Points */
+            points: components["schemas"]["DrawingPointDTO"][];
+            /** Text */
+            text: string | null;
+        };
+        /**
+         * ChartDrawingsDTO
+         * @description Os desenhos de um ativo, na ordem em que foram feitos.
+         */
+        "ChartDrawingsDTO-Input": {
+            /** Drawings */
+            drawings: components["schemas"]["ChartDrawingDTO-Input"][];
+        };
+        /**
+         * ChartDrawingsDTO
+         * @description Os desenhos de um ativo, na ordem em que foram feitos.
+         */
+        "ChartDrawingsDTO-Output": {
+            /** Drawings */
+            drawings: components["schemas"]["ChartDrawingDTO-Output"][];
+        };
         /** ClassAmountDTO */
         ClassAmountDTO: {
             asset_class: components["schemas"]["AssetClass"];
@@ -8042,6 +8118,21 @@ export interface components {
              * Format: date
              */
             trough: string;
+        };
+        /** @enum {string} */
+        DrawingKind: "trend" | "horizontal" | "channel" | "rectangle" | "fibonacci" | "text";
+        /**
+         * DrawingPointDTO
+         * @description O ponto do desenho: o pregão (por data) e o preço.
+         */
+        DrawingPointDTO: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Price */
+            price: number;
         };
         /** EconomicIndicatorsDTO */
         EconomicIndicatorsDTO: {
@@ -11198,6 +11289,26 @@ export interface components {
          * @enum {string}
          */
         HouseResult: "hit" | "miss";
+        /**
+         * IbovespaPointDTO
+         * @description O fechamento do Ibovespa num pregão, em pontos.
+         */
+        IbovespaPointDTO: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Value */
+            value: number;
+        };
+        /**
+         * IbovespaUpdateEventDTO
+         * @description O fechamento do Ibovespa no pregão do dia, entregue a quem compara o gráfico com o índice.
+         */
+        IbovespaUpdateEventDTO: {
+            point: components["schemas"]["IbovespaPointDTO"];
+        };
         /** ImpeachmentDTO */
         ImpeachmentDTO: {
             /**
@@ -15079,6 +15190,7 @@ export interface components {
             order_preview: components["schemas"]["OrderPreviewEventDTO"];
             indicators_update: components["schemas"]["IndicatorsUpdateEventDTO"];
             candle_patterns_update: components["schemas"]["CandlePatternsUpdateDTO"];
+            ibovespa_update: components["schemas"]["IbovespaUpdateEventDTO"];
             state_company_update: components["schemas"]["StateCompanyUpdateEventDTO"];
             future_recording_progress: components["schemas"]["FutureRecordingProgressEventDTO"];
             achievement_unlocked: components["schemas"]["AchievementUnlockedEventDTO"];
@@ -19483,6 +19595,128 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_chart_drawings_api_variable_income__asset__drawings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartDrawingsDTO-Output"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_chart_drawings_api_variable_income__asset__drawings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChartDrawingsDTO-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartDrawingsDTO-Output"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_ibovespa_api_market_ibovespa_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IbovespaPointDTO"][];
+                };
             };
             /** @description Unprocessable Content */
             422: {

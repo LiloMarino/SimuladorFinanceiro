@@ -128,6 +128,62 @@ def stock_detail(page: Page) -> None:
     dismiss_topic(page)
 
 
+def stock_chart_fullscreen(page: Page) -> None:
+    """
+    Gráfico da PETR4 em tela cheia, com um desenho de cada tipo salvo pela API (tendência,
+    horizontal, canal, retângulo, Fibonacci e texto) e a boleta compacta ao lado.
+    """
+    stock_detail(page)
+    detail = page.request.get(urljoin(page.url, "/api/variable-income/PETR4")).json()
+    history = detail["history"]
+    assert len(history) >= 60, "o histórico da PETR4 é curto para os desenhos"
+
+    def point(back: int, factor: float = 1.0) -> dict[str, Any]:
+        candle = history[-back]
+        return {
+            "date": candle["price_date"],
+            "price": round(candle["close"] * factor, 2),
+        }
+
+    drawings = [
+        {"kind": "trend", "points": [point(55), point(35, 1.04)], "text": None},
+        {"kind": "horizontal", "points": [point(30, 1.08)], "text": None},
+        {
+            "kind": "channel",
+            "points": [point(50, 0.97), point(25, 1.01), point(50, 0.92)],
+            "text": None,
+        },
+        {
+            "kind": "rectangle",
+            "points": [point(20, 1.02), point(8, 0.96)],
+            "text": None,
+        },
+        {
+            "kind": "fibonacci",
+            "points": [point(45, 0.9), point(15, 1.06)],
+            "text": None,
+        },
+        {"kind": "text", "points": [point(12, 1.1)], "text": "Zona de venda"},
+    ]
+    saved = page.request.put(
+        urljoin(page.url, "/api/variable-income/PETR4/drawings"),
+        data={"drawings": drawings},
+    )
+    assert saved.ok, f"os desenhos não foram salvos: {saved.status}"
+    page.reload()
+    page.get_by_role("heading", name=re.compile("PETR4")).first.wait_for()
+    dismiss_topic(page)
+    page.get_by_role("button", name="Tela cheia").click()
+    dialog = page.get_by_role("dialog", name=re.compile("Gráfico de PETR4"))
+    dialog.get_by_text("3M", exact=True).click()
+    expect(dialog.get_by_role("group", name="Ferramentas de desenho")).to_be_visible()
+    expect(
+        dialog.get_by_role("button", name="Apagar todos os desenhos")
+    ).to_be_enabled()
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(600)
+
+
 def stock_detail_with_order(page: Page) -> None:
     """
     Detalhe da PETR4 com uma compra limitada do jogador 5% abaixo do preço de hoje: a ordem
@@ -4091,6 +4147,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "carteira/vazia": portfolio_empty,
     "carteira/locador": portfolio_landlord,
     "renda-variavel/detalhe": stock_detail,
+    "renda-variavel/grafico-tela-cheia": stock_chart_fullscreen,
     "renda-variavel/livro-com-ordem": stock_detail_with_order,
     "renda-variavel/boleta-stop": ticket_stop,
     "renda-variavel/ordem-stop-pendente": stop_order_pending,

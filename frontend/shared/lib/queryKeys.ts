@@ -69,6 +69,8 @@ export const queryKeys = {
     request === undefined
       ? (["variable-income", ticker, "indicators"] as const)
       : (["variable-income", ticker, "indicators", request] as const),
+  chartDrawings: (ticker: string) => ["variable-income", ticker, "drawings"] as const,
+  ibovespa: () => ["market", "ibovespa"] as const,
   candlePatterns: (ticker: string) => ["variable-income", ticker, "patterns"] as const,
   candleChallenge: () => ["candle-challenge"] as const,
   variableIncomeOrders: (ticker: string) => ["variable-income", ticker, "orders"] as const,

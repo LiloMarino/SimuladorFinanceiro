@@ -22,6 +22,8 @@ export const SCALE_DAYS: Record<TimeScale, number | null> = {
 } as const;
 
 export const PRICE_HEIGHT = 360;
+// O que a tela cheia ocupa além do gráfico: faixas de controles, legenda e margens
+export const FULLSCREEN_CHROME = 215;
 export const POP_WIDTH = 200;
 export const CARD_WIDTH = 320;
 // O eixo de tempo fica fora dos painéis: somado à altura, cada painel recebe exatamente a sua

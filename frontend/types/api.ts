@@ -179,6 +179,12 @@ export type TechnicalSummary = TechnicalIndicators["summary"];
 export type TechnicalReading = TechnicalSummary["readings"][number];
 export type IndicatorPoint = components["schemas"]["IndicatorPointDTO"];
 
+// Desenhos do gráfico em tela cheia e série do Ibovespa
+export type ChartDrawings = components["schemas"]["ChartDrawingsDTO-Output"];
+export type ChartDrawing = ChartDrawings["drawings"][number];
+export type DrawingKind = ChartDrawing["kind"];
+export type IbovespaPoint = components["schemas"]["IbovespaPointDTO"];
+
 // Padrões de vela
 export type CandlePatterns = components["schemas"]["CandlePatternsDTO"];
 export type CandlePattern = CandlePatterns["patterns"][number];

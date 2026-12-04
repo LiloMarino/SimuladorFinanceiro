@@ -1545,6 +1545,176 @@
         }
       }
     },
+    "/api/variable-income/{asset}/drawings": {
+      "get": {
+        "tags": [
+          "Chart"
+        ],
+        "summary": "Desenhos do gráfico de um ativo",
+        "description": "Os desenhos que o jogador fez no gráfico em tela cheia do ativo, nesta partida, na ordem em que foram feitos. Cada ponto traz a data do pregão e o preço.",
+        "operationId": "get_chart_drawings_api_variable_income__asset__drawings_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartDrawingsDTO-Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Chart"
+        ],
+        "summary": "Salvar os desenhos do gráfico de um ativo",
+        "description": "A lista enviada passa a ser a do jogador no ativo nesta partida: o que não está nela é apagado.",
+        "operationId": "put_chart_drawings_api_variable_income__asset__drawings_put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChartDrawingsDTO-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChartDrawingsDTO-Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/market/ibovespa": {
+      "get": {
+        "tags": [
+          "Chart"
+        ],
+        "summary": "Série diária do Ibovespa",
+        "description": "O fechamento do Ibovespa em cada pregão, do começo da série até a data atual da partida. A comparação do gráfico do ativo usa essa série.",
+        "operationId": "get_ibovespa_api_market_ibovespa_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IbovespaPointDTO"
+                  },
+                  "type": "array",
+                  "title": "Response Get Ibovespa Api Market Ibovespa Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/portfolio": {
       "get": {
         "tags": [
@@ -21165,6 +21335,111 @@
         ],
         "title": "ChallengeWinsDTO"
       },
+      "ChartDrawingDTO-Input": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DrawingKind"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/DrawingPointDTO"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "points"
+        ],
+        "title": "ChartDrawingDTO"
+      },
+      "ChartDrawingDTO-Output": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DrawingKind"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/DrawingPointDTO"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "points",
+          "text"
+        ],
+        "title": "ChartDrawingDTO"
+      },
+      "ChartDrawingsDTO-Input": {
+        "properties": {
+          "drawings": {
+            "items": {
+              "$ref": "#/components/schemas/ChartDrawingDTO-Input"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Drawings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "drawings"
+        ],
+        "title": "ChartDrawingsDTO",
+        "description": "Os desenhos de um ativo, na ordem em que foram feitos."
+      },
+      "ChartDrawingsDTO-Output": {
+        "properties": {
+          "drawings": {
+            "items": {
+              "$ref": "#/components/schemas/ChartDrawingDTO-Output"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Drawings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "drawings"
+        ],
+        "title": "ChartDrawingsDTO",
+        "description": "Os desenhos de um ativo, na ordem em que foram feitos."
+      },
       "ClassAmountDTO": {
         "properties": {
           "asset_class": {
@@ -23953,6 +24228,38 @@
           "trough"
         ],
         "title": "DrawdownDTO"
+      },
+      "DrawingKind": {
+        "type": "string",
+        "enum": [
+          "trend",
+          "horizontal",
+          "channel",
+          "rectangle",
+          "fibonacci",
+          "text"
+        ]
+      },
+      "DrawingPointDTO": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "price"
+        ],
+        "title": "DrawingPointDTO",
+        "description": "O ponto do desenho: o pregão (por data) e o preço."
       },
       "EconomicIndicatorsDTO": {
         "properties": {
@@ -33850,6 +34157,41 @@
         ],
         "title": "HouseResult",
         "description": "O desfecho de uma recomendação do relatório da casa; sem desfecho ela segue em aberto."
+      },
+      "IbovespaPointDTO": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "value"
+        ],
+        "title": "IbovespaPointDTO",
+        "description": "O fechamento do Ibovespa num pregão, em pontos."
+      },
+      "IbovespaUpdateEventDTO": {
+        "properties": {
+          "point": {
+            "$ref": "#/components/schemas/IbovespaPointDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "point"
+        ],
+        "title": "IbovespaUpdateEventDTO",
+        "description": "O fechamento do Ibovespa no pregão do dia, entregue a quem compara o gráfico com o índice."
       },
       "ImpeachmentDTO": {
         "properties": {
@@ -44767,6 +45109,9 @@
           "candle_patterns_update": {
             "$ref": "#/components/schemas/CandlePatternsUpdateDTO"
           },
+          "ibovespa_update": {
+            "$ref": "#/components/schemas/IbovespaUpdateEventDTO"
+          },
           "state_company_update": {
             "$ref": "#/components/schemas/StateCompanyUpdateEventDTO"
           },
@@ -44900,6 +45245,7 @@
           "order_preview",
           "indicators_update",
           "candle_patterns_update",
+          "ibovespa_update",
           "state_company_update",
           "future_recording_progress",
           "achievement_unlocked",

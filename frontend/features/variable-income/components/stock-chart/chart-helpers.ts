@@ -15,6 +15,13 @@ export function fromDay(history: StockCandle[], scale: TimeScale) {
   return from.toISOString().slice(0, 10);
 }
 
+/** O índice, no histórico, do primeiro pregão que o período mostra; sem início (Tudo) é o primeiro do histórico. */
+export function periodOffset(days: string[], from: string | null) {
+  if (from === null) return 0;
+  const index = days.findIndex((day) => day >= from);
+  return index === -1 ? days.length : index;
+}
+
 /** As cores do tema que as anotações do gráfico usam. */
 export function readAnnotationColors(): AnnotationColors {
   const styles = getComputedStyle(document.documentElement);

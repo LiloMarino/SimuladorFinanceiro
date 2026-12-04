@@ -1171,6 +1171,52 @@ class Summaries(Base):
     )
 
 
+class ChartDrawings(Base):
+    """Os desenhos do jogador num gráfico de ativo, por partida; apagar a partida apaga os desenhos."""
+
+    __tablename__ = "chart_drawings"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="chart_drawings_simulation_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["user_id"],
+            ["users.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="chart_drawings_user_id_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="chart_drawings_pkey"),
+        Index("chart_drawings_player_ticker_idx", "simulation_id", "user_id", "ticker"),
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        Identity(
+            always=True,
+            start=1,
+            increment=1,
+            minvalue=1,
+            maxvalue=9223372036854775807,
+            cycle=False,
+            cache=1,
+        ),
+        primary_key=True,
+    )
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    ticker: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    # Cada ponto guarda a data do pregão e o preço; o formato mora em `DrawingPointDTO`
+    points: Mapped[list] = mapped_column(JSONB, nullable=False)
+    # Só o desenho de texto tem o que escrever
+    text: Mapped[str | None] = mapped_column(Text)
+
+
 class News(Base):
     """As manchetes do jornal da partida, da sala inteira; o histórico é salvo com a partida."""
 

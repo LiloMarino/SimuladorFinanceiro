@@ -189,6 +189,33 @@ Na tela de detalhes do ativo, você encontra:
 - **Posição**: a quantidade em carteira, o preço médio e o resultado.
 - **Ordens**: as abas **Abertas** e **Histórico**, com o status de cada ordem e a opção de cancelar as suas ordens que ainda estão pendentes.
 
+### Gráfico em tela cheia
+
+No card **Histórico de Preços**, o botão **Tela cheia** abre o gráfico do ativo ocupando a janela, com a boleta compacta numa coluna estreita ao lado: dá para analisar e enviar a ordem sem sair do gráfico. **Esc** fecha a tela cheia.
+
+**Ferramentas de desenho** (barra vertical à esquerda do gráfico). Cada uma tem uma tecla, mostrada na dica ao passar o mouse:
+
+| Ferramenta         | Tecla | Como desenhar                                                |
+| ------------------ | ----- | ------------------------------------------------------------ |
+| Linha de tendência | T     | Clique no ponto de partida e no de chegada                   |
+| Linha horizontal   | H     | Um clique marca o preço                                      |
+| Canal              | C     | Dois cliques traçam a linha; o terceiro define a paralela    |
+| Retângulo          | R     | Clique em dois cantos opostos                                |
+| Fibonacci          | F     | Clique no início e no fim do movimento: os níveis aparecem   |
+| Texto              | A     | Clique onde a nota fica, escreva e confirme com **Enter**    |
+| Régua              | M     | Clique em dois pontos: mostra a variação em % e os pregões   |
+
+- **Esc** cancela o desenho em andamento ou a ferramenta escolhida.
+- Para mexer num desenho, clique nele: arraste o corpo para mover tudo ou um ponto para ajustar. **Delete**, **Backspace** ou o clique direito apagam o desenho.
+- O **ímã** (tecla **I**) gruda o ponto no valor da vela mais próximo (abertura, máxima, mínima ou fechamento).
+- A **régua** não é salva: ela some no próximo clique ou com **Esc**.
+- A lixeira, **Apagar todos os desenhos**, pede confirmação antes de limpar o ativo.
+- Os desenhos são por partida e por ativo: ficam salvos ao voltar ao gráfico.
+
+**Escala e comparação.** O botão **Log** troca o eixo de preço para a escala logarítmica, que mostra variações iguais em % com a mesma altura. O seletor **Comparar com** coloca outro ativo ou o Ibovespa no mesmo gráfico; a comparação usa a escala em %, então o **Log** fica travado enquanto ela estiver ligada e volta ao que era quando você escolhe **Sem comparação**.
+
+Ao passar o mouse sobre o gráfico, a legenda no topo mostra abertura, máxima, mínima, fechamento e volume do pregão sob o cursor.
+
 ---
 
 ## Dividendos e desdobramentos

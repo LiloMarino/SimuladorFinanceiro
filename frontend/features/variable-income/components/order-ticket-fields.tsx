@@ -12,6 +12,7 @@ import { displayMoney } from "@/shared/lib/utils/display";
 import type { OrderAction, OrderType, OrderValidity, TriggerDirection } from "@/types";
 import { formatMoney, formatQuantityInput } from "@/shared/lib/utils/format";
 import type { OrderTicketDraft, OrderTicketEvent, SizeMode } from "../lib/order-ticket-state";
+import { orderFieldId } from "../lib/order-field-id";
 import { triggerSentence } from "../lib/order-trigger";
 import { hasTrigger, staysOpen } from "@/shared/lib/order-kind";
 
@@ -22,18 +23,29 @@ type OrderSizeFieldProps = {
   invalid: boolean;
   error: string;
   hint: string | null;
+  /** Boleta compacta: ids próprios e o foco fica com o gráfico */
+  compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
   onPick: (share: number) => void;
 };
 
 /** Quantidade ou valor da ordem, com o seletor de medida (compra a mercado) e os atalhos de fração. */
-export function OrderSizeField({ ticket, value, invalid, error, hint, dispatch, onPick }: OrderSizeFieldProps) {
+export function OrderSizeField({
+  ticket,
+  value,
+  invalid,
+  error,
+  hint,
+  compact = false,
+  dispatch,
+  onPick,
+}: OrderSizeFieldProps) {
   const { mode, byAmount, buyingAtMarket, fractional } = ticket;
 
   return (
     <Field data-invalid={invalid}>
       <div className="flex min-h-6.5 items-center justify-between">
-        <FieldLabel htmlFor="order-size">{byAmount ? "Valor" : "Quantidade"}</FieldLabel>
+        <FieldLabel htmlFor={orderFieldId("size", compact)}>{byAmount ? "Valor" : "Quantidade"}</FieldLabel>
         {buyingAtMarket && (
           <ToggleGroup
             variant="segmented"
@@ -52,8 +64,8 @@ export function OrderSizeField({ ticket, value, invalid, error, hint, dispatch, 
       </div>
       <div className="flex gap-1.5">
         <Input
-          id="order-size"
-          autoFocus
+          id={orderFieldId("size", compact)}
+          autoFocus={!compact}
           numeric
           inputMode={byAmount || !fractional ? "numeric" : "decimal"}
           value={value}
@@ -78,6 +90,7 @@ type OrderLimitFieldProps = {
   todayPrice: number;
   /** De quem é a oferta do livro que preencheu o campo */
   pickSource: string | null;
+  compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
 };
 
@@ -88,13 +101,14 @@ export function OrderLimitField({
   selling,
   todayPrice,
   pickSource,
+  compact = false,
   dispatch,
 }: OrderLimitFieldProps) {
   return (
     <Field>
-      <FieldLabel htmlFor="order-limit">Preço limite</FieldLabel>
+      <FieldLabel htmlFor={orderFieldId("limit", compact)}>Preço limite</FieldLabel>
       <Input
-        id="order-limit"
+        id={orderFieldId("limit", compact)}
         numeric
         inputMode="decimal"
         value={value}
@@ -155,15 +169,23 @@ export function OrderKindToggle({ kind, dispatch }: { kind: OrderType; dispatch:
 }
 
 /** A chave que transforma a compra em compra com margem: a corretora empresta o que o caixa não cobre. */
-export function OrderMarginField({ margin, dispatch }: { margin: boolean; dispatch: Dispatch<OrderTicketEvent> }) {
+export function OrderMarginField({
+  margin,
+  compact = false,
+  dispatch,
+}: {
+  margin: boolean;
+  compact?: boolean;
+  dispatch: Dispatch<OrderTicketEvent>;
+}) {
   return (
     <div className="flex items-center gap-2">
       <Switch
-        id="order-margin"
+        id={orderFieldId("margin", compact)}
         checked={margin}
         onCheckedChange={(checked) => dispatch({ type: "toggleMargin", margin: checked })}
       />
-      <Label htmlFor="order-margin">Comprar com margem</Label>
+      <Label htmlFor={orderFieldId("margin", compact)}>Comprar com margem</Label>
       <InfoHint label="Como funciona a compra com margem">
         <div className="grid gap-1 text-left text-xs leading-snug">
           <span>
@@ -184,6 +206,7 @@ type OrderTriggerFieldProps = {
   direction: TriggerDirection | null;
   /** Último fechamento: a referência de hoje sob o gatilho */
   todayPrice: number;
+  compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
 };
 
@@ -195,15 +218,16 @@ export function OrderTriggerField({
   triggerPrice,
   direction,
   todayPrice,
+  compact = false,
   dispatch,
 }: OrderTriggerFieldProps) {
   const invalid = triggerPrice !== null && direction === null;
   const next = kind === "stop_limit" ? "vira uma ordem limitada" : "executa a mercado";
   return (
     <Field data-invalid={invalid}>
-      <FieldLabel htmlFor="order-trigger">Preço do gatilho</FieldLabel>
+      <FieldLabel htmlFor={orderFieldId("trigger", compact)}>Preço do gatilho</FieldLabel>
       <Input
-        id="order-trigger"
+        id={orderFieldId("trigger", compact)}
         numeric
         inputMode="decimal"
         value={value}

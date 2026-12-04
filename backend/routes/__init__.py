@@ -9,6 +9,7 @@ from backend.routes.achievements import achievements_router
 from backend.routes.auth import auth_router
 from backend.routes.backtest import backtest_router
 from backend.routes.candle_challenge import candle_challenge_router
+from backend.routes.chart import chart_router
 from backend.routes.correlation import correlation_router
 from backend.routes.credit import credit_router
 from backend.routes.debug import debug_router
@@ -48,6 +49,7 @@ logger = logging.getLogger(__name__)
 def register_routes(app: FastAPI):
     """Register all FastAPI routers and exception handlers."""
     app.include_router(operation_router, responses=ERROR_RESPONSES)
+    app.include_router(chart_router, responses=ERROR_RESPONSES)
     app.include_router(portfolio_router, responses=ERROR_RESPONSES)
     app.include_router(settings_router, responses=ERROR_RESPONSES)
     app.include_router(import_router, responses=ERROR_RESPONSES)

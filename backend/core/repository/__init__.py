@@ -1,5 +1,6 @@
 from backend.core.repository.achievements import AchievementsRepository
 from backend.core.repository.candle_challenge import CandleChallengeRepository
+from backend.core.repository.chart_drawings import ChartDrawingsRepository
 from backend.core.repository.corporate_event import CorporateEventRepository
 from backend.core.repository.credit import CreditRepository
 from backend.core.repository.economic import EconomicRepository
@@ -57,6 +58,7 @@ last_simulation_settings = LastSimulationSettingsRepository()
 preset = PresetRepository()
 profession = ProfessionRepository()
 achievements = AchievementsRepository()
+chart_drawings = ChartDrawingsRepository()
 strategy = StrategyRepository()
 candle_challenge = CandleChallengeRepository()
 summaries = SummaryRepository()

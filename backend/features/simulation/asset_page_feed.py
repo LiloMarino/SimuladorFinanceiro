@@ -7,6 +7,7 @@ inclusive o que ele calcula a partir de outro dado.
   recalcula para quem ainda assina, entregando só àquele cliente.
 - Padrões de vela são iguais para todos: calculados uma vez por ativo assinado.
 - A estatal do ativo vai a cada assinante, com a parte "você" dele.
+- O Ibovespa da comparação é igual para todos: o ponto do dia sai uma vez, para quem assina.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.runtime.user_manager import UserManager
 from backend.features.realtime.client_requests import ClientRequests
 from backend.features.realtime.schemas import (
+    IbovespaUpdateEventDTO,
     IndicatorsUpdateEventDTO,
     OrderPreviewEventDTO,
     StateCompanyUpdateEventDTO,
@@ -40,6 +42,7 @@ from backend.features.simulation.feed_support import (
     refusal_mark,
     refusal_reason,
 )
+from backend.features.simulation.ibovespa import ibovespa_on
 from backend.features.technical_analysis.patterns import build_candle_patterns_update
 from backend.features.technical_analysis.summary import (
     build_indicators_update,
@@ -52,6 +55,7 @@ if TYPE_CHECKING:
 
 CANDLE_PATTERNS_EVENT = "candle_patterns_update"
 STATE_COMPANY_EVENT = "state_company_update"
+IBOVESPA_EVENT = "ibovespa_update"
 
 
 @dataclass
@@ -201,11 +205,21 @@ class AssetPageFeed:
     def publish_day(self, candles: Iterable[CandleDTO]) -> None:
         """A cada pregão, entrega o dado novo de cada ativo a quem o assina."""
         hints = self._simulation.settings.show_chart_hints
+        self._publish_ibovespa()
         for candle in candles:
             ticker = candle.ticker
             self._publish_previews(ticker)
             self._publish_chart(ticker, candle, hints)
             self._publish_state_company(ticker)
+
+    def _publish_ibovespa(self) -> None:
+        if not subscribed_clients(IBOVESPA_EVENT):
+            return
+        point = ibovespa_on(
+            self._simulation.settings.id, self._simulation.get_current_date()
+        )
+        if point is not None:
+            notify(IBOVESPA_EVENT, IbovespaUpdateEventDTO(point=point).to_json())
 
     def _publish_previews(self, ticker: str) -> None:
         pending = self._previews.pending(ticker)
