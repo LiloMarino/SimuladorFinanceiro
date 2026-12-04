@@ -51,7 +51,6 @@
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 4.6 | — | Médio | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 4.6 | — | Baixo | Bom | ⏳ |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 4.5 | — | Alto | Bom | ⏳ |
-| [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 | — | Alto | Bom | ⏳ |
 | [**F37**](#f37) | Feature | Tema escuro | M28 · 4.7 | — | Médio | Médio | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 4.6 | — | Baixo | Bom | ⏳ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 4.6 | — | Baixo | Bom | ⏳ |
@@ -81,7 +80,7 @@
 | [**F348**](#f348) | Feature | Extrato de caixa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (29 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (30 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -107,6 +106,7 @@
 | **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F132](#f132), [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F227](#f227) | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
+| [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 | — | — | — | ✅ |
 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | — | — | — | — | 🚫 |
 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | M24 · 4.4 | — | — | — | ✅ |
 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 | — | — | — | ✅ |
@@ -129,12 +129,12 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 6/8 concluídos
+> **Progresso:** 7/8 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | — | ✅ Concluído |
-| 2 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | — | ⏳ Pendente |
+| 2 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | — | ✅ Concluído |
 | 3 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | — | ✅ Concluído |
 | 4 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | [F34](#f34) | ⏳ Pendente |
 | 5 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | — | ✅ Concluído |
@@ -219,7 +219,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 · 2º | 1 | Alto | Bom | ⏳ |
+| [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | M24 · 4.4 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 · 1º | 2 | — | — | 🔍 |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 4.5 · 3º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 4.5 · 4º | 0 | Alto | Bom | ⏳ |
@@ -251,7 +251,6 @@
 | **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 4.6 | [F5](#f5) | Médio | Médio | Alto | Bom |
 | **F14** | Feature | Janela desktop nativa | — | — | M27 · 4.6 | — | Baixo | Baixo | Baixo | Bom |
 | **F28** | Feature | Muitos futuros (Monte Carlo) | N10 | D7 | M25 · 4.5 | — | Alto | Alto | Alto | Bom |
-| **F34** | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | N19 | — | M24 · 4.4 | — | Alto | Médio | Alto | Bom |
 | **F37** | Feature | Tema escuro | N15 | — | M28 · 4.7 | — | Médio | Baixo | Médio | Médio |
 | **F56** | Feature | Novidades no app | N14 | — | M27 · 4.6 | — | Baixo | Baixo | Médio | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 4.6 | — | Baixo | Baixo | Baixo | Bom |
@@ -298,22 +297,6 @@
 **Pendências para o plano.** (a) Medir quanto dura um backtest de 5 anos (`pnpm profile:match`), porque o gargalo provável é a partida repetida 100 vezes e não as séries: pela F202, 10 anos com 7 bots levam perto de 4 minutos, então 5 anos levam perto de 2 e 100 futuros em fila passam de 3 horas. (b) A leitura cai na "partida ativa" quando não recebe id, o que supõe uma partida por vez, então a rodada é sequencial. (c) Gravar e apagar 5 milhões de linhas ao longo da rodada deixa espaço morto no Postgres (o espaço que o banco só devolve numa limpeza), e a limpeza precisa ser prevista. (d) O desenho do que a tela mostra, como descrito no passo 5.
 
 **Aceite:** a mesma semente reproduz o mesmo resultado; ao fim da rodada não sobra linha das versões descartáveis nem partida de rascunho; a série comum (versão 0) e as partidas salvas ficam intactas; o resultado sai como distribuição, com o tamanho da amostra; a rodada de 100 futuros de 5 anos termina dentro da meta de tempo fixada no plano, com a medição de antes e de depois registrada.
-
-<a id="f34"></a>
-**F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
-
-**Biblioteca: `lightweight-charts`, decidida pelo protótipo avulso.** O protótipo desenhou nas duas opções, com as velas de PETR4 e VALE3 de uma partida do banco de teste, a linha de tendência, o Fibonacci, a comparação em % e a anotação de vela. O KLineChart pediu menos código (185 linhas contra 329), mas a diferença vem quase toda de uma base comum aos desenhos e de um editor que cria, seleciona, arrasta e apaga, escritos uma vez só; depois deles, a linha de tendência custou 6 linhas e o Fibonacci 24. Pesaram a favor do `lightweight-charts`: o app já o usa em cinco arquivos (o gráfico de ações, as anotações de padrão de vela, o `ChartOverlay` e o gráfico de sinais das estratégias), e trocar obrigaria a migrar tudo ou carregar as duas bibliotecas; o KLineChart teve dois defeitos que falham sem erro no console (um `Map` no `extendData` chega vazio, e mudar o `extendData` não recalcula, o que deixou a comparação em -16,94% onde a conta dá -16,02%); pegar a linha com o mouse pede chegar a 2 px nele, fixo, contra 6 px ajustáveis no editor próprio; e o visual sai melhor sem ajuste. O tamanho pela rede empata (59,4 KB contra 60,9 KB em gzip).
-
-**Como fica no `lightweight-charts`:** as ferramentas de desenho são primitives da versão 5 sobre a base e o editor do protótipo (`.claude/trabalho/prototipo-grafico/src/`), que atende desenhos de dois pontos; o canal, de três, pede generalizar o editor. A legenda do candle sob o cursor se escreve (não vem pronta). Os desenhos guardam o índice do pregão, convertido em data para salvar em `chart_drawings`. A comparação usa o eixo percentual (`PriceScaleMode.Percentage`) com a segunda série alinhada por data, e a escala logarítmica vem pronta. A anotação de vela reaproveita `chart-annotations.ts` e o `ChartOverlay`. O logo da TradingView no canto do gráfico fica ligado, como no card "Histórico de Preços": ele é o link que a licença pede.
-
-**Decidido na implementação:**
-- Os desenhos são por partida: a chave é partida, jogador e ticker, e apagar a partida apaga os desenhos.
-- A comparação usa o eixo em %, que exclui a escala logarítmica. Ligar a comparação trava o log, com a dica "a comparação usa a escala em %", e desligá-la devolve o log como estava.
-- A régua é temporária: some no próximo clique ou no Esc e não é salva.
-- Entram também:
-  - o ímã nas velas, que gruda o ponto na abertura, máxima, mínima ou fechamento mais perto;
-  - um botão que apaga todos os desenhos do ticker, com confirmação;
-  - atalhos de teclado, uma tecla por ferramenta, com Esc para cancelar.
 
 <a id="f37"></a>
 **F37 — Tema escuro.** Serve N15. Hoje só existe o tema claro (F26): o `:root` de `frontend/index.css` é a única fonte dos tokens, e o `@custom-variant dark` ficou inerte.
@@ -564,12 +547,29 @@ A venda a descoberto e a compra com margem deixaram a falta mais visível. O alu
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F34** | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | N19 | — | M24 · 4.4 |
 | **F197** | Melhoria | Rebalanceamento por meta com vários ativos | N4 | — | M24 · 4.4 |
 | **F221** | Performance | Lista de ações que aguenta muitas ações | N40 | — | M24 · 4.4 |
 | **F335** | Feature | Venda a descoberto e compra com margem | N43 | — | M24 · 4.4 |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 |
 | **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 |
 | **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 |
+
+<a id="f34"></a>
+**F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
+
+**Biblioteca: `lightweight-charts`, decidida pelo protótipo avulso.** O protótipo desenhou nas duas opções, com as velas de PETR4 e VALE3 de uma partida do banco de teste, a linha de tendência, o Fibonacci, a comparação em % e a anotação de vela. O KLineChart pediu menos código (185 linhas contra 329), mas a diferença vem quase toda de uma base comum aos desenhos e de um editor que cria, seleciona, arrasta e apaga, escritos uma vez só; depois deles, a linha de tendência custou 6 linhas e o Fibonacci 24. Pesaram a favor do `lightweight-charts`: o app já o usa em cinco arquivos (o gráfico de ações, as anotações de padrão de vela, o `ChartOverlay` e o gráfico de sinais das estratégias), e trocar obrigaria a migrar tudo ou carregar as duas bibliotecas; o KLineChart teve dois defeitos que falham sem erro no console (um `Map` no `extendData` chega vazio, e mudar o `extendData` não recalcula, o que deixou a comparação em -16,94% onde a conta dá -16,02%); pegar a linha com o mouse pede chegar a 2 px nele, fixo, contra 6 px ajustáveis no editor próprio; e o visual sai melhor sem ajuste. O tamanho pela rede empata (59,4 KB contra 60,9 KB em gzip).
+
+**Como fica no `lightweight-charts`:** as ferramentas de desenho são primitives da versão 5 sobre a base e o editor do protótipo (`.claude/trabalho/prototipo-grafico/src/`), que atende desenhos de dois pontos; o canal, de três, pede generalizar o editor. A legenda do candle sob o cursor se escreve (não vem pronta). Os desenhos guardam o índice do pregão, convertido em data para salvar em `chart_drawings`. A comparação usa o eixo percentual (`PriceScaleMode.Percentage`) com a segunda série alinhada por data, e a escala logarítmica vem pronta. A anotação de vela reaproveita `chart-annotations.ts` e o `ChartOverlay`. O logo da TradingView no canto do gráfico fica ligado, como no card "Histórico de Preços": ele é o link que a licença pede.
+
+**Decidido na implementação:**
+- Os desenhos são por partida: a chave é partida, jogador e ticker, e apagar a partida apaga os desenhos.
+- A comparação usa o eixo em %, que exclui a escala logarítmica. Ligar a comparação trava o log, com a dica "a comparação usa a escala em %", e desligá-la devolve o log como estava.
+- A régua é temporária: some no próximo clique ou no Esc e não é salva.
+- Entram também:
+  - o ímã nas velas, que gruda o ponto na abertura, máxima, mínima ou fechamento mais perto;
+  - um botão que apaga todos os desenhos do ticker, com confirmação;
+  - atalhos de teclado, uma tecla por ferramenta, com Esc para cancelar.
 
 <a id="f197"></a>
 **F197 — Rebalanceamento por meta com vários ativos.** Serve N4. Hoje o `TargetRebalance` (`backend/features/strategy/rebalance.py:55`) divide só entre um ativo de ações (BOVA11 por padrão) e a renda fixa de liquidez diária: a meta em ações vai de 10% a 90% (padrão 60%), e o desvio máximo, de 1 a 20 pontos (padrão 5). O playtest de 31/out pediu configurar a meta de cada classe.
