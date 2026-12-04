@@ -306,6 +306,15 @@
 
 **Como fica no `lightweight-charts`:** as ferramentas de desenho são primitives da versão 5 sobre a base e o editor do protótipo (`.claude/trabalho/prototipo-grafico/src/`), que atende desenhos de dois pontos; o canal, de três, pede generalizar o editor. A legenda do candle sob o cursor se escreve (não vem pronta). Os desenhos guardam o índice do pregão, convertido em data para salvar em `chart_drawings`. A comparação usa o eixo percentual (`PriceScaleMode.Percentage`) com a segunda série alinhada por data, e a escala logarítmica vem pronta. A anotação de vela reaproveita `chart-annotations.ts` e o `ChartOverlay`. O logo da TradingView no canto do gráfico fica ligado, como no card "Histórico de Preços": ele é o link que a licença pede.
 
+**Decidido na implementação:**
+- Os desenhos são por partida: a chave é partida, jogador e ticker, e apagar a partida apaga os desenhos.
+- A comparação usa o eixo em %, que exclui a escala logarítmica. Ligar a comparação trava o log, com a dica "a comparação usa a escala em %", e desligá-la devolve o log como estava.
+- A régua é temporária: some no próximo clique ou no Esc e não é salva.
+- Entram também:
+  - o ímã nas velas, que gruda o ponto na abertura, máxima, mínima ou fechamento mais perto;
+  - um botão que apaga todos os desenhos do ticker, com confirmação;
+  - atalhos de teclado, uma tecla por ferramenta, com Esc para cancelar.
+
 <a id="f37"></a>
 **F37 — Tema escuro.** Serve N15. Hoje só existe o tema claro (F26): o `:root` de `frontend/index.css` é a única fonte dos tokens, e o `@custom-variant dark` ficou inerte.
 
