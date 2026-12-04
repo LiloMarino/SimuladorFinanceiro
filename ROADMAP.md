@@ -77,7 +77,7 @@
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 4.5 | — | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
-| [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 | — | Alto | Médio | ⏳ |
+| [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | M24 · 4.4 | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 
 <details>
@@ -138,7 +138,7 @@
 | 4 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | [F34](#f34) | ⏳ Pendente |
 | 5 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | — | ✅ Concluído |
 | 6 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ✅ Concluído |
-| 7 | [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | — | ⏳ Pendente |
+| 7 | [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | — | ⏳ Pendente |
 | 8 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ✅ Concluído |
 
 ### 4.5 — Futuros, cenários e estratégias (M25)
@@ -218,7 +218,7 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 · 2º | 1 | — | — | 🔍 |
-| [**F335**](#f335) | Feature | Venda a descoberto e aluguel de ações | M24 · 4.4 · 7º | 0 | Alto | Médio | ⏳ |
+| [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | M24 · 4.4 · 7º | 0 | Alto | Médio | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 · 1º | 2 | — | — | 🔍 |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 4.5 · 3º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 4.5 · 4º | 0 | Alto | Bom | ⏳ |
@@ -265,7 +265,7 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 4.7 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 4.7 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F335** | Feature | Venda a descoberto e aluguel de ações | N43 | — | M24 · 4.4 | — | Alto | Alto | Alto | Médio |
+| **F335** | Feature | Venda a descoberto e compra com margem | N43 | — | M24 · 4.4 | — | Alto | Alto | Alto | Médio |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -372,7 +372,9 @@
 **F132 — Tópicos de "como se joga" do Como jogar.** Serve N25. Completa o grupo de passo a passo da janela (F126) com os tópicos que faltam: entrar na sala, avançar o tempo, aplicar em renda fixa, ler as estatísticas e pegar crédito. Cada um é animado como "Comprar uma ação": componentes reais do app no palco, com contextos e dados de exemplo, e cursor e destaque que medem o DOM; entra no registro `features/tutorial/lib/topics.ts` com a cena em `features/tutorial/topics/`. Cada tópico pede um roteiro no canvas antes do código (quais passos, quanto dura, o que o cursor toca), e quem precisar de um dado novo no palco o acrescenta em `stage-data.ts`. Cada tela declara o tópico dela para o aviso pelo contexto.
 
 <a id="f133"></a>
-**F133 — Tópicos de conceitos do Como jogar.** Serve N25. Completa o grupo de conceitos da janela (F126), ao lado de "Alavancagem": médias móveis, nota de risco e correlação. Cada um é uma ilustração numérica com um exemplo concreto, no molde de "Alavancagem" (`features/tutorial/topics/leverage.tsx`): números pequenos que mostram a ideia, texto curto e um aviso "Bom e ruim" que diz o que é valor bom e ruim. Entra no registro `features/tutorial/lib/topics.ts`, e a dica da métrica correspondente ganha o "Saiba mais" apontando para ele (campo `topic` do `MetricInfo`). Não pede roteiro animado: pede o desenho da ilustração no canvas.
+**F133 — Tópicos de conceitos do Como jogar.** Serve N25. Completa o grupo de conceitos da janela (F126), ao lado de "Alavancagem": médias móveis, nota de risco, correlação e corte de perdas forçado. Cada um é uma ilustração numérica com um exemplo concreto, no molde de "Alavancagem" (`features/tutorial/topics/leverage.tsx`): números pequenos que mostram a ideia, texto curto e um aviso "Bom e ruim" que diz o que é valor bom e ruim. Entra no registro `features/tutorial/lib/topics.ts`, e a dica da métrica correspondente ganha o "Saiba mais" apontando para ele (campo `topic` do `MetricInfo`). Não pede roteiro animado: pede o desenho da ilustração no canvas.
+
+**Corte de perdas forçado:** a chamada de margem e o corte parcial da venda a descoberto e da compra com margem (F335), nos dois lados. Ex.: comprar 100 ações a R$ 40 com R$ 2.000 emprestados deixa a sua parte em 50%; com a ação a R$ 28,57 ela cai a 30%, chega a chamada e, sem reposição até o pregão seguinte, o jogo vende só o que devolve 50%, com prejuízo. A "sua parte na operação" do card da posição ganha o "Saiba mais" para este tópico.
 
 <a id="f139"></a>
 **F139 — Demonstração regravada com o jogo de hoje.** Serve N25; retrabalho da F47 e da F48. A última publicação do branch `demo` é de 2026-10-21, e de lá para cá entraram dezenas de features que a demonstração não mostra: modo automático com estratégias e bots na sala, backtest, crédito, governo e eleição, cripto, indicadores técnicos e dicas de análise técnica, presets e linha do tempo do período no lobby, compra a mercado por valor na boleta, a janela "Como jogar". Plano: (1) **Inventário:** cruzar o `git log` de `frontend/src` desde a última publicação com as cenas de `scripts/demo/script.py` (lobby, ações, renda fixa, tempo, estatísticas, fechamento) e as screenshots de `docs/static/demo/screens/`, listando cena por cena o que mudou na tela e o que não tem imagem. (2) **Cenas que mudaram:** o lobby passa pelo preset e pela linha do tempo; a cena de ações usa a compra por valor e mostra o gráfico com um indicador ligado. (3) **Cenas novas:** uma do modo automático (escolher a estratégia e ver o bot negociar) e screenshots de crédito, governo, análise técnica, backtest e "Como jogar"; o banco-base da demo ganha o que essas telas precisarem (um ativo cripto, os indicadores do governo). (4) **Página das imagens:** cada screenshot nova ganha o nome que a página dos docs vai usar, e a lista de screenshots esperadas fica no próprio roteiro, para a reorganização da docs (F140) pedir imagem acrescentando uma linha. (5) `pnpm demo` e `pnpm demo publish`. Gatilho: agora; destrava o README (F141).
@@ -451,16 +453,20 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
 <a id="f335"></a>
-**F335 — Venda a descoberto e aluguel de ações.** Serve N43. Qualquer jogador pode vender uma ação que não tem: a venda abre uma posição negativa, que paga o aluguel da ação e trava uma garantia. Jogo base, sem expansão; nenhuma estratégia dos bots usa por enquanto.
+**F335 — Venda a descoberto e compra com margem.** Serve N43. Qualquer jogador pode vender uma ação que não tem, ou comprar com dinheiro emprestado pela corretora. As duas são os lados de uma operação alavancada só: travam uma garantia, pagam um custo por pregão e, se o preço andar contra, sofrem chamada de margem e corte de perdas forçado. Jogo base, sem expansão, só na conta pessoal; estratégias, bots e gestoras não abrem operação alavancada.
 
 **Regras decididas:**
-- **Quem empresta:** o mercado simulado, que não tem estoque e empresta sempre. O jogador que marca na carteira "emprestar minhas ações" recebe a taxa do doador todo dia, haja ou não alguém vendido: o mercado aluga as ações dele. As ações emprestadas continuam dele e podem ser vendidas; a venda encerra o empréstimo daquela parte.
-- **Taxa:** uma só para todas as ações, regra numérica da partida no lobby, cobrada por dia e dada ao ano: 3% ao ano para quem está vendido e 1% ao ano para o doador. Ex.: R$ 10.000 vendidos por 30 dias custam uns R$ 25.
-- **Garantia e chamada de margem:** a garantia inicial é 150% do valor da posição vendida, contando o dinheiro da própria venda; vale caixa e renda fixa de liquidez diária, que continua rendendo presa. Quando a garantia cai abaixo de 130% do valor atual da posição, vem a chamada: o jogador repõe até o pregão seguinte ou a posição é recomprada a mercado. Ex.: vender 100 ações a R$ 40 prende R$ 6.000 (R$ 4.000 da venda + R$ 2.000 dele); com a ação a R$ 46 a posição vale R$ 4.600, a garantia cobre 130% e chega a chamada.
-- **Proventos:** o vendido paga o dividendo da data com: sai do caixa dele e vai ao doador, quando há um. Hoje o pagamento pula posição com quantidade zero ou negativa (`broker.py`), e isso muda.
-- **Imposto:** o lucro se apura na recompra e entra no mesmo cálculo da venda comum (15%, com a isenção das vendas até R$ 20 mil no mês).
+- **Quem empresta as ações:** o mercado simulado, que não tem estoque e empresta sempre. O jogador que marca na carteira "emprestar minhas ações" recebe a taxa do doador a cada pregão, haja ou não alguém vendido. As ações emprestadas continuam dele e podem ser vendidas; a venda encerra o empréstimo daquela parte. Ações compradas com margem ficam fora, porque são garantia.
+- **Classes:** ações, FII, ETF e BDR, tanto para vender a descoberto, comprar com margem e emprestar. Cripto e cota de gestora ficam fora.
+- **Custo:** o vendido paga 3% ao ano sobre o valor da venda; o doador recebe 1% ao ano sobre o valor atual das ações; a compra com margem paga a SELIC do dia mais 4 pontos ao ano sobre o empréstimo. As três são regras numéricas do lobby, cobradas por pregão atravessado na base de 252. Abrir e fechar no mesmo pregão não paga nada. Ex.: R$ 10.000 vendidos por um mês custam uns R$ 25.
+- **Sua parte na operação:** (garantia + valor comprado − empréstimo − valor vendido) ÷ valor da posição. A operação abre em 50%: vender 100 ações a R$ 40 prende R$ 6.000 (R$ 4.000 da venda + R$ 2.000 do jogador), e comprar 100 a R$ 40 pede R$ 2.000 do jogador e R$ 2.000 emprestados. A parte do jogador sai do caixa livre e, se faltar, bloqueia renda fixa de liquidez diária, que continua rendendo presa.
+- **Chamada de margem e corte:** no fechamento do pregão, abaixo de 30% chega a chamada (a vendida acima, com a ação a R$ 46,15; a comprada, a R$ 28,57). No pregão seguinte o jogo puxa sozinho do caixa livre e da renda fixa até voltar a 50%; se não bastar, fecha só a quantidade que devolve 50% (recompra na vendida, venda na comprada). O que faltar sai pelo débito automático, e o caixa pode ficar negativo.
+- **Proventos:** o vendido paga o dividendo da data com, e o dinheiro sai do jogo; o doador recebe o da empresa, uma vez, como na vida real. O desdobramento ajusta a posição vendida. Na comprada com margem o dividendo vai ao jogador.
+- **Venda da comprada com margem:** o dinheiro paga primeiro o empréstimo; quitado, o bloqueio da renda fixa sai e o resto vai ao caixa.
+- **Imposto:** venda e recompra no mesmo pregão é day trade (20%). Em pregões diferentes, o lucro e o valor da venda entram no mês da recompra, com a isenção até R$ 20 mil desse mês, a 15%. O corte da comprada é uma venda comum.
+- **Patrimônio:** a posição vendida entra subtraindo e a garantia somando; a comprada com margem entra pelo valor menos o empréstimo.
 
-Motor: posição negativa no `broker`/`matching_engine` (hoje a venda é recusada por falta de posição em `_validate_market_order`, na reserva da limitada e no stop), aluguel e garantia num livro novo, eventos no histórico e aviso da chamada. Na boleta, vender sem ter a ação abre a confirmação de venda a descoberto com o custo do aluguel, a garantia que fica presa e o risco (perda sem teto).
+Na boleta, vender mais do que se tem ou comprar com margem abre a confirmação com o custo, a garantia e o risco; o servidor só aceita a operação alavancada com essa confirmação. O card da posição mostra a sua parte na operação, a chamada e o custo pago.
 
 ---
 
