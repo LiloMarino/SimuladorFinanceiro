@@ -196,6 +196,46 @@ def stop_order_pending(page: Page) -> None:
     page.wait_for_load_state("networkidle")
 
 
+def ticket_short_sale(page: Page) -> None:
+    """
+    Boleta da PETR4 com a venda a descoberto de 100 ações digitada e conferida: o botão vira
+    "Vender a descoberto", com a garantia, o custo por mês e a chamada de margem no resumo.
+    """
+    stock_detail(page)
+    page.get_by_label("Comprar ou vender").get_by_text("Vender", exact=True).click()
+    page.locator("#order-size").fill("100")
+    expect(
+        page.get_by_role("button", name=re.compile(r"^Vender a descoberto"))
+    ).to_be_enabled()
+    expect(page.get_by_text("Conferindo a ordem…")).to_be_hidden()
+    page.wait_for_load_state("networkidle")
+
+
+def short_position(page: Page) -> None:
+    """
+    Detalhe da PETR4 com 100 ações vendidas a descoberto: a ordem é enviada com a confirmação
+    do diálogo e o card da posição mostra a quantidade negativa e a Sua parte.
+    """
+    ticket_short_sale(page)
+    page.get_by_role("button", name=re.compile(r"^Vender a descoberto")).click()
+    page.get_by_role("alertdialog").get_by_role(
+        "button", name=re.compile("Confirmar|Vender|Abrir")
+    ).last.click()
+    expect(page.get_by_text(re.compile(r"Sua parte")).first).to_be_visible()
+    expect(page.get_by_text("Conferindo a ordem…")).to_be_hidden()
+    page.wait_for_load_state("networkidle")
+
+
+def portfolio_leveraged(page: Page) -> None:
+    """Carteira com a PETR4 vendida a descoberto: a linha com quantidade negativa, a coluna Sua parte e a chave Emprestar minhas ações."""
+    short_position(page)
+    page.get_by_role("link", name="Carteira").first.click()
+    page.get_by_role("heading", name="Carteira").wait_for()
+    expect(page.get_by_text("Emprestar minhas ações")).to_be_visible()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
 def saved_match() -> tuple[str, str]:
     """
     O nickname e o nome da simulação salva que as receitas do Mapa abrem, lidos de
@@ -4055,6 +4095,9 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/boleta-stop": ticket_stop,
     "renda-variavel/ordem-stop-pendente": stop_order_pending,
     "renda-variavel/lista": stocks_list,
+    "renda-variavel/boleta-venda-a-descoberto": ticket_short_sale,
+    "renda-variavel/acao-vendida-a-descoberto": short_position,
+    "carteira/operacoes-alavancadas": portfolio_leveraged,
     "mapa/padrao": map_default,
     "mapa/estados-expandido": map_states_expanded,
     "mapa/primeira-pesquisa": map_first_poll,
