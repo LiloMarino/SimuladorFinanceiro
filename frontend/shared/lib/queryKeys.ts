@@ -82,6 +82,7 @@ export const queryKeys = {
   portfolioCash: (account: AccountKey) => ["portfolio", account, "cash"] as const,
   portfolioDividends: (account: AccountKey) => ["portfolio", account, "dividends"] as const,
   corporateEvents: (ticker: string) => ["variable-income", ticker, "corporate-events"] as const,
+  assetNews: (ticker: string) => ["variable-income", ticker, "news"] as const,
   stateCompanyDetail: (ticker: string) => ["variable-income", ticker, "state-company"] as const,
   statistics: () => ["statistics"] as const,
   statisticsNextUpdate: () => ["statistics", "next-update"] as const,

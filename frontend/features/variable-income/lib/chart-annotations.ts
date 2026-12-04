@@ -1,5 +1,5 @@
 import type { SeriesMarker, Time } from "lightweight-charts";
-import type { AssetCorporateEvent, CandlePattern } from "@/types";
+import type { AssetCorporateEvent, CandlePattern, News } from "@/types";
 import type { OverlayShape } from "./chart-overlay";
 import { PATTERN_INFO } from "@/shared/lib/candle-patterns";
 import { crossovers, type SeriesPoint } from "./crossovers";
@@ -44,6 +44,46 @@ export function corporateShapes(
       letter: event.kind === "DIVIDEND" ? "P" : "D",
       color: event.kind === "DIVIDEND" ? colors.dividend : colors.split,
     }));
+}
+
+/** A cor do selo do dia: a da manchete de maior variação em módulo (verde na alta, vermelha na queda); neutra sem variação. */
+function newsColor(items: News[], colors: AnnotationColors) {
+  const strongest = items.reduce((best, item) =>
+    Math.abs(item.change_pct ?? 0) > Math.abs(best.change_pct ?? 0) ? item : best,
+  );
+  const change = strongest.change_pct ?? 0;
+  return change > 0 ? colors.up : change < 0 ? colors.down : colors.neutral;
+}
+
+/** O rótulo do selo de notícia: "N" para uma manchete e o total para várias. */
+function newsLetter(count: number) {
+  return count === 1 ? "N" : count > 9 ? "9+" : String(count);
+}
+
+/**
+ * Um selo de notícia por pregão com manchete, na base do gráfico, nos dias que o gráfico tem.
+ * No pregão em que o selo de provento ou desdobramento ocupa a base, o da notícia fica acima.
+ */
+export function newsShapes(
+  items: News[],
+  events: AssetCorporateEvent[],
+  days: string[],
+  colors: AnnotationColors,
+): OverlayShape[] {
+  const shown = new Set(days);
+  const withEvent = new Set(events.map((event) => event.ex_date));
+  const byDay = new Map<string, News[]>();
+  for (const item of items) {
+    if (!shown.has(item.news_date)) continue;
+    byDay.set(item.news_date, [...(byDay.get(item.news_date) ?? []), item]);
+  }
+  return [...byDay].map(([day, dayItems]) => ({
+    kind: "badge",
+    time: day,
+    letter: newsLetter(dayItems.length),
+    color: newsColor(dayItems, colors),
+    lift: withEvent.has(day) ? 1 : 0,
+  }));
 }
 
 /**

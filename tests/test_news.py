@@ -14,7 +14,7 @@ from backend.core.enum import NewsType
 from backend.features.notifications import news
 from backend.features.notifications.news import Headline
 from backend.routes.dependencies.simulation import get_active_simulation
-from backend.routes.news import news_router
+from backend.routes.news import asset_news_router, news_router
 from tests.fakes import simulation_settings
 
 
@@ -143,3 +143,46 @@ def test_the_news_route_answers_one_month_and_rejects_a_bad_month(simulation_id:
     assert [n["headline"] for n in answer.json()] == ["Fevereiro"]
     assert http.get("/api/news", params={"month": "2020-13"}).status_code == 422
     assert http.get("/api/news").status_code == 422
+
+
+def test_the_asset_route_holds_only_the_headlines_that_cite_the_ticker(
+    simulation_id: int,
+):
+    other_simulation = repository.simulation.create_simulation(
+        simulation_settings().model_copy(update={"name": "Outra"})
+    )
+    news.publish(
+        simulation_id,
+        date(2020, 1, 3),
+        Headline(NewsType.STRONG_MOVE, "PETR4 sobe 4%", None, ("PETR4",), 4.0),
+    )
+    news.publish(
+        simulation_id,
+        date(2020, 1, 2),
+        Headline(NewsType.MEASURE_VOTED, "Corte no IR", None, ("VALE3", "PETR4")),
+    )
+    news.publish(
+        simulation_id,
+        date(2020, 1, 2),
+        Headline(NewsType.STRONG_MOVE, "VALE3 recua 2%", None, ("VALE3",), -2.0),
+    )
+    news.publish(
+        simulation_id, date(2020, 1, 2), Headline(NewsType.PARTY_LIFE, "Novo partido")
+    )
+    news.publish(
+        other_simulation,
+        date(2020, 1, 2),
+        Headline(NewsType.STRONG_MOVE, "PETR4 cai 9%", None, ("PETR4",), -9.0),
+    )
+    app = FastAPI()
+    app.include_router(asset_news_router)
+    app.dependency_overrides[get_active_simulation] = lambda: SimpleNamespace(
+        settings=SimpleNamespace(id=simulation_id)
+    )
+    http = TestClient(app)
+
+    answer = http.get("/api/variable-income/PETR4/news")
+
+    assert answer.status_code == 200
+    assert [n["headline"] for n in answer.json()] == ["Corte no IR", "PETR4 sobe 4%"]
+    assert http.get("/api/variable-income/ITUB4/news").json() == []

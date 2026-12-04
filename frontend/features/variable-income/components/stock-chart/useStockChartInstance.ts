@@ -352,7 +352,12 @@ export function useStockChartInstance({
     // A mira leva a legenda e os rótulos dos painéis para o dia apontado
     chart.subscribeCrosshairMove((param) => {
       if (param.time === undefined || !param.point) return onHover(null);
-      onHover({ day: isoDay(param.time), x: param.point.x, width: chartRef.current?.clientWidth ?? 0 });
+      onHover({
+        day: isoDay(param.time),
+        x: param.point.x,
+        barX: chart.timeScale().timeToCoordinate(param.time) ?? param.point.x,
+        width: chartRef.current?.clientWidth ?? 0,
+      });
     });
 
     fill();

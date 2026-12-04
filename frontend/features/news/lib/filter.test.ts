@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { News, NewsLevel, NewsType } from "@/types";
-import { filterNews, groupByDay, levelFor, type JournalFilter } from "./filter";
+import { filterNews, groupByDay, type JournalFilter } from "./filter";
 
 const item = (id: number, partial: Partial<News>): News => ({
   id,
@@ -66,25 +66,5 @@ describe("groupByDay", () => {
       ["2016-03-14", 2],
       ["2016-03-11", 1],
     ]);
-  });
-});
-
-describe("levelFor", () => {
-  const held = new Set(["PETR4"]);
-
-  it("mantém o nível do tipo quando o filtro de carteira está desligado", () => {
-    expect(levelFor("JOURNAL", false, ["VALE3"], held)).toBe("JOURNAL");
-  });
-
-  it("com o filtro ligado, só a manchete de um ativo da carteira mantém o nível", () => {
-    expect(levelFor("WINDOW", true, ["VALE3", "PETR4"], held)).toBe("WINDOW");
-    expect(levelFor("WINDOW", true, ["VALE3"], held)).toBe("OFF");
-    expect(levelFor("WINDOW", true, [], held)).toBe("OFF");
-  });
-
-  it("a emissão de uma gestora segue o ticker da cota: o cotista mantém o nível e quem não tem a cota perde", () => {
-    const quotaHolder = new Set(["AURO11"]);
-    expect(levelFor("JOURNAL", true, ["AURO11"], quotaHolder)).toBe("JOURNAL");
-    expect(levelFor("JOURNAL", true, ["AURO11"], held)).toBe("OFF");
   });
 });

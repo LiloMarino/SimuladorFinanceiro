@@ -4,8 +4,8 @@ import { useNotificationCatalog } from "@/shared/hooks/queries/useNotificationCa
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { useNotificationPreferences } from "@/shared/hooks/useNotificationPreferences";
 import { useRealtime } from "@/shared/hooks/useRealtime";
+import { newsLevelOf } from "@/shared/lib/news-level";
 import { rankOf } from "../lib/catalog";
-import { levelFor } from "../lib/filter";
 import { CARD_MS, INITIAL_PRESENTER, WINDOW_MS, presenterReducer } from "../lib/presenter";
 import { NewsPresenterContext } from "./NewsPresenterContext";
 
@@ -21,9 +21,9 @@ export function NewsPresenterProvider({ children }: PropsWithChildren) {
   const held = new Set((portfolio?.variable_income ?? []).map((position) => position.ticker));
 
   useRealtime("news_published", (news) => {
-    const chosen = preferences?.news[news.news_type];
-    if (!chosen || !catalog) return;
-    const level = levelFor(chosen, preferences.news_held_only[news.news_type] ?? false, news.tickers, held);
+    if (!preferences || !catalog) return;
+    const level = newsLevelOf(preferences, news, held);
+    if (!level) return;
     dispatch({ type: "arrived", news, level, rank: rankOf(catalog, news.news_type) });
   });
 

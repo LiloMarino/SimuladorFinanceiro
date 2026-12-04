@@ -61,3 +61,18 @@ class NewsRepository:
             .order_by(News.news_date.desc(), News.id.desc())
         )
         return [NewsDTO.model_validate(row) for row in rows]
+
+    @transactional
+    def of_ticker(
+        self, session: Session, simulation_id: int, ticker: str
+    ) -> list[NewsDTO]:
+        """As manchetes que citam `ticker`, da mais antiga para a mais nova; no mesmo dia, na ordem em que foram publicadas."""
+        rows = session.scalars(
+            select(News)
+            .where(
+                News.simulation_id == simulation_id,
+                News.tickers.contains([ticker]),
+            )
+            .order_by(News.news_date, News.id)
+        )
+        return [NewsDTO.model_validate(row) for row in rows]

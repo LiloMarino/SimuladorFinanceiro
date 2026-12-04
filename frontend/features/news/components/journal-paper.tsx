@@ -4,13 +4,14 @@ import { Card } from "@/shared/components/ui/card";
 import { useNotificationCatalog } from "@/shared/hooks/queries/useNotificationCatalog";
 import { useNotificationSettings } from "@/shared/hooks/queries/useNotificationSettings";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
+import { newsLevelOf } from "@/shared/lib/news-level";
 import { displayWeekdayDate } from "@/shared/lib/utils/display";
 import type { News } from "@/types";
 import { useNewsHistory } from "../hooks/queries/useNewsHistory";
 import { useNewsMonth } from "../hooks/queries/useNewsMonth";
 import { useReadingDay } from "../hooks/useReadingDay";
 import { sectionOf } from "../lib/catalog";
-import { filterNews, levelFor, type JournalFilter } from "../lib/filter";
+import { filterNews, type JournalFilter } from "../lib/filter";
 import { monthOf, type Month } from "../lib/months";
 import { pickToday } from "../lib/today";
 import { JournalArchive } from "./journal-archive";
@@ -52,13 +53,7 @@ export function JournalPaper({ simulationId, startDate, currentDate }: JournalPa
     catalog && preferences
       ? filterNews(items, filter, {
           sectionOf: (type) => sectionOf(catalog, type),
-          levelOf: (item) =>
-            levelFor(
-              preferences.news[item.news_type],
-              preferences.news_held_only[item.news_type] ?? false,
-              item.tickers,
-              held,
-            ),
+          levelOf: (item) => newsLevelOf(preferences, item, held),
           held,
         })
       : [];

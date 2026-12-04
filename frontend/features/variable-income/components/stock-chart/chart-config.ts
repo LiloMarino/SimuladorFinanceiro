@@ -25,6 +25,7 @@ export const PRICE_HEIGHT = 360;
 // O que a tela cheia ocupa além do gráfico: faixas de controles, legenda e margens
 export const FULLSCREEN_CHROME = 215;
 export const POP_WIDTH = 200;
+export const NEWS_BOX_WIDTH = 280;
 export const CARD_WIDTH = 320;
 // O eixo de tempo fica fora dos painéis: somado à altura, cada painel recebe exatamente a sua
 export const TIME_AXIS_HEIGHT = 28;
@@ -54,7 +55,8 @@ export type ChartType = "line" | "candle";
 export type Series = TechnicalIndicators["series"];
 
 /** O dia sob a mira, com a posição dela no gráfico e a largura dele. */
-export type CrosshairHover = { day: string; x: number; width: number };
+// `x` é a posição do cursor; `barX`, a do pregão apontado, onde ficam os selos do gráfico
+export type CrosshairHover = { day: string; x: number; barX: number; width: number };
 
 // Séries antes de o cálculo chegar: todos os indicadores ausentes
 export const NO_SERIES: Series = {

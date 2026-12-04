@@ -5501,6 +5501,63 @@
         }
       }
     },
+    "/api/variable-income/{asset}/news": {
+      "get": {
+        "tags": [
+          "News"
+        ],
+        "summary": "Manchetes de um ativo",
+        "description": "As manchetes da partida em andamento que citam o ativo, da mais antiga para a mais nova. O gráfico do ativo marca nelas os dias com notícia.",
+        "operationId": "get_asset_news_api_variable_income__asset__news_get",
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NewsDTO"
+                  },
+                  "title": "Response Get Asset News Api Variable Income  Asset  News Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/pending": {
       "get": {
         "tags": [

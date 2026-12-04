@@ -18,15 +18,23 @@ export type OverlayShape =
   // `dy` afasta a legenda da linha do nível, em px (negativo sobe)
   | { kind: "level-label"; value: number; text: string; color: string; dy?: number }
   | { kind: "note"; time: string; value: number; text: string; color: string }
-  // Círculo cheio com uma letra, preso à base do painel, no dia `time`
-  | { kind: "badge"; time: string; letter: string; color: string };
+  // Círculo cheio com uma letra, preso à base do painel, no dia `time`; `lift` empilha o selo
+  // acima dos que ocupam a base no mesmo dia (0 é a fileira da base)
+  | { kind: "badge"; time: string; letter: string; color: string; lift?: number };
 
 const FONT = "12px -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
 const CIRCLE_RADIUS = 5;
 const BADGE_RADIUS = 8;
 const BADGE_FONT = "bold 9px -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif";
-// Distância do centro do selo à base do painel
+// Distância do centro do selo da fileira da base à base do painel
 const BADGE_INSET = 14;
+const BADGE_ROW = BADGE_RADIUS * 2 + 2;
+
+/** A distância do centro do selo à base do painel, na fileira `lift` (0 é a da base). */
+const badgeOffset = (lift: number) => BADGE_INSET + lift * BADGE_ROW;
+
+/** A distância da base do painel à borda de cima do selo da fileira `lift`. */
+export const badgeTopOffset = (lift: number) => badgeOffset(lift) + BADGE_RADIUS;
 
 /** Desenha faixas, contornos, círculos e legendas sobre o painel da série em que está ligado. */
 export class ChartOverlay implements ISeriesPrimitive {
@@ -115,7 +123,7 @@ export class ChartOverlay implements ISeriesPrimitive {
         } else if (shape.kind === "badge") {
           const cx = x(shape.time);
           if (cx === null || cx < BADGE_RADIUS || cx > mediaSize.width - BADGE_RADIUS) continue;
-          const cy = mediaSize.height - BADGE_INSET;
+          const cy = mediaSize.height - badgeOffset(shape.lift ?? 0);
           ctx.beginPath();
           ctx.arc(cx, cy, BADGE_RADIUS, 0, Math.PI * 2);
           ctx.fillStyle = shape.color;

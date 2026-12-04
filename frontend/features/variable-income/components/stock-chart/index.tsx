@@ -8,9 +8,13 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Toggle } from "@/shared/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { DisabledHint } from "@/shared/components/disabled-hint";
+import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
+import { useNotificationSettings } from "@/shared/hooks/queries/useNotificationSettings";
 import { displayMoney, displayNumber } from "@/shared/lib/utils/display";
+import { useAssetNews } from "../../hooks/queries/useAssetNews";
 import { useCorporateEvents } from "../../hooks/queries/useCorporateEvents";
 import { CorporateEventNote } from "./corporate-event-note";
+import { NewsHoverBox } from "./news-hover-box";
 import type {
   CandlePattern,
   CandlePatterns,
@@ -28,6 +32,8 @@ import { useChartCompare } from "../../hooks/useChartCompare";
 import { useDrawingLayer } from "../../hooks/useDrawingLayer";
 import { useViewportHeight } from "../../hooks/useViewportHeight";
 import { logButton, scaleChoice } from "../../lib/chart-compare";
+import { dayHeadlines, visibleNews } from "../../lib/chart-news";
+import { badgeTopOffset } from "../../lib/chart-overlay";
 import type { ToolKind } from "../../lib/chart-drawing";
 import type { TextRequest } from "../../lib/chart-drawing-editor";
 import {
@@ -35,6 +41,7 @@ import {
   AVERAGE_PHRASES,
   MACD_PHRASES,
   crossoverShapes,
+  newsShapes,
   patternMarkers,
   patternShapes,
   rsiShapes,
@@ -186,6 +193,18 @@ export function StockChart({
   const { data: corporate } = useCorporateEvents(ticker);
   const corporateEvents = corporate?.events;
   const hoverEvents = hoverDay === null ? [] : (corporateEvents ?? []).filter((event) => event.ex_date === hoverDay);
+  const { data: allNews } = useAssetNews(ticker);
+  const { data: preferences } = useNotificationSettings();
+  const { data: portfolio } = usePortfolio();
+  // As manchetes que o jogador não desligou no Jornal; sem as preferências, nenhuma
+  const news = useMemo(
+    () =>
+      preferences && allNews
+        ? visibleNews(allNews, preferences, new Set((portfolio?.variable_income ?? []).map((p) => p.ticker)))
+        : [],
+    [allNews, preferences, portfolio],
+  );
+  const hoverHeadlines = hoverDay === null ? null : dayHeadlines(news, hoverDay);
   const lastDay = days[days.length - 1];
   const periodStart = fromDay(initialData, selectedScale);
   const allPatterns = hints?.patterns?.patterns;
@@ -212,16 +231,19 @@ export function StockChart({
 
   const annotations = useMemo<Annotations>(() => {
     const colors = readAnnotationColors();
-    // Os selos de provento e desdobramento valem com ou sem as dicas técnicas
-    const corporateOnChart = corporateShapes(corporateEvents ?? [], days, colors);
-    if (!hintsOn) return { markers: [], shapes: { price: corporateOnChart } };
+    // Os selos de provento, desdobramento e notícia valem com ou sem as dicas técnicas
+    const badgesOnChart = [
+      ...corporateShapes(corporateEvents ?? [], days, colors),
+      ...newsShapes(news, corporateEvents ?? [], days, colors),
+    ];
+    if (!hintsOn) return { markers: [], shapes: { price: badgesOnChart } };
     const series = indicators?.series ?? NO_SERIES;
-    const shapes: Annotations["shapes"] = { price: corporateOnChart };
+    const shapes: Annotations["shapes"] = { price: badgesOnChart };
     let markers: Annotations["markers"] = [];
 
     if (candleMode && settings.patterns) {
       markers = patternMarkers(periodPatterns, colors);
-      shapes.price = [...patternShapes(periodPatterns, activePattern, days, colors), ...corporateOnChart];
+      shapes.price = [...patternShapes(periodPatterns, activePattern, days, colors), ...badgesOnChart];
     }
     if (panels.includes("rsi")) shapes.rsi = rsiShapes(rsi_overbought, rsi_oversold, colors);
     if (panels.includes("macd") && series.macd) {
@@ -238,6 +260,7 @@ export function StockChart({
   }, [
     hintsOn,
     corporateEvents,
+    news,
     candleMode,
     settings.patterns,
     periodPatterns,
@@ -276,6 +299,7 @@ export function StockChart({
     setHover({
       day: pattern.end,
       x: timeScale.timeToCoordinate(pattern.end) ?? 0,
+      barX: timeScale.timeToCoordinate(pattern.end) ?? 0,
       width: chartRef.current?.clientWidth ?? 0,
     });
   }
@@ -382,17 +406,27 @@ export function StockChart({
         )}
       </div>
       <div className="flex items-center gap-4">
-        {/* Legenda dos marcadores de proventos */}
-        {corporateEvents && corporateEvents.length > 0 && (
+        {/* Legenda dos selos de provento, desdobramento e notícia */}
+        {((corporateEvents && corporateEvents.length > 0) || news.length > 0) && (
           <ul className="flex gap-3 text-xs text-muted-foreground">
-            <li className="flex items-center gap-1.5">
-              <Badge variant="dividend">P</Badge>
-              Provento
-            </li>
-            <li className="flex items-center gap-1.5">
-              <Badge variant="split">D</Badge>
-              Desdobramento ou grupamento
-            </li>
+            {corporateEvents && corporateEvents.length > 0 && (
+              <>
+                <li className="flex items-center gap-1.5">
+                  <Badge variant="dividend">P</Badge>
+                  Provento
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Badge variant="split">D</Badge>
+                  Desdobramento ou grupamento
+                </li>
+              </>
+            )}
+            {news.length > 0 && (
+              <li className="flex items-center gap-1.5">
+                <Badge variant="secondary">N</Badge>
+                Notícia
+              </li>
+            )}
           </ul>
         )}
         <Button variant="outline" size="sm" onClick={goToToday}>
@@ -576,6 +610,15 @@ export function StockChart({
                   <CorporateEventNote key={`${event.kind}-${event.ex_date}`} event={event} />
                 ))}
               </div>
+            )}
+            {/* Manchetes do dia sob a mira, acima do selo de notícia */}
+            {hover && hoverHeadlines && hoverHeadlines.shown.length > 0 && (
+              <NewsHoverBox
+                headlines={hoverHeadlines}
+                barX={hover.barX}
+                width={hover.width}
+                bottom={height - priceHeight + badgeTopOffset(hoverEvents.length > 0 ? 1 : 0) + 6}
+              />
             )}
             {/* Texto da anotação nascendo no ponto clicado */}
             {textRequest && <TextRequestInput request={textRequest} onDone={() => setTextRequest(null)} />}

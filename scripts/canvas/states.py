@@ -128,6 +128,63 @@ def stock_detail(page: Page) -> None:
     dismiss_topic(page)
 
 
+def stock_chart_news(page: Page) -> None:
+    """
+    Gráfico da PETR4 com selos de notícia (alta, queda e um pregão com quatro manchetes) e o
+    cursor sobre esse pregão, com a caixa das manchetes aberta. Dado forjado: as manchetes
+    da rota do ativo, nos pregões do histórico da própria PETR4.
+    """
+    stock_detail(page)
+    history = page.request.get(urljoin(page.url, "/api/variable-income/PETR4")).json()[
+        "history"
+    ]
+    assert len(history) >= 20, "o histórico da PETR4 é curto para as manchetes"
+
+    def headline(back: int, text: str, change: float | None, number: int) -> dict:
+        return {
+            "id": number,
+            "news_date": history[-back]["price_date"],
+            "news_type": "STRONG_MOVE",
+            "headline": text,
+            "dek": None,
+            "tickers": ["PETR4"],
+            "party_abbrs": [],
+            "change_pct": change,
+        }
+
+    forged = [
+        headline(15, "Petrobras sobe 4,1%", 4.1, 1),
+        headline(9, "Petrobras recua 3,6%", -3.6, 2),
+        headline(5, "Petrobras sobe 1,2%", 1.2, 3),
+        headline(5, "Petrobras anuncia recompra de ações", None, 4),
+        headline(5, "Petrobras cai 5,8% após o corte de dividendos", -5.8, 5),
+        headline(5, "Petrobras atinge o maior preço em um ano", 0.4, 6),
+    ]
+
+    def news(body: dict | list) -> None:
+        assert isinstance(body, list)
+        body[:] = forged
+
+    patch_get(page, "**/api/variable-income/PETR4/news", news)
+    page.reload()
+    page.get_by_role("heading", name=re.compile("PETR4")).first.wait_for()
+    dismiss_topic(page)
+
+    # O cursor varre o gráfico até cair no pregão das quatro manchetes
+    chart = next(
+        box
+        for canvas in page.locator("canvas").all()
+        if (box := canvas.bounding_box()) and box["width"] > 400
+    )
+    box_open = page.get_by_text("mais 1", exact=True)
+    y = chart["y"] + chart["height"] / 3
+    x = chart["x"] + 8
+    while x < chart["x"] + chart["width"] - 8 and not box_open.is_visible():
+        page.mouse.move(x, y)
+        x += 4
+    expect(box_open).to_be_visible()
+
+
 def stock_chart_fullscreen(page: Page) -> None:
     """
     Gráfico da PETR4 em tela cheia, com um desenho de cada tipo salvo pela API (tendência,
@@ -4148,6 +4205,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "carteira/locador": portfolio_landlord,
     "renda-variavel/detalhe": stock_detail,
     "renda-variavel/grafico-tela-cheia": stock_chart_fullscreen,
+    "renda-variavel/noticias-no-grafico": stock_chart_news,
     "renda-variavel/livro-com-ordem": stock_detail_with_order,
     "renda-variavel/boleta-stop": ticket_stop,
     "renda-variavel/ordem-stop-pendente": stop_order_pending,

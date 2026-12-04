@@ -8,6 +8,7 @@ from backend.core.dto.news import NewsDTO
 from backend.routes.dependencies import ActiveSimulation
 
 news_router = APIRouter(prefix="/api/news", tags=["News"])
+asset_news_router = APIRouter(prefix="/api/variable-income", tags=["News"])
 
 
 @news_router.get(
@@ -29,3 +30,13 @@ def get_news(
     return repository.news.of_month(
         simulation.settings.id, date.fromisoformat(f"{month}-01")
     )
+
+
+@asset_news_router.get(
+    "/{asset}/news",
+    response_model=list[NewsDTO],
+    summary="Manchetes de um ativo",
+    description="As manchetes da partida em andamento que citam o ativo, da mais antiga para a mais nova. O gráfico do ativo marca nelas os dias com notícia.",
+)
+def get_asset_news(simulation: ActiveSimulation, asset: str):
+    return repository.news.of_ticker(simulation.settings.id, asset)
