@@ -143,6 +143,17 @@ class SimulationSettingsDTO(BaseDTO):
     show_maturity_projection: bool = True
     # Dicas de análise técnica no gráfico: padrões de vela e legendas dos indicadores
     show_chart_hints: bool = True
+    # Operações alavancadas: o aluguel anual que o vendido paga, o que o doador recebe e o
+    # acréscimo, em pontos ao ano, que a margem soma à SELIC
+    short_rental_rate: Decimal = Field(
+        default=Decimal("0.03"), ge=0, le=1, decimal_places=4
+    )
+    lending_income_rate: Decimal = Field(
+        default=Decimal("0.01"), ge=0, le=1, decimal_places=4
+    )
+    margin_spread: Decimal = Field(
+        default=Decimal("0.04"), ge=0, le=Decimal("0.20"), decimal_places=4
+    )
     # Expansão Governo & Política: trava quando a partida começa
     government_enabled: bool = False
     # Expansão Gestoras: trava quando a partida começa
@@ -218,6 +229,10 @@ class SimulationSettingsDTO(BaseDTO):
             game_type=self.game_type,
             funds_enabled=self.funds_enabled,
         )
+        if self.lending_income_rate > self.short_rental_rate:
+            raise ValueError(
+                "O aluguel recebido por quem empresta não pode passar do aluguel pago por quem vende a descoberto."
+            )
         validate_goal(
             game_type=self.game_type,
             goal_net_worth=self.goal_net_worth,

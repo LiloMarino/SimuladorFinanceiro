@@ -25,7 +25,8 @@ export function previewMatchesDraft(event: PreviewEvent, draft: OrderPreviewRequ
     sameNumber(request.quantity, draft.quantity) &&
     sameNumber(request.amount, draft.amount) &&
     Boolean(request.max_size) === Boolean(draft.max_size) &&
-    sameNumber(request.limit_price, draft.limit_price)
+    sameNumber(request.limit_price, draft.limit_price) &&
+    request.leveraged === draft.leveraged
   );
 }
 

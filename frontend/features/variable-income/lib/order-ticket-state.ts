@@ -38,6 +38,8 @@ export type OrderTicketState = {
   validity: OrderValidity;
   /** O Máx vai ao servidor como intenção: a quantidade final é contada na hora em que a ordem chega */
   maxChosen: boolean;
+  /** A compra pede margem: a parte que o caixa não paga vira empréstimo */
+  margin: boolean;
   /** O último clique do livro já aplicado */
   appliedPrefill: number | undefined;
   /** De quem é a oferta que preencheu o preço limite; nulo quando o jogador mexeu depois */
@@ -53,6 +55,7 @@ export type OrderTicketEvent =
   | { type: "typeLimit"; text: string }
   | { type: "typeTrigger"; text: string }
   | { type: "selectValidity"; validity: OrderValidity }
+  | { type: "toggleMargin"; margin: boolean }
   | { type: "chooseMax" }
   | { type: "fillQuantity"; text: string }
   | { type: "fillAmount"; text: string }
@@ -70,6 +73,7 @@ export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketStat
     triggerText: "",
     validity: "until_canceled",
     maxChosen: false,
+    margin: false,
     appliedPrefill: prefill?.id,
     pickSource: null,
   };
@@ -83,7 +87,7 @@ const isBuyingAtMarket = ({ action, kind }: Pick<OrderTicketState, "action" | "k
 export function orderTicketReducer(state: OrderTicketState, event: OrderTicketEvent): OrderTicketState {
   switch (event.type) {
     case "selectAction":
-      return { ...state, action: event.action, maxChosen: false, pickSource: null };
+      return { ...state, action: event.action, maxChosen: false, margin: false, pickSource: null };
     case "selectKind":
       return { ...state, kind: event.kind, pickSource: null };
     case "selectMode":
@@ -100,8 +104,10 @@ export function orderTicketReducer(state: OrderTicketState, event: OrderTicketEv
       return { ...state, triggerText: event.text };
     case "selectValidity":
       return { ...state, validity: event.validity };
+    case "toggleMargin":
+      return { ...state, margin: event.margin, mode: "quantity", maxChosen: false };
     case "chooseMax":
-      return { ...state, mode: isBuyingAtMarket(state) ? "amount" : state.mode, maxChosen: true };
+      return { ...state, mode: isBuyingAtMarket(state) && !state.margin ? "amount" : state.mode, maxChosen: true };
     case "sent":
       return { ...state, quantityText: "", amountText: "", maxChosen: false };
     case "prefill": {
@@ -131,8 +137,8 @@ export function orderTicketSizeOf(state: OrderTicketState, assetClass: AssetClas
   const triggerPrice = hasTrigger(state.kind) ? Number(normalizeNumberString(state.triggerText)) || null : null;
   // A prévia estima pelo preço que a ordem reserva: o limite, ou o gatilho no stop a mercado
   const previewPrice = state.kind === "stop" ? triggerPrice : limitPrice;
-  // O valor em reais só existe na compra a mercado; venda e Limitada medem a ordem em quantidade
-  const buyingAtMarket = isBuyingAtMarket(state);
+  // O valor em reais só existe na compra a mercado sem margem; venda, Limitada e margem medem a ordem em quantidade
+  const buyingAtMarket = isBuyingAtMarket(state) && !state.margin;
   const byAmount = buyingAtMarket && state.mode === "amount";
   const size: TicketSize = orderSizeOf({ maxChosen: state.maxChosen, byAmount, quantity, amount });
   return { fractional, quantity, amount, limitPrice, triggerPrice, previewPrice, buyingAtMarket, byAmount, size };
@@ -144,31 +150,40 @@ export function previewRequestMatches(
   action: OrderAction,
   size: TicketSize,
   limitPrice: number | null,
+  leveraged: boolean,
 ) {
   return (
     request.action === action &&
     request.quantity === size.quantity &&
     request.amount === size.amount &&
     request.max_size === size.max_size &&
-    request.limit_price === limitPrice
+    request.limit_price === limitPrice &&
+    request.leveraged === leveraged
   );
 }
 
 /** A boleta como a tela a lê: o que o jogador digitou, o tamanho que daí sai e se a prévia já o alcançou. */
-export type OrderTicketDraft = OrderTicketState & ReturnType<typeof orderTicketSizeOf> & { requestMatches: boolean };
+export type OrderTicketDraft = OrderTicketState &
+  ReturnType<typeof orderTicketSizeOf> & {
+    requestMatches: boolean;
+    /** A prévia calcula a operação alavancada: venda que pode passar do que se tem, ou compra com margem */
+    leveraged: boolean;
+  };
 
 type ShortcutContext = Pick<OrderTicketDraft, "byAmount" | "fractional"> & {
   /** O caixa da prévia */
   cash: number;
   maxQuantity: string;
+  /** Na margem o Máx é uma quantidade escrita: a ordem alavancada pede a quantidade, não a intenção */
+  margin: boolean;
 };
 
 /** Tudo e Máx são intenção, contada pelo servidor no envio; as frações viram o número na unidade do modo ativo. */
 export function shortcutEventOf(
   share: number,
-  { byAmount, fractional, cash, maxQuantity }: ShortcutContext,
+  { byAmount, fractional, cash, maxQuantity, margin }: ShortcutContext,
 ): OrderTicketEvent {
-  if (share === 1) return { type: "chooseMax" };
+  if (share === 1 && !margin) return { type: "chooseMax" };
   return byAmount
     ? { type: "fillAmount", text: formatMoney(toCentsString(String(cash * share))) }
     : { type: "fillQuantity", text: quantityOfShare(maxQuantity, share, fractional) };
@@ -185,6 +200,8 @@ export function orderBodyOf(
     validity,
   }: Pick<OrderTicketDraft, "action" | "kind" | "size" | "limitPrice" | "triggerPrice" | "validity">,
   quantityOverride?: string,
+  /** Só o diálogo de confirmação da operação alavancada manda `true` */
+  leveraged = false,
 ): SubmitOrderRequest {
   const sized = quantityOverride !== undefined ? { quantity: quantityOverride } : size;
   // A ordem a mercado executa na hora: a validade dela é sempre "até cancelar"
@@ -195,5 +212,6 @@ export function orderBodyOf(
     limit_price: limitPrice,
     trigger_price: triggerPrice,
     validity: staysOpen(kind) ? validity : "until_canceled",
+    leveraged,
   };
 }

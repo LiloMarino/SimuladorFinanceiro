@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
+import { MetricHint } from "@/shared/components/metric-hint";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { CALL_PRICE_METRIC } from "@/shared/lib/leverage-metrics";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
-import type { OrderPreview, OrderType } from "@/types";
+import type { LeveragePreview, OrderPreview, OrderType } from "@/types";
 import { hasLimit } from "@/shared/lib/order-kind";
 
 type OrderSummaryProps = {
@@ -15,6 +18,8 @@ type OrderSummaryProps = {
   cashLabel: string;
   /** Conta de gestora (não o Fundo Soberano) ativa: mostra a fatia da gestora no ativo */
   showFundShare: boolean;
+  /** A operação alavancada que a ordem abre; nulo quando a ordem sai só do que o jogador tem */
+  leverage: LeveragePreview | null;
 };
 
 /** Resumo da ordem: a venda mostra só o total e o lucro; a compra, o preço, o total e o caixa. */
@@ -28,6 +33,7 @@ export function OrderSummary({
   ticker,
   cashLabel,
   showFundShare,
+  leverage,
 }: OrderSummaryProps) {
   const shareAfter = `${displayPercent(preview.networth_share_after, 1)} do patrimônio`;
   // Na compra por valor a quantidade é estimada: o resumo marca com ≈ enquanto houver o que estimar
@@ -80,7 +86,34 @@ export function OrderSummary({
           )}
         </>
       )}
+      {leverage && <LeverageRows leverage={leverage} />}
     </dl>
+  );
+}
+
+/** O que a operação alavancada pede: a garantia, o empréstimo, o custo de um mês e o preço da chamada de margem. */
+function LeverageRows({ leverage }: { leverage: LeveragePreview }) {
+  const short = leverage.side === "short";
+  return (
+    <>
+      <Row label={short ? "Garantia em caixa" : "Sua parte em caixa"} value={displayMoney(leverage.own_cash)} />
+      {Number(leverage.own_fi) > 0 && (
+        <Row label="Renda fixa de liquidez diária bloqueada" value={displayMoney(leverage.own_fi)} />
+      )}
+      {Number(leverage.loan) > 0 && <Row label="Empréstimo" value={displayMoney(leverage.loan)} />}
+      <Row label={short ? "Aluguel de um mês" : "Juros de um mês"} value={displayMoney(leverage.monthly_cost)} />
+      {leverage.call_price !== null && (
+        <Row
+          label={
+            <span className="inline-flex items-center gap-1">
+              Chamada de margem {short ? "acima de" : "abaixo de"}
+              <MetricHint metric={CALL_PRICE_METRIC} />
+            </span>
+          }
+          value={displayMoney(leverage.call_price)}
+        />
+      )}
+    </>
   );
 }
 
@@ -109,7 +142,7 @@ function Row({
   strong = false,
   tone,
 }: {
-  label: string;
+  label: ReactNode;
   value: string;
   strong?: boolean;
   tone?: "positive" | "negative" | undefined;

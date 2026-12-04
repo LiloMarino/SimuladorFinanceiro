@@ -33,6 +33,12 @@ describe("pendingTarget", () => {
     expect(pendingTarget(pending({ type: "FEDERATION_PROPOSAL" })).state).toEqual({ dialog: "federation-answer" });
   });
 
+  it("leva a chamada de margem à página do ativo chamado", () => {
+    const item = pending({ type: "MARGIN_CALL", key: "MARGIN_CALL:ABCD3" });
+
+    expect(pendingTarget(item)).toEqual({ label: "Ver ativo", to: "/variable-income/ABCD3" });
+  });
+
   it("leva o convite da assembleia à página da gestora", () => {
     const item = pending({ type: "FUND_ASSEMBLY_INVITE", key: "FUND_ASSEMBLY_INVITE:7" });
 

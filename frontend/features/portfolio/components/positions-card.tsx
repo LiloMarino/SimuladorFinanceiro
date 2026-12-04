@@ -3,8 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardAction, CardHeader } from "@/shared/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader } from "@/shared/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
+import { Label } from "@/shared/components/ui/label";
+import { Switch } from "@/shared/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { DailyLiquidityBadge } from "@/shared/components/daily-liquidity-badge";
@@ -12,9 +14,11 @@ import { FlagUs } from "@/shared/components/icons/flag-us";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { DIVIDEND_YIELD, YIELD_ON_COST } from "@/shared/lib/dividend-metrics";
+import { OWN_SHARE_METRIC } from "@/shared/lib/leverage-metrics";
 import { MARK_TO_MARKET } from "@/shared/lib/treasury-metrics";
 import {
   displayDollars,
+  displayIsoDate,
   displayMoney,
   displayPercent,
   displayQuantity,
@@ -23,6 +27,8 @@ import {
 import type { PortfolioState } from "@/types";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { useTableSort } from "@/shared/hooks/useTableSort";
+import { useSetShareLending } from "../hooks/mutations/useSetShareLending";
+import { useShareLending } from "../hooks/queries/useShareLending";
 
 /** A base da coluna "% do investido": renda variável e renda fixa, sem o caixa. */
 const investedShareHint = (
@@ -67,6 +73,60 @@ function Result({ value, pct, dividends }: { value: string; pct: string; dividen
         <span className="font-mono text-xs text-dividend">+{displayMoney(dividends)} em proventos</span>
       )}
     </span>
+  );
+}
+
+type StockPosition = PortfolioState["variable_income"][number];
+
+/** A etiqueta da operação alavancada e, na chamada de margem, o prazo e o valor para repor. */
+function LeverageMarker({ leverage }: { leverage: StockPosition["leverage"] }) {
+  if (leverage === null) return null;
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <Badge variant={leverage.side === "short" ? "warning" : "info"} size="sm">
+        {leverage.side === "short" ? "vendida" : "com margem"}
+      </Badge>
+      {leverage.called && leverage.deadline && (
+        <Badge variant="destructive" size="sm">
+          repor {displayMoney(leverage.restore)} até {displayIsoDate(leverage.deadline)}
+        </Badge>
+      )}
+    </span>
+  );
+}
+
+/** Sua parte na operação e o que se pagou de aluguel ou juro; posição sem alavancagem mostra traço. */
+function OwnShareCell({ leverage }: { leverage: StockPosition["leverage"] }) {
+  if (leverage === null) return <span className="text-faint-foreground">—</span>;
+  return (
+    <span className="grid">
+      <b className={leverage.called ? "text-destructive" : undefined}>{displayPercent(leverage.share, 0)}</b>
+      <span className="text-xs text-muted-foreground">
+        {leverage.side === "short" ? "aluguel" : "juros"} {displayMoney(leverage.charges_paid)}
+      </span>
+    </span>
+  );
+}
+
+/** A chave "Emprestar minhas ações": as ações paradas rendem aluguel a quem vende a descoberto. */
+function ShareLendingSwitch() {
+  const { data: lending } = useShareLending();
+  const setLending = useSetShareLending();
+  return (
+    <div className="flex h-10 w-fit items-center gap-2 rounded-lg border border-input px-3">
+      <Switch
+        id="share-lending"
+        checked={lending?.enabled ?? false}
+        disabled={lending === undefined || setLending.isPending}
+        onCheckedChange={(enabled) => setLending.mutate({ enabled })}
+      />
+      <Label htmlFor="share-lending">Emprestar minhas ações</Label>
+      <InfoHint label="Como funciona o empréstimo das ações">
+        Quem vende a descoberto aluga ações de quem as empresta. Ligada, as suas ações disponíveis rendem o ganho de
+        empréstimo da sala (por padrão, 1% ao ano sobre o valor), sem sair da sua carteira; você segue recebendo os
+        proventos normalmente.
+      </InfoHint>
+    </div>
   );
 }
 
@@ -115,6 +175,7 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
     yield: (p) => Number(p.dividend_yield_12m ?? -1),
     yieldOnCost: (p) => Number(p.yield_on_cost ?? -1),
     result: (p) => Number(p.return_value),
+    ownShare: (p) => Number(p.leverage?.share ?? -1),
   });
   const bondSort = useTableSort(portfolio.fixed_income, {
     name: (p) => p.asset.name,
@@ -130,6 +191,8 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
   const [tab, setTab] = useState("stocks");
   const redeemable = Number(portfolio.fixed_income_redeemable);
   const hasTreasury = bonds.some(isTreasury);
+  // A coluna "Sua parte" aparece quando há operação alavancada aberta
+  const hasLeverage = stocks.some((p) => p.leverage !== null);
 
   return (
     <Card>
@@ -163,6 +226,10 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
         </CardHeader>
 
         <TabsContent value="stocks">
+          {/* Empréstimo das ações */}
+          <CardContent>
+            <ShareLendingSwitch />
+          </CardContent>
           {stocks.length === 0 ? (
             <EmptyPositions
               title="Nenhuma ação na carteira"
@@ -200,6 +267,14 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
                     hint={<MetricHint metric={YIELD_ON_COST} />}
                   />
                   <SortableTableHead {...stockSort.header("result")} label="Resultado" numeric />
+                  {hasLeverage && (
+                    <SortableTableHead
+                      {...stockSort.header("ownShare")}
+                      label="Sua parte"
+                      numeric
+                      hint={<MetricHint metric={OWN_SHARE_METRIC} />}
+                    />
+                  )}
                   <TableHead>
                     <span className="sr-only">Abrir</span>
                   </TableHead>
@@ -212,6 +287,7 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
                       <div className="grid">
                         <span className="font-mono font-semibold">{p.ticker}</span>
                         <span className="text-xs text-muted-foreground">{p.name}</span>
+                        <LeverageMarker leverage={p.leverage} />
                       </div>
                     </TableCell>
                     <TableCell numeric>{displayQuantity(p.size)}</TableCell>
@@ -228,6 +304,11 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
                     <TableCell>
                       <Result value={p.return_value} pct={p.return_pct} dividends={p.dividends_received} />
                     </TableCell>
+                    {hasLeverage && (
+                      <TableCell numeric>
+                        <OwnShareCell leverage={p.leverage} />
+                      </TableCell>
+                    )}
                     <TableCell>
                       <ChevronRight className="size-4 text-faint-foreground" />
                     </TableCell>

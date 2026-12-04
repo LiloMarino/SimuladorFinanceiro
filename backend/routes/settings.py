@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict
 from backend import config
 from backend.config.paths import app_files_dir
 from backend.core import repository
+from backend.core.dto.leverage import ShareLendingDTO
 from backend.core.dto.preparation import (
     FundIdentityDTO,
     PartyContributionDTO,
@@ -236,6 +237,30 @@ def get_treasury_cover(client_id: ClientID):
 )
 def put_treasury_cover(client_id: ClientID, data: TreasuryCoverDTO):
     repository.settings.set_cover_with_treasury(
+        UserManager.get_user_id(client_id), data.enabled
+    )
+    return data
+
+
+@settings_router.get(
+    "/share-lending",
+    response_model=ShareLendingDTO,
+    summary="Obter a chave de empréstimo das ações",
+    description="Se as ações do jogador ficam disponíveis para aluguel a quem vende a descoberto, rendendo o ganho de empréstimo da sala; desligada até o jogador ligar.",
+)
+def get_share_lending(client_id: ClientID):
+    enabled = repository.settings.get_lend_shares(UserManager.get_user_id(client_id))
+    return ShareLendingDTO(enabled=enabled)
+
+
+@settings_router.put(
+    "/share-lending",
+    response_model=ShareLendingDTO,
+    summary="Salvar a chave de empréstimo das ações",
+    description="Liga ou desliga o empréstimo das ações do jogador a quem vende a descoberto.",
+)
+def put_share_lending(client_id: ClientID, data: ShareLendingDTO):
+    repository.settings.set_lend_shares(
         UserManager.get_user_id(client_id), data.enabled
     )
     return data

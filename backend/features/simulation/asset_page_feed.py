@@ -164,6 +164,7 @@ class AssetPageFeed:
             request.limit_price,
             request.amount,
             bool(request.max_size),
+            request.leveraged,
         )
 
     def _fingerprint(
@@ -178,6 +179,7 @@ class AssetPageFeed:
         return (
             engine.get_cash(acting),
             held,
+            engine.leverage.fi_blocked(acting),
             engine.estimated_price(ticker, request.action, request.limit_price),
         )
 

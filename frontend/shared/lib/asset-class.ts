@@ -12,3 +12,8 @@ export const ASSET_CLASS_LABELS: Record<AssetClass, string> = {
 
 /** Os tipos de renda variável na ordem em que as telas os listam. */
 export const ASSET_CLASSES = Object.keys(ASSET_CLASS_LABELS) as AssetClass[];
+
+/** Os tipos que a venda a descoberto e a compra com margem aceitam; cripto e cota de gestora ficam de fora. */
+const LEVERAGEABLE_CLASSES: readonly AssetClass[] = ["STOCK", "FII", "ETF", "BDR"];
+
+export const isLeverageable = (assetClass: AssetClass) => LEVERAGEABLE_CLASSES.includes(assetClass);

@@ -138,6 +138,7 @@ class FakeSimulation:
         self._engine = SimpleNamespace(
             broker=SimpleNamespace(get_positions=lambda _client: {}),
             get_cash=lambda _client: self.cash,
+            leverage=SimpleNamespace(fi_blocked=lambda _client: D(0)),
             estimated_price=lambda _ticker, _action, _limit: D(10),
         )
 

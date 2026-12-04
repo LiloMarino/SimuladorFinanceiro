@@ -4,7 +4,7 @@ import logging
 import threading
 from collections.abc import Callable, Iterable
 from decimal import ROUND_DOWN, Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from backend.core import repository
@@ -12,14 +12,17 @@ from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.enum import (
     AssetClass,
+    CashflowEventType,
     CorporateEventKind,
     EquityEventType,
+    LeveragedSide,
     OrderAction,
 )
 from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
+from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.fund_account import FundAccount
 from backend.core.maker_account import MakerAccount
-from backend.core.money import CENT, to_decimal
+from backend.core.money import CENT, cents, to_decimal
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
@@ -40,6 +43,7 @@ from backend.features.variable_income.entities.order import (
     StopOrder,
 )
 from backend.features.variable_income.entities.position import Position
+from backend.features.variable_income.leverage import OPENING_SHARE
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation_engine import SimulationEngine
@@ -62,15 +66,14 @@ def replay_positions(events: Iterable[EquityEventDTO]) -> dict[str, Position]:
     for event in events:
         position = positions.setdefault(event.ticker, Position(event.ticker))
         match event.event_type:
-            case (
-                EquityEventType.BUY
-                | EquityEventType.TRANSFER_IN
-                | EquityEventType.MERGE_IN
-            ):
+            case EquityEventType.BUY:
+                position.apply_buy(event.price, event.quantity)
+            case EquityEventType.SELL:
+                position.apply_sell(event.price, event.quantity)
+            case EquityEventType.TRANSFER_IN | EquityEventType.MERGE_IN:
                 position.update_buy(event.price, event.quantity)
             case (
-                EquityEventType.SELL
-                | EquityEventType.FRACTION_SELL
+                EquityEventType.FRACTION_SELL
                 | EquityEventType.TRANSFER_OUT
                 | EquityEventType.MERGE_OUT
             ):
@@ -78,7 +81,7 @@ def replay_positions(events: Iterable[EquityEventDTO]) -> dict[str, Position]:
             case EquityEventType.SPLIT:
                 position.update_split(event.quantity)
 
-    return {ticker: p for ticker, p in positions.items() if p.size > 0}
+    return {ticker: p for ticker, p in positions.items() if p.size != 0}
 
 
 def load_positions(simulation_id: int, client_id: UUID) -> dict[str, Position]:
@@ -160,7 +163,7 @@ class Broker:
                 value = Decimal(str(event.value))
                 for client_id in client_ids:
                     position = self._positions[client_id].get(ticker)
-                    if position is None or position.size <= 0:
+                    if position is None or position.size == 0:
                         continue
                     actions = applied.setdefault(client_id, PlayerCorporateActions())
                     match event.kind:
@@ -229,8 +232,17 @@ class Broker:
     def _pay_dividend(
         self, client_id: UUID, position: Position, per_share: Decimal
     ) -> DividendReceived | None:
-        amount = (per_share * position.size).quantize(CENT, ROUND_DOWN)
+        """O provento cai no caixa de quem possui a ação; quem vendeu a descoberto paga o mesmo valor por ação ao dono."""
+        amount = (per_share * abs(position.size)).quantize(CENT, ROUND_DOWN)
         if amount <= 0:
+            return None
+        if position.size < 0:
+            self._simulation_engine.leverage.charge(
+                client_id,
+                position.ticker,
+                amount,
+                CashflowEventType.SHORT_DIVIDEND_PAID,
+            )
             return None
         self._simulation_engine.pay_dividend(client_id, position.ticker, amount)
         return DividendReceived(position.ticker, per_share, position.size, amount)
@@ -374,17 +386,26 @@ class Broker:
             return max(Decimal(0), position.size - position.reserved)
 
     def reserve_limit_order(self, order: LimitOrder | StopOrder) -> None:
-        """Reserva o que a ordem aberta segura: o preço reservado x a quantidade na compra, as ações na venda."""
+        """
+        Reserva o que a ordem aberta segura: o preço reservado x a quantidade na compra, as ações na venda.
+
+        A ordem alavancada reserva só as ações que o jogador tem na venda, mais o complemento de 50%
+        em caixa pelo que ela toma emprestado; na compra com margem, os 50% do valor em caixa.
+        """
         if order.client_id in UNRESERVED_CLIENT_IDS:
             return
 
         with self._lock:
-            if order.action == OrderAction.BUY:
-                cost = to_decimal(order.reserved_price) * order.size
-                if self._simulation_engine.get_cash(order.client_id) < cost:
+            engine = self._simulation_engine
+            reserved_price = to_decimal(order.reserved_price)
+            if order.leveraged:
+                self._reserve_leveraged(order, reserved_price)
+            elif order.action == OrderAction.BUY:
+                cost = reserved_price * order.size
+                if engine.get_cash(order.client_id) < cost:
                     raise InsufficentCashError()
 
-                self._simulation_engine.add_cash(order.client_id, -cost)
+                engine.add_cash(order.client_id, -cost)
 
             elif order.action == OrderAction.SELL:
                 position = self._positions[order.client_id].get(order.ticker)
@@ -397,14 +418,52 @@ class Broker:
                     mutation=lambda p: p.reserve(order.size),
                 )
 
+    def _reserve_leveraged(
+        self, order: LimitOrder | StopOrder, reserved_price: Decimal
+    ) -> None:
+        """A reserva da ordem alavancada: as ações próprias seguram a posição, o complemento segura o caixa."""
+        engine = self._simulation_engine
+        position = self._positions[order.client_id].get(order.ticker)
+        if order.action == OrderAction.BUY:
+            if position is not None and position.size < 0:
+                raise UnprocessableEntityError(
+                    "Recompre a venda a descoberto antes de comprar com margem"
+                )
+            held_cash = OPENING_SHARE * reserved_price * order.size
+        else:
+            engine.leverage.require_free_shares(
+                order.client_id, order.ticker, order.size
+            )
+            available = max(
+                Decimal(0),
+                position.size - position.reserved if position else Decimal(0),
+            )
+            order.held_shares = min(order.size, available)
+            held_cash = (
+                OPENING_SHARE * reserved_price * (order.size - order.held_shares)
+            )
+        if engine.get_cash(order.client_id) < held_cash:
+            raise InsufficentCashError()
+        if order.held_shares > 0:
+            self._mutate_position(
+                client_id=order.client_id,
+                ticker=order.ticker,
+                mutation=lambda p: p.reserve(order.held_shares),
+            )
+        if held_cash > 0:
+            engine.add_cash(order.client_id, -held_cash)
+
     def release_limit_order(self, order: LimitOrder | StopOrder) -> None:
         if order.client_id in UNRESERVED_CLIENT_IDS:
             return
 
         with self._lock:
-            if order.action == OrderAction.BUY:
+            engine = self._simulation_engine
+            if order.leveraged:
+                self._release_leveraged(order)
+            elif order.action == OrderAction.BUY:
                 cost = to_decimal(order.reserved_price) * order.remaining
-                self._simulation_engine.add_cash(order.client_id, cost)
+                engine.add_cash(order.client_id, cost)
 
             elif order.action == OrderAction.SELL:
                 position = self._positions[order.client_id].get(order.ticker)
@@ -414,6 +473,32 @@ class Broker:
                         ticker=order.ticker,
                         mutation=lambda p: p.release(order.remaining),
                     )
+
+    def _release_leveraged(self, order: LimitOrder | StopOrder) -> None:
+        """Devolve o que a ordem alavancada segurava: as ações próprias e o caixa do complemento."""
+        engine = self._simulation_engine
+        reserved_price = to_decimal(order.reserved_price)
+        if order.action == OrderAction.BUY:
+            held_cash = OPENING_SHARE * reserved_price * order.remaining
+        else:
+            held_cash = (
+                OPENING_SHARE
+                * reserved_price
+                * max(Decimal(0), order.remaining - order.held_shares)
+            )
+            if (
+                order.held_shares > 0
+                and order.ticker in self._positions[order.client_id]
+            ):
+                shares = order.held_shares
+                self._mutate_position(
+                    client_id=order.client_id,
+                    ticker=order.ticker,
+                    mutation=lambda p: p.release(shares),
+                )
+            order.held_shares = Decimal(0)
+        if held_cash > 0:
+            engine.add_cash(order.client_id, held_cash)
 
     def execute_trade(
         self,
@@ -470,15 +555,33 @@ class Broker:
             return order.remaining
 
         with self._lock:
-            money = self._simulation_engine.get_cash(order.client_id)
+            engine = self._simulation_engine
+            money = self._buying_power(order)
             if order.budget is not None:
                 money = min(money, order.budget)
             return min(
                 order.remaining,
-                self._simulation_engine.affordable(
-                    order.ticker, money, to_decimal(price)
-                ),
+                engine.affordable(order.ticker, money, to_decimal(price)),
             )
+
+    def _buying_power(self, order: MarketOrder) -> Decimal:
+        """O dinheiro que a compra encontra: o caixa e, na recompra, a garantia que ela solta; com margem, o dobro do que o jogador pode pôr."""
+        engine = self._simulation_engine
+        cash = engine.get_cash(order.client_id)
+        desk = engine.leverage
+        short = self._short_size(order.client_id, order.ticker)
+        if order.leveraged:
+            own = max(cash, Decimal(0)) + desk.blockable(order.client_id)
+            return own / OPENING_SHARE
+        if short > 0:
+            return cash + desk.cover_release_cash(
+                order.client_id, order.ticker, min(order.remaining, short)
+            )
+        return cash
+
+    def _short_size(self, client_id: UUID, ticker: str) -> Decimal:
+        position = self._positions[client_id].get(ticker)
+        return max(-position.size, Decimal(0)) if position else Decimal(0)
 
     def _execute_order(
         self,
@@ -532,19 +635,45 @@ class Broker:
             )
 
     def _validate_market_order(self, order: MarketOrder, size: Decimal, price: float):
-        if order.client_id not in UNRESERVED_CLIENT_IDS:
-            if (
-                order.action == OrderAction.SELL
-                and self.get_available_position(order.client_id, order.ticker) < size
-            ):
+        if order.client_id in UNRESERVED_CLIENT_IDS:
+            return
+        engine = self._simulation_engine
+        desk = engine.leverage
+        money_price = to_decimal(price)
+        if order.action == OrderAction.SELL:
+            available = self.get_available_position(order.client_id, order.ticker)
+            if available >= size:
+                return
+            if not order.leveraged:
                 raise InsufficentPositionError()
+            desk.require_free_shares(order.client_id, order.ticker, size)
+            plan = desk.plan(
+                order.client_id, order.ticker, True, size, money_price, available
+            )
+            desk.validate_open(order.client_id, plan)
+            return
 
-            if (
-                order.action == OrderAction.BUY
-                and self._simulation_engine.get_cash(order.client_id)
-                < to_decimal(price) * size
-            ):
+        covered = min(size, self._short_size(order.client_id, order.ticker))
+        opened = size - covered
+        cash = engine.get_cash(order.client_id)
+        release = desk.cover_release_cash(order.client_id, order.ticker, covered)
+        after_cover = cash + release - money_price * covered
+        if after_cover < 0:
+            raise InsufficentCashError()
+        if not order.leveraged:
+            if after_cover < money_price * opened:
                 raise InsufficentCashError()
+        elif opened > 0:
+            plan = desk.plan(
+                order.client_id,
+                order.ticker,
+                False,
+                opened,
+                money_price,
+                Decimal(0),
+                free_cash=after_cover,
+            )
+            desk.validate_open(order.client_id, plan)
 
     def _mutate_position(
         self,
@@ -566,45 +695,94 @@ class Broker:
             if position.size == 0 and position.reserved == 0:
                 del self._positions[client_id][ticker]
 
-            audience, account = self._simulation_engine.audience(client_id)
-            position_payload = PositionUpdateEventDTO(
-                position=position.to_dto(
-                    self._simulation_engine.get_current_price(position)
-                ),
-                account=account,
-            ).to_json()
+            position_payload, audience = self._position_payload(client_id, position)
 
+        self._send_position(ticker, position_payload, audience)
+
+    def _position_payload(
+        self, client_id: UUID, position: Position
+    ) -> tuple[dict[str, Any], tuple[UUID, ...]]:
+        audience, account = self._simulation_engine.audience(client_id)
+        payload = PositionUpdateEventDTO(
+            position=self._simulation_engine.position_dto(client_id, position),
+            account=account,
+        ).to_json()
+        return payload, audience
+
+    @staticmethod
+    def _send_position(
+        ticker: str, payload: dict[str, Any], audience: tuple[UUID, ...]
+    ) -> None:
         for recipient in audience:
             notify(
                 event=f"position_update:{ticker}",
-                payload=position_payload,
+                payload=payload,
                 to=recipient,
             )
+
+    def publish_position(self, client_id: UUID, ticker: str) -> None:
+        """Reenvia a posição de agora: a operação alavancada muda a garantia e o empréstimo sem mexer na quantidade."""
+        with self._lock:
+            position = self._positions[client_id].get(ticker)
+            if position is None:
+                return
+            payload, audience = self._position_payload(client_id, position)
+        self._send_position(ticker, payload, audience)
 
     def _execute_buy(self, order: Order, size: Decimal, price: float):
         client_id = order.client_id
         ticker = order.ticker
         money_price = to_decimal(price)
-        cost = money_price * size
-
-        if isinstance(order, MarketOrder):
-            self._simulation_engine.add_cash(client_id, -cost)
-
-        if isinstance(order, LimitOrder):
-            refund = (to_decimal(order.price) - money_price) * size
-            self._simulation_engine.add_cash(client_id, refund)
+        engine = self._simulation_engine
 
         account = self.maker_accounts.get(ticker)
         if isinstance(account, FundAccount) and client_id == account.client_id:
             # A gestora que compra a própria cota a queima: a cota nunca entra na carteira
+            if isinstance(order, MarketOrder):
+                engine.add_cash(client_id, -money_price * size)
+            if isinstance(order, LimitOrder):
+                engine.add_cash(
+                    client_id, (to_decimal(order.price) - money_price) * size
+                )
             account.burn(size)
             if self.on_fund_buyback is not None:
                 self.on_fund_buyback(ticker, size, money_price)
-        else:
-            self._open_position(client_id, ticker, size, money_price)
-            self._simulation_engine.record_settlement(
-                client_id, EquityEventType.BUY, ticker, size, money_price
+            return
+
+        covered = min(size, self._short_size(client_id, ticker))
+        opened = size - covered
+        prepaid = isinstance(order, LimitOrder) and not order.leveraged
+        if isinstance(order, LimitOrder):
+            if order.leveraged:
+                # A ordem alavancada devolve o caixa que segurava e paga como a mercado
+                engine.add_cash(
+                    client_id,
+                    OPENING_SHARE * to_decimal(order.reserved_price) * size,
+                )
+            else:
+                engine.add_cash(
+                    client_id, (to_decimal(order.price) - money_price) * size
+                )
+
+        # A recompra solta a garantia antes de o dinheiro dela sair do caixa
+        if covered > 0:
+            engine.leverage.cover_short(
+                client_id, ticker, covered, money_price, forced=False
             )
+            if not prepaid:
+                engine.add_cash(client_id, -money_price * covered)
+        if opened > 0:
+            if order.leveraged:
+                engine.leverage.open_margin(client_id, ticker, opened, money_price)
+            if not prepaid:
+                engine.add_cash(client_id, -money_price * opened)
+
+        gain = self._open_position(client_id, ticker, size, money_price)
+        if covered > 0:
+            engine.record_realized(client_id, "sales_gain", gain)
+        engine.record_settlement(
+            client_id, EquityEventType.BUY, ticker, size, money_price
+        )
 
         logger.debug("Compra executada: %sx %s a R$ %s", size, ticker, price)
 
@@ -621,22 +799,45 @@ class Broker:
 
     def _open_position(
         self, client_id: UUID, ticker: str, size: Decimal, price: Decimal
-    ) -> None:
-        """A compra entra na posição e vira evento de compra na carteira."""
+    ) -> Decimal:
+        """A compra entra na posição (cobrindo antes a venda a descoberto) e vira evento de compra; devolve o ganho de cobrir."""
+        gain = Decimal(0)
+
+        def _buy_mutation(p: Position) -> None:
+            nonlocal gain
+            gain = p.apply_buy(price, size)
+
         self._mutate_position(
-            client_id=client_id,
-            ticker=ticker,
-            mutation=lambda p: p.update_buy(price, size),
+            client_id=client_id, ticker=ticker, mutation=_buy_mutation
         )
         self._push_equity_event(client_id, EquityEventType.BUY, ticker, size, price)
+        return gain
 
     def _execute_sell(self, order: Order, size: Decimal, price: float):
+        engine = self._simulation_engine
+        money_price = to_decimal(price)
+        released = Decimal(0)
+        if isinstance(order, LimitOrder):
+            if order.leveraged:
+                # Devolve as ações reservadas e o complemento do que foi tomado emprestado
+                released = min(size, order.held_shares)
+                order.held_shares -= released
+                engine.add_cash(
+                    order.client_id,
+                    OPENING_SHARE
+                    * to_decimal(order.reserved_price)
+                    * (size - released),
+                )
+            else:
+                released = size
         self._settle_sale(
             order.client_id,
             order.ticker,
             size,
-            to_decimal(price),
-            release=isinstance(order, LimitOrder),
+            money_price,
+            released=released,
+            leveraged=order.leveraged,
+            strict=isinstance(order, MarketOrder),
         )
         logger.debug("Venda executada: %sx %s a R$ %s", size, order.ticker, price)
 
@@ -645,7 +846,9 @@ class Broker:
     ) -> None:
         """A venda direta ao formador de mercado: a posição sai ao preço dado e o caixa recebe."""
         with self._lock:
-            self._settle_sale(client_id, ticker, size, price, release=False)
+            self._settle_sale(
+                client_id, ticker, size, price, released=Decimal(0), leveraged=False
+            )
 
     def _settle_sale(
         self,
@@ -654,23 +857,47 @@ class Broker:
         size: Decimal,
         price: Decimal,
         *,
-        release: bool,
+        released: Decimal,
+        leveraged: bool,
+        strict: bool = True,
     ) -> None:
-        """A venda entra no caixa, sai da posição e vira ganho realizado e evento de venda.
-
-        Com `release`, a posição vendida estava reservada por uma ordem limite e a reserva cai junto.
         """
-        self._simulation_engine.add_cash(client_id, price * size)
+        A venda sai da posição e vira ganho realizado e evento de venda.
+
+        A parte das ações do jogador entra no caixa e paga o empréstimo da margem primeiro; o que
+        passa do que ele tem abre a venda a descoberto, cujo dinheiro vira garantia. `released` é
+        a quantidade que uma ordem limite tinha reservada na posição.
+
+        As ações próprias que a venda alcança são as livres (tamanho menos o reservado por outras
+        ordens) mais as que esta própria ordem tinha reservadas, medidas antes de mexer na posição.
+        """
+        engine = self._simulation_engine
+        position = self._positions[client_id].get(ticker)
+        free = (
+            max(position.size - position.reserved, Decimal(0))
+            if position
+            else Decimal(0)
+        )
+        owned = (
+            min(free + released, max(position.size, Decimal(0)))
+            if position
+            else Decimal(0)
+        )
+        owned_sold = min(size, owned)
+        borrowed = size - owned_sold
+        if borrowed > 0 and not leveraged:
+            raise InsufficentPositionError()
+
+        if owned_sold > 0:
+            engine.add_cash(client_id, price * owned_sold)
 
         gain = Decimal(0)
 
         def _sell_mutation(p: Position):
             nonlocal gain
-            if release:
-                p.release(size)
-            # O ganho realizado é o preço de venda menos o custo médio, antes de a posição sair
-            gain = (price - p.avg_price) * size
-            p.update_sell(size)
+            if released > 0:
+                p.release(released)
+            gain = p.apply_sell(price, size)
 
         self._mutate_position(
             client_id=client_id,
@@ -678,18 +905,81 @@ class Broker:
             mutation=_sell_mutation,
         )
 
-        self._simulation_engine.record_realized(client_id, "sales_gain", gain)
+        if owned_sold > 0:
+            remaining = self._positions[client_id].get(ticker)
+            engine.leverage.settle_margin_sale(
+                client_id,
+                ticker,
+                price * owned_sold,
+                closing=remaining is None or remaining.size <= 0,
+            )
+        if borrowed > 0:
+            engine.leverage.open_short(
+                client_id, ticker, borrowed, price, strict=strict
+            )
+
+        engine.record_realized(client_id, "sales_gain", gain)
         EventManager.push_event(
             EquityEventDTO(
-                simulation_id=self._simulation_engine.simulation_id,
+                simulation_id=engine.simulation_id,
                 portfolio_id=UserManager.get_portfolio_id(client_id),
                 event_type=EquityEventType.SELL,
                 ticker=ticker,
                 quantity=size,
                 price=price,
-                event_date=self._simulation_engine.current_date,
+                event_date=engine.current_date,
             )
         )
-        self._simulation_engine.record_settlement(
-            client_id, EquityEventType.SELL, ticker, size, price
-        )
+        engine.record_settlement(client_id, EquityEventType.SELL, ticker, size, price)
+
+    def force_close(
+        self, client_id: UUID, ticker: str, quantity: Decimal, price: Decimal
+    ) -> Decimal:
+        """
+        O corte da chamada de margem: a corretora recompra a venda a descoberto ou vende a
+        posição comprada com margem, `quantity` ao preço dado. Devolve o valor cortado.
+        """
+        with self._lock:
+            engine = self._simulation_engine
+            desk = engine.leverage
+            side = desk.side(client_id, ticker)
+            position = self._positions[client_id].get(ticker)
+            if side is None or position is None:
+                return Decimal(0)
+            quantity = min(quantity, abs(position.size))
+            value = cents(price * quantity)
+            closing = quantity >= abs(position.size)
+            if side is LeveragedSide.SHORT:
+                desk.cover_short(client_id, ticker, quantity, price, forced=True)
+                engine.cover_before_debit(
+                    client_id, value, CashflowEventType.LEVERAGE_FORCED_BUYBACK
+                )
+                engine.add_cash(client_id, -value)
+                gain = self._open_position(client_id, ticker, quantity, price)
+                engine.record_realized(client_id, "sales_gain", gain)
+                engine.record_settlement(
+                    client_id, EquityEventType.BUY, ticker, quantity, price
+                )
+                marker = CashflowEventType.LEVERAGE_FORCED_BUYBACK
+            else:
+                engine.add_cash(client_id, value)
+                gain = Decimal(0)
+
+                def _sell_mutation(p: Position) -> None:
+                    nonlocal gain
+                    gain = p.apply_sell(price, quantity)
+
+                self._mutate_position(
+                    client_id=client_id, ticker=ticker, mutation=_sell_mutation
+                )
+                self._push_equity_event(
+                    client_id, EquityEventType.SELL, ticker, quantity, price
+                )
+                desk.settle_margin_sale(client_id, ticker, value, closing=closing)
+                engine.record_realized(client_id, "sales_gain", gain)
+                engine.record_settlement(
+                    client_id, EquityEventType.SELL, ticker, quantity, price
+                )
+                marker = CashflowEventType.LEVERAGE_FORCED_SALE
+            engine.record_leverage(client_id, marker, value, ticker)
+            return value

@@ -209,6 +209,7 @@ from backend.core.enum import (
     FundComanagerStatus,
     GameType,
     IndicatorSeries,
+    LeveragedSide,
     LifeEventEffect,
     LockedAssetKind,
     MeasureKind,
@@ -489,6 +490,9 @@ from backend.features.realtime.schemas import (
     CorporateActionsEventDTO,
     ExamResultEventDTO,
     HouseReportIssuedEventDTO,
+    MarginCallEventDTO,
+    MarginCallLineDTO,
+    MarginCutLineDTO,
     OvertimeAvailableEventDTO,
     PortfolioUpdateEventDTO,
     SimulationTickUpdateEventDTO,
@@ -541,6 +545,7 @@ from backend.features.variable_income.dividends import (
     build_portfolio_dividends,
 )
 from backend.features.variable_income.entities.order import MarketOrder, Order
+from backend.features.variable_income.leverage import LeverageRates
 from backend.features.variable_income.price_impact import PriceImpact
 
 if TYPE_CHECKING:
@@ -693,6 +698,19 @@ class Simulation:
         # O jogador escolhe no perfil se a cobertura automática vende também Prefixado e IPCA+
         self._engine.use_cover_marked(
             lambda client_id: repository.settings.get_cover_with_treasury(
+                UserManager.get_user_id(client_id)
+            )
+        )
+        # As três taxas do lobby e a chave de empréstimo das ações do jogador
+        self._engine.leverage.use_rates(
+            lambda: LeverageRates(
+                self.settings.short_rental_rate,
+                self.settings.lending_income_rate,
+                self.settings.margin_spread,
+            )
+        )
+        self._engine.leverage.use_lending(
+            lambda client_id: repository.settings.get_lend_shares(
                 UserManager.get_user_id(client_id)
             )
         )
@@ -890,6 +908,8 @@ class Simulation:
             and self._engine.asset_class(order.ticker) is AssetClass.FUND
         ):
             raise ConflictError("A gestora não compra cota de gestora.")
+        if order.leveraged:
+            self._ensure_can_leverage(order, by_policy)
         # O limite inteiro (a intenção Máx) e a compra por valor ganham a quantidade com o caixa,
         # a posição e o book de agora, no mesmo lock da execução
         if fill_max:
@@ -909,6 +929,22 @@ class Simulation:
                 or self._funds.of_client(order.client_id) is not None
             ):
                 self._notify_funds_update()
+
+    def _ensure_can_leverage(self, order: Order, by_policy: bool) -> None:
+        """A venda a descoberto e a margem são da boleta da conta pessoal, sobre ação, FII, ETF e BDR."""
+        if by_policy or self._engine.audience(order.client_id)[1] is not None:
+            raise ConflictError(
+                "Venda a descoberto e compra com margem só valem na conta pessoal."
+            )
+        asset_class = self._engine.asset_class(order.ticker)
+        if asset_class is None or not asset_class.leasable:
+            raise UnprocessableEntityError(
+                "Venda a descoberto e compra com margem valem para ação, FII, ETF e BDR."
+            )
+        if isinstance(order, MarketOrder) and order.budget is not None:
+            raise UnprocessableEntityError(
+                "A compra com margem pede a quantidade, não o valor."
+            )
 
     @synchronized
     def cancel_order(self, *, order_id: str, client_id: UUID) -> bool:
@@ -2636,6 +2672,22 @@ class Simulation:
                     f" · cheque especial a {_overdraft_rate(today) * 100:.1f}% ao mês"
                 )
             items.append(registry.pending(PendingType.NEGATIVE_CASH, detail))
+        deadline = next_business_day(today)
+        for call in self._engine.leverage.calls(client_id):
+            lado = (
+                "vendida a descoberto"
+                if call.side is LeveragedSide.SHORT
+                else "comprada com margem"
+            )
+            items.append(
+                registry.pending(
+                    PendingType.MARGIN_CALL,
+                    f"{call.ticker} {lado}: a sua parte caiu a {format_quantity(call.share * 100)}% · "
+                    f"cubra {format_money(call.restore)} até o pregão de {deadline:%d/%m}, ou a posição é cortada",
+                    ref=call.ticker,
+                    title=f"Chamada de margem na {call.ticker}",
+                )
+            )
         items += self._strategies.pending(user)
         if self._funds is not None:
             items += [
@@ -3117,6 +3169,10 @@ class Simulation:
             # Só quem estava na sala ao iniciar participa: é quem tem depósito e cor
             users = repository.simulation_player.participants(self.settings.id)
 
+            # A chamada de margem de ontem corta antes de qualquer outro movimento do dia,
+            # ainda ao fechamento que a mediu
+            margin_cuts = self._enforce_margin_calls(users)
+
             # Desdobramentos e dividendos entram na abertura, antes de o book executar
             # qualquer ordem do dia: a posição e as ordens já valem na unidade nova
             corporate_actions = self._engine.apply_corporate_events(
@@ -3134,6 +3190,7 @@ class Simulation:
         # Juros da renda fixa e, em seguida, as estratégias ligadas operam o dia
         with metrics.measure("engine", ENGINE_FIXED_INCOME):
             self._engine.next(self._current_date)
+            self._engine.leverage.charge_day(user.client_id for user in users)
         # O PL e as ordens do formador e da oferta valem antes de qualquer jogador ou bot operar
         if self._funds is not None:
             with metrics.measure("engine", ENGINE_FUNDS):
@@ -3171,6 +3228,8 @@ class Simulation:
                 self._run_welfare_savings(users)
                 self._run_house_report(users, stocks)
             EventManager.flush()
+        # A parte que fechou abaixo de 30% avisa o jogador e vira pendência até o próximo pregão
+        self._announce_margin_calls(users, margin_cuts)
         with metrics.measure("engine", ENGINE_NEWS):
             self._publish_newsroom(stocks)
 
@@ -5349,7 +5408,7 @@ class Simulation:
         positions = self._engine.get_positions(client_id)
         position = positions.get(ticker)
         return (
-            position.to_dto(self._engine.get_current_price(position))
+            self._engine.position_dto(client_id, position)
             if position
             else PositionDTO(
                 ticker=ticker,
@@ -5445,9 +5504,17 @@ class Simulation:
         limit_price: float | None,
         amount: Decimal | None = None,
         max_size: bool = False,
+        leveraged: bool = False,
     ) -> OrderPreviewDTO:
         preview = self._engine.preview_order(
-            client_id, ticker, action, quantity, limit_price, amount, max_size
+            client_id,
+            ticker,
+            action,
+            quantity,
+            limit_price,
+            amount,
+            max_size,
+            leveraged,
         )
         if action is not OrderAction.BUY:
             return preview
@@ -5553,6 +5620,59 @@ class Simulation:
             credit.close_month(client_ids, self._current_date)
         credit.process_due(client_ids, self._current_date, self._speed)
         credit.monthly_summary(client_ids, self._current_date, self._speed)
+
+    def _enforce_margin_calls(
+        self, users: list[UserDTO]
+    ) -> dict[UUID, list[MarginCutLineDTO]]:
+        """
+        A chamada do fechamento anterior roda na abertura: a recomposição puxa o caixa livre e a
+        renda fixa de liquidez diária; o que ainda faltar para a parte voltar a 50% sai da posição.
+        """
+        desk = self._engine.leverage
+        cuts: dict[UUID, list[MarginCutLineDTO]] = {}
+        for user in users:
+            for call in desk.calls(user.client_id):
+                cut, pulled = desk.restore(user.client_id, call.ticker)
+                if cut > 0:
+                    self._engine.broker.force_close(
+                        user.client_id, call.ticker, cut, call.price
+                    )
+                if cut > 0 or pulled > 0:
+                    cuts.setdefault(user.client_id, []).append(
+                        MarginCutLineDTO(
+                            ticker=call.ticker,
+                            side=call.side,
+                            pulled=pulled,
+                            quantity=cut,
+                            price=call.price,
+                        )
+                    )
+        return cuts
+
+    def _announce_margin_calls(
+        self, users: list[UserDTO], cuts: dict[UUID, list[MarginCutLineDTO]]
+    ) -> None:
+        """Manda ao jogador as operações chamadas ao fechamento de hoje e o que a chamada de ontem fez."""
+        desk = self._engine.leverage
+        deadline = next_business_day(self._current_date)
+        for user in users:
+            calls = [
+                MarginCallLineDTO(
+                    ticker=status.ticker,
+                    side=status.side,
+                    share=status.share,
+                    restore=status.restore,
+                    deadline=deadline,
+                )
+                for status in desk.calls(user.client_id)
+            ]
+            done = cuts.get(user.client_id, [])
+            if calls or done:
+                notify(
+                    "margin_call",
+                    MarginCallEventDTO(calls=calls, cuts=done).to_json(),
+                    to=user.client_id,
+                )
 
     def _collect_income_tax(self, users: list[UserDTO]):
         """

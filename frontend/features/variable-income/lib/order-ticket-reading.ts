@@ -40,8 +40,19 @@ export function readOrderTicket({
   managedFundBuysQuota,
   todayPrice,
 }: ReadingContext) {
-  const { action, kind, maxChosen, byAmount, buyingAtMarket, fractional, limitPrice, triggerPrice, requestMatches } =
-    ticket;
+  const {
+    action,
+    kind,
+    maxChosen,
+    byAmount,
+    buyingAtMarket,
+    fractional,
+    limitPrice,
+    triggerPrice,
+    requestMatches,
+    leveraged,
+    margin,
+  } = ticket;
   const selling = action === "sell";
   // A fatia e o teto do fundo só existem na compra pela conta dele
   const sovereignStake = !selling && requestMatches ? (preview?.sovereign ?? null) : null;
@@ -60,7 +71,10 @@ export function readOrderTicket({
         ? ""
         : ticket.quantityText;
   const amountShown = maxChosen ? (preview ? formatMoney(toCentsString(preview.cash_before)) : "") : ticket.amountText;
-  const overMax = !byAmount && !maxChosen && quantityNumber > Number(maxQuantity);
+  // A operação alavancada da conta pessoal: a venda passa do que se tem, a compra passa do caixa até onde a margem alcança
+  const leverage = requestMatches ? (preview?.leverage ?? null) : null;
+  const leverageRefusal = leverage?.refusal ?? null;
+  const overMax = !byAmount && !maxChosen && quantityNumber > Number(maxQuantity) && !(selling && leveraged);
   const overCash = byAmount && preview !== undefined && amountNumber > cash;
   // Por valor, o preço estimado não paga nem uma unidade
   const belowUnit =
@@ -72,7 +86,6 @@ export function readOrderTicket({
     Number(preview.quantity) === 0;
   const emptyMax = maxChosen && requestMatches && preview !== undefined && Number(preview.quantity) === 0;
   const invalidSize = overMax || overCash || belowUnit || emptyMax;
-  const noPosition = selling && requestMatches && preview !== undefined && Number(preview.held) === 0;
   // O gatilho igual ao preço de agora não tem lado: a ordem não sai
   const triggerDirection = triggerPrice === null ? null : triggerDirectionOf(triggerPrice, todayPrice);
   const triggerMissing = hasTrigger(kind) && triggerPrice === null;
@@ -87,6 +100,7 @@ export function readOrderTicket({
     hasSize &&
     !invalidSize &&
     sovereignRefusal === null &&
+    leverageRefusal === null &&
     !!preview?.price &&
     !limitMissing &&
     !triggerMissing &&
@@ -97,11 +111,15 @@ export function readOrderTicket({
     ? maxHint
     : selling
       ? preview && Number(preview.reserved) > 0
-        ? `Máx = ${displayQuantity(maxQuantity)}: ${displayQuantity(preview.reserved)} das suas ${displayQuantity(preview.held)} já estão em ordens abertas.`
-        : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.`
-      : buyingAtMarket
-        ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
-        : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
+        ? `Máx = ${displayQuantity(maxQuantity)}: ${displayQuantity(preview.reserved)} das suas ${displayQuantity(preview.held)} já estão em ordens abertas.${leveraged ? " O que passar disso é venda a descoberto." : ""}`
+        : Number(maxQuantity) === 0 && leveraged
+          ? `Você não tem ${ticker}: vender abre uma venda a descoberto.`
+          : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.${leveraged ? " O que passar disso é venda a descoberto." : ""}`
+      : margin
+        ? `Com margem, caixa e renda fixa de liquidez diária pagam até ${displayQuantity(maxQuantity)}.`
+        : buyingAtMarket
+          ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
+          : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
   const amountHint = maxChosen
     ? maxHint
     : amountNumber === 0 || previewFailed
@@ -111,7 +129,9 @@ export function readOrderTicket({
         : `≈ … ${ticker} (estimado)`;
   const quantityError = selling
     ? `Você tem ${displayQuantity(maxQuantity)} disponíveis${preview && Number(preview.reserved) > 0 ? ` (${displayQuantity(preview.reserved)} já estão em ordens abertas)` : ""}.`
-    : `O caixa paga até ${displayQuantity(maxQuantity)}.`;
+    : margin
+      ? `A margem paga até ${displayQuantity(maxQuantity)}.`
+      : `O caixa paga até ${displayQuantity(maxQuantity)}.`;
   const minimumUnit = fractional ? "0,00000001" : "1";
   const amountError = overCash
     ? `O caixa tem ${displayMoney(cash)}.`
@@ -142,12 +162,16 @@ export function readOrderTicket({
                       : quantityError
                     : sovereignRefusal !== null
                       ? sovereignRefusal
-                      : !preview.price
-                        ? "Não há preço de mercado agora."
-                        : null;
+                      : leverageRefusal !== null
+                        ? leverageRefusal
+                        : !preview.price
+                          ? "Não há preço de mercado agora."
+                          : null;
 
   // O texto do botão da conta pessoal; as contas de fundo dizem a conta
-  const submitLabel = `${hasTrigger(kind) ? (selling ? "Programar venda de" : "Programar compra de") : selling ? "Vender" : "Comprar"} ${
+  const sellVerb = leverage?.side === "short" ? "Vender a descoberto" : "Vender";
+  const buyVerb = leverage?.side === "margin" ? "Comprar com margem" : "Comprar";
+  const submitLabel = `${hasTrigger(kind) ? (selling ? "Programar venda de" : "Programar compra de") : selling ? sellVerb : buyVerb} ${
     byAmount
       ? amountNumber > 0
         ? `${amountShown} em ${ticker}`
@@ -185,7 +209,7 @@ export function readOrderTicket({
     amountShown,
     overCash,
     invalidSize,
-    noPosition,
+    leverage,
     canSubmit,
     quantityHint,
     amountHint,

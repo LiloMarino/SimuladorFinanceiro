@@ -34,6 +34,16 @@ import {
 } from "./fund-rules";
 import { governmentRuleError } from "./government-rules";
 import {
+  isLeverageRate,
+  isMarginSpread,
+  LENDING_ABOVE_RENTAL_MESSAGE,
+  LEVERAGE_RATE_MESSAGE,
+  lendingWithinRental,
+  MARGIN_SPREAD_MESSAGE,
+  marginSpreadToBody,
+  marginSpreadToField,
+} from "./leverage-rules";
+import {
   isPositiveMoney,
   isWithdrawalRate,
   WITHDRAWAL_RATE_MESSAGE,
@@ -151,6 +161,10 @@ export const createSimulationFormSchema = (heir: RoomHeir | null) =>
       showEquivalentRate: z.boolean(),
       showMaturityProjection: z.boolean(),
       showChartHints: z.boolean(),
+      // Aluguel da venda a descoberto e ganho do doador em percentual ao ano; acréscimo da margem em pontos ao ano
+      shortRentalRate: z.string().refine(isLeverageRate, LEVERAGE_RATE_MESSAGE),
+      lendingIncomeRate: z.string().refine(isLeverageRate, LEVERAGE_RATE_MESSAGE),
+      marginSpread: z.string().refine(isMarginSpread, MARGIN_SPREAD_MESSAGE),
       governmentEnabled: z.boolean(),
       fundsEnabled: z.boolean(),
       // Tetos de taxa das gestoras: o formulário só os carrega, o back valida
@@ -194,6 +208,11 @@ export const createSimulationFormSchema = (heir: RoomHeir | null) =>
         message: "A vitória política vale só no modo todos contra todos.",
         path: ["playerGrouping"],
       });
+    })
+    // O ganho de quem empresta fica no máximo no aluguel de quem vende
+    .superRefine((data, ctx) => {
+      if (lendingWithinRental(data.lendingIncomeRate, data.shortRentalRate)) return;
+      ctx.addIssue({ code: "custom", message: LENDING_ABOVE_RENTAL_MESSAGE, path: ["lendingIncomeRate"] });
     })
     // A aquisição hostil exige as gestoras
     .superRefine((data, ctx) => {
@@ -268,6 +287,9 @@ export function toFormValues(settings: SimulationSettingsData): SimulationFormVa
     showEquivalentRate: settings.show_equivalent_rate,
     showMaturityProjection: settings.show_maturity_projection,
     showChartHints: settings.show_chart_hints,
+    shortRentalRate: feeCapToField(settings.short_rental_rate),
+    lendingIncomeRate: feeCapToField(settings.lending_income_rate),
+    marginSpread: marginSpreadToField(settings.margin_spread),
     governmentEnabled: settings.government_enabled,
     fundsEnabled: settings.funds_enabled,
     fundMaxManagementFee: feeCapToField(settings.fund_max_management_fee),
@@ -321,6 +343,9 @@ export function toSettingsBody(values: SimulationFormValues): CreateSimulationRe
     show_equivalent_rate: values.showEquivalentRate,
     show_maturity_projection: values.showMaturityProjection,
     show_chart_hints: values.showChartHints,
+    short_rental_rate: feeCapToBody(values.shortRentalRate),
+    lending_income_rate: feeCapToBody(values.lendingIncomeRate),
+    margin_spread: marginSpreadToBody(values.marginSpread),
     government_enabled: values.governmentEnabled,
     funds_enabled: values.fundsEnabled,
     fund_max_management_fee: feeCapToBody(values.fundMaxManagementFee),

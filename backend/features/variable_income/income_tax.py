@@ -4,7 +4,9 @@ Segue o motor fiscal do Finance Manager, com as regras do Perguntas e Respostas
 IRPF da Receita:
 - o ganho líquido é o resultado do conjunto das operações do mês;
 - o day trade pareia a 1ª compra com a 1ª venda do mesmo ativo no dia e paga 20%;
-  a operação comum paga 15%;
+  a operação comum paga 15%; a venda a descoberto recomprada no mesmo dia é day trade;
+- a venda a descoberto recomprada em outro dia entra no mês da recompra, com o
+  resultado e o valor vendido daquela parte (que conta no teto de isenção);
 - o ganho comum com ações é isento quando as vendas de ações do mês somam até
   R$ 20.000,00; a isenção cobre só ação em operação comum;
 - o ganho com cripto é isento quando as vendas de cripto do mês somam até
@@ -148,23 +150,39 @@ def settle_day_trades(
 
 def _sales_results(
     settled: Iterable[EquityEventDTO],
-) -> Iterator[tuple[EquityEventDTO, Decimal]]:
-    """Cada venda assentada com o resultado dela sobre o preço médio fiscal, que
-    só as sobras do day trade movem."""
+) -> Iterator[tuple[EquityEventDTO, Decimal, Decimal]]:
+    """Cada realização assentada com o resultado dela e o volume de venda que ela
+    leva ao mês, sobre o preço médio fiscal que só as sobras do day trade movem.
+
+    A venda de posição comprada realiza no dia da venda, com o valor vendido como
+    volume. A venda a descoberto realiza na recompra, no dia
+    dela, com o preço médio da venda menos o preço pago como resultado e o valor
+    vendido daquela parte como volume."""
     positions: dict[str, Position] = {}
     for event in settled:
         position = positions.setdefault(event.ticker, Position(event.ticker))
         match event.event_type:
-            case (
-                EquityEventType.BUY
-                | EquityEventType.TRANSFER_IN
-                | EquityEventType.MERGE_IN
-            ):
+            case EquityEventType.BUY:
+                covered = min(event.quantity, max(-position.size, ZERO))
+                sold_value = position.avg_price * covered
+                gain = position.apply_buy(event.price, event.quantity)
+                if covered > 0:
+                    yield event, gain, sold_value
+            case EquityEventType.TRANSFER_IN | EquityEventType.MERGE_IN:
                 position.update_buy(event.price, event.quantity)
             case EquityEventType.SPLIT:
                 position.update_split(event.quantity)
-            case EquityEventType.SELL | EquityEventType.FRACTION_SELL:
-                yield event, (event.price - position.avg_price) * event.quantity
+            case EquityEventType.SELL:
+                owned = min(event.quantity, max(position.size, ZERO))
+                gain = position.apply_sell(event.price, event.quantity)
+                if owned > 0:
+                    yield event, gain, event.price * owned
+            case EquityEventType.FRACTION_SELL:
+                yield (
+                    event,
+                    (event.price - position.avg_price) * event.quantity,
+                    event.price * event.quantity,
+                )
                 position.update_sell(event.quantity)
             case EquityEventType.TRANSFER_OUT | EquityEventType.MERGE_OUT:
                 # A integralização e a fusão levam o custo junto: não geram resultado
@@ -252,15 +270,9 @@ def assess(
 
     without_day_trade = {t for t, cls in asset_classes.items() if cls.fractional}
     settled, day_trades = settle_day_trades(events, without_day_trade)
-    for sale, result in _sales_results(settled):
+    for sale, result, volume in _sales_results(settled):
         item = category(sale.event_date, sale.ticker, day_trade=False)
-        add(
-            item,
-            sale.ticker,
-            sale.event_date,
-            result,
-            sale.price * sale.quantity,
-        )
+        add(item, sale.ticker, sale.event_date, result, volume)
     for trade in day_trades:
         item = category(trade.trade_date, trade.ticker, day_trade=True)
         add(item, trade.ticker, trade.trade_date, trade.result, trade.proceeds)

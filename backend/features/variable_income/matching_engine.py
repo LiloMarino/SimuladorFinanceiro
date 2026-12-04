@@ -278,6 +278,8 @@ class MatchingEngine:
             action=stop.action,
             price=price,
             validity=stop.validity,
+            leveraged=stop.leveraged,
+            held_shares=stop.held_shares,
         )
         self._rest_limit(limit)
         # A limitada que ficou no book entra por `order_added`; a cancelada atualiza a lista do dono
@@ -295,6 +297,7 @@ class MatchingEngine:
             size=stop.size,
             action=stop.action,
             validity=stop.validity,
+            leveraged=stop.leveraged,
             budget=to_decimal(stop.trigger_price) * stop.size
             if stop.action is OrderAction.BUY
             else None,

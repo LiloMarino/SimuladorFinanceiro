@@ -110,10 +110,27 @@ class CashflowEventType(Enum):
     CAPITAL_INCOME = "CAPITAL_INCOME"
     # A parte do lucro que o Empreendedor reinveste: sai do caixa e vira capital da empresa
     CAPITAL_REINVESTMENT = "CAPITAL_REINVESTMENT"
+    # Operação alavancada (venda a descoberto e compra com margem): o dinheiro que a garantia
+    # prende e solta, o empréstimo da margem, o aluguel e o juro, e o provento que o vendido paga
+    LEVERAGE_COLLATERAL_LOCK = "LEVERAGE_COLLATERAL_LOCK"
+    LEVERAGE_COLLATERAL_RELEASE = "LEVERAGE_COLLATERAL_RELEASE"
+    LEVERAGE_LOAN_PROCEEDS = "LEVERAGE_LOAN_PROCEEDS"
+    LEVERAGE_LOAN_PAYMENT = "LEVERAGE_LOAN_PAYMENT"
+    SHORT_RENTAL_PAID = "SHORT_RENTAL_PAID"
+    SHORT_RENTAL_INCOME = "SHORT_RENTAL_INCOME"
+    MARGIN_INTEREST = "MARGIN_INTEREST"
+    SHORT_DIVIDEND_PAID = "SHORT_DIVIDEND_PAID"
+    # Lançamentos de estado, sem movimento de caixa: a renda fixa que a garantia bloqueia e solta,
+    # o juro somado ao empréstimo e as marcas do corte forçado
+    LEVERAGE_FI_BLOCK = "LEVERAGE_FI_BLOCK"
+    LEVERAGE_FI_UNBLOCK = "LEVERAGE_FI_UNBLOCK"
+    LEVERAGE_LOAN_CAPITALIZED = "LEVERAGE_LOAN_CAPITALIZED"
+    LEVERAGE_FORCED_BUYBACK = "LEVERAGE_FORCED_BUYBACK"
+    LEVERAGE_FORCED_SALE = "LEVERAGE_FORCED_SALE"
 
     @property
     def sign(self) -> int:
-        """+1 quando o evento entra no caixa, -1 quando sai: o valor gravado é sempre positivo."""
+        """+1 quando o evento entra no caixa, -1 quando sai, 0 quando só registra estado: o valor gravado é sempre positivo."""
         return CASH_SIGN[self]
 
     @property
@@ -159,6 +176,38 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.FGTS_WITHDRAWAL: 1,
     CashflowEventType.CAPITAL_INCOME: 1,
     CashflowEventType.CAPITAL_REINVESTMENT: -1,
+    CashflowEventType.LEVERAGE_COLLATERAL_LOCK: -1,
+    CashflowEventType.LEVERAGE_COLLATERAL_RELEASE: 1,
+    CashflowEventType.LEVERAGE_LOAN_PROCEEDS: 1,
+    CashflowEventType.LEVERAGE_LOAN_PAYMENT: -1,
+    CashflowEventType.SHORT_RENTAL_PAID: -1,
+    CashflowEventType.SHORT_RENTAL_INCOME: 1,
+    CashflowEventType.MARGIN_INTEREST: -1,
+    CashflowEventType.SHORT_DIVIDEND_PAID: -1,
+    CashflowEventType.LEVERAGE_FI_BLOCK: 0,
+    CashflowEventType.LEVERAGE_FI_UNBLOCK: 0,
+    CashflowEventType.LEVERAGE_LOAN_CAPITALIZED: 0,
+    CashflowEventType.LEVERAGE_FORCED_BUYBACK: 0,
+    CashflowEventType.LEVERAGE_FORCED_SALE: 0,
+}
+
+# Os lançamentos que a operação alavancada de um ativo grava; o livro dela se refaz deles
+LEVERAGE_STATE_TYPES = frozenset(
+    {
+        CashflowEventType.LEVERAGE_COLLATERAL_LOCK,
+        CashflowEventType.LEVERAGE_COLLATERAL_RELEASE,
+        CashflowEventType.LEVERAGE_LOAN_PROCEEDS,
+        CashflowEventType.LEVERAGE_LOAN_PAYMENT,
+        CashflowEventType.LEVERAGE_FI_BLOCK,
+        CashflowEventType.LEVERAGE_FI_UNBLOCK,
+        CashflowEventType.LEVERAGE_LOAN_CAPITALIZED,
+    }
+)
+
+# Os lançamentos do livro mais os encargos pagos, que o cartão da operação soma
+LEVERAGE_LEDGER_TYPES = LEVERAGE_STATE_TYPES | {
+    CashflowEventType.SHORT_RENTAL_PAID,
+    CashflowEventType.MARGIN_INTEREST,
 }
 
 # Aporte, salário, legado do presidente, despesa e imprevisto (ruim ou bom) são o
@@ -282,6 +331,13 @@ NON_TRADE_EQUITY_TYPES = frozenset(
 )
 
 
+class LeveragedSide(Enum):
+    """O lado de uma operação alavancada: a venda a descoberto ou a compra com margem."""
+
+    SHORT = "short"
+    MARGIN = "margin"
+
+
 class Currency(Enum):
     BRL = "BRL"
     USD = "USD"
@@ -307,6 +363,16 @@ class AssetClass(Enum):
     def fractional(self) -> bool:
         """Só a cripto negocia fração de unidade."""
         return self is AssetClass.CRYPTO
+
+    @property
+    def leasable(self) -> bool:
+        """O que a B3 aluga: ações, FII, ETF e BDR; a venda a descoberto, a margem e o aluguel só valem aqui."""
+        return self in (
+            AssetClass.STOCK,
+            AssetClass.FII,
+            AssetClass.ETF,
+            AssetClass.BDR,
+        )
 
 
 class SimulationStatus(Enum):
@@ -359,6 +425,7 @@ class PresetRuleGroup(Enum):
     LIFE = "LIFE"
     ASSISTANCES = "ASSISTANCES"
     PRICE_IMPACT = "PRICE_IMPACT"
+    LEVERAGE = "LEVERAGE"
     EXPANSIONS = "EXPANSIONS"
 
 
@@ -1484,6 +1551,7 @@ class PendingType(Enum):
 
     OVERDUE_INSTALLMENT = "OVERDUE_INSTALLMENT"
     NEGATIVE_CASH = "NEGATIVE_CASH"
+    MARGIN_CALL = "MARGIN_CALL"
     IMPEACHMENT_RISK = "IMPEACHMENT_RISK"
     CASH_SHORT = "CASH_SHORT"
     STRATEGY_ERROR = "STRATEGY_ERROR"
@@ -1585,6 +1653,7 @@ class ToastType(Enum):
     LIFE_EVENT = "LIFE_EVENT"
     AUTO_REDEEM = "AUTO_REDEEM"
     CORPORATE_ACTIONS = "CORPORATE_ACTIONS"
+    MARGIN_CALL = "MARGIN_CALL"
     YEAR_REVIEW = "YEAR_REVIEW"
     VICE_ANSWER = "VICE_ANSWER"
     COMANAGER_INVITED = "COMANAGER_INVITED"

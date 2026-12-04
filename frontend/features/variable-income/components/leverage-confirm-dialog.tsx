@@ -1,0 +1,118 @@
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog";
+import { KeyValueRow } from "@/shared/components/key-value-row";
+import { MetricHint } from "@/shared/components/metric-hint";
+import { Spinner } from "@/shared/components/ui/spinner";
+import { CALL_PRICE_METRIC } from "@/shared/lib/leverage-metrics";
+import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
+import type { LeveragePreview } from "@/types";
+
+/** O quanto o preço anda no exemplo de risco que a confirmação mostra. */
+const RISK_MOVE = 0.2;
+
+type LeverageConfirmDialogProps = {
+  ticker: string;
+  /** A operação que a ordem abre; nulo com o diálogo fechado */
+  leverage: LeveragePreview | null;
+  pending: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+};
+
+/** O que a venda a descoberto ou a compra com margem pede do jogador, e o risco dela, antes de a ordem sair. */
+export function LeverageConfirmDialog({ ticker, leverage, pending, onCancel, onConfirm }: LeverageConfirmDialogProps) {
+  return (
+    <AlertDialog open={leverage !== null} onOpenChange={(open) => !open && !pending && onCancel()}>
+      <AlertDialogContent>
+        {leverage && <Body ticker={ticker} leverage={leverage} pending={pending} onConfirm={onConfirm} />}
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function Body({
+  ticker,
+  leverage,
+  pending,
+  onConfirm,
+}: Pick<LeverageConfirmDialogProps, "ticker" | "pending" | "onConfirm"> & { leverage: LeveragePreview }) {
+  const short = leverage.side === "short";
+  const quantity = displayQuantity(leverage.quantity);
+  const value = Number(leverage.value);
+  const price = value / Number(leverage.quantity);
+  const own = Number(leverage.own_cash) + Number(leverage.own_fi);
+  const loss = value * RISK_MOVE;
+
+  // O exemplo de risco: a alta que machuca quem vendeu, a queda que machuca quem comprou
+  const risk = short
+    ? `Se ${ticker} subir ${displayPercent(RISK_MOVE, 0)}, de ${displayMoney(price)} para ${displayMoney(price * (1 + RISK_MOVE))}, você perde ${displayMoney(loss)}. A alta não tem teto, e a perda pode passar da garantia.`
+    : `Se ${ticker} cair ${displayPercent(RISK_MOVE, 0)}, de ${displayMoney(price)} para ${displayMoney(price * (1 - RISK_MOVE))}, você perde ${displayMoney(loss)}${own > 0 ? `, ${displayPercent(loss / own, 0)} da sua parte de ${displayMoney(own)}` : ""}. O empréstimo segue a pagar por inteiro.`;
+
+  return (
+    <>
+      <AlertDialogHeader>
+        <AlertDialogTitle>
+          {short ? `Vender ${quantity} ${ticker} a descoberto?` : `Comprar ${quantity} ${ticker} com margem?`}
+        </AlertDialogTitle>
+        <AlertDialogDescription>
+          {short
+            ? "Você vende ações emprestadas de outros jogadores e precisa recomprá-las depois. Ganha se o preço cair e perde se subir."
+            : "Você paga uma parte e toma o resto emprestado, com juros. Ganha mais se o preço subir e perde mais se cair."}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+
+      <div>
+        <KeyValueRow label={short ? "Valor vendido" : "Valor da compra"} value={displayMoney(leverage.value)} />
+        {!short && <KeyValueRow label="Empréstimo" value={displayMoney(leverage.loan)} />}
+        <KeyValueRow
+          label={short ? "Aluguel por mês" : "Juros por mês"}
+          value={displayMoney(leverage.monthly_cost)}
+          note={short ? "Cobrado a cada pregão, sobre o valor vendido." : "Cobrado a cada pregão, sobre o empréstimo."}
+        />
+        {short && <KeyValueRow label="Garantia: o dinheiro da venda" value={displayMoney(leverage.value)} />}
+        <KeyValueRow
+          label={short ? "Garantia: do seu caixa" : "Sua parte: do seu caixa"}
+          value={displayMoney(leverage.own_cash)}
+        />
+        {Number(leverage.own_fi) > 0 && (
+          <KeyValueRow
+            label={short ? "Garantia: renda fixa bloqueada" : "Sua parte: renda fixa bloqueada"}
+            value={displayMoney(leverage.own_fi)}
+            note="Continua rendendo, mas não dá para resgatar enquanto durar a operação."
+          />
+        )}
+        {leverage.call_price !== null && (
+          <KeyValueRow
+            label={
+              <span className="inline-flex items-center gap-1">
+                Chamada de margem {short ? "acima de" : "abaixo de"}
+                <MetricHint metric={CALL_PRICE_METRIC} />
+              </span>
+            }
+            value={displayMoney(leverage.call_price)}
+          />
+        )}
+      </div>
+
+      <p className="text-[13px] text-warning">{risk}</p>
+
+      <AlertDialogFooter>
+        <AlertDialogCancel size="sm" disabled={pending}>
+          Cancelar
+        </AlertDialogCancel>
+        <AlertDialogAction size="sm" disabled={pending} onClick={onConfirm}>
+          {pending && <Spinner />}
+          {short ? "Vender a descoberto" : "Comprar com margem"}
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </>
+  );
+}

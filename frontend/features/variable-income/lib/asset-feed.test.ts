@@ -51,9 +51,15 @@ const indicatorsEvent = (previous: string | null, date: string, rsi: IndicatorPo
 });
 
 describe("prévia da ordem do aviso", () => {
-  const draft: OrderPreviewRequest = { action: "buy", quantity: "100", max_size: false, limit_price: 10 };
+  const draft: OrderPreviewRequest = {
+    action: "buy",
+    quantity: "100",
+    max_size: false,
+    limit_price: 10,
+    leveraged: false,
+  };
   const event = (patch: Partial<PreviewEvent["request"]>, account: number | null = null): PreviewEvent => ({
-    request: { action: "buy", quantity: "100", max_size: null, limit_price: 10, ...patch },
+    request: { action: "buy", quantity: "100", max_size: null, limit_price: 10, leveraged: false, ...patch },
     account,
     preview: null,
     refused: null,
@@ -75,7 +81,7 @@ describe("prévia da ordem do aviso", () => {
 
 describe("desfecho da prévia do aviso", () => {
   const refusedEvent: PreviewEvent = {
-    request: { action: "buy", quantity: "100", max_size: null, limit_price: 10 },
+    request: { action: "buy", quantity: "100", max_size: null, limit_price: 10, leveraged: false },
     account: null,
     preview: null,
     refused: "O valor não paga uma unidade",

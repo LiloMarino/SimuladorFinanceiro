@@ -35,6 +35,11 @@ RULE_GROUP_FIELDS: dict[PresetRuleGroup, tuple[str, ...]] = {
         "price_impact_k",
         "price_impact_decay_days",
     ),
+    PresetRuleGroup.LEVERAGE: (
+        "short_rental_rate",
+        "lending_income_rate",
+        "margin_spread",
+    ),
     PresetRuleGroup.EXPANSIONS: (
         "government_enabled",
         "funds_enabled",

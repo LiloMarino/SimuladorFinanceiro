@@ -122,6 +122,24 @@ def test_contribution_starts_at_zero_and_keeps_the_saved_amount(
     assert client.get("/api/settings/party/contribution").json() == {"amount": "2500"}
 
 
+def test_share_lending_starts_off_and_keeps_the_choice(client: TestClient) -> None:
+    assert client.get("/api/settings/share-lending").json() == {"enabled": False}
+
+    client.put("/api/settings/share-lending", json={"enabled": True})
+
+    assert client.get("/api/settings/share-lending").json() == {"enabled": True}
+
+
+def test_put_of_the_preferences_keeps_the_share_lending_choice(
+    client: TestClient,
+) -> None:
+    client.put("/api/settings/share-lending", json={"enabled": True})
+
+    client.put("/api/settings", json=PREFERENCES)
+
+    assert client.get("/api/settings/share-lending").json() == {"enabled": True}
+
+
 def test_my_fund_starts_empty_and_keeps_the_saved_identity(client: TestClient) -> None:
     assert client.get("/api/settings/fund").json() is None
 

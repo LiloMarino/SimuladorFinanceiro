@@ -8,10 +8,16 @@ from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.dividends import DividendPaymentDTO
+from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.order_preview import TradeDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
-from backend.core.enum import AssetClass, CashflowEventType, EquityEventType
+from backend.core.enum import (
+    LEVERAGE_LEDGER_TYPES,
+    AssetClass,
+    CashflowEventType,
+    EquityEventType,
+)
 from backend.core.models.models import (
     EventCashflow,
     EventEquity,
@@ -263,6 +269,34 @@ class PortfolioRepository:
             ticker: DividendTotal(Decimal(total), Decimal(recent))
             for ticker, total, recent in rows
         }
+
+    @transactional
+    def get_leverage_events(
+        self, session: Session, simulation_id: int, portfolio_id: int
+    ) -> list[CashflowEventDTO]:
+        """Os lançamentos das operações alavancadas da carteira, por ativo, em ordem cronológica."""
+        rows = session.execute(
+            select(EventCashflow, Stock.ticker)
+            .join(Stock, Stock.id == EventCashflow.stock_id)
+            .where(
+                EventCashflow.portfolio_id == portfolio_id,
+                EventCashflow.simulation_id == simulation_id,
+                EventCashflow.event_type.in_([t.value for t in LEVERAGE_LEDGER_TYPES]),
+            )
+            .order_by(EventCashflow.event_date, EventCashflow.id)
+        ).all()
+        return [
+            CashflowEventDTO(
+                simulation_id=event.simulation_id,
+                portfolio_id=event.portfolio_id,
+                event_type=CashflowEventType(event.event_type),
+                amount=event.amount,
+                event_date=event.event_date,
+                created_at=event.created_at,
+                ticker=ticker,
+            )
+            for event, ticker in rows
+        ]
 
     @transactional
     def get_equity_events(

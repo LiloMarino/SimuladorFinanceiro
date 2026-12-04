@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 import uuid
 from collections import defaultdict
 from datetime import date
@@ -11,6 +12,7 @@ from backend.core.dto.simulation import SimulationSettingsDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.enum import GameType, PlayerGrouping, VictoryCriterion
 from backend.core.utils import is_business_day, next_business_day
+from backend.core.utils.lazy_dict import LazyDict
 from backend.features.economy.growth import MacroMonth, aim_from
 from backend.features.fixed_income.fixed_broker import CoverSale
 from backend.features.profession.profession_book import ProfessionBook
@@ -22,6 +24,7 @@ from backend.features.simulation.funds_feed import FundsFeed
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.variable_income.entities.position import Position
+from backend.features.variable_income.leverage import LeverageDesk, LeveredBook
 
 USER_ID = 1
 # A carteira que o resolvedor devolve para todo cliente dos testes sem banco
@@ -123,6 +126,12 @@ class NoFixedIncome:
     def transfer_all(self, source: uuid.UUID, target: uuid.UUID) -> None:
         """Sem posições de renda fixa a passar à incorporadora."""
 
+    def daily_total(self, client_id: uuid.UUID) -> Decimal:
+        return self.daily
+
+    # A renda fixa de liquidez diária que a garantia pode bloquear; zero é a carteira sem renda fixa
+    daily: Decimal = Decimal(0)
+
 
 class FakeSimulationEngine(SimulationEngine):
     """
@@ -148,14 +157,30 @@ class FakeSimulationEngine(SimulationEngine):
         self.credit_book: Any = SimpleNamespace(
             loan_debt=lambda *_args: Decimal(0), transfer_loans=lambda *_args: []
         )
-        self.broker = SimpleNamespace(maker_accounts={})
+        self.broker = SimpleNamespace(
+            maker_accounts={},
+            publish_position=lambda *_: None,
+            get_positions=lambda _client: {},
+        )
         self.fixed_broker = NoFixedIncome()
+        self._lock = threading.RLock()
+        # O livro alavancado em memória: nada vem do banco
+        self.leverage = LeverageDesk(self, self._lock)
+        self.leverage._books = LazyDict(lambda _client: LeveredBook())
+        self.leverage_events: list[tuple[uuid.UUID, str, Decimal, str | None]] = []
         self.dividends: list[tuple[uuid.UUID, str, Decimal]] = []
         self.on_realized = None
         self.on_settled = None
 
     def get_cash(self, client_id: uuid.UUID) -> Decimal:
         return self.cash[client_id]
+
+    def move_leverage_cash(self, client_id, delta, event_type, ticker=None) -> None:
+        self.cash[client_id] += delta
+        self.leverage_events.append((client_id, event_type.value, delta, ticker))
+
+    def record_leverage(self, client_id, event_type, amount, ticker=None) -> None:
+        self.leverage_events.append((client_id, event_type.value, amount, ticker))
 
     def add_created_stock(self, stock: StockDTO) -> None:
         self.created_stocks[stock.ticker] = stock

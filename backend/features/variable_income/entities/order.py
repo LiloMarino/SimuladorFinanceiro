@@ -51,6 +51,11 @@ class Order(ABC):
     notional: float = 0.0
     # Só a ordem que fica aberta (limitada e stop) tem validade; a mercado executa na hora
     validity: OrderValidity = OrderValidity.UNTIL_CANCELED
+    # Ordem alavancada: a venda pode passar do que o jogador tem (venda a descoberto) e a compra
+    # pode levar empréstimo (margem); só a boleta pessoal, com a confirmação do jogador, liga
+    leveraged: bool = False
+    # Das ações que a ordem alavancada vende, as que o jogador tem e ela segura reservadas
+    held_shares: Decimal = Decimal(0)
 
     def __post_init__(self):
         self.remaining = self.size

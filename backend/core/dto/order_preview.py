@@ -4,7 +4,7 @@ from decimal import Decimal
 from pydantic import BaseModel, Field, model_validator
 
 from backend.core.dto.base import BaseDTO
-from backend.core.enum import OrderAction
+from backend.core.enum import LeveragedSide, OrderAction
 
 
 class OrderPreviewRequest(BaseModel):
@@ -14,6 +14,8 @@ class OrderPreviewRequest(BaseModel):
     amount: Decimal | None = Field(default=None, ge=0, decimal_places=2)
     max_size: bool | None = None
     limit_price: float | None = Field(default=None, gt=0)
+    # A boleta pede a prévia da ordem com venda a descoberto ou compra com margem
+    leveraged: bool = False
 
     @model_validator(mode="after")
     def exactly_one_size(self):
@@ -52,6 +54,26 @@ class SovereignOrderPreviewDTO(BaseDTO):
     refusal: str | None
 
 
+class LeveragePreviewDTO(BaseDTO):
+    """A operação alavancada que a ordem abre: o que o jogador põe, o que toma emprestado e o preço da chamada."""
+
+    side: LeveragedSide
+    # Quantidade vendida a descoberto, ou comprada com margem
+    quantity: Decimal
+    value: Decimal
+    # A parte do jogador: em caixa e em renda fixa que fica bloqueada
+    own_cash: Decimal
+    own_fi: Decimal
+    # O empréstimo de dinheiro (só na margem)
+    loan: Decimal
+    # Aluguel (venda a descoberto) ou juro (margem) de um mês de pregões
+    monthly_cost: Decimal
+    # O fechamento que dispara a chamada de margem
+    call_price: Decimal | None
+    # Por que a ordem não cabe na garantia; nulo quando cabe
+    refusal: str | None
+
+
 class OrderPreviewDTO(BaseDTO):
     """O que uma ordem faria se executasse agora, para a boleta mostrar antes do envio."""
 
@@ -79,6 +101,8 @@ class OrderPreviewDTO(BaseDTO):
     tax_due_date: date | None
     # Só quando a conta que opera é o Fundo Soberano e a ordem é de compra
     sovereign: SovereignOrderPreviewDTO | None = None
+    # Só quando a ordem abre venda a descoberto ou compra com margem
+    leverage: LeveragePreviewDTO | None = None
 
 
 class TradeDTO(BaseDTO):

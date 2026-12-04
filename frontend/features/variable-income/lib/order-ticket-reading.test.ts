@@ -26,13 +26,27 @@ const preview = (overrides: Partial<OrderPreview> = {}): OrderPreview => ({
   exemption_limit: "20000.00",
   tax_due_date: null,
   sovereign: null,
+  leverage: null,
   ...overrides,
 });
 
-const draft = (events: OrderTicketEvent[], requestMatches = true): OrderTicketDraft => {
+const draft = (events: OrderTicketEvent[], requestMatches = true, leveraged = false): OrderTicketDraft => {
   const state = events.reduce(orderTicketReducer, initialOrderTicketState());
-  return { ...state, ...orderTicketSizeOf(state, "STOCK"), requestMatches };
+  return { ...state, ...orderTicketSizeOf(state, "STOCK"), requestMatches, leveraged };
 };
+
+const leveragePreview = (overrides: Partial<NonNullable<OrderPreview["leverage"]>> = {}) => ({
+  side: "short" as const,
+  quantity: "100",
+  value: "4000.00",
+  own_cash: "2000.00",
+  own_fi: "0.00",
+  loan: "0.00",
+  monthly_cost: "10.00",
+  call_price: "46.15",
+  refusal: null,
+  ...overrides,
+});
 
 const read = (
   ticket: OrderTicketDraft,
@@ -78,9 +92,51 @@ describe("leitura da boleta", () => {
     expect(reading.blockedReason).toBe("Atualize a prévia antes de enviar.");
   });
 
-  it("venda sem posição mostra o aviso no lugar do formulário", () => {
-    const reading = read(draft([{ type: "selectAction", action: "sell" }]), preview({ held: "0" }));
-    expect(reading.noPosition).toBe(true);
+  it("venda sem posição na conta pessoal abre venda a descoberto e diz isso", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "selectAction", action: "sell" },
+      { type: "typeQuantity", text: "100" },
+    ];
+    const reading = read(
+      draft(events, true, true),
+      preview({ held: "0", max_quantity: "0", leverage: leveragePreview() }),
+    );
+    expect(reading).toMatchObject({ canSubmit: true, invalidSize: false });
+    expect(reading.submitLabel).toContain("Vender a descoberto");
+    expect(reading.quantityHint).toContain("venda a descoberto");
+  });
+
+  it("venda sem posição fora da conta pessoal não passa do que se tem", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "selectAction", action: "sell" },
+      { type: "typeQuantity", text: "100" },
+    ];
+    const reading = read(draft(events), preview({ held: "0", max_quantity: "0" }));
+    expect(reading).toMatchObject({ canSubmit: false, invalidSize: true });
+  });
+
+  it("a recusa da garantia trava a ordem alavancada e vira o motivo do botão", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "selectAction", action: "sell" },
+      { type: "typeQuantity", text: "100" },
+    ];
+    const refusal = "A garantia de R$ 6.000,00 passa do caixa livre.";
+    const reading = read(draft(events, true, true), preview({ leverage: leveragePreview({ refusal }) }));
+    expect(reading).toMatchObject({ canSubmit: false, blockedReason: refusal });
+  });
+
+  it("compra com margem passa do caixa até onde a margem alcança e diz isso no botão", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "toggleMargin", margin: true },
+      { type: "typeQuantity", text: "100" },
+    ];
+    const reading = read(
+      draft(events, true, true),
+      preview({ max_quantity: "150", leverage: leveragePreview({ side: "margin", loan: "2000.00" }) }),
+    );
+    expect(reading.canSubmit).toBe(true);
+    expect(reading.submitLabel).toContain("Comprar com margem");
+    expect(reading.quantityHint).toContain("margem");
   });
 
   it("compra por valor acima do caixa trava e diz quanto o caixa tem", () => {

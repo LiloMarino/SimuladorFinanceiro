@@ -35,6 +35,7 @@ import { BasicsFields } from "./basics-fields";
 import { GameTypeFields } from "./game-type-fields";
 import { GoalFields } from "./goal-fields";
 import { GroupingFields } from "./grouping-fields";
+import { LeverageFields } from "./leverage-fields";
 import { PriceImpactFields } from "./price-impact-fields";
 import { SaveStatus, type RulesSaveStatus } from "./save-status";
 import { TakeoverFields } from "./takeover-fields";
@@ -274,6 +275,9 @@ export function RulesSheet({
               exampleTicker={exampleTicker}
               onSelectMode={selectImpactMode}
             />
+
+            {/* Alavancagem */}
+            <LeverageFields form={form} readOnly={readOnly} />
           </form>
         )}
 

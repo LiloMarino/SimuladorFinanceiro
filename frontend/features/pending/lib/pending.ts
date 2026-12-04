@@ -17,6 +17,8 @@ const TARGETS: Record<PendingType, (item: Pending) => PendingTarget> = {
     to: item.fund_id !== null ? fundLink(item, "/credit") : item.loan_id ? payOverdueLink(item.loan_id) : "/credit",
   }),
   NEGATIVE_CASH: () => ({ label: "Ver carteira", to: "/portfolio" }),
+  // A chave da chamada é "MARGIN_CALL:<ticker>"
+  MARGIN_CALL: (item) => ({ label: "Ver ativo", to: `/variable-income/${item.key.split(":")[1]}` }),
   IMPEACHMENT_RISK: () => ({ label: "Ver governo", to: "/government" }),
   SELIC_MEETING: () => ({ label: "Marcar a SELIC", to: "/government?tab=accounts" }),
   CASH_SHORT: (item) => ({ label: "Ver crédito", to: fundLink(item, "/credit") }),

@@ -154,20 +154,21 @@ describe("pedido da prévia", () => {
   const sizing = orderTicketSizeOf(run([{ type: "typeQuantity", text: "10" }]), "STOCK");
 
   it("confere quando o pedido atrasado é o da boleta de agora", () => {
-    const request = { action: "buy", ...sizing.size, limit_price: null } as const;
-    expect(previewRequestMatches(request, "buy", sizing.size, null)).toBe(true);
+    const request = { action: "buy", ...sizing.size, limit_price: null, leveraged: false } as const;
+    expect(previewRequestMatches(request, "buy", sizing.size, null, false)).toBe(true);
   });
 
   it("não confere enquanto a digitação nova não chegou ao pedido", () => {
-    const request = { action: "buy", quantity: "9", limit_price: null } as const;
-    expect(previewRequestMatches(request, "buy", sizing.size, null)).toBe(false);
-    expect(previewRequestMatches({ ...request, quantity: "10" }, "sell", sizing.size, null)).toBe(false);
-    expect(previewRequestMatches({ ...request, quantity: "10" }, "buy", sizing.size, 5)).toBe(false);
+    const request = { action: "buy", quantity: "9", limit_price: null, leveraged: false } as const;
+    expect(previewRequestMatches(request, "buy", sizing.size, null, false)).toBe(false);
+    expect(previewRequestMatches({ ...request, quantity: "10" }, "sell", sizing.size, null, false)).toBe(false);
+    expect(previewRequestMatches({ ...request, quantity: "10" }, "buy", sizing.size, 5, false)).toBe(false);
+    expect(previewRequestMatches({ ...request, quantity: "10" }, "buy", sizing.size, null, true)).toBe(false);
   });
 });
 
 describe("atalhos de fração", () => {
-  const context = { byAmount: false, fractional: false, cash: 1000, maxQuantity: "40" };
+  const context = { byAmount: false, fractional: false, cash: 1000, maxQuantity: "40", margin: false };
 
   it("Máx e Tudo são a intenção de comprar tudo", () => {
     expect(shortcutEventOf(1, context)).toEqual({ type: "chooseMax" });
@@ -201,6 +202,7 @@ describe("corpo da ordem", () => {
     limit_price: 9,
     trigger_price: null,
     validity: "until_canceled",
+    leveraged: false,
   };
 
   it("leva o tamanho digitado", () => {
@@ -221,10 +223,36 @@ describe("corpo da ordem", () => {
     });
   });
 
+  it("só a confirmação da operação alavancada manda leveraged verdadeiro", () => {
+    expect(orderBodyOf(draft).leveraged).toBe(false);
+    expect(orderBodyOf(draft, undefined, true).leveraged).toBe(true);
+  });
+
   it("a ordem a mercado vai sempre com a validade até cancelar", () => {
     expect(orderBodyOf({ ...draft, kind: "market", limitPrice: null, validity: "day" }).validity).toBe(
       "until_canceled",
     );
+  });
+});
+
+describe("compra com margem", () => {
+  it("ligar a margem trava a boleta na quantidade e tira o Máx do valor", () => {
+    const state = run([
+      { type: "selectKind", kind: "market" },
+      { type: "chooseMax" },
+      { type: "toggleMargin", margin: true },
+    ]);
+
+    expect(state).toMatchObject({ margin: true, mode: "quantity", maxChosen: false });
+  });
+
+  it("trocar a ação desliga a margem", () => {
+    const state = run([
+      { type: "toggleMargin", margin: true },
+      { type: "selectAction", action: "sell" },
+    ]);
+
+    expect(state.margin).toBe(false);
   });
 });
 

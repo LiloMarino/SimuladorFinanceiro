@@ -30,7 +30,14 @@ describe("envio da ordem", () => {
 
     const mutation = new MutationObserver(client, submitOrderOptions(client, "PETR4"));
     await expect(
-      mutation.mutate({ action: "buy", type: "limit", quantity: "1", limit_price: 10, validity: "until_canceled" }),
+      mutation.mutate({
+        action: "buy",
+        type: "limit",
+        quantity: "1",
+        limit_price: 10,
+        validity: "until_canceled",
+        leveraged: false,
+      }),
     ).resolves.toBeDefined();
 
     expect(mutation.getCurrentResult().isPending).toBe(false);

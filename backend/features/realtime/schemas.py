@@ -93,6 +93,7 @@ from backend.core.enum import (
     CreditGrade,
     DiceBand,
     GovernmentNoticeKind,
+    LeveragedSide,
     OrderAction,
     PauseReason,
     VoterGroup,
@@ -383,6 +384,36 @@ class AutoRedeemEventDTO(BaseDTO):
     account: int | None
 
 
+class MarginCallLineDTO(BaseDTO):
+    """Uma operação alavancada cuja parte do jogador fechou abaixo de 30%."""
+
+    ticker: str
+    side: LeveragedSide
+    # Sua parte na operação ao fechamento (0.27 = 27%)
+    share: Decimal
+    # Quanto falta para a parte voltar a 50%
+    restore: Decimal
+    # O pregão em que a recomposição puxa o caixa e a renda fixa e, se faltar, o corte
+    deadline: date
+
+
+class MarginCutLineDTO(BaseDTO):
+    """O que a chamada de margem fez no pregão: o caixa e a renda fixa puxados e a quantidade cortada."""
+
+    ticker: str
+    side: LeveragedSide
+    pulled: Decimal
+    quantity: Decimal
+    price: Decimal
+
+
+class MarginCallEventDTO(BaseDTO):
+    """A chamada de margem do pregão: as operações chamadas ao fechamento e os cortes feitos na abertura."""
+
+    calls: list[MarginCallLineDTO]
+    cuts: list[MarginCutLineDTO]
+
+
 class DividendLineDTO(BaseDTO):
     ticker: str
     amount: Decimal
@@ -658,6 +689,7 @@ class RealtimeEventCatalog(BaseDTO):
     exam_result: ExamResultEventDTO
     house_report_issued: HouseReportIssuedEventDTO
     auto_redeem: AutoRedeemEventDTO
+    margin_call: MarginCallEventDTO
     corporate_actions: CorporateActionsEventDTO
     order_executed: OrderExecutedEventDTO
     order_partial_executed: OrderPartialExecutedEventDTO

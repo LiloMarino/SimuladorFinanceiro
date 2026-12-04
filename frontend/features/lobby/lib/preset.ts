@@ -26,6 +26,7 @@ const RULE_GROUP_LABELS: Record<PresetRuleGroup, string> = {
   LIFE: "Vida real",
   ASSISTANCES: "Assistências",
   PRICE_IMPACT: "Mercado",
+  LEVERAGE: "Alavancagem",
   EXPANSIONS: "Expansões",
 };
 
@@ -152,6 +153,10 @@ export function presetIncludes(values: SimulationFormValues): { label: string; v
     {
       label: "Mercado",
       value: impact === "OFF" ? "Impacto de preço desligado" : `Impacto de preço · ${PRICE_IMPACT_MODE_LABELS[impact]}`,
+    },
+    {
+      label: RULE_GROUP_LABELS.LEVERAGE,
+      value: `Aluguel ${values.shortRentalRate}% · margem Selic + ${values.marginSpread} p.p.`,
     },
     {
       label: RULE_GROUP_LABELS.EXPANSIONS,

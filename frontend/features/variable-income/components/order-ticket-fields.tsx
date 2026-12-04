@@ -1,9 +1,11 @@
 import { ChevronDownIcon } from "lucide-react";
 import type { Dispatch } from "react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/components/ui/collapsible";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import { Switch } from "@/shared/components/ui/switch";
+import { InfoHint } from "@/shared/components/info-hint";
 import { QuantityShortcuts } from "@/shared/components/quantity-shortcuts";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { displayMoney } from "@/shared/lib/utils/display";
@@ -152,15 +154,25 @@ export function OrderKindToggle({ kind, dispatch }: { kind: OrderType; dispatch:
   );
 }
 
-/** O que a venda mostra no lugar do formulário quando não há posição. */
-export function NoPositionNotice({ ticker }: { ticker: string }) {
+/** A chave que transforma a compra em compra com margem: a corretora empresta o que o caixa não cobre. */
+export function OrderMarginField({ margin, dispatch }: { margin: boolean; dispatch: Dispatch<OrderTicketEvent> }) {
   return (
-    <Empty variant="dashed">
-      <EmptyHeader>
-        <EmptyTitle>Você não tem {ticker}</EmptyTitle>
-        <EmptyDescription>Pra vender, primeiro compre. Venda a descoberto não existe no simulador.</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <div className="flex items-center gap-2">
+      <Switch
+        id="order-margin"
+        checked={margin}
+        onCheckedChange={(checked) => dispatch({ type: "toggleMargin", margin: checked })}
+      />
+      <Label htmlFor="order-margin">Comprar com margem</Label>
+      <InfoHint label="Como funciona a compra com margem">
+        <div className="grid gap-1 text-left text-xs leading-snug">
+          <span>
+            A corretora empresta o que falta e você paga juros (Selic + o adicional da sala) por pregão que passar.
+          </span>
+          <span>Ex.: 100 ações a R$ 40 com R$ 2.000 seus e R$ 2.000 emprestados.</span>
+        </div>
+      </InfoHint>
+    </div>
   );
 }
 

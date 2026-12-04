@@ -74,6 +74,7 @@ export type SimulationEvents = {
   exam_result: RealtimeEventCatalog["exam_result"];
   auto_redeem: RealtimeEventCatalog["auto_redeem"];
   corporate_actions: RealtimeEventCatalog["corporate_actions"];
+  margin_call: RealtimeEventCatalog["margin_call"];
   future_recording_progress: FutureRecordingProgressEvent;
   achievement_unlocked: AchievementUnlockedEvent;
   summary_delivered: RealtimeEventCatalog["summary_delivered"];

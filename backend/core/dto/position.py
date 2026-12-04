@@ -1,9 +1,31 @@
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 
 from backend.core.dto.base import BaseDTO
-from backend.core.enum import AssetClass
+from backend.core.enum import AssetClass, LeveragedSide
+
+
+class PositionLeverageDTO(BaseDTO):
+    """A operação alavancada da posição: o lado, a garantia, o empréstimo e a medida da chamada de margem."""
+
+    side: LeveragedSide
+    # Caixa separado e renda fixa de liquidez diária bloqueada, que seguem rendendo
+    collateral: Decimal
+    fi_block: Decimal
+    # O que se deve ao mercado na compra com margem
+    loan: Decimal
+    # Sua parte na operação ao último fechamento (0.5 = 50%)
+    share: Decimal
+    # Aluguel ou juro pago desde a abertura
+    charges_paid: Decimal
+    # O fechamento que dispara a chamada de margem
+    call_price: Decimal | None
+    # Abaixo de 30%: quanto falta para voltar a 50% e até quando
+    called: bool
+    restore: Decimal
+    deadline: date | None
 
 
 class PositionDTO(BaseDTO):
@@ -16,6 +38,7 @@ class PositionDTO(BaseDTO):
     current_value: Decimal
     return_value: Decimal
     return_pct: Decimal
+    leverage: PositionLeverageDTO | None = None
 
 
 class PortfolioPositionDTO(PositionDTO):

@@ -13,7 +13,7 @@ from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fixed_income_position import FixedIncomePositionDTO
-from backend.core.dto.order_preview import OrderPreviewDTO
+from backend.core.dto.order_preview import LeveragePreviewDTO, OrderPreviewDTO
 from backend.core.dto.portfolio import PortfolioDTO
 from backend.core.dto.position import PortfolioPositionDTO, PositionDTO
 from backend.core.dto.profession import LockedAssetDTO
@@ -24,9 +24,11 @@ from backend.core.enum import (
     CashflowEventType,
     CorporateEventKind,
     EquityEventType,
+    LeveragedSide,
     OrderAction,
     Profession,
 )
+from backend.core.exceptions import InsufficentCashError
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.fund_reference import FundReference
 from backend.core.money import RealizedKind, cents, to_decimal
@@ -73,6 +75,11 @@ from backend.features.variable_income.income_tax import (
     assess,
     darf_due_date,
 )
+from backend.features.variable_income.leverage import (
+    OPENING_SHARE,
+    LeverageDesk,
+    LeveragePlan,
+)
 from backend.features.variable_income.matching_engine import MatchingEngine
 from backend.features.variable_income.quantity import affordable_quantity
 
@@ -82,7 +89,8 @@ class BalanceSheet(NamedTuple):
     total_fixed: Decimal
     total_cash: Decimal
     total_debt: Decimal
-    # Só os tipos de renda variável com posição no dia; a soma é o total_equity
+    # Só o que o jogador possui, por tipo de renda variável; o total_equity soma também a
+    # venda a descoberto (negativa), a garantia em caixa e o empréstimo da margem
     equity_by_class: dict[AssetClass, Decimal]
     # O saldo das contas travadas do jogador (o FGTS)
     total_locked: Decimal
@@ -100,6 +108,11 @@ COVER_REASONS: dict[CashflowEventType, str] = {
     CashflowEventType.FUND_PERFORMANCE_FEE: "a taxa de performance",
     CashflowEventType.FUND_DISTRIBUTION: "o rendimento mensal",
     CashflowEventType.FUND_MERGE_EXIT: "a saída de quem votou contra a fusão",
+    CashflowEventType.SHORT_RENTAL_PAID: "o aluguel da venda a descoberto",
+    CashflowEventType.MARGIN_INTEREST: "o juro da compra com margem",
+    CashflowEventType.SHORT_DIVIDEND_PAID: "o provento devido pela venda a descoberto",
+    CashflowEventType.LEVERAGE_FORCED_BUYBACK: "a recompra forçada da venda a descoberto",
+    CashflowEventType.LEVERAGE_LOAN_PAYMENT: "o empréstimo da compra com margem",
 }
 
 
@@ -132,6 +145,9 @@ class SimulationEngine:
         self.broker = Broker(self, self._lock)
         self.fixed_broker = FixedBroker(self, self._lock)
         self.credit_book = CreditBook(self, self._lock)
+        self.leverage = LeverageDesk(self, self._lock)
+        # O resgate e a cobertura alcançam só a renda fixa acima do bloqueio das operações alavancadas
+        self.fixed_broker.blocked_source = self.leverage.fi_blocked
         self.fixed_income_market = FixedIncomeMarket(
             simulation_id, end_date, self.risk_premium_on, start_date
         )
@@ -388,6 +404,35 @@ class SimulationEngine:
             events, tickers, classes, closes, client_ids
         )
 
+    def move_leverage_cash(
+        self,
+        client_id: UUID,
+        delta: Decimal,
+        event_type: CashflowEventType,
+        ticker: str,
+    ) -> None:
+        """Movimento de caixa de uma operação alavancada, gravado com o ativo para refazer o livro."""
+        self._move_cash(client_id, delta, event_type, ticker=ticker)
+
+    def record_leverage(
+        self,
+        client_id: UUID,
+        event_type: CashflowEventType,
+        amount: Decimal,
+        ticker: str,
+    ) -> None:
+        """Lançamento sem efeito no caixa (renda fixa bloqueada, empréstimo capitalizado, corte forçado) que o livro das operações alavancadas lê."""
+        EventManager.push_event(
+            CashflowEventDTO(
+                simulation_id=self.simulation_id,
+                portfolio_id=UserManager.get_portfolio_id(client_id),
+                event_type=event_type,
+                amount=amount,
+                event_date=self.current_date,
+                ticker=ticker,
+            )
+        )
+
     def add_cash(self, client_id: UUID, cash: Decimal) -> None:
         self._move_cash(
             client_id,
@@ -631,6 +676,11 @@ class SimulationEngine:
             order.size = order.remaining = size
             return
         cash = self.get_cash(order.client_id)
+        if order.leveraged:
+            # Com margem, o caixa e a renda fixa bloqueável são a metade de cada compra
+            cash = (
+                max(cash, Decimal(0)) + self.leverage.blockable(order.client_id)
+            ) / OPENING_SHARE
         # A compra a mercado gasta no máximo o caixa de agora, como a compra por valor
         if isinstance(order, MarketOrder):
             order.budget = cash
@@ -643,6 +693,38 @@ class SimulationEngine:
         if order.size <= 0:
             raise UnprocessableEntityError("O caixa não paga uma unidade")
 
+    def _leverage_preview(
+        self,
+        client_id: UUID,
+        ticker: str,
+        quantity: Decimal,
+        plan: LeveragePlan | None,
+    ) -> LeveragePreviewDTO | None:
+        if plan is None or plan.side is None:
+            return None
+        refusal = None
+        try:
+            if plan.side is LeveragedSide.SHORT:
+                self.leverage.require_free_shares(client_id, ticker, quantity)
+            self.leverage.validate_open(client_id, plan)
+        except InsufficentCashError:
+            refusal = (
+                "O caixa e a renda fixa de liquidez diária não cobrem a sua parte."
+            )
+        except UnprocessableEntityError as exc:
+            refusal = str(exc.detail)
+        return LeveragePreviewDTO(
+            side=plan.side,
+            quantity=plan.quantity,
+            value=plan.value,
+            own_cash=plan.own_cash,
+            own_fi=plan.own_fi,
+            loan=plan.loan,
+            monthly_cost=plan.monthly_cost,
+            call_price=plan.call_price,
+            refusal=refusal,
+        )
+
     def preview_order(
         self,
         client_id: UUID,
@@ -652,6 +734,7 @@ class SimulationEngine:
         limit_price: float | None,
         amount: Decimal | None = None,
         max_size: bool = False,
+        leveraged: bool = False,
     ) -> OrderPreviewDTO:
         position = self.broker.get_positions(client_id).get(ticker)
         held = position.size if position else Decimal(0)
@@ -662,8 +745,16 @@ class SimulationEngine:
 
         price = self.estimated_price(ticker, action, limit_price)
         buying = action == OrderAction.BUY
+        leveraged = leveraged and bool(asset_class and asset_class.leasable)
+        buying_power = (
+            (max(cash, Decimal(0)) + self.leverage.blockable(client_id)) / OPENING_SHARE
+            if leveraged
+            else cash
+        )
         max_quantity = (
-            self.affordable(ticker, cash, price) if buying else held - reserved
+            self.affordable(ticker, buying_power, price)
+            if buying
+            else max(held - reserved, Decimal(0))
         )
         # No Máx a quantidade é o limite inteiro; por valor, a que o valor paga ao preço estimado
         if max_size:
@@ -675,6 +766,32 @@ class SimulationEngine:
         total = (price or Decimal(0)) * quantity
         cash_after = cash - total if buying else cash + total
         held_after = held + quantity if buying else max(held - quantity, Decimal(0))
+        plan = None
+        if leveraged and price is not None and quantity > 0:
+            owned = (
+                Decimal(0)
+                if buying
+                else min(quantity, max(held - reserved, Decimal(0)))
+            )
+            covered = min(quantity, max(-held, Decimal(0))) if buying else Decimal(0)
+            plan = self.leverage.plan(
+                client_id,
+                ticker,
+                not buying,
+                quantity,
+                price,
+                owned,
+                free_cash=cash - covered * price if buying else None,
+            )
+            if plan.side is not None:
+                # A parte alavancada só tira do caixa a parte do jogador; o resto é venda emprestada ou empréstimo
+                own_value = owned * price if not buying else covered * price
+                cash_after = (
+                    cash - own_value - plan.own_cash
+                    if buying
+                    else cash + own_value - plan.own_cash
+                )
+                held_after = held + quantity if buying else held - quantity
         # Sem posição, o preço estimado é a melhor marcação do que a ordem compra
         mark = self.get_current_price(position) if position else (price or Decimal(0))
         # Só a posição no ativo e o caixa mudam: o patrimônio depois troca uma pela outra
@@ -684,6 +801,7 @@ class SimulationEngine:
             + cash_after
             + (held_after - held) * mark
         )
+        leverage = self._leverage_preview(client_id, ticker, quantity, plan)
         preview = OrderPreviewDTO(
             price=price,
             quantity=quantity,
@@ -702,9 +820,13 @@ class SimulationEngine:
                 asset_class or AssetClass.STOCK, policy.stock_exemption_limit
             ),
             tax_due_date=None,
+            leverage=leverage,
         )
-        if buying or not position or price is None or quantity <= 0:
+        # O IR só alcança a parte que o jogador tem; o que passa dela é venda a descoberto
+        sold = min(quantity, max(held, Decimal(0)))
+        if buying or not position or price is None or sold <= 0:
             return preview
+        quantity = sold
 
         # IR da venda: o imposto do mês com a venda hipotética menos o imposto sem ela
         portfolio_id = UserManager.get_portfolio_id(client_id)
@@ -783,18 +905,39 @@ class SimulationEngine:
         """
         return repository.stock.get_classification()
 
+    def position_dto(self, client_id: UUID, position: Position) -> PositionDTO:
+        """A posição com o preço de agora e, quando há, a operação alavancada dela."""
+        price = self.get_current_price(position)
+        dto = position.to_dto(price)
+        info = self.leverage.position_info(client_id, position.ticker, price)
+        return dto.model_copy(update={"leverage": info}) if info else dto
+
     def _holdings(
         self, client_id: UUID
     ) -> tuple[list[PositionDTO], list[FixedIncomePosition], Decimal]:
         """Renda variável, renda fixa e caixa do jogador num instante só."""
         with self._lock:
             equity = [
-                pos.to_dto(self.get_current_price(pos))
+                self.position_dto(client_id, pos)
                 for pos in self.broker.get_positions(client_id).values()
-                if pos.size > 0
+                if pos.size != 0
             ]
             fixed = list(self.fixed_broker.get_fixed_positions(client_id).values())
             return equity, fixed, self._cash[client_id]
+
+    def _equity_term(self, client_id: UUID, equity: Iterable[PositionDTO]) -> Decimal:
+        """O termo de ações do patrimônio: o valor das posições (a venda a descoberto entra negativa), mais a garantia em caixa, menos o empréstimo da margem."""
+        positions = sum((p.current_value for p in equity), Decimal(0))
+        return (
+            positions
+            + self.leverage.collateral_cash(client_id)
+            - self.leverage.loans(client_id)
+        )
+
+    @staticmethod
+    def _owned_value(equity: Iterable[PositionDTO]) -> Decimal:
+        """O valor do que o jogador possui: a venda a descoberto fica fora."""
+        return sum((p.current_value for p in equity if p.current_value > 0), Decimal(0))
 
     def equity_positions(self, client_id: UUID) -> list[PositionDTO]:
         """As posições de renda variável abertas da conta, a preço de agora."""
@@ -812,12 +955,14 @@ class SimulationEngine:
         equity, fixed, cash = self._holdings(client_id)
         equity_by_class: dict[AssetClass, Decimal] = {}
         for p in equity:
+            if p.current_value <= 0:
+                continue
             asset_class = self.stocks[p.ticker].asset_class
             equity_by_class[asset_class] = (
                 equity_by_class.get(asset_class, Decimal(0)) + p.current_value
             )
         return BalanceSheet(
-            total_equity=sum(equity_by_class.values(), Decimal(0)),
+            total_equity=self._equity_term(client_id, equity),
             total_fixed=self.fixed_market_value(fixed),
             total_cash=cash,
             total_debt=self.credit_book.debt(client_id, self.current_date),
@@ -851,7 +996,7 @@ class SimulationEngine:
         equity, fixed, cash = self._holdings(client_id)
         return assets_of(
             cash=cash,
-            equity=sum((p.current_value for p in equity), Decimal(0)),
+            equity=self._equity_term(client_id, equity),
             fixed=self.fixed_market_value(fixed),
             locked=self.locked_value(client_id),
         )
@@ -861,7 +1006,7 @@ class SimulationEngine:
         equity, fixed, cash = self._holdings(client_id)
         return networth_of(
             cash=cash,
-            equity=sum((p.current_value for p in equity), Decimal(0)),
+            equity=self._equity_term(client_id, equity),
             fixed=self.fixed_market_value(fixed),
             locked=self.locked_value(client_id),
             debt=debt,
@@ -871,7 +1016,9 @@ class SimulationEngine:
         equity, fixed, cash = self._holdings(client_id)
         policy = self.tax_policy_on(self.current_date)
 
-        variable_income_value = sum((p.current_value for p in equity), Decimal(0))
+        # A renda variável mostrada é o que o jogador possui; o patrimônio soma também a venda a
+        # descoberto, a garantia e o empréstimo da margem
+        variable_income_value = self._owned_value(equity)
         quotes = self.fixed_quotes()
         fixed_income_value = self.fixed_market_value(fixed)
         invested_value = variable_income_value + fixed_income_value
@@ -886,7 +1033,7 @@ class SimulationEngine:
         debt = self.credit_book.debt(client_id, self.current_date)
         total_networth = networth_of(
             cash=cash,
-            equity=variable_income_value,
+            equity=self._equity_term(client_id, equity),
             fixed=fixed_income_value,
             locked=locked_value,
             debt=debt,
@@ -916,7 +1063,8 @@ class SimulationEngine:
             if m.darf_amount and m.due_date and m.due_date >= today
         ]
         sectors = allocate_by_sector(
-            {pos.ticker: pos.current_value for pos in equity}, self.classification
+            {pos.ticker: pos.current_value for pos in equity if pos.current_value > 0},
+            self.classification,
         )
         names = {ticker: s.name for ticker, s in self.stocks.items()}
 
@@ -994,7 +1142,7 @@ class SimulationEngine:
             **pos.model_dump(),
             name=names.get(pos.ticker, pos.ticker),
             asset_class=stock.asset_class,
-            portfolio_pct=ratio(pos.current_value, invested_value),
+            portfolio_pct=ratio(max(pos.current_value, Decimal(0)), invested_value),
             dividend_yield_12m=dividend_yield(
                 paid, pos.current_price, stock.asset_class
             ),

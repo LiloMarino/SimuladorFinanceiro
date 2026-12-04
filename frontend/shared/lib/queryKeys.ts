@@ -62,6 +62,7 @@ export const queryKeys = {
   treasurySaleQuote: (id: string, gross: string, currentDate: string) =>
     ["treasury", "quote", id, gross, currentDate] as const,
   treasuryCover: () => ["treasury", "cover"] as const,
+  shareLending: () => ["settings", "share-lending"] as const,
   variableIncomeList: () => ["variable-income", "list"] as const,
   variableIncomeStock: (ticker: string) => ["variable-income", ticker] as const,
   stockIndicators: (ticker: string, request?: object) =>

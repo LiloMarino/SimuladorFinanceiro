@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import threading
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
@@ -147,9 +148,40 @@ class FixedBroker:
             )
         )
 
+    # Quanto da renda fixa de liquidez diária a conta tem bloqueado como garantia de operação
+    # alavancada: o bloqueio é um valor da conta, e o resgate só alcança o que passa dele
+    blocked_source: Callable[[UUID], Decimal] | None = None
+
     def get_fixed_positions(self, client_id: UUID) -> dict[UUID, FixedIncomePosition]:
         with self._lock:
             return self._assets[client_id]
+
+    def daily_total(self, client_id: UUID) -> Decimal:
+        """O líquido que os títulos de liquidez diária mandam ao caixa se vendidos hoje: o teto do que se bloqueia."""
+        today = self._simulation_engine.current_date
+        quotes = self._simulation_engine.fixed_quotes()
+        policy = self._simulation_engine.tax_policy_on(today)
+        with self._lock:
+            positions = list(self._assets[client_id].values())
+        return sum(
+            (
+                net
+                for p in positions
+                if p.asset.daily_liquidity
+                and (net := redeemable_today(p, today, policy, quotes)) is not None
+            ),
+            Decimal(0),
+        )
+
+    def blocked(self, client_id: UUID) -> Decimal:
+        """O bloqueio em vigor, limitado ao que a renda fixa de liquidez diária ainda vale."""
+        if self.blocked_source is None:
+            return Decimal(0)
+        return min(self.blocked_source(client_id), self.daily_total(client_id))
+
+    def unblocked_room(self, client_id: UUID) -> Decimal:
+        """O quanto da renda fixa de liquidez diária o resgate alcança: o total menos o bloqueado."""
+        return max(Decimal(0), self.daily_total(client_id) - self.blocked(client_id))
 
     def buy(self, client_id: UUID, asset: FixedIncomeAssetDTO, value: Decimal):
         self._invest(client_id, asset, value, paid=True)
@@ -260,6 +292,12 @@ class FixedBroker:
                 raise UnprocessableEntityError(
                     f"Você pode resgatar até {format_money(maximum)} hoje."
                 )
+            room = self.unblocked_room(client_id)
+            if net_wanted > room:
+                raise UnprocessableEntityError(
+                    f"Você pode resgatar até {format_money(room)} hoje: o resto está "
+                    "bloqueado como garantia de uma operação alavancada."
+                )
 
             breakdown = position.breakdown(today, net_wanted, policy, quotes)
             # O título perde o bruto na unidade do montante: reais, ou US$ na conta em dólar
@@ -362,7 +400,7 @@ class FixedBroker:
             order = cover_order(
                 self._assets[client_id].values(), today, include_marked, quotes
             )
-        return sum(
+        reachable = sum(
             (
                 net
                 for position in order
@@ -372,6 +410,7 @@ class FixedBroker:
             ),
             Decimal(0),
         )
+        return max(Decimal(0), reachable - self.blocked(client_id))
 
     def sell_for_cash(
         self, client_id: UUID, shortfall: Decimal, include_marked: bool
@@ -409,7 +448,9 @@ class FixedBroker:
                     )
                     net = self.sell_treasury(client_id, asset, gross)
                 else:
-                    net = min(remaining, full_net)
+                    net = min(remaining, full_net, self.unblocked_room(client_id))
+                    if net <= 0:
+                        continue
                     self.redeem(client_id, asset, net)
             except (NotFoundError, UnprocessableEntityError):
                 # A posição mudou entre a ordem e a venda; segue para o próximo título

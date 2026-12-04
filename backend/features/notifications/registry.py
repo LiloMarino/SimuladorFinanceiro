@@ -367,6 +367,11 @@ TOASTS: tuple[ToastSpec, ...] = (
         "Dividendos caídos no caixa e desdobramento ou grupamento das suas ações",
     ),
     ToastSpec(
+        ToastType.MARGIN_CALL,
+        "Chamada de margem",
+        "A sua parte na venda a descoberto ou na compra com margem caiu abaixo de 30%, e o corte do pregão seguinte",
+    ),
+    ToastSpec(
         ToastType.YEAR_REVIEW,
         "Retrospectiva do ano",
         "Na virada do ano, com o atalho para abrir",
@@ -399,6 +404,12 @@ PENDING: tuple[PendingSpec, ...] = (
         PendingSeverity.SEVERE,
         "Caixa negativo",
         "Some quando o caixa volta a zero",
+    ),
+    PendingSpec(
+        PendingType.MARGIN_CALL,
+        PendingSeverity.SEVERE,
+        "Chamada de margem",
+        "Some quando a sua parte na operação volta a 30% ou mais, ou a operação fecha",
     ),
     PendingSpec(
         PendingType.IMPEACHMENT_RISK,

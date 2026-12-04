@@ -2419,6 +2419,108 @@
         ]
       }
     },
+    "/api/settings/share-lending": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Obter a chave de empréstimo das ações",
+        "description": "Se as ações do jogador ficam disponíveis para aluguel a quem vende a descoberto, rendendo o ganho de empréstimo da sala; desligada até o jogador ligar.",
+        "operationId": "get_share_lending_api_settings_share_lending_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLendingDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Salvar a chave de empréstimo das ações",
+        "description": "Liga ou desliga o empréstimo das ações do jogador a quem vende a descoberto.",
+        "operationId": "put_share_lending_api_settings_share_lending_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareLendingDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLendingDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/settings/strategy-params": {
       "get": {
         "tags": [
@@ -22056,6 +22158,48 @@
             "title": "Show Chart Hints",
             "default": true
           },
+          "short_rental_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Short Rental Rate",
+            "default": "0.03"
+          },
+          "lending_income_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Lending Income Rate",
+            "default": "0.01"
+          },
+          "margin_spread": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.2,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Margin Spread",
+            "default": "0.04"
+          },
           "government_enabled": {
             "type": "boolean",
             "title": "Government Enabled",
@@ -35394,6 +35538,83 @@
         "title": "LeverChangeDTO",
         "description": "Uma mudança recente da alavanca do governo."
       },
+      "LeveragePreviewDTO": {
+        "properties": {
+          "side": {
+            "$ref": "#/components/schemas/LeveragedSide"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "own_cash": {
+            "type": "string",
+            "title": "Own Cash"
+          },
+          "own_fi": {
+            "type": "string",
+            "title": "Own Fi"
+          },
+          "loan": {
+            "type": "string",
+            "title": "Loan"
+          },
+          "monthly_cost": {
+            "type": "string",
+            "title": "Monthly Cost"
+          },
+          "call_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Price"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "side",
+          "quantity",
+          "value",
+          "own_cash",
+          "own_fi",
+          "loan",
+          "monthly_cost",
+          "call_price",
+          "refusal"
+        ],
+        "title": "LeveragePreviewDTO",
+        "description": "A operação alavancada que a ordem abre: o que o jogador põe, o que toma emprestado e o preço da chamada."
+      },
+      "LeveragedSide": {
+        "type": "string",
+        "enum": [
+          "short",
+          "margin"
+        ],
+        "title": "LeveragedSide",
+        "description": "O lado de uma operação alavancada: a venda a descoberto ou a compra com margem."
+      },
       "LifeEventDTO": {
         "properties": {
           "key": {
@@ -37155,6 +37376,101 @@
           "value"
         ],
         "title": "MapValueDTO"
+      },
+      "MarginCallEventDTO": {
+        "properties": {
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/MarginCallLineDTO"
+            },
+            "type": "array",
+            "title": "Calls"
+          },
+          "cuts": {
+            "items": {
+              "$ref": "#/components/schemas/MarginCutLineDTO"
+            },
+            "type": "array",
+            "title": "Cuts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "calls",
+          "cuts"
+        ],
+        "title": "MarginCallEventDTO",
+        "description": "A chamada de margem do pregão: as operações chamadas ao fechamento e os cortes feitos na abertura."
+      },
+      "MarginCallLineDTO": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "side": {
+            "$ref": "#/components/schemas/LeveragedSide"
+          },
+          "share": {
+            "type": "string",
+            "title": "Share"
+          },
+          "restore": {
+            "type": "string",
+            "title": "Restore"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "title": "Deadline"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "side",
+          "share",
+          "restore",
+          "deadline"
+        ],
+        "title": "MarginCallLineDTO",
+        "description": "Uma operação alavancada cuja parte do jogador fechou abaixo de 30%."
+      },
+      "MarginCutLineDTO": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "side": {
+            "$ref": "#/components/schemas/LeveragedSide"
+          },
+          "pulled": {
+            "type": "string",
+            "title": "Pulled"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "side",
+          "pulled",
+          "quantity",
+          "price"
+        ],
+        "title": "MarginCutLineDTO",
+        "description": "O que a chamada de margem fez no pregão: o caixa e a renda fixa puxados e a quantidade cortada."
       },
       "MarketQuoteDTO": {
         "properties": {
@@ -38921,6 +39237,16 @@
                 "type": "null"
               }
             ]
+          },
+          "leverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeveragePreviewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -38941,7 +39267,8 @@
           "month_sales_after",
           "exemption_limit",
           "tax_due_date",
-          "sovereign"
+          "sovereign",
+          "leverage"
         ],
         "title": "OrderPreviewDTO",
         "description": "O que uma ordem faria se executasse agora, para a boleta mostrar antes do envio."
@@ -39052,6 +39379,11 @@
               }
             ],
             "title": "Limit Price"
+          },
+          "leveraged": {
+            "type": "boolean",
+            "title": "Leveraged",
+            "default": false
           }
         },
         "type": "object",
@@ -39109,6 +39441,11 @@
               }
             ],
             "title": "Limit Price"
+          },
+          "leveraged": {
+            "type": "boolean",
+            "title": "Leveraged",
+            "default": false
           }
         },
         "type": "object",
@@ -40348,6 +40685,7 @@
         "enum": [
           "OVERDUE_INSTALLMENT",
           "NEGATIVE_CASH",
+          "MARGIN_CALL",
           "IMPEACHMENT_RISK",
           "CASH_SHORT",
           "STRATEGY_ERROR",
@@ -42026,6 +42364,16 @@
             "type": "string",
             "title": "Return Pct"
           },
+          "leverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositionLeverageDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "name": {
             "type": "string",
             "title": "Name"
@@ -42076,6 +42424,7 @@
           "current_value",
           "return_value",
           "return_pct",
+          "leverage",
           "name",
           "asset_class",
           "portfolio_pct",
@@ -42147,6 +42496,16 @@
           "return_pct": {
             "type": "string",
             "title": "Return Pct"
+          },
+          "leverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositionLeverageDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -42160,9 +42519,84 @@
           "current_price",
           "current_value",
           "return_value",
-          "return_pct"
+          "return_pct",
+          "leverage"
         ],
         "title": "PositionDTO"
+      },
+      "PositionLeverageDTO": {
+        "properties": {
+          "side": {
+            "$ref": "#/components/schemas/LeveragedSide"
+          },
+          "collateral": {
+            "type": "string",
+            "title": "Collateral"
+          },
+          "fi_block": {
+            "type": "string",
+            "title": "Fi Block"
+          },
+          "loan": {
+            "type": "string",
+            "title": "Loan"
+          },
+          "share": {
+            "type": "string",
+            "title": "Share"
+          },
+          "charges_paid": {
+            "type": "string",
+            "title": "Charges Paid"
+          },
+          "call_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Price"
+          },
+          "called": {
+            "type": "boolean",
+            "title": "Called"
+          },
+          "restore": {
+            "type": "string",
+            "title": "Restore"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "side",
+          "collateral",
+          "fi_block",
+          "loan",
+          "share",
+          "charges_paid",
+          "call_price",
+          "called",
+          "restore",
+          "deadline"
+        ],
+        "title": "PositionLeverageDTO",
+        "description": "A operação alavancada da posição: o lado, a garantia, o empréstimo e a medida da chamada de margem."
       },
       "PositionUpdateEventDTO": {
         "properties": {
@@ -42619,6 +43053,7 @@
           "LIFE",
           "ASSISTANCES",
           "PRICE_IMPACT",
+          "LEVERAGE",
           "EXPANSIONS"
         ],
         "title": "PresetRuleGroup",
@@ -44254,6 +44689,9 @@
           "auto_redeem": {
             "$ref": "#/components/schemas/AutoRedeemEventDTO"
           },
+          "margin_call": {
+            "$ref": "#/components/schemas/MarginCallEventDTO"
+          },
           "corporate_actions": {
             "$ref": "#/components/schemas/CorporateActionsEventDTO"
           },
@@ -44436,6 +44874,7 @@
           "exam_result",
           "house_report_issued",
           "auto_redeem",
+          "margin_call",
           "corporate_actions",
           "order_executed",
           "order_partial_executed",
@@ -45549,6 +45988,21 @@
             "title": "Show Chart Hints",
             "default": true
           },
+          "short_rental_rate": {
+            "type": "string",
+            "title": "Short Rental Rate",
+            "default": "0.03"
+          },
+          "lending_income_rate": {
+            "type": "string",
+            "title": "Lending Income Rate",
+            "default": "0.01"
+          },
+          "margin_spread": {
+            "type": "string",
+            "title": "Margin Spread",
+            "default": "0.04"
+          },
           "government_enabled": {
             "type": "boolean",
             "title": "Government Enabled",
@@ -45715,6 +46169,9 @@
           "show_equivalent_rate",
           "show_maturity_projection",
           "show_chart_hints",
+          "short_rental_rate",
+          "lending_income_rate",
+          "margin_spread",
           "government_enabled",
           "funds_enabled",
           "fund_max_management_fee",
@@ -46501,6 +46958,21 @@
         "title": "SettingsResponse",
         "description": "As preferências do usuário mais o modo debug do servidor, só leitura."
       },
+      "ShareLendingDTO": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "ShareLendingDTO",
+        "description": "A chave \"Emprestar minhas ações\": as ações do jogador rendem aluguel a quem vende a descoberto."
+      },
       "SignalDTO": {
         "properties": {
           "errors": {
@@ -46800,6 +47272,21 @@
             "title": "Show Chart Hints",
             "default": true
           },
+          "short_rental_rate": {
+            "type": "string",
+            "title": "Short Rental Rate",
+            "default": "0.03"
+          },
+          "lending_income_rate": {
+            "type": "string",
+            "title": "Lending Income Rate",
+            "default": "0.01"
+          },
+          "margin_spread": {
+            "type": "string",
+            "title": "Margin Spread",
+            "default": "0.04"
+          },
           "government_enabled": {
             "type": "boolean",
             "title": "Government Enabled",
@@ -46893,6 +47380,9 @@
           "show_equivalent_rate",
           "show_maturity_projection",
           "show_chart_hints",
+          "short_rental_rate",
+          "lending_income_rate",
+          "margin_spread",
           "government_enabled",
           "funds_enabled",
           "fund_max_management_fee",
@@ -47112,6 +47602,48 @@
             "type": "boolean",
             "title": "Show Chart Hints",
             "default": true
+          },
+          "short_rental_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Short Rental Rate",
+            "default": "0.03"
+          },
+          "lending_income_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Lending Income Rate",
+            "default": "0.01"
+          },
+          "margin_spread": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.2,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Margin Spread",
+            "default": "0.04"
           },
           "government_enabled": {
             "type": "boolean",
@@ -47342,6 +47874,21 @@
             "title": "Show Chart Hints",
             "default": true
           },
+          "short_rental_rate": {
+            "type": "string",
+            "title": "Short Rental Rate",
+            "default": "0.03"
+          },
+          "lending_income_rate": {
+            "type": "string",
+            "title": "Lending Income Rate",
+            "default": "0.01"
+          },
+          "margin_spread": {
+            "type": "string",
+            "title": "Margin Spread",
+            "default": "0.04"
+          },
           "government_enabled": {
             "type": "boolean",
             "title": "Government Enabled",
@@ -47431,6 +47978,9 @@
           "show_equivalent_rate",
           "show_maturity_projection",
           "show_chart_hints",
+          "short_rental_rate",
+          "lending_income_rate",
+          "margin_spread",
           "government_enabled",
           "funds_enabled",
           "fund_max_management_fee",
@@ -50799,6 +51349,11 @@
           "validity": {
             "$ref": "#/components/schemas/OrderValidity",
             "default": "until_canceled"
+          },
+          "leveraged": {
+            "type": "boolean",
+            "title": "Leveraged",
+            "default": false
           }
         },
         "type": "object",
@@ -52036,6 +52591,7 @@
           "LIFE_EVENT",
           "AUTO_REDEEM",
           "CORPORATE_ACTIONS",
+          "MARGIN_CALL",
           "YEAR_REVIEW",
           "VICE_ANSWER",
           "COMANAGER_INVITED",
@@ -53271,6 +53827,48 @@
             "type": "boolean",
             "title": "Show Chart Hints",
             "default": true
+          },
+          "short_rental_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Short Rental Rate",
+            "default": "0.03"
+          },
+          "lending_income_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Lending Income Rate",
+            "default": "0.01"
+          },
+          "margin_spread": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.2,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Margin Spread",
+            "default": "0.04"
           },
           "government_enabled": {
             "type": "boolean",

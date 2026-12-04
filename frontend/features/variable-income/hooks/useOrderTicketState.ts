@@ -14,16 +14,21 @@ import {
  * O estado da boleta e a conta do tamanho da ordem. `request` é o pedido que a prévia consulta,
  * atrasado enquanto o jogador digita; `ticket.requestMatches` diz se ele já alcançou o que está na tela.
  */
-export function useOrderTicketState(assetClass: AssetClass, prefill: OrderPrefill | undefined) {
+export function useOrderTicketState(assetClass: AssetClass, prefill: OrderPrefill | undefined, canLeverage: boolean) {
   const [state, dispatch] = useReducer(orderTicketReducer, prefill, initialOrderTicketState);
 
   // Cada clique no livro preenche uma vez; a quantidade já digitada fica como está
   if (prefill && prefill.id !== state.appliedPrefill) dispatch({ type: "prefill", prefill });
 
   const sizing = orderTicketSizeOf(state, assetClass);
-  const [request] = useDebounce({ action: state.action, ...sizing.size, limit_price: sizing.previewPrice }, 250);
-  const requestMatches = previewRequestMatches(request, state.action, sizing.size, sizing.previewPrice);
-  const ticket: OrderTicketDraft = { ...state, ...sizing, requestMatches };
+  // A venda pode passar do que se tem e a compra pede margem; só a conta pessoal opera assim
+  const leveraged = canLeverage && (state.action === "sell" || state.margin);
+  const [request] = useDebounce(
+    { action: state.action, ...sizing.size, limit_price: sizing.previewPrice, leveraged },
+    250,
+  );
+  const requestMatches = previewRequestMatches(request, state.action, sizing.size, sizing.previewPrice, leveraged);
+  const ticket: OrderTicketDraft = { ...state, ...sizing, requestMatches, leveraged };
 
   return { ticket, request, dispatch };
 }

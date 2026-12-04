@@ -632,6 +632,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/settings/share-lending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter a chave de empréstimo das ações
+         * @description Se as ações do jogador ficam disponíveis para aluguel a quem vende a descoberto, rendendo o ganho de empréstimo da sala; desligada até o jogador ligar.
+         */
+        get: operations["get_share_lending_api_settings_share_lending_get"];
+        /**
+         * Salvar a chave de empréstimo das ações
+         * @description Liga ou desliga o empréstimo das ações do jogador a quem vende a descoberto.
+         */
+        put: operations["put_share_lending_api_settings_share_lending_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/strategy-params": {
         parameters: {
             query?: never;
@@ -7398,6 +7422,21 @@ export interface components {
              */
             show_chart_hints: boolean;
             /**
+             * Short Rental Rate
+             * @default 0.03
+             */
+            short_rental_rate: number | string;
+            /**
+             * Lending Income Rate
+             * @default 0.01
+             */
+            lending_income_rate: number | string;
+            /**
+             * Margin Spread
+             * @default 0.04
+             */
+            margin_spread: number | string;
+            /**
              * Government Enabled
              * @default false
              */
@@ -11912,6 +11951,35 @@ export interface components {
             proposer_party: string | null;
         };
         /**
+         * LeveragePreviewDTO
+         * @description A operação alavancada que a ordem abre: o que o jogador põe, o que toma emprestado e o preço da chamada.
+         */
+        LeveragePreviewDTO: {
+            side: components["schemas"]["LeveragedSide"];
+            /** Quantity */
+            quantity: string;
+            /** Value */
+            value: string;
+            /** Own Cash */
+            own_cash: string;
+            /** Own Fi */
+            own_fi: string;
+            /** Loan */
+            loan: string;
+            /** Monthly Cost */
+            monthly_cost: string;
+            /** Call Price */
+            call_price: string | null;
+            /** Refusal */
+            refusal: string | null;
+        };
+        /**
+         * LeveragedSide
+         * @description O lado de uma operação alavancada: a venda a descoberto ou a compra com margem.
+         * @enum {string}
+         */
+        LeveragedSide: "short" | "margin";
+        /**
          * LifeEventDTO
          * @description Imprevisto sorteado no pregão: o mesmo para todos os jogadores, que cada um sente pela profissão.
          */
@@ -12509,6 +12577,49 @@ export interface components {
             code: string;
             /** Value */
             value: string;
+        };
+        /**
+         * MarginCallEventDTO
+         * @description A chamada de margem do pregão: as operações chamadas ao fechamento e os cortes feitos na abertura.
+         */
+        MarginCallEventDTO: {
+            /** Calls */
+            calls: components["schemas"]["MarginCallLineDTO"][];
+            /** Cuts */
+            cuts: components["schemas"]["MarginCutLineDTO"][];
+        };
+        /**
+         * MarginCallLineDTO
+         * @description Uma operação alavancada cuja parte do jogador fechou abaixo de 30%.
+         */
+        MarginCallLineDTO: {
+            /** Ticker */
+            ticker: string;
+            side: components["schemas"]["LeveragedSide"];
+            /** Share */
+            share: string;
+            /** Restore */
+            restore: string;
+            /**
+             * Deadline
+             * Format: date
+             */
+            deadline: string;
+        };
+        /**
+         * MarginCutLineDTO
+         * @description O que a chamada de margem fez no pregão: o caixa e a renda fixa puxados e a quantidade cortada.
+         */
+        MarginCutLineDTO: {
+            /** Ticker */
+            ticker: string;
+            side: components["schemas"]["LeveragedSide"];
+            /** Pulled */
+            pulled: string;
+            /** Quantity */
+            quantity: string;
+            /** Price */
+            price: string;
         };
         /** MarketQuoteDTO */
         MarketQuoteDTO: {
@@ -13136,6 +13247,7 @@ export interface components {
             /** Tax Due Date */
             tax_due_date: string | null;
             sovereign: components["schemas"]["SovereignOrderPreviewDTO"] | null;
+            leverage: components["schemas"]["LeveragePreviewDTO"] | null;
         };
         /**
          * OrderPreviewEventDTO
@@ -13160,6 +13272,11 @@ export interface components {
             max_size?: boolean | null;
             /** Limit Price */
             limit_price?: number | null;
+            /**
+             * Leveraged
+             * @default false
+             */
+            leveraged: boolean;
         };
         /** OrderPreviewRequest */
         "OrderPreviewRequest-Output": {
@@ -13172,6 +13289,11 @@ export interface components {
             max_size?: boolean | null;
             /** Limit Price */
             limit_price?: number | null;
+            /**
+             * Leveraged
+             * @default false
+             */
+            leveraged: boolean;
         };
         /**
          * OrderStatus
@@ -13627,7 +13749,7 @@ export interface components {
          * @description Um tipo de pendência: o que pede ação do jogador e fica à vista até a condição acabar.
          * @enum {string}
          */
-        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
+        PendingType: "OVERDUE_INSTALLMENT" | "NEGATIVE_CASH" | "MARGIN_CALL" | "IMPEACHMENT_RISK" | "CASH_SHORT" | "STRATEGY_ERROR" | "VICE_INVITE" | "CAMPAIGN_OPEN" | "UNPAID_CONTRIBUTION" | "UNGUIDED_VOTE" | "FEDERATION_PROPOSAL" | "DEAL_PROPOSAL" | "DEAL_DEMAND" | "SELIC_MEETING" | "FUND_ASSEMBLY_INVITE" | "FUND_ASSEMBLY_VOTE" | "COMANAGER_INVITE" | "DIRECTED_ISSUANCE_OFFER" | "FUND_DISTRIBUTION_SHORT_CASH";
         /**
          * PendingUpdateEventDTO
          * @description As pendências do jogador, das graves para as de aviso.
@@ -14146,6 +14268,7 @@ export interface components {
             return_value: string;
             /** Return Pct */
             return_pct: string;
+            leverage: components["schemas"]["PositionLeverageDTO"] | null;
             /** Name */
             name: string;
             asset_class: components["schemas"]["AssetClass"];
@@ -14184,6 +14307,32 @@ export interface components {
             return_value: string;
             /** Return Pct */
             return_pct: string;
+            leverage: components["schemas"]["PositionLeverageDTO"] | null;
+        };
+        /**
+         * PositionLeverageDTO
+         * @description A operação alavancada da posição: o lado, a garantia, o empréstimo e a medida da chamada de margem.
+         */
+        PositionLeverageDTO: {
+            side: components["schemas"]["LeveragedSide"];
+            /** Collateral */
+            collateral: string;
+            /** Fi Block */
+            fi_block: string;
+            /** Loan */
+            loan: string;
+            /** Share */
+            share: string;
+            /** Charges Paid */
+            charges_paid: string;
+            /** Call Price */
+            call_price: string | null;
+            /** Called */
+            called: boolean;
+            /** Restore */
+            restore: string;
+            /** Deadline */
+            deadline: string | null;
         };
         /** PositionUpdateEventDTO */
         PositionUpdateEventDTO: {
@@ -14341,7 +14490,7 @@ export interface components {
          * @description As regras de um preset agrupadas como o painel as mostra.
          * @enum {string}
          */
-        PresetRuleGroup: "PERIOD" | "STARTING_CASH" | "MONTHLY_CONTRIBUTION" | "GROUPING" | "GAME_TYPE" | "VICTORY" | "GOAL" | "LIFE" | "ASSISTANCES" | "PRICE_IMPACT" | "EXPANSIONS";
+        PresetRuleGroup: "PERIOD" | "STARTING_CASH" | "MONTHLY_CONTRIBUTION" | "GROUPING" | "GAME_TYPE" | "VICTORY" | "GOAL" | "LIFE" | "ASSISTANCES" | "PRICE_IMPACT" | "LEVERAGE" | "EXPANSIONS";
         /**
          * PresidencyDTO
          * @description O que o cargo paga ao presidente: o salário mensal e o legado que a aprovação acumula no mandato.
@@ -14904,6 +15053,7 @@ export interface components {
             exam_result: components["schemas"]["ExamResultEventDTO"];
             house_report_issued: components["schemas"]["HouseReportIssuedEventDTO"];
             auto_redeem: components["schemas"]["AutoRedeemEventDTO"];
+            margin_call: components["schemas"]["MarginCallEventDTO"];
             corporate_actions: components["schemas"]["CorporateActionsEventDTO"];
             order_executed: components["schemas"]["OrderExecutedEventDTO"];
             order_partial_executed: components["schemas"]["OrderPartialExecutedEventDTO"];
@@ -15345,6 +15495,21 @@ export interface components {
              */
             show_chart_hints: boolean;
             /**
+             * Short Rental Rate
+             * @default 0.03
+             */
+            short_rental_rate: string;
+            /**
+             * Lending Income Rate
+             * @default 0.01
+             */
+            lending_income_rate: string;
+            /**
+             * Margin Spread
+             * @default 0.04
+             */
+            margin_spread: string;
+            /**
              * Government Enabled
              * @default false
              */
@@ -15686,6 +15851,14 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * ShareLendingDTO
+         * @description A chave "Emprestar minhas ações": as ações do jogador rendem aluguel a quem vende a descoberto.
+         */
+        ShareLendingDTO: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /**
          * SignalDTO
          * @description O que a estratégia olha num ativo: as linhas do gráfico e onde ela compraria e venderia.
          */
@@ -15830,6 +16003,21 @@ export interface components {
              * @default true
              */
             show_chart_hints: boolean;
+            /**
+             * Short Rental Rate
+             * @default 0.03
+             */
+            short_rental_rate: string;
+            /**
+             * Lending Income Rate
+             * @default 0.01
+             */
+            lending_income_rate: string;
+            /**
+             * Margin Spread
+             * @default 0.04
+             */
+            margin_spread: string;
             /**
              * Government Enabled
              * @default false
@@ -15977,6 +16165,21 @@ export interface components {
              */
             show_chart_hints: boolean;
             /**
+             * Short Rental Rate
+             * @default 0.03
+             */
+            short_rental_rate: number | string;
+            /**
+             * Lending Income Rate
+             * @default 0.01
+             */
+            lending_income_rate: number | string;
+            /**
+             * Margin Spread
+             * @default 0.04
+             */
+            margin_spread: number | string;
+            /**
              * Government Enabled
              * @default false
              */
@@ -16087,6 +16290,21 @@ export interface components {
              * @default true
              */
             show_chart_hints: boolean;
+            /**
+             * Short Rental Rate
+             * @default 0.03
+             */
+            short_rental_rate: string;
+            /**
+             * Lending Income Rate
+             * @default 0.01
+             */
+            lending_income_rate: string;
+            /**
+             * Margin Spread
+             * @default 0.04
+             */
+            margin_spread: string;
             /**
              * Government Enabled
              * @default false
@@ -17202,6 +17420,11 @@ export interface components {
             trigger_price?: number | null;
             /** @default until_canceled */
             validity: components["schemas"]["OrderValidity"];
+            /**
+             * Leveraged
+             * @default false
+             */
+            leveraged: boolean;
         };
         /** SubmitOrderResponse */
         SubmitOrderResponse: {
@@ -17561,7 +17784,7 @@ export interface components {
          * @description Um aviso do que acontece com o próprio jogador, ligado ou desligado por tipo.
          * @enum {string}
          */
-        ToastType: "ORDER_EXECUTED" | "ORDER_PARTIAL" | "STRATEGY_ORDERS" | "PLAYER_PRESENCE" | "CREDIT_PAYMENTS" | "CREDIT_RATING" | "LIFE_EVENT" | "AUTO_REDEEM" | "CORPORATE_ACTIONS" | "YEAR_REVIEW" | "VICE_ANSWER" | "COMANAGER_INVITED" | "COMANAGER_ANSWER";
+        ToastType: "ORDER_EXECUTED" | "ORDER_PARTIAL" | "STRATEGY_ORDERS" | "PLAYER_PRESENCE" | "CREDIT_PAYMENTS" | "CREDIT_RATING" | "LIFE_EVENT" | "AUTO_REDEEM" | "CORPORATE_ACTIONS" | "MARGIN_CALL" | "YEAR_REVIEW" | "VICE_ANSWER" | "COMANAGER_INVITED" | "COMANAGER_ANSWER";
         /** ToastTypeInfo */
         ToastTypeInfo: {
             type: components["schemas"]["ToastType"];
@@ -18025,6 +18248,21 @@ export interface components {
              * @default true
              */
             show_chart_hints: boolean;
+            /**
+             * Short Rental Rate
+             * @default 0.03
+             */
+            short_rental_rate: number | string;
+            /**
+             * Lending Income Rate
+             * @default 0.01
+             */
+            lending_income_rate: number | string;
+            /**
+             * Margin Spread
+             * @default 0.04
+             */
+            margin_spread: number | string;
             /**
              * Government Enabled
              * @default false
@@ -19851,6 +20089,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TreasuryCoverDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_share_lending_api_settings_share_lending_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareLendingDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_share_lending_api_settings_share_lending_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareLendingDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareLendingDTO"];
                 };
             };
             /** @description Unprocessable Content */

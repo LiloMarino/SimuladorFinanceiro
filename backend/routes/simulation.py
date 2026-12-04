@@ -131,6 +131,15 @@ class SimulationRulesRequest(BaseModel):
     show_equivalent_rate: bool = True
     show_maturity_projection: bool = True
     show_chart_hints: bool = True
+    short_rental_rate: Decimal = Field(
+        default=Decimal("0.03"), ge=0, le=1, decimal_places=4
+    )
+    lending_income_rate: Decimal = Field(
+        default=Decimal("0.01"), ge=0, le=1, decimal_places=4
+    )
+    margin_spread: Decimal = Field(
+        default=Decimal("0.04"), ge=0, le=Decimal("0.20"), decimal_places=4
+    )
     government_enabled: bool = False
     funds_enabled: bool = False
     fund_max_management_fee: Decimal = Field(
@@ -171,6 +180,15 @@ class SimulationRulesRequest(BaseModel):
             game_type=self.game_type,
             funds_enabled=self.funds_enabled,
         )
+        return self
+
+    @model_validator(mode="after")
+    def validate_lending_income(self):
+        # O ganho de quem empresta fica no máximo no aluguel de quem vende
+        if self.lending_income_rate > self.short_rental_rate:
+            raise ValueError(
+                "O aluguel recebido por quem empresta não pode passar do aluguel pago por quem vende a descoberto."
+            )
         return self
 
     @model_validator(mode="after")

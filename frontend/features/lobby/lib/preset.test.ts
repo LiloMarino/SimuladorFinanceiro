@@ -64,4 +64,9 @@ describe("grupos de regras", () => {
     expect(changedGroups(["STARTING_CASH", "VICTORY"])).toBe("Saldo inicial e Quem vence");
     expect(lowercaseGroups(["ASSISTANCES", "PRICE_IMPACT"])).toBe("assistências e mercado");
   });
+
+  it("o grupo das taxas de venda a descoberto e margem se chama alavancagem", () => {
+    expect(changedGroups(["LEVERAGE"])).toBe("Alavancagem");
+    expect(lowercaseGroups(["LEVERAGE", "EXPANSIONS"])).toBe("alavancagem e expansões");
+  });
 });

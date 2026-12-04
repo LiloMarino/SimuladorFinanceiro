@@ -75,6 +75,9 @@ class SubmitOrderRequest(BaseModel):
     trigger_price: float | None = Field(default=None, gt=0)
     # Até quando a ordem aberta vale; a mercado executa na hora e não tem validade
     validity: OrderValidity = OrderValidity.UNTIL_CANCELED
+    # A confirmação explícita da venda a descoberto ou da compra com margem: sem ela a ordem
+    # só vende o que o jogador tem e só compra com o caixa
+    leveraged: bool = False
 
     @model_validator(mode="after")
     def exactly_one_size(self):
@@ -242,6 +245,7 @@ def _build_order(
             size=size,
             action=action,
             budget=payload.amount,
+            leveraged=payload.leveraged,
         )
     if order_type == OrderType.LIMIT:
         if payload.limit_price is None:
@@ -256,6 +260,7 @@ def _build_order(
             action=action,
             price=payload.limit_price,
             validity=payload.validity,
+            leveraged=payload.leveraged,
         )
     if payload.trigger_price is None:
         raise UnprocessableEntityError("trigger_price é obrigatório para ordem stop")
@@ -272,6 +277,7 @@ def _build_order(
         trigger_price=payload.trigger_price,
         price=payload.limit_price if order_type == OrderType.STOP_LIMIT else None,
         validity=payload.validity,
+        leveraged=payload.leveraged,
     )
 
 

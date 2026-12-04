@@ -220,6 +220,91 @@ O **desdobramento** divide cada ação em várias, sem mudar o valor da empresa 
 
 ---
 
+## Venda a descoberto e compra com margem
+
+Na boleta de **ações, FIIs, ETFs e BDRs**, a conta pessoal pode operar com dinheiro ou ações emprestados. Cripto, estratégias, bots e fundos não usam essa opção.
+
+- **Venda a descoberto:** você vende ações que não tem, esperando recomprá-las mais baratas. Com **Vender** e quantidade acima do que você possui, a boleta troca o botão para **Vender a descoberto**. A posição passa a ser **negativa** (ex.: -100 PETR4) e o ganho é a diferença entre o preço da venda e o da recompra.
+- **Compra com margem:** você compra com dinheiro emprestado. Ligue **Comprar com margem** na compra: metade do valor é sua e o resto é emprestado, com juro da Selic do dia mais o acréscimo definido no [lobby](../lobby.md#alavancagem).
+
+Essas operações só vão com a **confirmação explícita** da boleta, que mostra a garantia, o custo por mês e o preço da chamada de margem antes de você enviar.
+
+### Sua parte na operação
+
+A **Sua parte** mede quanto do valor da posição é seu, e não do mercado:
+
+```
+Sua parte = (garantia + valor comprado − empréstimo − valor vendido) ÷ valor da posição
+```
+
+Ela abre em **50%**. Quando o preço anda contra você, a parte cai; quando anda a favor, sobe.
+
+**Venda a descoberto, 100 ações a R$ 50:**
+
+```
+Venda: R$ 5.000
+Garantia: R$ 5.000 da venda + R$ 2.500 do seu caixa (50% de complemento) = R$ 7.500
+Sua parte ao abrir: (7.500 − 5.000) ÷ 5.000 = 50%
+Se a ação sobe a R$ 57,69: (7.500 − 5.769) ÷ 5.769 = 30%  → chamada de margem
+Se a ação cai a R$ 40:    (7.500 − 4.000) ÷ 4.000 = 87,5% → você ganha R$ 1.000
+```
+
+**Compra com margem, 100 ações a R$ 50:**
+
+```
+Compra: R$ 5.000 = R$ 2.500 do seu caixa + R$ 2.500 emprestados
+Sua parte ao abrir: (5.000 − 2.500) ÷ 5.000 = 50%
+Se a ação cai a R$ 35,71: (3.571 − 2.500) ÷ 3.571 = 30%  → chamada de margem
+```
+
+### Garantia
+
+Na venda a descoberto, a garantia é **100% do valor da venda** mais o **complemento de 50%**; na compra com margem, é a **sua metade** da compra. A parte que é sua sai primeiro do caixa livre e depois da renda fixa de liquidez diária, que fica **bloqueada**: continua rendendo, e o resgate alcança só o que passa do bloqueio. Ao fechar parte da posição, a garantia volta na mesma proporção.
+
+Uma ordem limitada ou stop de venda a descoberto já reserva o complemento de 50% enquanto espera.
+
+### Chamada de margem
+
+Quando a parte fecha o pregão **abaixo de 30%**, você recebe um aviso e uma pendência. No pregão seguinte o simulador repõe a parte até 50% sozinho, nesta ordem:
+
+1. caixa livre;
+2. renda fixa de liquidez diária (bloqueada como garantia);
+3. se ainda não bastar, **fecha só a quantidade** que devolve a parte a 50%.
+
+O que o fechamento forçado não cobrir sai do caixa, que pode **ficar negativo**.
+
+### Custos
+
+Todos os custos são por **pregão que passa** (base de 252 dias úteis por ano) e nada se cobra no dia em que a operação abre e fecha.
+
+| Operação             | Custo                                                  | Exemplo                               |
+| -------------------- | ------------------------------------------------------ | ------------------------------------- |
+| Venda a descoberto   | aluguel de 3% ao ano sobre o valor vendido             | R$ 10.000 vendidos: cerca de R$ 25 em 21 pregões |
+| Compra com margem    | Selic do dia + 4 pontos ao ano sobre o empréstimo      | Selic 10%: 14% ao ano, ou R$ 117 em 21 pregões sobre R$ 10.000 |
+
+As taxas de 3% e 4 pontos são as padrão e o host muda no lobby. Os juros saem do caixa livre; se ele não bastar, da garantia e, por fim, somam ao empréstimo.
+
+### Emprestar minhas ações
+
+Na **Carteira**, a chave **Emprestar minhas ações** deixa suas ações paradas renderem aluguel a quem vende a descoberto: o padrão é **1% ao ano** sobre o valor atual das suas ações, no máximo o aluguel que o vendido paga. A chave só rende enquanto estiver ligada.
+
+### Dividendos e desdobramentos
+
+- Quem está **vendido paga** o dividendo, no caixa, por ação vendida. O valor não passa a quem emprestou: quem empresta segue recebendo o dividendo normal das ações que tem e ganha, por cima, só o aluguel.
+- Na compra com margem, o dividendo cai normalmente no caixa.
+- Num desdobramento de 1 para 2 (100 para 200), a posição vendida dobra a quantidade e o **preço médio de venda cai à metade**.
+
+### Imposto de renda
+
+- Venda e recompra no **mesmo dia** são day trade: **20%** sobre o lucro.
+- Recompra em **outro dia**: o resultado entra no mês da recompra, com o volume contando para a isenção de R$ 20.000 de vendas no mês, e paga **15%**. O prejuízo vai para o mesmo saldo de prejuízos a compensar.
+
+### Comprar o que está vendido
+
+Uma compra do ativo que você tem vendido recompra primeiro; o que passar da posição vendida abre uma compra normal. Numa venda de uma posição comprada com margem, o dinheiro paga o empréstimo antes de cair no caixa.
+
+---
+
 ## Estratégias Comuns
 
 As estratégias abaixo se fazem à mão, com ordens manuais. As estratégias automáticas ainda não existem: o menu **Estratégias** está marcado como "Em breve".

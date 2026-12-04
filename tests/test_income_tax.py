@@ -161,6 +161,54 @@ def test_day_trade_loss_only_offsets_day_trade_gains():
     assert february.pools[LossPool.DAY_TRADE].loss_after == Decimal("1000")
 
 
+def test_short_sale_covered_the_same_day_is_day_trade_at_twenty_percent():
+    """Vender a descoberto e recomprar no mesmo dia paga os 20% do day trade."""
+    months = _assess(
+        _sell("ABCD3", date(2024, 2, 5), 100, "25"),
+        _buy("ABCD3", date(2024, 2, 5), 100, "20"),
+    )
+
+    february = months[(2024, 2)]
+    assert february.pools[LossPool.DAY_TRADE].taxable == Decimal("500")
+    assert february.tax == Decimal("100.00")
+
+
+def test_short_sale_covered_in_another_month_is_taxed_in_the_month_of_the_buyback():
+    """A venda a descoberto realiza na recompra: o mês da recompra leva o resultado a 15%."""
+    months = _assess(
+        _sell("ABCD3", date(2024, 1, 10), 1000, "30"),
+        _buy("ABCD3", date(2024, 2, 5), 1000, "20"),
+    )
+
+    assert (2024, 1) not in months or months[(2024, 1)].tax == 0
+    assert months[(2024, 2)].pools[LossPool.COMMON].taxable == Decimal("10000")
+    assert months[(2024, 2)].tax == Decimal("1500.00")
+
+
+def test_short_sale_buyback_counts_the_sold_value_toward_the_twenty_thousand_exemption():
+    """R$ 3.000,00 vendidos a descoberto e recomprados no mês ficam abaixo do teto e isentam o ganho."""
+    months = _assess(
+        _sell("ABCD3", date(2024, 1, 10), 100, "30"),
+        _buy("ABCD3", date(2024, 2, 5), 100, "20"),
+    )
+
+    assert months[(2024, 2)].tax == 0
+    assert months[(2024, 2)].exempt_profit == Decimal("1000")
+
+
+def test_short_sale_loss_goes_to_the_same_loss_pool():
+    """Recomprar mais caro é prejuízo comum e abate o ganho comum seguinte."""
+    months = _assess(
+        _sell("ABCD3", date(2024, 1, 10), 100, "100"),
+        _buy("ABCD3", date(2024, 2, 5), 100, "130"),
+        _buy("IJKL11", date(2024, 2, 6), 100, "100"),
+        _sell("IJKL11", date(2024, 3, 5), 100, "150"),
+    )
+
+    assert months[(2024, 2)].pools[LossPool.COMMON].loss_after == Decimal("3000")
+    assert months[(2024, 3)].pools[LossPool.COMMON].taxable == Decimal("2000")
+
+
 def test_stock_gain_is_exempt_up_to_twenty_thousand_in_sales():
     """R$ 20.000,00 vendidos é isento; R$ 20.010,00 tributa o ganho inteiro."""
     months = _assess(

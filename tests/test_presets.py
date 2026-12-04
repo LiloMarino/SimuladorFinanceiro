@@ -153,6 +153,10 @@ def test_load_ignores_unknown_fields_and_completes_missing_ones(
     assert response["settings"]["start_date"] == "2015-03-02"
     assert response["settings"]["show_equivalent_rate"] is True
     assert PresetRuleGroup.ASSISTANCES.value in response["defaulted"]
+    assert PresetRuleGroup.LEVERAGE.value in response["defaulted"]
+    assert response["settings"]["short_rental_rate"] == "0.03"
+    assert response["settings"]["lending_income_rate"] == "0.01"
+    assert response["settings"]["margin_spread"] == "0.04"
     assert PresetRuleGroup.PERIOD.value not in response["defaulted"]
 
 

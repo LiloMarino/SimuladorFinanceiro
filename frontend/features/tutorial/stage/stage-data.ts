@@ -71,6 +71,7 @@ export const STAGE_POSITION: Position = {
   current_value: "3812.00",
   return_value: "0.00",
   return_pct: "0",
+  leverage: null,
 };
 
 const sellOrder = (id: string, size: string, price: number): Order => ({
