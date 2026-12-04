@@ -1,0 +1,64 @@
+from datetime import date
+from decimal import Decimal
+
+from backend.core.dto.base import BaseDTO
+from backend.core.enum import AssetClass, CashflowEventType
+
+
+class StatementRowDTO(BaseDTO):
+    """Um lançamento do extrato de caixa, com o saldo do caixa logo depois dele."""
+
+    id: int
+    date: date
+    event_type: CashflowEventType
+    # Sempre positivo; o sentido está em `delta`
+    amount: Decimal
+    # O que o lançamento fez no caixa: positivo entra, negativo sai, zero não mexe
+    delta: Decimal
+    # O caixa da carteira depois deste lançamento, somando todos os anteriores
+    balance_after: Decimal
+    ticker: str | None
+    asset_class: AssetClass | None
+    quantity: Decimal | None
+    # O nome do imprevisto, nos lançamentos que vêm de um
+    detail: str | None
+
+
+class StatementPageDTO(BaseDTO):
+    """Uma página do extrato, do lançamento mais novo para o mais antigo."""
+
+    items: list[StatementRowDTO]
+    # Quantos lançamentos o filtro alcança no total, de todas as páginas
+    total: int
+
+
+class StatementSummaryDTO(BaseDTO):
+    """O que os lançamentos filtrados fizeram no caixa."""
+
+    inflow: Decimal
+    outflow: Decimal
+    # Entradas menos saídas
+    variation: Decimal
+    count: int
+    # Quantos lançamentos a carteira tem sem filtro nenhum
+    total_count: int
+
+
+class StatementTypeCountDTO(BaseDTO):
+    event_type: CashflowEventType
+    count: int
+
+
+class StatementAssetCountDTO(BaseDTO):
+    ticker: str
+    count: int
+
+
+class StatementFacetsDTO(BaseDTO):
+    """Quantos lançamentos cada tipo e cada ativo têm na carteira inteira, e o intervalo de datas do extrato."""
+
+    types: list[StatementTypeCountDTO]
+    assets: list[StatementAssetCountDTO]
+    without_asset: int
+    first_date: date | None
+    last_date: date | None

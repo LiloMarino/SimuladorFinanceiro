@@ -185,9 +185,14 @@ function DebtBreakdown({ portfolio }: { portfolio: PortfolioState }) {
             note="Empréstimos em aberto"
           />
         </div>
-        <Link to="/credit" className="text-[13px] font-semibold text-primary hover:text-primary-hover">
-          Ver crédito →
-        </Link>
+        <div className="grid justify-items-end gap-1">
+          <Link to="/statement" className="text-[13px] font-semibold text-primary hover:text-primary-hover">
+            Ver extrato →
+          </Link>
+          <Link to="/credit" className="text-[13px] font-semibold text-primary hover:text-primary-hover">
+            Ver crédito →
+          </Link>
+        </div>
       </div>
       <StackedBar
         segments={[

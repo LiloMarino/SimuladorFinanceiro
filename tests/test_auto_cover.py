@@ -60,7 +60,13 @@ class CoverEngine(FakeSimulationEngine):
         self.use_cover_marked(lambda _client: self.marked_allowed)
 
     def _move_cash(
-        self, client_id, delta, event_type, life_event_key=None, ticker=None
+        self,
+        client_id,
+        delta,
+        event_type,
+        life_event_key=None,
+        ticker=None,
+        quantity=None,
     ) -> None:
         self.cash[client_id] += delta
 

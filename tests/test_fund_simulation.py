@@ -34,7 +34,7 @@ from backend.features.strategy.intents import buy, sell
 from backend.features.strategy.runner import StrategyAccount
 from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
 from backend.features.variable_income.entities.position import Position
-from tests.fakes import simulation_settings
+from tests.fakes import move_cash, simulation_settings
 from tests.test_simulation_loader import new_user, started  # noqa: F401
 
 START = date(2004, 3, 1)
@@ -88,7 +88,7 @@ def fund_match(*bots: str) -> tuple[Simulation, int]:
         performance_fee=Decimal("0.20"),
     )
     fund.account.quotas = Decimal(1000)
-    sim._engine.add_cash(fund.account.client_id, Decimal(100000))
+    move_cash(sim._engine, fund.account.client_id, Decimal(100000))
     sim._funds.open_offer(TICKER, Decimal(200))
     assert fund.nav == Decimal(100)  # a subscrição do formador não muda o PL por cota
     EventManager.flush()
@@ -201,7 +201,7 @@ def test_resumed_match_keeps_the_merged_quota_in_the_catalog(started):  # noqa: 
             performance_fee=Decimal("0.20"),
         )
         fund.account.quotas = Decimal(1000)
-        sim._engine.add_cash(fund.account.client_id, Decimal(cash))
+        move_cash(sim._engine, fund.account.client_id, Decimal(cash))
         book.open_offer(ticker, Decimal(200))
     # Ana compra e vende a cota da Boreal no mesmo dia: a venda entra no histórico do IR
     broker = sim._engine.broker

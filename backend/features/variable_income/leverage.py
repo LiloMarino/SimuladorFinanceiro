@@ -435,7 +435,13 @@ class LeverageDesk:
                 self._require_blockable(client_id, from_fi)
             else:
                 from_fi = min(from_fi, self.blockable(client_id))
-            self._engine.add_cash(client_id, sale)
+            self._engine.add_cash(
+                client_id,
+                sale,
+                CashflowEventType.STOCK_SELL,
+                ticker=ticker,
+                quantity=quantity,
+            )
             self._write(
                 client_id,
                 ticker,

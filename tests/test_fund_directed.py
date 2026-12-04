@@ -21,6 +21,7 @@ from backend.features.funds.fund_book import ISSUANCE_LIMIT
 from backend.features.funds.fund_comanagers import INVITE_DAYS
 from backend.features.funds.fund_directed import cap_room, directed_price
 from backend.features.simulation.simulation import Simulation
+from tests.fakes import move_cash
 from tests.test_fund_comanagers import active_comanager
 from tests.test_fund_flow import book_of, fund_with_cash, player
 from tests.test_fund_simulation import TICKER, empty_match
@@ -206,7 +207,7 @@ def test_a_pending_offer_blocks_a_second_one_and_the_issuance_to_oneself(match):
 
 def test_the_principal_without_cash_is_refused(match):
     sim, ana, _bruno, fund_id = match
-    sim._engine.add_cash(ana.client_id, -sim._engine.get_cash(ana.client_id) + 99)
+    move_cash(sim._engine, ana.client_id, -sim._engine.get_cash(ana.client_id) + 99)
 
     with pytest.raises(ConflictError, match="Caixa insuficiente"):
         sim.issue_fund_directed(ana, fund_id, request(1))
@@ -255,7 +256,9 @@ def test_the_acceptance_without_cash_is_refused_and_the_offer_stays(match):
     sim, ana, bruno, fund_id = match
     active_comanager(sim, ana, fund_id, bruno)
     sim.issue_fund_directed(ana, fund_id, request(10, "Bruno"))
-    sim._engine.add_cash(bruno.client_id, -sim._engine.get_cash(bruno.client_id) + 100)
+    move_cash(
+        sim._engine, bruno.client_id, -sim._engine.get_cash(bruno.client_id) + 100
+    )
 
     with pytest.raises(ConflictError, match="Caixa insuficiente"):
         sim.accept_fund_directed(bruno, fund_id)
@@ -350,19 +353,21 @@ def test_the_max_quotas_is_the_lower_of_the_ceiling_and_what_the_cash_pays(match
     room = book_of(sim).directed_room(book_of(sim).get(TICKER))
 
     # Caixa farto: o teto manda
-    sim._engine.add_cash(
-        ana.client_id, room * 120 + 1000 - sim._engine.get_cash(ana.client_id)
+    move_cash(
+        sim._engine,
+        ana.client_id,
+        room * 120 + 1000 - sim._engine.get_cash(ana.client_id),
     )
     assert sim.preview_fund_directed(ana, fund_id, 1).max_quotas == room
 
     # Caixa curto: manda o que ele paga em cotas inteiras, ao preço de R$ 120
-    sim._engine.add_cash(ana.client_id, 1000 - sim._engine.get_cash(ana.client_id))
+    move_cash(sim._engine, ana.client_id, 1000 - sim._engine.get_cash(ana.client_id))
     assert sim.preview_fund_directed(ana, fund_id, 1).max_quotas == 8
 
 
 def test_the_max_quotas_is_zero_when_the_cash_does_not_pay_one_quota(match):
     sim, ana, _bruno, fund_id = match
     set_ranking_price(sim, "120")
-    sim._engine.add_cash(ana.client_id, -sim._engine.get_cash(ana.client_id) + 119)
+    move_cash(sim._engine, ana.client_id, -sim._engine.get_cash(ana.client_id) + 119)
 
     assert sim.preview_fund_directed(ana, fund_id, 1).max_quotas == 0

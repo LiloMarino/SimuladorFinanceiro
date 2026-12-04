@@ -349,6 +349,12 @@ class PortfolioUpdateEventDTO(BaseDTO):
     account: int | None
 
 
+class StatementUpdateEventDTO(BaseDTO):
+    """Quantos lançamentos novos o extrato do jogador ganhou desde a última leitura ou aviso."""
+
+    count: int
+
+
 class SnapshotUpdateEventDTO(BaseDTO):
     snapshot: PortfolioHistoryPointDTO
 
@@ -664,6 +670,7 @@ class RealtimeEventCatalog(BaseDTO):
     treasury_positions_update: TreasuryPositionsUpdateEventDTO
     life_status_update: LifeStatusUpdateEventDTO
     pending_update: PendingUpdateEventDTO
+    statement_update: StatementUpdateEventDTO
     fund_accounts_update: FundAccountsUpdateEventDTO
     funds_list_update: FundRoomUpdateEventDTO
     fund_offers_update: FundOffersDTO

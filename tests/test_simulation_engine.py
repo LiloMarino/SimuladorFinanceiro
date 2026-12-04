@@ -86,6 +86,7 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
         repository.portfolio, "get_patrimonial_history", lambda *_args: []
     )
     monkeypatch.setattr(repository.portfolio, "get_dividend_totals", lambda *_args: {})
+    monkeypatch.setattr(repository.portfolio, "get_leverage_events", lambda *_args: [])
     monkeypatch.setattr(repository.corporate_event, "get_between", lambda *_args: [])
     monkeypatch.setattr(
         repository.stock,
@@ -293,18 +294,34 @@ def test_stock_catalog_is_reused_and_reloaded_for_a_new_simulation(
     assert calls == [True, True]
 
 
-def test_add_cash_records_deposit_or_withdraw(player_book, captured_events):
-    """Entrada de caixa vira DEPOSIT, saída vira WITHDRAW pelo valor absoluto."""
+def test_add_cash_records_the_type_it_is_given(player_book, captured_events):
+    """Cada movimento grava o tipo que o chamador passa, com o valor absoluto."""
     engine = _engine()
 
-    engine.add_cash(PLAYER, Decimal("120"))
-    engine.add_cash(PLAYER, Decimal("-50"))
+    engine.add_cash(PLAYER, Decimal("120"), CashflowEventType.DEBUG_DEPOSIT)
+    engine.add_cash(
+        PLAYER,
+        Decimal("-50"),
+        CashflowEventType.STOCK_BUY,
+        ticker="BANK_A",
+        quantity=Decimal("5"),
+    )
 
     assert engine.get_cash(PLAYER) == Decimal("950")
     assert _cashflows(captured_events) == [
-        (CashflowEventType.DEPOSIT, Decimal("120")),
-        (CashflowEventType.WITHDRAW, Decimal("50")),
+        (CashflowEventType.DEBUG_DEPOSIT, Decimal("120")),
+        (CashflowEventType.STOCK_BUY, Decimal("50")),
     ]
+    bought = captured_events[-1]
+    assert isinstance(bought, CashflowEventDTO)
+    assert (bought.ticker, bought.quantity) == ("BANK_A", Decimal("5"))
+
+
+def test_add_cash_rejects_a_type_with_the_other_sign(player_book, captured_events):
+    engine = _engine()
+
+    with pytest.raises(ValueError, match="não move o caixa"):
+        engine.add_cash(PLAYER, Decimal("-10"), CashflowEventType.STOCK_SELL)
 
 
 def test_fund_offer_proceeds_have_their_own_event_type(player_book, captured_events):
@@ -480,7 +497,9 @@ def test_player_joining_mid_match_gets_the_starting_deposit_and_the_day_snapshot
 
     sim.add_player(user, Decimal("500"))
 
-    assert _cashflows(captured_events) == [(CashflowEventType.DEPOSIT, Decimal("500"))]
+    assert _cashflows(captured_events) == [
+        (CashflowEventType.INITIAL_DEPOSIT, Decimal("500"))
+    ]
     assert [e.event_date for e in captured_events] == [TODAY]
     assert snapshots == [user]
 

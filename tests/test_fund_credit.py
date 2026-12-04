@@ -15,6 +15,7 @@ from backend.core.exceptions.http_exceptions import ConflictError, ForbiddenErro
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.credit.credit_book import replay
+from tests.fakes import move_cash
 from tests.test_fund_comanagers import active_comanager
 from tests.test_fund_flow import book_of, found_request, fund_with_cash, player
 from tests.test_fund_simulation import TICKER, empty_match
@@ -116,7 +117,7 @@ def test_the_overdue_installment_is_a_pending_that_names_the_fund(match):
     sim, ana, _bruno, fund_client = match
     sim.contract_loan(ana, fund_client, Decimal(2000), 12)
     # Sem caixa na gestora a parcela não é paga e vira atraso
-    sim._engine.add_cash(fund_client, -sim._engine.get_cash(fund_client))
+    move_cash(sim._engine, fund_client, -sim._engine.get_cash(fund_client))
     due = sim._engine.credit_book.loans(fund_client)[0].state.next_due
 
     while sim._engine.current_date <= due + timedelta(days=1):

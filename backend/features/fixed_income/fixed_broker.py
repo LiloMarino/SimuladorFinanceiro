@@ -15,7 +15,7 @@ from backend.core.dto.events.fixed_income import (
     FixedIncomeEventDTO,
 )
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
-from backend.core.enum import FixedIncomeEventType, FixedIncomeType
+from backend.core.enum import CashflowEventType, FixedIncomeEventType, FixedIncomeType
 from backend.core.exceptions import InsufficentCashError
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -227,7 +227,9 @@ class FixedBroker:
                     raise InsufficentCashError(
                         f"Saldo insuficiente para investir em {asset.name}"
                     )
-                self._simulation_engine.add_cash(client_id, -value)
+                self._simulation_engine.add_cash(
+                    client_id, -value, CashflowEventType.FIXED_INCOME_INVEST
+                )
 
             quotes = self._simulation_engine.fixed_quotes()
             policy = self._simulation_engine.tax_policy_on(today)
@@ -265,7 +267,14 @@ class FixedBroker:
             breakdown.yield_amount - breakdown.iof - breakdown.income_tax,
         )
 
-    def redeem(self, client_id: UUID, asset: FixedIncomeAssetDTO, net_wanted: Decimal):
+    def redeem(
+        self,
+        client_id: UUID,
+        asset: FixedIncomeAssetDTO,
+        net_wanted: Decimal,
+        *,
+        cash_type: CashflowEventType = CashflowEventType.FIXED_INCOME_REDEEM,
+    ):
         """
         Resgata de um título de liquidez diária o que o jogador quer receber no
         caixa (`net_wanted`, líquido de IOF e IR). O título entrega esse valor
@@ -307,7 +316,7 @@ class FixedBroker:
                 del positions[asset.asset_uuid]
             else:
                 position.withdraw(units)
-            self._simulation_engine.add_cash(client_id, breakdown.net)
+            self._simulation_engine.add_cash(client_id, breakdown.net, cash_type)
             self._record_interest(client_id, breakdown)
 
         asset_id = repository.fixed_income.get_or_create_asset(
@@ -330,7 +339,12 @@ class FixedBroker:
         )
 
     def sell_treasury(
-        self, client_id: UUID, asset: FixedIncomeAssetDTO, gross: Decimal | None
+        self,
+        client_id: UUID,
+        asset: FixedIncomeAssetDTO,
+        gross: Decimal | None,
+        *,
+        cash_type: CashflowEventType = CashflowEventType.FIXED_INCOME_REDEEM,
     ) -> Decimal:
         """
         Vende um título do Tesouro a mercado, em qualquer pregão. `gross` é o valor
@@ -371,7 +385,7 @@ class FixedBroker:
                 del positions[asset.asset_uuid]
             else:
                 position.withdraw(curve_amount)
-            self._simulation_engine.add_cash(client_id, breakdown.net)
+            self._simulation_engine.add_cash(client_id, breakdown.net, cash_type)
             self._record_interest(client_id, breakdown)
 
         asset_id = repository.fixed_income.get_or_create_asset(
@@ -446,12 +460,22 @@ class FixedBroker:
                             position, remaining, full_net, today, quotes, policy
                         )
                     )
-                    net = self.sell_treasury(client_id, asset, gross)
+                    net = self.sell_treasury(
+                        client_id,
+                        asset,
+                        gross,
+                        cash_type=CashflowEventType.FIXED_INCOME_AUTO_REDEEM,
+                    )
                 else:
                     net = min(remaining, full_net, self.unblocked_room(client_id))
                     if net <= 0:
                         continue
-                    self.redeem(client_id, asset, net)
+                    self.redeem(
+                        client_id,
+                        asset,
+                        net,
+                        cash_type=CashflowEventType.FIXED_INCOME_AUTO_REDEEM,
+                    )
             except (NotFoundError, UnprocessableEntityError):
                 # A posição mudou entre a ordem e a venda; segue para o próximo título
                 continue
@@ -567,7 +591,9 @@ class FixedBroker:
             quotes,
         )
 
-        self._simulation_engine.add_cash(client_id, breakdown.net)
+        self._simulation_engine.add_cash(
+            client_id, breakdown.net, CashflowEventType.FIXED_INCOME_MATURITY
+        )
         self._record_interest(client_id, breakdown)
         asset_id = repository.fixed_income.get_or_create_asset(
             self._simulation_engine.simulation_id, position.asset

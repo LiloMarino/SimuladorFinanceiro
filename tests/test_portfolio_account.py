@@ -21,6 +21,7 @@ from backend.routes.dependencies import get_current_user
 from backend.routes.dependencies.auth import get_client_id
 from backend.routes.dependencies.simulation import get_active_simulation
 from backend.routes.portfolio import portfolio_router
+from tests.fakes import move_cash
 from tests.test_fund_routes import ANA, ANA_FUND, BRUNO, _Book, _simulation
 from tests.test_fund_simulation import TICKER, fund_match
 from tests.test_simulation_loader import started  # noqa: F401
@@ -111,8 +112,8 @@ def test_fund_cash_goes_to_the_manager_marked_with_the_fund(match, sent: _Sent):
         if u.id == user_id
     )
 
-    sim._engine.add_cash(fund.account.client_id, Decimal(10))
-    sim._engine.add_cash(manager.client_id, Decimal(10))
+    move_cash(sim._engine, fund.account.client_id, Decimal(10))
+    move_cash(sim._engine, manager.client_id, Decimal(10))
     EventManager.flush()
 
     assert sent.of("cash_update") == [

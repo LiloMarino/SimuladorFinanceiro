@@ -23,6 +23,7 @@ import {
   LineChart,
   Megaphone,
   Newspaper,
+  ReceiptText,
 } from "lucide-react";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 import type { NavItem } from "@/types";
@@ -37,6 +38,7 @@ import FundFoundPage from "./features/funds/pages/fund-found";
 import FundOffersPage from "./features/funds/pages/fund-offers";
 import FundsPage from "./features/funds/pages/funds";
 import PortfolioPage from "./features/portfolio/pages/portfolio";
+import StatementPage from "./features/statement/pages/statement";
 import SettingsPage from "./features/settings/pages/settings";
 import FixedIncomePage from "./features/fixed-income/pages/fixed-income";
 import FixedIncomeDetailPage from "./features/fixed-income/pages/fixed-income-details";
@@ -82,6 +84,7 @@ const navItems: NavItem[] = [
   { key: "economy", label: "Economia", endpoint: "/economy", icon: LineChart, group: "Mercado" },
   { key: "journal", label: "Jornal", endpoint: "/journal", icon: Newspaper, group: "Mercado" },
   { key: "portfolio", label: "Carteira", endpoint: "/portfolio", icon: Wallet, group: "Você" },
+  { key: "statement", label: "Extrato", endpoint: "/statement", icon: ReceiptText, group: "Você" },
   { key: "goal", label: "Meta", endpoint: "/goal", icon: Flag, group: "Você", goalOnly: true },
   {
     key: "profession",
@@ -211,6 +214,7 @@ export default function App() {
                             <Route path="/fixed-income/:id" element={<FixedIncomeDetailPage />} />
                             <Route path="/treasury" element={<TreasuryPage />} />
                             <Route path="/portfolio" element={<PortfolioPage />} />
+                            <Route path="/statement" element={<StatementPage />} />
                             <Route path="/strategies" element={<StrategiesPage />} />
                             <Route path="/performance" element={<PerformancePage />} />
                             <Route path="/settings" element={<SettingsPage />} />

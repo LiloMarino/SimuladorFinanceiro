@@ -191,8 +191,8 @@ def test_add_cash_deposits_and_withdraws_through_the_statement(table):
 
     assert cash_of(sim, ana) == before + 750
     assert cashflows(sim, ana)[-2:] == [
-        (CashflowEventType.DEPOSIT, Decimal("1000.00")),
-        (CashflowEventType.WITHDRAW, Decimal("250.00")),
+        (CashflowEventType.DEBUG_DEPOSIT, Decimal("1000.00")),
+        (CashflowEventType.DEBUG_WITHDRAW, Decimal("250.00")),
     ]
 
 
@@ -213,11 +213,14 @@ def test_set_cash_records_the_difference_as_a_deposit_or_a_withdrawal(table):
 
     run(sim, "set_cash ana 50000")
     assert cash_of(sim, ana) == 50000
-    assert cashflows(sim, ana)[-1][0] is CashflowEventType.DEPOSIT
+    assert cashflows(sim, ana)[-1][0] is CashflowEventType.DEBUG_DEPOSIT
     run(sim, "set_cash ana 20000")
 
     assert cash_of(sim, ana) == 20000
-    assert cashflows(sim, ana)[-1] == (CashflowEventType.WITHDRAW, Decimal("30000.00"))
+    assert cashflows(sim, ana)[-1] == (
+        CashflowEventType.DEBUG_WITHDRAW,
+        Decimal("30000.00"),
+    )
 
 
 def test_set_cash_at_the_same_value_records_nothing(table):

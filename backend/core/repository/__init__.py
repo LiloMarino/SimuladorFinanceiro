@@ -29,6 +29,7 @@ from backend.core.repository.simulation_player import SimulationPlayerRepository
 from backend.core.repository.snapshot import SnapshotRepository
 from backend.core.repository.sovereign_fund import SovereignFundRepository
 from backend.core.repository.state_company import StateCompanyRepository
+from backend.core.repository.statement import StatementRepository
 from backend.core.repository.statistics import StatisticsRepository
 from backend.core.repository.stock import StockRepository
 from backend.core.repository.strategy import StrategyRepository
@@ -48,6 +49,7 @@ government = GovernmentRepository()
 fund = FundRepository()
 fund_comanager = FundComanagerRepository()
 fund_directed_issuance = FundDirectedIssuanceRepository()
+statement = StatementRepository()
 statistics = StatisticsRepository()
 settings = SettingsRepository()
 simulation = SimulationRepository()

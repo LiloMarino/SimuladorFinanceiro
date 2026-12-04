@@ -179,6 +179,12 @@ from backend.core.dto.state_company import (
     StateOrderRequest,
     StateReservationRequest,
 )
+from backend.core.dto.statement import (
+    StatementFacetsDTO,
+    StatementPageDTO,
+    StatementRowDTO,
+    StatementSummaryDTO,
+)
 from backend.core.dto.stock_details import StockDetailsDTO
 from backend.core.dto.strategy import (
     MyStrategyDTO,
@@ -299,6 +305,7 @@ from backend.core.real_estate import (
     vacancy_chance,
     value_of,
 )
+from backend.core.repository.statement import StatementFilter
 from backend.core.repository.strategy import LogFilter
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify, subscribed_clients
@@ -498,6 +505,7 @@ from backend.features.realtime.schemas import (
     SimulationTickUpdateEventDTO,
     SnapshotUpdateEventDTO,
     SpeedUpdateEventDTO,
+    StatementUpdateEventDTO,
     StatisticsSnapshotEntryDTO,
     StatisticsSnapshotUpdateEventDTO,
     StocksUpdateEventDTO,
@@ -560,6 +568,12 @@ ELIMINATED_MESSAGE = (
 logger = logging.getLogger(__name__)
 P = ParamSpec("P")
 R = TypeVar("R")
+
+
+# Os lançamentos que vêm de um imprevisto da partida: o extrato diz qual foi
+UNEXPECTED_TYPES = frozenset(
+    {CashflowEventType.UNEXPECTED_EXPENSE, CashflowEventType.UNEXPECTED_INCOME}
+)
 
 
 def synchronized(
@@ -2503,7 +2517,13 @@ class Simulation:
                 f"O caixa de {user.nickname} ficaria negativo: hoje ele tem "
                 f"{format_money(cash)}."
             )
-        self._engine.add_cash(user.client_id, amount)
+        self._engine.add_cash(
+            user.client_id,
+            amount,
+            CashflowEventType.DEBUG_DEPOSIT
+            if amount > 0
+            else CashflowEventType.DEBUG_WITHDRAW,
+        )
         EventManager.flush()
         return cash + amount
 
@@ -2514,7 +2534,13 @@ class Simulation:
             raise UnprocessableEntityError("O caixa não pode ficar negativo.")
         difference = amount - self._engine.get_cash(user.client_id)
         if difference != 0:
-            self._engine.add_cash(user.client_id, difference)
+            self._engine.add_cash(
+                user.client_id,
+                difference,
+                CashflowEventType.DEBUG_DEPOSIT
+                if difference > 0
+                else CashflowEventType.DEBUG_WITHDRAW,
+            )
             EventManager.flush()
         return difference
 
@@ -3229,6 +3255,7 @@ class Simulation:
                 self._run_house_report(users, stocks)
             EventManager.flush()
         # A parte que fechou abaixo de 30% avisa o jogador e vira pendência até o próximo pregão
+        self._announce_statement_news()
         self._announce_margin_calls(users, margin_cuts)
         with metrics.measure("engine", ENGINE_NEWS):
             self._publish_newsroom(stocks)
@@ -5293,6 +5320,73 @@ class Simulation:
             history_periods,
         )
 
+    def _announce_statement_news(self) -> None:
+        """Cada jogador com lançamento novo no extrato recebe só a contagem; a lista ele relê quando quiser."""
+        for client_id, count in self._engine.take_statement_news().items():
+            user = UserManager.get_user(client_id)
+            if user is None or user.is_bot:
+                continue
+            notify(
+                "statement_update",
+                StatementUpdateEventDTO(count=count).to_json(),
+                to=client_id,
+            )
+
+    @synchronized
+    def _flush_cashflow_buffer(self) -> None:
+        """Grava os lançamentos que o pregão ainda segura; sob o lock da partida, o tick não escreve junto."""
+        EventManager.flush()
+
+    def _statement_portfolio(self, client_id: UUID) -> int:
+        """A carteira pessoal do jogador, com os lançamentos pendentes já gravados."""
+        self._flush_cashflow_buffer()
+        return SimulationManager.get_portfolio_id(UserManager.get_user_id(client_id))
+
+    def get_statement_page(
+        self,
+        client_id: UUID,
+        chosen: StatementFilter,
+        offset: int,
+        limit: int,
+    ) -> StatementPageDTO:
+        """Uma página do extrato do jogador; ler do começo zera a contagem de lançamentos novos."""
+        portfolio_id = self._statement_portfolio(client_id)
+        if offset == 0:
+            self._engine.clear_statement_news(client_id)
+        page = repository.statement.page(
+            self.settings.id, portfolio_id, chosen, offset, limit
+        )
+        names = {event.key: event for event in self.settings.life_events}
+        profession = (
+            self._profession_of(UserManager.get_user_id(client_id))
+            if self.settings.uses_professions
+            else None
+        )
+
+        def detail(row: StatementRowDTO) -> str | None:
+            kind = names.get(row.detail or "")
+            if kind is None or row.event_type not in UNEXPECTED_TYPES:
+                return None
+            return life_event_label(kind.key, kind.label, profession)
+
+        return page.model_copy(
+            update={
+                "items": [
+                    row.model_copy(update={"detail": detail(row)}) for row in page.items
+                ]
+            }
+        )
+
+    def get_statement_summary(
+        self, client_id: UUID, chosen: StatementFilter
+    ) -> StatementSummaryDTO:
+        portfolio_id = self._statement_portfolio(client_id)
+        return repository.statement.summary(self.settings.id, portfolio_id, chosen)
+
+    def get_statement_facets(self, client_id: UUID) -> StatementFacetsDTO:
+        portfolio_id = self._statement_portfolio(client_id)
+        return repository.statement.facets(self.settings.id, portfolio_id)
+
     def _profession_periods(self, user_id: int) -> list[ProfessionPeriodDTO]:
         """Os períodos de profissão do jogador; sem período gravado, a profissão dele vale desde o início da partida."""
         return self._profession_book.periods_of(user_id) or [
@@ -5776,7 +5870,9 @@ class Simulation:
         self._profession_book.forget()
         self._property_book.forget()
         if cash > 0:
-            self._engine.add_cash(user.client_id, cash)
+            self._engine.add_cash(
+                user.client_id, cash, CashflowEventType.INITIAL_DEPOSIT
+            )
         EventManager.flush()
         self._snapshot_users([user])
         self.statistics.clear()

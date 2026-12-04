@@ -106,7 +106,7 @@ class PortfolioRepository:
             EventCashflow(
                 simulation_id=simulation_id,
                 portfolio_id=portfolio_id,
-                event_type=CashflowEventType.DEPOSIT.value,
+                event_type=CashflowEventType.INITIAL_DEPOSIT.value,
                 amount=amounts[user_id],
                 event_date=event_date,
                 created_at=now,

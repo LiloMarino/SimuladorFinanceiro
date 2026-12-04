@@ -208,7 +208,13 @@ class Broker:
         if not asset_class.fractional:
             fraction = position.size - position.size.to_integral_value(ROUND_DOWN)
         if fraction > 0:
-            self._simulation_engine.add_cash(client_id, close * fraction)
+            self._simulation_engine.add_cash(
+                client_id,
+                close * fraction,
+                CashflowEventType.SPLIT_FRACTION_SALE,
+                ticker=ticker,
+                quantity=fraction,
+            )
             self._mutate_position(
                 client_id=client_id,
                 ticker=ticker,
@@ -405,7 +411,13 @@ class Broker:
                 if engine.get_cash(order.client_id) < cost:
                     raise InsufficentCashError()
 
-                engine.add_cash(order.client_id, -cost)
+                engine.add_cash(
+                    order.client_id,
+                    -cost,
+                    CashflowEventType.ORDER_RESERVE,
+                    ticker=order.ticker,
+                    quantity=order.size,
+                )
 
             elif order.action == OrderAction.SELL:
                 position = self._positions[order.client_id].get(order.ticker)
@@ -451,7 +463,13 @@ class Broker:
                 mutation=lambda p: p.reserve(order.held_shares),
             )
         if held_cash > 0:
-            engine.add_cash(order.client_id, -held_cash)
+            engine.add_cash(
+                order.client_id,
+                -held_cash,
+                CashflowEventType.ORDER_RESERVE,
+                ticker=order.ticker,
+                quantity=order.size,
+            )
 
     def release_limit_order(self, order: LimitOrder | StopOrder) -> None:
         if order.client_id in UNRESERVED_CLIENT_IDS:
@@ -463,7 +481,13 @@ class Broker:
                 self._release_leveraged(order)
             elif order.action == OrderAction.BUY:
                 cost = to_decimal(order.reserved_price) * order.remaining
-                engine.add_cash(order.client_id, cost)
+                engine.add_cash(
+                    order.client_id,
+                    cost,
+                    CashflowEventType.ORDER_RESERVE_REFUND,
+                    ticker=order.ticker,
+                    quantity=order.remaining,
+                )
 
             elif order.action == OrderAction.SELL:
                 position = self._positions[order.client_id].get(order.ticker)
@@ -498,7 +522,13 @@ class Broker:
                 )
             order.held_shares = Decimal(0)
         if held_cash > 0:
-            engine.add_cash(order.client_id, held_cash)
+            engine.add_cash(
+                order.client_id,
+                held_cash,
+                CashflowEventType.ORDER_RESERVE_REFUND,
+                ticker=order.ticker,
+                quantity=order.remaining,
+            )
 
     def execute_trade(
         self,
@@ -738,12 +768,21 @@ class Broker:
         account = self.maker_accounts.get(ticker)
         if isinstance(account, FundAccount) and client_id == account.client_id:
             # A gestora que compra a própria cota a queima: a cota nunca entra na carteira
-            if isinstance(order, MarketOrder):
-                engine.add_cash(client_id, -money_price * size)
             if isinstance(order, LimitOrder):
                 engine.add_cash(
-                    client_id, (to_decimal(order.price) - money_price) * size
+                    client_id,
+                    to_decimal(order.price) * size,
+                    CashflowEventType.ORDER_RESERVE_REFUND,
+                    ticker=ticker,
+                    quantity=size,
                 )
+            engine.add_cash(
+                client_id,
+                -money_price * size,
+                CashflowEventType.FUND_BUYBACK,
+                ticker=ticker,
+                quantity=size,
+            )
             account.burn(size)
             if self.on_fund_buyback is not None:
                 self.on_fund_buyback(ticker, size, money_price)
@@ -751,31 +790,43 @@ class Broker:
 
         covered = min(size, self._short_size(client_id, ticker))
         opened = size - covered
-        prepaid = isinstance(order, LimitOrder) and not order.leveraged
         if isinstance(order, LimitOrder):
-            if order.leveraged:
-                # A ordem alavancada devolve o caixa que segurava e paga como a mercado
-                engine.add_cash(
-                    client_id,
-                    OPENING_SHARE * to_decimal(order.reserved_price) * size,
-                )
-            else:
-                engine.add_cash(
-                    client_id, (to_decimal(order.price) - money_price) * size
-                )
+            # A ordem limite devolve a reserva inteira e paga a compra pelo preço executado
+            refund = (
+                OPENING_SHARE * to_decimal(order.reserved_price) * size
+                if order.leveraged
+                else to_decimal(order.price) * size
+            )
+            engine.add_cash(
+                client_id,
+                refund,
+                CashflowEventType.ORDER_RESERVE_REFUND,
+                ticker=ticker,
+                quantity=size,
+            )
 
         # A recompra solta a garantia antes de o dinheiro dela sair do caixa
         if covered > 0:
             engine.leverage.cover_short(
                 client_id, ticker, covered, money_price, forced=False
             )
-            if not prepaid:
-                engine.add_cash(client_id, -money_price * covered)
+            engine.add_cash(
+                client_id,
+                -money_price * covered,
+                CashflowEventType.STOCK_BUY,
+                ticker=ticker,
+                quantity=covered,
+            )
         if opened > 0:
             if order.leveraged:
                 engine.leverage.open_margin(client_id, ticker, opened, money_price)
-            if not prepaid:
-                engine.add_cash(client_id, -money_price * opened)
+            engine.add_cash(
+                client_id,
+                -money_price * opened,
+                CashflowEventType.STOCK_BUY,
+                ticker=ticker,
+                quantity=opened,
+            )
 
         gain = self._open_position(client_id, ticker, size, money_price)
         if covered > 0:
@@ -794,7 +845,13 @@ class Broker:
         with self._lock:
             if self._simulation_engine.get_cash(client_id) < cost:
                 raise InsufficentCashError()
-            self._simulation_engine.add_cash(client_id, -cost)
+            self._simulation_engine.add_cash(
+                client_id,
+                -cost,
+                CashflowEventType.FUND_SUBSCRIPTION,
+                ticker=ticker,
+                quantity=size,
+            )
             self._open_position(client_id, ticker, size, price)
 
     def _open_position(
@@ -827,6 +884,9 @@ class Broker:
                     OPENING_SHARE
                     * to_decimal(order.reserved_price)
                     * (size - released),
+                    CashflowEventType.ORDER_RESERVE_REFUND,
+                    ticker=order.ticker,
+                    quantity=size - released,
                 )
             else:
                 released = size
@@ -889,7 +949,13 @@ class Broker:
             raise InsufficentPositionError()
 
         if owned_sold > 0:
-            engine.add_cash(client_id, price * owned_sold)
+            engine.add_cash(
+                client_id,
+                price * owned_sold,
+                CashflowEventType.STOCK_SELL,
+                ticker=ticker,
+                quantity=owned_sold,
+            )
 
         gain = Decimal(0)
 
@@ -954,7 +1020,13 @@ class Broker:
                 engine.cover_before_debit(
                     client_id, value, CashflowEventType.LEVERAGE_FORCED_BUYBACK
                 )
-                engine.add_cash(client_id, -value)
+                engine.add_cash(
+                    client_id,
+                    -value,
+                    CashflowEventType.STOCK_BUY_FORCED,
+                    ticker=ticker,
+                    quantity=quantity,
+                )
                 gain = self._open_position(client_id, ticker, quantity, price)
                 engine.record_realized(client_id, "sales_gain", gain)
                 engine.record_settlement(
@@ -962,7 +1034,13 @@ class Broker:
                 )
                 marker = CashflowEventType.LEVERAGE_FORCED_BUYBACK
             else:
-                engine.add_cash(client_id, value)
+                engine.add_cash(
+                    client_id,
+                    value,
+                    CashflowEventType.STOCK_SELL_FORCED,
+                    ticker=ticker,
+                    quantity=quantity,
+                )
                 gain = Decimal(0)
 
                 def _sell_mutation(p: Position) -> None:

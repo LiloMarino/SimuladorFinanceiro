@@ -23,6 +23,10 @@ export const queryKeys = {
   lifeHistoryAll: (simulationId: number) => ["simulation", "life-history", simulationId] as const,
   lifeHistory: (simulationId: number, category: string, column = "date", direction = "desc") =>
     ["simulation", "life-history", simulationId, category, column, direction] as const,
+  statementAll: (simulationId: number) => ["statement", simulationId] as const,
+  statement: (simulationId: number, filters: object) => ["statement", simulationId, "rows", filters] as const,
+  statementSummary: (simulationId: number, filters: object) => ["statement", simulationId, "summary", filters] as const,
+  statementFacets: (simulationId: number) => ["statement", simulationId, "facets"] as const,
   orderPreview: (ticker: string, params?: object) =>
     params === undefined
       ? (["variable-income", ticker, "order-preview"] as const)

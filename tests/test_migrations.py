@@ -581,3 +581,29 @@ def _rebalance_rows(connection: Connection) -> tuple[object, ...]:
         text("SELECT settings -> 'strategy_params' FROM users")
     ).scalar_one()
     return (*logged, saved)
+
+
+def test_cashflow_quantity_comes_up_and_goes_down(scratch_url: URL) -> None:
+    """A coluna de quantidade do lançamento de caixa nasce nula e some no downgrade."""
+    url = scratch_url.render_as_string(hide_password=False)
+    migrate_database(url)
+
+    def has_quantity() -> bool:
+        engine = create_engine(scratch_url, poolclass=NullPool)
+        with engine.connect() as connection:
+            found = connection.execute(
+                text(
+                    "SELECT is_nullable FROM information_schema.columns "
+                    "WHERE table_name = 'event_cashflow' AND column_name = 'quantity'"
+                )
+            ).scalar()
+        engine.dispose()
+        return found == "YES"
+
+    assert has_quantity()
+
+    command.downgrade(alembic_config(url), "2d5ecc37603d")
+    assert not has_quantity()
+
+    command.upgrade(alembic_config(url), "head")
+    assert has_quantity()

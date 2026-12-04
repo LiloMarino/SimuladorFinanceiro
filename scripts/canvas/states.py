@@ -15,8 +15,10 @@ import os
 import re
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
+from datetime import date, timedelta
+from decimal import Decimal
 from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 from playwright.sync_api import (
     Locator,
@@ -183,6 +185,167 @@ def stock_chart_news(page: Page) -> None:
         page.mouse.move(x, y)
         x += 4
     expect(box_open).to_be_visible()
+
+
+# Sinal de cada tipo no caixa, para o extrato forjado (entrada, saída ou sem efeito)
+STATEMENT_SIGN = {
+    "INITIAL_DEPOSIT": 1,
+    "ORDER_RESERVE_REFUND": 1,
+    "DIVIDEND": 1,
+    "FIXED_INCOME_MATURITY": 1,
+    "DEPOSIT": 1,
+    "STOCK_BUY": -1,
+    "STOCK_BUY_FORCED": -1,
+    "ORDER_RESERVE": -1,
+    "FIXED_INCOME_INVEST": -1,
+    "TAX": -1,
+    "LEVERAGE_LOAN_CAPITALIZED": 0,
+    "LEVERAGE_FORCED_BUYBACK": 0,
+}
+
+
+def forge_statement(page: Page) -> None:
+    """
+    Extrato com lançamentos de todo gênero (compra, reserva devolvida, corte forçado, renda
+    fixa, provento e os de sinal zero): as três rotas do extrato respondem com esse livro, e a
+    página e o resumo obedecem a direção, os tipos e os ativos da consulta. Dado forjado.
+    """
+    last_day = date.fromisoformat(
+        page.request.get(urljoin(page.url, "/api/statement/facets")).json()["last_date"]
+    )
+    # (dias antes do último pregão, tipo, valor, ativo, classe, quantidade)
+    ledger = [
+        (9, "INITIAL_DEPOSIT", "100000", None, None, None),
+        (8, "STOCK_BUY", "25000", "PETR4", "STOCK", "1000"),
+        (8, "STOCK_BUY", "8000", "VALE3", "STOCK", "100"),
+        (6, "ORDER_RESERVE", "5000", "PETR4", "STOCK", "200"),
+        (5, "ORDER_RESERVE_REFUND", "5000", "PETR4", "STOCK", "200"),
+        (5, "STOCK_BUY", "4800", "PETR4", "STOCK", "200"),
+        (4, "DIVIDEND", "320", "PETR4", "STOCK", None),
+        (4, "FIXED_INCOME_INVEST", "10000", None, None, None),
+        (3, "LEVERAGE_LOAN_CAPITALIZED", "150", None, None, None),
+        (2, "LEVERAGE_FORCED_BUYBACK", "3000", "VALE3", "STOCK", "40"),
+        (2, "STOCK_BUY_FORCED", "3000", "VALE3", "STOCK", "40"),
+        (1, "DEPOSIT", "500", None, None, None),
+        (1, "TAX", "120", None, None, None),
+        (0, "FIXED_INCOME_MATURITY", "10450", None, None, None),
+    ]
+    rows: list[dict[str, Any]] = []
+    balance = Decimal(0)
+    for number, (back, kind, amount, ticker, asset_class, quantity) in enumerate(
+        ledger, start=1
+    ):
+        delta = Decimal(amount) * STATEMENT_SIGN[kind]
+        balance += delta
+        rows.append(
+            {
+                "id": number,
+                "date": (last_day - timedelta(days=back)).isoformat(),
+                "event_type": kind,
+                "amount": amount,
+                "delta": str(delta),
+                "balance_after": str(balance),
+                "ticker": ticker,
+                "asset_class": asset_class,
+                "quantity": quantity,
+                "detail": None,
+            }
+        )
+
+    def chosen(route: Route) -> list[dict[str, Any]]:
+        query = parse_qs(urlparse(route.request.url).query)
+        direction = query.get("direction", ["all"])[0]
+        types = query.get("types", [])
+        tickers = query.get("tickers", [])
+        without_asset = query.get("without_asset") == ["true"]
+
+        def passes(row: dict[str, Any]) -> bool:
+            delta = Decimal(row["delta"])
+            if direction == "in" and delta <= 0:
+                return False
+            if direction == "out" and delta >= 0:
+                return False
+            if types and row["event_type"] not in types:
+                return False
+            if tickers or without_asset:
+                return row["ticker"] in tickers or (
+                    without_asset and row["ticker"] is None
+                )
+            return True
+
+        return [row for row in rows if passes(row)]
+
+    def respond(route: Route, body: dict[str, Any]) -> None:
+        route.fulfill(
+            status=200, content_type="application/json", body=json.dumps(body)
+        )
+
+    def on_page(route: Route) -> None:
+        shown = chosen(route)
+        respond(route, {"items": shown[::-1], "total": len(shown)})
+
+    def on_summary(route: Route) -> None:
+        shown = chosen(route)
+        inflow = sum(
+            (Decimal(r["delta"]) for r in shown if Decimal(r["delta"]) > 0), Decimal(0)
+        )
+        outflow = sum(
+            (-Decimal(r["delta"]) for r in shown if Decimal(r["delta"]) < 0), Decimal(0)
+        )
+        respond(
+            route,
+            {
+                "inflow": str(inflow),
+                "outflow": str(outflow),
+                "variation": str(inflow - outflow),
+                "count": len(shown),
+                "total_count": len(rows),
+            },
+        )
+
+    def on_facets(route: Route) -> None:
+        by_type: dict[str, int] = {}
+        by_ticker: dict[str, int] = {}
+        for row in rows:
+            by_type[row["event_type"]] = by_type.get(row["event_type"], 0) + 1
+            if row["ticker"]:
+                by_ticker[row["ticker"]] = by_ticker.get(row["ticker"], 0) + 1
+        respond(
+            route,
+            {
+                "types": [{"event_type": k, "count": v} for k, v in by_type.items()],
+                "assets": [
+                    {"ticker": k, "count": v} for k, v in sorted(by_ticker.items())
+                ],
+                "without_asset": sum(1 for r in rows if r["ticker"] is None),
+                "first_date": rows[0]["date"],
+                "last_date": rows[-1]["date"],
+            },
+        )
+
+    page.route(re.compile(r"/api/statement\?"), on_page)
+    page.route(re.compile(r"/api/statement/summary"), on_summary)
+    page.route(re.compile(r"/api/statement/facets"), on_facets)
+
+
+def statement(page: Page) -> None:
+    """Extrato de caixa sem filtro: o resumo, a coluna de filtros e os lançamentos por dia."""
+    start_match(page)
+    forge_statement(page)
+    sidebar(page, "Extrato").click()
+    page.get_by_role("heading", name="Extrato").first.wait_for()
+    expect(page.get_by_text("corte forçado").first).to_be_visible()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def statement_filtered(page: Page) -> None:
+    """Extrato filtrado pelo que saiu do caixa, só nas compras e vendas: o resumo e a contagem seguem o filtro."""
+    statement(page)
+    page.get_by_text("Saídas", exact=True).click()
+    page.get_by_role("checkbox", name="Negociação").click()
+    expect(page.get_by_text("Limpar todos os filtros")).to_be_visible()
+    page.wait_for_load_state("networkidle")
 
 
 def stock_chart_fullscreen(page: Page) -> None:
@@ -4206,6 +4369,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/detalhe": stock_detail,
     "renda-variavel/grafico-tela-cheia": stock_chart_fullscreen,
     "renda-variavel/noticias-no-grafico": stock_chart_news,
+    "extrato/extrato": statement,
+    "extrato/extrato-filtrado": statement_filtered,
     "renda-variavel/livro-com-ordem": stock_detail_with_order,
     "renda-variavel/boleta-stop": ticket_stop,
     "renda-variavel/ordem-stop-pendente": stop_order_pending,

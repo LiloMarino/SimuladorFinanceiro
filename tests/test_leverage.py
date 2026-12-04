@@ -932,3 +932,46 @@ def test_lobby_refuses_a_rate_out_of_its_range(changes: dict[str, str]):
     """Aluguel e ganho vão de 0 a 100%, o spread de 0 a 20 pontos, e quem empresta não ganha mais do que o vendido paga."""
     with pytest.raises(ValidationError):
         _rules(**changes)
+
+
+# =========================
+# Corte forçado no extrato de caixa
+# =========================
+
+
+def _record_cash(engine: LeverageEngine, monkeypatch: pytest.MonkeyPatch):
+    """Anota cada lançamento de caixa do motor: tipo, valor com sinal, ativo e quantidade."""
+    cash_moves: list[tuple[CashflowEventType, Decimal, str | None, Decimal | None]] = []
+    original = engine.add_cash
+
+    def record(client_id, cash, event_type, *, ticker=None, quantity=None):
+        cash_moves.append((event_type, cash, ticker, quantity))
+        original(client_id, cash, event_type, ticker=ticker, quantity=quantity)
+
+    monkeypatch.setattr(engine, "add_cash", record)
+    return cash_moves
+
+
+def test_forced_buyback_writes_its_own_cash_leg_type(monkeypatch: pytest.MonkeyPatch):
+    """A recompra do corte grava a perna de caixa já com o tipo de corte forçado, ligada ao ativo."""
+    engine = LeverageEngine("2000")
+    open_short(engine, 100, 40)
+    moves = _record_cash(engine, monkeypatch)
+
+    engine.broker.force_close(PLAYER, TICKER, Decimal(60), Decimal(50))
+
+    assert (Kind.STOCK_BUY_FORCED, Decimal(-3000), TICKER, Decimal(60)) in moves
+    assert all(kind is not Kind.STOCK_BUY for kind, *_ in moves)
+
+
+def test_forced_sale_writes_its_own_cash_leg_type(monkeypatch: pytest.MonkeyPatch):
+    """A venda do corte grava a perna de caixa já com o tipo de corte forçado, ligada ao ativo."""
+    engine = LeverageEngine("2000")
+    open_margin(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(25)
+    moves = _record_cash(engine, monkeypatch)
+
+    engine.broker.force_close(PLAYER, TICKER, Decimal(60), Decimal(25))
+
+    assert (Kind.STOCK_SELL_FORCED, Decimal(1500), TICKER, Decimal(60)) in moves
+    assert all(kind is not Kind.STOCK_SELL for kind, *_ in moves)

@@ -31,6 +31,7 @@ from backend.features.strategy.base_strategy import BaseStrategy
 from backend.features.strategy.context import StrategyContext
 from backend.features.strategy.registry import STRATEGIES
 from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
+from tests.fakes import move_cash
 from tests.test_simulation_loader import new_user, saved_match, started  # noqa: F401
 
 
@@ -305,8 +306,10 @@ def test_a_buy_the_cash_cannot_pay_at_the_book_price_waits_instead_of_repeating(
         # O caixa paga uma cota ao fechamento, mas não ao melhor preço de venda do book
         market.quotes["BANK_A"] = replace(quote, close=best.price * 0.98)
         short_of_one_share = Decimal(str(round(best.price * 0.99, 2)))
-        engine.add_cash(
-            ana.client_id, max(short_of_one_share - engine.get_cash(ana.client_id), 0)
+        move_cash(
+            engine,
+            ana.client_id,
+            max(short_of_one_share - engine.get_cash(ana.client_id), Decimal(0)),
         )
         return market
 

@@ -10,7 +10,12 @@ from typing import Any
 
 from backend.core.dto.simulation import SimulationSettingsDTO
 from backend.core.dto.stock import StockDTO
-from backend.core.enum import GameType, PlayerGrouping, VictoryCriterion
+from backend.core.enum import (
+    CashflowEventType,
+    GameType,
+    PlayerGrouping,
+    VictoryCriterion,
+)
 from backend.core.utils import is_business_day, next_business_day
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.economy.growth import MacroMonth, aim_from
@@ -185,7 +190,15 @@ class FakeSimulationEngine(SimulationEngine):
     def add_created_stock(self, stock: StockDTO) -> None:
         self.created_stocks[stock.ticker] = stock
 
-    def add_cash(self, client_id: uuid.UUID, cash: Decimal) -> None:
+    def add_cash(
+        self,
+        client_id: uuid.UUID,
+        cash: Decimal,
+        event_type: CashflowEventType | None = None,
+        *,
+        ticker: str | None = None,
+        quantity: Decimal | None = None,
+    ) -> None:
         self.cash[client_id] += cash
 
     def transfer_cash(
@@ -227,3 +240,13 @@ class FakeSimulationEngine(SimulationEngine):
 
     def get_current_price(self, position: Position) -> Decimal:
         return position.avg_price
+
+
+def move_cash(engine: SimulationEngine, client_id: uuid.UUID, delta: Decimal) -> None:
+    """Soma `delta` ao caixa do jogador num motor real, com o tipo de ajuste que tem o sinal dele."""
+    kind = (
+        CashflowEventType.DEBUG_DEPOSIT
+        if delta >= 0
+        else CashflowEventType.DEBUG_WITHDRAW
+    )
+    engine.add_cash(client_id, delta, kind)

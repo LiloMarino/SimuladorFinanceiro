@@ -35,6 +35,7 @@ from backend.routes.settings import settings_router
 from backend.routes.simulation import simulation_router
 from backend.routes.sovereign_fund import sovereign_fund_router
 from backend.routes.state_companies import state_companies_router
+from backend.routes.statement import statement_router
 from backend.routes.statistics import statistics_router
 from backend.routes.strategy import strategy_router
 from backend.routes.summaries import summaries_router
@@ -57,6 +58,7 @@ def register_routes(app: FastAPI):
     app.include_router(timespeed_router, responses=ERROR_RESPONSES)
     app.include_router(auth_router, responses=ERROR_RESPONSES)
     app.include_router(statistics_router, responses=ERROR_RESPONSES)
+    app.include_router(statement_router, responses=ERROR_RESPONSES)
     app.include_router(achievements_router, responses=ERROR_RESPONSES)
     app.include_router(summaries_router, responses=ERROR_RESPONSES)
     app.include_router(news_router, responses=ERROR_RESPONSES)

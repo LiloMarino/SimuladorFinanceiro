@@ -177,6 +177,8 @@ class SimulationEngine:
             Callable[[UUID, EquityEventType, str, Decimal, Decimal], None] | None
         ) = None
         self.on_dividend: Callable[[UUID, str, Decimal], None] | None = None
+        # Os lançamentos que cada jogador ganhou no extrato pessoal desde que o viu ou foi avisado
+        self._statement_news: dict[UUID, int] = {}
         # Quem acompanha o caixa de cada conta: recebe quem a opera e a gestora dona (nula na pessoal)
         # a cada movimento, depois do aviso `cash_update`
         self.on_cash_moved: (
@@ -332,6 +334,7 @@ class SimulationEngine:
         event_type: CashflowEventType,
         life_event_key: str | None = None,
         ticker: str | None = None,
+        quantity: Decimal | None = None,
     ) -> None:
         with self._lock:
             self._cash[client_id] += delta
@@ -345,14 +348,32 @@ class SimulationEngine:
                 event_date=self.current_date,
                 life_event_key=life_event_key,
                 ticker=ticker,
+                quantity=quantity,
             )
         )
         audience, account = self.audience(client_id)
+        if account is None:
+            self._count_statement_entry(client_id)
         payload = CashUpdateEventDTO(cash=new_cash, account=account).to_json()
         for recipient in audience:
             notify("cash_update", payload, to=recipient)
         if self.on_cash_moved is not None:
             self.on_cash_moved(audience, account, event_type)
+
+    def _count_statement_entry(self, client_id: UUID) -> None:
+        with self._lock:
+            self._statement_news[client_id] = self._statement_news.get(client_id, 0) + 1
+
+    def take_statement_news(self) -> dict[UUID, int]:
+        """Os lançamentos novos de cada jogador desde o último aviso; zera a contagem."""
+        with self._lock:
+            news, self._statement_news = self._statement_news, {}
+            return news
+
+    def clear_statement_news(self, client_id: UUID) -> None:
+        """O jogador acabou de ler o extrato: o que veio antes não é mais novidade."""
+        with self._lock:
+            self._statement_news.pop(client_id, None)
 
     def pay_dividend(self, client_id: UUID, ticker: str, amount: Decimal) -> None:
         """Provento bruto de `ticker` no caixa do jogador."""
@@ -422,6 +443,8 @@ class SimulationEngine:
         ticker: str,
     ) -> None:
         """Lançamento sem efeito no caixa (renda fixa bloqueada, empréstimo capitalizado, corte forçado) que o livro das operações alavancadas lê."""
+        if self.audience(client_id)[1] is None:
+            self._count_statement_entry(client_id)
         EventManager.push_event(
             CashflowEventDTO(
                 simulation_id=self.simulation_id,
@@ -433,12 +456,19 @@ class SimulationEngine:
             )
         )
 
-    def add_cash(self, client_id: UUID, cash: Decimal) -> None:
-        self._move_cash(
-            client_id,
-            cash,
-            CashflowEventType.DEPOSIT if cash > 0 else CashflowEventType.WITHDRAW,
-        )
+    def add_cash(
+        self,
+        client_id: UUID,
+        cash: Decimal,
+        event_type: CashflowEventType,
+        *,
+        ticker: str | None = None,
+        quantity: Decimal | None = None,
+    ) -> None:
+        """Soma `cash` (negativo retira) ao caixa; o tipo do lançamento tem o sinal do movimento."""
+        if cash != 0 and (cash > 0) != (event_type.sign > 0):
+            raise ValueError(f"{event_type.value} não move o caixa neste sentido")
+        self._move_cash(client_id, cash, event_type, ticker=ticker, quantity=quantity)
 
     # Toda captação de gestora (oferta pelo livro e preferência da emissão) entra por
     # `credit_fund_offer`: a comissão dos Banqueiros de ofertas sai do valor captado ali.

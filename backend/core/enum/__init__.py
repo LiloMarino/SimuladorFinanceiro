@@ -127,6 +127,32 @@ class CashflowEventType(Enum):
     LEVERAGE_LOAN_CAPITALIZED = "LEVERAGE_LOAN_CAPITALIZED"
     LEVERAGE_FORCED_BUYBACK = "LEVERAGE_FORCED_BUYBACK"
     LEVERAGE_FORCED_SALE = "LEVERAGE_FORCED_SALE"
+    # Negociação de ativos: a compra e a venda pelo valor executado (com ativo e quantidade),
+    # as mesmas pernas quando o corte forçado as faz, e a reserva de caixa que a ordem aberta segura
+    STOCK_BUY = "STOCK_BUY"
+    STOCK_SELL = "STOCK_SELL"
+    STOCK_BUY_FORCED = "STOCK_BUY_FORCED"
+    STOCK_SELL_FORCED = "STOCK_SELL_FORCED"
+    ORDER_RESERVE = "ORDER_RESERVE"
+    ORDER_RESERVE_REFUND = "ORDER_RESERVE_REFUND"
+    # Renda fixa: a aplicação, o resgate pedido, o vencimento e o resgate que cobre o caixa
+    FIXED_INCOME_INVEST = "FIXED_INCOME_INVEST"
+    FIXED_INCOME_REDEEM = "FIXED_INCOME_REDEEM"
+    FIXED_INCOME_MATURITY = "FIXED_INCOME_MATURITY"
+    FIXED_INCOME_AUTO_REDEEM = "FIXED_INCOME_AUTO_REDEEM"
+    # O caixa com que a conta entra na partida
+    INITIAL_DEPOSIT = "INITIAL_DEPOSIT"
+    # A fração que sobra do desdobramento numa classe de quantidade inteira vira venda ao fechamento
+    SPLIT_FRACTION_SALE = "SPLIT_FRACTION_SALE"
+    # Cotas de gestora: a subscrição pelo jogador e a recompra feita pela própria gestora
+    FUND_SUBSCRIPTION = "FUND_SUBSCRIPTION"
+    FUND_BUYBACK = "FUND_BUYBACK"
+    # Ajustes do console do modo debug
+    DEBUG_DEPOSIT = "DEBUG_DEPOSIT"
+    DEBUG_WITHDRAW = "DEBUG_WITHDRAW"
+    # O aporte do Tesouro ao fundo soberano e o que sobra dele que volta ao Tesouro
+    SOVEREIGN_FUND_CONTRIBUTION = "SOVEREIGN_FUND_CONTRIBUTION"
+    SOVEREIGN_FUND_RETURN = "SOVEREIGN_FUND_RETURN"
 
     @property
     def sign(self) -> int:
@@ -189,6 +215,24 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.LEVERAGE_LOAN_CAPITALIZED: 0,
     CashflowEventType.LEVERAGE_FORCED_BUYBACK: 0,
     CashflowEventType.LEVERAGE_FORCED_SALE: 0,
+    CashflowEventType.STOCK_BUY: -1,
+    CashflowEventType.STOCK_SELL: 1,
+    CashflowEventType.STOCK_BUY_FORCED: -1,
+    CashflowEventType.STOCK_SELL_FORCED: 1,
+    CashflowEventType.ORDER_RESERVE: -1,
+    CashflowEventType.ORDER_RESERVE_REFUND: 1,
+    CashflowEventType.FIXED_INCOME_INVEST: -1,
+    CashflowEventType.FIXED_INCOME_REDEEM: 1,
+    CashflowEventType.FIXED_INCOME_MATURITY: 1,
+    CashflowEventType.FIXED_INCOME_AUTO_REDEEM: 1,
+    CashflowEventType.INITIAL_DEPOSIT: 1,
+    CashflowEventType.SPLIT_FRACTION_SALE: 1,
+    CashflowEventType.FUND_SUBSCRIPTION: -1,
+    CashflowEventType.FUND_BUYBACK: -1,
+    CashflowEventType.DEBUG_DEPOSIT: 1,
+    CashflowEventType.DEBUG_WITHDRAW: -1,
+    CashflowEventType.SOVEREIGN_FUND_CONTRIBUTION: 1,
+    CashflowEventType.SOVEREIGN_FUND_RETURN: -1,
 }
 
 # Os lançamentos que a operação alavancada de um ativo grava; o livro dela se refaz deles
@@ -222,6 +266,14 @@ CONTRIBUTION_TYPES = frozenset(
         CashflowEventType.UNEXPECTED_INCOME,
     }
 )
+
+
+class StatementDirection(Enum):
+    """O sentido que o extrato filtra: tudo, só o que entrou no caixa ou só o que saiu dele."""
+
+    ALL = "all"
+    IN = "in"
+    OUT = "out"
 
 
 class OrderType(Enum):

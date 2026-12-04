@@ -413,6 +413,14 @@ export type LifeHistoryCategory = components["schemas"]["LifeHistoryCategory"];
 export type LifeHistorySort = components["schemas"]["LifeHistorySort"];
 export type LifeHistoryKind = LifeHistoryRow["kind"];
 
+// Extrato de caixa
+export type StatementPage = components["schemas"]["StatementPageDTO"];
+export type StatementRow = StatementPage["items"][number];
+export type StatementSummary = components["schemas"]["StatementSummaryDTO"];
+export type StatementFacets = components["schemas"]["StatementFacetsDTO"];
+export type StatementDirection = components["schemas"]["StatementDirection"];
+export type CashflowEventType = components["schemas"]["CashflowEventType"];
+
 // Conquistas
 export type Achievement = components["schemas"]["AchievementDTO"];
 export type AchievementCategory = components["schemas"]["AchievementCategory"];

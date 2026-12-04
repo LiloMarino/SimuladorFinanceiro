@@ -10,7 +10,12 @@ from backend.core import repository
 from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
-from backend.core.enum import FixedIncomeEventType, FixedIncomeType, RateIndexType
+from backend.core.enum import (
+    CashflowEventType,
+    FixedIncomeEventType,
+    FixedIncomeType,
+    RateIndexType,
+)
 from backend.core.exceptions import InsufficentCashError
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -141,6 +146,35 @@ def test_redemption_credits_projected_net_value(fixed_income_db, captured_events
     assert redeem.amount > expected
     # O IR retido é a diferença entre o bruto do evento e o líquido que foi ao caixa
     assert redeem.tax_withheld == redeem.amount - expected
+
+
+def test_investment_and_maturity_write_their_own_cash_types(
+    fixed_income_db, monkeypatch
+):
+    """A aplicação e o vencimento chegam ao extrato de caixa com o tipo da renda fixa."""
+    asset = _asset(maturity=date(2020, 1, 10))
+    broker, engine = _broker()
+    moves: list[tuple[CashflowEventType | None, Decimal]] = []
+    original = engine.add_cash
+
+    def record(client_id, cash, event_type=None, **kwargs):
+        moves.append((event_type, cash))
+        original(client_id, cash, event_type, **kwargs)
+
+    monkeypatch.setattr(engine, "add_cash", record)
+
+    broker.buy(INVESTOR, asset, Decimal("1000"))
+    day = BUY_DATE
+    while day < asset.maturity_date:
+        day = next_business_day(day)
+        broker.apply_daily_interest(day)
+
+    assert [kind for kind, _ in moves] == [
+        CashflowEventType.FIXED_INCOME_INVEST,
+        CashflowEventType.FIXED_INCOME_MATURITY,
+    ]
+    assert moves[0][1] == Decimal("-1000")
+    assert moves[1][1] > 0
 
 
 # =========================================================

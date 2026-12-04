@@ -426,7 +426,11 @@ class GovernmentBook:
 
     def _return_to_treasury(self, kind: SovereignFlowKind, amount: Decimal) -> None:
         """O caixa do fundo só cresce com aporte: o que entra por venda ou dividendo sai para o Tesouro."""
-        self._engine.add_cash(self._sovereign_fund.client_id, -amount)
+        self._engine.add_cash(
+            self._sovereign_fund.client_id,
+            -amount,
+            CashflowEventType.SOVEREIGN_FUND_RETURN,
+        )
         self._sovereign_fund.record(self._engine.current_date, kind, amount)
 
     def _flush_fund_orders(self, today: date) -> None:
@@ -4583,7 +4587,11 @@ class GovernmentBook:
             measure.id,
         ):
             return
-        self._engine.add_cash(self._sovereign_fund.client_id, amount)
+        self._engine.add_cash(
+            self._sovereign_fund.client_id,
+            amount,
+            CashflowEventType.SOVEREIGN_FUND_CONTRIBUTION,
+        )
         self._on_news(
             measure.effective,
             fund_headlines.funded(amount, self._governing_party_abbr()),

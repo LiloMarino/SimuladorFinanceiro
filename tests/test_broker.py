@@ -9,7 +9,13 @@ import pytest
 from backend.core import repository
 from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
-from backend.core.enum import AssetClass, EquityEventType, OrderAction, OrderStatus
+from backend.core.enum import (
+    AssetClass,
+    CashflowEventType,
+    EquityEventType,
+    OrderAction,
+    OrderStatus,
+)
 from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
 from backend.core.money import to_decimal
 from backend.core.runtime.user_manager import UserManager
@@ -521,3 +527,35 @@ def test_cancel_ticker_returns_the_reservations_of_that_asset_only(history):
     assert engine.cash[BUYER] == Decimal("1000")
     assert broker.get_available_position(SELLER, "ABCD") == 10
     assert matching.order_book.find(liquidity.id) is liquidity
+
+
+def test_limit_buy_returns_the_whole_reserve_and_pays_the_executed_price(
+    history, captured_events, monkeypatch
+):
+    """A ordem limite executada devolve a reserva inteira e grava a compra pelo preço executado, com o caixa final de sempre."""
+    broker, engine = _broker(buyer="1000")
+    order = _limit(BUYER, OrderAction.BUY, 12, 10)
+    broker.reserve_limit_order(order)
+    cash_after_reserve = engine.cash[BUYER]
+    moves: list[tuple[CashflowEventType, Decimal, str | None, Decimal | None]] = []
+    original = engine.add_cash
+
+    def record(client_id, cash, event_type, *, ticker=None, quantity=None):
+        moves.append((event_type, cash, ticker, quantity))
+        original(client_id, cash, event_type, ticker=ticker, quantity=quantity)
+
+    monkeypatch.setattr(engine, "add_cash", record)
+
+    broker.execute_trade(
+        taker_order=order,
+        maker_order=_limit(MARKET, OrderAction.SELL, 10, 10),
+        size=Decimal(10),
+        price=10,
+    )
+
+    assert cash_after_reserve == Decimal("880")
+    assert moves == [
+        (CashflowEventType.ORDER_RESERVE_REFUND, Decimal(120), "ABCD", Decimal(10)),
+        (CashflowEventType.STOCK_BUY, Decimal(-100), "ABCD", Decimal(10)),
+    ]
+    assert engine.cash[BUYER] == Decimal("900")

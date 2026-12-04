@@ -1640,6 +1640,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Extrato de caixa
+         * @description Uma página dos lançamentos que mexeram no caixa pessoal do jogador, do mais novo ao mais antigo, com o caixa depois de cada um. O saldo conta todos os lançamentos da carteira, e o filtro só escolhe quais linhas aparecem. Paginado por `offset` e `limit`. A conta de gestora não entra.
+         */
+        get: operations["get_statement_api_statement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/statement/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resumo do extrato
+         * @description Quanto os lançamentos filtrados puseram e tiraram do caixa, a variação e quantos são, contra o total da carteira.
+         */
+        get: operations["get_statement_summary_api_statement_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/statement/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contagens dos filtros do extrato
+         * @description Quantos lançamentos cada tipo e cada ativo têm na carteira, quantos não têm ativo e o primeiro e o último dia do extrato.
+         */
+        get: operations["get_statement_facets_api_statement_facets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/achievements": {
         parameters: {
             query?: never;
@@ -7016,6 +7076,11 @@ export interface components {
             /** Account */
             account: number | null;
         };
+        /**
+         * CashflowEventType
+         * @enum {string}
+         */
+        CashflowEventType: "DEPOSIT" | "WITHDRAW" | "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN";
         /** @enum {string} */
         ChallengeDirection: "up" | "down";
         /** ChallengeFinalDTO */
@@ -15151,6 +15216,7 @@ export interface components {
             treasury_positions_update: components["schemas"]["TreasuryPositionsUpdateEventDTO"];
             life_status_update: components["schemas"]["LifeStatusUpdateEventDTO"];
             pending_update: components["schemas"]["PendingUpdateEventDTO"];
+            statement_update: components["schemas"]["StatementUpdateEventDTO"];
             fund_accounts_update: components["schemas"]["FundAccountsUpdateEventDTO"];
             funds_list_update: components["schemas"]["FundRoomUpdateEventDTO"];
             fund_offers_update: components["schemas"]["FundOffersDTO"];
@@ -17148,6 +17214,102 @@ export interface components {
             held_points: string;
             /** Cap Points */
             cap_points: string;
+        };
+        /** StatementAssetCountDTO */
+        StatementAssetCountDTO: {
+            /** Ticker */
+            ticker: string;
+            /** Count */
+            count: number;
+        };
+        /**
+         * StatementDirection
+         * @description O sentido que o extrato filtra: tudo, só o que entrou no caixa ou só o que saiu dele.
+         * @enum {string}
+         */
+        StatementDirection: "all" | "in" | "out";
+        /**
+         * StatementFacetsDTO
+         * @description Quantos lançamentos cada tipo e cada ativo têm na carteira inteira, e o intervalo de datas do extrato.
+         */
+        StatementFacetsDTO: {
+            /** Types */
+            types: components["schemas"]["StatementTypeCountDTO"][];
+            /** Assets */
+            assets: components["schemas"]["StatementAssetCountDTO"][];
+            /** Without Asset */
+            without_asset: number;
+            /** First Date */
+            first_date: string | null;
+            /** Last Date */
+            last_date: string | null;
+        };
+        /**
+         * StatementPageDTO
+         * @description Uma página do extrato, do lançamento mais novo para o mais antigo.
+         */
+        StatementPageDTO: {
+            /** Items */
+            items: components["schemas"]["StatementRowDTO"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * StatementRowDTO
+         * @description Um lançamento do extrato de caixa, com o saldo do caixa logo depois dele.
+         */
+        StatementRowDTO: {
+            /** Id */
+            id: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            event_type: components["schemas"]["CashflowEventType"];
+            /** Amount */
+            amount: string;
+            /** Delta */
+            delta: string;
+            /** Balance After */
+            balance_after: string;
+            /** Ticker */
+            ticker: string | null;
+            asset_class: components["schemas"]["AssetClass"] | null;
+            /** Quantity */
+            quantity: string | null;
+            /** Detail */
+            detail: string | null;
+        };
+        /**
+         * StatementSummaryDTO
+         * @description O que os lançamentos filtrados fizeram no caixa.
+         */
+        StatementSummaryDTO: {
+            /** Inflow */
+            inflow: string;
+            /** Outflow */
+            outflow: string;
+            /** Variation */
+            variation: string;
+            /** Count */
+            count: number;
+            /** Total Count */
+            total_count: number;
+        };
+        /** StatementTypeCountDTO */
+        StatementTypeCountDTO: {
+            event_type: components["schemas"]["CashflowEventType"];
+            /** Count */
+            count: number;
+        };
+        /**
+         * StatementUpdateEventDTO
+         * @description Quantos lançamentos novos o extrato do jogador ganhou desde a última leitura ou aviso.
+         */
+        StatementUpdateEventDTO: {
+            /** Count */
+            count: number;
         };
         /**
          * StatisticsNextUpdateDTO
@@ -22444,6 +22606,148 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EconomyPanelDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_statement_api_statement_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+                /** @description Primeiro dia do período, inclusive. */
+                start_date?: string | null;
+                /** @description Último dia do período, inclusive. */
+                end_date?: string | null;
+                /** @description Só o que entrou, só o que saiu, ou tudo. */
+                direction?: components["schemas"]["StatementDirection"];
+                /** @description Os tipos de lançamento mostrados; vazio mostra todos. */
+                types?: components["schemas"]["CashflowEventType"][] | null;
+                /** @description Os ativos mostrados; vazio mostra todos. */
+                tickers?: string[] | null;
+                /** @description Inclui os lançamentos sem ativo. */
+                without_asset?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementPageDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_statement_summary_api_statement_summary_get: {
+        parameters: {
+            query?: {
+                /** @description Primeiro dia do período, inclusive. */
+                start_date?: string | null;
+                /** @description Último dia do período, inclusive. */
+                end_date?: string | null;
+                /** @description Só o que entrou, só o que saiu, ou tudo. */
+                direction?: components["schemas"]["StatementDirection"];
+                /** @description Os tipos de lançamento mostrados; vazio mostra todos. */
+                types?: components["schemas"]["CashflowEventType"][] | null;
+                /** @description Os ativos mostrados; vazio mostra todos. */
+                tickers?: string[] | null;
+                /** @description Inclui os lançamentos sem ativo. */
+                without_asset?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementSummaryDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_statement_facets_api_statement_facets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementFacetsDTO"];
                 };
             };
             /** @description Unprocessable Content */

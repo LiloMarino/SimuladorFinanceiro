@@ -5299,6 +5299,380 @@
         }
       }
     },
+    "/api/statement": {
+      "get": {
+        "tags": [
+          "Statement"
+        ],
+        "summary": "Extrato de caixa",
+        "description": "Uma página dos lançamentos que mexeram no caixa pessoal do jogador, do mais novo ao mais antigo, com o caixa depois de cada um. O saldo conta todos os lançamentos da carteira, e o filtro só escolhe quais linhas aparecem. Paginado por `offset` e `limit`. A conta de gestora não entra.",
+        "operationId": "get_statement_api_statement_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Primeiro dia do período, inclusive.",
+              "title": "Start Date"
+            },
+            "description": "Primeiro dia do período, inclusive."
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Último dia do período, inclusive.",
+              "title": "End Date"
+            },
+            "description": "Último dia do período, inclusive."
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/StatementDirection",
+              "description": "Só o que entrou, só o que saiu, ou tudo.",
+              "default": "all"
+            },
+            "description": "Só o que entrou, só o que saiu, ou tudo."
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CashflowEventType"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Os tipos de lançamento mostrados; vazio mostra todos.",
+              "title": "Types"
+            },
+            "description": "Os tipos de lançamento mostrados; vazio mostra todos."
+          },
+          {
+            "name": "tickers",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Os ativos mostrados; vazio mostra todos.",
+              "title": "Tickers"
+            },
+            "description": "Os ativos mostrados; vazio mostra todos."
+          },
+          {
+            "name": "without_asset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Inclui os lançamentos sem ativo.",
+              "default": false,
+              "title": "Without Asset"
+            },
+            "description": "Inclui os lançamentos sem ativo."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementPageDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/statement/summary": {
+      "get": {
+        "tags": [
+          "Statement"
+        ],
+        "summary": "Resumo do extrato",
+        "description": "Quanto os lançamentos filtrados puseram e tiraram do caixa, a variação e quantos são, contra o total da carteira.",
+        "operationId": "get_statement_summary_api_statement_summary_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Primeiro dia do período, inclusive.",
+              "title": "Start Date"
+            },
+            "description": "Primeiro dia do período, inclusive."
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Último dia do período, inclusive.",
+              "title": "End Date"
+            },
+            "description": "Último dia do período, inclusive."
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/StatementDirection",
+              "description": "Só o que entrou, só o que saiu, ou tudo.",
+              "default": "all"
+            },
+            "description": "Só o que entrou, só o que saiu, ou tudo."
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CashflowEventType"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Os tipos de lançamento mostrados; vazio mostra todos.",
+              "title": "Types"
+            },
+            "description": "Os tipos de lançamento mostrados; vazio mostra todos."
+          },
+          {
+            "name": "tickers",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Os ativos mostrados; vazio mostra todos.",
+              "title": "Tickers"
+            },
+            "description": "Os ativos mostrados; vazio mostra todos."
+          },
+          {
+            "name": "without_asset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Inclui os lançamentos sem ativo.",
+              "default": false,
+              "title": "Without Asset"
+            },
+            "description": "Inclui os lançamentos sem ativo."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementSummaryDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/statement/facets": {
+      "get": {
+        "tags": [
+          "Statement"
+        ],
+        "summary": "Contagens dos filtros do extrato",
+        "description": "Quantos lançamentos cada tipo e cada ativo têm na carteira, quantos não têm ativo e o primeiro e o último dia do extrato.",
+        "operationId": "get_statement_facets_api_statement_facets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatementFacetsDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/achievements": {
       "get": {
         "tags": [
@@ -21041,6 +21415,79 @@
           "account"
         ],
         "title": "CashUpdateEventDTO"
+      },
+      "CashflowEventType": {
+        "type": "string",
+        "enum": [
+          "DEPOSIT",
+          "WITHDRAW",
+          "DIVIDEND",
+          "CONTRIBUTION",
+          "TAX",
+          "SALARY",
+          "EXPENSE",
+          "UNEXPECTED_EXPENSE",
+          "UNEXPECTED_INCOME",
+          "OVERDRAFT_INTEREST",
+          "LOAN_PROCEEDS",
+          "LOAN_PAYMENT",
+          "PAYROLL_PAYMENT",
+          "CAMPAIGN_CONTRIBUTION",
+          "CAMPAIGN_DONATION",
+          "CAMPAIGN_ACTION",
+          "PRESIDENT_LEGACY",
+          "FUND_TRANSFER_OUT",
+          "FUND_TRANSFER_IN",
+          "FUND_MANAGEMENT_FEE",
+          "FUND_PERFORMANCE_FEE",
+          "FUND_MANAGEMENT_FEE_INCOME",
+          "FUND_PERFORMANCE_FEE_INCOME",
+          "FUND_OFFER_PROCEEDS",
+          "OFFER_COMMISSION",
+          "FUND_MAKER_SUBSCRIPTION",
+          "FUND_DISTRIBUTION",
+          "FUND_MERGE_EXIT",
+          "FUND_MERGE_OUT",
+          "FUND_MERGE_IN",
+          "PROFESSION_SWITCHED",
+          "PROFESSION_ACTION",
+          "PROFESSION_EXPENSE",
+          "FGTS_WITHDRAWAL",
+          "CAPITAL_INCOME",
+          "CAPITAL_REINVESTMENT",
+          "LEVERAGE_COLLATERAL_LOCK",
+          "LEVERAGE_COLLATERAL_RELEASE",
+          "LEVERAGE_LOAN_PROCEEDS",
+          "LEVERAGE_LOAN_PAYMENT",
+          "SHORT_RENTAL_PAID",
+          "SHORT_RENTAL_INCOME",
+          "MARGIN_INTEREST",
+          "SHORT_DIVIDEND_PAID",
+          "LEVERAGE_FI_BLOCK",
+          "LEVERAGE_FI_UNBLOCK",
+          "LEVERAGE_LOAN_CAPITALIZED",
+          "LEVERAGE_FORCED_BUYBACK",
+          "LEVERAGE_FORCED_SALE",
+          "STOCK_BUY",
+          "STOCK_SELL",
+          "STOCK_BUY_FORCED",
+          "STOCK_SELL_FORCED",
+          "ORDER_RESERVE",
+          "ORDER_RESERVE_REFUND",
+          "FIXED_INCOME_INVEST",
+          "FIXED_INCOME_REDEEM",
+          "FIXED_INCOME_MATURITY",
+          "FIXED_INCOME_AUTO_REDEEM",
+          "INITIAL_DEPOSIT",
+          "SPLIT_FRACTION_SALE",
+          "FUND_SUBSCRIPTION",
+          "FUND_BUYBACK",
+          "DEBUG_DEPOSIT",
+          "DEBUG_WITHDRAW",
+          "SOVEREIGN_FUND_CONTRIBUTION",
+          "SOVEREIGN_FUND_RETURN"
+        ],
+        "title": "CashflowEventType"
       },
       "ChallengeDirection": {
         "type": "string",
@@ -44988,6 +45435,9 @@
           "pending_update": {
             "$ref": "#/components/schemas/PendingUpdateEventDTO"
           },
+          "statement_update": {
+            "$ref": "#/components/schemas/StatementUpdateEventDTO"
+          },
           "fund_accounts_update": {
             "$ref": "#/components/schemas/FundAccountsUpdateEventDTO"
           },
@@ -45244,6 +45694,7 @@
           "treasury_positions_update",
           "life_status_update",
           "pending_update",
+          "statement_update",
           "fund_accounts_update",
           "funds_list_update",
           "fund_offers_update",
@@ -50336,6 +50787,270 @@
         ],
         "title": "StateSummaryDTO",
         "description": "O resumo do painel: o que o governo tem nas estatais, o que elas rendem e o que o controle segura."
+      },
+      "StatementAssetCountDTO": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "count"
+        ],
+        "title": "StatementAssetCountDTO"
+      },
+      "StatementDirection": {
+        "type": "string",
+        "enum": [
+          "all",
+          "in",
+          "out"
+        ],
+        "title": "StatementDirection",
+        "description": "O sentido que o extrato filtra: tudo, só o que entrou no caixa ou só o que saiu dele."
+      },
+      "StatementFacetsDTO": {
+        "properties": {
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/StatementTypeCountDTO"
+            },
+            "type": "array",
+            "title": "Types"
+          },
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/StatementAssetCountDTO"
+            },
+            "type": "array",
+            "title": "Assets"
+          },
+          "without_asset": {
+            "type": "integer",
+            "title": "Without Asset"
+          },
+          "first_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Date"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "types",
+          "assets",
+          "without_asset",
+          "first_date",
+          "last_date"
+        ],
+        "title": "StatementFacetsDTO",
+        "description": "Quantos lançamentos cada tipo e cada ativo têm na carteira inteira, e o intervalo de datas do extrato."
+      },
+      "StatementPageDTO": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StatementRowDTO"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "StatementPageDTO",
+        "description": "Uma página do extrato, do lançamento mais novo para o mais antigo."
+      },
+      "StatementRowDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "event_type": {
+            "$ref": "#/components/schemas/CashflowEventType"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "delta": {
+            "type": "string",
+            "title": "Delta"
+          },
+          "balance_after": {
+            "type": "string",
+            "title": "Balance After"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "asset_class": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetClass"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "event_type",
+          "amount",
+          "delta",
+          "balance_after",
+          "ticker",
+          "asset_class",
+          "quantity",
+          "detail"
+        ],
+        "title": "StatementRowDTO",
+        "description": "Um lançamento do extrato de caixa, com o saldo do caixa logo depois dele."
+      },
+      "StatementSummaryDTO": {
+        "properties": {
+          "inflow": {
+            "type": "string",
+            "title": "Inflow"
+          },
+          "outflow": {
+            "type": "string",
+            "title": "Outflow"
+          },
+          "variation": {
+            "type": "string",
+            "title": "Variation"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "total_count": {
+            "type": "integer",
+            "title": "Total Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inflow",
+          "outflow",
+          "variation",
+          "count",
+          "total_count"
+        ],
+        "title": "StatementSummaryDTO",
+        "description": "O que os lançamentos filtrados fizeram no caixa."
+      },
+      "StatementTypeCountDTO": {
+        "properties": {
+          "event_type": {
+            "$ref": "#/components/schemas/CashflowEventType"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_type",
+          "count"
+        ],
+        "title": "StatementTypeCountDTO"
+      },
+      "StatementUpdateEventDTO": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "title": "StatementUpdateEventDTO",
+        "description": "Quantos lançamentos novos o extrato do jogador ganhou desde a última leitura ou aviso."
       },
       "StatisticsNextUpdateDTO": {
         "properties": {

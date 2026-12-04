@@ -76,6 +76,7 @@ class EventRepository:
                 created_at=row.created_at,
                 life_event_key=row.life_event_key,
                 ticker=ticker,
+                quantity=row.quantity,
             )
             for row, ticker in rows
         ]
@@ -190,6 +191,7 @@ class EventRepository:
                 created_at=e.created_at,
                 life_event_key=e.life_event_key,
                 stock_id=stock_map[e.ticker] if e.ticker is not None else None,
+                quantity=e.quantity,
             )
             for e in cashflow_events
         ]
