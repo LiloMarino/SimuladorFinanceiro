@@ -67,7 +67,6 @@
 | [**F141**](#f141) | Docs | README com as features de hoje | M28 · 4.7 | — | Baixo | Excelente | ⏳ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 4.7 | — | — | — | 🔍 |
 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 4.7 | — | — | — | 🔍 |
-| [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | — | Médio | Médio | 💤 |
 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | M28 · 4.7 | — | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 | — | — | — | 🔍 |
@@ -80,7 +79,7 @@
 | [**F348**](#f348) | Feature | Extrato de caixa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (30 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -108,6 +107,7 @@
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 | — | — | — | ✅ |
 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | — | — | — | — | 🚫 |
+| [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | M24 · 4.4 | — | — | — | ✅ |
 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | M24 · 4.4 | — | — | — | ✅ |
 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 | — | — | — | ✅ |
 | [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | M24 · 4.4 | — | — | — | ✅ |
@@ -129,14 +129,14 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 7/8 concluídos
+> **Progresso:** 8/8 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | — | ✅ Concluído |
 | 2 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | — | ✅ Concluído |
 | 3 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | — | ✅ Concluído |
-| 4 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | [F34](#f34) | ⏳ Pendente |
+| 4 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | — | ✅ Concluído |
 | 5 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | — | ✅ Concluído |
 | 6 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ✅ Concluído |
 | 7 | [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | — | ✅ Concluído |
@@ -219,7 +219,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | M24 · 4.4 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 · 1º | 2 | — | — | 🔍 |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 4.5 · 3º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 4.5 · 4º | 0 | Alto | Bom | ⏳ |
@@ -263,7 +262,6 @@
 | **F139** | Docs | Demonstração regravada com o jogo de hoje | N25 | — | M28 · 4.7 | — | Médio | Baixo | Alto | Bom |
 | **F140** | Docs | Docs reorganizada por tipo de leitor | N25 | D21 | M28 · 4.7 | — | Alto | Baixo | Alto | Bom |
 | **F141** | Docs | README com as features de hoje | N25 | — | M28 · 4.7 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
-| **F167** | Feature | Notícias do ativo como marcadores no gráfico de preço | — | — | M24 · 4.4 | [F34](#f34) | Baixo | Baixo | Médio | Bom |
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 4.7 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 4.7 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
@@ -385,18 +383,6 @@
 
 <a id="f141"></a>
 **F141 — README com as features de hoje.** Serve N25; retrabalho da F48. O README lista o que o jogo fazia em 2026-10-21 e termina em "Estratégias automáticas: em breve", que já existe. Plano: (1) "O que ele faz" ganha modo automático com estratégias e bots, crédito, governo e eleição, cripto e análise técnica, cada um com uma frase e a imagem da demonstração regravada (F139); as seções com GIF ficam nas quatro ou cinco mais fortes, e o resto vai para "E também", que deixa de ter item "em breve". (2) O parágrafo de abertura e os tipos de partida conferidos contra o lobby de hoje (presets, período). (3) Os links para os docs apontam para as páginas da reorganização (F140) quando ela tiver mudado os caminhos. (4) A intro dos docs repete a mesma lista, e as duas mudam juntas. Gatilho: F139 publicada.
-
-<a id="f167"></a>
-**F167 — Notícias do ativo como marcadores no gráfico de preço.** Serve N31. As manchetes do noticiário (F92) sobre a própria empresa aparecem também na tela do ativo, como marcadores no gráfico de preço, com a manchete ao passar o mouse; as do setor e da economia ficam só no Jornal. O marcador entra pelo mesmo caminho das anotações de vela (`chart-annotations.ts` e o `ChartOverlay` do `lightweight-charts`), então o formato e o agrupamento de várias notícias no mesmo pregão se decidem no código, no molde dos marcadores de padrão de vela; a tela vai ao canvas depois de pronta, para registro.
-
-**Decidido na implementação:**
-
-- **Quais manchetes:** as que citam o ticker. As da economia não citam nenhum, e não existe manchete só de setor.
-- **Onde e quando:** um selo na base do gráfico, no esquema dos selos de provento e desdobramento: sempre visível, no modo linha e no modo vela, com ou sem as dicas do gráfico, e com o item "Notícia" na legenda. Um selo por pregão, com o número de manchetes quando há mais de uma; no pregão que também tem provento ou desdobramento, o selo da notícia fica acima.
-- **Preferências:** seguem as do Jornal. O tipo de manchete desligado não aparece, e o tipo "só carteira" aparece só para quem tem o ativo.
-- **Ao passar o mouse:** com o cursor num pregão com notícia, uma caixa junto ao selo mostra as manchetes do dia (até 3, e "mais N").
-- **Cor:** verde quando a manchete é de alta, vermelha quando é de queda, neutra sem variação.
-- **Dado:** uma rota com as manchetes do ativo na partida, e a manchete nova chega pelo aviso que o Jornal já recebe.
 
 <a id="f225"></a>
 **F225 — Conceitos de economia real na docs e nomeados na tela.** Serve N41 e N25; condicionado por D21. **Para quem:** quem joga e quer entender por que a economia da partida reagiu como reagiu, e quem lê a docs sem jogar. **O que cobre:** uma página por conceito na categoria de explicação que a reorganização da docs cria: juro real e juro real neutro, curva IS, lei de Okun, curva de Phillips, princípio de Taylor e a reação do Banco Central, defasagem da política monetária, meta de inflação e tolerância, credibilidade e expectativas, prêmio de risco, dinâmica da dívida (r − g) e espiral da dívida, primário que estabiliza a dívida e dominância fiscal. Cada página diz o que o conceito mede, um exemplo numérico, o que é valor bom e ruim, a fonte (relatório do Banco Central, artigo ou livro-texto) e como o jogo o implementa, com a fórmula e os coeficientes: é o lugar único dos números do modelo (D21), e a seção de economia interligada de `docs/docs/como-usar/governo.md` passa a apontar para as páginas. Cada página fecha com o que o jogo simplifica em relação à economia real, e uma página própria reúne as simplificações do modelo inteiro: as defasagens comprimidas, os coeficientes fixos em todas as épocas, o Banco Central que reage só à inflação (e não ao hiato do PIB) e o câmbio representado pelo prêmio de risco enquanto o dólar não entra na partida. O conteúdo parte dos conceitos e das explicações do [EconomicStatistics](https://github.com/LiloMarino/EconomicStatistics) (`frontend/shared/concepts/concepts.tsx` e `frontend/features/explainers/`), adaptado ao que o jogo faz, e as fórmulas entram com KaTeX no Docusaurus (`remark-math` e `rehype-katex`). **Na tela:** onde um texto do jogo cita um conceito ("segue o princípio de Taylor"), o nome dele vem com o sublinhado pontilhado do app e o cursor de interrogação, o mesmo `HoverCardTrigger term` de `frontend/shared/components/ui/hover-card.tsx` que o nome do padrão de candle usa no desafio. Passar o mouse ou focar abre um cartão no molde de `pattern-hint.tsx`, com três blocos. Primeiro, o nome e uma frase do que o conceito é, sem fórmula. Depois, "Na partida agora": o conceito aplicado ao estado da partida, como "IPCA 6,2% contra meta de 3,0%: o Copom tende a subir a SELIC na próxima reunião". Por fim, o "Saiba mais" para a página da docs. Os dois primeiros funcionam sem rede, e só o link depende dela. **Mecanismo:** um componente `ConceptTerm` em `frontend/shared/components/` e um catálogo dos conceitos em `frontend/shared/lib/` (chave, nome, frase e caminho da página da docs). Cada tela que cita o conceito passa o trecho da partida que o cartão lê, já resolvido pela tela, e o "Na partida agora" é montado a partir desse trecho. No mesmo bloco de texto, só a primeira menção ao conceito leva o sublinhado. Um teste confere que o caminho de cada conceito do catálogo existe em `docs/docs/`. Os pontos de partida são o painel da Economia (cada parcela leva o nome do conceito), a decisão do Copom, o prêmio de risco do Tesouro e o card da dívida. **Onde mora:** `docs/docs/`, na categoria de explicação. **Gatilho:** depois da reorganização da docs.
@@ -557,6 +543,7 @@ A venda a descoberto e a compra com margem deixaram a falta mais visível. O alu
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F34** | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | N19 | — | M24 · 4.4 |
+| **F167** | Feature | Notícias do ativo como marcadores no gráfico de preço | — | — | M24 · 4.4 |
 | **F197** | Melhoria | Rebalanceamento por meta com vários ativos | N4 | — | M24 · 4.4 |
 | **F221** | Performance | Lista de ações que aguenta muitas ações | N40 | — | M24 · 4.4 |
 | **F335** | Feature | Venda a descoberto e compra com margem | N43 | — | M24 · 4.4 |
@@ -579,6 +566,18 @@ A venda a descoberto e a compra com margem deixaram a falta mais visível. O alu
   - o ímã nas velas, que gruda o ponto na abertura, máxima, mínima ou fechamento mais perto;
   - um botão que apaga todos os desenhos do ticker, com confirmação;
   - atalhos de teclado, uma tecla por ferramenta, com Esc para cancelar.
+
+<a id="f167"></a>
+**F167 — Notícias do ativo como marcadores no gráfico de preço.** Serve N31. As manchetes do noticiário (F92) sobre a própria empresa aparecem também na tela do ativo, como marcadores no gráfico de preço, com a manchete ao passar o mouse; as do setor e da economia ficam só no Jornal. O marcador entra pelo mesmo caminho das anotações de vela (`chart-annotations.ts` e o `ChartOverlay` do `lightweight-charts`), então o formato e o agrupamento de várias notícias no mesmo pregão se decidem no código, no molde dos marcadores de padrão de vela; a tela vai ao canvas depois de pronta, para registro.
+
+**Decidido na implementação:**
+
+- **Quais manchetes:** as que citam o ticker. As da economia não citam nenhum, e não existe manchete só de setor.
+- **Onde e quando:** um selo na base do gráfico, no esquema dos selos de provento e desdobramento: sempre visível, no modo linha e no modo vela, com ou sem as dicas do gráfico, e com o item "Notícia" na legenda. Um selo por pregão, com o número de manchetes quando há mais de uma; no pregão que também tem provento ou desdobramento, o selo da notícia fica acima.
+- **Preferências:** seguem as do Jornal. O tipo de manchete desligado não aparece, e o tipo "só carteira" aparece só para quem tem o ativo.
+- **Ao passar o mouse:** com o cursor num pregão com notícia, uma caixa junto ao selo mostra as manchetes do dia (até 3, e "mais N").
+- **Cor:** verde quando a manchete é de alta, vermelha quando é de queda, neutra sem variação.
+- **Dado:** uma rota com as manchetes do ativo na partida, e a manchete nova chega pelo aviso que o Jornal já recebe.
 
 <a id="f197"></a>
 **F197 — Rebalanceamento por meta com vários ativos.** Serve N4. Hoje o `TargetRebalance` (`backend/features/strategy/rebalance.py:55`) divide só entre um ativo de ações (BOVA11 por padrão) e a renda fixa de liquidez diária: a meta em ações vai de 10% a 90% (padrão 60%), e o desvio máximo, de 1 a 20 pontos (padrão 5). O playtest de 31/out pediu configurar a meta de cada classe.
