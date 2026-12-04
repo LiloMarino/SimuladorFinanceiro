@@ -77,12 +77,11 @@
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 4.5 | — | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
-| [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | M24 · 4.4 | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F348**](#f348) | Feature | Extrato de caixa | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (28 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (29 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -111,6 +110,7 @@
 | [**F72**](#f72) | Manutenção | Gráficos padronizados sobre o ChartContainer do shadcn | — | — | — | — | 🚫 |
 | [**F197**](#f197) | Melhoria | Rebalanceamento por meta com vários ativos | M24 · 4.4 | — | — | — | ✅ |
 | [**F221**](#f221) | Performance | Lista de ações que aguenta muitas ações | M24 · 4.4 | — | — | — | ✅ |
+| [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | M24 · 4.4 | — | — | — | ✅ |
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | — | — | ✅ |
 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 | — | — | — | ✅ |
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | — | — | ✅ |
@@ -129,7 +129,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 5/8 concluídos
+> **Progresso:** 6/8 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -139,7 +139,7 @@
 | 4 | [**F167**](#f167) | Feature | Notícias do ativo como marcadores no gráfico de preço | [F34](#f34) | ⏳ Pendente |
 | 5 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | — | ✅ Concluído |
 | 6 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ✅ Concluído |
-| 7 | [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | — | ⏳ Pendente |
+| 7 | [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | — | ✅ Concluído |
 | 8 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ✅ Concluído |
 
 ### 4.5 — Futuros, cenários e estratégias (M25)
@@ -220,7 +220,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F34**](#f34) | Feature | Gráfico de ações em tela cheia, com ferramentas de trader | M24 · 4.4 · 2º | 1 | Alto | Bom | ⏳ |
-| [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | M24 · 4.4 · 7º | 0 | Alto | Médio | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 · 1º | 2 | — | — | 🔍 |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 4.5 · 3º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 4.5 · 4º | 0 | Alto | Bom | ⏳ |
@@ -269,7 +268,6 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 4.7 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 4.7 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F335** | Feature | Venda a descoberto e compra com margem | N43 | — | M24 · 4.4 | — | Alto | Alto | Alto | Médio |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -463,22 +461,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
-<a id="f335"></a>
-**F335 — Venda a descoberto e compra com margem.** Serve N43. Qualquer jogador pode vender uma ação que não tem, ou comprar com dinheiro emprestado pela corretora. As duas são os lados de uma operação alavancada só: travam uma garantia, pagam um custo por pregão e, se o preço andar contra, sofrem chamada de margem e corte de perdas forçado. Jogo base, sem expansão, só na conta pessoal; estratégias, bots e gestoras não abrem operação alavancada.
-
-**Regras decididas:**
-- **Quem empresta as ações:** o mercado simulado, que não tem estoque e empresta sempre. O jogador que marca na carteira "emprestar minhas ações" recebe a taxa do doador a cada pregão, haja ou não alguém vendido. As ações emprestadas continuam dele e podem ser vendidas; a venda encerra o empréstimo daquela parte. Ações compradas com margem ficam fora, porque são garantia.
-- **Classes:** ações, FII, ETF e BDR, tanto para vender a descoberto, comprar com margem e emprestar. Cripto e cota de gestora ficam fora.
-- **Custo:** o vendido paga 3% ao ano sobre o valor da venda; o doador recebe 1% ao ano sobre o valor atual das ações; a compra com margem paga a SELIC do dia mais 4 pontos ao ano sobre o empréstimo. As três são regras numéricas do lobby, cobradas por pregão atravessado na base de 252. Abrir e fechar no mesmo pregão não paga nada. Ex.: R$ 10.000 vendidos por um mês custam uns R$ 25.
-- **Sua parte na operação:** (garantia + valor comprado − empréstimo − valor vendido) ÷ valor da posição. A operação abre em 50%: vender 100 ações a R$ 40 prende R$ 6.000 (R$ 4.000 da venda + R$ 2.000 do jogador), e comprar 100 a R$ 40 pede R$ 2.000 do jogador e R$ 2.000 emprestados. A parte do jogador sai do caixa livre e, se faltar, bloqueia renda fixa de liquidez diária, que continua rendendo presa.
-- **Chamada de margem e corte:** no fechamento do pregão, abaixo de 30% chega a chamada (a vendida acima, com a ação a R$ 46,15; a comprada, a R$ 28,57). No pregão seguinte o jogo puxa sozinho do caixa livre e da renda fixa até voltar a 50%; se não bastar, fecha só a quantidade que devolve 50% (recompra na vendida, venda na comprada). O que faltar sai pelo débito automático, e o caixa pode ficar negativo.
-- **Proventos:** o vendido paga o dividendo da data com, e o dinheiro sai do jogo; o doador recebe o da empresa, uma vez, como na vida real. O desdobramento ajusta a posição vendida. Na comprada com margem o dividendo vai ao jogador.
-- **Venda da comprada com margem:** o dinheiro paga primeiro o empréstimo; quitado, o bloqueio da renda fixa sai e o resto vai ao caixa.
-- **Imposto:** venda e recompra no mesmo pregão é day trade (20%). Em pregões diferentes, o lucro e o valor da venda entram no mês da recompra, com a isenção até R$ 20 mil desse mês, a 15%. O corte da comprada é uma venda comum.
-- **Patrimônio:** a posição vendida entra subtraindo e a garantia somando; a comprada com margem entra pelo valor menos o empréstimo.
-
-Na boleta, vender mais do que se tem ou comprar com margem abre a confirmação com o custo, a garantia e o risco; o servidor só aceita a operação alavancada com essa confirmação. O card da posição mostra a sua parte na operação, a chamada e o custo pago.
-
 ---
 
 ## 🔍 Em avaliação
@@ -575,6 +557,7 @@ A venda a descoberto e a compra com margem deixaram a falta mais visível. O alu
 | --- | --- | --- | --- | --- | --- |
 | **F197** | Melhoria | Rebalanceamento por meta com vários ativos | N4 | — | M24 · 4.4 |
 | **F221** | Performance | Lista de ações que aguenta muitas ações | N40 | — | M24 · 4.4 |
+| **F335** | Feature | Venda a descoberto e compra com margem | N43 | — | M24 · 4.4 |
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 |
 | **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 |
 | **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 |
@@ -586,6 +569,22 @@ A venda a descoberto e a compra com margem deixaram a falta mais visível. O alu
 
 <a id="f221"></a>
 **F221 — Lista de ações que aguenta muitas ações.** Serve N40. A tela de ações (`variable-income.tsx`) busca todas as cotações de uma vez (`useVariableIncomeStocks`), filtra e ordena no navegador e desenha um mini gráfico por linha. A cada pregão chega um `stocks_update` com todas as ações, e a tabela inteira renderiza de novo. Com poucas ações não pesa; com muitas (uma base importada grande) o navegador trava. O playtest de 05/11 sugeriu paginar com carregamento por rolagem (como no Jornal) e só atualizar o que está na tela. O primeiro passo é medir: o custo do render por pregão com 100, 1.000 e 5.000 ações, para escolher entre paginar a busca, virtualizar as linhas (só as visíveis existem no DOM) ou assinar a atualização só das linhas visíveis. O filtro e a ordenação hoje são do navegador; paginar do lado do servidor leva os dois junto.
+
+<a id="f335"></a>
+**F335 — Venda a descoberto e compra com margem.** Serve N43. Qualquer jogador pode vender uma ação que não tem, ou comprar com dinheiro emprestado pela corretora. As duas são os lados de uma operação alavancada só: travam uma garantia, pagam um custo por pregão e, se o preço andar contra, sofrem chamada de margem e corte de perdas forçado. Jogo base, sem expansão, só na conta pessoal; estratégias, bots e gestoras não abrem operação alavancada.
+
+**Regras decididas:**
+- **Quem empresta as ações:** o mercado simulado, que não tem estoque e empresta sempre. O jogador que marca na carteira "emprestar minhas ações" recebe a taxa do doador a cada pregão, haja ou não alguém vendido. As ações emprestadas continuam dele e podem ser vendidas; a venda encerra o empréstimo daquela parte. Ações compradas com margem ficam fora, porque são garantia.
+- **Classes:** ações, FII, ETF e BDR, tanto para vender a descoberto, comprar com margem e emprestar. Cripto e cota de gestora ficam fora.
+- **Custo:** o vendido paga 3% ao ano sobre o valor da venda; o doador recebe 1% ao ano sobre o valor atual das ações; a compra com margem paga a SELIC do dia mais 4 pontos ao ano sobre o empréstimo. As três são regras numéricas do lobby, cobradas por pregão atravessado na base de 252. Abrir e fechar no mesmo pregão não paga nada. Ex.: R$ 10.000 vendidos por um mês custam uns R$ 25.
+- **Sua parte na operação:** (garantia + valor comprado − empréstimo − valor vendido) ÷ valor da posição. A operação abre em 50%: vender 100 ações a R$ 40 prende R$ 6.000 (R$ 4.000 da venda + R$ 2.000 do jogador), e comprar 100 a R$ 40 pede R$ 2.000 do jogador e R$ 2.000 emprestados. A parte do jogador sai do caixa livre e, se faltar, bloqueia renda fixa de liquidez diária, que continua rendendo presa.
+- **Chamada de margem e corte:** no fechamento do pregão, abaixo de 30% chega a chamada (a vendida acima, com a ação a R$ 46,15; a comprada, a R$ 28,57). No pregão seguinte o jogo puxa sozinho do caixa livre e da renda fixa até voltar a 50%; se não bastar, fecha só a quantidade que devolve 50% (recompra na vendida, venda na comprada). O que faltar sai pelo débito automático, e o caixa pode ficar negativo.
+- **Proventos:** o vendido paga o dividendo da data com, e o dinheiro sai do jogo; o doador recebe o da empresa, uma vez, como na vida real. O desdobramento ajusta a posição vendida. Na comprada com margem o dividendo vai ao jogador.
+- **Venda da comprada com margem:** o dinheiro paga primeiro o empréstimo; quitado, o bloqueio da renda fixa sai e o resto vai ao caixa.
+- **Imposto:** venda e recompra no mesmo pregão é day trade (20%). Em pregões diferentes, o lucro e o valor da venda entram no mês da recompra, com a isenção até R$ 20 mil desse mês, a 15%. O corte da comprada é uma venda comum.
+- **Patrimônio:** a posição vendida entra subtraindo e a garantia somando; a comprada com margem entra pelo valor menos o empréstimo.
+
+Na boleta, vender mais do que se tem ou comprar com margem abre a confirmação com o custo, a garantia e o risco; o servidor só aceita a operação alavancada com essa confirmação. O card da posição mostra a sua parte na operação, a chamada e o custo pago.
 
 <a id="f336"></a>
 **F336 — Ordem stop e validade na boleta.** Serve N43. A boleta ganha um "Avançado" recolhido, fechado por padrão, com o stop (vira ordem a mercado ou limitada quando o preço cruza o gatilho: o stop loss limita a perda, o stop gain realiza o lucro) e a validade (vale hoje ou até cancelar; o padrão é até cancelar, como a limitada de hoje). `OrderType` ganha o stop e o stop limitado, o `order_book` dispara o gatilho a cada pregão e a lista de ordens pendentes mostra o gatilho. O stop bloqueia o dinheiro (na compra) ou as ações (na venda) ao ser enviado, como a limitada, e o bloqueio dura até executar ou ser cancelado: assim o stop sempre consegue executar quando o preço bate no gatilho. A boleta padrão continua com a ordem a mercado e a limitada. Fica fora a OCO e as outras ordens de nicho.
