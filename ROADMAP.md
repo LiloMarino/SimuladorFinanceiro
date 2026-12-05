@@ -21,7 +21,7 @@
 | **N1** | — | Baixar o executável e jogar, sem instalar nem configurar nada ⭐ | — | — | — | — | — |
 | **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | [F5](#f5), [F6](#f6) | — | — | — |
 | **N3** | — | Confiar que os números do simulador são exatos e reprodutíveis | — | [F346](#f346), [F348](#f348) | — | — | — |
-| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F197](#f197), [F279](#f279), [F347](#f347) | — | — | — |
+| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F197](#f197), [F279](#f279), [F347](#f347), [F355](#f355) | — | — | — |
 | **N7** | — | Que o simulador cobre os custos de operar do mercado real | — | — | — | — | — |
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279), [F347](#f347) | — | — | — |
 | **N9** | — | Saber num número só quem jogou melhor, pesando retorno e risco — e entender de onde vem esse número | — | — | — | — | — |
@@ -31,22 +31,22 @@
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F123](#f123), [F345](#f345), [F351](#f351) | — | — | — |
-| **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F34](#f34), [F131](#f131), [F193](#f193) | — | — | — |
+| **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F34](#f34), [F131](#f131), [F193](#f193), [F353](#f353) | — | — | — |
 | **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | [F285](#f285) | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F90](#f90), [F123](#f123), [F159](#f159) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F357](#f357) | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F93](#f93) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
-| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F349](#f349) | — | — | — |
+| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F349](#f349), [F356](#f356) | — | — | — |
 | **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
 | **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F221](#f221), [F352](#f352) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F335](#f335), [F336](#f336), [F348](#f348), [F350](#f350) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F335](#f335), [F336](#f336), [F348](#f348), [F350](#f350), [F354](#f354) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 4.6 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 4.6 | — | Médio | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 4.6 | — | Baixo | Bom | ⏳ |
@@ -77,9 +77,14 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | — | — | 🔍 |
-| [**F350**](#f350) | Melhoria | Revisão do Avançado da boleta | M24 · 4.4 | — | — | — | 🔍 |
-| [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts e segmento da importação | M24 · 4.4 | — | Baixo | Bom | ⏳ |
+| [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 | — | — | — | 🔍 |
+| [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 | — | Médio | Bom | ⏳ |
+| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada no canvas | M24 · 4.4 | — | — | — | 🔍 |
+| [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | — | — | 🔍 |
+| [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 | — | — | — | 🔍 |
+| [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 | — | — | — | 🔍 |
+| [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (32 itens — clique pra expandir)</strong></summary>
@@ -133,7 +138,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 8/12 concluídos
+> **Progresso:** 8/17 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -146,9 +151,14 @@
 | 7 | [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | — | ✅ Concluído |
 | 8 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ✅ Concluído |
 | 9 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | — | 🔍 Em avaliação |
-| 10 | [**F350**](#f350) | Melhoria | Revisão do Avançado da boleta | — | 🔍 Em avaliação |
-| 11 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts e segmento da importação | — | ⏳ Pendente |
+| 10 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | — | 🔍 Em avaliação |
+| 11 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | — | ⏳ Pendente |
 | 12 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | — | ⏳ Pendente |
+| 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada no canvas | — | 🔍 Em avaliação |
+| 14 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | — | 🔍 Em avaliação |
+| 15 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | — | 🔍 Em avaliação |
+| 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | 🔍 Em avaliação |
+| 17 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | — | ⏳ Pendente |
 
 ### 4.5 — Futuros, cenários e estratégias (M25)
 
@@ -227,9 +237,14 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 · 9º | 0 | — | — | 🔍 |
-| [**F350**](#f350) | Melhoria | Revisão do Avançado da boleta | M24 · 4.4 · 10º | 0 | — | — | 🔍 |
-| [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts e segmento da importação | M24 · 4.4 · 11º | 0 | Baixo | Bom | ⏳ |
+| [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 · 10º | 0 | — | — | 🔍 |
+| [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | M24 · 4.4 · 11º | 0 | Baixo | Bom | ⏳ |
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 · 12º | 0 | Médio | Bom | ⏳ |
+| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada no canvas | M24 · 4.4 · 13º | 0 | — | — | 🔍 |
+| [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | — | — | 🔍 |
+| [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 · 15º | 0 | — | — | 🔍 |
+| [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 · 16º | 0 | — | — | 🔍 |
+| [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | M24 · 4.4 · 17º | 0 | Médio | Bom | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 4.5 · 1º | 2 | — | — | 🔍 |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 4.5 · 3º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 4.5 · 4º | 0 | Alto | Bom | ⏳ |
@@ -275,8 +290,9 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 4.7 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 4.7 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F351** | Correção | Correções do playtest: gráfico, toasts e segmento da importação | N15 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
+| **F351** | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | N15 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
 | **F352** | Performance | Tela de resultado esperando a lista de partidas | N40 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
+| **F357** | Correção | Central de dados atualizada para todos os jogadores | N23 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -461,14 +477,20 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
 <a id="f351"></a>
-**F351 — Correções do playtest: gráfico, toasts e segmento da importação.** Do playtest de 04/12. Três consertos:
+**F351 — Correções do playtest: gráfico, toasts, importação, calendário e console.** Do playtest de 04/12 e 05/12. Seis consertos:
 
 - **Cabeçalho do gráfico de preço quebrando linha:** no card Histórico de Preços, a legenda dos selos (Provento, Desdobramento ou grupamento, Notícia), "Ir pro dia de hoje" e "Tela cheia" ficam num grupo à direita da linha do período e do tipo (`stock-chart/index.tsx:408-440`). Na largura do detalhe do ativo o grupo inteiro cai para uma segunda linha e o cabeçalho fica torto. A legenda dos selos sai dessa linha e vai para perto do que ela explica (a base do gráfico ou a linha de legenda do preço), e o período, o tipo e os dois botões cabem numa linha só.
 - **Código HTTP nos toasts:** todo erro da API mostra embaixo da mensagem a linha "Erro 409 · conflito" (`ApiError.statusLine`, `toast-api-error.ts:6`), que não diz nada ao jogador. O toast fica só com a mensagem. A linha técnica continua onde ajuda a diagnosticar: a tela de erro (`error-state.tsx`) e o cadastro (`login.tsx`).
 - **Segmento na classificação do ativo:** o campo Segmento é um `Input` com `datalist` nativo (`classify-row.tsx:111-116`), que abre a lista do navegador, com outra cara, ao lado do Setor feito com `OptionSelect`. Passa a usar o mesmo `OptionSelect`, com busca e "Criar o segmento …", e continua opcional.
+- **Seletor de mês e ano do calendário:** no calendário (`ui/calendar.tsx:40-51`, usado na data da primeira eleição do lobby), o mês e o ano são um `select` nativo invisível sobre o rótulo, e escolher pede segurar o clique; soltar não seleciona. O mês e o ano passam a abrir uma lista do design system com um clique.
+- **Placeholder do console:** o campo vazio mostra "help" (`debug-console.tsx:210`), que parece a sugestão que o Tab aceita, e o Tab não faz nada até digitar. O placeholder passa a dizer o que fazer sem parecer sugestão, como "Digite um comando".
+- **Argumento do give_event:** a chave do imprevisto vem de `debug_life_events()` (`debug_console/service.py:48-52`). Na partida sem imprevistos a lista é vazia, e o console mostra o comando sem nenhuma sugestão para o último argumento. Comando cujo argumento de escolha não tem opção na partida some da lista.
 
 <a id="f352"></a>
 **F352 — Tela de resultado esperando a lista de partidas.** Do playtest de 04/12: a tela de resultado demorou a abrir, com o log "GET /api/simulation/list levou 30391 ms". A tela de resultado (`match-result.tsx:36-63`) mostra o esqueleto até a lista de partidas chegar, só para saber se é backtest e para o topo. A lista (`list_simulations`, `routes/simulation.py:544`, e `describe` em `saved_simulation.py:103-126`) faz umas 8 consultas por partida salva, sem limite, e recalcula o relatório inteiro (`build_overview_report`, com todos os snapshots) de toda partida sem resultado guardado. A partida ativa nunca guarda o resultado (`saved_simulation.py:98`), e no `end_match` a que acabou de terminar ainda é a ativa (`simulation_loop.py:191-196`): o relatório dela é refeito a cada chamada, e chamadas simultâneas refazem em paralelo. Primeiro passo: medir a rota com muitas partidas salvas e logo depois do fim da partida, separando o recálculo do resto.
+
+<a id="f357"></a>
+**F357 — Central de dados atualizada para todos os jogadores.** Do playtest de 05/12. Os dois jogadores veem "24 desatualizadas" na Central de dados; o host atualiza, e o outro continua vendo 24 até o cache do navegador dele vencer. A atualização é HTTP e só o navegador de quem clicou relê. Pela regra do frontend, um aviso raro do websocket pede a releitura: ao terminar a atualização, o servidor avisa a sala e cada navegador relê a Central de dados. A varredura procura as outras ações do host com o mesmo defeito (o que um jogador muda por HTTP e outro vê com a tela aberta) e cada uma ganha o seu aviso.
 
 ---
 
@@ -487,7 +509,11 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F349** | Correção | Fundo Soberano não acha empresa elegível | N34 | — | M24 · 4.4 | — | De onde sai o número de ações em circulação do ativo sem perfil do yFinance: buscar o perfil de todos na importação, ler o número da marcação de estatal e da estatal fundada, ou os dois. |
-| **F350** | Melhoria | Revisão do Avançado da boleta | N43 | — | M24 · 4.4 | — | O desenho do Avançado (stop e validade), em mockup local ou no canvas. |
+| **F350** | Melhoria | Boleta: largura e a seção Avançado revistas | N43 | — | M24 · 4.4 | — | O desenho do Avançado (stop e validade) e de A mercado e Limitada quando há stop, em mockup local ou no canvas; a largura da boleta com a margem ligada. |
+| **F353** | Melhoria | Tela cheia do gráfico redesenhada no canvas | N19 | — | M24 · 4.4 | — | O desenho no canvas: barra de cima, legenda do candle, ferramentas de desenho com nome e a boleta compacta igual à da tela do ativo. |
+| **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 | — | (a) Onde mora: por posição ou geral, longe do cabeçalho da tabela. (b) Se tem contrapartida, como a venda do papel emprestado só no pregão seguinte, ou se vira ligado por padrão sem controle. (c) A frase que diz o que acontece ao ligar. |
+| **F355** | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | N4 | — | M24 · 4.4 | — | (a) Quando o caixa parado se move: todo pregão, só acima de um valor mínimo, ou uma vez por mês. (b) Dividir entre todos os itens de uma vez pela conta do Finance Manager. |
+| **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 | — | Como a data acompanha a janela: guardada como meses depois do início, ou levada ao dia válido mais perto ao mudar a janela, com aviso no lobby. |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -549,7 +575,23 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ …" (`order-ticket-reading.ts:190-197`) aparece mesmo com a recusa na tela, e mostrou R$ 999.999.999.999,48. Com a recusa, a nota some.
 
 <a id="f350"></a>
-**F350 — Revisão do Avançado da boleta.** Do playtest de 04/12. A seção Avançado da boleta (`order-ticket-fields.tsx:266`), com a ordem stop e a validade, precisa ser revista visualmente antes de mexer no código. A revisão sai num mockup local em HTML com as variantes lado a lado, como foi feito com os filtros do extrato (`.claude/trabalho/mockup-extrato/`), ou numa rodada no canvas, se a tela pedir o registro de antes e depois.
+**F350 — Boleta: largura e a seção Avançado revistas.** Do playtest de 04/12 e 05/12. Três queixas na boleta da Renda variável:
+
+- **Transborda:** na coluna da boleta, com "Comprar com margem" ligado, o conteúdo passa da borda na horizontal (o "Máx" cortado, os valores do resumo e o botão "Comprar com margem 2561 PETR4 · R$ 107.587,6…" cortados) e o painel ganha barra de rolagem vertical.
+- **Avançado desmarca A mercado e Limitada:** escolher Stop ou Stop limitada no Avançado deixa os dois seletores de cima sem nenhum marcado (`order-ticket-fields.tsx:152`), o que parece quebrado.
+- **Desenho do Avançado** (`order-ticket-fields.tsx:266`), com a ordem stop e a validade: revisto com variantes lado a lado num mockup local em HTML, como foi feito com os filtros do extrato (`.claude/trabalho/mockup-extrato/`), ou no canvas, se a tela pedir o registro de antes e depois.
+
+<a id="f353"></a>
+**F353 — Tela cheia do gráfico redesenhada no canvas.** Do playtest de 05/12: a tela cheia funciona, mas a cara ficou ruim. A F34 previa uma sessão de canvas se o resultado ficasse ruim. Pontos vistos no print: a barra de cima espalha período, tipo, Log, comparação, a legenda dos selos e "Ir pro dia de hoje" numa linha só, com a legenda do candle (abertura, máxima…) solta embaixo; a barra de ferramentas de desenho é só de ícones; a boleta compacta usa "Tudo" e o seletor Quantidade/Valor, enquanto a boleta da tela do ativo usa "Máx".
+
+<a id="f354"></a>
+**F354 — Emprestar minhas ações: lugar e efeito do controle.** Do playtest de 05/12. O "Emprestar minhas ações" é um interruptor colado em cima da tabela de Renda variável da Carteira, e parece empresta tudo sem dizer o que acontece. Hoje o efeito é só ganho: a taxa de 1% ao ano entra a cada pregão, as ações continuam suas, podem ser vendidas na hora e o dividendo chega como sempre. Sem custo nenhum, ligar é sempre a escolha certa, e o controle vira um botão que todo mundo liga uma vez. Na vida real (o aluguel da B3) o doador recebe o provento por reembolso, mas para vender o papel emprestado pede a devolução, que leva uns dias.
+
+<a id="f355"></a>
+**F355 — Rebalanceamento por meta aplica o caixa aos pedaços.** Do playtest de 05/12. Dentro dos limites, o rebalanceamento manda o caixa parado para o item mais abaixo da meta toda vez que sobra caixa: o histórico da estratégia fica com dezenas de linhas de R$ 7 a R$ 90 ("O caixa parado foi para o item abaixo da meta: aplicou R$ 19,52 em CDB…") e compras de 1 cota. O Finance Manager não faz assim: o aporte é dividido de uma vez entre todos os itens, o mais perto possível da meta (`distribute` em `backend/domain/rebalance.py`), e o caixa parado vira um aviso de saúde dos dados, não uma ordem por dia.
+
+<a id="f356"></a>
+**F356 — Primeira eleição acompanha a janela da partida.** Do playtest de 05/12. A data da primeira eleição é uma data fixa no lobby (`first_election`, `simulation-form.ts:299,355`). Mudar a janela da partida deixa a data fora dela, e a partida dá erro em vez de ajustar.
 
 ---
 
