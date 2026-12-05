@@ -14,6 +14,7 @@ from backend.core import repository
 from backend.core.dto.generated_future import ReplacedGeneratedDTO
 from backend.core.dto.price_correction import PriceCorrectionResultDTO
 from backend.core.dto.sector import StockSegmentDTO, StockSuggestionDTO
+from backend.core.dto.stock import StockDTO
 from backend.core.dto.stock_price_history import StockPriceHistoryDTO
 from backend.core.dto.ticker_profile import TickerProfileDTO, TickerSuggestionDTO
 from backend.core.enum import (
@@ -415,16 +416,24 @@ def upsert_dataframe(
     if not classified and (segment := suggest_segment(info)):
         repository.stock.classify(ticker, segment)
 
-    # 2. Os eventos reais valem pelo histórico inteiro que a fonte devolveu; a cripto
-    # não paga provento nem desdobra
+    replaced = _save_real_prices(df, stock, ticker, overwrite)
+
+    # Os eventos reais valem pelo histórico inteiro que a fonte devolveu. Entram
+    # depois dos pregões, que tiram o provento gerado dos dias que o real cobre; a
+    # cripto não paga provento nem desdobra
     if has_actions(df) and not df.empty and stock.asset_class is not AssetClass.CRYPTO:
         repository.corporate_event.replace_real(
             stock.id,
             events_from_frame(df, stock.id),
             df.index.to_numpy().astype("datetime64[D]").min().item(),
         )
+    return replaced
 
-    # 3. Incremental a partir do último pregão real: o gerado depois dele é
+
+def _save_real_prices(
+    df: pd.DataFrame, stock: StockDTO, ticker: str, overwrite: bool
+) -> ReplacedGeneratedDTO | None:
+    # 2. Incremental a partir do último pregão real: o gerado depois dele é
     # trocado pelo real que chegou
     anchor_close = None
     if overwrite:
@@ -438,7 +447,7 @@ def upsert_dataframe(
                 logger.debug("'%s' já está atualizado.", ticker)
                 return None
 
-    # 4. Dia de erro da fonte vira interpolação quando o host deixa a correção ligada;
+    # 3. Dia de erro da fonte vira interpolação quando o host deixa a correção ligada;
     # a cripto fica como veio, porque o pico que volta no dia seguinte é mercado
     corrected: list[pd.Timestamp] = []
     if (
@@ -450,7 +459,7 @@ def upsert_dataframe(
             logger.info("%s dias de erro corrigidos em '%s'.", len(corrected), ticker)
     corrected_days = {day.date() for day in corrected}
 
-    # 5. Inserir dados no banco
+    # 4. Inserir dados no banco
     registros = [
         StockPriceHistory(
             stock_id=stock.id,

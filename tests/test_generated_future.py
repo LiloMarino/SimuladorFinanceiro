@@ -430,6 +430,40 @@ def test_real_arriving_takes_the_place_of_the_generated_dividends(base: Engine):
     assert events_of(base, 0) == [date(2005, 4, 11)]
 
 
+def test_real_dividend_on_a_generated_dividend_day_takes_its_place(base: Engine):
+    future.record(params(1))
+    stock_id = put_generated_dividends(base, date(2005, 1, 10), date(2005, 4, 11))
+    days = [d for d in generated_closes(base) if d <= date(2005, 1, 31)]
+    real = pd.DataFrame(
+        {
+            "Open": 1.0,
+            "High": 1.0,
+            "Low": 1.0,
+            "Close": 1.0,
+            "Volume": 1,
+            "Dividends": [0.7 if d == date(2005, 1, 10) else 0.0 for d in days],
+            "Stock Splits": 0.0,
+        },
+        index=pd.to_datetime(days),
+    )
+
+    upsert_dataframe(real, "BANK_A")
+
+    with Session(base) as session:
+        rows = session.execute(
+            select(StockCorporateEvent.ex_date, StockCorporateEvent.origin)
+            .where(
+                StockCorporateEvent.stock_id == stock_id,
+                StockCorporateEvent.version == 0,
+            )
+            .order_by(StockCorporateEvent.ex_date)
+        ).all()
+    assert rows == [
+        (date(2005, 1, 10), DataOrigin.REAL.value),
+        (date(2005, 4, 11), DataOrigin.GENERATED.value),
+    ]
+
+
 def test_the_saved_matches_on_the_future_are_counted_in_one_go(base: Engine):
     future.record(params(1))
     saved_match(base, date(2004, 10, 1), PLAYED_UNTIL)
