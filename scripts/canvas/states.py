@@ -339,6 +339,24 @@ def statement(page: Page) -> None:
     dismiss_topic(page)
 
 
+def statement_calendar_open(page: Page) -> None:
+    """
+    Calendário da data inicial do extrato: o mês abre a lista com um clique, escolher o mês
+    troca a grade com o calendário aberto, e a lista de anos, com busca, fica aberta.
+    """
+    statement(page)
+    page.get_by_role("button", name="Abrir calendário").first.click()
+    month = page.get_by_role("combobox", name="Mês", exact=True)
+    month.click()
+    expect(page.get_by_role("option", name="Março", exact=True)).to_be_visible()
+    page.get_by_role("option", name="Março", exact=True).click()
+    expect(month).to_contain_text("Março")
+    year = page.get_by_role("combobox", name="Ano", exact=True)
+    year.click()
+    expect(page.get_by_role("option", name="1993", exact=True)).to_be_visible()
+    page.wait_for_load_state("networkidle")
+
+
 def statement_filtered(page: Page) -> None:
     """Extrato filtrado pelo que saiu do caixa, só nas compras e vendas: o resumo e a contagem seguem o filtro."""
     statement(page)
@@ -4371,6 +4389,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/noticias-no-grafico": stock_chart_news,
     "extrato/extrato": statement,
     "extrato/extrato-filtrado": statement_filtered,
+    "extrato/calendario-ano-aberto": statement_calendar_open,
     "renda-variavel/livro-com-ordem": stock_detail_with_order,
     "renda-variavel/boleta-stop": ticket_stop,
     "renda-variavel/ordem-stop-pendente": stop_order_pending,
