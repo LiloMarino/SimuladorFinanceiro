@@ -97,7 +97,6 @@ export function DateField({
           <PopoverContent align="end" className="w-auto">
             <Calendar
               mode="single"
-              captionLayout="dropdown"
               startMonth={CALENDAR_START}
               endMonth={CALENDAR_END}
               {...(selected ? { defaultMonth: selected, selected } : {})}

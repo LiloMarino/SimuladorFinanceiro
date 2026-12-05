@@ -145,11 +145,13 @@ def test_the_nickname_and_the_decimal_comma_are_accepted(table):
 # help
 
 
-def test_help_lists_every_command_and_explains_one(table):
+def test_help_lists_the_commands_with_options_and_explains_one(table):
     sim, *_ = table
 
     listing = run(sim, "help")
-    assert all(name in listing for name in COMMANDS)
+    names = {line.split()[0] for line in listing.splitlines()}
+    # Sem o Governo & Política o join_party não tem partido a oferecer
+    assert names == set(COMMANDS) - {"join_party"}
     detail = run(sim, "help add_cash")
     assert "<jogador>" in detail and "<valor>" in detail
     with pytest.raises(UnprocessableEntityError, match="desconhecido"):
@@ -164,7 +166,7 @@ def test_the_catalog_lists_the_choices_of_the_match(table):
 
     catalog = {c.name: c for c in service.catalog(sim).commands}
 
-    assert set(catalog) == set(COMMANDS)
+    assert set(catalog) == set(COMMANDS) - {"join_party"}
     players = catalog["add_cash"].arguments[0].choices
     assert players is not None
     assert [c.value for c in players] == ["Ana", "Bia", "Robo"]
@@ -175,8 +177,34 @@ def test_the_catalog_lists_the_choices_of_the_match(table):
     events = catalog["give_event"].arguments[1].choices
     assert events and "REPAIR" in [c.value for c in events]
     assert catalog["add_cash"].arguments[1].choices is None
-    # Sem o Governo & Política a lista de partidos é vazia, não erro
-    assert catalog["join_party"].arguments[1].choices == []
+
+
+def test_the_catalog_omits_the_command_without_an_option(table):
+    sim, *_ = table
+
+    names = {c.name for c in service.catalog(sim).commands}
+
+    # Sem o Governo & Política a lista de partidos é vazia
+    assert "join_party" not in names
+    assert {"add_cash", "give_stock", "give_event", "help"} <= names
+
+
+def test_the_command_typed_by_hand_still_reaches_its_handler(table):
+    sim, *_ = table
+
+    with pytest.raises(ConflictError, match="Governo & Política"):
+        run(sim, "join_party ana AAA")
+    assert "join_party" in run(sim, "help join_party")
+
+
+def test_the_help_choices_follow_the_listed_commands(table):
+    sim, *_ = table
+
+    catalog = {c.name: c for c in service.catalog(sim).commands}
+
+    choices = catalog["help"].arguments[0].choices
+    assert choices is not None
+    assert [c.value for c in choices] == list(catalog)
 
 
 # add_cash e set_cash
@@ -415,6 +443,19 @@ def test_give_event_refuses_a_match_without_life_events(monkeypatch):
         run(sim, "give_event ana repair")
 
 
+def test_the_catalog_omits_give_event_in_a_match_without_life_events(monkeypatch):
+    person("Ana")
+    settings = rules()
+    monkeypatch.setattr(SettingsManager, "_settings", settings)
+    SimulationLoader.create(settings)
+    sim = SimulationManager.get_active_simulation()
+
+    names = {c.name for c in service.catalog(sim).commands}
+
+    assert "give_event" not in names
+    assert "give_event" not in run(sim, "help")
+
+
 # pass_exam
 
 
@@ -555,6 +596,8 @@ def test_the_catalog_lists_the_parties_of_players(senate):
 
     catalog = {c.name: c for c in service.catalog(sim).commands}
 
+    assert set(catalog) == set(COMMANDS)
+    assert "join_party" in run(sim, "help")
     choices = catalog["join_party"].arguments[1].choices
     assert choices is not None and [c.value for c in choices] == ["AAA"]
 
@@ -635,7 +678,9 @@ def test_the_route_lists_the_catalog(host_client):
     response = host_client.get("/api/debug/commands")
 
     assert response.status_code == 200
-    assert {c["name"] for c in response.json()["commands"]} == set(COMMANDS)
+    assert {c["name"] for c in response.json()["commands"]} == set(COMMANDS) - {
+        "join_party"
+    }
 
 
 def test_the_routes_are_gone_when_debug_is_off(host_client, monkeypatch):

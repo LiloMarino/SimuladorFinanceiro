@@ -3,7 +3,6 @@ import { Info, RefreshCw, Sparkles } from "lucide-react";
 import { OptionSelect } from "@/shared/components/option-select";
 import { Button } from "@/shared/components/ui/button";
 import { Field, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
 import { TableCell, TableRow } from "@/shared/components/ui/table";
 import type { SeriesCoverage } from "@/types";
 import { useRefreshStockProfile } from "../hooks/mutations/useRefreshStockProfile";
@@ -11,6 +10,7 @@ import { useRemoveStockSegment } from "../hooks/mutations/useRemoveStockSegment"
 import { useSaveStockSegment } from "../hooks/mutations/useSaveStockSegment";
 import { useSectors } from "../hooks/queries/useSectors";
 import { useSegmentSuggestion } from "../hooks/queries/useSegmentSuggestion";
+import { changeSector, optionsWithChosen, type Classification } from "../lib/classification";
 import { StateOwnedPopover } from "./state-owned-popover";
 
 type ClassifyRowProps = {
@@ -26,19 +26,17 @@ export function ClassifyRow({ series, columns, onClose }: ClassifyRowProps) {
 
   const known = sectors?.map((s) => s.name) ?? [];
   const current = series.segment;
-  const [sector, setSector] = useState(current?.sector ?? "");
-  const [segment, setSegment] = useState(current?.segment ?? "");
-  // O setor recém-criado ainda não está na base: entra na lista para o botão mostrá-lo
-  const sectorOptions = (sector && !known.includes(sector) ? [...known, sector] : known).map((name) => ({
-    value: name,
-    label: name,
-  }));
-
-  const segmentOptions = sectors?.find((s) => s.name === sector)?.segments ?? [];
+  const [classification, setClassification] = useState<Classification>({
+    sector: current?.sector ?? "",
+    segment: current?.segment ?? "",
+  });
+  const { sector, segment } = classification;
+  // Setor e segmento recém-criados ainda não estão na base: entram na lista para o botão mostrá-los
+  const sectorOptions = optionsWithChosen(known, sector);
+  const segmentOptions = optionsWithChosen(sectors?.find((s) => s.name === sector)?.segments ?? [], segment);
   const sectorId = `classify-sector-${series.key}`;
   const segmentId = `classify-segment-${series.key}`;
   const controlId = `classify-control-${series.key}`;
-  const datalistId = `segments-${series.key}`;
 
   const save = useSaveStockSegment(series.key);
   const remove = useRemoveStockSegment(series.key);
@@ -72,8 +70,7 @@ export function ClassifyRow({ series, columns, onClose }: ClassifyRowProps) {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setSector(suggestion.sector);
-                  setSegment(suggestion.segment);
+                  setClassification({ sector: suggestion.sector, segment: suggestion.segment });
                 }}
               >
                 Usar sugestão
@@ -96,11 +93,11 @@ export function ClassifyRow({ series, columns, onClose }: ClassifyRowProps) {
                 id={sectorId}
                 options={sectorOptions}
                 value={sector || null}
-                onChange={setSector}
+                onChange={(name) => setClassification(changeSector(classification, name))}
                 placeholder="Escolha ou crie um setor"
                 searchPlaceholder="Buscar setor"
                 emptyText="Nenhum setor com esse nome."
-                onCreate={setSector}
+                onCreate={(name) => setClassification(changeSector(classification, name))}
                 createLabel={(text) => `Criar o setor “${text}”`}
               />
             </Field>
@@ -108,12 +105,17 @@ export function ClassifyRow({ series, columns, onClose }: ClassifyRowProps) {
               <FieldLabel htmlFor={segmentId}>
                 Segmento <span className="font-normal text-muted-foreground">· opcional</span>
               </FieldLabel>
-              <Input id={segmentId} value={segment} onChange={(e) => setSegment(e.target.value)} list={datalistId} />
-              <datalist id={datalistId}>
-                {segmentOptions.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </datalist>
+              <OptionSelect
+                id={segmentId}
+                options={segmentOptions}
+                value={segment || null}
+                onChange={(name) => setClassification({ sector, segment: name })}
+                placeholder="Escolha ou crie um segmento"
+                searchPlaceholder="Buscar segmento"
+                emptyText="Nenhum segmento com esse nome."
+                onCreate={(name) => setClassification({ sector, segment: name })}
+                createLabel={(text) => `Criar o segmento “${text}”`}
+              />
             </Field>
             <Field>
               <FieldLabel htmlFor={controlId}>Controle</FieldLabel>

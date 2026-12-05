@@ -207,7 +207,7 @@ function ConsolePanel() {
             fieldSize="sm"
             data-slot="debug-console-input"
             aria-label="Comando"
-            placeholder={ghost ? undefined : "help"}
+            placeholder={ghost ? undefined : "Digite um comando"}
             autoComplete="off"
             spellCheck={false}
             value={line}

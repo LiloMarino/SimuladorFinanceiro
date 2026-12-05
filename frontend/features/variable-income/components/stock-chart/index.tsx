@@ -358,7 +358,7 @@ export function StockChart({
     };
   }
 
-  // Controles: período, tipo e, na tela cheia, escala e comparação à esquerda; volta ao dia de hoje à direita
+  // Controles: período, tipo e, na tela cheia, escala e comparação à esquerda; volta ao dia de hoje e tela cheia à direita
   const controls = (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -405,30 +405,7 @@ export function StockChart({
           </>
         )}
       </div>
-      <div className="flex items-center gap-4">
-        {/* Legenda dos selos de provento, desdobramento e notícia */}
-        {((corporateEvents && corporateEvents.length > 0) || news.length > 0) && (
-          <ul className="flex gap-3 text-xs text-muted-foreground">
-            {corporateEvents && corporateEvents.length > 0 && (
-              <>
-                <li className="flex items-center gap-1.5">
-                  <Badge variant="dividend">P</Badge>
-                  Provento
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Badge variant="split">D</Badge>
-                  Desdobramento ou grupamento
-                </li>
-              </>
-            )}
-            {news.length > 0 && (
-              <li className="flex items-center gap-1.5">
-                <Badge variant="secondary">N</Badge>
-                Notícia
-              </li>
-            )}
-          </ul>
-        )}
+      <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={goToToday}>
           Ir pro dia de hoje
         </Button>
@@ -628,6 +605,30 @@ export function StockChart({
         <div className="flex h-90 items-center justify-center text-muted-foreground">
           Nenhum dado de histórico disponível.
         </div>
+      )}
+
+      {/* Legenda dos selos de provento, desdobramento e notícia */}
+      {hasHistory && ((corporateEvents && corporateEvents.length > 0) || news.length > 0) && (
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          {corporateEvents && corporateEvents.length > 0 && (
+            <>
+              <li className="flex items-center gap-1.5">
+                <Badge variant="dividend">P</Badge>
+                Provento
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Badge variant="split">D</Badge>
+                Desdobramento ou grupamento
+              </li>
+            </>
+          )}
+          {news.length > 0 && (
+            <li className="flex items-center gap-1.5">
+              <Badge variant="secondary">N</Badge>
+              Notícia
+            </li>
+          )}
+        </ul>
       )}
 
       {/* Lista dos padrões do período */}

@@ -5,6 +5,7 @@ from decimal import Decimal
 from backend.core.dto.user import UserDTO
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.utils import format_money
+from backend.features.debug_console.choices import available_commands
 from backend.features.debug_console.registry import (
     Argument,
     ArgumentKind,
@@ -16,8 +17,9 @@ from backend.features.government import measures
 
 def _help(context: ConsoleContext, name: str | None = None) -> str:
     if name is None:
-        width = max(len(c.usage) for c in COMMANDS.values())
-        return "\n".join(f"{c.usage.ljust(width)}  {c.help}" for c in COMMANDS.values())
+        listed = available_commands(COMMANDS.values(), context).values()
+        width = max(len(c.usage) for c in listed)
+        return "\n".join(f"{c.usage.ljust(width)}  {c.help}" for c in listed)
     found = COMMANDS.get(name)
     if found is None:
         raise UnprocessableEntityError(
