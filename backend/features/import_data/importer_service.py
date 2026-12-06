@@ -31,6 +31,7 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.core.models.models import StockPriceHistory
+from backend.features.import_data.announcement import announce_import_change
 from backend.features.import_data.corporate_events import (
     PRICE_COLUMNS,
     events_from_frame,
@@ -585,6 +586,9 @@ def update_from_yfinance_batch(tickers: list[str], overwrite: bool = False):
     except Exception:
         logger.exception("Erro ao baixar dados em lote do YFinance")
         raise
+    finally:
+        # Ativo que já entrou fica na base mesmo quando outro do lote falha
+        announce_import_change()
 
 
 def update_from_yfinance(

@@ -25,6 +25,7 @@ from backend.core.exceptions.http_exceptions import (
     ConflictError,
     NotFoundError,
 )
+from backend.features.import_data.announcement import announce_import_change
 from backend.features.import_data.coverage import get_series_coverage
 from backend.features.import_data.future import (
     cancel_recording,
@@ -80,7 +81,12 @@ def fetch_failed(series: list[IndicatorSeries]) -> BadGatewayError:
     description="Busca CDI, SELIC, IPCA, PTAX e o Focus no Banco Central e o Ibovespa no yfinance, a partir do último valor guardado.",
 )
 def refresh_all_indicators():
-    if failed := refresh_indicators(force=True):
+    # Série que falhou não desfaz as que já chegaram: o aviso sai de qualquer jeito
+    try:
+        failed = refresh_indicators(force=True)
+    finally:
+        announce_import_change()
+    if failed:
         raise fetch_failed(failed)
 
 
@@ -94,6 +100,7 @@ def refresh_one_indicator(series: IndicatorSeries):
     result = refresh_series(series, datetime.now(UTC))
     if not result.succeeded:
         raise fetch_failed([series])
+    announce_import_change()
     return result.replaced
 
 
@@ -110,6 +117,7 @@ class AssetClassRequest(BaseModel):
 def update_asset_class(ticker: str, request: AssetClassRequest):
     if repository.stock.set_asset_class(ticker, request.asset_class) is None:
         raise NotFoundError(f"Ativo '{ticker}' não encontrado.")
+    announce_import_change()
 
 
 class AssetOriginRequest(BaseModel):
@@ -125,6 +133,7 @@ class AssetOriginRequest(BaseModel):
 def update_asset_origin(ticker: str, request: AssetOriginRequest):
     if repository.stock.set_origin(ticker, request.origin) is None:
         raise NotFoundError(f"Ativo '{ticker}' não encontrado.")
+    announce_import_change()
 
 
 class StockSegmentRequest(BaseModel):
@@ -144,6 +153,7 @@ def update_segment(ticker: str, request: StockSegmentRequest):
     )
     if repository.stock.classify(ticker, segment) is None:
         raise NotFoundError(f"Ativo '{ticker}' não encontrado.")
+    announce_import_change()
 
 
 @import_router.delete(
@@ -155,6 +165,7 @@ def update_segment(ticker: str, request: StockSegmentRequest):
 def delete_segment(ticker: str):
     if repository.stock.classify(ticker, None) is None:
         raise NotFoundError(f"Ativo '{ticker}' não encontrado.")
+    announce_import_change()
 
 
 @import_router.delete(
@@ -173,6 +184,7 @@ def delete_stock(ticker: str):
             f"O ativo {ticker} aparece em {matches} {plural}. Apague essas partidas no lobby antes."
         )
     repository.stock.delete(ticker)
+    announce_import_change()
 
 
 @import_router.get(
@@ -223,7 +235,11 @@ def import_assets_json(request: ImportYFinanceRequest):
     Importa dados de ativos do yfinance.
     """
     replaced = update_from_yfinance(request.ticker, request.overwrite)
-    return ImportResultDTO(coverage=imported_series(request.ticker), replaced=replaced)
+    result = ImportResultDTO(
+        coverage=imported_series(request.ticker), replaced=replaced
+    )
+    announce_import_change()
+    return result
 
 
 class ImportYFinanceBatchRequest(BaseModel):
@@ -256,7 +272,9 @@ def import_assets_csv(
     Importa dados de ativos de um arquivo CSV.
     """
     replaced = update_from_csv(csv_file, ticker, str_to_bool(overwrite))
-    return ImportResultDTO(coverage=imported_series(ticker), replaced=replaced)
+    result = ImportResultDTO(coverage=imported_series(ticker), replaced=replaced)
+    announce_import_change()
+    return result
 
 
 @import_router.post(
@@ -266,7 +284,9 @@ def import_assets_csv(
     description="Procura nos pregões reais já guardados os dias em que o preço foi a quase zero ou disparou e voltou em poucos pregões, e troca o fechamento deles pela interpolação dos vizinhos. Cripto fica de fora. Devolve quantos dias foram trocados e em quantos ativos.",
 )
 def correct_price_errors():
-    return correct_stored_prices()
+    result = correct_stored_prices()
+    announce_import_change()
+    return result
 
 
 @import_router.get(
@@ -287,6 +307,7 @@ def get_import_settings():
 )
 def update_import_settings(request: ImportSettingsDTO):
     repository.import_settings.save(request)
+    announce_import_change()
     return request
 
 
@@ -319,6 +340,7 @@ def get_state_owned(ticker: str):
 def mark_state_owned(ticker: str, request: StateOwnedStockRequest):
     if repository.state_company.mark(ticker, request) is None:
         raise NotFoundError(f"Ativo '{ticker}' não encontrado.")
+    announce_import_change()
 
 
 @import_router.delete(
@@ -331,6 +353,7 @@ def unmark_state_owned(ticker: str):
     if repository.stock.get_by_ticker(ticker) is None:
         raise NotFoundError(f"Ativo '{ticker}' não encontrado.")
     repository.state_company.unmark(ticker)
+    announce_import_change()
 
 
 @import_router.post(
@@ -341,6 +364,7 @@ def unmark_state_owned(ticker: str):
 )
 def refresh_stock_profile(ticker: str):
     refresh_profile(ticker)
+    announce_import_change()
 
 
 @import_router.get(
@@ -380,7 +404,9 @@ def preview_future(request: FuturePreviewRequest):
     description="Gera todas as séries e troca o futuro gravado pelo novo. As partidas salvas que jogaram dias do futuro anterior guardam a própria cópia. O progresso sai no evento future_recording_progress; cancelar ou falhar não muda nada na base.",
 )
 def record_future(request: FutureParamsDTO):
-    return record(request)
+    generated = record(request)
+    announce_import_change()
+    return generated
 
 
 @import_router.post(

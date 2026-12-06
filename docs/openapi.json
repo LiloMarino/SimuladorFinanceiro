@@ -34861,6 +34861,13 @@
         ],
         "title": "ImpeachmentRequestDTO"
       },
+      "ImportAssetsUpdateEventDTO": {
+        "properties": {},
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ImportAssetsUpdateEventDTO",
+        "description": "A base de ativos mudou (importação, classificação, futuro gravado); cada tela relê o que mostra."
+      },
       "ImportResultDTO": {
         "properties": {
           "coverage": {
@@ -45461,6 +45468,9 @@
           "fixed_assets_update": {
             "$ref": "#/components/schemas/FixedAssetsUpdateEventDTO"
           },
+          "import_assets_update": {
+            "$ref": "#/components/schemas/ImportAssetsUpdateEventDTO"
+          },
           "fixed_income_offer_update": {
             "$ref": "#/components/schemas/FixedIncomeOfferDTO"
           },
@@ -45740,6 +45750,7 @@
           "cash_update",
           "stocks_update",
           "fixed_assets_update",
+          "import_assets_update",
           "fixed_income_offer_update",
           "fixed_income_projection",
           "sovereign_fund_update",

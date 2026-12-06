@@ -11436,6 +11436,11 @@ export interface components {
             party: string | null;
             vote: components["schemas"]["VoteDTO"];
         };
+        /**
+         * ImportAssetsUpdateEventDTO
+         * @description A base de ativos mudou (importação, classificação, futuro gravado); cada tela relê o que mostra.
+         */
+        ImportAssetsUpdateEventDTO: Record<string, never>;
         /** ImportResultDTO */
         ImportResultDTO: {
             coverage: components["schemas"]["SeriesCoverageDTO"];
@@ -15210,6 +15215,7 @@ export interface components {
             cash_update: components["schemas"]["CashUpdateEventDTO"];
             stocks_update: components["schemas"]["StocksUpdateEventDTO"];
             fixed_assets_update: components["schemas"]["FixedAssetsUpdateEventDTO"];
+            import_assets_update: components["schemas"]["ImportAssetsUpdateEventDTO"];
             fixed_income_offer_update: components["schemas"]["FixedIncomeOfferDTO"];
             fixed_income_projection: components["schemas"]["FixedIncomeProjectionEventDTO"];
             sovereign_fund_update: components["schemas"]["SovereignFundPanelDTO"];

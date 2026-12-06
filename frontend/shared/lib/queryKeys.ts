@@ -104,6 +104,7 @@ export const queryKeys = {
   debugMetrics: () => ["debug", "metrics"] as const,
   debugEngineProfile: () => ["debug", "engine-profile"] as const,
   debugRouteProfiles: () => ["debug", "route-profiles"] as const,
+  importAssets: () => ["import-assets"] as const,
   seriesCoverage: () => ["import-assets", "coverage"] as const,
   sectors: () => ["import-assets", "sectors"] as const,
   importSettings: () => ["import-assets", "settings"] as const,

@@ -24,6 +24,7 @@ export type SimulationEvents = {
   cash_update: RealtimeEventCatalog["cash_update"];
   stocks_update: RealtimeEventCatalog["stocks_update"];
   fixed_assets_update: RealtimeEventCatalog["fixed_assets_update"];
+  import_assets_update: RealtimeEventCatalog["import_assets_update"];
   sovereign_fund_update: RealtimeEventCatalog["sovereign_fund_update"];
   state_companies_update: RealtimeEventCatalog["state_companies_update"];
   credit_update: RealtimeEventCatalog["credit_update"];

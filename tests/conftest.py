@@ -40,6 +40,7 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
+from backend.features.import_data import announcement
 from backend.types import ClientID, Event, JSONValue
 from tests.fakes import PORTFOLIO_ID, USER_ID, client, simulation_settings
 from tests.test_synthetic_series import build_history
@@ -463,6 +464,12 @@ def isolated_economy_adjustments(monkeypatch: pytest.MonkeyPatch) -> None:
 def isolated_player_colors(monkeypatch: pytest.MonkeyPatch) -> None:
     """Cada teste começa sem cores de partida em memória: o banco de teste reaproveita os ids."""
     monkeypatch.setattr(repository.simulation_player, "_colors", {})
+
+
+@pytest.fixture(autouse=True)
+def silent_import_notice(monkeypatch: pytest.MonkeyPatch) -> None:
+    """O aviso da Central de dados não tem sala a quem chegar; quem confere o aviso troca este por um coletor."""
+    monkeypatch.setattr(announcement, "notify", lambda *_a, **_k: None)
 
 
 @pytest.fixture

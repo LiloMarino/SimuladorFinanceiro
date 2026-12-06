@@ -262,6 +262,10 @@ class FixedAssetsUpdateEventDTO(BaseDTO):
     assets: list[FixedIncomeAssetDTO]
 
 
+class ImportAssetsUpdateEventDTO(BaseDTO):
+    """A base de ativos mudou (importação, classificação, futuro gravado); cada tela relê o que mostra."""
+
+
 class FixedIncomeProjectionEventDTO(BaseDTO):
     """A cotação da boleta de renda fixa recalculada para o último valor digitado do cliente, só para ele."""
 
@@ -660,6 +664,7 @@ class RealtimeEventCatalog(BaseDTO):
     cash_update: CashUpdateEventDTO
     stocks_update: StocksUpdateEventDTO
     fixed_assets_update: FixedAssetsUpdateEventDTO
+    import_assets_update: ImportAssetsUpdateEventDTO
     fixed_income_offer_update: FixedIncomeOfferDTO
     fixed_income_projection: FixedIncomeProjectionEventDTO
     sovereign_fund_update: SovereignFundPanelDTO
