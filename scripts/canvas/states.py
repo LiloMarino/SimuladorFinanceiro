@@ -422,6 +422,17 @@ def stock_chart_fullscreen(page: Page) -> None:
     page.wait_for_timeout(600)
 
 
+def stock_chart_fullscreen_collapsed(page: Page) -> None:
+    """Gráfico da PETR4 em tela cheia com a coluna de ferramentas recolhida, só com os ícones."""
+    stock_chart_fullscreen(page)
+    dialog = page.get_by_role("dialog", name=re.compile("Gráfico de PETR4"))
+    dialog.get_by_role("button", name="Recolher as ferramentas").click()
+    expect(
+        dialog.get_by_role("button", name="Mostrar os nomes das ferramentas")
+    ).to_be_visible()
+    page.wait_for_timeout(300)
+
+
 def stock_detail_with_order(page: Page) -> None:
     """
     Detalhe da PETR4 com uma compra limitada do jogador 5% abaixo do preço de hoje: a ordem
@@ -4447,6 +4458,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "carteira/locador": portfolio_landlord,
     "renda-variavel/detalhe": stock_detail,
     "renda-variavel/grafico-tela-cheia": stock_chart_fullscreen,
+    "renda-variavel/grafico-tela-cheia-recolhido": stock_chart_fullscreen_collapsed,
     "renda-variavel/noticias-no-grafico": stock_chart_news,
     "extrato/extrato": statement,
     "extrato/extrato-filtrado": statement_filtered,
