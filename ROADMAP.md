@@ -76,7 +76,6 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | 🔍 |
@@ -85,7 +84,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (44 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (45 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -124,6 +123,7 @@
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | — | — | ✅ |
 | [**F348**](#f348) | Feature | Extrato de caixa | M24 · 4.4 | — | — | — | ✅ |
 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | — | — | ✅ |
+| [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 | — | — | — | ✅ |
 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | M24 · 4.4 | — | — | — | ✅ |
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 | — | — | — | ✅ |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | — | — | ✅ |
@@ -148,7 +148,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 19/21 concluídos
+> **Progresso:** 20/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -161,7 +161,7 @@
 | 7 | [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | — | ✅ Concluído |
 | 8 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ✅ Concluído |
 | 9 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | — | ✅ Concluído |
-| 10 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | — | ⏳ Pendente |
+| 10 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | — | ✅ Concluído |
 | 11 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | — | ✅ Concluído |
 | 12 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | — | ✅ Concluído |
 | 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | — | ⏳ Pendente |
@@ -255,7 +255,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 · 10º | 0 | Médio | Bom | ⏳ |
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 · 13º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
@@ -305,7 +304,6 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F350** | Melhoria | Boleta: largura e a seção Avançado revistas | N43 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
 | **F353** | Melhoria | Tela cheia do gráfico redesenhada | N19 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
@@ -492,22 +490,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
-<a id="f350"></a>
-**F350 — Boleta: largura e a seção Avançado revistas.** Do playtest de 04/12 e 05/12. Três queixas na boleta da Renda variável:
-
-- **Transborda:** na coluna da boleta, com "Comprar com margem" ligado, o conteúdo passa da borda na horizontal (o "Máx" cortado, os valores do resumo e o botão "Comprar com margem 2561 PETR4 · R$ 107.587,6…" cortados) e o painel ganha barra de rolagem vertical.
-- **Avançado desmarca A mercado e Limitada:** escolher Stop ou Stop limitada no Avançado deixa os dois seletores de cima sem nenhum marcado (`order-ticket-fields.tsx:152`), o que parece quebrado.
-- **Desenho do Avançado** (`order-ticket-fields.tsx:266`), com a ordem stop e a validade: revisto com variantes lado a lado num mockup local em HTML, como foi feito com os filtros do extrato (`.claude/trabalho/mockup-extrato/`), ou no canvas, se a tela pedir o registro de antes e depois.
-
-**Decidido em 06/12/2026:** no mockup local em HTML (`.claude/trabalho/mockup-boleta/index.html`, combinação "A · Duas chaves" com "M2 · Resumo enxuto"), a boleta vira dois seletores e duas chaves, e a seção Avançado sai. O motor já aceita as 16 combinações de lado (compra, venda) × execução (a mercado, limitada) × gatilho (sem, stop) × alavancagem (margem na compra, descoberto na venda); a boleta passa a alcançar todas sem esconder nenhuma.
-
-- **Ordem dos campos:** Comprar/Vender; A mercado/Limitada, sempre um dos dois marcado; Quantidade (o seletor Quantidade/Valor continua só na compra a mercado sem margem); Preço limite, quando Limitada sem gatilho; a chave "Esperar um gatilho (stop)", que abre um bloco recuado com o Preço do gatilho e, quando Limitada, o "Preço limite depois do gatilho"; a chave "Comprar com margem", só na compra pela conta pessoal em ativo alavancável; resumo; botão.
-- **Stop e Stop limitada** deixam de ser tipos à parte na tela: são A mercado ou Limitada com a chave do gatilho ligada. O cabeçalho da boleta mostra o nome que o mercado usa num selo ("Stop", "Stop limitada", "com margem").
-- **Margem ligada, resumo enxuto:** o botão diz só "Comprar com margem" (ou "Programar compra com margem" com gatilho), sem quantidade e valor; o caixa vira uma linha "agora → depois"; um quadro âmbar "Margem" com o empréstimo, os juros de um mês e o preço da chamada de margem; a dica da quantidade fica curta ("Com a margem, paga até N."), com separador de milhar.
-- **Largura:** nada passa da coluna; o texto do botão quebra linha em vez de alargar a boleta.
-- **Venda a descoberto** continua sem chave: vender acima da posição vende a descoberto, com a confirmação de hoje, e a dica sob a quantidade avisa ("Você tem N. Acima disso, vende a descoberto.").
-- **Validade sai do jogo:** toda ordem que fica no livro vale até executar ou ser cancelada. Sai de ponta a ponta: o enum e o campo da ordem, o campo do pedido e a recusa de "vale hoje" na ordem a mercado na rota, o vencimento das ordens do dia no motor de casamento, o rótulo da validade na lista de ordens, o tutorial e os testes do back e do front; `pnpm openapi` depois. Tirar um campo do pedido quebra cliente da API: o commit leva `!`.
-
 <a id="f353"></a>
 **F353 — Tela cheia do gráfico redesenhada no canvas.** Do playtest de 05/12: a tela cheia funciona, mas a cara ficou ruim. A F34 previa uma sessão de canvas se o resultado ficasse ruim. Pontos vistos no print: a barra de cima espalha período, tipo, Log, comparação, a legenda dos selos e "Ir pro dia de hoje" numa linha só, com a legenda do candle (abertura, máxima…) solta embaixo; a barra de ferramentas de desenho é só de ícones; a boleta compacta usa "Tudo" e o seletor Quantidade/Valor, enquanto a boleta da tela do ativo usa "Máx".
 
@@ -674,6 +656,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 |
 | **F348** | Feature | Extrato de caixa | N3, N43 | — | M24 · 4.4 |
 | **F349** | Correção | Fundo Soberano não acha empresa elegível | N34 | — | M24 · 4.4 |
+| **F350** | Melhoria | Boleta: largura e a seção Avançado revistas | N43 | — | M24 · 4.4 |
 | **F351** | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | N15 | — | M24 · 4.4 |
 | **F352** | Performance | Tela de resultado esperando a lista de partidas | N40 | — | M24 · 4.4 |
 | **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 |
@@ -797,6 +780,22 @@ Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ �
 - A importação busca o perfil do yFinance de todo ativo que está sem o número, e não só na linha de classificação. Ativo que o yFinance não devolve continua recusado com a frase de hoje.
 - A nota do Diário do Pregão some quando a boleta mostra a recusa, e o valor absurdo (R$ 999.999.999.999,48) se investiga junto: ele não aparece com a boleta válida.
 - Testes: estatal fundada e marcada são elegíveis sem perfil; ativo sem nenhuma fonte é recusado; a nota não aparece com a recusa.
+
+<a id="f350"></a>
+**F350 — Boleta: largura e a seção Avançado revistas.** Do playtest de 04/12 e 05/12. Três queixas na boleta da Renda variável:
+
+- **Transborda:** na coluna da boleta, com "Comprar com margem" ligado, o conteúdo passa da borda na horizontal (o "Máx" cortado, os valores do resumo e o botão "Comprar com margem 2561 PETR4 · R$ 107.587,6…" cortados) e o painel ganha barra de rolagem vertical.
+- **Avançado desmarca A mercado e Limitada:** escolher Stop ou Stop limitada no Avançado deixa os dois seletores de cima sem nenhum marcado (`order-ticket-fields.tsx:152`), o que parece quebrado.
+- **Desenho do Avançado** (`order-ticket-fields.tsx:266`), com a ordem stop e a validade: revisto com variantes lado a lado num mockup local em HTML, como foi feito com os filtros do extrato (`.claude/trabalho/mockup-extrato/`), ou no canvas, se a tela pedir o registro de antes e depois.
+
+**Decidido em 06/12/2026:** no mockup local em HTML (`.claude/trabalho/mockup-boleta/index.html`, combinação "A · Duas chaves" com "M2 · Resumo enxuto"), a boleta vira dois seletores e duas chaves, e a seção Avançado sai. O motor já aceita as 16 combinações de lado (compra, venda) × execução (a mercado, limitada) × gatilho (sem, stop) × alavancagem (margem na compra, descoberto na venda); a boleta passa a alcançar todas sem esconder nenhuma.
+
+- **Ordem dos campos:** Comprar/Vender; A mercado/Limitada, sempre um dos dois marcado; Quantidade (o seletor Quantidade/Valor continua só na compra a mercado sem margem); Preço limite, quando Limitada sem gatilho; a chave "Esperar um gatilho (stop)", que abre um bloco recuado com o Preço do gatilho e, quando Limitada, o "Preço limite depois do gatilho"; a chave "Comprar com margem", só na compra pela conta pessoal em ativo alavancável; resumo; botão.
+- **Stop e Stop limitada** deixam de ser tipos à parte na tela: são A mercado ou Limitada com a chave do gatilho ligada. O cabeçalho da boleta mostra o nome que o mercado usa num selo ("Stop", "Stop limitada", "com margem").
+- **Margem ligada, resumo enxuto:** o botão diz só "Comprar com margem" (ou "Programar compra com margem" com gatilho), sem quantidade e valor; o caixa vira uma linha "agora → depois"; um quadro âmbar "Margem" com o empréstimo, os juros de um mês e o preço da chamada de margem; a dica da quantidade fica curta ("Com a margem, paga até N."), com separador de milhar.
+- **Largura:** nada passa da coluna; o texto do botão quebra linha em vez de alargar a boleta.
+- **Venda a descoberto** continua sem chave: vender acima da posição vende a descoberto, com a confirmação de hoje, e a dica sob a quantidade avisa ("Você tem N. Acima disso, vende a descoberto.").
+- **Validade sai do jogo:** toda ordem que fica no livro vale até executar ou ser cancelada. Sai de ponta a ponta: o enum e o campo da ordem, o campo do pedido e a recusa de "vale hoje" na ordem a mercado na rota, o vencimento das ordens do dia no motor de casamento, o rótulo da validade na lista de ordens, o tutorial e os testes do back e do front; `pnpm openapi` depois. Tirar um campo do pedido quebra cliente da API: o commit leva `!`.
 
 <a id="f351"></a>
 **F351 — Correções do playtest: gráfico, toasts, importação, calendário e console.** Do playtest de 04/12 e 05/12. Seis consertos:
