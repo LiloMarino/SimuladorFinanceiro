@@ -78,7 +78,6 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 | — | Médio | Bom | ⏳ |
-| [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
@@ -86,7 +85,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (43 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (44 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -127,6 +126,7 @@
 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | — | — | ✅ |
 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | M24 · 4.4 | — | — | — | ✅ |
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 | — | — | — | ✅ |
+| [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | — | — | ✅ |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 | — | — | — | ✅ |
 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 | — | — | — | ✅ |
 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | M24 · 4.4 | — | — | — | ✅ |
@@ -148,7 +148,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 18/21 concluídos
+> **Progresso:** 19/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -165,7 +165,7 @@
 | 11 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | — | ✅ Concluído |
 | 12 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | — | ✅ Concluído |
 | 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | — | ⏳ Pendente |
-| 14 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | — | ⏳ Pendente |
+| 14 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | — | ✅ Concluído |
 | 15 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | — | ✅ Concluído |
 | 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | ✅ Concluído |
 | 17 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | — | ✅ Concluído |
@@ -257,7 +257,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 · 10º | 0 | Médio | Bom | ⏳ |
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 · 13º | 0 | Médio | Bom | ⏳ |
-| [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -308,7 +307,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F350** | Melhoria | Boleta: largura e a seção Avançado revistas | N43 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
 | **F353** | Melhoria | Tela cheia do gráfico redesenhada | N19 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
-| **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 
@@ -523,17 +521,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Boleta:** a mesma boleta compacta de hoje. O atalho do total passa a ser "Máx" em toda ordem, inclusive na compra a mercado, nas duas boletas: a compacta e a da tela do ativo.
 - **Tela de 1366×768:** tudo cabe sem passar da borda, e o gráfico fica com ~810×570 px com a coluna aberta.
 
-<a id="f354"></a>
-**F354 — Emprestar minhas ações: lugar e efeito do controle.** Do playtest de 05/12. O "Emprestar minhas ações" é um interruptor colado em cima da tabela de Renda variável da Carteira, e parece empresta tudo sem dizer o que acontece. Hoje o efeito é só ganho: a taxa de 1% ao ano entra a cada pregão, as ações continuam suas, podem ser vendidas na hora e o dividendo chega como sempre. Sem custo nenhum, ligar é sempre a escolha certa, e o controle vira um botão que todo mundo liga uma vez. Na vida real (o aluguel da B3) o doador recebe o provento por reembolso, mas para vender o papel emprestado pede a devolução, que leva uns dias.
-
-**Decidido em 06/12/2026:** a contrapartida é a devolução, como na B3.
-
-- **Por posição:** o interruptor sai de cima da tabela. Cada posição da Carteira ganha o controle "Emprestar", com a frase do efeito: "Rende 1% ao ano a cada pregão e os proventos chegam como sempre. Para vender, você pede a devolução, e as ações voltam no pregão seguinte."
-- **Devolução leva um pregão:** a ação emprestada não entra no Máx da venda, não arma stop e não vende na hora. "Pedir devolução" na posição devolve as ações no pregão seguinte; enquanto isso a linha mostra "volta amanhã". A venda que passa das ações livres diz o motivo na boleta ("N ações estão emprestadas; peça a devolução").
-- **Emprestar só as livres:** ação reservada por ordem aberta e ação comprada com margem não entram no empréstimo.
-- Partida salva com o interruptor antigo ligado abre com as posições emprestadas.
-- Testes: vender ação emprestada é recusado; pedir a devolução libera no pregão seguinte; a taxa para de entrar no dia da devolução.
-
 <a id="f361"></a>
 **F361 — Classificação da partida gravada a cada pregão.** Serve N40; segue a D24. A lista de partidas salvas e a rota de uma partida descobrem o líder e a colocação de cada jogador montando o relatório Geral inteiro (`build_overview_report`, com todos os snapshots de todos os jogadores) só para tirar dele o ranking. A partida terminada grava esse resultado no fim. A ativa, rodando ou pausada, refaz a conta a cada chamada: ~6 s de servidor ocupado disputando com o motor. A tela de Estatísticas aberta no meio da partida pede a lista inteira em segundo plano só para saber se a partida é em equipes e se terminou (`statistics-report/shared.tsx` e `overview-tab.tsx`).
 
@@ -689,6 +676,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F349** | Correção | Fundo Soberano não acha empresa elegível | N34 | — | M24 · 4.4 |
 | **F351** | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | N15 | — | M24 · 4.4 |
 | **F352** | Performance | Tela de resultado esperando a lista de partidas | N40 | — | M24 · 4.4 |
+| **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 |
 | **F355** | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | N4 | — | M24 · 4.4 |
 | **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 |
 | **F357** | Correção | Central de dados atualizada para todos os jogadores | N23 | — | M24 · 4.4 |
@@ -822,6 +810,17 @@ Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ �
 
 <a id="f352"></a>
 **F352 — Tela de resultado esperando a lista de partidas.** Do playtest de 04/12: a tela de resultado demorou a abrir, com o log "GET /api/simulation/list levou 30391 ms". A tela de resultado (`match-result.tsx:36-63`) mostra o esqueleto até a lista de partidas chegar, só para saber se é backtest e para o topo. A lista (`list_simulations`, `routes/simulation.py:544`, e `describe` em `saved_simulation.py:103-126`) faz umas 8 consultas por partida salva, sem limite, e recalcula o relatório inteiro (`build_overview_report`, com todos os snapshots) de toda partida sem resultado guardado. A partida ativa nunca guarda o resultado (`saved_simulation.py:98`), e no `end_match` a que acabou de terminar ainda é a ativa (`simulation_loop.py:191-196`): o relatório dela é refeito a cada chamada, e chamadas simultâneas refazem em paralelo. Primeiro passo: medir a rota com muitas partidas salvas e logo depois do fim da partida, separando o recálculo do resto.
+
+<a id="f354"></a>
+**F354 — Emprestar minhas ações: lugar e efeito do controle.** Do playtest de 05/12. O "Emprestar minhas ações" é um interruptor colado em cima da tabela de Renda variável da Carteira, e parece empresta tudo sem dizer o que acontece. Hoje o efeito é só ganho: a taxa de 1% ao ano entra a cada pregão, as ações continuam suas, podem ser vendidas na hora e o dividendo chega como sempre. Sem custo nenhum, ligar é sempre a escolha certa, e o controle vira um botão que todo mundo liga uma vez. Na vida real (o aluguel da B3) o doador recebe o provento por reembolso, mas para vender o papel emprestado pede a devolução, que leva uns dias.
+
+**Decidido em 06/12/2026:** a contrapartida é a devolução, como na B3.
+
+- **Por posição:** o interruptor sai de cima da tabela. Cada posição da Carteira ganha o controle "Emprestar", com a frase do efeito: "Rende 1% ao ano a cada pregão e os proventos chegam como sempre. Para vender, você pede a devolução, e as ações voltam no pregão seguinte."
+- **Devolução leva um pregão:** a ação emprestada não entra no Máx da venda, não arma stop e não vende na hora. "Pedir devolução" na posição devolve as ações no pregão seguinte; enquanto isso a linha mostra "volta amanhã". A venda que passa das ações livres diz o motivo na boleta ("N ações estão emprestadas; peça a devolução").
+- **Emprestar só as livres:** ação reservada por ordem aberta e ação comprada com margem não entram no empréstimo.
+- Partida salva com o interruptor antigo ligado abre com as posições emprestadas.
+- Testes: vender ação emprestada é recusado; pedir a devolução libera no pregão seguinte; a taxa para de entrar no dia da devolução.
 
 <a id="f355"></a>
 **F355 — Rebalanceamento por meta aplica o caixa aos pedaços.** Do playtest de 05/12. Dentro dos limites, o rebalanceamento manda o caixa parado para o item mais abaixo da meta toda vez que sobra caixa: o histórico da estratégia fica com dezenas de linhas de R$ 7 a R$ 90 ("O caixa parado foi para o item abaixo da meta: aplicou R$ 19,52 em CDB…") e compras de 1 cota. O Finance Manager não faz assim: o aporte é dividido de uma vez entre todos os itens, o mais perto possível da meta (`distribute` em `backend/domain/rebalance.py`), e o caixa parado vira um aviso de saúde dos dados, não uma ordem por dia.
