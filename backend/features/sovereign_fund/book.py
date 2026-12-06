@@ -48,6 +48,12 @@ class SovereignFundBook:
         self.portfolio_id = fund.portfolio_id
         self.client_id = fund.client_id
         self._flows = list(flows)
+        # Os movimentos que nascem de uma medida, um por (tipo, medida); espelha a restrição única do banco
+        self._measure_flows = {
+            (flow.kind, flow.measure_id)
+            for flow in self._flows
+            if flow.measure_id is not None
+        }
 
     def record(
         self,
@@ -59,6 +65,8 @@ class SovereignFundBook:
         """Grava o movimento; False quando o aporte dessa medida já estava gravado."""
         if amount <= ZERO:
             return False
+        if measure_id is not None and (kind, measure_id) in self._measure_flows:
+            return False
         if not repository.sovereign_fund.add_flow(
             self._simulation_id, day, kind, amount, measure_id
         ):
@@ -66,6 +74,8 @@ class SovereignFundBook:
         self._flows.append(
             SovereignFlowDTO(day=day, kind=kind, amount=amount, measure_id=measure_id)
         )
+        if measure_id is not None:
+            self._measure_flows.add((kind, measure_id))
         return True
 
     def _total(self, kind: SovereignFlowKind, month_end: date | None = None) -> Decimal:

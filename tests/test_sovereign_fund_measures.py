@@ -13,8 +13,8 @@ import pytest
 from backend.core import repository
 from backend.core.enum import MeasureKind, MeasureStatus, SovereignFlowKind
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
+from backend.features.government import congress, promises
 from backend.features.government import measures as rules
-from backend.features.government import promises
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.state import replay
 from backend.features.sovereign_fund import rules as fund_rules
@@ -127,6 +127,42 @@ def test_the_contribution_enters_once(
 
     assert fund_cash(book, engine) == 25 * BILLION
     assert len(repository.sovereign_fund.flows(match)) == 1
+
+
+def test_each_approved_contribution_reaches_the_database_once(
+    book: GovernmentBook, engine, market, match, monkeypatch
+):
+    govern(book, engine)
+    congress_says(monkeypatch, True)
+    inserted: list[int | None] = []
+    add_flow = repository.sovereign_fund.add_flow
+
+    def counting(*args, **kwargs):
+        inserted.append(args[-1])
+        return add_flow(*args, **kwargs)
+
+    monkeypatch.setattr(repository.sovereign_fund, "add_flow", counting)
+    # Um aporte por mês: cada voto aprova o da fila e libera a vaga do seguinte
+    for month in (1, 2, 3):
+        vote_day = congress.last_business_day(2022, month)
+        book.propose(
+            ALICE, vote_day - timedelta(days=20), CONTRIBUTE, 10 * BILLION, None, None
+        )
+        hold_vote_day(book, vote_day)
+    last_effective = max(
+        m.effective for m in book.state.measures.values() if m.effective
+    )
+
+    book.on_tick(USERS, last_effective, False)
+    inserted_when_all_entered = list(inserted)
+    for offset in range(1, 4):
+        book.on_tick(USERS, last_effective + timedelta(days=offset), False)
+
+    assert sorted(i for i in inserted if i is not None) == [1, 2, 3]
+    assert inserted == inserted_when_all_entered
+    assert fund_cash(book, engine) == 30 * BILLION
+    assert book.sovereign_fund().contributed() == 30 * BILLION
+    assert len(repository.sovereign_fund.flows(match)) == 3
 
 
 def test_a_rejected_contribution_leaves_the_fund_empty(
