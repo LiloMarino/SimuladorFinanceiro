@@ -78,7 +78,7 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 | — | — | — | 🔍 |
-| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada no canvas | M24 · 4.4 | — | — | — | 🔍 |
+| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 | — | — | — | 🔍 |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 | — | Baixo | Bom | ⏳ |
@@ -164,7 +164,7 @@
 | 10 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | — | 🔍 Em avaliação |
 | 11 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | — | ✅ Concluído |
 | 12 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | — | ✅ Concluído |
-| 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada no canvas | — | 🔍 Em avaliação |
+| 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | — | 🔍 Em avaliação |
 | 14 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | — | ⏳ Pendente |
 | 15 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | — | ⏳ Pendente |
 | 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | ⏳ Pendente |
@@ -257,7 +257,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 · 9º | 0 | Baixo | Bom | ⏳ |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 · 10º | 0 | — | — | 🔍 |
-| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada no canvas | M24 · 4.4 · 13º | 0 | — | — | 🔍 |
+| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 · 13º | 0 | — | — | 🔍 |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | Médio | Bom | ⏳ |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 · 15º | 0 | Médio | Bom | ⏳ |
 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 · 16º | 0 | Baixo | Bom | ⏳ |
@@ -615,8 +615,8 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202) | Medir as estratégias e os presets em várias bases e sorteios, fixar o limite de cada nível e escolher as estratégias novas |
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
-| **F350** | Melhoria | Boleta: largura e a seção Avançado revistas | N43 | — | M24 · 4.4 | — | O desenho do Avançado (stop e validade) e de A mercado e Limitada quando há stop, em mockup local ou no canvas; a largura da boleta com a margem ligada. |
-| **F353** | Melhoria | Tela cheia do gráfico redesenhada no canvas | N19 | — | M24 · 4.4 | — | O desenho no canvas: barra de cima, legenda do candle, ferramentas de desenho com nome e a boleta compacta igual à da tela do ativo. |
+| **F350** | Melhoria | Boleta: largura e a seção Avançado revistas | N43 | — | M24 · 4.4 | — | A escolha entre as variantes do mockup local em HTML: o Avançado (stop e validade), A mercado e Limitada quando há stop, e a boleta com a margem ligada na largura da coluna. |
+| **F353** | Melhoria | Tela cheia do gráfico redesenhada | N19 | — | M24 · 4.4 | — | A escolha entre as variantes do mockup local em HTML: barra de cima, legenda do candle, ferramentas de desenho com nome e a boleta compacta igual à da tela do ativo. |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 | — | Quais candidatos da lista viram cópia derivada |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Quais itens da varredura saem |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras |
