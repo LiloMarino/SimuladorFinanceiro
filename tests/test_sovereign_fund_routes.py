@@ -15,10 +15,14 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from backend.core import repository
 from backend.core.dto.position import PositionDTO
 from backend.core.dto.simulation import SimulationDTO
+from backend.core.dto.state_company import StateOwnedStockDTO
+from backend.core.dto.stock import StockDTO
+from backend.core.dto.ticker_profile import TickerProfileDTO
 from backend.core.dto.user import UserDTO
-from backend.core.enum import AssetClass, OrderAction
+from backend.core.enum import AssetClass, OrderAction, StateCompanyOrigin
 from backend.core.exceptions.http_exceptions import ConflictError, ForbiddenError
 from backend.features.government import governance
 from backend.features.government.government_book import GovernmentBook
@@ -42,6 +46,7 @@ from tests.test_government_book import (
     office,
     stored,
 )
+from tests.test_government_state_orders import company, new_state_book
 from tests.test_sovereign_fund_book import fund_with_cash
 from tests.test_state_company_measures import match, no_frozen_portfolio
 
@@ -229,6 +234,110 @@ def test_a_stock_without_the_number_of_shares_is_not_bought(
 
     with pytest.raises(ConflictError, match="Sem o número de ações em circulação"):
         _simulation(book, engine)._ensure_sovereign_order(_order(fund, 1))
+
+
+def _sources(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    mark: int | None = None,
+    profile: int | None = None,
+) -> None:
+    """As fontes do número de papéis fora da partida: a marcação da base e o perfil do yFinance."""
+    monkeypatch.setattr(
+        repository.stock,
+        "get_by_ticker",
+        lambda ticker: StockDTO(
+            id=1, ticker=ticker, name=ticker, asset_class=AssetClass.STOCK
+        ),
+    )
+    monkeypatch.setattr(
+        repository.state_company,
+        "get_mark",
+        lambda ticker: (
+            None
+            if mark is None
+            else StateOwnedStockDTO(
+                ticker=ticker, government_share=D("0.5"), shares=mark
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        repository.stock,
+        "get_ticker_profile",
+        lambda ticker: (
+            None
+            if profile is None
+            else TickerProfileDTO(
+                ticker=ticker,
+                name=None,
+                quote_type=None,
+                sector=None,
+                industry=None,
+                shares_outstanding=profile,
+            )
+        ),
+    )
+
+
+def test_a_company_founded_in_the_match_is_bought_without_a_profile(
+    engine, office, headlines, stored, notices, captured_events, monkeypatch
+):
+    _sources(monkeypatch)
+    founded = company("NOVA3", None).model_copy(
+        update={"origin": StateCompanyOrigin.FOUNDED, "shares": 5000}
+    )
+    founded_book = new_state_book(engine, office, headlines, [founded])
+
+    _, issued, is_fund = founded_book.issued_of("NOVA3")
+
+    assert issued == D(5000)
+    assert not is_fund
+
+
+def test_a_marked_state_company_is_bought_without_a_profile(
+    book: GovernmentBook, monkeypatch
+):
+    _sources(monkeypatch, mark=7000)
+
+    assert book.issued_of("PETR4")[1] == D(7000)
+
+
+def test_the_profile_gives_the_number_when_the_state_has_none(
+    book: GovernmentBook, monkeypatch
+):
+    _sources(monkeypatch, profile=9000)
+
+    assert book.issued_of("VALE3")[1] == D(9000)
+
+
+def test_the_match_company_comes_before_the_mark_and_the_mark_before_the_profile(
+    engine, office, headlines, stored, notices, captured_events, monkeypatch
+):
+    _sources(monkeypatch, mark=7000, profile=9000)
+    state_book = new_state_book(engine, office, headlines, [company("PETR4", None)])
+
+    assert state_book.issued_of("PETR4")[1] == D(1_000_000)
+    assert state_book.issued_of("VALE3")[1] == D(7000)
+    _sources(monkeypatch, profile=9000)
+    assert state_book.issued_of("VALE3")[1] == D(9000)
+
+
+def test_a_stock_with_no_source_for_the_number_is_refused(
+    book: GovernmentBook, engine, market, match, monkeypatch
+):
+    govern(book, engine)
+    _sources(monkeypatch)
+    fund = book.sovereign_fund().client_id
+    simulation = _simulation(book, engine)
+
+    assert book.issued_of("VALE3")[1] is None
+    with pytest.raises(ConflictError, match="Sem o número de ações em circulação"):
+        simulation._ensure_sovereign_order(_order(fund, 1, "VALE3"))
+    preview = simulation._sovereign_preview(fund, "VALE3", D(1))
+    assert preview is not None
+    assert preview.refusal == (
+        "Sem o número de ações em circulação, o fundo não compra esta empresa."
+    )
 
 
 @pytest.mark.parametrize(

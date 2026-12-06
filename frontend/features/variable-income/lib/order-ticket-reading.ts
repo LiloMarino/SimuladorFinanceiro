@@ -187,14 +187,16 @@ export function readOrderTicket({
       : ""
   }`;
 
-  // Destino do que o Fundo Soberano negocia
+  // Destino do que o Fundo Soberano negocia; a compra recusada não vai ao Diário
   const sovereignNote = !sovereign
     ? null
     : selling
       ? "O dinheiro da venda volta ao Tesouro e abate a dívida. Sai no Diário do Pregão de amanhã."
-      : `Sai no Diário do Pregão de amanhã: Fundo Soberano compra ${
-          preview && !overCash ? displayMoney(preview.total) : "—"
-        } em ${sovereignStake?.is_fund ? "cotas" : "ações"} da ${sovereignStake?.issuer ?? ticker}.`;
+      : sovereignRefusal !== null
+        ? null
+        : `Sai no Diário do Pregão de amanhã: Fundo Soberano compra ${
+            preview && requestMatches && !overCash ? displayMoney(preview.total) : "—"
+          } em ${sovereignStake?.is_fund ? "cotas" : "ações"} da ${sovereignStake?.issuer ?? ticker}.`;
 
   return {
     selling,

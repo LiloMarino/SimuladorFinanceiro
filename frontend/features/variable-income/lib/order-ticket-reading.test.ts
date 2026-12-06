@@ -48,10 +48,22 @@ const leveragePreview = (overrides: Partial<NonNullable<OrderPreview["leverage"]
   ...overrides,
 });
 
+const sovereignPreview = (overrides: Partial<NonNullable<OrderPreview["sovereign"]>> = {}) => ({
+  issuer: "Petrobras",
+  is_fund: false,
+  stake_before: "0",
+  stake_after: "0.01",
+  ceiling: "0.2",
+  room: "1000",
+  allied: false,
+  refusal: null,
+  ...overrides,
+});
+
 const read = (
   ticket: OrderTicketDraft,
   order: OrderPreview | undefined,
-  flags: { previewFailed?: boolean; todayPrice?: number } = {},
+  flags: { previewFailed?: boolean; todayPrice?: number; sovereign?: boolean } = {},
 ) =>
   readOrderTicket({
     ticket,
@@ -59,7 +71,7 @@ const read = (
     preview: order,
     previewFailed: flags.previewFailed ?? false,
     locked: false,
-    sovereign: false,
+    sovereign: flags.sovereign ?? false,
     quotaOnFundAccount: false,
     managedFundBuysQuota: false,
     todayPrice: flags.todayPrice ?? 10,
@@ -185,5 +197,34 @@ describe("leitura da boleta", () => {
       canSubmit: true,
       triggerDirection: "fall",
     });
+  });
+
+  it("a nota do Diário do Pregão traz o total da compra do fundo", () => {
+    const reading = read(draft([{ type: "typeQuantity", text: "5" }]), preview({ sovereign: sovereignPreview() }), {
+      sovereign: true,
+    });
+    expect(reading.sovereignNote?.replace(/\s/g, " ")).toBe(
+      "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ 50,00 em ações da Petrobras.",
+    );
+  });
+
+  it("a nota do Diário some quando a boleta mostra a recusa do fundo", () => {
+    const refusal = "Sem o número de ações em circulação, o fundo não compra esta empresa.";
+    const reading = read(
+      draft([{ type: "typeQuantity", text: "5" }]),
+      preview({ sovereign: sovereignPreview({ refusal }) }),
+      { sovereign: true },
+    );
+    expect(reading).toMatchObject({ sovereignNote: null, canSubmit: false, blockedReason: refusal });
+  });
+
+  it("a nota do Diário não usa a prévia de outro pedido", () => {
+    const reading = read(
+      draft([{ type: "typeQuantity", text: "5" }], false),
+      preview({ total: "999999999999.48", sovereign: sovereignPreview() }),
+      { sovereign: true },
+    );
+    expect(reading.sovereignNote).toContain("compra —");
+    expect(reading.sovereignNote).not.toContain("999");
   });
 });

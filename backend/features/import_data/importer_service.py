@@ -318,11 +318,8 @@ def _status_of(error: Exception) -> int | None:
     return getattr(getattr(error, "response", None), "status_code", None)
 
 
-def fetch_profile(ticker: str) -> TickerProfileDTO | None:
-    """O perfil do ativo: lê o guardado e só vai ao yfinance quando não há. A resposta
-    vazia também é guardada; se a fonte falhar, nada é gravado e volta None."""
-    if profile := repository.stock.get_ticker_profile(ticker):
-        return profile
+def _download_and_save(ticker: str) -> TickerProfileDTO | None:
+    """Baixa o perfil e o guarda; a fonte que falha não grava nada e devolve None."""
     try:
         profile = _download_profile(ticker)
     except (OSError, YFException) as e:
@@ -334,6 +331,22 @@ def fetch_profile(ticker: str) -> TickerProfileDTO | None:
         return None
     repository.stock.save_ticker_profile(profile)
     return profile
+
+
+def fetch_profile(ticker: str) -> TickerProfileDTO | None:
+    """O perfil do ativo: lê o guardado e só vai ao yfinance quando não há. A resposta
+    vazia também é guardada; se a fonte falhar, nada é gravado e volta None."""
+    if profile := repository.stock.get_ticker_profile(ticker):
+        return profile
+    return _download_and_save(ticker)
+
+
+def fetch_shares_outstanding(ticker: str) -> None:
+    """Garante o número de papéis em circulação do perfil: o perfil guardado sem ele
+    (o yfinance não informava, ou foi gravado antes de a coluna existir) é buscado de novo."""
+    profile = repository.stock.get_ticker_profile(ticker)
+    if profile is None or profile.shares_outstanding is None:
+        _download_and_save(ticker)
 
 
 def fetch_info(ticker: str) -> dict[str, str | None]:
@@ -393,6 +406,9 @@ def upsert_dataframe(
     # do yfinance; a que o usuário escolheu na Central de dados fica como está
     stock = repository.stock.get_by_ticker(ticker)
     classified = stock is not None and ticker in repository.stock.get_classification()
+    # A ação entra com o número de papéis em circulação, do qual o Fundo Soberano depende
+    if stock is not None and stock.asset_class is AssetClass.STOCK:
+        fetch_shares_outstanding(ticker)
     info = {} if classified else fetch_info(ticker)
 
     if not stock:

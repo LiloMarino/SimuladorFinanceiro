@@ -40,7 +40,7 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
-from backend.features.import_data import announcement
+from backend.features.import_data import announcement, importer_service
 from backend.types import ClientID, Event, JSONValue
 from tests.fakes import PORTFOLIO_ID, USER_ID, client, simulation_settings
 from tests.test_synthetic_series import build_history
@@ -470,6 +470,21 @@ def isolated_player_colors(monkeypatch: pytest.MonkeyPatch) -> None:
 def silent_import_notice(monkeypatch: pytest.MonkeyPatch) -> None:
     """O aviso da Central de dados não tem sala a quem chegar; quem confere o aviso troca este por um coletor."""
     monkeypatch.setattr(announcement, "notify", lambda *_a, **_k: None)
+
+
+@pytest.fixture(autouse=True)
+def offline_yfinance_profile(monkeypatch: pytest.MonkeyPatch) -> None:
+    """O perfil do yfinance chega offline: o teste que precisa da resposta troca este `Ticker` pelo dele."""
+
+    class OfflineTicker:
+        def __init__(self, _symbol: str) -> None:
+            pass
+
+        @property
+        def info(self) -> dict[str, object]:
+            raise ConnectionError("yfinance indisponível nos testes")
+
+    monkeypatch.setattr(importer_service.yf, "Ticker", OfflineTicker)
 
 
 @pytest.fixture

@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any, ClassVar
 
+import pandas as pd
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import Engine, select
@@ -13,6 +14,7 @@ from sqlalchemy.orm import Session
 from backend.core import repository
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.state_company import StateOwnedStockRequest
+from backend.core.dto.ticker_profile import TickerProfileDTO
 from backend.core.enum import (
     AssetClass,
     StateCompanyOrigin,
@@ -247,6 +249,90 @@ def test_profile_without_shares_stores_none(
     source.info = {"sector": "Energy"}
 
     importer_service.fetch_info("PETR4")
+
+    stored = repository.stock.get_ticker_profile("PETR4")
+    assert stored is not None
+    assert stored.shares_outstanding is None
+
+
+def _profile_without_shares(ticker: str) -> None:
+    repository.stock.save_ticker_profile(
+        TickerProfileDTO(
+            ticker=ticker, name=None, quote_type=None, sector=None, industry=None
+        )
+    )
+
+
+def _one_day() -> pd.DataFrame:
+    return pd.DataFrame(
+        {"Open": [1.0], "High": [1.0], "Low": [1.0], "Close": [1.0], "Volume": [1.0]},
+        index=pd.to_datetime(["2024-01-02"]),
+    )
+
+
+def test_import_fetches_again_the_profile_without_shares_of_a_classified_stock(
+    database: Engine, source: type[FakeTicker]
+) -> None:
+    _petr()
+    repository.stock.classify(
+        "PETR4", StockSegmentDTO(sector="Energia", segment="Oil & Gas")
+    )
+    _profile_without_shares("PETR4")
+    source.info = {"sharesOutstanding": 12_900_000_000.0}
+
+    importer_service.upsert_dataframe(_one_day(), "PETR4")
+
+    stored = repository.stock.get_ticker_profile("PETR4")
+    assert stored is not None
+    assert stored.shares_outstanding == 12_900_000_000
+    assert source.calls == 1
+
+
+def test_import_keeps_the_stored_profile_when_it_already_has_the_shares(
+    database: Engine, source: type[FakeTicker]
+) -> None:
+    _petr()
+    repository.stock.save_ticker_profile(
+        TickerProfileDTO(
+            ticker="PETR4",
+            name=None,
+            quote_type=None,
+            sector=None,
+            industry=None,
+            shares_outstanding=1000,
+        )
+    )
+
+    importer_service.upsert_dataframe(_one_day(), "PETR4")
+
+    assert source.calls == 0
+
+
+def test_import_does_not_fetch_the_shares_of_an_asset_of_another_class(
+    database: Engine, source: type[FakeTicker]
+) -> None:
+    repository.stock.add_stock("HGLG11", "Fundo", AssetClass.FII)
+    repository.stock.classify(
+        "HGLG11", StockSegmentDTO(sector="Financeiro", segment="REIT")
+    )
+    _profile_without_shares("HGLG11")
+
+    importer_service.upsert_dataframe(_one_day(), "HGLG11")
+
+    assert source.calls == 0
+
+
+def test_import_keeps_the_profile_when_the_source_fails_on_the_refetch(
+    database: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def offline(_ticker: str) -> TickerProfileDTO:
+        raise ConnectionError("sem rede")
+
+    _petr()
+    _profile_without_shares("PETR4")
+    monkeypatch.setattr(importer_service, "_download_profile", offline)
+
+    importer_service.upsert_dataframe(_one_day(), "PETR4")
 
     stored = repository.stock.get_ticker_profile("PETR4")
     assert stored is not None

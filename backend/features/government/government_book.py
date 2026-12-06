@@ -351,9 +351,21 @@ class GovernmentBook:
         fund = self._fund_lookup(ticker)
         if fund is not None:
             return fund.name, fund.quotas or None, True
+        return self._stock_name(ticker), self._shares_outstanding(ticker), False
+
+    def _shares_outstanding(self, ticker: str) -> Decimal | None:
+        """Os papéis em circulação da ação: a estatal da partida, a marcação de estatal da
+        base e o perfil do yFinance, nessa ordem; nulo quando nenhuma fonte tem o número."""
+        company = self._state_companies.company(ticker)
+        if company is not None and company.shares:
+            return Decimal(company.shares)
+        mark = repository.state_company.get_mark(ticker)
+        if mark is not None and mark.shares:
+            return Decimal(mark.shares)
         profile = repository.stock.get_ticker_profile(ticker)
-        shares = profile.shares_outstanding if profile is not None else None
-        return self._stock_name(ticker), Decimal(shares) if shares else None, False
+        if profile is not None and profile.shares_outstanding:
+            return Decimal(profile.shares_outstanding)
+        return None
 
     def is_allied_manager(self, ticker: str, day: date) -> bool:
         """O ticker é cota de gestora cujo gestor é do partido que governa ou da base no dia."""
