@@ -103,6 +103,7 @@ function Body({
       </div>
 
       <p className="text-[13px] text-warning">{risk}</p>
+      {leverage.note !== null && <p className="text-[13px] text-warning">{leverage.note}</p>}
 
       <AlertDialogFooter>
         <AlertDialogCancel size="sm" disabled={pending}>

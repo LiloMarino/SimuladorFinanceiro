@@ -181,7 +181,7 @@ As três taxas da [venda a descoberto e da compra com margem](/como-usar/investi
 **Campos:**
 
 * **Aluguel da venda a descoberto** (padrão 3% ao ano, de 0 a 100%): o que o vendido paga sobre o valor vendido, por pregão. Com 3%, R$ 10.000 vendidos custam cerca de R$ 25 em 21 pregões
-* **Ganho de quem empresta** (padrão 1% ao ano, de 0 a 100%, no máximo o aluguel): o que recebe quem liga a chave **Emprestar minhas ações**. Com 1%, R$ 10.000 emprestados rendem cerca de R$ 8 em 21 pregões
+* **Ganho de quem empresta** (padrão 1% ao ano, de 0 a 100%, no máximo o aluguel): o que recebe quem empresta as ações de uma posição. Com 1%, R$ 10.000 emprestados rendem cerca de R$ 8 em 21 pregões
 * **Acréscimo da compra com margem** (padrão 4 pontos ao ano, de 0 a 20): somado à Selic do dia no juro do empréstimo. Com a Selic a 10%, o empréstimo custa 14% ao ano
 
 As taxas fazem parte do preset da partida (grupo **Alavancagem**) e ficam gravadas na simulação.

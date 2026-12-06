@@ -715,17 +715,12 @@ class Simulation:
                 UserManager.get_user_id(client_id)
             )
         )
-        # As três taxas do lobby e a chave de empréstimo das ações do jogador
+        # As três taxas do lobby
         self._engine.leverage.use_rates(
             lambda: LeverageRates(
                 self.settings.short_rental_rate,
                 self.settings.lending_income_rate,
                 self.settings.margin_spread,
-            )
-        )
-        self._engine.leverage.use_lending(
-            lambda client_id: repository.settings.get_lend_shares(
-                UserManager.get_user_id(client_id)
             )
         )
         self._engine.use_locked_assets(self._locked_assets_of)
@@ -968,6 +963,16 @@ class Simulation:
         )
         EventManager.flush()
         return canceled
+
+    @synchronized
+    def set_position_lending(
+        self, client_id: UUID, ticker: str, lent: bool
+    ) -> PositionDTO:
+        """Liga o empréstimo das ações da posição ou pede a devolução, e devolve a posição de agora."""
+        self._ensure_can_trade(client_id)
+        position = self._engine.broker.set_lending(client_id, ticker, lent)
+        EventManager.flush()
+        return self._engine.position_dto(client_id, position)
 
     @synchronized
     def cancel_open_orders(self) -> int:
@@ -3216,6 +3221,8 @@ class Simulation:
         # Juros da renda fixa e, em seguida, as estratégias ligadas operam o dia
         with metrics.measure("engine", ENGINE_FIXED_INCOME):
             self._engine.next(self._current_date)
+            # A devolução vence antes do encargo do dia: a taxa do empréstimo não cobre o pregão da volta
+            self._engine.broker.return_due_shares(user.client_id for user in users)
             self._engine.leverage.charge_day(user.client_id for user in users)
         # O PL e as ordens do formador e da oferta valem antes de qualquer jogador ou bot operar
         if self._funds is not None:

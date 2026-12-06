@@ -234,9 +234,9 @@ def _sell_for(
 ) -> Decimal:
     """Vende cada ação na mesma fração até somar `value` (ou tudo que há para vender); devolve o valor estimado da venda."""
     free = {
-        ticker: holding.size - holding.reserved
+        ticker: holding.free
         for ticker, holding in ctx.holdings.items()
-        if ticker in ctx.quotes and holding.size > holding.reserved
+        if ticker in ctx.quotes and holding.free > 0
     }
     sellable = sum(
         (Decimal(str(ctx.quotes[t].close)) * size for t, size in free.items()), ZERO

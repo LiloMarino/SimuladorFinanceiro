@@ -7,7 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
-from backend.core.enum import AssetClass, DataOrigin
+from backend.core.enum import NON_TRADE_EQUITY_TYPES, AssetClass, DataOrigin
 from backend.core.models.models import (
     AchievementProgress,
     Achievements,
@@ -147,6 +147,13 @@ class AchievementsRepository:
         )
         if event_type is not None:
             stmt = stmt.where(EventEquity.event_type == event_type)
+        else:
+            # Sem tipo, conta só negociação: empréstimo, transferência, fusão e desdobramento não são ordens
+            stmt = stmt.where(
+                EventEquity.event_type.not_in(
+                    [kind.value for kind in NON_TRADE_EQUITY_TYPES]
+                )
+            )
         return session.scalar(stmt) or 0
 
     @transactional

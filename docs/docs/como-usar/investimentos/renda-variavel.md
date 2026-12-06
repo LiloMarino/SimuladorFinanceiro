@@ -314,7 +314,13 @@ As taxas de 3% e 4 pontos são as padrão e o host muda no lobby. Os juros saem 
 
 ### Emprestar minhas ações
 
-Na **Carteira**, a chave **Emprestar minhas ações** deixa suas ações paradas renderem aluguel a quem vende a descoberto: o padrão é **1% ao ano** sobre o valor atual das suas ações, no máximo o aluguel que o vendido paga. A chave só rende enquanto estiver ligada.
+Na **Carteira**, cada posição de ações, FIIs, ETFs e BDRs tem o controle **Emprestar**. Emprestadas, as ações rendem aluguel a quem vende a descoberto: o padrão é **1% ao ano** sobre o valor atual das ações emprestadas, no máximo o aluguel que o vendido paga, e os proventos chegam como sempre.
+
+- **O que fica emprestado:** as ações da posição que nenhuma ordem aberta reserva, inclusive as que você comprar depois. As ações de ordens abertas ficam de fora.
+- **Emprestadas não saem:** não entram no Máx da venda, não armam ordem stop, não se vendem na hora nem reservam ordem limite. A boleta recusa com "N ações estão emprestadas; peça a devolução".
+- **Devolução:** **Pedir devolução** leva um pregão. No dia do pedido as ações seguem emprestadas e rendendo, a linha mostra "volta amanhã", e elas voltam a ser suas no pregão seguinte.
+- **Margem:** comprar com margem numa posição emprestada encerra o empréstimo na hora, no mesmo pregão, e as ações ficam livres; a boleta avisa antes de confirmar. A posição com margem não empresta.
+- **Por posição:** a escolha vale para o ativo, na partida e para o jogador, e se perde quando a posição zera. Contas de gestora não emprestam.
 
 ### Dividendos e desdobramentos
 

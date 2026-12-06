@@ -607,7 +607,7 @@ class FundBook:
                 )
             engine.check_quantity(held_ticker, quantity)
             position = positions.get(held_ticker)
-            if position is None or position.size - position.reserved < quantity:
+            if position is None or position.free < quantity:
                 raise UnprocessableEntityError(f"Posição insuficiente em {held_ticker}")
             value += engine.get_current_price(position) * quantity
             cost += position.avg_price * quantity

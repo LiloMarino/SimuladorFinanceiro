@@ -37,6 +37,7 @@ from backend.core.money import cents
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_business_day
 from backend.core.utils.lazy_dict import LazyDict
+from backend.features.variable_income.entities.position import lent_shares_refusal
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation_engine import SimulationEngine
@@ -197,8 +198,6 @@ class LeverageDesk:
             )
         )
         self._rates: Callable[[], LeverageRates] = LeverageRates
-        # Quem cede as ações a quem vende a descoberto (a chave "Emprestar minhas ações")
-        self._lends: Callable[[UUID], bool] = lambda _client: False
 
     # =========================
     # Fontes
@@ -206,9 +205,6 @@ class LeverageDesk:
 
     def use_rates(self, source: Callable[[], LeverageRates]) -> None:
         self._rates = source
-
-    def use_lending(self, lends: Callable[[UUID], bool]) -> None:
-        self._lends = lends
 
     @property
     def rates(self) -> LeverageRates:
@@ -397,11 +393,15 @@ class LeverageDesk:
     def require_free_shares(
         self, client_id: UUID, ticker: str, quantity: Decimal
     ) -> None:
-        """A venda alavancada que passa das ações livres só segue sem ações reservadas por outras ordens no ativo."""
+        """A venda alavancada que passa das ações livres só segue sem ações reservadas por ordens no ativo nem emprestadas."""
         position = self._position(client_id, ticker)
-        if position is None or position.reserved <= 0:
+        if position is None or (position.reserved <= 0 and position.lent <= 0):
             return
-        if quantity > max(position.size - position.reserved, ZERO):
+        if quantity > position.free:
+            if position.lent > 0 and quantity <= max(
+                position.size - position.reserved, ZERO
+            ):
+                raise UnprocessableEntityError(lent_shares_refusal(position.lent))
             raise UnprocessableEntityError(RESERVED_SHARES_REFUSAL)
 
     def validate_open(self, client_id: UUID, plan: LeveragePlan) -> None:
@@ -676,28 +676,24 @@ class LeverageDesk:
             self._write(client_id, ticker, kind, amount - unpaid)
 
     def _pay_lenders(self, clients: Iterable[UUID]) -> None:
-        """Quem cede as ações recebe o ganho de empréstimo sobre o valor de agora das ações que são dele; ação comprada com margem fica fora."""
+        """Quem empresta as ações de uma posição recebe o ganho de empréstimo sobre o valor de agora das ações emprestadas."""
         rate = self.rates.lending_income
         if rate <= 0:
             return
         for client_id in clients:
-            if not self._lends(client_id):
-                continue
             for ticker, position in list(
                 self._engine.broker.get_positions(client_id).items()
             ):
-                if position.size <= 0 or not self._leasable(ticker):
+                if position.lent <= 0 or not self.leasable(ticker):
                     continue
-                if self.side(client_id, ticker) is not None:
-                    continue
-                value = position.size * self._last_price(position)
+                value = position.lent * self._last_price(position)
                 amount = cents(value * rate / BUSINESS_DAYS)
                 if amount > 0:
                     self._engine.move_leverage_cash(
                         client_id, amount, Kind.SHORT_RENTAL_INCOME, ticker
                     )
 
-    def _leasable(self, ticker: str) -> bool:
+    def leasable(self, ticker: str) -> bool:
         asset_class = self._engine.asset_class(ticker)
         return asset_class is not None and asset_class.leasable
 

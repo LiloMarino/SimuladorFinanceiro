@@ -95,6 +95,7 @@ def preview(cash_after: Decimal) -> OrderPreviewDTO:
         max_quantity=D(100),
         held=D(0),
         reserved=D(0),
+        lent=D(0),
         held_after=D(10),
         networth_share_after=D("0.1"),
         profit=None,

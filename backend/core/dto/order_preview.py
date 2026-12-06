@@ -72,6 +72,8 @@ class LeveragePreviewDTO(BaseDTO):
     call_price: Decimal | None
     # Por que a ordem não cabe na garantia; nulo quando cabe
     refusal: str | None
+    # O que a operação traz além do pedido: a compra com margem encerra o empréstimo das ações; nulo sem aviso
+    note: str | None = None
 
 
 class OrderPreviewDTO(BaseDTO):
@@ -84,10 +86,12 @@ class OrderPreviewDTO(BaseDTO):
     total: Decimal
     cash_before: Decimal
     cash_after: Decimal
-    # Compra: o que o caixa paga ao preço estimado; venda: o que está livre de ordens abertas
+    # Compra: o que o caixa paga ao preço estimado; venda: o que está livre de ordens abertas e de empréstimo
     max_quantity: Decimal
     held: Decimal
     reserved: Decimal
+    # As ações emprestadas, que só voltam a ser livres depois de pedir a devolução
+    lent: Decimal
     # A posição no ativo depois da ordem, e a fração do patrimônio (ativos da conta que opera: ações,
     # renda fixa e caixa) que ela passa a ocupar, ao preço de mercado de hoje
     held_after: Decimal

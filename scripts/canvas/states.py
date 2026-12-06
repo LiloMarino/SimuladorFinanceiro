@@ -521,11 +521,11 @@ def short_position(page: Page) -> None:
 
 
 def portfolio_leveraged(page: Page) -> None:
-    """Carteira com a PETR4 vendida a descoberto: a linha com quantidade negativa, a coluna Sua parte e a chave Emprestar minhas ações."""
+    """Carteira com a PETR4 vendida a descoberto: a linha com quantidade negativa, a coluna Sua parte e o controle Emprestar na linha de cada posição."""
     short_position(page)
     page.get_by_role("link", name="Carteira").first.click()
     page.get_by_role("heading", name="Carteira").wait_for()
-    expect(page.get_by_text("Emprestar minhas ações")).to_be_visible()
+    expect(page.get_by_text("Emprestar").first).to_be_visible()
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
 

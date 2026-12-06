@@ -8,7 +8,6 @@ export type OrderValidity = components["schemas"]["OrderValidity"];
 export type TriggerDirection = components["schemas"]["TriggerDirection"];
 export type OrderPreview = components["schemas"]["OrderPreviewDTO"];
 export type LeveragePreview = components["schemas"]["LeveragePreviewDTO"];
-export type ShareLending = components["schemas"]["ShareLendingDTO"];
 export type OrderPreviewRequest = components["schemas"]["OrderPreviewRequest-Input"];
 export type SubmitOrderRequest = components["schemas"]["SubmitOrderRequest"];
 export type SubmitOrderResponse = components["schemas"]["SubmitOrderResponse"];
@@ -53,6 +52,7 @@ export type FundMergePreview = components["schemas"]["FundMergePreviewDTO"];
 
 // Portfolio
 export type Position = components["schemas"]["PositionDTO"];
+export type PositionLendingRequest = components["schemas"]["PositionLendingRequestDTO"];
 export type PortfolioHistoryPoint = components["schemas"]["PortfolioHistoryPointDTO"];
 export type FixedIncomePosition = components["schemas"]["FixedIncomePositionDTO"];
 export type PortfolioState = components["schemas"]["PortfolioDTO"];

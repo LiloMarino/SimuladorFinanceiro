@@ -76,7 +76,7 @@ export function LeverageFields({ form, readOnly }: LeverageFieldsProps) {
           unit="% ao ano"
           hint={{
             label: "O que é o ganho de quem empresta",
-            text: "É o que o jogador com a chave Emprestar minhas ações recebe por ano sobre o valor das ações emprestadas. Fica no máximo no aluguel pago pelo vendido. Ex.: 1% ao ano sobre R$ 10.000 rendem cerca de R$ 8 em 21 pregões.",
+            text: "É o que recebe por ano quem empresta as ações de uma posição, sobre o valor das ações emprestadas. Fica no máximo no aluguel pago pelo vendido. Ex.: 1% ao ano sobre R$ 10.000 rendem cerca de R$ 8 em 21 pregões.",
           }}
           description="No máximo o aluguel que o vendido paga."
         />

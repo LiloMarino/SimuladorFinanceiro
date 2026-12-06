@@ -98,7 +98,7 @@ class TwelveMonthMomentum(BaseStrategy):
             quote = ctx.quotes.get(ticker)
             if ticker in chosen or holding is None or quote is None:
                 continue
-            free = holding.size - holding.reserved
+            free = holding.free
             if free > 0:
                 ctx.sell(ticker, free, "Saiu do ranking de retorno de 12 meses")
                 cash += Decimal(str(quote.close)) * free

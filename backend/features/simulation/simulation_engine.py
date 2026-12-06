@@ -15,7 +15,11 @@ from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fixed_income_position import FixedIncomePositionDTO
 from backend.core.dto.order_preview import LeveragePreviewDTO, OrderPreviewDTO
 from backend.core.dto.portfolio import PortfolioDTO
-from backend.core.dto.position import PortfolioPositionDTO, PositionDTO
+from backend.core.dto.position import (
+    PortfolioPositionDTO,
+    PositionDTO,
+    PositionLendingDTO,
+)
 from backend.core.dto.profession import LockedAssetDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.stock import StockDTO
@@ -39,7 +43,7 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
 from backend.core.sectors import allocate_by_sector
-from backend.core.utils import ratio, required
+from backend.core.utils import format_quantity, ratio, required
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.credit.credit_book import CreditBook
 from backend.features.fixed_income.entities.fixed_income_position import (
@@ -69,7 +73,10 @@ from backend.features.variable_income.entities.order import (
     Order,
     StopOrder,
 )
-from backend.features.variable_income.entities.position import Position
+from backend.features.variable_income.entities.position import (
+    Position,
+    lent_shares_refusal,
+)
 from backend.features.variable_income.income_tax import (
     MonthlyTax,
     assess,
@@ -702,6 +709,9 @@ class SimulationEngine:
         if order.action == OrderAction.SELL:
             size = self.broker.get_available_position(order.client_id, order.ticker)
             if size <= 0:
+                position = self.broker.get_positions(order.client_id).get(order.ticker)
+                if position is not None and position.lent > 0:
+                    raise UnprocessableEntityError(lent_shares_refusal(position.lent))
                 raise UnprocessableEntityError("Não há quantidade livre para vender")
             order.size = order.remaining = size
             return
@@ -743,6 +753,13 @@ class SimulationEngine:
             )
         except UnprocessableEntityError as exc:
             refusal = str(exc.detail)
+        position = self.broker.get_positions(client_id).get(ticker)
+        lent = position.lent if position else Decimal(0)
+        note = (
+            f"A compra com margem encerra o empréstimo das {format_quantity(lent)} ações."
+            if plan.side is LeveragedSide.MARGIN and lent > 0
+            else None
+        )
         return LeveragePreviewDTO(
             side=plan.side,
             quantity=plan.quantity,
@@ -753,6 +770,7 @@ class SimulationEngine:
             monthly_cost=plan.monthly_cost,
             call_price=plan.call_price,
             refusal=refusal,
+            note=note,
         )
 
     def preview_order(
@@ -769,6 +787,8 @@ class SimulationEngine:
         position = self.broker.get_positions(client_id).get(ticker)
         held = position.size if position else Decimal(0)
         reserved = position.reserved if position else Decimal(0)
+        lent = position.lent if position else Decimal(0)
+        free = position.free if position else Decimal(0)
         cash = self.get_cash(client_id)
         policy = self.tax_policy_on(self.current_date)
         asset_class = self.asset_class(ticker)
@@ -781,11 +801,7 @@ class SimulationEngine:
             if leveraged
             else cash
         )
-        max_quantity = (
-            self.affordable(ticker, buying_power, price)
-            if buying
-            else max(held - reserved, Decimal(0))
-        )
+        max_quantity = self.affordable(ticker, buying_power, price) if buying else free
         # No Máx a quantidade é o limite inteiro; por valor, a que o valor paga ao preço estimado
         if max_size:
             quantity = max_quantity
@@ -798,11 +814,7 @@ class SimulationEngine:
         held_after = held + quantity if buying else max(held - quantity, Decimal(0))
         plan = None
         if leveraged and price is not None and quantity > 0:
-            owned = (
-                Decimal(0)
-                if buying
-                else min(quantity, max(held - reserved, Decimal(0)))
-            )
+            owned = Decimal(0) if buying else min(quantity, free)
             covered = min(quantity, max(-held, Decimal(0))) if buying else Decimal(0)
             plan = self.leverage.plan(
                 client_id,
@@ -841,6 +853,7 @@ class SimulationEngine:
             max_quantity=max_quantity,
             held=held,
             reserved=reserved,
+            lent=lent,
             held_after=held_after,
             networth_share_after=ratio(held_after * mark, assets_after),
             profit=None,
@@ -939,8 +952,30 @@ class SimulationEngine:
         """A posição com o preço de agora e, quando há, a operação alavancada dela."""
         price = self.get_current_price(position)
         dto = position.to_dto(price)
+        update: dict[str, object] = {}
         info = self.leverage.position_info(client_id, position.ticker, price)
-        return dto.model_copy(update={"leverage": info}) if info else dto
+        if info:
+            update["leverage"] = info
+        lending = self._position_lending(client_id, position)
+        if lending:
+            update["lending"] = lending
+        return dto.model_copy(update=update) if update else dto
+
+    def _position_lending(
+        self, client_id: UUID, position: Position
+    ) -> PositionLendingDTO | None:
+        """O empréstimo da posição na conta pessoal: ativo emprestável e sem margem."""
+        if position.size <= 0 or self.audience(client_id)[1] is not None:
+            return None
+        if not self.leverage.leasable(position.ticker):
+            return None
+        if self.leverage.side(client_id, position.ticker) is not None:
+            return None
+        return PositionLendingDTO(
+            enabled=position.lending,
+            lent=position.lent,
+            return_on=position.return_on,
+        )
 
     def _holdings(
         self, client_id: UUID

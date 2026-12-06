@@ -1017,7 +1017,7 @@ class StrategyRunner:
             gross_cash=gross_cash,
             installments_due=reserve,
             holdings={
-                ticker: Holding(ticker, p.size, p.reserved, p.avg_price)
+                ticker: Holding(ticker, p.size, p.reserved, p.avg_price, p.lent)
                 for ticker, p in engine.broker.get_positions(client_id).items()
                 if p.size > 0
             },

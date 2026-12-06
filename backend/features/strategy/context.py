@@ -53,6 +53,13 @@ class Holding:
     # Parte da posição presa em ordens abertas
     reserved: Decimal
     avg_price: Decimal
+    # Parte da posição emprestada, que só volta depois do pedido de devolução
+    lent: Decimal = Decimal(0)
+
+    @property
+    def free(self) -> Decimal:
+        """O que a estratégia pode vender: nem presa em ordem aberta, nem emprestada."""
+        return max(self.size - self.reserved - self.lent, Decimal(0))
 
 
 @dataclass(frozen=True)

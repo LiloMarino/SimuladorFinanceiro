@@ -159,7 +159,7 @@ class VolumeBreakout(BaseStrategy):
                     )
                     cash -= price * quantity
             elif broke_down.iloc[-1] and holding:
-                free = holding.size - holding.reserved
+                free = holding.free
                 if free > 0:
                     ctx.sell(
                         ticker,

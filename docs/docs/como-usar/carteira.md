@@ -12,7 +12,7 @@ A **Carteira** é a tela inicial da partida: ela reúne tudo o que você tem, qu
 
 No topo, o **Patrimônio líquido** soma o caixa e tudo o que está investido e desconta o que você deve em [Crédito](./credito.md). Sem dívida, é o total do que você tem.
 
-Nas [operações alavancadas](./investimentos/renda-variavel#venda-a-descoberto-e-compra-com-margem), o patrimônio conta cada parte pelo que ela vale: a **venda a descoberto subtrai** o valor das ações que você deve, a **garantia soma** e a **compra com margem** entra pelo valor da posição menos o empréstimo. A faixa de alocação mostra só o que você possui, e uma posição vendida aparece na tabela com a quantidade negativa e a coluna **Sua parte**. A chave **Emprestar minhas ações** fica no card de posições.
+Nas [operações alavancadas](./investimentos/renda-variavel#venda-a-descoberto-e-compra-com-margem), o patrimônio conta cada parte pelo que ela vale: a **venda a descoberto subtrai** o valor das ações que você deve, a **garantia soma** e a **compra com margem** entra pelo valor da posição menos o empréstimo. A faixa de alocação mostra só o que você possui, e uma posição vendida aparece na tabela com a quantidade negativa e a coluna **Sua parte**. Cada posição de ações, FIIs, ETFs e BDRs traz o controle **Emprestar** no card de posições.
 
 A faixa **Alocação** mostra quanto está investido e em que parte do patrimônio isso pesa. Ela divide o patrimônio em três: **Renda variável**, **Renda fixa** e **Caixa**, cada uma com o valor e o percentual.
 

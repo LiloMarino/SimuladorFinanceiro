@@ -167,7 +167,7 @@ class RelativeStrength(BaseStrategy):
                     cash -= price * quantity
             elif rallied.iloc[-1]:
                 holding = ctx.holdings.get(ticker)
-                free = holding.size - holding.reserved if holding else 0
+                free = holding.free if holding else 0
                 if free > 0:
                     ctx.sell(ticker, free, f"O IFR subiu acima de {sell_above}")
 

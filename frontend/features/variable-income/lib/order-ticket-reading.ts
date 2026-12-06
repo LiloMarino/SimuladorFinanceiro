@@ -9,6 +9,17 @@ import { hasLimit, hasTrigger } from "@/shared/lib/order-kind";
 /** O texto com que o servidor recusa a compra de cota por conta de gestora. */
 export const MANAGED_FUND_QUOTA_REFUSAL = "A gestora não compra cota de gestora.";
 
+/** Quanto da posição está fora da venda e por quê: reservado por ordens abertas e emprestado; nulo quando tudo está livre. */
+function lockedSharesNote(preview: OrderPreview): string | null {
+  const parts = [
+    Number(preview.reserved) > 0 ? "já estão em ordens abertas" : null,
+    Number(preview.lent) > 0 ? "estão emprestadas (peça a devolução)" : null,
+  ].filter((part) => part !== null);
+  if (parts.length === 0) return null;
+  const locked = Number(preview.reserved) + Number(preview.lent);
+  return `${displayQuantity(String(locked))} das suas ${displayQuantity(preview.held)} ${parts.join(" e ")}`;
+}
+
 type ReadingContext = {
   ticket: OrderTicketDraft;
   ticker: string;
@@ -106,12 +117,14 @@ export function readOrderTicket({
     !triggerMissing &&
     !triggerEqualsPrice;
 
+  // O que prende parte da posição fora do Máx da venda: ordens abertas e ações emprestadas
+  const lockedNote = preview ? lockedSharesNote(preview) : null;
   const maxHint = `${selling ? "Máx: tudo o que está livre" : byAmount ? "Tudo: o caixa inteiro" : "Máx: tudo o que o caixa paga"}. A quantidade final é contada no envio.`;
   const quantityHint = maxChosen
     ? maxHint
     : selling
-      ? preview && Number(preview.reserved) > 0
-        ? `Máx = ${displayQuantity(maxQuantity)}: ${displayQuantity(preview.reserved)} das suas ${displayQuantity(preview.held)} já estão em ordens abertas.${leveraged ? " O que passar disso é venda a descoberto." : ""}`
+      ? lockedNote !== null
+        ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " O que passar disso é venda a descoberto." : ""}`
         : Number(maxQuantity) === 0 && leveraged
           ? `Você não tem ${ticker}: vender abre uma venda a descoberto.`
           : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.${leveraged ? " O que passar disso é venda a descoberto." : ""}`
@@ -128,7 +141,7 @@ export function readOrderTicket({
         ? `≈ ${displayQuantity(preview.quantity)} ${ticker} (estimado) ao melhor preço de venda, ${displayMoney(preview.price ?? 0)}.`
         : `≈ … ${ticker} (estimado)`;
   const quantityError = selling
-    ? `Você tem ${displayQuantity(maxQuantity)} disponíveis${preview && Number(preview.reserved) > 0 ? ` (${displayQuantity(preview.reserved)} já estão em ordens abertas)` : ""}.`
+    ? `Você tem ${displayQuantity(maxQuantity)} disponíveis${lockedNote !== null ? ` (${lockedNote})` : ""}.`
     : margin
       ? `A margem paga até ${displayQuantity(maxQuantity)}.`
       : `O caixa paga até ${displayQuantity(maxQuantity)}.`;

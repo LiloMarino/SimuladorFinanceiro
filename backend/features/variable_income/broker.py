@@ -26,6 +26,7 @@ from backend.core.money import CENT, cents, to_decimal
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
+from backend.core.utils import next_business_day
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.realtime.schemas import PositionUpdateEventDTO
 from backend.features.variable_income.corporate_actions import (
@@ -80,6 +81,12 @@ def replay_positions(events: Iterable[EquityEventDTO]) -> dict[str, Position]:
                 position.update_sell(event.quantity)
             case EquityEventType.SPLIT:
                 position.update_split(event.quantity)
+            case EquityEventType.LENDING_ON:
+                position.start_lending()
+            case EquityEventType.LENDING_RETURN_REQUESTED:
+                position.ask_return(next_business_day(event.event_date))
+            case EquityEventType.LENDING_RETURNED:
+                position.end_lending()
 
     return {ticker: p for ticker, p in positions.items() if p.size != 0}
 
@@ -389,7 +396,7 @@ class Broker:
             position = self._positions[client_id].get(ticker)
             if not position:
                 return Decimal(0)
-            return max(Decimal(0), position.size - position.reserved)
+            return position.free
 
     def reserve_limit_order(self, order: LimitOrder | StopOrder) -> None:
         """
@@ -446,10 +453,7 @@ class Broker:
             engine.leverage.require_free_shares(
                 order.client_id, order.ticker, order.size
             )
-            available = max(
-                Decimal(0),
-                position.size - position.reserved if position else Decimal(0),
-            )
+            available = position.free if position else Decimal(0)
             order.held_shares = min(order.size, available)
             held_cash = (
                 OPENING_SHARE * reserved_price * (order.size - order.held_shares)
@@ -675,7 +679,12 @@ class Broker:
             if available >= size:
                 return
             if not order.leveraged:
-                raise InsufficentPositionError()
+                position = self._positions[order.client_id].get(order.ticker)
+                raise (
+                    position.shortage(size)
+                    if position is not None
+                    else InsufficentPositionError()
+                )
             desk.require_free_shares(order.client_id, order.ticker, size)
             plan = desk.plan(
                 order.client_id, order.ticker, True, size, money_price, available
@@ -759,6 +768,76 @@ class Broker:
             payload, audience = self._position_payload(client_id, position)
         self._send_position(ticker, payload, audience)
 
+    def set_lending(self, client_id: UUID, ticker: str, lent: bool) -> Position:
+        """
+        Liga o empréstimo das ações da posição, ou pede a devolução.
+
+        Ligar vale já; a devolução pedida vale no pregão seguinte, e até lá as ações seguem
+        emprestadas e sem como ligar de novo.
+        """
+        with self._lock:
+            engine = self._simulation_engine
+            position = self._positions[client_id].get(ticker)
+            if position is None or position.size <= 0:
+                raise UnprocessableEntityError("Você não tem ações deste ativo.")
+            if engine.audience(client_id)[1] is not None:
+                raise UnprocessableEntityError(
+                    "Só a carteira pessoal empresta as ações."
+                )
+            desk = engine.leverage
+            if not desk.leasable(ticker):
+                raise UnprocessableEntityError("Este ativo não rende empréstimo.")
+            if lent:
+                if position.return_on is not None:
+                    raise UnprocessableEntityError(
+                        "A devolução já foi pedida; as ações voltam no pregão seguinte."
+                    )
+                if position.lending:
+                    return position
+                if desk.side(client_id, ticker) is not None:
+                    raise UnprocessableEntityError(
+                        "A posição comprada com margem não empresta."
+                    )
+                kind = EquityEventType.LENDING_ON
+
+                def mutation(p: Position) -> None:
+                    p.start_lending()
+
+            else:
+                if not position.lending or position.return_on is not None:
+                    return position
+                kind = EquityEventType.LENDING_RETURN_REQUESTED
+                return_on = next_business_day(engine.current_date)
+
+                def mutation(p: Position) -> None:
+                    p.ask_return(return_on)
+
+            self._mutate_position(client_id=client_id, ticker=ticker, mutation=mutation)
+            self._push_equity_event(client_id, kind, ticker, Decimal(0), 0)
+            return position
+
+    def _end_lending(self, client_id: UUID, ticker: str) -> None:
+        """O empréstimo da posição termina agora: as ações ficam livres e o fim vira evento do dia."""
+        position = self._positions[client_id].get(ticker)
+        if position is None or not position.lending:
+            return
+        self._mutate_position(
+            client_id=client_id, ticker=ticker, mutation=lambda p: p.end_lending()
+        )
+        self._push_equity_event(
+            client_id, EquityEventType.LENDING_RETURNED, ticker, Decimal(0), 0
+        )
+
+    def return_due_shares(self, client_ids: Iterable[UUID]) -> None:
+        """Na abertura do pregão, as ações cuja devolução venceu voltam a ser livres."""
+        today = self._simulation_engine.current_date
+        with self._lock:
+            for client_id in client_ids:
+                for ticker, position in list(self._positions[client_id].items()):
+                    if position.return_on is None or position.return_on > today:
+                        continue
+                    self._end_lending(client_id, ticker)
+
     def _execute_buy(self, order: Order, size: Decimal, price: float):
         client_id = order.client_id
         ticker = order.ticker
@@ -819,6 +898,8 @@ class Broker:
             )
         if opened > 0:
             if order.leveraged:
+                # A compra com margem encerra o empréstimo das ações da posição no mesmo pregão
+                self._end_lending(client_id, ticker)
                 engine.leverage.open_margin(client_id, ticker, opened, money_price)
             engine.add_cash(
                 client_id,
@@ -933,11 +1014,7 @@ class Broker:
         """
         engine = self._simulation_engine
         position = self._positions[client_id].get(ticker)
-        free = (
-            max(position.size - position.reserved, Decimal(0))
-            if position
-            else Decimal(0)
-        )
+        free = position.free if position else Decimal(0)
         owned = (
             min(free + released, max(position.size, Decimal(0)))
             if position
@@ -946,7 +1023,11 @@ class Broker:
         owned_sold = min(size, owned)
         borrowed = size - owned_sold
         if borrowed > 0 and not leveraged:
-            raise InsufficentPositionError()
+            raise (
+                position.shortage(size - released)
+                if position is not None
+                else InsufficentPositionError()
+            )
 
         if owned_sold > 0:
             engine.add_cash(

@@ -18,6 +18,7 @@ const preview = (overrides: Partial<OrderPreview> = {}): OrderPreview => ({
   max_quantity: "100",
   held: "0",
   reserved: "0",
+  lent: "0",
   held_after: "5",
   networth_share_after: "0.01",
   profit: null,
@@ -45,6 +46,7 @@ const leveragePreview = (overrides: Partial<NonNullable<OrderPreview["leverage"]
   monthly_cost: "10.00",
   call_price: "46.15",
   refusal: null,
+  note: null,
   ...overrides,
 });
 
@@ -57,6 +59,7 @@ const sovereignPreview = (overrides: Partial<NonNullable<OrderPreview["sovereign
   room: "1000",
   allied: false,
   refusal: null,
+  note: null,
   ...overrides,
 });
 
@@ -125,6 +128,29 @@ describe("leitura da boleta", () => {
     ];
     const reading = read(draft(events), preview({ held: "0", max_quantity: "0" }));
     expect(reading).toMatchObject({ canSubmit: false, invalidSize: true });
+  });
+
+  it("na venda, o texto cita as ações emprestadas e pede a devolução", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "selectAction", action: "sell" },
+      { type: "typeQuantity", text: "100" },
+    ];
+    const reading = read(draft(events), preview({ held: "100", reserved: "0", lent: "100", max_quantity: "0" }));
+    expect(reading.quantityHint).toBe("Máx = 0: 100 das suas 100 estão emprestadas (peça a devolução).");
+    expect(reading.quantityError).toBe(
+      "Você tem 0 disponíveis (100 das suas 100 estão emprestadas (peça a devolução)).",
+    );
+  });
+
+  it("na venda, o texto soma ordens abertas e ações emprestadas", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "selectAction", action: "sell" },
+      { type: "typeQuantity", text: "100" },
+    ];
+    const reading = read(draft(events), preview({ held: "100", reserved: "30", lent: "70", max_quantity: "0" }));
+    expect(reading.quantityHint).toBe(
+      "Máx = 0: 100 das suas 100 já estão em ordens abertas e estão emprestadas (peça a devolução).",
+    );
   });
 
   it("a recusa da garantia trava a ordem alavancada e vira o motivo do botão", () => {

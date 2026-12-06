@@ -30,6 +30,7 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.indicators import annual_index_rate
 from backend.core.money import cents
+from backend.core.utils import next_business_day
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.variable_income.broker import Broker, replay_positions
 from backend.features.variable_income.entities.order import (
@@ -422,16 +423,32 @@ def test_rental_follows_the_lobby_rate():
     assert _state(engine).charges_paid == Decimal("2.38")
 
 
-def test_donor_receives_one_percent_a_year_on_the_current_value():
-    """Quem marca "Emprestar minhas ações" recebe 1% ao ano: R$ 4.000 rendem R$ 0,16 por pregão."""
+def _holding(
+    size: int,
+    *,
+    reserved: int = 0,
+    lending: bool = False,
+    return_on: date | None = None,
+) -> Position:
+    """`size` ações a R$ 40, com o empréstimo ligado ou não."""
+    return Position(
+        TICKER,
+        Decimal(size),
+        Decimal(reserved),
+        Decimal(size * 40),
+        Decimal(40),
+        lending=lending,
+        return_on=return_on,
+    )
+
+
+def test_lender_receives_one_percent_a_year_on_the_lent_value():
+    """Quem empresta recebe 1% ao ano: R$ 4.000 emprestados rendem R$ 0,16 por pregão; quem não empresta, nada."""
     other = client("other")
     engine = LeverageEngine("0")
     engine.cash[other] = Decimal(0)
-    for owner in (PLAYER, other):
-        engine.broker.get_positions(owner)[TICKER] = Position(
-            TICKER, Decimal(100), Decimal(0), Decimal(4000), Decimal(40)
-        )
-    engine.leverage.use_lending(lambda client_id: client_id == PLAYER)
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100, lending=True)
+    engine.broker.get_positions(other)[TICKER] = _holding(100)
 
     engine.leverage.charge_day([PLAYER, other])
 
@@ -439,17 +456,352 @@ def test_donor_receives_one_percent_a_year_on_the_current_value():
     assert engine.cash[other] == 0
 
 
-def test_donor_income_follows_the_lobby_rate_and_skips_margin_shares():
-    engine = LeverageEngine("4000")
-    engine.leverage.use_lending(lambda _client: True)
-    engine.leverage.use_rates(lambda: LeverageRates(lending_income=Decimal("0")))
-    engine.broker.get_positions(PLAYER)[TICKER] = Position(
-        TICKER, Decimal(100), Decimal(0), Decimal(4000), Decimal(40)
+def test_lending_income_pays_only_the_lent_shares():
+    """Das 100 ações, 40 seguram uma ordem aberta: só as 60 emprestadas rendem."""
+    engine = LeverageEngine("0")
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(
+        100, reserved=40, lending=True
     )
 
     engine.leverage.charge_day([PLAYER])
 
+    assert engine.cash[PLAYER] == Decimal("0.10")
+
+
+def test_lending_income_follows_the_lobby_rate():
+    engine = LeverageEngine("4000")
+    engine.leverage.use_rates(lambda: LeverageRates(lending_income=Decimal("0")))
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100, lending=True)
+
+    engine.leverage.charge_day([PLAYER])
+
     assert engine.cash[PLAYER] == Decimal("4000")
+
+
+# =========================
+# Empréstimo das ações por posição
+# =========================
+
+
+def _lend(engine: LeverageEngine, **kwargs) -> Position:
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100, **kwargs)
+    return engine.broker.set_lending(PLAYER, TICKER, True)
+
+
+def test_lending_turns_on_for_the_whole_position_and_pushes_a_state_event(
+    isolated: list[BaseEventDTO],
+):
+    engine = LeverageEngine("0")
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100)
+
+    position = engine.broker.set_lending(PLAYER, TICKER, True)
+
+    assert (position.lending, position.lent, position.free) == (True, 100, 0)
+    [event] = [e for e in isolated if isinstance(e, EquityEventDTO)]
+    assert (event.event_type, event.quantity, event.price) == (
+        EquityEventType.LENDING_ON,
+        Decimal(0),
+        0,
+    )
+    assert event.event_type.quantity_sign == 0
+    assert not event.event_type.is_trade
+
+
+def test_shares_bought_later_enter_the_lending():
+    engine = LeverageEngine("10000")
+    _lend(engine)
+
+    _trade(engine, _market(BUY, 50, False), 40)
+
+    assert _position(engine).size == 150
+    assert _position(engine).lent == 150
+    assert engine.broker.get_available_position(PLAYER, TICKER) == 0
+
+
+def test_selling_lent_shares_is_refused_with_the_lent_quantity():
+    engine = LeverageEngine("0")
+    _lend(engine)
+
+    with pytest.raises(InsufficentPositionError) as refused:
+        _trade(engine, _market(SELL, 10, False), 40)
+
+    assert "100 ações estão emprestadas; peça a devolução" in refused.value.detail
+    assert _position(engine).size == 100
+
+
+def test_limit_and_stop_orders_are_refused_on_lent_shares():
+    engine = LeverageEngine("0")
+    _lend(engine)
+    stop = StopOrder(
+        placed_on=OPENED,
+        client_id=PLAYER,
+        ticker=TICKER,
+        size=Decimal(10),
+        action=SELL,
+        trigger_price=38,
+    )
+
+    for order in (_limit(SELL, 45, 10, client_id=PLAYER), stop):
+        with pytest.raises(InsufficentPositionError) as refused:
+            engine.broker.reserve_limit_order(order)
+        assert "emprestadas" in refused.value.detail
+
+    assert _position(engine).reserved == 0
+
+
+def test_reserved_shares_stay_outside_the_lending():
+    """As 40 que seguram uma ordem aberta não são emprestadas: só as 60 restantes."""
+    engine = LeverageEngine("0")
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100)
+    engine.broker.reserve_limit_order(_limit(SELL, 45, 40, client_id=PLAYER))
+
+    position = engine.broker.set_lending(PLAYER, TICKER, True)
+
+    assert (position.lent, position.reserved, position.free) == (60, 40, 0)
+
+
+def test_margin_and_short_positions_do_not_lend():
+    engine = LeverageEngine("10000")
+    open_margin(engine, 100, 40)
+
+    with pytest.raises(UnprocessableEntityError, match="margem"):
+        engine.broker.set_lending(PLAYER, TICKER, True)
+
+    other = LeverageEngine("10000")
+    open_short(other, 100, 40)
+    with pytest.raises(UnprocessableEntityError):
+        other.broker.set_lending(PLAYER, TICKER, True)
+
+
+def test_a_margin_buy_ends_the_lending_in_the_same_session(
+    isolated: list[BaseEventDTO],
+):
+    """Comprar com margem numa posição emprestada devolve as ações na hora e grava o fim do empréstimo."""
+    engine = LeverageEngine("10000")
+    _lend(engine)
+    isolated.clear()
+
+    _trade(engine, _market(BUY, 50, True), 40)
+
+    position = _position(engine)
+    assert (position.lending, position.return_on, position.lent) == (False, None, 0)
+    assert (position.size, position.free) == (150, 150)
+    kinds = [e.event_type for e in isolated if isinstance(e, EquityEventDTO)]
+    assert kinds == [EquityEventType.LENDING_RETURNED, EquityEventType.BUY]
+    returned = next(
+        e
+        for e in isolated
+        if isinstance(e, EquityEventDTO)
+        and e.event_type is EquityEventType.LENDING_RETURNED
+    )
+    assert (returned.event_date, returned.quantity) == (OPENED, Decimal(0))
+
+
+def test_a_margin_buy_ends_a_return_that_was_already_asked():
+    engine = LeverageEngine("10000")
+    _lend(engine)
+    engine.broker.set_lending(PLAYER, TICKER, False)
+
+    _trade(engine, _market(BUY, 50, True), 40)
+
+    position = _position(engine)
+    assert (position.lending, position.return_on) == (False, None)
+
+
+def test_a_plain_buy_keeps_the_lending():
+    engine = LeverageEngine("10000")
+    _lend(engine)
+
+    _trade(engine, _market(BUY, 50, False), 40)
+
+    position = _position(engine)
+    assert (position.lending, position.lent) == (True, 150)
+
+
+def test_replay_of_a_margin_buy_over_a_lent_position_is_not_lending():
+    def event(kind: EquityEventType, quantity: int, price: int):
+        return EquityEventDTO(
+            simulation_id=1,
+            portfolio_id=1,
+            ticker=TICKER,
+            event_type=kind,
+            quantity=Decimal(quantity),
+            price=Decimal(price),
+            event_date=OPENED,
+        )
+
+    replayed = replay_positions(
+        [
+            event(EquityEventType.BUY, 100, 40),
+            event(EquityEventType.LENDING_ON, 0, 0),
+            event(EquityEventType.LENDING_RETURNED, 0, 0),
+            event(EquityEventType.BUY, 50, 40),
+        ]
+    )[TICKER]
+
+    assert (replayed.lending, replayed.size, replayed.free) == (False, 150, 150)
+
+
+def test_preview_of_a_margin_buy_over_a_lent_position_warns_about_the_lending():
+    engine = LeverageEngine("10000")
+    _lend(engine)
+    plan = engine.leverage.plan(
+        PLAYER, TICKER, False, Decimal(50), Decimal(40), Decimal(0)
+    )
+
+    preview = SimulationEngine._leverage_preview(
+        cast(Any, engine), PLAYER, TICKER, Decimal(50), plan
+    )
+
+    assert preview is not None
+    assert preview.note == "A compra com margem encerra o empréstimo das 100 ações."
+
+
+def test_preview_of_a_margin_buy_without_lending_has_no_warning():
+    engine = LeverageEngine("10000")
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100)
+    plan = engine.leverage.plan(
+        PLAYER, TICKER, False, Decimal(50), Decimal(40), Decimal(0)
+    )
+
+    preview = SimulationEngine._leverage_preview(
+        cast(Any, engine), PLAYER, TICKER, Decimal(50), plan
+    )
+
+    assert preview is not None and preview.note is None
+
+
+def test_only_a_held_leasable_position_lends():
+    engine = LeverageEngine("0")
+    with pytest.raises(UnprocessableEntityError):
+        engine.broker.set_lending(PLAYER, TICKER, True)
+
+    engine.stocks = cast(Any, {TICKER: SimpleNamespace(asset_class=AssetClass.CRYPTO)})
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100)
+    with pytest.raises(UnprocessableEntityError):
+        engine.broker.set_lending(PLAYER, TICKER, True)
+
+
+def test_return_frees_the_shares_at_the_next_session_and_not_before():
+    engine = LeverageEngine("10000")
+    _lend(engine)
+
+    asked = engine.broker.set_lending(PLAYER, TICKER, False)
+    assert asked.return_on == next_business_day(OPENED)
+
+    # No dia do pedido as ações seguem emprestadas, e ligar de novo espera a devolução
+    engine.broker.return_due_shares([PLAYER])
+    assert _position(engine).lent == 100
+    with pytest.raises(UnprocessableEntityError, match="devolução"):
+        engine.broker.set_lending(PLAYER, TICKER, True)
+    with pytest.raises(InsufficentPositionError):
+        _trade(engine, _market(SELL, 10, False), 40)
+
+    _next_session(engine)
+    engine.broker.return_due_shares([PLAYER])
+
+    assert (_position(engine).lending, _position(engine).return_on) == (False, None)
+    assert engine.broker.get_available_position(PLAYER, TICKER) == 100
+    _trade(engine, _market(SELL, 10, False), 40)
+    assert _position(engine).size == 90
+
+
+def test_the_fee_pays_on_the_request_day_and_stops_on_the_return_day():
+    engine = LeverageEngine("0")
+    _lend(engine)
+    engine.broker.set_lending(PLAYER, TICKER, False)
+
+    engine.leverage.charge_day([PLAYER])
+    paid_on_the_request_day = engine.cash[PLAYER]
+
+    _next_session(engine)
+    engine.broker.return_due_shares([PLAYER])
+    engine.leverage.charge_day([PLAYER])
+
+    assert paid_on_the_request_day == Decimal("0.16")
+    assert engine.cash[PLAYER] == paid_on_the_request_day
+
+
+def test_position_dto_carries_the_lending_state_when_the_position_can_lend():
+    engine = LeverageEngine("0")
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100)
+
+    off = engine.position_dto(PLAYER, _position(engine)).lending
+    engine.broker.set_lending(PLAYER, TICKER, True)
+    on = engine.position_dto(PLAYER, _position(engine)).lending
+    engine.broker.set_lending(PLAYER, TICKER, False)
+    asked = engine.position_dto(PLAYER, _position(engine)).lending
+
+    assert off is not None and (off.enabled, off.lent) == (False, 0)
+    assert on is not None and (on.enabled, on.lent) == (True, 100)
+    assert asked is not None and asked.return_on == next_business_day(OPENED)
+
+
+def test_position_dto_has_no_lending_for_a_margin_position():
+    engine = LeverageEngine("10000")
+    open_margin(engine, 100, 40)
+
+    assert engine.position_dto(PLAYER, _position(engine)).lending is None
+
+
+def test_max_of_a_sale_cites_the_lent_shares():
+    engine = LeverageEngine("0")
+    _lend(engine)
+    order = _market(SELL, 1, False)
+
+    with pytest.raises(UnprocessableEntityError, match="100 ações estão emprestadas"):
+        engine.size_max_order(order)
+
+
+def test_a_position_that_goes_to_zero_loses_the_lending():
+    engine = LeverageEngine("0")
+    _lend(engine)
+    position = _position(engine)
+
+    position.apply_sell(Decimal(40), Decimal(100))
+
+    assert (position.lending, position.return_on) == (False, None)
+
+
+def test_replay_rebuilds_the_lending_and_the_pending_return():
+    def event(kind: EquityEventType, day: date, quantity: int, price: int):
+        return EquityEventDTO(
+            simulation_id=1,
+            portfolio_id=1,
+            ticker=TICKER,
+            event_type=kind,
+            quantity=Decimal(quantity),
+            price=Decimal(price),
+            event_date=day,
+        )
+
+    bought = event(EquityEventType.BUY, OPENED, 100, 40)
+    lent = replay_positions([bought, event(EquityEventType.LENDING_ON, OPENED, 0, 0)])[
+        TICKER
+    ]
+    pending = replay_positions(
+        [
+            bought,
+            event(EquityEventType.LENDING_ON, OPENED, 0, 0),
+            event(EquityEventType.LENDING_RETURN_REQUESTED, OPENED, 0, 0),
+        ]
+    )[TICKER]
+    returned = replay_positions(
+        [
+            bought,
+            event(EquityEventType.LENDING_ON, OPENED, 0, 0),
+            event(EquityEventType.LENDING_RETURN_REQUESTED, OPENED, 0, 0),
+            event(EquityEventType.LENDING_RETURNED, next_business_day(OPENED), 0, 0),
+        ]
+    )[TICKER]
+
+    assert (lent.lending, lent.return_on, lent.lent) == (True, None, 100)
+    assert (pending.lending, pending.return_on) == (True, next_business_day(OPENED))
+    assert (returned.lending, returned.return_on, returned.size) == (
+        False,
+        None,
+        100,
+    )
 
 
 # =========================

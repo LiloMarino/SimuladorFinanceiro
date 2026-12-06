@@ -28,6 +28,21 @@ class PositionLeverageDTO(BaseDTO):
     deadline: date | None
 
 
+class PositionLendingDTO(BaseDTO):
+    """O empréstimo das ações da posição: ligado ou não, quantas estão emprestadas e a devolução marcada."""
+
+    enabled: bool
+    lent: Decimal
+    # O pregão em que as ações voltam, quando a devolução já foi pedida
+    return_on: date | None
+
+
+class PositionLendingRequestDTO(BaseDTO):
+    """O pedido de emprestar as ações da posição (`lent` verdadeiro) ou de devolvê-las."""
+
+    lent: bool
+
+
 class PositionDTO(BaseDTO):
     ticker: str
     size: Decimal
@@ -39,6 +54,8 @@ class PositionDTO(BaseDTO):
     return_value: Decimal
     return_pct: Decimal
     leverage: PositionLeverageDTO | None = None
+    # Nulo onde a posição não empresta: ativo que não rende empréstimo, compra com margem e conta de gestora
+    lending: PositionLendingDTO | None = None
 
 
 class PortfolioPositionDTO(PositionDTO):

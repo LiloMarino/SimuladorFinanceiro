@@ -299,7 +299,7 @@ def _portfolio(
 ) -> _Portfolio:
     """
     A carteira da estratégia a preço de hoje: cada alvo e a renda fixa de liquidez
-    diária. O piso é o que ela não mexe: a parte do alvo presa em ordens abertas e os
+    diária. O piso é o que ela não mexe: a parte do alvo presa em ordens abertas ou emprestada e os
     títulos sem liquidez diária. As ações fora da lista não entram na conta.
     """
     targets = param_targets(params, TARGETS_KEY)
@@ -311,7 +311,9 @@ def _portfolio(
             continue
         quote = ctx.quotes.get(holding.ticker)
         price = Decimal(str(quote.close)) if quote else holding.avg_price
-        stock_values.append((price * holding.size, price * holding.reserved))
+        stock_values.append(
+            (price * holding.size, price * (holding.size - holding.free))
+        )
 
     fixed_value = sum((h.current_value for h in ctx.fixed_holdings), ZERO)
     fixed_floor = sum(
@@ -382,7 +384,7 @@ def _breach(portfolio: _Portfolio, params: dict[str, StrategyParamValue]) -> str
 def _sell(
     ctx: StrategyContext, position: _Position, move: Decimal, why: str
 ) -> Decimal:
-    """Vende o alvo até a meta, sem tocar na parte presa em ordens abertas; devolve o que entra no caixa."""
+    """Vende o alvo até a meta, sem tocar na parte presa em ordens abertas ou emprestada; devolve o que entra no caixa."""
     ticker = position.ticker
     quote = ctx.quotes.get(ticker) if ticker else None
     holding = ctx.holdings.get(ticker) if ticker else None
@@ -391,7 +393,7 @@ def _sell(
     price = Decimal(str(quote.close))
     shares = min(
         whole_shares(move, price, fractional=quote.fractional),
-        holding.size - holding.reserved,
+        holding.free,
     )
     if shares <= 0:
         return ZERO

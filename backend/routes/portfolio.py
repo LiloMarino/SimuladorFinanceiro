@@ -6,8 +6,8 @@ from pydantic import BaseModel
 from backend.core.dto.dividends import PortfolioDividendsDTO
 from backend.core.dto.patrimonial_history import PortfolioHistoryPointDTO
 from backend.core.dto.portfolio import PortfolioDTO
-from backend.core.dto.position import PositionDTO
-from backend.routes.dependencies import ActingClient, ActiveSimulation
+from backend.core.dto.position import PositionDTO, PositionLendingRequestDTO
+from backend.routes.dependencies import ActingClient, ActiveSimulation, ClientID
 
 portfolio_router = APIRouter(prefix="/api/portfolio", tags=["Portfolio"])
 
@@ -68,6 +68,25 @@ def get_cash(client_id: ActingClient, simulation: ActiveSimulation):
 )
 def get_dividends(client_id: ActingClient, simulation: ActiveSimulation):
     return simulation.get_dividends(client_id)
+
+
+@portfolio_router.put(
+    "/positions/{ticker}/lending",
+    response_model=PositionDTO,
+    summary="Emprestar as ações de uma posição",
+    description=(
+        "Liga o empréstimo das ações da posição na conta pessoal ou pede a devolução. "
+        "Emprestadas, as ações rendem o ganho de empréstimo da sala e ficam fora das vendas; "
+        "a devolução pedida vale no pregão seguinte. Devolve a posição de agora."
+    ),
+)
+def put_position_lending(
+    client_id: ClientID,
+    simulation: ActiveSimulation,
+    ticker: str,
+    data: PositionLendingRequestDTO,
+):
+    return simulation.set_position_lending(client_id, ticker, data.lent)
 
 
 @portfolio_router.get(

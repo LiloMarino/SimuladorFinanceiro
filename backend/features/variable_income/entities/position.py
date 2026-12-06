@@ -1,9 +1,15 @@
 from dataclasses import dataclass, field
+from datetime import date
 from decimal import Decimal
 
 from backend.core.dto.position import PositionDTO
 from backend.core.exceptions import InsufficentPositionError
-from backend.core.utils import ratio
+from backend.core.utils import format_quantity, ratio
+
+
+def lent_shares_refusal(lent: Decimal) -> str:
+    """O motivo da recusa da venda que só caberia se as ações emprestadas voltassem."""
+    return f"{format_quantity(lent)} ações estão emprestadas; peça a devolução."
 
 
 @dataclass
@@ -15,6 +21,40 @@ class Position:
     reserved: Decimal = field(default_factory=Decimal)
     total_cost: Decimal = field(default_factory=Decimal)
     avg_price: Decimal = field(default_factory=Decimal)
+    # Empréstimo ligado: as ações que nenhuma ordem reserva ficam emprestadas, as compradas depois também
+    lending: bool = False
+    # Pregão em que a devolução pedida entra em vigor; até lá as ações seguem emprestadas
+    return_on: date | None = None
+
+    @property
+    def lent(self) -> Decimal:
+        """As ações emprestadas: as que a posição tem fora das reservadas por ordens abertas."""
+        if not self.lending or self.size <= 0:
+            return Decimal(0)
+        return max(self.size - self.reserved, Decimal(0))
+
+    @property
+    def free(self) -> Decimal:
+        """As ações que dá para vender ou reservar: nem reservadas por ordem aberta, nem emprestadas."""
+        return max(self.size - self.reserved - self.lent, Decimal(0))
+
+    def shortage(self, size: Decimal) -> InsufficentPositionError:
+        """O erro de faltar ação livre para `size`; cita as emprestadas quando a devolução bastaria."""
+        if self.lent > 0 and size <= max(self.size - self.reserved, Decimal(0)):
+            return InsufficentPositionError(lent_shares_refusal(self.lent))
+        return InsufficentPositionError()
+
+    def start_lending(self) -> None:
+        self.lending = True
+        self.return_on = None
+
+    def ask_return(self, on: date) -> None:
+        """A devolução vale a partir do pregão `on`."""
+        self.return_on = on
+
+    def end_lending(self) -> None:
+        self.lending = False
+        self.return_on = None
 
     def update_buy(self, price: Decimal, size: Decimal):
         """Atualiza posição após uma compra."""
@@ -29,6 +69,8 @@ class Position:
         self.total_cost -= self.avg_price * size
         self.size -= size
         self.avg_price = (self.total_cost / self.size) if self.size > 0 else Decimal(0)
+        if self.size <= 0:
+            self.end_lending()
 
     def apply_buy(self, price: Decimal, size: Decimal) -> Decimal:
         """Compra que cobre primeiro a posição vendida e abre posição comprada com o que sobra.
@@ -67,6 +109,9 @@ class Position:
             self.avg_price = Decimal(0)
         else:
             self.avg_price = self.total_cost / self.size
+        # O empréstimo vale enquanto há ações compradas; zerar ou virar vendido o encerra
+        if self.size <= 0:
+            self.end_lending()
 
     @property
     def is_short(self) -> bool:
@@ -78,9 +123,9 @@ class Position:
         self.avg_price = (self.total_cost / self.size) if self.size != 0 else Decimal(0)
 
     def reserve(self, size: Decimal):
-        """Reserva parte da posição para ordens em aberto."""
-        if self.size - self.reserved < size:
-            raise InsufficentPositionError()
+        """Reserva parte da posição para ordens em aberto: só as ações livres."""
+        if self.free < size:
+            raise self.shortage(size)
         self.reserved += size
 
     def release(self, size: Decimal):

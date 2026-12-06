@@ -121,6 +121,21 @@ def test_event_measures_follow_the_orders(match: tuple[int, int, int]):
             order(portfolio_id, simulation_id, "AAA", buy, date(2020, 1, 2)),
             order(portfolio_id, simulation_id, "BBB", buy, date(2020, 1, 3)),
             order(portfolio_id, simulation_id, "AAA", sell, date(2020, 1, 6)),
+            # Ligar e devolver o empréstimo das ações não são ordens
+            order(
+                portfolio_id,
+                simulation_id,
+                "BBB",
+                EquityEventType.LENDING_ON,
+                date(2020, 1, 6),
+            ),
+            order(
+                portfolio_id,
+                simulation_id,
+                "BBB",
+                EquityEventType.LENDING_RETURNED,
+                date(2020, 1, 7),
+            ),
         ]
     )
     stats = repository.achievements

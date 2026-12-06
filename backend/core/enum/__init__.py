@@ -348,6 +348,11 @@ class EquityEventType(Enum):
     # Fusão de gestoras: a posição muda de carteira ou vira cota da incorporadora, sem venda e sem DARF
     MERGE_IN = "MERGE_IN"
     MERGE_OUT = "MERGE_OUT"
+    # Estado do empréstimo das ações da posição, sem quantidade nem preço: ligado no dia do
+    # pedido, devolução pedida no dia do pedido e devolvida no pregão em que as ações voltam
+    LENDING_ON = "LENDING_ON"
+    LENDING_RETURN_REQUESTED = "LENDING_RETURN_REQUESTED"
+    LENDING_RETURNED = "LENDING_RETURNED"
 
     @property
     def quantity_sign(self) -> int:
@@ -370,6 +375,10 @@ QUANTITY_SIGN: dict[EquityEventType, int] = {
     EquityEventType.TRANSFER_OUT: -1,
     EquityEventType.MERGE_IN: 1,
     EquityEventType.MERGE_OUT: -1,
+    # O estado do empréstimo não mexe na quantidade
+    EquityEventType.LENDING_ON: 0,
+    EquityEventType.LENDING_RETURN_REQUESTED: 0,
+    EquityEventType.LENDING_RETURNED: 0,
 }
 
 NON_TRADE_EQUITY_TYPES = frozenset(
@@ -379,6 +388,9 @@ NON_TRADE_EQUITY_TYPES = frozenset(
         EquityEventType.TRANSFER_OUT,
         EquityEventType.MERGE_IN,
         EquityEventType.MERGE_OUT,
+        EquityEventType.LENDING_ON,
+        EquityEventType.LENDING_RETURN_REQUESTED,
+        EquityEventType.LENDING_RETURNED,
     }
 )
 

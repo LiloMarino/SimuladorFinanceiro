@@ -3,10 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader } from "@/shared/components/ui/card";
+import { Card, CardAction, CardHeader } from "@/shared/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
-import { Label } from "@/shared/components/ui/label";
-import { Switch } from "@/shared/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { DailyLiquidityBadge } from "@/shared/components/daily-liquidity-badge";
@@ -27,8 +25,8 @@ import {
 import type { PortfolioState } from "@/types";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { useTableSort } from "@/shared/hooks/useTableSort";
-import { useSetShareLending } from "../hooks/mutations/useSetShareLending";
-import { useShareLending } from "../hooks/queries/useShareLending";
+import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
+import { PositionLending } from "./position-lending";
 
 /** A base da coluna "% do investido": renda variável e renda fixa, sem o caixa. */
 const investedShareHint = (
@@ -108,28 +106,6 @@ function OwnShareCell({ leverage }: { leverage: StockPosition["leverage"] }) {
   );
 }
 
-/** A chave "Emprestar minhas ações": as ações paradas rendem aluguel a quem vende a descoberto. */
-function ShareLendingSwitch() {
-  const { data: lending } = useShareLending();
-  const setLending = useSetShareLending();
-  return (
-    <div className="flex h-10 w-fit items-center gap-2 rounded-lg border border-input px-3">
-      <Switch
-        id="share-lending"
-        checked={lending?.enabled ?? false}
-        disabled={lending === undefined || setLending.isPending}
-        onCheckedChange={(enabled) => setLending.mutate({ enabled })}
-      />
-      <Label htmlFor="share-lending">Emprestar minhas ações</Label>
-      <InfoHint label="Como funciona o empréstimo das ações">
-        Quem vende a descoberto aluga ações de quem as empresta. Ligada, as suas ações disponíveis rendem o ganho de
-        empréstimo da sala (por padrão, 1% ao ano sobre o valor), sem sair da sua carteira; você segue recebendo os
-        proventos normalmente.
-      </InfoHint>
-    </div>
-  );
-}
-
 /** Rendimento em proventos; sem valor (cripto) a posição não paga. */
 function YieldCell({ value }: { value: string | null }) {
   if (value === null) return <span className="font-sans text-xs text-muted-foreground">não paga</span>;
@@ -193,6 +169,9 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
   const hasTreasury = bonds.some(isTreasury);
   // A coluna "Sua parte" aparece quando há operação alavancada aberta
   const hasLeverage = stocks.some((p) => p.leverage !== null);
+  // A taxa da sala explica o empréstimo; sem ela a linha não oferece o controle
+  const { data: settings } = useSimulationSettings();
+  const lendingIncomeRate = settings?.simulation.lending_income_rate;
 
   return (
     <Card>
@@ -226,10 +205,6 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
         </CardHeader>
 
         <TabsContent value="stocks">
-          {/* Empréstimo das ações */}
-          <CardContent>
-            <ShareLendingSwitch />
-          </CardContent>
           {stocks.length === 0 ? (
             <EmptyPositions
               title="Nenhuma ação na carteira"
@@ -288,6 +263,9 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
                         <span className="font-mono font-semibold">{p.ticker}</span>
                         <span className="text-xs text-muted-foreground">{p.name}</span>
                         <LeverageMarker leverage={p.leverage} />
+                        {p.lending !== null && lendingIncomeRate !== undefined && (
+                          <PositionLending ticker={p.ticker} lending={p.lending} incomeRate={lendingIncomeRate} />
+                        )}
                       </div>
                     </TableCell>
                     <TableCell numeric>{displayQuantity(p.size)}</TableCell>

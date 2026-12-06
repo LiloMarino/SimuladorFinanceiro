@@ -536,6 +536,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolio/positions/{ticker}/lending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Emprestar as ações de uma posição
+         * @description Liga o empréstimo das ações da posição na conta pessoal ou pede a devolução. Emprestadas, as ações rendem o ganho de empréstimo da sala e ficam fora das vendas; a devolução pedida vale no pregão seguinte. Devolve a posição de agora.
+         */
+        put: operations["put_position_lending_api_portfolio_positions__ticker__lending_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portfolio/{ticker}": {
         parameters: {
             query?: never;
@@ -669,30 +689,6 @@ export interface paths {
          * @description Liga ou desliga a venda de Prefixado e IPCA+ na cobertura automática de despesas.
          */
         put: operations["put_treasury_cover_api_settings_treasury_cover_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/settings/share-lending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obter a chave de empréstimo das ações
-         * @description Se as ações do jogador ficam disponíveis para aluguel a quem vende a descoberto, rendendo o ganho de empréstimo da sala; desligada até o jogador ligar.
-         */
-        get: operations["get_share_lending_api_settings_share_lending_get"];
-        /**
-         * Salvar a chave de empréstimo das ações
-         * @description Liga ou desliga o empréstimo das ações do jogador a quem vende a descoberto.
-         */
-        put: operations["put_share_lending_api_settings_share_lending_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -12177,6 +12173,8 @@ export interface components {
             call_price: string | null;
             /** Refusal */
             refusal: string | null;
+            /** Note */
+            note: string | null;
         };
         /**
          * LeveragedSide
@@ -13437,6 +13435,8 @@ export interface components {
             held: string;
             /** Reserved */
             reserved: string;
+            /** Lent */
+            lent: string;
             /** Held After */
             held_after: string;
             /** Networth Share After */
@@ -14474,6 +14474,7 @@ export interface components {
             /** Return Pct */
             return_pct: string;
             leverage: components["schemas"]["PositionLeverageDTO"] | null;
+            lending: components["schemas"]["PositionLendingDTO"] | null;
             /** Name */
             name: string;
             asset_class: components["schemas"]["AssetClass"];
@@ -14513,6 +14514,27 @@ export interface components {
             /** Return Pct */
             return_pct: string;
             leverage: components["schemas"]["PositionLeverageDTO"] | null;
+            lending: components["schemas"]["PositionLendingDTO"] | null;
+        };
+        /**
+         * PositionLendingDTO
+         * @description O empréstimo das ações da posição: ligado ou não, quantas estão emprestadas e a devolução marcada.
+         */
+        PositionLendingDTO: {
+            /** Enabled */
+            enabled: boolean;
+            /** Lent */
+            lent: string;
+            /** Return On */
+            return_on: string | null;
+        };
+        /**
+         * PositionLendingRequestDTO
+         * @description O pedido de emprestar as ações da posição (`lent` verdadeiro) ou de devolvê-las.
+         */
+        PositionLendingRequestDTO: {
+            /** Lent */
+            lent: boolean;
         };
         /**
          * PositionLeverageDTO
@@ -16057,14 +16079,6 @@ export interface components {
             debug: boolean;
         } & {
             [key: string]: unknown;
-        };
-        /**
-         * ShareLendingDTO
-         * @description A chave "Emprestar minhas ações": as ações do jogador rendem aluguel a quem vende a descoberto.
-         */
-        ShareLendingDTO: {
-            /** Enabled */
-            enabled: boolean;
         };
         /**
          * SignalDTO
@@ -20094,6 +20108,50 @@ export interface operations {
             };
         };
     };
+    put_position_lending_api_portfolio_positions__ticker__lending_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticker: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PositionLendingRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_portfolio_ticker_api_portfolio__ticker__get: {
         parameters: {
             query?: never;
@@ -20515,86 +20573,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TreasuryCoverDTO"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationErrorResponse"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_share_lending_api_settings_share_lending_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ShareLendingDTO"];
-                };
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationErrorResponse"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    put_share_lending_api_settings_share_lending_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ShareLendingDTO"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ShareLendingDTO"];
                 };
             };
             /** @description Unprocessable Content */

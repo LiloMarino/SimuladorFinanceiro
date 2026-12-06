@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import uuid
 from collections.abc import Iterator
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -607,3 +608,193 @@ def test_cashflow_quantity_comes_up_and_goes_down(scratch_url: URL) -> None:
 
     command.upgrade(alembic_config(url), "head")
     assert has_quantity()
+
+
+BEFORE_SHARE_LENDING_BY_POSITION = "9b4e7a1c5d20"
+
+
+def _seed_lending_preference(connection: Connection) -> None:
+    """
+    Ana (preferência ligada) joga as partidas 1 e 2, Bia (desligada) joga a 1 e Caio (sem a
+    chave) joga a 1. Na partida 1 o último dia gravado é do caixa; na 2, do snapshot. Ana tem
+    uma posição com margem aberta (CCC3) e outra cuja margem já foi paga (DDD3).
+    """
+    for nickname, settings in (
+        ("ana", {"lend_shares": True, "momentum": {"window": 20}}),
+        ("bia", {"lend_shares": False}),
+        ("caio", {}),
+    ):
+        connection.execute(
+            text(
+                "INSERT INTO users (client_id, nickname, created_at, settings) VALUES "
+                "(gen_random_uuid(), :nickname, :now, CAST(:settings AS jsonb))"
+            ),
+            {"nickname": nickname, "now": NOW, "settings": json.dumps(settings)},
+        )
+    for name in ("Partida 1", "Partida 2"):
+        connection.execute(
+            text(
+                "INSERT INTO simulations (name, random_seed, rules, created_at, "
+                "last_simulated_at) VALUES (:name, 7, '{}', :now, :now)"
+            ),
+            {"name": name, "now": NOW},
+        )
+    for ticker, asset_class in (
+        ("AAA3", "STOCK"),
+        ("BBB3", "STOCK"),
+        ("CCC3", "STOCK"),
+        ("DDD3", "STOCK"),
+        ("COIN", "CRYPTO"),
+    ):
+        connection.execute(
+            text(
+                "INSERT INTO stock (ticker, name, asset_class) "
+                "VALUES (:ticker, :ticker, :asset_class)"
+            ),
+            {"ticker": ticker, "asset_class": asset_class},
+        )
+    for simulation_id, nickname in ((1, "ana"), (2, "ana"), (1, "bia"), (1, "caio")):
+        connection.execute(
+            text(
+                "INSERT INTO portfolios (simulation_id, user_id, created_at, "
+                "starting_cash) VALUES (:simulation_id, (SELECT id FROM users "
+                "WHERE nickname = :nickname), :now, 1000)"
+            ),
+            {"simulation_id": simulation_id, "nickname": nickname, "now": NOW},
+        )
+    # Uma carteira de gestora, sem dono
+    connection.execute(
+        text(
+            "INSERT INTO portfolios (simulation_id, user_id, created_at, starting_cash) "
+            "VALUES (1, NULL, :now, 0)"
+        ),
+        {"now": NOW},
+    )
+    trades = (
+        (1, "ana", "AAA3", "BUY", 10, "2000-01-04"),
+        (1, "ana", "AAA3", "SELL", 4, "2000-01-05"),
+        (1, "ana", "BBB3", "BUY", 5, "2000-01-04"),
+        (1, "ana", "BBB3", "SELL", 5, "2000-01-05"),
+        (1, "ana", "CCC3", "BUY", 8, "2000-01-04"),
+        (1, "ana", "DDD3", "BUY", 6, "2000-01-04"),
+        (1, "ana", "COIN", "BUY", 1, "2000-01-04"),
+        (2, "ana", "AAA3", "BUY", 3, "2000-02-01"),
+        (1, "bia", "AAA3", "BUY", 7, "2000-01-04"),
+    )
+    for simulation_id, nickname, ticker, kind, quantity, day in trades:
+        connection.execute(
+            text(
+                "INSERT INTO event_equity (simulation_id, portfolio_id, stock_id, "
+                "event_type, quantity, price, event_date, created_at) VALUES "
+                "(:simulation_id, (SELECT p.id FROM portfolios p JOIN users u "
+                "ON u.id = p.user_id WHERE p.simulation_id = :simulation_id "
+                "AND u.nickname = :nickname), (SELECT id FROM stock WHERE "
+                "ticker = :ticker), :kind, :quantity, 5, :day, :now)"
+            ),
+            {
+                "simulation_id": simulation_id,
+                "nickname": nickname,
+                "ticker": ticker,
+                "kind": kind,
+                "quantity": quantity,
+                "day": day,
+                "now": NOW,
+            },
+        )
+    connection.execute(
+        text(
+            "INSERT INTO event_cashflow (simulation_id, portfolio_id, event_type, "
+            "amount, event_date, created_at) VALUES (1, 1, 'DEPOSIT', 10, "
+            "'2000-01-10', :now)"
+        ),
+        {"now": NOW},
+    )
+    # O empréstimo de dinheiro da compra com margem: aberto em CCC3, pago e capitalizado em DDD3
+    for ticker, kind, amount in (
+        ("CCC3", "LEVERAGE_LOAN_PROCEEDS", 100),
+        ("DDD3", "LEVERAGE_LOAN_PROCEEDS", 100),
+        ("DDD3", "LEVERAGE_LOAN_CAPITALIZED", 5),
+        ("DDD3", "LEVERAGE_LOAN_PAYMENT", 105),
+    ):
+        connection.execute(
+            text(
+                "INSERT INTO event_cashflow (simulation_id, portfolio_id, stock_id, "
+                "event_type, amount, event_date, created_at) VALUES (1, 1, "
+                "(SELECT id FROM stock WHERE ticker = :ticker), :kind, :amount, "
+                "'2000-01-04', :now)"
+            ),
+            {"ticker": ticker, "kind": kind, "amount": amount, "now": NOW},
+        )
+    connection.execute(
+        text(
+            "INSERT INTO snapshots (simulation_id, portfolio_id, snapshot_date, "
+            "total_equity, total_fixed, total_cash, total_contribution, total_debt, "
+            "total_networth, equity_by_class, created_at) VALUES (2, 2, '2000-02-03', "
+            "0, 0, 0, 0, 0, 0, '{}', :now)"
+        ),
+        {"now": NOW},
+    )
+
+
+def _lending_state(connection: Connection) -> tuple[list[tuple[object, ...]], list]:
+    events = connection.execute(
+        text(
+            "SELECT e.simulation_id, u.nickname, s.ticker, e.event_type, e.quantity, "
+            "e.price, e.event_date FROM event_equity e JOIN portfolios p "
+            "ON p.id = e.portfolio_id JOIN users u ON u.id = p.user_id "
+            "JOIN stock s ON s.id = e.stock_id "
+            "WHERE e.event_type LIKE 'LENDING%' "
+            "ORDER BY e.simulation_id, s.ticker, e.id"
+        )
+    ).all()
+    settings = connection.execute(
+        text("SELECT nickname, settings FROM users ORDER BY id")
+    ).all()
+    return [tuple(row) for row in events], [tuple(row) for row in settings]
+
+
+def test_the_lending_preference_becomes_an_event_per_held_position_and_back(
+    scratch_url: URL,
+) -> None:
+    """
+    A preferência ligada vira um evento de empréstimo em cada posição leiloável de hoje,
+    em cada partida que o jogador joga e no último dia que ela gravou, menos a posição com
+    margem aberta; a chave sai de quem tinha, e o downgrade devolve a chave ligada a quem tem evento e apaga os eventos.
+    """
+    url = scratch_url.render_as_string(hide_password=False)
+    command.upgrade(alembic_config(url), BEFORE_SHARE_LENDING_BY_POSITION)
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        _seed_lending_preference(connection)
+    engine.dispose()
+
+    migrate_database(url)
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.connect() as connection:
+        events, settings = _lending_state(connection)
+        assert schema_diff(engine) == []
+    engine.dispose()
+    assert events == [
+        (1, "ana", "AAA3", "LENDING_ON", Decimal(0), Decimal(0), date(2000, 1, 10)),
+        (1, "ana", "DDD3", "LENDING_ON", Decimal(0), Decimal(0), date(2000, 1, 10)),
+        (2, "ana", "AAA3", "LENDING_ON", Decimal(0), Decimal(0), date(2000, 2, 3)),
+    ]
+    assert settings == [
+        ("ana", {"momentum": {"window": 20}}),
+        ("bia", {}),
+        ("caio", {}),
+    ]
+
+    command.downgrade(alembic_config(url), BEFORE_SHARE_LENDING_BY_POSITION)
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.connect() as connection:
+        events, settings = _lending_state(connection)
+    engine.dispose()
+    assert events == []
+    assert settings == [
+        ("ana", {"momentum": {"window": 20}, "lend_shares": True}),
+        ("bia", {}),
+        ("caio", {}),
+    ]
