@@ -110,9 +110,17 @@ def total_days() -> int:
     return backtest_config.trading_days(START, END)
 
 
+def wait_ended(events: Events) -> None:
+    """O aviso de fim sai depois que o resultado da partida foi gravado."""
+    deadline = time.monotonic() + TIMEOUT
+    while "backtest_ended" not in names(events):
+        assert time.monotonic() < deadline, "o backtest não avisou o fim"
+        time.sleep(0.05)
+
+
 def run_to_the_end(events: Events, **changes: object) -> int:
     simulation_id = service.start(config(**changes)).progress.simulation_id  # type: ignore[union-attr]
-    wait_released()
+    wait_ended(events)
     return simulation_id
 
 
