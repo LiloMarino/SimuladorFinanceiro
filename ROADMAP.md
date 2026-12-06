@@ -76,7 +76,6 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 | — | — | — | 🔍 |
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | Médio | Bom | ⏳ |
@@ -90,7 +89,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (40 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -128,6 +127,7 @@
 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 | — | — | — | ✅ |
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | — | — | ✅ |
 | [**F348**](#f348) | Feature | Extrato de caixa | M24 · 4.4 | — | — | — | ✅ |
+| [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | — | — | ✅ |
 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | M24 · 4.4 | — | — | — | ✅ |
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 | — | — | — | ✅ |
 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | M24 · 4.4 | — | — | — | ✅ |
@@ -148,7 +148,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 14/21 concluídos
+> **Progresso:** 15/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -160,7 +160,7 @@
 | 6 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ✅ Concluído |
 | 7 | [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | — | ✅ Concluído |
 | 8 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ✅ Concluído |
-| 9 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | — | ⏳ Pendente |
+| 9 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | — | ✅ Concluído |
 | 10 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | — | 🔍 Em avaliação |
 | 11 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | — | ✅ Concluído |
 | 12 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | — | ✅ Concluído |
@@ -255,7 +255,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 · 9º | 0 | Baixo | Bom | ⏳ |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 · 10º | 0 | — | — | 🔍 |
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 · 13º | 0 | Médio | Bom | ⏳ |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | Médio | Bom | ⏳ |
@@ -310,7 +309,6 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F349** | Correção | Fundo Soberano não acha empresa elegível | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
 | **F353** | Melhoria | Tela cheia do gráfico redesenhada | N19 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
 | **F355** | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | N4 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
@@ -500,18 +498,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
-
-<a id="f349"></a>
-**F349 — Fundo Soberano não acha empresa elegível.** Do playtest de 04/12. Na boleta do Fundo Soberano, toda empresa mostra "Sem o número de ações em circulação, o fundo não compra esta empresa", e a fatia "Sem o número de papéis em circulação não há fatia para medir" (`sovereign-stake.tsx:28-53`). O número sai só de `issued_of()` (`government_book.py:351-358`), que lê o `ticker_profile.shares_outstanding`. Esse perfil só é gravado pelo yFinance quando a linha de classificação da importação busca o perfil (`importer_service.py:294-353`); ativo que nunca teve o perfil buscado, ou que o yFinance não devolve, fica sem número. A estatal fundada na partida também fica sem: o número existe em `state_companies.shares` (`state_companies/book.py:207-219`), mas `issued_of` não lê essa tabela, nem o "Ações da empresa" da marcação de estatal (`state_owned_stocks.shares`).
-
-Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ …" (`order-ticket-reading.ts:190-197`) aparece mesmo com a recusa na tela, e mostrou R$ 999.999.999.999,48. Com a recusa, a nota some.
-
-**Decidido em 06/12/2026:** o número sai das duas fontes.
-
-- `issued_of` lê, nesta ordem: a estatal fundada na partida (`state_companies.shares`), a marcação de estatal (`state_owned_stocks.shares`) e o perfil do yFinance (`ticker_profile.shares_outstanding`).
-- A importação busca o perfil do yFinance de todo ativo que está sem o número, e não só na linha de classificação. Ativo que o yFinance não devolve continua recusado com a frase de hoje.
-- A nota do Diário do Pregão some quando a boleta mostra a recusa, e o valor absurdo (R$ 999.999.999.999,48) se investiga junto: ele não aparece com a boleta válida.
-- Testes: estatal fundada e marcada são elegíveis sem perfil; ativo sem nenhuma fonte é recusado; a nota não aparece com a recusa.
 
 <a id="f353"></a>
 **F353 — Tela cheia do gráfico redesenhada no canvas.** Do playtest de 05/12: a tela cheia funciona, mas a cara ficou ruim. A F34 previa uma sessão de canvas se o resultado ficasse ruim. Pontos vistos no print: a barra de cima espalha período, tipo, Log, comparação, a legenda dos selos e "Ir pro dia de hoje" numa linha só, com a legenda do candle (abertura, máxima…) solta embaixo; a barra de ferramentas de desenho é só de ícones; a boleta compacta usa "Tudo" e o seletor Quantidade/Valor, enquanto a boleta da tela do ativo usa "Máx".
@@ -722,6 +708,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 |
 | **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 |
 | **F348** | Feature | Extrato de caixa | N3, N43 | — | M24 · 4.4 |
+| **F349** | Correção | Fundo Soberano não acha empresa elegível | N34 | — | M24 · 4.4 |
 | **F351** | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | N15 | — | M24 · 4.4 |
 | **F352** | Performance | Tela de resultado esperando a lista de partidas | N40 | — | M24 · 4.4 |
 | **F357** | Correção | Central de dados atualizada para todos os jogadores | N23 | — | M24 · 4.4 |
@@ -829,6 +816,18 @@ A venda a descoberto e a compra com margem deixaram a falta mais visível. O alu
   - as linhas antigas das partidas em andamento aparecem como "Movimentação", no grupo "Outros".
 - **Ordem limitada executada:** a reserva volta inteira e a compra sai pelo preço executado, então toda compra tem a sua linha com o valor real. As reservas são um subtipo de Negociação.
 - **Quantidade:** a compra e a venda mostram a quantidade ("Compra de 100 ações"), numa coluna nova do lançamento; as linhas antigas ficam sem ela.
+
+<a id="f349"></a>
+**F349 — Fundo Soberano não acha empresa elegível.** Do playtest de 04/12. Na boleta do Fundo Soberano, toda empresa mostra "Sem o número de ações em circulação, o fundo não compra esta empresa", e a fatia "Sem o número de papéis em circulação não há fatia para medir" (`sovereign-stake.tsx:28-53`). O número sai só de `issued_of()` (`government_book.py:351-358`), que lê o `ticker_profile.shares_outstanding`. Esse perfil só é gravado pelo yFinance quando a linha de classificação da importação busca o perfil (`importer_service.py:294-353`); ativo que nunca teve o perfil buscado, ou que o yFinance não devolve, fica sem número. A estatal fundada na partida também fica sem: o número existe em `state_companies.shares` (`state_companies/book.py:207-219`), mas `issued_of` não lê essa tabela, nem o "Ações da empresa" da marcação de estatal (`state_owned_stocks.shares`).
+
+Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ …" (`order-ticket-reading.ts:190-197`) aparece mesmo com a recusa na tela, e mostrou R$ 999.999.999.999,48. Com a recusa, a nota some.
+
+**Decidido em 06/12/2026:** o número sai das duas fontes.
+
+- `issued_of` lê, nesta ordem: a estatal fundada na partida (`state_companies.shares`), a marcação de estatal (`state_owned_stocks.shares`) e o perfil do yFinance (`ticker_profile.shares_outstanding`).
+- A importação busca o perfil do yFinance de todo ativo que está sem o número, e não só na linha de classificação. Ativo que o yFinance não devolve continua recusado com a frase de hoje.
+- A nota do Diário do Pregão some quando a boleta mostra a recusa, e o valor absurdo (R$ 999.999.999.999,48) se investiga junto: ele não aparece com a boleta válida.
+- Testes: estatal fundada e marcada são elegíveis sem perfil; ativo sem nenhuma fonte é recusado; a nota não aparece com a recusa.
 
 <a id="f351"></a>
 **F351 — Correções do playtest: gráfico, toasts, importação, calendário e console.** Do playtest de 04/12 e 05/12. Seis consertos:
