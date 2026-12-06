@@ -354,6 +354,10 @@ class StateOrderSetPayload(TypedDict):
     dividend_policy: str
 
 
+class StateCompanyFoundingFailedPayload(TypedDict):
+    measure_id: int
+
+
 class SovereignFavoritismPayload(TypedDict):
     points: str
 

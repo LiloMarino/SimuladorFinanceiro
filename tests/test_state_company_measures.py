@@ -9,11 +9,13 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import Engine
+from sqlalchemy import Engine, delete
+from sqlalchemy.orm import Session
 
 from backend.core import repository
 from backend.core.enum import (
     AssetClass,
+    GovernmentEventType,
     MeasureKind,
     MeasureStatus,
     StateCompanyOrigin,
@@ -25,11 +27,13 @@ from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
 )
+from backend.core.models.models import Stock
 from backend.core.utils import required
 from backend.features.government import governance, promises
 from backend.features.government import measures as rules
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.state import replay
+from backend.features.state_companies import headlines as state_headlines
 from backend.features.state_companies.book import FOUNDING_GOVERNMENT_SHARE, invested_by
 from tests.fakes import simulation_settings
 from tests.test_government_book import (
@@ -50,7 +54,7 @@ from tests.test_government_book import (
     settings,
     stored,
 )
-from tests.test_government_state_orders import company, new_state_book
+from tests.test_government_state_orders import company, events_of, new_state_book
 
 FOUND = MeasureKind.FOUND_STATE_COMPANY
 PRIVATIZE = MeasureKind.PRIVATIZE_STATE_COMPANY
@@ -301,6 +305,77 @@ def test_the_foundation_happens_once(
 
     assert len(book.state_companies().companies()) == 1
     assert len(repository.state_company.of_simulation(match)) == 1
+
+
+def test_a_foundation_without_a_free_ticker_is_recorded_and_announced_once(
+    book: GovernmentBook,
+    engine,
+    market,
+    match,
+    monkeypatch,
+    stored,
+    headlines,
+):
+    govern(book, engine)
+    found_company(book)
+    effective = approve_first(book, monkeypatch)
+    repository.stock.add_stock("PNOV4", "Importado", AssetClass.STOCK)
+
+    book.on_tick(USERS, effective, False)
+    book.on_tick(USERS, effective + timedelta(days=1), False)
+
+    [failed] = events_of(stored, GovernmentEventType.STATE_COMPANY_FOUNDING_FAILED)
+    assert failed.payload == {"measure_id": 1}
+    assert failed.event_date == effective
+    assert book.state.failed_foundings == {1}
+    assert book.state_companies().companies() == []
+    announced = state_headlines.not_founded("Petro Nova", "PNOV3")
+    assert [h for _, h in headlines if h == announced] == [announced]
+
+
+def test_replay_keeps_the_foundations_that_failed(
+    book: GovernmentBook, engine, market, match, monkeypatch, stored
+):
+    govern(book, engine)
+    found_company(book)
+    effective = approve_first(book, monkeypatch)
+    repository.stock.add_stock("PNOV4", "Importado", AssetClass.STOCK)
+    book.on_tick(USERS, effective, False)
+
+    assert replay(stored).failed_foundings == {1}
+
+
+def test_a_resumed_game_does_not_retry_a_foundation_that_failed(
+    book: GovernmentBook,
+    database: Engine,
+    engine,
+    market,
+    match,
+    monkeypatch,
+    stored,
+    office,
+    headlines,
+):
+    govern(book, engine)
+    found_company(book)
+    effective = approve_first(book, monkeypatch)
+    repository.stock.add_stock("PNOV4", "Importado", AssetClass.STOCK)
+    book.on_tick(USERS, effective, False)
+    before = len(headlines)
+
+    # O código fica livre antes da retomada: a fundação que falhou não volta a ser tentada
+    with Session(database) as session:
+        session.execute(delete(Stock).where(Stock.ticker == "PNOV4"))
+        session.commit()
+    resumed = new_state_book(engine, office, headlines, [])
+    resumed.on_tick(USERS, effective + timedelta(days=1), False)
+
+    assert len(headlines) == before
+    assert resumed.state_companies().companies() == []
+    assert repository.state_company.of_simulation(match) == []
+    assert (
+        len(events_of(stored, GovernmentEventType.STATE_COMPANY_FOUNDING_FAILED)) == 1
+    )
 
 
 def test_a_rejected_foundation_creates_nothing(

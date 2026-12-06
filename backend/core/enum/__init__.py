@@ -1092,6 +1092,8 @@ class GovernmentEventType(Enum):
     STATE_ORDER_SET = "STATE_ORDER_SET"
     # A virada do mês põe em vigor as ordens dadas durante ele
     STATE_ORDERS_IN_FORCE = "STATE_ORDERS_IN_FORCE"
+    # A fundação aprovada de uma estatal não achou ticker livre na vigência
+    STATE_COMPANY_FOUNDING_FAILED = "STATE_COMPANY_FOUNDING_FAILED"
     # O Fundo Soberano compra fatia de gestora de aliado: o eleitorado rejeita o governo
     SOVEREIGN_FAVORITISM = "SOVEREIGN_FAVORITISM"
     # O fundador propõe a federação a outro partido, retira a proposta ou o outro responde

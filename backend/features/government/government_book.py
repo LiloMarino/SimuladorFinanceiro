@@ -250,8 +250,6 @@ class GovernmentBook:
             repository.government.get_events(settings.id)
         )
         self._previous_day: date | None = None
-        # As fundações de estatal cujo código já era de outro ativo na vigência: falham uma vez
-        self._failed_foundings: set[int] = set()
         self._people: dict[int, UserDTO] = {}
         self._timeline = PolicyTimeline(self.state.measures.values())
         self._spending = SpendingTimeline(self.state.measures.values())
@@ -4555,7 +4553,7 @@ class GovernmentBook:
             ticker = required(measure.ticker)
             company = self._state_companies.company(ticker)
             if measure.kind is MeasureKind.FOUND_STATE_COMPANY:
-                if company is None and measure.id not in self._failed_foundings:
+                if company is None and measure.id not in self.state.failed_foundings:
                     self._found_state_company(measure, measure.effective)
             elif company is not None and company.status is StateCompanyStatus.ACTIVE:
                 opened = self._state_companies.open_privatization(
@@ -4620,7 +4618,11 @@ class GovernmentBook:
             today=day,
         )
         if company is None:
-            self._failed_foundings.add(measure.id)
+            self._emit(
+                GovernmentEventType.STATE_COMPANY_FOUNDING_FAILED,
+                day,
+                measure_id=measure.id,
+            )
             logger.warning("Fundação de %s sem ticker livre", ticker)
             self._on_news(
                 day, state_headlines.not_founded(required(measure.name), ticker)

@@ -93,6 +93,7 @@ from backend.features.government.event_payloads import (
     SelicSetPayload,
     SlatePayload,
     SovereignFavoritismPayload,
+    StateCompanyFoundingFailedPayload,
     StateOrderSetPayload,
     TallyPayload,
     TermStartedPayload,
@@ -580,6 +581,8 @@ class GovernmentState:
     governing_since: list[tuple[date, int | None]] = field(default_factory=list)
     measures: dict[int, Measure] = field(default_factory=dict)
     next_measure_id: int = 1
+    # As medidas de fundação de estatal que não acharam ticker livre: cada fundação tenta uma vez só
+    failed_foundings: set[int] = field(default_factory=set)
     # A satisfação medida no fechamento de cada mês do governo em curso
     approvals: list[ApprovalPoint] = field(default_factory=list)
     # Meses seguidos abaixo do piso, depois da carência; o impeachment vem no limite
@@ -925,6 +928,8 @@ def apply(state: GovernmentState, event: GovernmentEventDTO) -> None:
             _apply_state_order(state, p)
         case Event.STATE_ORDERS_IN_FORCE:
             _apply_state_orders_in_force(state, day)
+        case Event.STATE_COMPANY_FOUNDING_FAILED:
+            _apply_state_company_founding_failed(state, p)
         case Event.SOVEREIGN_FAVORITISM:
             _apply_sovereign_favoritism(state, p)
         case Event.FEDERATION_PROPOSED:
@@ -1248,6 +1253,12 @@ def _apply_selic_decided(
 
 def _apply_state_orders_in_force(state: GovernmentState, day: date) -> None:
     state.state_order_history[next_month_start(day)] = dict(state.state_orders)
+
+
+def _apply_state_company_founding_failed(
+    state: GovernmentState, p: StateCompanyFoundingFailedPayload
+) -> None:
+    state.failed_foundings.add(p["measure_id"])
 
 
 def _apply_federation_withdrawn(
