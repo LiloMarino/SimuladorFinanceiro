@@ -41,9 +41,9 @@
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F93](#f93) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
-| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F349](#f349), [F356](#f356) | — | — | — |
+| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F349](#f349), [F356](#f356), [F362](#f362), [F363](#f363), [F364](#f364), [F365](#f365) | — | — | — |
 | **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
-| **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F221](#f221), [F352](#f352), [F358](#f358), [F360](#f360), [F361](#f361) | — | — | — |
+| **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F221](#f221), [F352](#f352), [F358](#f358), [F360](#f360), [F361](#f361), [F364](#f364) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F335](#f335), [F336](#f336), [F348](#f348), [F350](#f350), [F354](#f354) | — | — | — |
@@ -86,6 +86,10 @@
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 | — | Baixo | Bom | ⏳ |
+| [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | M24 · 4.4 | — | Baixo | Bom | ⏳ |
+| [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 | — | Baixo | Bom | ⏳ |
+| [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (37 itens — clique pra expandir)</strong></summary>
@@ -144,7 +148,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 12/18 concluídos
+> **Progresso:** 12/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -166,6 +170,9 @@
 | 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | 🔍 Em avaliação |
 | 17 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | — | ✅ Concluído |
 | 18 | [**F348**](#f348) | Feature | Extrato de caixa | — | ✅ Concluído |
+| 19 | [**F362**](#f362) | Correção | Correções das promessas de campanha | — | ⏳ Pendente |
+| 20 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | — | ⏳ Pendente |
+| 21 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | — | ⏳ Pendente |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
 
@@ -173,7 +180,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 0/10 concluídos
+> **Progresso:** 0/11 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -187,6 +194,7 @@
 | 8 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
 | 9 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
 | 10 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
+| 11 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | — | ⏳ Pendente |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -253,6 +261,9 @@
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | — | — | 🔍 |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 · 15º | 0 | — | — | 🔍 |
 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 · 16º | 0 | — | — | 🔍 |
+| [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 · 19º | 0 | Baixo | Bom | ⏳ |
+| [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | M24 · 4.4 · 20º | 0 | Baixo | Bom | ⏳ |
+| [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 · 21º | 0 | Baixo | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -260,6 +271,7 @@
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 8º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 9º | 0 | Médio | Médio | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 10º | 0 | Médio | Bom | ⏳ |
+| [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 · 11º | 0 | Médio | Médio | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -301,6 +313,10 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
+| **F362** | Correção | Correções das promessas de campanha | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
+| **F363** | Correção | Estatal não fundada tentada de novo depois de recarregar | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
+| **F364** | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | N34, N40 | — | M24 · 4.4 | — | Baixo | Baixo | Baixo | Bom |
+| **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -492,6 +508,50 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 **Como medir:** a lista com 40 partidas salvas e uma ativa pausada, e a rota de uma partida ativa, antes e depois; o dia do motor pelo `profile:match`, para a gravação da linha não pesar no pregão.
 
 **Aceite:** a rota de uma partida e a lista com a partida ativa respondem em menos de 50 ms no servidor; a classificação lida bate com a reconstruída até o mesmo dia; o dia do motor não fica mais lento além do ruído.
+
+<a id="f362"></a>
+**F362 — Correções das promessas de campanha: recuo de setor e prévia da rejeição.** Achados na auditoria do governo. Dois consertos:
+
+- **Manter a promessa de setor cobra recuo:** salvar a lista de promessas sem mexer numa promessa de setor (isenção de um setor ou segmento) conta como voltar atrás. `_dropped` (`promises.py:227-240`) devolve o pedaço abandonado sempre que a promessa é de setor, mesmo quando a lista nova traz a mesma promessa. Reproduzido: `backs_down(p, p)` dá verdadeiro, e `retreat(p, p)` cobra 4,40 de rejeição dos investidores, 5,96 dos empresários e 0,76 dos trabalhadores formais. O efeito aparece na lista do que recuou (`government_book.py:3178-3180`) e na rejeição gravada em `_apply_promises_set` (`state.py:1825`). O conserto: `new is None` continua devolvendo a promessa inteira, e a promessa de setor que segue na lista (a chave é a medida, o setor e o segmento) devolve nulo. Teste: manter a mesma promessa de setor não muda a rejeição.
+- **Prévia da promessa com a rejeição errada:** a prévia (`promise_panel.py:142` e `:155`) desconta o rendimento pela rejeição própria do partido (`party.rejection[group]`), e o motor desconta pela rejeição sentida (`party.felt_rejection(group)`, `state.py:191-206`: a própria mais metade da de cada parceiro de federação). Exemplo: com 10 de rejeição própria e 40 no parceiro, o eleitor sente 30, e a prévia mostra 1,8 ponto de apoio quando o voto recebe 1,4. Fora de federação os dois números batem. O conserto: a prévia lê `felt_rejection`. A prévia da campanha (`campaign_panel`) continua com a rejeição própria, porque a ação de campanha muda a rejeição do próprio partido. Teste: partido federado com parceiro rejeitado, a prévia bate com o que o motor soma.
+
+<a id="f363"></a>
+**F363 — Estatal que não foi fundada volta a ser fundada depois de recarregar a partida.** Achado na auditoria do governo. Quando a fundação aprovada não acha ticker livre, `_found_state_company` (`government_book.py:4606-4627`) grava só uma manchete "não fundada" e um aviso no log, e guarda o número da medida em `_failed_foundings` (`government_book.py:254`), um conjunto que vive na memória. A cada pregão, `_put_state_measures_in_force` (`government_book.py:4539-4560`) pula a medida que está nesse conjunto. Depois de recarregar a partida o conjunto volta vazio, e no primeiro pregão a medida é tentada de novo: ou a manchete "não fundada" sai outra vez, ou, se o ticker ficou livre nesse meio tempo, a empresa nasce em silêncio com a data da vigência antiga.
+
+Como reproduzir: aprovar a fundação de uma estatal com o ticker de uma empresa que já existe, deixar a vigência passar, salvar e recarregar a partida; a manchete se repete no primeiro pregão.
+
+**Como fazer:** a falha vira um evento do governo (a fundação que não aconteceu, com a medida e o dia), e o replay do estado guarda as medidas que falharam. `_put_state_measures_in_force` lê do estado, e o `_failed_foundings` sai do livro. Teste: a fundação que falhou não é tentada de novo depois de remontar o estado pelos eventos.
+
+<a id="f364"></a>
+**F364 — Aporte do Fundo Soberano consultado no banco a cada pregão.** Achado na auditoria do governo. A cada pregão, `_put_state_measures_in_force` passa por todas as medidas e chama `_contribute_to_fund` (`government_book.py:4574-4589`) para cada aporte aprovado com vigência já passada. Cada chamada vira `SovereignFundBook.record` (`sovereign_fund/book.py:51-68`), que manda um `INSERT ... ON CONFLICT DO NOTHING` ao banco (`repository/sovereign_fund.py:79-84`). O banco descarta a repetição, e o resultado está certo, mas a partida com aportes aprovados paga um `INSERT` por aporte em todo pregão até o fim, e o número de aportes só cresce.
+
+**Medida de hoje:** numa partida com N aportes aprovados em vigor, cada pregão faz N `INSERT` no fundo, todos descartados. Como medir: contar as chamadas de `add_flow` por pregão no `profile:match` de uma partida com aportes aprovados.
+
+**Como fazer:** o livro do fundo já guarda os movimentos em memória (`self._flows`). Antes de ir ao banco, `record` confere se já existe movimento com aquele `measure_id` e, se existir, devolve falso. A restrição única do banco continua como garantia.
+
+**Aceite:** um aporte aprovado faz um `INSERT` no dia em que entra em vigor e nenhum nos pregões seguintes; o caixa do fundo e o do governo ficam iguais aos de antes.
+
+<a id="f365"></a>
+**F365 — Enxugar o código do governo.** Achado na auditoria do `backend/features/government`. Por dentro, sai código morto, parâmetro que nenhuma função lê e regra escrita duas vezes. Por fora, nada muda: as mesmas telas, os mesmos números e os mesmos eventos gravados. Estimativa: umas 55 linhas a menos, nenhuma dependência a menos.
+
+Simplifica sem perder nada:
+- **Quem pode ser candidato, uma regra só:** `set_ticket` (`government_book.py:2151-2158`) e `_federation_candidate` (`:2419-2428`) checam a filiação a tempo, a elegibilidade e o vice de outra chapa, com as mesmas mensagens. Viram um `_ensure_can_run(person, party, cycle)`.
+- **Juro real da história pelo helper:** a conta da SELIC de amanhã menos o IPCA de hoje está escrita à mão em `government_book.py:3990-3992`, ao lado do `_history_real_interest(day)` (`:4600`) que faz a mesma coisa.
+- **Código morto:** `GovernmentBook.house_field` (`government_book.py:4892`, só repassa para `_house_field`), `house.Result.slate_of` (`house.py:101`) e `GovernmentState.is_federated` (`state.py:708`).
+- **Parâmetros que a função nunca lê:** `_transfers(finalists)` (`government_book.py:4975`), `deal_broken(government_abbr)` (`headlines.py:990`), `_request(people)` (`house_panel.py:308`), `_history(today)` (`house_panel.py:345`), `_points(today)` (`map_timeline.py:153`), `_round(state)` (`panel.py:430`) e `build_preview(today)` (`promise_panel.py:116`, com a chamada em `simulation.py:1203`). Sai o parâmetro e o argumento de cada chamada, inclusive nos testes.
+- **Ramos que nunca acontecem:** o filtro `if item is not None` em `government_book.py:815` e o `house.flag_rules(flags) if flags else house.flag_rules(None)` em `:1546`, que vira `house.flag_rules(flags or None)`.
+- **Acordo recém-criado pelo ID:** `max(self.state.deals.values(), key=lambda d: d.id)` (`government_book.py:1751` e `:1863`) acha o acordo que acabou de ser gravado varrendo todos; lê `self.state.deals[deal_id]` com o próximo ID guardado antes de gravar.
+- **Helpers repetidos:** `shared_flags` em `federations.py:163` e `deals.py:111`; `points` em `economy_panel.py:216` e `spending_panel.py:25`. Fica um de cada.
+- **Linha do tempo refeita a cada mês da projeção:** em `budget_panel.py:191-196`, `timeline.with_measure(measure, effective)` roda dentro do lambda, uma vez por mês projetado; sai para fora e roda uma vez.
+
+Corta flexibilidade que ninguém usa:
+- `federations.effective_rejection(limit=voters.HUNDRED)` (`federations.py:153`): as 4 chamadas usam o teto padrão. O teto vira constante.
+- `selic_cap()` (`government_book.py:3758`) só devolve `monetary.PRESIDENT_CAP`; as chamadas (`:3784`, `:3982` e `governance.py:319`) leem a constante.
+- Métodos só de teste: `LinkedEconomy.links_until` (`linked_economy.py:224`) e `GovernmentBook.risk_premium_on` (`government_book.py:538`). Os testes passam a conferir pelo caminho que o jogo usa.
+
+Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vão usar: `house.distribute_lists(votes, alliances, seats, barrier)` (`house.py:214`) e `voters.merge(..., weights)` (`voters.py:452`), que reparte a mistura de cada lugar.
+
+**Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
 ---
 
