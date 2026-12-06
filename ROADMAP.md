@@ -80,7 +80,6 @@
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 | — | Médio | Bom | ⏳ |
-| [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
@@ -88,7 +87,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (41 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (42 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -129,6 +128,7 @@
 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | — | — | ✅ |
 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | M24 · 4.4 | — | — | — | ✅ |
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 | — | — | — | ✅ |
+| [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 | — | — | — | ✅ |
 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | M24 · 4.4 | — | — | — | ✅ |
 | [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 | — | — | — | ✅ |
 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | M24 · 4.4 | — | — | — | ✅ |
@@ -148,7 +148,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 16/21 concluídos
+> **Progresso:** 17/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -167,7 +167,7 @@
 | 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | — | ⏳ Pendente |
 | 14 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | — | ⏳ Pendente |
 | 15 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | — | ⏳ Pendente |
-| 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | ⏳ Pendente |
+| 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | ✅ Concluído |
 | 17 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | — | ✅ Concluído |
 | 18 | [**F348**](#f348) | Feature | Extrato de caixa | — | ✅ Concluído |
 | 19 | [**F362**](#f362) | Correção | Correções das promessas de campanha | — | ✅ Concluído |
@@ -259,7 +259,6 @@
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 · 13º | 0 | Médio | Bom | ⏳ |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | Médio | Bom | ⏳ |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 · 15º | 0 | Médio | Bom | ⏳ |
-| [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 · 16º | 0 | Baixo | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -311,7 +310,6 @@
 | **F353** | Melhoria | Tela cheia do gráfico redesenhada | N19 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
 | **F355** | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | N4 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
-| **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 
@@ -531,15 +529,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - Abaixo do limiar o caixa fica parado e não gera linha no histórico. Cada aplicação vira uma linha só, com o total e a divisão.
 - Testes: abaixo do limiar nada acontece; no limiar exato aplica; a divisão bate com o `distribute`; o histórico ganha uma linha por aplicação.
 
-<a id="f356"></a>
-**F356 — Primeira eleição acompanha a janela da partida.** Do playtest de 05/12. A data da primeira eleição é uma data fixa no lobby (`first_election`, `simulation-form.ts:299,355`). Mudar a janela da partida deixa a data fora dela, e a partida dá erro em vez de ajustar.
-
-**Decidido em 06/12/2026:** a data vai à próxima eleição real.
-
-- No lobby, ao mudar o início ou o fim da partida, se a primeira eleição cai fora da janela, ela vai para o primeiro domingo de outubro do primeiro ano eleitoral de verdade (2002, 2006, 2010…) depois do início e dentro da partida, com um aviso embaixo do campo ("A eleição foi para 06/10/2002, a primeira dentro da partida"). Data que continua dentro não muda. A partida com governo tem 5 anos ou mais, então sempre há um ano eleitoral dentro.
-- O que a partida e o preset guardam não muda; o backend continua validando. Preset carregado com a data fora da janela passa pelo mesmo ajuste.
-- Testes: a conta da próxima eleição real (início antes e depois de outubro do ano eleitoral); a data dentro da janela fica.
-
 <a id="f361"></a>
 **F361 — Classificação da partida gravada a cada pregão.** Serve N40; segue a D24. A lista de partidas salvas e a rota de uma partida descobrem o líder e a colocação de cada jogador montando o relatório Geral inteiro (`build_overview_report`, com todos os snapshots de todos os jogadores) só para tirar dele o ranking. A partida terminada grava esse resultado no fim. A ativa, rodando ou pausada, refaz a conta a cada chamada: ~6 s de servidor ocupado disputando com o motor. A tela de Estatísticas aberta no meio da partida pede a lista inteira em segundo plano só para saber se a partida é em equipes e se terminou (`statistics-report/shared.tsx` e `overview-tab.tsx`).
 
@@ -703,6 +692,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F349** | Correção | Fundo Soberano não acha empresa elegível | N34 | — | M24 · 4.4 |
 | **F351** | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | N15 | — | M24 · 4.4 |
 | **F352** | Performance | Tela de resultado esperando a lista de partidas | N40 | — | M24 · 4.4 |
+| **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 |
 | **F357** | Correção | Central de dados atualizada para todos os jogadores | N23 | — | M24 · 4.4 |
 | **F362** | Correção | Correções das promessas de campanha | N34 | — | M24 · 4.4 |
 | **F363** | Correção | Estatal não fundada tentada de novo depois de recarregar | N34 | — | M24 · 4.4 |
@@ -834,6 +824,15 @@ Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ �
 
 <a id="f352"></a>
 **F352 — Tela de resultado esperando a lista de partidas.** Do playtest de 04/12: a tela de resultado demorou a abrir, com o log "GET /api/simulation/list levou 30391 ms". A tela de resultado (`match-result.tsx:36-63`) mostra o esqueleto até a lista de partidas chegar, só para saber se é backtest e para o topo. A lista (`list_simulations`, `routes/simulation.py:544`, e `describe` em `saved_simulation.py:103-126`) faz umas 8 consultas por partida salva, sem limite, e recalcula o relatório inteiro (`build_overview_report`, com todos os snapshots) de toda partida sem resultado guardado. A partida ativa nunca guarda o resultado (`saved_simulation.py:98`), e no `end_match` a que acabou de terminar ainda é a ativa (`simulation_loop.py:191-196`): o relatório dela é refeito a cada chamada, e chamadas simultâneas refazem em paralelo. Primeiro passo: medir a rota com muitas partidas salvas e logo depois do fim da partida, separando o recálculo do resto.
+
+<a id="f356"></a>
+**F356 — Primeira eleição acompanha a janela da partida.** Do playtest de 05/12. A data da primeira eleição é uma data fixa no lobby (`first_election`, `simulation-form.ts:299,355`). Mudar a janela da partida deixa a data fora dela, e a partida dá erro em vez de ajustar.
+
+**Decidido em 06/12/2026:** a data vai à próxima eleição real.
+
+- No lobby, ao mudar o início ou o fim da partida, se a primeira eleição cai fora da janela, ela vai para o primeiro domingo de outubro do primeiro ano eleitoral de verdade (2002, 2006, 2010…) depois do início e dentro da partida, com um aviso embaixo do campo ("A eleição foi para 06/10/2002, a primeira dentro da partida"). Data que continua dentro não muda. A partida com governo tem 5 anos ou mais, então sempre há um ano eleitoral dentro.
+- O que a partida e o preset guardam não muda; o backend continua validando. Preset carregado com a data fora da janela passa pelo mesmo ajuste.
+- Testes: a conta da próxima eleição real (início antes e depois de outubro do ano eleitoral); a data dentro da janela fica.
 
 <a id="f357"></a>
 **F357 — Central de dados atualizada para todos os jogadores.** Do playtest de 05/12. Os dois jogadores veem "24 desatualizadas" na Central de dados; o host atualiza, e o outro continua vendo 24 até o cache do navegador dele vencer. A atualização é HTTP e só o navegador de quem clicou relê. Pela regra do frontend, um aviso raro do websocket pede a releitura: ao terminar a atualização, o servidor avisa a sala e cada navegador relê a Central de dados. A varredura procura as outras ações do host com o mesmo defeito (o que um jogador muda por HTTP e outro vê com a tela aberta) e cada uma ganha o seu aviso.
