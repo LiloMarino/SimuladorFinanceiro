@@ -85,11 +85,10 @@
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (40 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (41 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -131,6 +130,7 @@
 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | M24 · 4.4 | — | — | — | ✅ |
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 | — | — | — | ✅ |
 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | M24 · 4.4 | — | — | — | ✅ |
+| [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 | — | — | — | ✅ |
 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | M24 · 4.4 | — | — | — | ✅ |
 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 | — | — | — | ✅ |
 
@@ -148,7 +148,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 15/21 concluídos
+> **Progresso:** 16/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -170,7 +170,7 @@
 | 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | ⏳ Pendente |
 | 17 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | — | ✅ Concluído |
 | 18 | [**F348**](#f348) | Feature | Extrato de caixa | — | ✅ Concluído |
-| 19 | [**F362**](#f362) | Correção | Correções das promessas de campanha | — | ⏳ Pendente |
+| 19 | [**F362**](#f362) | Correção | Correções das promessas de campanha | — | ✅ Concluído |
 | 20 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | — | ✅ Concluído |
 | 21 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | — | ✅ Concluído |
 
@@ -260,7 +260,6 @@
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | Médio | Bom | ⏳ |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 · 15º | 0 | Médio | Bom | ⏳ |
 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 · 16º | 0 | Baixo | Bom | ⏳ |
-| [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 · 19º | 0 | Baixo | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -314,7 +313,6 @@
 | **F355** | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | N4 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
-| **F362** | Correção | Correções das promessas de campanha | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 
 <a id="f6"></a>
@@ -551,12 +549,6 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 
 **Aceite:** a rota de uma partida e a lista com a partida ativa respondem em menos de 50 ms no servidor; a classificação lida bate com a reconstruída até o mesmo dia; o dia do motor não fica mais lento além do ruído.
 
-<a id="f362"></a>
-**F362 — Correções das promessas de campanha: recuo de setor e prévia da rejeição.** Achados na auditoria do governo. Dois consertos:
-
-- **Manter a promessa de setor cobra recuo:** salvar a lista de promessas sem mexer numa promessa de setor (isenção de um setor ou segmento) conta como voltar atrás. `_dropped` (`promises.py:227-240`) devolve o pedaço abandonado sempre que a promessa é de setor, mesmo quando a lista nova traz a mesma promessa. Reproduzido: `backs_down(p, p)` dá verdadeiro, e `retreat(p, p)` cobra 4,40 de rejeição dos investidores, 5,96 dos empresários e 0,76 dos trabalhadores formais. O efeito aparece na lista do que recuou (`government_book.py:3178-3180`) e na rejeição gravada em `_apply_promises_set` (`state.py:1825`). O conserto: `new is None` continua devolvendo a promessa inteira, e a promessa de setor que segue na lista (a chave é a medida, o setor e o segmento) devolve nulo. Teste: manter a mesma promessa de setor não muda a rejeição.
-- **Prévia da promessa com a rejeição errada:** a prévia (`promise_panel.py:142` e `:155`) desconta o rendimento pela rejeição própria do partido (`party.rejection[group]`), e o motor desconta pela rejeição sentida (`party.felt_rejection(group)`, `state.py:191-206`: a própria mais metade da de cada parceiro de federação). Exemplo: com 10 de rejeição própria e 40 no parceiro, o eleitor sente 30, e a prévia mostra 1,8 ponto de apoio quando o voto recebe 1,4. Fora de federação os dois números batem. O conserto: a prévia lê `felt_rejection`. A prévia da campanha (`campaign_panel`) continua com a rejeição própria, porque a ação de campanha muda a rejeição do próprio partido. Teste: partido federado com parceiro rejeitado, a prévia bate com o que o motor soma.
-
 <a id="f365"></a>
 **F365 — Enxugar o código do governo.** Achado na auditoria do `backend/features/government`. Por dentro, sai código morto, parâmetro que nenhuma função lê e regra escrita duas vezes. Por fora, nada muda: as mesmas telas, os mesmos números e os mesmos eventos gravados. Estimativa: umas 55 linhas a menos, nenhuma dependência a menos.
 
@@ -712,6 +704,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F351** | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | N15 | — | M24 · 4.4 |
 | **F352** | Performance | Tela de resultado esperando a lista de partidas | N40 | — | M24 · 4.4 |
 | **F357** | Correção | Central de dados atualizada para todos os jogadores | N23 | — | M24 · 4.4 |
+| **F362** | Correção | Correções das promessas de campanha | N34 | — | M24 · 4.4 |
 | **F363** | Correção | Estatal não fundada tentada de novo depois de recarregar | N34 | — | M24 · 4.4 |
 | **F364** | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | N34, N40 | — | M24 · 4.4 |
 
@@ -844,6 +837,12 @@ Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ �
 
 <a id="f357"></a>
 **F357 — Central de dados atualizada para todos os jogadores.** Do playtest de 05/12. Os dois jogadores veem "24 desatualizadas" na Central de dados; o host atualiza, e o outro continua vendo 24 até o cache do navegador dele vencer. A atualização é HTTP e só o navegador de quem clicou relê. Pela regra do frontend, um aviso raro do websocket pede a releitura: ao terminar a atualização, o servidor avisa a sala e cada navegador relê a Central de dados. A varredura procura as outras ações do host com o mesmo defeito (o que um jogador muda por HTTP e outro vê com a tela aberta) e cada uma ganha o seu aviso.
+
+<a id="f362"></a>
+**F362 — Correções das promessas de campanha: recuo de setor e prévia da rejeição.** Achados na auditoria do governo. Dois consertos:
+
+- **Manter a promessa de setor cobra recuo:** salvar a lista de promessas sem mexer numa promessa de setor (isenção de um setor ou segmento) conta como voltar atrás. `_dropped` (`promises.py:227-240`) devolve o pedaço abandonado sempre que a promessa é de setor, mesmo quando a lista nova traz a mesma promessa. Reproduzido: `backs_down(p, p)` dá verdadeiro, e `retreat(p, p)` cobra 4,40 de rejeição dos investidores, 5,96 dos empresários e 0,76 dos trabalhadores formais. O efeito aparece na lista do que recuou (`government_book.py:3178-3180`) e na rejeição gravada em `_apply_promises_set` (`state.py:1825`). O conserto: `new is None` continua devolvendo a promessa inteira, e a promessa de setor que segue na lista (a chave é a medida, o setor e o segmento) devolve nulo. Teste: manter a mesma promessa de setor não muda a rejeição.
+- **Prévia da promessa com a rejeição errada:** a prévia (`promise_panel.py:142` e `:155`) desconta o rendimento pela rejeição própria do partido (`party.rejection[group]`), e o motor desconta pela rejeição sentida (`party.felt_rejection(group)`, `state.py:191-206`: a própria mais metade da de cada parceiro de federação). Exemplo: com 10 de rejeição própria e 40 no parceiro, o eleitor sente 30, e a prévia mostra 1,8 ponto de apoio quando o voto recebe 1,4. Fora de federação os dois números batem. O conserto: a prévia lê `felt_rejection`. A prévia da campanha (`campaign_panel`) continua com a rejeição própria, porque a ação de campanha muda a rejeição do próprio partido. Teste: partido federado com parceiro rejeitado, a prévia bate com o que o motor soma.
 
 <a id="f363"></a>
 **F363 — Estatal que não foi fundada volta a ser fundada depois de recarregar a partida.** Achado na auditoria do governo. Quando a fundação aprovada não acha ticker livre, `_found_state_company` (`government_book.py:4606-4627`) grava só uma manchete "não fundada" e um aviso no log, e guarda o número da medida em `_failed_foundings` (`government_book.py:254`), um conjunto que vive na memória. A cada pregão, `_put_state_measures_in_force` (`government_book.py:4539-4560`) pula a medida que está nesse conjunto. Depois de recarregar a partida o conjunto volta vazio, e no primeiro pregão a medida é tentada de novo: ou a manchete "não fundada" sai outra vez, ou, se o ticker ficou livre nesse meio tempo, a empresa nasce em silêncio com a data da vigência antiga.
