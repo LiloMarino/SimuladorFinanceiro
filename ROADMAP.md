@@ -76,7 +76,6 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
@@ -84,7 +83,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (45 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (46 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -126,6 +125,7 @@
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 | — | — | — | ✅ |
 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | M24 · 4.4 | — | — | — | ✅ |
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 | — | — | — | ✅ |
+| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 | — | — | — | ✅ |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | — | — | ✅ |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 | — | — | — | ✅ |
 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 | — | — | — | ✅ |
@@ -148,7 +148,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 20/21 concluídos
+> **Progresso:** 21/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -164,7 +164,7 @@
 | 10 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | — | ✅ Concluído |
 | 11 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | — | ✅ Concluído |
 | 12 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | — | ✅ Concluído |
-| 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | — | ⏳ Pendente |
+| 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | — | ✅ Concluído |
 | 14 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | — | ✅ Concluído |
 | 15 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | — | ✅ Concluído |
 | 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | ✅ Concluído |
@@ -255,7 +255,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 · 13º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -304,7 +303,6 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F353** | Melhoria | Tela cheia do gráfico redesenhada | N19 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 
@@ -490,19 +488,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
-<a id="f353"></a>
-**F353 — Tela cheia do gráfico redesenhada no canvas.** Do playtest de 05/12: a tela cheia funciona, mas a cara ficou ruim. A F34 previa uma sessão de canvas se o resultado ficasse ruim. Pontos vistos no print: a barra de cima espalha período, tipo, Log, comparação, a legenda dos selos e "Ir pro dia de hoje" numa linha só, com a legenda do candle (abertura, máxima…) solta embaixo; a barra de ferramentas de desenho é só de ícones; a boleta compacta usa "Tudo" e o seletor Quantidade/Valor, enquanto a boleta da tela do ativo usa "Máx".
-
-**Decidido em 06/12/2026:** no mockup local em HTML, a barra de cima em duas faixas, as ferramentas de desenho numa coluna com nome que recolhe, e o "Máx" nas duas boletas.
-
-- **Cabeçalho:** o ativo com o nome, a cotação e a variação do dia. Ao lado, a legenda da vela sob o cursor: o dia, a abertura, a máxima, a mínima, o fechamento com a variação e o volume. O rótulo fica em cinza, o valor na cor do texto e só a variação leva verde ou vermelho. O X no canto do cabeçalho fecha a tela inteira.
-- **Faixa de controles:** à esquerda o período, Linha/Velas, o Log e a comparação; à direita os Padrões de vela, os Indicadores e "Ir pro dia de hoje".
-- **Sobre o gráfico:** as séries (o preço e as médias) e o aviso dos padrões viram chips no canto de cima ("20 padrões de vela no período · Ver em velas"). A faixa azul dos padrões sai.
-- **Legenda dos selos:** provento, desdobramento ou grupamento e notícia, numa linha fina embaixo do gráfico.
-- **Ferramentas:** coluna à esquerda com ícone, nome e tecla, em dois grupos: Desenhar (tendência, horizontal, canal, retângulo, Fibonacci, texto) e Medir (régua). Depois vêm o ímã nas velas e, no pé, "Apagar todos". Um botão recolhe a coluna para só os ícones, com o nome e a tecla na dica; a tela abre com a coluna aberta.
-- **Boleta:** a mesma boleta compacta de hoje. O atalho do total passa a ser "Máx" em toda ordem, inclusive na compra a mercado, nas duas boletas: a compacta e a da tela do ativo.
-- **Tela de 1366×768:** tudo cabe sem passar da borda, e o gráfico fica com ~810×570 px com a coluna aberta.
-
 <a id="f361"></a>
 **F361 — Classificação da partida gravada a cada pregão.** Serve N40; segue a D24. A lista de partidas salvas e a rota de uma partida descobrem o líder e a colocação de cada jogador montando o relatório Geral inteiro (`build_overview_report`, com todos os snapshots de todos os jogadores) só para tirar dele o ranking. A partida terminada grava esse resultado no fim. A ativa, rodando ou pausada, refaz a conta a cada chamada: ~6 s de servidor ocupado disputando com o motor. A tela de Estatísticas aberta no meio da partida pede a lista inteira em segundo plano só para saber se a partida é em equipes e se terminou (`statistics-report/shared.tsx` e `overview-tab.tsx`).
 
@@ -659,6 +644,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F350** | Melhoria | Boleta: largura e a seção Avançado revistas | N43 | — | M24 · 4.4 |
 | **F351** | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | N15 | — | M24 · 4.4 |
 | **F352** | Performance | Tela de resultado esperando a lista de partidas | N40 | — | M24 · 4.4 |
+| **F353** | Melhoria | Tela cheia do gráfico redesenhada | N19 | — | M24 · 4.4 |
 | **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 |
 | **F355** | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | N4 | — | M24 · 4.4 |
 | **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 |
@@ -809,6 +795,19 @@ Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ �
 
 <a id="f352"></a>
 **F352 — Tela de resultado esperando a lista de partidas.** Do playtest de 04/12: a tela de resultado demorou a abrir, com o log "GET /api/simulation/list levou 30391 ms". A tela de resultado (`match-result.tsx:36-63`) mostra o esqueleto até a lista de partidas chegar, só para saber se é backtest e para o topo. A lista (`list_simulations`, `routes/simulation.py:544`, e `describe` em `saved_simulation.py:103-126`) faz umas 8 consultas por partida salva, sem limite, e recalcula o relatório inteiro (`build_overview_report`, com todos os snapshots) de toda partida sem resultado guardado. A partida ativa nunca guarda o resultado (`saved_simulation.py:98`), e no `end_match` a que acabou de terminar ainda é a ativa (`simulation_loop.py:191-196`): o relatório dela é refeito a cada chamada, e chamadas simultâneas refazem em paralelo. Primeiro passo: medir a rota com muitas partidas salvas e logo depois do fim da partida, separando o recálculo do resto.
+
+<a id="f353"></a>
+**F353 — Tela cheia do gráfico redesenhada no canvas.** Do playtest de 05/12: a tela cheia funciona, mas a cara ficou ruim. A F34 previa uma sessão de canvas se o resultado ficasse ruim. Pontos vistos no print: a barra de cima espalha período, tipo, Log, comparação, a legenda dos selos e "Ir pro dia de hoje" numa linha só, com a legenda do candle (abertura, máxima…) solta embaixo; a barra de ferramentas de desenho é só de ícones; a boleta compacta usa "Tudo" e o seletor Quantidade/Valor, enquanto a boleta da tela do ativo usa "Máx".
+
+**Decidido em 06/12/2026:** no mockup local em HTML, a barra de cima em duas faixas, as ferramentas de desenho numa coluna com nome que recolhe, e o "Máx" nas duas boletas.
+
+- **Cabeçalho:** o ativo com o nome, a cotação e a variação do dia. Ao lado, a legenda da vela sob o cursor: o dia, a abertura, a máxima, a mínima, o fechamento com a variação e o volume. O rótulo fica em cinza, o valor na cor do texto e só a variação leva verde ou vermelho. O X no canto do cabeçalho fecha a tela inteira.
+- **Faixa de controles:** à esquerda o período, Linha/Velas, o Log e a comparação; à direita os Padrões de vela, os Indicadores e "Ir pro dia de hoje".
+- **Sobre o gráfico:** as séries (o preço e as médias) e o aviso dos padrões viram chips no canto de cima ("20 padrões de vela no período · Ver em velas"). A faixa azul dos padrões sai.
+- **Legenda dos selos:** provento, desdobramento ou grupamento e notícia, numa linha fina embaixo do gráfico.
+- **Ferramentas:** coluna à esquerda com ícone, nome e tecla, em dois grupos: Desenhar (tendência, horizontal, canal, retângulo, Fibonacci, texto) e Medir (régua). Depois vêm o ímã nas velas e, no pé, "Apagar todos". Um botão recolhe a coluna para só os ícones, com o nome e a tecla na dica; a tela abre com a coluna aberta.
+- **Boleta:** a mesma boleta compacta de hoje. O atalho do total passa a ser "Máx" em toda ordem, inclusive na compra a mercado, nas duas boletas: a compacta e a da tela do ativo.
+- **Tela de 1366×768:** tudo cabe sem passar da borda, e o gráfico fica com ~810×570 px com a coluna aberta.
 
 <a id="f354"></a>
 **F354 — Emprestar minhas ações: lugar e efeito do controle.** Do playtest de 05/12. O "Emprestar minhas ações" é um interruptor colado em cima da tabela de Renda variável da Carteira, e parece empresta tudo sem dizer o que acontece. Hoje o efeito é só ganho: a taxa de 1% ao ano entra a cada pregão, as ações continuam suas, podem ser vendidas na hora e o dividendo chega como sempre. Sem custo nenhum, ligar é sempre a escolha certa, e o controle vira um botão que todo mundo liga uma vez. Na vida real (o aluguel da B3) o doador recebe o provento por reembolso, mas para vender o papel emprestado pede a devolução, que leva uns dias.
