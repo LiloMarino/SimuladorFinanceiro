@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 from datetime import date
 from decimal import Decimal
 
@@ -224,3 +225,79 @@ def test_saved_result_of_the_running_simulation_is_not_stored(
     saved_simulation.saved_result(3, date(2023, 3, 14))
 
     assert stored.rows == {}
+
+
+def test_simultaneous_calls_share_one_recalculation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stored = _StoredResults(monkeypatch)
+    entered = threading.Event()
+    release = threading.Event()
+    original = stored._compute
+
+    def slow_compute(simulation_id: int) -> SimulationResultDTO:
+        entered.set()
+        assert release.wait(5)
+        return original(simulation_id)
+
+    monkeypatch.setattr(saved_simulation, "compute_result", slow_compute)
+    day = date(2023, 3, 14)
+    results: list[SimulationResultDTO] = []
+    threads = [
+        threading.Thread(
+            target=lambda: results.append(saved_simulation.saved_result(3, day))
+        )
+        for _ in range(4)
+    ]
+
+    threads[0].start()
+    assert entered.wait(5)
+    for thread in threads[1:]:
+        thread.start()
+    release.set()
+    for thread in threads:
+        thread.join(5)
+
+    assert stored.computed == 1
+    assert len(results) == 4
+    assert all(r.positions == {"ana": 1, "bia": 2} for r in results)
+
+
+def test_failed_recalculation_does_not_block_the_next_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stored = _StoredResults(monkeypatch)
+    original = stored._compute
+    attempts: list[int] = []
+
+    def flaky_compute(simulation_id: int) -> SimulationResultDTO:
+        attempts.append(simulation_id)
+        if len(attempts) == 1:
+            raise RuntimeError("banco fora")
+        return original(simulation_id)
+
+    monkeypatch.setattr(saved_simulation, "compute_result", flaky_compute)
+    day = date(2023, 3, 14)
+
+    with pytest.raises(RuntimeError):
+        saved_simulation.saved_result(3, day)
+    result = saved_simulation.saved_result(3, day)
+
+    assert result.leader_name == "ana"
+    assert stored.rows[3][0] == day
+
+
+def test_store_result_saves_the_result_at_the_stop_point(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stored = _StoredResults(monkeypatch)
+    day = date(2023, 3, 14)
+    monkeypatch.setattr(saved_simulation, "resume_point", lambda _id: day)
+
+    saved_simulation.store_result(3)
+
+    assert stored.computed == 1
+    assert stored.rows[3][0] == day
+    # A lista seguinte lê o guardado, sem recalcular
+    saved_simulation.saved_result(3, day)
+    assert stored.computed == 1

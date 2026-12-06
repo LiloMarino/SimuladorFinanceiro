@@ -16,6 +16,7 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.realtime.schemas import SimulationEndedEventDTO
+from backend.features.simulation.saved_simulation import store_result
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation import Simulation
@@ -198,6 +199,11 @@ class SimulationLoopController:
                 self._state = SimulationState.STOPPED
                 self._thread = None
 
+        # O ranking é gravado com a partida já fora do SimulationManager (que não guarda
+        # a ativa) e antes do aviso: quem o recebe lê o resultado pronto.
+        if reason == "completed":
+            self._store_result(simulation.settings.id)
+
         # O loop já está parado quando o aviso sai: quem o recebe pode carregar outra
         # partida, e o start() a aceita.
         if reason is not None:
@@ -215,6 +221,13 @@ class SimulationLoopController:
                     reason=reason, simulation_id=simulation.settings.id
                 ).to_json(),
             )
+
+    @staticmethod
+    def _store_result(simulation_id: int) -> None:
+        try:
+            store_result(simulation_id)
+        except Exception:
+            logger.exception("Erro ao gravar o resultado da partida")
 
     def shutdown(self):
         try:

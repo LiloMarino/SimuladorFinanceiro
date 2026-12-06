@@ -4063,7 +4063,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Obter uma simulação salva
+         * @description Retorna uma simulação salva como a lista a mostra: onde parou, quem venceu e a colocação do jogador.
+         */
+        get: operations["get_saved_simulation_api_simulation__simulation_id__get"];
         put?: never;
         post?: never;
         /**
@@ -27932,6 +27936,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SimulationSettingsDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_saved_simulation_api_simulation__simulation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                simulation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSimulationDTO"];
                 };
             };
             /** @description Unprocessable Content */

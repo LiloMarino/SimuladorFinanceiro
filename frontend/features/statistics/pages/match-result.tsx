@@ -14,13 +14,14 @@ import { ErrorState } from "@/shared/components/error-state";
 import { useAuth } from "@/shared/hooks/useAuth";
 import type ApiError from "@/shared/lib/models/ApiError";
 import { teamNameLookup } from "@/shared/lib/teams";
-import { useSimulationList } from "@/shared/hooks/queries/useSimulationList";
+import type { SimulationListItem } from "@/types";
 import { BacktestResultView } from "../components/backtest-result/backtest-result-view";
 import { HighlightsRow, HighlightsSkeleton } from "../components/match-result/highlights-row";
 import { MatchAchievements } from "../components/match-result/match-achievements";
 import { MatchHero, MatchHeroSkeleton } from "../components/match-result/match-hero";
 import { TeamPullers } from "../components/match-result/team-pullers";
 import { StatisticsReport } from "../components/statistics-report";
+import { useSavedSimulation } from "../hooks/queries/useSavedSimulation";
 import { useStatisticsReport } from "@/shared/hooks/queries/useStatisticsReport";
 
 export default function MatchResultPage() {
@@ -31,25 +32,23 @@ export default function MatchResultPage() {
   return <ResultKind simulationId={id} />;
 }
 
-/** Backtest e partida fecham de jeitos diferentes: o tipo vem da lista de salvas. */
+/** Backtest e partida fecham de jeitos diferentes: o tipo vem da própria partida salva. */
 function ResultKind({ simulationId }: { simulationId: number }) {
-  const { data: simulations, isPending, isFetching, error, refetch } = useSimulationList({ refetchOnMount: "always" });
-  const simulation = simulations?.find((s) => s.id === simulationId);
+  const { data: simulation, error, refetch } = useSavedSimulation(simulationId);
 
-  // O erro vem antes do esqueleto: sem a lista não há como saber o tipo da partida
-  if (error && !simulations) {
+  // O erro vem antes do esqueleto: sem a partida não há como saber o tipo dela
+  if (error && !simulation) {
     return (
       <ResultErrorCard
         title="Não conseguimos abrir a partida"
-        description="A lista de partidas salvas não respondeu. Tente de novo ou volte ao lobby."
+        description="A partida não respondeu. Tente de novo ou volte ao lobby."
         error={error}
         onRetry={() => void refetch()}
       />
     );
   }
 
-  // Uma simulação recém-salva ainda não está na lista em cache: espera a busca trazê-la
-  if (isPending || (!simulation && isFetching)) {
+  if (!simulation) {
     return (
       <div className="grid gap-5">
         <MatchHeroSkeleton />
@@ -57,10 +56,10 @@ function ResultKind({ simulationId }: { simulationId: number }) {
       </div>
     );
   }
-  if (simulation?.is_backtest) {
+  if (simulation.is_backtest) {
     return <BacktestResultView simulationId={simulationId} />;
   }
-  return <MatchResult simulationId={simulationId} />;
+  return <MatchResult simulation={simulation} />;
 }
 
 const backToLobby = (
@@ -92,10 +91,10 @@ function ResultErrorCard({
 }
 
 /** Fechamento da partida: o vencedor e o pódio, os destaques e o relatório da partida inteira. */
-function MatchResult({ simulationId }: { simulationId: number }) {
+function MatchResult({ simulation }: { simulation: SimulationListItem }) {
+  const simulationId = simulation.id;
   const { user } = useAuth();
   const { data: cached, error, refetch, isFetchedAfterMount } = useStatisticsReport("overview", [simulationId]);
-  const { data: simulations } = useSimulationList();
   // O relatório em cache pode ser o da partida em andamento (mesma chave das Estatísticas): o veredito sai só da busca feita ao abrir o resultado
   const overview = isFetchedAfterMount && !error ? cached : undefined;
 
@@ -139,11 +138,7 @@ function MatchResult({ simulationId }: { simulationId: number }) {
     <div className="grid gap-5">
       {overview ? (
         <>
-          <MatchHero
-            report={overview}
-            simulation={simulations?.find((s) => s.id === simulationId)}
-            currentPlayerName={user?.nickname}
-          />
+          <MatchHero report={overview} simulation={simulation} currentPlayerName={user?.nickname} />
           {overview.teams.length > 0 && <TeamPullers report={overview} currentPlayerName={user?.nickname} />}
           <HighlightsRow
             simulationId={simulationId}

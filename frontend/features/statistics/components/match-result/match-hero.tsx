@@ -293,7 +293,7 @@ function GoalSummary({
   currentPlayerName,
 }: {
   report: OverviewReport;
-  simulation: SimulationListItem | undefined;
+  simulation: SimulationListItem;
   reached: boolean;
   /** Partida só com você: não há outro a quem ganhar ou perder */
   solo: boolean;
@@ -306,11 +306,10 @@ function GoalSummary({
 
   const you = report.players.find((p) => p.player_nickname === currentPlayerName);
   const yourRank = inTeams ? teams.find((t) => t.team === you?.team) : you;
-  const lastDay = simulation?.resume_from ?? simulation?.end_date;
-  const daysEarly =
-    simulation && lastDay
-      ? Math.round((parseLocalDate(simulation.end_date).getTime() - parseLocalDate(lastDay).getTime()) / 86_400_000)
-      : 0;
+  const lastDay = simulation.resume_from ?? simulation.end_date;
+  const daysEarly = Math.round(
+    (parseLocalDate(simulation.end_date).getTime() - parseLocalDate(lastDay).getTime()) / 86_400_000,
+  );
   const goalText = goal ? ` (meta ${displayMoneyCompact(goal)})` : "";
   const independence = report.game_type === "FINANCIAL_INDEPENDENCE";
   // A frase dos imprevistos fala de você; quem só assiste vê a do líder
@@ -322,12 +321,8 @@ function GoalSummary({
     <>
       {reached ? (
         <>
-          {lastDay && (
-            <>
-              Em <b className="font-mono text-white">{displayDate(parseLocalDate(lastDay))}</b>,{" "}
-            </>
-          )}
-          {independence && simulation ? (
+          Em <b className="font-mono text-white">{displayDate(parseLocalDate(lastDay))}</b>,{" "}
+          {independence ? (
             <>
               {inTeams ? "a média do patrimônio da" : "o patrimônio de"} <b className="text-white">{leaderName}</b>{" "}
               chegou a <b className="text-white">{displayAnnualMultiple(Number(simulation.withdrawal_rate))}</b> a
@@ -351,7 +346,7 @@ function GoalSummary({
           {solo ? "." : ": quem fica mais perto vence."}
         </>
       )}
-      {independence && simulation && simulation.unexpected_per_year > 0 && unexpectedSubject && (
+      {independence && simulation.unexpected_per_year > 0 && unexpectedSubject && (
         <>
           {" "}
           {unexpectedSubject === you ? "Você" : <b className="text-white">{unexpectedSubject.player_nickname}</b>}{" "}
@@ -379,7 +374,7 @@ const displayGoalPercentOf = (fraction: string | null) =>
 
 interface MatchHeroProps {
   report: OverviewReport;
-  simulation: SimulationListItem | undefined;
+  simulation: SimulationListItem;
   currentPlayerName?: string | undefined;
 }
 
@@ -398,7 +393,7 @@ export function MatchHero({ report, simulation, currentPlayerName }: MatchHeroPr
   const reached = measure === "GOAL" && reachedGoal((firstTeam ?? winner).criterion_value);
   const solo = !inTeams && report.players.length === 1;
   const tradingDays = Math.max(...report.players.map((p) => p.days));
-  const lastDay = simulation?.resume_from ?? simulation?.end_date;
+  const lastDay = simulation.resume_from ?? simulation.end_date;
 
   return (
     <section className="flex flex-wrap items-end justify-between gap-8 rounded-2xl bg-sidebar px-9 py-8 text-sidebar-foreground">
@@ -464,19 +459,15 @@ export function MatchHero({ report, simulation, currentPlayerName }: MatchHeroPr
             ))}
         </p>
         <div className="flex flex-wrap gap-[18px] font-mono text-xs text-sidebar-muted">
-          {simulation && lastDay && (
-            <span>
-              {displayDate(parseLocalDate(simulation.start_date))} → {displayDate(parseLocalDate(lastDay))}
-            </span>
-          )}
+          <span>
+            {displayDate(parseLocalDate(simulation.start_date))} → {displayDate(parseLocalDate(lastDay))}
+          </span>
           <span>
             {report.players.length} {report.players.length === 1 ? "jogador" : "jogadores"}
             {inTeams && ` · ${report.teams.length} equipes`}
           </span>
           <span>
-            {report.game_type === "FINANCIAL_INDEPENDENCE" && simulation
-              ? displayLifeRules(simulation)
-              : `${tradingDays} pregões`}
+            {report.game_type === "FINANCIAL_INDEPENDENCE" ? displayLifeRules(simulation) : `${tradingDays} pregões`}
           </span>
         </div>
         <div className="mt-1.5 flex flex-wrap gap-2">

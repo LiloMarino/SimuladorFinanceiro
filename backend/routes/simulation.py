@@ -558,6 +558,25 @@ def list_simulations(client_id: ClientID, search: str | None = None):
 
 
 @simulation_router.get(
+    "/{simulation_id:int}",
+    response_model=SavedSimulationDTO,
+    summary="Obter uma simulação salva",
+    description="Retorna uma simulação salva como a lista a mostra: onde parou, quem venceu e a colocação do jogador.",
+)
+def get_saved_simulation(simulation_id: int, client_id: ClientID):
+    """
+    Uma simulação persistida, montada pelo mesmo caminho de cada item da lista.
+    """
+    summary = repository.simulation.get_simulation(simulation_id)
+    if summary is None:
+        raise NotFoundError("Simulação não encontrada.")
+    user = UserManager.get_user(client_id)
+    nickname = user.nickname if user else None
+    colors = repository.simulation_player.colors(simulation_id)
+    return describe(summary, nickname, UserManager.room_overflow(colors))
+
+
+@simulation_router.get(
     "/price-impact-preview",
     summary="Prévia do impacto de preço",
     description="Quanto uma compra de 10% do volume médio diário move o preço no pregão seguinte e como o efeito some até voltar ao histórico.",

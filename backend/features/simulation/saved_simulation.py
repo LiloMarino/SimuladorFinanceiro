@@ -1,3 +1,4 @@
+import threading
 from datetime import date
 
 from backend.core import repository
@@ -90,14 +91,74 @@ def saved_result(simulation_id: int, resume_from: date | None) -> SimulationResu
     O ranking até `resume_from`. O guardado vale enquanto a simulação não grava um
     dia novo; a que está rodando agora muda a cada pregão e não é guardada.
     """
-    stored = repository.simulation.get_result(simulation_id)
-    if stored is not None and stored[0] == resume_from:
-        return stored[1]
+    return _stored_result(simulation_id, resume_from) or _compute_and_store(
+        simulation_id, resume_from
+    )
 
-    result = compute_result(simulation_id)
-    if SimulationManager.find_active_simulation_id() != simulation_id:
-        repository.simulation.save_result(simulation_id, resume_from, result)
-    return result
+
+def store_result(simulation_id: int) -> None:
+    """
+    Grava o ranking no ponto em que a simulação parou, para a lista abrir sem
+    recalcular. A simulação já saiu de `SimulationManager`: a ativa não é guardada.
+    """
+    _compute_and_store(simulation_id, resume_point(simulation_id))
+
+
+def _stored_result(
+    simulation_id: int, resume_from: date | None
+) -> SimulationResultDTO | None:
+    stored = repository.simulation.get_result(simulation_id)
+    return stored[1] if stored is not None and stored[0] == resume_from else None
+
+
+class _Recalculation:
+    """Um recálculo em andamento: quem chega ao mesmo ponto espera e usa o resultado dele."""
+
+    def __init__(self, resume_from: date | None) -> None:
+        self.resume_from = resume_from
+        self.done = threading.Event()
+        self.result: SimulationResultDTO | None = None
+
+
+_recalculations: dict[int, _Recalculation] = {}
+_recalculations_lock = threading.Lock()
+
+
+def _compute_and_store(
+    simulation_id: int, resume_from: date | None
+) -> SimulationResultDTO:
+    """
+    Uma simulação tem um recálculo por vez em cada ponto de parada; as chamadas
+    simultâneas esperam o primeiro e devolvem o resultado dele.
+    """
+    with _recalculations_lock:
+        waiting_for = _recalculations.get(simulation_id)
+        if waiting_for is not None and waiting_for.resume_from != resume_from:
+            waiting_for = None
+        running = _Recalculation(resume_from)
+        if waiting_for is None:
+            _recalculations[simulation_id] = running
+
+    if waiting_for is not None:
+        waiting_for.done.wait()
+        # O dono que falhou não deixa resultado: quem esperou refaz
+        return waiting_for.result or _compute_and_store(simulation_id, resume_from)
+
+    try:
+        # O recálculo que acabou entre a leitura do guardado e a posse já gravou
+        stored = _stored_result(simulation_id, resume_from)
+        result = stored or compute_result(simulation_id)
+        if stored is None and (
+            SimulationManager.find_active_simulation_id() != simulation_id
+        ):
+            repository.simulation.save_result(simulation_id, resume_from, result)
+        running.result = result
+        return result
+    finally:
+        with _recalculations_lock:
+            if _recalculations.get(simulation_id) is running:
+                del _recalculations[simulation_id]
+        running.done.set()
 
 
 def describe(

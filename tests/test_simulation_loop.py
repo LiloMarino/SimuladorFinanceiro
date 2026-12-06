@@ -104,6 +104,7 @@ def loop(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Loop]:
     monkeypatch.setattr(SimulationManager, "_active_simulation", None)
     monkeypatch.setattr(SimulationManager, "_simulation_id", None)
     monkeypatch.setattr(EventManager, "flush", lambda: log.append("flush"))
+    monkeypatch.setattr(simulation_loop, "store_result", lambda simulation_id: None)
     monkeypatch.setattr(simulation_loop.time, "sleep", fake.sleeps.append)
     monkeypatch.setattr(simulation_loop.time, "monotonic", lambda: fake.clock)
 
@@ -137,6 +138,57 @@ def test_match_runs_to_the_end_and_releases_the_simulation(loop, monkeypatch):
     ]
     assert loop.ended == [{"reason": "completed", "simulation_id": SIMULATION_ID}]
     assert loop.still_active_at_end == [False]
+    assert not SimulationManager.has_active_simulation()
+
+
+def test_completed_match_stores_its_result_after_release_and_before_the_warning(
+    loop, monkeypatch
+):
+    stored: list[tuple[int, bool]] = []
+
+    def _store(simulation_id: int) -> None:
+        loop.log.append("store_result")
+        stored.append((simulation_id, SimulationManager.has_active_simulation()))
+
+    monkeypatch.setattr(simulation_loop, "store_result", _store)
+
+    loop.play(_FakeSimulation(loop.log, days=3), monkeypatch)
+    loop.join()
+
+    assert stored == [(SIMULATION_ID, False)]
+    assert loop.log[-3:] == ["end_match", "store_result", "simulation_ended"]
+
+
+def test_match_that_does_not_complete_stores_no_result(loop, monkeypatch, caplog):
+    stored: list[int] = []
+    monkeypatch.setattr(simulation_loop, "store_result", stored.append)
+
+    # Parada pelo host
+    stopped = _FakeSimulation(loop.log, days=10**9)
+    loop.play(stopped, monkeypatch)
+    assert stopped.ticked.wait(TIMEOUT)
+    loop.controller.stop()
+
+    # Erro no pregão
+    with caplog.at_level(logging.CRITICAL):
+        loop.play(_FakeSimulation(loop.log, days=5, fail_on=1), monkeypatch)
+        loop.join()
+
+    assert stored == []
+
+
+def test_failure_storing_the_result_still_warns_the_players(loop, monkeypatch, caplog):
+    def _broken_store(simulation_id: int) -> None:
+        raise RuntimeError("banco fora")
+
+    monkeypatch.setattr(simulation_loop, "store_result", _broken_store)
+
+    with caplog.at_level(logging.ERROR):
+        loop.play(_FakeSimulation(loop.log, days=2), monkeypatch)
+        loop.join()
+
+    assert loop.ended == [{"reason": "completed", "simulation_id": SIMULATION_ID}]
+    assert any(r.exc_info is not None for r in caplog.records)
     assert not SimulationManager.has_active_simulation()
 
 

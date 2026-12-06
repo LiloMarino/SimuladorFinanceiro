@@ -6,6 +6,7 @@ export const queryKeys = {
   simulationState: () => ["simulation", "state"] as const,
   simulationSettings: () => ["simulation", "settings"] as const,
   simulationList: () => ["simulation", "list"] as const,
+  savedSimulation: (simulationId: number) => ["simulation", "saved", simulationId] as const,
   presets: () => ["presets"] as const,
   pending: () => ["pending"] as const,
   goalProgress: (simulationId: number) => ["simulation", "goal-progress", simulationId] as const,

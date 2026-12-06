@@ -646,3 +646,34 @@ def test_the_saved_list_tells_per_match_who_of_the_room_does_not_fit(
     assert response.status_code == 200
     overflow = {item["name"]: item["room_overflow"] for item in response.json()}
     assert overflow == {"Cheia": ["Novato"], "Pequena": []}
+
+
+def test_a_single_saved_match_has_the_same_content_as_its_list_item(
+    join: Join, database: Engine
+):
+    ana = repository.user.create_user(client("Ana"), "Ana")
+    other = new_simulation("Outra")
+    wanted = new_simulation("Procurada")
+    repository.simulation_player.save(wanted, {ana.id: PLAYER_COLORS[1]})
+    app = FastAPI()
+    app.include_router(simulation_router)
+    app.dependency_overrides[get_client_id] = lambda: client("Ana")
+    api = TestClient(app)
+
+    single = api.get(f"/api/simulation/{wanted}")
+    listed = {item["id"]: item for item in api.get("/api/simulation/list").json()}
+
+    assert single.status_code == 200
+    assert single.json() == listed[wanted]
+    assert single.json()["name"] == "Procurada"
+    assert other in listed
+
+
+def test_a_missing_saved_match_is_not_found(join: Join, database: Engine):
+    app = FastAPI()
+    app.include_router(simulation_router)
+    app.dependency_overrides[get_client_id] = lambda: client("Ana")
+
+    response = TestClient(app).get("/api/simulation/987654")
+
+    assert response.status_code == 404
