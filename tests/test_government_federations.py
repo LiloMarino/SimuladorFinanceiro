@@ -10,10 +10,13 @@ from decimal import Decimal
 
 import pytest
 
+from backend.core.dto.promises import PromiseRequest
 from backend.core.enum import (
     FederationProposalStatus,
     FederationStatus,
     GovernmentNoticeKind,
+    MeasureKind,
+    VoterGroup,
     VoterValue,
 )
 from backend.core.exceptions.http_exceptions import (
@@ -22,9 +25,11 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
-from backend.features.government import federations, house
+from backend.features.government import federations, house, promises
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.panel import build_panel
+from backend.features.government.promise_panel import build_preview
+from backend.features.government.second_round import GroupRace, Race
 from tests.test_government_book import (
     ALICE,
     BLUE,
@@ -519,3 +524,47 @@ def test_only_the_leader_party_edits_the_ticket_of_the_federation(
 
     assert leader.can_edit_ticket
     assert not partner.can_edit_ticket
+
+
+def test_the_promise_preview_discounts_by_the_felt_rejection_and_matches_the_vote(
+    book: GovernmentBook, monkeypatch: pytest.MonkeyPatch
+):
+    alice, bob = pair(book)
+    propose(book, alice, bob)
+    book.answer_federation(BOB, LATER, True, last_id(book))
+    for group in VoterGroup:
+        alice.rejection[group] = Decimal(10)
+        bob.rejection[group] = Decimal(40)
+    race = Race(
+        finalists=(alice.id, bob.id),
+        groups={
+            g: GroupRace(
+                votes={alice.id: Decimal(30), bob.id: Decimal(30)},
+                undecided=Decimal(40),
+                pools={},
+                unit=Decimal(1),
+            )
+            for g in VoterGroup
+        },
+    )
+    book.state.race = race
+    gains: dict[VoterGroup, Decimal] = {}
+    monkeypatch.setattr(
+        race, "gain", lambda _party, points, groups: gains.update({groups[0]: points})
+    )
+    items = [PromiseRequest(kind=MeasureKind.STOCK_PROFIT_RATE, target=Decimal("0.10"))]
+
+    drafts = book.draft_promises(ALICE, LATER, items)
+    preview = build_preview(book, ALICE, LATER, drafts)
+    book.set_promises(ALICE, LATER, items)
+
+    # A própria rejeição é 10 e a sentida é 10 + 40 ÷ 2 = 30
+    assert alice.felt_rejection(VoterGroup.INVESTORS) == 30
+    [item] = preview.items
+    for row in item.rows:
+        assert row.rejection == 30
+        assert row.support == promises.yield_of(drafts[0], row.group, Decimal(30))
+    # O voto soma o que a prévia mostra, grupo a grupo
+    wanting = [t for t in preview.totals if t.support != 0]
+    assert wanting
+    assert {t.group: t.support for t in wanting} == gains

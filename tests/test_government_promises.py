@@ -187,6 +187,18 @@ def test_retreat_costs_half_the_break_of_what_was_dropped():
     assert promises.retreat(cut, promise("0.20")) == cost
 
 
+def test_a_sector_promise_that_stays_on_the_list_abandons_nothing():
+    exempt = Promise(
+        MeasureKind.SECTOR_EXEMPT, None, None, "Energia", "Geração", ANNOUNCED
+    )
+
+    assert not promises.backs_down(exempt, exempt)
+    assert all(value == 0 for value in promises.retreat(exempt, exempt).values())
+    # Retirar a promessa de setor abandona a promessa inteira
+    assert promises.backs_down(exempt, None)
+    assert any(value > 0 for value in promises.retreat(exempt, None).values())
+
+
 def test_remaining_closes_what_the_half_weight_left():
     full = promises.settle(promise(), Decimal(1))
     half = promises.scaled(full, promises.WEIGHED_SHARE)
@@ -336,6 +348,59 @@ def test_raising_the_target_costs_nothing(book: GovernmentBook):
     # O "era" e o dia do anúncio ficam: só o alvo anda
     assert party.promises[0].baseline == BASELINE
     assert party.promises[0].announced == CAMPAIGN_OPEN
+
+
+def sector_request() -> PromiseRequest:
+    return PromiseRequest(
+        kind=MeasureKind.SECTOR_EXEMPT, sector="Energia", segment="Geração"
+    )
+
+
+def test_keeping_a_sector_promise_on_the_list_costs_no_rejection(
+    book: GovernmentBook, engine, headlines
+):
+    engine.classification = SECTORS
+    found(book, ALICE, "AAA", RED)
+    announce(book, sector_request(), request("0.12"))
+    party = party_of(book, ALICE)
+    before = dict(party.rejection)
+    headlines.clear()
+    drafts = book.draft_promises(
+        ALICE, CAMPAIGN_OPEN, [sector_request(), request("0.05")]
+    )
+    preview = build_preview(book, ALICE, CAMPAIGN_OPEN, drafts)
+    assert all(total.retreat == 0 for total in preview.totals)
+
+    # A isenção segue na lista e só o alvo da outra promessa sobe
+    announce(book, sector_request(), request("0.05"))
+
+    assert party.rejection == before
+    assert [p.kind for p in party.promises] == [
+        MeasureKind.SECTOR_EXEMPT,
+        MeasureKind.STOCK_PROFIT_RATE,
+    ]
+    [revised] = [h for _, h in headlines]
+    assert "promessas de campanha" in revised.text
+
+
+def test_withdrawing_a_sector_promise_still_costs_rejection(
+    book: GovernmentBook, engine
+):
+    engine.classification = SECTORS
+    found(book, ALICE, "AAA", RED)
+    announce(book, sector_request(), request("0.12"))
+    party = party_of(book, ALICE)
+    exempt = party.promises[0]
+    before = dict(party.rejection)
+
+    announce(book, request("0.12"), request("0.11", MeasureKind.DAY_TRADE_RATE))
+
+    cost = promises.retreat(exempt, None)
+    assert any(value > 0 for value in cost.values())
+    for group in VoterGroup:
+        assert party.rejection[group] == voters.add_rejection(
+            before[group], cost[group]
+        )
 
 
 def test_preview_lists_each_promise_and_the_cost_of_withdrawing(book: GovernmentBook):

@@ -1843,9 +1843,10 @@ def _apply_promises_set(state: GovernmentState, p: PromisesSetPayload) -> None:
     # Entre os turnos a promessa acrescentada rende na hora, no voto de cada grupo
     if state.race is not None and party.id in state.race.finalists:
         for group in VoterGroup:
+            felt = party.felt_rejection(group)
             gained = promises.campaign_yield(
-                new, group, party.rejection[group]
-            ) - promises.campaign_yield(previous, group, party.rejection[group])
+                new, group, felt
+            ) - promises.campaign_yield(previous, group, felt)
             if gained != 0:
                 state.race.gain(party.id, gained, [group])
 

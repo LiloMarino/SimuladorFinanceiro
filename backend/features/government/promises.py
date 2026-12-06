@@ -227,9 +227,15 @@ def backs_down(old: Promise, new: Promise | None) -> bool:
 def _dropped(
     old: Promise, new: Promise | None
 ) -> tuple[Decimal | None, Decimal | None] | None:
-    """O pedaço da promessa que deixou de valer, como valor e "era" da medida; nulo quando nada foi abandonado."""
-    if new is None or old.kind.is_sector:
+    """
+    O pedaço da promessa que deixou de valer, como valor e "era" da medida; nulo quando
+    nada foi abandonado. A promessa de setor é sim ou não: seguir na lista não abandona
+    nada, sair dela abandona tudo.
+    """
+    if new is None:
         return old.target, old.baseline
+    if old.kind.is_sector:
+        return None
     old_walk = required(old.target) - required(old.baseline)
     new_walk = required(new.target) - required(old.baseline)
     same_side = old_walk * new_walk > 0

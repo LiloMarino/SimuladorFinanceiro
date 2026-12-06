@@ -41,7 +41,7 @@ class PromiseRowDTO(BaseDTO):
     support: Decimal
     # O mesmo apoio sem o desconto da rejeição
     support_full: Decimal
-    # Rejeição do seu partido no grupo hoje
+    # Rejeição que o eleitor sente no grupo hoje: a do partido mais metade da de cada parceiro de federação
     rejection: Decimal
     # Cumprida: afinidade que soma e rejeição que repara
     loyalty: Decimal

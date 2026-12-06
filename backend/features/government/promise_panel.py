@@ -139,7 +139,9 @@ def build_preview(
         totals=[
             PromiseTotalRowDTO(
                 group=group,
-                support=promises.campaign_yield(drafts, group, party.rejection[group]),
+                support=promises.campaign_yield(
+                    drafts, group, party.felt_rejection(group)
+                ),
                 retreat=retreat[group],
             )
             for group in VoterGroup
@@ -152,7 +154,7 @@ def _rows(party: Party, promise: Promise) -> list[PromiseRowDTO]:
     broken = promises.settle(promise, ZERO)
     rows = []
     for group in VoterGroup:
-        rejection = party.rejection[group]
+        rejection = party.felt_rejection(group)
         rows.append(
             PromiseRowDTO(
                 group=group,
