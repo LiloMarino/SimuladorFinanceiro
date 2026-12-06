@@ -459,13 +459,12 @@ def today_price_in_ticket(page: Page) -> float:
 
 def ticket_stop(page: Page) -> None:
     """
-    Boleta da PETR4 com a seção Avançado aberta e a ordem stop escolhida: a compra de 100 com o
-    gatilho 10% acima do preço de hoje, com a frase da regra sob o campo.
+    Boleta da PETR4 com a chave do gatilho ligada: a compra de 100 com o gatilho 10% acima do
+    preço de hoje, com a frase da regra sob o campo e o selo "Stop" no cabeçalho.
     """
     stock_detail(page)
     page.locator("#order-size").fill("100")
-    page.get_by_role("button", name="Avançado").click()
-    page.get_by_label("Ordem com gatilho").get_by_text("Stop", exact=True).click()
+    page.locator("label", has_text="Esperar um gatilho (stop)").click()
     # O Hoje: da boleta só aparece com o campo do gatilho montado
     page.locator("#order-trigger").wait_for()
     trigger = today_price_in_ticket(page) * 1.1
@@ -477,16 +476,78 @@ def ticket_stop(page: Page) -> None:
 
 def stop_order_pending(page: Page) -> None:
     """
-    Detalhe da PETR4 com uma compra stop do jogador enviada: a ordem fica armada na lista das
-    suas ordens, com o tipo, o gatilho e a validade, fora do livro de ofertas.
+    Detalhe da PETR4 com uma compra com gatilho do jogador enviada: a ordem fica armada na lista
+    das suas ordens, com o tipo e o gatilho, fora do livro de ofertas.
     """
     ticket_stop(page)
     page.get_by_role(
         "button", name=re.compile(r"^Programar compra de 100 PETR4")
     ).click()
     orders = page.get_by_role("region", name="Suas ordens")
-    orders.get_by_text(re.compile(r"stop · até cancelar")).wait_for()
+    orders.get_by_text(re.compile(r"stop · desde")).wait_for()
     expect(page.get_by_text("Conferindo a ordem…")).to_be_hidden()
+    page.wait_for_load_state("networkidle")
+
+
+def ticket_margin_quantity(page: Page) -> None:
+    """Liga a margem na boleta da PETR4 e digita 90% do que ela paga, lido da dica sob a quantidade."""
+    stock_detail(page)
+    page.locator("label", has_text="Comprar com margem").click()
+    hint = page.get_by_text(re.compile(r"Com a margem, paga até")).inner_text()
+    reach = re.search(r"paga até ([\d.]+)", hint)
+    assert reach, f"a dica da margem não trouxe o limite: {hint!r}"
+    page.locator("#order-size").fill(
+        str(int(int(reach.group(1).replace(".", "")) * 0.9))
+    )
+
+
+def assert_ticket_fits(page: Page) -> None:
+    """O card da boleta cabe na coluna: nenhum conteúdo passa da largura do próprio card."""
+    overflow = page.evaluate(
+        """() => {
+            const card = document.querySelector('#order-size').closest('[data-slot="card"]');
+            return { scroll: card.scrollWidth, client: card.clientWidth };
+        }"""
+    )
+    assert overflow["scroll"] <= overflow["client"], (
+        f"a boleta passa da coluna: scrollWidth {overflow['scroll']} > clientWidth {overflow['client']}"
+    )
+
+
+def ticket_margin(page: Page) -> None:
+    """
+    Boleta da PETR4 com a compra com margem de uma quantidade grande conferida: o botão vira
+    "Comprar com margem", o resumo mostra o caixa agora e depois e o quadro Margem, e o card
+    cabe na coluna.
+    """
+    ticket_margin_quantity(page)
+    expect(
+        page.get_by_role("button", name=re.compile(r"^Comprar com margem"))
+    ).to_be_enabled()
+    expect(page.get_by_text("Conferindo a ordem…")).to_be_hidden()
+    expect(page.get_by_text(re.compile(r"Juros de um mês"))).to_be_visible()
+    assert_ticket_fits(page)
+    page.wait_for_load_state("networkidle")
+
+
+def ticket_margin_stop_limit(page: Page) -> None:
+    """
+    A compra com margem da boleta da PETR4 com a chave do gatilho ligada e a execução Limitada:
+    os selos Stop limitada e com margem no cabeçalho, o gatilho 10% acima do preço de hoje e o
+    limite depois dele; o card cabe na coluna.
+    """
+    ticket_margin_quantity(page)
+    page.get_by_label("Tipo de ordem").get_by_text("Limitada").click()
+    page.locator("label", has_text="Esperar um gatilho (stop)").click()
+    page.locator("#order-trigger").wait_for()
+    today = today_price_in_ticket(page)
+    page.locator("#order-trigger").fill(f"{today * 1.1:.2f}".replace(".", ","))
+    page.locator("#order-limit").fill(f"{today * 1.12:.2f}".replace(".", ","))
+    expect(
+        page.get_by_role("button", name=re.compile(r"^Programar compra com margem"))
+    ).to_be_enabled()
+    expect(page.get_by_text("Conferindo a ordem…")).to_be_hidden()
+    assert_ticket_fits(page)
     page.wait_for_load_state("networkidle")
 
 
@@ -4395,6 +4456,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/ordem-stop-pendente": stop_order_pending,
     "renda-variavel/lista": stocks_list,
     "renda-variavel/boleta-venda-a-descoberto": ticket_short_sale,
+    "renda-variavel/boleta-margem": ticket_margin,
+    "renda-variavel/boleta-margem-stop-limitada": ticket_margin_stop_limit,
     "renda-variavel/acao-vendida-a-descoberto": short_position,
     "carteira/operacoes-alavancadas": portfolio_leveraged,
     "mapa/padrao": map_default,
