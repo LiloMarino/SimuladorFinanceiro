@@ -4,7 +4,6 @@ import type { components, operations } from "@/types/openapi";
 export type MarketQuote = components["schemas"]["MarketQuoteDTO"];
 export type OrderAction = components["schemas"]["OrderAction"];
 export type OrderType = components["schemas"]["OrderType"];
-export type OrderValidity = components["schemas"]["OrderValidity"];
 export type TriggerDirection = components["schemas"]["TriggerDirection"];
 export type OrderPreview = components["schemas"]["OrderPreviewDTO"];
 export type LeveragePreview = components["schemas"]["LeveragePreviewDTO"];

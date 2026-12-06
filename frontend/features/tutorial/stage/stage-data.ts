@@ -88,7 +88,6 @@ const sellOrder = (id: string, size: string, price: number): Order => ({
   limit_price: price,
   trigger_price: null,
   trigger_direction: null,
-  validity: "until_canceled",
   placed_on: "2023-03-14",
 });
 
@@ -113,6 +112,5 @@ export const STAGE_MY_LIMIT_ORDER: Order = {
   limit_price: 37.5,
   trigger_price: null,
   trigger_direction: null,
-  validity: "until_canceled",
   placed_on: "2023-03-14",
 };

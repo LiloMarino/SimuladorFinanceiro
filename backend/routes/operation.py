@@ -34,7 +34,7 @@ from backend.core.dto.treasury import (
     TreasuryPositionDTO,
     TreasurySaleQuoteDTO,
 )
-from backend.core.enum import OrderAction, OrderType, OrderValidity
+from backend.core.enum import OrderAction, OrderType
 from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
@@ -73,8 +73,6 @@ class SubmitOrderRequest(BaseModel):
     limit_price: float | None = None
     # Só na ordem stop: o preço que arma a ordem
     trigger_price: float | None = Field(default=None, gt=0)
-    # Até quando a ordem aberta vale; a mercado executa na hora e não tem validade
-    validity: OrderValidity = OrderValidity.UNTIL_CANCELED
     # A confirmação explícita da venda a descoberto ou da compra com margem: sem ela a ordem
     # só vende o que o jogador tem e só compra com o caixa
     leveraged: bool = False
@@ -234,10 +232,6 @@ def _build_order(
 ) -> Order:
     """A ordem do tipo pedido, com o que cada tipo exige no corpo."""
     if order_type == OrderType.MARKET:
-        if payload.validity is not OrderValidity.UNTIL_CANCELED:
-            raise UnprocessableEntityError(
-                "A validade vale para a ordem que fica aberta"
-            )
         return MarketOrder(
             placed_on=placed_on,
             client_id=client_id,
@@ -259,7 +253,6 @@ def _build_order(
             size=size,
             action=action,
             price=payload.limit_price,
-            validity=payload.validity,
             leveraged=payload.leveraged,
         )
     if payload.trigger_price is None:
@@ -276,7 +269,6 @@ def _build_order(
         action=action,
         trigger_price=payload.trigger_price,
         price=payload.limit_price if order_type == OrderType.STOP_LIMIT else None,
-        validity=payload.validity,
         leveraged=payload.leveraged,
     )
 

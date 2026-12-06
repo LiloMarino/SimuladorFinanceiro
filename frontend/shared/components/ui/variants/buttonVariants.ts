@@ -56,6 +56,8 @@ export const buttonVariants = cva(
         xs: "h-6 gap-1 rounded-md px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
         sm: "h-8 gap-1.5 px-3 text-[13px] [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-11 gap-2 px-5",
+        // Botão grande de texto longo: a altura cresce e o texto quebra linha em vez de alargar o botão
+        "lg-wrap": "h-auto min-h-11 gap-2 px-5 py-2 text-center whitespace-normal",
         // Gatilho de seletor: 40 px, mais folga à esquerda que à direita, onde fica a seta
         field: "h-10 gap-2 pr-2.5 pl-3",
         // Altura do conteúdo: botão que carrega mais de uma linha (bloco da corrida na topbar)

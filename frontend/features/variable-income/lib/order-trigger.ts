@@ -1,11 +1,5 @@
 import { displayMoney } from "@/shared/lib/utils/display";
-import type { OrderAction, OrderValidity, TriggerDirection } from "@/types";
-
-/** A validade como a tela a nomeia. */
-export const VALIDITY_LABEL: Record<OrderValidity, string> = {
-  until_canceled: "até cancelar",
-  day: "vale hoje",
-};
+import type { OrderAction, TriggerDirection } from "@/types";
 
 /** O lado do gatilho pelo preço de agora: abaixo dele dispara na queda, acima na alta; igual não é gatilho. */
 export function triggerDirectionOf(trigger: number, current: number): TriggerDirection | null {

@@ -1,6 +1,4 @@
-import { ChevronDownIcon } from "lucide-react";
-import type { Dispatch } from "react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/components/ui/collapsible";
+import type { Dispatch, ReactNode } from "react";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
@@ -9,12 +7,12 @@ import { InfoHint } from "@/shared/components/info-hint";
 import { QuantityShortcuts } from "@/shared/components/quantity-shortcuts";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { displayMoney } from "@/shared/lib/utils/display";
-import type { OrderAction, OrderType, OrderValidity, TriggerDirection } from "@/types";
+import type { OrderAction, TriggerDirection } from "@/types";
 import { formatMoney, formatQuantityInput } from "@/shared/lib/utils/format";
 import type { OrderTicketDraft, OrderTicketEvent, SizeMode } from "../lib/order-ticket-state";
 import { orderFieldId } from "../lib/order-field-id";
 import { triggerSentence } from "../lib/order-trigger";
-import { hasTrigger, staysOpen } from "@/shared/lib/order-kind";
+import type { OrderExecution } from "@/shared/lib/order-kind";
 
 type OrderSizeFieldProps = {
   ticket: Pick<OrderTicketDraft, "mode" | "byAmount" | "buyingAtMarket" | "fractional">;
@@ -90,6 +88,8 @@ type OrderLimitFieldProps = {
   todayPrice: number;
   /** De quem é a oferta do livro que preencheu o campo */
   pickSource: string | null;
+  /** A ordem espera um gatilho: o limite vale depois que ele dispara */
+  afterTrigger: boolean;
   compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
 };
@@ -101,12 +101,16 @@ export function OrderLimitField({
   selling,
   todayPrice,
   pickSource,
+  afterTrigger,
   compact = false,
   dispatch,
 }: OrderLimitFieldProps) {
+  const price = <b className="font-mono text-foreground">{limitPrice ? displayMoney(limitPrice) : "esse preço"}</b>;
   return (
     <Field>
-      <FieldLabel htmlFor={orderFieldId("limit", compact)}>Preço limite</FieldLabel>
+      <FieldLabel htmlFor={orderFieldId("limit", compact)}>
+        {afterTrigger ? "Preço limite depois do gatilho" : "Preço limite"}
+      </FieldLabel>
       <Input
         id={orderFieldId("limit", compact)}
         numeric
@@ -116,9 +120,16 @@ export function OrderLimitField({
         placeholder="0,00"
       />
       <FieldDescription>
-        Só executa se alguém {selling ? "comprar" : "vender"} a{" "}
-        <b className="font-mono text-foreground">{limitPrice ? displayMoney(limitPrice) : "esse preço"}</b> ou{" "}
-        {selling ? "mais" : "menos"}. Hoje: <b className="font-mono text-foreground">{displayMoney(todayPrice)}</b>.
+        {afterTrigger ? (
+          <>
+            Depois do gatilho, {selling ? "vende" : "compra"} a {price} ou {selling ? "mais" : "menos"}.
+          </>
+        ) : (
+          <>
+            Só executa se alguém {selling ? "comprar" : "vender"} a {price} ou {selling ? "mais" : "menos"}. Hoje:{" "}
+            <b className="font-mono text-foreground">{displayMoney(todayPrice)}</b>.
+          </>
+        )}
       </FieldDescription>
       {pickSource && <p className="text-xs text-primary">Preenchido pelo livro: {pickSource}.</p>}
     </Field>
@@ -149,22 +160,81 @@ export function OrderActionToggle({ action, dispatch }: { action: OrderAction; d
   );
 }
 
-/** A mercado ou Limitada; com uma ordem stop escolhida em Avançado nenhuma das duas fica marcada. */
-export function OrderKindToggle({ kind, dispatch }: { kind: OrderType; dispatch: Dispatch<OrderTicketEvent> }) {
+/** Como a ordem executa: a mercado ou Limitada, sempre uma das duas marcada. */
+export function OrderExecutionToggle({
+  execution,
+  dispatch,
+}: {
+  execution: OrderExecution;
+  dispatch: Dispatch<OrderTicketEvent>;
+}) {
   return (
     <ToggleGroup
       variant="segmented"
       aria-label="Tipo de ordem"
-      value={hasTrigger(kind) ? [] : [kind]}
+      value={[execution]}
       onValueChange={(values) => {
         if (!values[0]) return;
-        dispatch({ type: "selectKind", kind: values[0] as OrderType });
+        dispatch({ type: "selectExecution", execution: values[0] as OrderExecution });
       }}
       className="w-full *:flex-1"
     >
       <ToggleGroupItem value="market">A mercado</ToggleGroupItem>
       <ToggleGroupItem value="limit">Limitada</ToggleGroupItem>
     </ToggleGroup>
+  );
+}
+
+type OrderSwitchProps = {
+  id: string;
+  label: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  hintLabel: string;
+  /** A explicação da chave, na dica ⓘ */
+  hint: ReactNode;
+};
+
+/** Chave com rótulo e dica: a forma única do gatilho e da margem. */
+function OrderSwitch({ id, label, checked, onCheckedChange, hintLabel, hint }: OrderSwitchProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+      <Label htmlFor={id}>{label}</Label>
+      <InfoHint label={hintLabel}>
+        <div className="grid gap-1 text-left text-xs leading-snug">{hint}</div>
+      </InfoHint>
+    </div>
+  );
+}
+
+/** A chave que faz a ordem esperar o preço tocar o gatilho antes de ir ao livro. */
+export function OrderTriggerSwitch({
+  triggered,
+  compact = false,
+  dispatch,
+}: {
+  triggered: boolean;
+  compact?: boolean;
+  dispatch: Dispatch<OrderTicketEvent>;
+}) {
+  return (
+    <OrderSwitch
+      id={orderFieldId("triggerSwitch", compact)}
+      label="Esperar um gatilho (stop)"
+      checked={triggered}
+      onCheckedChange={(checked) => dispatch({ type: "toggleTrigger", triggered: checked })}
+      hintLabel="Como funciona a ordem com gatilho"
+      hint={
+        <>
+          <span>
+            A ordem espera o preço tocar o gatilho. A reserva do caixa ou das ações vale até ela executar ou ser
+            cancelada.
+          </span>
+          <span>Ex.: gatilho de venda abaixo do preço de hoje limita a perda (stop loss).</span>
+        </>
+      }
+    />
   );
 }
 
@@ -179,27 +249,26 @@ export function OrderMarginField({
   dispatch: Dispatch<OrderTicketEvent>;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <Switch
-        id={orderFieldId("margin", compact)}
-        checked={margin}
-        onCheckedChange={(checked) => dispatch({ type: "toggleMargin", margin: checked })}
-      />
-      <Label htmlFor={orderFieldId("margin", compact)}>Comprar com margem</Label>
-      <InfoHint label="Como funciona a compra com margem">
-        <div className="grid gap-1 text-left text-xs leading-snug">
+    <OrderSwitch
+      id={orderFieldId("margin", compact)}
+      label="Comprar com margem"
+      checked={margin}
+      onCheckedChange={(checked) => dispatch({ type: "toggleMargin", margin: checked })}
+      hintLabel="Como funciona a compra com margem"
+      hint={
+        <>
           <span>
             A corretora empresta o que falta e você paga juros (Selic + o adicional da sala) por pregão que passar.
           </span>
           <span>Ex.: 100 ações a R$ 40 com R$ 2.000 seus e R$ 2.000 emprestados.</span>
-        </div>
-      </InfoHint>
-    </div>
+        </>
+      }
+    />
   );
 }
 
 type OrderTriggerFieldProps = {
-  kind: OrderType;
+  execution: OrderExecution;
   action: OrderAction;
   value: string;
   triggerPrice: number | null;
@@ -210,9 +279,9 @@ type OrderTriggerFieldProps = {
   dispatch: Dispatch<OrderTicketEvent>;
 };
 
-/** Preço do gatilho da ordem stop, com a frase da regra que ele cria. */
+/** Preço do gatilho da ordem com gatilho, com a frase da regra que ele cria. */
 export function OrderTriggerField({
-  kind,
+  execution,
   action,
   value,
   triggerPrice,
@@ -222,7 +291,7 @@ export function OrderTriggerField({
   dispatch,
 }: OrderTriggerFieldProps) {
   const invalid = triggerPrice !== null && direction === null;
-  const next = kind === "stop_limit" ? "vira uma ordem limitada" : "executa a mercado";
+  const next = execution === "limit" ? "vira uma ordem limitada" : "executa a mercado";
   return (
     <Field data-invalid={invalid}>
       <FieldLabel htmlFor={orderFieldId("trigger", compact)}>Preço do gatilho</FieldLabel>
@@ -249,76 +318,5 @@ export function OrderTriggerField({
         </FieldDescription>
       )}
     </Field>
-  );
-}
-
-const VALIDITY_OPTIONS: { value: OrderValidity; label: string }[] = [
-  { value: "until_canceled", label: "Até cancelar" },
-  { value: "day", label: "Vale hoje" },
-];
-
-type OrderAdvancedProps = {
-  kind: OrderType;
-  validity: OrderValidity;
-  dispatch: Dispatch<OrderTicketEvent>;
-};
-
-/** Seção Avançado, recolhida: a ordem stop e a validade das ordens que ficam abertas. */
-export function OrderAdvanced({ kind, validity, dispatch }: OrderAdvancedProps) {
-  return (
-    <Collapsible>
-      <CollapsibleTrigger>
-        Avançado
-        <ChevronDownIcon className="size-4" aria-hidden />
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <Field>
-          <FieldLabel>Ordem com gatilho</FieldLabel>
-          <ToggleGroup
-            variant="segmented"
-            size="xs"
-            aria-label="Ordem com gatilho"
-            value={hasTrigger(kind) ? [kind] : []}
-            onValueChange={(values) => {
-              // Desmarcar o gatilho volta para a ordem a mercado
-              dispatch({ type: "selectKind", kind: (values[0] as OrderType | undefined) ?? "market" });
-            }}
-          >
-            <ToggleGroupItem value="stop">Stop</ToggleGroupItem>
-            <ToggleGroupItem value="stop_limit">Stop limitada</ToggleGroupItem>
-          </ToggleGroup>
-          <FieldDescription>
-            A ordem espera o preço tocar o gatilho. A reserva do caixa ou das ações vale até ela executar, vencer ou ser
-            cancelada.
-          </FieldDescription>
-        </Field>
-        {staysOpen(kind) && (
-          <Field>
-            <FieldLabel>Validade</FieldLabel>
-            <ToggleGroup
-              variant="segmented"
-              size="xs"
-              aria-label="Validade da ordem"
-              value={[validity]}
-              onValueChange={(values) => {
-                if (!values[0]) return;
-                dispatch({ type: "selectValidity", validity: values[0] as OrderValidity });
-              }}
-            >
-              {VALIDITY_OPTIONS.map((option) => (
-                <ToggleGroupItem key={option.value} value={option.value}>
-                  {option.label}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-            <FieldDescription>
-              {validity === "day"
-                ? "Se não executar até o fim do próximo pregão, a ordem é cancelada e o bloqueio volta."
-                : "A ordem fica aberta até executar ou você cancelar."}
-            </FieldDescription>
-          </Field>
-        )}
-      </CollapsibleContent>
-    </Collapsible>
   );
 }

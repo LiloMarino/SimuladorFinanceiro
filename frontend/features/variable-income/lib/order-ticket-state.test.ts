@@ -26,7 +26,8 @@ describe("estado da boleta", () => {
   it("abre comprando a mercado, por quantidade, sem nada digitado", () => {
     expect(initialOrderTicketState()).toMatchObject({
       action: "buy",
-      kind: "market",
+      execution: "market",
+      triggered: false,
       mode: "quantity",
       quantityText: "",
       amountText: "",
@@ -55,12 +56,12 @@ describe("estado da boleta", () => {
 
   it("trocar o tipo da ordem mantém o Máx", () => {
     const max = run([{ type: "chooseMax" }]);
-    expect(orderTicketReducer(max, { type: "selectKind", kind: "limit" }).maxChosen).toBe(true);
+    expect(orderTicketReducer(max, { type: "selectExecution", execution: "limit" }).maxChosen).toBe(true);
   });
 
   it("depois do envio, quantidade, valor e Máx voltam ao início e o preço limite fica", () => {
     const state = run([
-      { type: "selectKind", kind: "limit" },
+      { type: "selectExecution", execution: "limit" },
       { type: "typeLimit", text: "10,5" },
       { type: "typeQuantity", text: "100" },
       { type: "sent" },
@@ -82,7 +83,8 @@ describe("preenchimento pelo livro", () => {
     const state = run([{ type: "prefill", prefill: prefill() }]);
     expect(state).toMatchObject({
       action: "sell",
-      kind: "limit",
+      execution: "limit",
+      triggered: false,
       limitText: "12,5",
       pickSource: "Ana",
       appliedPrefill: 1,
@@ -95,6 +97,16 @@ describe("preenchimento pelo livro", () => {
       { type: "prefill", prefill: prefill() },
     ]);
     expect(state.quantityText).toBe("40");
+  });
+
+  it("a oferta clicada vira ordem limitada sem gatilho, mesmo com o gatilho ligado", () => {
+    const state = run([
+      { type: "toggleTrigger", triggered: true },
+      { type: "typeTrigger", text: "18,5" },
+      { type: "prefill", prefill: prefill() },
+    ]);
+    expect(state).toMatchObject({ execution: "limit", triggered: false });
+    expect(orderTicketSizeOf(state, "STOCK").triggerPrice).toBeNull();
   });
 
   it("mudar de lado desfaz o Máx; no mesmo lado ele fica", () => {
@@ -130,7 +142,10 @@ describe("tamanho da ordem", () => {
       { type: "typeAmount", text: "1.000,00" },
     ]);
     expect(orderTicketSizeOf(amount, "STOCK")).toMatchObject({ byAmount: true, size: { amount: "1000.00" } });
-    const limit = orderTicketSizeOf(orderTicketReducer(amount, { type: "selectKind", kind: "limit" }), "STOCK");
+    const limit = orderTicketSizeOf(
+      orderTicketReducer(amount, { type: "selectExecution", execution: "limit" }),
+      "STOCK",
+    );
     expect(limit.byAmount).toBe(false);
     const sell = orderTicketSizeOf(orderTicketReducer(amount, { type: "selectAction", action: "sell" }), "STOCK");
     expect(sell.byAmount).toBe(false);
@@ -140,7 +155,7 @@ describe("tamanho da ordem", () => {
     const state = run([{ type: "typeLimit", text: "12,50" }]);
     expect(orderTicketSizeOf(state, "STOCK").limitPrice).toBeNull();
     expect(
-      orderTicketSizeOf(orderTicketReducer(state, { type: "selectKind", kind: "limit" }), "STOCK").limitPrice,
+      orderTicketSizeOf(orderTicketReducer(state, { type: "selectExecution", execution: "limit" }), "STOCK").limitPrice,
     ).toBe(12.5);
   });
 
@@ -189,11 +204,11 @@ describe("atalhos de fração", () => {
 describe("corpo da ordem", () => {
   const draft = {
     action: "sell",
-    kind: "limit",
+    execution: "limit",
+    triggered: false,
     size: { quantity: "5" },
     limitPrice: 9,
     triggerPrice: null,
-    validity: "until_canceled",
   } as const;
   const body = {
     action: "sell",
@@ -201,7 +216,6 @@ describe("corpo da ordem", () => {
     quantity: "5",
     limit_price: 9,
     trigger_price: null,
-    validity: "until_canceled",
     leveraged: false,
   };
 
@@ -213,13 +227,25 @@ describe("corpo da ordem", () => {
     expect(orderBodyOf(draft, "2")).toEqual({ ...body, quantity: "2" });
   });
 
-  it("a stop leva o gatilho e a validade escolhida", () => {
-    expect(orderBodyOf({ ...draft, kind: "stop", limitPrice: null, triggerPrice: 8, validity: "day" })).toEqual({
+  it("não leva validade: a ordem vale até executar ou ser cancelada", () => {
+    expect(orderBodyOf(draft)).not.toHaveProperty("validity");
+  });
+
+  it.each([
+    { execution: "market", triggered: false, type: "market" },
+    { execution: "limit", triggered: false, type: "limit" },
+    { execution: "market", triggered: true, type: "stop" },
+    { execution: "limit", triggered: true, type: "stop_limit" },
+  ] as const)("a execução $execution com gatilho $triggered envia $type", ({ execution, triggered, type }) => {
+    expect(orderBodyOf({ ...draft, execution, triggered }).type).toBe(type);
+  });
+
+  it("a ordem com gatilho leva o gatilho", () => {
+    expect(orderBodyOf({ ...draft, execution: "market", triggered: true, limitPrice: null, triggerPrice: 8 })).toEqual({
       ...body,
       type: "stop",
       limit_price: null,
       trigger_price: 8,
-      validity: "day",
     });
   });
 
@@ -227,18 +253,12 @@ describe("corpo da ordem", () => {
     expect(orderBodyOf(draft).leveraged).toBe(false);
     expect(orderBodyOf(draft, undefined, true).leveraged).toBe(true);
   });
-
-  it("a ordem a mercado vai sempre com a validade até cancelar", () => {
-    expect(orderBodyOf({ ...draft, kind: "market", limitPrice: null, validity: "day" }).validity).toBe(
-      "until_canceled",
-    );
-  });
 });
 
 describe("compra com margem", () => {
   it("ligar a margem trava a boleta na quantidade e tira o Máx do valor", () => {
     const state = run([
-      { type: "selectKind", kind: "market" },
+      { type: "selectExecution", execution: "market" },
       { type: "chooseMax" },
       { type: "toggleMargin", margin: true },
     ]);
@@ -256,23 +276,46 @@ describe("compra com margem", () => {
   });
 });
 
-describe("ordem stop e validade", () => {
-  it("abre com a validade até cancelar e sem gatilho digitado", () => {
-    expect(initialOrderTicketState()).toMatchObject({ triggerText: "", validity: "until_canceled" });
+describe("chave do gatilho", () => {
+  it("abre sem gatilho ligado nem digitado", () => {
+    expect(initialOrderTicketState()).toMatchObject({ triggered: false, triggerText: "" });
   });
 
-  it("guarda o gatilho digitado e a validade escolhida", () => {
+  it("A mercado e Limitada seguem marcadas com o gatilho ligado ou desligado", () => {
+    const states = [
+      run([]),
+      run([{ type: "toggleTrigger", triggered: true }]),
+      run([
+        { type: "selectExecution", execution: "limit" },
+        { type: "toggleTrigger", triggered: true },
+      ]),
+      run([
+        { type: "toggleTrigger", triggered: true },
+        { type: "toggleTrigger", triggered: false },
+      ]),
+    ];
+    for (const state of states) expect(["market", "limit"]).toContain(state.execution);
+  });
+
+  it("ligar o gatilho mantém a execução escolhida", () => {
     const state = run([
-      { type: "selectKind", kind: "stop" },
-      { type: "typeTrigger", text: "18,5" },
-      { type: "selectValidity", validity: "day" },
+      { type: "selectExecution", execution: "limit" },
+      { type: "toggleTrigger", triggered: true },
     ]);
-    expect(state).toMatchObject({ kind: "stop", triggerText: "18,5", validity: "day" });
+    expect(state).toMatchObject({ execution: "limit", triggered: true });
   });
 
-  it("a stop a mercado manda o gatilho como preço da prévia, sem preço limite", () => {
+  it("guarda o gatilho digitado", () => {
     const state = run([
-      { type: "selectKind", kind: "stop" },
+      { type: "toggleTrigger", triggered: true },
+      { type: "typeTrigger", text: "18,5" },
+    ]);
+    expect(state).toMatchObject({ triggered: true, triggerText: "18,5" });
+  });
+
+  it("o stop a mercado manda o gatilho como preço da prévia, sem preço limite", () => {
+    const state = run([
+      { type: "toggleTrigger", triggered: true },
       { type: "typeTrigger", text: "18,5" },
     ]);
     expect(orderTicketSizeOf(state, "STOCK")).toMatchObject({
@@ -284,19 +327,29 @@ describe("ordem stop e validade", () => {
 
   it("a stop limitada leva o gatilho e o limite, e a prévia usa o limite", () => {
     const state = run([
-      { type: "selectKind", kind: "stop_limit" },
+      { type: "selectExecution", execution: "limit" },
+      { type: "toggleTrigger", triggered: true },
       { type: "typeTrigger", text: "18,5" },
       { type: "typeLimit", text: "18" },
     ]);
     expect(orderTicketSizeOf(state, "STOCK")).toMatchObject({ triggerPrice: 18.5, limitPrice: 18, previewPrice: 18 });
   });
 
-  it("voltar para a ordem limitada deixa o gatilho de fora", () => {
+  it("desligar o gatilho deixa o preço dele de fora", () => {
     const state = run([
-      { type: "selectKind", kind: "stop" },
+      { type: "toggleTrigger", triggered: true },
       { type: "typeTrigger", text: "18,5" },
-      { type: "selectKind", kind: "limit" },
+      { type: "toggleTrigger", triggered: false },
     ]);
     expect(orderTicketSizeOf(state, "STOCK").triggerPrice).toBeNull();
+  });
+
+  it("o valor em reais não vale com o gatilho ligado", () => {
+    const state = run([
+      { type: "selectMode", mode: "amount" },
+      { type: "typeAmount", text: "1.000,00" },
+      { type: "toggleTrigger", triggered: true },
+    ]);
+    expect(orderTicketSizeOf(state, "STOCK").byAmount).toBe(false);
   });
 });

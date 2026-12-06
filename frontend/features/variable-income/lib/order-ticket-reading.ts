@@ -4,10 +4,23 @@ import { formatMoney } from "@/shared/lib/utils/format";
 import type { OrderPreview } from "@/types";
 import type { OrderTicketDraft } from "./order-ticket-state";
 import { triggerDirectionOf } from "./order-trigger";
-import { hasLimit, hasTrigger } from "@/shared/lib/order-kind";
 
 /** O texto com que o servidor recusa a compra de cota por conta de gestora. */
 export const MANAGED_FUND_QUOTA_REFUSAL = "A gestora não compra cota de gestora.";
+
+/** Os selos do cabeçalho da boleta: o nome que o mercado dá à ordem com gatilho e o aviso da compra com margem. */
+export function ticketBadgesOf({
+  action,
+  execution,
+  triggered,
+  leveraged,
+}: Pick<OrderTicketDraft, "action" | "execution" | "triggered" | "leveraged">) {
+  const badges: { label: string; variant: "info" | "warning" }[] = [];
+  if (triggered) badges.push({ label: execution === "limit" ? "Stop limitada" : "Stop", variant: "info" });
+  // A prévia só é alavancada na compra quando a margem está ligada
+  if (leveraged && action === "buy") badges.push({ label: "com margem", variant: "warning" });
+  return badges;
+}
 
 /** Quanto da posição está fora da venda e por quê: reservado por ordens abertas e emprestado; nulo quando tudo está livre. */
 function lockedSharesNote(preview: OrderPreview): string | null {
@@ -53,7 +66,8 @@ export function readOrderTicket({
 }: ReadingContext) {
   const {
     action,
-    kind,
+    execution,
+    triggered,
     maxChosen,
     byAmount,
     buyingAtMarket,
@@ -99,9 +113,9 @@ export function readOrderTicket({
   const invalidSize = overMax || overCash || belowUnit || emptyMax;
   // O gatilho igual ao preço de agora não tem lado: a ordem não sai
   const triggerDirection = triggerPrice === null ? null : triggerDirectionOf(triggerPrice, todayPrice);
-  const triggerMissing = hasTrigger(kind) && triggerPrice === null;
-  const triggerEqualsPrice = hasTrigger(kind) && triggerPrice !== null && triggerDirection === null;
-  const limitMissing = hasLimit(kind) && !limitPrice;
+  const triggerMissing = triggered && triggerPrice === null;
+  const triggerEqualsPrice = triggered && triggerPrice !== null && triggerDirection === null;
+  const limitMissing = execution === "limit" && !limitPrice;
   const hasSize = maxChosen || (byAmount ? amountNumber > 0 : quantityNumber > 0);
   const canSubmit =
     !locked &&
@@ -124,12 +138,14 @@ export function readOrderTicket({
     ? maxHint
     : selling
       ? lockedNote !== null
-        ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " O que passar disso é venda a descoberto." : ""}`
-        : Number(maxQuantity) === 0 && leveraged
-          ? `Você não tem ${ticker}: vender abre uma venda a descoberto.`
-          : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.${leveraged ? " O que passar disso é venda a descoberto." : ""}`
+        ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " Acima disso, vende a descoberto." : ""}`
+        : leveraged
+          ? Number(maxQuantity) === 0
+            ? `Você não tem ${ticker}: vender abre uma venda a descoberto.`
+            : `Você tem ${displayQuantity(maxQuantity)}. Acima disso, vende a descoberto.`
+          : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.`
       : margin
-        ? `Com margem, caixa e renda fixa de liquidez diária pagam até ${displayQuantity(maxQuantity)}.`
+        ? `Com a margem, paga até ${displayQuantity(maxQuantity)}.`
         : buyingAtMarket
           ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
           : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
@@ -183,22 +199,26 @@ export function readOrderTicket({
 
   // O texto do botão da conta pessoal; as contas de fundo dizem a conta
   const sellVerb = leverage?.side === "short" ? "Vender a descoberto" : "Vender";
-  const buyVerb = leverage?.side === "margin" ? "Comprar com margem" : "Comprar";
-  const submitLabel = `${hasTrigger(kind) ? (selling ? "Programar venda de" : "Programar compra de") : selling ? sellVerb : buyVerb} ${
-    byAmount
-      ? amountNumber > 0
-        ? `${amountShown} em ${ticker}`
-        : ticker
-      : `${maxChosen ? "≈ " : ""}${quantityShown} ${ticker}`
-  }${
-    !byAmount && preview?.price && quantityNumber > 0
-      ? hasLimit(kind)
-        ? ` a ${displayMoney(preview.price)}`
-        : hasTrigger(kind)
-          ? ""
-          : ` · ${displayMoney(preview.total)}`
-      : ""
-  }`;
+  // Com margem a quantidade e o total estão no campo e no resumo: o botão só diz a operação
+  const submitLabel = margin
+    ? triggered
+      ? "Programar compra com margem"
+      : "Comprar com margem"
+    : `${triggered ? (selling ? "Programar venda de" : "Programar compra de") : selling ? sellVerb : "Comprar"} ${
+        byAmount
+          ? amountNumber > 0
+            ? `${amountShown} em ${ticker}`
+            : ticker
+          : `${maxChosen ? "≈ " : ""}${quantityShown} ${ticker}`
+      }${
+        !byAmount && preview?.price && quantityNumber > 0
+          ? execution === "limit"
+            ? ` a ${displayMoney(preview.price)}`
+            : triggered
+              ? ""
+              : ` · ${displayMoney(preview.total)}`
+          : ""
+      }`;
 
   // Destino do que o Fundo Soberano negocia; a compra recusada não vai ao Diário
   const sovereignNote = !sovereign

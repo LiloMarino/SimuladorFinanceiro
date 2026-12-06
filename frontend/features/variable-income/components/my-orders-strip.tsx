@@ -6,7 +6,7 @@ import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
 import type { Order } from "@/types";
 import { displayDayMonth } from "../lib/order-book";
 import { ORDER_KIND_LABEL } from "@/shared/lib/order-kind";
-import { VALIDITY_LABEL, triggerSentence } from "../lib/order-trigger";
+import { triggerSentence } from "../lib/order-trigger";
 import { hasTrigger } from "@/shared/lib/order-kind";
 import { OrderOwnerBadge } from "./order-owner-badge";
 
@@ -55,8 +55,7 @@ function MyOrder({
           {order.limit_price === null ? "a mercado" : `a ${displayMoney(order.limit_price)}`}
         </span>
         <span className="text-xs text-muted-foreground">
-          {ORDER_KIND_LABEL[order.order_type]} · {VALIDITY_LABEL[order.validity]} · desde{" "}
-          {displayDayMonth(order.placed_on)}
+          {ORDER_KIND_LABEL[order.order_type]} · desde {displayDayMonth(order.placed_on)}
         </span>
         {partial && (
           <span className="flex items-center gap-2 text-xs text-warning">

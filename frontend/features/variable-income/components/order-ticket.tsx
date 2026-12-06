@@ -14,27 +14,27 @@ import { isLeverageable } from "@/shared/lib/asset-class";
 import type { AssetClass, FundDetails } from "@/types";
 import { useOrderPreview } from "../hooks/queries/useOrderPreview";
 import { useOrderTicketState } from "../hooks/useOrderTicketState";
-import { MANAGED_FUND_QUOTA_REFUSAL, readOrderTicket } from "../lib/order-ticket-reading";
+import { MANAGED_FUND_QUOTA_REFUSAL, readOrderTicket, ticketBadgesOf } from "../lib/order-ticket-reading";
 import { orderBodyOf, shortcutEventOf, type OrderPrefill } from "../lib/order-ticket-state";
-import { hasLimit, hasTrigger } from "@/shared/lib/order-kind";
 import { orderFieldId } from "../lib/order-field-id";
 import { ticketAccountHeading, ticketAccountSubmitLabel } from "../lib/order-ticket-account";
 import { FundQuotaBlock } from "./fund-quota-block";
 import { LeverageConfirmDialog } from "./leverage-confirm-dialog";
 import {
   OrderActionToggle,
-  OrderAdvanced,
-  OrderKindToggle,
+  OrderExecutionToggle,
   OrderLimitField,
   OrderMarginField,
   OrderSizeField,
   OrderTriggerField,
+  OrderTriggerSwitch,
 } from "./order-ticket-fields";
 import { OrderSummary, SummarySkeleton } from "./order-summary";
 import { TaxEstimate } from "./order-tax-estimate";
 import { SovereignCashNotice } from "./sovereign-cash-notice";
 import { SovereignStake } from "./sovereign-stake";
 import { TicketAccountBand } from "./ticket-account-band";
+import { TicketBadges } from "./ticket-badges";
 import { useSubmitOrder } from "@/features/variable-income/hooks/mutations/useSubmitOrder";
 
 type OrderTicketProps = {
@@ -64,7 +64,7 @@ export function OrderTicket({
   const { fund } = useActiveAccount();
   const canLeverage = fund === null && isLeverageable(assetClass);
   const { ticket, request, dispatch } = useOrderTicketState(assetClass, prefill, canLeverage);
-  const { action, kind, pickSource, limitPrice, triggerPrice, validity, byAmount, fractional, margin } = ticket;
+  const { action, execution, triggered, pickSource, limitPrice, triggerPrice, byAmount, fractional, margin } = ticket;
   const [confirming, setConfirming] = useState(false);
 
   const { preview, refused, error, isLoading, refetch } = useOrderPreview(ticker, request);
@@ -113,6 +113,8 @@ export function OrderTicket({
     todayPrice,
   });
 
+  const badges = <TicketBadges badges={ticketBadgesOf(ticket)} />;
+
   const fillShortcut = (share: number) => {
     if (preview) dispatch(shortcutEventOf(share, { byAmount, fractional, cash, maxQuantity, margin }));
   };
@@ -133,10 +135,15 @@ export function OrderTicket({
     <Card size={compact ? "sm" : "default"} variant={tone === "personal" ? "default" : tone}>
       {/* Cabeçalho: a conta que opera ou o título da boleta pessoal */}
       {fund && tone !== "personal" ? (
-        <TicketAccountBand tone={tone}>{ticketAccountHeading(fund)}</TicketAccountBand>
+        <TicketAccountBand tone={tone} badges={badges}>
+          {ticketAccountHeading(fund)}
+        </TicketAccountBand>
       ) : (
         <CardHeader>
-          <CardTitle>Nova ordem</CardTitle>
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle>Nova ordem</CardTitle>
+            {badges}
+          </div>
         </CardHeader>
       )}
       <CardContent>
@@ -151,7 +158,7 @@ export function OrderTicket({
           <OrderActionToggle action={action} dispatch={dispatch} />
 
           <>
-            <OrderKindToggle kind={kind} dispatch={dispatch} />
+            <OrderExecutionToggle execution={execution} dispatch={dispatch} />
 
             {/* Quantidade ou valor */}
             <form
@@ -172,34 +179,47 @@ export function OrderTicket({
                 dispatch={dispatch}
                 onPick={fillShortcut}
               />
-              {canLeverage && !selling && <OrderMarginField margin={margin} compact={compact} dispatch={dispatch} />}
-              {hasTrigger(kind) && (
-                <OrderTriggerField
-                  kind={kind}
-                  action={action}
-                  value={ticket.triggerText}
-                  triggerPrice={triggerPrice}
-                  direction={triggerDirection}
-                  todayPrice={todayPrice}
-                  compact={compact}
-                  dispatch={dispatch}
-                />
-              )}
-              {hasLimit(kind) && (
+              {execution === "limit" && !triggered && (
                 <OrderLimitField
                   value={ticket.limitText}
                   limitPrice={limitPrice}
                   selling={selling}
                   todayPrice={todayPrice}
                   pickSource={pickSource}
+                  afterTrigger={false}
                   compact={compact}
                   dispatch={dispatch}
                 />
               )}
+              <OrderTriggerSwitch triggered={triggered} compact={compact} dispatch={dispatch} />
+              {triggered && (
+                <div className={cn("grid border-l-2 border-border pl-3", compact ? "gap-3" : "gap-4")}>
+                  <OrderTriggerField
+                    execution={execution}
+                    action={action}
+                    value={ticket.triggerText}
+                    triggerPrice={triggerPrice}
+                    direction={triggerDirection}
+                    todayPrice={todayPrice}
+                    compact={compact}
+                    dispatch={dispatch}
+                  />
+                  {execution === "limit" && (
+                    <OrderLimitField
+                      value={ticket.limitText}
+                      limitPrice={limitPrice}
+                      selling={selling}
+                      todayPrice={todayPrice}
+                      pickSource={pickSource}
+                      afterTrigger
+                      compact={compact}
+                      dispatch={dispatch}
+                    />
+                  )}
+                </div>
+              )}
+              {canLeverage && !selling && <OrderMarginField margin={margin} compact={compact} dispatch={dispatch} />}
             </form>
-
-            {/* Ordem stop e validade */}
-            <OrderAdvanced kind={kind} validity={validity} dispatch={dispatch} />
 
             {previewFailed && (
               <ErrorState
@@ -220,7 +240,8 @@ export function OrderTicket({
               <OrderSummary
                 preview={preview}
                 selling={selling}
-                kind={kind}
+                execution={execution}
+                triggered={triggered}
                 byAmount={byAmount}
                 overCash={overCash}
                 quantityNumber={quantityNumber}
@@ -258,7 +279,7 @@ export function OrderTicket({
               <Button
                 type="submit"
                 form={orderFieldId("form", compact)}
-                size="lg"
+                size="lg-wrap"
                 variant={tone === "personal" ? (selling ? "destructive" : "success") : tone}
                 disabled={!canSubmit || submit.isPending}
               >

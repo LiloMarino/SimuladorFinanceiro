@@ -10,7 +10,6 @@ from backend.core.enum import (
     OrderOwner,
     OrderStatus,
     OrderType,
-    OrderValidity,
     TriggerDirection,
 )
 from backend.core.runtime.simulation_manager import SimulationManager
@@ -49,8 +48,6 @@ class Order(ABC):
     automatic: bool = False
     # Soma de quantidade x preço das execuções, para o preço médio
     notional: float = 0.0
-    # Só a ordem que fica aberta (limitada e stop) tem validade; a mercado executa na hora
-    validity: OrderValidity = OrderValidity.UNTIL_CANCELED
     # Ordem alavancada: a venda pode passar do que o jogador tem (venda a descoberto) e a compra
     # pode levar empréstimo (margem); só a boleta pessoal, com a confirmação do jogador, liga
     leveraged: bool = False
@@ -72,7 +69,6 @@ class Order(ABC):
             limit_price=self._listed_price(),
             trigger_price=None,
             trigger_direction=None,
-            validity=self.validity,
             size=self.size,
             remaining=self.remaining,
             status=self.status,
@@ -133,7 +129,7 @@ class LimitOrder(Order):
 class StopOrder(Order):
     """Ordem armada: espera o preço tocar o gatilho e então vira a mercado, ou limitada se tem `price`.
 
-    A reserva (caixa na compra, ações na venda) é feita no envio e dura até executar, vencer
+    A reserva (caixa na compra, ações na venda) é feita no envio e dura até executar
     ou ser cancelada.
     """
 

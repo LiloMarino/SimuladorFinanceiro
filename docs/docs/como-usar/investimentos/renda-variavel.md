@@ -177,6 +177,8 @@ O preço com impacto é o mesmo em toda a simulação: na lista de ativos, no gr
    - Informar a **Quantidade** (use **Máx** para preencher o limite disponível). Na compra a mercado, o botão vira **Tudo**: ele troca o campo para **Valor** e preenche o caixa inteiro em reais, e você ainda pode editar antes de enviar.
    - Na compra a mercado, alternar entre **Quantidade** e **Valor** no rótulo do campo. Por valor, a boleta mostra a quantidade como estimada (≈) e a compra leva o que o valor paga ao preço da execução, sem passar dele; 25% e 50% valem em reais, como parte do caixa.
    - Informar o **Preço limite** quando a ordem for **Limitada**.
+   - Ligar **Esperar um gatilho (stop)** para a ordem só ir ao livro quando o preço tocar o **Preço do gatilho**; com a ordem **Limitada**, o **Preço limite depois do gatilho** vale a partir daí. O cabeçalho do card mostra o selo **Stop** ou **Stop limitada**, e a ordem fica no livro até executar ou ser cancelada.
+   - Na compra pela conta pessoal, ligar **Comprar com margem** para a corretora emprestar o que o caixa não cobre. O botão vira **Comprar com margem**, e o resumo mostra o caixa agora e depois, o empréstimo, os juros de um mês e o preço da chamada de margem.
 4. Clique no botão de confirmação, que traz a conta: **Comprar 300 PETR4** ou **Vender 300 PETR4**.
 
 ### Vender ações

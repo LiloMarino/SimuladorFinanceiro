@@ -13371,7 +13371,6 @@ export interface components {
             /** Trigger Price */
             trigger_price: number | null;
             trigger_direction: components["schemas"]["TriggerDirection"] | null;
-            validity: components["schemas"]["OrderValidity"];
             /**
              * Placed On
              * Format: date
@@ -13510,12 +13509,6 @@ export interface components {
          * @enum {string}
          */
         OrderType: "market" | "limit" | "stop" | "stop_limit";
-        /**
-         * OrderValidity
-         * @description Até quando a ordem aberta vale.
-         * @enum {string}
-         */
-        OrderValidity: "until_canceled" | "day";
         /** OverallItem */
         OverallItem: {
             /**
@@ -17736,8 +17729,6 @@ export interface components {
             limit_price?: number | null;
             /** Trigger Price */
             trigger_price?: number | null;
-            /** @default until_canceled */
-            validity: components["schemas"]["OrderValidity"];
             /**
              * Leveraged
              * @default false

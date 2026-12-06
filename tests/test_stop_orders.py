@@ -14,7 +14,6 @@ from backend.core.enum import (
     OrderAction,
     OrderStatus,
     OrderType,
-    OrderValidity,
     TriggerDirection,
 )
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
@@ -72,7 +71,6 @@ def _stop(
     size: int = 10,
     *,
     limit: float | None = None,
-    validity: OrderValidity = OrderValidity.UNTIL_CANCELED,
 ) -> StopOrder:
     return StopOrder(
         placed_on=SENT_DAY,
@@ -82,7 +80,6 @@ def _stop(
         action=action,
         trigger_price=trigger,
         price=limit,
-        validity=validity,
     )
 
 
@@ -223,8 +220,8 @@ def test_stop_limit_becomes_a_resting_limit_order(history, sent):
 
 
 @pytest.mark.parametrize("kind", ["limit", "stop"])
-def test_day_order_expires_after_the_next_session(history, sent, kind):
-    """Vale hoje: o que não executou nem disparou no próximo pregão é cancelado e o bloqueio volta."""
+def test_open_order_stays_in_the_book_across_sessions(history, sent, kind):
+    """A ordem que espera vale até executar ou ser cancelada: vários pregões sem tocar nela não a vencem."""
     matching, engine = _engine(buyer="1000")
     if kind == "limit":
         order: LimitOrder | StopOrder = LimitOrder(
@@ -234,31 +231,20 @@ def test_day_order_expires_after_the_next_session(history, sent, kind):
             price=15,
             size=Decimal(10),
             action=OrderAction.BUY,
-            validity=OrderValidity.DAY,
         )
     else:
-        order = _stop(BUYER, OrderAction.BUY, 22, validity=OrderValidity.DAY)
+        order = _stop(BUYER, OrderAction.BUY, 22)
     matching.submit(order)
-    assert engine.cash[BUYER] < Decimal("1000")
+    reserved = engine.cash[BUYER]
+    assert reserved < Decimal("1000")
 
-    _tick(matching, _candle(NEXT_DAY, low=19, high=21, close=20))
+    for days in range(1, 6):
+        _tick(matching, _candle(date(2020, 1, 2 + days), low=19, high=21, close=20))
 
-    assert order.status is OrderStatus.CANCELED
-    assert matching.order_book.find(order.id) is None
-    assert engine.cash[BUYER] == Decimal("1000")
-    assert any(event["event"] == "order_canceled" for event in sent)
-
-
-def test_day_stop_limit_that_fires_without_executing_is_canceled(history, sent):
-    """O stop limitado que dispara, não executa e vale hoje é cancelado no mesmo pregão."""
-    matching, engine = _engine(buyer="1000")
-    stop = _stop(BUYER, OrderAction.BUY, 22, limit=22.5, validity=OrderValidity.DAY)
-    matching.submit(stop)
-
-    _tick(matching, _candle(NEXT_DAY, low=21, high=23, close=22.8))
-
-    assert matching.order_book.find(stop.id) is None
-    assert engine.cash[BUYER] == Decimal("1000")
+    assert order.status is OrderStatus.PENDING
+    assert matching.order_book.find(order.id) is order
+    assert engine.cash[BUYER] == reserved
+    assert not any(event["event"] == "order_canceled" for event in sent)
 
 
 def test_cancel_all_and_cancel_ticker_include_the_stop(history, sent):

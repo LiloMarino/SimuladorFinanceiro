@@ -6,7 +6,6 @@ from uuid import UUID
 from backend.core.enum import (
     OrderAction,
     OrderStatus,
-    OrderValidity,
     TriggerDirection,
 )
 from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
@@ -47,9 +46,6 @@ SAME_OWNER_CANCEL_REASON = (
     "O resto da ordem foi cancelado: ele negociaria com uma ordem sua "
     "ou da gestora que você gere"
 )
-
-EXPIRED_REASON = "A ordem valia só para hoje e não executou"
-EXPIRED_STOP_REASON = "A ordem stop valia só para hoje e o preço não chegou ao gatilho"
 
 
 def trigger_direction(trigger: float, current: float) -> TriggerDirection:
@@ -166,7 +162,6 @@ class MatchingEngine:
 
         # O gatilho confere a vela e o disparo executa contra a liquidez deste pregão
         self._fire_triggered_stops(candle)
-        self._expire_day_orders(candle)
 
         notify(
             event=f"order_book_snapshot:{candle.ticker}",
@@ -197,12 +192,6 @@ class MatchingEngine:
         self.order_book.remove(order)
         self._closed(order)
         return True
-
-    def _cancel_with_reason(self, order: Order, reason: str) -> None:
-        """Cancela a ordem aberta e conta o motivo ao dono."""
-        quantity = order.remaining
-        self.cancel(order_id=order.id, client_id=order.client_id)
-        self._notify_canceled(order, quantity, reason)
 
     def _notify_canceled(self, order: Order, quantity: Decimal, reason: str) -> None:
         # O aviso da ordem de estratégia é o `strategy_orders`
@@ -250,7 +239,7 @@ class MatchingEngine:
         return canceled
 
     # =========================
-    # Stop e validade
+    # Stop
     # =========================
 
     def _fire_triggered_stops(self, candle: Candle) -> None:
@@ -277,7 +266,6 @@ class MatchingEngine:
             size=stop.size,
             action=stop.action,
             price=price,
-            validity=stop.validity,
             leveraged=stop.leveraged,
             held_shares=stop.held_shares,
         )
@@ -296,7 +284,6 @@ class MatchingEngine:
             ticker=stop.ticker,
             size=stop.size,
             action=stop.action,
-            validity=stop.validity,
             leveraged=stop.leveraged,
             budget=to_decimal(stop.trigger_price) * stop.size
             if stop.action is OrderAction.BUY
@@ -341,21 +328,6 @@ class MatchingEngine:
             ceiling = format_money(to_decimal(stop.trigger_price))
             return f"O stop disparou, mas ninguém vendia até {ceiling}, o gatilho"
         return "O stop disparou, mas nenhuma compra aceitou executar"
-
-    def _expire_day_orders(self, candle: Candle) -> None:
-        """No fim do pregão, a ordem com validade de hoje que sobrou no book ou armada é cancelada."""
-        for order in self.order_book.get_orders(candle.ticker):
-            if (
-                order.validity is OrderValidity.DAY
-                and order.placed_on < candle.price_date
-                and order.client_id not in UNRESERVED_CLIENT_IDS
-            ):
-                reason = (
-                    EXPIRED_STOP_REASON
-                    if isinstance(order, StopOrder)
-                    else EXPIRED_REASON
-                )
-                self._cancel_with_reason(order, reason)
 
     def _process_market_order(self, mo: LimitOrder) -> bool:
         """Callback usado por MarketLiquidity.refresh.

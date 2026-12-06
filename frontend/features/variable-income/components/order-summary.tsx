@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
 import { MetricHint } from "@/shared/components/metric-hint";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { CALL_PRICE_METRIC } from "@/shared/lib/leverage-metrics";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
-import type { LeveragePreview, OrderPreview, OrderType } from "@/types";
-import { hasLimit } from "@/shared/lib/order-kind";
+import type { OrderExecution } from "@/shared/lib/order-kind";
+import type { LeveragePreview, OrderPreview } from "@/types";
 
 type OrderSummaryProps = {
   preview: OrderPreview;
   selling: boolean;
-  kind: OrderType;
+  execution: OrderExecution;
+  /** A ordem espera um gatilho: o preço mostrado é o dele quando executa a mercado */
+  triggered: boolean;
   byAmount: boolean;
   /** A compra por valor passa do caixa: o que dependeria da quantidade vira "—" */
   overCash: boolean;
@@ -26,7 +29,8 @@ type OrderSummaryProps = {
 export function OrderSummary({
   preview,
   selling,
-  kind,
+  execution,
+  triggered,
   byAmount,
   overCash,
   quantityNumber,
@@ -38,75 +42,137 @@ export function OrderSummary({
   const shareAfter = `${displayPercent(preview.networth_share_after, 1)} do patrimônio`;
   // Na compra por valor a quantidade é estimada: o resumo marca com ≈ enquanto houver o que estimar
   const approx = Number(preview.quantity) > 0 ? "≈ " : "";
+  // Na compra com margem o caixa vira uma linha e o empréstimo ganha um quadro próprio
+  const onMargin = leverage?.side === "margin";
 
   return (
-    <dl className="grid gap-1.5 border-t border-muted pt-3 text-[13px]">
-      {selling ? (
-        <>
-          <Row label="Total se executar" value={displayMoney(preview.total)} strong />
-          {preview.profit !== null && (
+    <>
+      <dl className="grid gap-1.5 border-t border-muted pt-3 text-[13px]">
+        {selling ? (
+          <>
+            <Row label="Total se executar" value={displayMoney(preview.total)} strong />
+            {preview.profit !== null && (
+              <Row
+                label={`Lucro estimado · sobre preço médio ${displayMoney(averagePrice(preview, quantityNumber))}`}
+                value={`${Number(preview.profit) >= 0 ? "+" : "-"}${displayMoney(Math.abs(Number(preview.profit)))}`}
+                tone={Number(preview.profit) >= 0 ? "positive" : "negative"}
+              />
+            )}
+            {showFundShare && <Row label={`${ticker} na gestora depois`} value={shareAfter} />}
+          </>
+        ) : (
+          <>
             <Row
-              label={`Lucro estimado · sobre preço médio ${displayMoney(averagePrice(preview, quantityNumber))}`}
-              value={`${Number(preview.profit) >= 0 ? "+" : "-"}${displayMoney(Math.abs(Number(preview.profit)))}`}
-              tone={Number(preview.profit) >= 0 ? "positive" : "negative"}
+              label={
+                execution === "limit"
+                  ? "Preço limite"
+                  : triggered
+                    ? "Teto da compra · o gatilho"
+                    : "Preço estimado · melhor venda no book"
+              }
+              value={preview.price ? displayMoney(preview.price) : "—"}
             />
-          )}
-          {showFundShare && <Row label={`${ticker} na gestora depois`} value={shareAfter} />}
-        </>
-      ) : (
-        <>
-          <Row
-            label={
-              hasLimit(kind)
-                ? "Preço limite"
-                : kind === "stop"
-                  ? "Teto da compra · o gatilho"
-                  : "Preço estimado · melhor venda no book"
-            }
-            value={preview.price ? displayMoney(preview.price) : "—"}
-          />
-          {byAmount && (
-            <Row label="Quantidade estimada" value={overCash ? "—" : `${approx}${displayQuantity(preview.quantity)}`} />
-          )}
-          <Row
-            label="Total estimado"
-            value={overCash ? "—" : `${byAmount ? approx : ""}${displayMoney(preview.total)}`}
-            strong
-          />
-          <Row label={`${cashLabel} agora`} value={displayMoney(preview.cash_before)} />
-          <Row
-            label={`${cashLabel} depois`}
-            value={overCash ? "—" : `${byAmount ? approx : ""}${displayMoney(preview.cash_after)}`}
-          />
-          {showFundShare && (
+            {byAmount && (
+              <Row
+                label="Quantidade estimada"
+                value={overCash ? "—" : `${approx}${displayQuantity(preview.quantity)}`}
+              />
+            )}
             <Row
-              label={`${ticker} na gestora depois`}
-              value={overCash ? "—" : `${byAmount ? approx : ""}${shareAfter}`}
+              label="Total estimado"
+              value={overCash ? "—" : `${byAmount ? approx : ""}${displayMoney(preview.total)}`}
+              strong
             />
-          )}
-        </>
-      )}
-      {leverage && <LeverageRows leverage={leverage} />}
-    </dl>
+            {onMargin ? (
+              <Row
+                label={cashLabel}
+                value={`${displayMoney(preview.cash_before)} → ${displayMoney(preview.cash_after)}`}
+              />
+            ) : (
+              <>
+                <Row label={`${cashLabel} agora`} value={displayMoney(preview.cash_before)} />
+                <Row
+                  label={`${cashLabel} depois`}
+                  value={overCash ? "—" : `${byAmount ? approx : ""}${displayMoney(preview.cash_after)}`}
+                />
+              </>
+            )}
+            {showFundShare && (
+              <Row
+                label={`${ticker} na gestora depois`}
+                value={overCash ? "—" : `${byAmount ? approx : ""}${shareAfter}`}
+              />
+            )}
+          </>
+        )}
+        {leverage && !onMargin && <LeverageRows leverage={leverage} />}
+      </dl>
+      {leverage && onMargin && <MarginBox leverage={leverage} />}
+    </>
   );
 }
 
-/** O que a operação alavancada pede: a garantia, o empréstimo, o custo de um mês e o preço da chamada de margem. */
+/** O quadro da compra com margem: o que a corretora empresta, o custo de um mês e o preço da chamada de margem. */
+function MarginBox({ leverage }: { leverage: LeveragePreview }) {
+  return (
+    <Card variant="warning" size="sm">
+      <CardContent>
+        <div className="grid gap-1.5 text-[13px]">
+          {Number(leverage.loan) > 0 && (
+            <MarginRow
+              label={
+                <>
+                  <b className="font-semibold text-warning">Margem</b> · a corretora empresta
+                </>
+              }
+              value={displayMoney(leverage.loan)}
+            />
+          )}
+          {Number(leverage.own_fi) > 0 && (
+            <MarginRow label="Renda fixa de liquidez diária bloqueada" value={displayMoney(leverage.own_fi)} />
+          )}
+          <MarginRow label="Juros de um mês" value={displayMoney(leverage.monthly_cost)} />
+          {leverage.call_price !== null && (
+            <MarginRow
+              label={
+                <span className="inline-flex items-center gap-1">
+                  Chamada de margem abaixo de
+                  <MetricHint metric={CALL_PRICE_METRIC} />
+                </span>
+              }
+              value={displayMoney(leverage.call_price)}
+            />
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function MarginRow({ label, value }: { label: ReactNode; value: string }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <span>{label}</span>
+      <span className="font-mono font-semibold">{value}</span>
+    </div>
+  );
+}
+
+/** O que a venda a descoberto pede: a garantia, o aluguel de um mês e o preço da chamada de margem. */
 function LeverageRows({ leverage }: { leverage: LeveragePreview }) {
-  const short = leverage.side === "short";
   return (
     <>
-      <Row label={short ? "Garantia em caixa" : "Sua parte em caixa"} value={displayMoney(leverage.own_cash)} />
+      <Row label="Garantia em caixa" value={displayMoney(leverage.own_cash)} />
       {Number(leverage.own_fi) > 0 && (
         <Row label="Renda fixa de liquidez diária bloqueada" value={displayMoney(leverage.own_fi)} />
       )}
       {Number(leverage.loan) > 0 && <Row label="Empréstimo" value={displayMoney(leverage.loan)} />}
-      <Row label={short ? "Aluguel de um mês" : "Juros de um mês"} value={displayMoney(leverage.monthly_cost)} />
+      <Row label="Aluguel de um mês" value={displayMoney(leverage.monthly_cost)} />
       {leverage.call_price !== null && (
         <Row
           label={
             <span className="inline-flex items-center gap-1">
-              Chamada de margem {short ? "acima de" : "abaixo de"}
+              Chamada de margem acima de
               <MetricHint metric={CALL_PRICE_METRIC} />
             </span>
           }

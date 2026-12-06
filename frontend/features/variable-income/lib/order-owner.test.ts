@@ -16,7 +16,6 @@ const order = (patch: Partial<Order>): Order => ({
   limit_price: 10,
   trigger_price: null,
   trigger_direction: null,
-  validity: "until_canceled",
   placed_on: "2024-01-02",
   ...patch,
 });

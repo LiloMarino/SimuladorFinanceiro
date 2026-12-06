@@ -284,14 +284,6 @@ class OrderType(Enum):
     STOP_LIMIT = "stop_limit"
 
 
-class OrderValidity(Enum):
-    """Até quando a ordem aberta vale."""
-
-    UNTIL_CANCELED = "until_canceled"
-    # Vale só para o próximo pregão: a que não executou nele é cancelada no fim dele
-    DAY = "day"
-
-
 class TriggerDirection(Enum):
     """O lado do preço em que o gatilho da ordem stop dispara, contado a partir do preço do envio."""
 

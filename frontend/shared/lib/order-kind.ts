@@ -14,5 +14,11 @@ export const hasTrigger = (kind: OrderType) => kind === "stop" || kind === "stop
 /** A ordem tem preço limite próprio. */
 export const hasLimit = (kind: OrderType) => kind === "limit" || kind === "stop_limit";
 
-/** A ordem fica aberta depois do envio, e por isso tem validade. */
-export const staysOpen = (kind: OrderType) => kind !== "market";
+/** Como a ordem executa: ao preço de mercado ou só no preço limite. */
+export type OrderExecution = "market" | "limit";
+
+/** O tipo da ordem que a execução e a chave do gatilho formam. */
+export function orderKindOf(execution: OrderExecution, triggered: boolean): OrderType {
+  if (!triggered) return execution;
+  return execution === "limit" ? "stop_limit" : "stop";
+}

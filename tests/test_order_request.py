@@ -7,7 +7,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from backend.core.enum import OrderAction, OrderType, OrderValidity
+from backend.core.enum import OrderAction, OrderType
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.features.variable_income.entities.order import StopOrder
 from backend.routes.operation import (
@@ -95,17 +95,26 @@ def test_build_order_stop_needs_the_trigger_and_stop_limit_needs_the_limit_too()
             action="buy",
             trigger_price=22,
             limit_price=22.5,
-            validity=OrderValidity.DAY,
         ),
         OrderType.STOP_LIMIT,
     )
     assert isinstance(limited, StopOrder)
-    assert (limited.price, limited.validity) == (22.5, OrderValidity.DAY)
+    assert limited.price == 22.5
 
 
-def test_build_order_market_has_no_validity():
-    request = SubmitOrderRequest(
-        quantity=Decimal(10), type="market", action="buy", validity=OrderValidity.DAY
+def test_submit_request_has_no_validity_and_every_type_builds_without_it():
+    assert "validity" not in SubmitOrderRequest.model_fields
+    market = _build(
+        SubmitOrderRequest(quantity=Decimal(10), type="market", action="buy"),
+        OrderType.MARKET,
     )
-    with pytest.raises(UnprocessableEntityError, match="validade"):
-        _build(request, OrderType.MARKET)
+    limit = _build(
+        SubmitOrderRequest(
+            quantity=Decimal(10), type="limit", action="buy", limit_price=22.5
+        ),
+        OrderType.LIMIT,
+    )
+    assert (market.order_type, limit.order_type) == (
+        OrderType.MARKET,
+        OrderType.LIMIT,
+    )

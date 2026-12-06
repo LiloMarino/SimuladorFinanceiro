@@ -35,7 +35,6 @@ describe("envio da ordem", () => {
         type: "limit",
         quantity: "1",
         limit_price: 10,
-        validity: "until_canceled",
         leveraged: false,
       }),
     ).resolves.toBeDefined();

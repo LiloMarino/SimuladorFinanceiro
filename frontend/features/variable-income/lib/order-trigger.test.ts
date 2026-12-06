@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { OrderType } from "@/types";
 import { triggerDirectionOf, triggerSentence } from "./order-trigger";
-import { hasLimit, hasTrigger, staysOpen } from "@/shared/lib/order-kind";
+import { hasLimit, hasTrigger, orderKindOf } from "@/shared/lib/order-kind";
 
 describe("lado do gatilho", () => {
   it("abaixo do preço atual dispara na queda, acima dispara na alta", () => {
@@ -42,8 +42,17 @@ describe("tipos de ordem", () => {
     expect(kinds.map(hasLimit)).toEqual([false, true, false, true]);
   });
 
-  it("a ordem a mercado não fica aberta e não tem validade", () => {
-    expect(staysOpen("market")).toBe(false);
-    expect(staysOpen("stop")).toBe(true);
+  it("a execução e a chave do gatilho formam o tipo da ordem, e o tipo volta às duas", () => {
+    const combos = [
+      ["market", false, "market"],
+      ["limit", false, "limit"],
+      ["market", true, "stop"],
+      ["limit", true, "stop_limit"],
+    ] as const;
+    for (const [execution, triggered, kind] of combos) {
+      expect(orderKindOf(execution, triggered)).toBe(kind);
+      expect(hasTrigger(kind)).toBe(triggered);
+      expect(hasLimit(kind)).toBe(execution === "limit");
+    }
   });
 });

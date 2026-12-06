@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrderPreview } from "@/types";
-import { readOrderTicket } from "./order-ticket-reading";
+import { readOrderTicket, ticketBadgesOf } from "./order-ticket-reading";
 import {
   initialOrderTicketState,
   orderTicketReducer,
@@ -173,8 +173,67 @@ describe("leitura da boleta", () => {
       preview({ max_quantity: "150", leverage: leveragePreview({ side: "margin", loan: "2000.00" }) }),
     );
     expect(reading.canSubmit).toBe(true);
-    expect(reading.submitLabel).toContain("Comprar com margem");
-    expect(reading.quantityHint).toContain("margem");
+    expect(reading.quantityHint).toBe("Com a margem, paga até 150.");
+  });
+
+  it("com margem o botão diz só a operação, sem quantidade nem valor", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "toggleMargin", margin: true },
+      { type: "typeQuantity", text: "2561" },
+    ];
+    const reading = read(
+      draft(events, true, true),
+      preview({ leverage: leveragePreview({ side: "margin", loan: "2000.00" }) }),
+    );
+    expect(reading.submitLabel).toBe("Comprar com margem");
+  });
+
+  it("com margem e gatilho o botão programa a compra", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "toggleMargin", margin: true },
+      { type: "selectExecution", execution: "limit" },
+      { type: "toggleTrigger", triggered: true },
+      { type: "typeQuantity", text: "2561" },
+    ];
+    const reading = read(draft(events, true, true), preview({ leverage: leveragePreview({ side: "margin" }) }));
+    expect(reading.submitLabel).toBe("Programar compra com margem");
+  });
+
+  it("a dica da margem separa o milhar da quantidade", () => {
+    const events: OrderTicketEvent[] = [{ type: "toggleMargin", margin: true }];
+    const reading = read(draft(events, true, true), preview({ max_quantity: "2561" }));
+    expect(reading.quantityHint).toBe("Com a margem, paga até 2.561.");
+  });
+
+  it("na venda a descoberto a dica diz quanto se tem, com o milhar, e que o resto vende a descoberto", () => {
+    const events: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }];
+    const reading = read(
+      draft(events, true, true),
+      preview({ held: "1200", max_quantity: "1200", leverage: leveragePreview() }),
+    );
+    expect(reading.quantityHint).toBe("Você tem 1.200. Acima disso, vende a descoberto.");
+  });
+
+  it("com posição zero a dica de hoje fica", () => {
+    const events: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }];
+    const reading = read(draft(events, true, true), preview({ held: "0", max_quantity: "0" }));
+    expect(reading.quantityHint).toBe("Você não tem PETR4: vender abre uma venda a descoberto.");
+  });
+
+  it("onde não há venda a descoberto a dica da venda segue a de hoje", () => {
+    const events: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }];
+    const reading = read(draft(events), preview({ held: "1200", max_quantity: "1200" }));
+    expect(reading.quantityHint).toBe("Máx = 1.200, tudo o que você tem.");
+  });
+
+  it("a ordem com gatilho sem margem programa a compra ou a venda", () => {
+    const buy: OrderTicketEvent[] = [
+      { type: "toggleTrigger", triggered: true },
+      { type: "typeQuantity", text: "10" },
+    ];
+    expect(read(draft(buy), preview()).submitLabel).toBe("Programar compra de 10 PETR4");
+    const sell: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }, ...buy];
+    expect(read(draft(sell), preview()).submitLabel).toBe("Programar venda de 10 PETR4");
   });
 
   it("compra por valor acima do caixa trava e diz quanto o caixa tem", () => {
@@ -194,7 +253,7 @@ describe("leitura da boleta", () => {
 
   it("a stop sem gatilho digitado pede o gatilho", () => {
     const events: OrderTicketEvent[] = [
-      { type: "selectKind", kind: "stop" },
+      { type: "toggleTrigger", triggered: true },
       { type: "typeQuantity", text: "10" },
     ];
     expect(read(draft(events), preview()).blockedReason).toBe("Digite o preço do gatilho.");
@@ -202,7 +261,7 @@ describe("leitura da boleta", () => {
 
   it("gatilho igual ao preço atual trava a ordem e diz o preço", () => {
     const events: OrderTicketEvent[] = [
-      { type: "selectKind", kind: "stop" },
+      { type: "toggleTrigger", triggered: true },
       { type: "typeQuantity", text: "10" },
       { type: "typeTrigger", text: "10" },
     ];
@@ -215,7 +274,7 @@ describe("leitura da boleta", () => {
 
   it("gatilho abaixo do preço atual dispara na queda e libera a ordem", () => {
     const events: OrderTicketEvent[] = [
-      { type: "selectKind", kind: "stop" },
+      { type: "toggleTrigger", triggered: true },
       { type: "typeQuantity", text: "10" },
       { type: "typeTrigger", text: "9" },
     ];
@@ -252,5 +311,42 @@ describe("leitura da boleta", () => {
     );
     expect(reading.sovereignNote).toContain("compra —");
     expect(reading.sovereignNote).not.toContain("999");
+  });
+});
+
+describe("selos do cabeçalho", () => {
+  const badges = (events: OrderTicketEvent[], leveraged = false) =>
+    ticketBadgesOf(draft(events, true, leveraged)).map((badge) => badge.label);
+
+  it("a ordem comum não leva selo", () => {
+    expect(badges([])).toEqual([]);
+    expect(badges([{ type: "selectExecution", execution: "limit" }])).toEqual([]);
+  });
+
+  it("o gatilho dá o nome que o mercado usa: Stop a mercado, Stop limitada na limitada", () => {
+    expect(badges([{ type: "toggleTrigger", triggered: true }])).toEqual(["Stop"]);
+    expect(
+      badges([
+        { type: "selectExecution", execution: "limit" },
+        { type: "toggleTrigger", triggered: true },
+      ]),
+    ).toEqual(["Stop limitada"]);
+  });
+
+  it("a compra com margem leva o selo, e os dois aparecem juntos", () => {
+    expect(badges([{ type: "toggleMargin", margin: true }], true)).toEqual(["com margem"]);
+    expect(
+      badges(
+        [
+          { type: "toggleMargin", margin: true },
+          { type: "toggleTrigger", triggered: true },
+        ],
+        true,
+      ),
+    ).toEqual(["Stop", "com margem"]);
+  });
+
+  it("a venda a descoberto não leva o selo de margem", () => {
+    expect(badges([{ type: "selectAction", action: "sell" }], true)).toEqual([]);
   });
 });
