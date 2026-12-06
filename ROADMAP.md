@@ -119,7 +119,7 @@
 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | M24 · 4.4 | — | — | — | ✅ |
 | [**F345**](#f345) | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | M24 · 4.4 | — | — | — | ✅ |
 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | M24 · 4.4 | — | — | — | ✅ |
-| [**F348**](#f348) | Feature | Extrato de caixa | — | — | — | — | ✅ |
+| [**F348**](#f348) | Feature | Extrato de caixa | M24 · 4.4 | — | — | — | ✅ |
 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | M24 · 4.4 | — | — | — | ✅ |
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 | — | — | — | ✅ |
 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | M24 · 4.4 | — | — | — | ✅ |
@@ -138,7 +138,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 11/17 concluídos
+> **Progresso:** 12/18 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -159,6 +159,7 @@
 | 15 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | — | 🔍 Em avaliação |
 | 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | 🔍 Em avaliação |
 | 17 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | — | ✅ Concluído |
+| 18 | [**F348**](#f348) | Feature | Extrato de caixa | — | ✅ Concluído |
 
 ### 4.5 — Futuros, cenários e estratégias (M25)
 
@@ -596,7 +597,7 @@ Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ �
 | **F336** | Feature | Ordem stop e validade na boleta | N43 | — | M24 · 4.4 |
 | **F345** | Manutenção | Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar | N15 | — | M24 · 4.4 |
 | **F346** | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | N3 | — | M24 · 4.4 |
-| **F348** | Feature | Extrato de caixa | N3, N43 | — | — |
+| **F348** | Feature | Extrato de caixa | N3, N43 | — | M24 · 4.4 |
 | **F351** | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | N15 | — | M24 · 4.4 |
 | **F352** | Performance | Tela de resultado esperando a lista de partidas | N40 | — | M24 · 4.4 |
 | **F357** | Correção | Central de dados atualizada para todos os jogadores | N23 | — | M24 · 4.4 |
