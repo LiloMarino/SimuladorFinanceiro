@@ -78,7 +78,7 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 | — | — | — | 🔍 |
-| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 | — | — | — | 🔍 |
+| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 | — | Baixo | Bom | ⏳ |
@@ -164,7 +164,7 @@
 | 10 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | — | 🔍 Em avaliação |
 | 11 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | — | ✅ Concluído |
 | 12 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | — | ✅ Concluído |
-| 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | — | 🔍 Em avaliação |
+| 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | — | ⏳ Pendente |
 | 14 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | — | ⏳ Pendente |
 | 15 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | — | ⏳ Pendente |
 | 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | ⏳ Pendente |
@@ -257,7 +257,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 · 9º | 0 | Baixo | Bom | ⏳ |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 · 10º | 0 | — | — | 🔍 |
-| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 · 13º | 0 | — | — | 🔍 |
+| [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada | M24 · 4.4 · 13º | 0 | Médio | Bom | ⏳ |
 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | Médio | Bom | ⏳ |
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 · 15º | 0 | Médio | Bom | ⏳ |
 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 · 16º | 0 | Baixo | Bom | ⏳ |
@@ -311,6 +311,7 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F349** | Correção | Fundo Soberano não acha empresa elegível | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
+| **F353** | Melhoria | Tela cheia do gráfico redesenhada | N19 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
 | **F355** | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | N4 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 | **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
@@ -512,6 +513,19 @@ Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ �
 - A nota do Diário do Pregão some quando a boleta mostra a recusa, e o valor absurdo (R$ 999.999.999.999,48) se investiga junto: ele não aparece com a boleta válida.
 - Testes: estatal fundada e marcada são elegíveis sem perfil; ativo sem nenhuma fonte é recusado; a nota não aparece com a recusa.
 
+<a id="f353"></a>
+**F353 — Tela cheia do gráfico redesenhada no canvas.** Do playtest de 05/12: a tela cheia funciona, mas a cara ficou ruim. A F34 previa uma sessão de canvas se o resultado ficasse ruim. Pontos vistos no print: a barra de cima espalha período, tipo, Log, comparação, a legenda dos selos e "Ir pro dia de hoje" numa linha só, com a legenda do candle (abertura, máxima…) solta embaixo; a barra de ferramentas de desenho é só de ícones; a boleta compacta usa "Tudo" e o seletor Quantidade/Valor, enquanto a boleta da tela do ativo usa "Máx".
+
+**Decidido em 06/12/2026:** no mockup local em HTML, a barra de cima em duas faixas, as ferramentas de desenho numa coluna com nome que recolhe, e o "Máx" nas duas boletas.
+
+- **Cabeçalho:** o ativo com o nome, a cotação e a variação do dia. Ao lado, a legenda da vela sob o cursor: o dia, a abertura, a máxima, a mínima, o fechamento com a variação e o volume. O rótulo fica em cinza, o valor na cor do texto e só a variação leva verde ou vermelho. O X no canto do cabeçalho fecha a tela inteira.
+- **Faixa de controles:** à esquerda o período, Linha/Velas, o Log e a comparação; à direita os Padrões de vela, os Indicadores e "Ir pro dia de hoje".
+- **Sobre o gráfico:** as séries (o preço e as médias) e o aviso dos padrões viram chips no canto de cima ("20 padrões de vela no período · Ver em velas"). A faixa azul dos padrões sai.
+- **Legenda dos selos:** provento, desdobramento ou grupamento e notícia, numa linha fina embaixo do gráfico.
+- **Ferramentas:** coluna à esquerda com ícone, nome e tecla, em dois grupos: Desenhar (tendência, horizontal, canal, retângulo, Fibonacci, texto) e Medir (régua). Depois vêm o ímã nas velas e, no pé, "Apagar todos". Um botão recolhe a coluna para só os ícones, com o nome e a tecla na dica; a tela abre com a coluna aberta.
+- **Boleta:** a mesma boleta compacta de hoje. O atalho do total passa a ser "Máx" em toda ordem, inclusive na compra a mercado, nas duas boletas: a compacta e a da tela do ativo.
+- **Tela de 1366×768:** tudo cabe sem passar da borda, e o gráfico fica com ~810×570 px com a coluna aberta.
+
 <a id="f354"></a>
 **F354 — Emprestar minhas ações: lugar e efeito do controle.** Do playtest de 05/12. O "Emprestar minhas ações" é um interruptor colado em cima da tabela de Renda variável da Carteira, e parece empresta tudo sem dizer o que acontece. Hoje o efeito é só ganho: a taxa de 1% ao ano entra a cada pregão, as ações continuam suas, podem ser vendidas na hora e o dividendo chega como sempre. Sem custo nenhum, ligar é sempre a escolha certa, e o controle vira um botão que todo mundo liga uma vez. Na vida real (o aluguel da B3) o doador recebe o provento por reembolso, mas para vender o papel emprestado pede a devolução, que leva uns dias.
 
@@ -596,7 +610,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F350** | Melhoria | Boleta: largura e a seção Avançado revistas | N43 | — | M24 · 4.4 | — | A escolha entre as variantes do mockup local em HTML: o Avançado (stop e validade), A mercado e Limitada quando há stop, e a boleta com a margem ligada na largura da coluna. |
-| **F353** | Melhoria | Tela cheia do gráfico redesenhada | N19 | — | M24 · 4.4 | — | A escolha entre as variantes do mockup local em HTML: barra de cima, legenda do candle, ferramentas de desenho com nome e a boleta compacta igual à da tela do ativo. |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 | — | Quais candidatos da lista viram cópia derivada |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Quais itens da varredura saem |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras |
@@ -661,9 +674,6 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 - **Transborda:** na coluna da boleta, com "Comprar com margem" ligado, o conteúdo passa da borda na horizontal (o "Máx" cortado, os valores do resumo e o botão "Comprar com margem 2561 PETR4 · R$ 107.587,6…" cortados) e o painel ganha barra de rolagem vertical.
 - **Avançado desmarca A mercado e Limitada:** escolher Stop ou Stop limitada no Avançado deixa os dois seletores de cima sem nenhum marcado (`order-ticket-fields.tsx:152`), o que parece quebrado.
 - **Desenho do Avançado** (`order-ticket-fields.tsx:266`), com a ordem stop e a validade: revisto com variantes lado a lado num mockup local em HTML, como foi feito com os filtros do extrato (`.claude/trabalho/mockup-extrato/`), ou no canvas, se a tela pedir o registro de antes e depois.
-
-<a id="f353"></a>
-**F353 — Tela cheia do gráfico redesenhada no canvas.** Do playtest de 05/12: a tela cheia funciona, mas a cara ficou ruim. A F34 previa uma sessão de canvas se o resultado ficasse ruim. Pontos vistos no print: a barra de cima espalha período, tipo, Log, comparação, a legenda dos selos e "Ir pro dia de hoje" numa linha só, com a legenda do candle (abertura, máxima…) solta embaixo; a barra de ferramentas de desenho é só de ícones; a boleta compacta usa "Tudo" e o seletor Quantidade/Valor, enquanto a boleta da tela do ativo usa "Máx".
 
 <a id="f358"></a>
 **F358 — Varredura dos recálculos caros que podem virar cópia derivada.** Serve N40; segue a D24. A lista de partidas salvas mostrou dois recálculos que crescem com cada partida jogada: o ranking refeito pelo relatório Geral e o último dia de cada partida, achado varrendo ~775 mil eventos de caixa e ~922 mil snapshots (`resume_point`). A varredura procura os outros: rotas e relatórios que refazem, a cada pedido, uma conta sobre o histórico, os eventos ou os snapshots, e cujo resultado muda pouco entre um pedido e outro.
