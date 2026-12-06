@@ -5,7 +5,7 @@
 > **IDs:** `N#` necessidade · `D#` decisão transversal · `F#` feature · `M#` marco.
 > **Sincronização:** criar ou alterar um `N#`/`D#` aqui exige espelhar no `ROADMAP.md` (`upsert-ref`) na mesma mudança.
 >
-> **Última mudança (2026-11-19):** Registrada a D22: a faixa realista do k do impacto de preço (0,01 a 0,04), o aviso acima de 0,10 e o impacto só a partir do pregão seguinte.
+> **Última mudança (2026-12-06):** Registradas a D24 (os eventos são a fonte da verdade, e o que é caro de derivar vira cópia gravada aos poucos) e a D25 (uma versão maior junta todas as quebras e remove a retrocompatibilidade).
 
 ---
 
@@ -376,3 +376,40 @@ Na calibração da 4.3, o único alarme aceito é o teto do Locador na sala sem 
 - A faixa de 0,8× a 1,25× o CLT, pensada quando a profissão era só um multiplicador, amarra as classes com mecânica: uma classe de fim de jogo fica fora dela por definição. Com o CLT ganhando mecânica própria (FGTS e hora extra), ele também deixa de servir de régua fixa.
 
 **Consequências:** a 4.2 saiu com as profissões como estavam, com a meta mínima acima do capital de todos e um ajuste de números só nas muito fora da curva. A versão 4.3 (Profissões) traz a página Profissão (desenhada no canvas antes), uma mecânica por profissão, a profissão nova Administrador, a troca de profissão no meio da partida, as séries do preço de imóvel, do IGP-M e da TR, a política razoável dos bots, o crédito nas estratégias e os comandos de trapaça do modo debug para testar e calibrar. As profissões continuam um modo da sala (mesmo salário ou profissões), sem virar expansão: o modo já é o botão de desligar, e a sala sem profissões fica como era. A venda a descoberto e as ordens novas, pensadas para o Corretor, vão para todos os jogadores na Mesa do trader, porque prender ao modo de profissões uma mecânica do mercado real esconde dela quase todos os jogadores.
+
+### D24 — Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos
+**Status:** ✅ Decidida
+
+**Decisão:** o que aconteceu na partida mora nos eventos (operações, fluxos de caixa, eventos do governo e do crédito). Todo dado que se deriva deles e que custa caro refazer vira uma **cópia derivada**: gravada aos poucos, no mesmo momento em que a fonte é gravada, e reconstruível a qualquer hora a partir da fonte. Os snapshots já seguem isso: se fossem apagados, os eventos os refazem; eles existem só para ninguém recalcular o patrimônio dia a dia. O estado político e o crédito são o replay dos seus eventos, pelo mesmo princípio.
+
+A cópia derivada segue quatro regras:
+- **Atualiza junto da fonte:** no mesmo flush e na mesma transação em que o motor grava os eventos ou os snapshots do dia, e nunca no pedido de quem lê.
+- **Atualiza pelo incremento:** o pregão novo mexe só no que mudou (a classificação de hoje parte do último valor de cada jogador, sem reler o histórico).
+- **O cálculo completo continua existindo como reconstrutor:** é o que preenche a cópia que falta e o que os testes usam para conferir que a cópia bate com a fonte.
+- **Ler a cópia é a consulta barata:** uma linha, uma chave, sem varrer a tabela de eventos.
+
+Ela vale quando a mesma resposta é pedida muitas vezes e o custo de refazê-la cresce com o tamanho da partida (histórico, eventos, snapshots). Não vale quando o recálculo já é barato, ou quando gravar a cópia pesa no dia do motor mais do que ela poupa: nesse caso, a medição do dia (o `profile:match`) decide.
+
+**Por quê:**
+- A lista de partidas salvas refazia o relatório Geral inteiro, com todos os snapshots, só para saber o líder e as colocações: ~6 s por chamada para a partida em andamento, contra ~1 ms para ler uma linha pronta.
+- Achar o último dia de cada partida varre ~775 mil eventos de caixa e ~922 mil snapshots a cada leitura, um custo que só cresce com cada partida jogada.
+- Cache em memória (como o relatório guardado por mês de jogo) some na retomada e precisa de regra de invalidação; a cópia gravada junto da fonte nasce certa e sobrevive à retomada.
+
+**Consequências:** a 5.0 grava a classificação da partida a cada pregão e varre os outros recálculos caros, que viram cópias derivadas um a um. O banco redesenhado da 5.0 já nasce com essas cópias no lugar. A docs de desenvolvimento explica o padrão para quem contribui.
+
+### D25 — Uma versão maior junta todas as quebras e remove a retrocompatibilidade
+**Status:** ✅ Decidida
+
+**Decisão:** complementa a D12 e a D18. A maior continua nascendo de uma quebra que o trabalho exige, e nunca de uma fabricada para subir o número. Quando ela acontece, o marco dela aproveita a quebra inteira:
+- remove **toda** a retrocompatibilidade acumulada, isto é, o código que só existe para ler dado, formato ou configuração de versões anteriores;
+- traz as otimizações e as remodelagens que ficaram de fora porque quebrariam algo, inclusive o banco redesenhado sem migration a partir da versão anterior (pela D18, as partidas e os ativos da versão anterior não passam, e o banco antigo vai para o backup);
+- vale para o que estava pendente desde melhorias passadas que, para não quebrar, ficaram só com a solução compatível.
+
+Entre duas maiores tudo segue compatível. O que só fica limpo quebrando vira card anotado para o marco da próxima maior, em vez de ganhar mais uma camada de compatibilidade.
+
+**Por quê:**
+- Para quem atualiza, a quebra custa a mesma coisa uma vez só (as partidas salvas não passam). Quebrar de novo na versão seguinte cobra esse preço duas vezes.
+- O código de compatibilidade é custo permanente: cada leitura tolerante, cada valor padrão para partida antiga e cada ramo "se veio da versão X" fica no caminho de quem lê e de quem otimiza.
+- A otimização agressiva do backtest e a materialização dos recálculos caros (D24) rendem muito mais com o banco livre para mudar.
+
+**Consequências:** a 4.4 é a última versão compatível da série 4. O marco que era a 4.5 vira a 5.0 e recebe o banco redesenhado, a varredura dos recálculos caros, a classificação gravada a cada pregão e a remoção da retrocompatibilidade; as versões seguintes passam a 5.1 e 5.2. O changelog da 5.0 diz o que deixou de valer para quem atualiza.
