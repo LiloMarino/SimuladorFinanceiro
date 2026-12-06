@@ -40,12 +40,14 @@ type ExpansionFieldsProps = {
   readOnly: boolean;
   /** Regras de uma partida que já começou: as expansões ficam como foram gravadas */
   locked: boolean;
+  /** Aviso de que a mudança de período levou a primeira eleição para dentro da partida */
+  electionNotice: string | null;
   /** Chamado ao desligar uma expansão, para o tipo de partida que depende dela sair junto */
   onExpansionOff: (expansion: ExpansionKey) => void;
 };
 
 /** A aba "Expansões" das regras: um cartão por expansão, com as chaves e as regras de cada uma. */
-export function ExpansionFields({ form, readOnly, locked, onExpansionOff }: ExpansionFieldsProps) {
+export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpansionOff }: ExpansionFieldsProps) {
   const [enabled, startDate, endDate, firstElection, difficulty, fundsEnabled] = useWatch({
     control: form.control,
     name: ["governmentEnabled", "startDate", "endDate", "firstElection", "computerDifficulty", "fundsEnabled"],
@@ -152,6 +154,7 @@ export function ExpansionFields({ form, readOnly, locked, onExpansionOff }: Expa
                         ? `A candidatura abre um ano antes, em ${displayIsoDate(opening)}.`
                         : "A candidatura abre um ano antes."}
                     </FieldDescription>
+                    {electionNotice && <FieldDescription>{electionNotice}</FieldDescription>}
                     <FieldError errors={[fieldState.error]} />
                   </Field>
                 )}

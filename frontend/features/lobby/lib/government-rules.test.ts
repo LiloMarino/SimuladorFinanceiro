@@ -4,9 +4,11 @@ import {
   campaignOpening,
   defaultFirstElection,
   difficultyExample,
+  fitFirstElection,
   governmentRuleError,
   initialAccountDescription,
   initialAccountExample,
+  moveFirstElection,
   spansYears,
   wholeYears,
 } from "./government-rules";
@@ -36,6 +38,42 @@ describe("defaultFirstElection", () => {
 
   it("não passa do fim da partida", () => {
     expect(defaultFirstElection("2010-01-01", "2011-06-30")).toBe("2011-06-30");
+  });
+});
+
+describe("fitFirstElection", () => {
+  it.each([
+    // Início antes do domingo de outubro do ano eleitoral
+    ["2001-01-01", "2006-12-31", "2000-10-08", "2002-10-06"],
+    // Início depois desse domingo: vale o do ano eleitoral seguinte
+    ["2002-10-10", "2012-12-31", "2001-01-01", "2006-10-01"],
+    // A eleição precisa vir depois do início, não no próprio dia
+    ["2002-10-06", "2012-12-31", "2001-01-01", "2006-10-01"],
+    // O fim alcança o domingo do ano eleitoral
+    ["2003-01-01", "2006-10-01", "2010-01-01", "2006-10-01"],
+    // Data dentro da janela fica como está
+    ["2010-01-01", "2030-12-31", "2011-10-07", "2011-10-07"],
+    // Fim antes do domingo do ano eleitoral: nada a ajustar
+    ["2003-01-01", "2006-09-30", "2010-01-01", "2010-01-01"],
+    // Sem ano eleitoral dentro da partida
+    ["2003-01-01", "2005-12-31", "2010-01-01", "2010-01-01"],
+    // Data em digitação fica para a máscara
+    ["2003-01-01", "2012-12-31", "10/2", "10/2"],
+  ])("início %s, fim %s, eleição %s -> %s", (start, end, firstElection, expected) => {
+    expect(fitFirstElection(start, end, firstElection)).toBe(expected);
+  });
+});
+
+describe("moveFirstElection", () => {
+  it("devolve a data nova e o aviso com a data em dd/MM/aaaa", () => {
+    expect(moveFirstElection({ start: "2001-01-01", end: "2006-12-31", firstElection: "2000-10-08" })).toEqual({
+      firstElection: "2002-10-06",
+      notice: "A eleição foi para 06/10/2002, a primeira dentro da partida",
+    });
+  });
+
+  it("não devolve nada quando a eleição continua dentro da partida", () => {
+    expect(moveFirstElection({ start: "2010-01-01", end: "2030-12-31", firstElection: "2011-10-07" })).toBeNull();
   });
 });
 

@@ -204,6 +204,37 @@ def test_applied_preset_reports_which_groups_changed(api: TestClient) -> None:
     assert applied.changed == []
 
 
+def test_load_moves_a_first_election_outside_the_window_to_the_real_one(
+    api: TestClient,
+) -> None:
+    government = {
+        "start_date": "2001-01-01",
+        "end_date": "2006-12-31",
+        "government_enabled": True,
+    }
+    preset = api.post(
+        "/api/presets",
+        json={
+            "name": "Governo",
+            "rules": rules(**government, first_election="2001-10-07"),
+        },
+    ).json()
+    repository.preset.update_config(
+        preset["id"], rules(**government, first_election="2000-10-08")
+    )
+
+    response = api.post(f"/api/presets/{preset['id']}/load")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["settings"]["first_election"] == "2002-10-06"
+    assert body["applied"]["changed"] == []
+    assert SettingsManager.get().first_election == date(2002, 10, 6)
+    applied = SettingsManager.applied_preset()
+    assert applied is not None
+    assert applied.changed == []
+
+
 def test_saving_makes_the_new_preset_the_applied_one_and_restore_clears_it(
     api: TestClient,
 ) -> None:

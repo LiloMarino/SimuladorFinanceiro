@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from backend.core.dto.simulation import SimulationSettingsDTO
+from backend.core.dto.simulation import SimulationSettingsDTO, fit_first_election
 from backend.core.enum import GameType, PlayerGrouping, VoterGroup, VoterValue
 from backend.features.government import election, house, voters
 from backend.features.government.calendar import election_cycle
@@ -299,6 +299,30 @@ def test_first_election_must_fall_inside_the_match():
         _rules(first_election=date(2026, 10, 7))
     with pytest.raises(ValidationError, match="primeira eleição"):
         _rules(first_election=None)
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "election", "expected"),
+    [
+        # Início antes do domingo de outubro do ano eleitoral
+        (date(2001, 1, 1), date(2006, 12, 31), date(2000, 10, 8), date(2002, 10, 6)),
+        # Início depois desse domingo: vale o do ano eleitoral seguinte
+        (date(2002, 10, 10), date(2012, 12, 31), date(2001, 1, 1), date(2006, 10, 1)),
+        # A eleição precisa vir depois do início, não no próprio dia
+        (date(2002, 10, 6), date(2012, 12, 31), date(2001, 1, 1), date(2006, 10, 1)),
+        # O fim alcança o domingo do ano eleitoral
+        (date(2003, 1, 1), date(2006, 10, 1), date(2010, 1, 1), date(2006, 10, 1)),
+        # Data dentro da janela fica como está
+        (date(2010, 1, 1), date(2030, 12, 31), date(2011, 10, 7), date(2011, 10, 7)),
+        # Fim antes do domingo do ano eleitoral: nada a ajustar
+        (date(2003, 1, 1), date(2006, 9, 30), date(2010, 1, 1), date(2010, 1, 1)),
+        # Sem ano eleitoral dentro da partida
+        (date(2003, 1, 1), date(2005, 12, 31), date(2010, 1, 1), date(2010, 1, 1)),
+        (date(2003, 1, 1), date(2012, 12, 31), None, None),
+    ],
+)
+def test_first_election_follows_the_match_window(start, end, election, expected):
+    assert fit_first_election(start, end, election) == expected
 
 
 def test_political_victory_needs_the_expansion_and_individual_mode():

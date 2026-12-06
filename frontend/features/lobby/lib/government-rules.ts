@@ -1,6 +1,6 @@
 import { addMonths, addYears, format } from "date-fns";
 import { displayPremiumPoints } from "@/shared/lib/budget-metrics";
-import { displayMoneyLarge, displayPercent, parseLocalDate } from "@/shared/lib/utils/display";
+import { displayIsoDate, displayMoneyLarge, displayPercent, parseLocalDate } from "@/shared/lib/utils/display";
 import { isIsoDate } from "@/shared/lib/utils/date-field";
 import type { ComputerDifficulty, InitialAccount, InitialAccountPreview, SelicControl } from "@/types";
 
@@ -72,6 +72,45 @@ export function defaultFirstElection(start: string, end: string) {
   const year = Number(start.slice(0, 4)) + 1;
   const election = `${year}-10-07`;
   return isIsoDate(end) && election > end ? end : election;
+}
+
+/** O ano eleitoral real: 2002, 2006, 2010... */
+const ELECTION_YEAR_REMAINDER = 2;
+const ELECTION_YEAR_CYCLE = 4;
+const ELECTION_MONTH_INDEX = 9;
+
+/** O primeiro domingo de outubro do ano. */
+function firstOctoberSunday(year: number) {
+  const first = new Date(year, ELECTION_MONTH_INDEX, 1);
+  return format(new Date(year, ELECTION_MONTH_INDEX, 1 + ((7 - first.getDay()) % 7)), "yyyy-MM-dd");
+}
+
+/**
+ * A primeira eleição acompanhando a janela da partida: dentro de (início, fim] a data fica como está;
+ * fora, vai para o primeiro domingo de outubro do primeiro ano eleitoral real dentro da partida.
+ * Sem ano eleitoral dentro da partida, a data fica como está e a regra do governo a recusa.
+ */
+export function fitFirstElection(start: string, end: string, firstElection: string) {
+  if (!isIsoDate(start) || !isIsoDate(end) || !isIsoDate(firstElection)) return firstElection;
+  if (firstElection > start && firstElection <= end) return firstElection;
+  for (let year = Number(start.slice(0, 4)); year <= Number(end.slice(0, 4)); year += 1) {
+    if (year % ELECTION_YEAR_CYCLE !== ELECTION_YEAR_REMAINDER) continue;
+    const sunday = firstOctoberSunday(year);
+    if (sunday > start && sunday <= end) return sunday;
+  }
+  return firstElection;
+}
+
+export type ElectionMove = { firstElection: string; notice: string };
+
+/** O que a lobby faz ao mudar o período com o governo ligado: a data nova da eleição e o aviso, ou nulo quando ela fica onde está. */
+export function moveFirstElection({ start, end, firstElection }: GovernmentRuleInput): ElectionMove | null {
+  const fitted = fitFirstElection(start, end, firstElection);
+  if (fitted === firstElection) return null;
+  return {
+    firstElection: fitted,
+    notice: `A eleição foi para ${displayIsoDate(fitted)}, a primeira dentro da partida`,
+  };
 }
 
 /** A candidatura abre um ano antes da eleição (ou no início da partida, se for depois). */

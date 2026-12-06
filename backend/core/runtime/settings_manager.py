@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from backend import config
 from backend.core import repository
 from backend.core.dto.preset import PRESET_FIELDS, RULE_GROUP_FIELDS, AppliedPresetDTO
-from backend.core.dto.simulation import SimulationSettingsDTO
+from backend.core.dto.simulation import SimulationSettingsDTO, fit_first_election
 from backend.core.enum import (
     GameType,
     PlayerGrouping,
@@ -68,6 +68,25 @@ class SettingsManager:
         )
 
     @staticmethod
+    def _fit_first_election(values: dict[str, Any]) -> None:
+        """Com o governo ligado, a primeira eleição acompanha a janela da partida; o valor ilegível fica para a validação."""
+        if values.get("government_enabled") is not True:
+            return
+        try:
+            first_election = values["first_election"]
+            if first_election is None:
+                return
+            fitted = fit_first_election(
+                date.fromisoformat(values["start_date"]),
+                date.fromisoformat(values["end_date"]),
+                date.fromisoformat(first_election),
+            )
+        except (KeyError, TypeError, ValueError):
+            return
+        if fitted is not None:
+            values["first_election"] = fitted.isoformat()
+
+    @staticmethod
     def _merge(
         defaults: SimulationSettingsDTO, stored: dict[str, Any]
     ) -> tuple[SimulationSettingsDTO, list[PresetRuleGroup]]:
@@ -80,6 +99,7 @@ class SettingsManager:
         known = {key: value for key, value in stored.items() if key in PRESET_FIELDS}
         values: dict[str, Any] = defaults.model_dump(mode="json")
         values.update(known)
+        SettingsManager._fit_first_election(values)
         merged = SimulationSettingsDTO.model_validate(values)
         defaulted = [
             group

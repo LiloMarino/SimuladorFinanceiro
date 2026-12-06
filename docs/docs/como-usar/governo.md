@@ -10,7 +10,7 @@ Com a expansão ligada, você pode jogar a partida normalmente e usar a eleiçã
 
 ## Calendário da eleição
 
-O host escolhe, nas regras, a data do **1º turno da primeira eleição** (por padrão, 7 de outubro do ano seguinte ao início). Dali, uma eleição a cada 4 anos.
+O host escolhe, nas regras, a data do **1º turno da primeira eleição** (por padrão, 7 de outubro do ano seguinte ao início). Dali, uma eleição a cada 4 anos. Ao mudar o início ou o fim da partida com a data fora dela, o lobby leva a eleição para o primeiro domingo de outubro do primeiro ano eleitoral (2002, 2006, 2010…) dentro da partida e avisa onde ela foi parar; o servidor faz o mesmo ao carregar um preset. A votação acontece no dia útil seguinte ao domingo.
 
 | Marco | Quando |
 | --- | --- |

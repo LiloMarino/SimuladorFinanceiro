@@ -1,6 +1,6 @@
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { PeriodPicker } from "@/shared/components/period-picker";
-import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/shared/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { NAME_MAX_LENGTH } from "@/shared/lib/name-limit";
 import { formatMoney } from "@/shared/lib/utils/format";
@@ -14,10 +14,21 @@ type BasicsFieldsProps = {
   coverageCheck: CoverageCheck;
   startDate: SimulationFormValues["startDate"];
   gameType: SimulationFormValues["gameType"];
+  /** Aviso de que a mudança de período levou a primeira eleição para dentro da partida */
+  electionNotice: string | null;
+  onPeriodChange: (start: string, end: string) => void;
 };
 
 /** Nome, período e dinheiro da partida. */
-export function BasicsFields({ form, readOnly, coverageCheck, startDate, gameType }: BasicsFieldsProps) {
+export function BasicsFields({
+  form,
+  readOnly,
+  coverageCheck,
+  startDate,
+  gameType,
+  electionNotice,
+  onPeriodChange,
+}: BasicsFieldsProps) {
   return (
     <FieldSet disabled={readOnly}>
       <FieldLegend variant="caption">Básico</FieldLegend>
@@ -32,7 +43,13 @@ export function BasicsFields({ form, readOnly, coverageCheck, startDate, gameTyp
           </Field>
         )}
       />
-      <PeriodPicker form={form} readOnly={readOnly} startUncovered={coverageCheck.missingAtStart.length > 0} />
+      <PeriodPicker
+        form={form}
+        readOnly={readOnly}
+        startUncovered={coverageCheck.missingAtStart.length > 0}
+        onPeriodChange={onPeriodChange}
+      />
+      {electionNotice && <FieldDescription>{electionNotice}</FieldDescription>}
       <CoverageAlerts check={coverageCheck} startDate={startDate} />
       <div className="grid grid-cols-2 gap-3">
         {(

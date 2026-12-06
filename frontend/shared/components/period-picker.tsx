@@ -39,6 +39,8 @@ type PeriodPickerProps<T extends PeriodFormValues> = {
   readOnly: boolean;
   /** Início sem dado de cobertura pinta o campo de erro */
   startUncovered: boolean;
+  /** Chamado depois de cada mudança que deixa início e fim completos, por atalho, linha do tempo ou campo */
+  onPeriodChange?: (start: string, end: string) => void;
 };
 
 /** Início e fim da partida: atalhos, linha do tempo com alças e barra, e os campos para o dia exato. */
@@ -46,6 +48,7 @@ export function PeriodPicker<T extends PeriodFormValues>({
   form: callerForm,
   readOnly,
   startUncovered,
+  onPeriodChange,
 }: PeriodPickerProps<T>) {
   // O seletor só toca em startDate e endDate, que todo T traz
   const form = callerForm as unknown as UseFormReturn<PeriodFormValues>;
@@ -76,6 +79,12 @@ export function PeriodPicker<T extends PeriodFormValues>({
     };
   }, []);
 
+  // O período vigente no formulário, já com a mudança que acabou de entrar
+  const notifyPeriodChange = () => {
+    const [start, end] = form.getValues(["startDate", "endDate"]);
+    if (isIsoDate(start) && isIsoDate(end)) onPeriodChange?.(start, end);
+  };
+
   const applyPeriod = (next: Partial<Period>) => {
     if (next.start !== undefined) {
       form.setValue("startDate", next.start, { shouldDirty: true, shouldTouch: true });
@@ -83,6 +92,7 @@ export function PeriodPicker<T extends PeriodFormValues>({
     if (next.end !== undefined) {
       form.setValue("endDate", next.end, { shouldDirty: true, shouldTouch: true });
     }
+    notifyPeriodChange();
     // Início e fim se validam juntos: o fim precisa vir depois do início
     void form.trigger(["startDate", "endDate"]);
   };
@@ -214,7 +224,10 @@ export function PeriodPicker<T extends PeriodFormValues>({
                 <DateField
                   id={`rules-${name}`}
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={(value) => {
+                    field.onChange(value);
+                    notifyPeriodChange();
+                  }}
                   onBlur={field.onBlur}
                   invalid={fieldState.invalid || (name === "startDate" && startUncovered)}
                   disabled={readOnly}

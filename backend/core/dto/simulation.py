@@ -25,6 +25,36 @@ from backend.core.periods import MONTHS_PER_YEAR
 
 GOVERNMENT_MIN_YEARS = 5
 
+# O ano eleitoral real: 2002, 2006, 2010...
+ELECTION_YEAR_REMAINDER = 2
+ELECTION_YEAR_CYCLE = 4
+ELECTION_MONTH = 10
+
+
+def _first_october_sunday(year: int) -> date:
+    first = date(year, ELECTION_MONTH, 1)
+    return first.replace(day=1 + (6 - first.weekday()) % 7)
+
+
+def fit_first_election(
+    start_date: date, end_date: date, first_election: date | None
+) -> date | None:
+    """
+    A data da primeira eleição acompanhando a janela da partida: dentro de
+    (início, fim] ela fica como está; fora, vai para o primeiro domingo de outubro
+    do primeiro ano eleitoral real que cai nessa janela. Sem ano eleitoral dentro,
+    a data fica como está e a validação do governo a recusa.
+    """
+    if first_election is None or start_date < first_election <= end_date:
+        return first_election
+    for year in range(start_date.year, end_date.year + 1):
+        if year % ELECTION_YEAR_CYCLE != ELECTION_YEAR_REMAINDER:
+            continue
+        sunday = _first_october_sunday(year)
+        if start_date < sunday <= end_date:
+            return sunday
+    return first_election
+
 
 def validate_government(
     *,

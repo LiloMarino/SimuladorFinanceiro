@@ -26,6 +26,7 @@ import type { AppliedPreset, GameType, SimulationSettingsData } from "@/types";
 import type { CoverageCheck } from "../../lib/coverage";
 import { isPositiveMoney, isWithdrawalRate, withdrawalRateFraction } from "../../lib/life-rules";
 import { gameTypeWithoutExpansion } from "../../lib/expansion-game-type";
+import { moveFirstElection, type ElectionMove } from "../../lib/government-rules";
 import type { SimulationFormValues } from "../../lib/simulation-form";
 import { AssistanceFields } from "../assistance-fields";
 import { ExpansionFields } from "../expansion-fields";
@@ -104,6 +105,7 @@ export function RulesSheet({
     goalNetWorth,
     governmentEnabled,
     fundsEnabled,
+    firstElection,
   ] = useWatch({
     control: form.control,
     name: [
@@ -117,6 +119,7 @@ export function RulesSheet({
       "goalNetWorth",
       "governmentEnabled",
       "fundsEnabled",
+      "firstElection",
     ],
   });
   const [tab, setTab] = useState<RulesTab>("rules");
@@ -125,6 +128,10 @@ export function RulesSheet({
   const derivedMode = priceImpactModeOf(impactEnabled, impactK, impactT);
   const impactMode: PriceImpactMode = customOpen && impactEnabled ? "CUSTOM" : derivedMode;
   const readOnly = !isHost || locked;
+  // A eleição que a mudança de período levou para dentro da partida; o aviso vale enquanto o campo guarda essa data
+  const [electionMove, setElectionMove] = useState<ElectionMove | null>(null);
+  const electionNotice =
+    governmentEnabled && electionMove?.firstElection === firstElection ? electionMove.notice : null;
   const enabledExpansions = Number(governmentEnabled) + Number(fundsEnabled);
   const startingCashAmount = Number(normalizeNumberString(startingCash));
   const goalAmount = Number(normalizeNumberString(goalNetWorth));
@@ -153,6 +160,20 @@ export function RulesSheet({
   const selectGameTypeWithoutExpansion = (expansion: ExpansionKey) => {
     const next = gameTypeWithoutExpansion(gameType, expansion);
     if (next !== gameType) selectGameType(next, (value) => form.setValue("gameType", value));
+  };
+
+  // Com o governo ligado, a primeira eleição acompanha a janela na mesma mudança que a moveu
+  const changePeriod = (start: string, end: string) => {
+    const move = form.getValues("governmentEnabled")
+      ? moveFirstElection({ start, end, firstElection: form.getValues("firstElection") })
+      : null;
+    setElectionMove(move);
+    if (move)
+      form.setValue("firstElection", move.firstElection, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      });
   };
 
   const selectImpactMode = (mode: PriceImpactMode) => {
@@ -208,6 +229,8 @@ export function RulesSheet({
               coverageCheck={coverageCheck}
               startDate={startDate}
               gameType={gameType}
+              electionNotice={electionNotice}
+              onPeriodChange={changePeriod}
             />
 
             {/* Modo de jogo */}
@@ -288,6 +311,7 @@ export function RulesSheet({
               form={form}
               readOnly={readOnly}
               locked={locked}
+              electionNotice={electionNotice}
               onExpansionOff={selectGameTypeWithoutExpansion}
             />
           </div>
