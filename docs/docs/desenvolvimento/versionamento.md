@@ -18,6 +18,15 @@ O número diz compatibilidade, não maturidade: nada na release diz que o jogo e
 
 Migration que acrescenta tabela ou coluna não é maior, porque a aplicação das migrations a faz sozinha nas partidas salvas. Cortar o caminho de atualização de uma versão antiga, quando as migrations dela deixam de existir, é maior: veja [Uma migration por versão](./ciclo-banco-dados.md#uma-migration-por-versão). Ritmo: um marco concluído vira uma versão menor, correção solta vira correção, e a maior só com quebra de compatibilidade. Uma expansão grande se destaca pelo nome da versão, e não pela maior: sem quebra, ela sai como menor.
 
+## A versão maior junta as quebras
+
+A maior nasce de uma quebra que o trabalho exige. Quando ela acontece, o marco dela aproveita a quebra inteira, porque para quem atualiza o custo é o mesmo, pago uma vez:
+
+- **A retrocompatibilidade sai toda.** Leitura tolerante de formato antigo, valor padrão que só existe para a partida salva da versão anterior, chave antiga do `config.toml` aceita por apelido, conversão de evento ou de JSON guardado: tudo o que só serve a quem vem de antes é removido no mesmo marco.
+- **O que esperava uma quebra entra junto.** Otimizações e remodelagens que ficaram na solução compatível para não quebrar, inclusive o banco redesenhado sem migration a partir da versão anterior: a linha de migrations recomeça numa só, e o banco antigo vai para o backup ([Uma migration por versão](./ciclo-banco-dados.md#uma-migration-por-versão)).
+
+Entre duas maiores tudo segue compatível. Mudança que só fica limpa quebrando vira item anotado para o marco da próxima maior, em vez de ganhar mais uma camada de compatibilidade. O changelog da maior diz o que deixou de valer.
+
 ## O número sai dos commits
 
 Os commits seguem o [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `tipo: Descrição`, sem escopo. O [git-cliff](https://git-cliff.org/) lê os commits desde a última tag e calcula a próxima versão:
