@@ -76,12 +76,12 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | — | — | 🔍 |
+| [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 | — | — | — | 🔍 |
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada no canvas | M24 · 4.4 | — | — | — | 🔍 |
-| [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | — | — | 🔍 |
-| [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 | — | — | — | 🔍 |
-| [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 | — | — | — | 🔍 |
+| [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 | — | Médio | Bom | ⏳ |
+| [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 | — | Médio | Bom | ⏳ |
+| [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
@@ -160,14 +160,14 @@
 | 6 | [**F346**](#f346) | Manutenção | Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo | — | ✅ Concluído |
 | 7 | [**F335**](#f335) | Feature | Venda a descoberto e compra com margem | — | ✅ Concluído |
 | 8 | [**F336**](#f336) | Feature | Ordem stop e validade na boleta | — | ✅ Concluído |
-| 9 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | — | 🔍 Em avaliação |
+| 9 | [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | — | ⏳ Pendente |
 | 10 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | — | 🔍 Em avaliação |
 | 11 | [**F351**](#f351) | Correção | Correções do playtest: gráfico, toasts, importação, calendário e console | — | ✅ Concluído |
 | 12 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | — | ✅ Concluído |
 | 13 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada no canvas | — | 🔍 Em avaliação |
-| 14 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | — | 🔍 Em avaliação |
-| 15 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | — | 🔍 Em avaliação |
-| 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | 🔍 Em avaliação |
+| 14 | [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | — | ⏳ Pendente |
+| 15 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | — | ⏳ Pendente |
+| 16 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | — | ⏳ Pendente |
 | 17 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | — | ✅ Concluído |
 | 18 | [**F348**](#f348) | Feature | Extrato de caixa | — | ✅ Concluído |
 | 19 | [**F362**](#f362) | Correção | Correções das promessas de campanha | — | ⏳ Pendente |
@@ -255,12 +255,12 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 · 9º | 0 | — | — | 🔍 |
+| [**F349**](#f349) | Correção | Fundo Soberano não acha empresa elegível | M24 · 4.4 · 9º | 0 | Baixo | Bom | ⏳ |
 | [**F350**](#f350) | Melhoria | Boleta: largura e a seção Avançado revistas | M24 · 4.4 · 10º | 0 | — | — | 🔍 |
 | [**F353**](#f353) | Melhoria | Tela cheia do gráfico redesenhada no canvas | M24 · 4.4 · 13º | 0 | — | — | 🔍 |
-| [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | — | — | 🔍 |
-| [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 · 15º | 0 | — | — | 🔍 |
-| [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 · 16º | 0 | — | — | 🔍 |
+| [**F354**](#f354) | Melhoria | Emprestar minhas ações: lugar e efeito do controle | M24 · 4.4 · 14º | 0 | Médio | Bom | ⏳ |
+| [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 · 15º | 0 | Médio | Bom | ⏳ |
+| [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 · 16º | 0 | Baixo | Bom | ⏳ |
 | [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 · 19º | 0 | Baixo | Bom | ⏳ |
 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | M24 · 4.4 · 20º | 0 | Baixo | Bom | ⏳ |
 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 · 21º | 0 | Baixo | Bom | ⏳ |
@@ -312,6 +312,10 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
+| **F349** | Correção | Fundo Soberano não acha empresa elegível | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
+| **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 | — | Médio | Médio | Médio | Bom |
+| **F355** | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | N4 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
+| **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F362** | Correção | Correções das promessas de campanha | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
 | **F363** | Correção | Estatal não fundada tentada de novo depois de recarregar | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
@@ -500,6 +504,48 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
+<a id="f349"></a>
+**F349 — Fundo Soberano não acha empresa elegível.** Do playtest de 04/12. Na boleta do Fundo Soberano, toda empresa mostra "Sem o número de ações em circulação, o fundo não compra esta empresa", e a fatia "Sem o número de papéis em circulação não há fatia para medir" (`sovereign-stake.tsx:28-53`). O número sai só de `issued_of()` (`government_book.py:351-358`), que lê o `ticker_profile.shares_outstanding`. Esse perfil só é gravado pelo yFinance quando a linha de classificação da importação busca o perfil (`importer_service.py:294-353`); ativo que nunca teve o perfil buscado, ou que o yFinance não devolve, fica sem número. A estatal fundada na partida também fica sem: o número existe em `state_companies.shares` (`state_companies/book.py:207-219`), mas `issued_of` não lê essa tabela, nem o "Ações da empresa" da marcação de estatal (`state_owned_stocks.shares`).
+
+Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ …" (`order-ticket-reading.ts:190-197`) aparece mesmo com a recusa na tela, e mostrou R$ 999.999.999.999,48. Com a recusa, a nota some.
+
+**Decidido em 06/12/2026:** o número sai das duas fontes.
+
+- `issued_of` lê, nesta ordem: a estatal fundada na partida (`state_companies.shares`), a marcação de estatal (`state_owned_stocks.shares`) e o perfil do yFinance (`ticker_profile.shares_outstanding`).
+- A importação busca o perfil do yFinance de todo ativo que está sem o número, e não só na linha de classificação. Ativo que o yFinance não devolve continua recusado com a frase de hoje.
+- A nota do Diário do Pregão some quando a boleta mostra a recusa, e o valor absurdo (R$ 999.999.999.999,48) se investiga junto: ele não aparece com a boleta válida.
+- Testes: estatal fundada e marcada são elegíveis sem perfil; ativo sem nenhuma fonte é recusado; a nota não aparece com a recusa.
+
+<a id="f354"></a>
+**F354 — Emprestar minhas ações: lugar e efeito do controle.** Do playtest de 05/12. O "Emprestar minhas ações" é um interruptor colado em cima da tabela de Renda variável da Carteira, e parece empresta tudo sem dizer o que acontece. Hoje o efeito é só ganho: a taxa de 1% ao ano entra a cada pregão, as ações continuam suas, podem ser vendidas na hora e o dividendo chega como sempre. Sem custo nenhum, ligar é sempre a escolha certa, e o controle vira um botão que todo mundo liga uma vez. Na vida real (o aluguel da B3) o doador recebe o provento por reembolso, mas para vender o papel emprestado pede a devolução, que leva uns dias.
+
+**Decidido em 06/12/2026:** a contrapartida é a devolução, como na B3.
+
+- **Por posição:** o interruptor sai de cima da tabela. Cada posição da Carteira ganha o controle "Emprestar", com a frase do efeito: "Rende 1% ao ano a cada pregão e os proventos chegam como sempre. Para vender, você pede a devolução, e as ações voltam no pregão seguinte."
+- **Devolução leva um pregão:** a ação emprestada não entra no Máx da venda, não arma stop e não vende na hora. "Pedir devolução" na posição devolve as ações no pregão seguinte; enquanto isso a linha mostra "volta amanhã". A venda que passa das ações livres diz o motivo na boleta ("N ações estão emprestadas; peça a devolução").
+- **Emprestar só as livres:** ação reservada por ordem aberta e ação comprada com margem não entram no empréstimo.
+- Partida salva com o interruptor antigo ligado abre com as posições emprestadas.
+- Testes: vender ação emprestada é recusado; pedir a devolução libera no pregão seguinte; a taxa para de entrar no dia da devolução.
+
+<a id="f355"></a>
+**F355 — Rebalanceamento por meta aplica o caixa aos pedaços.** Do playtest de 05/12. Dentro dos limites, o rebalanceamento manda o caixa parado para o item mais abaixo da meta toda vez que sobra caixa: o histórico da estratégia fica com dezenas de linhas de R$ 7 a R$ 90 ("O caixa parado foi para o item abaixo da meta: aplicou R$ 19,52 em CDB…") e compras de 1 cota. O Finance Manager não faz assim: o aporte é dividido de uma vez entre todos os itens, o mais perto possível da meta (`distribute` em `backend/domain/rebalance.py`), e o caixa parado vira um aviso de saúde dos dados, não uma ordem por dia.
+
+**Decidido em 06/12/2026:** o caixa parado se aplica por limiar, como o aviso de caixa parado do Finance Manager.
+
+- A estratégia de rebalanceamento ganha o campo "Aplicar o caixa quando passar de R$ X", na tela da estratégia. Estratégia salva antes abre com um padrão.
+- Quando o caixa parado é **maior ou igual** ao limiar, ele é aplicado de uma vez, dividido entre todos os itens o mais perto possível da meta, pelo `distribute` que já existe em `backend/features/strategy/allocation.py`. Item cuja parte não compra 1 cota fica no caixa para a próxima vez.
+- Abaixo do limiar o caixa fica parado e não gera linha no histórico. Cada aplicação vira uma linha só, com o total e a divisão.
+- Testes: abaixo do limiar nada acontece; no limiar exato aplica; a divisão bate com o `distribute`; o histórico ganha uma linha por aplicação.
+
+<a id="f356"></a>
+**F356 — Primeira eleição acompanha a janela da partida.** Do playtest de 05/12. A data da primeira eleição é uma data fixa no lobby (`first_election`, `simulation-form.ts:299,355`). Mudar a janela da partida deixa a data fora dela, e a partida dá erro em vez de ajustar.
+
+**Decidido em 06/12/2026:** a data vai à próxima eleição real.
+
+- No lobby, ao mudar o início ou o fim da partida, se a primeira eleição cai fora da janela, ela vai para o primeiro domingo de outubro do primeiro ano eleitoral de verdade (2002, 2006, 2010…) depois do início e dentro da partida, com um aviso embaixo do campo ("A eleição foi para 06/10/2002, a primeira dentro da partida"). Data que continua dentro não muda. A partida com governo tem 5 anos ou mais, então sempre há um ano eleitoral dentro.
+- O que a partida e o preset guardam não muda; o backend continua validando. Preset carregado com a data fora da janela passa pelo mesmo ajuste.
+- Testes: a conta da próxima eleição real (início antes e depois de outubro do ano eleitoral); a data dentro da janela fica.
+
 <a id="f361"></a>
 **F361 — Classificação da partida gravada a cada pregão.** Serve N40; segue a D24. A lista de partidas salvas e a rota de uma partida descobrem o líder e a colocação de cada jogador montando o relatório Geral inteiro (`build_overview_report`, com todos os snapshots de todos os jogadores) só para tirar dele o ranking. A partida terminada grava esse resultado no fim. A ativa, rodando ou pausada, refaz a conta a cada chamada: ~6 s de servidor ocupado disputando com o motor. A tela de Estatísticas aberta no meio da partida pede a lista inteira em segundo plano só para saber se a partida é em equipes e se terminou (`statistics-report/shared.tsx` e `overview-tab.tsx`).
 
@@ -569,12 +615,8 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202) | Medir as estratégias e os presets em várias bases e sorteios, fixar o limite de cada nível e escolher as estratégias novas |
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
-| **F349** | Correção | Fundo Soberano não acha empresa elegível | N34 | — | M24 · 4.4 | — | De onde sai o número de ações em circulação do ativo sem perfil do yFinance: buscar o perfil de todos na importação, ler o número da marcação de estatal e da estatal fundada, ou os dois. |
 | **F350** | Melhoria | Boleta: largura e a seção Avançado revistas | N43 | — | M24 · 4.4 | — | O desenho do Avançado (stop e validade) e de A mercado e Limitada quando há stop, em mockup local ou no canvas; a largura da boleta com a margem ligada. |
 | **F353** | Melhoria | Tela cheia do gráfico redesenhada no canvas | N19 | — | M24 · 4.4 | — | O desenho no canvas: barra de cima, legenda do candle, ferramentas de desenho com nome e a boleta compacta igual à da tela do ativo. |
-| **F354** | Melhoria | Emprestar minhas ações: lugar e efeito do controle | N43 | — | M24 · 4.4 | — | (a) Onde mora: por posição ou geral, longe do cabeçalho da tabela. (b) Se tem contrapartida, como a venda do papel emprestado só no pregão seguinte, ou se vira ligado por padrão sem controle. (c) A frase que diz o que acontece ao ligar. |
-| **F355** | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | N4 | — | M24 · 4.4 | — | (a) Quando o caixa parado se move: todo pregão, só acima de um valor mínimo, ou uma vez por mês. (b) Dividir entre todos os itens de uma vez pela conta do Finance Manager. |
-| **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 | — | Como a data acompanha a janela: guardada como meses depois do início, ou levada ao dia válido mais perto ao mudar a janela, com aviso no lobby. |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 | — | Quais candidatos da lista viram cópia derivada |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Quais itens da varredura saem |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras |
@@ -633,11 +675,6 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
 
-<a id="f349"></a>
-**F349 — Fundo Soberano não acha empresa elegível.** Do playtest de 04/12. Na boleta do Fundo Soberano, toda empresa mostra "Sem o número de ações em circulação, o fundo não compra esta empresa", e a fatia "Sem o número de papéis em circulação não há fatia para medir" (`sovereign-stake.tsx:28-53`). O número sai só de `issued_of()` (`government_book.py:351-358`), que lê o `ticker_profile.shares_outstanding`. Esse perfil só é gravado pelo yFinance quando a linha de classificação da importação busca o perfil (`importer_service.py:294-353`); ativo que nunca teve o perfil buscado, ou que o yFinance não devolve, fica sem número. A estatal fundada na partida também fica sem: o número existe em `state_companies.shares` (`state_companies/book.py:207-219`), mas `issued_of` não lê essa tabela, nem o "Ações da empresa" da marcação de estatal (`state_owned_stocks.shares`).
-
-Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ …" (`order-ticket-reading.ts:190-197`) aparece mesmo com a recusa na tela, e mostrou R$ 999.999.999.999,48. Com a recusa, a nota some.
-
 <a id="f350"></a>
 **F350 — Boleta: largura e a seção Avançado revistas.** Do playtest de 04/12 e 05/12. Três queixas na boleta da Renda variável:
 
@@ -647,15 +684,6 @@ Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ �
 
 <a id="f353"></a>
 **F353 — Tela cheia do gráfico redesenhada no canvas.** Do playtest de 05/12: a tela cheia funciona, mas a cara ficou ruim. A F34 previa uma sessão de canvas se o resultado ficasse ruim. Pontos vistos no print: a barra de cima espalha período, tipo, Log, comparação, a legenda dos selos e "Ir pro dia de hoje" numa linha só, com a legenda do candle (abertura, máxima…) solta embaixo; a barra de ferramentas de desenho é só de ícones; a boleta compacta usa "Tudo" e o seletor Quantidade/Valor, enquanto a boleta da tela do ativo usa "Máx".
-
-<a id="f354"></a>
-**F354 — Emprestar minhas ações: lugar e efeito do controle.** Do playtest de 05/12. O "Emprestar minhas ações" é um interruptor colado em cima da tabela de Renda variável da Carteira, e parece empresta tudo sem dizer o que acontece. Hoje o efeito é só ganho: a taxa de 1% ao ano entra a cada pregão, as ações continuam suas, podem ser vendidas na hora e o dividendo chega como sempre. Sem custo nenhum, ligar é sempre a escolha certa, e o controle vira um botão que todo mundo liga uma vez. Na vida real (o aluguel da B3) o doador recebe o provento por reembolso, mas para vender o papel emprestado pede a devolução, que leva uns dias.
-
-<a id="f355"></a>
-**F355 — Rebalanceamento por meta aplica o caixa aos pedaços.** Do playtest de 05/12. Dentro dos limites, o rebalanceamento manda o caixa parado para o item mais abaixo da meta toda vez que sobra caixa: o histórico da estratégia fica com dezenas de linhas de R$ 7 a R$ 90 ("O caixa parado foi para o item abaixo da meta: aplicou R$ 19,52 em CDB…") e compras de 1 cota. O Finance Manager não faz assim: o aporte é dividido de uma vez entre todos os itens, o mais perto possível da meta (`distribute` em `backend/domain/rebalance.py`), e o caixa parado vira um aviso de saúde dos dados, não uma ordem por dia.
-
-<a id="f356"></a>
-**F356 — Primeira eleição acompanha a janela da partida.** Do playtest de 05/12. A data da primeira eleição é uma data fixa no lobby (`first_election`, `simulation-form.ts:299,355`). Mudar a janela da partida deixa a data fora dela, e a partida dá erro em vez de ajustar.
 
 <a id="f358"></a>
 **F358 — Varredura dos recálculos caros que podem virar cópia derivada.** Serve N40; segue a D24. A lista de partidas salvas mostrou dois recálculos que crescem com cada partida jogada: o ranking refeito pelo relatório Geral e o último dia de cada partida, achado varrendo ~775 mil eventos de caixa e ~922 mil snapshots (`resume_point`). A varredura procura os outros: rotas e relatórios que refazem, a cada pedido, uma conta sobre o histórico, os eventos ou os snapshots, e cujo resultado muda pouco entre um pedido e outro.
