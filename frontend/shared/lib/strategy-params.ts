@@ -1,4 +1,5 @@
 import type { SelectOption } from "@/shared/components/option-select";
+import { displayMoneyWhole } from "@/shared/lib/utils/display";
 import type { AssetTarget, BotTicker, StrategyInfo, StrategyParam, StrategyParamValue } from "@/types";
 
 export type ParamValues = Record<string, StrategyParamValue>;
@@ -149,12 +150,28 @@ export function sameValues(a: ParamValues, b: ParamValues) {
 export const paramText = (value: StrategyParamValue | ParamDraft[string] | undefined) =>
   typeof value === "string" || typeof value === "number" ? String(value) : "";
 
+/** A unidade em reais: o campo a mostra como prefixo e os textos escrevem o número como dinheiro. */
+export const MONEY_UNIT = "R$";
+
+/** O número de um parâmetro como o texto de apoio o lê: "5%" e "R$ 1.000" levam a unidade; as outras ficam no campo. */
+export function boundText(unit: StrategyParam["unit"], value: number) {
+  if (unit === "%") return `${value}%`;
+  if (unit === MONEY_UNIT) return displayMoneyWhole(value);
+  return String(value);
+}
+
+/** O número de um parâmetro com a unidade por extenso ("20 dias", "30%", "R$ 1.000"), como as etiquetas o leem. */
+function unitText(unit: StrategyParam["unit"], value: number) {
+  return unit && unit !== "%" && unit !== MONEY_UNIT ? `${value} ${unit}` : boundText(unit, value);
+}
+
 /** Texto de apoio sob o campo: o padrão e a faixa que vale ("Padrão 50 · de 5 a 100"). */
 export function rangeHint(param: StrategyParam) {
   if (param.kind === "tickers" || param.kind === "targets" || param.kind === "boolean") return null;
   if (param.kind === "ticker") return `Padrão ${paramText(param.default)}`;
-  const unit = param.unit === "%" ? "%" : "";
-  return `Padrão ${paramText(param.default)}${unit} · de ${String(param.min)}${unit} a ${String(param.max)}${unit}`;
+  const bound = (value: StrategyParamValue | null) =>
+    typeof value === "number" ? boundText(param.unit, value) : paramText(value ?? undefined);
+  return `Padrão ${bound(param.default)} · de ${bound(param.min)} a ${bound(param.max)}`;
 }
 
 /** O que a digitação ainda não permite, por campo: lista vazia, ativo faltando, não inteiro ou fora da faixa. */
@@ -172,8 +189,7 @@ export function draftErrors(params: StrategyParam[], draft: ParamDraft) {
     if ((param.kind === "int" || param.kind === "percent") && typeof entry === "string") {
       if (!/^\d+$/.test(entry.trim())) errors[param.key] = "Digite um número inteiro.";
       else if (param.min != null && param.max != null && (Number(entry) < param.min || Number(entry) > param.max)) {
-        const unit = param.unit === "%" ? "%" : "";
-        errors[param.key] = `Use de ${param.min}${unit} a ${param.max}${unit}.`;
+        errors[param.key] = `Use de ${boundText(param.unit, param.min)} a ${boundText(param.unit, param.max)}.`;
       }
     }
   }
@@ -224,7 +240,7 @@ export function paramPills(strategy: StrategyInfo, values: ParamValues): ParamPi
         ? targetsSummary(targetList(value))
         : `${value.length} ${value.length === 1 ? "ação" : "ações"}`
       : typeof value === "number"
-        ? `${value}${param.unit === "%" ? "%" : param.unit ? ` ${param.unit}` : ""}`
+        ? unitText(param.unit, value)
         : typeof value === "boolean"
           ? value
             ? "ligado"

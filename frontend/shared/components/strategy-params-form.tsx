@@ -10,8 +10,10 @@ import { cashShare } from "@/shared/lib/strategy-orders";
 import { displayMoney } from "@/shared/lib/utils/display";
 import type { BotTicker, StrategyInfo, StrategyParam } from "@/types";
 import {
+  boundText,
   draftTargets,
   draftTickers,
+  MONEY_UNIT,
   rangeHint,
   paramText,
   targetsTotal,
@@ -157,12 +159,12 @@ type NumberFieldProps = {
 };
 
 function NumberField({ param, disabled, text, saved, compareToDefault, error, onChange }: NumberFieldProps) {
-  const unit = param.unit === "%" ? "%" : "";
   const savedNumber = typeof saved === "number" ? saved : null;
+  const bound = (value: number | null) => (value === null ? "" : boundText(param.unit, value));
   const changed = compareToDefault && text.trim() !== paramText(param.default);
   const description =
     !compareToDefault && savedNumber !== null && text.trim() !== String(savedNumber)
-      ? `Era ${savedNumber}${unit} · de ${param.min}${unit} a ${param.max}${unit}`
+      ? `Era ${boundText(param.unit, savedNumber)} · de ${bound(param.min)} a ${bound(param.max)}`
       : rangeHint(param);
   const id = `strategy-param-${param.key}`;
 
@@ -182,7 +184,11 @@ function NumberField({ param, disabled, text, saved, compareToDefault, error, on
           aria-invalid={!!error}
           onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
         />
-        {param.unit && <InputGroupAddon align="inline-end">{param.unit}</InputGroupAddon>}
+        {param.unit && (
+          <InputGroupAddon align={param.unit === MONEY_UNIT ? "inline-start" : "inline-end"}>
+            {param.unit}
+          </InputGroupAddon>
+        )}
       </InputGroup>
       {error && <FieldError>{error}</FieldError>}
       <FieldDescription>

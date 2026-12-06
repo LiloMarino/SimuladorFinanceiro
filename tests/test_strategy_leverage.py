@@ -428,6 +428,7 @@ def test_the_debt_goes_entirely_to_the_risk_side_of_a_mixed_strategy():
         "targets": [{"ticker": "AAA", "target_pct": 60}],
         "max_deviation": 5,
         "max_imbalance": 8,
+        "cash_threshold": 1000,
     }
 
     def run(extra):
@@ -457,6 +458,7 @@ def test_the_debt_is_shared_among_the_targets_in_proportion_to_their_goals():
         ],
         "max_deviation": 5,
         "max_imbalance": 8,
+        "cash_threshold": 1000,
         **ON,
     }
     ctx = context(
@@ -493,6 +495,7 @@ def test_the_view_shows_the_effective_target_with_debt():
             "targets": [{"ticker": "AAA", "target_pct": 60}],
             "max_deviation": 5,
             "max_imbalance": 8,
+            "cash_threshold": 1000,
             **ON,
         },
     )

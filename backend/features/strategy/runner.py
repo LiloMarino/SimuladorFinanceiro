@@ -240,15 +240,18 @@ class StrategyRunner:
     ) -> None:
         if state.key not in STRATEGIES or state.since is None:
             return
+        cls = STRATEGIES[state.key]
+        # A estratégia gravada antes de um parâmetro existir retoma com o padrão dele
+        params = self._with_defaults(cls, state.params or {}, resumed_on or state.since)
         self._active[account.client_id] = ActiveStrategy(
-            STRATEGIES[state.key], state.params or {}, state.since, account
+            cls, params, state.since, account
         )
         if resumed_on is not None:
             self._push_mode(
                 account,
                 StrategyLogKind.RESUMED,
                 state.key,
-                state.params,
+                params,
                 resumed_on,
                 reason=f"A partida foi retomada com {STRATEGIES[state.key].name} ligada",
             )
@@ -300,9 +303,16 @@ class StrategyRunner:
 
     def mine(self, account: StrategyAccount, today: date) -> MyStrategyDTO:
         state = self._state(account)
+        # Os parâmetros gravados antes de existir um campo chegam à tela com o padrão dele
         active = (
             StrategyActiveDTO(
-                key=state.key, params=state.params or {}, since=state.since
+                key=state.key,
+                params=self._with_defaults(
+                    STRATEGIES[state.key], state.params or {}, today
+                )
+                if state.key in STRATEGIES
+                else state.params or {},
+                since=state.since,
             )
             if state.key and state.since
             else None

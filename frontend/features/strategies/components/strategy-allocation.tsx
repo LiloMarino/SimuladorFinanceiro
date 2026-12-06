@@ -55,8 +55,9 @@ export function AllocationBlock({ allocation }: AllocationBlockProps) {
         </div>
         <p className="flex items-start gap-1.5">
           <span>
-            Desvio máximo de um item: {allocation.limit_pp} p.p. Dentro dos limites, o caixa parado vai para o item mais
-            abaixo da meta; fora, ela vende ou resgata para voltar.
+            Desvio máximo de um item: {allocation.limit_pp} p.p. Dentro dos limites, o caixa parado é aplicado quando
+            passa do valor escolhido, dividido entre os itens o mais perto das metas; fora, ela vende ou resgata para
+            voltar.
           </span>
           <InfoHint label="O que é p.p.">
             p.p. é a diferença entre dois percentuais: 66% em um item contra a meta de 60% são 6 p.p. acima. Com desvio
@@ -78,7 +79,9 @@ export function AllocationBlock({ allocation }: AllocationBlockProps) {
             ))}
           </ul>
         ) : (
-          <span className="text-muted-foreground">Nada: a carteira está dentro dos limites e não há caixa parado.</span>
+          <span className="text-muted-foreground">
+            Nada: a carteira está dentro dos limites e não há caixa para aplicar.
+          </span>
         )}
       </div>
     </div>

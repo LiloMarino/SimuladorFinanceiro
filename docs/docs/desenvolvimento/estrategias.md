@@ -46,7 +46,7 @@ Cada parâmetro é um `ParamSpec` com `key`, `label`, `kind`, `hint` (a dica da 
 
 | `StrategyParamKind` | Valor | Exemplo |
 | --- | --- | --- |
-| `INT` | Número inteiro dentro de `min` e `max` | Média curta: 50 dias |
+| `INT` | Número inteiro dentro de `min` e `max`; a `unit` aparece no campo (`R$` vira prefixo e os textos escrevem o número como dinheiro) | Média curta: 50 dias; aplicar o caixa quando passar de R$ 1.000 |
 | `PERCENT` | Inteiro dentro de `min` e `max`, mostrado com `%` | Parte do caixa por compra: 20% |
 | `BOOLEAN` | Ligado ou desligado, mostrado como interruptor | Alavancar |
 | `TICKER` | Uma ação da partida | Ativo que recebe o caixa |
@@ -55,7 +55,7 @@ Cada parâmetro é um `ParamSpec` com `key`, `label`, `kind`, `hint` (a dica da 
 
 `TICKER`, `TICKERS` e `TARGETS` não têm padrão fixo: o catálogo ([catalog.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/catalog.py)) calcula o padrão para a partida ao ligar. Em `TICKERS` são as 10 ações de maior volume financeiro dos últimos 60 pregões; em `TICKER`, o `default` é o ativo preferido e cede à ação mais negociada quando a partida não o tem; em `TARGETS`, cada ação preferida que a partida não tem cede, com a meta dela, à ação mais negociada que a lista ainda não usa.
 
-Os parâmetros com que o jogador liga uma estratégia ficam salvos no perfil (`strategy_params`, gravado também por `PUT /api/settings/strategy-params/{key}`) e abrem o formulário dela nas próximas partidas; o padrão completa o que não foi salvo, e as ações salvas que a partida não tem saem da lista com um aviso.
+Os parâmetros com que o jogador liga uma estratégia ficam salvos no perfil (`strategy_params`, gravado também por `PUT /api/settings/strategy-params/{key}`) e abrem o formulário dela nas próximas partidas; o padrão completa o que não foi salvo, e as ações salvas que a partida não tem saem da lista com um aviso. Uma estratégia gravada antes de um parâmetro existir retoma a partida, e abre na tela, com o padrão dele (`StrategyRunner._resume` e `mine` completam pelo `catalog.with_defaults`).
 
 ### Métodos
 

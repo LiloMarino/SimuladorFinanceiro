@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { StrategyInfo } from "@/types";
 import {
   draftErrors,
+  rangeHint,
   fromDraft,
   inOptionOrder,
   paramPills,
@@ -167,5 +168,35 @@ describe("lista de alvos", () => {
     expect(sameValues({ targets: three }, { targets: [...three].reverse() })).toBe(false);
     expect(paramPills(rebalance, { targets: [{ ticker: "PETR4", target_pct: 60 }] })[0]?.changed).toBe(false);
     expect(paramPills(rebalance, { targets: [{ ticker: "PETR4", target_pct: 50 }] })[0]?.changed).toBe(true);
+  });
+});
+
+describe("parâmetro em reais", () => {
+  const threshold = {
+    key: "cash_threshold",
+    label: "Aplicar o caixa quando passar de",
+    kind: "int",
+    default: 1000,
+    min: 1,
+    max: 1000000,
+    unit: "R$",
+    hint: "",
+  } as StrategyInfo["params"][number];
+  const money = (text: string) => text.replace(/ /g, " ");
+
+  it("escreve o padrão e a faixa como dinheiro", () => {
+    expect(money(rangeHint(threshold) ?? "")).toBe("Padrão R$ 1.000 · de R$ 1 a R$ 1.000.000");
+  });
+
+  it("escreve a faixa como dinheiro no erro de digitação", () => {
+    expect(money(draftErrors([threshold], { cash_threshold: "0" }).cash_threshold ?? "")).toBe(
+      "Use de R$ 1 a R$ 1.000.000.",
+    );
+    expect(draftErrors([threshold], { cash_threshold: "1000" }).cash_threshold).toBeUndefined();
+  });
+
+  it("escreve o valor como dinheiro na etiqueta", () => {
+    const info = { key: "target_rebalance", params: [threshold] } as unknown as StrategyInfo;
+    expect(money(paramPills(info, { cash_threshold: 2500 })[0]?.value ?? "")).toBe("R$ 2.500");
   });
 });

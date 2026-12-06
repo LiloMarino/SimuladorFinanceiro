@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import uuid
-from decimal import Decimal
+from datetime import date
+from decimal import ROUND_DOWN, Decimal
 
 import pytest
 
 from backend.core.dto.strategy import AllocationViewDTO
 from backend.core.enum import StrategyAction
 from backend.core.utils import required
+from backend.features.strategy import catalog
+from backend.features.strategy.allocation import Item, distribute
 from backend.features.strategy.context import FixedHolding, Holding
 from backend.features.strategy.rebalance import TargetRebalance
 from tests.strategy_helpers import closes, context, offer
@@ -18,6 +21,7 @@ PARAMS = {
     "targets": [{"ticker": "AAA", "target_pct": 60}],
     "max_deviation": 5,
     "max_imbalance": 8,
+    "cash_threshold": 1000,
     "leverage": False,
     "target_debt": 20,
 }
@@ -41,14 +45,14 @@ def fixed(
     )
 
 
-def run(cash: str = "0", **kwargs):
+def run(cash: str = "0", params: dict | None = None, **kwargs):
     ctx = context(
         cash=cash,
         history={"AAA": closes([100.0])},
         offers=kwargs.pop("offers", [LIQUID]),
         **kwargs,
     )
-    TargetRebalance().next(ctx, PARAMS)
+    TargetRebalance().next(ctx, params or PARAMS)
     return ctx
 
 
@@ -73,13 +77,17 @@ def test_within_the_limit_the_cash_goes_to_the_side_below_the_target():
     buy, invest = ctx.intents
     assert (buy.action, buy.quantity) == (StrategyAction.BUY, 8)
     assert invest.value == Decimal("200.00")
-    assert "caixa parado" in buy.reason
+    assert buy.reason == invest.reason
+    assert buy.reason == (
+        "Caixa de R$ 1.000,00 aplicado: R$ 800,00 em AAA e R$ 200,00 no CDB Liquidez Diária"
+    )
 
 
 def test_within_the_limit_nothing_is_sold_even_when_a_side_is_above_the_target():
     # Ações em 63%: dentro do limite, o caixa pequeno vai todo para a renda fixa
     ctx = run(
         cash="100",
+        params={**PARAMS, "cash_threshold": 100},
         holdings=shares(63),
         fixed_holdings=[fixed("3700")],
     )
@@ -207,6 +215,9 @@ def _targets(*pairs: tuple[str, int]) -> list[dict[str, str | int]]:
         ({**PARAMS, "max_deviation": 25}, "max_deviation"),
         ({**PARAMS, "max_imbalance": 0}, "max_imbalance"),
         ({**PARAMS, "max_imbalance": 31}, "max_imbalance"),
+        ({**PARAMS, "cash_threshold": 0}, "cash_threshold"),
+        ({**PARAMS, "cash_threshold": 1_000_001}, "cash_threshold"),
+        ({**PARAMS, "cash_threshold": True}, "cash_threshold"),
         ({**PARAMS, "targets": []}, "targets"),
         ({**PARAMS, "targets": _targets(("ZZZ", 60))}, "targets"),
         ({**PARAMS, "targets": _targets(("AAA", 0))}, "targets"),
@@ -260,10 +271,14 @@ def test_crypto_is_bought_and_sold_in_fractions():
 # ---------------------------------------------------------------- comparação com um alvo
 
 
+CASH_THRESHOLD = 1000
+
+
 def single_target_reference(stock: int, fixed_income: int, cash: int) -> Decimal:
     """
     O que a estratégia de um alvo só (meta de 60%, limite de 5 p.p.) fazia: fora do limite
-    ações e renda fixa vão à meta da carteira inteira; dentro dele nenhum lado desce.
+    ações e renda fixa vão à meta da carteira inteira; dentro dele nenhum lado desce, e o
+    caixa só se move quando chega ao limiar.
     Devolve quanto as ações crescem (positivo) ou encolhem (negativo).
     """
     target = Decimal("0.6")
@@ -272,7 +287,7 @@ def single_target_reference(stock: int, fixed_income: int, cash: int) -> Decimal
     rebalancing = held > 0 and abs(Decimal(stock) / held - target) > Decimal("0.05")
     if rebalancing:
         new_stock = target * total
-    elif stock > target * total:
+    elif cash < CASH_THRESHOLD or stock > target * total:
         new_stock = Decimal(stock)
     elif fixed_income > (1 - target) * total:
         new_stock = total - fixed_income
@@ -322,6 +337,7 @@ THREE = {
     "targets": _targets(("AAA", 40), ("BBB", 20), ("CCC", 10)),
     "max_deviation": 5,
     "max_imbalance": 8,
+    "cash_threshold": 1000,
     "leverage": False,
     "target_debt": 20,
 }
@@ -371,12 +387,15 @@ def test_within_the_limits_the_cash_goes_to_the_item_below_its_target():
     # AAA 40%, BBB 15%, CCC 10%, renda fixa 35%: BBB está 5 p.p. abaixo, dentro dos limites;
     # o caixa enche o mais abaixo da meta até empatar com o segundo, e AAA fica sem ordem
     ctx = run_three(
-        cash="500", holdings=stakes(AAA=40, BBB=15, CCC=10), fixed_value="3500"
+        cash="500",
+        holdings=stakes(AAA=40, BBB=15, CCC=10),
+        fixed_value="3500",
+        params={**THREE, "cash_threshold": 500},
     )
 
     [buy] = ctx.intents
     assert (buy.action, buy.ticker, buy.quantity) == (StrategyAction.BUY, "BBB", 4)
-    assert "caixa parado" in buy.reason
+    assert buy.reason == "Caixa de R$ 400,00 aplicado: R$ 400,00 em BBB"
 
 
 # Carteira de R$ 10.000 com desvios de +4 (AAA), +3 (BBB), -2 (CCC) e -5 (renda fixa):
@@ -448,3 +467,135 @@ def test_the_view_lists_one_row_per_target_and_the_imbalance():
     assert view.imbalance_pp == Decimal("7.3")
     assert view.imbalance_limit_pp == 8
     assert view.limit_pp == 5
+
+
+# ---------------------------------------------------------------- limiar do caixa parado
+
+
+def test_cash_below_the_threshold_is_left_alone_and_leaves_no_line():
+    # Ações em 58%, dentro dos limites: R$ 999,99 de caixa ficam parados
+    ctx = run(cash="999.99", holdings=shares(58), fixed_holdings=[fixed("4200")])
+
+    assert ctx.intents == []
+
+
+def test_cash_exactly_at_the_threshold_is_applied():
+    ctx = run(cash="1000", holdings=shares(58), fixed_holdings=[fixed("4200")])
+
+    assert [i.action for i in ctx.intents] == [
+        StrategyAction.BUY,
+        StrategyAction.INVEST,
+    ]
+
+
+def test_the_threshold_decides_how_much_cash_waits():
+    held = {"holdings": shares(58), "fixed_holdings": [fixed("4200")]}
+
+    assert run(cash="500", params={**PARAMS, "cash_threshold": 500}, **held).intents
+    assert not run(cash="499", params={**PARAMS, "cash_threshold": 500}, **held).intents
+
+
+def test_the_split_of_the_cash_is_the_one_distribute_computes():
+    holdings = stakes(AAA=40, BBB=15, CCC=10)
+    ctx = run_three(cash="3000", holdings=holdings, fixed_value="3500")
+
+    items = [
+        Item(value=Decimal(4000), target=Decimal("0.4"), floor=Decimal(4000)),
+        Item(value=Decimal(1500), target=Decimal("0.2"), floor=Decimal(1500)),
+        Item(value=Decimal(1000), target=Decimal("0.1"), floor=Decimal(1000)),
+        Item(value=Decimal(3500), target=Decimal("0.3"), floor=Decimal(3500)),
+    ]
+    values = distribute(items, Decimal(3000))
+    wanted = [new - item.value for item, new in zip(items, values, strict=True)]
+
+    *buys, invest = ctx.intents
+    spent = {b.ticker: required(b.quantity) * PRICE for b in buys}
+    for ticker, move in zip(("AAA", "BBB", "CCC"), wanted, strict=False):
+        assert spent.get(ticker, 0) == int(move // PRICE) * PRICE
+    assert invest.value == wanted[-1].quantize(Decimal("0.01"), ROUND_DOWN)
+
+
+def test_every_order_of_one_application_carries_the_same_reason_with_total_and_split():
+    ctx = run_three(
+        cash="10000",
+        holdings={},
+        fixed_value="0",
+        params={**THREE, "max_deviation": 20},
+    )
+
+    assert len(ctx.intents) == 4
+    assert {i.reason for i in ctx.intents} == {
+        "Caixa de R$ 10.000,00 aplicado: R$ 4.000,00 em AAA, R$ 2.000,00 em BBB, "
+        "R$ 1.000,00 em CCC e R$ 3.000,00 no CDB Liquidez Diária"
+    }
+
+
+def test_the_shared_reason_adds_up_only_what_the_orders_plan_to_spend():
+    # Sem renda fixa à venda, o total é só o que a compra gasta
+    ctx = context(
+        cash="2000",
+        history={"AAA": closes([100.0])},
+        holdings=shares(0),
+        offers=[],
+    )
+    TargetRebalance().next(
+        ctx, {**PARAMS, "targets": [{"ticker": "AAA", "target_pct": 100}]}
+    )
+
+    [buy] = ctx.intents
+    assert buy.quantity == 20
+    assert buy.reason == "Caixa de R$ 2.000,00 aplicado: R$ 2.000,00 em AAA"
+
+
+def test_an_item_whose_share_does_not_buy_one_unit_stays_in_cash():
+    # BBB custa R$ 5.000 e a parte dele no caixa é R$ 1.000: fica sem ordem
+    ctx = context(
+        cash="5000",
+        history={"AAA": closes([100.0]), "BBB": closes([5000.0])},
+        offers=[LIQUID],
+    )
+    params = {
+        **PARAMS,
+        "targets": _targets(("AAA", 40), ("BBB", 20)),
+        "max_deviation": 20,
+    }
+    TargetRebalance().next(ctx, params)
+
+    assert [i.ticker for i in ctx.intents if i.action is StrategyAction.BUY] == ["AAA"]
+    assert "BBB" not in ctx.intents[0].reason
+
+
+def test_the_breach_rebalance_ignores_the_threshold_and_keeps_its_own_reasons():
+    # Ações em 70% e R$ 100 de caixa, bem abaixo do limiar: o limite estourado leva tudo
+    ctx = run(cash="100", holdings=shares(70), fixed_holdings=[fixed("3000")])
+
+    sell, invest = ctx.intents
+    assert sell.action is StrategyAction.SELL
+    assert "70,0%" in sell.reason
+    assert invest.reason != sell.reason
+    assert "aplicou" in invest.reason
+
+
+def test_the_view_shows_the_application_as_one_line():
+    ctx = context(
+        cash="3000",
+        history=FLAT,
+        holdings=stakes(AAA=40, BBB=15, CCC=10),
+        fixed_holdings=[fixed("3500")],
+        offers=[LIQUID],
+    )
+
+    view = TargetRebalance().view(ctx, THREE)
+
+    assert isinstance(view, AllocationViewDTO)
+    assert len(view.today) == 1
+    assert view.today[0].startswith("Caixa de R$ 3.000,00 aplicado")
+
+
+def test_params_saved_before_the_threshold_get_the_default():
+    saved = {k: v for k, v in PARAMS.items() if k != "cash_threshold"}
+    resolved = catalog.with_defaults(
+        TargetRebalance, saved, date(2024, 1, 2), None, {"AAA"}
+    )
+
+    assert resolved["cash_threshold"] == 1000

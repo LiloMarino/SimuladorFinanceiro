@@ -1,4 +1,5 @@
-import { targetList, targetsSummary, tickerList } from "@/shared/lib/strategy-params";
+import { MONEY_UNIT, targetList, targetsSummary, tickerList } from "@/shared/lib/strategy-params";
+import { displayMoneyWhole } from "@/shared/lib/utils/display";
 import type { BotParam } from "@/types";
 
 /** Quantas ações aparecem por extenso antes do "+N". */
@@ -13,6 +14,7 @@ export function displayBotParam({ value, unit }: BotParam) {
     const rest = tickers.length - VISIBLE_TICKERS;
     return rest > 0 ? `${tickers.slice(0, VISIBLE_TICKERS).join(", ")} +${rest}` : tickers.join(", ");
   }
+  if (unit === MONEY_UNIT && typeof value === "number") return displayMoneyWhole(value);
   const text = typeof value === "number" ? value.toLocaleString("pt-BR") : value;
   if (!unit) return text;
   return unit === "%" ? `${text}%` : `${text} ${unit}`;

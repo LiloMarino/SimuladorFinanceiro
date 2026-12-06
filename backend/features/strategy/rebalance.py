@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import ROUND_DOWN, ROUND_HALF_EVEN, Decimal
 
@@ -32,12 +33,13 @@ from backend.features.strategy.liquidity import liquid_offer, redeem_liquid
 ZERO = Decimal(0)
 TENTH = Decimal("0.1")
 HUNDRED = Decimal(100)
-# Abaixo disto o dinheiro parado não vale uma ordem
+# Abaixo disto uma movimentação não vale uma ordem
 MIN_MOVE = Decimal(1)
 
 TARGETS_KEY = "targets"
 MAX_DEVIATION_KEY = "max_deviation"
 MAX_IMBALANCE_KEY = "max_imbalance"
+CASH_THRESHOLD_KEY = "cash_threshold"
 FIXED_INCOME_LABEL = "Renda fixa"
 
 
@@ -88,13 +90,28 @@ class _Portfolio:
         return self.positions[:-1]
 
 
+@dataclass(frozen=True)
+class _Order:
+    """
+    Uma compra ou aplicação já calculada, à espera do motivo com que sai. `amount` é o
+    que ela planeja gastar (cotas inteiras vezes o preço, ou o valor aplicado) e `target` diz
+    onde ("em BOVA11", "no CDB Liquidez"), para a frase da divisão do caixa.
+    """
+
+    target: str
+    amount: Decimal
+    action: str
+    submit: Callable[[str], None]
+
+
 class TargetRebalance(BaseStrategy):
     """
     Mantém a carteira nas metas escolhidas para cada ativo de renda variável, com a renda
     fixa de liquidez diária no que sobra até 100%. Todo dia confere o desvio de cada item
     e o desbalanceamento da carteira toda contra os limites: se um deles estoura, vende e
     resgata o que passou da meta e compra o que ficou abaixo; dentro deles, o caixa parado
-    é um aporte que vai primeiro para o item mais abaixo da meta.
+    que chega ao valor escolhido é aplicado de uma vez, dividido entre todos os itens o
+    mais perto possível das metas, sem vender nada.
     """
 
     key = "target_rebalance"
@@ -106,7 +123,8 @@ class TargetRebalance(BaseStrategy):
         "diária fica com o que sobra até 100%. Quando um item passa do desvio máximo, "
         "ou a carteira toda passa do desbalanceamento máximo, vende o que está acima e "
         "compra o que está abaixo para voltar às metas; dentro dos limites, o caixa "
-        "parado vai para o item mais abaixo da meta."
+        "parado é aplicado quando passa do valor escolhido, dividido entre os itens o "
+        "mais perto possível das metas."
     )
     group = StrategyGroup.REFERENCE
     supports_leverage = True
@@ -117,7 +135,9 @@ class TargetRebalance(BaseStrategy):
         "desbalanceamento junta os desvios de todos os itens num número só (a raiz da "
         "soma dos quadrados): desvios de +4, +3 e -5 p.p. dão √(16+9+25) ≈ 7,1 p.p. "
         "Perto de zero, a carteira está nas metas; acima do limite escolhido, ela "
-        "inteira volta a elas."
+        "inteira volta a elas. Dentro dos limites, o caixa parado só vira ordem quando "
+        "passa do valor escolhido: aí ele é aplicado de uma vez, dividido entre os "
+        "itens o mais perto das metas."
     )
     params = (
         ParamSpec(
@@ -170,24 +190,41 @@ class TargetRebalance(BaseStrategy):
                 "custo)."
             ),
         ),
+        ParamSpec(
+            key=CASH_THRESHOLD_KEY,
+            label="Aplicar o caixa quando passar de",
+            kind=StrategyParamKind.INT,
+            default=1000,
+            min=1,
+            max=1_000_000,
+            unit="R$",
+            hint=(
+                "Dentro dos limites, o caixa parado fica quieto até chegar a este valor; "
+                "aí é aplicado de uma vez, dividido entre todos os itens o mais perto "
+                "possível das metas, e vira uma ordem para cada item. Item cuja parte "
+                "não paga nem 1 cota espera no caixa para a próxima vez. Com R$ 1.000, "
+                "um caixa de R$ 400 espera e um de R$ 1.230 é aplicado. Quando um limite "
+                "estoura, a carteira volta às metas com todo o caixa, seja qual for o "
+                "valor. Quanto menor, mais ordens (e mais custo)."
+            ),
+        ),
     )
 
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
         portfolio = _portfolio(ctx, params)
-        breach = _breach(portfolio, params)
-
-        # Fora dos limites a carteira volta às metas com venda e resgate; dentro deles só o
-        # caixa se move, e nenhum item desce do valor de hoje
-        rebalancing = portfolio.total > 0 and breach is not None
-        if not rebalancing and ctx.cash < MIN_MOVE:
+        # O motivo de voltar às metas; nulo dentro dos limites, onde só o caixa se move
+        reason = _breach(portfolio, params) if portfolio.total > 0 else None
+        if reason is None and ctx.cash < Decimal(param_int(params, CASH_THRESHOLD_KEY)):
             return
 
+        # Fora dos limites a carteira volta às metas com venda e resgate; dentro deles
+        # nenhum item desce do valor de hoje
         values = distribute(
             [
                 Item(
                     value=p.value,
                     target=p.target,
-                    floor=p.floor if rebalancing else p.value,
+                    floor=p.floor if reason is not None else p.value,
                 )
                 for p in portfolio.positions
             ],
@@ -197,31 +234,37 @@ class TargetRebalance(BaseStrategy):
             p.label: new - p.value
             for p, new in zip(portfolio.positions, values, strict=True)
         }
-        why = breach if rebalancing and breach else _CASH_REASON
 
         # Cada ordem conta com o caixa que as anteriores deixam: o resgate e as vendas
         # entram antes das compras, e a mais abaixo da meta compra primeiro
         available = ctx.cash
         fixed_move = moves[portfolio.fixed.label]
-        if fixed_move <= -MIN_MOVE:
-            available += redeem_liquid(ctx, -fixed_move, why)
-
         stocks = portfolio.stocks
-        for position in stocks:
-            if moves[position.label] < 0:
-                available += _sell(ctx, position, moves[position.label], why)
+        if reason is not None:
+            if fixed_move <= -MIN_MOVE:
+                available += redeem_liquid(ctx, -fixed_move, reason)
+            for position in stocks:
+                if moves[position.label] < 0:
+                    available += _sell(ctx, position, moves[position.label], reason)
+
+        # As ordens ficam calculadas antes de sair: a aplicação do caixa leva a divisão
+        # inteira no motivo de todas elas
+        orders: list[_Order] = []
         for position in sorted(stocks, key=portfolio.deviation):
             if moves[position.label] > 0:
-                available -= _buy(ctx, position, moves[position.label], available, why)
+                order = _plan_buy(ctx, position, moves[position.label], available)
+                if order is not None:
+                    available -= order.amount
+                    orders.append(order)
+        order = _plan_invest(ctx, fixed_move, available)
+        if order is not None:
+            orders.append(order)
 
-        offer = liquid_offer(ctx)
-        value = min(fixed_move, available).quantize(CENT, ROUND_DOWN)
-        if offer is not None and value >= MIN_MOVE:
-            ctx.invest(
-                offer.asset_uuid,
-                value,
-                f"{why}: aplicou {format_money(value)} em {offer.name}",
-            )
+        if not orders:
+            return
+        cash_reason = _cash_reason(orders)
+        for order in orders:
+            order.submit(cash_reason if reason is None else f"{reason}: {order.action}")
 
     def view(
         self, ctx: StrategyContext, params: dict[str, StrategyParamValue]
@@ -247,11 +290,8 @@ class TargetRebalance(BaseStrategy):
             imbalance_pp=(portfolio.imbalance_squared().sqrt() * 100).quantize(TENTH),
             imbalance_limit_pp=param_int(params, MAX_IMBALANCE_KEY),
             has_liquid_offer=liquid_offer(ctx) is not None,
-            today=[intent.reason for intent in ctx.intents],
+            today=list(dict.fromkeys(intent.reason for intent in ctx.intents)),
         )
-
-
-_CASH_REASON = "O caixa parado foi para o item abaixo da meta"
 
 
 def _portfolio(
@@ -359,24 +399,48 @@ def _sell(
     return price * shares
 
 
-def _buy(
-    ctx: StrategyContext,
-    position: _Position,
-    move: Decimal,
-    available: Decimal,
-    why: str,
-) -> Decimal:
-    """Compra o alvo até a meta com o caixa disponível; devolve o que sai do caixa."""
+def _plan_buy(
+    ctx: StrategyContext, position: _Position, move: Decimal, available: Decimal
+) -> _Order | None:
+    """A compra do alvo até a meta com o caixa disponível; nula quando a parte não paga 1 cota."""
     ticker = position.ticker
     quote = ctx.quotes.get(ticker) if ticker else None
     if ticker is None or quote is None:
-        return ZERO
+        return None
     price = Decimal(str(quote.close))
     shares = min(
         whole_shares(move, price, fractional=quote.fractional),
         ctx.affordable(ticker, available),
     )
     if shares <= 0:
-        return ZERO
-    ctx.buy(ticker, shares, f"{why}: comprou {format_quantity(shares)} {ticker}")
-    return price * shares
+        return None
+    return _Order(
+        target=f"em {ticker}",
+        amount=price * shares,
+        action=f"comprou {format_quantity(shares)} {ticker}",
+        submit=lambda reason: ctx.buy(ticker, shares, reason),
+    )
+
+
+def _plan_invest(
+    ctx: StrategyContext, fixed_move: Decimal, available: Decimal
+) -> _Order | None:
+    """A aplicação na renda fixa de liquidez diária, limitada ao caixa que sobra das compras."""
+    offer = liquid_offer(ctx)
+    value = min(fixed_move, available).quantize(CENT, ROUND_DOWN)
+    if offer is None or value < MIN_MOVE:
+        return None
+    return _Order(
+        target=f"no {offer.name}",
+        amount=value,
+        action=f"aplicou {format_money(value)} em {offer.name}",
+        submit=lambda reason: ctx.invest(offer.asset_uuid, value, reason),
+    )
+
+
+def _cash_reason(orders: list[_Order]) -> str:
+    """O motivo das ordens de uma aplicação do caixa: o total e a divisão entre os itens."""
+    total = sum((order.amount for order in orders), ZERO)
+    parts = [f"{format_money(order.amount)} {order.target}" for order in orders]
+    split = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} e {parts[-1]}"
+    return f"Caixa de {format_money(total)} aplicado: {split}"

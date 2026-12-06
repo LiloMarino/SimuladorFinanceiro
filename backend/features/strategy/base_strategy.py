@@ -17,6 +17,7 @@ from backend.core.dto.strategy import (
 )
 from backend.core.enum import StrategyGroup, StrategyParamKind, StrategyView
 from backend.core.professions import Expansion
+from backend.core.utils import format_money
 from backend.features.strategy.context import StrategyContext
 
 # Ações que uma estratégia pode operar de uma vez
@@ -237,16 +238,21 @@ def _number_error(spec: ParamSpec, value: StrategyParamValue | None) -> str | No
     if isinstance(value, bool) or not isinstance(value, int):
         return f"{spec.label} precisa ser um número inteiro."
     if spec.min is not None and value < spec.min:
-        return f"{spec.label} precisa ser de {spec.min} a {spec.max}{_unit(spec)}."
+        return f"{spec.label} precisa ser {_range(spec)}."
     if spec.max is not None and value > spec.max:
-        return f"{spec.label} precisa ser de {spec.min} a {spec.max}{_unit(spec)}."
+        return f"{spec.label} precisa ser {_range(spec)}."
     return None
 
 
-def _unit(spec: ParamSpec) -> str:
-    if spec.unit is None:
-        return ""
-    return spec.unit if spec.unit == "%" else f" {spec.unit}"
+def _range(spec: ParamSpec) -> str:
+    """A faixa do parâmetro como o jogador lê: "de 5 a 100%", "de 1 a 20 p.p.", "de R$ 1,00 a R$ 1.000.000,00"."""
+    low, high = spec.min, spec.max
+    if spec.unit == "R$" and low is not None and high is not None:
+        return f"de {format_money(Decimal(low))} a {format_money(Decimal(high))}"
+    unit = (
+        "" if spec.unit is None else spec.unit if spec.unit == "%" else f" {spec.unit}"
+    )
+    return f"de {low} a {high}{unit}"
 
 
 def _ticker_error(

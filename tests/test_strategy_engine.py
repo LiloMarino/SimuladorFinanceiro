@@ -9,6 +9,7 @@ from decimal import Decimal
 import pytest
 
 from backend.core import repository
+from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.enum import (
     OrderAction,
@@ -395,6 +396,40 @@ def test_the_strategy_comes_back_when_the_match_is_resumed(match):
     assert mine.active is not None
     assert mine.active.key == "buy_one"
     assert mine.resumed
+
+
+def test_a_strategy_saved_before_a_parameter_resumes_with_its_default(match):
+    sim, ana, _ = match
+    sim.set_my_strategy(ana, "target_rebalance", {})
+    active = sim.get_my_strategy(ana).active
+    assert active is not None
+    # O registro de antes do limiar do caixa não tinha esta chave
+    older = {k: v for k, v in active.params.items() if k != "cash_threshold"}
+    EventManager.push_event(
+        StrategyEventDTO(
+            simulation_id=sim.settings.id,
+            user_id=ana.id,
+            fund_id=None,
+            event_date=sim.get_current_date(),
+            kind=StrategyLogKind.PARAMS,
+            strategy_key="target_rebalance",
+            params=older,
+        )
+    )
+    sim.next_tick()
+    last_day: date = sim.get_current_date()
+    simulation_id = sim.settings.id
+    EventManager.flush()
+    repository.strategy.rewind(simulation_id, last_day)
+
+    resumed = Simulation(sim.settings, resume_from=last_day, random_seed=1)
+
+    resumed_active = resumed.get_my_strategy(ana).active
+    assert resumed_active is not None
+    assert resumed_active.params["cash_threshold"] == 1000
+    # A estratégia roda no dia seguinte com o padrão, sem cair para o manual
+    resumed.next_tick()
+    assert resumed.get_my_strategy(ana).active is not None
 
 
 def test_a_strategy_redeems_daily_liquidity_and_the_log_records_the_net(match):
