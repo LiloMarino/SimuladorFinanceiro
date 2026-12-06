@@ -27,6 +27,8 @@ export const buttonVariants = cva(
           "justify-start border-input bg-card px-2.5 font-normal text-foreground hover:bg-subtle aria-expanded:bg-subtle",
         secondary: "bg-secondary text-foreground hover:bg-secondary/80 aria-expanded:bg-secondary",
         ghost: "text-foreground hover:bg-muted aria-expanded:bg-muted",
+        // Ação que apaga, sem caixa: texto vermelho que ganha fundo suave ao passar o mouse
+        "ghost-destructive": "text-destructive hover:bg-destructive-soft",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
         info: "bg-info-soft text-info hover:bg-info-soft/70 aria-expanded:bg-info-soft",
@@ -63,6 +65,8 @@ export const buttonVariants = cva(
         // Altura do conteúdo: botão que carrega mais de uma linha (bloco da corrida na topbar)
         auto: "h-auto gap-3 py-1.5 pr-3 pl-2.5 text-left",
         xl: "h-12 gap-2 px-6 text-base [&_svg:not([class*='size-'])]:size-[18px]",
+        // Linha de uma lista vertical de ações, no tamanho das linhas do ToggleGroup `list`
+        list: "h-9 w-full justify-start gap-2 px-3 text-[13px] font-medium",
         icon: "size-10",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",

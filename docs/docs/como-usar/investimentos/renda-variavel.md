@@ -174,7 +174,7 @@ O preço com impacto é o mesmo em toda a simulação: na lista de ativos, no gr
 3. Na tela de detalhes do ativo, use o card **Nova ordem** para:
    - Escolher entre **Comprar** e **Vender**.
    - Escolher o tipo de ordem: **A mercado** ou **Limitada**.
-   - Informar a **Quantidade** (use **Máx** para preencher o limite disponível). Na compra a mercado, o botão vira **Tudo**: ele troca o campo para **Valor** e preenche o caixa inteiro em reais, e você ainda pode editar antes de enviar.
+   - Informar a **Quantidade** (use **Máx** para preencher o limite disponível). Na compra a mercado, o **Máx** troca o campo para **Valor** e preenche o caixa inteiro em reais, e você ainda pode editar antes de enviar.
    - Na compra a mercado, alternar entre **Quantidade** e **Valor** no rótulo do campo. Por valor, a boleta mostra a quantidade como estimada (≈) e a compra leva o que o valor paga ao preço da execução, sem passar dele; 25% e 50% valem em reais, como parte do caixa.
    - Informar o **Preço limite** quando a ordem for **Limitada**.
    - Ligar **Esperar um gatilho (stop)** para a ordem só ir ao livro quando o preço tocar o **Preço do gatilho**; com a ordem **Limitada**, o **Preço limite depois do gatilho** vale a partir daí. O cabeçalho do card mostra o selo **Stop** ou **Stop limitada**, e a ordem fica no livro até executar ou ser cancelada.
@@ -195,7 +195,9 @@ Na tela de detalhes do ativo, você encontra:
 
 No card **Histórico de Preços**, o botão **Tela cheia** abre o gráfico do ativo ocupando a janela, com a boleta compacta numa coluna estreita ao lado: dá para analisar e enviar a ordem sem sair do gráfico. **Esc** fecha a tela cheia.
 
-**Ferramentas de desenho** (barra vertical à esquerda do gráfico). Cada uma tem uma tecla, mostrada na dica ao passar o mouse:
+**Cabeçalho e controles.** No topo ficam o ativo, com nome, cotação e variação do dia, e a legenda da vela sob o cursor. Abaixo, a faixa de controles reúne o período, **Linha** e **Velas**, o **Log** e a comparação à esquerda, e os **Padrões de vela**, os **Indicadores** e **Ir pro dia de hoje** à direita. Sobre o gráfico, os chips mostram o preço, as médias e o aviso dos padrões de vela, e uma linha fina embaixo explica os selos de provento, desdobramento ou grupamento e notícia.
+
+**Ferramentas de desenho** (coluna à esquerda do gráfico, com o nome e a tecla de cada uma, em dois grupos: **Desenhar** e **Medir**). O botão no topo da coluna recolhe os nomes e deixa só os ícones; nesse caso, a dica ao passar o mouse mostra o nome e a tecla:
 
 | Ferramenta         | Tecla | Como desenhar                                                |
 | ------------------ | ----- | ------------------------------------------------------------ |
@@ -211,12 +213,12 @@ No card **Histórico de Preços**, o botão **Tela cheia** abre o gráfico do at
 - Para mexer num desenho, clique nele: arraste o corpo para mover tudo ou um ponto para ajustar. **Delete**, **Backspace** ou o clique direito apagam o desenho.
 - O **ímã** (tecla **I**) gruda o ponto no valor da vela mais próximo (abertura, máxima, mínima ou fechamento).
 - A **régua** não é salva: ela some no próximo clique ou com **Esc**.
-- A lixeira, **Apagar todos os desenhos**, pede confirmação antes de limpar o ativo.
+- **Apagar todos**, no pé da coluna, pede confirmação antes de limpar o ativo.
 - Os desenhos são por partida e por ativo: ficam salvos ao voltar ao gráfico.
 
 **Escala e comparação.** O botão **Log** troca o eixo de preço para a escala logarítmica, que mostra variações iguais em % com a mesma altura. O seletor **Comparar com** coloca outro ativo ou o Ibovespa no mesmo gráfico; a comparação usa a escala em %, então o **Log** fica travado enquanto ela estiver ligada e volta ao que era quando você escolhe **Sem comparação**.
 
-Ao passar o mouse sobre o gráfico, a legenda no topo mostra abertura, máxima, mínima, fechamento e volume do pregão sob o cursor.
+Ao passar o mouse sobre o gráfico, a legenda do cabeçalho mostra o dia, a abertura, a máxima, a mínima, o fechamento com a variação contra o pregão anterior e o volume do pregão sob o cursor. Sem o cursor sobre o gráfico, ela mostra o último pregão.
 
 ---
 

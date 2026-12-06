@@ -2,9 +2,10 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { displayCompactNumber, displayMoney, displaySignedPercent } from "@/shared/lib/utils/display";
+import { displayCompactNumber, displayMoney } from "@/shared/lib/utils/display";
 import type { HousePick, StateCompanyDetail, StockDetails } from "@/types";
 import { originLine } from "../lib/state-company";
+import { DayChange } from "./day-change";
 import { HousePickBadge } from "./house-pick-badge";
 
 const CLASS_LABELS: Record<StockDetails["asset_class"], string> = {
@@ -26,7 +27,6 @@ type StockHeaderProps = {
 
 /** Cabeçalho do ativo: código, nome, o pregão do dia e o preço. */
 export function StockHeader({ stock, stateCompany, housePick }: StockHeaderProps) {
-  const up = stock.change >= 0;
   const ohlc = [
     { label: "Abertura", value: displayMoney(stock.open) },
     { label: "Mínima", value: displayMoney(stock.low) },
@@ -66,10 +66,7 @@ export function StockHeader({ stock, stateCompany, housePick }: StockHeaderProps
         ))}
         <div className="grid justify-items-end">
           <span className="font-mono text-[28px] leading-none font-semibold">{displayMoney(stock.close)}</span>
-          <span className={up ? "text-[13px] text-success" : "text-[13px] text-destructive"}>
-            {up ? "▲" : "▼"} {displaySignedPercent(stock.change_pct)} · {up ? "+" : ""}
-            {displayMoney(stock.change)} hoje
-          </span>
+          <DayChange change={stock.change} change_pct={stock.change_pct} />
         </div>
       </div>
     </header>

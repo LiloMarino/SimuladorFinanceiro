@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 import { AlertCircle, Maximize2, Settings, X } from "lucide-react";
 import { Alert, AlertAction, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
@@ -25,7 +25,13 @@ import type {
 } from "@/types";
 import { IndicatorSelector } from "../indicator-selector";
 import { PatternCard } from "../candle-patterns/pattern-card";
-import { PatternNotice, PatternSwitch, type PatternNoticeProps } from "../candle-patterns/pattern-controls";
+import {
+  PatternChip,
+  PatternError,
+  PatternNotice,
+  PatternSwitch,
+  type PatternNoticeProps,
+} from "../candle-patterns/pattern-controls";
 import { PatternList } from "../candle-patterns/pattern-list";
 import { useChartAnnotations, type Annotations } from "../../hooks/useChartAnnotations";
 import { useChartCompare } from "../../hooks/useChartCompare";
@@ -83,10 +89,11 @@ import {
   readAnnotationColors,
   valueOn,
 } from "./chart-helpers";
+import { CandleLegend } from "./candle-legend";
 import { CompareControl } from "./compare-control";
 import { DrawingToolbar } from "./drawing-toolbar";
+import { FullscreenHeader, type ChartAsset } from "./fullscreen-header";
 import { LegendItem } from "./legend-item";
-import { OhlcvLegend } from "./ohlcv-legend";
 import { PaneLabel } from "./pane-label";
 import { PopRow } from "./pop-row";
 import { TextRequestInput } from "./text-request-input";
@@ -99,7 +106,7 @@ interface ChartHints {
   onRetryPatterns: () => void;
 }
 
-interface StockChartProps {
+interface StockChartBaseProps {
   ticker: string;
   initialData: StockCandle[];
   settings: IndicatorSettings;
@@ -108,33 +115,37 @@ interface StockChartProps {
   onRetryIndicators: () => void;
   onSettingsChange: (next: IndicatorSettings) => void;
   hints: ChartHints | null;
-  /** `fullscreen` é o gráfico do diálogo de tela cheia: ferramentas de desenho, comparação e escala log */
-  variant?: "card" | "fullscreen";
-  /** Abre a tela cheia; o botão só existe quando ele vem */
+}
+
+/** O gráfico do card; o botão de tela cheia só existe quando `onFullscreen` vem. */
+interface CardChartProps {
+  variant?: "card";
   onFullscreen?: () => void;
 }
 
+/** O gráfico do diálogo de tela cheia: cabeçalho do ativo, ferramentas de desenho, comparação, escala log e a boleta ao lado. */
+interface FullscreenChartProps {
+  variant: "fullscreen";
+  asset: ChartAsset;
+  aside: ReactNode;
+}
+
+type StockChartProps = StockChartBaseProps & (CardChartProps | FullscreenChartProps);
+
 const byTime = (a: { time: unknown }, b: { time: unknown }) => String(a.time).localeCompare(String(b.time));
 
-export function StockChart({
-  ticker,
-  initialData,
-  settings,
-  indicators,
-  indicatorsStatus,
-  onRetryIndicators,
-  onSettingsChange,
-  hints,
-  variant = "card",
-  onFullscreen,
-}: StockChartProps) {
+export function StockChart(props: StockChartProps) {
+  const { ticker, initialData, settings, indicators, indicatorsStatus, onRetryIndicators, onSettingsChange, hints } =
+    props;
+  const fullscreenProps = props.variant === "fullscreen" ? props : null;
+  const fullscreen = fullscreenProps !== null;
+  const onFullscreen = props.variant === "fullscreen" ? undefined : props.onFullscreen;
   const [selectedScale, setSelectedScale] = useState<TimeScale>("1m");
   const [chartType, setChartType] = useState<ChartType>("line");
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [hover, setHover] = useState<CrosshairHover | null>(null);
   const [expanded, setExpanded] = useState<IndicatorKey | null>(null);
   const hasHistory = initialData.length > 0;
-  const fullscreen = variant === "fullscreen";
   const [logPreferred, setLogPreferred] = useState(false);
   const [magnet, setMagnet] = useState(false);
   const [tool, setTool] = useState<ToolKind | null>(null);
@@ -161,7 +172,7 @@ export function StockChart({
   const { rsi_overbought, rsi_oversold } = settings.params;
   const layout = [panels.join(","), averages.length, showBollinger, rsi_overbought, rsi_oversold].join("|");
 
-  const candleByDay = useMemo(() => new Map(initialData.map((candle) => [dayOf(candle), candle])), [initialData]);
+  const indexByDay = useMemo(() => new Map(initialData.map((candle, index) => [dayOf(candle), index])), [initialData]);
 
   // O gráfico nasce aqui, antes do efeito de anotações que se liga às refs dele
   const { chartRef, chartInstance, seriesRef, linesRef } = useStockChartInstance({
@@ -310,7 +321,9 @@ export function StockChart({
   }
 
   const loadingIndicators = indicatorsStatus === "pending" && !indicators;
-  const shownCandle = hoverDay === null ? initialData[initialData.length - 1] : candleByDay.get(hoverDay);
+  const shownIndex = hoverDay === null ? initialData.length - 1 : indexByDay.get(hoverDay);
+  const shownCandle = shownIndex === undefined ? undefined : initialData[shownIndex];
+  const previousCandle = shownIndex === undefined ? undefined : initialData[shownIndex - 1];
   const priceClose = shownCandle?.close;
   const series: Series = indicators?.series ?? NO_SERIES;
   const bollingerLabel = `Bollinger ${settings.params.bollinger_period} ${displayNumber(settings.params.bollinger_deviations, 0)}`;
@@ -358,33 +371,258 @@ export function StockChart({
     };
   }
 
-  // Controles: período, tipo e, na tela cheia, escala e comparação à esquerda; volta ao dia de hoje e tela cheia à direita
-  const controls = (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <ToggleGroup
-          variant="segmented"
-          aria-label="Período"
-          value={[selectedScale]}
-          onValueChange={(values) => values[0] && setSelectedScale(values[0] as TimeScale)}
+  // Peças dos controles, compartilhadas pelo card e pela tela cheia
+  const periodControl = (
+    <ToggleGroup
+      variant="segmented"
+      aria-label="Período"
+      value={[selectedScale]}
+      onValueChange={(values) => values[0] && setSelectedScale(values[0] as TimeScale)}
+    >
+      {TIME_SCALES.map((scale) => (
+        <ToggleGroupItem key={scale} value={scale}>
+          {SCALE_LABELS[scale]}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  );
+  const typeControl = (
+    <ToggleGroup
+      variant="segmented"
+      aria-label="Tipo de gráfico"
+      value={[chartType]}
+      onValueChange={(values) => values[0] && setChartType(values[0] as ChartType)}
+    >
+      <ToggleGroupItem value="line">Linha</ToggleGroupItem>
+      <ToggleGroupItem value="candle">Velas</ToggleGroupItem>
+    </ToggleGroup>
+  );
+  const todayButton = (
+    <Button variant="outline" size="sm" onClick={goToToday}>
+      Ir pro dia de hoje
+    </Button>
+  );
+  const patternSwitch = hintsOn && (
+    <PatternSwitch
+      checked={settings.patterns}
+      onCheckedChange={(patterns) => onSettingsChange({ ...settings, patterns })}
+    />
+  );
+  const indicatorSelector = (
+    <IndicatorSelector
+      settings={settings}
+      summary={indicators?.summary}
+      onChange={onSettingsChange}
+      open={selectorOpen}
+      onOpenChange={setSelectorOpen}
+      expanded={expanded}
+      onExpandedChange={setExpanded}
+    />
+  );
+
+  // Legenda do que está sobre o preço: o ativo, as médias e as bandas
+  const seriesLegend = (
+    <>
+      <LegendItem
+        token="--chart-1-canvas"
+        name={ticker}
+        value={priceClose === undefined ? "—" : displayMoney(priceClose)}
+      />
+      {loadingIndicators ? (
+        [...averages, ...(showBollinger ? [null] : [])].map((_, i) => <Skeleton key={i} className="h-6.5 w-25" />)
+      ) : (
+        <>
+          {averages.map((average, index) => {
+            const points = series.averages?.[index]?.points;
+            return (
+              <LegendItem
+                key={index}
+                token={averageColor(index)}
+                name={averageLabel(average)}
+                value={formatOrMissing(valueOn(points, hoverDay), average.period, initialData.length, displayMoney)}
+                onRemove={() => removeAverage(index)}
+              />
+            );
+          })}
+          {showBollinger && (
+            <LegendItem
+              token="--chart-2"
+              name={bollingerLabel}
+              value={bandsValue(series, hoverDay, settings.params.bollinger_period, initialData.length)}
+              onRemove={() => onSettingsChange(toggled(settings, "bollinger", false))}
+            />
+          )}
+        </>
+      )}
+    </>
+  );
+
+  // Gráfico, com o nome e o valor de cada painel no canto
+  const chartCanvas = (
+    <div className="relative min-w-0 flex-1">
+      <div
+        ref={chartRef}
+        className="w-full data-[drawing=armed]:**:cursor-crosshair! data-[drawing=over]:**:cursor-pointer!"
+        style={{ height }}
+      />
+      {panels.map((key, index) => (
+        <div
+          key={key}
+          className="group absolute left-2 z-10 flex items-center gap-1 text-xs"
+          style={{ top: priceHeight + index * panelHeight + 4 }}
         >
-          {TIME_SCALES.map((scale) => (
-            <ToggleGroupItem key={scale} value={scale}>
-              {SCALE_LABELS[scale]}
-            </ToggleGroupItem>
+          {key !== "volume" && loadingIndicators ? (
+            <Skeleton className="h-4 w-24" />
+          ) : (
+            <span className="rounded-sm bg-card/85 px-1">
+              <PaneLabel indicator={key} settings={settings} series={series} day={hoverDay} candles={initialData} />
+            </span>
+          )}
+          {/* Ações do painel: editar os parâmetros e desligar */}
+          <div className="hidden gap-0.5 rounded-md bg-card p-0.5 ring-1 ring-input group-focus-within:flex group-hover:flex">
+            {INDICATOR_BY_KEY[key].summary && (
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`Editar ${INDICATOR_BY_KEY[key].name}`}
+                onClick={() => editIndicator(key)}
+              >
+                <Settings />
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={`Desligar ${INDICATOR_BY_KEY[key].name}`}
+              onClick={() => onSettingsChange(toggled(settings, key, false))}
+            >
+              <X />
+            </Button>
+          </div>
+        </div>
+      ))}
+      {/* Card do padrão sob a mira */}
+      {hover && activePattern && hints && (
+        <PatternCard
+          className="pointer-events-none absolute top-3 z-20"
+          style={{ left: popLeft(hover, CARD_WIDTH), width: CARD_WIDTH }}
+          ticker={ticker}
+          pattern={activePattern}
+          stats={statsOf(hints.patterns, activePattern.code)}
+          today={activePattern.end === lastDay}
+        />
+      )}
+      {/* Quadro do dia apontado pela mira */}
+      {hover && !activePattern && (
+        <div
+          className="pointer-events-none absolute top-3 z-20 grid gap-0.5 rounded-xl border bg-popover px-3 py-2.5 text-xs shadow-lg"
+          style={{ left: popLeft(hover, POP_WIDTH), width: POP_WIDTH }}
+        >
+          <b>{displayCrosshairDay(hover.day)}</b>
+          <PopRow
+            token="--chart-1-canvas"
+            name="Fechamento"
+            value={priceClose === undefined ? "—" : displayMoney(priceClose)}
+          />
+          {!loadingIndicators &&
+            averages.map((average, index) => (
+              <PopRow
+                key={index}
+                token={averageColor(index)}
+                name={averageLabel(average)}
+                value={displayOrDash(valueOn(series.averages?.[index]?.points, hover.day), displayMoney)}
+              />
+            ))}
+          {!loadingIndicators && showBollinger && (
+            <PopRow
+              token="--chart-2"
+              name="Bollinger"
+              value={bandsValue(series, hover.day, settings.params.bollinger_period, Infinity)}
+            />
+          )}
+          {hoverEvents.map((event) => (
+            <CorporateEventNote key={`${event.kind}-${event.ex_date}`} event={event} />
           ))}
-        </ToggleGroup>
-        <ToggleGroup
-          variant="segmented"
-          aria-label="Tipo de gráfico"
-          value={[chartType]}
-          onValueChange={(values) => values[0] && setChartType(values[0] as ChartType)}
-        >
-          <ToggleGroupItem value="line">Linha</ToggleGroupItem>
-          <ToggleGroupItem value="candle">Velas</ToggleGroupItem>
-        </ToggleGroup>
-        {fullscreen && (
+        </div>
+      )}
+      {/* Manchetes do dia sob a mira, acima do selo de notícia */}
+      {hover && hoverHeadlines && hoverHeadlines.shown.length > 0 && (
+        <NewsHoverBox
+          headlines={hoverHeadlines}
+          barX={hover.barX}
+          width={hover.width}
+          bottom={height - priceHeight + badgeTopOffset(hoverEvents.length > 0 ? 1 : 0) + 6}
+        />
+      )}
+      {/* Texto da anotação nascendo no ponto clicado */}
+      {textRequest && <TextRequestInput request={textRequest} onDone={() => setTextRequest(null)} />}
+    </div>
+  );
+
+  // Legenda dos selos de provento, desdobramento e notícia
+  const hasCorporateEvents = !!corporateEvents && corporateEvents.length > 0;
+  const badgeLegend =
+    hasHistory && (hasCorporateEvents || news.length > 0) ? (
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        {hasCorporateEvents && (
           <>
+            <li className="flex items-center gap-1.5">
+              <Badge variant="dividend">P</Badge>
+              Provento
+            </li>
+            <li className="flex items-center gap-1.5">
+              <Badge variant="split">D</Badge>
+              Desdobramento ou grupamento
+            </li>
+          </>
+        )}
+        {news.length > 0 && (
+          <li className="flex items-center gap-1.5">
+            <Badge variant="secondary">N</Badge>
+            Notícia
+          </li>
+        )}
+      </ul>
+    ) : null;
+
+  // Lista dos padrões do período
+  const patternList = hasHistory && candleMode && showPatterns && periodPatterns.length > 0 && (
+    <PatternList patterns={periodPatterns} activeDay={activePattern?.end ?? null} onSelect={focusPattern} />
+  );
+
+  // Erro dos indicadores: o preço segue atualizado
+  const indicatorsError = failed && settings.visible.length > 0 && (
+    <Alert variant="destructive">
+      <AlertCircle />
+      <AlertDescription>Não deu para calcular os indicadores agora. O preço continua atualizado.</AlertDescription>
+      <AlertAction>
+        <Button variant="outline" size="sm" onClick={onRetryIndicators}>
+          Tentar de novo
+        </Button>
+      </AlertAction>
+    </Alert>
+  );
+
+  if (fullscreenProps) {
+    const { asset, aside } = fullscreenProps;
+    // O aviso dos padrões vira chip ao lado das séries; só o erro segue como alerta
+    const patternChip = notice && notice.kind !== "error" ? <PatternChip {...notice} /> : null;
+    const patternError = notice?.kind === "error" ? <PatternError onRetry={notice.onRetry} /> : null;
+
+    return (
+      <div className="grid h-svh min-h-0 grid-rows-[auto_auto_minmax(0,1fr)]">
+        {/* Cabeçalho: o ativo e a legenda da vela sob a mira */}
+        <FullscreenHeader
+          ticker={ticker}
+          asset={asset}
+          legend={shownCandle && <CandleLegend candle={shownCandle} previous={previousCandle} />}
+        />
+
+        {/* Faixa de controles */}
+        <div className="flex h-12 items-center justify-between gap-2 border-b px-3">
+          <div className="flex items-center gap-2">
+            {periodControl}
+            {typeControl}
             <DisabledHint reason={logState.locked ? "A comparação usa a escala em %." : null}>
               <Toggle
                 variant="outline"
@@ -402,13 +640,69 @@ export function StockChart({
               onChange={compare.setTarget}
               failed={compare.failed}
             />
-          </>
-        )}
+          </div>
+          <div className="flex items-center gap-2">
+            {patternSwitch}
+            {indicatorSelector}
+            {todayButton}
+          </div>
+        </div>
+
+        <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-h-0 overflow-y-auto">
+            {hasHistory ? (
+              <div className="flex">
+                <DrawingToolbar
+                  ticker={ticker}
+                  tool={tool}
+                  onPick={drawings.start}
+                  onCancel={drawings.cancel}
+                  magnet={magnet}
+                  onMagnetChange={setMagnet}
+                  count={drawings.count}
+                  onClear={drawings.clear}
+                />
+                <div className="min-w-0 flex-1">
+                  {/* Chips das séries e dos padrões */}
+                  <div className="flex h-9 items-center gap-1.5 px-3">
+                    {seriesLegend}
+                    {patternChip}
+                  </div>
+                  {patternError && <div className="px-3 pb-2">{patternError}</div>}
+                  {chartCanvas}
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-90 items-center justify-center text-muted-foreground">
+                Nenhum dado de histórico disponível.
+              </div>
+            )}
+
+            {/* Legenda dos selos */}
+            <div className="flex h-7.5 items-center px-3">{badgeLegend}</div>
+
+            {(patternList || indicatorsError) && (
+              <div className="grid gap-2.5 px-3 pb-3">
+                {patternList}
+                {indicatorsError}
+              </div>
+            )}
+          </div>
+          <aside className="min-h-0 overflow-y-auto border-l p-3">{aside}</aside>
+        </div>
+      </div>
+    );
+  }
+
+  // Controles do card: período e tipo à esquerda; volta ao dia de hoje e tela cheia à direita
+  const controls = (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {periodControl}
+        {typeControl}
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={goToToday}>
-          Ir pro dia de hoje
-        </Button>
+        {todayButton}
         {onFullscreen && (
           <Button variant="outline" size="sm" onClick={onFullscreen}>
             <Maximize2 />
@@ -423,242 +717,29 @@ export function StockChart({
     <div className="grid gap-2.5">
       {/* Legenda do que está sobre o preço e o seletor */}
       <div className="flex items-start justify-between gap-2.5">
-        <div className="flex flex-wrap gap-1.5">
-          <LegendItem
-            token="--chart-1-canvas"
-            name={ticker}
-            value={priceClose === undefined ? "—" : displayMoney(priceClose)}
-          />
-          {loadingIndicators ? (
-            [...averages, ...(showBollinger ? [null] : [])].map((_, i) => <Skeleton key={i} className="h-6.5 w-25" />)
-          ) : (
-            <>
-              {averages.map((average, index) => {
-                const points = series.averages?.[index]?.points;
-                return (
-                  <LegendItem
-                    key={index}
-                    token={averageColor(index)}
-                    name={averageLabel(average)}
-                    value={formatOrMissing(valueOn(points, hoverDay), average.period, initialData.length, displayMoney)}
-                    onRemove={() => removeAverage(index)}
-                  />
-                );
-              })}
-              {showBollinger && (
-                <LegendItem
-                  token="--chart-2"
-                  name={bollingerLabel}
-                  value={bandsValue(series, hoverDay, settings.params.bollinger_period, initialData.length)}
-                  onRemove={() => onSettingsChange(toggled(settings, "bollinger", false))}
-                />
-              )}
-            </>
-          )}
-        </div>
+        <div className="flex flex-wrap gap-1.5">{seriesLegend}</div>
         <div className="flex items-center gap-2">
-          {hintsOn && (
-            <PatternSwitch
-              checked={settings.patterns}
-              onCheckedChange={(patterns) => onSettingsChange({ ...settings, patterns })}
-            />
-          )}
-          <IndicatorSelector
-            settings={settings}
-            summary={indicators?.summary}
-            onChange={onSettingsChange}
-            open={selectorOpen}
-            onOpenChange={setSelectorOpen}
-            expanded={expanded}
-            onExpandedChange={setExpanded}
-          />
+          {patternSwitch}
+          {indicatorSelector}
         </div>
       </div>
-
-      {/* Abertura, máxima, mínima, fechamento e volume do pregão sob a mira */}
-      {fullscreen && <OhlcvLegend candle={shownCandle} />}
 
       {/* Avisos dos padrões */}
       {notice && <PatternNotice {...notice} />}
 
-      {/* Gráfico, com o nome e o valor de cada painel no canto */}
       {hasHistory ? (
-        <div className="flex gap-2">
-          {fullscreen && (
-            <DrawingToolbar
-              ticker={ticker}
-              tool={tool}
-              onPick={drawings.start}
-              onCancel={drawings.cancel}
-              magnet={magnet}
-              onMagnetChange={setMagnet}
-              count={drawings.count}
-              onClear={drawings.clear}
-            />
-          )}
-          <div className="relative min-w-0 flex-1">
-            <div
-              ref={chartRef}
-              className="w-full data-[drawing=armed]:**:cursor-crosshair! data-[drawing=over]:**:cursor-pointer!"
-              style={{ height }}
-            />
-            {panels.map((key, index) => (
-              <div
-                key={key}
-                className="group absolute left-2 z-10 flex items-center gap-1 text-xs"
-                style={{ top: priceHeight + index * panelHeight + 4 }}
-              >
-                {key !== "volume" && loadingIndicators ? (
-                  <Skeleton className="h-4 w-24" />
-                ) : (
-                  <span className="rounded-sm bg-card/85 px-1">
-                    <PaneLabel
-                      indicator={key}
-                      settings={settings}
-                      series={series}
-                      day={hoverDay}
-                      candles={initialData}
-                    />
-                  </span>
-                )}
-                {/* Ações do painel: editar os parâmetros e desligar */}
-                <div className="hidden gap-0.5 rounded-md bg-card p-0.5 ring-1 ring-input group-focus-within:flex group-hover:flex">
-                  {INDICATOR_BY_KEY[key].summary && (
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label={`Editar ${INDICATOR_BY_KEY[key].name}`}
-                      onClick={() => editIndicator(key)}
-                    >
-                      <Settings />
-                    </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={`Desligar ${INDICATOR_BY_KEY[key].name}`}
-                    onClick={() => onSettingsChange(toggled(settings, key, false))}
-                  >
-                    <X />
-                  </Button>
-                </div>
-              </div>
-            ))}
-            {/* Card do padrão sob a mira */}
-            {hover && activePattern && hints && (
-              <PatternCard
-                className="pointer-events-none absolute top-3 z-20"
-                style={{ left: popLeft(hover, CARD_WIDTH), width: CARD_WIDTH }}
-                ticker={ticker}
-                pattern={activePattern}
-                stats={statsOf(hints.patterns, activePattern.code)}
-                today={activePattern.end === lastDay}
-              />
-            )}
-            {/* Quadro do dia apontado pela mira */}
-            {hover && !activePattern && (
-              <div
-                className="pointer-events-none absolute top-3 z-20 grid gap-0.5 rounded-xl border bg-popover px-3 py-2.5 text-xs shadow-lg"
-                style={{ left: popLeft(hover, POP_WIDTH), width: POP_WIDTH }}
-              >
-                <b>{displayCrosshairDay(hover.day)}</b>
-                <PopRow
-                  token="--chart-1-canvas"
-                  name="Fechamento"
-                  value={priceClose === undefined ? "—" : displayMoney(priceClose)}
-                />
-                {!loadingIndicators &&
-                  averages.map((average, index) => (
-                    <PopRow
-                      key={index}
-                      token={averageColor(index)}
-                      name={averageLabel(average)}
-                      value={displayOrDash(valueOn(series.averages?.[index]?.points, hover.day), displayMoney)}
-                    />
-                  ))}
-                {!loadingIndicators && showBollinger && (
-                  <PopRow
-                    token="--chart-2"
-                    name="Bollinger"
-                    value={bandsValue(series, hover.day, settings.params.bollinger_period, Infinity)}
-                  />
-                )}
-                {hoverEvents.map((event) => (
-                  <CorporateEventNote key={`${event.kind}-${event.ex_date}`} event={event} />
-                ))}
-              </div>
-            )}
-            {/* Manchetes do dia sob a mira, acima do selo de notícia */}
-            {hover && hoverHeadlines && hoverHeadlines.shown.length > 0 && (
-              <NewsHoverBox
-                headlines={hoverHeadlines}
-                barX={hover.barX}
-                width={hover.width}
-                bottom={height - priceHeight + badgeTopOffset(hoverEvents.length > 0 ? 1 : 0) + 6}
-              />
-            )}
-            {/* Texto da anotação nascendo no ponto clicado */}
-            {textRequest && <TextRequestInput request={textRequest} onDone={() => setTextRequest(null)} />}
-          </div>
-        </div>
+        <div className="flex gap-2">{chartCanvas}</div>
       ) : (
         <div className="flex h-90 items-center justify-center text-muted-foreground">
           Nenhum dado de histórico disponível.
         </div>
       )}
 
-      {/* Legenda dos selos de provento, desdobramento e notícia */}
-      {hasHistory && ((corporateEvents && corporateEvents.length > 0) || news.length > 0) && (
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          {corporateEvents && corporateEvents.length > 0 && (
-            <>
-              <li className="flex items-center gap-1.5">
-                <Badge variant="dividend">P</Badge>
-                Provento
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Badge variant="split">D</Badge>
-                Desdobramento ou grupamento
-              </li>
-            </>
-          )}
-          {news.length > 0 && (
-            <li className="flex items-center gap-1.5">
-              <Badge variant="secondary">N</Badge>
-              Notícia
-            </li>
-          )}
-        </ul>
-      )}
-
-      {/* Lista dos padrões do período */}
-      {hasHistory && candleMode && showPatterns && periodPatterns.length > 0 && (
-        <PatternList patterns={periodPatterns} activeDay={activePattern?.end ?? null} onSelect={focusPattern} />
-      )}
-
-      {/* Erro dos indicadores: o preço segue atualizado */}
-      {failed && settings.visible.length > 0 && (
-        <Alert variant="destructive">
-          <AlertCircle />
-          <AlertDescription>Não deu para calcular os indicadores agora. O preço continua atualizado.</AlertDescription>
-          <AlertAction>
-            <Button variant="outline" size="sm" onClick={onRetryIndicators}>
-              Tentar de novo
-            </Button>
-          </AlertAction>
-        </Alert>
-      )}
+      {badgeLegend}
+      {patternList}
+      {indicatorsError}
     </div>
   );
-
-  if (fullscreen) {
-    return (
-      <div className="grid h-full min-h-0 content-start gap-2.5 overflow-y-auto p-3">
-        {controls}
-        {body}
-      </div>
-    );
-  }
 
   return (
     <Card>

@@ -51,6 +51,8 @@ export const badgeVariants = cva(
       size: {
         default: "h-6",
         sm: "h-5 px-1.5",
+        // Chip sobre o gráfico, na altura das legendas das séries
+        chip: "h-6.5 rounded-md px-2 font-normal",
         // Etiqueta de estado ao lado de um nome ("Nova", "Secreta")
         tag: "h-5 rounded-md px-[7px] text-xs font-semibold",
         // Selo de estado da partida, na altura dos controles da topbar

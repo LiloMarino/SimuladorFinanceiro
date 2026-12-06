@@ -138,6 +138,7 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
               ticker={stock.ticker}
               history={stock.history}
               settings={indicatorSettings}
+              asset={stock}
               ticket={
                 <OrderTicket
                   compact

@@ -185,7 +185,7 @@ describe("pedido da prévia", () => {
 describe("atalhos de fração", () => {
   const context = { byAmount: false, fractional: false, cash: 1000, maxQuantity: "40", margin: false };
 
-  it("Máx e Tudo são a intenção de comprar tudo", () => {
+  it("O Máx é a intenção de comprar tudo", () => {
     expect(shortcutEventOf(1, context)).toEqual({ type: "chooseMax" });
   });
 

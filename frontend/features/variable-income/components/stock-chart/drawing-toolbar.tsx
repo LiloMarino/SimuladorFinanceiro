@@ -4,6 +4,8 @@ import {
   Equal,
   Magnet,
   Minus,
+  PanelLeftClose,
+  PanelLeftOpen,
   Ruler,
   Square,
   Trash2,
@@ -22,25 +24,26 @@ import {
 } from "@/shared/components/ui/alert-dialog";
 import { Button } from "@/shared/components/ui/button";
 import { Kbd } from "@/shared/components/ui/kbd";
+import { Separator } from "@/shared/components/ui/separator";
 import { Toggle } from "@/shared/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { cn } from "@/shared/lib/utils";
 import type { ToolKind } from "../../lib/chart-drawing";
 import { isTypingEvent } from "../../lib/chart-drawing-editor";
+import { MAGNET_KEY, TOOL_GROUPS, toolOfKey } from "../../lib/chart-drawing-tools";
 
-type ToolEntry = { kind: ToolKind; label: string; key: string; icon: LucideIcon };
+const TOOL_ICONS: Record<ToolKind, LucideIcon> = {
+  trend: TrendingUp,
+  horizontal: Minus,
+  channel: Equal,
+  rectangle: Square,
+  fibonacci: AlignJustify,
+  text: Type,
+  ruler: Ruler,
+};
 
-const TOOLS: ToolEntry[] = [
-  { kind: "trend", label: "Linha de tendência", key: "T", icon: TrendingUp },
-  { kind: "horizontal", label: "Linha horizontal", key: "H", icon: Minus },
-  { kind: "channel", label: "Canal", key: "C", icon: Equal },
-  { kind: "rectangle", label: "Retângulo", key: "R", icon: Square },
-  { kind: "fibonacci", label: "Fibonacci", key: "F", icon: AlignJustify },
-  { kind: "text", label: "Texto", key: "A", icon: Type },
-  { kind: "ruler", label: "Régua (mede a variação e os pregões)", key: "M", icon: Ruler },
-];
-
-const MAGNET_KEY = "I";
+const CAPTION = "text-xs font-semibold tracking-wide text-muted-foreground uppercase";
 
 type DrawingToolbarProps = {
   ticker: string;
@@ -55,16 +58,19 @@ type DrawingToolbarProps = {
   onClear: () => void;
 };
 
-function ShortcutTip({ label, shortcut }: { label: string; shortcut: string }) {
+type TipProps = { label: string; shortcut?: string | undefined; hint?: string | undefined };
+
+function ShortcutTip({ label, shortcut, hint }: TipProps) {
   return (
     <TooltipContent side="right">
       {label}
-      <Kbd inverse>{shortcut}</Kbd>
+      {shortcut && <Kbd inverse>{shortcut}</Kbd>}
+      {hint && <span className="block opacity-80">{hint}</span>}
     </TooltipContent>
   );
 }
 
-/** A barra lateral das ferramentas de desenho, com um atalho de teclado por ferramenta. */
+/** A coluna das ferramentas de desenho, com ícone, nome e tecla; recolhida, fica só nos ícones. */
 export function DrawingToolbar({
   ticker,
   tool,
@@ -76,15 +82,15 @@ export function DrawingToolbar({
   onClear,
 }: DrawingToolbarProps) {
   const [confirmingClear, setConfirmingClear] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   // Cada tecla arma a ferramenta dela; a tecla da ferramenta armada a desarma
   useEffect(() => {
     if (confirmingClear) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || isTypingEvent(event)) return;
-      const key = event.key.toUpperCase();
-      if (key === MAGNET_KEY) return onMagnetChange(!magnet);
-      const entry = TOOLS.find((item) => item.key === key);
+      if (event.key.toUpperCase() === MAGNET_KEY) return onMagnetChange(!magnet);
+      const entry = toolOfKey(event.key);
       if (!entry) return;
       if (tool === entry.kind) onCancel();
       else onPick(entry.kind);
@@ -93,47 +99,108 @@ export function DrawingToolbar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [confirmingClear, tool, magnet, onPick, onCancel, onMagnetChange]);
 
+  const CollapseIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const collapseLabel = collapsed ? "Mostrar os nomes das ferramentas" : "Recolher as ferramentas";
+
   return (
-    <div className="flex flex-col items-center gap-2">
-      {/* Ferramentas */}
+    <div className={cn("flex shrink-0 flex-col gap-0.5 overflow-hidden border-r p-2", collapsed ? "w-14" : "w-44")}>
+      {/* Recolher */}
+      <div className={cn("flex h-6 items-center", collapsed ? "justify-center" : "justify-between pl-1")}>
+        {!collapsed && <span className={CAPTION}>{TOOL_GROUPS[0]?.title}</span>}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={collapseLabel}
+                aria-expanded={!collapsed}
+                onClick={() => setCollapsed(!collapsed)}
+              />
+            }
+          >
+            <CollapseIcon />
+          </TooltipTrigger>
+          <ShortcutTip label={collapseLabel} />
+        </Tooltip>
+      </div>
+
+      {/* Ferramentas, em grupos */}
       <ToggleGroup
-        variant="segmented"
+        variant="list"
+        size="list"
         orientation="vertical"
         aria-label="Ferramentas de desenho"
         value={tool ? [tool] : []}
         onValueChange={(values) => {
-          const next = TOOLS.find((item) => item.kind === values[0]);
-          if (next) onPick(next.kind);
+          if (values[0]) onPick(values[0] as ToolKind);
           else onCancel();
         }}
       >
-        {TOOLS.map(({ kind, label, key, icon: Icon }) => (
-          <Tooltip key={kind}>
-            <TooltipTrigger render={<ToggleGroupItem value={kind} aria-label={label} />}>
-              <Icon />
-            </TooltipTrigger>
-            <ShortcutTip label={label} shortcut={key} />
-          </Tooltip>
+        {TOOL_GROUPS.map((group, index) => (
+          <div key={group.title} className="grid gap-0.5">
+            {/* O primeiro título divide a linha com o botão de recolher */}
+            {index > 0 &&
+              (collapsed ? (
+                <Separator className="mx-1 my-1.5" />
+              ) : (
+                <span className={cn(CAPTION, "px-1 pt-2")}>{group.title}</span>
+              ))}
+            {group.tools.map(({ kind, label, key, hint }) => {
+              const Icon = TOOL_ICONS[kind];
+              return (
+                <Tooltip key={kind}>
+                  <TooltipTrigger render={<ToggleGroupItem value={kind} aria-label={label} />}>
+                    <Icon />
+                    {!collapsed && (
+                      <>
+                        <span className="min-w-0 truncate">{label}</span>
+                        <Kbd>{key}</Kbd>
+                      </>
+                    )}
+                  </TooltipTrigger>
+                  <ShortcutTip label={label} shortcut={key} hint={hint} />
+                </Tooltip>
+              );
+            })}
+          </div>
         ))}
       </ToggleGroup>
 
-      {/* Ímã e apagar tudo */}
+      <Separator className="mx-1 my-1.5" />
+
+      {/* Ímã */}
       <Tooltip>
         <TooltipTrigger
           render={
-            <Toggle variant="outline" aria-label="Ímã nas velas" pressed={magnet} onPressedChange={onMagnetChange} />
+            <Toggle
+              variant="list"
+              size="list"
+              aria-label="Ímã nas velas"
+              pressed={magnet}
+              onPressedChange={onMagnetChange}
+            />
           }
         >
           <Magnet />
+          {!collapsed && (
+            <>
+              <span className="min-w-0 truncate">Ímã nas velas</span>
+              <Kbd>{MAGNET_KEY}</Kbd>
+            </>
+          )}
         </TooltipTrigger>
-        <ShortcutTip label="Ímã: gruda o ponto no valor da vela mais próximo" shortcut={MAGNET_KEY} />
+        <ShortcutTip label="Ímã nas velas" shortcut={MAGNET_KEY} hint="Gruda o ponto no valor da vela mais próximo" />
       </Tooltip>
+
+      {/* Apagar todos */}
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
-              variant="ghost"
-              size="icon-sm"
+              variant="ghost-destructive"
+              size="list"
+              className="mt-auto"
               aria-label="Apagar todos os desenhos"
               disabled={count === 0}
               onClick={() => setConfirmingClear(true)}
@@ -141,8 +208,9 @@ export function DrawingToolbar({
           }
         >
           <Trash2 />
+          {!collapsed && <span className="min-w-0 truncate">Apagar todos</span>}
         </TooltipTrigger>
-        <TooltipContent side="right">Apagar todos os desenhos</TooltipContent>
+        <ShortcutTip label="Apagar todos os desenhos" />
       </Tooltip>
 
       <AlertDialog open={confirmingClear} onOpenChange={setConfirmingClear}>

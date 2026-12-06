@@ -6,7 +6,7 @@ describe("tamanho da ordem enviado ao servidor", () => {
     expect(orderSizeOf({ maxChosen: true, byAmount: false, quantity: "100", amount: "0" })).toEqual({ max_size: true });
   });
 
-  it("o Máx vale também na compra por valor (Tudo)", () => {
+  it("o Máx vale também na compra por valor (compra a mercado)", () => {
     expect(orderSizeOf({ maxChosen: true, byAmount: true, quantity: "0", amount: "500.00" })).toEqual({
       max_size: true,
     });

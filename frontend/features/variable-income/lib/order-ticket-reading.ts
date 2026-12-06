@@ -133,7 +133,7 @@ export function readOrderTicket({
 
   // O que prende parte da posição fora do Máx da venda: ordens abertas e ações emprestadas
   const lockedNote = preview ? lockedSharesNote(preview) : null;
-  const maxHint = `${selling ? "Máx: tudo o que está livre" : byAmount ? "Tudo: o caixa inteiro" : "Máx: tudo o que o caixa paga"}. A quantidade final é contada no envio.`;
+  const maxHint = `${selling ? "Máx: tudo o que está livre" : byAmount ? "Máx: o caixa inteiro" : "Máx: tudo o que o caixa paga"}. A quantidade final é contada no envio.`;
   const quantityHint = maxChosen
     ? maxHint
     : selling

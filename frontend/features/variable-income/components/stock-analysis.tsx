@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/shared/components/ui/dialo
 import { useSimulation } from "@/shared/hooks/useSimulation";
 import type { IndicatorSettings, StockCandle } from "@/types";
 import { StockChart } from "./stock-chart";
+import type { ChartAsset } from "./stock-chart/fullscreen-header";
 import { TechnicalSummary } from "./technical-summary";
 import { useStockIndicators } from "../hooks/queries/useStockIndicators";
 import { useUpdateIndicatorSettings } from "../hooks/mutations/useUpdateIndicatorSettings";
@@ -12,12 +13,14 @@ interface StockAnalysisProps {
   ticker: string;
   history: StockCandle[];
   settings: IndicatorSettings;
+  /** O ativo que o cabeçalho da tela cheia mostra */
+  asset: ChartAsset;
   /** A boleta compacta que acompanha o gráfico em tela cheia */
   ticket: ReactNode;
 }
 
 /** Gráfico e Resumo técnico leem a mesma resposta de indicadores; as dicas de análise técnica ficam com o gráfico. */
-export function StockAnalysis({ ticker, history, settings, ticket }: StockAnalysisProps) {
+export function StockAnalysis({ ticker, history, settings, asset, ticket }: StockAnalysisProps) {
   const [fullscreen, setFullscreen] = useState(false);
   const indicators = useStockIndicators(ticker, settings);
   const updateSettings = useUpdateIndicatorSettings();
@@ -57,10 +60,7 @@ export function StockAnalysis({ ticker, history, settings, ticket }: StockAnalys
       <Dialog open={fullscreen} onOpenChange={setFullscreen}>
         <DialogContent size="fullscreen" flush>
           <DialogTitle className="sr-only">Gráfico de {ticker}</DialogTitle>
-          <div className="grid h-svh min-h-0 grid-cols-[minmax(0,1fr)_320px]">
-            <StockChart {...chartProps} variant="fullscreen" />
-            <aside className="min-h-0 overflow-y-auto border-l p-3 pt-12">{ticket}</aside>
-          </div>
+          <StockChart {...chartProps} variant="fullscreen" asset={asset} aside={ticket} />
         </DialogContent>
       </Dialog>
     </>

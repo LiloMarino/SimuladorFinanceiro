@@ -73,7 +73,7 @@ export function OrderSizeField({
             else dispatch({ type: "typeQuantity", text: formatQuantityInput(e.target.value, fractional) });
           }}
         />
-        <QuantityShortcuts maxLabel={buyingAtMarket ? "Tudo" : "Máx"} onPick={onPick} />
+        <QuantityShortcuts onPick={onPick} />
       </div>
       {invalid ? <FieldError>{error}</FieldError> : <FieldDescription>{hint}</FieldDescription>}
     </Field>

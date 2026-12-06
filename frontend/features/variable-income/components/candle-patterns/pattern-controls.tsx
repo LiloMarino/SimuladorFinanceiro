@@ -1,6 +1,7 @@
 import { AlertCircle, ChartCandlestick } from "lucide-react";
 import { Alert, AlertAction, AlertDescription } from "@/shared/components/ui/alert";
 import { InfoHint } from "@/shared/components/info-hint";
+import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Label } from "@/shared/components/ui/label";
 import { Switch } from "@/shared/components/ui/switch";
@@ -37,27 +38,13 @@ export type PatternNoticeProps =
     }
   | { kind: "error"; onRetry: () => void };
 
-/** Os avisos de padrões acima do gráfico: no gráfico de linha, sem padrão no período e erro. */
-export function PatternNotice(props: PatternNoticeProps) {
-  if (props.kind === "error") {
-    return (
-      <Alert variant="warning">
-        <AlertCircle />
-        <AlertDescription>Não deu para carregar os padrões de vela.</AlertDescription>
-        <AlertAction>
-          <Button variant="outline" size="sm" onClick={props.onRetry}>
-            Tentar de novo
-          </Button>
-        </AlertAction>
-      </Alert>
-    );
-  }
-
+/** O texto do aviso e o botão que ele oferece; o chip e a faixa dizem o mesmo, a faixa com "neste período". */
+function noticeContent(props: Exclude<PatternNoticeProps, { kind: "error" }>, period: string) {
   const text =
     props.kind === "line" ? (
       <>
         <b className="font-mono">{props.count}</b>{" "}
-        {props.count === 1 ? "padrão de vela neste período" : "padrões de vela neste período"}
+        {props.count === 1 ? `padrão de vela ${period}` : `padrões de vela ${period}`}
         {props.todayCode && `, entre eles ${PATTERN_INFO[props.todayCode].name.toLowerCase()} hoje`}
       </>
     ) : (
@@ -73,25 +60,66 @@ export function PatternNotice(props: PatternNoticeProps) {
       </>
     );
   const action =
-    props.kind === "line" ? (
-      <Button variant="outline" size="sm" onClick={props.onSeeCandles}>
-        Ver em velas
-      </Button>
-    ) : props.suggestion ? (
-      <Button variant="outline" size="sm" onClick={props.onSuggest}>
-        Ver {props.suggestion.label}
-      </Button>
-    ) : null;
+    props.kind === "line"
+      ? { label: "Ver em velas", onClick: props.onSeeCandles }
+      : props.suggestion
+        ? { label: `Ver ${props.suggestion.label}`, onClick: props.onSuggest }
+        : null;
+  return { text, action };
+}
 
+/** O alerta de que os padrões não carregaram, com a nova tentativa. */
+export function PatternError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Alert variant="warning">
+      <AlertCircle />
+      <AlertDescription>Não deu para carregar os padrões de vela.</AlertDescription>
+      <AlertAction>
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          Tentar de novo
+        </Button>
+      </AlertAction>
+    </Alert>
+  );
+}
+
+/** Os avisos de padrões acima do gráfico: no gráfico de linha, sem padrão no período e erro. */
+export function PatternNotice(props: PatternNoticeProps) {
+  if (props.kind === "error") return <PatternError onRetry={props.onRetry} />;
+
+  const { text, action } = noticeContent(props, "neste período");
   return (
     <Alert variant="info">
       <ChartCandlestick />
       <AlertDescription>
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex-1 text-foreground">{text}</span>
-          {action}
+          {action && (
+            <Button variant="outline" size="sm" onClick={action.onClick}>
+              {action.label}
+            </Button>
+          )}
         </div>
       </AlertDescription>
     </Alert>
+  );
+}
+
+/** O aviso de padrões como chip no canto do gráfico: a frase e o botão em linha. */
+export function PatternChip(props: Exclude<PatternNoticeProps, { kind: "error" }>) {
+  const { text, action } = noticeContent(props, "no período");
+  return (
+    <Badge variant="info" size="chip">
+      <ChartCandlestick />
+      <span>{text}</span>
+      {action && (
+        <>
+          <span aria-hidden>·</span>
+          <Button variant="link" size="xs" onClick={action.onClick}>
+            {action.label}
+          </Button>
+        </>
+      )}
+    </Badge>
   );
 }

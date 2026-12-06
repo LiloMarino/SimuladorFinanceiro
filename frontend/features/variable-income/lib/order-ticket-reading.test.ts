@@ -251,6 +251,12 @@ describe("leitura da boleta", () => {
     expect(reading).toMatchObject({ quantityNumber: 40, amountNumber: 1000, canSubmit: true });
   });
 
+  it("o Máx na compra a mercado gasta o caixa inteiro e a dica se chama Máx", () => {
+    const reading = read(draft([{ type: "chooseMax" }]), preview({ quantity: "40" }));
+    expect(reading.quantityHint).toBe("Máx: o caixa inteiro. A quantidade final é contada no envio.");
+    expect(reading.amountNumber).toBe(1000);
+  });
+
   it("a stop sem gatilho digitado pede o gatilho", () => {
     const events: OrderTicketEvent[] = [
       { type: "toggleTrigger", triggered: true },
