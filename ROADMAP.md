@@ -87,11 +87,10 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 | — | Baixo | Bom | ⏳ |
-| [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -133,6 +132,7 @@
 | [**F352**](#f352) | Performance | Tela de resultado esperando a lista de partidas | M24 · 4.4 | — | — | — | ✅ |
 | [**F357**](#f357) | Correção | Central de dados atualizada para todos os jogadores | M24 · 4.4 | — | — | — | ✅ |
 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | M24 · 4.4 | — | — | — | ✅ |
+| [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -148,7 +148,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 13/21 concluídos
+> **Progresso:** 14/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -172,7 +172,7 @@
 | 18 | [**F348**](#f348) | Feature | Extrato de caixa | — | ✅ Concluído |
 | 19 | [**F362**](#f362) | Correção | Correções das promessas de campanha | — | ⏳ Pendente |
 | 20 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | — | ✅ Concluído |
-| 21 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | — | ⏳ Pendente |
+| 21 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | — | ✅ Concluído |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
 
@@ -262,7 +262,6 @@
 | [**F355**](#f355) | Correção | Rebalanceamento por meta aplica o caixa aos pedaços | M24 · 4.4 · 15º | 0 | Médio | Bom | ⏳ |
 | [**F356**](#f356) | Correção | Primeira eleição acompanha a janela da partida | M24 · 4.4 · 16º | 0 | Baixo | Bom | ⏳ |
 | [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 · 19º | 0 | Baixo | Bom | ⏳ |
-| [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 · 21º | 0 | Baixo | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -317,7 +316,6 @@
 | **F356** | Correção | Primeira eleição acompanha a janela da partida | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F362** | Correção | Correções das promessas de campanha | N34 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
-| **F364** | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | N34, N40 | — | M24 · 4.4 | — | Baixo | Baixo | Baixo | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 
 <a id="f6"></a>
@@ -559,15 +557,6 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 - **Manter a promessa de setor cobra recuo:** salvar a lista de promessas sem mexer numa promessa de setor (isenção de um setor ou segmento) conta como voltar atrás. `_dropped` (`promises.py:227-240`) devolve o pedaço abandonado sempre que a promessa é de setor, mesmo quando a lista nova traz a mesma promessa. Reproduzido: `backs_down(p, p)` dá verdadeiro, e `retreat(p, p)` cobra 4,40 de rejeição dos investidores, 5,96 dos empresários e 0,76 dos trabalhadores formais. O efeito aparece na lista do que recuou (`government_book.py:3178-3180`) e na rejeição gravada em `_apply_promises_set` (`state.py:1825`). O conserto: `new is None` continua devolvendo a promessa inteira, e a promessa de setor que segue na lista (a chave é a medida, o setor e o segmento) devolve nulo. Teste: manter a mesma promessa de setor não muda a rejeição.
 - **Prévia da promessa com a rejeição errada:** a prévia (`promise_panel.py:142` e `:155`) desconta o rendimento pela rejeição própria do partido (`party.rejection[group]`), e o motor desconta pela rejeição sentida (`party.felt_rejection(group)`, `state.py:191-206`: a própria mais metade da de cada parceiro de federação). Exemplo: com 10 de rejeição própria e 40 no parceiro, o eleitor sente 30, e a prévia mostra 1,8 ponto de apoio quando o voto recebe 1,4. Fora de federação os dois números batem. O conserto: a prévia lê `felt_rejection`. A prévia da campanha (`campaign_panel`) continua com a rejeição própria, porque a ação de campanha muda a rejeição do próprio partido. Teste: partido federado com parceiro rejeitado, a prévia bate com o que o motor soma.
 
-<a id="f364"></a>
-**F364 — Aporte do Fundo Soberano consultado no banco a cada pregão.** Achado na auditoria do governo. A cada pregão, `_put_state_measures_in_force` passa por todas as medidas e chama `_contribute_to_fund` (`government_book.py:4574-4589`) para cada aporte aprovado com vigência já passada. Cada chamada vira `SovereignFundBook.record` (`sovereign_fund/book.py:51-68`), que manda um `INSERT ... ON CONFLICT DO NOTHING` ao banco (`repository/sovereign_fund.py:79-84`). O banco descarta a repetição, e o resultado está certo, mas a partida com aportes aprovados paga um `INSERT` por aporte em todo pregão até o fim, e o número de aportes só cresce.
-
-**Medida de hoje:** numa partida com N aportes aprovados em vigor, cada pregão faz N `INSERT` no fundo, todos descartados. Como medir: contar as chamadas de `add_flow` por pregão no `profile:match` de uma partida com aportes aprovados.
-
-**Como fazer:** o livro do fundo já guarda os movimentos em memória (`self._flows`). Antes de ir ao banco, `record` confere se já existe movimento com aquele `measure_id` e, se existir, devolve falso. A restrição única do banco continua como garantia.
-
-**Aceite:** um aporte aprovado faz um `INSERT` no dia em que entra em vigor e nenhum nos pregões seguintes; o caixa do fundo e o do governo ficam iguais aos de antes.
-
 <a id="f365"></a>
 **F365 — Enxugar o código do governo.** Achado na auditoria do `backend/features/government`. Por dentro, sai código morto, parâmetro que nenhuma função lê e regra escrita duas vezes. Por fora, nada muda: as mesmas telas, os mesmos números e os mesmos eventos gravados. Estimativa: umas 55 linhas a menos, nenhuma dependência a menos.
 
@@ -727,6 +716,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F352** | Performance | Tela de resultado esperando a lista de partidas | N40 | — | M24 · 4.4 |
 | **F357** | Correção | Central de dados atualizada para todos os jogadores | N23 | — | M24 · 4.4 |
 | **F363** | Correção | Estatal não fundada tentada de novo depois de recarregar | N34 | — | M24 · 4.4 |
+| **F364** | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | N34, N40 | — | M24 · 4.4 |
 
 <a id="f34"></a>
 **F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
@@ -852,6 +842,15 @@ A venda a descoberto e a compra com margem deixaram a falta mais visível. O alu
 Como reproduzir: aprovar a fundação de uma estatal com o ticker de uma empresa que já existe, deixar a vigência passar, salvar e recarregar a partida; a manchete se repete no primeiro pregão.
 
 **Como fazer:** a falha vira um evento do governo (a fundação que não aconteceu, com a medida e o dia), e o replay do estado guarda as medidas que falharam. `_put_state_measures_in_force` lê do estado, e o `_failed_foundings` sai do livro. Teste: a fundação que falhou não é tentada de novo depois de remontar o estado pelos eventos.
+
+<a id="f364"></a>
+**F364 — Aporte do Fundo Soberano consultado no banco a cada pregão.** Achado na auditoria do governo. A cada pregão, `_put_state_measures_in_force` passa por todas as medidas e chama `_contribute_to_fund` (`government_book.py:4574-4589`) para cada aporte aprovado com vigência já passada. Cada chamada vira `SovereignFundBook.record` (`sovereign_fund/book.py:51-68`), que manda um `INSERT ... ON CONFLICT DO NOTHING` ao banco (`repository/sovereign_fund.py:79-84`). O banco descarta a repetição, e o resultado está certo, mas a partida com aportes aprovados paga um `INSERT` por aporte em todo pregão até o fim, e o número de aportes só cresce.
+
+**Medida de hoje:** numa partida com N aportes aprovados em vigor, cada pregão faz N `INSERT` no fundo, todos descartados. Como medir: contar as chamadas de `add_flow` por pregão no `profile:match` de uma partida com aportes aprovados.
+
+**Como fazer:** o livro do fundo já guarda os movimentos em memória (`self._flows`). Antes de ir ao banco, `record` confere se já existe movimento com aquele `measure_id` e, se existir, devolve falso. A restrição única do banco continua como garantia.
+
+**Aceite:** um aporte aprovado faz um `INSERT` no dia em que entra em vigor e nenhum nos pregões seguintes; o caixa do fundo e o do governo ficam iguais aos de antes.
 
 ---
 
