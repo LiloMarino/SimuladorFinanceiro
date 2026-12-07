@@ -364,10 +364,8 @@ def test_a_month_of_daily_rental_is_one_row_per_asset_with_the_sum_and_the_sessi
     )
 
 
-def test_the_grouped_row_keeps_the_date_and_the_balance_of_its_last_session(
-    rental: Match,
-):
-    """A linha do mês fica no último pregão do grupo: a data e o saldo são os dele."""
+def test_the_grouped_row_sits_at_the_date_of_its_last_session(rental: Match):
+    """A linha do mês fica no último pregão do grupo: a data é a dele."""
     january = next(
         r
         for r in _rental_rows(rental)
@@ -377,8 +375,47 @@ def test_the_grouped_row_keeps_the_date_and_the_balance_of_its_last_session(
     )
 
     assert january.date == WEDNESDAY
-    # Saldo depois do último aluguel de ABCD na quarta: 1000 - 100 - 1 - 1,5 - 3 + 10 - 2
-    assert january.balance_after == Decimal("902.50")
+
+
+def test_each_balance_is_the_previous_one_plus_the_row_value(rental: Match):
+    """Com um mês de aluguel entre lançamentos comuns, o saldo segue as linhas como aparecem."""
+    oldest_first = list(reversed(_rental_rows(rental)))
+
+    running = Decimal(0)
+    for row in oldest_first:
+        running += row.delta
+        assert row.balance_after == running
+    # Depósito 1000, compra -100, aluguel de WXYZ -3 (terça), de ABCD -4,50 e resgates +15 e +20 (quarta), fevereiro -2
+    assert [row.balance_after for row in oldest_first] == [
+        Decimal("1000"),
+        Decimal("900"),
+        Decimal("897"),
+        Decimal("892.50"),
+        Decimal("907.50"),
+        Decimal("927.50"),
+        Decimal("925.50"),
+    ]
+
+
+def test_the_top_row_and_the_end_of_the_month_match_the_real_cash(rental: Match):
+    simulation_id, mine, _ = rental
+    rows = _rental_rows(rental)
+
+    last_of_january = next(r for r in rows if r.date.month == 1)
+
+    assert rows[0].balance_after == repository.user.get_user_balance(
+        simulation_id, mine
+    )
+    assert last_of_january.balance_after == Decimal("927.50")
+
+
+def test_the_balance_with_a_filter_is_the_one_without_it(rental: Match):
+    everything = {row.id: row.balance_after for row in _rental_rows(rental)}
+
+    filtered = _page(rental, StatementFilter(tickers=["ABCD"])).items
+
+    assert len(filtered) == 3
+    assert all(row.balance_after == everything[row.id] for row in filtered)
 
 
 def test_the_rental_redeem_groups_and_the_tax_redeem_does_not(rental: Match):

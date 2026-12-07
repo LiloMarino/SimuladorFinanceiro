@@ -13,6 +13,14 @@ describe("groupByDay", () => {
     ]);
   });
 
+  it("junta a mesma data numa faixa só, mesmo com linhas de outra data no meio", () => {
+    const days = groupByDay([line(5, "2026-03-15"), line(4, "2026-03-14"), line(3, "2026-03-15")]);
+    expect(days.map((day) => [day.date, day.rows.map((row) => row.id)])).toEqual([
+      ["2026-03-15", [5, 3]],
+      ["2026-03-14", [4]],
+    ]);
+  });
+
   it("devolve vazio sem linhas", () => {
     expect(groupByDay([])).toEqual([]);
   });

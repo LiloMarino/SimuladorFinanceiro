@@ -3,15 +3,15 @@ import type { StatementRow } from "@/types";
 
 export type StatementDay = { date: string; rows: StatementRow[] };
 
-/** Agrupa as linhas, já em ordem, por pregão: cada dia abre uma faixa de data antes dos lançamentos. */
+/** Agrupa as linhas por pregão, na ordem em que cada data aparece: uma data é uma faixa só, antes dos lançamentos dela. */
 export function groupByDay(rows: readonly StatementRow[]): StatementDay[] {
-  const days: StatementDay[] = [];
+  const days = new Map<string, StatementDay>();
   for (const row of rows) {
-    const last = days.at(-1);
-    if (last?.date === row.date) last.rows.push(row);
-    else days.push({ date: row.date, rows: [row] });
+    const day = days.get(row.date);
+    if (day) day.rows.push(row);
+    else days.set(row.date, { date: row.date, rows: [row] });
   }
-  return days;
+  return [...days.values()];
 }
 
 /** "2026-03-15" → "15/03/2026 · quarta", a faixa de data que abre cada pregão. */

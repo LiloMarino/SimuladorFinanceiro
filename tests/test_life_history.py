@@ -16,6 +16,7 @@ from backend import config
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.life import DEFAULT_LIFE_EVENTS, LifeEventTypeDTO
 from backend.core.dto.profession import initial_state
+from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     CASH_SIGN,
@@ -623,6 +624,75 @@ def test_a_good_event_is_a_positive_row_with_the_text_of_the_profession():
     assert rows[0].amount == Decimal(8000)
     assert rows[0].label == "Contrato grande"
     assert rows[0].cash_after == Decimal(8000)
+
+
+def _property_action(
+    key: str, detail: PropertyDetailDTO | None, day: date = date(2012, 6, 1)
+) -> CashflowEventDTO:
+    return event(day, T.PROFESSION_ACTION, "0", key).model_copy(
+        update={"property_detail": detail}
+    )
+
+
+def test_the_landlord_actions_read_the_name_and_the_rent_of_the_property():
+    kitnet = "Kitnet"
+    events = [
+        _property_action(
+            "property_vacated", PropertyDetailDTO(name=kitnet, rent=Decimal("1500"))
+        ),
+        _property_action(
+            "property_rented",
+            PropertyDetailDTO(name=kitnet, rent=Decimal("1620.50")),
+            date(2012, 7, 2),
+        ),
+        _property_action(
+            "property_readjusted",
+            PropertyDetailDTO(
+                name=kitnet, rent=Decimal("1700.00"), igpm_rate=Decimal("0.0432")
+            ),
+            date(2013, 7, 2),
+        ),
+    ]
+
+    rows = build_history(events, DEFAULT_LIFE_EVENTS)
+
+    assert [r.label for r in rows] == [
+        "Imóvel “Kitnet” ficou vago",
+        "Imóvel “Kitnet” voltou a alugar por R$ 1.620,50",
+        "Aluguel do imóvel “Kitnet” reajustado para R$ 1.700,00: IGP-M de 4,3%",
+    ]
+    assert all(r.kind is LifeHistoryKind.PROFESSION_ACTION for r in rows)
+    assert all(r.amount is None for r in rows)
+
+
+def test_an_old_landlord_row_without_detail_keeps_the_generic_text_of_the_action():
+    rows = build_history(
+        [_property_action("property_vacated", None)], DEFAULT_LIFE_EVENTS
+    )
+
+    assert rows[0].label is None
+    assert rows[0].life_event_key == "property_vacated"
+
+
+def test_the_landlord_rows_sort_by_the_description_they_show():
+    events = [
+        _property_action(
+            "property_vacated", PropertyDetailDTO(name="Zeta", rent=Decimal(1))
+        ),
+        _property_action(
+            "property_vacated",
+            PropertyDetailDTO(name="Alfa", rent=Decimal(1)),
+            date(2012, 6, 2),
+        ),
+    ]
+    rows = build_history(events, DEFAULT_LIFE_EVENTS)
+
+    page = history_page(rows, None, 0, 10, LifeHistorySort.DESCRIPTION, "asc")
+
+    assert [r.label for r in page.items] == [
+        "Imóvel “Alfa” ficou vago",
+        "Imóvel “Zeta” ficou vago",
+    ]
 
 
 def test_the_freelancer_layoff_reads_as_a_month_without_clients():

@@ -20,6 +20,11 @@ from backend.core.dto.life import (
     LifeHistoryPageDTO,
     LifeHistoryRowDTO,
 )
+from backend.core.dto.profession import (
+    PROPERTY_READJUSTED,
+    PROPERTY_RENTED,
+    PROPERTY_VACATED,
+)
 from backend.core.enum import (
     CashflowEventType,
     IncomeLoss,
@@ -74,6 +79,24 @@ PROFESSION_ROWS = {
     CashflowEventType.PROFESSION_EXPENSE: LifeHistoryKind.PROFESSION_ACTION,
     CashflowEventType.FGTS_WITHDRAWAL: LifeHistoryKind.FGTS_WITHDRAWAL,
 }
+
+
+def property_label(event: CashflowEventDTO) -> str | None:
+    """O texto do lançamento do Locador sobre um imóvel, com o nome e o aluguel; o lançamento antigo, sem o detalhe, fica sem rótulo e a tela mostra o texto geral da ação."""
+    detail = event.property_detail
+    if detail is None:
+        return None
+    name = f"“{detail.name}”"
+    rent = format_money(detail.rent)
+    key = event.life_event_key
+    if key == PROPERTY_VACATED:
+        return f"Imóvel {name} ficou vago"
+    if key == PROPERTY_RENTED:
+        return f"Imóvel {name} voltou a alugar por {rent}"
+    if key == PROPERTY_READJUSTED and detail.igpm_rate is not None:
+        rate = format_percent_one_decimal(detail.igpm_rate)
+        return f"Aluguel do imóvel {name} reajustado para {rent}: IGP-M de {rate}"
+    return None
 
 
 def period_at(periods: Sequence[HistoryPeriod], day: date) -> HistoryPeriod:
@@ -314,6 +337,7 @@ def build_history(
                     LifeHistoryCategory.PROFESSION,
                     PROFESSION_ROWS[event.event_type],
                     cash,
+                    property_label(event),
                     amount=event.event_type.sign * event.amount
                     if event.amount
                     else None,
@@ -434,7 +458,7 @@ def _description_key(row: LifeHistoryRowDTO) -> str:
         case LifeHistoryKind.PROFESSION_SWITCHED:
             return f"mudou de profissão para {(row.life_event_key or '').casefold()}"
         case LifeHistoryKind.PROFESSION_ACTION:
-            return (row.life_event_key or "").casefold()
+            return (row.label or row.life_event_key or "").casefold()
         case LifeHistoryKind.FGTS_WITHDRAWAL:
             return "saque do fgts"
 

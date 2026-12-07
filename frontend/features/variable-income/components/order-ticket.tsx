@@ -126,7 +126,7 @@ export function OrderTicket({
   const badges = <TicketBadges badges={ticketBadgesOf(ticket)} />;
 
   const fillShortcut = (share: number) => {
-    if (preview) dispatch(shortcutEventOf(share, { byAmount, fractional, cash, maxQuantity, margin }));
+    if (preview && ticket.requestMatches) dispatch(shortcutEventOf(share, { byAmount, fractional, cash, maxQuantity, margin }));
   };
 
   const sendOrder = (quantityOverride?: string, leveraged = false) =>

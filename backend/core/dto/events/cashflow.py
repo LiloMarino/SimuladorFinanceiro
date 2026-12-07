@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from backend.core.dto.events.base_event import PortfolioEventDTO
+from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.enum import CashflowEventType
 
 
@@ -15,3 +16,5 @@ class CashflowEventDTO(PortfolioEventDTO):
     quantity: Decimal | None = None
     # No resgate automático, o tipo do débito que ele cobriu (aluguel, juro, imposto...); nulo nos outros lançamentos
     covered_type: CashflowEventType | None = None
+    # No lançamento do Locador sobre um imóvel (ficou vago, voltou a alugar, reajuste), o imóvel; nulo nos outros lançamentos e nos antigos
+    property_detail: PropertyDetailDTO | None = None

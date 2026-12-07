@@ -81,6 +81,7 @@ const PROFESSION_ACTION_TEXTS: Record<string, string> = {
   property_sold: "Vendeu um imóvel",
   property_vacated: "Um imóvel ficou vago",
   property_rented: "Um imóvel voltou ao aluguel",
+  property_readjusted: "O aluguel de um imóvel foi reajustado",
   sector_clt: "Pediu a troca para o setor CLT",
   sector_entrepreneur: "Pediu a troca para o setor Empreendedor",
   sector_exporter: "Pediu a troca para o setor Exportador",
@@ -102,7 +103,7 @@ export function lifeRowIcon(row: LifeHistoryRow) {
   return (row.life_event_key && UNEXPECTED_ICONS[row.life_event_key]) || LIFE_HISTORY_KINDS[row.kind].icon;
 }
 
-/** O texto da coluna "O que foi"; as mudanças do orçamento e a perda de renda trazem a origem na economia da partida. */
+/** O texto da coluna "O que foi"; as mudanças do orçamento e a perda de renda trazem a origem na economia da partida, e a ação sobre um imóvel traz o nome e o aluguel. */
 export function lifeRowText(row: LifeHistoryRow) {
   switch (row.kind) {
     case "UNEXPECTED_EXPENSE":
@@ -126,7 +127,10 @@ export function lifeRowText(row: LifeHistoryRow) {
       return profession ? `Mudou de profissão para ${profession.name}` : "Mudou de profissão";
     }
     case "PROFESSION_ACTION":
-      return (row.life_event_key && PROFESSION_ACTION_TEXTS[row.life_event_key]) || LIFE_HISTORY_KINDS[row.kind].tag;
+      return (
+        row.label ??
+        ((row.life_event_key && PROFESSION_ACTION_TEXTS[row.life_event_key]) || LIFE_HISTORY_KINDS[row.kind].tag)
+      );
     case "FGTS_WITHDRAWAL":
       return "Saque do FGTS com a multa de 40%";
   }

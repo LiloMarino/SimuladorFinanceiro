@@ -40,7 +40,7 @@ class LockedExit:
 
 LOCKED_EXITS: dict[LockedAssetKind, LockedExit] = {
     LockedAssetKind.FGTS: LockedExit(
-        rule="Sai só na demissão sem justa causa, com a multa de 40% sobre o saldo.",
+        rule="Sai na demissão sem justa causa, com a multa de 40% sobre o saldo; na troca de profissão, o saldo inteiro, sem multa.",
         payout=fixed_share(Decimal(1)),
     ),
     LockedAssetKind.COMPANY_CAPITAL: LockedExit(

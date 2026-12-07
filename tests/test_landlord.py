@@ -9,9 +9,11 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from backend.core import real_estate as real_estate_module
 from backend.core.dates import add_months
 from backend.core.dto.profession import (
     PROPERTY_BOUGHT,
+    PROPERTY_READJUSTED,
     PROPERTY_RENTED,
     PROPERTY_SOLD,
     PROPERTY_VACATED,
@@ -45,6 +47,7 @@ from backend.core.real_estate import (
     next_readjustment,
     offers_of,
     price_factor,
+    readjustment_rate,
     rent_of,
     rent_on,
     sale_proceeds,
@@ -54,6 +57,7 @@ from backend.core.real_estate import (
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
+from backend.core.utils import format_money, format_percent_one_decimal, last_month_turn
 from backend.features.economy.growth import NEUTRAL_UNEMPLOYMENT
 from backend.features.profession.landlord import (
     policy_purchase,
@@ -500,6 +504,75 @@ def test_the_month_turn_vacates_the_property_and_the_next_turn_rents_it_again_at
         assert item.contract_start == day
         assert item.contract_rent == rent_of(value_of(item, start, day))
     assert len(actions_of(sim, ana, PROPERTY_RENTED)) == 3
+
+
+def test_the_vacancy_and_the_return_to_rent_carry_the_name_and_the_rent_of_the_property(
+    monkeypatch,
+):
+    sim, ana = new_landlord(monkeypatch)
+    first = properties_of(sim, ana)[0]
+    monkeypatch.setattr(simulation_module, "becomes_vacant", lambda *a: True)
+    monkeypatch.setattr(simulation_module, "is_rented_again", lambda *a: False)
+
+    turn_of_month(sim)
+
+    vacated = actions_of(sim, ana, PROPERTY_VACATED)
+    assert f"Imóvel “{first.name}” ficou vago" in [r.label for r in vacated]
+    assert first.name == "Apartamento 1 quarto"
+    monkeypatch.setattr(simulation_module, "is_rented_again", lambda *a: True)
+
+    day = turn_of_month(sim)
+
+    rented_again = properties_of(sim, ana)[0]
+    expected = f"Imóvel “{first.name}” voltou a alugar por {format_money(rented_again.contract_rent)}"
+    assert expected in [r.label for r in actions_of(sim, ana, PROPERTY_RENTED)]
+    assert rented_again.contract_start == day
+
+
+def test_the_anniversary_of_the_contract_becomes_a_history_line_with_the_new_rent_and_the_igpm(
+    monkeypatch,
+):
+    sim, ana = new_landlord(monkeypatch)
+    monkeypatch.setattr(
+        real_estate_module, "annual_index_rate", lambda *a: Decimal("0.05")
+    )
+    monkeypatch.setattr(simulation_module, "becomes_vacant", lambda *a: False)
+    day = sim.get_current_date()
+    previous_turn = last_month_turn(day - timedelta(days=1))
+    first, second, third = properties_of(sim, ana)
+    # O primeiro faz aniversário hoje; o segundo, na virada anterior (já lançado lá); o terceiro, só no ano que vem
+    for item, start in (
+        (first, add_months(day, -12)),
+        (second, add_months(previous_turn, -12)),
+        (third, add_months(day, -6)),
+    ):
+        sim._property_book.rent(ana.id, item.id, Decimal(1000), start)
+    cash_before = life_history(sim, ana.client_id)[-1].cash_after
+
+    sim._run_landlord_month([ana], day)
+
+    rows = actions_of(sim, ana, PROPERTY_READJUSTED)
+    first = properties_of(sim, ana)[0]
+    rate = Decimal("0.05")
+    new_rent = rent_on(first, day)
+    assert new_rent == Decimal("1050.00")
+    assert [r.label for r in rows] == [
+        f"Aluguel do imóvel “{first.name}” reajustado para {format_money(new_rent)}: IGP-M de {format_percent_one_decimal(rate)}"
+    ]
+    assert rows[0].amount is None
+    assert rows[0].cash_after == cash_before
+
+
+def test_the_readjustment_window_opens_after_the_previous_turn_and_closes_on_the_day():
+    start = date(2019, 2, 15)
+
+    assert readjustment_rate(start, date(2020, 2, 3), date(2020, 3, 2)) is not None
+    assert readjustment_rate(start, date(2020, 2, 15), date(2020, 3, 2)) is None
+    assert readjustment_rate(start, date(2020, 1, 2), date(2020, 2, 3)) is None
+    assert (
+        readjustment_rate(date(2019, 3, 2), date(2020, 2, 3), date(2020, 3, 2))
+        is not None
+    )
 
 
 def test_a_contract_signed_in_the_month_does_not_draw_vacancy(monkeypatch):

@@ -231,6 +231,7 @@ PROPERTY_BOUGHT = "property_bought"
 PROPERTY_SOLD = "property_sold"
 PROPERTY_VACATED = "property_vacated"
 PROPERTY_RENTED = "property_rented"
+PROPERTY_READJUSTED = "property_readjusted"
 
 
 class LandlordState(MechanicState):

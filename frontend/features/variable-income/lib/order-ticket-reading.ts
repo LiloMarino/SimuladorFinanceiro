@@ -50,6 +50,14 @@ const shortCapacityNote = (maxShortQuantity: string | null) =>
     ? ""
     : ` A garantia de hoje sustenta até ${displayQuantity(maxShortQuantity)} vendidas a descoberto.`;
 
+/** Até quanto a garantia de hoje sustenta vender mais, para quem já está vendido. */
+const extraShortCapacityNote = (maxShortQuantity: string | null) =>
+  maxShortQuantity === null
+    ? ""
+    : Number(maxShortQuantity) > 0
+      ? ` A garantia de hoje sustenta vender mais ${displayQuantity(maxShortQuantity)}.`
+      : " A garantia de hoje não sustenta vender mais.";
+
 type ReadingContext = {
   ticket: OrderTicketDraft;
   ticker: string;
@@ -97,9 +105,11 @@ export function readOrderTicket({
   } = ticket;
   const selling = action === "sell";
   // A fatia e o teto do fundo só existem na compra pela conta dele
-  const sovereignStake = !selling && requestMatches ? (preview?.sovereign ?? null) : null;
+  // Os limites e a dica da quantidade saem só da prévia que é desta ordem
+  const ordered = requestMatches ? preview : undefined;
+  const sovereignStake = !selling ? (ordered?.sovereign ?? null) : null;
   const sovereignRefusal = sovereignStake?.refusal ?? null;
-  const maxQuantity = preview?.max_quantity ?? "0";
+  const maxQuantity = ordered?.max_quantity ?? "0";
   const cash = Number(preview?.cash_before ?? 0);
   // No Máx o valor é o caixa inteiro e a quantidade, a estimada pela prévia
   const amountNumber = maxChosen ? cash : Number(ticket.amount);
@@ -114,9 +124,10 @@ export function readOrderTicket({
         : ticket.quantityText;
   const amountShown = maxChosen ? (preview ? formatMoney(toCentsString(preview.cash_before)) : "") : ticket.amountText;
   // A operação alavancada da conta pessoal: a venda passa do que se tem, a compra passa do caixa até onde a margem alcança
-  const leverage = requestMatches ? (preview?.leverage ?? null) : null;
+  const leverage = ordered?.leverage ?? null;
   const leverageRefusal = leverage?.refusal ?? null;
-  const overMax = !byAmount && !maxChosen && quantityNumber > Number(maxQuantity) && !(selling && leveraged);
+  const overMax =
+    ordered !== undefined && !byAmount && !maxChosen && quantityNumber > Number(maxQuantity) && !(selling && leveraged);
   const overCash = byAmount && preview !== undefined && amountNumber > cash;
   // Por valor, o preço estimado não paga nem uma unidade
   const belowUnit =
@@ -149,29 +160,34 @@ export function readOrderTicket({
     !triggerEqualsPrice;
 
   // O que prende parte da posição fora do Máx da venda: ordens abertas e ações emprestadas
-  const lockedNote = preview ? lockedSharesNote(preview) : null;
+  const lockedNote = ordered ? lockedSharesNote(ordered) : null;
   const maxHint = `${selling ? "Máx: tudo o que está livre" : byAmount ? "Máx: o caixa inteiro" : "Máx: tudo o que o caixa paga"}. A quantidade final é contada no envio.`;
   // A venda a descoberto que a boleta oferece: até onde a garantia de hoje alcança
-  const shortCapacity = leveraged ? shortCapacityNote(preview?.max_short_quantity ?? null) : "";
+  const shortCapacity = leveraged ? shortCapacityNote(ordered?.max_short_quantity ?? null) : "";
   // Quem está vendido recompra ao comprar; comprar mais que a vendida recompra tudo e abre comprada com o resto
-  const shortSize = preview && Number(preview.held) < 0 ? -Number(preview.held) : 0;
+  const shortSize = ordered && Number(ordered.held) < 0 ? -Number(ordered.held) : 0;
+  // Sem a prévia desta ordem o campo fica sem dica
   const quantityHint = maxChosen
     ? maxHint
-    : selling
-      ? lockedNote !== null
-        ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " Acima disso, vende a descoberto." : ""}${shortCapacity}`
-        : leveraged
-          ? Number(maxQuantity) === 0
-            ? `Você não tem ${ticker}: vender abre uma venda a descoberto.${shortCapacity}`
-            : `Você tem ${displayQuantity(maxQuantity)}. Acima disso, vende a descoberto.${shortCapacity}`
-          : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.`
-      : margin
-        ? `Com a margem, paga até ${displayQuantity(maxQuantity)}.`
-        : shortSize > 0
-          ? `Você está vendido em ${displayQuantity(String(shortSize))}: comprar até essa quantidade recompra. Comprar mais recompra tudo e abre comprada com o resto.`
-          : buyingAtMarket
-            ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
-            : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
+    : ordered === undefined
+      ? null
+      : selling
+        ? leveraged && shortSize > 0
+          ? `Você está vendido em ${displayQuantity(String(shortSize))} ${ticker}: vender aumenta a venda a descoberto.${extraShortCapacityNote(ordered.max_short_quantity ?? null)}`
+          : lockedNote !== null
+            ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " Acima disso, vende a descoberto." : ""}${shortCapacity}`
+            : leveraged
+              ? Number(maxQuantity) === 0
+                ? `Você não tem ${ticker}: vender abre uma venda a descoberto.${shortCapacity}`
+                : `Você tem ${displayQuantity(maxQuantity)}. Acima disso, vende a descoberto.${shortCapacity}`
+              : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.`
+        : margin
+          ? `Com a margem, paga até ${displayQuantity(maxQuantity)}.`
+          : shortSize > 0
+            ? `Você está vendido em ${displayQuantity(String(shortSize))}: comprar até essa quantidade recompra. Comprar mais recompra tudo e abre comprada com o resto.`
+            : buyingAtMarket
+              ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
+              : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
   const amountHint = maxChosen
     ? maxHint
     : amountNumber === 0 || previewFailed

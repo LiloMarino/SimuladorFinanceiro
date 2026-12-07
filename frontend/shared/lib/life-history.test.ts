@@ -77,6 +77,17 @@ describe("texto do histórico da vida real", () => {
     expect(lifeRowText(action("property_sold"))).toBe("Vendeu um imóvel");
     expect(lifeRowText(action("property_vacated"))).toBe("Um imóvel ficou vago");
     expect(lifeRowText(action("property_rented"))).toBe("Um imóvel voltou ao aluguel");
+    expect(lifeRowText(action("property_readjusted"))).toBe("O aluguel de um imóvel foi reajustado");
+  });
+
+  it("a ação sobre um imóvel com detalhe mostra o texto que o servidor montou", () => {
+    const detailed = row({
+      category: "PROFESSION",
+      kind: "PROFESSION_ACTION",
+      life_event_key: "property_vacated",
+      label: "Imóvel “Kitnet” ficou vago",
+    });
+    expect(lifeRowText(detailed)).toBe("Imóvel “Kitnet” ficou vago");
   });
 
   it("o Administrador tem um texto para a troca de setor e para o concurso", () => {

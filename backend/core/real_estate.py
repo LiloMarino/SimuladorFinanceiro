@@ -104,6 +104,16 @@ def contract_rent_on(
     return cents(rent)
 
 
+def readjustment_rate(
+    contract_start: date, previous_turn: date, day: date
+) -> Decimal | None:
+    """A taxa do IGP-M que reajustou o aluguel entre a virada de mês anterior (exclusive) e `day` (inclusive): a do aniversário do contrato nesse intervalo; nula sem aniversário."""
+    for anniversary in anniversaries(contract_start, day):
+        if anniversary > previous_turn:
+            return annual_index_rate(IndicatorSeries.IGP_M, anniversary)
+    return None
+
+
 def next_readjustment(contract_start: date, day: date) -> date:
     """O próximo aniversário do contrato depois de `day`, em que o aluguel se reajusta."""
     years = len(anniversaries(contract_start, day)) + 1

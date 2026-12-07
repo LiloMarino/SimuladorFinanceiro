@@ -13,6 +13,7 @@ from backend.core.dto.events.credit import CreditEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.events.strategy import StrategyEventDTO
+from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.enum import AssetClass, CashflowEventType, EquityEventType
 from backend.core.models.models import (
     EventCashflow,
@@ -79,6 +80,9 @@ class EventRepository:
                 quantity=row.quantity,
                 covered_type=CashflowEventType(row.covered_type)
                 if row.covered_type
+                else None,
+                property_detail=PropertyDetailDTO.model_validate(row.property_detail)
+                if row.property_detail
                 else None,
             )
             for row, ticker in rows
@@ -196,6 +200,9 @@ class EventRepository:
                 stock_id=stock_map[e.ticker] if e.ticker is not None else None,
                 quantity=e.quantity,
                 covered_type=e.covered_type.value if e.covered_type else None,
+                property_detail=e.property_detail.to_json()
+                if e.property_detail
+                else None,
             )
             for e in cashflow_events
         ]

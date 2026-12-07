@@ -667,6 +667,8 @@ class EventCashflow(Base):
     quantity: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
     # Um valor de `CashflowEventType`: no resgate automático, o débito que ele cobriu; nulo nos outros lançamentos e nos antigos
     covered_type: Mapped[str | None] = mapped_column(Text)
+    # O imóvel do lançamento do Locador (nome, aluguel e taxa do IGP-M no reajuste), no formato de `PropertyDetailDTO`; nulo nos outros lançamentos e nos antigos
+    property_detail: Mapped[dict | None] = mapped_column(JSONB)
 
     portfolio: Mapped["Portfolios"] = relationship(
         "Portfolios", back_populates="event_cashflow"

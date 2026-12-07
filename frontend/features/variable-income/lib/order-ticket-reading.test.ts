@@ -245,6 +245,50 @@ describe("leitura da boleta", () => {
     expect(reading.quantityHint).toBe("Você não tem PETR4: vender abre uma venda a descoberto.");
   });
 
+  it("com a posição vendida a dica diz que vender aumenta a venda a descoberto e até quanto a garantia sustenta", () => {
+    const events: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }];
+    const reading = read(
+      draft(events, true, true),
+      preview({ held: "-11837", max_quantity: "0", max_short_quantity: "4200", leverage: leveragePreview() }),
+    );
+    expect(reading.quantityHint).toBe(
+      "Você está vendido em 11.837 PETR4: vender aumenta a venda a descoberto. A garantia de hoje sustenta vender mais 4.200.",
+    );
+  });
+
+  it("com a posição vendida e sem garantia a dica diz que não sustenta vender mais", () => {
+    const events: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }];
+    const reading = read(
+      draft(events, true, true),
+      preview({ held: "-100", max_quantity: "0", max_short_quantity: "0", leverage: leveragePreview() }),
+    );
+    expect(reading.quantityHint).toBe(
+      "Você está vendido em 100 PETR4: vender aumenta a venda a descoberto. A garantia de hoje não sustenta vender mais.",
+    );
+  });
+
+  it("a prévia de outra ordem não dá dica nem erro à quantidade", () => {
+    const events: OrderTicketEvent[] = [{ type: "typeQuantity", text: "500" }];
+    const reading = read(draft(events, false), preview({ max_quantity: "179" }));
+    expect(reading.quantityHint).toBeNull();
+    expect(reading).toMatchObject({ invalidSize: false, maxQuantity: "0", blockedReason: "Conferindo a ordem…" });
+  });
+
+  it("na margem, enquanto a prévia não chega, o campo fica sem dica nem erro", () => {
+    const events: OrderTicketEvent[] = [
+      { type: "toggleMargin", margin: true },
+      { type: "typeQuantity", text: "500" },
+    ];
+    const reading = read(draft(events, false, true), preview({ max_quantity: "0" }));
+    expect(reading.quantityHint).toBeNull();
+    expect(reading.invalidSize).toBe(false);
+  });
+
+  it("sem prévia nenhuma o campo fica sem dica", () => {
+    const events: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }];
+    expect(read(draft(events, true, true), undefined).quantityHint).toBeNull();
+  });
+
   it("onde não há venda a descoberto a dica da venda segue a de hoje", () => {
     const events: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }];
     const reading = read(draft(events), preview({ held: "1200", max_quantity: "1200" }));

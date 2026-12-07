@@ -123,6 +123,7 @@ from backend.core.dto.profession import (
     OVERTIME_AVAILABLE,
     OVERTIME_ENDED,
     PROPERTY_BOUGHT,
+    PROPERTY_READJUSTED,
     PROPERTY_RENTED,
     PROPERTY_SOLD,
     PROPERTY_VACATED,
@@ -163,6 +164,7 @@ from backend.core.dto.profession_page import (
     ProfessionPageDTO,
 )
 from backend.core.dto.promises import BalanceDTO, PromisesPreviewDTO, PromisesRequest
+from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.snapshot import DayBalanceDTO, SnapshotDTO
 from backend.core.dto.sovereign_fund import (
@@ -299,6 +301,7 @@ from backend.core.real_estate import (
     initial_drafts,
     is_rented_again,
     offers_of,
+    readjustment_rate,
     rent_of,
     rent_on,
     sale_proceeds,
@@ -4330,9 +4333,12 @@ class Simulation:
         """
         Na virada do mês cada imóvel alugado do Locador sorteia a vacância e cada vago
         sorteia a volta ao aluguel, a 0,5% do valor de hoje num contrato novo. O contrato
-        assinado no mês não sorteia vacância. Cada virada vai ao histórico da vida.
+        assinado no mês não sorteia vacância. O alugado que fez aniversário de contrato
+        desde a virada anterior entra no histórico com o aluguel reajustado pelo IGP-M. Cada
+        virada vai ao histórico da vida com o nome do imóvel e o aluguel.
         """
         month = day.replace(day=1)
+        previous_turn = last_month_turn(day - timedelta(days=1))
         macro = self._macro.latest(day)
         chance = vacancy_chance(self._unemployment_ratio_on(day), macro.growth)
         start = self.settings.start_date
@@ -4351,20 +4357,35 @@ class Simulation:
                 ):
                     self._property_book.vacate(user.id, item.id, day)
                     self._engine.record_profession_action(
-                        user.client_id, PROPERTY_VACATED
+                        user.client_id,
+                        PROPERTY_VACATED,
+                        property_detail=PropertyDetailDTO(
+                            name=item.name, rent=rent_on(item, day)
+                        ),
                     )
-                elif item.status is PropertyStatus.VACANT and is_rented_again(
-                    self._random_seed, user.id, month, item.id
-                ):
-                    self._property_book.rent(
-                        user.id,
-                        item.id,
-                        rent_of(value_of(item, start, day)),
-                        day,
-                    )
-                    self._engine.record_profession_action(
-                        user.client_id, PROPERTY_RENTED
-                    )
+                elif item.status is PropertyStatus.VACANT:
+                    if is_rented_again(self._random_seed, user.id, month, item.id):
+                        rent = rent_of(value_of(item, start, day))
+                        self._property_book.rent(user.id, item.id, rent, day)
+                        self._engine.record_profession_action(
+                            user.client_id,
+                            PROPERTY_RENTED,
+                            property_detail=PropertyDetailDTO(
+                                name=item.name, rent=rent
+                            ),
+                        )
+                else:
+                    rate = readjustment_rate(item.contract_start, previous_turn, day)
+                    if rate is not None:
+                        self._engine.record_profession_action(
+                            user.client_id,
+                            PROPERTY_READJUSTED,
+                            property_detail=PropertyDetailDTO(
+                                name=item.name,
+                                rent=rent_on(item, day),
+                                igpm_rate=rate,
+                            ),
+                        )
 
     def _run_landlord_policy(self, user: UserDTO, day: date, reserve: Reserve) -> None:
         """O Locador-bot vende o imóvel que rende abaixo do CDI e compra a oferta do mês quando o aluguel rende acima, pelas mesmas ações dos jogadores."""

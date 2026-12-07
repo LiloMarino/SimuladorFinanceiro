@@ -21,6 +21,7 @@ from backend.core.dto.position import (
     PositionLendingDTO,
 )
 from backend.core.dto.profession import LockedAssetDTO
+from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.enum import (
@@ -344,6 +345,7 @@ class SimulationEngine:
         ticker: str | None = None,
         quantity: Decimal | None = None,
         covered_type: CashflowEventType | None = None,
+        property_detail: PropertyDetailDTO | None = None,
     ) -> None:
         with self._lock:
             self._cash[client_id] += delta
@@ -359,6 +361,7 @@ class SimulationEngine:
                 ticker=ticker,
                 quantity=quantity,
                 covered_type=covered_type,
+                property_detail=property_detail,
             )
         )
         audience, account = self.audience(client_id)
@@ -605,15 +608,21 @@ class SimulationEngine:
         )
 
     def record_profession_action(
-        self, client_id: UUID, kind: str, payout: Decimal = Decimal(0)
+        self,
+        client_id: UUID,
+        kind: str,
+        payout: Decimal = Decimal(0),
+        property_detail: PropertyDetailDTO | None = None,
     ) -> None:
-        """Lança a ação da mecânica da profissão no histórico da vida: a chave do evento é o nome da ação e o valor é o que ela deixou no caixa (negativo quando tirou), zero na ação sem dinheiro."""
+        """Lança a ação da mecânica da profissão no histórico da vida: a chave do evento é o nome da ação e o valor é o que ela deixou no caixa (negativo quando tirou), zero na ação sem dinheiro; a ação sobre um imóvel leva o detalhe dele."""
         event_type = (
             CashflowEventType.PROFESSION_EXPENSE
             if payout < 0
             else CashflowEventType.PROFESSION_ACTION
         )
-        self._move_cash(client_id, payout, event_type, kind)
+        self._move_cash(
+            client_id, payout, event_type, kind, property_detail=property_detail
+        )
 
     def pay_capital_income(self, client_id: UUID, amount: Decimal) -> None:
         """Credita no caixa o rendimento positivo do capital da empresa, separado do lucro."""
