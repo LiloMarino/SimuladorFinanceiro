@@ -2,19 +2,44 @@ import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Badge } from "@/shared/components/ui/badge";
-import { MetricLabel } from "@/shared/components/metric-hint";
+import { Button } from "@/shared/components/ui/button";
+import { MetricHint, MetricLabel } from "@/shared/components/metric-hint";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
 import { isSovereignAccount } from "@/shared/lib/active-account";
 import { YIELD_ON_COST } from "@/shared/lib/dividend-metrics";
 import { cn } from "@/shared/lib/utils";
-import { OWN_SHARE_METRIC } from "@/shared/lib/leverage-metrics";
-import { displayIsoDate, displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
+import {
+  CALL_PRICE_METRIC,
+  CLOSE_NOW_METRIC,
+  DIVIDENDS_PAID_METRIC,
+  MARGIN_INTEREST_METRIC,
+  OWN_SHARE_METRIC,
+  PRICE_RESULT_METRIC,
+  SHORT_RENTAL_METRIC,
+} from "@/shared/lib/leverage-metrics";
+import {
+  displayIsoDate,
+  displayMoney,
+  displayPercent,
+  displayQuantity,
+  displaySignedMoney,
+} from "@/shared/lib/utils/display";
 import type { Position } from "@/types";
 import { useCorporateEvents } from "../hooks/queries/useCorporateEvents";
+import { closeNowText } from "../lib/leverage-text";
 import { positionEmptyText, positionTitle } from "../lib/position-account";
 
 /** A posição da conta ativa (a do jogador ou a da gestora) no ativo, com o que está preso em ordens abertas. */
-export function PositionCard({ ticker, position }: { ticker: string; position: Position | null }) {
+export function PositionCard({
+  ticker,
+  position,
+  onClose,
+}: {
+  ticker: string;
+  position: Position | null;
+  /** Prepara a boleta com a ordem que encerra a operação alavancada */
+  onClose: () => void;
+}) {
   const held = position && Number(position.size) !== 0 ? position : null;
   const leverage = held?.leverage ?? null;
   const positive = held ? Number(held.return_value) >= 0 : true;
@@ -89,7 +114,7 @@ export function PositionCard({ ticker, position }: { ticker: string; position: P
             <PositionRow label="Valor hoje" last={leverage === null}>
               {displayMoney(held.current_value)}
             </PositionRow>
-            {leverage && <LeverageRows leverage={leverage} />}
+            {leverage && <LeverageRows leverage={leverage} onClose={onClose} />}
           </dl>
         )}
       </CardContent>
@@ -97,9 +122,10 @@ export function PositionCard({ ticker, position }: { ticker: string; position: P
   );
 }
 
-/** A operação alavancada da posição: garantia, empréstimo, custo pago, sua parte e a chamada de margem. */
-function LeverageRows({ leverage }: { leverage: NonNullable<Position["leverage"]> }) {
+/** A operação alavancada da posição: garantia, empréstimo, o resultado em partes, a chamada de margem e o encerramento. */
+function LeverageRows({ leverage, onClose }: { leverage: NonNullable<Position["leverage"]>; onClose: () => void }) {
   const short = leverage.side === "short";
+  const priceResult = Number(leverage.price_result);
   return (
     <>
       {Number(leverage.collateral) > 0 && (
@@ -109,14 +135,40 @@ function LeverageRows({ leverage }: { leverage: NonNullable<Position["leverage"]
         <PositionRow label="Renda fixa bloqueada">{displayMoney(leverage.fi_block)}</PositionRow>
       )}
       {Number(leverage.loan) > 0 && <PositionRow label="Empréstimo">{displayMoney(leverage.loan)}</PositionRow>}
-      <PositionRow label={short ? "Aluguel pago" : "Juros pagos"}>{displayMoney(leverage.charges_paid)}</PositionRow>
+      <PositionRow
+        label={<MetricLabel metric={PRICE_RESULT_METRIC} />}
+        className={priceResult >= 0 ? "text-success" : "text-destructive"}
+      >
+        {priceResult > 0 ? "+" : ""}
+        {displaySignedMoney(priceResult)}
+      </PositionRow>
+      {short && Number(leverage.dividends_paid) > 0 && (
+        <PositionRow label={<MetricLabel metric={DIVIDENDS_PAID_METRIC} />}>
+          {displayMoney(leverage.dividends_paid)}
+        </PositionRow>
+      )}
+      <PositionRow label={<MetricLabel metric={short ? SHORT_RENTAL_METRIC : MARGIN_INTEREST_METRIC} />}>
+        {displayMoney(leverage.charges_paid)}
+      </PositionRow>
       <PositionRow
         label={<MetricLabel metric={OWN_SHARE_METRIC} />}
         className={cn(leverage.called && "text-destructive")}
-        last={!leverage.called}
       >
         {displayPercent(leverage.share, 0)}
       </PositionRow>
+      {leverage.call_price !== null && (
+        <PositionRow
+          label={
+            <span className="inline-flex items-center gap-1">
+              Chamada de margem {short ? "acima de" : "abaixo de"}
+              <MetricHint metric={CALL_PRICE_METRIC} />
+            </span>
+          }
+          last
+        >
+          {displayMoney(leverage.call_price)}
+        </PositionRow>
+      )}
       {leverage.called && leverage.deadline && (
         <Alert variant="destructive" className="mt-3">
           <AlertTitle>Chamada de margem</AlertTitle>
@@ -126,6 +178,16 @@ function LeverageRows({ leverage }: { leverage: NonNullable<Position["leverage"]
           </AlertDescription>
         </Alert>
       )}
+      {/* Encerramento */}
+      <div className="mt-3 grid gap-2">
+        <p className="inline-flex items-center gap-1 text-[13px]">
+          {closeNowText(leverage)}
+          <MetricHint metric={CLOSE_NOW_METRIC} />
+        </p>
+        <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          Encerrar posição
+        </Button>
+      </div>
     </>
   );
 }

@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
 import { isSovereignAccount } from "@/shared/lib/active-account";
+import { closePositionFromState, closePositionOf, type ClosePosition } from "@/shared/lib/close-position";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { ErrorPage } from "@/pages/error";
@@ -52,7 +53,7 @@ function FundStockLoader({ stock, fundId }: { stock: StockDetails; fundId: numbe
 
   if (!fund) return <DetailSkeleton />;
 
-  return <StockDetailsBody stock={stock} fund={fund} stateCompany={null} />;
+  return <StockDetailsBody key={stock.ticker} stock={stock} fund={fund} stateCompany={null} />;
 }
 
 /** Carrega a estatal da ação (nula para as demais) e só então monta o corpo, que recebe o dado resolvido. */
@@ -72,8 +73,10 @@ function StockLoader({ stock }: { stock: StockDetails }) {
 
   if (stateCompany === undefined) return <DetailSkeleton />;
 
-  return <StockDetailsBody stock={stock} fund={null} stateCompany={stateCompany} />;
+  return <StockDetailsBody key={stock.ticker} stock={stock} fund={null} stateCompany={stateCompany} />;
 }
+
+const closePrefillOf = (id: number, close: ClosePosition): OrderPrefill => ({ id, kind: "close", ...close });
 
 function DetailSkeleton() {
   return (
@@ -102,7 +105,12 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
     error: ordersError,
     refetch: refetchOrders,
   } = usePendingOrders(stock.ticker);
-  const [prefill, setPrefill] = useState<OrderPrefill>();
+  // A Carteira abre a página com o encerramento da posição já pedido
+  const { state: navigationState } = useLocation() as { state: unknown };
+  const [prefill, setPrefill] = useState<OrderPrefill | undefined>(() => {
+    const close = closePositionFromState(navigationState);
+    return close ? closePrefillOf(1, close) : undefined;
+  });
   const { data: position } = usePortfolioPosition(stock.ticker);
   const { data: indicatorSettings } = useIndicatorSettings();
   const { fund: activeAccount } = useActiveAccount();
@@ -114,10 +122,17 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
     if (limitPrice === null) return;
     setPrefill((previous) => ({
       id: (previous?.id ?? 0) + 1,
+      kind: "book",
       action: order.action === "sell" ? "buy" : "sell",
       limitPrice,
       source: describeOffer(order, displayMoney(limitPrice)),
     }));
+  };
+
+  // Encerrar a posição prepara a ordem a mercado que a desfaz
+  const closePosition = () => {
+    const close = closePositionOf(position);
+    if (close) setPrefill((previous) => closePrefillOf((previous?.id ?? 0) + 1, close));
   };
 
   return (
@@ -193,7 +208,7 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
             prefill={prefill}
             fund={fund ?? undefined}
           />
-          <PositionCard ticker={stock.ticker} position={position ?? null} />
+          <PositionCard ticker={stock.ticker} position={position ?? null} onClose={closePosition} />
           <Button variant="link" size="sm" nativeButton={false} render={<Link to="/portfolio" />}>
             Ver carteira
           </Button>

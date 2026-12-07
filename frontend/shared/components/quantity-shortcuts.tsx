@@ -11,6 +11,8 @@ type QuantityShortcutsProps = {
   disabled?: boolean;
   size?: "default" | "sm";
   className?: string;
+  /** O atalho que zera a operação alavancada; ocupa a linha inteira abaixo, numa grade de duas colunas */
+  close?: { label: string; onPick: () => void };
 };
 
 /** A fila de atalhos de um campo de quantidade: 25%, 50% e o total do limite do campo. */
@@ -20,21 +22,29 @@ export function QuantityShortcuts({
   disabled,
   size = "default",
   className,
+  close,
 }: QuantityShortcutsProps) {
   return (
-    <div className={cn("flex shrink-0 gap-1.5", className)}>
-      {QUANTITY_SHARES.map((share) => (
-        <Button
-          key={share}
-          type="button"
-          variant="outline"
-          size={size}
-          disabled={disabled}
-          onClick={() => onPick(share)}
-        >
-          {shareLabel(share, maxLabel)}
+    <>
+      <div className={cn("flex shrink-0 gap-1.5", className)}>
+        {QUANTITY_SHARES.map((share) => (
+          <Button
+            key={share}
+            type="button"
+            variant="outline"
+            size={size}
+            disabled={disabled}
+            onClick={() => onPick(share)}
+          >
+            {shareLabel(share, maxLabel)}
+          </Button>
+        ))}
+      </div>
+      {close && (
+        <Button type="button" variant="outline" size={size} className="col-span-full" onClick={close.onPick}>
+          {close.label}
         </Button>
-      ))}
-    </div>
+      )}
+    </>
   );
 }

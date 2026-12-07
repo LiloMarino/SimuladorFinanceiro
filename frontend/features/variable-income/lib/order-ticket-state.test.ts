@@ -14,11 +14,20 @@ import {
 const run = (events: OrderTicketEvent[], from: OrderTicketState = initialOrderTicketState()) =>
   events.reduce(orderTicketReducer, from);
 
-const prefill = (overrides: Partial<OrderPrefill> = {}): OrderPrefill => ({
+const prefill = (overrides: Partial<Extract<OrderPrefill, { kind: "book" }>> = {}): OrderPrefill => ({
   id: 1,
+  kind: "book",
   action: "sell",
   limitPrice: 12.5,
   source: "Ana",
+  ...overrides,
+});
+
+const closePrefill = (overrides: Partial<Extract<OrderPrefill, { kind: "close" }>> = {}): OrderPrefill => ({
+  id: 1,
+  kind: "close",
+  action: "buy",
+  quantity: "100",
   ...overrides,
 });
 
@@ -115,8 +124,72 @@ describe("preenchimento pelo livro", () => {
     expect(orderTicketReducer(max, { type: "prefill", prefill: prefill({ action: "buy" }) }).maxChosen).toBe(true);
   });
 
-  it("o estado inicial já conta o clique que abriu a boleta como aplicado", () => {
-    expect(initialOrderTicketState(prefill({ id: 7 })).appliedPrefill).toBe(7);
+  it("a boleta que abre com o preenchimento já nasce preenchida e o conta como aplicado", () => {
+    expect(initialOrderTicketState(prefill({ id: 7 }))).toMatchObject({
+      action: "sell",
+      execution: "limit",
+      limitText: "12,5",
+      appliedPrefill: 7,
+    });
+  });
+});
+
+describe("preenchimento do encerramento da posição", () => {
+  it("prepara a ordem a mercado do lado que desfaz a operação, com a quantidade inteira", () => {
+    const state = run([{ type: "prefill", prefill: closePrefill() }]);
+    expect(state).toMatchObject({
+      action: "buy",
+      execution: "market",
+      triggered: false,
+      mode: "quantity",
+      quantityText: "100",
+      maxChosen: false,
+      margin: false,
+      pickSource: null,
+      appliedPrefill: 1,
+    });
+  });
+
+  it("desfaz o limite, o gatilho e o Máx de antes", () => {
+    const state = run([
+      { type: "selectExecution", execution: "limit" },
+      { type: "toggleTrigger", triggered: true },
+      { type: "chooseMax" },
+      { type: "prefill", prefill: closePrefill({ action: "sell", quantity: "40" }) },
+    ]);
+    expect(state).toMatchObject({
+      action: "sell",
+      execution: "market",
+      triggered: false,
+      quantityText: "40",
+      maxChosen: false,
+    });
+    expect(orderTicketSizeOf(state, "STOCK")).toMatchObject({ byAmount: false, quantity: "40" });
+  });
+
+  it("a boleta que abre com o encerramento já nasce preenchida", () => {
+    expect(initialOrderTicketState(closePrefill({ id: 3 }))).toMatchObject({
+      action: "buy",
+      execution: "market",
+      quantityText: "100",
+      appliedPrefill: 3,
+    });
+  });
+
+  it("o atalho da boleta preenche só a quantidade inteira, sem mexer no resto", () => {
+    const state = run([
+      { type: "selectAction", action: "sell" },
+      { type: "selectExecution", execution: "limit" },
+      { type: "typeLimit", text: "10,5" },
+      { type: "fillClose", quantity: "250" },
+    ]);
+    expect(state).toMatchObject({
+      action: "sell",
+      execution: "limit",
+      limitText: "10,5",
+      quantityText: "250",
+      mode: "quantity",
+    });
   });
 });
 

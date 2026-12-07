@@ -27,8 +27,13 @@ describe("boleta aberta pelo hook", () => {
     expect(read()).toEqual({ action: "buy", execution: "market", triggered: false, limit: null });
   });
 
-  it("o clique do livro presente ao montar já conta como aplicado: a boleta abre limpa", () => {
-    const prefill: OrderPrefill = { id: 1, action: "sell", limitPrice: 12.5, source: "Ana" };
+  it("o clique do livro presente ao montar abre a boleta já preenchida", () => {
+    const prefill: OrderPrefill = { id: 1, kind: "book", action: "sell", limitPrice: 12.5, source: "Ana" };
+    expect(read(prefill)).toEqual({ action: "sell", execution: "limit", triggered: false, limit: 12.5 });
+  });
+
+  it("o encerramento presente ao montar abre a boleta com a ordem a mercado que desfaz a operação", () => {
+    const prefill: OrderPrefill = { id: 1, kind: "close", action: "buy", quantity: "100" };
     expect(read(prefill)).toEqual({ action: "buy", execution: "market", triggered: false, limit: null });
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrderPreview } from "@/types";
-import { readOrderTicket, ticketBadgesOf } from "./order-ticket-reading";
+import { closeShortcutOf, readOrderTicket, ticketBadgesOf } from "./order-ticket-reading";
 import {
   initialOrderTicketState,
   orderTicketReducer,
@@ -20,6 +20,7 @@ const preview = (overrides: Partial<OrderPreview> = {}): OrderPreview => ({
   reserved: "0",
   lent: "0",
   held_after: "5",
+  max_short_quantity: null,
   networth_share_after: "0.01",
   profit: null,
   tax: null,
@@ -45,6 +46,7 @@ const leveragePreview = (overrides: Partial<NonNullable<OrderPreview["leverage"]
   loan: "0.00",
   monthly_cost: "10.00",
   call_price: "46.15",
+  trailing_per_share: "0",
   refusal: null,
   note: null,
   ...overrides,
@@ -214,6 +216,29 @@ describe("leitura da boleta", () => {
     expect(reading.quantityHint).toBe("Você tem 1.200. Acima disso, vende a descoberto.");
   });
 
+  it("na venda a dica diz até quantas ações a garantia sustenta vender a descoberto", () => {
+    const events: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }];
+    const reading = read(
+      draft(events, true, true),
+      preview({ held: "1200", max_quantity: "1200", max_short_quantity: "3500", leverage: leveragePreview() }),
+    );
+    expect(reading.quantityHint).toBe(
+      "Você tem 1.200. Acima disso, vende a descoberto. A garantia de hoje sustenta até 3.500 vendidas a descoberto.",
+    );
+  });
+
+  it("na compra de quem está vendido a dica diz que comprar mais recompra tudo e abre comprada", () => {
+    const reading = read(draft([]), preview({ held: "-100", max_quantity: "500" }));
+    expect(reading.quantityHint).toBe(
+      "Você está vendido em 100: comprar até essa quantidade recompra. Comprar mais recompra tudo e abre comprada com o resto.",
+    );
+  });
+
+  it("na compra de quem não está vendido a dica segue a de hoje", () => {
+    const reading = read(draft([]), preview({ held: "100", max_quantity: "500" }));
+    expect(reading.quantityHint).toContain("O caixa paga até 500.");
+  });
+
   it("com posição zero a dica de hoje fica", () => {
     const events: OrderTicketEvent[] = [{ type: "selectAction", action: "sell" }];
     const reading = read(draft(events, true, true), preview({ held: "0", max_quantity: "0" }));
@@ -354,5 +379,23 @@ describe("selos do cabeçalho", () => {
 
   it("a venda a descoberto não leva o selo de margem", () => {
     expect(badges([{ type: "selectAction", action: "sell" }], true)).toEqual([]);
+  });
+});
+
+describe("atalho de encerrar a operação", () => {
+  it("quem está vendido recompra a quantidade inteira, no lado da compra", () => {
+    const close = { action: "buy", quantity: "1200" } as const;
+    expect(closeShortcutOf("buy", close)).toEqual({ label: "Recomprar 1.200 (zera a vendida)", quantity: "1200" });
+    expect(closeShortcutOf("sell", close)).toBeNull();
+  });
+
+  it("quem está com margem vende a quantidade inteira, no lado da venda", () => {
+    const close = { action: "sell", quantity: "300" } as const;
+    expect(closeShortcutOf("sell", close)).toEqual({ label: "Vender 300 (zera a margem)", quantity: "300" });
+    expect(closeShortcutOf("buy", close)).toBeNull();
+  });
+
+  it("sem operação alavancada não há atalho", () => {
+    expect(closeShortcutOf("buy", null)).toBeNull();
   });
 });

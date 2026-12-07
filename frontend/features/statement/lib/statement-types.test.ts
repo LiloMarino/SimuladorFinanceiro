@@ -24,6 +24,7 @@ function row(overrides: Partial<StatementRow>): StatementRow {
     asset_class: "STOCK",
     quantity: "100",
     detail: null,
+    sessions: null,
     ...overrides,
   };
 }
@@ -32,6 +33,30 @@ describe("statementDescription", () => {
   it("diz a quantidade negociada na compra e na venda", () => {
     expect(statementDescription(row({}), quantity)).toBe("Compra de 100 ações");
     expect(statementDescription(row({ event_type: "STOCK_SELL", quantity: "50" }), quantity)).toBe("Venda de 50 ações");
+  });
+
+  it("diz venda a descoberto e recompra, no grupo de negociação", () => {
+    expect(statementDescription(row({ event_type: "STOCK_SHORT_SELL", quantity: "40000" }), quantity)).toBe(
+      "Venda a descoberto de 40000 ações",
+    );
+    expect(statementDescription(row({ event_type: "STOCK_COVER", quantity: "1" }), quantity)).toBe(
+      "Recompra de 1 ação",
+    );
+    expect(typeGroup("STOCK_SHORT_SELL")).toBe("TRADING");
+    expect(typeGroup("STOCK_COVER")).toBe("TRADING");
+  });
+
+  it("a linha mensal diz o ativo, o mês por extenso e os pregões", () => {
+    const monthly = row({ event_type: "SHORT_RENTAL_INCOME", date: "2026-04-30", sessions: 21, quantity: null });
+    expect(statementDescription(monthly, quantity)).toBe("Aluguel recebido de PETR4 em abril · 21 pregões");
+    expect(statementDescription({ ...monthly, sessions: 1 }, quantity)).toBe(
+      "Aluguel recebido de PETR4 em abril · 1 pregão",
+    );
+  });
+
+  it("a linha mensal sem ativo, como o resgate automático, não diz de qual", () => {
+    const redeem = row({ event_type: "FIXED_INCOME_AUTO_REDEEM", date: "2026-04-30", sessions: 18, ticker: null });
+    expect(statementDescription(redeem, quantity)).toBe("Resgate automático em abril · 18 pregões");
   });
 
   it("usa cotas para fundo e FII, e a forma singular para uma só", () => {
@@ -83,6 +108,14 @@ describe("statementGroups", () => {
     const trading = groups[0]!;
     expect(trading.subtypes.map((subtype) => subtype.label)).toEqual(["Compras", "Vendas", "Reservas"]);
     expect(trading.subtypes[0]!.types).toEqual(["STOCK_BUY", "STOCK_BUY_FORCED"]);
+  });
+
+  it("a recompra entra em Compras e a venda a descoberto em Vendas", () => {
+    const trading = statementGroups(["STOCK_BUY", "STOCK_COVER", "STOCK_SELL", "STOCK_SHORT_SELL"])[0]!;
+    expect(trading.subtypes).toEqual([
+      { label: "Compras", types: ["STOCK_BUY", "STOCK_COVER"] },
+      { label: "Vendas", types: ["STOCK_SELL", "STOCK_SHORT_SELL"] },
+    ]);
   });
 
   it("junta depósito e saque antigos num subtipo só", () => {

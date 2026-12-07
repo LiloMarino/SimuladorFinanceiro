@@ -98,7 +98,7 @@ export default function BuyStockIllustration({ beat, step, still = false }: Illu
             )}
             {screen === "portfolio" && (
               <div className="mx-auto grid w-[420px] gap-4">
-                <PositionCard ticker="PETR4" position={STAGE_POSITION} />
+                <PositionCard ticker="PETR4" position={STAGE_POSITION} onClose={() => undefined} />
                 <Card>
                   <CardHeader>
                     <CardTitle>Caixa</CardTitle>

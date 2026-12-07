@@ -12,6 +12,7 @@ import { FlagUs } from "@/shared/components/icons/flag-us";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { DIVIDEND_YIELD, YIELD_ON_COST } from "@/shared/lib/dividend-metrics";
+import { closePositionOf, closePositionStateOf } from "@/shared/lib/close-position";
 import { OWN_SHARE_METRIC } from "@/shared/lib/leverage-metrics";
 import { MARK_TO_MARKET } from "@/shared/lib/treasury-metrics";
 import {
@@ -103,6 +104,28 @@ function OwnShareCell({ leverage }: { leverage: StockPosition["leverage"] }) {
         {leverage.side === "short" ? "aluguel" : "juros"} {displayMoney(leverage.charges_paid)}
       </span>
     </span>
+  );
+}
+
+/** A posição alavancada oferece encerrar: abre a página do ativo com a boleta preenchida; as demais mostram a seta. */
+function CloseOrChevron({ position }: { position: StockPosition }) {
+  const close = closePositionOf(position);
+  if (close === null) return <ChevronRight className="size-4 text-faint-foreground" />;
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      nativeButton={false}
+      render={
+        <Link
+          to={`/variable-income/${position.ticker}`}
+          state={closePositionStateOf(close)}
+          onClick={(e) => e.stopPropagation()}
+        />
+      }
+    >
+      Encerrar posição
+    </Button>
   );
 }
 
@@ -288,7 +311,7 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
                       </TableCell>
                     )}
                     <TableCell>
-                      <ChevronRight className="size-4 text-faint-foreground" />
+                      <CloseOrChevron position={p} />
                     </TableCell>
                   </TableRow>
                 ))}

@@ -1,7 +1,8 @@
 import { quantityOfShare } from "@/shared/lib/quantity-shortcuts";
 import { displayMoney, displayQuantity, toCentsString } from "@/shared/lib/utils/display";
 import { formatMoney } from "@/shared/lib/utils/format";
-import type { OrderPreview } from "@/types";
+import type { ClosePosition } from "@/shared/lib/close-position";
+import type { OrderAction, OrderPreview } from "@/types";
 import type { OrderTicketDraft } from "./order-ticket-state";
 import { triggerDirectionOf } from "./order-trigger";
 
@@ -32,6 +33,22 @@ function lockedSharesNote(preview: OrderPreview): string | null {
   const locked = Number(preview.reserved) + Number(preview.lent);
   return `${displayQuantity(String(locked))} das suas ${displayQuantity(preview.held)} ${parts.join(" e ")}`;
 }
+
+/** O atalho que zera a operação alavancada: nasce no lado da ordem que a desfaz e leva a quantidade inteira. */
+export function closeShortcutOf(action: OrderAction, close: ClosePosition | null) {
+  if (close === null || close.action !== action) return null;
+  const quantity = displayQuantity(close.quantity);
+  return {
+    label: action === "buy" ? `Recomprar ${quantity} (zera a vendida)` : `Vender ${quantity} (zera a margem)`,
+    quantity: close.quantity,
+  };
+}
+
+/** Até quanto a garantia de hoje sustenta vender a descoberto; vazio no ativo que não admite. */
+const shortCapacityNote = (maxShortQuantity: string | null) =>
+  maxShortQuantity === null
+    ? ""
+    : ` A garantia de hoje sustenta até ${displayQuantity(maxShortQuantity)} vendidas a descoberto.`;
 
 type ReadingContext = {
   ticket: OrderTicketDraft;
@@ -134,21 +151,27 @@ export function readOrderTicket({
   // O que prende parte da posição fora do Máx da venda: ordens abertas e ações emprestadas
   const lockedNote = preview ? lockedSharesNote(preview) : null;
   const maxHint = `${selling ? "Máx: tudo o que está livre" : byAmount ? "Máx: o caixa inteiro" : "Máx: tudo o que o caixa paga"}. A quantidade final é contada no envio.`;
+  // A venda a descoberto que a boleta oferece: até onde a garantia de hoje alcança
+  const shortCapacity = leveraged ? shortCapacityNote(preview?.max_short_quantity ?? null) : "";
+  // Quem está vendido recompra ao comprar; comprar mais que a vendida recompra tudo e abre comprada com o resto
+  const shortSize = preview && Number(preview.held) < 0 ? -Number(preview.held) : 0;
   const quantityHint = maxChosen
     ? maxHint
     : selling
       ? lockedNote !== null
-        ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " Acima disso, vende a descoberto." : ""}`
+        ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " Acima disso, vende a descoberto." : ""}${shortCapacity}`
         : leveraged
           ? Number(maxQuantity) === 0
-            ? `Você não tem ${ticker}: vender abre uma venda a descoberto.`
-            : `Você tem ${displayQuantity(maxQuantity)}. Acima disso, vende a descoberto.`
+            ? `Você não tem ${ticker}: vender abre uma venda a descoberto.${shortCapacity}`
+            : `Você tem ${displayQuantity(maxQuantity)}. Acima disso, vende a descoberto.${shortCapacity}`
           : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.`
       : margin
         ? `Com a margem, paga até ${displayQuantity(maxQuantity)}.`
-        : buyingAtMarket
-          ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
-          : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
+        : shortSize > 0
+          ? `Você está vendido em ${displayQuantity(String(shortSize))}: comprar até essa quantidade recompra. Comprar mais recompra tudo e abre comprada com o resto.`
+          : buyingAtMarket
+            ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
+            : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
   const amountHint = maxChosen
     ? maxHint
     : amountNumber === 0 || previewFailed

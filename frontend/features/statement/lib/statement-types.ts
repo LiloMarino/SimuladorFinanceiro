@@ -1,3 +1,4 @@
+import { displayMonthName } from "@/shared/lib/utils/display";
 import type { CashflowEventType, StatementRow } from "@/types";
 
 export type StatementGroupId =
@@ -37,7 +38,9 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   STOCK_BUY: { label: "Compra", group: "TRADING", subtype: "Compras" },
   STOCK_BUY_FORCED: { label: "Compra", group: "TRADING", subtype: "Compras" },
   FUND_SUBSCRIPTION: { label: "Compra", group: "TRADING", subtype: "Compras" },
+  STOCK_COVER: { label: "Recompra", group: "TRADING", subtype: "Compras" },
   STOCK_SELL: { label: "Venda", group: "TRADING", subtype: "Vendas" },
+  STOCK_SHORT_SELL: { label: "Venda a descoberto", group: "TRADING", subtype: "Vendas" },
   STOCK_SELL_FORCED: { label: "Venda", group: "TRADING", subtype: "Vendas" },
   SPLIT_FRACTION_SALE: { label: "Venda da fração do desdobramento", group: "TRADING", subtype: "Vendas" },
   ORDER_RESERVE: { label: "Caixa reservado para ordem", group: "TRADING", subtype: "Reservas" },
@@ -118,8 +121,15 @@ const TRADE_VERBS: Partial<Record<CashflowEventType, string>> = {
   STOCK_BUY: "Compra",
   STOCK_BUY_FORCED: "Compra",
   FUND_SUBSCRIPTION: "Compra",
+  STOCK_COVER: "Recompra",
   STOCK_SELL: "Venda",
   STOCK_SELL_FORCED: "Venda",
+  STOCK_SHORT_SELL: "Venda a descoberto",
+};
+
+/** O nome do tipo na linha mensal, quando o do rótulo comum não cabe no "em <mês>". */
+const MONTHLY_LABELS: Partial<Record<CashflowEventType, string>> = {
+  FIXED_INCOME_AUTO_REDEEM: "Resgate automático",
 };
 
 /** O que o lançamento de sinal zero esclarece ao lado do "sem efeito no caixa". */
@@ -141,8 +151,16 @@ function unitOf(row: StatementRow, plural: boolean) {
   return plural ? "ações" : "ação";
 }
 
+/** A linha que soma um mês de encargo diário: "Aluguel recebido de PETR4 em abril · 21 pregões". */
+function monthlyDescription(row: StatementRow, sessions: number) {
+  const label = MONTHLY_LABELS[row.event_type] ?? TYPE_INFO[row.event_type].label;
+  const asset = row.ticker ? ` de ${row.ticker}` : "";
+  return `${label}${asset} em ${displayMonthName(row.date)} · ${sessions} ${sessions === 1 ? "pregão" : "pregões"}`;
+}
+
 /** O texto da linha: "Compra de 100 ações", "Imprevisto: Carro quebrou" ou o rótulo do tipo. */
 export function statementDescription(row: StatementRow, formatQuantity: (value: string) => string) {
+  if (row.sessions !== null) return monthlyDescription(row, row.sessions);
   const verb = TRADE_VERBS[row.event_type];
   if (verb && row.quantity !== null) {
     return `${verb} de ${formatQuantity(row.quantity)} ${unitOf(row, Number(row.quantity) !== 1)}`;

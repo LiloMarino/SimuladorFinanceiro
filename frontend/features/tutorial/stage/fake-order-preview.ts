@@ -21,6 +21,7 @@ export function fakeOrderPreview(request: OrderPreviewRequest): OrderPreview {
     cash_before: money(STAGE_CASH_CENTS),
     cash_after: money(STAGE_CASH_CENTS - totalCents),
     max_quantity: String(maxQuantity),
+    max_short_quantity: null,
     held: "0",
     reserved: "0",
     lent: "0",

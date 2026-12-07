@@ -11,10 +11,17 @@ import { TradeLockNotice } from "@/shared/components/trade-lock-notice";
 import { ErrorState } from "@/shared/components/error-state";
 import { cn } from "@/shared/lib/utils";
 import { isLeverageable } from "@/shared/lib/asset-class";
+import { closePositionOf } from "@/shared/lib/close-position";
 import type { AssetClass, FundDetails } from "@/types";
 import { useOrderPreview } from "../hooks/queries/useOrderPreview";
+import { usePortfolioPosition } from "../hooks/queries/usePortfolioPosition";
 import { useOrderTicketState } from "../hooks/useOrderTicketState";
-import { MANAGED_FUND_QUOTA_REFUSAL, readOrderTicket, ticketBadgesOf } from "../lib/order-ticket-reading";
+import {
+  closeShortcutOf,
+  MANAGED_FUND_QUOTA_REFUSAL,
+  readOrderTicket,
+  ticketBadgesOf,
+} from "../lib/order-ticket-reading";
 import { orderBodyOf, shortcutEventOf, type OrderPrefill } from "../lib/order-ticket-state";
 import { orderFieldId } from "../lib/order-field-id";
 import { ticketAccountHeading, ticketAccountSubmitLabel } from "../lib/order-ticket-account";
@@ -66,6 +73,9 @@ export function OrderTicket({
   const { ticket, request, dispatch } = useOrderTicketState(assetClass, prefill, canLeverage);
   const { action, execution, triggered, pickSource, limitPrice, triggerPrice, byAmount, fractional, margin } = ticket;
   const [confirming, setConfirming] = useState(false);
+  // O atalho de encerrar nasce da posição alavancada aberta, no lado da ordem que a desfaz
+  const { data: position } = usePortfolioPosition(canLeverage ? ticker : undefined);
+  const closeShortcut = closeShortcutOf(action, closePositionOf(position));
 
   const { preview, refused, error, isLoading, refetch } = useOrderPreview(ticker, request);
   const previewFailed = !!error || refused !== null;
@@ -178,6 +188,12 @@ export function OrderTicket({
                 compact={compact}
                 dispatch={dispatch}
                 onPick={fillShortcut}
+                close={
+                  closeShortcut && {
+                    label: closeShortcut.label,
+                    onPick: () => dispatch({ type: "fillClose", quantity: closeShortcut.quantity }),
+                  }
+                }
               />
               {execution === "limit" && !triggered && (
                 <OrderLimitField

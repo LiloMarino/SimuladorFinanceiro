@@ -25,6 +25,8 @@ type OrderSizeFieldProps = {
   compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
   onPick: (share: number) => void;
+  /** O atalho que zera a operação alavancada, quando há uma aberta deste lado */
+  close?: { label: string; onPick: () => void } | null;
 };
 
 /** Quantidade ou valor da ordem, com o seletor de medida (compra a mercado) e os atalhos de fração. */
@@ -37,6 +39,7 @@ export function OrderSizeField({
   compact = false,
   dispatch,
   onPick,
+  close,
 }: OrderSizeFieldProps) {
   const { mode, byAmount, buyingAtMarket, fractional } = ticket;
 
@@ -60,7 +63,7 @@ export function OrderSizeField({
           </ToggleGroup>
         )}
       </div>
-      <div className="flex gap-1.5">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5">
         <Input
           id={orderFieldId("size", compact)}
           autoFocus={!compact}
@@ -73,7 +76,7 @@ export function OrderSizeField({
             else dispatch({ type: "typeQuantity", text: formatQuantityInput(e.target.value, fractional) });
           }}
         />
-        <QuantityShortcuts onPick={onPick} />
+        <QuantityShortcuts onPick={onPick} {...(close ? { close } : {})} />
       </div>
       {invalid ? <FieldError>{error}</FieldError> : <FieldDescription>{hint}</FieldDescription>}
     </Field>

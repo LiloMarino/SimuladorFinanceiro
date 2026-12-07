@@ -14,6 +14,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { CALL_PRICE_METRIC } from "@/shared/lib/leverage-metrics";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { LeveragePreview } from "@/types";
+import { trailingDividendRow } from "../lib/leverage-text";
 
 /** O quanto o preço anda no exemplo de risco que a confirmação mostra. */
 const RISK_MOVE = 0.2;
@@ -50,6 +51,7 @@ function Body({
   const price = value / Number(leverage.quantity);
   const own = Number(leverage.own_cash) + Number(leverage.own_fi);
   const loss = value * RISK_MOVE;
+  const dividends = trailingDividendRow(leverage);
 
   // O exemplo de risco: a alta que machuca quem vendeu, a queda que machuca quem comprou
   const risk = short
@@ -89,6 +91,7 @@ function Body({
             note="Continua rendendo, mas não dá para resgatar enquanto durar a operação."
           />
         )}
+        {short && <KeyValueRow label="Proventos que você repassa" value={dividends.value} note={dividends.note} />}
         {leverage.call_price !== null && (
           <KeyValueRow
             label={

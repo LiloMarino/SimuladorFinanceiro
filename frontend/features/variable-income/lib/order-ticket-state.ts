@@ -8,15 +8,24 @@ import { orderKindOf, type OrderExecution } from "@/shared/lib/order-kind";
 
 export type SizeMode = "quantity" | "amount";
 
-/** Oferta do livro que o jogador clicou: a boleta prepara a ordem do outro lado, limitada ao preço dela. */
+/** O que prepara a boleta: a oferta do livro, limitada ao preço dela, ou o encerramento da posição, a mercado. */
 export type OrderPrefill = {
-  /** Muda a cada clique, para a mesma oferta clicada de novo preencher outra vez */
+  /** Muda a cada preenchimento, para o mesmo gesto repetido preencher outra vez */
   id: number;
   action: OrderAction;
-  limitPrice: number;
-  /** De quem é a oferta, para o texto "Preenchido pelo livro" */
-  source: string;
-};
+} & (
+  | {
+      kind: "book";
+      limitPrice: number;
+      /** De quem é a oferta, para o texto "Preenchido pelo livro" */
+      source: string;
+    }
+  | {
+      kind: "close";
+      /** A quantidade inteira da posição, como o campo a mostra */
+      quantity: string;
+    }
+);
 
 export type OrderTicketState = {
   action: OrderAction;
@@ -53,11 +62,12 @@ export type OrderTicketEvent =
   | { type: "chooseMax" }
   | { type: "fillQuantity"; text: string }
   | { type: "fillAmount"; text: string }
+  | { type: "fillClose"; quantity: string }
   | { type: "sent" }
   | { type: "prefill"; prefill: OrderPrefill };
 
 export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketState {
-  return {
+  const blank: OrderTicketState = {
     action: "buy",
     execution: "market",
     triggered: false,
@@ -68,9 +78,11 @@ export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketStat
     triggerText: "",
     maxChosen: false,
     margin: false,
-    appliedPrefill: prefill?.id,
+    appliedPrefill: undefined,
     pickSource: null,
   };
+  // A boleta que abre com um preenchimento já nasce preenchida
+  return prefill ? orderTicketReducer(blank, { type: "prefill", prefill }) : blank;
 }
 
 /** Compra a mercado: o único caso em que a ordem pode ser medida em reais. */
@@ -108,17 +120,29 @@ export function orderTicketReducer(state: OrderTicketState, event: OrderTicketEv
       return { ...state, mode: isBuyingAtMarket(state) && !state.margin ? "amount" : state.mode, maxChosen: true };
     case "sent":
       return { ...state, quantityText: "", amountText: "", maxChosen: false };
+    case "fillClose":
+      return { ...state, mode: "quantity", quantityText: event.quantity, maxChosen: false, margin: false };
     case "prefill": {
       const { prefill } = event;
-      return {
+      const common = {
         ...state,
         appliedPrefill: prefill.id,
         action: prefill.action,
-        execution: "limit",
+        execution: prefill.kind === "book" ? ("limit" as const) : ("market" as const),
         triggered: false,
-        limitText: String(prefill.limitPrice).replace(".", ","),
         maxChosen: prefill.action !== state.action ? false : state.maxChosen,
-        pickSource: prefill.source,
+      };
+      if (prefill.kind === "book") {
+        return { ...common, limitText: String(prefill.limitPrice).replace(".", ","), pickSource: prefill.source };
+      }
+      // O encerramento é a ordem a mercado com a quantidade inteira da posição
+      return {
+        ...common,
+        mode: "quantity",
+        quantityText: prefill.quantity,
+        maxChosen: false,
+        margin: false,
+        pickSource: null,
       };
     }
   }
