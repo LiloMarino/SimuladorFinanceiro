@@ -594,11 +594,71 @@ def short_position(page: Page) -> None:
 
 
 def portfolio_leveraged(page: Page) -> None:
-    """Carteira com a PETR4 vendida a descoberto: a linha com quantidade negativa, a coluna Sua parte e o controle Emprestar na linha de cada posição."""
+    """Carteira com a PETR4 vendida a descoberto: a linha com quantidade negativa, a coluna Sua parte e, na coluna Empréstimo, o aviso de que a posição alavancada não se empresta."""
     short_position(page)
     page.get_by_role("link", name="Carteira").first.click()
     page.get_by_role("heading", name="Carteira").wait_for()
-    expect(page.get_by_text("Emprestar").first).to_be_visible()
+    expect(
+        page.get_by_role("columnheader", name=re.compile("Sua parte"))
+    ).to_be_visible()
+    expect(page.get_by_text("Não se empresta")).to_be_visible()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def portfolio_lending(page: Page) -> None:
+    """
+    Carteira com quatro ações na coluna Empréstimo: uma emprestada, uma com a devolução pedida,
+    uma toda reservada numa ordem de venda e uma livre para emprestar. As posições vêm da
+    API: compra a mercado, a chave de empréstimo e uma venda limitada acima do mercado.
+    """
+    start_match(page)
+    quotes = api_json(page, "/api/variable-income")
+    tickers = [
+        quote["ticker"]
+        for quote in quotes
+        if not quote["fund"] and not quote["state_owned"]
+    ][:4]
+    # A quarta ação fica livre, sem chave nem ordem
+    lent, returning, reserved, _ = tickers
+    for ticker in tickers:
+        api_send(
+            page,
+            "POST",
+            f"/api/variable-income/{ticker}/orders",
+            {"type": "market", "action": "buy", "amount": "1500"},
+        )
+    api_send(page, "PUT", f"/api/portfolio/positions/{lent}/lending", {"lent": True})
+    api_send(
+        page, "PUT", f"/api/portfolio/positions/{returning}/lending", {"lent": True}
+    )
+    api_send(
+        page, "PUT", f"/api/portfolio/positions/{returning}/lending", {"lent": False}
+    )
+    held = {
+        position["ticker"]: position
+        for position in api_json(page, "/api/portfolio")["variable_income"]
+    }
+    price = next(quote["close"] for quote in quotes if quote["ticker"] == reserved)
+    api_send(
+        page,
+        "POST",
+        f"/api/variable-income/{reserved}/orders",
+        {
+            "type": "limit",
+            "action": "sell",
+            "quantity": held[reserved]["size"],
+            "limit_price": round(price * 2, 2),
+        },
+    )
+    page.get_by_role("link", name="Carteira").first.click()
+    page.get_by_role("heading", name="Carteira").wait_for()
+    page.reload()
+    page.get_by_role("heading", name="Carteira").wait_for()
+    expect(page.get_by_text("Devolução pedida")).to_be_visible()
+    expect(page.get_by_text("Sem ações livres")).to_be_visible()
+    expect(page.get_by_text(re.compile(r"emprestadas$"))).to_be_visible()
+    expect(page.get_by_text("Emprestar", exact=True).first).to_be_visible()
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
 
@@ -4473,6 +4533,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/boleta-margem-stop-limitada": ticket_margin_stop_limit,
     "renda-variavel/acao-vendida-a-descoberto": short_position,
     "carteira/operacoes-alavancadas": portfolio_leveraged,
+    "carteira/emprestimo": portfolio_lending,
     "mapa/padrao": map_default,
     "mapa/estados-expandido": map_states_expanded,
     "mapa/primeira-pesquisa": map_first_poll,
