@@ -556,8 +556,8 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 - **Máx da venda:** continua sendo as ações livres. A dica da quantidade passa a dizer até quanto dá para vender a descoberto com a garantia de hoje; vender a descoberto segue sendo um número digitado.
 - **Encerrar:** o card da posição alavancada (na Carteira e na Renda variável) ganha "Encerrar posição", que abre a boleta preenchida a mercado: recompra das N vendidas, ou venda das N compradas com margem. Na boleta, com o lado que desfaz a operação, aparece ao lado do Máx o atalho "Recomprar N (zera a vendida)" ou "Vender N (zera a margem)". Comprar mais que a vendida continua recomprando tudo e abrindo comprada com o resto, e a dica da quantidade diz isso.
 - **Chamada à vista:** o card da posição mostra o preço da chamada; o aviso da chamada traz o preço, e o do corte diz quantas recomprou (ou vendeu), quantas continuam e o novo preço da chamada.
-- **Extrato:** a venda que abre a vendida sai como "Venda a descoberto de N ações" e a compra que a cobre como "Recompra de N ações"; a venda forçada e a recompra forçada mantêm o selo "corte forçado".
-- Testes: compra de recompra com o caixa zerado passa até a garantia; o Máx da compra com vendida aberta cobre a recompra; o aviso do corte traz o resto e o novo preço da chamada.
+- **Extrato:** a venda que abre a vendida sai como "Venda a descoberto de N ações" e a compra que a cobre como "Recompra de N ações"; a venda forçada e a recompra forçada mantêm o selo "corte forçado". O aluguel do mês vira uma linha só por ativo, no último pregão do mês ("Aluguel recebido de PETR4 em abril · 21 pregões"); o juro da margem e o resgate automático da renda fixa que paga o aluguel seguem a mesma regra. O saldo e o rendimento da renda fixa não mudam: muda só como o extrato agrupa.
+- Testes: compra de recompra com o caixa zerado passa até a garantia; o Máx da compra com vendida aberta cobre a recompra; o aviso do corte traz o resto e o novo preço da chamada; o extrato de um mês com aluguel diário mostra uma linha por ativo, com a soma do mês.
 
 ---
 
