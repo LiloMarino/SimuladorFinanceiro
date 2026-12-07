@@ -89,6 +89,12 @@ export function PortfolioSummary({ portfolio }: { portfolio: PortfolioState }) {
             </span>
             <StackedBar segments={allocation.map((a) => ({ key: a.label, fraction: Number(a.pct), color: a.color }))} />
             <AllocationList rows={allocation} />
+            <Link
+              to="/statement"
+              className="justify-self-start text-[13px] font-semibold text-primary hover:text-primary-hover"
+            >
+              Ver extrato →
+            </Link>
             {lockedNotes.map(({ kind, note }) => (
               <div key={kind} className="text-xs text-muted-foreground">
                 <b className="font-semibold text-foreground">{lockedLabel(kind)}:</b> {note}
@@ -185,14 +191,9 @@ function DebtBreakdown({ portfolio }: { portfolio: PortfolioState }) {
             note="Empréstimos em aberto"
           />
         </div>
-        <div className="grid justify-items-end gap-1">
-          <Link to="/statement" className="text-[13px] font-semibold text-primary hover:text-primary-hover">
-            Ver extrato →
-          </Link>
-          <Link to="/credit" className="text-[13px] font-semibold text-primary hover:text-primary-hover">
-            Ver crédito →
-          </Link>
-        </div>
+        <Link to="/credit" className="text-[13px] font-semibold text-primary hover:text-primary-hover">
+          Ver crédito →
+        </Link>
       </div>
       <StackedBar
         segments={[

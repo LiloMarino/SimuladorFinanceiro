@@ -108,6 +108,8 @@ def match_of_ana(
     market: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[tuple[Simulation, UserDTO, list[tuple[str, object, object]]]]:
     """Partida de Ana de 26/11/2002 a 10/01/2003, com os avisos guardados."""
+    # Quem não joga desloca a sequência dos usuários: o id de Ana difere do da carteira dela
+    repository.user.create_user(uuid.uuid4(), "Espectador")
     user = repository.user.create_user(uuid.uuid4(), "Ana")
     sent: list[tuple[str, object, object]] = []
     monkeypatch.setattr(SimulationManager, "_active_simulation", None)
@@ -131,6 +133,7 @@ def match_of_ana(
     portfolios = repository.portfolio.open(
         simulation_id, [user.id], settings.start_date, settings.starting_cash
     )
+    assert portfolios[user.id] != user.id
     SimulationManager.set_simulation_id(simulation_id, portfolios)
     sim = Simulation(
         SimulationDTO(id=simulation_id, **settings.model_dump()), random_seed=7

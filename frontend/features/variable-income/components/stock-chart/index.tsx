@@ -8,8 +8,6 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Toggle } from "@/shared/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { DisabledHint } from "@/shared/components/disabled-hint";
-import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
-import { useNotificationSettings } from "@/shared/hooks/queries/useNotificationSettings";
 import { displayMoney, displayNumber } from "@/shared/lib/utils/display";
 import { useAssetNews } from "../../hooks/queries/useAssetNews";
 import { useCorporateEvents } from "../../hooks/queries/useCorporateEvents";
@@ -20,6 +18,7 @@ import type {
   CandlePatterns,
   IndicatorKey,
   IndicatorSettings,
+  News,
   StockCandle,
   TechnicalIndicators,
 } from "@/types";
@@ -38,7 +37,7 @@ import { useChartCompare } from "../../hooks/useChartCompare";
 import { useDrawingLayer } from "../../hooks/useDrawingLayer";
 import { useViewportHeight } from "../../hooks/useViewportHeight";
 import { logButton, scaleChoice } from "../../lib/chart-compare";
-import { dayHeadlines, visibleNews } from "../../lib/chart-news";
+import { dayHeadlines } from "../../lib/chart-news";
 import { badgeTopOffset } from "../../lib/chart-overlay";
 import type { ToolKind } from "../../lib/chart-drawing";
 import type { TextRequest } from "../../lib/chart-drawing-editor";
@@ -132,6 +131,8 @@ interface FullscreenChartProps {
 
 type StockChartProps = StockChartBaseProps & (CardChartProps | FullscreenChartProps);
 
+const NO_NEWS: News[] = [];
+
 const byTime = (a: { time: unknown }, b: { time: unknown }) => String(a.time).localeCompare(String(b.time));
 
 export function StockChart(props: StockChartProps) {
@@ -204,17 +205,8 @@ export function StockChart(props: StockChartProps) {
   const { data: corporate } = useCorporateEvents(ticker);
   const corporateEvents = corporate?.events;
   const hoverEvents = hoverDay === null ? [] : (corporateEvents ?? []).filter((event) => event.ex_date === hoverDay);
-  const { data: allNews } = useAssetNews(ticker);
-  const { data: preferences } = useNotificationSettings();
-  const { data: portfolio } = usePortfolio();
-  // As manchetes que o jogador não desligou no Jornal; sem as preferências, nenhuma
-  const news = useMemo(
-    () =>
-      preferences && allNews
-        ? visibleNews(allNews, preferences, new Set((portfolio?.variable_income ?? []).map((p) => p.ticker)))
-        : [],
-    [allNews, preferences, portfolio],
-  );
+  // O gráfico mostra toda notícia do ativo
+  const news = useAssetNews(ticker).data ?? NO_NEWS;
   const hoverHeadlines = hoverDay === null ? null : dayHeadlines(news, hoverDay);
   const lastDay = days[days.length - 1];
   const periodStart = fromDay(initialData, selectedScale);

@@ -13,7 +13,7 @@ export function levelFor<Level extends NewsLevel | undefined>(
   return onlyHeld && !tickers.some((ticker) => held.has(ticker)) ? "OFF" : level;
 }
 
-/** O nível da manchete pelas preferências de notificação do jogador: o que o Jornal, a janela e o gráfico do ativo seguem. */
+/** O nível da manchete pelas preferências de notificação do jogador: o que o Jornal e a janela seguem. */
 export function newsLevelOf(preferences: NotificationSettings, item: News, held: ReadonlySet<string>) {
   return levelFor(
     preferences.news[item.news_type],

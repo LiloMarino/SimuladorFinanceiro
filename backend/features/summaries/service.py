@@ -31,11 +31,11 @@ class SummaryDelivery:
 
         ibov = _ibov_change(year_start, year_end)
         for user in people:
+            portfolio_id = SimulationManager.get_portfolio_id(user.id)
             history = repository.summaries.history_between(
-                self._simulation_id, user.id, year_start, year_end
+                self._simulation_id, portfolio_id, year_start, year_end
             )
             # O patrimônio de partida do primeiro ano é o capital inicial do próprio jogador
-            portfolio_id = SimulationManager.get_portfolio_id(user.id)
             starting_cash = repository.portfolio.starting_cash([portfolio_id])[
                 portfolio_id
             ]
