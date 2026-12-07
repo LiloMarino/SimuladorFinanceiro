@@ -81,11 +81,10 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
-| [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (49 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (50 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -137,6 +136,7 @@
 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 | — | — | — | ✅ |
 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 | — | — | — | ✅ |
 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 | — | — | — | ✅ |
+| [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 | — | — | — | ✅ |
 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
@@ -153,7 +153,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 24/26 concluídos
+> **Progresso:** 25/26 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -181,7 +181,7 @@
 | 22 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | — | ✅ Concluído |
 | 23 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | — | ✅ Concluído |
 | 24 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | — | ✅ Concluído |
-| 25 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | ⏳ Pendente |
+| 25 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | ✅ Concluído |
 | 26 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ⏳ Pendente |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
@@ -265,7 +265,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 · 25º | 0 | Médio | Bom | ⏳ |
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 · 26º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
@@ -317,7 +316,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
-| **F368** | Melhoria | Carteira: tabela de Renda variável com o Emprestar | N43 | — | M24 · 4.4 | — | Médio | Baixo | Alto | Bom |
 | **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
@@ -533,17 +531,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
-<a id="f368"></a>
-**F368 — Carteira: tabela de Renda variável com o Emprestar.** Do playtest de 06/12. O empréstimo por posição ficou melhor de usar, mas a tabela piorou: o controle "Emprestar" com ⓘ entra embaixo do nome da empresa, a linha engorda e a tabela ganha rolagem horizontal (no print, com uma posição só, as colunas Qtd., Preço médio, Preço atual, Valor, % do investido, DY 12m, YoC e Resultado não cabem). A tela foi desenhada no experimento dos quatro métodos (canvas, mockup local, a skill frontend-design e a skill impeccable), junto com a tela cheia do gráfico.
-
-**Decidido em 07/12/2026:** no desenho da skill impeccable (`.claude/trabalho/experimento/impeccable/carteira/index.html?v=1&foto=1`, variante "O empréstimo ganha coluna"; notas em `entrega.md` na mesma pasta), o empréstimo vira uma coluna sempre visível e a tabela cabe sem rolar:
-
-- Coluna **Empréstimo** com a chave e o efeito em reais ao lado ("rende R$ 11,37/mês"). Desligar uma posição emprestada pede a devolução, e a linha mostra "Volta amanhã · pode vender em 19 mar". O clique na chave não abre a tela da ação.
-- Quando não dá para emprestar, a célula diz a causa: "Sem ações livres · 120 na ordem de venda", "Não se empresta · comprada com margem / venda a descoberto".
-- As colunas viram pares: preço atual com o médio embaixo, valor com o % do investido embaixo; DY 12m e YoC entram juntos numa coluna **Proventos** em âmbar; Resultado vem logo depois do valor. São 6 colunas de número no lugar de 8, todas as linhas da mesma altura.
-- A tabela usa a densidade compacta (12 px de lado na célula, 10 px abaixo de 1400 de largura). Em 1366 sobram só 7 px; a implementação confere essa folga.
-- A ordenação usa o valor de cima de cada par. O rendimento do mês é valor × taxa ÷ 12, entregue pelo servidor junto com a posição.
-
 <a id="f369"></a>
 **F369 — Tela cheia do gráfico: segunda rodada.** Do playtest de 06/12, sobre o redesenho que acabou de entrar. A tela inteira ainda incomoda:
 
@@ -698,6 +685,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F364** | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | N34, N40 | — | M24 · 4.4 |
 | **F366** | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | N15 | — | M24 · 4.4 |
 | **F367** | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | N43 | — | M24 · 4.4 |
+| **F368** | Melhoria | Carteira: tabela de Renda variável com o Emprestar | N43 | — | M24 · 4.4 |
 | **F370** | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | N43, N15 | — | M24 · 4.4 |
 
 <a id="f34"></a>
@@ -938,6 +926,17 @@ Como reproduzir: aprovar a fundação de uma estatal com o ticker de uma empresa
 - **Chamada à vista:** o card da posição mostra o preço da chamada; o aviso da chamada traz o preço, e o do corte diz quantas recomprou (ou vendeu), quantas continuam e o novo preço da chamada.
 - **Extrato:** a venda que abre a vendida sai como "Venda a descoberto de N ações" e a compra que a cobre como "Recompra de N ações"; a venda forçada e a recompra forçada mantêm o selo "corte forçado". O aluguel do mês vira uma linha só por ativo, no último pregão do mês ("Aluguel recebido de PETR4 em abril · 21 pregões"); o juro da margem e o resgate automático da renda fixa que paga o aluguel seguem a mesma regra. O saldo e o rendimento da renda fixa não mudam: muda só como o extrato agrupa.
 - Testes: com o caixa zerado e o complemento na renda fixa, recomprar metade ao mesmo preço passa, e recomprar tudo com o preço 15% acima passa resgatando a renda fixa; o "se encerrar agora" bate com o caixa depois de encerrar; o Máx da compra com vendida aberta cobre a recompra; o aviso do corte traz o resto e o novo preço da chamada; o extrato de um mês com aluguel diário mostra uma linha por ativo, com a soma do mês.
+
+<a id="f368"></a>
+**F368 — Carteira: tabela de Renda variável com o Emprestar.** Do playtest de 06/12. O empréstimo por posição ficou melhor de usar, mas a tabela piorou: o controle "Emprestar" com ⓘ entra embaixo do nome da empresa, a linha engorda e a tabela ganha rolagem horizontal (no print, com uma posição só, as colunas Qtd., Preço médio, Preço atual, Valor, % do investido, DY 12m, YoC e Resultado não cabem). A tela foi desenhada no experimento dos quatro métodos (canvas, mockup local, a skill frontend-design e a skill impeccable), junto com a tela cheia do gráfico.
+
+**Decidido em 07/12/2026:** no desenho da skill impeccable (`.claude/trabalho/experimento/impeccable/carteira/index.html?v=1&foto=1`, variante "O empréstimo ganha coluna"; notas em `entrega.md` na mesma pasta), o empréstimo vira uma coluna sempre visível e a tabela cabe sem rolar:
+
+- Coluna **Empréstimo** com a chave e o efeito em reais ao lado ("rende R$ 11,37/mês"). Desligar uma posição emprestada pede a devolução, e a linha mostra "Volta amanhã · pode vender em 19 mar". O clique na chave não abre a tela da ação.
+- Quando não dá para emprestar, a célula diz a causa: "Sem ações livres · 120 na ordem de venda", "Não se empresta · comprada com margem / venda a descoberto".
+- As colunas viram pares: preço atual com o médio embaixo, valor com o % do investido embaixo; DY 12m e YoC entram juntos numa coluna **Proventos** em âmbar; Resultado vem logo depois do valor. São 6 colunas de número no lugar de 8, todas as linhas da mesma altura.
+- A tabela usa a densidade compacta (12 px de lado na célula, 10 px abaixo de 1400 de largura). Em 1366 sobram só 7 px; a implementação confere essa folga.
+- A ordenação usa o valor de cima de cada par. O rendimento do mês é valor × taxa ÷ 12, entregue pelo servidor junto com a posição.
 
 <a id="f370"></a>
 **F370 — Correções da conferência de 07/12: extrato, dica da boleta, posição vendida e textos das profissões.** Achados da conferência da partida "Simulação #25" depois da venda a descoberto com recompra e encerramento. Decidido em 07/12/2026:
