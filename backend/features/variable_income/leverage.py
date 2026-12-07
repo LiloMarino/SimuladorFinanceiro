@@ -474,26 +474,24 @@ class LeverageDesk:
     # Fechamento
     # =========================
 
-    def cover_release_cash(
-        self, client_id: UUID, ticker: str, quantity: Decimal
-    ) -> Decimal:
-        """O dinheiro que a recompra voluntária de `quantity` devolve ao caixa antes de pagar: a fatia da garantia, tirando primeiro a renda fixa."""
+    def cover_release(self, client_id: UUID, ticker: str, quantity: Decimal) -> Decimal:
+        """O que a recompra voluntária de `quantity` solta da garantia, em dinheiro e em renda fixa desbloqueada: é o que a checagem e o teto da compra somam ao caixa."""
         position = self._position(client_id, ticker)
         state = self.state(client_id, ticker)
         if position is None or state is None or position.size >= 0:
             return ZERO
-        return self._share_release(state, quantity, abs(position.size))[1]
+        return sum(self._share_release(state, quantity, abs(position.size)), ZERO)
 
     @staticmethod
     def _share_release(
         state: LeveredState, quantity: Decimal, size: Decimal
     ) -> tuple[Decimal, Decimal]:
-        """(renda fixa desbloqueada, caixa devolvido) da fatia `quantity/size` da garantia, a renda fixa primeiro."""
+        """(renda fixa desbloqueada, caixa devolvido) da fatia `quantity/size` da garantia, o dinheiro primeiro."""
         if quantity >= size:
             return state.fi_block, state.collateral
         amount = cents(state.guarantee * quantity / size)
-        unblocked = min(state.fi_block, amount)
-        return unblocked, min(state.collateral, amount - unblocked)
+        cash = min(state.collateral, amount)
+        return min(state.fi_block, amount - cash), cash
 
     def cover_short(
         self,
@@ -507,7 +505,8 @@ class LeverageDesk:
         """
         A recompra libera a garantia antes de o dinheiro da recompra sair do caixa.
 
-        Voluntária, devolve a fatia proporcional da garantia (renda fixa primeiro). Forçada,
+        Voluntária, devolve a fatia proporcional da garantia (dinheiro primeiro, renda fixa
+        depois); o que a recompra não paga volta ao caixa e à renda fixa livre. Forçada,
         devolve exatamente o que a recompra custa, primeiro o caixa separado e depois a renda
         fixa bloqueada; o que faltar vem da cobertura automática, e o caixa pode ficar negativo.
         """

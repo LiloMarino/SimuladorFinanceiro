@@ -276,6 +276,16 @@ def test_each_sale_notifies_the_player_with_the_covered_expense(sent: Sent):
     assert payload["reason"] == "o imposto de renda"
 
 
+def test_the_buyback_of_a_short_sale_notifies_its_own_reason(sent: Sent):
+    engine = CoverEngine("0")
+    engine.hold(cdb("CDB", "0.10"), "10000", "10000")
+
+    engine.cover_before_debit(INVESTOR, Decimal(900), CashflowEventType.STOCK_BUY)
+
+    [(_name, payload, _to)] = sent
+    assert payload["reason"] == "a recompra da venda a descoberto"
+
+
 @pytest.mark.parametrize(
     ("pay", "reason"),
     [

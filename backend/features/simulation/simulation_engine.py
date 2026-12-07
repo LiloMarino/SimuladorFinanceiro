@@ -119,6 +119,7 @@ COVER_REASONS: dict[CashflowEventType, str] = {
     CashflowEventType.MARGIN_INTEREST: "o juro da compra com margem",
     CashflowEventType.SHORT_DIVIDEND_PAID: "o provento devido pela venda a descoberto",
     CashflowEventType.LEVERAGE_FORCED_BUYBACK: "a recompra forçada da venda a descoberto",
+    CashflowEventType.STOCK_BUY: "a recompra da venda a descoberto",
     CashflowEventType.LEVERAGE_LOAN_PAYMENT: "o empréstimo da compra com margem",
 }
 

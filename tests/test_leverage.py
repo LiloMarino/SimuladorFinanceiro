@@ -68,6 +68,8 @@ class LeverageEngine(FakeSimulationEngine):
     def __init__(self, cash: str, day: date = OPENED):
         super().__init__(cash={PLAYER: Decimal(cash)}, current_date=day)
         self.prices: dict[str, Decimal] = {}
+        # Os débitos que passaram pela cobertura automática, com o motivo
+        self.covers: list[tuple[Decimal, CashflowEventType]] = []
         self.stocks = cast(Any, {TICKER: SimpleNamespace(asset_class=AssetClass.STOCK)})
         self.broker = Broker(self, self._lock)
 
@@ -75,7 +77,13 @@ class LeverageEngine(FakeSimulationEngine):
         return self.prices.get(position.ticker, position.avg_price)
 
     def cover_before_debit(self, client_id, needed, kind) -> None:
-        """Sem renda fixa para vender: o débito segue e o caixa pode ficar negativo."""
+        """Resgata a renda fixa livre (a que não é garantia) que falta ao caixa; sem ela, o débito segue e o caixa fica negativo."""
+        self.covers.append((needed, kind))
+        shortfall = needed - self.get_cash(client_id)
+        free = self.fixed_broker.daily - self.leverage.fi_blocked(client_id)
+        redeemed = max(min(shortfall, free), Decimal(0))
+        self.fixed_broker.daily -= redeemed
+        self.cash[client_id] += redeemed
 
 
 @pytest.fixture(autouse=True)
@@ -880,6 +888,90 @@ def test_voluntary_buyback_releases_the_collateral_share():
     assert _position(engine).size == -50
     assert _state(engine).collateral == Decimal("3000")
     assert engine.cash[PLAYER] == Decimal("8000") + Decimal("3000") - Decimal("2000")
+
+
+def short_with_fixed_income_complement() -> LeverageEngine:
+    """Caixa zerado: a venda de 100 a R$ 40 guarda R$ 4.500 em dinheiro e R$ 1.500 de renda fixa bloqueada."""
+    engine = LeverageEngine("500")
+    engine.fixed_broker.daily = Decimal("1500")
+    open_short(engine, 100, 40)
+    state = _state(engine)
+    assert (state.collateral, state.fi_block) == (Decimal("4500"), Decimal("1500"))
+    assert engine.cash[PLAYER] == 0
+    return engine
+
+
+def test_buyback_with_zero_cash_is_paid_by_the_collateral_cash():
+    """Recomprar 50 a R$ 40 (R$ 2.000) sem caixa passa: a fatia de R$ 3.000 da garantia sai em dinheiro e paga."""
+    engine = short_with_fixed_income_complement()
+
+    _trade(engine, _market(BUY, 50, False), 40)
+
+    state = _state(engine)
+    assert _position(engine).size == -50
+    assert (state.collateral, state.fi_block) == (Decimal("1500"), Decimal("1500"))
+    assert engine.cash[PLAYER] == Decimal("1000")
+    assert engine.fixed_broker.daily == Decimal("1500")
+
+
+def test_full_buyback_above_the_call_redeems_the_fixed_income_that_was_collateral():
+    """Recomprar tudo a R$ 46 (R$ 4.600, garantia em 130%): o dinheiro da garantia paga R$ 4.500 e a renda fixa desbloqueada resgata os R$ 100 do resto."""
+    engine = short_with_fixed_income_complement()
+
+    _trade(engine, _market(BUY, 100, False), 46)
+
+    assert TICKER not in engine.broker.get_positions(PLAYER)
+    assert engine.leverage.state(PLAYER, TICKER) is None
+    assert engine.cash[PLAYER] == 0
+    assert engine.leverage.fi_blocked(PLAYER) == 0
+    assert engine.fixed_broker.daily == Decimal("1400")
+    assert engine.covers == [(Decimal("4600"), Kind.STOCK_BUY)]
+
+
+def test_buyback_that_the_whole_collateral_and_the_free_cash_cannot_pay_is_refused():
+    """Com a garantia de R$ 6.000 e R$ 50 de caixa, recomprar tudo a R$ 61 (R$ 6.100) é recusado e nada muda; a R$ 60 passa."""
+    engine = short_with_fixed_income_complement()
+    engine.cash[PLAYER] += Decimal("50")
+
+    with pytest.raises(InsufficentCashError):
+        _trade(engine, _market(BUY, 100, False), 61)
+
+    assert _position(engine).size == -100
+    assert _state(engine).guarantee == Decimal("6000")
+    assert engine.cash[PLAYER] == Decimal("50")
+
+    _trade(engine, _market(BUY, 100, False), 60)
+
+    assert TICKER not in engine.broker.get_positions(PLAYER)
+    assert engine.cash[PLAYER] == 0
+    assert engine.fixed_broker.daily == Decimal("50")
+
+
+def test_buyback_returns_the_part_of_the_slice_that_does_not_pay_to_cash_and_free_fixed_income():
+    """Recomprar 80 de 100 a R$ 40 (R$ 3.200) solta R$ 4.800 da garantia, dinheiro primeiro: R$ 800 voltam ao caixa e R$ 800 da renda fixa desbloqueiam."""
+    engine = LeverageEngine("0")
+    engine.fixed_broker.daily = Decimal("6000")
+    open_short(engine, 100, 40)
+    state = _state(engine)
+    assert (state.collateral, state.fi_block) == (Decimal("4000"), Decimal("2000"))
+
+    _trade(engine, _market(BUY, 80, False), 40)
+
+    state = _state(engine)
+    assert _position(engine).size == -20
+    assert (state.collateral, state.fi_block) == (Decimal("0"), Decimal("1200"))
+    assert engine.cash[PLAYER] == Decimal("800")
+    assert engine.leverage.blockable(PLAYER) == Decimal("4800")
+    assert engine.fixed_broker.daily == Decimal("6000")
+
+
+def test_market_buy_limit_reaches_the_whole_buyback_paid_by_the_collateral():
+    """Com o caixa zerado, a boleta de compra a mercado deixa recomprar as 100 vendidas: o teto conta o dinheiro e a renda fixa da garantia que a recompra solta."""
+    engine = short_with_fixed_income_complement()
+
+    limit = engine.broker.market_buy_limit(_market(BUY, 100, False), 46.0)
+
+    assert limit == 100
 
 
 def test_buying_the_shorted_asset_covers_first_and_opens_a_long_with_the_excess():

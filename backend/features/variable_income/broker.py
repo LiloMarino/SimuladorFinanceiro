@@ -599,7 +599,7 @@ class Broker:
             )
 
     def _buying_power(self, order: MarketOrder) -> Decimal:
-        """O dinheiro que a compra encontra: o caixa e, na recompra, a garantia que ela solta; com margem, o dobro do que o jogador pode pôr."""
+        """O dinheiro que a compra encontra: o caixa e, na recompra, o dinheiro e a renda fixa da garantia que ela solta; com margem, o dobro do que o jogador pode pôr."""
         engine = self._simulation_engine
         cash = engine.get_cash(order.client_id)
         desk = engine.leverage
@@ -608,7 +608,7 @@ class Broker:
             own = max(cash, Decimal(0)) + desk.blockable(order.client_id)
             return own / OPENING_SHARE
         if short > 0:
-            return cash + desk.cover_release_cash(
+            return cash + desk.cover_release(
                 order.client_id, order.ticker, min(order.remaining, short)
             )
         return cash
@@ -695,7 +695,7 @@ class Broker:
         covered = min(size, self._short_size(order.client_id, order.ticker))
         opened = size - covered
         cash = engine.get_cash(order.client_id)
-        release = desk.cover_release_cash(order.client_id, order.ticker, covered)
+        release = desk.cover_release(order.client_id, order.ticker, covered)
         after_cover = cash + release - money_price * covered
         if after_cover < 0:
             raise InsufficentCashError()
@@ -884,10 +884,13 @@ class Broker:
                 quantity=size,
             )
 
-        # A recompra solta a garantia antes de o dinheiro dela sair do caixa
+        # A recompra solta a garantia antes de o dinheiro dela sair do caixa; a renda fixa solta paga o que o dinheiro não alcança
         if covered > 0:
             engine.leverage.cover_short(
                 client_id, ticker, covered, money_price, forced=False
+            )
+            engine.cover_before_debit(
+                client_id, money_price * covered, CashflowEventType.STOCK_BUY
             )
             engine.add_cash(
                 client_id,
