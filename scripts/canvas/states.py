@@ -249,6 +249,7 @@ def forge_statement(page: Page) -> None:
                 "asset_class": asset_class,
                 "quantity": quantity,
                 "detail": None,
+                "sessions": None,
             }
         )
 
