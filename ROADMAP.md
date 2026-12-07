@@ -82,7 +82,7 @@
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 | — | Baixo | Ótimo | ⏳ |
-| [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 | — | — | — | 🔍 |
+| [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 | — | — | — | 🔍 |
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | — | — | 🔍 |
 
@@ -178,7 +178,7 @@
 | 20 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | — | ✅ Concluído |
 | 21 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | — | ✅ Concluído |
 | 22 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | — | ⏳ Pendente |
-| 23 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | — | 🔍 Em avaliação |
+| 23 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | — | ⏳ Pendente |
 | 24 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | 🔍 Em avaliação |
 | 25 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | 🔍 Em avaliação |
 
@@ -264,7 +264,7 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 · 22º | 0 | Baixo | Ótimo | ⏳ |
-| [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 · 23º | 0 | — | — | 🔍 |
+| [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 · 23º | 0 | Médio | Bom | ⏳ |
 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 · 24º | 0 | — | — | 🔍 |
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 · 25º | 0 | — | — | 🔍 |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
@@ -318,6 +318,7 @@
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 | **F366** | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | N15 | — | M24 · 4.4 | — | Baixo | Baixo | Alto | Ótimo |
+| **F367** | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | N43 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -539,6 +540,25 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 - **"Ver extrato" escondido:** o link mora no bloco de dívida da Carteira (`portfolio-summary.tsx:107`, `{indebted && <DebtBreakdown/>}`) e só aparece com empréstimo em aberto. O card do extrato pedia o link perto do caixa, para todo jogador.
 - **Notícia no gráfico segue o Jornal:** o gráfico de preço aplica as preferências do Jornal aos selos "N" (`visibleNews` em `variable-income/lib/chart-news.ts:8`, chamado em `stock-chart/index.tsx:210-216`): tipo desligado some e "só carteira" só aparece para quem tem o ativo. As preferências do Jornal governam a manchete que aparece na faixa; o gráfico mostra toda notícia do ativo, tenha ou não a ação.
 
+<a id="f367"></a>
+**F367 — Venda a descoberto e margem: recompra, encerrar e chamada à vista.** Do playtest de 06/12, na partida "Simulação #25" (vendeu 20 mil PETR4 a R$ 23,42 em 17/07/2029, sofreu o corte de 4.764 em 24/08/2029; vendeu 40 mil a R$ 16,22 em 12/04/2030, corte de 16.754 em 19/12/2030). O motor fez as contas certas (o corte é parcial e devolve a operação a 50%, como manda o card da venda a descoberto), mas o jogador não consegue encerrar a posição nem ver onde está o risco.
+
+- **Recompra limitada pelo caixa livre:** com 40 mil vendidas e o caixa zerado, a compra não passa de umas centenas de ações, porque a checagem da compra (`_buying_power` e `_validate_market_order`, `broker.py:601-715`) olha o caixa livre e não conta a garantia que a própria recompra solta (`cover_short`, `leverage.py:498-529`). Em 14/01/2030 a recompra saiu em degraus (292, 653, 1.463, 3.276, 7.336…), cada compra liberando garantia para a seguinte. A parte da compra que cobre a vendida passa a contar a garantia dela.
+- **Encerrar a posição:** falta o "recomprar tudo" da vendida e o "vender tudo" da comprada com margem; hoje o jogador digita a quantidade exata. Comprar mais do que a vendida já recompra tudo e abre comprada com o resto (`apply_buy`, `position.py:75-88`), o que ninguém descobre sem errar.
+- **Máx da venda:** vai só até as ações livres (`size_max_order`, `simulation_engine.py:707-717`); para vender a descoberto o jogador digita, e o clique no Máx parece quebrado.
+- **Preço da chamada no card da posição:** o card da venda a descoberto pedia "a sua parte, a chamada e o custo pago", mas `LeverageRows` (`position-card.tsx:100-127`) e a Carteira (`positions-card.tsx:79-90`) mostram só a parte, o quanto repor e o prazo; o preço da chamada só aparece na boleta e no diálogo de confirmação. Ele muda com cada venda, recompra, dividendo pago e corte, então mora na posição.
+- **O corte parcial não se explica:** depois do corte a posição continua vendida (14.905 ações no primeiro caso), e o jogador entende que o corte falhou. O aviso do corte diz quantas recomprou, quantas continuam vendidas e o novo preço da chamada; o aviso da chamada (`MarginCallLineDTO`) ganha o preço.
+- **Extrato:** a venda a descoberto entra como "Venda de 40.000 ações" e a recompra como "Compra", iguais às comuns (`statement-types.ts:40`), no meio de centenas de linhas diárias de "Aluguel recebido" e "Aluguel das ações vendidas" (797 e 364 na partida). O jogador não acha a operação.
+
+**Decidido em 07/12/2026:**
+
+- **Recompra:** a parte da compra que cobre a vendida conta a garantia que ela solta, na checagem e no Máx da compra; com a vendida aberta, o Máx da compra alcança pelo menos a recompra inteira.
+- **Máx da venda:** continua sendo as ações livres. A dica da quantidade passa a dizer até quanto dá para vender a descoberto com a garantia de hoje; vender a descoberto segue sendo um número digitado.
+- **Encerrar:** o card da posição alavancada (na Carteira e na Renda variável) ganha "Encerrar posição", que abre a boleta preenchida a mercado: recompra das N vendidas, ou venda das N compradas com margem. Na boleta, com o lado que desfaz a operação, aparece ao lado do Máx o atalho "Recomprar N (zera a vendida)" ou "Vender N (zera a margem)". Comprar mais que a vendida continua recomprando tudo e abrindo comprada com o resto, e a dica da quantidade diz isso.
+- **Chamada à vista:** o card da posição mostra o preço da chamada; o aviso da chamada traz o preço, e o do corte diz quantas recomprou (ou vendeu), quantas continuam e o novo preço da chamada.
+- **Extrato:** a venda que abre a vendida sai como "Venda a descoberto de N ações" e a compra que a cobre como "Recompra de N ações"; a venda forçada e a recompra forçada mantêm o selo "corte forçado".
+- Testes: compra de recompra com o caixa zerado passa até a garantia; o Máx da compra com vendida aberta cobre a recompra; o aviso do corte traz o resto e o novo preço da chamada.
+
 ---
 
 ## 🔍 Em avaliação
@@ -558,7 +578,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 | — | Quais candidatos da lista viram cópia derivada |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Quais itens da varredura saem |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras |
-| **F367** | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | N43 | — | M24 · 4.4 | — | Máx da venda acima da posição e o jeito de encerrar a posição (botão no card ou atalho na boleta) |
 | **F368** | Melhoria | Carteira: tabela de Renda variável com o Emprestar | N43 | — | M24 · 4.4 | — | Desenho no experimento dos três métodos |
 | **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 | — | Desenho no experimento dos três métodos |
 
@@ -636,16 +655,6 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 **Entrada:** a lista da varredura dos recálculos caros e a da retrocompatibilidade. **Saída:** o diagrama novo na docs (`diagrama-banco-dados.mdx`), a migration inicial única com o catálogo e o commit com `!`.
 
 **Aceite:** a suíte passa sobre o banco novo; o `profile:match` e as rotas medidas na varredura não pioram, e as escolhidas melhoram pelo número dela.
-
-<a id="f367"></a>
-**F367 — Venda a descoberto e compra com margem: recompra, encerrar e chamada à vista.** Do playtest de 06/12, na partida "Simulação #25" (vendeu 20 mil PETR4 a R$ 23,42 em 17/07/2029, sofreu o corte de 4.764 em 24/08/2029; vendeu 40 mil a R$ 16,22 em 12/04/2030, corte de 16.754 em 19/12/2030). O motor fez as contas certas (o corte é parcial e devolve a operação a 50%, como manda o card da venda a descoberto), mas o jogador não consegue encerrar a posição nem ver onde está o risco.
-
-- **Recompra limitada pelo caixa livre:** com 40 mil vendidas e o caixa zerado, a compra não passa de umas centenas de ações, porque a checagem da compra (`_buying_power` e `_validate_market_order`, `broker.py:601-715`) olha o caixa livre e não conta a garantia que a própria recompra solta (`cover_short`, `leverage.py:498-529`). Em 14/01/2030 a recompra saiu em degraus (292, 653, 1.463, 3.276, 7.336…), cada compra liberando garantia para a seguinte. A parte da compra que cobre a vendida passa a contar a garantia dela.
-- **Encerrar a posição:** falta o "recomprar tudo" da vendida e o "vender tudo" da comprada com margem; hoje o jogador digita a quantidade exata. Comprar mais do que a vendida já recompra tudo e abre comprada com o resto (`apply_buy`, `position.py:75-88`), o que ninguém descobre sem errar.
-- **Máx da venda:** vai só até as ações livres (`size_max_order`, `simulation_engine.py:707-717`); para vender a descoberto o jogador digita, e o clique no Máx parece quebrado.
-- **Preço da chamada no card da posição:** o card da venda a descoberto pedia "a sua parte, a chamada e o custo pago", mas `LeverageRows` (`position-card.tsx:100-127`) e a Carteira (`positions-card.tsx:79-90`) mostram só a parte, o quanto repor e o prazo; o preço da chamada só aparece na boleta e no diálogo de confirmação. Ele muda com cada venda, recompra, dividendo pago e corte, então mora na posição.
-- **O corte parcial não se explica:** depois do corte a posição continua vendida (14.905 ações no primeiro caso), e o jogador entende que o corte falhou. O aviso do corte diz quantas recomprou, quantas continuam vendidas e o novo preço da chamada; o aviso da chamada (`MarginCallLineDTO`) ganha o preço.
-- **Extrato:** a venda a descoberto entra como "Venda de 40.000 ações" e a recompra como "Compra", iguais às comuns (`statement-types.ts:40`), no meio de centenas de linhas diárias de "Aluguel recebido" e "Aluguel das ações vendidas" (797 e 364 na partida). O jogador não acha a operação.
 
 <a id="f368"></a>
 **F368 — Carteira: tabela de Renda variável com o Emprestar.** Do playtest de 06/12. O empréstimo por posição ficou melhor de usar, mas a tabela piorou: o controle "Emprestar" com ⓘ entra embaixo do nome da empresa, a linha engorda e a tabela ganha rolagem horizontal (no print, com uma posição só, as colunas Qtd., Preço médio, Preço atual, Valor, % do investido, DY 12m, YoC e Resultado não cabem). Fica em aberto onde o controle mora (na linha, numa coluna, no detalhe da posição) e como a tabela cabe sem rolar. A tela é desenhada no experimento dos três métodos (canvas, mockup local e a skill frontend-design), junto com a tela cheia do gráfico.
