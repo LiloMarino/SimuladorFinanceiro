@@ -81,13 +81,12 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
-| [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 | — | Baixo | Ótimo | ⏳ |
 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (46 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (47 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -137,6 +136,7 @@
 | [**F362**](#f362) | Correção | Correções das promessas de campanha | M24 · 4.4 | — | — | — | ✅ |
 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | M24 · 4.4 | — | — | — | ✅ |
 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 | — | — | — | ✅ |
+| [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -152,7 +152,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 21/25 concluídos
+> **Progresso:** 22/25 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -177,7 +177,7 @@
 | 19 | [**F362**](#f362) | Correção | Correções das promessas de campanha | — | ✅ Concluído |
 | 20 | [**F363**](#f363) | Correção | Estatal não fundada tentada de novo depois de recarregar | — | ✅ Concluído |
 | 21 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | — | ✅ Concluído |
-| 22 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | — | ⏳ Pendente |
+| 22 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | — | ✅ Concluído |
 | 23 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | — | ⏳ Pendente |
 | 24 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | ⏳ Pendente |
 | 25 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ⏳ Pendente |
@@ -263,7 +263,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 · 22º | 0 | Baixo | Ótimo | ⏳ |
 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 · 23º | 0 | Médio | Bom | ⏳ |
 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 · 24º | 0 | Médio | Bom | ⏳ |
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 · 25º | 0 | Médio | Bom | ⏳ |
@@ -317,7 +316,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
-| **F366** | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | N15 | — | M24 · 4.4 | — | Baixo | Baixo | Alto | Ótimo |
 | **F367** | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | N43 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
 | **F368** | Melhoria | Carteira: tabela de Renda variável com o Emprestar | N43 | — | M24 · 4.4 | — | Médio | Baixo | Alto | Bom |
 | **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
@@ -535,13 +533,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
-<a id="f366"></a>
-**F366 — Correções do playtest de 06/12: retrospectivas, link do extrato e notícias no gráfico.** Três consertos pequenos:
-
-- **Retrospectivas não chegam:** a aba Retrospectivas da Estatística diz "Nada por aqui ainda" numa partida com anos jogados. Na virada do ano, `SummaryDelivery.on_year_turn` (`backend/features/summaries/service.py:34-35`) busca os snapshots com `user.id`, mas `history_between` (`backend/core/repository/summaries.py:61-80`) filtra por `portfolio_id` desde a separação da carteira em tabela própria. O histórico vem vazio, `year_review` devolve `None` e nada é gravado nem avisado. O `portfolio_id` certo já é calculado duas linhas abaixo; a consulta passa a usá-lo. O `tests/test_summaries.py` (`test_only_the_year_turn_delivers_the_review`) passa porque o id do jogador e o da carteira coincidem no teste: o teste passa a montar ids diferentes.
-- **"Ver extrato" escondido:** o link mora no bloco de dívida da Carteira (`portfolio-summary.tsx:107`, `{indebted && <DebtBreakdown/>}`) e só aparece com empréstimo em aberto. O card do extrato pedia o link perto do caixa, para todo jogador.
-- **Notícia no gráfico segue o Jornal:** o gráfico de preço aplica as preferências do Jornal aos selos "N" (`visibleNews` em `variable-income/lib/chart-news.ts:8`, chamado em `stock-chart/index.tsx:210-216`): tipo desligado some e "só carteira" só aparece para quem tem o ativo. As preferências do Jornal governam a manchete que aparece na faixa; o gráfico mostra toda notícia do ativo, tenha ou não a ação.
-
 <a id="f367"></a>
 **F367 — Venda a descoberto e margem: recompra, encerrar e chamada à vista.** Do playtest de 06/12, na partida "Simulação #25" (vendeu 20 mil PETR4 a R$ 23,42 em 17/07/2029, sofreu o corte de 4.764 em 24/08/2029; vendeu 40 mil a R$ 16,22 em 12/04/2030, corte de 16.754 em 19/12/2030). O corte é parcial e devolve a operação a 50%, como manda o card da venda a descoberto, e os dividendos e o aluguel saíram no valor certo; o que quebra é a recompra, que não usa o dinheiro da garantia, e o jogador não consegue encerrar a posição nem ver para onde foi o dinheiro.
 
@@ -726,6 +717,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F362** | Correção | Correções das promessas de campanha | N34 | — | M24 · 4.4 |
 | **F363** | Correção | Estatal não fundada tentada de novo depois de recarregar | N34 | — | M24 · 4.4 |
 | **F364** | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | N34, N40 | — | M24 · 4.4 |
+| **F366** | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | N15 | — | M24 · 4.4 |
 
 <a id="f34"></a>
 **F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
@@ -937,6 +929,13 @@ Como reproduzir: aprovar a fundação de uma estatal com o ticker de uma empresa
 **Como fazer:** o livro do fundo já guarda os movimentos em memória (`self._flows`). Antes de ir ao banco, `record` confere se já existe movimento com aquele `measure_id` e, se existir, devolve falso. A restrição única do banco continua como garantia.
 
 **Aceite:** um aporte aprovado faz um `INSERT` no dia em que entra em vigor e nenhum nos pregões seguintes; o caixa do fundo e o do governo ficam iguais aos de antes.
+
+<a id="f366"></a>
+**F366 — Correções do playtest de 06/12: retrospectivas, link do extrato e notícias no gráfico.** Três consertos pequenos:
+
+- **Retrospectivas não chegam:** a aba Retrospectivas da Estatística diz "Nada por aqui ainda" numa partida com anos jogados. Na virada do ano, `SummaryDelivery.on_year_turn` (`backend/features/summaries/service.py:34-35`) busca os snapshots com `user.id`, mas `history_between` (`backend/core/repository/summaries.py:61-80`) filtra por `portfolio_id` desde a separação da carteira em tabela própria. O histórico vem vazio, `year_review` devolve `None` e nada é gravado nem avisado. O `portfolio_id` certo já é calculado duas linhas abaixo; a consulta passa a usá-lo. O `tests/test_summaries.py` (`test_only_the_year_turn_delivers_the_review`) passa porque o id do jogador e o da carteira coincidem no teste: o teste passa a montar ids diferentes.
+- **"Ver extrato" escondido:** o link mora no bloco de dívida da Carteira (`portfolio-summary.tsx:107`, `{indebted && <DebtBreakdown/>}`) e só aparece com empréstimo em aberto. O card do extrato pedia o link perto do caixa, para todo jogador.
+- **Notícia no gráfico segue o Jornal:** o gráfico de preço aplica as preferências do Jornal aos selos "N" (`visibleNews` em `variable-income/lib/chart-news.ts:8`, chamado em `stock-chart/index.tsx:210-216`): tipo desligado some e "só carteira" só aparece para quem tem o ativo. As preferências do Jornal governam a manchete que aparece na faixa; o gráfico mostra toda notícia do ativo, tenha ou não a ação.
 
 ---
 
