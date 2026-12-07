@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Position } from "@/types";
-import { closePositionFromState, closePositionOf, closePositionStateOf } from "./close-position";
+import { closePositionOf } from "./close-position";
 
 const leverage = (side: "short" | "margin") => ({ side }) as NonNullable<Position["leverage"]>;
 
@@ -22,16 +22,5 @@ describe("encerramento da posição alavancada", () => {
   it("a posição sem operação alavancada não tem encerramento", () => {
     expect(closePositionOf({ size: "100", leverage: null })).toBeNull();
     expect(closePositionOf(undefined)).toBeNull();
-  });
-
-  it("o encerramento atravessa a navegação e volta igual", () => {
-    const close = { action: "buy", quantity: "100" } as const;
-    expect(closePositionFromState(closePositionStateOf(close))).toEqual(close);
-  });
-
-  it("estado de navegação de outro formato é abertura comum", () => {
-    expect(closePositionFromState(null)).toBeNull();
-    expect(closePositionFromState({ close: { action: "hold", quantity: "1" } })).toBeNull();
-    expect(closePositionFromState({ other: 1 })).toBeNull();
   });
 });

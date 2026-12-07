@@ -43,6 +43,9 @@ class PositionLendingDTO(BaseDTO):
     lent: Decimal
     # O pregão em que as ações voltam, quando a devolução já foi pedida
     return_on: date | None
+    # Quanto o empréstimo rende em um mês ao preço de agora: sobre as ações emprestadas quando
+    # ligado, sobre as livres quando desligado
+    monthly_income: Decimal
 
 
 class PositionLendingRequestDTO(BaseDTO):

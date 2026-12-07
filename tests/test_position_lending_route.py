@@ -45,6 +45,7 @@ class _Simulation:
                 enabled=True,
                 lent=Decimal(100),
                 return_on=None if lent else date(2024, 3, 5),
+                monthly_income=Decimal("3.33"),
             ),
         )
 
@@ -72,6 +73,7 @@ def test_lending_on_asks_the_simulation_and_returns_the_position(
         "enabled": True,
         "lent": "100",
         "return_on": None,
+        "monthly_income": "3.33",
     }
 
 

@@ -18,18 +18,3 @@ export function closePositionOf(
     quantity: quantityToInput(Math.abs(Number(position.size)), false),
   };
 }
-
-/** O que a Carteira leva na navegação para a página do ativo abrir a boleta já preenchida. */
-export type ClosePositionState = { close: ClosePosition };
-
-export const closePositionStateOf = (close: ClosePosition): ClosePositionState => ({ close });
-
-/** Lê o estado da navegação; qualquer outro formato é uma abertura comum da página. */
-export function closePositionFromState(state: unknown): ClosePosition | null {
-  if (typeof state !== "object" || state === null || !("close" in state)) return null;
-  const { close } = state;
-  if (typeof close !== "object" || close === null) return null;
-  const { action, quantity } = close as Partial<ClosePosition>;
-  if ((action !== "buy" && action !== "sell") || typeof quantity !== "string") return null;
-  return { action, quantity };
-}

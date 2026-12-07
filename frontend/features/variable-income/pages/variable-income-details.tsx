@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
 import { isSovereignAccount } from "@/shared/lib/active-account";
-import { closePositionFromState, closePositionOf, type ClosePosition } from "@/shared/lib/close-position";
+import { closePositionOf, type ClosePosition } from "@/shared/lib/close-position";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { ErrorPage } from "@/pages/error";
@@ -105,12 +105,7 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
     error: ordersError,
     refetch: refetchOrders,
   } = usePendingOrders(stock.ticker);
-  // A Carteira abre a página com o encerramento da posição já pedido
-  const { state: navigationState } = useLocation() as { state: unknown };
-  const [prefill, setPrefill] = useState<OrderPrefill | undefined>(() => {
-    const close = closePositionFromState(navigationState);
-    return close ? closePrefillOf(1, close) : undefined;
-  });
+  const [prefill, setPrefill] = useState<OrderPrefill | undefined>();
   const { data: position } = usePortfolioPosition(stock.ticker);
   const { data: indicatorSettings } = useIndicatorSettings();
   const { fund: activeAccount } = useActiveAccount();

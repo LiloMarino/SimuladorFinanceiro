@@ -14530,6 +14530,8 @@ export interface components {
             lent: string;
             /** Return On */
             return_on: string | null;
+            /** Monthly Income */
+            monthly_income: string;
         };
         /**
          * PositionLendingRequestDTO

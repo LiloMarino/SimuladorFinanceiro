@@ -798,6 +798,10 @@ class Broker:
                     raise UnprocessableEntityError(
                         "A posição comprada com margem não empresta."
                     )
+                if position.free <= 0:
+                    raise UnprocessableEntityError(
+                        "Você não tem ações livres para emprestar: todas estão reservadas em ordens abertas."
+                    )
                 kind = EquityEventType.LENDING_ON
 
                 def mutation(p: Position) -> None:

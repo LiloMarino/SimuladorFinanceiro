@@ -1044,6 +1044,7 @@ class SimulationEngine:
             enabled=position.lending,
             lent=position.lent,
             return_on=position.return_on,
+            monthly_income=self.leverage.lending_income_month(position),
         )
 
     def _holdings(

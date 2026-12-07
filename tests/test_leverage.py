@@ -753,6 +753,51 @@ def test_position_dto_carries_the_lending_state_when_the_position_can_lend():
     assert asked is not None and asked.return_on == next_business_day(OPENED)
 
 
+def test_monthly_income_counts_the_free_shares_when_off_and_the_lent_ones_when_on():
+    """100 ações a R$ 40 com 1% ao ano rendem R$ 40 por ano: R$ 3,33 por mês, ligado ou desligado."""
+    engine = LeverageEngine("0")
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100)
+
+    off = engine.position_dto(PLAYER, _position(engine)).lending
+    engine.broker.set_lending(PLAYER, TICKER, True)
+    on = engine.position_dto(PLAYER, _position(engine)).lending
+
+    assert off is not None and off.monthly_income == Decimal("3.33")
+    assert on is not None and on.monthly_income == Decimal("3.33")
+
+
+def test_monthly_income_leaves_out_the_reserved_shares():
+    """Das 100 ações, 40 seguram uma ordem aberta: só as 60 restantes rendem (R$ 2,00 por mês)."""
+    engine = LeverageEngine("0")
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100, reserved=40)
+    off = engine.position_dto(PLAYER, _position(engine)).lending
+    engine.broker.set_lending(PLAYER, TICKER, True)
+    on = engine.position_dto(PLAYER, _position(engine)).lending
+
+    assert off is not None and off.monthly_income == Decimal("2.00")
+    assert on is not None and on.monthly_income == Decimal("2.00")
+
+
+def test_monthly_income_follows_the_lobby_rate():
+    engine = LeverageEngine("0")
+    engine.leverage.use_rates(lambda: LeverageRates(lending_income=Decimal("0.03")))
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100)
+
+    lending = engine.position_dto(PLAYER, _position(engine)).lending
+
+    assert lending is not None and lending.monthly_income == Decimal("10.00")
+
+
+def test_lending_with_every_share_reserved_is_refused():
+    engine = LeverageEngine("0")
+    engine.broker.get_positions(PLAYER)[TICKER] = _holding(100, reserved=100)
+
+    with pytest.raises(UnprocessableEntityError, match="ações livres"):
+        engine.broker.set_lending(PLAYER, TICKER, True)
+
+    assert not _position(engine).lending
+
+
 def test_position_dto_has_no_lending_for_a_margin_position():
     engine = LeverageEngine("10000")
     open_margin(engine, 100, 40)

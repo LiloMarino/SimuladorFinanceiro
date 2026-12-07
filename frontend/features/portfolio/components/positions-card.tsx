@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
@@ -12,7 +12,6 @@ import { FlagUs } from "@/shared/components/icons/flag-us";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { DIVIDEND_YIELD, YIELD_ON_COST } from "@/shared/lib/dividend-metrics";
-import { closePositionOf, closePositionStateOf } from "@/shared/lib/close-position";
 import { OWN_SHARE_METRIC } from "@/shared/lib/leverage-metrics";
 import { MARK_TO_MARKET } from "@/shared/lib/treasury-metrics";
 import {
@@ -27,7 +26,8 @@ import type { PortfolioState } from "@/types";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { useTableSort } from "@/shared/hooks/useTableSort";
 import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
-import { PositionLending } from "./position-lending";
+import { lendingDescription, LENDING_SCOPE } from "../lib/lending-text";
+import { PositionLendingCell } from "./position-lending";
 
 /** A base da coluna "% do investido": renda variável e renda fixa, sem o caixa. */
 const investedShareHint = (
@@ -35,6 +35,23 @@ const investedShareHint = (
     <div className="grid gap-1 text-left text-xs leading-snug">
       <span>Quanto da sua carteira investida (ações e renda fixa) está nesta posição. O caixa fica de fora.</span>
       <span>Ex.: R$ 10.000 numa posição, de R$ 40.000 investidos, são 25%.</span>
+    </div>
+  </InfoHint>
+);
+
+/** Os proventos já recebidos em cima; o DY e o YoC de 12 meses embaixo, com a leitura de cada um. */
+const dividendsHint = (
+  <InfoHint label="Como ler os proventos">
+    <div className="grid gap-1.5 text-left text-xs leading-snug">
+      <span>
+        Em cima, o que a posição já pagou ao seu caixa na partida. Embaixo, o DY e o YoC, que medem o rendimento dos
+        últimos 12 meses.
+      </span>
+      {[DIVIDEND_YIELD, YIELD_ON_COST].map((metric) => (
+        <span key={metric.label}>
+          <b>{metric.label}</b>: {metric.definition} {metric.example} {metric.reading}
+        </span>
+      ))}
     </div>
   </InfoHint>
 );
@@ -55,7 +72,7 @@ function Mark({ position }: { position: PortfolioState["fixed_income"][number] }
 }
 
 /** Resultado com sinal e cor: verde ganhando, vermelho perdendo. */
-function Result({ value, pct, dividends }: { value: string; pct: string; dividends?: string }) {
+function Result({ value, pct }: { value: string; pct: string }) {
   const positive = Number(value) >= 0;
   return (
     <span className="grid text-right">
@@ -68,9 +85,6 @@ function Result({ value, pct, dividends }: { value: string; pct: string; dividen
           {positive ? "▲" : "▼"} {displayPercent(pct)}
         </span>
       </span>
-      {dividends !== undefined && Number(dividends) > 0 && (
-        <span className="font-mono text-xs text-dividend">+{displayMoney(dividends)} em proventos</span>
-      )}
     </span>
   );
 }
@@ -107,32 +121,36 @@ function OwnShareCell({ leverage }: { leverage: StockPosition["leverage"] }) {
   );
 }
 
-/** A posição alavancada oferece encerrar: abre a página do ativo com a boleta preenchida; as demais mostram a seta. */
-function CloseOrChevron({ position }: { position: StockPosition }) {
-  const close = closePositionOf(position);
-  if (close === null) return <ChevronRight className="size-4 text-faint-foreground" />;
+/** Proventos já recebidos em cima; embaixo o DY e o YoC. Sem DY (cripto) a posição não paga. */
+function DividendsCell({ position }: { position: StockPosition }) {
+  const { dividend_yield_12m: dividendYield, yield_on_cost: yieldOnCost, dividends_received: received } = position;
+  if (dividendYield === null) return <span className="font-sans text-xs text-muted-foreground">não paga</span>;
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      nativeButton={false}
-      render={
-        <Link
-          to={`/variable-income/${position.ticker}`}
-          state={closePositionStateOf(close)}
-          onClick={(e) => e.stopPropagation()}
-        />
-      }
-    >
-      Encerrar posição
-    </Button>
+    <span className="grid">
+      <span className={Number(received) > 0 ? "font-semibold text-dividend" : "text-faint-foreground"}>
+        {displayMoney(received)}
+      </span>
+      <span className="font-sans text-xs text-muted-foreground">
+        DY <span className="font-mono">{displayPercent(dividendYield, 1)}</span>
+        {yieldOnCost !== null && (
+          <>
+            {" "}
+            · YoC <span className="font-mono">{displayPercent(yieldOnCost, 1)}</span>
+          </>
+        )}
+      </span>
+    </span>
   );
 }
 
-/** Rendimento em proventos; sem valor (cripto) a posição não paga. */
-function YieldCell({ value }: { value: string | null }) {
-  if (value === null) return <span className="font-sans text-xs text-muted-foreground">não paga</span>;
-  return <b>{displayPercent(value, 1)}</b>;
+/** O número principal em cima e, embaixo, o que se lê junto com ele. */
+function PairedCell({ main, detail }: { main: ReactNode; detail: ReactNode }) {
+  return (
+    <span className="grid">
+      <span>{main}</span>
+      <span className="font-sans text-xs text-muted-foreground">{detail}</span>
+    </span>
+  );
 }
 
 function EmptyPositions({
@@ -167,13 +185,10 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
   const stockSort = useTableSort(portfolio.variable_income, {
     name: (p) => p.ticker,
     quantity: (p) => Number(p.size),
-    average: (p) => Number(p.avg_price),
     price: (p) => Number(p.current_price),
     value: (p) => Number(p.current_value),
-    share: (p) => Number(p.portfolio_pct),
-    yield: (p) => Number(p.dividend_yield_12m ?? -1),
-    yieldOnCost: (p) => Number(p.yield_on_cost ?? -1),
     result: (p) => Number(p.return_value),
+    dividends: (p) => Number(p.dividends_received),
     ownShare: (p) => Number(p.leverage?.share ?? -1),
   });
   const bondSort = useTableSort(portfolio.fixed_income, {
@@ -192,9 +207,17 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
   const hasTreasury = bonds.some(isTreasury);
   // A coluna "Sua parte" aparece quando há operação alavancada aberta
   const hasLeverage = stocks.some((p) => p.leverage !== null);
-  // A taxa da sala explica o empréstimo; sem ela a linha não oferece o controle
+  // A dica do empréstimo cita a taxa da sala
   const { data: settings } = useSimulationSettings();
   const lendingIncomeRate = settings?.simulation.lending_income_rate;
+  const lendingHint = lendingIncomeRate !== undefined && (
+    <InfoHint label="Como funciona o empréstimo das ações">
+      <div className="grid gap-1.5 text-left text-xs leading-snug">
+        <span>{lendingDescription(lendingIncomeRate)}</span>
+        <span>{LENDING_SCOPE}</span>
+      </div>
+    </InfoHint>
+  );
 
   return (
     <Card>
@@ -236,44 +259,37 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
               action="Ver ações"
             />
           ) : (
-            <Table>
+            <Table density="compact">
               <TableHeader>
                 <TableRow>
                   <SortableTableHead {...stockSort.header("name")} label="Ativo" />
                   <SortableTableHead {...stockSort.header("quantity")} label="Qtd." numeric />
-                  <SortableTableHead {...stockSort.header("average")} label="Preço médio" numeric />
                   <SortableTableHead {...stockSort.header("price")} label="Preço atual" numeric />
-                  <SortableTableHead {...stockSort.header("value")} label="Valor" numeric />
-                  <SortableTableHead
-                    {...stockSort.header("share")}
-                    label="% do investido"
-                    numeric
-                    hint={investedShareHint}
-                  />
-                  <SortableTableHead
-                    {...stockSort.header("yield")}
-                    label="DY 12m"
-                    numeric
-                    variant="tinted"
-                    hint={<MetricHint metric={DIVIDEND_YIELD} />}
-                  />
-                  <SortableTableHead
-                    {...stockSort.header("yieldOnCost")}
-                    label="YoC"
-                    numeric
-                    variant="tinted"
-                    hint={<MetricHint metric={YIELD_ON_COST} />}
-                  />
+                  <SortableTableHead {...stockSort.header("value")} label="Valor" numeric hint={investedShareHint} />
                   <SortableTableHead {...stockSort.header("result")} label="Resultado" numeric />
+                  <SortableTableHead
+                    {...stockSort.header("dividends")}
+                    label="Proventos"
+                    numeric
+                    variant="tinted"
+                    hint={dividendsHint}
+                  />
                   {hasLeverage && (
                     <SortableTableHead
                       {...stockSort.header("ownShare")}
                       label="Sua parte"
                       numeric
+                      wrap
                       hint={<MetricHint metric={OWN_SHARE_METRIC} />}
                     />
                   )}
                   <TableHead>
+                    <span className="flex items-center gap-1">
+                      Empréstimo
+                      {lendingHint}
+                    </span>
+                  </TableHead>
+                  <TableHead trailing>
                     <span className="sr-only">Abrir</span>
                   </TableHead>
                 </TableRow>
@@ -283,35 +299,53 @@ export function PositionsCard({ portfolio }: { portfolio: PortfolioState }) {
                   <TableRow key={p.ticker} onActivate={() => void navigate(`/variable-income/${p.ticker}`)}>
                     <TableCell>
                       <div className="grid">
-                        <span className="font-mono font-semibold">{p.ticker}</span>
-                        <span className="text-xs text-muted-foreground">{p.name}</span>
-                        <LeverageMarker leverage={p.leverage} />
-                        {p.lending !== null && lendingIncomeRate !== undefined && (
-                          <PositionLending ticker={p.ticker} lending={p.lending} incomeRate={lendingIncomeRate} />
-                        )}
+                        <span className="flex items-center gap-1.5">
+                          <span className="font-mono font-semibold">{p.ticker}</span>
+                          <LeverageMarker leverage={p.leverage} />
+                        </span>
+                        <span
+                          title={p.name}
+                          className="max-w-60 truncate text-xs text-muted-foreground max-[1500px]:max-w-[170px] max-[1400px]:max-w-[124px]"
+                        >
+                          {p.name}
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell numeric>{displayQuantity(p.size)}</TableCell>
-                    <TableCell numeric>{displayMoney(p.avg_price)}</TableCell>
-                    <TableCell numeric>{displayMoney(p.current_price)}</TableCell>
-                    <TableCell numeric>{displayMoney(p.current_value)}</TableCell>
-                    <TableCell numeric>{displayPercent(p.portfolio_pct)}</TableCell>
-                    <TableCell numeric tinted>
-                      <YieldCell value={p.dividend_yield_12m} />
+                    <TableCell numeric>
+                      <PairedCell
+                        main={displayMoney(p.current_price)}
+                        detail={
+                          <>
+                            médio <span className="font-mono">{displayMoney(p.avg_price)}</span>
+                          </>
+                        }
+                      />
+                    </TableCell>
+                    <TableCell numeric>
+                      <PairedCell
+                        main={displayMoney(p.current_value)}
+                        detail={
+                          <>
+                            <span className="font-mono">{displayPercent(p.portfolio_pct, 1)}</span> do investido
+                          </>
+                        }
+                      />
+                    </TableCell>
+                    <TableCell numeric>
+                      <Result value={p.return_value} pct={p.return_pct} />
                     </TableCell>
                     <TableCell numeric tinted>
-                      {p.yield_on_cost === null ? "—" : displayPercent(p.yield_on_cost, 1)}
-                    </TableCell>
-                    <TableCell>
-                      <Result value={p.return_value} pct={p.return_pct} dividends={p.dividends_received} />
+                      <DividendsCell position={p} />
                     </TableCell>
                     {hasLeverage && (
                       <TableCell numeric>
                         <OwnShareCell leverage={p.leverage} />
                       </TableCell>
                     )}
-                    <TableCell>
-                      <CloseOrChevron position={p} />
+                    <PositionLendingCell position={p} />
+                    <TableCell trailing>
+                      <ChevronRight className="size-4 text-faint-foreground" />
                     </TableCell>
                   </TableRow>
                 ))}

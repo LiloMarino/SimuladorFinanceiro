@@ -12,7 +12,7 @@ A **Carteira** é a tela inicial da partida: ela reúne tudo o que você tem, qu
 
 No topo, o **Patrimônio líquido** soma o caixa e tudo o que está investido e desconta o que você deve em [Crédito](./credito.md). Sem dívida, é o total do que você tem.
 
-Nas [operações alavancadas](./investimentos/renda-variavel#venda-a-descoberto-e-compra-com-margem), o patrimônio conta cada parte pelo que ela vale: a **venda a descoberto subtrai** o valor das ações que você deve, a **garantia soma** e a **compra com margem** entra pelo valor da posição menos o empréstimo. A faixa de alocação mostra só o que você possui, e uma posição vendida aparece na tabela com a quantidade negativa e a coluna **Sua parte**. Cada posição de ações, FIIs, ETFs e BDRs traz o controle **Emprestar** no card de posições.
+Nas [operações alavancadas](./investimentos/renda-variavel#venda-a-descoberto-e-compra-com-margem), o patrimônio conta cada parte pelo que ela vale: a **venda a descoberto subtrai** o valor das ações que você deve, a **garantia soma** e a **compra com margem** entra pelo valor da posição menos o empréstimo. A faixa de alocação mostra só o que você possui, e uma posição vendida aparece na tabela com a quantidade negativa e a coluna **Sua parte**. Cada posição de ações, FIIs, ETFs e BDRs traz a chave de empréstimo na coluna **Empréstimo** do card de posições.
 
 A faixa **Alocação** mostra quanto está investido e em que parte do patrimônio isso pesa. Ela divide o patrimônio em três: **Renda variável**, **Renda fixa** e **Caixa**, cada uma com o valor e o percentual.
 
@@ -48,15 +48,14 @@ A tabela lista cada ação, FII ou ETF da carteira:
 
 | Coluna | O que mostra |
 |---|---|
-| **Ativo** | O ticker do papel |
+| **Ativo** | O ticker do papel, o selo "vendida" ou "com margem" nas operações alavancadas e o nome embaixo |
 | **Qtd.** | A posição total |
-| **Preço médio** | O preço médio de compra |
-| **Preço atual** | A cotação do dia simulado |
-| **Valor** | O valor de mercado da posição |
-| **% carteira** | A participação no patrimônio |
-| **DY 12m** | O dividend yield: quanto o ativo pagou por ação nos últimos 12 meses, dividido pelo preço de hoje |
-| **YoC** | O yield on cost: o mesmo provento, dividido pelo **seu** preço médio |
-| **Resultado** | O ganho ou a perda **de preço** em R$ e em %, em verde ou vermelho. Os proventos ficam de fora: aparecem numa linha âmbar logo abaixo, com o total que a posição já pagou |
+| **Preço atual** | A cotação do dia simulado e, embaixo, o seu preço médio de compra |
+| **Valor** | O valor de mercado da posição e, embaixo, quanto ela pesa no total investido |
+| **Resultado** | O ganho ou a perda **de preço** em R$ e em %, em verde ou vermelho. Os proventos ficam de fora |
+| **Proventos** | Em âmbar: o quanto a posição já pagou em R$ e, embaixo, o DY e o YoC. "não paga" quando o ativo não distribuiu nada |
+| **Sua parte** | Só aparece quando há operação alavancada: a parte da posição que é do seu dinheiro |
+| **Empréstimo** | A chave de emprestar as ações livres e o que ela rende por mês. Veja [Emprestar minhas ações](investimentos/renda-variavel.md) |
 
 **Como ler o DY e o YoC.** Uma ação que pagou R$ 1,20 por ação em 12 meses, cotada hoje a R$ 20,00, tem DY de 6,0% (1,20 ÷ 20,00). Se você comprou a R$ 12,00, o YoC é de 10,0% (1,20 ÷ 12,00): o preço médio é o seu custo, então o YoC mede o quanto a sua compra rende. Quanto mais o preço sobe depois da sua compra, mais o DY fica abaixo do YoC. Acima de uns 6% ao ano o DY é de um pagador alto; perto de 0% a ação quase não paga. Ativo que não pagou nada nos 12 meses aparece com 0,0%. A cripto não paga proventos e mostra "—". Quando houve desdobramento ou grupamento no período, o provento de antes é ajustado para a quantidade de hoje, para a conta não ficar torta.
 

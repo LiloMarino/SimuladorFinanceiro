@@ -318,11 +318,22 @@ As taxas de 3% e 4 pontos são as padrão e o host muda no lobby. Os juros saem 
 
 ### Emprestar minhas ações
 
-Na **Carteira**, cada posição de ações, FIIs, ETFs e BDRs tem o controle **Emprestar**. Emprestadas, as ações rendem aluguel a quem vende a descoberto: o padrão é **1% ao ano** sobre o valor atual das ações emprestadas, no máximo o aluguel que o vendido paga, e os proventos chegam como sempre.
+Na **Carteira**, a coluna **Empréstimo** mostra uma chave para cada posição de ações, FIIs, ETFs e BDRs, com o quanto ela **rende por mês** ("rende R$ 3,33/mês"). Emprestadas, as ações rendem aluguel a quem vende a descoberto: o padrão é **1% ao ano** sobre o valor atual das ações emprestadas, no máximo o aluguel que o vendido paga, e os proventos chegam como sempre. Clicar na chave não abre a tela da ação.
+
+A célula diz em que estado a posição está:
+
+| Na célula | O que significa |
+| --- | --- |
+| Chave desligada, **Emprestar** e "rende R$ X/mês" | Há ações livres: ligar as empresta e começa a render. |
+| Chave ligada, "N emprestadas" e "rende R$ X/mês" | As ações estão emprestadas; desligar a chave pede a devolução. |
+| **Devolução pedida** e "pode vender em 19 mar" | As ações voltam no pregão indicado. |
+| **Sem ações livres** e "N na ordem de venda" | Todas as ações estão reservadas por ordens abertas, e não há o que emprestar. |
+| **Não se empresta** e "comprada com margem" ou "venda a descoberto" | Posição alavancada não empresta. |
 
 - **O que fica emprestado:** as ações da posição que nenhuma ordem aberta reserva, inclusive as que você comprar depois. As ações de ordens abertas ficam de fora.
 - **Emprestadas não saem:** não entram no Máx da venda, não armam ordem stop, não se vendem na hora nem reservam ordem limite. A boleta recusa com "N ações estão emprestadas; peça a devolução".
-- **Devolução:** **Pedir devolução** leva um pregão. No dia do pedido as ações seguem emprestadas e rendendo, a linha mostra "volta amanhã", e elas voltam a ser suas no pregão seguinte.
+- **Devolução:** desligar a chave pede a devolução, que leva um pregão. No dia do pedido as ações seguem emprestadas e rendendo, a célula mostra "Devolução pedida · pode vender em" com o dia, e elas voltam a ser suas nesse pregão. Até lá a chave não liga de novo.
+- **Sem ações livres:** emprestar com todas as ações reservadas em ordens abertas é recusado.
 - **Margem:** comprar com margem numa posição emprestada encerra o empréstimo na hora, no mesmo pregão, e as ações ficam livres; a boleta avisa antes de confirmar. A posição com margem não empresta.
 - **Por posição:** a escolha vale para o ativo, na partida e para o jogador, e se perde quando a posição zera. Contas de gestora não emprestam.
 

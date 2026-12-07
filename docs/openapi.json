@@ -43494,6 +43494,10 @@
               }
             ],
             "title": "Return On"
+          },
+          "monthly_income": {
+            "type": "string",
+            "title": "Monthly Income"
           }
         },
         "additionalProperties": false,
@@ -43501,7 +43505,8 @@
         "required": [
           "enabled",
           "lent",
-          "return_on"
+          "return_on",
+          "monthly_income"
         ],
         "title": "PositionLendingDTO",
         "description": "O empréstimo das ações da posição: ligado ou não, quantas estão emprestadas e a devolução marcada."

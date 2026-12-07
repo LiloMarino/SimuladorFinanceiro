@@ -740,6 +740,12 @@ class LeverageDesk:
                         client_id, amount, Kind.SHORT_RENTAL_INCOME, ticker
                     )
 
+    def lending_income_month(self, position: Position) -> Decimal:
+        """O que o empréstimo da posição rende em um mês ao último preço: as ações emprestadas, ou as livres quando ainda não emprestou."""
+        shares = position.lent if position.lending else position.free
+        value = shares * self._last_price(position)
+        return cents(value * self.rates.lending_income / BUSINESS_DAYS * MONTH_SESSIONS)
+
     def leasable(self, ticker: str) -> bool:
         asset_class = self._engine.asset_class(ticker)
         return asset_class is not None and asset_class.leasable
