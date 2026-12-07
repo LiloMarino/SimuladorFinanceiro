@@ -83,8 +83,8 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 | — | Baixo | Ótimo | ⏳ |
 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 | — | Médio | Bom | ⏳ |
-| [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 | — | — | — | 🔍 |
-| [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | — | — | 🔍 |
+| [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 | — | Médio | Bom | ⏳ |
+| [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (46 itens — clique pra expandir)</strong></summary>
@@ -179,8 +179,8 @@
 | 21 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | — | ✅ Concluído |
 | 22 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | — | ⏳ Pendente |
 | 23 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | — | ⏳ Pendente |
-| 24 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | 🔍 Em avaliação |
-| 25 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | 🔍 Em avaliação |
+| 24 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | ⏳ Pendente |
+| 25 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ⏳ Pendente |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
 
@@ -265,8 +265,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 · 22º | 0 | Baixo | Ótimo | ⏳ |
 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 · 23º | 0 | Médio | Bom | ⏳ |
-| [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 · 24º | 0 | — | — | 🔍 |
-| [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 · 25º | 0 | — | — | 🔍 |
+| [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 · 24º | 0 | Médio | Bom | ⏳ |
+| [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 · 25º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -319,6 +319,8 @@
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 | **F366** | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | N15 | — | M24 · 4.4 | — | Baixo | Baixo | Alto | Ótimo |
 | **F367** | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | N43 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
+| **F368** | Melhoria | Carteira: tabela de Renda variável com o Emprestar | N43 | — | M24 · 4.4 | — | Médio | Baixo | Alto | Bom |
+| **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -561,6 +563,36 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 - **Extrato:** a venda que abre a vendida sai como "Venda a descoberto de N ações" e a compra que a cobre como "Recompra de N ações"; a venda forçada e a recompra forçada mantêm o selo "corte forçado". O aluguel do mês vira uma linha só por ativo, no último pregão do mês ("Aluguel recebido de PETR4 em abril · 21 pregões"); o juro da margem e o resgate automático da renda fixa que paga o aluguel seguem a mesma regra. O saldo e o rendimento da renda fixa não mudam: muda só como o extrato agrupa.
 - Testes: com o caixa zerado e o complemento na renda fixa, recomprar metade ao mesmo preço passa, e recomprar tudo com o preço 15% acima passa resgatando a renda fixa; o "se encerrar agora" bate com o caixa depois de encerrar; o Máx da compra com vendida aberta cobre a recompra; o aviso do corte traz o resto e o novo preço da chamada; o extrato de um mês com aluguel diário mostra uma linha por ativo, com a soma do mês.
 
+<a id="f368"></a>
+**F368 — Carteira: tabela de Renda variável com o Emprestar.** Do playtest de 06/12. O empréstimo por posição ficou melhor de usar, mas a tabela piorou: o controle "Emprestar" com ⓘ entra embaixo do nome da empresa, a linha engorda e a tabela ganha rolagem horizontal (no print, com uma posição só, as colunas Qtd., Preço médio, Preço atual, Valor, % do investido, DY 12m, YoC e Resultado não cabem). A tela foi desenhada no experimento dos quatro métodos (canvas, mockup local, a skill frontend-design e a skill impeccable), junto com a tela cheia do gráfico.
+
+**Decidido em 07/12/2026:** no desenho da skill impeccable (`.claude/trabalho/experimento/impeccable/carteira/index.html?v=1&foto=1`, variante "O empréstimo ganha coluna"; notas em `entrega.md` na mesma pasta), o empréstimo vira uma coluna sempre visível e a tabela cabe sem rolar:
+
+- Coluna **Empréstimo** com a chave e o efeito em reais ao lado ("rende R$ 11,37/mês"). Desligar uma posição emprestada pede a devolução, e a linha mostra "Volta amanhã · pode vender em 19 mar". O clique na chave não abre a tela da ação.
+- Quando não dá para emprestar, a célula diz a causa: "Sem ações livres · 120 na ordem de venda", "Não se empresta · comprada com margem / venda a descoberto".
+- As colunas viram pares: preço atual com o médio embaixo, valor com o % do investido embaixo; DY 12m e YoC entram juntos numa coluna **Proventos** em âmbar; Resultado vem logo depois do valor. São 6 colunas de número no lugar de 8, todas as linhas da mesma altura.
+- A tabela usa a densidade compacta (12 px de lado na célula, 10 px abaixo de 1400 de largura). Em 1366 sobram só 7 px; a implementação confere essa folga.
+- A ordenação usa o valor de cima de cada par. O rendimento do mês é valor × taxa ÷ 12, entregue pelo servidor junto com a posição.
+
+<a id="f369"></a>
+**F369 — Tela cheia do gráfico: segunda rodada.** Do playtest de 06/12, sobre o redesenho que acabou de entrar. A tela inteira ainda incomoda:
+
+- O gráfico tem rolagem vertical dentro da tela cheia, e a legenda dos selos embaixo ("Desdobramento ou grupamento", "Notícia") sai cortada pela borda de baixo e pela esquerda.
+- A boleta compacta não combina com o visual da tela cheia.
+- O Log é um botão solto; os Padrões de vela, os Indicadores e o "Ir pro dia de hoje" também destoam da faixa de controles.
+
+A tela foi desenhada de novo no experimento dos quatro métodos (canvas, mockup local, a skill frontend-design e a skill impeccable), junto com a tabela da Carteira com o Emprestar.
+
+**Decidido em 07/12/2026:** no desenho da skill impeccable (`.claude/trabalho/experimento/impeccable/tela-cheia/index.html?v=1&foto=1`, variante "Coluna da ordem"; notas em `entrega.md` na mesma pasta), a arquitetura de hoje fica (ferramentas à esquerda, ordem à direita) e tudo passa a falar a mesma língua:
+
+- A tela é uma grade da altura da janela; o gráfico divide o que sobra entre preço, volume e IFR, e nada mora embaixo dele. A rolagem de hoje vem da altura do gráfico descontar um valor fixo que esquece a linha dos chips, a legenda dos selos e a lista de padrões.
+- Todo controle tem 32 px; só o botão de enviar a ordem tem 40 px. A escala vira o grupo "Normal | Log", irmão de "Linha | Velas".
+- Padrões de vela e Indicadores viram o mesmo botão de camada, com ícone, contagem e seta, azul suave quando ligados. O liga/desliga dos padrões, a dica ⓘ e a lista do período passam para o painel que ele abre; desligar os padrões custa dois cliques.
+- A legenda dos selos sobe para a linha dos chips das séries, à direita. O "Hoje" vai para o canto onde o eixo do tempo encontra a escala de preço.
+- O desenho do jogador passa a grafite (o laranja fica só para a média de 20 dias). O nome do padrão aparece só onde não colide com outro rótulo; o marcador aparece sempre.
+- A boleta vira um painel chapado, com os mesmos controles de 32 px da faixa; o resumo do custo e o botão ficam presos ao pé, alinhados ao fim do gráfico. O vão em 1920 é onde o Avançado abre.
+- Variantes novas do design system: tamanho strip no `toggle-group`, variante layer e tamanho field-sm no `button`, variante pane no `card`; o token do desenho muda para grafite.
+
 ---
 
 ## 🔍 Em avaliação
@@ -580,8 +612,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 | — | Quais candidatos da lista viram cópia derivada |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Quais itens da varredura saem |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras |
-| **F368** | Melhoria | Carteira: tabela de Renda variável com o Emprestar | N43 | — | M24 · 4.4 | — | Desenho no experimento dos três métodos |
-| **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 | — | Desenho no experimento dos três métodos |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -657,18 +687,6 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 **Entrada:** a lista da varredura dos recálculos caros e a da retrocompatibilidade. **Saída:** o diagrama novo na docs (`diagrama-banco-dados.mdx`), a migration inicial única com o catálogo e o commit com `!`.
 
 **Aceite:** a suíte passa sobre o banco novo; o `profile:match` e as rotas medidas na varredura não pioram, e as escolhidas melhoram pelo número dela.
-
-<a id="f368"></a>
-**F368 — Carteira: tabela de Renda variável com o Emprestar.** Do playtest de 06/12. O empréstimo por posição ficou melhor de usar, mas a tabela piorou: o controle "Emprestar" com ⓘ entra embaixo do nome da empresa, a linha engorda e a tabela ganha rolagem horizontal (no print, com uma posição só, as colunas Qtd., Preço médio, Preço atual, Valor, % do investido, DY 12m, YoC e Resultado não cabem). Fica em aberto onde o controle mora (na linha, numa coluna, no detalhe da posição) e como a tabela cabe sem rolar. A tela é desenhada no experimento dos três métodos (canvas, mockup local e a skill frontend-design), junto com a tela cheia do gráfico.
-
-<a id="f369"></a>
-**F369 — Tela cheia do gráfico: segunda rodada.** Do playtest de 06/12, sobre o redesenho que acabou de entrar. A tela inteira ainda incomoda:
-
-- O gráfico tem rolagem vertical dentro da tela cheia, e a legenda dos selos embaixo ("Desdobramento ou grupamento", "Notícia") sai cortada pela borda de baixo e pela esquerda.
-- A boleta compacta não combina com o visual da tela cheia.
-- O Log é um botão solto; os Padrões de vela, os Indicadores e o "Ir pro dia de hoje" também destoam da faixa de controles.
-
-A tela é desenhada de novo no experimento dos três métodos (canvas, mockup local e a skill frontend-design), que serve também à tabela da Carteira com o Emprestar. Esta é a tela mais complexa das duas e por isso a que mais testa os métodos.
 
 ---
 
