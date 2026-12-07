@@ -83,10 +83,9 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | Médio | Bom | ⏳ |
-| [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (49 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -138,6 +137,7 @@
 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | M24 · 4.4 | — | — | — | ✅ |
 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 | — | — | — | ✅ |
 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 | — | — | — | ✅ |
+| [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -153,7 +153,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 23/26 concluídos
+> **Progresso:** 24/26 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -180,7 +180,7 @@
 | 21 | [**F364**](#f364) | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | — | ✅ Concluído |
 | 22 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | — | ✅ Concluído |
 | 23 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | — | ✅ Concluído |
-| 24 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | — | ⏳ Pendente |
+| 24 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | — | ✅ Concluído |
 | 25 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | ⏳ Pendente |
 | 26 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ⏳ Pendente |
 
@@ -265,7 +265,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | M24 · 4.4 · 24º | 0 | Médio | Bom | ⏳ |
 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 · 25º | 0 | Médio | Bom | ⏳ |
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 · 26º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
@@ -320,7 +319,6 @@
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 | **F368** | Melhoria | Carteira: tabela de Renda variável com o Emprestar | N43 | — | M24 · 4.4 | — | Médio | Baixo | Alto | Bom |
 | **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
-| **F370** | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | N43, N15 | — | M24 · 4.4 | — | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -565,19 +563,6 @@ A tela foi desenhada de novo no experimento dos quatro métodos (canvas, mockup 
 - A boleta vira um painel chapado, com os mesmos controles de 32 px da faixa; o resumo do custo e o botão ficam presos ao pé, alinhados ao fim do gráfico. O vão em 1920 é onde o Avançado abre.
 - Variantes novas do design system: tamanho strip no `toggle-group`, variante layer e tamanho field-sm no `button`, variante pane no `card`; o token do desenho muda para grafite.
 
-<a id="f370"></a>
-**F370 — Correções da conferência de 07/12: extrato, dica da boleta, posição vendida e textos das profissões.** Achados da conferência da partida "Simulação #25" depois da venda a descoberto com recompra e encerramento. Decidido em 07/12/2026:
-
-- **Saldo do extrato segue as linhas:** a linha mensal do aluguel, do juro da margem e do resgate automático do aluguel aparece no último lançamento do mês, mas o saldo de cada linha é o caixa real daquele ponto (`_ledger`, `backend/core/repository/statement.py:87-106`, soma acumulada sobre o livro diário). Uma linha do meio do mês mostra o saldo já sem o aluguel dos dias anteriores, sem linha que explique: em 04/06/2030 a "Renda fixa liberada da garantia" termina em R$ 4.922,76 depois de um "Aporte" que terminava em R$ 5.000,00, um degrau de R$ 77,24 (um dia de aluguel). O saldo passa a ser a soma das linhas como aparecem: cada saldo é o anterior mais o valor da linha, a linha mensal entra na posição dela, e no fim de cada mês e na linha do topo ele bate com o caixa real. Com filtro ligado, o saldo continua sendo calculado sobre todas as linhas agrupadas, antes do filtro.
-- **Datas repetidas no extrato:** `groupByDay` (`frontend/features/statement/lib/statement-days.ts:7-15`) agrupa só linhas consecutivas da mesma data, e `statement-table.tsx:111-112` usa a data como chave; a mesma data vira duas faixas e o React avisa de chave duplicada (ex.: 2030-11-22). Uma data é uma faixa só.
-- **Dica da quantidade de outra ordem:** ao alternar Comprar e Vender no VALE3 sem posição, a dica mostra por um instante "Você tem 179. Acima disso, vende a descoberto." (179 é o "O caixa paga até" da compra), e na stop com margem aparece "A margem paga até 0." durante "Conferindo a ordem…". `readOrderTicket` (`order-ticket-reading.ts:102`, `:157-186`) lê `preview.max_quantity` e `preview.held` sem checar se a prévia é da ordem na tela; só a alavancagem usa `requestMatches` (`order-ticket-state.ts:171-186`). Dica e erro da quantidade saem só da prévia que confere com a ordem; enquanto ela não chega, o campo fica sem dica.
-- **Venda de quem já está vendido:** na aba Vender da PETR4 vendida (−11.837) a boleta diz "Você não tem PETR4: vender abre uma venda a descoberto", a frase de quem não tem a ação (`free` e `max_quantity` são 0 para a vendida). A dica passa a dizer "Você está vendido em 11.837 PETR4: vender aumenta a venda a descoberto." seguida de até quanto a garantia de hoje sustenta.
-- **FGTS na troca de profissão:** a regra de saída (`LockedAssetKind.FGTS` em `backend/core/locked_assets.py:42-45`), mostrada na ⓘ da linha travada, diz "Sai só na demissão sem justa causa, com a multa de 40%"; na troca de profissão o saldo cai inteiro, sem multa, como diz o Como jogar (`docs/docs/como-usar/lobby.md:251`). O texto passa a dizer as duas saídas.
-- **Histórico do Locador:** o histórico da página Profissão não registra imóvel vago nem aluguel reajustado (`life_history.py:128-150` só escreve reajuste de salário e de despesa, e o de salário é pulado para o Locador). Entram "Imóvel X ficou vago", "Imóvel X voltou a alugar por R$ Y" e "Aluguel do imóvel X reajustado para R$ Y: IGP-M de Z%", no molde do reajuste de salário.
-- **Juro real do Aposentado é o de Fisher:** a renda vitalícia usa (1 + SELIC) ÷ (1 + IPCA esperado) − 1 (`backend/core/pension.py:70-72`), e a dica da tela já explica assim (`profession-metrics.ts:307`). O código fica; o Como jogar (`lobby.md:258`, "a SELIC acima do IPCA esperado") passa a dar a conta com um exemplo: SELIC de 13,76% e IPCA de 5,2% dão 8,1% ao ano.
-
-**Testes:** saldo de cada linha igual ao anterior mais o valor, com um mês de aluguel entre lançamentos comuns, e a linha do topo igual ao caixa; `groupByDay` com a mesma data fora de ordem; a dica não sai de uma prévia de outra ordem; a dica da venda com posição vendida; o histórico do Locador com vago, volta e reajuste.
-
 ---
 
 ## 🔍 Em avaliação
@@ -713,6 +698,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F364** | Performance | Aporte do Fundo Soberano consultado no banco a cada pregão | N34, N40 | — | M24 · 4.4 |
 | **F366** | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | N15 | — | M24 · 4.4 |
 | **F367** | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | N43 | — | M24 · 4.4 |
+| **F370** | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | N43, N15 | — | M24 · 4.4 |
 
 <a id="f34"></a>
 **F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
@@ -952,6 +938,19 @@ Como reproduzir: aprovar a fundação de uma estatal com o ticker de uma empresa
 - **Chamada à vista:** o card da posição mostra o preço da chamada; o aviso da chamada traz o preço, e o do corte diz quantas recomprou (ou vendeu), quantas continuam e o novo preço da chamada.
 - **Extrato:** a venda que abre a vendida sai como "Venda a descoberto de N ações" e a compra que a cobre como "Recompra de N ações"; a venda forçada e a recompra forçada mantêm o selo "corte forçado". O aluguel do mês vira uma linha só por ativo, no último pregão do mês ("Aluguel recebido de PETR4 em abril · 21 pregões"); o juro da margem e o resgate automático da renda fixa que paga o aluguel seguem a mesma regra. O saldo e o rendimento da renda fixa não mudam: muda só como o extrato agrupa.
 - Testes: com o caixa zerado e o complemento na renda fixa, recomprar metade ao mesmo preço passa, e recomprar tudo com o preço 15% acima passa resgatando a renda fixa; o "se encerrar agora" bate com o caixa depois de encerrar; o Máx da compra com vendida aberta cobre a recompra; o aviso do corte traz o resto e o novo preço da chamada; o extrato de um mês com aluguel diário mostra uma linha por ativo, com a soma do mês.
+
+<a id="f370"></a>
+**F370 — Correções da conferência de 07/12: extrato, dica da boleta, posição vendida e textos das profissões.** Achados da conferência da partida "Simulação #25" depois da venda a descoberto com recompra e encerramento. Decidido em 07/12/2026:
+
+- **Saldo do extrato segue as linhas:** a linha mensal do aluguel, do juro da margem e do resgate automático do aluguel aparece no último lançamento do mês, mas o saldo de cada linha é o caixa real daquele ponto (`_ledger`, `backend/core/repository/statement.py:87-106`, soma acumulada sobre o livro diário). Uma linha do meio do mês mostra o saldo já sem o aluguel dos dias anteriores, sem linha que explique: em 04/06/2030 a "Renda fixa liberada da garantia" termina em R$ 4.922,76 depois de um "Aporte" que terminava em R$ 5.000,00, um degrau de R$ 77,24 (um dia de aluguel). O saldo passa a ser a soma das linhas como aparecem: cada saldo é o anterior mais o valor da linha, a linha mensal entra na posição dela, e no fim de cada mês e na linha do topo ele bate com o caixa real. Com filtro ligado, o saldo continua sendo calculado sobre todas as linhas agrupadas, antes do filtro.
+- **Datas repetidas no extrato:** `groupByDay` (`frontend/features/statement/lib/statement-days.ts:7-15`) agrupa só linhas consecutivas da mesma data, e `statement-table.tsx:111-112` usa a data como chave; a mesma data vira duas faixas e o React avisa de chave duplicada (ex.: 2030-11-22). Uma data é uma faixa só.
+- **Dica da quantidade de outra ordem:** ao alternar Comprar e Vender no VALE3 sem posição, a dica mostra por um instante "Você tem 179. Acima disso, vende a descoberto." (179 é o "O caixa paga até" da compra), e na stop com margem aparece "A margem paga até 0." durante "Conferindo a ordem…". `readOrderTicket` (`order-ticket-reading.ts:102`, `:157-186`) lê `preview.max_quantity` e `preview.held` sem checar se a prévia é da ordem na tela; só a alavancagem usa `requestMatches` (`order-ticket-state.ts:171-186`). Dica e erro da quantidade saem só da prévia que confere com a ordem; enquanto ela não chega, o campo fica sem dica.
+- **Venda de quem já está vendido:** na aba Vender da PETR4 vendida (−11.837) a boleta diz "Você não tem PETR4: vender abre uma venda a descoberto", a frase de quem não tem a ação (`free` e `max_quantity` são 0 para a vendida). A dica passa a dizer "Você está vendido em 11.837 PETR4: vender aumenta a venda a descoberto." seguida de até quanto a garantia de hoje sustenta.
+- **FGTS na troca de profissão:** a regra de saída (`LockedAssetKind.FGTS` em `backend/core/locked_assets.py:42-45`), mostrada na ⓘ da linha travada, diz "Sai só na demissão sem justa causa, com a multa de 40%"; na troca de profissão o saldo cai inteiro, sem multa, como diz o Como jogar (`docs/docs/como-usar/lobby.md:251`). O texto passa a dizer as duas saídas.
+- **Histórico do Locador:** o histórico da página Profissão não registra imóvel vago nem aluguel reajustado (`life_history.py:128-150` só escreve reajuste de salário e de despesa, e o de salário é pulado para o Locador). Entram "Imóvel X ficou vago", "Imóvel X voltou a alugar por R$ Y" e "Aluguel do imóvel X reajustado para R$ Y: IGP-M de Z%", no molde do reajuste de salário.
+- **Juro real do Aposentado é o de Fisher:** a renda vitalícia usa (1 + SELIC) ÷ (1 + IPCA esperado) − 1 (`backend/core/pension.py:70-72`), e a dica da tela já explica assim (`profession-metrics.ts:307`). O código fica; o Como jogar (`lobby.md:258`, "a SELIC acima do IPCA esperado") passa a dar a conta com um exemplo: SELIC de 13,76% e IPCA de 5,2% dão 8,1% ao ano.
+
+**Testes:** saldo de cada linha igual ao anterior mais o valor, com um mês de aluguel entre lançamentos comuns, e a linha do topo igual ao caixa; `groupByDay` com a mesma data fora de ordem; a dica não sai de uma prévia de outra ordem; a dica da venda com posição vendida; o histórico do Locador com vago, volta e reajuste.
 
 ---
 
