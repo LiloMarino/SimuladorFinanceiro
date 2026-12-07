@@ -412,6 +412,8 @@ class MarginCallLineDTO(BaseDTO):
     restore: Decimal
     # O pregão em que a recomposição puxa o caixa e a renda fixa e, se faltar, o corte
     deadline: date
+    # O fechamento que dispara a chamada, com a garantia e o empréstimo de hoje
+    call_price: Decimal | None
 
 
 class MarginCutLineDTO(BaseDTO):
@@ -422,6 +424,9 @@ class MarginCutLineDTO(BaseDTO):
     pulled: Decimal
     quantity: Decimal
     price: Decimal
+    # O que sobra da operação depois do corte e o fechamento que dispararia a próxima chamada; nulo quando nada sobra
+    remaining: Decimal
+    call_price: Decimal | None
 
 
 class MarginCallEventDTO(BaseDTO):

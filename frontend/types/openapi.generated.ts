@@ -7080,7 +7080,7 @@ export interface components {
          * CashflowEventType
          * @enum {string}
          */
-        CashflowEventType: "DEPOSIT" | "WITHDRAW" | "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN";
+        CashflowEventType: "DEPOSIT" | "WITHDRAW" | "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN";
         /** @enum {string} */
         ChallengeDirection: "up" | "down";
         /** ChallengeFinalDTO */
@@ -12171,6 +12171,8 @@ export interface components {
             monthly_cost: string;
             /** Call Price */
             call_price: string | null;
+            /** Trailing Per Share */
+            trailing_per_share: string;
             /** Refusal */
             refusal: string | null;
             /** Note */
@@ -12808,6 +12810,8 @@ export interface components {
              * Format: date
              */
             deadline: string;
+            /** Call Price */
+            call_price: string | null;
         };
         /**
          * MarginCutLineDTO
@@ -12823,6 +12827,10 @@ export interface components {
             quantity: string;
             /** Price */
             price: string;
+            /** Remaining */
+            remaining: string;
+            /** Call Price */
+            call_price: string | null;
         };
         /** MarketQuoteDTO */
         MarketQuoteDTO: {
@@ -13430,6 +13438,8 @@ export interface components {
             cash_after: string;
             /** Max Quantity */
             max_quantity: string;
+            /** Max Short Quantity */
+            max_short_quantity: string | null;
             /** Held */
             held: string;
             /** Reserved */
@@ -14545,6 +14555,14 @@ export interface components {
             share: string;
             /** Charges Paid */
             charges_paid: string;
+            /** Price Result */
+            price_result: string;
+            /** Dividends Paid */
+            dividends_paid: string;
+            /** Close Cash */
+            close_cash: string;
+            /** Close Fixed Income */
+            close_fixed_income: string;
             /** Call Price */
             call_price: string | null;
             /** Called */
@@ -17297,6 +17315,8 @@ export interface components {
             quantity: string | null;
             /** Detail */
             detail: string | null;
+            /** Sessions */
+            sessions: number | null;
         };
         /**
          * StatementSummaryDTO

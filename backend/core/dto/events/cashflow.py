@@ -13,3 +13,5 @@ class CashflowEventDTO(PortfolioEventDTO):
     ticker: str | None = None
     # Quantos papéis a compra, a venda ou a subscrição moveu; nulo nos outros lançamentos
     quantity: Decimal | None = None
+    # No resgate automático, o tipo do débito que ele cobriu (aluguel, juro, imposto...); nulo nos outros lançamentos
+    covered_type: CashflowEventType | None = None

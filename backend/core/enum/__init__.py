@@ -128,9 +128,12 @@ class CashflowEventType(Enum):
     LEVERAGE_FORCED_BUYBACK = "LEVERAGE_FORCED_BUYBACK"
     LEVERAGE_FORCED_SALE = "LEVERAGE_FORCED_SALE"
     # Negociação de ativos: a compra e a venda pelo valor executado (com ativo e quantidade),
-    # as mesmas pernas quando o corte forçado as faz, e a reserva de caixa que a ordem aberta segura
+    # a venda que abre a descoberto e a compra que a recompra, as mesmas pernas quando o corte
+    # forçado as faz, e a reserva de caixa que a ordem aberta segura
     STOCK_BUY = "STOCK_BUY"
     STOCK_SELL = "STOCK_SELL"
+    STOCK_SHORT_SELL = "STOCK_SHORT_SELL"
+    STOCK_COVER = "STOCK_COVER"
     STOCK_BUY_FORCED = "STOCK_BUY_FORCED"
     STOCK_SELL_FORCED = "STOCK_SELL_FORCED"
     ORDER_RESERVE = "ORDER_RESERVE"
@@ -217,6 +220,8 @@ CASH_SIGN: dict[CashflowEventType, int] = {
     CashflowEventType.LEVERAGE_FORCED_SALE: 0,
     CashflowEventType.STOCK_BUY: -1,
     CashflowEventType.STOCK_SELL: 1,
+    CashflowEventType.STOCK_SHORT_SELL: 1,
+    CashflowEventType.STOCK_COVER: -1,
     CashflowEventType.STOCK_BUY_FORCED: -1,
     CashflowEventType.STOCK_SELL_FORCED: 1,
     CashflowEventType.ORDER_RESERVE: -1,
@@ -252,6 +257,7 @@ LEVERAGE_STATE_TYPES = frozenset(
 LEVERAGE_LEDGER_TYPES = LEVERAGE_STATE_TYPES | {
     CashflowEventType.SHORT_RENTAL_PAID,
     CashflowEventType.MARGIN_INTEREST,
+    CashflowEventType.SHORT_DIVIDEND_PAID,
 }
 
 # Aporte, salário, legado do presidente, despesa e imprevisto (ruim ou bom) são o

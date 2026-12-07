@@ -22,6 +22,8 @@ class StatementRowDTO(BaseDTO):
     quantity: Decimal | None
     # O nome do imprevisto, nos lançamentos que vêm de um
     detail: str | None
+    # Nas linhas que somam um mês de encargo diário (aluguel, juro, ganho do empréstimo e o resgate que os cobriu): quantos pregões somou; nulo nas demais. A linha leva a data, o id e o saldo do último deles
+    sessions: int | None = None
 
 
 class StatementPageDTO(BaseDTO):

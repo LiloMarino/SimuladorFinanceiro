@@ -12,7 +12,7 @@ from typing import Any, cast
 import pytest
 
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
-from backend.core.enum import FixedIncomeType, RateIndexType
+from backend.core.enum import CashflowEventType, FixedIncomeType, RateIndexType
 from backend.features.fixed_income.fixed_broker import CoverSale
 from tests.test_fund_book import (
     DATA_COM,
@@ -49,7 +49,11 @@ class FundFixedIncome:
         )
 
     def sell_for_cash(
-        self, client_id: uuid.UUID, shortfall: Decimal, include_marked: bool
+        self,
+        client_id: uuid.UUID,
+        shortfall: Decimal,
+        include_marked: bool,
+        covered_type: CashflowEventType,
     ) -> list[CoverSale]:
         assert not include_marked
         net = min(shortfall, self.balance)

@@ -5739,6 +5739,8 @@ class Simulation:
                         user.client_id, call.ticker, cut, call.price
                     )
                 if cut > 0 or pulled > 0:
+                    # A operação medida depois do corte; sem nada aberto, nada sobra
+                    after = desk.status_now(user.client_id, call.ticker)
                     cuts.setdefault(user.client_id, []).append(
                         MarginCutLineDTO(
                             ticker=call.ticker,
@@ -5746,6 +5748,8 @@ class Simulation:
                             pulled=pulled,
                             quantity=cut,
                             price=call.price,
+                            remaining=after.size if after else Decimal(0),
+                            call_price=after.call_price if after else None,
                         )
                     )
         return cuts
@@ -5764,6 +5768,7 @@ class Simulation:
                     share=status.share,
                     restore=status.restore,
                     deadline=deadline,
+                    call_price=status.call_price,
                 )
                 for status in desk.calls(user.client_id)
             ]

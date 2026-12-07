@@ -77,6 +77,9 @@ class EventRepository:
                 life_event_key=row.life_event_key,
                 ticker=ticker,
                 quantity=row.quantity,
+                covered_type=CashflowEventType(row.covered_type)
+                if row.covered_type
+                else None,
             )
             for row, ticker in rows
         ]
@@ -192,6 +195,7 @@ class EventRepository:
                 life_event_key=e.life_event_key,
                 stock_id=stock_map[e.ticker] if e.ticker is not None else None,
                 quantity=e.quantity,
+                covered_type=e.covered_type.value if e.covered_type else None,
             )
             for e in cashflow_events
         ]

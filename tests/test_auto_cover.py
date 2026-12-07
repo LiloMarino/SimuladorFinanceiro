@@ -57,6 +57,8 @@ class CoverEngine(FakeSimulationEngine):
         super().__init__(cash={INVESTOR: Decimal(cash)}, current_date=day)
         self.fixed_broker = FixedBroker(self, threading.RLock())
         self.marked_allowed = False
+        # O tipo de cada lançamento de caixa e o débito que ele cobriu, na ordem
+        self.moves: list[tuple[CashflowEventType | None, CashflowEventType | None]] = []
         self.use_cover_marked(lambda _client: self.marked_allowed)
 
     def _move_cash(
@@ -67,8 +69,29 @@ class CoverEngine(FakeSimulationEngine):
         life_event_key=None,
         ticker=None,
         quantity=None,
+        covered_type=None,
     ) -> None:
         self.cash[client_id] += delta
+
+    def add_cash(
+        self,
+        client_id,
+        cash,
+        event_type=None,
+        *,
+        ticker=None,
+        quantity=None,
+        covered_type=None,
+    ) -> None:
+        super().add_cash(
+            client_id,
+            cash,
+            event_type,
+            ticker=ticker,
+            quantity=quantity,
+            covered_type=covered_type,
+        )
+        self.moves.append((event_type, covered_type))
 
     def hold(
         self,
@@ -280,10 +303,26 @@ def test_the_buyback_of_a_short_sale_notifies_its_own_reason(sent: Sent):
     engine = CoverEngine("0")
     engine.hold(cdb("CDB", "0.10"), "10000", "10000")
 
-    engine.cover_before_debit(INVESTOR, Decimal(900), CashflowEventType.STOCK_BUY)
+    engine.cover_before_debit(INVESTOR, Decimal(900), CashflowEventType.STOCK_COVER)
 
     [(_name, payload, _to)] = sent
     assert payload["reason"] == "a recompra da venda a descoberto"
+
+
+def test_the_auto_redeem_records_the_debit_it_covered(sent: Sent):
+    engine = CoverEngine("0")
+    engine.hold(cdb("CDB", "0.10"), "10000", "10000")
+
+    engine.cover_before_debit(
+        INVESTOR, Decimal(900), CashflowEventType.SHORT_RENTAL_PAID
+    )
+
+    assert engine.moves == [
+        (
+            CashflowEventType.FIXED_INCOME_AUTO_REDEEM,
+            CashflowEventType.SHORT_RENTAL_PAID,
+        )
+    ]
 
 
 @pytest.mark.parametrize(

@@ -93,6 +93,7 @@ def preview(cash_after: Decimal) -> OrderPreviewDTO:
         cash_before=D(1000),
         cash_after=cash_after,
         max_quantity=D(100),
+        max_short_quantity=None,
         held=D(0),
         reserved=D(0),
         lent=D(0),

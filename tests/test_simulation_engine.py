@@ -36,6 +36,7 @@ from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.statistics.cache import ReportCache
 from backend.features.variable_income.entities.candle import Candle
 from backend.features.variable_income.entities.position import Position
+from backend.features.variable_income.leverage import LeveredState
 from tests.fakes import PORTFOLIO_ID, USER_ID, bare_simulation, client
 
 PLAYER = client("player")
@@ -446,6 +447,73 @@ def test_preview_sell_shows_the_position_and_networth_share_after(player_book):
 
     assert preview.held_after == 6
     assert preview.networth_share_after == Decimal(72) / (assets_before + 60 - 48)
+
+
+def _engine_with_short() -> SimulationEngine:
+    """O jogador vendido em 10 ações a R$ 10, com R$ 150 de garantia, e a ação fechando a R$ 12."""
+    engine = _engine()
+    engine.matching_engine.market_data.add_candle(
+        Candle("ABCD", TODAY, open=11, high=12.5, low=10.5, close=12, volume=100)
+    )
+    engine.broker.get_positions(PLAYER)["ABCD"] = Position(
+        "ABCD", Decimal(-10), Decimal(0), Decimal(-100), Decimal(10)
+    )
+    engine.leverage.book(PLAYER)["ABCD"] = LeveredState(collateral=Decimal(150))
+    return engine
+
+
+def test_preview_market_buy_with_a_short_counts_the_guarantee_released(player_book):
+    """Vendido em 10 com R$ 150 de garantia: o Máx passa de R$ 880 a R$ 12 (73) e vai a 85, e recomprar as 10 deixa o caixa em R$ 910."""
+    engine = _engine_with_short()
+
+    maximum = engine.preview_order(
+        PLAYER, "ABCD", OrderAction.BUY, None, None, max_size=True
+    )
+    covering = engine.preview_order(PLAYER, "ABCD", OrderAction.BUY, Decimal(10), None)
+
+    assert maximum.max_quantity == 85
+    assert maximum.total == Decimal(85) * 12
+    assert covering.max_quantity == 85
+    assert covering.cash_after == Decimal("910")
+
+
+def test_preview_limit_buy_with_a_short_reserves_from_the_cash_only(player_book):
+    """A ordem limitada reserva só do caixa: a garantia da venda não entra no teto."""
+    engine = _engine_with_short()
+
+    preview = engine.preview_order(PLAYER, "ABCD", OrderAction.BUY, Decimal(10), 12.0)
+
+    assert preview.max_quantity == 73
+    assert preview.cash_after == Decimal("760")
+
+
+def test_preview_sell_shows_how_many_shares_can_be_sold_short(player_book):
+    """R$ 880 de caixa sustentam 50% de cada venda: 880 / 0,5 / R$ 12 = 146 ações. O Máx de venda segue nas 10 livres."""
+    engine = _next_day_engine()
+    engine.matching_engine.market_data.add_candle(
+        Candle("ABCD", TODAY, open=11, high=12.5, low=10.5, close=12, volume=100)
+    )
+
+    preview = engine.preview_order(PLAYER, "ABCD", OrderAction.SELL, Decimal(4), None)
+
+    assert preview.max_quantity == 10
+    assert preview.max_short_quantity == 146
+
+
+def test_preview_max_short_quantity_is_absent_for_an_asset_that_cannot_be_sold_short(
+    player_book,
+):
+    engine = _engine()
+    engine.stocks["ABCD"] = StockDTO(
+        id=1, ticker="ABCD", name="Abcd", asset_class=AssetClass.CRYPTO
+    )
+    engine.matching_engine.market_data.add_candle(
+        Candle("ABCD", TODAY, open=11, high=12.5, low=10.5, close=12, volume=100)
+    )
+
+    preview = engine.preview_order(PLAYER, "ABCD", OrderAction.SELL, Decimal(4), None)
+
+    assert preview.max_short_quantity is None
 
 
 def _next_day_engine() -> SimulationEngine:

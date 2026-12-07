@@ -18,8 +18,16 @@ class PositionLeverageDTO(BaseDTO):
     loan: Decimal
     # Sua parte na operação ao último fechamento (0.5 = 50%)
     share: Decimal
-    # Aluguel ou juro pago desde a abertura
+    # Aluguel (venda a descoberto) ou juro (margem) pago desde a abertura
     charges_paid: Decimal
+    # O resultado só do preço da posição, sem encargos nem proventos
+    price_result: Decimal
+    # Proventos que a venda a descoberto pagou ao dono das ações desde a abertura
+    dividends_paid: Decimal
+    # Se a operação fechasse agora ao preço de hoje: o que muda no caixa (a recompra ou a venda já
+    # descontada) e a renda fixa que volta a ficar livre
+    close_cash: Decimal
+    close_fixed_income: Decimal
     # O fechamento que dispara a chamada de margem
     call_price: Decimal | None
     # Abaixo de 30%: quanto falta para voltar a 50% e até quando

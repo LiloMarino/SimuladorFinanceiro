@@ -70,6 +70,8 @@ class LeveragePreviewDTO(BaseDTO):
     monthly_cost: Decimal
     # O fechamento que dispara a chamada de margem
     call_price: Decimal | None
+    # O provento por ação dos últimos 12 meses do ativo; a venda a descoberto o paga ao dono das ações
+    trailing_per_share: Decimal
     # Por que a ordem não cabe na garantia; nulo quando cabe
     refusal: str | None
     # O que a operação traz além do pedido: a compra com margem encerra o empréstimo das ações; nulo sem aviso
@@ -88,6 +90,8 @@ class OrderPreviewDTO(BaseDTO):
     cash_after: Decimal
     # Compra: o que o caixa paga ao preço estimado; venda: o que está livre de ordens abertas e de empréstimo
     max_quantity: Decimal
+    # Quantas ações o caixa e a renda fixa bloqueável sustentam vendidas a descoberto; nulo no ativo que não admite
+    max_short_quantity: Decimal | None
     held: Decimal
     reserved: Decimal
     # As ações emprestadas, que só voltam a ser livres depois de pedir a devolução

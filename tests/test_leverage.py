@@ -70,11 +70,19 @@ class LeverageEngine(FakeSimulationEngine):
         self.prices: dict[str, Decimal] = {}
         # Os débitos que passaram pela cobertura automática, com o motivo
         self.covers: list[tuple[Decimal, CashflowEventType]] = []
-        self.stocks = cast(Any, {TICKER: SimpleNamespace(asset_class=AssetClass.STOCK)})
+        self.stocks = cast(
+            Any, {TICKER: SimpleNamespace(id=1, asset_class=AssetClass.STOCK)}
+        )
         self.broker = Broker(self, self._lock)
 
     def get_current_price(self, position: Position) -> Decimal:
         return self.prices.get(position.ticker, position.avg_price)
+
+    def estimated_price(self, ticker, action, limit_price) -> Decimal | None:
+        """A cotação que o teste pôs: sem book nem vela, é o preço de referência da ordem a mercado."""
+        if limit_price is not None:
+            return Decimal(str(limit_price))
+        return self.prices.get(ticker)
 
     def cover_before_debit(self, client_id, needed, kind) -> None:
         """Resgata a renda fixa livre (a que não é garantia) que falta ao caixa; sem ela, o débito segue e o caixa fica negativo."""
@@ -925,7 +933,7 @@ def test_full_buyback_above_the_call_redeems_the_fixed_income_that_was_collatera
     assert engine.cash[PLAYER] == 0
     assert engine.leverage.fi_blocked(PLAYER) == 0
     assert engine.fixed_broker.daily == Decimal("1400")
-    assert engine.covers == [(Decimal("4600"), Kind.STOCK_BUY)]
+    assert engine.covers == [(Decimal("4600"), Kind.STOCK_COVER)]
 
 
 def test_buyback_that_the_whole_collateral_and_the_free_cash_cannot_pay_is_refused():
@@ -1405,7 +1413,7 @@ def test_forced_buyback_writes_its_own_cash_leg_type(monkeypatch: pytest.MonkeyP
     engine.broker.force_close(PLAYER, TICKER, Decimal(60), Decimal(50))
 
     assert (Kind.STOCK_BUY_FORCED, Decimal(-3000), TICKER, Decimal(60)) in moves
-    assert all(kind is not Kind.STOCK_BUY for kind, *_ in moves)
+    assert all(kind is not Kind.STOCK_COVER for kind, *_ in moves)
 
 
 def test_forced_sale_writes_its_own_cash_leg_type(monkeypatch: pytest.MonkeyPatch):
@@ -1419,3 +1427,288 @@ def test_forced_sale_writes_its_own_cash_leg_type(monkeypatch: pytest.MonkeyPatc
 
     assert (Kind.STOCK_SELL_FORCED, Decimal(1500), TICKER, Decimal(60)) in moves
     assert all(kind is not Kind.STOCK_SELL for kind, *_ in moves)
+
+
+# =========================
+# Máx da compra com venda a descoberto aberta
+# =========================
+
+
+def _max_buy_order(engine: LeverageEngine) -> MarketOrder:
+    order = _market(BUY, 1, False)
+    engine.size_max_order(order)
+    return order
+
+
+def test_max_buy_covers_the_whole_buyback_when_the_guarantee_pays_for_it():
+    """Caixa zerado, mas a garantia de R$ 6.000 solta na recompra: o Máx passa das 100 vendidas e compra 150 a R$ 40."""
+    engine = LeverageEngine("500")
+    engine.fixed_broker.daily = Decimal("1500")
+    open_short(engine, 100, 40)
+    assert engine.cash[PLAYER] == 0
+    engine.prices[TICKER] = Decimal(40)
+
+    order = _max_buy_order(engine)
+
+    assert order.size == 150
+    assert order.budget == Decimal("6000")
+    assert engine.broker.market_buy_limit(order, 40.0) == 150
+
+
+def test_max_buy_with_a_partial_buyback_counts_the_guarantee_released_by_each_share():
+    """Ao preço de R$ 150 a recompra inteira (R$ 15.000) passa do caixa mais a garantia; o Máx acha as 88 ações em que cada recompra solta a sua parte."""
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(150)
+
+    order = _max_buy_order(engine)
+
+    assert order.size == 88
+    # A compra de 88 cabe e a de 89 não cabe no caixa mais o que a recompra solta
+    guarantee = _state(engine).guarantee
+    cash = engine.cash[PLAYER]
+    assert cash + guarantee * 88 / 100 >= 150 * 88
+    assert cash + guarantee * 89 / 100 < 150 * 89
+    assert engine.broker.market_buy_limit(order, 150.0) == order.size
+
+
+def test_max_buy_without_a_short_is_what_the_cash_pays():
+    engine = LeverageEngine("1000")
+    engine.prices[TICKER] = Decimal(40)
+
+    assert _max_buy_order(engine).size == 25
+
+
+# =========================
+# Tipos do extrato: abertura e recompra da venda a descoberto
+# =========================
+
+
+def test_short_sale_opening_writes_the_short_sale_type(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """A venda que abre a descoberto é lançada no caixa com o tipo próprio, ligada ao ativo."""
+    engine = LeverageEngine("10000")
+    moves = _record_cash(engine, monkeypatch)
+
+    open_short(engine, 100, 40)
+
+    assert (Kind.STOCK_SHORT_SELL, Decimal(4000), TICKER, Decimal(100)) in moves
+    assert all(kind is not Kind.STOCK_SELL for kind, *_ in moves)
+
+
+def test_buyback_writes_the_cover_type(monkeypatch: pytest.MonkeyPatch):
+    """A compra que cobre a venda a descoberto entra no caixa como recompra, com a quantidade."""
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+    moves = _record_cash(engine, monkeypatch)
+
+    _trade(engine, _market(BUY, 100, False), 40)
+
+    assert (Kind.STOCK_COVER, Decimal(-4000), TICKER, Decimal(100)) in moves
+    assert all(kind is not Kind.STOCK_BUY for kind, *_ in moves)
+
+
+# =========================
+# Resultados separados da operação
+# =========================
+
+
+def test_short_dividend_is_kept_apart_from_the_rental_in_the_book():
+    """O provento pago e o aluguel pago somam em campos diferentes do livro."""
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+
+    engine.broker._pay_dividend(PLAYER, _position(engine), Decimal("0.5"))
+    _next_session(engine)
+    engine.leverage.charge_day([PLAYER])
+
+    state = _state(engine)
+    assert state.dividends_paid == Decimal("50")
+    assert state.charges_paid > 0
+    info = engine.leverage.position_info(PLAYER, TICKER, Decimal(40))
+    assert info is not None
+    assert info.dividends_paid == Decimal("50")
+    assert info.charges_paid == state.charges_paid
+
+
+def test_a_saved_game_replays_the_short_dividend():
+    """O provento da venda a descoberto volta ao livro do jogo salvo, igual ao de antes."""
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+    engine.broker._pay_dividend(PLAYER, _position(engine), Decimal("0.5"))
+    cashflow = [
+        CashflowEventDTO(
+            simulation_id=1,
+            portfolio_id=1,
+            event_date=OPENED,
+            event_type=CashflowEventType(kind),
+            amount=abs(amount),
+            ticker=ticker,
+        )
+        for _client, kind, amount, ticker in engine.leverage_events
+    ]
+
+    rebuilt = replay_leverage(cashflow)
+
+    assert rebuilt[TICKER].dividends_paid == Decimal("50")
+    assert rebuilt[TICKER] == engine.leverage.book(PLAYER)[TICKER]
+
+
+def test_price_result_is_the_gain_or_loss_of_the_position_at_the_price():
+    """Vendido a R$ 40 e a R$ 50 hoje, o preço dá -R$ 1.000; comprado a R$ 40 e a R$ 50, dá +R$ 1.000."""
+    short = LeverageEngine("10000")
+    open_short(short, 100, 40)
+    margin = LeverageEngine("4000")
+    open_margin(margin, 100, 40)
+
+    short_info = short.leverage.position_info(PLAYER, TICKER, Decimal(50))
+    margin_info = margin.leverage.position_info(PLAYER, TICKER, Decimal(50))
+
+    assert short_info is not None and short_info.price_result == Decimal("-1000")
+    assert margin_info is not None and margin_info.price_result == Decimal("1000")
+
+
+@pytest.mark.parametrize(
+    ("side", "cash", "daily", "close_price"),
+    [
+        (LeveragedSide.SHORT, "500", "5000", 50),
+        (LeveragedSide.SHORT, "10000", "0", 30),
+        (LeveragedSide.MARGIN, "4000", "0", 50),
+        (LeveragedSide.MARGIN, "4000", "1000", 30),
+    ],
+)
+def test_close_now_matches_the_cash_and_the_fixed_income_after_really_closing(
+    side: LeveragedSide, cash: str, daily: str, close_price: int
+):
+    """ "Se encerrar agora" mostra o que o caixa muda e quanto da renda fixa se solta: o mesmo que fechar de verdade entrega."""
+    engine = LeverageEngine(cash)
+    engine.fixed_broker.daily = Decimal(daily)
+    if side is LeveragedSide.SHORT:
+        open_short(engine, 100, 40)
+    else:
+        open_margin(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(close_price)
+    info = engine.leverage.position_info(PLAYER, TICKER, Decimal(close_price))
+    assert info is not None
+    cash_before = engine.cash[PLAYER]
+    daily_before = engine.fixed_broker.daily
+    blocked_before = engine.leverage.fi_blocked(PLAYER)
+
+    closing = _market(BUY if side is LeveragedSide.SHORT else SELL, 100, False)
+    _trade(engine, closing, close_price)
+
+    assert TICKER not in engine.broker.get_positions(PLAYER)
+    # O resgate da renda fixa livre que cobriu o prejuízo da recompra não é resultado do fechamento
+    redeemed = daily_before - engine.fixed_broker.daily
+    assert engine.cash[PLAYER] - redeemed - cash_before == info.close_cash
+    assert (
+        blocked_before - engine.leverage.fi_blocked(PLAYER) == info.close_fixed_income
+    )
+
+
+# =========================
+# Prévia com o provento dos últimos 12 meses
+# =========================
+
+
+def _short_preview(engine: LeverageEngine):
+    plan = engine.leverage.plan(
+        PLAYER, TICKER, True, Decimal(50), Decimal(40), Decimal(0)
+    )
+    return SimulationEngine._leverage_preview(
+        cast(Any, engine), PLAYER, TICKER, Decimal(50), plan
+    )
+
+
+def test_preview_carries_the_dividend_per_share_of_the_last_twelve_months():
+    """A prévia da venda a descoberto mostra o provento por ação que o dono receberia em 12 meses."""
+    engine = LeverageEngine("10000")
+    engine.per_share = {1: Decimal("0.80")}
+
+    preview = _short_preview(engine)
+
+    assert preview is not None
+    assert preview.trailing_per_share == Decimal("0.80")
+
+
+def test_preview_without_dividends_in_the_last_twelve_months_shows_zero():
+    engine = LeverageEngine("10000")
+
+    preview = _short_preview(engine)
+
+    assert preview is not None
+    assert preview.trailing_per_share == 0
+
+
+# =========================
+# Avisos de chamada e de corte
+# =========================
+
+
+def _call_events(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
+    """Os avisos "margin_call" que a partida manda, já como dicionário."""
+    sent: list[dict] = []
+
+    def notify(name, payload, **_kwargs):
+        if name == "margin_call":
+            sent.append(payload)
+
+    monkeypatch.setattr("backend.features.simulation.simulation.notify", notify)
+    return sent
+
+
+def _users():
+    return cast(Any, [SimpleNamespace(client_id=PLAYER)])
+
+
+def _simulation_of(engine: LeverageEngine):
+    simulation = bare_simulation()
+    simulation._engine = engine
+    simulation._current_date = engine.current_date
+    return simulation
+
+
+def test_call_warning_carries_the_price_that_calls_the_operation(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Com a venda a descoberto chamada, o aviso traz o preço de chamada da operação: R$ 46,15."""
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+    engine.prices[TICKER] = Decimal("46.16")
+    sent = _call_events(monkeypatch)
+
+    _simulation_of(engine)._announce_margin_calls(_users(), {})
+
+    (call,) = sent[0]["calls"]
+    assert call["ticker"] == TICKER
+    assert Decimal(call["call_price"]).quantize(Decimal("0.01")) == Decimal("46.15")
+
+
+def test_cut_warning_carries_what_remains_and_the_new_call_price():
+    """Cortadas 60 das 100, o aviso diz que ficam 40 e a chamada nova sobe para o preço que a parte de 50% suporta."""
+    engine = LeverageEngine("2000")
+    open_short(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(50)
+
+    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+
+    (line,) = cuts[PLAYER]
+    assert (line.quantity, line.remaining) == (60, 40)
+    status = engine.leverage.status_now(PLAYER, TICKER)
+    assert status is not None
+    assert line.call_price == status.call_price
+    assert line.call_price is not None and line.call_price > Decimal(50)
+
+
+def test_cut_that_closes_everything_leaves_no_remainder_and_no_call_price():
+    """O corte que fecha a operação inteira diz só o que puxou e vendeu: nada resta e não há preço de chamada."""
+    engine = LeverageEngine("2000")
+    open_margin(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(5)
+
+    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+
+    (line,) = cuts[PLAYER]
+    assert TICKER not in engine.broker.get_positions(PLAYER)
+    assert (line.remaining, line.call_price) == (0, None)

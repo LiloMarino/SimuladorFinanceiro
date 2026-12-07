@@ -21492,6 +21492,8 @@
           "LEVERAGE_FORCED_SALE",
           "STOCK_BUY",
           "STOCK_SELL",
+          "STOCK_SHORT_SELL",
+          "STOCK_COVER",
           "STOCK_BUY_FORCED",
           "STOCK_SELL_FORCED",
           "ORDER_RESERVE",
@@ -36453,6 +36455,10 @@
             ],
             "title": "Call Price"
           },
+          "trailing_per_share": {
+            "type": "string",
+            "title": "Trailing Per Share"
+          },
           "refusal": {
             "anyOf": [
               {
@@ -36487,6 +36493,7 @@
           "loan",
           "monthly_cost",
           "call_price",
+          "trailing_per_share",
           "refusal",
           "note"
         ],
@@ -38311,6 +38318,17 @@
             "type": "string",
             "format": "date",
             "title": "Deadline"
+          },
+          "call_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Price"
           }
         },
         "additionalProperties": false,
@@ -38320,7 +38338,8 @@
           "side",
           "share",
           "restore",
-          "deadline"
+          "deadline",
+          "call_price"
         ],
         "title": "MarginCallLineDTO",
         "description": "Uma operação alavancada cuja parte do jogador fechou abaixo de 30%."
@@ -38345,6 +38364,21 @@
           "price": {
             "type": "string",
             "title": "Price"
+          },
+          "remaining": {
+            "type": "string",
+            "title": "Remaining"
+          },
+          "call_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Price"
           }
         },
         "additionalProperties": false,
@@ -38354,7 +38388,9 @@
           "side",
           "pulled",
           "quantity",
-          "price"
+          "price",
+          "remaining",
+          "call_price"
         ],
         "title": "MarginCutLineDTO",
         "description": "O que a chamada de margem fez no pregão: o caixa e a renda fixa puxados e a quantidade cortada."
@@ -40046,6 +40082,17 @@
             "type": "string",
             "title": "Max Quantity"
           },
+          "max_short_quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Short Quantity"
+          },
           "held": {
             "type": "string",
             "title": "Held"
@@ -40145,6 +40192,7 @@
           "cash_before",
           "cash_after",
           "max_quantity",
+          "max_short_quantity",
           "held",
           "reserved",
           "lent",
@@ -43498,6 +43546,22 @@
             "type": "string",
             "title": "Charges Paid"
           },
+          "price_result": {
+            "type": "string",
+            "title": "Price Result"
+          },
+          "dividends_paid": {
+            "type": "string",
+            "title": "Dividends Paid"
+          },
+          "close_cash": {
+            "type": "string",
+            "title": "Close Cash"
+          },
+          "close_fixed_income": {
+            "type": "string",
+            "title": "Close Fixed Income"
+          },
           "call_price": {
             "anyOf": [
               {
@@ -43539,6 +43603,10 @@
           "loan",
           "share",
           "charges_paid",
+          "price_result",
+          "dividends_paid",
+          "close_cash",
+          "close_fixed_income",
           "call_price",
           "called",
           "restore",
@@ -51057,6 +51125,17 @@
               }
             ],
             "title": "Detail"
+          },
+          "sessions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sessions"
           }
         },
         "additionalProperties": false,
@@ -51071,7 +51150,8 @@
           "ticker",
           "asset_class",
           "quantity",
-          "detail"
+          "detail",
+          "sessions"
         ],
         "title": "StatementRowDTO",
         "description": "Um lançamento do extrato de caixa, com o saldo do caixa logo depois dele."

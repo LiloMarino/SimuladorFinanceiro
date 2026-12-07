@@ -274,6 +274,7 @@ class FixedBroker:
         net_wanted: Decimal,
         *,
         cash_type: CashflowEventType = CashflowEventType.FIXED_INCOME_REDEEM,
+        covered_type: CashflowEventType | None = None,
     ):
         """
         Resgata de um título de liquidez diária o que o jogador quer receber no
@@ -316,7 +317,9 @@ class FixedBroker:
                 del positions[asset.asset_uuid]
             else:
                 position.withdraw(units)
-            self._simulation_engine.add_cash(client_id, breakdown.net, cash_type)
+            self._simulation_engine.add_cash(
+                client_id, breakdown.net, cash_type, covered_type=covered_type
+            )
             self._record_interest(client_id, breakdown)
 
         asset_id = repository.fixed_income.get_or_create_asset(
@@ -345,6 +348,7 @@ class FixedBroker:
         gross: Decimal | None,
         *,
         cash_type: CashflowEventType = CashflowEventType.FIXED_INCOME_REDEEM,
+        covered_type: CashflowEventType | None = None,
     ) -> Decimal:
         """
         Vende um título do Tesouro a mercado, em qualquer pregão. `gross` é o valor
@@ -385,7 +389,9 @@ class FixedBroker:
                 del positions[asset.asset_uuid]
             else:
                 position.withdraw(curve_amount)
-            self._simulation_engine.add_cash(client_id, breakdown.net, cash_type)
+            self._simulation_engine.add_cash(
+                client_id, breakdown.net, cash_type, covered_type=covered_type
+            )
             self._record_interest(client_id, breakdown)
 
         asset_id = repository.fixed_income.get_or_create_asset(
@@ -427,12 +433,16 @@ class FixedBroker:
         return max(Decimal(0), reachable - self.blocked(client_id))
 
     def sell_for_cash(
-        self, client_id: UUID, shortfall: Decimal, include_marked: bool
+        self,
+        client_id: UUID,
+        shortfall: Decimal,
+        include_marked: bool,
+        covered_type: CashflowEventType,
     ) -> list[CoverSale]:
         """
         Vende títulos, na ordem de `cover_order`, até o caixa receber `shortfall`
         líquido; sem o bastante, vende o que dá. Ação do sistema: não passa pela
-        trava de operação do jogador.
+        trava de operação do jogador. Cada resgate guarda o tipo do débito que cobriu.
         """
         today = self._simulation_engine.current_date
         quotes = self._simulation_engine.fixed_quotes()
@@ -465,6 +475,7 @@ class FixedBroker:
                         asset,
                         gross,
                         cash_type=CashflowEventType.FIXED_INCOME_AUTO_REDEEM,
+                        covered_type=covered_type,
                     )
                 else:
                     net = min(remaining, full_net, self.unblocked_room(client_id))
@@ -475,6 +486,7 @@ class FixedBroker:
                         asset,
                         net,
                         cash_type=CashflowEventType.FIXED_INCOME_AUTO_REDEEM,
+                        covered_type=covered_type,
                     )
             except (NotFoundError, UnprocessableEntityError):
                 # A posição mudou entre a ordem e a venda; segue para o próximo título

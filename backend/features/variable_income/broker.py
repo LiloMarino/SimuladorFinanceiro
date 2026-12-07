@@ -890,12 +890,12 @@ class Broker:
                 client_id, ticker, covered, money_price, forced=False
             )
             engine.cover_before_debit(
-                client_id, money_price * covered, CashflowEventType.STOCK_BUY
+                client_id, money_price * covered, CashflowEventType.STOCK_COVER
             )
             engine.add_cash(
                 client_id,
                 -money_price * covered,
-                CashflowEventType.STOCK_BUY,
+                CashflowEventType.STOCK_COVER,
                 ticker=ticker,
                 quantity=covered,
             )

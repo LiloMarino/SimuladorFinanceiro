@@ -81,6 +81,8 @@ class LeveredState:
     opened_on: date | None = None
     # Aluguel ou juro pago desde a abertura
     charges_paid: Decimal = ZERO
+    # Proventos que a venda a descoberto pagou ao dono das ações desde a abertura
+    dividends_paid: Decimal = ZERO
 
     @property
     def alive(self) -> bool:
@@ -119,6 +121,8 @@ class LeveredBook(dict[str, LeveredState]):
                 state.loan -= amount
             case Kind.SHORT_RENTAL_PAID | Kind.MARGIN_INTEREST:
                 state.charges_paid += amount
+            case Kind.SHORT_DIVIDEND_PAID:
+                state.dividends_paid += amount
         if not was_alive and state.alive:
             state.opened_on = day
         if not state.alive:
@@ -302,8 +306,11 @@ class LeverageDesk:
         """A operação alavancada como a posição a mostra, medida ao preço dado."""
         status = self.status(client_id, ticker, price)
         state = self.state(client_id, ticker)
-        if status is None or state is None:
+        position = self._position(client_id, ticker)
+        if status is None or state is None or position is None:
             return None
+        # Fechar agora devolve o dinheiro da garantia e da posição e desbloqueia a renda fixa;
+        # o que a operação vale ao jogador (`equity`) é essa soma, e a renda fixa não vira caixa
         return PositionLeverageDTO(
             side=status.side,
             collateral=state.collateral,
@@ -311,6 +318,10 @@ class LeverageDesk:
             loan=state.loan,
             share=status.share,
             charges_paid=state.charges_paid,
+            price_result=price * position.size - position.total_cost,
+            dividends_paid=state.dividends_paid,
+            close_cash=status.equity - state.fi_block,
+            close_fixed_income=state.fi_block,
             call_price=status.call_price,
             called=status.called,
             restore=status.restore if status.called else ZERO,
@@ -438,7 +449,7 @@ class LeverageDesk:
             self._engine.add_cash(
                 client_id,
                 sale,
-                CashflowEventType.STOCK_SELL,
+                CashflowEventType.STOCK_SHORT_SELL,
                 ticker=ticker,
                 quantity=quantity,
             )
@@ -481,6 +492,43 @@ class LeverageDesk:
         if position is None or state is None or position.size >= 0:
             return ZERO
         return sum(self._share_release(state, quantity, abs(position.size)), ZERO)
+
+    def short_size(self, client_id: UUID, ticker: str) -> Decimal:
+        """As ações vendidas a descoberto que a compra ainda recompra."""
+        position = self._position(client_id, ticker)
+        return max(-position.size, ZERO) if position else ZERO
+
+    def max_buy(
+        self, client_id: UUID, ticker: str, cash: Decimal, price: Decimal | None
+    ) -> Decimal:
+        """
+        A maior quantidade que a compra paga com o caixa e, havendo venda a descoberto, com o que a recompra solta da garantia.
+
+        A garantia solta cresce com a quantidade recomprada (`cover_release`), de modo que a
+        compra que cobre a venda inteira conta com a garantia inteira, e a que cobre parte, com a
+        fatia proporcional.
+        """
+        engine = self._engine
+        position = self._position(client_id, ticker)
+        state = self.state(client_id, ticker)
+        if position is None or state is None or position.size >= 0 or not price:
+            return engine.affordable(ticker, cash, price)
+        short = abs(position.size)
+        whole = cash + self.cover_release(client_id, ticker, short)
+        if whole >= price * short:
+            return engine.affordable(ticker, whole, price)
+        net_price = price - state.guarantee / short
+        if net_price <= 0:
+            return ZERO
+        quantity = engine.affordable(ticker, max(cash, ZERO), net_price)
+        asset_class = engine.asset_class(ticker)
+        step = Decimal("1e-8") if asset_class and asset_class.fractional else Decimal(1)
+        # O arredondamento em centavos da garantia solta pode tirar uma unidade da conta
+        while quantity > 0 and price * quantity > cash + self.cover_release(
+            client_id, ticker, quantity
+        ):
+            quantity -= step
+        return max(quantity, ZERO)
 
     @staticmethod
     def _share_release(

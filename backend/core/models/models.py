@@ -665,6 +665,8 @@ class EventCashflow(Base):
     )
     # Quantos papéis a compra, a venda ou a subscrição moveu; nulo nos outros lançamentos e nos antigos
     quantity: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    # Um valor de `CashflowEventType`: no resgate automático, o débito que ele cobriu; nulo nos outros lançamentos e nos antigos
+    covered_type: Mapped[str | None] = mapped_column(Text)
 
     portfolio: Mapped["Portfolios"] = relationship(
         "Portfolios", back_populates="event_cashflow"

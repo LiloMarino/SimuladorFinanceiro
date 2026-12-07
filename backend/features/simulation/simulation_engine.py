@@ -119,7 +119,7 @@ COVER_REASONS: dict[CashflowEventType, str] = {
     CashflowEventType.MARGIN_INTEREST: "o juro da compra com margem",
     CashflowEventType.SHORT_DIVIDEND_PAID: "o provento devido pela venda a descoberto",
     CashflowEventType.LEVERAGE_FORCED_BUYBACK: "a recompra forçada da venda a descoberto",
-    CashflowEventType.STOCK_BUY: "a recompra da venda a descoberto",
+    CashflowEventType.STOCK_COVER: "a recompra da venda a descoberto",
     CashflowEventType.LEVERAGE_LOAN_PAYMENT: "o empréstimo da compra com margem",
 }
 
@@ -322,7 +322,7 @@ class SimulationEngine:
             return
         audience, account = self.audience(client_id)
         sales = self.fixed_broker.sell_for_cash(
-            client_id, shortfall, self._covers_marked(client_id)
+            client_id, shortfall, self._covers_marked(client_id), kind
         )
         # O aviso vai a quem opera a conta: o dono da pessoal ou os gestores da gestora
         for sale in sales:
@@ -343,6 +343,7 @@ class SimulationEngine:
         life_event_key: str | None = None,
         ticker: str | None = None,
         quantity: Decimal | None = None,
+        covered_type: CashflowEventType | None = None,
     ) -> None:
         with self._lock:
             self._cash[client_id] += delta
@@ -357,6 +358,7 @@ class SimulationEngine:
                 life_event_key=life_event_key,
                 ticker=ticker,
                 quantity=quantity,
+                covered_type=covered_type,
             )
         )
         audience, account = self.audience(client_id)
@@ -472,11 +474,19 @@ class SimulationEngine:
         *,
         ticker: str | None = None,
         quantity: Decimal | None = None,
+        covered_type: CashflowEventType | None = None,
     ) -> None:
         """Soma `cash` (negativo retira) ao caixa; o tipo do lançamento tem o sinal do movimento."""
         if cash != 0 and (cash > 0) != (event_type.sign > 0):
             raise ValueError(f"{event_type.value} não move o caixa neste sentido")
-        self._move_cash(client_id, cash, event_type, ticker=ticker, quantity=quantity)
+        self._move_cash(
+            client_id,
+            cash,
+            event_type,
+            ticker=ticker,
+            quantity=quantity,
+            covered_type=covered_type,
+        )
 
     # Toda captação de gestora (oferta pelo livro e preferência da emissão) entra por
     # `credit_fund_offer`: a comissão dos Banqueiros de ofertas sai do valor captado ali.
@@ -722,17 +732,37 @@ class SimulationEngine:
             cash = (
                 max(cash, Decimal(0)) + self.leverage.blockable(order.client_id)
             ) / OPENING_SHARE
-        # A compra a mercado gasta no máximo o caixa de agora, como a compra por valor
-        if isinstance(order, MarketOrder):
-            order.budget = cash
         # A limitada e a stop pesam no caixa pelo preço que reservam
         limit = (
             order.reserved_price if isinstance(order, LimitOrder | StopOrder) else None
         )
         price = self.estimated_price(order.ticker, order.action, limit)
-        order.size = order.remaining = self.affordable(order.ticker, cash, price)
+        if isinstance(order, MarketOrder) and not order.leveraged:
+            # A compra a mercado de quem está vendido conta com o que a recompra solta da garantia
+            order.size = order.remaining = self.leverage.max_buy(
+                order.client_id, order.ticker, cash, price
+            )
+            cash += self.leverage.cover_release(
+                order.client_id,
+                order.ticker,
+                min(
+                    order.size, self.leverage.short_size(order.client_id, order.ticker)
+                ),
+            )
+        else:
+            order.size = order.remaining = self.affordable(order.ticker, cash, price)
+        # A compra a mercado gasta no máximo o que o Máx pagou, como a compra por valor
+        if isinstance(order, MarketOrder):
+            order.budget = cash
         if order.size <= 0:
             raise UnprocessableEntityError("O caixa não paga uma unidade")
+
+    def _trailing_per_share(self, ticker: str) -> Decimal:
+        """O provento por ação dos últimos 12 meses do ativo: o que a venda a descoberto paga ao dono por ação."""
+        stock = self.stocks.get(ticker)
+        if stock is None:
+            return Decimal(0)
+        return self.dividends_per_share(self.current_date).get(stock.id, Decimal(0))
 
     def _leverage_preview(
         self,
@@ -770,6 +800,7 @@ class SimulationEngine:
             loan=plan.loan,
             monthly_cost=plan.monthly_cost,
             call_price=plan.call_price,
+            trailing_per_share=self._trailing_per_share(ticker),
             refusal=refusal,
             note=note,
         )
@@ -802,7 +833,25 @@ class SimulationEngine:
             if leveraged
             else cash
         )
-        max_quantity = self.affordable(ticker, buying_power, price) if buying else free
+        # A compra a mercado de quem está vendido conta com o que a recompra solta da garantia
+        covering = buying and not leveraged and limit_price is None
+        if covering:
+            max_quantity = self.leverage.max_buy(client_id, ticker, cash, price)
+        elif buying:
+            max_quantity = self.affordable(ticker, buying_power, price)
+        else:
+            max_quantity = free
+        # Quantas ações o caixa e a renda fixa bloqueável sustentam vendidas a descoberto
+        max_short_quantity = (
+            self.affordable(
+                ticker,
+                (max(cash, Decimal(0)) + self.leverage.blockable(client_id))
+                / OPENING_SHARE,
+                price,
+            )
+            if asset_class and asset_class.leasable
+            else None
+        )
         # No Máx a quantidade é o limite inteiro; por valor, a que o valor paga ao preço estimado
         if max_size:
             quantity = max_quantity
@@ -811,7 +860,16 @@ class SimulationEngine:
         self.check_quantity(ticker, quantity)
 
         total = (price or Decimal(0)) * quantity
-        cash_after = cash - total if buying else cash + total
+        cover_release = (
+            self.leverage.cover_release(
+                client_id,
+                ticker,
+                min(quantity, self.leverage.short_size(client_id, ticker)),
+            )
+            if buying and limit_price is None
+            else Decimal(0)
+        )
+        cash_after = cash - total + cover_release if buying else cash + total
         held_after = held + quantity if buying else max(held - quantity, Decimal(0))
         plan = None
         if leveraged and price is not None and quantity > 0:
@@ -830,7 +888,7 @@ class SimulationEngine:
                 # A parte alavancada só tira do caixa a parte do jogador; o resto é venda emprestada ou empréstimo
                 own_value = owned * price if not buying else covered * price
                 cash_after = (
-                    cash - own_value - plan.own_cash
+                    cash - own_value - plan.own_cash + cover_release
                     if buying
                     else cash + own_value - plan.own_cash
                 )
@@ -852,6 +910,7 @@ class SimulationEngine:
             cash_before=cash,
             cash_after=cash_after,
             max_quantity=max_quantity,
+            max_short_quantity=max_short_quantity,
             held=held,
             reserved=reserved,
             lent=lent,

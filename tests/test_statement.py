@@ -38,6 +38,7 @@ def _entry(
     amount: str,
     ticker: str | None = None,
     quantity: str | None = None,
+    covered_type: CashflowEventType | None = None,
 ) -> CashflowEventDTO:
     return CashflowEventDTO(
         simulation_id=simulation_id,
@@ -47,6 +48,7 @@ def _entry(
         amount=Decimal(amount),
         ticker=ticker,
         quantity=Decimal(quantity) if quantity else None,
+        covered_type=covered_type,
     )
 
 
@@ -83,6 +85,46 @@ def match(database: object) -> Match:
         ]
     )
     return simulation_id, mine, other
+
+
+@pytest.fixture
+def rental(database: object) -> Match:
+    """
+    Um jogador com um mês de aluguel diário e os resgates que o cobriram.
+
+    Em janeiro: aluguel de ABCD em três pregões (1,00 + 1,50 + 2,00), de WXYZ em um (3,00), dois
+    resgates de renda fixa que cobriram aluguel (10 + 5), um que cobriu o imposto (20) e a compra
+    de ABCD. Em fevereiro: um aluguel de ABCD (2,00).
+    """
+    ana = repository.user.create_user(client("Ana"), "Ana")
+    repository.stock.add_stock("ABCD", "ABCD", AssetClass.STOCK)
+    repository.stock.add_stock("WXYZ", "WXYZ", AssetClass.STOCK)
+    simulation_id = repository.simulation.create_simulation(simulation_settings())
+    mine = repository.portfolio.create(simulation_id, [ana.id])[ana.id]
+    redeem = Kind.FIXED_INCOME_AUTO_REDEEM
+
+    def add(*args, **kwargs) -> CashflowEventDTO:
+        return _entry(simulation_id, mine, *args, **kwargs)
+
+    repository.event.insert_many(
+        [
+            add(MONDAY, Kind.INITIAL_DEPOSIT, "1000"),
+            add(MONDAY, Kind.STOCK_BUY, "100", "ABCD", "10"),
+            add(MONDAY, Kind.SHORT_RENTAL_PAID, "1.00", "ABCD"),
+            add(TUESDAY, Kind.SHORT_RENTAL_PAID, "1.50", "ABCD"),
+            add(TUESDAY, Kind.SHORT_RENTAL_PAID, "3.00", "WXYZ"),
+            add(TUESDAY, redeem, "10", covered_type=Kind.SHORT_RENTAL_PAID),
+            add(WEDNESDAY, Kind.SHORT_RENTAL_PAID, "2.00", "ABCD"),
+            add(WEDNESDAY, redeem, "5", covered_type=Kind.SHORT_RENTAL_PAID),
+            add(WEDNESDAY, redeem, "20", covered_type=Kind.TAX),
+            add(date(2020, 2, 3), Kind.SHORT_RENTAL_PAID, "2.00", "ABCD"),
+        ]
+    )
+    return simulation_id, mine, mine
+
+
+def _rental_rows(rental: Match):
+    return _page(rental).items
 
 
 def _page(match: Match, chosen: StatementFilter | None = None, offset=0, limit=50):
@@ -298,3 +340,107 @@ def test_reading_from_the_start_clears_the_new_entries_count(
     assert cleared == []
     simulation.get_statement_page(client("Ana"), StatementFilter(), 0, 50)
     assert cleared == [client("Ana")]
+
+
+def test_a_month_of_daily_rental_is_one_row_per_asset_with_the_sum_and_the_sessions(
+    rental: Match,
+):
+    """O aluguel de ABCD em janeiro (3 pregões) vira uma linha de R$ 4,50, e o de WXYZ (1 pregão) outra de R$ 3,00."""
+    rows = [r for r in _rental_rows(rental) if r.event_type is Kind.SHORT_RENTAL_PAID]
+
+    by_key = {(r.ticker, r.date.month): r for r in rows}
+    assert len(rows) == 3
+    january = by_key["ABCD", 1]
+    assert (january.amount, january.delta, january.sessions) == (
+        Decimal("4.50"),
+        Decimal("-4.50"),
+        3,
+    )
+    assert by_key["WXYZ", 1].sessions == 1
+    # O mês seguinte é outra linha, do pregão dele
+    assert (by_key["ABCD", 2].amount, by_key["ABCD", 2].sessions) == (
+        Decimal("2.00"),
+        1,
+    )
+
+
+def test_the_grouped_row_keeps_the_date_and_the_balance_of_its_last_session(
+    rental: Match,
+):
+    """A linha do mês fica no último pregão do grupo: a data e o saldo são os dele."""
+    january = next(
+        r
+        for r in _rental_rows(rental)
+        if r.event_type is Kind.SHORT_RENTAL_PAID
+        and r.ticker == "ABCD"
+        and r.date.month == 1
+    )
+
+    assert january.date == WEDNESDAY
+    # Saldo depois do último aluguel de ABCD na quarta: 1000 - 100 - 1 - 1,5 - 3 + 10 - 2
+    assert january.balance_after == Decimal("902.50")
+
+
+def test_the_rental_redeem_groups_and_the_tax_redeem_does_not(rental: Match):
+    """Os resgates que cobriram aluguel somam numa linha do mês (R$ 15, 2 pregões); o que cobriu imposto fica solto."""
+    redeems = [
+        r for r in _rental_rows(rental) if r.event_type is Kind.FIXED_INCOME_AUTO_REDEEM
+    ]
+
+    grouped = [r for r in redeems if r.sessions is not None]
+    loose = [r for r in redeems if r.sessions is None]
+    assert [(r.amount, r.sessions) for r in grouped] == [(Decimal("15"), 2)]
+    assert [r.amount for r in loose] == [Decimal("20")]
+
+
+def test_an_ordinary_entry_has_no_session_count(rental: Match):
+    rows = _rental_rows(rental)
+
+    buy = next(r for r in rows if r.event_type is Kind.STOCK_BUY)
+
+    assert buy.sessions is None
+
+
+def test_the_total_and_the_summary_count_the_grouped_rows(rental: Match):
+    """Dez lançamentos viram 7 linhas: depósito, compra, 3 de aluguel, 1 resgate de aluguel e 1 de imposto."""
+    simulation_id, mine, _ = rental
+
+    page = _page(rental)
+    summary = repository.statement.summary(simulation_id, mine, StatementFilter())
+
+    assert page.total == 7
+    assert len(page.items) == 7
+    assert summary.count == 7
+    assert summary.total_count == 7
+
+
+def test_the_summary_sums_the_grouped_rows_to_the_same_cash_effect(rental: Match):
+    simulation_id, mine, _ = rental
+
+    summary = repository.statement.summary(simulation_id, mine, StatementFilter())
+
+    # Entradas: depósito 1000 e os resgates 10 + 5 + 20; saídas: compra 100 e aluguéis 4,50 + 3,00 + 2,00
+    assert summary.inflow == Decimal("1035")
+    assert summary.outflow == Decimal("109.50")
+
+
+def test_the_facets_count_the_grouped_rows(rental: Match):
+    simulation_id, mine, _ = rental
+
+    facets = repository.statement.facets(simulation_id, mine)
+
+    counts = {f.event_type: f.count for f in facets.types}
+    assert counts[Kind.SHORT_RENTAL_PAID] == 3
+    assert counts[Kind.FIXED_INCOME_AUTO_REDEEM] == 2
+    assert {a.ticker: a.count for a in facets.assets} == {"ABCD": 3, "WXYZ": 1}
+
+
+def test_a_filter_groups_only_what_it_lets_through(rental: Match):
+    """Filtrar o ativo ABCD e o mês de janeiro deixa a linha de R$ 4,50 com os 3 pregões."""
+    chosen = StatementFilter(
+        tickers=["ABCD"], types=[Kind.SHORT_RENTAL_PAID], end=date(2020, 1, 31)
+    )
+
+    (row,) = _page(rental, chosen).items
+
+    assert (row.amount, row.sessions) == (Decimal("4.50"), 3)

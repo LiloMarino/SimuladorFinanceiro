@@ -121,7 +121,11 @@ class NoFixedIncome:
     """Corretora de renda fixa sem posições: a cobertura automática não tem o que vender."""
 
     def sell_for_cash(
-        self, client_id: uuid.UUID, shortfall: Decimal, include_marked: bool
+        self,
+        client_id: uuid.UUID,
+        shortfall: Decimal,
+        include_marked: bool,
+        covered_type: CashflowEventType,
     ) -> list[CoverSale]:
         return []
 
@@ -174,11 +178,16 @@ class FakeSimulationEngine(SimulationEngine):
         self.leverage._books = LazyDict(lambda _client: LeveredBook())
         self.leverage_events: list[tuple[uuid.UUID, str, Decimal, str | None]] = []
         self.dividends: list[tuple[uuid.UUID, str, Decimal]] = []
+        self.per_share: dict[int, Decimal] = {}
         self.on_realized = None
         self.on_settled = None
 
     def get_cash(self, client_id: uuid.UUID) -> Decimal:
         return self.cash[client_id]
+
+    def dividends_per_share(self, today: date) -> dict[int, Decimal]:
+        """Sem eventos corporativos: o provento por ação que o teste põe, por id do ativo."""
+        return self.per_share
 
     def move_leverage_cash(self, client_id, delta, event_type, ticker=None) -> None:
         self.cash[client_id] += delta
@@ -198,6 +207,7 @@ class FakeSimulationEngine(SimulationEngine):
         *,
         ticker: str | None = None,
         quantity: Decimal | None = None,
+        covered_type: CashflowEventType | None = None,
     ) -> None:
         self.cash[client_id] += cash
 
