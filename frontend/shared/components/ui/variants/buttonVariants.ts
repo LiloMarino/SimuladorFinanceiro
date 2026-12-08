@@ -22,6 +22,9 @@ export const buttonVariants = cva(
         // Gatilho de um painel que fica azul enquanto aberto ("Indicadores" do gráfico)
         "outline-toggle":
           "border-input bg-card text-foreground hover:bg-subtle aria-expanded:border-info-border aria-expanded:bg-info-soft aria-expanded:text-info",
+        // Gatilho de uma camada do gráfico (nome, contagem, seta); `data-active` marca a camada ligada
+        layer:
+          "border-input bg-card text-foreground hover:bg-subtle aria-expanded:bg-subtle data-active:border-info-border data-active:bg-info-soft data-active:text-info",
         // Gatilho de um seletor: caixa com borda e o valor escolhido à esquerda
         field:
           "justify-start border-input bg-card px-2.5 font-normal text-foreground hover:bg-subtle aria-expanded:bg-subtle",
@@ -62,6 +65,8 @@ export const buttonVariants = cva(
         "lg-wrap": "h-auto min-h-11 gap-2 px-5 py-2 text-center whitespace-normal",
         // Gatilho de seletor: 40 px, mais folga à esquerda que à direita, onde fica a seta
         field: "h-10 gap-2 pr-2.5 pl-3",
+        // Gatilho de seletor de 32 px, na altura dos controles de uma faixa
+        "field-sm": "h-8 gap-1.5 pr-2 pl-2.5 text-[13px] [&_svg:not([class*='size-'])]:size-3.5",
         // Altura do conteúdo: botão que carrega mais de uma linha (bloco da corrida na topbar)
         auto: "h-auto gap-3 py-1.5 pr-3 pl-2.5 text-left",
         xl: "h-12 gap-2 px-6 text-base [&_svg:not([class*='size-'])]:size-[18px]",
@@ -78,6 +83,8 @@ export const buttonVariants = cva(
       { variant: ["link", "link-destructive", "link-fund", "link-government", "link-muted"], className: "px-0" },
       // O link da faixa da conta tem a altura do texto, qualquer que seja o tamanho
       { variant: ["link-fund", "link-government"], className: "h-auto" },
+      // A seta do gatilho de camada pede menos folga à direita
+      { variant: "layer", className: "pr-2 pl-2.5" },
     ],
     defaultVariants: {
       variant: "default",

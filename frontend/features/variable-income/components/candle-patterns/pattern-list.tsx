@@ -13,36 +13,46 @@ interface PatternListProps {
   /** O dia final do padrão em destaque (o que o card mostra). */
   activeDay: string | null;
   onSelect: (pattern: CandlePattern) => void;
+  /** Cabeçalho que recolhe a lista (embaixo do gráfico); aberta e fixa dentro do painel de padrões */
+  collapsible?: boolean;
 }
 
-/** Os padrões do período, em seção recolhível embaixo do gráfico. */
-export function PatternList({ patterns, activeDay, onSelect }: PatternListProps) {
-  const [open, setOpen] = useState(loadListOpen);
+/** Os padrões do período: seção recolhível embaixo do gráfico ou lista aberta do painel de padrões. */
+export function PatternList({ patterns, activeDay, onSelect, collapsible = true }: PatternListProps) {
+  const [collapsed, setCollapsed] = useState(() => !loadListOpen());
+  const open = !collapsible || !collapsed;
   const score = periodScore(patterns);
   const scoreText =
     score.checked > 0 ? `${score.hits} de ${score.checked} acertaram` : "Nenhum padrão com os 5 pregões conferidos";
   const toggle = () => {
-    saveListOpen(!open);
-    setOpen(!open);
+    saveListOpen(collapsed);
+    setCollapsed(!collapsed);
   };
 
   return (
-    <section className="grid border-t pt-2">
+    <section className={cn("grid", collapsible && "border-t pt-2")}>
       {/* Cabeçalho */}
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={toggle}
-        className="flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left hover:bg-subtle"
-      >
-        <span className="flex items-center gap-1.5 text-[13px] font-semibold">
-          <ChevronDown className={cn("size-4 transition-transform", !open && "-rotate-90")} />
-          Padrões neste período · {patterns.length}
-        </span>
-        <span className="text-xs text-muted-foreground">
-          {open ? "5 pregões depois" : score.checked > 0 ? scoreText : ""}
-        </span>
-      </button>
+      {collapsible ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={toggle}
+          className="flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left hover:bg-subtle"
+        >
+          <span className="flex items-center gap-1.5 text-[13px] font-semibold">
+            <ChevronDown className={cn("size-4 transition-transform", !open && "-rotate-90")} />
+            Padrões neste período · {patterns.length}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {open ? "5 pregões depois" : score.checked > 0 ? scoreText : ""}
+          </span>
+        </button>
+      ) : (
+        <div className="flex items-center justify-between gap-2 px-3.5 py-2">
+          <span className="text-[13px] font-semibold">Padrões neste período · {patterns.length}</span>
+          <span className="text-xs text-muted-foreground">5 pregões depois</span>
+        </div>
+      )}
 
       {/* Linhas */}
       {open && (

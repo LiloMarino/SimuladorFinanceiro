@@ -36,6 +36,7 @@ import {
   type Series,
   type TimeScale,
 } from "./chart-config";
+import type { PaneHeights } from "./chart-height";
 import { dayOf, fromDay } from "./chart-helpers";
 
 type AreaSeriesRef = ISeriesApi<
@@ -69,10 +70,8 @@ type StockChartInstanceParams = {
   showBollinger: boolean;
   rsiOverbought: number;
   rsiOversold: number;
-  panelHeight: number;
-  /** A altura do painel do preço; os painéis dos indicadores seguem a proporção dela */
-  priceHeight: number;
-  height: number;
+  /** A altura de cada painel: o gráfico ocupa o container e os painéis dividem a altura nessa proporção */
+  heights: PaneHeights;
   /** A escala do preço: normal, logarítmica ou em % (a comparação usa %) */
   scale: ScaleChoice;
   /** A série comparada, um valor por pregão; `null` quando não há comparação */
@@ -111,9 +110,7 @@ export function useStockChartInstance({
   showBollinger,
   rsiOverbought,
   rsiOversold,
-  panelHeight,
-  priceHeight,
-  height,
+  heights,
   scale,
   compare,
   layout,
@@ -192,7 +189,7 @@ export function useStockChartInstance({
     const styles = getComputedStyle(document.documentElement);
     const color = (token: string) => styles.getPropertyValue(token).trim();
     const chart = createChart(chartRef.current, {
-      height,
+      autoSize: true,
       crosshair: {
         mode: CrosshairMode.MagnetOHLC,
         vertLine: { style: LineStyle.Solid },
@@ -345,10 +342,6 @@ export function useStockChartInstance({
     linesRef.current = lines;
     barsRef.current = bars;
 
-    const [pricePane, ...panes] = chart.panes();
-    pricePane?.setStretchFactor(priceHeight);
-    for (const pane of panes) pane.setStretchFactor(panelHeight);
-
     // A mira leva a legenda e os rótulos dos painéis para o dia apontado
     chart.subscribeCrosshairMove((param) => {
       if (param.time === undefined || !param.point) return onHover(null);
@@ -371,18 +364,24 @@ export function useStockChartInstance({
       linesRef.current = new Map();
       barsRef.current = new Map();
     };
-    // O gráfico é recriado quando `chartType`, `selectedScale`, `ticker`, `hasHistory`, `hasCompare`, `layout` ou `height` mudam.
-    // `layout` resume painéis, médias, Bollinger e níveis do RSI, e `height` acompanha a quantidade de painéis:
-    // `panels`, `averages`, `showBollinger`, `rsiOverbought`, `rsiOversold` e `panelHeight` lidos aqui coincidem
-    // com o `layout` da criação. O `fill` troca a cada dado novo de indicador, e quem repreenche as séries
-    // é o efeito do histórico, sem recriar o gráfico.
+    // O gráfico é recriado quando `chartType`, `selectedScale`, `ticker`, `hasHistory`, `hasCompare` ou `layout` mudam.
+    // `layout` resume painéis, médias, Bollinger e níveis do RSI: `panels`, `averages`, `showBollinger`,
+    // `rsiOverbought` e `rsiOversold` lidos aqui coincidem com o `layout` da criação. O `fill` troca a cada
+    // dado novo de indicador, e quem repreenche as séries é o efeito do histórico, sem recriar o gráfico.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartType, selectedScale, ticker, hasHistory, hasCompare, layout, height]);
+  }, [chartType, selectedScale, ticker, hasHistory, hasCompare, layout]);
+
+  // A altura de cada painel muda sem recriar o gráfico (`autoSize` segue o container)
+  useEffect(() => {
+    const [pricePane, ...panes] = chartInstance.current?.panes() ?? [];
+    pricePane?.setStretchFactor(heights.price);
+    for (const pane of panes) pane.setStretchFactor(heights.panel);
+  }, [heights.price, heights.panel, chartType, selectedScale, ticker, hasHistory, hasCompare, layout]);
 
   // A escala muda sem recriar o gráfico; depois de recriado, o gráfico novo recebe a escolhida
   useEffect(() => {
     chartInstance.current?.priceScale("right").applyOptions({ mode: SCALE_MODES[scale] });
-  }, [scale, chartType, selectedScale, ticker, hasHistory, layout, height, hasCompare]);
+  }, [scale, chartType, selectedScale, ticker, hasHistory, layout, hasCompare]);
 
   return { chartRef, chartInstance, seriesRef, linesRef };
 }

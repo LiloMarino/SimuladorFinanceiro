@@ -8,6 +8,7 @@ import { Switch } from "@/shared/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { ScaleRuler } from "@/features/variable-income/components/scale-ruler";
+import { LayerTrigger } from "./layer-trigger";
 import { cn } from "@/shared/lib/utils";
 import { displayNumber } from "@/shared/lib/utils/display";
 import type { IndicatorKey, IndicatorParams, IndicatorSettings, MovingAverage, TechnicalSummary } from "@/types";
@@ -33,6 +34,8 @@ interface IndicatorSelectorProps {
   onOpenChange: (open: boolean) => void;
   expanded: IndicatorKey | null;
   onExpandedChange: (key: IndicatorKey | null) => void;
+  /** Gatilho de camada da faixa da tela cheia, no lugar do botão do card */
+  layer?: boolean;
 }
 
 /** Liga e desliga cada indicador e edita os parâmetros; o gráfico atrás muda na hora. */
@@ -44,6 +47,7 @@ export function IndicatorSelector({
   onOpenChange,
   expanded,
   onExpandedChange,
+  layer = false,
 }: IndicatorSelectorProps) {
   const shown = countShown(settings);
   const setParams = (params: Partial<IndicatorParams>) => onChange(withParams(settings, params));
@@ -163,15 +167,19 @@ export function IndicatorSelector({
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger render={<Button variant="outline-toggle" size="sm" />}>
-        <ChartLine />
-        Indicadores
-        {shown > 0 && (
-          <Badge variant="info" size="sm" numeric>
-            {shown}
-          </Badge>
-        )}
-      </PopoverTrigger>
+      {layer ? (
+        <LayerTrigger icon={<ChartLine />} name="Indicadores" count={shown} active={shown > 0} />
+      ) : (
+        <PopoverTrigger render={<Button variant="outline-toggle" size="sm" />}>
+          <ChartLine />
+          Indicadores
+          {shown > 0 && (
+            <Badge variant="info" size="sm" numeric>
+              {shown}
+            </Badge>
+          )}
+        </PopoverTrigger>
+      )}
       <PopoverContent align="end" variant="flush" className="max-h-[min(80vh,720px)] w-110">
         {/* Cabeçalho */}
         <div className="flex items-center justify-between border-b px-3.5 py-3">

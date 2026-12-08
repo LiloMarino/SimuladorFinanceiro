@@ -22,8 +22,8 @@ export const SCALE_DAYS: Record<TimeScale, number | null> = {
 } as const;
 
 export const PRICE_HEIGHT = 360;
-// O que a tela cheia ocupa além do gráfico: cabeçalho (48), controles (48), chips (36) e legenda dos selos (30)
-export const FULLSCREEN_CHROME = 162;
+// O painel do preço nunca fica menor que isto: sobrando pouca altura, os painéis encolhem junto
+export const MIN_PRICE_HEIGHT = 200;
 export const POP_WIDTH = 200;
 export const NEWS_BOX_WIDTH = 280;
 export const CARD_WIDTH = 320;

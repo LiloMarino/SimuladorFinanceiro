@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { CALL_PRICE_METRIC } from "@/shared/lib/leverage-metrics";
+import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { OrderExecution } from "@/shared/lib/order-kind";
 import type { LeveragePreview, OrderPreview } from "@/types";
@@ -23,6 +25,8 @@ type OrderSummaryProps = {
   showFundShare: boolean;
   /** A operação alavancada que a ordem abre; nulo quando a ordem sai só do que o jogador tem */
   leverage: LeveragePreview | null;
+  /** Resumo preso ao pé da boleta chapada: o rodapé já traz a divisória */
+  flush?: boolean;
 };
 
 /** Resumo da ordem: a venda mostra só o total e o lucro; a compra, o preço, o total e o caixa. */
@@ -38,6 +42,7 @@ export function OrderSummary({
   cashLabel,
   showFundShare,
   leverage,
+  flush = false,
 }: OrderSummaryProps) {
   const shareAfter = `${displayPercent(preview.networth_share_after, 1)} do patrimônio`;
   // Na compra por valor a quantidade é estimada: o resumo marca com ≈ enquanto houver o que estimar
@@ -47,7 +52,7 @@ export function OrderSummary({
 
   return (
     <>
-      <dl className="grid gap-1.5 border-t border-muted pt-3 text-[13px]">
+      <dl className={cn("grid gap-1.5 text-[13px]", !flush && "border-t border-muted pt-3")}>
         {selling ? (
           <>
             <Row label="Total se executar" value={displayMoney(preview.total)} strong />
@@ -64,11 +69,23 @@ export function OrderSummary({
           <>
             <Row
               label={
-                execution === "limit"
-                  ? "Preço limite"
-                  : triggered
-                    ? "Teto da compra · o gatilho"
-                    : "Preço estimado · melhor venda no book"
+                execution === "limit" ? (
+                  "Preço limite"
+                ) : triggered ? (
+                  "Teto da compra · o gatilho"
+                ) : flush ? (
+                  <span className="inline-flex items-center gap-1">
+                    Preço estimado
+                    <InfoHint label="Como o preço estimado é calculado">
+                      <span className="text-left text-xs leading-snug">
+                        A ordem a mercado compra pelas melhores ofertas de venda do livro, uma a uma. O preço final pode
+                        variar se o livro mudar antes de executar.
+                      </span>
+                    </InfoHint>
+                  </span>
+                ) : (
+                  "Preço estimado · melhor venda no book"
+                )
               }
               value={preview.price ? displayMoney(preview.price) : "—"}
             />
@@ -90,7 +107,7 @@ export function OrderSummary({
               />
             ) : (
               <>
-                <Row label={`${cashLabel} agora`} value={displayMoney(preview.cash_before)} />
+                {!flush && <Row label={`${cashLabel} agora`} value={displayMoney(preview.cash_before)} />}
                 <Row
                   label={`${cashLabel} depois`}
                   value={overCash ? "—" : `${byAmount ? approx : ""}${displayMoney(preview.cash_after)}`}
@@ -184,9 +201,9 @@ function LeverageRows({ leverage }: { leverage: LeveragePreview }) {
 }
 
 /** Linhas do resumo enquanto a prévia carrega. */
-export function SummarySkeleton({ rows }: { rows: number }) {
+export function SummarySkeleton({ rows, flush = false }: { rows: number; flush?: boolean }) {
   return (
-    <div className="grid gap-2.5 border-t border-muted pt-3">
+    <div className={cn("grid gap-2.5", !flush && "border-t border-muted pt-3")}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex justify-between">
           <Skeleton className="h-3.5 w-[150px]" />

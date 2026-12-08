@@ -15,8 +15,8 @@ export type OverlayShape =
   | { kind: "band"; from: string; to: string; color: string }
   | { kind: "outline"; from: string; to: string; color: string }
   | { kind: "circle"; time: string; value: number; color: string }
-  // `dy` afasta a legenda da linha do nível, em px (negativo sobe)
-  | { kind: "level-label"; value: number; text: string; color: string; dy?: number }
+  // `dy` afasta a legenda da linha do nível, em px (negativo sobe); `align` escolhe a borda do painel onde ela encosta
+  | { kind: "level-label"; value: number; text: string; color: string; dy?: number; align?: "left" | "right" }
   | { kind: "note"; time: string; value: number; text: string; color: string }
   // Círculo cheio com uma letra, preso à base do painel, no dia `time`; `lift` empilha o selo
   // acima dos que ocupam a base no mesmo dia (0 é a fileira da base)
@@ -136,7 +136,9 @@ export class ChartOverlay implements ISeriesPrimitive {
         } else if (shape.kind === "level-label") {
           const cy = y(shape.value);
           if (cy === null) continue;
-          drawLabel(ctx, shape.text, 8, cy + (shape.dy ?? 0), shape.color, this.background, "left");
+          const align = shape.align ?? "left";
+          const anchor = align === "left" ? 8 : mediaSize.width - 8;
+          drawLabel(ctx, shape.text, anchor, cy + (shape.dy ?? 0), shape.color, this.background, align);
         } else {
           const cx = x(shape.time);
           const cy = y(shape.value);

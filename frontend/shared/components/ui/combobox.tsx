@@ -10,12 +10,17 @@ const Combobox = ComboboxPrimitive.Root;
 const ComboboxCollection = ComboboxPrimitive.Collection;
 
 // Gatilho em forma de botão; a busca mora dentro do popup (ComboboxContent com `search`)
-function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Trigger.Props) {
+function ComboboxTrigger({
+  className,
+  children,
+  size = "field",
+  ...props
+}: ComboboxPrimitive.Trigger.Props & { size?: "field" | "field-sm" }) {
   return (
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
       render={
-        <Button variant="field" size="field" className={cn("w-fit min-w-0 aria-expanded:border-primary", className)} />
+        <Button variant="field" size={size} className={cn("w-fit min-w-0 aria-expanded:border-primary", className)} />
       }
       {...props}
     >

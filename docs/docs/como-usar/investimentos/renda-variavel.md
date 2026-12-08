@@ -193,9 +193,9 @@ Na tela de detalhes do ativo, você encontra:
 
 ### Gráfico em tela cheia
 
-No card **Histórico de Preços**, o botão **Tela cheia** abre o gráfico do ativo ocupando a janela, com a boleta compacta numa coluna estreita ao lado: dá para analisar e enviar a ordem sem sair do gráfico. **Esc** fecha a tela cheia.
+No card **Histórico de Preços**, o botão **Tela cheia** abre o gráfico do ativo ocupando a janela, com a boleta numa coluna estreita ao lado: dá para analisar e enviar a ordem sem sair do gráfico. A tela cabe inteira na janela, sem rolagem: o gráfico usa o espaço que sobra e divide a altura entre o preço e os painéis de indicador. **Esc** fecha a tela cheia.
 
-**Cabeçalho e controles.** No topo ficam o ativo, com nome, cotação e variação do dia, e a legenda da vela sob o cursor. Abaixo, a faixa de controles reúne o período, **Linha** e **Velas**, o **Log** e a comparação à esquerda, e os **Padrões de vela**, os **Indicadores** e **Ir pro dia de hoje** à direita. Sobre o gráfico, os chips mostram o preço, as médias e o aviso dos padrões de vela, e uma linha fina embaixo explica os selos de provento, desdobramento ou grupamento e notícia.
+**Cabeçalho e controles.** No topo ficam o ativo, com nome, cotação e variação do dia, e a legenda da vela sob o cursor. Abaixo, a faixa de controles reúne o período, **Linha | Velas**, **Normal | Log** e a comparação à esquerda, e os botões de camada **Padrões de vela** e **Indicadores** à direita; cada botão mostra quantos itens estão ligados e abre o seu painel. Sobre o gráfico, os chips mostram o preço, as médias e o aviso dos padrões de vela, e a legenda dos selos de provento, desdobramento ou grupamento e notícia fica na mesma linha, à direita. **Ir pro dia de hoje** (**Hoje**) fica no canto onde o eixo do tempo encontra a escala de preço.
 
 **Ferramentas de desenho** (coluna à esquerda do gráfico, com o nome e a tecla de cada uma, em dois grupos: **Desenhar** e **Medir**). O botão no topo da coluna recolhe os nomes e deixa só os ícones; nesse caso, a dica ao passar o mouse mostra o nome e a tecla:
 
@@ -214,9 +214,9 @@ No card **Histórico de Preços**, o botão **Tela cheia** abre o gráfico do at
 - O **ímã** (tecla **I**) gruda o ponto no valor da vela mais próximo (abertura, máxima, mínima ou fechamento).
 - A **régua** não é salva: ela some no próximo clique ou com **Esc**.
 - **Apagar todos**, no pé da coluna, pede confirmação antes de limpar o ativo.
-- Os desenhos são por partida e por ativo: ficam salvos ao voltar ao gráfico.
+- Os desenhos são por partida e por ativo: ficam salvos ao voltar ao gráfico. No gráfico, eles aparecem em grafite, para não se confundir com as médias.
 
-**Escala e comparação.** O botão **Log** troca o eixo de preço para a escala logarítmica, que mostra variações iguais em % com a mesma altura. O seletor **Comparar com** coloca outro ativo ou o Ibovespa no mesmo gráfico; a comparação usa a escala em %, então o **Log** fica travado enquanto ela estiver ligada e volta ao que era quando você escolhe **Sem comparação**.
+**Escala e comparação.** O grupo **Normal | Log** troca o eixo de preço entre a escala comum e a logarítmica, que mostra variações iguais em % com a mesma altura. O seletor **Comparar com** coloca outro ativo ou o Ibovespa no mesmo gráfico; a comparação usa a escala em %, então a escolha da escala fica travada enquanto ela estiver ligada e volta ao que era quando você escolhe **Sem comparação**.
 
 Ao passar o mouse sobre o gráfico, a legenda do cabeçalho mostra o dia, a abertura, a máxima, a mínima, o fechamento com a variação contra o pregão anterior e o volume do pregão sob o cursor. Sem o cursor sobre o gráfico, ela mostra o último pregão.
 

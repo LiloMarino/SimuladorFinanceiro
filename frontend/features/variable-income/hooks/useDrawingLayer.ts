@@ -1,7 +1,7 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import type { IChartApi, ISeriesApi, SeriesType } from "lightweight-charts";
 import type { ChartDrawing, StockCandle } from "@/types";
-import { fromApi, toApi, type EditorDrawing, type ToolKind } from "../lib/chart-drawing";
+import { fromApi, toApi, type Anchor, type EditorDrawing, type ToolKind } from "../lib/chart-drawing";
 import { createDrawingEditor, type DrawingEditor, type TextRequest } from "../lib/chart-drawing-editor";
 import type { DrawingEnv } from "../lib/chart-drawing-primitive";
 import { useSaveChartDrawings } from "./mutations/useSaveChartDrawings";
@@ -108,8 +108,20 @@ export function useDrawingLayer({
     editor.current?.setEnv({ days, offset, colors: readColors() });
   }, [days, offset, chartKey]);
 
+  // Os pares de pontos dos Fibonacci salvos: os rótulos deles ocupam a esquerda do gráfico
+  const fibonacci = useMemo(
+    () =>
+      (data?.drawings ?? [])
+        .map((drawing) => fromApi(drawing, days))
+        .flatMap(({ kind, points }): Array<[Anchor, Anchor]> =>
+          kind === "fibonacci" && points[0] && points[1] ? [[points[0], points[1]]] : [],
+        ),
+    [data, days],
+  );
+
   return {
     count: data?.drawings.length ?? 0,
+    fibonacci,
     start: (tool: ToolKind) => editor.current?.start(tool),
     cancel: () => editor.current?.cancel(),
     clear: () => editor.current?.clear(),

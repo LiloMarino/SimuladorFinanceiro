@@ -67,6 +67,7 @@ export function OrderSizeField({
         <Input
           id={orderFieldId("size", compact)}
           autoFocus={!compact}
+          fieldSize={compact ? "dense" : "default"}
           numeric
           inputMode={byAmount || !fractional ? "numeric" : "decimal"}
           value={value}
@@ -76,7 +77,7 @@ export function OrderSizeField({
             else dispatch({ type: "typeQuantity", text: formatQuantityInput(e.target.value, fractional) });
           }}
         />
-        <QuantityShortcuts onPick={onPick} {...(close ? { close } : {})} />
+        <QuantityShortcuts onPick={onPick} size={compact ? "sm" : "default"} {...(close ? { close } : {})} />
       </div>
       {invalid ? <FieldError>{error}</FieldError> : <FieldDescription>{hint}</FieldDescription>}
     </Field>
@@ -116,6 +117,7 @@ export function OrderLimitField({
       </FieldLabel>
       <Input
         id={orderFieldId("limit", compact)}
+        fieldSize={compact ? "dense" : "default"}
         numeric
         inputMode="decimal"
         value={value}
@@ -140,11 +142,19 @@ export function OrderLimitField({
 }
 
 /** Comprar ou vender. */
-export function OrderActionToggle({ action, dispatch }: { action: OrderAction; dispatch: Dispatch<OrderTicketEvent> }) {
+export function OrderActionToggle({
+  action,
+  compact = false,
+  dispatch,
+}: {
+  action: OrderAction;
+  compact?: boolean;
+  dispatch: Dispatch<OrderTicketEvent>;
+}) {
   return (
     <ToggleGroup
       variant="segmented"
-      size="lg"
+      size={compact ? "strip" : "lg"}
       aria-label="Comprar ou vender"
       value={[action]}
       onValueChange={(values) => {
@@ -166,14 +176,17 @@ export function OrderActionToggle({ action, dispatch }: { action: OrderAction; d
 /** Como a ordem executa: a mercado ou Limitada, sempre uma das duas marcada. */
 export function OrderExecutionToggle({
   execution,
+  compact = false,
   dispatch,
 }: {
   execution: OrderExecution;
+  compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
 }) {
   return (
     <ToggleGroup
       variant="segmented"
+      {...(compact ? { size: "strip" as const } : {})}
       aria-label="Tipo de ordem"
       value={[execution]}
       onValueChange={(values) => {
@@ -300,6 +313,7 @@ export function OrderTriggerField({
       <FieldLabel htmlFor={orderFieldId("trigger", compact)}>Preço do gatilho</FieldLabel>
       <Input
         id={orderFieldId("trigger", compact)}
+        fieldSize={compact ? "dense" : "default"}
         numeric
         inputMode="decimal"
         value={value}

@@ -194,13 +194,13 @@ export function DrawingToolbar({
       </Tooltip>
 
       {/* Apagar todos */}
+      <Separator className="mx-1 mt-auto mb-1.5" />
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
               variant="ghost-destructive"
               size="list"
-              className="mt-auto"
               aria-label="Apagar todos os desenhos"
               disabled={count === 0}
               onClick={() => setConfirmingClear(true)}

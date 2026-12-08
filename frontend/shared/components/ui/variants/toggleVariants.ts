@@ -39,6 +39,8 @@ export const toggleVariants = cva(
         mode: "h-11 min-w-8 gap-2 px-[18px] [&_svg:not([class*='size-'])]:size-[18px]",
         // Linha da lista vertical: 36 px, rótulo à esquerda e o atalho à direita
         list: "h-9 w-full justify-start gap-2 px-3",
+        // Grupo segmentado de 32 px no total: item de 26 px no trilho de 3 px
+        strip: "h-6.5 min-w-6.5 px-2.5",
         field: "h-8.5 min-w-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
       },
     },

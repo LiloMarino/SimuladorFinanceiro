@@ -58,6 +58,8 @@ type OptionSelectProps<V extends string> = {
   onBlur?: () => void;
   id?: string;
   "aria-label"?: string;
+  /** Altura do gatilho: `field-sm` tem 32 px */
+  size?: "field" | "field-sm";
   className?: string;
 };
 
@@ -121,6 +123,7 @@ export function OptionSelect<V extends string>({
   onBlur,
   id,
   "aria-label": ariaLabel,
+  size = "field",
   className,
 }: OptionSelectProps<V>) {
   // A consulta é só o que a pessoa digita: escolher uma opção não a preenche com o rótulo e cada abertura começa vazia
@@ -170,6 +173,7 @@ export function OptionSelect<V extends string>({
         aria-label={ariaLabel}
         aria-invalid={invalid || undefined}
         onBlur={onBlur}
+        size={size}
         className={className}
       >
         {prefix && <span className="shrink-0 text-muted-foreground">{prefix}</span>}

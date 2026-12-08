@@ -25,6 +25,7 @@ export function patternMarkers(patterns: CandlePattern[], colors: AnnotationColo
     shape: pattern.direction === "up" ? "arrowUp" : pattern.direction === "down" ? "arrowDown" : "circle",
     color: pattern.direction === "up" ? colors.up : pattern.direction === "down" ? colors.down : colors.neutral,
     text: PATTERN_INFO[pattern.code].name,
+    id: `${pattern.code}:${pattern.end}`,
     size: 1,
   }));
 }
@@ -119,15 +120,17 @@ export function rsiShapes(overbought: number, oversold: number, colors: Annotati
       kind: "level-label",
       value: overbought,
       dy: -13,
+      align: "right",
       text: "Sobrecomprado: subiu rápido demais e costuma devolver",
-      color: colors.down,
+      color: colors.neutral,
     },
     {
       kind: "level-label",
       value: oversold,
       dy: 13,
+      align: "right",
       text: "Sobrevendido: caiu rápido demais e costuma voltar",
-      color: colors.up,
+      color: colors.neutral,
     },
   ];
 }

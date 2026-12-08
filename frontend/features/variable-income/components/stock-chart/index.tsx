@@ -1,13 +1,13 @@
-import { useState, useMemo, type ReactNode } from "react";
-import { AlertCircle, Maximize2, Settings, X } from "lucide-react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { AlertCircle, ArrowRightToLine, Maximize2, Settings, X } from "lucide-react";
 import { Alert, AlertAction, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { Toggle } from "@/shared/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { DisabledHint } from "@/shared/components/disabled-hint";
+import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayNumber } from "@/shared/lib/utils/display";
 import { useAssetNews } from "../../hooks/queries/useAssetNews";
 import { useCorporateEvents } from "../../hooks/queries/useCorporateEvents";
@@ -32,10 +32,10 @@ import {
   type PatternNoticeProps,
 } from "../candle-patterns/pattern-controls";
 import { PatternList } from "../candle-patterns/pattern-list";
+import { PatternPanel } from "../candle-patterns/pattern-panel";
 import { useChartAnnotations, type Annotations } from "../../hooks/useChartAnnotations";
 import { useChartCompare } from "../../hooks/useChartCompare";
 import { useDrawingLayer } from "../../hooks/useDrawingLayer";
-import { useViewportHeight } from "../../hooks/useViewportHeight";
 import { logButton, scaleChoice } from "../../lib/chart-compare";
 import { dayHeadlines } from "../../lib/chart-news";
 import { badgeTopOffset } from "../../lib/chart-overlay";
@@ -63,14 +63,10 @@ import {
 } from "../../lib/indicators";
 import {
   CARD_WIDTH,
-  FULLSCREEN_CHROME,
   NO_SERIES,
   POP_WIDTH,
-  PRICE_HEIGHT,
   SCALE_LABELS,
-  TIME_AXIS_HEIGHT,
   TIME_SCALES,
-  paneHeight,
   type ChartType,
   type CrosshairHover,
   type Series,
@@ -88,6 +84,7 @@ import {
   readAnnotationColors,
   valueOn,
 } from "./chart-helpers";
+import { cardChartHeight, splitChartHeight } from "./chart-height";
 import { CandleLegend } from "./candle-legend";
 import { CompareControl } from "./compare-control";
 import { DrawingToolbar } from "./drawing-toolbar";
@@ -96,6 +93,7 @@ import { LegendItem } from "./legend-item";
 import { PaneLabel } from "./pane-label";
 import { PopRow } from "./pop-row";
 import { TextRequestInput } from "./text-request-input";
+import { useElementHeight } from "./useElementHeight";
 import { useStockChartInstance } from "./useStockChartInstance";
 
 /** As dicas de análise técnica do gráfico; `null` quando a partida as desliga. */
@@ -151,7 +149,7 @@ export function StockChart(props: StockChartProps) {
   const [magnet, setMagnet] = useState(false);
   const [tool, setTool] = useState<ToolKind | null>(null);
   const [textRequest, setTextRequest] = useState<TextRequest | null>(null);
-  const viewport = useViewportHeight();
+  const frameRef = useRef<HTMLDivElement>(null);
   const days = useMemo(() => initialData.map(dayOf), [initialData]);
   const compare = useChartCompare(days, fullscreen);
   const comparing = compare.series !== null;
@@ -163,12 +161,10 @@ export function StockChart(props: StockChartProps) {
   const panels = PANEL_KEYS.filter((key) => isShown(settings, key) && !failed);
   const averages = isShown(settings, "averages") && !failed ? settings.params.averages : [];
   const showBollinger = isShown(settings, "bollinger") && !failed;
-  const panelHeight = paneHeight(panels.length);
-  // Na tela cheia o preço ocupa o que a janela deixa; os painéis seguem com a altura de sempre
-  const priceHeight = fullscreen
-    ? Math.max(PRICE_HEIGHT, viewport - FULLSCREEN_CHROME - panels.length * panelHeight - TIME_AXIS_HEIGHT)
-    : PRICE_HEIGHT;
-  const height = priceHeight + panels.length * panelHeight + TIME_AXIS_HEIGHT;
+  // Na tela cheia o gráfico ocupa o que a grade lhe deixa e divide essa altura entre preço e painéis
+  const measuredHeight = useElementHeight(frameRef, hasHistory);
+  const chartHeight = fullscreen && measuredHeight !== null ? measuredHeight : cardChartHeight(panels.length);
+  const heights = splitChartHeight(chartHeight, panels.length);
   // O gráfico é recriado quando muda o que ele desenha; os dados novos só trocam os pontos
   const { rsi_overbought, rsi_oversold } = settings.params;
   const layout = [panels.join(","), averages.length, showBollinger, rsi_overbought, rsi_oversold].join("|");
@@ -188,9 +184,7 @@ export function StockChart(props: StockChartProps) {
     showBollinger,
     rsiOverbought: rsi_overbought,
     rsiOversold: rsi_oversold,
-    panelHeight,
-    priceHeight,
-    height,
+    heights,
     scale,
     compare: compare.series,
     layout,
@@ -214,7 +208,7 @@ export function StockChart(props: StockChartProps) {
   const periodPatterns = useMemo(() => patternsSince(allPatterns ?? [], periodStart), [allPatterns, periodStart]);
   const activePattern =
     hoverDay !== null && candleMode && showPatterns ? patternOn(periodPatterns, hoverDay) : undefined;
-  const chartKey = [chartType, selectedScale, ticker, hasHistory, comparing, layout, height].join("|");
+  const chartKey = [chartType, selectedScale, ticker, hasHistory, comparing, layout].join("|");
   const drawings = useDrawingLayer({
     ticker,
     enabled: fullscreen && hasHistory,
@@ -229,6 +223,11 @@ export function StockChart(props: StockChartProps) {
     onToolChange: setTool,
     onTextRequest: setTextRequest,
   });
+  const barRanges = useMemo(
+    () => new Map(initialData.map((candle) => [dayOf(candle), { high: candle.high, low: candle.low }])),
+    [initialData],
+  );
+  const { fibonacci } = drawings;
   const [firstAverage, secondAverage] = averages;
   const shortAverage = firstAverage && secondAverage && firstAverage.period > secondAverage.period ? 1 : 0;
 
@@ -239,7 +238,8 @@ export function StockChart(props: StockChartProps) {
       ...corporateShapes(corporateEvents ?? [], days, colors),
       ...newsShapes(news, corporateEvents ?? [], days, colors),
     ];
-    if (!hintsOn) return { markers: [], shapes: { price: badgesOnChart } };
+    const labelContext = { ranges: barRanges, fibonacci };
+    if (!hintsOn) return { markers: [], shapes: { price: badgesOnChart }, labelContext };
     const series = indicators?.series ?? NO_SERIES;
     const shapes: Annotations["shapes"] = { price: badgesOnChart };
     let markers: Annotations["markers"] = [];
@@ -257,7 +257,7 @@ export function StockChart(props: StockChartProps) {
       const long = series.averages[1 - shortAverage]?.points;
       if (short && long) shapes.average = crossoverShapes(short, long, periodStart, AVERAGE_PHRASES, colors);
     }
-    return { markers: markers.sort(byTime), shapes };
+    return { markers: markers.sort(byTime), shapes, labelContext };
     // `panels` e `averages` mudam junto com `layout`, que já está nas dependências
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -273,6 +273,8 @@ export function StockChart(props: StockChartProps) {
     periodStart,
     layout,
     shortAverage,
+    barRanges,
+    fibonacci,
   ]);
 
   useChartAnnotations(
@@ -363,10 +365,12 @@ export function StockChart(props: StockChartProps) {
     };
   }
 
-  // Peças dos controles, compartilhadas pelo card e pela tela cheia
+  // Peças dos controles, compartilhadas pelo card e pela tela cheia; a faixa da tela cheia tem 32 px de altura
+  const controlSize = fullscreen ? "strip" : undefined;
   const periodControl = (
     <ToggleGroup
       variant="segmented"
+      size={controlSize}
       aria-label="Período"
       value={[selectedScale]}
       onValueChange={(values) => values[0] && setSelectedScale(values[0] as TimeScale)}
@@ -381,6 +385,7 @@ export function StockChart(props: StockChartProps) {
   const typeControl = (
     <ToggleGroup
       variant="segmented"
+      size={controlSize}
       aria-label="Tipo de gráfico"
       value={[chartType]}
       onValueChange={(values) => values[0] && setChartType(values[0] as ChartType)}
@@ -393,6 +398,21 @@ export function StockChart(props: StockChartProps) {
     <Button variant="outline" size="sm" onClick={goToToday}>
       Ir pro dia de hoje
     </Button>
+  );
+  const scaleControl = (
+    <DisabledHint reason={logState.locked ? "A comparação usa a escala em %." : null}>
+      <ToggleGroup
+        variant="segmented"
+        size="strip"
+        aria-label="Escala do preço"
+        disabled={logState.locked}
+        value={logState.locked ? [] : [logState.pressed ? "log" : "normal"]}
+        onValueChange={(values) => values[0] && setLogPreferred(values[0] === "log")}
+      >
+        <ToggleGroupItem value="normal">Normal</ToggleGroupItem>
+        <ToggleGroupItem value="log">Log</ToggleGroupItem>
+      </ToggleGroup>
+    </DisabledHint>
   );
   const patternSwitch = hintsOn && (
     <PatternSwitch
@@ -409,6 +429,7 @@ export function StockChart(props: StockChartProps) {
       onOpenChange={setSelectorOpen}
       expanded={expanded}
       onExpandedChange={setExpanded}
+      layer={fullscreen}
     />
   );
 
@@ -451,17 +472,33 @@ export function StockChart(props: StockChartProps) {
 
   // Gráfico, com o nome e o valor de cada painel no canto
   const chartCanvas = (
-    <div className="relative min-w-0 flex-1">
+    <div ref={frameRef} className="relative min-h-0 min-w-0 flex-1">
       <div
         ref={chartRef}
-        className="w-full data-[drawing=armed]:**:cursor-crosshair! data-[drawing=over]:**:cursor-pointer!"
-        style={{ height }}
+        className={cn(
+          "data-[drawing=armed]:**:cursor-crosshair! data-[drawing=over]:**:cursor-pointer!",
+          fullscreen ? "absolute inset-0" : "w-full",
+        )}
+        style={fullscreen ? undefined : { height: chartHeight }}
       />
+      {/* Volta ao dia de hoje, no canto do eixo do tempo com a escala de preço */}
+      {fullscreen && (
+        <Button
+          variant="outline"
+          size="xs"
+          aria-label="Ir pro dia de hoje"
+          className="absolute right-1 bottom-0.5 z-10"
+          onClick={goToToday}
+        >
+          Hoje
+          <ArrowRightToLine />
+        </Button>
+      )}
       {panels.map((key, index) => (
         <div
           key={key}
           className="group absolute left-2 z-10 flex items-center gap-1 text-xs"
-          style={{ top: priceHeight + index * panelHeight + 4 }}
+          style={{ top: heights.price + index * heights.panel + 4 }}
         >
           {key !== "volume" && loadingIndicators ? (
             <Skeleton className="h-4 w-24" />
@@ -543,7 +580,7 @@ export function StockChart(props: StockChartProps) {
           headlines={hoverHeadlines}
           barX={hover.barX}
           width={hover.width}
-          bottom={height - priceHeight + badgeTopOffset(hoverEvents.length > 0 ? 1 : 0) + 6}
+          bottom={chartHeight - heights.price + badgeTopOffset(hoverEvents.length > 0 ? 1 : 0) + 6}
         />
       )}
       {/* Texto da anotação nascendo no ponto clicado */}
@@ -615,72 +652,64 @@ export function StockChart(props: StockChartProps) {
           <div className="flex items-center gap-2">
             {periodControl}
             {typeControl}
-            <DisabledHint reason={logState.locked ? "A comparação usa a escala em %." : null}>
-              <Toggle
-                variant="outline"
-                aria-label="Escala logarítmica"
-                pressed={logState.pressed}
-                disabled={logState.locked}
-                onPressedChange={setLogPreferred}
-              >
-                Log
-              </Toggle>
-            </DisabledHint>
+            {scaleControl}
             <CompareControl
               ticker={ticker}
               target={compare.target}
               onChange={compare.setTarget}
               failed={compare.failed}
+              size="field-sm"
             />
           </div>
           <div className="flex items-center gap-2">
-            {patternSwitch}
+            {hints && (
+              <PatternPanel
+                enabled={settings.patterns}
+                onEnabledChange={(patterns) => onSettingsChange({ ...settings, patterns })}
+                patterns={periodPatterns}
+                activeDay={activePattern?.end ?? null}
+                onSelect={focusPattern}
+              />
+            )}
             {indicatorSelector}
-            {todayButton}
           </div>
         </div>
 
-        <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_320px]">
-          <div className="min-h-0 overflow-y-auto">
-            {hasHistory ? (
-              <div className="flex">
-                <DrawingToolbar
-                  ticker={ticker}
-                  tool={tool}
-                  onPick={drawings.start}
-                  onCancel={drawings.cancel}
-                  magnet={magnet}
-                  onMagnetChange={setMagnet}
-                  count={drawings.count}
-                  onClear={drawings.clear}
-                />
-                <div className="min-w-0 flex-1">
-                  {/* Chips das séries e dos padrões */}
-                  <div className="flex h-9 items-center gap-1.5 px-3">
-                    {seriesLegend}
-                    {patternChip}
-                  </div>
-                  {patternError && <div className="px-3 pb-2">{patternError}</div>}
-                  {chartCanvas}
+        <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_304px]">
+          {hasHistory ? (
+            <div className="flex min-h-0 min-w-0">
+              <DrawingToolbar
+                ticker={ticker}
+                tool={tool}
+                onPick={drawings.start}
+                onCancel={drawings.cancel}
+                magnet={magnet}
+                onMagnetChange={setMagnet}
+                count={drawings.count}
+                onClear={drawings.clear}
+              />
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                {/* Chips das séries e dos padrões, com a legenda dos selos à direita */}
+                <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-1.5 px-3">
+                  {seriesLegend}
+                  {patternChip}
+                  <div className="ml-auto">{badgeLegend}</div>
                 </div>
+                {(patternError || indicatorsError) && (
+                  <div className="grid shrink-0 gap-2 px-3 pb-2">
+                    {patternError}
+                    {indicatorsError}
+                  </div>
+                )}
+                {chartCanvas}
               </div>
-            ) : (
-              <div className="flex h-90 items-center justify-center text-muted-foreground">
-                Nenhum dado de histórico disponível.
-              </div>
-            )}
-
-            {/* Legenda dos selos */}
-            <div className="flex h-7.5 items-center px-3">{badgeLegend}</div>
-
-            {(patternList || indicatorsError) && (
-              <div className="grid gap-2.5 px-3 pb-3">
-                {patternList}
-                {indicatorsError}
-              </div>
-            )}
-          </div>
-          <aside className="min-h-0 overflow-y-auto border-l p-3">{aside}</aside>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center text-muted-foreground">
+              Nenhum dado de histórico disponível.
+            </div>
+          )}
+          <aside className="flex min-h-0 flex-col overflow-y-auto border-l">{aside}</aside>
         </div>
       </div>
     );

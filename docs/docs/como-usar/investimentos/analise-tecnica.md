@@ -127,7 +127,7 @@ O veredito só sai quando a maioria dos 7 indicadores (pelo menos 4) já tem val
 
 ## Padrões de vela
 
-No gráfico de **Velas**, o interruptor **Padrões de vela** (ligado por padrão) marca as formas de vela que costumam anteceder uma alta ou uma baixa. Cada marcação traz o nome curto sobre a vela: seta verde embaixo quando o padrão sugere alta, vermelha em cima quando sugere baixa e um ponto cinza no doji, que só mostra indecisão. Padrão de várias velas ganha também uma faixa atrás dele. O interruptor lembra a sua escolha.
+No gráfico de **Velas**, o interruptor **Padrões de vela** (ligado por padrão) marca as formas de vela que costumam anteceder uma alta ou uma baixa. Cada marcação traz o nome curto sobre a vela, quando ele cabe sem esbarrar em outro nome (os que ficam de fora aparecem no quadro sob o cursor): seta verde embaixo quando o padrão sugere alta, vermelha em cima quando sugere baixa e um ponto cinza no doji, que só mostra indecisão. Padrão de várias velas ganha também uma faixa atrás dele. O interruptor lembra a sua escolha.
 
 | Padrão | Velas | Sugere |
 |---|---|---|
@@ -153,7 +153,7 @@ No gráfico de **Linha**, os marcadores não aparecem; um aviso conta quantos pa
 
 ### Lista dos padrões
 
-Embaixo do gráfico, a seção **Padrões neste período** lista cada padrão com a data, o lado, o nome, a variação do preço em 5 pregões e ✓ ou ✕. Fechada, ela mostra só a contagem e quantos acertaram ("X de Y"); o doji não aposta em lado e fica fora dessa conta. Clicar numa linha leva o gráfico até o padrão e abre o card. A seção lembra se você a deixou aberta.
+No card do gráfico, embaixo dele, a seção **Padrões neste período** lista cada padrão com a data, o lado, o nome, a variação do preço em 5 pregões e ✓ ou ✕. Fechada, ela mostra só a contagem e quantos acertaram ("X de Y"); o doji não aposta em lado e fica fora dessa conta. Clicar numa linha leva o gráfico até o padrão e abre o card. A seção lembra se você a deixou aberta. Na tela cheia a lista mora no painel do botão **Padrões de vela**, junto do interruptor, e fica sempre aberta.
 
 ### Desafio da vela
 

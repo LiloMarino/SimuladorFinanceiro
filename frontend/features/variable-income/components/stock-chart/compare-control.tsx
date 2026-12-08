@@ -12,10 +12,11 @@ type CompareControlProps = {
   target: string | null;
   onChange: (target: string | null) => void;
   failed: boolean;
+  size?: "field" | "field-sm";
 };
 
 /** Escolhe com o que o preço é comparado: outro ativo ou o Ibovespa. */
-export function CompareControl({ ticker, target, onChange, failed }: CompareControlProps) {
+export function CompareControl({ ticker, target, onChange, failed, size = "field" }: CompareControlProps) {
   const { data: tickers } = useBotTickers();
   const options = useMemo<SelectOption[]>(
     () => [
@@ -33,6 +34,7 @@ export function CompareControl({ ticker, target, onChange, failed }: CompareCont
       <OptionSelect
         aria-label="Comparar com"
         prefix="Comparar com"
+        size={size}
         options={options}
         value={target ?? NONE}
         onChange={(value) => onChange(value === NONE ? null : value)}
