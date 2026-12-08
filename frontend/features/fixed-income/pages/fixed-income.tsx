@@ -17,6 +17,7 @@ import {
 } from "@/shared/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { ErrorState } from "@/shared/components/error-state";
+import { OptionSelect, type SelectOption } from "@/shared/components/option-select";
 import { useSimulation } from "@/shared/hooks/useSimulation";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
@@ -44,7 +45,7 @@ const INDEX_FILTERS: { value: IndexFilter; label: string }[] = [
   { value: "SELIC", label: "SELIC" },
   { value: "Prefixado", label: "Prefixado" },
 ];
-const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
+const TYPE_FILTERS: SelectOption<TypeFilter>[] = [
   { value: "ALL", label: "Todos os tipos" },
   { value: "CDB", label: "CDB" },
   { value: "LCI_LCA", label: "LCI/LCA" },
@@ -261,19 +262,13 @@ export default function FixedIncomePage() {
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
-            <ToggleGroup
-              variant="segmented"
-              size="field"
+            <OptionSelect
+              options={TYPE_FILTERS}
+              value={typeFilter}
+              onChange={setTypeFilter}
+              highlighted={typeFilter !== "ALL"}
               aria-label="Tipo de título"
-              value={[typeFilter]}
-              onValueChange={(values) => values[0] && setTypeFilter(values[0] as TypeFilter)}
-            >
-              {TYPE_FILTERS.map((f) => (
-                <ToggleGroupItem key={f.value} value={f.value}>
-                  {f.label}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+            />
             <div className="ml-auto flex items-center gap-3">
               <div className="flex h-10 items-center gap-2 rounded-lg border border-input px-3">
                 <Switch id="only-held" checked={onlyHeld} onCheckedChange={setOnlyHeld} />
