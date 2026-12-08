@@ -81,10 +81,9 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
-| [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (50 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -137,6 +136,7 @@
 | [**F366**](#f366) | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | M24 · 4.4 | — | — | — | ✅ |
 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | M24 · 4.4 | — | — | — | ✅ |
 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 | — | — | — | ✅ |
+| [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | — | — | ✅ |
 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
@@ -153,7 +153,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 25/26 concluídos
+> **Progresso:** 26/26 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -182,7 +182,7 @@
 | 23 | [**F367**](#f367) | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | — | ✅ Concluído |
 | 24 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | — | ✅ Concluído |
 | 25 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | ✅ Concluído |
-| 26 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ⏳ Pendente |
+| 26 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ✅ Concluído |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
 
@@ -265,7 +265,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 · 26º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -316,7 +315,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
-| **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 | — | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -531,25 +529,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
-<a id="f369"></a>
-**F369 — Tela cheia do gráfico: segunda rodada.** Do playtest de 06/12, sobre o redesenho que acabou de entrar. A tela inteira ainda incomoda:
-
-- O gráfico tem rolagem vertical dentro da tela cheia, e a legenda dos selos embaixo ("Desdobramento ou grupamento", "Notícia") sai cortada pela borda de baixo e pela esquerda.
-- A boleta compacta não combina com o visual da tela cheia.
-- O Log é um botão solto; os Padrões de vela, os Indicadores e o "Ir pro dia de hoje" também destoam da faixa de controles.
-
-A tela foi desenhada de novo no experimento dos quatro métodos (canvas, mockup local, a skill frontend-design e a skill impeccable), junto com a tabela da Carteira com o Emprestar.
-
-**Decidido em 07/12/2026:** no desenho da skill impeccable (`.claude/trabalho/experimento/impeccable/tela-cheia/index.html?v=1&foto=1`, variante "Coluna da ordem"; notas em `entrega.md` na mesma pasta), a arquitetura de hoje fica (ferramentas à esquerda, ordem à direita) e tudo passa a falar a mesma língua:
-
-- A tela é uma grade da altura da janela; o gráfico divide o que sobra entre preço, volume e IFR, e nada mora embaixo dele. A rolagem de hoje vem da altura do gráfico descontar um valor fixo que esquece a linha dos chips, a legenda dos selos e a lista de padrões.
-- Todo controle tem 32 px; só o botão de enviar a ordem tem 40 px. A escala vira o grupo "Normal | Log", irmão de "Linha | Velas".
-- Padrões de vela e Indicadores viram o mesmo botão de camada, com ícone, contagem e seta, azul suave quando ligados. O liga/desliga dos padrões, a dica ⓘ e a lista do período passam para o painel que ele abre; desligar os padrões custa dois cliques.
-- A legenda dos selos sobe para a linha dos chips das séries, à direita. O "Hoje" vai para o canto onde o eixo do tempo encontra a escala de preço.
-- O desenho do jogador passa a grafite (o laranja fica só para a média de 20 dias). O nome do padrão aparece só onde não colide com outro rótulo; o marcador aparece sempre.
-- A boleta vira um painel chapado, com os mesmos controles de 32 px da faixa; o resumo do custo e o botão ficam presos ao pé, alinhados ao fim do gráfico. O vão em 1920 é onde o Avançado abre.
-- Variantes novas do design system: tamanho strip no `toggle-group`, variante layer e tamanho field-sm no `button`, variante pane no `card`; o token do desenho muda para grafite.
-
 ---
 
 ## 🔍 Em avaliação
@@ -686,6 +665,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F366** | Correção | Correções do playtest: retrospectivas, link do extrato e notícias no gráfico | N15 | — | M24 · 4.4 |
 | **F367** | Melhoria | Venda a descoberto e margem: recompra, encerrar e chamada à vista | N43 | — | M24 · 4.4 |
 | **F368** | Melhoria | Carteira: tabela de Renda variável com o Emprestar | N43 | — | M24 · 4.4 |
+| **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 |
 | **F370** | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | N43, N15 | — | M24 · 4.4 |
 
 <a id="f34"></a>
@@ -937,6 +917,25 @@ Como reproduzir: aprovar a fundação de uma estatal com o ticker de uma empresa
 - As colunas viram pares: preço atual com o médio embaixo, valor com o % do investido embaixo; DY 12m e YoC entram juntos numa coluna **Proventos** em âmbar; Resultado vem logo depois do valor. São 6 colunas de número no lugar de 8, todas as linhas da mesma altura.
 - A tabela usa a densidade compacta (12 px de lado na célula, 10 px abaixo de 1400 de largura). Em 1366 sobram só 7 px; a implementação confere essa folga.
 - A ordenação usa o valor de cima de cada par. O rendimento do mês é valor × taxa ÷ 12, entregue pelo servidor junto com a posição.
+
+<a id="f369"></a>
+**F369 — Tela cheia do gráfico: segunda rodada.** Do playtest de 06/12, sobre o redesenho que acabou de entrar. A tela inteira ainda incomoda:
+
+- O gráfico tem rolagem vertical dentro da tela cheia, e a legenda dos selos embaixo ("Desdobramento ou grupamento", "Notícia") sai cortada pela borda de baixo e pela esquerda.
+- A boleta compacta não combina com o visual da tela cheia.
+- O Log é um botão solto; os Padrões de vela, os Indicadores e o "Ir pro dia de hoje" também destoam da faixa de controles.
+
+A tela foi desenhada de novo no experimento dos quatro métodos (canvas, mockup local, a skill frontend-design e a skill impeccable), junto com a tabela da Carteira com o Emprestar.
+
+**Decidido em 07/12/2026:** no desenho da skill impeccable (`.claude/trabalho/experimento/impeccable/tela-cheia/index.html?v=1&foto=1`, variante "Coluna da ordem"; notas em `entrega.md` na mesma pasta), a arquitetura de hoje fica (ferramentas à esquerda, ordem à direita) e tudo passa a falar a mesma língua:
+
+- A tela é uma grade da altura da janela; o gráfico divide o que sobra entre preço, volume e IFR, e nada mora embaixo dele. A rolagem de hoje vem da altura do gráfico descontar um valor fixo que esquece a linha dos chips, a legenda dos selos e a lista de padrões.
+- Todo controle tem 32 px; só o botão de enviar a ordem tem 40 px. A escala vira o grupo "Normal | Log", irmão de "Linha | Velas".
+- Padrões de vela e Indicadores viram o mesmo botão de camada, com ícone, contagem e seta, azul suave quando ligados. O liga/desliga dos padrões, a dica ⓘ e a lista do período passam para o painel que ele abre; desligar os padrões custa dois cliques.
+- A legenda dos selos sobe para a linha dos chips das séries, à direita. O "Hoje" vai para o canto onde o eixo do tempo encontra a escala de preço.
+- O desenho do jogador passa a grafite (o laranja fica só para a média de 20 dias). O nome do padrão aparece só onde não colide com outro rótulo; o marcador aparece sempre.
+- A boleta vira um painel chapado, com os mesmos controles de 32 px da faixa; o resumo do custo e o botão ficam presos ao pé, alinhados ao fim do gráfico. O vão em 1920 é onde o Avançado abre.
+- Variantes novas do design system: tamanho strip no `toggle-group`, variante layer e tamanho field-sm no `button`, variante pane no `card`; o token do desenho muda para grafite.
 
 <a id="f370"></a>
 **F370 — Correções da conferência de 07/12: extrato, dica da boleta, posição vendida e textos das profissões.** Achados da conferência da partida "Simulação #25" depois da venda a descoberto com recompra e encerramento. Decidido em 07/12/2026:
