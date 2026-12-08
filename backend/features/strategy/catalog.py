@@ -100,6 +100,15 @@ def with_defaults(
     return resolved
 
 
+def for_account(
+    params: dict[str, StrategyParamValue], *, fund: bool
+) -> dict[str, StrategyParamValue]:
+    """Os parâmetros que a conta guarda: a da gestora não alavanca, e fica só com os do catálogo dela."""
+    if not fund:
+        return params
+    return {key: value for key, value in params.items() if key not in LEVERAGE_KEYS}
+
+
 def default_tickers(today: date, simulation_id: int | None) -> list[str]:
     return repository.stock.get_most_traded(
         today, DEFAULT_TICKER_SESSIONS, DEFAULT_TICKER_COUNT, simulation_id

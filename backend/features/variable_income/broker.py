@@ -122,7 +122,7 @@ class Broker:
         self._simulation_engine = simulation_engine
         self._lock = lock
         self._positions: LazyDict[UUID, dict[str, Position]] = LazyDict(
-            lambda client_id: load_positions(simulation_engine.simulation_id, client_id)
+            self._load_client_positions
         )
         # A gestora de cada cota negociada, pelo ticker
         # Os papéis de preço sintético: a cota de gestora e a ação de estatal fundada
@@ -138,6 +138,27 @@ class Broker:
         # Chamado com a ordem de compra pendente cuja parte da venda a descoberto deixou de existir:
         # quem guarda o livro de ordens a cancela, e o cancelamento devolve a reserva
         self.on_cover_lost: Callable[[UUID, str, str], None] | None = None
+        # As ordens limitadas e stop pendentes de um jogador: a posição refeita dos eventos
+        # volta com as ações que elas seguram reservadas
+        self.pending_orders_of: Callable[[UUID], Iterable[Order]] | None = None
+
+    def _load_client_positions(self, client_id: UUID) -> dict[str, Position]:
+        """A posição dos eventos mais a reserva das vendas pendentes, que não é evento."""
+        positions = load_positions(self._simulation_engine.simulation_id, client_id)
+        if self.pending_orders_of is None:
+            return positions
+        for order in self.pending_orders_of(client_id):
+            if not isinstance(order, LimitOrder | StopOrder):
+                continue
+            if order.action != OrderAction.SELL:
+                continue
+            position = positions.get(order.ticker)
+            if position is None:
+                continue
+            # A venda alavancada segura as ações próprias que a ordem gravou; a comum, o que falta executar
+            held = order.held_shares if order.leveraged else order.remaining
+            position.reserve(min(held, position.free))
+        return positions
 
     def get_positions(self, client_id: UUID) -> dict[str, Position]:
         with self._lock:
@@ -1007,6 +1028,8 @@ class Broker:
         money_price = to_decimal(price)
         released = Decimal(0)
         if isinstance(order, LimitOrder):
+            # A posição entra na memória antes de a execução mexer na ordem: a reserva refeita é a do estado anterior ao negócio
+            self.get_positions(order.client_id)
             if order.leveraged:
                 # Devolve as ações reservadas e o complemento do que foi tomado emprestado
                 released = min(size, order.held_shares)

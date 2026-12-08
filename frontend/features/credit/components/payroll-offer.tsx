@@ -9,6 +9,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { PAYROLL_MARGIN } from "@/shared/lib/credit-metrics";
+import { isConnectionFailure } from "@/shared/lib/models/ApiError";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { formatMoney } from "@/shared/lib/utils/format";
 import {
@@ -126,7 +127,11 @@ export function PayrollOffer({ overview, currentDate }: PayrollOfferProps) {
         <Alert variant="destructive">
           <TriangleAlert />
           <AlertTitle>Não deu para calcular a parcela</AlertTitle>
-          <AlertDescription>A simulação não respondeu. O valor e o prazo continuam aí.</AlertDescription>
+          <AlertDescription>
+            {isConnectionFailure(error.status)
+              ? "A simulação não respondeu. O valor e o prazo continuam aí."
+              : error.message}
+          </AlertDescription>
           <AlertAction>
             <Button size="sm" variant="outline" onClick={() => void refetch()}>
               <RefreshCw />

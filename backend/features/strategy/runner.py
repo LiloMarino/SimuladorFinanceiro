@@ -242,7 +242,10 @@ class StrategyRunner:
             return
         cls = STRATEGIES[state.key]
         # A estratégia gravada antes de um parâmetro existir retoma com o padrão dele
-        params = self._with_defaults(cls, state.params or {}, resumed_on or state.since)
+        params = self._account_params(
+            account,
+            self._with_defaults(cls, state.params or {}, resumed_on or state.since),
+        )
         self._active[account.client_id] = ActiveStrategy(
             cls, params, state.since, account
         )
@@ -307,8 +310,11 @@ class StrategyRunner:
         active = (
             StrategyActiveDTO(
                 key=state.key,
-                params=self._with_defaults(
-                    STRATEGIES[state.key], state.params or {}, today
+                params=self._account_params(
+                    account,
+                    self._with_defaults(
+                        STRATEGIES[state.key], state.params or {}, today
+                    ),
                 )
                 if state.key in STRATEGIES
                 else state.params or {},
@@ -470,6 +476,7 @@ class StrategyRunner:
         errors = cls.validate(resolved, set(self._engine.stocks))
         if errors:
             raise UnprocessableEntityError(" ".join(errors.values()))
+        resolved = self._account_params(account, resolved)
         if previous and previous.cls is cls and previous.params == resolved:
             return
 
@@ -1073,6 +1080,13 @@ class StrategyRunner:
         return catalog.with_defaults(
             cls, params, today, self._engine.simulation_id, self._engine.stocks
         )
+
+    @staticmethod
+    def _account_params(
+        account: StrategyAccount, params: dict[str, StrategyParamValue]
+    ) -> dict[str, StrategyParamValue]:
+        """Os parâmetros que a conta guarda e devolve: os do catálogo dela."""
+        return catalog.for_account(params, fund=account.fund_id is not None)
 
     def _push_mode(
         self,

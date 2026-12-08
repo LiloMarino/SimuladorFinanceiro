@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import ApiError from "@/shared/lib/models/ApiError";
 import type { CreditOverview, PayrollQuote } from "@/types";
 import { PayrollOffer } from "./payroll-offer";
 
 const quoteState = vi.hoisted(() => ({
   current: { data: undefined, error: null, refetch: () => Promise.resolve() } as {
     data: PayrollQuote | undefined;
-    error: Error | null;
+    error: ApiError | null;
     refetch: () => Promise<unknown>;
   },
 }));
@@ -93,7 +94,21 @@ describe("PayrollOffer", () => {
   });
 
   it("oferece calcular de novo quando a simulação falha", () => {
-    quoteState.current.error = new Error("falhou");
+    quoteState.current.error = new ApiError("falhou", 500, null);
     expect(render()).toContain("Calcular de novo");
+  });
+
+  it("mostra a recusa do servidor com a mensagem dele", () => {
+    quoteState.current.error = new ApiError("O consignado é da conta pessoal, não da gestora.", 409, null);
+    const html = render();
+    expect(html).toContain("O consignado é da conta pessoal, não da gestora.");
+    expect(html).not.toContain("A simulação não respondeu");
+  });
+
+  it("mantém o texto de conexão quando o servidor não responde", () => {
+    quoteState.current.error = new ApiError("O servidor não respondeu", 0, null);
+    expect(render()).toContain("A simulação não respondeu");
+    quoteState.current.error = new ApiError("O servidor não respondeu", 503, null);
+    expect(render()).toContain("A simulação não respondeu");
   });
 });

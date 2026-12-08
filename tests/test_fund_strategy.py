@@ -7,6 +7,7 @@ from decimal import Decimal
 
 import pytest
 
+from backend.core import repository
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.fund import FundContributionRequest, FundFeesRequest
 from backend.core.dto.user import UserDTO
@@ -111,6 +112,57 @@ def test_the_fund_strategy_log_has_its_own_rows(match):  # noqa: F811
     assert last_log(sim, ana, fund_id).strategy_key == KEY
     assert sim.get_strategy_log(ana, "all", None, 10).items == []
     assert sim.get_fund_strategy(ana, fund_id).active is not None
+
+
+# =========================
+# Parâmetros gravados
+# =========================
+
+
+def catalog_keys(sim: Simulation, key: str, *, for_fund: bool) -> set[str]:
+    """As chaves de parâmetro que o catálogo mostra para a conta da gestora ou para a pessoal."""
+    info = next(i for i in sim.get_strategies(for_fund=for_fund) if i.key == key)
+    return {param.key for param in info.params}
+
+
+def test_the_fund_strategy_saves_and_reads_back_only_the_catalog_params(match):  # noqa: F811
+    sim, ana, _bruno, fund_id = match
+
+    sim.set_fund_strategy(ana, fund_id, "buy_and_hold", {"asset": "BANK_A"})
+
+    active = sim.get_fund_strategy(ana, fund_id).active
+    assert active is not None
+    # A página compara o salvo com o catálogo da gestora: as chaves têm de ser as mesmas
+    assert set(active.params) == catalog_keys(sim, "buy_and_hold", for_fund=True)
+    assert active.params["asset"] == "BANK_A"
+    row = repository.strategy.fund_mode_rows(sim.settings.id)[-1]
+    assert set(row.params or {}) == set(active.params)
+
+
+def test_a_fund_strategy_saved_with_leverage_params_reads_back_without_them(match):  # noqa: F811
+    sim, ana, _bruno, fund_id = match
+
+    sim.set_fund_strategy(
+        ana,
+        fund_id,
+        "buy_and_hold",
+        {"asset": "BANK_A", "leverage": True, "target_debt": 30},
+    )
+
+    active = sim.get_fund_strategy(ana, fund_id).active
+    assert active is not None
+    assert set(active.params) == catalog_keys(sim, "buy_and_hold", for_fund=True)
+
+
+def test_the_personal_strategy_keeps_the_leverage_params(match):  # noqa: F811
+    sim, ana, _bruno, _fund_id = match
+
+    sim.set_my_strategy(ana, "buy_and_hold", {"asset": "BANK_A"})
+
+    active = sim.get_my_strategy(ana).active
+    assert active is not None
+    assert set(active.params) == catalog_keys(sim, "buy_and_hold", for_fund=False)
+    assert {"leverage", "target_debt"} <= set(active.params)
 
 
 # =========================

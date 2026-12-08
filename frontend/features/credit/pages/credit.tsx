@@ -23,6 +23,7 @@ import { RiskRatingCard } from "../components/risk-rating-card";
 import { useCredit } from "@/shared/hooks/queries/useCredit";
 import { useLifeStatus } from "@/shared/hooks/queries/useLifeStatus";
 import { creditLockOfAccount, creditLockOfError } from "../lib/credit-lock";
+import { offersPayroll } from "../lib/payroll-access";
 
 export default function CreditPage() {
   usePageLabel("Crédito");
@@ -101,7 +102,7 @@ function CreditContent({ overview, fundName, currentDate }: CreditContentProps) 
             {...openOffer}
             amountInputRef={amountInput}
             currentDate={currentDate}
-            payroll={life?.profession === "PUBLIC_SERVANT"}
+            payroll={offersPayroll(life?.profession, fundName)}
           />
         ) : (
           <BlockedRatingCard overview={overview} onPayOverdue={firstOverdue ? () => openOverdue(firstOverdue) : null} />

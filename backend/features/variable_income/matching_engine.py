@@ -97,6 +97,7 @@ class MatchingEngine:
         # vendendo caro da pessoal para a gestora, e negócio consigo mesmo não forja o preço da cota.
         self.owner_of: Callable[[UUID], frozenset[int] | None] | None = None
         broker.on_cover_lost = self._cancel_uncovered_buy
+        broker.pending_orders_of = self.order_book.orders_of
 
     # =========================
     # API pública
