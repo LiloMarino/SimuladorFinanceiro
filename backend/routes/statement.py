@@ -55,7 +55,7 @@ StatementFilterQuery = Annotated[StatementFilter, Depends(statement_filter)]
     "",
     response_model=StatementPageDTO,
     summary="Extrato de caixa",
-    description="Uma página dos lançamentos que mexeram no caixa pessoal do jogador, do mais novo ao mais antigo, com o caixa depois de cada um. O saldo conta todos os lançamentos da carteira, e o filtro só escolhe quais linhas aparecem. Paginado por `offset` e `limit`. A conta de gestora não entra.",
+    description="Uma página dos lançamentos que mexeram no caixa pessoal do jogador, do mais novo ao mais antigo, com o caixa depois de cada um. O saldo conta todos os lançamentos da carteira, e o filtro só escolhe quais linhas aparecem. Paginado por `offset` e `limit`; a primeira página devolve `as_of_id`, o corte que as seguintes mandam de volta para ler o extrato do mesmo momento. A conta de gestora não entra.",
 )
 def get_statement(
     client_id: ClientID,
@@ -63,8 +63,9 @@ def get_statement(
     chosen: StatementFilterQuery,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    as_of_id: Annotated[int | None, Query(ge=0)] = None,
 ):
-    return simulation.get_statement_page(client_id, chosen, offset, limit)
+    return simulation.get_statement_page(client_id, chosen, offset, limit, as_of_id)
 
 
 @statement_router.get(

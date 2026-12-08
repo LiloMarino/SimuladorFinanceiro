@@ -5271,7 +5271,7 @@
           "Statement"
         ],
         "summary": "Extrato de caixa",
-        "description": "Uma página dos lançamentos que mexeram no caixa pessoal do jogador, do mais novo ao mais antigo, com o caixa depois de cada um. O saldo conta todos os lançamentos da carteira, e o filtro só escolhe quais linhas aparecem. Paginado por `offset` e `limit`. A conta de gestora não entra.",
+        "description": "Uma página dos lançamentos que mexeram no caixa pessoal do jogador, do mais novo ao mais antigo, com o caixa depois de cada um. O saldo conta todos os lançamentos da carteira, e o filtro só escolhe quais linhas aparecem. Paginado por `offset` e `limit`; a primeira página devolve `as_of_id`, o corte que as seguintes mandam de volta para ler o extrato do mesmo momento. A conta de gestora não entra.",
         "operationId": "get_statement_api_statement_get",
         "security": [
           {
@@ -5300,6 +5300,23 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
+            }
+          },
+          {
+            "name": "as_of_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of Id"
             }
           },
           {
@@ -51051,13 +51068,25 @@
           "total": {
             "type": "integer",
             "title": "Total"
+          },
+          "as_of_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of Id"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "items",
-          "total"
+          "total",
+          "as_of_id"
         ],
         "title": "StatementPageDTO",
         "description": "Uma página do extrato, do lançamento mais novo para o mais antigo."

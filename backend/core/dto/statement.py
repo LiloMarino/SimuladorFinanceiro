@@ -32,6 +32,8 @@ class StatementPageDTO(BaseDTO):
     items: list[StatementRowDTO]
     # Quantos lançamentos o filtro alcança no total, de todas as páginas
     total: int
+    # O maior id de lançamento da carteira quando a primeira página foi lida; as páginas seguintes o devolvem em `as_of_id` e leem o extrato desse momento. Nulo na carteira sem lançamento
+    as_of_id: int | None
 
 
 class StatementSummaryDTO(BaseDTO):

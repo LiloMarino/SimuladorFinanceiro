@@ -81,27 +81,33 @@ def _monthly() -> ColumnElement[bool]:
     )
 
 
-def _ledger(simulation_id: int, portfolio_id: int) -> Subquery:
-    """Os lançamentos da carteira com o efeito de cada um no caixa."""
+def _ledger(
+    simulation_id: int, portfolio_id: int, as_of_id: int | None = None
+) -> Subquery:
+    """
+    Os lançamentos da carteira com o efeito de cada um no caixa.
+
+    Com `as_of_id`, só os de id até ele: o livro de um momento passado, para o agrupamento, o
+    saldo e o total que dele saem.
+    """
     delta = _delta()
-    return (
-        select(
-            EventCashflow.id,
-            EventCashflow.event_date,
-            EventCashflow.event_type,
-            EventCashflow.amount,
-            EventCashflow.quantity,
-            EventCashflow.life_event_key,
-            EventCashflow.stock_id,
-            delta.label("delta"),
-            _monthly().label("monthly"),
-        )
-        .where(
-            EventCashflow.simulation_id == simulation_id,
-            EventCashflow.portfolio_id == portfolio_id,
-        )
-        .subquery()
+    query = select(
+        EventCashflow.id,
+        EventCashflow.event_date,
+        EventCashflow.event_type,
+        EventCashflow.amount,
+        EventCashflow.quantity,
+        EventCashflow.life_event_key,
+        EventCashflow.stock_id,
+        delta.label("delta"),
+        _monthly().label("monthly"),
+    ).where(
+        EventCashflow.simulation_id == simulation_id,
+        EventCashflow.portfolio_id == portfolio_id,
     )
+    if as_of_id is not None:
+        query = query.where(EventCashflow.id <= as_of_id)
+    return query.subquery()
 
 
 def _where(chosen: StatementFilter, ledger: Subquery) -> list[ColumnElement[bool]]:
@@ -129,7 +135,10 @@ def _where(chosen: StatementFilter, ledger: Subquery) -> list[ColumnElement[bool
 
 
 def _grouped(
-    simulation_id: int, portfolio_id: int, chosen: StatementFilter
+    simulation_id: int,
+    portfolio_id: int,
+    chosen: StatementFilter,
+    as_of_id: int | None = None,
 ) -> Subquery:
     """
     As linhas do extrato como a lista as mostra: o filtro age sobre os lançamentos e, depois dele,
@@ -139,7 +148,7 @@ def _grouped(
     e de `delta` e, em `sessions`, quantos pregões somou. Nos demais lançamentos `sessions` é
     nulo. `key` identifica o grupo, com ou sem filtro.
     """
-    ledger = _ledger(simulation_id, portfolio_id)
+    ledger = _ledger(simulation_id, portfolio_id, as_of_id)
     columns = ledger.c
     month = cast(func.date_trunc("month", columns.event_date), String)
     # O lançamento comum é um grupo de si mesmo: o id entra na chave; no mensal, o mês entra
@@ -194,6 +203,7 @@ def _rows(
     chosen: StatementFilter,
     *,
     with_balance: bool,
+    as_of_id: int | None = None,
 ) -> Subquery:
     """
     As linhas do extrato (ver `_grouped`) e, se pedido, o saldo depois de cada uma.
@@ -203,12 +213,12 @@ def _rows(
     do topo ele é o caixa real, e com filtro ligado a linha traz o saldo do grupo dela no extrato
     inteiro.
     """
-    rows = _grouped(simulation_id, portfolio_id, chosen)
+    rows = _grouped(simulation_id, portfolio_id, chosen, as_of_id)
     if not with_balance:
         return rows
     everything = rows
     if chosen != StatementFilter():
-        everything = _grouped(simulation_id, portfolio_id, StatementFilter())
+        everything = _grouped(simulation_id, portfolio_id, StatementFilter(), as_of_id)
     running = select(
         everything.c.key,
         func.sum(everything.c.delta)
@@ -232,14 +242,29 @@ class StatementRepository:
         chosen: StatementFilter,
         offset: int,
         limit: int,
+        as_of_id: int | None = None,
     ) -> StatementPageDTO:
         """
         Uma página das linhas que o filtro alcança, da mais nova à mais antiga.
 
+        O corte `as_of_id` fixa o extrato no momento da primeira página: só contam os lançamentos
+        de id até ele, nas linhas, no agrupamento, no saldo e no total. Sem corte, a página calcula
+        o corte do momento (o maior id da carteira) e o devolve em `as_of_id`; carteira sem
+        lançamento devolve nulo.
+
         O saldo de cada linha soma as linhas do extrato inteiro em ordem (data, id), antes de o
         filtro tirar qualquer uma (ver `_rows`). Os encargos diários do mês vêm somados.
         """
-        rows = _rows(simulation_id, portfolio_id, chosen, with_balance=True)
+        if as_of_id is None:
+            as_of_id = session.execute(
+                select(func.max(EventCashflow.id)).where(
+                    EventCashflow.simulation_id == simulation_id,
+                    EventCashflow.portfolio_id == portfolio_id,
+                )
+            ).scalar_one()
+        rows = _rows(
+            simulation_id, portfolio_id, chosen, with_balance=True, as_of_id=as_of_id
+        )
         page = session.execute(
             select(rows)
             .order_by(rows.c.event_date.desc(), rows.c.id.desc())
@@ -267,6 +292,7 @@ class StatementRepository:
                 for row in page
             ],
             total=total,
+            as_of_id=as_of_id,
         )
 
     @transactional

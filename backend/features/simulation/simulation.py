@@ -5376,13 +5376,14 @@ class Simulation:
         chosen: StatementFilter,
         offset: int,
         limit: int,
+        as_of_id: int | None = None,
     ) -> StatementPageDTO:
         """Uma página do extrato do jogador; ler do começo zera a contagem de lançamentos novos."""
         portfolio_id = self._statement_portfolio(client_id)
         if offset == 0:
             self._engine.clear_statement_news(client_id)
         page = repository.statement.page(
-            self.settings.id, portfolio_id, chosen, offset, limit
+            self.settings.id, portfolio_id, chosen, offset, limit, as_of_id
         )
         names = {event.key: event for event in self.settings.life_events}
         profession = (

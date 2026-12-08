@@ -1645,7 +1645,7 @@ export interface paths {
         };
         /**
          * Extrato de caixa
-         * @description Uma página dos lançamentos que mexeram no caixa pessoal do jogador, do mais novo ao mais antigo, com o caixa depois de cada um. O saldo conta todos os lançamentos da carteira, e o filtro só escolhe quais linhas aparecem. Paginado por `offset` e `limit`. A conta de gestora não entra.
+         * @description Uma página dos lançamentos que mexeram no caixa pessoal do jogador, do mais novo ao mais antigo, com o caixa depois de cada um. O saldo conta todos os lançamentos da carteira, e o filtro só escolhe quais linhas aparecem. Paginado por `offset` e `limit`; a primeira página devolve `as_of_id`, o corte que as seguintes mandam de volta para ler o extrato do mesmo momento. A conta de gestora não entra.
          */
         get: operations["get_statement_api_statement_get"];
         put?: never;
@@ -17290,6 +17290,8 @@ export interface components {
             items: components["schemas"]["StatementRowDTO"][];
             /** Total */
             total: number;
+            /** As Of Id */
+            as_of_id: number | null;
         };
         /**
          * StatementRowDTO
@@ -22634,6 +22636,7 @@ export interface operations {
             query?: {
                 offset?: number;
                 limit?: number;
+                as_of_id?: number | null;
                 /** @description Primeiro dia do período, inclusive. */
                 start_date?: string | null;
                 /** @description Último dia do período, inclusive. */
