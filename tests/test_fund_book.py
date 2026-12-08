@@ -44,6 +44,7 @@ from backend.core.fund_reference import FundReference
 from backend.core.maker_account import DayTrades
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.funds import fund_book as fund_book_module
+from backend.features.funds.distribution import drained_since, holder_payment
 from backend.features.funds.fund_book import (
     FundBook,
     cdi_growth,
@@ -716,14 +717,14 @@ def test_fund_portfolio_is_registered_for_the_engine(memory: MemoryFunds):
 
 
 def test_management_fee_moves_cash_from_the_fund_to_the_manager(memory: MemoryFunds):
-    """A taxa mensal é taxa anual / 12 x PL x cotas fora do formador, do caixa da gestora
-    para o do gestor."""
+    """A taxa mensal é taxa anual / 12 x PL x todas as cotas, as do formador inclusive, do
+    caixa da gestora para o do gestor."""
     setup = _setup(memory)
     setup.book.open_offer(TICKER, Decimal(200))
     fund = setup.book.get(TICKER)
     nav = fund.nav
     assert nav is not None
-    expected = (Decimal("0.02") / 12 * nav * fund.account.outside_quotas).quantize(
+    expected = (Decimal("0.02") / 12 * nav * fund.account.quotas).quantize(
         Decimal("0.01"), "ROUND_DOWN"
     )
     fund_cash = setup.engine.cash[setup.fund_client]
@@ -759,10 +760,10 @@ def test_performance_charges_only_what_beat_the_cdi(memory: MemoryFunds):
     nav = fund.nav
     assert nav is not None
     line = mark * cdi_growth(TODAY, date(2020, 7, 1))
-    expected = (Decimal("0.20") * (nav - line) * fund.account.outside_quotas).quantize(
+    expected = (Decimal("0.20") * (nav - line) * fund.account.quotas).quantize(
         Decimal("0.01"), "ROUND_DOWN"
     )
-    management = (Decimal("0.02") / 12 * nav * fund.account.outside_quotas).quantize(
+    management = (Decimal("0.02") / 12 * nav * fund.account.quotas).quantize(
         Decimal("0.01"), "ROUND_DOWN"
     )
 
@@ -782,7 +783,7 @@ def test_performance_is_zero_below_the_cdi_line(memory: MemoryFunds):
     mark = fund.terms.high_water_mark
     setup.tick(date(2020, 7, 1))
     management = (
-        Decimal("0.02") / 12 * (fund.nav or Decimal(0)) * fund.account.outside_quotas
+        Decimal("0.02") / 12 * (fund.nav or Decimal(0)) * fund.account.quotas
     ).quantize(Decimal("0.01"), "ROUND_DOWN")
 
     setup.book.on_month(date(2020, 7, 1))
@@ -817,7 +818,7 @@ def _owing_setup(memory: MemoryFunds) -> tuple[Setup, Decimal]:
     setup.book.open_offer(TICKER, Decimal(200))
     fund = setup.book.get(TICKER)
     assert fund.nav is not None
-    fee = (Decimal("0.02") / 12 * fund.nav * fund.account.outside_quotas).quantize(
+    fee = (Decimal("0.02") / 12 * fund.nav * fund.account.quotas).quantize(
         Decimal("0.01"), "ROUND_DOWN"
     )
     setup.engine.cash[setup.fund_client] = Decimal(10)
@@ -1388,14 +1389,15 @@ def test_data_com_settles_the_month_and_resets_the_accumulators(memory: MemoryFu
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
     _earn(setup, "500", "sales_gain")
-    outside = fund.account.outside_quotas
+    quotas = fund.account.quotas
 
     _close_day(setup, DATA_COM)
 
     row = fund.distributions[-1]
     assert row.data_com == DATA_COM
     assert row.realized_profit == Decimal(1500)
-    assert row.per_quota == (Decimal("0.95") * 1500 / outside).quantize(
+    assert row.quotas == quotas
+    assert row.per_quota == (Decimal("0.95") * 1500 / quotas).quantize(
         Decimal("0.000001"), "ROUND_DOWN"
     )
     assert row.paid_on is None
@@ -1419,17 +1421,18 @@ def test_yield_is_paid_at_the_next_open_as_a_dividend_of_the_quota(
     memory: MemoryFunds,
 ):
     """Cada cotista recebe quotas x rendimento por cota como provento da cota, e o caixa da
-    gestora paga o total uma vez."""
+    gestora paga o total uma vez, a parte do formador incluída."""
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
     _close_day(setup, DATA_COM)
     per_quota = fund.distributions[-1].per_quota
     cash = setup.engine.cash[setup.fund_client]
+    maker_pay = holder_payment(fund.account.maker_quotas, per_quota)
 
     setup.tick(PAY_DAY)
 
-    manager_pay = (MANAGER, TICKER, Decimal(1000) * per_quota)
+    manager_pay = (MANAGER, TICKER, holder_payment(Decimal(1000), per_quota))
     buyer_pay = (
         BUYER,
         TICKER,
@@ -1438,41 +1441,104 @@ def test_yield_is_paid_at_the_next_open_as_a_dividend_of_the_quota(
     assert sorted(setup.engine.dividends, key=lambda d: d[2]) == sorted(
         [manager_pay, buyer_pay], key=lambda d: d[2]
     )
-    paid = manager_pay[2] + buyer_pay[2]
+    paid = manager_pay[2] + buyer_pay[2] + maker_pay
     assert setup.engine.cash[setup.fund_client] == cash - paid
     row = fund.distributions[-1]
     assert (row.paid_on, row.paid_per_quota, row.paid) == (PAY_DAY, per_quota, paid)
 
 
-def test_the_maker_receives_no_yield(memory: MemoryFunds):
+def test_the_maker_receives_the_yield_of_its_quotas_in_its_synthetic_cash(
+    memory: MemoryFunds,
+):
+    """O formador é cotista como os outros: recebe quotas x rendimento por cota, e o valor
+    entra no caixa sintético dele, não no de um jogador."""
     setup = _holding_setup(memory)
+    fund = setup.book.get(TICKER)
+    _earn(setup, "1000")
+    _close_day(setup, DATA_COM)
+    per_quota = fund.distributions[-1].per_quota
+    maker_cash = fund.account.maker_cash
+    expected = holder_payment(fund.account.maker_quotas, per_quota)
+    assert expected > 0
+
+    setup.tick(PAY_DAY)
+
+    assert fund.account.maker_cash == maker_cash + expected
+    assert {client for client, _, _ in setup.engine.dividends} == {MANAGER, BUYER}
+
+
+def test_every_holder_gets_the_same_value_per_quota_with_a_dominant_maker(
+    memory: MemoryFunds,
+):
+    """Com o formador dono de 98,9% das cotas, o cotista de fora recebe a fatia dele do lucro
+    (1.000 de 91.150 cotas) e não o lucro quase inteiro; o formador leva o resto."""
+    setup = _holding_setup(memory)
+    fund = setup.book.get(TICKER)
+    fund.account.quotas += Decimal(90000)
+    fund.account.maker_quotas += Decimal(90000)
+    setup.engine.cash[setup.fund_client] = Decimal(100000)
+    _earn(setup, "10000")
+    _close_day(setup, DATA_COM)
+    row = fund.distributions[-1]
+    assert row.per_quota == (Decimal("0.95") * 10000 / fund.account.quotas).quantize(
+        Decimal("0.000001"), "ROUND_DOWN"
+    )
+    maker_cash = fund.account.maker_cash
+
+    setup.tick(PAY_DAY)
+
+    paid = {client: amount for client, _, amount in setup.engine.dividends}
+    assert paid[MANAGER] == holder_payment(Decimal(1000), row.per_quota)
+    assert paid[MANAGER] < Decimal(120)
+    assert fund.account.maker_cash - maker_cash == holder_payment(
+        fund.account.maker_quotas, row.per_quota
+    )
+    paid_row = fund.distributions[-1]
+    assert paid_row.paid == sum(paid.values(), Decimal(0)) + (
+        fund.account.maker_cash - maker_cash
+    )
+
+
+def test_the_drop_in_nav_per_quota_equals_the_value_paid_per_quota(memory: MemoryFunds):
+    """O que o pagamento tirou do caixa, dividido por todas as cotas, é o valor pago por
+    cota: a marca d'água da performance acompanha o rendimento."""
+    setup = _holding_setup(memory)
+    fund = setup.book.get(TICKER)
     _earn(setup, "1000")
     _close_day(setup, DATA_COM)
 
     setup.tick(PAY_DAY)
 
-    receivers = {client for client, _, _ in setup.engine.dividends}
-    assert receivers == {MANAGER, BUYER}
+    row = fund.distributions[-1]
+    assert row.paid_per_quota is not None
+    drained = drained_since(fund.distributions, DATA_COM, fund.account.quotas)
+    # Cada cotista perde até R$ 0,01 no arredondamento do centavo
+    assert drained == pytest.approx(row.paid_per_quota, abs=Decimal("0.0001"))
 
 
 def test_short_cash_pays_cash_over_quotas_and_does_not_owe_the_rest(
     memory: MemoryFunds,
 ):
-    """Com R$ 103 em caixa e 1.030 cotas, cada cota recebe R$ 0,10; o que faltou não é devido."""
+    """Com R$ 103 em caixa, cada uma das cotas em circulação, as do formador inclusive,
+    recebe o caixa dividido por todas elas; o que faltou não é devido."""
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
     _close_day(setup, DATA_COM)
     setup.engine.cash[setup.fund_client] = Decimal(103)
+    per_quota = (Decimal(103) / fund.account.quotas).quantize(
+        Decimal("0.000001"), "ROUND_DOWN"
+    )
 
     setup.tick(PAY_DAY)
 
     row = fund.distributions[-1]
-    assert row.paid_per_quota == Decimal("0.1")
-    assert row.paid == Decimal(103)
-    assert setup.engine.cash[setup.fund_client] == 0
+    assert row.paid_per_quota == per_quota
+    assert row.paid is not None
+    assert Decimal(103) - Decimal("0.05") <= row.paid <= Decimal(103)
+    assert 0 <= setup.engine.cash[setup.fund_client] < Decimal("0.05")
     setup.tick(date(2020, 2, 4))
-    assert fund.distributions[-1].paid == Decimal(103)
+    assert fund.distributions[-1].paid == row.paid
 
 
 def test_the_yield_pays_only_the_cash_left_after_the_payable_fee(memory: MemoryFunds):

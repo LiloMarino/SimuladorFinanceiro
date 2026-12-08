@@ -200,10 +200,10 @@ def test_fees_estimate_the_month_and_the_semester_from_the_water_mark(flat_cdi):
 
     fees = builder()._fees(fund, Decimal(110), TODAY, [])
 
-    # 12% ao ano: 1% ao mês sobre R$ 110 por cota nas 100 cotas fora do formador
-    assert fees.management_monthly_estimate == Decimal("110.00")
-    # Linha d'água de R$ 102 (100 corrigidos pelo CDI): 10% de R$ 8 por cota nas 100 cotas
-    assert fees.performance_estimate == Decimal("80.00")
+    # 12% ao ano: 1% ao mês sobre R$ 110 por cota nas 110 cotas em circulação, as do formador inclusive
+    assert fees.management_monthly_estimate == Decimal("121.00")
+    # Linha d'água de R$ 102 (100 corrigidos pelo CDI): 10% de R$ 8 por cota nas 110 cotas
+    assert fees.performance_estimate == Decimal("88.00")
     assert fees.next_performance_on == date(2004, 9, 1)
     assert (fees.high_water_mark, fees.high_water_mark_on) == (
         Decimal(100),

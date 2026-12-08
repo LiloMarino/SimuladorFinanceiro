@@ -21,7 +21,7 @@ def _settle(
     sales_gain: str = "0",
     fees: str = "0",
     rate: str = "0.95",
-    outside: str = "900",
+    quotas: str = "1000",
 ):
     return settle_month(
         dividends=Decimal(dividends),
@@ -29,7 +29,7 @@ def _settle(
         sales_gain=Decimal(sales_gain),
         fees=Decimal(fees),
         rate=Decimal(rate),
-        outside_quotas=Decimal(outside),
+        quotas=Decimal(quotas),
     )
 
 
@@ -54,19 +54,27 @@ def test_realized_profit_sums_the_gains_and_subtracts_the_fees():
     assert profit == Decimal(1000)
 
 
-def test_month_distributes_the_rate_over_the_outside_quotas():
-    """95% de R$ 900 de lucro realizado, divididos entre 900 cotas fora do formador, rendem
-    R$ 0,95 por cota."""
-    result = _settle(dividends="900")
+def test_month_distributes_the_rate_over_all_the_quotas():
+    """95% de R$ 900 de lucro realizado, divididos entre as 900 cotas em circulação, o formador
+    inclusive, rendem R$ 0,95 por cota."""
+    result = _settle(dividends="900", quotas="900")
 
     assert result.realized_profit == Decimal(900)
     assert result.per_quota == Decimal("0.95")
 
 
+def test_the_maker_share_of_the_quotas_does_not_raise_the_yield_of_the_others():
+    """Com 10.000 cotas, R$ 100.000 de lucro e 50% distribuído, cada cota rende R$ 5,00, tenha
+    o formador 90% das cotas ou nenhuma."""
+    result = _settle(dividends="100000", rate="0.5", quotas="10000")
+
+    assert result.per_quota == Decimal(5)
+
+
 def test_per_quota_is_rounded_down_to_six_places():
     """R$ 100 divididos entre 3 cotas dão R$ 33,333333…: o sexto decimal arredonda para baixo,
     para a soma paga nunca passar do que foi apurado."""
-    result = _settle(dividends="100", rate="1", outside="3")
+    result = _settle(dividends="100", rate="1", quotas="3")
 
     assert result.per_quota == Decimal("33.333333")
 
@@ -83,20 +91,20 @@ def test_losing_month_distributes_nothing_and_keeps_the_loss():
     assert result.per_quota == 0
 
 
-def test_month_without_outside_quotas_distributes_nothing():
-    """Com todas as cotas no formador não há cotista para receber."""
-    assert _settle(dividends="900", outside="0").per_quota == 0
+def test_month_without_quotas_distributes_nothing():
+    """Sem cota em circulação não há quem receba."""
+    assert _settle(dividends="900", quotas="0").per_quota == 0
 
 
 def test_payout_is_the_whole_amount_when_the_cash_covers_it():
-    """R$ 0,95 x 900 cotas = R$ 855; com R$ 1.000 em caixa paga tudo."""
+    """R$ 0,95 x 900 cotas em circulação = R$ 855; com R$ 1.000 em caixa paga tudo."""
     paid = payout_per_quota(Decimal("0.95"), Decimal(900), Decimal(1000))
 
     assert paid == Decimal("0.95")
 
 
 def test_payout_is_cash_over_quotas_when_the_cash_falls_short():
-    """Devendo R$ 855 com R$ 450 em caixa, cada uma das 900 cotas recebe R$ 0,50."""
+    """Devendo R$ 855 com R$ 450 em caixa, cada uma das 900 cotas em circulação recebe R$ 0,50."""
     paid = payout_per_quota(Decimal("0.95"), Decimal(900), Decimal(450))
 
     assert paid == Decimal("0.5")
@@ -124,9 +132,9 @@ def test_paid_since_sums_only_what_was_paid_after_the_day():
 
 
 def test_drained_is_the_cash_paid_over_the_quotas_in_circulation():
-    """R$ 900 pagos a cotistas por uma gestora de 1.000 cotas (100 delas do formador, que não
-    recebe) tiram R$ 0,90 do PL de cada cota, e não os R$ 1,00 pagos por cota de fora."""
-    row = _row("1.00", date(2020, 2, 3)).model_copy(update={"paid": Decimal(900)})
+    """R$ 1.000 pagos por uma gestora de 1.000 cotas, as do formador inclusive, tiram R$ 1,00
+    do PL de cada cota: o valor pago por cota."""
+    row = _row("1.00", date(2020, 2, 3)).model_copy(update={"paid": Decimal(1000)})
 
-    assert drained_since([row], date(2020, 1, 1), Decimal(1000)) == Decimal("0.9")
+    assert drained_since([row], date(2020, 1, 1), Decimal(1000)) == Decimal(1)
     assert drained_since([row], date(2020, 2, 3), Decimal(1000)) == 0

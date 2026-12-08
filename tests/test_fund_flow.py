@@ -799,8 +799,8 @@ def test_a_month_in_shows_report_fees_series_and_returns(started):  # noqa: F811
     fees = [m for m in page.movements if m.type == "management_fee"]
     assert len(fees) == 2
     assert page.fees.received_12m == sum(m.amount for m in fees if m.amount)
-    # 1% ao ano / 12 sobre o PL por cota (~R$ 100) das 55 cotas fora do formador
-    assert page.fees.management_monthly_estimate == Decimal("4.56")
+    # 1% ao ano / 12 sobre o PL por cota (~R$ 100) das cotas em circulação, as do formador inclusive
+    assert page.fees.management_monthly_estimate == Decimal("5.14")
     assert page.fees.next_performance_on == date(2004, 9, 1)
     assert page.fees.performance_estimate == 0
     # Os movimentos vêm do mais novo para o mais antigo

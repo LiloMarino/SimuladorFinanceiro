@@ -1605,7 +1605,7 @@ class FundDistributions(Base):
     )
     # A parte distribuída em vigor na data-com
     rate: Mapped[decimal.Decimal] = mapped_column(Numeric(8, 6), nullable=False)
-    # As cotas fora do formador que dividem o rendimento e o valor por cota apurado
+    # Todas as cotas em circulação, as do formador inclusive, que dividem o rendimento e o valor por cota apurado
     quotas: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     per_quota: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     # O que foi pago de fato e quando; nulos até o primeiro pregão do mês seguinte

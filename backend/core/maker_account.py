@@ -52,11 +52,6 @@ class MakerAccount:
     # Os negócios do pregão corrente; `take_day` fecha o pregão e zera
     day: DayTrades = field(default_factory=DayTrades)
 
-    @property
-    def outside_quotas(self) -> Decimal:
-        """Os papéis fora da mão do formador: a base das taxas."""
-        return self.quotas - self.maker_quotas
-
     def subscribe_maker(self, size: Decimal, price: Decimal) -> None:
         """O formador subscreve papéis novos ao preço dado, pagando com o caixa sintético."""
         self.quotas += size
@@ -77,6 +72,10 @@ class MakerAccount:
             raise InsufficentPositionError()
         self.maker_quotas -= size
         self.maker_cash += size * price
+
+    def receive_yield(self, amount: Decimal) -> None:
+        """O rendimento das cotas do formador entra no caixa sintético dele."""
+        self.maker_cash += amount
 
     def record_trade(self, size: Decimal, price: Decimal) -> None:
         """Um negócio do papel entra nos números do pregão."""

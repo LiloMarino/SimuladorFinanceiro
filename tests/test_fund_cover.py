@@ -154,7 +154,7 @@ def test_the_yield_is_paid_in_full_by_selling_fixed_income(
     assert row.paid is not None and row.paid > 103
     # Sobram só os centavos do arredondamento por cotista
     assert 0 <= setup.engine.cash[setup.fund_client] < 1
-    assert fixed.sold == pending.per_quota * fund.account.outside_quotas - 103
+    assert fixed.sold == pending.per_quota * fund.account.quotas - 103
     assert [n["reason"] for n in notices] == ["o rendimento mensal"]
 
 

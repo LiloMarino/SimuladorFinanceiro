@@ -20,14 +20,12 @@ def _charge(
     today: date = date(2020, 7, 1),
     cdi_growth: str = "1.05",
     quotas: str = "1000",
-    outside: str = "900",
     rate: str = "0.20",
     paid: str = "0",
 ):
     return performance_charge(
         nav=Decimal(nav),
         quotas=Decimal(quotas),
-        outside_quotas=Decimal(outside),
         rate=Decimal(rate),
         high_water_mark=Decimal(mark),
         high_water_mark_on=mark_on,
@@ -37,16 +35,15 @@ def _charge(
     )
 
 
-def test_management_fee_excludes_maker_quotas():
-    """A taxa de administração incide sobre as cotas fora do formador: 2% ao ano sobre
-    R$ 100 x 900 cotas dá R$ 150 no mês, e não R$ 166,66 sobre as 1.000."""
-    fee = management_fee(Decimal(100), Decimal(900), Decimal("0.02"))
+def test_management_fee_is_charged_on_all_the_quotas():
+    """A taxa de administração incide sobre o patrimônio inteiro: 2% ao ano sobre R$ 100 x
+    1.000 cotas em circulação dá R$ 166,66 no mês."""
+    fee = management_fee(Decimal(100), Decimal(1000), Decimal("0.02"))
 
-    assert fee == Decimal("150.00")
+    assert fee == Decimal("166.66")
 
 
-def test_management_fee_is_zero_when_everything_is_in_maker_hands():
-    """Antes da oferta não há negócio; com todas as cotas no formador a base é zero."""
+def test_management_fee_is_zero_without_quotas():
     assert management_fee(Decimal(100), Decimal(0), Decimal("0.02")) == 0
 
 
@@ -66,24 +63,23 @@ def test_performance_fee_not_charged_when_quota_falls_and_recovers():
     )
 
 
-def test_performance_fee_is_rate_on_excess_over_the_line_for_outside_quotas():
+def test_performance_fee_is_rate_on_excess_over_the_line_for_all_the_quotas():
     """Com a cota a R$ 130 e a linha a R$ 105, a taxa é 20% do excedente de R$ 25 sobre as
-    900 cotas fora do formador: R$ 4.500; a marca d'água passa a ser o PL depois da taxa."""
+    1.000 cotas em circulação: R$ 5.000; a marca d'água passa a ser o PL depois da taxa."""
     result = _charge("130")
 
-    assert result.fee == Decimal("4500.00")
-    assert result.high_water_mark == Decimal("130") - Decimal("4500") / 1000
+    assert result.fee == Decimal("5000.00")
+    assert result.high_water_mark == Decimal("130") - Decimal("5000") / 1000
     assert result.high_water_mark_on == date(2020, 7, 1)
 
 
-def test_performance_fee_ignores_maker_quotas_in_the_base():
-    """As cotas do formador não entram na base: a mesma alta rende menos com o formador
-    maior."""
-    small_maker = _charge("130", outside="900")
-    big_maker = _charge("130", outside="500")
+def test_performance_fee_grows_with_the_quotas_in_circulation():
+    """A base são todas as cotas em circulação, de quem for: a mesma alta sobre o dobro de
+    cotas rende o dobro de taxa."""
+    small = _charge("130", quotas="1000")
+    big = _charge("130", quotas="2000")
 
-    assert big_maker.fee < small_maker.fee
-    assert big_maker.fee == Decimal("2500.00")
+    assert big.fee == 2 * small.fee
 
 
 def test_performance_fee_uses_the_new_mark_next_semester():
@@ -98,7 +94,7 @@ def test_performance_fee_uses_the_new_mark_next_semester():
         cdi_growth="1.06",
     )
 
-    assert first.high_water_mark == Decimal("125.5")
+    assert first.high_water_mark == Decimal(125)
     assert flat.fee == 0
     assert flat.high_water_mark == first.high_water_mark
     assert flat.high_water_mark_on == first.high_water_mark_on
@@ -106,12 +102,12 @@ def test_performance_fee_uses_the_new_mark_next_semester():
 
 def test_performance_fee_counts_the_yield_paid_as_part_of_the_return():
     """A cota a R$ 120 com R$ 10 de rendimento pago por cota rende o mesmo retorno total de
-    uma cota a R$ 130 que nada pagou: a taxa é a mesma, R$ 4.500, e a marca d'água fica na
+    uma cota a R$ 130 que nada pagou: a taxa é a mesma, R$ 5.000, e a marca d'água fica na
     mesma conta."""
     distributing = _charge("120", paid="10")
     retaining = _charge("130")
 
-    assert distributing.fee == retaining.fee == Decimal("4500.00")
+    assert distributing.fee == retaining.fee == Decimal("5000.00")
     assert distributing.high_water_mark == retaining.high_water_mark
 
 

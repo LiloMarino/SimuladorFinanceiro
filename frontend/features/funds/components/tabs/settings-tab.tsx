@@ -26,13 +26,10 @@ function DistributionCard({ fund }: { fund: FundDetails }) {
   const [points, setPoints] = useState(start);
   const setDistribution = useSetFundDistribution(fund.id);
 
-  // O rendimento só vai aos cotistas de fora: o Mercado não recebe
-  const outside = fund.holders
-    .filter((holder) => holder.kind !== "maker")
-    .reduce((sum, holder) => sum + Number(holder.quotas), 0);
+  // O rendimento é dividido entre todas as cotas em circulação, as do Mercado inclusive
   const total = Number(fund.quotas);
   const profit = Number(plan.realized_profit);
-  const perQuotaAt = (value: number) => (outside > 0 ? distributedOf(profit, value) / outside : 0);
+  const perQuotaAt = (value: number) => (total > 0 ? distributedOf(profit, value) / total : 0);
   const stays = profit > 0 && total > 0 ? (profit - distributedOf(profit, points)) / total : 0;
   const nextMonth = displayMonthName(plan.data_com_on, 1);
   // A marca de hoje substitui a ponta da régua que ficaria a menos de MARK_GAP pontos dela

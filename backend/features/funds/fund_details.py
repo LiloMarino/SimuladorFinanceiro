@@ -659,7 +659,6 @@ class FundDetailsBuilder:
             performance_estimate = performance_charge(
                 nav=nav,
                 quotas=account.quotas,
-                outside_quotas=account.outside_quotas,
                 rate=terms.performance_fee,
                 high_water_mark=terms.high_water_mark,
                 high_water_mark_on=terms.high_water_mark_on,
@@ -675,7 +674,7 @@ class FundDetailsBuilder:
         return FundFeesDTO(
             management_fee=terms.management_fee,
             management_monthly_estimate=(
-                management_fee(nav, account.outside_quotas, terms.management_fee)
+                management_fee(nav, account.quotas, terms.management_fee)
                 if nav is not None
                 else Decimal(0)
             ),

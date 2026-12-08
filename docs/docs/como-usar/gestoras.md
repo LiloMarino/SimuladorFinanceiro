@@ -43,6 +43,21 @@ Pelo botão **Recomprar**, o gestor informa a **quantidade** de cotas e o **pre�
 
 A emissão e a recompra não acontecem ao mesmo tempo: enquanto uma está aberta, a outra espera.
 
+## Rendimento e taxas
+
+No último pregão do mês, a gestora apura o **lucro realizado**: dividendos recebidos + juros da renda fixa resgatada + ganho nas vendas de ações - taxas pagas ao gestor. A valorização do que segue na carteira fica na cota e não entra. O gestor escolhe a **parte distribuída** desse lucro, e o rendimento é pago no primeiro pregão do mês seguinte, saindo do caixa da gestora.
+
+**Rendimento por cota = parte distribuída x lucro realizado / todas as cotas em circulação.** O valor por cota é o mesmo para todos os cotistas, e o **Mercado** (o formador de mercado) é um cotista como os outros: ele recebe pelas cotas que tem, e esse dinheiro fica no caixa dele, não vai para jogador nenhum. A parte do lucro que não se distribui fica no patrimônio da gestora, de todos os cotistas.
+
+Ex.: lucro realizado de R$ 100.000, 50% distribuído e 10.000 cotas: R$ 50.000 viram rendimento, R$ 5,00 por cota. Quem tem 200 cotas recebe R$ 1.000,00, e o Mercado, com 9.000 cotas, recebe R$ 45.000,00. Mesmo com o Mercado dono de quase todas as cotas, o cotista de fora recebe só a fatia dele.
+
+Quando o caixa da gestora não cobre o rendimento, o valor por cota é o **caixa dividido por todas as cotas**; o que faltou não é devido nos meses seguintes. Antes de limitar o pagamento, a gestora vende a renda fixa de liquidez diária para cobrir.
+
+**As taxas também incidem sobre o patrimônio inteiro**, as cotas do Mercado inclusive:
+
+- **Administração:** todo mês, taxa anual / 12 x patrimônio por cota x todas as cotas.
+- **Performance:** a cada semestre, a taxa sobre o que o retorno total por cota passou do CDI, vezes todas as cotas. O rendimento pago conta como parte do retorno, então distribuir mais ou menos lucro não muda a taxa.
+
 ## Troca de gestor pela assembleia
 
 Quem tem **10% das cotas ou mais** pode **convocar uma assembleia** pelo botão **Convocar assembleia** da página da gestora. O convocador indica quem assume: ele mesmo ou um aliado jogador (bots não entram).

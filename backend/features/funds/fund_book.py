@@ -2390,9 +2390,7 @@ class FundBook:
     def _charge_management(self, fund: Fund) -> None:
         if fund.nav is None:
             return
-        fee = management_fee(
-            fund.nav, fund.account.outside_quotas, fund.terms.management_fee
-        )
+        fee = management_fee(fund.nav, fund.account.quotas, fund.terms.management_fee)
         self._pay(fund, fee, performance=False)
 
     def _charge_performance(self, fund: Fund, today: date) -> None:
@@ -2410,7 +2408,6 @@ class FundBook:
         charge = performance_charge(
             nav=fund.nav,
             quotas=fund.account.quotas,
-            outside_quotas=fund.account.outside_quotas,
             rate=terms.performance_fee,
             high_water_mark=terms.high_water_mark,
             high_water_mark_on=terms.high_water_mark_on,
@@ -2501,13 +2498,13 @@ class FundBook:
             sales_gain=terms.month_sales_gain,
             fees=terms.month_fees,
             rate=terms.distribution_rate,
-            outside_quotas=fund.account.outside_quotas,
+            quotas=fund.account.quotas,
         )
         distribution = FundDistributionDTO(
             data_com=today,
             realized_profit=settlement.realized_profit,
             rate=terms.distribution_rate,
-            quotas=fund.account.outside_quotas,
+            quotas=fund.account.quotas,
             per_quota=settlement.per_quota,
             paid_per_quota=None,
             paid=None,
@@ -2525,7 +2522,7 @@ class FundBook:
         )
 
     def _holders(self, fund: Fund) -> list[tuple[UUID, Decimal]]:
-        """Quem tem cota fora do formador: jogadores, bots e outras gestoras, com a posição de cada um."""
+        """Quem tem cota na corretora: jogadores, bots e outras gestoras, com a posição de cada um. O formador não tem posição: as cotas dele moram na conta da gestora."""
         clients = [user.client_id for user in self.participants()]
         clients += [c for c in self.client_ids if c != fund.account.client_id]
         positions = self._engine.broker
@@ -2539,32 +2536,36 @@ class FundBook:
     def _pay_distribution(self, fund: Fund, today: date) -> None:
         """Paga o rendimento apurado na última data-com, no primeiro pregão depois dela.
 
-        O valor por cota sai de `payout_per_quota`: o apurado, ou o caixa dividido pelas cotas
-        quando o caixa não cobre. Cada cotista recebe como provento da cota.
+        O valor por cota sai de `payout_per_quota`: o apurado, ou o caixa dividido por todas as
+        cotas em circulação quando o caixa não cobre. Cada cotista recebe como provento da cota
+        e o formador recebe pelas cotas dele no caixa sintético, com o mesmo valor por cota.
         """
         pending = fund.distributions[-1] if fund.distributions else None
         if pending is None or pending.paid_on is not None or not fund.listed:
             return
-        holders = self._holders(fund)
-        outside = sum((quotas for _, quotas in holders), Decimal(0))
+        account = fund.account
         # O rendimento apurado inteiro é coberto pela renda fixa de liquidez diária antes de o caixa limitar o pagamento
         self._engine.cover_before_debit(
-            fund.account.client_id,
-            pending.per_quota * outside,
+            account.client_id,
+            pending.per_quota * account.quotas,
             CashflowEventType.FUND_DISTRIBUTION,
         )
-        cash = self._engine.get_cash(fund.account.client_id)
-        paid_per_quota = payout_per_quota(pending.per_quota, outside, cash)
+        cash = self._engine.get_cash(account.client_id)
+        paid_per_quota = payout_per_quota(pending.per_quota, account.quotas, cash)
         payments = [
             (client_id, holder_payment(quotas, paid_per_quota))
-            for client_id, quotas in holders
+            for client_id, quotas in self._holders(fund)
         ]
-        total = sum((amount for _, amount in payments), Decimal(0))
+        maker_payment = holder_payment(account.maker_quotas, paid_per_quota)
+        total = sum((amount for _, amount in payments), maker_payment)
         if total > 0:
-            self._engine.charge_fund_distribution(fund.account.client_id, total)
+            # O caixa da gestora paga o total de uma vez: os cotistas e o formador
+            self._engine.charge_fund_distribution(account.client_id, total)
+            account.receive_yield(maker_payment)
             for client_id, amount in payments:
                 if amount > 0:
                     self._engine.pay_dividend(client_id, fund.ticker, amount)
+            self._save(fund)
         paid = pending.model_copy(
             update={"paid_per_quota": paid_per_quota, "paid": total, "paid_on": today}
         )
@@ -2584,16 +2585,16 @@ class FundBook:
         """O rendimento do mês corrente: o realizado até hoje, o que ele distribuiria e se o caixa cobre."""
         terms = fund.terms
         today = self._engine.current_date
-        outside = fund.account.outside_quotas
+        quotas = fund.account.quotas
         settlement = settle_month(
             dividends=terms.month_dividends,
             interest=terms.month_interest,
             sales_gain=terms.month_sales_gain,
             fees=terms.month_fees,
             rate=terms.distribution_rate,
-            outside_quotas=outside,
+            quotas=quotas,
         )
-        projected = settlement.per_quota * outside
+        projected = settlement.per_quota * quotas
         cash = self._engine.get_cash(fund.account.client_id)
         data_com_on = data_com_of_month(today)
         return FundDistributionPlanDTO(

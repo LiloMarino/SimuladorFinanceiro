@@ -100,10 +100,11 @@ class FundDistributionDTO(BaseDTO):
     data_com: date
     realized_profit: Decimal
     rate: Decimal
-    # As cotas fora do formador que dividem o rendimento
+    # Todas as cotas em circulação, as do formador inclusive, que dividem o rendimento
     quotas: Decimal
     per_quota: Decimal
-    # O que foi pago de fato; nulos até o pagamento. Abaixo do apurado quando o caixa não cobriu
+    # O que foi pago de fato; nulos até o pagamento. Abaixo do apurado quando o caixa não cobriu.
+    # `paid` é o total que saiu do caixa da gestora, a parte do formador incluída
     paid_per_quota: Decimal | None
     paid: Decimal | None
     paid_on: date | None
@@ -338,7 +339,7 @@ class FundSeriesPointDTO(BaseDTO):
 
 class FundFeesDTO(BaseDTO):
     management_fee: Decimal
-    # O que a administração cobra no próximo mês: taxa anual / 12 x PL por cota x cotas fora do formador
+    # O que a administração cobra no próximo mês: taxa anual / 12 x PL por cota x cotas em circulação
     management_monthly_estimate: Decimal
     performance_fee: Decimal
     # O que a performance cobraria se o semestre fechasse hoje, pela marca d'água; nulo antes da oferta
@@ -366,7 +367,7 @@ class FundDistributionPlanDTO(BaseDTO):
     sales_gain: Decimal
     fees: Decimal
     realized_profit: Decimal
-    # O que o mês distribuiria se fechasse hoje e o valor por cota fora do formador
+    # O que o mês distribuiria se fechasse hoje e o valor por cota, igual para todas as cotas em circulação
     projected: Decimal
     projected_per_quota: Decimal
     # O caixa da gestora e se ele cobre o rendimento projetado

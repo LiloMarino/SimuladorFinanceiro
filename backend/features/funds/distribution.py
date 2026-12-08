@@ -34,33 +34,32 @@ def settle_month(
     sales_gain: Decimal,
     fees: Decimal,
     rate: Decimal,
-    outside_quotas: Decimal,
+    quotas: Decimal,
 ) -> MonthSettlement:
-    """O rendimento do mês por cota: `parte distribuída x lucro realizado / cotas fora do formador`.
+    """O rendimento do mês por cota: `parte distribuída x lucro realizado / cotas em circulação`.
 
     Mês sem lucro realizado (zero ou negativo) não distribui e o prejuízo não passa para o
-    mês seguinte. O formador de mercado não recebe: a divisão é só entre as cotas de fora.
+    mês seguinte. A divisão é entre todas as cotas, as do formador de mercado inclusive: o
+    valor por cota é o mesmo para todo cotista.
     """
     profit = realized_profit(dividends, interest, sales_gain, fees)
-    if profit <= 0 or outside_quotas <= 0:
+    if profit <= 0 or quotas <= 0:
         return MonthSettlement(profit, Decimal(0))
-    per_quota = (rate * profit / outside_quotas).quantize(PER_QUOTA_STEP, ROUND_DOWN)
+    per_quota = (rate * profit / quotas).quantize(PER_QUOTA_STEP, ROUND_DOWN)
     return MonthSettlement(profit, per_quota)
 
 
-def payout_per_quota(
-    per_quota: Decimal, outside_quotas: Decimal, cash: Decimal
-) -> Decimal:
+def payout_per_quota(per_quota: Decimal, quotas: Decimal, cash: Decimal) -> Decimal:
     """O que é pago por cota: o apurado, ou o caixa dividido pelas cotas quando o caixa não cobre.
 
     A diferença que o caixa não cobriu não é devida em meses futuros.
     """
-    if per_quota <= 0 or outside_quotas <= 0 or cash <= 0:
+    if per_quota <= 0 or quotas <= 0 or cash <= 0:
         return Decimal(0)
-    owed = per_quota * outside_quotas
+    owed = per_quota * quotas
     if cash >= owed:
         return per_quota
-    return (cash / outside_quotas).quantize(PER_QUOTA_STEP, ROUND_DOWN)
+    return (cash / quotas).quantize(PER_QUOTA_STEP, ROUND_DOWN)
 
 
 def holder_payment(quotas: Decimal, paid_per_quota: Decimal) -> Decimal:
@@ -87,8 +86,8 @@ def drained_since(
 ) -> Decimal:
     """O que saiu do caixa em rendimentos depois de `day`, por cota em circulação.
 
-    É a queda que o pagamento causou no PL por cota: o formador não recebe, então a queda é
-    menor que o rendimento pago por cota quando ele tem cotas.
+    É a queda que o pagamento causou no PL por cota: o pago inclui a parte do formador, e por
+    isso a queda é o rendimento pago por cota.
     """
     if quotas <= 0:
         return Decimal(0)

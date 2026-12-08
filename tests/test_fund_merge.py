@@ -776,7 +776,7 @@ def _pend_distribution(fund: Fund, per_quota: int) -> None:
         data_com=TODAY,
         realized_profit=Decimal(0),
         rate=Decimal(1),
-        quotas=fund.account.outside_quotas,
+        quotas=fund.account.quotas,
         per_quota=Decimal(per_quota),
         paid_per_quota=None,
         paid=None,
@@ -797,16 +797,16 @@ def test_the_pending_distributions_are_paid_before_the_exit_and_the_ratio(
     engine = setup.engine
     broker = engine.broker
     d_client = daughter.account.client_id
-    holders = sum((q for _, q in setup.book._holders(daughter)), Decimal(0))
-    daughter_nav = (engine.cash[d_client] - 10 * holders) / daughter.account.quotas
+    daughter_nav = (
+        engine.cash[d_client] - 10 * daughter.account.quotas
+    ) / daughter.account.quotas
     mother_nav = setup.book._nav(mother)
     assert mother_nav is not None
-    mother_holders = sum((q for _, q in setup.book._holders(mother)), Decimal(0))
     ana_cash = engine.cash[ANA.client_id]
     beto_mother = _position(setup, BETO, MOTHER)
     beto_cash = engine.cash[BETO.client_id]
     mother_nav_after_payout = (
-        engine.cash[mother.account.client_id] - 5 * mother_holders
+        engine.cash[mother.account.client_id] - 5 * mother.account.quotas
     ) / mother.account.quotas
     assert mother_nav_after_payout < mother_nav
 
