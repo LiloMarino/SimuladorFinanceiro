@@ -81,10 +81,9 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
-| [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (53 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -141,6 +140,7 @@
 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | M24 · 4.4 | — | — | — | ✅ |
 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | M24 · 4.4 | — | — | — | ✅ |
 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 | — | — | — | ✅ |
+| [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -156,7 +156,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 28/29 concluídos
+> **Progresso:** 29/29 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -188,7 +188,7 @@
 | 26 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ✅ Concluído |
 | 27 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | — | ✅ Concluído |
 | 28 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | — | ✅ Concluído |
-| 29 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | — | ⏳ Pendente |
+| 29 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | — | ✅ Concluído |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
 
@@ -271,7 +271,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -322,7 +321,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
-| **F373** | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | N3 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -537,17 +535,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
-<a id="f373"></a>
-**F373 — Extrato repete ou some linha quando um pregão passa entre as páginas.** Achado na conferência da 4.4, em 08/12/2026. Com a partida rodando, o jogador rola o extrato: quando entra um lançamento novo entre o carregamento de uma página e o da seguinte, a primeira linha da página nova repete a última da anterior (e a mesma data aparece repartida em dois blocos); se um lançamento sai do topo, uma linha some.
-
-**Como reproduzir:** ler a primeira página do extrato, registrar um lançamento novo para o jogador e ler a segunda página com o mesmo tamanho: a linha que fechava a primeira página volta no começo da segunda.
-
-**Causa:** a paginação é por deslocamento (`offset`): a consulta pula as N primeiras linhas da ordem do momento (`backend/core/repository/statement.py:243-248`, rota em `backend/routes/statement.py:60-67`), e o front pede a página seguinte pelo número dela (`pageParam` em `frontend/features/statement/hooks/queries/useStatement.ts:29-33`). Lançamento novo empurra tudo uma posição para baixo.
-
-**Conserto decidido (corte no servidor):** a primeira página devolve o id do último lançamento gravado (`as_of_id`); as páginas seguintes pedem "até este id", e a consulta ignora o que entrou depois. Os lançamentos novos continuam anunciados pela barra "N lançamentos novos · Atualizar", e o Atualizar recomeça a lista com um corte novo.
-
-**Testes:** primeira página, um lançamento novo e a segunda página: nenhuma linha repetida nem faltando, e a soma das duas páginas é a lista inteira de antes do lançamento novo.
-
 ---
 
 ## 🔍 Em avaliação
@@ -688,6 +675,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F370** | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | N43, N15 | — | M24 · 4.4 |
 | **F371** | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | N43 | — | M24 · 4.4 |
 | **F372** | Correção | Correções da segunda conferência: reserva pendente e gestora | N43, N4, N23, N33 | — | M24 · 4.4 |
+| **F373** | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | N3 | — | M24 · 4.4 |
 
 <a id="f34"></a>
 **F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
@@ -993,6 +981,17 @@ A compra **com margem** de quem está vendido tem o mesmo buraco. Vendido em 200
 - **Consignado na conta da gestora cai em "a simulação não respondeu".** Operando a gestora, Crédito → Novo empréstimo → "Consignado da sua profissão" mostra "Não deu para calcular a parcela", e "Calcular de novo" repete o erro. Reproduz: `GET /api/credit/payroll/quote` com o `X-Account` da gestora responde 409 "O consignado é da conta pessoal, não da gestora." (`_payroll_salary`, `simulation.py:2881`). Causa: a aba aparece em qualquer conta, e a tela trata todo erro da cotação como falha de conexão. Conserto: na conta da gestora fica só o empréstimo comum, e a recusa da cotação mostra a mensagem do servidor.
 
 **Testes:** venda e compra limitadas pendentes, limpar o cache do jogador e remontar: a reserva continua igual e a segunda venda acima do livre é recusada; salvar a estratégia da gestora e ler de volta dá exatamente os parâmetros do catálogo dela, e a da conta pessoal mantém a alavancagem; e, na conta da gestora, Novo empréstimo mostra só o comum, e uma recusa 409 da cotação mostra o texto do servidor.
+
+<a id="f373"></a>
+**F373 — Extrato repete ou some linha quando um pregão passa entre as páginas.** Achado na conferência da 4.4, em 08/12/2026. Com a partida rodando, o jogador rola o extrato: quando entra um lançamento novo entre o carregamento de uma página e o da seguinte, a primeira linha da página nova repete a última da anterior (e a mesma data aparece repartida em dois blocos); se um lançamento sai do topo, uma linha some.
+
+**Como reproduzir:** ler a primeira página do extrato, registrar um lançamento novo para o jogador e ler a segunda página com o mesmo tamanho: a linha que fechava a primeira página volta no começo da segunda.
+
+**Causa:** a paginação é por deslocamento (`offset`): a consulta pula as N primeiras linhas da ordem do momento (`backend/core/repository/statement.py:243-248`, rota em `backend/routes/statement.py:60-67`), e o front pede a página seguinte pelo número dela (`pageParam` em `frontend/features/statement/hooks/queries/useStatement.ts:29-33`). Lançamento novo empurra tudo uma posição para baixo.
+
+**Conserto decidido (corte no servidor):** a primeira página devolve o id do último lançamento gravado (`as_of_id`); as páginas seguintes pedem "até este id", e a consulta ignora o que entrou depois. Os lançamentos novos continuam anunciados pela barra "N lançamentos novos · Atualizar", e o Atualizar recomeça a lista com um corte novo.
+
+**Testes:** primeira página, um lançamento novo e a segunda página: nenhuma linha repetida nem faltando, e a soma das duas páginas é a lista inteira de antes do lançamento novo.
 
 ---
 
