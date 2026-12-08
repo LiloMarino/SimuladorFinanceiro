@@ -81,11 +81,10 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
-| [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (53 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -141,6 +140,7 @@
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | — | — | ✅ |
 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | M24 · 4.4 | — | — | — | ✅ |
 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | M24 · 4.4 | — | — | — | ✅ |
+| [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -156,7 +156,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 27/29 concluídos
+> **Progresso:** 28/29 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -187,7 +187,7 @@
 | 25 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | ✅ Concluído |
 | 26 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ✅ Concluído |
 | 27 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | — | ✅ Concluído |
-| 28 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | — | ⏳ Pendente |
+| 28 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | — | ✅ Concluído |
 | 29 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | — | ⏳ Pendente |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
@@ -271,7 +271,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 · 28º | 0 | Baixo | Bom | ⏳ |
 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
@@ -323,7 +322,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
-| **F372** | Correção | Correções da segunda conferência: reserva pendente e gestora | N43, N4, N23, N33 | — | M24 · 4.4 | — | Baixo | Baixo | Alto | Bom |
 | **F373** | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | N3 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 
 <a id="f6"></a>
@@ -539,15 +537,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
-<a id="f372"></a>
-**F372 — Correções da segunda conferência: reserva pendente e gestora.** Achados na conferência da 4.4, em 08/12/2026. Três consertos pequenos, cada um com o sintoma, como reproduzir, a causa e o conserto decidido.
-
-- **Reserva da venda limitada pendente some ao sair e entrar.** Com uma venda limitada pendente da BBAS3, a quantidade reservada aparece na posição; o jogador sai e entra de novo, e a reserva volta zerada: as ações ficam livres para uma segunda venda (ou para o Emprestar) que, somada à pendente, passa do que ele tem. Reproduz: comprar BBAS3, lançar uma venda limitada acima do preço, sair e entrar com o mesmo jogador e ler a posição. Causa: sair da conta chama `clear_user_cache` (`backend/features/simulation/simulation.py:5693`), e a posição é remontada por `replay_positions` (`backend/features/variable_income/broker.py:64-99`), que refaz as operações executadas mas não a reserva que `reserve_limit_order` (`broker.py:401-438`) fez para as ordens pendentes. Conserto: ao remontar a posição, refazer a reserva das ações de cada venda limitada ou stop pendente do jogador, pela quantidade que falta executar. A reserva da compra já volta sozinha, porque é um lançamento de caixa gravado.
-- **Estratégia da gestora sempre em "Prévia · ainda não salva".** Com os parâmetros já salvos, a página Estratégias operando a gestora continua oferecendo "Descartar" e "Salvar parâmetros". Reproduz: salvar a estratégia da gestora com o ativo ITUB4 e ler de volta: `GET /api/strategies?fund=true` lista só o parâmetro `asset`, mas o `PUT` gravou `{"asset": "ITUB4", "leverage": false, "target_debt": 20}`. Causa: `with_defaults` (`backend/features/strategy/catalog.py:78-99`) preenche também os parâmetros de alavancagem que `base_strategy.py:131-135` acrescenta, e o catálogo da gestora os tira (`catalog.py:66-70`); o front compara os dois (`sameValues`, `frontend/shared/lib/strategy-params.ts:137-147`, chamado em `frontend/features/strategies/components/strategy-detail.tsx:72-75`) e acha duas chaves a mais. Conserto: o servidor grava na estratégia da gestora só os parâmetros do catálogo dela.
-- **Consignado na conta da gestora cai em "a simulação não respondeu".** Operando a gestora, Crédito → Novo empréstimo → "Consignado da sua profissão" mostra "Não deu para calcular a parcela", e "Calcular de novo" repete o erro. Reproduz: `GET /api/credit/payroll/quote` com o `X-Account` da gestora responde 409 "O consignado é da conta pessoal, não da gestora." (`_payroll_salary`, `simulation.py:2881`). Causa: a aba aparece em qualquer conta, e a tela trata todo erro da cotação como falha de conexão. Conserto: na conta da gestora fica só o empréstimo comum, e a recusa da cotação mostra a mensagem do servidor.
-
-**Testes:** venda e compra limitadas pendentes, limpar o cache do jogador e remontar: a reserva continua igual e a segunda venda acima do livre é recusada; salvar a estratégia da gestora e ler de volta dá exatamente os parâmetros do catálogo dela, e a da conta pessoal mantém a alavancagem; e, na conta da gestora, Novo empréstimo mostra só o comum, e uma recusa 409 da cotação mostra o texto do servidor.
-
 <a id="f373"></a>
 **F373 — Extrato repete ou some linha quando um pregão passa entre as páginas.** Achado na conferência da 4.4, em 08/12/2026. Com a partida rodando, o jogador rola o extrato: quando entra um lançamento novo entre o carregamento de uma página e o da seguinte, a primeira linha da página nova repete a última da anterior (e a mesma data aparece repartida em dois blocos); se um lançamento sai do topo, uma linha some.
 
@@ -698,6 +687,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 |
 | **F370** | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | N43, N15 | — | M24 · 4.4 |
 | **F371** | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | N43 | — | M24 · 4.4 |
+| **F372** | Correção | Correções da segunda conferência: reserva pendente e gestora | N43, N4, N23, N33 | — | M24 · 4.4 |
 
 <a id="f34"></a>
 **F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
@@ -994,6 +984,15 @@ A compra **com margem** de quem está vendido tem o mesmo buraco. Vendido em 200
 - A compra limitada ou stop com margem de quem está vendido continua recusada: com margem e vendido, só a compra a mercado recompra e abre a posição nova de uma vez.
 
 **Testes:** com o caixa zerado e a garantia em dinheiro e em renda fixa, a recompra limitada de metade e a de tudo são aceitas e executam; o Máx da compra com margem de quem está vendido em 200 é pelo menos 200; a compra com margem que passa do que a garantia cobre é recusada sem mudar a posição nem o caixa; a compra limitada de outro ativo continua olhando só o caixa.
+
+<a id="f372"></a>
+**F372 — Correções da segunda conferência: reserva pendente e gestora.** Achados na conferência da 4.4, em 08/12/2026. Três consertos pequenos, cada um com o sintoma, como reproduzir, a causa e o conserto decidido.
+
+- **Reserva da venda limitada pendente some ao sair e entrar.** Com uma venda limitada pendente da BBAS3, a quantidade reservada aparece na posição; o jogador sai e entra de novo, e a reserva volta zerada: as ações ficam livres para uma segunda venda (ou para o Emprestar) que, somada à pendente, passa do que ele tem. Reproduz: comprar BBAS3, lançar uma venda limitada acima do preço, sair e entrar com o mesmo jogador e ler a posição. Causa: sair da conta chama `clear_user_cache` (`backend/features/simulation/simulation.py:5693`), e a posição é remontada por `replay_positions` (`backend/features/variable_income/broker.py:64-99`), que refaz as operações executadas mas não a reserva que `reserve_limit_order` (`broker.py:401-438`) fez para as ordens pendentes. Conserto: ao remontar a posição, refazer a reserva das ações de cada venda limitada ou stop pendente do jogador, pela quantidade que falta executar. A reserva da compra já volta sozinha, porque é um lançamento de caixa gravado.
+- **Estratégia da gestora sempre em "Prévia · ainda não salva".** Com os parâmetros já salvos, a página Estratégias operando a gestora continua oferecendo "Descartar" e "Salvar parâmetros". Reproduz: salvar a estratégia da gestora com o ativo ITUB4 e ler de volta: `GET /api/strategies?fund=true` lista só o parâmetro `asset`, mas o `PUT` gravou `{"asset": "ITUB4", "leverage": false, "target_debt": 20}`. Causa: `with_defaults` (`backend/features/strategy/catalog.py:78-99`) preenche também os parâmetros de alavancagem que `base_strategy.py:131-135` acrescenta, e o catálogo da gestora os tira (`catalog.py:66-70`); o front compara os dois (`sameValues`, `frontend/shared/lib/strategy-params.ts:137-147`, chamado em `frontend/features/strategies/components/strategy-detail.tsx:72-75`) e acha duas chaves a mais. Conserto: o servidor grava na estratégia da gestora só os parâmetros do catálogo dela.
+- **Consignado na conta da gestora cai em "a simulação não respondeu".** Operando a gestora, Crédito → Novo empréstimo → "Consignado da sua profissão" mostra "Não deu para calcular a parcela", e "Calcular de novo" repete o erro. Reproduz: `GET /api/credit/payroll/quote` com o `X-Account` da gestora responde 409 "O consignado é da conta pessoal, não da gestora." (`_payroll_salary`, `simulation.py:2881`). Causa: a aba aparece em qualquer conta, e a tela trata todo erro da cotação como falha de conexão. Conserto: na conta da gestora fica só o empréstimo comum, e a recusa da cotação mostra a mensagem do servidor.
+
+**Testes:** venda e compra limitadas pendentes, limpar o cache do jogador e remontar: a reserva continua igual e a segunda venda acima do livre é recusada; salvar a estratégia da gestora e ler de volta dá exatamente os parâmetros do catálogo dela, e a da conta pessoal mantém a alavancagem; e, na conta da gestora, Novo empréstimo mostra só o comum, e uma recusa 409 da cotação mostra o texto do servidor.
 
 ---
 
