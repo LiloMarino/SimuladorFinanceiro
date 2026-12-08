@@ -168,10 +168,16 @@ def test_reserve_sell_blocks_position_quantity(history):
 
 
 def test_release_buy_refunds_only_remaining(history):
-    """Liberar LIMIT BUY devolve o custo só da parte não executada."""
+    """Liberar LIMIT BUY devolve o custo só da parte não executada: 6 de 10 executam a R$ 12 e os 4 restantes voltam."""
     broker, engine = _broker(buyer="1000")
     order = _limit(BUYER, OrderAction.BUY, 12, 10)
     broker.reserve_limit_order(order)
+    broker.execute_trade(
+        taker_order=order,
+        maker_order=_limit(MARKET, OrderAction.SELL, 12, 6),
+        size=Decimal(6),
+        price=12,
+    )
     order.remaining = Decimal(4)
 
     broker.release_limit_order(order)

@@ -53,6 +53,9 @@ class Order(ABC):
     leveraged: bool = False
     # Das ações que a ordem alavancada vende, as que o jogador tem e ela segura reservadas
     held_shares: Decimal = Decimal(0)
+    # O que a compra sem margem segura do caixa: o preço reservado x a quantidade, menos a garantia
+    # da venda a descoberto que a recompra solta; cada execução devolve a fatia dela
+    reserved_cash: Decimal = Decimal(0)
 
     def __post_init__(self):
         self.remaining = self.size

@@ -477,14 +477,43 @@ def test_preview_market_buy_with_a_short_counts_the_guarantee_released(player_bo
     assert covering.cash_after == Decimal("910")
 
 
-def test_preview_limit_buy_with_a_short_reserves_from_the_cash_only(player_book):
-    """A ordem limitada reserva só do caixa: a garantia da venda não entra no teto."""
+def test_preview_limit_buy_with_a_short_counts_the_guarantee_the_buyback_releases(
+    player_book,
+):
+    """A limitada de quem está vendido tem o mesmo teto da compra a mercado (85), e recomprar as 10 a R$ 12 (R$ 120) sai da garantia: o caixa fica em R$ 880."""
     engine = _engine_with_short()
 
     preview = engine.preview_order(PLAYER, "ABCD", OrderAction.BUY, Decimal(10), 12.0)
 
-    assert preview.max_quantity == 73
-    assert preview.cash_after == Decimal("760")
+    assert preview.max_quantity == 85
+    assert preview.cash_after == Decimal("880")
+
+
+def test_preview_limit_buy_above_the_guarantee_reserves_only_what_it_does_not_pay(
+    player_book,
+):
+    """Recomprar as 10 a R$ 20 (R$ 200) com R$ 150 de garantia reserva os R$ 50 que faltam."""
+    engine = _engine_with_short()
+
+    preview = engine.preview_order(PLAYER, "ABCD", OrderAction.BUY, Decimal(10), 20.0)
+
+    assert preview.cash_after == Decimal("830")
+
+
+def test_preview_margin_limit_buy_with_a_short_is_refused(player_book):
+    """A limitada com margem de quem está vendido é recusada: o Máx é 0 e a prévia traz o motivo."""
+    engine = _engine_with_short()
+
+    preview = engine.preview_order(
+        PLAYER, "ABCD", OrderAction.BUY, Decimal(10), 12.0, leveraged=True
+    )
+
+    assert preview.max_quantity == 0
+    assert preview.leverage is not None
+    assert (
+        preview.leverage.refusal
+        == "Recompre a venda a descoberto antes de comprar com margem"
+    )
 
 
 def test_preview_sell_shows_how_many_shares_can_be_sold_short(player_book):

@@ -135,6 +135,9 @@ class Broker:
         # Chamado a cada compra da gestora nas próprias cotas (a recompra) com o ticker, as
         # cotas queimadas e o preço pago por cota
         self.on_fund_buyback: Callable[[str, Decimal, Decimal], None] | None = None
+        # Chamado com a ordem de compra pendente cuja parte da venda a descoberto deixou de existir:
+        # quem guarda o livro de ordens a cancela, e o cancelamento devolve a reserva
+        self.on_cover_lost: Callable[[UUID, str, str], None] | None = None
 
     def get_positions(self, client_id: UUID) -> dict[str, Position]:
         with self._lock:
@@ -409,22 +412,11 @@ class Broker:
             return
 
         with self._lock:
-            engine = self._simulation_engine
             reserved_price = to_decimal(order.reserved_price)
             if order.leveraged:
                 self._reserve_leveraged(order, reserved_price)
             elif order.action == OrderAction.BUY:
-                cost = reserved_price * order.size
-                if engine.get_cash(order.client_id) < cost:
-                    raise InsufficentCashError()
-
-                engine.add_cash(
-                    order.client_id,
-                    -cost,
-                    CashflowEventType.ORDER_RESERVE,
-                    ticker=order.ticker,
-                    quantity=order.size,
-                )
+                self._reserve_buy(order, reserved_price)
 
             elif order.action == OrderAction.SELL:
                 position = self._positions[order.client_id].get(order.ticker)
@@ -437,6 +429,39 @@ class Broker:
                     mutation=lambda p: p.reserve(order.size),
                 )
 
+    def _reserve_buy(
+        self, order: LimitOrder | StopOrder, reserved_price: Decimal
+    ) -> None:
+        """A compra sem margem segura do caixa o que a garantia da venda a descoberto não paga.
+
+        A garantia fica presa à venda até a execução, que paga a recompra com ela. A ordem conta só
+        a garantia da parte da venda que as ordens pendentes anteriores ainda não cobrem.
+        """
+        engine = self._simulation_engine
+        desk = engine.leverage
+        client_id = order.client_id
+        cost = reserved_price * order.size
+        cash = engine.get_cash(client_id)
+        counted = desk.counted_cover(client_id, order.ticker)
+        funds = desk.cover_funds(client_id, order.ticker, cash, order.size, counted)
+        if funds < cost:
+            raise InsufficentCashError()
+
+        released = funds - cash
+        reserved = max(cost - released, Decimal(0))
+        if reserved > 0:
+            engine.add_cash(
+                client_id,
+                -reserved,
+                CashflowEventType.ORDER_RESERVE,
+                ticker=order.ticker,
+                quantity=order.size,
+            )
+        order.reserved_cash = reserved
+        if released > 0:
+            left = max(self._short_size(client_id, order.ticker) - counted, Decimal(0))
+            desk.hold_cover(client_id, order.ticker, order.id, min(order.size, left))
+
     def _reserve_leveraged(
         self, order: LimitOrder | StopOrder, reserved_price: Decimal
     ) -> None:
@@ -444,10 +469,7 @@ class Broker:
         engine = self._simulation_engine
         position = self._positions[order.client_id].get(order.ticker)
         if order.action == OrderAction.BUY:
-            if position is not None and position.size < 0:
-                raise UnprocessableEntityError(
-                    "Recompre a venda a descoberto antes de comprar com margem"
-                )
+            engine.leverage.require_no_short(order.client_id, order.ticker)
             held_cash = OPENING_SHARE * reserved_price * order.size
         else:
             engine.leverage.require_free_shares(
@@ -484,14 +506,16 @@ class Broker:
             if order.leveraged:
                 self._release_leveraged(order)
             elif order.action == OrderAction.BUY:
-                cost = to_decimal(order.reserved_price) * order.remaining
-                engine.add_cash(
-                    order.client_id,
-                    cost,
-                    CashflowEventType.ORDER_RESERVE_REFUND,
-                    ticker=order.ticker,
-                    quantity=order.remaining,
-                )
+                engine.leverage.drop_cover(order.client_id, order.ticker, order.id)
+                if order.reserved_cash > 0:
+                    engine.add_cash(
+                        order.client_id,
+                        order.reserved_cash,
+                        CashflowEventType.ORDER_RESERVE_REFUND,
+                        ticker=order.ticker,
+                        quantity=order.remaining,
+                    )
+                order.reserved_cash = Decimal(0)
 
             elif order.action == OrderAction.SELL:
                 position = self._positions[order.client_id].get(order.ticker)
@@ -590,28 +614,19 @@ class Broker:
 
         with self._lock:
             engine = self._simulation_engine
-            money = self._buying_power(order)
+            money_price = to_decimal(price)
+            quantity = engine.leverage.max_buy(
+                order.client_id,
+                order.ticker,
+                engine.get_cash(order.client_id),
+                money_price,
+                leveraged=order.leveraged,
+            )
             if order.budget is not None:
-                money = min(money, order.budget)
-            return min(
-                order.remaining,
-                engine.affordable(order.ticker, money, to_decimal(price)),
-            )
-
-    def _buying_power(self, order: MarketOrder) -> Decimal:
-        """O dinheiro que a compra encontra: o caixa e, na recompra, o dinheiro e a renda fixa da garantia que ela solta; com margem, o dobro do que o jogador pode pôr."""
-        engine = self._simulation_engine
-        cash = engine.get_cash(order.client_id)
-        desk = engine.leverage
-        short = self._short_size(order.client_id, order.ticker)
-        if order.leveraged:
-            own = max(cash, Decimal(0)) + desk.blockable(order.client_id)
-            return own / OPENING_SHARE
-        if short > 0:
-            return cash + desk.cover_release(
-                order.client_id, order.ticker, min(order.remaining, short)
-            )
-        return cash
+                quantity = min(
+                    quantity, engine.affordable(order.ticker, order.budget, money_price)
+                )
+            return min(order.remaining, quantity)
 
     def _short_size(self, client_id: UUID, ticker: str) -> Decimal:
         position = self._positions[client_id].get(ticker)
@@ -695,8 +710,10 @@ class Broker:
         covered = min(size, self._short_size(order.client_id, order.ticker))
         opened = size - covered
         cash = engine.get_cash(order.client_id)
-        release = desk.cover_release(order.client_id, order.ticker, covered)
-        after_cover = cash + release - money_price * covered
+        after_cover = (
+            desk.cover_funds(order.client_id, order.ticker, cash, covered)
+            - money_price * covered
+        )
         if after_cover < 0:
             raise InsufficentCashError()
         if not order.leveraged:
@@ -707,7 +724,7 @@ class Broker:
                 order.client_id,
                 order.ticker,
                 False,
-                opened,
+                size,
                 money_price,
                 Decimal(0),
                 free_cash=after_cover,
@@ -737,6 +754,17 @@ class Broker:
             position_payload, audience = self._position_payload(client_id, position)
 
         self._send_position(ticker, position_payload, audience)
+        self._drop_lost_covers(client_id, ticker)
+
+    def _drop_lost_covers(self, client_id: UUID, ticker: str) -> None:
+        """A compra pendente que contava com a garantia de uma venda que diminuiu ou acabou é cancelada, e a reserva volta ao caixa."""
+        if self.on_cover_lost is None:
+            return
+        with self._lock:
+            for order_id in self._simulation_engine.leverage.uncovered_holds(
+                client_id, ticker
+            ):
+                self.on_cover_lost(client_id, ticker, order_id)
 
     def _position_payload(
         self, client_id: UUID, position: Position
@@ -854,7 +882,7 @@ class Broker:
             if isinstance(order, LimitOrder):
                 engine.add_cash(
                     client_id,
-                    to_decimal(order.price) * size,
+                    self._settle_reservation(order, size),
                     CashflowEventType.ORDER_RESERVE_REFUND,
                     ticker=ticker,
                     quantity=size,
@@ -874,19 +902,20 @@ class Broker:
         covered = min(size, self._short_size(client_id, ticker))
         opened = size - covered
         if isinstance(order, LimitOrder):
-            # A ordem limite devolve a reserva inteira e paga a compra pelo preço executado
+            # A ordem limite devolve a reserva e paga a compra pelo preço executado
             refund = (
                 OPENING_SHARE * to_decimal(order.reserved_price) * size
                 if order.leveraged
-                else to_decimal(order.price) * size
+                else self._settle_reservation(order, size)
             )
-            engine.add_cash(
-                client_id,
-                refund,
-                CashflowEventType.ORDER_RESERVE_REFUND,
-                ticker=ticker,
-                quantity=size,
-            )
+            if refund > 0:
+                engine.add_cash(
+                    client_id,
+                    refund,
+                    CashflowEventType.ORDER_RESERVE_REFUND,
+                    ticker=ticker,
+                    quantity=size,
+                )
 
         # A recompra solta a garantia antes de o dinheiro dela sair do caixa; a renda fixa solta paga o que o dinheiro não alcança
         if covered > 0:
@@ -924,6 +953,21 @@ class Broker:
         )
 
         logger.debug("Compra executada: %sx %s a R$ %s", size, ticker, price)
+
+    def _settle_reservation(self, order: LimitOrder, size: Decimal) -> Decimal:
+        """A fatia da reserva em caixa que a execução de `size` devolve; a última execução devolve o que restar.
+
+        A ordem deixa de contar, da venda a descoberto, as ações que a execução recompra.
+        """
+        self._simulation_engine.leverage.take_cover(
+            order.client_id, order.ticker, order.id, size
+        )
+        if size >= order.remaining:
+            refund = order.reserved_cash
+        else:
+            refund = cents(order.reserved_cash * size / order.remaining)
+        order.reserved_cash -= refund
+        return refund
 
     def buy_from_fund(
         self, client_id: UUID, ticker: str, size: Decimal, price: Decimal

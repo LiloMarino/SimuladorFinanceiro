@@ -48,6 +48,12 @@ SAME_OWNER_CANCEL_REASON = (
 )
 
 
+UNCOVERED_BUY_CANCEL_REASON = (
+    "A ordem de compra foi cancelada: a venda a descoberto que pagaria a recompra "
+    "diminuiu ou acabou"
+)
+
+
 def trigger_direction(trigger: float, current: float) -> TriggerDirection:
     """O lado do gatilho a partir do preço atual: abaixo dele dispara na queda, acima na alta."""
     if trigger == current:
@@ -90,6 +96,7 @@ class MatchingEngine:
         # dono em comum não negociam entre si no livro: o gestor não tira dinheiro dos cotistas
         # vendendo caro da pessoal para a gestora, e negócio consigo mesmo não forja o preço da cota.
         self.owner_of: Callable[[UUID], frozenset[int] | None] | None = None
+        broker.on_cover_lost = self._cancel_uncovered_buy
 
     # =========================
     # API pública
@@ -193,6 +200,17 @@ class MatchingEngine:
         self._closed(order)
         return True
 
+    def _cancel_uncovered_buy(
+        self, client_id: UUID, ticker: str, order_id: str
+    ) -> None:
+        """Cancela a compra pendente cuja garantia deixou de existir e conta o motivo ao jogador."""
+        order = self.order_book.find(order_id)
+        if order is None or order.ticker != ticker:
+            return
+        quantity = order.remaining
+        if self.cancel(order_id=order_id, client_id=client_id):
+            self._notify_canceled(order, quantity, UNCOVERED_BUY_CANCEL_REASON)
+
     def _notify_canceled(self, order: Order, quantity: Decimal, reason: str) -> None:
         # O aviso da ordem de estratégia é o `strategy_orders`
         if order.automatic or order.client_id in UNRESERVED_CLIENT_IDS:
@@ -268,6 +286,7 @@ class MatchingEngine:
             price=price,
             leveraged=stop.leveraged,
             held_shares=stop.held_shares,
+            reserved_cash=stop.reserved_cash,
         )
         self._rest_limit(limit)
         # A limitada que ficou no book entra por `order_added`; a cancelada atualiza a lista do dono

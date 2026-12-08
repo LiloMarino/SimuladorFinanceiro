@@ -84,6 +84,7 @@ from backend.features.variable_income.income_tax import (
     darf_due_date,
 )
 from backend.features.variable_income.leverage import (
+    MARGIN_BUY_WHILE_SHORT_REFUSAL,
     OPENING_SHARE,
     LeverageDesk,
     LeveragePlan,
@@ -736,35 +737,40 @@ class SimulationEngine:
             order.size = order.remaining = size
             return
         cash = self.get_cash(order.client_id)
-        if order.leveraged:
-            # Com margem, o caixa e a renda fixa bloqueável são a metade de cada compra
-            cash = (
-                max(cash, Decimal(0)) + self.leverage.blockable(order.client_id)
-            ) / OPENING_SHARE
+        pending = isinstance(order, LimitOrder | StopOrder)
+        if order.leveraged and pending:
+            self.leverage.require_no_short(order.client_id, order.ticker)
         # A limitada e a stop pesam no caixa pelo preço que reservam
-        limit = (
-            order.reserved_price if isinstance(order, LimitOrder | StopOrder) else None
-        )
+        limit = order.reserved_price if pending else None
         price = self.estimated_price(order.ticker, order.action, limit)
-        if isinstance(order, MarketOrder) and not order.leveraged:
-            # A compra a mercado de quem está vendido conta com o que a recompra solta da garantia
-            order.size = order.remaining = self.leverage.max_buy(
-                order.client_id, order.ticker, cash, price
-            )
-            cash += self.leverage.cover_release(
-                order.client_id,
-                order.ticker,
-                min(
-                    order.size, self.leverage.short_size(order.client_id, order.ticker)
-                ),
-            )
-        else:
-            order.size = order.remaining = self.affordable(order.ticker, cash, price)
-        # A compra a mercado gasta no máximo o que o Máx pagou, como a compra por valor
-        if isinstance(order, MarketOrder):
-            order.budget = cash
+        # A compra pendente soma a garantia só da parte da venda que as outras ordens ainda não contam
+        counted = (
+            self.leverage.counted_cover(order.client_id, order.ticker)
+            if pending and not order.leveraged
+            else Decimal(0)
+        )
+        order.size = order.remaining = self.leverage.max_buy(
+            order.client_id,
+            order.ticker,
+            cash,
+            price,
+            leveraged=order.leveraged,
+            counted=counted,
+        )
         if order.size <= 0:
             raise UnprocessableEntityError("O caixa não paga uma unidade")
+        # A compra a mercado gasta no máximo o que o Máx pagou, como a compra por valor
+        if isinstance(order, MarketOrder):
+            if order.leveraged:
+                # Com margem, o caixa e a renda fixa bloqueável são a metade de cada compra
+                power = (
+                    max(cash, Decimal(0)) + self.leverage.blockable(order.client_id)
+                ) / OPENING_SHARE
+                order.budget = max(power, required(price) * order.size)
+            else:
+                order.budget = self.leverage.cover_funds(
+                    order.client_id, order.ticker, cash, order.size
+                )
 
     def _trailing_per_share(self, ticker: str) -> Decimal:
         """O provento por ação dos últimos 12 meses do ativo: o que a venda a descoberto paga ao dono por ação."""
@@ -779,20 +785,34 @@ class SimulationEngine:
         ticker: str,
         quantity: Decimal,
         plan: LeveragePlan | None,
+        refusal: str | None = None,
     ) -> LeveragePreviewDTO | None:
+        """A operação alavancada que a ordem abre; `refusal` é o motivo que já recusa a ordem antes da conferência da garantia."""
+        if refusal is not None and (plan is None or plan.side is None):
+            return LeveragePreviewDTO(
+                side=LeveragedSide.MARGIN,
+                quantity=quantity,
+                value=Decimal(0),
+                own_cash=Decimal(0),
+                own_fi=Decimal(0),
+                loan=Decimal(0),
+                monthly_cost=Decimal(0),
+                call_price=None,
+                trailing_per_share=self._trailing_per_share(ticker),
+                refusal=refusal,
+            )
         if plan is None or plan.side is None:
             return None
-        refusal = None
         try:
             if plan.side is LeveragedSide.SHORT:
                 self.leverage.require_free_shares(client_id, ticker, quantity)
             self.leverage.validate_open(client_id, plan)
         except InsufficentCashError:
-            refusal = (
+            refusal = refusal or (
                 "O caixa e a renda fixa de liquidez diária não cobrem a sua parte."
             )
         except UnprocessableEntityError as exc:
-            refusal = str(exc.detail)
+            refusal = refusal or str(exc.detail)
         position = self.broker.get_positions(client_id).get(ticker)
         lent = position.lent if position else Decimal(0)
         note = (
@@ -837,17 +857,24 @@ class SimulationEngine:
         price = self.estimated_price(ticker, action, limit_price)
         buying = action == OrderAction.BUY
         leveraged = leveraged and bool(asset_class and asset_class.leasable)
-        buying_power = (
-            (max(cash, Decimal(0)) + self.leverage.blockable(client_id)) / OPENING_SHARE
-            if leveraged
-            else cash
+        desk = self.leverage
+        pending = limit_price is not None
+        # A compra com margem em ordem pendente não recompra: com venda a descoberto no ativo, é recusada
+        margin_refused = (
+            buying and leveraged and pending and desk.short_size(client_id, ticker) > 0
         )
-        # A compra a mercado de quem está vendido conta com o que a recompra solta da garantia
-        covering = buying and not leveraged and limit_price is None
-        if covering:
-            max_quantity = self.leverage.max_buy(client_id, ticker, cash, price)
+        # A compra pendente soma a garantia só da parte da venda que as outras ordens ainda não contam
+        counted = (
+            desk.counted_cover(client_id, ticker)
+            if buying and pending and not leveraged
+            else Decimal(0)
+        )
+        if margin_refused:
+            max_quantity = Decimal(0)
         elif buying:
-            max_quantity = self.affordable(ticker, buying_power, price)
+            max_quantity = desk.max_buy(
+                client_id, ticker, cash, price, leveraged=leveraged, counted=counted
+            )
         else:
             max_quantity = free
         # Quantas ações o caixa e a renda fixa bloqueável sustentam vendidas a descoberto
@@ -869,16 +896,17 @@ class SimulationEngine:
         self.check_quantity(ticker, quantity)
 
         total = (price or Decimal(0)) * quantity
-        cover_release = (
-            self.leverage.cover_release(
-                client_id,
-                ticker,
-                min(quantity, self.leverage.short_size(client_id, ticker)),
-            )
-            if buying and limit_price is None
-            else Decimal(0)
+        funds = (
+            desk.cover_funds(client_id, ticker, cash, quantity, counted)
+            if buying
+            else cash
         )
-        cash_after = cash - total + cover_release if buying else cash + total
+        cover_release = funds - cash
+        if buying and pending:
+            # A ordem pendente tira do caixa só o que a garantia da venda não paga
+            cash_after = cash - max(total - cover_release, Decimal(0))
+        else:
+            cash_after = cash - total + cover_release if buying else cash + total
         held_after = held + quantity if buying else max(held - quantity, Decimal(0))
         plan = None
         if leveraged and price is not None and quantity > 0:
@@ -891,7 +919,7 @@ class SimulationEngine:
                 quantity,
                 price,
                 owned,
-                free_cash=cash - covered * price if buying else None,
+                free_cash=funds - covered * price if buying else None,
             )
             if plan.side is not None:
                 # A parte alavancada só tira do caixa a parte do jogador; o resto é venda emprestada ou empréstimo
@@ -911,7 +939,13 @@ class SimulationEngine:
             + cash_after
             + (held_after - held) * mark
         )
-        leverage = self._leverage_preview(client_id, ticker, quantity, plan)
+        leverage = self._leverage_preview(
+            client_id,
+            ticker,
+            quantity,
+            plan,
+            refusal=MARGIN_BUY_WHILE_SHORT_REFUSAL if margin_refused else None,
+        )
         preview = OrderPreviewDTO(
             price=price,
             quantity=quantity,

@@ -57,6 +57,11 @@ RESERVED_SHARES_REFUSAL = (
     "Cancele a ordem que reserva suas ações antes de vender a descoberto."
 )
 
+# O motivo da recusa da compra com margem enquanto há venda a descoberto no ativo
+MARGIN_BUY_WHILE_SHORT_REFUSAL = (
+    "Recompre a venda a descoberto antes de comprar com margem"
+)
+
 Kind = CashflowEventType
 
 
@@ -202,6 +207,9 @@ class LeverageDesk:
             )
         )
         self._rates: Callable[[], LeverageRates] = LeverageRates
+        # Por conta e ativo, as ordens de compra pendentes que contam com a garantia da venda a
+        # descoberto, e quantas ações da venda cada uma conta
+        self._cover_holds: dict[tuple[UUID, str], dict[str, Decimal]] = {}
 
     # =========================
     # Fontes
@@ -415,6 +423,11 @@ class LeverageDesk:
                 raise UnprocessableEntityError(lent_shares_refusal(position.lent))
             raise UnprocessableEntityError(RESERVED_SHARES_REFUSAL)
 
+    def require_no_short(self, client_id: UUID, ticker: str) -> None:
+        """A compra com margem em ordem pendente só segue sem venda a descoberto no ativo."""
+        if self.short_size(client_id, ticker) > 0:
+            raise UnprocessableEntityError(MARGIN_BUY_WHILE_SHORT_REFUSAL)
+
     def validate_open(self, client_id: UUID, plan: LeveragePlan) -> None:
         """A parte em renda fixa da operação cabe no que ainda se pode bloquear."""
         self._require_blockable(client_id, plan.own_fi)
@@ -485,50 +498,149 @@ class LeverageDesk:
     # Fechamento
     # =========================
 
-    def cover_release(self, client_id: UUID, ticker: str, quantity: Decimal) -> Decimal:
-        """O que a recompra voluntária de `quantity` solta da garantia, em dinheiro e em renda fixa desbloqueada: é o que a checagem e o teto da compra somam ao caixa."""
+    def cover_release(
+        self,
+        client_id: UUID,
+        ticker: str,
+        quantity: Decimal,
+        counted: Decimal = ZERO,
+    ) -> Decimal:
+        """O que a recompra voluntária de `quantity` solta da garantia, em dinheiro e em renda fixa desbloqueada.
+
+        `counted` são as ações da venda que ordens pendentes já contam: a recompra de `quantity`
+        solta a garantia da fatia seguinte a elas, e a mesma garantia não conta duas vezes.
+        """
         position = self._position(client_id, ticker)
         state = self.state(client_id, ticker)
         if position is None or state is None or position.size >= 0:
             return ZERO
-        return sum(self._share_release(state, quantity, abs(position.size)), ZERO)
+        size = abs(position.size)
+
+        def share(shares: Decimal) -> Decimal:
+            released = self._share_release(state, min(shares, size), size)
+            return sum(released, ZERO)
+
+        return share(counted + quantity) - share(counted)
 
     def short_size(self, client_id: UUID, ticker: str) -> Decimal:
         """As ações vendidas a descoberto que a compra ainda recompra."""
         position = self._position(client_id, ticker)
         return max(-position.size, ZERO) if position else ZERO
 
+    def cover_funds(
+        self,
+        client_id: UUID,
+        ticker: str,
+        cash: Decimal,
+        quantity: Decimal,
+        counted: Decimal = ZERO,
+    ) -> Decimal:
+        """O que a compra de `quantity` encontra para pagar: o caixa e a garantia que a recompra da parte que cobre solta.
+
+        É a conta única da checagem da ordem, da reserva da limitada e da stop, do Máx e da prévia.
+        """
+        left = max(self.short_size(client_id, ticker) - counted, ZERO)
+        return cash + self.cover_release(
+            client_id, ticker, min(quantity, left), counted
+        )
+
     def max_buy(
-        self, client_id: UUID, ticker: str, cash: Decimal, price: Decimal | None
+        self,
+        client_id: UUID,
+        ticker: str,
+        cash: Decimal,
+        price: Decimal | None,
+        *,
+        leveraged: bool = False,
+        counted: Decimal = ZERO,
     ) -> Decimal:
         """
         A maior quantidade que a compra paga com o caixa e, havendo venda a descoberto, com o que a recompra solta da garantia.
 
-        A garantia solta cresce com a quantidade recomprada (`cover_release`), de modo que a
-        compra que cobre a venda inteira conta com a garantia inteira, e a que cobre parte, com a
-        fatia proporcional.
+        A garantia solta cresce com a quantidade recomprada (`cover_release`): a compra que cobre
+        a venda inteira conta com a garantia inteira, e a que cobre parte, com a fatia
+        proporcional. Com margem, o que sobra depois de recomprar tudo (mais a renda fixa
+        bloqueável) é a parte do jogador, que sustenta o dobro em compra nova.
         """
         engine = self._engine
-        position = self._position(client_id, ticker)
-        state = self.state(client_id, ticker)
-        if position is None or state is None or position.size >= 0 or not price:
-            return engine.affordable(ticker, cash, price)
-        short = abs(position.size)
-        whole = cash + self.cover_release(client_id, ticker, short)
-        if whole >= price * short:
-            return engine.affordable(ticker, whole, price)
-        net_price = price - state.guarantee / short
+        left = max(self.short_size(client_id, ticker) - counted, ZERO)
+        if not price or left <= 0:
+            money = (
+                (max(cash, ZERO) + self.blockable(client_id)) / OPENING_SHARE
+                if leveraged
+                else cash
+            )
+            return engine.affordable(ticker, money, price)
+        released_whole = self.cover_release(client_id, ticker, left, counted)
+        after_cover = cash + released_whole - price * left
+        if after_cover >= 0:
+            money = price * left + (
+                (after_cover + self.blockable(client_id)) / OPENING_SHARE
+                if leveraged
+                else after_cover
+            )
+            return engine.affordable(ticker, money, price)
+        net_price = price - released_whole / left
         if net_price <= 0:
             return ZERO
         quantity = engine.affordable(ticker, max(cash, ZERO), net_price)
         asset_class = engine.asset_class(ticker)
         step = Decimal("1e-8") if asset_class and asset_class.fractional else Decimal(1)
         # O arredondamento em centavos da garantia solta pode tirar uma unidade da conta
-        while quantity > 0 and price * quantity > cash + self.cover_release(
-            client_id, ticker, quantity
+        while quantity > 0 and price * quantity > self.cover_funds(
+            client_id, ticker, cash, quantity, counted
         ):
             quantity -= step
         return max(quantity, ZERO)
+
+    # =========================
+    # Compra pendente sobre a venda a descoberto
+    # =========================
+
+    def counted_cover(self, client_id: UUID, ticker: str) -> Decimal:
+        """As ações da venda a descoberto que as ordens de compra pendentes já contam."""
+        holds = self._cover_holds.get((client_id, ticker))
+        return sum(holds.values(), ZERO) if holds else ZERO
+
+    def hold_cover(
+        self, client_id: UUID, ticker: str, order_id: str, shares: Decimal
+    ) -> None:
+        """A ordem pendente passa a contar `shares` ações da venda: a garantia delas paga a compra."""
+        self._cover_holds.setdefault((client_id, ticker), {})[order_id] = shares
+
+    def take_cover(
+        self, client_id: UUID, ticker: str, order_id: str, size: Decimal
+    ) -> None:
+        """A execução de `size` da ordem consome o que ela contava da venda; sem nada a contar, a ordem sai do registro."""
+        holds = self._cover_holds.get((client_id, ticker))
+        if holds is None or order_id not in holds:
+            return
+        holds[order_id] = max(holds[order_id] - size, ZERO)
+        if holds[order_id] <= 0:
+            self.drop_cover(client_id, ticker, order_id)
+
+    def drop_cover(self, client_id: UUID, ticker: str, order_id: str) -> None:
+        holds = self._cover_holds.get((client_id, ticker))
+        if holds is None:
+            return
+        holds.pop(order_id, None)
+        if not holds:
+            del self._cover_holds[(client_id, ticker)]
+
+    def uncovered_holds(self, client_id: UUID, ticker: str) -> list[str]:
+        """As ordens pendentes, da mais antiga à mais nova, cuja parte da venda a descoberto não existe mais."""
+        holds = self._cover_holds.get((client_id, ticker))
+        if not holds:
+            return []
+        short = self.short_size(client_id, ticker)
+        counted = ZERO
+        lost: list[str] = []
+        for order_id, shares in holds.items():
+            if counted + shares <= short:
+                counted += shares
+            else:
+                lost.append(order_id)
+        return lost
 
     @staticmethod
     def _share_release(
