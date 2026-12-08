@@ -370,7 +370,7 @@ def statement_filtered(page: Page) -> None:
 def stock_chart_fullscreen(page: Page) -> None:
     """
     Gráfico da PETR4 em tela cheia, com um desenho de cada tipo salvo pela API (tendência,
-    horizontal, canal, retângulo, Fibonacci e texto) e a boleta compacta ao lado.
+    horizontal, canal, retângulo, Fibonacci e texto), volume e IFR ligados e a boleta ao lado.
     """
     stock_detail(page)
     detail = page.request.get(urljoin(page.url, "/api/variable-income/PETR4")).json()
@@ -415,6 +415,13 @@ def stock_chart_fullscreen(page: Page) -> None:
     page.get_by_role("button", name="Tela cheia").click()
     dialog = page.get_by_role("dialog", name=re.compile("Gráfico de PETR4"))
     dialog.get_by_text("3M", exact=True).click()
+    # Volume e IFR ligados: os painéis dividem a altura do gráfico com o preço
+    dialog.get_by_role("button", name=re.compile("Indicadores")).click()
+    for name in ("Volume", "IFR"):
+        indicator = page.get_by_role("switch", name=re.compile(f"^{name}"))
+        if indicator.get_attribute("aria-checked") != "true":
+            indicator.click()
+    page.keyboard.press("Escape")
     expect(dialog.get_by_role("group", name="Ferramentas de desenho")).to_be_visible()
     expect(
         dialog.get_by_role("button", name="Apagar todos os desenhos")
@@ -431,6 +438,16 @@ def stock_chart_fullscreen_collapsed(page: Page) -> None:
     expect(
         dialog.get_by_role("button", name="Mostrar os nomes das ferramentas")
     ).to_be_visible()
+    page.wait_for_timeout(300)
+
+
+def stock_chart_fullscreen_patterns(page: Page) -> None:
+    """Gráfico da PETR4 em tela cheia, em velas, com o painel do botão Padrões de vela aberto."""
+    stock_chart_fullscreen(page)
+    dialog = page.get_by_role("dialog", name=re.compile("Gráfico de PETR4"))
+    dialog.get_by_text("Velas", exact=True).click()
+    dialog.get_by_role("button", name=re.compile("Padrões de vela")).click()
+    expect(page.get_by_text("Mostrar no gráfico")).to_be_visible()
     page.wait_for_timeout(300)
 
 
@@ -4520,6 +4537,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/detalhe": stock_detail,
     "renda-variavel/grafico-tela-cheia": stock_chart_fullscreen,
     "renda-variavel/grafico-tela-cheia-recolhido": stock_chart_fullscreen_collapsed,
+    "renda-variavel/grafico-tela-cheia-padroes": stock_chart_fullscreen_patterns,
     "renda-variavel/noticias-no-grafico": stock_chart_news,
     "extrato/extrato": statement,
     "extrato/extrato-filtrado": statement_filtered,
