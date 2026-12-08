@@ -81,10 +81,9 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
-| [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (56 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (57 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -142,6 +141,7 @@
 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | M24 · 4.4 | — | — | — | ✅ |
 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 | — | — | — | ✅ |
 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 | — | — | — | ✅ |
+| [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | M24 · 4.4 | — | — | — | ✅ |
 | [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | M24 · 4.4 | — | — | — | ✅ |
 | [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | M24 · 4.4 | — | — | — | ✅ |
 
@@ -159,7 +159,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 31/32 concluídos
+> **Progresso:** 32/32 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -192,7 +192,7 @@
 | 27 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | — | ✅ Concluído |
 | 28 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | — | ✅ Concluído |
 | 29 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | — | ✅ Concluído |
-| 30 | [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | — | ⏳ Pendente |
+| 30 | [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | — | ✅ Concluído |
 | 31 | [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | — | ✅ Concluído |
 | 32 | [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | — | ✅ Concluído |
 
@@ -277,7 +277,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | M24 · 4.4 · 30º | 0 | Baixo | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -328,7 +327,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
-| **F374** | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | N15, N19, N3 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -543,20 +541,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
-<a id="f374"></a>
-**F374 — Correções do playtest de 08/12: gráfico em tela cheia, switch, ofertas da renda fixa, faixa do jornal, preço da cota e dica ⓘ.** Achados na partida de 08/12/2026 com a lista curta da conferência. Decidido em 08/12/2026:
-
-- **Botão de recolher as ferramentas da tela cheia:** é o menor controle da tela (`size="icon-xs"`, 24 px com ícone de 12 px, em `frontend/features/variable-income/components/stock-chart/drawing-toolbar.tsx:102-124`) e o ícone de painel (`PanelLeftClose`/`PanelLeftOpen`) lembra o de abrir e fechar a barra lateral do app. Fica no mesmo canto, com 32 px como o resto da coluna e setas duplas (`ChevronsLeft`/`ChevronsRight`). Se na tela ainda destoar, a alternativa é um botão "« Recolher" no pé da coluna, do tamanho das ferramentas, que recolhida mostra só "»": a troca é pergunta ao usuário, com a captura das duas.
-- **Bolinha do switch fora do trilho:** desligado, a bolinha aparece deslocada para fora do trilho (visto no stop e na margem da boleta). O componente é `frontend/shared/components/ui/switch.tsx`; as classes parecem simétricas, então a causa se confirma no navegador antes do conserto, e o conserto fica no componente do design system.
-- **Rolagem horizontal nas Ofertas do mês da renda fixa:** a ~1375 px a tabela (`frontend/features/fixed-income/pages/fixed-income.tsx`, linha em `components/offer-row.tsx`) passa da largura útil e ganha rolagem; o nome com os selos e as células `whitespace-nowrap` empurram as colunas. A tabela cabe sem rolagem de 1366 a 1920 px: o nome quebra em duas linhas (ou os selos descem para baixo dele) em vez de esticar a coluna.
-- **Ferramenta Texto não põe o texto:** o clique abre o campo (`text-request-input.tsx`, com `autoFocus`), mas o `mousedown` que vem depois do `pointerdown` capturado (`frontend/features/variable-income/lib/chart-drawing-editor.ts:217`, `:309`) tira o foco, o `onBlur` responde com o campo vazio e o texto é descartado. Causa a confirmar no navegador. O campo continua aberto até o jogador confirmar ou sair dele de verdade.
-- **Sai o período 1S do gráfico:** o jogo anda de pregão em pregão e 1S mostra 5 velas. `TIME_SCALES` (`frontend/features/variable-income/components/stock-chart/chart-config.ts:4`), o rótulo e os dias saem; os períodos ficam 1M, 3M, 1A, 3A, 5A e Tudo, e o gráfico continua abrindo em 1M.
-- **Vão abaixo da faixa do jornal:** com o jornal em faixa, o formulário de Fundar gestora (`frontend/features/funds/components/fund-found-form.tsx:197`) e a boleta da Renda variável (`frontend/features/variable-income/pages/variable-income-details.tsx:197`) grudam no topo com `top-(--topbar-height)` e encostam na faixa. O topo do elemento preso passa a ser a altura do topo mais o vão que a página usa entre os cartões, e a altura máxima desconta o mesmo vão.
-- **Preço da cota no gráfico diferente do livro:** a AURO11 mostrava R$ 79,88 no gráfico e R$ 343,98 na melhor venda do livro. O livro está certo (o formador vende ao PL por cota × 1,02). O gráfico aplica à cota de gestora o fator de mercado das ações, que segue a SELIC e o PIB do governo (`get_stock_details`, `backend/features/simulation/simulation.py:5522-5525`, via `PriceImpact._market`, `price_impact.py:157`, e `economic.stock_factor`, `backend/features/economy/layer.py:482-506`): R$ 115,29 × ~0,693 = R$ 79,88, com os degraus mensais desse fator. A cota de gestora tem fator 1 (o preço dela é o do livro e o do PL), e isso vale também para os outros que leem o fator: `statistics/operations.py:99`, `statistics/report.py:525` e `strategy/price_history.py:57`. A lista do mercado já mostra o preço sem o fator.
-- **ⓘ acima da linha do texto:** na Profissão CLT, a ⓘ depois de "hoje +2,3%" da Hora extra fica acima da linha (`frontend/features/profession/components/clt-block.tsx:96-99`). O `InfoHint` (`frontend/shared/components/info-hint.tsx:20-27`) é um botão sem alinhamento dentro de um `<p>`; a ⓘ em linha com texto se alinha ao meio da linha, no próprio `InfoHint`, para valer em todo lugar que a usa assim.
-
-**Testes:** o fator de mercado de uma cota de gestora é 1 com a SELIC e o PIB mudando, e o histórico do gráfico da cota é o preço gravado; a ferramenta Texto com um clique no gráfico mantém o campo aberto e grava o texto digitado; os períodos do gráfico não têm 1S.
-
 ---
 
 ## 🔍 Em avaliação
@@ -698,6 +682,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F371** | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | N43 | — | M24 · 4.4 |
 | **F372** | Correção | Correções da segunda conferência: reserva pendente e gestora | N43, N4, N23, N33 | — | M24 · 4.4 |
 | **F373** | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | N3 | — | M24 · 4.4 |
+| **F374** | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | N15, N19, N3 | — | M24 · 4.4 |
 | **F375** | Correção | Proventos e taxas da gestora sobre todas as cotas | N41, N23 | — | M24 · 4.4 |
 | **F376** | Melhoria | Barra de filtros da lista de ações que não quebra linha | N15 | — | M24 · 4.4 |
 
@@ -1016,6 +1001,20 @@ A compra **com margem** de quem está vendido tem o mesmo buraco. Vendido em 200
 **Conserto decidido (corte no servidor):** a primeira página devolve o id do último lançamento gravado (`as_of_id`); as páginas seguintes pedem "até este id", e a consulta ignora o que entrou depois. Os lançamentos novos continuam anunciados pela barra "N lançamentos novos · Atualizar", e o Atualizar recomeça a lista com um corte novo.
 
 **Testes:** primeira página, um lançamento novo e a segunda página: nenhuma linha repetida nem faltando, e a soma das duas páginas é a lista inteira de antes do lançamento novo.
+
+<a id="f374"></a>
+**F374 — Correções do playtest de 08/12: gráfico em tela cheia, switch, ofertas da renda fixa, faixa do jornal, preço da cota e dica ⓘ.** Achados na partida de 08/12/2026 com a lista curta da conferência. Decidido em 08/12/2026:
+
+- **Botão de recolher as ferramentas da tela cheia:** é o menor controle da tela (`size="icon-xs"`, 24 px com ícone de 12 px, em `frontend/features/variable-income/components/stock-chart/drawing-toolbar.tsx:102-124`) e o ícone de painel (`PanelLeftClose`/`PanelLeftOpen`) lembra o de abrir e fechar a barra lateral do app. Fica no mesmo canto, com 32 px como o resto da coluna e setas duplas (`ChevronsLeft`/`ChevronsRight`). Se na tela ainda destoar, a alternativa é um botão "« Recolher" no pé da coluna, do tamanho das ferramentas, que recolhida mostra só "»": a troca é pergunta ao usuário, com a captura das duas.
+- **Bolinha do switch fora do trilho:** desligado, a bolinha aparece deslocada para fora do trilho (visto no stop e na margem da boleta). O componente é `frontend/shared/components/ui/switch.tsx`; as classes parecem simétricas, então a causa se confirma no navegador antes do conserto, e o conserto fica no componente do design system.
+- **Rolagem horizontal nas Ofertas do mês da renda fixa:** a ~1375 px a tabela (`frontend/features/fixed-income/pages/fixed-income.tsx`, linha em `components/offer-row.tsx`) passa da largura útil e ganha rolagem; o nome com os selos e as células `whitespace-nowrap` empurram as colunas. A tabela cabe sem rolagem de 1366 a 1920 px: o nome quebra em duas linhas (ou os selos descem para baixo dele) em vez de esticar a coluna.
+- **Ferramenta Texto não põe o texto:** o clique abre o campo (`text-request-input.tsx`, com `autoFocus`), mas o `mousedown` que vem depois do `pointerdown` capturado (`frontend/features/variable-income/lib/chart-drawing-editor.ts:217`, `:309`) tira o foco, o `onBlur` responde com o campo vazio e o texto é descartado. Causa a confirmar no navegador. O campo continua aberto até o jogador confirmar ou sair dele de verdade.
+- **Sai o período 1S do gráfico:** o jogo anda de pregão em pregão e 1S mostra 5 velas. `TIME_SCALES` (`frontend/features/variable-income/components/stock-chart/chart-config.ts:4`), o rótulo e os dias saem; os períodos ficam 1M, 3M, 1A, 3A, 5A e Tudo, e o gráfico continua abrindo em 1M.
+- **Vão abaixo da faixa do jornal:** com o jornal em faixa, o formulário de Fundar gestora (`frontend/features/funds/components/fund-found-form.tsx:197`) e a boleta da Renda variável (`frontend/features/variable-income/pages/variable-income-details.tsx:197`) grudam no topo com `top-(--topbar-height)` e encostam na faixa. O topo do elemento preso passa a ser a altura do topo mais o vão que a página usa entre os cartões, e a altura máxima desconta o mesmo vão.
+- **Preço da cota no gráfico diferente do livro:** a AURO11 mostrava R$ 79,88 no gráfico e R$ 343,98 na melhor venda do livro. O livro está certo (o formador vende ao PL por cota × 1,02). O gráfico aplica à cota de gestora o fator de mercado das ações, que segue a SELIC e o PIB do governo (`get_stock_details`, `backend/features/simulation/simulation.py:5522-5525`, via `PriceImpact._market`, `price_impact.py:157`, e `economic.stock_factor`, `backend/features/economy/layer.py:482-506`): R$ 115,29 × ~0,693 = R$ 79,88, com os degraus mensais desse fator. A cota de gestora tem fator 1 (o preço dela é o do livro e o do PL), e isso vale também para os outros que leem o fator: `statistics/operations.py:99`, `statistics/report.py:525` e `strategy/price_history.py:57`. A lista do mercado já mostra o preço sem o fator.
+- **ⓘ acima da linha do texto:** na Profissão CLT, a ⓘ depois de "hoje +2,3%" da Hora extra fica acima da linha (`frontend/features/profession/components/clt-block.tsx:96-99`). O `InfoHint` (`frontend/shared/components/info-hint.tsx:20-27`) é um botão sem alinhamento dentro de um `<p>`; a ⓘ em linha com texto se alinha ao meio da linha, no próprio `InfoHint`, para valer em todo lugar que a usa assim.
+
+**Testes:** o fator de mercado de uma cota de gestora é 1 com a SELIC e o PIB mudando, e o histórico do gráfico da cota é o preço gravado; a ferramenta Texto com um clique no gráfico mantém o campo aberto e grava o texto digitado; os períodos do gráfico não têm 1S.
 
 <a id="f375"></a>
 **F375 — Proventos e taxas da gestora sobre todas as cotas, com o formador de mercado como cotista.** Achado no playtest de 08/12/2026: na partida #27 o fundador da Aurora, com 2,3% das cotas, recebeu R$ 81,5 milhões num só rendimento (65% do patrimônio da gestora) e R$ 137 milhões em 19 pagamentos.
