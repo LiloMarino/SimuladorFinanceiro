@@ -20,8 +20,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **N1** | — | Baixar o executável e jogar, sem instalar nem configurar nada ⭐ | — | — | — | — | — |
 | **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | [F5](#f5), [F6](#f6) | — | — | — |
-| **N3** | — | Confiar que os números do simulador são exatos e reprodutíveis | — | [F346](#f346), [F348](#f348) | — | — | — |
-| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F197](#f197), [F279](#f279), [F347](#f347), [F355](#f355) | — | — | — |
+| **N3** | — | Confiar que os números do simulador são exatos e reprodutíveis | — | [F346](#f346), [F348](#f348), [F373](#f373) | — | — | — |
+| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F197](#f197), [F279](#f279), [F347](#f347), [F355](#f355), [F372](#f372) | — | — | — |
 | **N7** | — | Que o simulador cobre os custos de operar do mercado real | — | — | — | — | — |
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279), [F347](#f347) | — | — | — |
 | **N9** | — | Saber num número só quem jogou melhor, pesando retorno e risco — e entender de onde vem esse número | — | — | — | — | — |
@@ -35,18 +35,18 @@
 | **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | [F285](#f285) | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F90](#f90), [F123](#f123), [F159](#f159) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F357](#f357) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F357](#f357), [F372](#f372) | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F93](#f93) | — | — | — |
-| **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
+| **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F372](#f372) | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F349](#f349), [F356](#f356), [F362](#f362), [F363](#f363), [F364](#f364), [F365](#f365) | — | — | — |
 | **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
 | **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F221](#f221), [F352](#f352), [F358](#f358), [F360](#f360), [F361](#f361), [F364](#f364) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F335](#f335), [F336](#f336), [F348](#f348), [F350](#f350), [F354](#f354), [F367](#f367), [F368](#f368), [F370](#f370), [F371](#f371) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F335](#f335), [F336](#f336), [F348](#f348), [F350](#f350), [F354](#f354), [F367](#f367), [F368](#f368), [F370](#f370), [F371](#f371), [F372](#f372) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 | — | Baixo | Bom | ⏳ |
@@ -81,7 +81,9 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
-| [**F371**](#f371) | Correção | Recompra limitada que não usa o dinheiro da garantia | M24 · 4.4 | — | Baixo | Bom | ⏳ |
+| [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | M24 · 4.4 | — | Médio | Bom | ⏳ |
+| [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 | — | Baixo | Bom | ⏳ |
+| [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
@@ -154,7 +156,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 26/27 concluídos
+> **Progresso:** 26/29 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -184,7 +186,9 @@
 | 24 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | — | ✅ Concluído |
 | 25 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | ✅ Concluído |
 | 26 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ✅ Concluído |
-| 27 | [**F371**](#f371) | Correção | Recompra limitada que não usa o dinheiro da garantia | — | ⏳ Pendente |
+| 27 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | — | ⏳ Pendente |
+| 28 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | — | ⏳ Pendente |
+| 29 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | — | ⏳ Pendente |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
 
@@ -267,7 +271,9 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F371**](#f371) | Correção | Recompra limitada que não usa o dinheiro da garantia | M24 · 4.4 · 27º | 0 | Baixo | Bom | ⏳ |
+| [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | M24 · 4.4 · 27º | 0 | Médio | Bom | ⏳ |
+| [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 · 28º | 0 | Baixo | Bom | ⏳ |
+| [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -318,7 +324,9 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
-| **F371** | Correção | Recompra limitada que não usa o dinheiro da garantia | N43 | — | M24 · 4.4 | — | Baixo | Baixo | Alto | Bom |
+| **F371** | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | N43 | — | M24 · 4.4 | — | Médio | Baixo | Alto | Bom |
+| **F372** | Correção | Correções da segunda conferência: reserva pendente e gestora | N43, N4, N23, N33 | — | M24 · 4.4 | — | Baixo | Baixo | Alto | Bom |
+| **F373** | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | N3 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -534,12 +542,35 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 **Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
 <a id="f371"></a>
-**F371 — Recompra limitada que não usa o dinheiro da garantia.** Achado na implementação da recompra a mercado, em 07/12/2026. A ordem limitada (e a stop) de compra sem margem reserva o preço reservado × a quantidade só do caixa (`reserve_limit_order`, `backend/features/variable_income/broker.py:416-418`): com o caixa zerado e a garantia sobrando, a recompra da venda a descoberto é recusada por falta de caixa. A compra a mercado já soma ao caixa o que a recompra solta da garantia, em dinheiro e em renda fixa (`market_buy_limit`, `broker.py:611`, com `cover_release`).
+**F371 — Recompra e compra com margem que não usam o dinheiro da garantia.** Achado na implementação da recompra a mercado, em 07/12/2026, e ampliado na conferência da 4.4, em 08/12/2026. A ordem limitada (e a stop) de compra sem margem reserva o preço reservado × a quantidade só do caixa (`reserve_limit_order`, `backend/features/variable_income/broker.py:416-418`): com o caixa zerado e a garantia sobrando, a recompra da venda a descoberto é recusada por falta de caixa. A compra a mercado já soma ao caixa o que a recompra solta da garantia, em dinheiro e em renda fixa (`market_buy_limit`, `broker.py:611`, com `cover_release`).
 
-- A ordem de compra que cobre uma posição vendida passa na checagem com o caixa mais o que a recompra da quantidade dela solta da garantia, como a compra a mercado.
-- O teto da boleta da ordem limitada e da stop conta a mesma soma: hoje o Máx usa só o caixa (`simulation_engine.py:749-762`) e a prévia só soma a garantia quando não há preço limite (`simulation_engine.py:872-879`).
+A compra **com margem** de quem está vendido tem o mesmo buraco. Vendido em 200 ações com o caixa zerado, o Máx da boleta com margem dá 0 em vez de 200: `_buying_power` (`broker.py:607-609`) não soma o `cover_release`, e o `size_max_order` (`simulation_engine.py:739-743`) e a prévia (`simulation_engine.py:839-848`) leem esse número. E a compra com margem de 201 a 300 ações, que recompra as 200 e abre 100 novas, falha em `_require_blockable` (`backend/features/variable_income/leverage.py:482`) depois de já ter aplicado a recompra e debitado o caixa: a ordem sai pela metade.
 
-**Testes:** com o caixa zerado e a garantia em dinheiro e em renda fixa, a recompra limitada de metade e a de tudo são aceitas e executam; a compra limitada de outro ativo continua olhando só o caixa.
+- A ordem de compra que cobre uma posição vendida passa na checagem com o caixa mais o que a recompra da quantidade dela solta da garantia, como a compra a mercado — com ou sem margem.
+- O teto da boleta da ordem limitada, da stop e da compra com margem conta a mesma soma: hoje o Máx usa só o caixa (`simulation_engine.py:749-762`), a prévia só soma a garantia quando não há preço limite (`simulation_engine.py:872-879`) e o poder de compra da margem ignora a garantia solta.
+- A compra com margem que recompra e abre posição nova confere tudo antes de aplicar a primeira parte: ou executa inteira, ou é recusada sem mexer em nada.
+
+**Testes:** com o caixa zerado e a garantia em dinheiro e em renda fixa, a recompra limitada de metade e a de tudo são aceitas e executam; o Máx da compra com margem de quem está vendido em 200 é pelo menos 200; a compra com margem que passa do que a garantia cobre é recusada sem mudar a posição nem o caixa; a compra limitada de outro ativo continua olhando só o caixa.
+
+<a id="f372"></a>
+**F372 — Correções da segunda conferência: reserva pendente e gestora.** Achados na conferência da 4.4, em 08/12/2026. Três consertos pequenos, cada um com o sintoma, como reproduzir, a causa e o conserto decidido.
+
+- **Reserva da venda limitada pendente some ao sair e entrar.** Com uma venda limitada pendente da BBAS3, a quantidade reservada aparece na posição; o jogador sai e entra de novo, e a reserva volta zerada: as ações ficam livres para uma segunda venda (ou para o Emprestar) que, somada à pendente, passa do que ele tem. Reproduz: comprar BBAS3, lançar uma venda limitada acima do preço, sair e entrar com o mesmo jogador e ler a posição. Causa: sair da conta chama `clear_user_cache` (`backend/features/simulation/simulation.py:5693`), e a posição é remontada por `replay_positions` (`backend/features/variable_income/broker.py:64-99`), que refaz as operações executadas mas não a reserva que `reserve_limit_order` (`broker.py:401-438`) fez para as ordens pendentes. Conserto: ao remontar a posição, refazer a reserva de cada ordem pendente do jogador, na venda e na compra.
+- **Estratégia da gestora sempre em "Prévia · ainda não salva".** Com os parâmetros já salvos, a página Estratégias operando a gestora continua oferecendo "Descartar" e "Salvar parâmetros". Reproduz: salvar a estratégia da gestora com o ativo ITUB4 e ler de volta: `GET /api/strategies?fund=true` lista só o parâmetro `asset`, mas o `PUT` gravou `{"asset": "ITUB4", "leverage": false, "target_debt": 20}`. Causa: `with_defaults` (`backend/features/strategy/catalog.py:78-99`) preenche também os parâmetros de alavancagem que `base_strategy.py:131-135` acrescenta, e o catálogo da gestora os tira (`catalog.py:66-70`); o front compara os dois (`sameValues`, `frontend/shared/lib/strategy-params.ts:137-147`, chamado em `frontend/features/strategies/components/strategy-detail.tsx:72-75`) e acha duas chaves a mais. Conserto: o servidor grava na estratégia da gestora só os parâmetros do catálogo dela.
+- **Consignado na conta da gestora cai em "a simulação não respondeu".** Operando a gestora, Crédito → Novo empréstimo → "Consignado da sua profissão" mostra "Não deu para calcular a parcela", e "Calcular de novo" repete o erro. Reproduz: `GET /api/credit/payroll/quote` com o `X-Account` da gestora responde 409 "O consignado é da conta pessoal, não da gestora." (`_payroll_salary`, `simulation.py:2881`). Causa: a aba aparece em qualquer conta, e a tela trata todo erro da cotação como falha de conexão. Conserto: na conta da gestora fica só o empréstimo comum, e a recusa da cotação mostra a mensagem do servidor.
+
+**Testes:** venda e compra limitadas pendentes, limpar o cache do jogador e remontar: a reserva continua igual e a segunda venda acima do livre é recusada; salvar a estratégia da gestora e ler de volta dá exatamente os parâmetros do catálogo dela, e a da conta pessoal mantém a alavancagem; e, na conta da gestora, Novo empréstimo mostra só o comum, e uma recusa 409 da cotação mostra o texto do servidor.
+
+<a id="f373"></a>
+**F373 — Extrato repete ou some linha quando um pregão passa entre as páginas.** Achado na conferência da 4.4, em 08/12/2026. Com a partida rodando, o jogador rola o extrato: quando entra um lançamento novo entre o carregamento de uma página e o da seguinte, a primeira linha da página nova repete a última da anterior (e a mesma data aparece repartida em dois blocos); se um lançamento sai do topo, uma linha some.
+
+**Como reproduzir:** ler a primeira página do extrato, registrar um lançamento novo para o jogador e ler a segunda página com o mesmo tamanho: a linha que fechava a primeira página volta no começo da segunda.
+
+**Causa:** a paginação é por deslocamento (`offset`): a consulta pula as N primeiras linhas da ordem do momento (`backend/core/repository/statement.py:243-248`, rota em `backend/routes/statement.py:60-67`), e o front pede a página seguinte pelo número dela (`pageParam` em `frontend/features/statement/hooks/queries/useStatement.ts:29-33`). Lançamento novo empurra tudo uma posição para baixo.
+
+**Conserto decidido (corte no servidor):** a primeira página devolve o id do lançamento do topo (`as_of_id`); as páginas seguintes pedem "até este id", e a consulta ignora o que entrou depois. Os lançamentos novos chegam pelo aviso e entram no topo, como hoje.
+
+**Testes:** primeira página, um lançamento novo e a segunda página: nenhuma linha repetida nem faltando, e a soma das duas páginas é a lista inteira de antes do lançamento novo.
 
 ---
 
