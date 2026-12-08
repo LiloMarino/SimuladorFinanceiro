@@ -114,6 +114,16 @@ def stocks_list(page: Page) -> None:
     dismiss_topic(page)
 
 
+def stocks_list_filtered(page: Page) -> None:
+    """Renda variável: a lista filtrada por Ações e pelo primeiro setor da base, escolhidos na coluna de filtros."""
+    stocks_list(page)
+    page.get_by_role("button", name=re.compile(r"^Ações"), pressed=False).click()
+    page.get_by_role("combobox", name="Filtrar por setor").click()
+    # A primeira opção é "Todos os setores"; a seguinte é o primeiro setor
+    page.get_by_role("option").nth(1).click()
+    page.get_by_role("button", name=re.compile(r"^Limpar filtros")).wait_for()
+
+
 def portfolio_empty(page: Page) -> None:
     """Carteira sem posição nenhuma: tudo em caixa."""
     start_match(page)
@@ -4546,6 +4556,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/boleta-stop": ticket_stop,
     "renda-variavel/ordem-stop-pendente": stop_order_pending,
     "renda-variavel/lista": stocks_list,
+    "renda-variavel/lista-filtrada": stocks_list_filtered,
     "renda-variavel/boleta-venda-a-descoberto": ticket_short_sale,
     "renda-variavel/boleta-margem": ticket_margin,
     "renda-variavel/boleta-margem-stop-limitada": ticket_margin_stop_limit,
