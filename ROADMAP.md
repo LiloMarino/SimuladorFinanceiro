@@ -81,12 +81,11 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
-| [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | M24 · 4.4 | — | Médio | Bom | ⏳ |
 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -141,6 +140,7 @@
 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | M24 · 4.4 | — | — | — | ✅ |
 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | M24 · 4.4 | — | — | — | ✅ |
 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | M24 · 4.4 | — | — | — | ✅ |
+| [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -156,7 +156,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 26/29 concluídos
+> **Progresso:** 27/29 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -186,7 +186,7 @@
 | 24 | [**F370**](#f370) | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | — | ✅ Concluído |
 | 25 | [**F368**](#f368) | Melhoria | Carteira: tabela de Renda variável com o Emprestar | — | ✅ Concluído |
 | 26 | [**F369**](#f369) | Melhoria | Tela cheia do gráfico: segunda rodada | — | ✅ Concluído |
-| 27 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | — | ⏳ Pendente |
+| 27 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | — | ✅ Concluído |
 | 28 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | — | ⏳ Pendente |
 | 29 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | — | ⏳ Pendente |
 
@@ -271,7 +271,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | M24 · 4.4 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 · 28º | 0 | Baixo | Bom | ⏳ |
 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
@@ -324,7 +323,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
-| **F371** | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | N43 | — | M24 · 4.4 | — | Médio | Baixo | Alto | Bom |
 | **F372** | Correção | Correções da segunda conferência: reserva pendente e gestora | N43, N4, N23, N33 | — | M24 · 4.4 | — | Baixo | Baixo | Alto | Bom |
 | **F373** | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | N3 | — | M24 · 4.4 | — | Médio | Baixo | Médio | Bom |
 
@@ -541,20 +539,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
-<a id="f371"></a>
-**F371 — Recompra e compra com margem que não usam o dinheiro da garantia.** Achado na implementação da recompra a mercado, em 07/12/2026, e ampliado na conferência da 4.4, em 08/12/2026. A ordem limitada (e a stop) de compra sem margem reserva o preço reservado × a quantidade só do caixa (`reserve_limit_order`, `backend/features/variable_income/broker.py:416-418`): com o caixa zerado e a garantia sobrando, a recompra da venda a descoberto é recusada por falta de caixa. A compra a mercado já soma ao caixa o que a recompra solta da garantia, em dinheiro e em renda fixa (`market_buy_limit`, `broker.py:611`, com `cover_release`).
-
-A compra **com margem** de quem está vendido tem o mesmo buraco. Vendido em 200 ações com o caixa zerado, o Máx da boleta com margem dá 0 em vez de 200: `_buying_power` (`broker.py:607-609`) não soma o `cover_release`, e o `size_max_order` (`simulation_engine.py:739-743`) e a prévia (`simulation_engine.py:839-848`) leem esse número. E a compra com margem de 201 a 300 ações, que recompra as 200 e abre 100 novas, falha em `_require_blockable` (`backend/features/variable_income/leverage.py:482`) depois de já ter aplicado a recompra e debitado o caixa: a ordem sai pela metade.
-
-- A ordem de compra que cobre uma posição vendida passa na checagem com o caixa mais o que a recompra da quantidade dela solta da garantia, como a compra a mercado — com ou sem margem.
-- O teto da boleta da ordem limitada, da stop e da compra com margem conta a mesma soma: hoje o Máx usa só o caixa (`simulation_engine.py:749-762`), a prévia só soma a garantia quando não há preço limite (`simulation_engine.py:872-879`) e o poder de compra da margem ignora a garantia solta.
-- A compra com margem que recompra e abre posição nova confere tudo antes de aplicar a primeira parte: ou executa inteira, ou é recusada sem mexer em nada.
-- A recompra limitada ou stop tira do caixa, ao entrar no livro, só o que a garantia não paga; a garantia continua presa à venda até a execução. Uma segunda recompra pendente da mesma venda conta só a garantia da parte que a primeira ainda não cobre.
-- Se a venda acaba antes (recompra a mercado, encerrar, chamada à vista), a recompra pendente que contava com a garantia é cancelada, devolve o que reservou e o jogador é avisado; a que reservou o preço inteiro do caixa continua no livro.
-- A compra limitada ou stop com margem de quem está vendido continua recusada: com margem e vendido, só a compra a mercado recompra e abre a posição nova de uma vez.
-
-**Testes:** com o caixa zerado e a garantia em dinheiro e em renda fixa, a recompra limitada de metade e a de tudo são aceitas e executam; o Máx da compra com margem de quem está vendido em 200 é pelo menos 200; a compra com margem que passa do que a garantia cobre é recusada sem mudar a posição nem o caixa; a compra limitada de outro ativo continua olhando só o caixa.
-
 <a id="f372"></a>
 **F372 — Correções da segunda conferência: reserva pendente e gestora.** Achados na conferência da 4.4, em 08/12/2026. Três consertos pequenos, cada um com o sintoma, como reproduzir, a causa e o conserto decidido.
 
@@ -713,6 +697,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F368** | Melhoria | Carteira: tabela de Renda variável com o Emprestar | N43 | — | M24 · 4.4 |
 | **F369** | Melhoria | Tela cheia do gráfico: segunda rodada | N19 | — | M24 · 4.4 |
 | **F370** | Correção | Correções da conferência: extrato, dica da boleta, posição vendida e profissões | N43, N15 | — | M24 · 4.4 |
+| **F371** | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | N43 | — | M24 · 4.4 |
 
 <a id="f34"></a>
 **F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
@@ -995,6 +980,20 @@ A tela foi desenhada de novo no experimento dos quatro métodos (canvas, mockup 
 - **Juro real do Aposentado é o de Fisher:** a renda vitalícia usa (1 + SELIC) ÷ (1 + IPCA esperado) − 1 (`backend/core/pension.py:70-72`), e a dica da tela já explica assim (`profession-metrics.ts:307`). O código fica; o Como jogar (`lobby.md:258`, "a SELIC acima do IPCA esperado") passa a dar a conta com um exemplo: SELIC de 13,76% e IPCA de 5,2% dão 8,1% ao ano.
 
 **Testes:** saldo de cada linha igual ao anterior mais o valor, com um mês de aluguel entre lançamentos comuns, e a linha do topo igual ao caixa; `groupByDay` com a mesma data fora de ordem; a dica não sai de uma prévia de outra ordem; a dica da venda com posição vendida; o histórico do Locador com vago, volta e reajuste.
+
+<a id="f371"></a>
+**F371 — Recompra e compra com margem que não usam o dinheiro da garantia.** Achado na implementação da recompra a mercado, em 07/12/2026, e ampliado na conferência da 4.4, em 08/12/2026. A ordem limitada (e a stop) de compra sem margem reserva o preço reservado × a quantidade só do caixa (`reserve_limit_order`, `backend/features/variable_income/broker.py:416-418`): com o caixa zerado e a garantia sobrando, a recompra da venda a descoberto é recusada por falta de caixa. A compra a mercado já soma ao caixa o que a recompra solta da garantia, em dinheiro e em renda fixa (`market_buy_limit`, `broker.py:611`, com `cover_release`).
+
+A compra **com margem** de quem está vendido tem o mesmo buraco. Vendido em 200 ações com o caixa zerado, o Máx da boleta com margem dá 0 em vez de 200: `_buying_power` (`broker.py:607-609`) não soma o `cover_release`, e o `size_max_order` (`simulation_engine.py:739-743`) e a prévia (`simulation_engine.py:839-848`) leem esse número. E a compra com margem de 201 a 300 ações, que recompra as 200 e abre 100 novas, falha em `_require_blockable` (`backend/features/variable_income/leverage.py:482`) depois de já ter aplicado a recompra e debitado o caixa: a ordem sai pela metade.
+
+- A ordem de compra que cobre uma posição vendida passa na checagem com o caixa mais o que a recompra da quantidade dela solta da garantia, como a compra a mercado — com ou sem margem.
+- O teto da boleta da ordem limitada, da stop e da compra com margem conta a mesma soma: hoje o Máx usa só o caixa (`simulation_engine.py:749-762`), a prévia só soma a garantia quando não há preço limite (`simulation_engine.py:872-879`) e o poder de compra da margem ignora a garantia solta.
+- A compra com margem que recompra e abre posição nova confere tudo antes de aplicar a primeira parte: ou executa inteira, ou é recusada sem mexer em nada.
+- A recompra limitada ou stop tira do caixa, ao entrar no livro, só o que a garantia não paga; a garantia continua presa à venda até a execução. Uma segunda recompra pendente da mesma venda conta só a garantia da parte que a primeira ainda não cobre.
+- Se a venda acaba antes (recompra a mercado, encerrar, chamada à vista), a recompra pendente que contava com a garantia é cancelada, devolve o que reservou e o jogador é avisado; a que reservou o preço inteiro do caixa continua no livro.
+- A compra limitada ou stop com margem de quem está vendido continua recusada: com margem e vendido, só a compra a mercado recompra e abre a posição nova de uma vez.
+
+**Testes:** com o caixa zerado e a garantia em dinheiro e em renda fixa, a recompra limitada de metade e a de tudo são aceitas e executam; o Máx da compra com margem de quem está vendido em 200 é pelo menos 200; a compra com margem que passa do que a garantia cobre é recusada sem mudar a posição nem o caixa; a compra limitada de outro ativo continua olhando só o caixa.
 
 ---
 
