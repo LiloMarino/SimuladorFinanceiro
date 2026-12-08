@@ -20,7 +20,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **N1** | — | Baixar o executável e jogar, sem instalar nem configurar nada ⭐ | — | — | — | — | — |
 | **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | [F5](#f5), [F6](#f6) | — | — | — |
-| **N3** | — | Confiar que os números do simulador são exatos e reprodutíveis | — | [F346](#f346), [F348](#f348), [F373](#f373) | — | — | — |
+| **N3** | — | Confiar que os números do simulador são exatos e reprodutíveis | — | [F346](#f346), [F348](#f348), [F373](#f373), [F374](#f374) | — | — | — |
 | **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F197](#f197), [F279](#f279), [F347](#f347), [F355](#f355), [F372](#f372) | — | — | — |
 | **N7** | — | Que o simulador cobre os custos de operar do mercado real | — | — | — | — | — |
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279), [F347](#f347) | — | — | — |
@@ -30,12 +30,12 @@
 | **N12** | — | Continuar jogando depois do último dia com dado real | — | — | — | — | — |
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F123](#f123), [F345](#f345), [F351](#f351), [F366](#f366), [F370](#f370) | — | — | — |
-| **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F34](#f34), [F131](#f131), [F193](#f193), [F353](#f353), [F369](#f369) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F123](#f123), [F345](#f345), [F351](#f351), [F366](#f366), [F370](#f370), [F374](#f374), [F376](#f376) | — | — | — |
+| **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F34](#f34), [F131](#f131), [F193](#f193), [F353](#f353), [F369](#f369), [F374](#f374) | — | — | — |
 | **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | [F285](#f285) | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F90](#f90), [F123](#f123), [F159](#f159) | — | — | — |
-| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F357](#f357), [F372](#f372) | — | — | — |
+| **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F357](#f357), [F372](#f372), [F375](#f375) | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
@@ -44,7 +44,7 @@
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F349](#f349), [F356](#f356), [F362](#f362), [F363](#f363), [F364](#f364), [F365](#f365) | — | — | — |
 | **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
 | **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F221](#f221), [F352](#f352), [F358](#f358), [F360](#f360), [F361](#f361), [F364](#f364) | — | — | — |
-| **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
+| **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227), [F375](#f375) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F335](#f335), [F336](#f336), [F348](#f348), [F350](#f350), [F354](#f354), [F367](#f367), [F368](#f368), [F370](#f370), [F371](#f371), [F372](#f372) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 | — | — | — | 🔍 |
@@ -81,6 +81,9 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
+| [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | M24 · 4.4 | — | Baixo | Bom | ⏳ |
+| [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | M24 · 4.4 | — | Baixo | Bom | ⏳ |
+| [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | M24 · 4.4 | — | — | — | 🔍 |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
@@ -156,7 +159,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 29/29 concluídos
+> **Progresso:** 29/32 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -189,6 +192,9 @@
 | 27 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | — | ✅ Concluído |
 | 28 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | — | ✅ Concluído |
 | 29 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | — | ✅ Concluído |
+| 30 | [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | — | ⏳ Pendente |
+| 31 | [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | — | ⏳ Pendente |
+| 32 | [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | — | 🔍 Em avaliação |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
 
@@ -271,6 +277,9 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | M24 · 4.4 · 30º | 0 | Baixo | Bom | ⏳ |
+| [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | M24 · 4.4 · 31º | 0 | Baixo | Bom | ⏳ |
+| [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | M24 · 4.4 · 32º | 0 | — | — | 🔍 |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -321,6 +330,8 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
+| **F374** | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | N15, N19, N3 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
+| **F375** | Correção | Proventos e taxas da gestora sobre todas as cotas | N41, N23 | — | M24 · 4.4 | — | Baixo | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -535,6 +546,38 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Como se confere:** o `pnpm run check` passa e uma partida de teste do começo ao fim grava os mesmos eventos do governo de antes, comparados pelo replay.
 
+<a id="f374"></a>
+**F374 — Correções do playtest de 08/12: gráfico em tela cheia, switch, ofertas da renda fixa, faixa do jornal, preço da cota e dica ⓘ.** Achados na partida de 08/12/2026 com a lista curta da conferência. Decidido em 08/12/2026:
+
+- **Botão de recolher as ferramentas da tela cheia:** é o menor controle da tela (`size="icon-xs"`, 24 px com ícone de 12 px, em `frontend/features/variable-income/components/stock-chart/drawing-toolbar.tsx:102-124`) e o ícone de painel (`PanelLeftClose`/`PanelLeftOpen`) lembra o de abrir e fechar a barra lateral do app. Fica no mesmo canto, com 32 px como o resto da coluna e setas duplas (`ChevronsLeft`/`ChevronsRight`). Se na tela ainda destoar, a alternativa é um botão "« Recolher" no pé da coluna, do tamanho das ferramentas, que recolhida mostra só "»": a troca é pergunta ao usuário, com a captura das duas.
+- **Bolinha do switch fora do trilho:** desligado, a bolinha aparece deslocada para fora do trilho (visto no stop e na margem da boleta). O componente é `frontend/shared/components/ui/switch.tsx`; as classes parecem simétricas, então a causa se confirma no navegador antes do conserto, e o conserto fica no componente do design system.
+- **Rolagem horizontal nas Ofertas do mês da renda fixa:** a ~1375 px a tabela (`frontend/features/fixed-income/pages/fixed-income.tsx`, linha em `components/offer-row.tsx`) passa da largura útil e ganha rolagem; o nome com os selos e as células `whitespace-nowrap` empurram as colunas. A tabela cabe sem rolagem de 1366 a 1920 px: o nome quebra em duas linhas (ou os selos descem para baixo dele) em vez de esticar a coluna.
+- **Ferramenta Texto não põe o texto:** o clique abre o campo (`text-request-input.tsx`, com `autoFocus`), mas o `mousedown` que vem depois do `pointerdown` capturado (`frontend/features/variable-income/lib/chart-drawing-editor.ts:217`, `:309`) tira o foco, o `onBlur` responde com o campo vazio e o texto é descartado. Causa a confirmar no navegador. O campo continua aberto até o jogador confirmar ou sair dele de verdade.
+- **Sai o período 1S do gráfico:** o jogo anda de pregão em pregão e 1S mostra 5 velas. `TIME_SCALES` (`frontend/features/variable-income/components/stock-chart/chart-config.ts:4`), o rótulo e os dias saem; os períodos ficam 1M, 3M, 1A, 3A, 5A e Tudo, e o gráfico continua abrindo em 1M.
+- **Vão abaixo da faixa do jornal:** com o jornal em faixa, o formulário de Fundar gestora (`frontend/features/funds/components/fund-found-form.tsx:197`) e a boleta da Renda variável (`frontend/features/variable-income/pages/variable-income-details.tsx:197`) grudam no topo com `top-(--topbar-height)` e encostam na faixa. O topo do elemento preso passa a ser a altura do topo mais o vão que a página usa entre os cartões, e a altura máxima desconta o mesmo vão.
+- **Preço da cota no gráfico diferente do livro:** a AURO11 mostrava R$ 79,88 no gráfico e R$ 343,98 na melhor venda do livro. O livro está certo (o formador vende ao PL por cota × 1,02). O gráfico aplica à cota de gestora o fator de mercado das ações, que segue a SELIC e o PIB do governo (`get_stock_details`, `backend/features/simulation/simulation.py:5522-5525`, via `PriceImpact._market`, `price_impact.py:157`, e `economic.stock_factor`, `backend/features/economy/layer.py:482-506`): R$ 115,29 × ~0,693 = R$ 79,88, com os degraus mensais desse fator. A cota de gestora tem fator 1 (o preço dela é o do livro e o do PL), e isso vale também para os outros que leem o fator: `statistics/operations.py:99`, `statistics/report.py:525` e `strategy/price_history.py:57`. A lista do mercado já mostra o preço sem o fator.
+- **ⓘ acima da linha do texto:** na Profissão CLT, a ⓘ depois de "hoje +2,3%" da Hora extra fica acima da linha (`frontend/features/profession/components/clt-block.tsx:96-99`). O `InfoHint` (`frontend/shared/components/info-hint.tsx:20-27`) é um botão sem alinhamento dentro de um `<p>`; a ⓘ em linha com texto se alinha ao meio da linha, no próprio `InfoHint`, para valer em todo lugar que a usa assim.
+
+**Testes:** o fator de mercado de uma cota de gestora é 1 com a SELIC e o PIB mudando, e o histórico do gráfico da cota é o preço gravado; a ferramenta Texto com um clique no gráfico mantém o campo aberto e grava o texto digitado; os períodos do gráfico não têm 1S.
+
+<a id="f375"></a>
+**F375 — Proventos e taxas da gestora sobre todas as cotas, com o formador de mercado como cotista.** Achado no playtest de 08/12/2026: na partida #27 o fundador da Aurora, com 2,3% das cotas, recebeu R$ 81,5 milhões num só rendimento (65% do patrimônio da gestora) e R$ 137 milhões em 19 pagamentos.
+
+**Causa:** o rendimento por cota é `parte distribuída × lucro realizado ÷ cotas fora do formador` (`settle_month`, `backend/features/funds/distribution.py:30-48`), e o formador não recebe. Na #27 o formador tinha 97,7% das cotas (365.725 de 374.304), quase todas compradas na sobra das emissões com caixa sintético (`_maker_buys_leftover`, `backend/features/funds/fund_book.py`); a gestora aplicou esse dinheiro, e o lucro dele foi quase todo para o único cotista de fora. As taxas seguem a mesma base: a de administração e a de performance são calculadas só sobre as cotas de fora (`management_fee` e `performance_charge`, `backend/features/funds/fees.py:19-63`).
+
+**Na vida real:** o fundo distribui o mesmo valor por cota a todos os cotistas da data-com; o formador de mercado é um cotista como os outros e recebe pelas cotas que carrega. O que não se distribui fica no patrimônio do fundo, de todos os cotistas. A taxa de administração e a de performance incidem sobre o patrimônio inteiro.
+
+**Conserto decidido em 08/12/2026 (regra real):**
+
+- O rendimento por cota é `parte distribuída × lucro realizado ÷ todas as cotas em circulação`, e cada cotista recebe pelas cotas dele. A parte do formador sai do caixa da gestora para o caixa sintético dele (`maker_cash` em `backend/core/maker_account.py`). Quando o caixa não cobre, o valor por cota é o caixa ÷ todas as cotas (`payout_per_quota`).
+- A queda do PL por cota causada pelo pagamento passa a ser igual ao valor pago por cota (`drained_since`, `distribution.py:86-104`), e a marca d'água da performance segue essa conta.
+- A taxa de administração e a de performance são calculadas sobre todas as cotas em circulação, inclusive as do formador.
+- A compra da sobra da emissão pelo formador fica como está.
+- O texto da dica do rendimento por cota (`frontend/shared/lib/fund-metrics.ts:238-239`, hoje "O Mercado não recebe: a conta usa só as cotas de fora") e o Como jogar das gestoras (`docs/docs/como-usar/gestoras.md`) passam a dizer a regra: o mesmo valor por cota para todos, o Mercado inclusive, e as taxas sobre o patrimônio inteiro, com um exemplo numérico.
+- `outside_quotas` deixa de ser a base de rendimento e taxa; continua só onde a conta precisa mesmo das cotas fora do formador (o placar da assembleia, o teto da aquisição hostil), conferido em cada uso.
+
+**Testes:** com o formador tendo 90% das cotas e um lucro realizado, cada cotista recebe o mesmo valor por cota e o caixa sintético do formador sobe pela parte dele; com o caixa curto, o valor por cota é o caixa ÷ todas as cotas; a taxa de administração de um mês é a taxa anual ÷ 12 × PL por cota × todas as cotas; a performance acima do CDI cobra sobre todas as cotas e a marca d'água fica certa depois de um rendimento pago.
+
 ---
 
 ## 🔍 Em avaliação
@@ -554,6 +597,7 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 | — | Quais candidatos da lista viram cópia derivada |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Quais itens da varredura saem |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras |
+| **F376** | Melhoria | Barra de filtros da lista de ações que não quebra linha | N15 | — | M24 · 4.4 | — | Desenho pela impeccable com o usuário: duas variantes de barra bem diferentes, cada uma sem quebra de 1366 a 1920 px |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -629,6 +673,11 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 **Entrada:** a lista da varredura dos recálculos caros e a da retrocompatibilidade. **Saída:** o diagrama novo na docs (`diagrama-banco-dados.mdx`), a migration inicial única com o catálogo e o commit com `!`.
 
 **Aceite:** a suíte passa sobre o banco novo; o `profile:match` e as rotas medidas na varredura não pioram, e as escolhidas melhoram pelo número dela.
+
+<a id="f376"></a>
+**F376 — Barra de filtros da lista de ações que não quebra linha.** Achado no playtest de 08/12/2026: em ~1400 px a barra de filtros da Renda variável (`frontend/features/variable-income/pages/variable-income.tsx:119-175`) quebra, e o bloco da direita ("Na carteira" e o select de Setor, num `ml-auto flex flex-wrap` com `min-w-[200px]` no Setor) cai sozinho para a linha de baixo, encostado à direita.
+
+O desenho sai de uma sessão com o usuário pela impeccable, em HTML local: duas variantes diferentes entre si de verdade (organização da barra, e não um ajuste de espaçamento), cada uma resolvendo a quebra de 1366 a 1920 px, com o "Hoje" ao lado. O card fica decidido com a variante escolhida, o caminho do HTML e as variantes de design system que nascem.
 
 ---
 
