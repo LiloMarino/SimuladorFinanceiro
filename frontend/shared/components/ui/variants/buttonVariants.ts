@@ -28,6 +28,9 @@ export const buttonVariants = cva(
         // Gatilho de um seletor: caixa com borda e o valor escolhido à esquerda
         field:
           "justify-start border-input bg-card px-2.5 font-normal text-foreground hover:bg-subtle aria-expanded:bg-subtle",
+        // Gatilho de um seletor cujo valor saiu do padrão: o mesmo campo, em tom info
+        "field-info":
+          "justify-start border-info-border bg-info-soft px-2.5 font-normal text-info hover:bg-info-soft/70 aria-expanded:bg-info-soft",
         secondary: "bg-secondary text-foreground hover:bg-secondary/80 aria-expanded:bg-secondary",
         ghost: "text-foreground hover:bg-muted aria-expanded:bg-muted",
         // Ação que apaga, sem caixa: texto vermelho que ganha fundo suave ao passar o mouse

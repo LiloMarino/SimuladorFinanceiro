@@ -3,7 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { AssetOriginFlag } from "@/shared/components/asset-origin-flag";
 import { Badge } from "@/shared/components/ui/badge";
 import { Table, TableBody, TableCell, TableEmptyRow, TableHeader, TableRow } from "@/shared/components/ui/table";
-import { displayCompactNumber, displayMoney, displayQuantity, displaySignedPercent } from "@/shared/lib/utils/display";
+import {
+  displayCompactNumber,
+  displayPrice,
+  displayPriceShort,
+  displayQuantity,
+  displaySignedPercent,
+} from "@/shared/lib/utils/display";
 import type { HousePick, MarketQuote } from "@/types";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { useTableSort } from "@/shared/hooks/useTableSort";
@@ -15,16 +21,19 @@ const COLUMNS = 7;
 // Base de ações a partir da qual só as linhas visíveis ficam no DOM
 const VIRTUALIZE_FROM = 100;
 
-// Larguras fixas (soma 100%): com parte das linhas no DOM, a largura automática mudaria ao rolar
+// Larguras fixas (soma 100% com e sem a Faixa do dia): com parte das linhas no DOM, a largura automática mudaria ao rolar
 const COLUMN_WIDTHS = {
-  ticker: "w-[22%]",
-  price: "w-[11.5%]",
-  day: "w-[11.5%]",
-  range: "w-[18%]",
-  month: "w-[13.5%]",
-  volume: "w-[11.5%]",
-  held: "w-[12%]",
+  ticker: "w-[27%] 2xl:w-[22%]",
+  price: "w-[14%] 2xl:w-[11.5%]",
+  day: "w-[14%] 2xl:w-[11.5%]",
+  range: "hidden 2xl:table-column 2xl:w-[18%]",
+  month: "w-[16.5%] 2xl:w-[13.5%]",
+  volume: "w-[14%] 2xl:w-[11.5%]",
+  held: "w-[14.5%] 2xl:w-[12%]",
 };
+
+// A Faixa do dia só aparece a partir de 1536 px de janela (o 2xl); abaixo disso as outras colunas dividem a largura
+const RANGE_CELL = "hidden 2xl:table-cell";
 
 const CLASS_LABELS: Record<MarketQuote["asset_class"], string | null> = {
   STOCK: null,
@@ -45,8 +54,8 @@ function DayRange({ quote }: { quote: MarketQuote }) {
         <span className="absolute -top-0.5 h-2.5 w-0.5 rounded-full bg-foreground" style={{ left: `${position}%` }} />
       </div>
       <div className="flex justify-between gap-2 font-mono text-xs whitespace-nowrap text-faint-foreground">
-        <span>{displayMoney(quote.low)}</span>
-        <span>{displayMoney(quote.high)}</span>
+        <span>{displayPriceShort(quote.low)}</span>
+        <span>{displayPriceShort(quote.high)}</span>
       </div>
     </div>
   );
@@ -122,7 +131,7 @@ export function MarketTable({ quotes, holdings, housePicks, message }: MarketTab
   );
 
   return (
-    <Table className={virtualized ? "min-w-[860px] table-fixed" : undefined}>
+    <Table density="compact" className={virtualized ? "min-w-[700px] table-fixed 2xl:min-w-[860px]" : undefined}>
       {virtualized && (
         <colgroup>
           {Object.entries(COLUMN_WIDTHS).map(([column, width]) => (
@@ -137,6 +146,7 @@ export function MarketTable({ quotes, holdings, housePicks, message }: MarketTab
           <SortableTableHead {...sorting.header("day")} label="Dia" numeric />
           <SortableTableHead
             {...sorting.header("range")}
+            className={RANGE_CELL}
             label="Faixa do dia"
             hint={<span className="sr-only">Amplitude entre mínima e máxima</span>}
           />
@@ -185,14 +195,14 @@ export function MarketTable({ quotes, holdings, housePicks, message }: MarketTab
                 </div>
               </TableCell>
               <TableCell numeric>
-                <span className="font-semibold">{displayMoney(q.close)}</span>
+                <span className="font-semibold">{displayPrice(q.close)}</span>
               </TableCell>
               <TableCell numeric>
                 <Badge variant={q.change_pct >= 0 ? "success" : "destructive"}>
                   {displaySignedPercent(q.change_pct)}
                 </Badge>
               </TableCell>
-              <TableCell>
+              <TableCell className={RANGE_CELL}>
                 <DayRange quote={q} />
               </TableCell>
               <TableCell>

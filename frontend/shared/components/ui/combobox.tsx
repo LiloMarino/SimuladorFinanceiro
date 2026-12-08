@@ -14,13 +14,14 @@ function ComboboxTrigger({
   className,
   children,
   size = "field",
+  variant = "field",
   ...props
-}: ComboboxPrimitive.Trigger.Props & { size?: "field" | "field-sm" }) {
+}: ComboboxPrimitive.Trigger.Props & { size?: "field" | "field-sm"; variant?: "field" | "field-info" }) {
   return (
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
       render={
-        <Button variant="field" size={size} className={cn("w-fit min-w-0 aria-expanded:border-primary", className)} />
+        <Button variant={variant} size={size} className={cn("w-fit min-w-0 aria-expanded:border-primary", className)} />
       }
       {...props}
     >

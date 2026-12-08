@@ -60,6 +60,8 @@ type OptionSelectProps<V extends string> = {
   "aria-label"?: string;
   /** Altura do gatilho: `field-sm` tem 32 px */
   size?: "field" | "field-sm";
+  /** O valor saiu do padrão: o gatilho ganha o tom info */
+  highlighted?: boolean;
   className?: string;
 };
 
@@ -124,6 +126,7 @@ export function OptionSelect<V extends string>({
   id,
   "aria-label": ariaLabel,
   size = "field",
+  highlighted = false,
   className,
 }: OptionSelectProps<V>) {
   // A consulta é só o que a pessoa digita: escolher uma opção não a preenche com o rótulo e cada abertura começa vazia
@@ -174,6 +177,7 @@ export function OptionSelect<V extends string>({
         aria-invalid={invalid || undefined}
         onBlur={onBlur}
         size={size}
+        variant={highlighted ? "field-info" : "field"}
         className={className}
       >
         {prefix && <span className="shrink-0 text-muted-foreground">{prefix}</span>}

@@ -36,7 +36,18 @@ function render(
   );
 }
 
+const NBSP = String.fromCharCode(160);
+const BRL = `R$${NBSP}`;
+
 describe("MarketTable", () => {
+  it("preço a partir de R$ 10.000 sai curto, e abaixo disso completo", () => {
+    const expensive = { ...quote("BTC"), close: 342190, high: 345000, low: 330000 };
+    const html = render(new Map(), [expensive, quote("VALE3")]);
+    expect(html).toContain(`${BRL}342,2${NBSP}mil`);
+    expect(html).toContain(`${BRL}330${NBSP}mil`);
+    expect(html).toContain(`${BRL}30,50`);
+  });
+
   it("marca com o selo a ação que está no relatório da casa, com o lado", () => {
     const html = render(new Map<string, HousePick["side"]>([["PETR4", "buy"]]));
     expect(html).toContain("Casa: compra");

@@ -1,73 +1,32 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
+import { Card } from "@/shared/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/components/ui/input-group";
-import { Label } from "@/shared/components/ui/label";
-import { OptionSelect, type SelectOption } from "@/shared/components/option-select";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { Switch } from "@/shared/components/ui/switch";
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { ErrorState } from "@/shared/components/error-state";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
 import { useVariableIncomeStocks } from "@/shared/hooks/queries/useVariableIncomeStocks";
-import { AssetOriginFlag } from "@/shared/components/asset-origin-flag";
-import { ASSET_CLASSES, ASSET_CLASS_LABELS } from "@/shared/lib/asset-class";
-import { ASSET_ORIGIN_LABELS, ASSET_ORIGINS } from "@/shared/lib/asset-origin";
 import { MarketTable } from "../components/market-table";
+import { StockFilterColumn, StockFilterColumnSkeleton } from "../components/stock-filter-column";
+import { StockListBar } from "../components/stock-list-bar";
 import { useHousePicks } from "../hooks/queries/useHousePicks";
-import type { AssetClass, AssetOrigin, HousePick } from "@/types";
+import { NO_FILTERS, activeFilterCount, applyStockFilters, type StockFilters } from "../lib/stock-filters";
+import type { HousePick } from "@/types";
 
-type Filter = "ALL" | AssetClass;
-const ALL_SECTORS = "__all__";
-const NO_SECTOR = "__none__";
 const NO_HOUSE_PICKS: ReadonlyMap<string, HousePick["side"]> = new Map();
 
 export default function VariableIncomePage() {
   const { data: quotes, isLoading, error, refetch } = useVariableIncomeStocks();
   const { data: portfolio } = usePortfolio({ activeAccount: true });
   const { data: housePicks = NO_HOUSE_PICKS } = useHousePicks();
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<Filter>("ALL");
-  // Nenhuma origem marcada mostra todas
-  const [origins, setOrigins] = useState<AssetOrigin[]>([]);
-  const [onlyHeld, setOnlyHeld] = useState(false);
-  const [sector, setSector] = useState(ALL_SECTORS);
+  const [filters, setFilters] = useState<StockFilters>(NO_FILTERS);
 
   const holdings = new Map((portfolio?.variable_income ?? []).map((p) => [p.ticker, p.size]));
   const all = quotes ?? [];
-  const sectors = [...new Set(all.map((q) => q.sector).filter((s): s is string => !!s))].sort();
-  const withoutSector = all.filter((q) => !q.sector).length;
   const heldCount = all.filter((q) => holdings.has(q.ticker)).length;
-  // A lista mostra a contagem de cada setor; "Sem setor" fecha a lista
-  const sectorItems: SelectOption[] = [
-    { value: ALL_SECTORS, label: "Todos os setores", triggerLabel: "Todos", count: all.length },
-    ...sectors.map((s, index) => ({
-      value: s,
-      label: s,
-      count: all.filter((q) => q.sector === s).length,
-      dividerBefore: index === 0,
-    })),
-    ...(withoutSector > 0 ? [{ value: NO_SECTOR, label: "Sem setor", count: withoutSector, dividerBefore: true }] : []),
-  ];
-
-  const term = search.trim().toLowerCase();
-  const visible = all.filter(
-    (q) =>
-      (!term || q.ticker.toLowerCase().includes(term) || q.name.toLowerCase().includes(term)) &&
-      (filter === "ALL" || q.asset_class === filter) &&
-      (origins.length === 0 || origins.includes(q.origin)) &&
-      (!onlyHeld || holdings.has(q.ticker)) &&
-      (sector === ALL_SECTORS || (sector === NO_SECTOR ? !q.sector : q.sector === sector)),
-  );
-  const clearFilters = () => {
-    setSearch("");
-    setFilter("ALL");
-    setOrigins([]);
-    setOnlyHeld(false);
-    setSector(ALL_SECTORS);
-  };
+  const visible = applyStockFilters(all, filters, holdings);
+  const clearFilters = () => setFilters(NO_FILTERS);
+  const term = filters.search.trim();
 
   // Sem dado, com erro ou sem resultado: a tabela fica com o cabeçalho e a mensagem ocupa uma linha
   const message = error ? (
@@ -87,7 +46,7 @@ export default function VariableIncomePage() {
   ) : visible.length === 0 ? (
     <Empty>
       <EmptyHeader>
-        <EmptyTitle>{term ? `Nada com “${search.trim()}”` : "Nenhum ativo com esse filtro"}</EmptyTitle>
+        <EmptyTitle>{term ? `Nada com “${term}”` : "Nenhum ativo com esse filtro"}</EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
         <Button variant="link" size="sm" onClick={clearFilters}>
@@ -100,82 +59,38 @@ export default function VariableIncomePage() {
   const renderBody = () => {
     if (isLoading) {
       return (
-        <CardContent>
-          <div className="grid gap-4">
-            {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={i} className="h-10" />
-            ))}
-          </div>
-        </CardContent>
+        <div className="grid gap-4 px-5">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-10" />
+          ))}
+        </div>
       );
     }
     return <MarketTable quotes={visible} holdings={holdings} housePicks={housePicks} message={message} />;
   };
 
   return (
-    <Card className="overflow-hidden">
-      {/* Filtros */}
-      <CardHeader>
-        <div className="flex flex-wrap items-center gap-3">
-          <InputGroup size="lg" className="w-64">
-            <InputGroupAddon>
-              <Search />
-            </InputGroupAddon>
-            <InputGroupInput
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar ticker ou nome"
-            />
-          </InputGroup>
-          <ToggleGroup
-            variant="segmented"
-            size="field"
-            aria-label="Filtrar ativos"
-            value={[filter]}
-            onValueChange={(values) => values[0] && setFilter(values[0] as Filter)}
-          >
-            <ToggleGroupItem value="ALL">Todos · {all.length}</ToggleGroupItem>
-            {ASSET_CLASSES.map((value) => (
-              <ToggleGroupItem key={value} value={value}>
-                {ASSET_CLASS_LABELS[value]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          <ToggleGroup
-            multiple
-            variant="segmented"
-            size="field"
-            aria-label="Filtrar por origem"
-            value={origins}
-            onValueChange={(values) => setOrigins(values as AssetOrigin[])}
-          >
-            {ASSET_ORIGINS.map((origin) => (
-              <ToggleGroupItem key={origin} value={origin}>
-                <AssetOriginFlag origin={origin} />
-                {ASSET_ORIGIN_LABELS[origin]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          <div className="ml-auto flex flex-wrap items-center gap-3">
-            <div className="flex h-10 items-center gap-2 rounded-lg border border-input px-3">
-              <Switch id="only-held" checked={onlyHeld} onCheckedChange={setOnlyHeld} />
-              <Label htmlFor="only-held">Na carteira · {heldCount}</Label>
-            </div>
-            {/* Sempre visível: sem setores na base, fica desabilitado */}
-            <OptionSelect
-              options={sectorItems}
-              value={sector}
-              onChange={setSector}
-              prefix="Setor"
-              disabled={sectors.length === 0}
-              searchPlaceholder="Buscar setor"
-              aria-label="Filtrar por setor"
-              className="min-w-[200px]"
-            />
-          </div>
+    <Card size="flush" className="overflow-hidden">
+      <div className="flex">
+        {/* Coluna de filtros */}
+        {isLoading ? (
+          <StockFilterColumnSkeleton />
+        ) : (
+          <StockFilterColumn quotes={all} heldCount={heldCount} filters={filters} onChange={setFilters} />
+        )}
+        {/* Busca e lista */}
+        <div className="grid min-w-0 flex-1 content-start gap-4 pt-5">
+          <StockListBar
+            search={filters.search}
+            onSearchChange={(search) => setFilters({ ...filters, search })}
+            visibleCount={visible.length}
+            totalCount={all.length}
+            activeFilterCount={activeFilterCount(filters)}
+            onClearFilters={clearFilters}
+          />
+          {renderBody()}
         </div>
-      </CardHeader>
-      {renderBody()}
+      </div>
     </Card>
   );
 }

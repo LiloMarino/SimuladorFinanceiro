@@ -11,6 +11,8 @@ import {
   displayMoneyCompact,
   displayMoneyLarge,
   displayMoneyWhole,
+  displayPrice,
+  displayPriceShort,
   displayMonthName,
   displayMonthShort,
   displayMonthSlashYear,
@@ -58,6 +60,20 @@ describe("dinheiro", () => {
   it("inteiro e compacto", () => {
     expect(displayMoneyWhole(930200)).toBe(`R$${NBSP}930.200`);
     expect(displayMoneyCompact(1500000)).toBe(`R$${NBSP}1,5${NBSP}mi`);
+  });
+
+  it("preço de ativo: completo abaixo de R$ 10.000, curto a partir dele", () => {
+    expect(displayPrice(9850)).toBe(`R$${NBSP}9.850,00`);
+    expect(displayPrice(9999.99)).toBe(`R$${NBSP}9.999,99`);
+    expect(displayPrice(10000)).toBe(`R$${NBSP}10${NBSP}mil`);
+    expect(displayPrice(342190)).toBe(`R$${NBSP}342,2${NBSP}mil`);
+  });
+
+  it("ponta da faixa do dia: curta e sem casa decimal a partir de R$ 10.000", () => {
+    expect(displayPriceShort(30.5)).toBe(`R$${NBSP}30,50`);
+    expect(displayPriceShort(9850)).toBe(`R$${NBSP}9.850,00`);
+    expect(displayPriceShort(330000)).toBe(`R$${NBSP}330${NBSP}mil`);
+    expect(displayPriceShort(342190)).toBe(`R$${NBSP}342${NBSP}mil`);
   });
 
   it("com sinal usa o menos tipográfico", () => {

@@ -38,6 +38,7 @@ function ToggleGroup({
       data-size={size}
       data-spacing={spacing}
       data-orientation={orientation}
+      orientation={orientation}
       style={{ "--gap": spacing } as React.CSSProperties}
       className={cn(
         "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-vertical:flex-col data-vertical:items-stretch data-[variant=segmented]:bg-muted data-[variant=segmented]:p-[3px] data-[variant=mode]:rounded-xl data-[variant=mode]:bg-muted data-[variant=mode]:p-1",
@@ -84,4 +85,15 @@ function ToggleGroupItem({
   );
 }
 
-export { ToggleGroup, ToggleGroupItem };
+/** Quantidade à direita do item da lista (`list`): fica na ponta da linha, em mono com algarismos alinhados. */
+function ToggleGroupItemCount({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="toggle-group-item-count"
+      className={cn("ml-auto font-mono text-xs font-normal text-muted-foreground tabular-nums", className)}
+      {...props}
+    />
+  );
+}
+
+export { ToggleGroup, ToggleGroupItem, ToggleGroupItemCount };

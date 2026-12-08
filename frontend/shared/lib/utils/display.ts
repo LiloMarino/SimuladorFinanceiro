@@ -32,6 +32,22 @@ const MONEY_COMPACT_FORMAT = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 1,
 });
 
+const MONEY_COMPACT_WHOLE_FORMAT = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  notation: "compact",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
+const MONEY_COMPACT_PRICE_FORMAT = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  notation: "compact",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 1,
+});
+
 const MONEY_WHOLE_FORMAT = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -60,6 +76,23 @@ export function displaySignedMoney(value: Numeric) {
 
 export function displayMoneyCompact(value: Numeric): string {
   return MONEY_COMPACT_FORMAT.format(value as Intl.StringNumericLiteral | number);
+}
+
+// A partir deste valor o preço de um ativo sai curto, para caber na coluna da tabela
+const SHORT_PRICE_FROM = 10_000;
+
+/** Preço de ativo: completo abaixo de R$ 10.000 ("R$ 9.850,00") e curto a partir dele ("R$ 342,2 mil"). */
+export function displayPrice(value: Numeric) {
+  return Number(value) >= SHORT_PRICE_FROM
+    ? MONEY_COMPACT_PRICE_FORMAT.format(value as Intl.StringNumericLiteral | number)
+    : displayMoney(value);
+}
+
+/** Ponta de uma faixa de preços: completa abaixo de R$ 10.000 e, a partir dele, curta e sem casa decimal ("R$ 330 mil"). */
+export function displayPriceShort(value: Numeric) {
+  return Number(value) >= SHORT_PRICE_FROM
+    ? MONEY_COMPACT_WHOLE_FORMAT.format(value as Intl.StringNumericLiteral | number)
+    : displayMoney(value);
 }
 
 const LARGE_MONEY_FORMAT = new Intl.NumberFormat("pt-BR", { maximumSignificantDigits: 3 });
