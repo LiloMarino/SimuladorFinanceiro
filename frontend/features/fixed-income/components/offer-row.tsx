@@ -39,10 +39,10 @@ type OfferRowProps = {
 export function OfferRow({ offer, position, showApplied, showRate, topRate, today }: OfferRowProps) {
   return (
     <OfferRowShell offer={offer}>
-      <TableCell>
+      <TableCell wrap>
         <div className="grid">
-          <span className="flex items-center gap-2 font-semibold">
-            <span className="max-w-[300px] truncate">{offer.name}</span>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+            <span className="line-clamp-2 max-w-[300px]">{offer.name}</span>
             {offer.profession_offer && (
               <Badge variant="profession" size="sm">
                 da sua profissão
@@ -51,11 +51,11 @@ export function OfferRow({ offer, position, showApplied, showRate, topRate, toda
             {position && <HeldBadge />}
           </span>
           {showApplied && <AppliedAmount position={position} />}
-          <span className="max-w-[300px] truncate text-xs text-muted-foreground">
+          <span className="max-w-[300px] text-xs text-muted-foreground">
             {INVESTMENT_TYPE_LABELS[offer.investment_type]} · {offer.issuer}
           </span>
           {isRareOffer(offer) && offer.offered_until && offer.player_cap && (
-            <span className="max-w-[300px] text-xs font-medium whitespace-normal text-warning">
+            <span className="max-w-[300px] text-xs font-medium text-warning">
               oferta do catálogo de {displayMonthName(offer.offered_until)} · até {displayCap(offer.player_cap)} por
               jogador
             </span>
@@ -103,19 +103,22 @@ export function PinnedOfferRow({ offer, position, showApplied, showRate, topRate
   const title = dollar ? INVESTMENT_TYPE_LABELS[offer.investment_type] : offer.name;
   const dollarToday = offer.fx_rate ? `US$ 1 = ${displayMoney(offer.fx_rate)}` : "—";
   const breakEven = indicators ? (
-    <span className="flex items-center gap-1">
-      empata se o dólar subir {displayPercent(breakEvenDollarRise(indicators.cdi, indicators.fed), 1)}
-      <MetricHint metric={BREAK_EVEN} />
+    <span className="max-w-36 text-xs whitespace-normal text-muted-foreground">
+      empata se o dólar{" "}
+      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+        subir {displayPercent(breakEvenDollarRise(indicators.cdi, indicators.fed), 1)}
+        <MetricHint metric={BREAK_EVEN} />
+      </span>
     </span>
   ) : null;
 
   return (
     <OfferRowShell offer={offer}>
-      <TableCell>
+      <TableCell wrap>
         <div className="grid">
-          <span className="flex items-center gap-1.5 font-semibold">
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 font-semibold">
             <Pin className="size-3.5 shrink-0 text-faint-foreground" />
-            <span className="max-w-[300px] truncate">{title}</span>
+            <span className="line-clamp-2 max-w-[300px]">{title}</span>
             {dollar && (
               <InfoHint label={`Como funciona ${title}`}>
                 Rende o juro americano todo dia útil e volta ao caixa em qualquer pregão, pelo dólar do dia.
@@ -128,7 +131,7 @@ export function PinnedOfferRow({ offer, position, showApplied, showRate, topRate
               <AppliedAmount position={position} />
             </span>
           )}
-          <span className="max-w-[300px] truncate pl-5 text-xs text-muted-foreground">
+          <span className="max-w-[300px] pl-5 text-xs text-muted-foreground">
             {dollar ? "Dólar · juro americano" : `${INVESTMENT_TYPE_LABELS[offer.investment_type]} · ${offer.issuer}`}
           </span>
         </div>
@@ -138,17 +141,17 @@ export function PinnedOfferRow({ offer, position, showApplied, showRate, topRate
           <div className="grid">
             <span className="font-mono">
               {indicators
-                ? `${displayPercent(indicators.fed)} a.a. + dólar`
+                ? `${displayPercent(indicators.fed)} a.a.`
                 : displayRateLabel(offer.rate_index, offer.interest_rate)}
             </span>
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              juro do Fed
+              juro do Fed + dólar
               <MetricHint metric={FED_RATE} />
             </span>
             {!showRate && (
               <>
                 <span className="text-xs text-muted-foreground">Dólar hoje {dollarToday}</span>
-                <span className="text-xs text-muted-foreground">{breakEven}</span>
+                {breakEven}
               </>
             )}
           </div>
@@ -161,28 +164,25 @@ export function PinnedOfferRow({ offer, position, showApplied, showRate, topRate
           {dollar ? (
             <div className="grid">
               <span className="font-mono font-semibold">{dollarToday}</span>
-              <span className="text-xs text-muted-foreground">{breakEven}</span>
+              {breakEven}
             </div>
           ) : (
             <EquivalentRate offer={offer} topRate={topRate} />
           )}
         </TableCell>
       )}
+      <TableCell>Sem vencimento</TableCell>
       <TableCell>
-        <div className="grid">
-          <span>Sem vencimento</span>
-          <span className="text-xs text-muted-foreground">aberta a partida inteira</span>
-        </div>
-      </TableCell>
-      <TableCell>
-        <div className="grid">
-          <div className="flex">
-            <DailyLiquidityBadge>Qualquer dia</DailyLiquidityBadge>
+        {dollar ? (
+          <div className="grid">
+            <div className="flex">
+              <DailyLiquidityBadge>Qualquer dia</DailyLiquidityBadge>
+            </div>
+            <span className="text-xs text-muted-foreground">pelo dólar do dia</span>
           </div>
-          <span className="text-xs text-muted-foreground">
-            {dollar ? "pelo dólar do dia" : "volta ao caixa no pregão"}
-          </span>
-        </div>
+        ) : (
+          <DailyLiquidityBadge>Qualquer dia</DailyLiquidityBadge>
+        )}
       </TableCell>
       <TableCell>
         {dollar ? (

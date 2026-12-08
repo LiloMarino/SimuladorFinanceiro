@@ -156,7 +156,7 @@ export default function FixedIncomePage() {
       // O esqueleto mantém as colunas da tabela, com ou sem a taxa equivalente
       const columns = showRate ? COLUMNS : COLUMNS_WITHOUT_RATE;
       return (
-        <Table>
+        <Table density="compact">
           {header}
           <TableBody>
             {Array.from({ length: 5 }, (_, row) => (
@@ -183,12 +183,12 @@ export default function FixedIncomePage() {
     // Os cabeçalhos de grupo só existem quando há linhas fixas para separar das ofertas
     const grouped = visiblePinned.length > 0;
     return (
-      <Table>
+      <Table density="compact">
         {header}
         <TableBody>
           {grouped && (
             <TableRow variant="group">
-              <TableCell variant="group" colSpan={columns}>
+              <TableCell variant="group" wrap colSpan={columns}>
                 <span className="tracking-wider uppercase">Sempre disponíveis</span>
                 <span className="ml-2 font-normal text-muted-foreground">
                   abertas a partida inteira, ficam no topo em qualquer ordenação
@@ -208,7 +208,7 @@ export default function FixedIncomePage() {
           ))}
           {grouped && (
             <TableRow variant="group">
-              <TableCell variant="group" colSpan={columns}>
+              <TableCell variant="group" wrap colSpan={columns}>
                 <span className="tracking-wider uppercase">Ofertas do mês</span>
                 <span className="ml-2 font-normal text-muted-foreground">mudam com o catálogo de cada mês</span>
               </TableCell>
