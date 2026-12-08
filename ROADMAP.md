@@ -82,10 +82,9 @@
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 | [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | M24 · 4.4 | — | Baixo | Bom | ⏳ |
-| [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | M24 · 4.4 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (55 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (56 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -144,6 +143,7 @@
 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 | — | — | — | ✅ |
 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 | — | — | — | ✅ |
 | [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | M24 · 4.4 | — | — | — | ✅ |
+| [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -159,7 +159,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 30/32 concluídos
+> **Progresso:** 31/32 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -194,7 +194,7 @@
 | 29 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | — | ✅ Concluído |
 | 30 | [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | — | ⏳ Pendente |
 | 31 | [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | — | ✅ Concluído |
-| 32 | [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | — | ⏳ Pendente |
+| 32 | [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | — | ✅ Concluído |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
 
@@ -278,7 +278,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | M24 · 4.4 · 30º | 0 | Baixo | Bom | ⏳ |
-| [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | M24 · 4.4 · 32º | 0 | Médio | Bom | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
@@ -330,7 +329,6 @@
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 | **F374** | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | N15, N19, N3 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
-| **F376** | Melhoria | Barra de filtros da lista de ações que não quebra linha | N15 | — | M24 · 4.4 | — | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -559,20 +557,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Testes:** o fator de mercado de uma cota de gestora é 1 com a SELIC e o PIB mudando, e o histórico do gráfico da cota é o preço gravado; a ferramenta Texto com um clique no gráfico mantém o campo aberto e grava o texto digitado; os períodos do gráfico não têm 1S.
 
-<a id="f376"></a>
-**F376 — Barra de filtros da lista de ações que não quebra linha.** Achado no playtest de 08/12/2026: em ~1400 px a barra de filtros da Renda variável (`frontend/features/variable-income/pages/variable-income.tsx:119-175`) quebra, e o bloco da direita ("Na carteira" e o select de Setor, num `ml-auto flex flex-wrap` com `min-w-[200px]` no Setor) cai sozinho para a linha de baixo, encostado à direita. A medida mostrou que a quebra é de todas as resoluções: os cinco controles pedem ~1336 px numa linha, e o card dá 1222 px em 1920 e 1036 px em 1366.
-
-Decidido em 08/12/2026, no desenho pela impeccable (variante "Coluna de filtros"; HTML local em `.claude/trabalho/desenho-filtros-acoes/index.html`, modo foto `index.html?v=2&foto=1&estado=filtrado&oculta=faixa`):
-
-- Os filtros saem da barra e viram uma coluna de 220 px à esquerda da tabela, dentro do mesmo card e separada por uma borda. De cima para baixo: "Na carteira" (switch com a contagem), "Tipo" como lista vertical de escolha única com a contagem de cada item, "Origem" como caixas de marcar com a bandeira e a contagem (várias marcadas ao mesmo tempo, nenhuma marcada vale todas) e "Setor" com o select.
-- Acima da tabela, a busca (até 420 px) e, no fim da linha, o resumo "X de N ativos"; com algum filtro ligado, o resumo ganha "Limpar filtros" com o número de filtros ligados.
-- A contagem de cada tipo é a da base da partida e não reage à busca nem aos outros filtros. Tipo sem nenhum ativo na partida some da lista.
-- O gatilho do Setor diz "Todos os setores", e o select fica destacado (fundo `info-soft`) quando o valor sai do padrão.
-- A tabela passa a `Table density="compact"`. Abaixo de 1536 px de janela (o `2xl`), a coluna "Faixa do dia" some, e as outras dividem a largura.
-- O preço a partir de R$ 10.000 sai curto, pelo `displayMoneyCompact` ("R$ 342,2 mil"); as pontas da faixa do dia saem sem casa decimal ("R$ 330 mil"). Abaixo disso, o preço fica completo.
-- Variantes de design system que nascem: o item do `ToggleGroup variant="list"` (o das lentes do mapa) com a contagem à direita; o mesmo item com caixa de marcar, para o `ToggleGroup` com `multiple`; e o `OptionSelect` destacado quando o valor sai do padrão.
-- Medido no mock, com o bitcoin na lista: nada vaza nem rola de lado em 1366, 1400, 1440, 1536 e 1920 px.
-
 ---
 
 ## 🔍 Em avaliação
@@ -715,6 +699,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F372** | Correção | Correções da segunda conferência: reserva pendente e gestora | N43, N4, N23, N33 | — | M24 · 4.4 |
 | **F373** | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | N3 | — | M24 · 4.4 |
 | **F375** | Correção | Proventos e taxas da gestora sobre todas as cotas | N41, N23 | — | M24 · 4.4 |
+| **F376** | Melhoria | Barra de filtros da lista de ações que não quebra linha | N15 | — | M24 · 4.4 |
 
 <a id="f34"></a>
 **F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
@@ -1049,6 +1034,20 @@ A compra **com margem** de quem está vendido tem o mesmo buraco. Vendido em 200
 - `outside_quotas` deixa de ser a base de rendimento e taxa; continua só onde a conta precisa mesmo das cotas fora do formador (o placar da assembleia, o teto da aquisição hostil), conferido em cada uso.
 
 **Testes:** com o formador tendo 90% das cotas e um lucro realizado, cada cotista recebe o mesmo valor por cota e o caixa sintético do formador sobe pela parte dele; com o caixa curto, o valor por cota é o caixa ÷ todas as cotas; a taxa de administração de um mês é a taxa anual ÷ 12 × PL por cota × todas as cotas; a performance acima do CDI cobra sobre todas as cotas e a marca d'água fica certa depois de um rendimento pago.
+
+<a id="f376"></a>
+**F376 — Barra de filtros da lista de ações que não quebra linha.** Achado no playtest de 08/12/2026: em ~1400 px a barra de filtros da Renda variável (`frontend/features/variable-income/pages/variable-income.tsx:119-175`) quebra, e o bloco da direita ("Na carteira" e o select de Setor, num `ml-auto flex flex-wrap` com `min-w-[200px]` no Setor) cai sozinho para a linha de baixo, encostado à direita. A medida mostrou que a quebra é de todas as resoluções: os cinco controles pedem ~1336 px numa linha, e o card dá 1222 px em 1920 e 1036 px em 1366.
+
+Decidido em 08/12/2026, no desenho pela impeccable (variante "Coluna de filtros"; HTML local em `.claude/trabalho/desenho-filtros-acoes/index.html`, modo foto `index.html?v=2&foto=1&estado=filtrado&oculta=faixa`):
+
+- Os filtros saem da barra e viram uma coluna de 220 px à esquerda da tabela, dentro do mesmo card e separada por uma borda. De cima para baixo: "Na carteira" (switch com a contagem), "Tipo" como lista vertical de escolha única com a contagem de cada item, "Origem" como caixas de marcar com a bandeira e a contagem (várias marcadas ao mesmo tempo, nenhuma marcada vale todas) e "Setor" com o select.
+- Acima da tabela, a busca (até 420 px) e, no fim da linha, o resumo "X de N ativos"; com algum filtro ligado, o resumo ganha "Limpar filtros" com o número de filtros ligados.
+- A contagem de cada tipo é a da base da partida e não reage à busca nem aos outros filtros. Tipo sem nenhum ativo na partida some da lista.
+- O gatilho do Setor diz "Todos os setores", e o select fica destacado (fundo `info-soft`) quando o valor sai do padrão.
+- A tabela passa a `Table density="compact"`. Abaixo de 1536 px de janela (o `2xl`), a coluna "Faixa do dia" some, e as outras dividem a largura.
+- O preço a partir de R$ 10.000 sai curto, pelo `displayMoneyCompact` ("R$ 342,2 mil"); as pontas da faixa do dia saem sem casa decimal ("R$ 330 mil"). Abaixo disso, o preço fica completo.
+- Variantes de design system que nascem: o item do `ToggleGroup variant="list"` (o das lentes do mapa) com a contagem à direita; o mesmo item com caixa de marcar, para o `ToggleGroup` com `multiple`; e o `OptionSelect` destacado quando o valor sai do padrão.
+- Medido no mock, com o bitcoin na lista: nada vaza nem rola de lado em 1366, 1400, 1440, 1536 e 1920 px.
 
 ---
 
