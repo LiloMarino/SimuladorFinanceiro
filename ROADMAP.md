@@ -82,11 +82,10 @@
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
 | [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | M24 · 4.4 | — | Baixo | Bom | ⏳ |
-| [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | M24 · 4.4 | — | Baixo | Bom | ⏳ |
 | [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | M24 · 4.4 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (55 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -144,6 +143,7 @@
 | [**F371**](#f371) | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | M24 · 4.4 | — | — | — | ✅ |
 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | M24 · 4.4 | — | — | — | ✅ |
 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | M24 · 4.4 | — | — | — | ✅ |
+| [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | M24 · 4.4 | — | — | — | ✅ |
 
 </details>
 
@@ -159,7 +159,7 @@
 >
 > **Serve:** N19, N15, N4
 >
-> **Progresso:** 29/32 concluídos
+> **Progresso:** 30/32 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -193,7 +193,7 @@
 | 28 | [**F372**](#f372) | Correção | Correções da segunda conferência: reserva pendente e gestora | — | ✅ Concluído |
 | 29 | [**F373**](#f373) | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | — | ✅ Concluído |
 | 30 | [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | — | ⏳ Pendente |
-| 31 | [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | — | ⏳ Pendente |
+| 31 | [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | — | ✅ Concluído |
 | 32 | [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | — | 🔍 Em avaliação |
 
 ### 5.0 — Base nova, futuros, cenários e estratégias (M25)
@@ -278,7 +278,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F374**](#f374) | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | M24 · 4.4 · 30º | 0 | Baixo | Bom | ⏳ |
-| [**F375**](#f375) | Correção | Proventos e taxas da gestora sobre todas as cotas | M24 · 4.4 · 31º | 0 | Baixo | Bom | ⏳ |
 | [**F376**](#f376) | Melhoria | Barra de filtros da lista de ações que não quebra linha | M24 · 4.4 · 32º | 0 | — | — | 🔍 |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
@@ -331,7 +330,6 @@
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 | **F374** | Correção | Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ | N15, N19, N3 | — | M24 · 4.4 | — | Baixo | Baixo | Médio | Bom |
-| **F375** | Correção | Proventos e taxas da gestora sobre todas as cotas | N41, N23 | — | M24 · 4.4 | — | Baixo | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -560,24 +558,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 
 **Testes:** o fator de mercado de uma cota de gestora é 1 com a SELIC e o PIB mudando, e o histórico do gráfico da cota é o preço gravado; a ferramenta Texto com um clique no gráfico mantém o campo aberto e grava o texto digitado; os períodos do gráfico não têm 1S.
 
-<a id="f375"></a>
-**F375 — Proventos e taxas da gestora sobre todas as cotas, com o formador de mercado como cotista.** Achado no playtest de 08/12/2026: na partida #27 o fundador da Aurora, com 2,3% das cotas, recebeu R$ 81,5 milhões num só rendimento (65% do patrimônio da gestora) e R$ 137 milhões em 19 pagamentos.
-
-**Causa:** o rendimento por cota é `parte distribuída × lucro realizado ÷ cotas fora do formador` (`settle_month`, `backend/features/funds/distribution.py:30-48`), e o formador não recebe. Na #27 o formador tinha 97,7% das cotas (365.725 de 374.304), quase todas compradas na sobra das emissões com caixa sintético (`_maker_buys_leftover`, `backend/features/funds/fund_book.py`); a gestora aplicou esse dinheiro, e o lucro dele foi quase todo para o único cotista de fora. As taxas seguem a mesma base: a de administração e a de performance são calculadas só sobre as cotas de fora (`management_fee` e `performance_charge`, `backend/features/funds/fees.py:19-63`).
-
-**Na vida real:** o fundo distribui o mesmo valor por cota a todos os cotistas da data-com; o formador de mercado é um cotista como os outros e recebe pelas cotas que carrega. O que não se distribui fica no patrimônio do fundo, de todos os cotistas. A taxa de administração e a de performance incidem sobre o patrimônio inteiro.
-
-**Conserto decidido em 08/12/2026 (regra real):**
-
-- O rendimento por cota é `parte distribuída × lucro realizado ÷ todas as cotas em circulação`, e cada cotista recebe pelas cotas dele. A parte do formador sai do caixa da gestora para o caixa sintético dele (`maker_cash` em `backend/core/maker_account.py`). Quando o caixa não cobre, o valor por cota é o caixa ÷ todas as cotas (`payout_per_quota`).
-- A queda do PL por cota causada pelo pagamento passa a ser igual ao valor pago por cota (`drained_since`, `distribution.py:86-104`), e a marca d'água da performance segue essa conta.
-- A taxa de administração e a de performance são calculadas sobre todas as cotas em circulação, inclusive as do formador.
-- A compra da sobra da emissão pelo formador fica como está.
-- O texto da dica do rendimento por cota (`frontend/shared/lib/fund-metrics.ts:238-239`, hoje "O Mercado não recebe: a conta usa só as cotas de fora") e o Como jogar das gestoras (`docs/docs/como-usar/gestoras.md`) passam a dizer a regra: o mesmo valor por cota para todos, o Mercado inclusive, e as taxas sobre o patrimônio inteiro, com um exemplo numérico.
-- `outside_quotas` deixa de ser a base de rendimento e taxa; continua só onde a conta precisa mesmo das cotas fora do formador (o placar da assembleia, o teto da aquisição hostil), conferido em cada uso.
-
-**Testes:** com o formador tendo 90% das cotas e um lucro realizado, cada cotista recebe o mesmo valor por cota e o caixa sintético do formador sobe pela parte dele; com o caixa curto, o valor por cota é o caixa ÷ todas as cotas; a taxa de administração de um mês é a taxa anual ÷ 12 × PL por cota × todas as cotas; a performance acima do CDI cobra sobre todas as cotas e a marca d'água fica certa depois de um rendimento pago.
-
 ---
 
 ## 🔍 Em avaliação
@@ -725,6 +705,7 @@ O desenho sai de uma sessão com o usuário pela impeccable, em HTML local: duas
 | **F371** | Correção | Recompra e compra com margem que não usam o dinheiro da garantia | N43 | — | M24 · 4.4 |
 | **F372** | Correção | Correções da segunda conferência: reserva pendente e gestora | N43, N4, N23, N33 | — | M24 · 4.4 |
 | **F373** | Correção | Extrato repete ou some linha quando um pregão passa entre as páginas | N3 | — | M24 · 4.4 |
+| **F375** | Correção | Proventos e taxas da gestora sobre todas as cotas | N41, N23 | — | M24 · 4.4 |
 
 <a id="f34"></a>
 **F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
@@ -1041,6 +1022,24 @@ A compra **com margem** de quem está vendido tem o mesmo buraco. Vendido em 200
 **Conserto decidido (corte no servidor):** a primeira página devolve o id do último lançamento gravado (`as_of_id`); as páginas seguintes pedem "até este id", e a consulta ignora o que entrou depois. Os lançamentos novos continuam anunciados pela barra "N lançamentos novos · Atualizar", e o Atualizar recomeça a lista com um corte novo.
 
 **Testes:** primeira página, um lançamento novo e a segunda página: nenhuma linha repetida nem faltando, e a soma das duas páginas é a lista inteira de antes do lançamento novo.
+
+<a id="f375"></a>
+**F375 — Proventos e taxas da gestora sobre todas as cotas, com o formador de mercado como cotista.** Achado no playtest de 08/12/2026: na partida #27 o fundador da Aurora, com 2,3% das cotas, recebeu R$ 81,5 milhões num só rendimento (65% do patrimônio da gestora) e R$ 137 milhões em 19 pagamentos.
+
+**Causa:** o rendimento por cota é `parte distribuída × lucro realizado ÷ cotas fora do formador` (`settle_month`, `backend/features/funds/distribution.py:30-48`), e o formador não recebe. Na #27 o formador tinha 97,7% das cotas (365.725 de 374.304), quase todas compradas na sobra das emissões com caixa sintético (`_maker_buys_leftover`, `backend/features/funds/fund_book.py`); a gestora aplicou esse dinheiro, e o lucro dele foi quase todo para o único cotista de fora. As taxas seguem a mesma base: a de administração e a de performance são calculadas só sobre as cotas de fora (`management_fee` e `performance_charge`, `backend/features/funds/fees.py:19-63`).
+
+**Na vida real:** o fundo distribui o mesmo valor por cota a todos os cotistas da data-com; o formador de mercado é um cotista como os outros e recebe pelas cotas que carrega. O que não se distribui fica no patrimônio do fundo, de todos os cotistas. A taxa de administração e a de performance incidem sobre o patrimônio inteiro.
+
+**Conserto decidido em 08/12/2026 (regra real):**
+
+- O rendimento por cota é `parte distribuída × lucro realizado ÷ todas as cotas em circulação`, e cada cotista recebe pelas cotas dele. A parte do formador sai do caixa da gestora para o caixa sintético dele (`maker_cash` em `backend/core/maker_account.py`). Quando o caixa não cobre, o valor por cota é o caixa ÷ todas as cotas (`payout_per_quota`).
+- A queda do PL por cota causada pelo pagamento passa a ser igual ao valor pago por cota (`drained_since`, `distribution.py:86-104`), e a marca d'água da performance segue essa conta.
+- A taxa de administração e a de performance são calculadas sobre todas as cotas em circulação, inclusive as do formador.
+- A compra da sobra da emissão pelo formador fica como está.
+- O texto da dica do rendimento por cota (`frontend/shared/lib/fund-metrics.ts:238-239`, hoje "O Mercado não recebe: a conta usa só as cotas de fora") e o Como jogar das gestoras (`docs/docs/como-usar/gestoras.md`) passam a dizer a regra: o mesmo valor por cota para todos, o Mercado inclusive, e as taxas sobre o patrimônio inteiro, com um exemplo numérico.
+- `outside_quotas` deixa de ser a base de rendimento e taxa; continua só onde a conta precisa mesmo das cotas fora do formador (o placar da assembleia, o teto da aquisição hostil), conferido em cada uso.
+
+**Testes:** com o formador tendo 90% das cotas e um lucro realizado, cada cotista recebe o mesmo valor por cota e o caixa sintético do formador sobe pela parte dele; com o caixa curto, o valor por cota é o caixa ÷ todas as cotas; a taxa de administração de um mês é a taxa anual ÷ 12 × PL por cota × todas as cotas; a performance acima do CDI cobra sobre todas as cotas e a marca d'água fica certa depois de um rendimento pago.
 
 ---
 
