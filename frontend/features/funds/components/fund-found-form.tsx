@@ -194,7 +194,7 @@ export function FundFoundForm({ portfolio, maxManagement, maxPerformance }: Fund
       </div>
 
       {/* Como a gestora nasce */}
-      <Card className="xl:sticky xl:top-(--topbar-height) xl:max-h-[calc(100svh-var(--topbar-height))] xl:overflow-y-auto">
+      <Card className="xl:sticky xl:top-[calc(var(--topbar-height)+--spacing(5))] xl:max-h-[calc(100svh-var(--topbar-height)-(--spacing(5)))] xl:overflow-y-auto">
         <CardHeader>
           <div className="flex items-start gap-2.5">
             <FundMark name={trimmed || "Sua gestora"} />

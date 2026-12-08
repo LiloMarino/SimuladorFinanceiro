@@ -194,7 +194,7 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
             onPick={pickOffer}
           />
         </div>
-        <div className="grid gap-5 lg:sticky lg:top-(--topbar-height) lg:max-h-[calc(100svh-var(--topbar-height))] lg:overflow-y-auto">
+        <div className="grid gap-5 lg:sticky lg:top-[calc(var(--topbar-height)+--spacing(5))] lg:max-h-[calc(100svh-var(--topbar-height)-(--spacing(5)))] lg:overflow-y-auto">
           <OrderTicket
             key={stock.ticker}
             ticker={stock.ticker}

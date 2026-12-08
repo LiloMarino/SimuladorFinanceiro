@@ -1,9 +1,8 @@
 import { displayCompactNumber, displayMoney, displayNumber } from "@/shared/lib/utils/display";
 import type { TechnicalIndicators } from "@/types";
 
-export const TIME_SCALES = ["1s", "1m", "3m", "1a", "3a", "5a", "MAX"] as const;
+export const TIME_SCALES = ["1m", "3m", "1a", "3a", "5a", "MAX"] as const;
 export const SCALE_LABELS: Record<TimeScale, string> = {
-  "1s": "1S",
   "1m": "1M",
   "3m": "3M",
   "1a": "1A",
@@ -12,7 +11,6 @@ export const SCALE_LABELS: Record<TimeScale, string> = {
   MAX: "Tudo",
 };
 export const SCALE_DAYS: Record<TimeScale, number | null> = {
-  "1s": 7, // 7 dias
   "1m": 30, // 1 mês
   "3m": 90, // 3 meses
   "1a": 365, // 1 ano

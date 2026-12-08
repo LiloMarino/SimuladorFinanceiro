@@ -9,6 +9,7 @@ from backend.core import repository
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.daily_equity_flow import DailyEquityFlowDTO
 from backend.core.dto.stock_price_history import StockPriceHistoryDTO
+from backend.core.enum import AssetClass
 from backend.core.utils import business_days_between, subtract_business_days
 
 # Pregões usados na média de volume que serve de régua para o tamanho da ordem
@@ -88,6 +89,8 @@ class PriceImpact:
         self._factors_by_day: dict[date, dict[str, float]] = {}
         self._earlier_days: dict[str, dict[date, float]] = {}
         self._average_volumes: dict[tuple[str, date], float] = {}
+        # A classe de um ticker que existe não muda na partida
+        self._asset_classes: dict[str, AssetClass] = {}
 
     def refresh(self, today: date) -> None:
         """Recalcula o fator de cada ativo em `today` a partir dos eventos persistidos."""
@@ -151,11 +154,21 @@ class PriceImpact:
         }
 
     def _priced_by_book(self, ticker: str) -> bool:
-        """A estatal fundada tem o preço formado pelas ordens no livro: o fator das ordens vale 1, como o do governo. A cota de gestora sai dos fluxos no repositório."""
-        return repository.economic.is_founded(self.simulation_id, ticker)
+        """O preço nasce do livro de ofertas (estatal fundada e cota de gestora): o fator das ordens e o do governo valem 1."""
+        return repository.economic.is_founded(
+            self.simulation_id, ticker
+        ) or self._is_fund_quota(ticker)
+
+    def _is_fund_quota(self, ticker: str) -> bool:
+        # A cota nasce no meio da partida: o ticker fora do mapa pede uma releitura
+        if ticker not in self._asset_classes:
+            self._asset_classes = repository.stock.get_asset_classes()
+        return self._asset_classes.get(ticker) is AssetClass.FUND
 
     def _market(self, ticker: str, day: date) -> float:
         """O efeito das medidas do governo na bolsa vale com o impacto das ordens ligado ou não."""
+        if self._priced_by_book(ticker):
+            return 1.0
         return repository.economic.stock_factor(self.simulation_id, ticker, day)
 
     def _factor_on(self, flows: list[DailyEquityFlowDTO], on: date) -> float:

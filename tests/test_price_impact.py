@@ -90,6 +90,14 @@ def _impact(enabled: bool = True) -> PriceImpact:
     return PriceImpact(1, enabled, K, DECAY_DAYS)
 
 
+@pytest.fixture(autouse=True)
+def asset_classes(monkeypatch: pytest.MonkeyPatch) -> dict[str, AssetClass]:
+    """A classe de cada ticker no banco; o que não está aqui ainda não existe."""
+    stored: dict[str, AssetClass] = {"ABCD": AssetClass.STOCK}
+    monkeypatch.setattr(repository.stock, "get_asset_classes", lambda: dict(stored))
+    return stored
+
+
 def test_impact_follows_square_root_of_volume_share():
     """10% do volume médio com k = 0,02 desloca 0,632%; venda desloca para baixo."""
     assert impact(Decimal(100_000), AVERAGE_VOLUME, K) == pytest.approx(
@@ -162,6 +170,64 @@ def test_founded_state_company_keeps_the_book_price(
         )
     ]
     assert price_impact.apply_history("ABCD", history) == history
+
+
+def test_fund_quota_keeps_the_book_price_with_the_government_effect_moving(
+    flows: list[DailyEquityFlowDTO], market_effect, asset_classes
+):
+    """A cota de gestora tem fator de mercado 1: o candle e o histórico do gráfico são o preço gravado."""
+    asset_classes["ABCD"] = AssetClass.FUND
+    flows.append(_flow(100_000))
+    market_effect(0.69)
+    price_impact = _impact()
+    price_impact.refresh(TUESDAY)
+
+    assert price_impact.apply(_candle()) == _candle()
+    assert price_impact.factors_on("ABCD", [TUESDAY]) == {TUESDAY: 1.0}
+    history = [
+        StockPriceHistoryDTO(
+            price_date=TUESDAY, open=10.0, high=11.0, low=9.0, close=10.5, volume=500
+        )
+    ]
+    assert price_impact.apply_history("ABCD", history) == history
+
+
+def test_fund_quota_born_mid_game_is_recognized_after_it_exists(
+    market_effect, asset_classes
+):
+    """Antes de a cota existir o ticker segue o mercado; depois de registrada, vale 1."""
+    market_effect(0.5)
+    asset_classes.clear()
+    price_impact = _impact()
+    assert price_impact.factors_on("ABCD", [TUESDAY])[TUESDAY] == 0.5
+
+    asset_classes["ABCD"] = AssetClass.FUND
+
+    assert price_impact.factors_on("ABCD", [TUESDAY])[TUESDAY] == 1.0
+
+
+def test_stock_keeps_following_the_government_effect(market_effect):
+    market_effect(0.5)
+
+    assert _impact().factors_on("ABCD", [TUESDAY])[TUESDAY] == 0.5
+
+
+def test_asset_classes_are_read_once_while_the_tickers_exist(
+    market_effect, monkeypatch: pytest.MonkeyPatch
+):
+    market_effect(0.5)
+    reads: list[int] = []
+
+    def _get_asset_classes() -> dict[str, AssetClass]:
+        reads.append(1)
+        return {"ABCD": AssetClass.STOCK}
+
+    monkeypatch.setattr(repository.stock, "get_asset_classes", _get_asset_classes)
+    price_impact = _impact()
+    for _ in range(3):
+        price_impact.apply(_candle())
+
+    assert len(reads) == 1
 
 
 def test_impact_decays_across_weekend(flows: list[DailyEquityFlowDTO]):

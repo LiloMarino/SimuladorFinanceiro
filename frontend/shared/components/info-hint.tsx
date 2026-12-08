@@ -17,13 +17,14 @@ const keepOpenOnTriggerPress: PopoverPrimitive.Root.Props["onOpenChange"] = (ope
   if (!open && details.reason === "trigger-press") details.cancel();
 };
 
-/** A dica abre ao passar o mouse, ao clicar e ao tocar; fora do ícone, ela fecha. */
+/** A dica abre ao passar o mouse, ao clicar e ao tocar; fora do ícone, ela fecha. Em linha com texto, o ícone fica no meio da linha. */
 export function InfoHint({ children, label = "Como funciona", interactive = false, icon: Icon = Info }: InfoHintProps) {
   return (
     <Popover onOpenChange={keepOpenOnTriggerPress}>
       <PopoverTrigger
         type="button"
         aria-label={label}
+        className="align-middle"
         openOnHover
         delay={interactive ? 100 : 0}
         closeDelay={interactive ? 200 : 0}

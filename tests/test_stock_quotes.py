@@ -281,7 +281,9 @@ def test_market_keeps_quote_and_sparkline_consistent_and_reuses_classification(
     sim._funds = None
     with _selects(quotes) as statements:
         market = sim.get_market()
-    assert len(statements) == 3  # cotações, fechamentos e classificação
+    assert (
+        len(statements) == 4
+    )  # cotações, fechamentos, classificação e classes dos ativos
     assert [q.ticker for q in market] == ["ZETA3", "ALFA11", "ZERO11"]
     assert market[0].sparkline == [9, 12, 10.25]
     assert all(q.sparkline[-1] == q.close for q in market)

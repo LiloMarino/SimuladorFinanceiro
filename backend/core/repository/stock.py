@@ -384,6 +384,12 @@ class StockRepository:
         return StockDTO.from_model(stock) if stock else None
 
     @transactional
+    def get_asset_classes(self, session: Session) -> dict[str, AssetClass]:
+        """A classe de cada ativo existente, cotas de gestora inclusive."""
+        rows = session.execute(select(Stock.ticker, Stock.asset_class)).all()
+        return {ticker: AssetClass(value) for ticker, value in rows}
+
+    @transactional
     def set_asset_class(
         self, session: Session, ticker: str, asset_class: AssetClass
     ) -> StockDTO | None:

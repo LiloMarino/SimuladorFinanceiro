@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   AlignJustify,
+  ChevronsLeft,
+  ChevronsRight,
   Equal,
   Magnet,
   Minus,
-  PanelLeftClose,
-  PanelLeftOpen,
   Ruler,
   Square,
   Trash2,
@@ -99,20 +99,20 @@ export function DrawingToolbar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [confirmingClear, tool, magnet, onPick, onCancel, onMagnetChange]);
 
-  const CollapseIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const CollapseIcon = collapsed ? ChevronsRight : ChevronsLeft;
   const collapseLabel = collapsed ? "Mostrar os nomes das ferramentas" : "Recolher as ferramentas";
 
   return (
     <div className={cn("flex shrink-0 flex-col gap-0.5 overflow-hidden border-r p-2", collapsed ? "w-14" : "w-44")}>
       {/* Recolher */}
-      <div className={cn("flex h-6 items-center", collapsed ? "justify-center" : "justify-between pl-1")}>
+      <div className={cn("flex h-9 items-center", collapsed ? "justify-center" : "justify-between pl-1")}>
         {!collapsed && <span className={CAPTION}>{TOOL_GROUPS[0]?.title}</span>}
         <Tooltip>
           <TooltipTrigger
             render={
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon-md"
                 aria-label={collapseLabel}
                 aria-expanded={!collapsed}
                 onClick={() => setCollapsed(!collapsed)}

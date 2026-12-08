@@ -527,6 +527,38 @@ def test_quota_is_on_the_market_and_in_the_details_as_soon_as_the_offer_opens(ma
     assert details is not None and details.close == 100
 
 
+class _GovernmentCut:
+    """O efeito do governo na bolsa: todo ativo comum vale a metade do preço."""
+
+    def stock_factor(self, ticker: str, day: date) -> float:
+        return 0.5
+
+    def founded(self, ticker: str) -> bool:
+        return False
+
+
+def test_quota_price_ignores_the_government_effect_on_the_market(
+    match, monkeypatch: pytest.MonkeyPatch
+):
+    sim, _ = match
+    monkeypatch.setattr(
+        repository.economic,
+        "_adjustments",
+        {sim._price_impact.simulation_id: _GovernmentCut()},
+    )
+
+    quotes = {q.ticker: q for q in sim.get_market()}
+    details = sim.get_stock_details(TICKER)
+    ordinary = sim.get_stock_details("BANK_A")
+
+    assert quotes[TICKER].close == 100
+    assert details is not None and details.close == 100
+    stored = repository.stock.get_stock_details("BANK_A", sim._current_date)
+    assert ordinary is not None and stored is not None
+    # O ativo comum segue o efeito do governo: o teste enxerga o efeito ligado
+    assert ordinary.close == round(stored.close * 0.5, 2)
+
+
 def test_quota_is_on_the_bots_market_in_the_first_session_after_resuming(match):
     sim, _ = match
     sim._engine.matching_engine.market_data = type(

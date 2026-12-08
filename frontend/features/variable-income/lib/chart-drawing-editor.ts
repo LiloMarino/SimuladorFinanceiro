@@ -164,13 +164,19 @@ export function createDrawingEditor(options: DrawingEditorOptions): DrawingEdito
     commit();
   };
 
+  // O mousedown do clique que abre o pedido de texto não tira o foco do campo recém-montado
+  const keepFocusOnMouseDown = (event: MouseEvent) => event.preventDefault();
+  const releaseFocusGuard = () => container.removeEventListener("mousedown", keepFocusOnMouseDown, true);
+
   const askText = (pixel: Pixel, anchor: Anchor) => {
     awaitingText = true;
     setTool(null);
+    container.addEventListener("mousedown", keepFocusOnMouseDown, { capture: true, once: true });
     onTextRequest({
       at: pixel,
       done: (text) => {
         awaitingText = false;
+        releaseFocusGuard();
         lockChart(false);
         const clean = text?.trim().slice(0, MAX_TEXT_LENGTH);
         if (!clean) return;
@@ -345,6 +351,7 @@ export function createDrawingEditor(options: DrawingEditorOptions): DrawingEdito
     },
     dispose() {
       container.removeEventListener("pointerdown", onPointerDown, true);
+      releaseFocusGuard();
       container.removeEventListener("contextmenu", onContextMenu);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);

@@ -74,6 +74,7 @@ export const buttonVariants = cva(
         list: "h-9 w-full justify-start gap-2 px-3 text-[13px] font-medium",
         icon: "size-10",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
+        "icon-md": "size-9",
         "icon-sm": "size-8",
         "icon-lg": "size-11",
       },
