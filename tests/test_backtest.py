@@ -511,3 +511,31 @@ def test_strategy_failure_is_recorded_and_the_portfolio_stays(events, monkeypatc
         if e == "backtest_progress"
     ]
     assert any(f.nickname == "Grafista" for p in progress for f in p.failures)
+
+
+def test_credit_closing_reads_every_session_before_the_month(events, monkeypatch):
+    """Na virada do mês a nota de crédito enxerga os snapshots até o pregão anterior, ainda fora do lote de 20 pregões."""
+    reads: list[tuple[date, date | None]] = []
+    original = repository.portfolio.get_patrimonial_history
+
+    def spy(simulation_id, portfolio_id, before=None, last=None):
+        rows = original(simulation_id, portfolio_id, before, last)
+        if before is not None:
+            reads.append((before, rows[-1].snapshot_date if rows else None))
+        return rows
+
+    monkeypatch.setattr(repository.portfolio, "get_patrimonial_history", spy)
+
+    run_to_the_end(events)
+
+    def last_session_before(day: date) -> date:
+        last = nth_day(1)
+        current = next_business_day(last)
+        while current < day:
+            last, current = current, next_business_day(current)
+        return last
+
+    # A primeira virada (o 1º dia) não tem histórico; as seguintes têm o pregão anterior
+    closings = [(before, seen) for before, seen in reads if seen is not None]
+    assert {before for before, _ in closings} == {date(2004, 4, 1), date(2004, 5, 1)}
+    assert all(seen == last_session_before(before) for before, seen in closings)

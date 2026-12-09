@@ -5741,6 +5741,10 @@ class Simulation:
         if self._funds is not None:
             client_ids += self._funds.client_ids
         if month_changed:
+            # A nota lê o histórico gravado: no backtest o lote pendente entra antes,
+            # e a leitura enxerga todos os pregões até o anterior
+            if self.backtest is not None:
+                self.flush_backtest()
             credit.close_month(client_ids, self._current_date)
         credit.process_due(client_ids, self._current_date, self._speed)
         credit.monthly_summary(client_ids, self._current_date, self._speed)
