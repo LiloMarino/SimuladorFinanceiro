@@ -23,6 +23,12 @@ const fakeSeries = {
   coordinateToPrice: (y: number) => 100 - y / 10,
 } as unknown as ISeriesApi<SeriesType>;
 
+// O mousedown com o stopPropagation espionado: o espião diz se o evento parou no container
+const mouseDown = () => {
+  const event = new Event("mousedown", { cancelable: true });
+  return Object.assign(event, { stopped: vi.spyOn(event, "stopPropagation") });
+};
+
 const click = (container: FakeContainer) => {
   const pointerdown = Object.assign(new Event("pointerdown", { cancelable: true }), {
     button: 0,
@@ -31,7 +37,7 @@ const click = (container: FakeContainer) => {
   });
   container.dispatchEvent(pointerdown);
   // O navegador manda o mousedown do mesmo clique logo depois do pointerdown
-  const mousedown = new Event("mousedown", { cancelable: true });
+  const mousedown = mouseDown();
   container.dispatchEvent(mousedown);
   return mousedown;
 };
@@ -73,9 +79,11 @@ describe("ferramenta Texto no editor de desenhos", () => {
     expect(requests[0]?.at).toEqual({ x: 150, y: 80 });
   });
 
-  it("o mousedown do clique que abriu o pedido não tira o foco do campo", () => {
+  it("o mousedown do clique que abriu o pedido para no container e não chega ao gráfico", () => {
     armText();
-    expect(click(container).defaultPrevented).toBe(true);
+    const mousedown = click(container);
+    expect(mousedown.defaultPrevented).toBe(true);
+    expect(mousedown.stopped).toHaveBeenCalled();
   });
 
   it("o texto respondido vira a anotação gravada", () => {
@@ -90,22 +98,26 @@ describe("ferramenta Texto no editor de desenhos", () => {
     armText();
     click(container);
     requests[0]?.done("Suporte");
-    const mousedown = new Event("mousedown", { cancelable: true });
+    const mousedown = mouseDown();
     container.dispatchEvent(mousedown);
     expect(mousedown.defaultPrevented).toBe(false);
+    expect(mousedown.stopped).not.toHaveBeenCalled();
   });
 
   it("só o clique que abre o pedido guarda o foco: os mousedown seguintes seguem livres", () => {
     armText();
     click(container);
-    const next = new Event("mousedown", { cancelable: true });
+    const next = mouseDown();
     container.dispatchEvent(next);
     expect(next.defaultPrevented).toBe(false);
+    expect(next.stopped).not.toHaveBeenCalled();
   });
 
   it("sem a ferramenta Texto, o mousedown do gráfico segue livre", () => {
     const editor = armText();
     editor.cancel();
-    expect(click(container).defaultPrevented).toBe(false);
+    const mousedown = click(container);
+    expect(mousedown.defaultPrevented).toBe(false);
+    expect(mousedown.stopped).not.toHaveBeenCalled();
   });
 });

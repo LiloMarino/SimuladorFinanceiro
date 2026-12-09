@@ -164,8 +164,13 @@ export function createDrawingEditor(options: DrawingEditorOptions): DrawingEdito
     commit();
   };
 
-  // O mousedown do clique que abre o pedido de texto não tira o foco do campo recém-montado
-  const keepFocusOnMouseDown = (event: MouseEvent) => event.preventDefault();
+  // O mousedown do clique que abre o pedido de texto para no container, antes de chegar ao
+  // gráfico: a lightweight-charts tira o foco do elemento ativo no mousedown do painel, e o
+  // campo recém-montado é o elemento ativo
+  const keepFocusOnMouseDown = (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
   const releaseFocusGuard = () => container.removeEventListener("mousedown", keepFocusOnMouseDown, true);
 
   const askText = (pixel: Pixel, anchor: Anchor) => {
