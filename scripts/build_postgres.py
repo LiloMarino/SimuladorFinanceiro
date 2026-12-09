@@ -23,12 +23,12 @@ import zipfile
 from pathlib import Path
 
 # Versão e hash fixos: subir a versão é uma mudança deste arquivo, revisada em commit
-POSTGRES_VERSION = "18.6"
+POSTGRES_VERSION = "18.7"
 POSTGRES_ZIP_URL = (
     "https://get.enterprisedb.com/postgresql/"
     f"postgresql-{POSTGRES_VERSION}-1-windows-x64-binaries.zip"
 )
-POSTGRES_ZIP_SHA256 = "fbe23da234ee31547bf8a36d29dfd81e82b849df2d2b78d2eecb43d360252f8c"
+POSTGRES_ZIP_SHA256 = "ead0bbc27fb678fa24dcf86b738981323042abd073c744103bf7f3aed23f9a33"
 
 CACHE_DIR = Path(".cache/postgres")
 
