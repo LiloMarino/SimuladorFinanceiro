@@ -711,6 +711,7 @@ class Simulation:
             settings.id,
             settings.end_date,
             settings.start_date,
+            random_seed=random_seed,
         )
         # O jogador escolhe no perfil se a cobertura automática vende também Prefixado e IPCA+
         self._engine.use_cover_marked(

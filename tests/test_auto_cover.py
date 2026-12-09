@@ -357,7 +357,7 @@ def test_loan_installment_is_covered_before_it_becomes_late(
     owner = FUND if on_fund else INVESTOR
     engine = CoverEngine("10000", day=START)
     engine.use_account_route(_fund_route)
-    engine.fixed_income_market = FixedIncomeMarket(1, date(2035, 1, 1))
+    engine.fixed_income_market = FixedIncomeMarket(1, date(2035, 1, 1), random_seed=1)
     engine.credit_book = CreditBook(
         engine,
         threading.RLock(),

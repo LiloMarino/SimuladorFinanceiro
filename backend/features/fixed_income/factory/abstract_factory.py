@@ -1,4 +1,5 @@
 import random
+import uuid
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from datetime import date, timedelta
@@ -7,6 +8,11 @@ from decimal import Decimal
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.enum import IndicatorSeries, RateIndexType
 from backend.core.indicators import annual_index_rate
+
+
+def offer_uuid(rng: random.Random) -> uuid.UUID:
+    """O id de uma oferta sai do gerador do mês, então a mesma semente dá os mesmos ids."""
+    return uuid.UUID(int=rng.getrandbits(128), version=4)
 
 
 class AbstractFixedIncomeFactory(ABC):
@@ -25,10 +31,10 @@ class AbstractFixedIncomeFactory(ABC):
         return list(self._strategies.keys())
 
     def create_asset(
-        self, rate_index: RateIndexType, current_date: date
+        self, rate_index: RateIndexType, current_date: date, rng: random.Random
     ) -> FixedIncomeAssetDTO:
         try:
-            return self._strategies[rate_index](current_date)
+            return self._strategies[rate_index](current_date, rng)
         except KeyError as e:
             raise ValueError(
                 f"Indexador {rate_index} não suportado por {self.__class__.__name__}"
@@ -38,16 +44,16 @@ class AbstractFixedIncomeFactory(ABC):
     @abstractmethod
     def _strategies(
         self,
-    ) -> dict[RateIndexType, Callable[[date], FixedIncomeAssetDTO]]:
+    ) -> dict[RateIndexType, Callable[[date, random.Random], FixedIncomeAssetDTO]]:
         """Mapeia indexadores para funções de criação de ativos."""
         pass
 
     def _generate_maturity(
-        self, current_date: date, min_years: int, max_years: int
+        self, current_date: date, min_years: int, max_years: int, rng: random.Random
     ) -> date:
         """Gera uma data de vencimento aleatória entre N e M anos."""
-        delta_years = random.randint(min_years, max_years)
-        days_extra = random.randint(0, 365)
+        delta_years = rng.randint(min_years, max_years)
+        days_extra = rng.randint(0, 365)
         return current_date + timedelta(days=delta_years * 365 + days_extra)
 
     # =========================================================
@@ -57,6 +63,7 @@ class AbstractFixedIncomeFactory(ABC):
         self,
         base_value: float | Decimal,
         delta: float,
+        rng: random.Random,
         multiplier: float = 1.0,
         step: float | None = None,
         precision: int = 4,
@@ -69,7 +76,7 @@ class AbstractFixedIncomeFactory(ABC):
           para a taxa em memória ser a mesma que volta do banco na retomada)
         """
         base = float(base_value)
-        raw = random.uniform(base - delta, base + delta)
+        raw = rng.uniform(base - delta, base + delta)
         rate = raw * multiplier
 
         if step is not None:
@@ -82,6 +89,7 @@ class AbstractFixedIncomeFactory(ABC):
     # =========================================================
     def _generate_cdi_rate(
         self,
+        rng: random.Random,
         multiplier: float = 1.0,
     ) -> Decimal:
         upper_bound = 1.2
@@ -91,6 +99,7 @@ class AbstractFixedIncomeFactory(ABC):
         return self._random_rate(
             base_value=base_value,
             delta=base_value - lower_bound,
+            rng=rng,
             multiplier=multiplier,
             step=0.005,
         )
@@ -99,6 +108,7 @@ class AbstractFixedIncomeFactory(ABC):
         self,
         current_date: date,
         spread_index: Callable[[date], Decimal],
+        rng: random.Random,
         multiplier: float = 1.0,
     ) -> Decimal:
         """
@@ -107,12 +117,13 @@ class AbstractFixedIncomeFactory(ABC):
         spread_base = spread_index(current_date) - annual_index_rate(
             IndicatorSeries.IPCA, current_date
         )
-        return self._random_rate(spread_base, 0.01, multiplier)
+        return self._random_rate(spread_base, 0.01, rng, multiplier)
 
     def _generate_prefixado_rate(
         self,
         current_date: date,
         base_index: Callable[[date], Decimal],
+        rng: random.Random,
         multiplier: float = 1.0,
     ) -> Decimal:
         """
@@ -120,4 +131,4 @@ class AbstractFixedIncomeFactory(ABC):
         """
         base_rate = base_index(current_date)
 
-        return self._random_rate(base_rate, 0.01, multiplier, step=0.0005)
+        return self._random_rate(base_rate, 0.01, rng, multiplier, step=0.0005)

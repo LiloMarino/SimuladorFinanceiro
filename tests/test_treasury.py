@@ -364,7 +364,7 @@ def test_issue_uuids_are_stable_in_the_month_and_distinct_across_months_and_game
 @pytest.fixture
 def market(monkeypatch: pytest.MonkeyPatch, captured_events) -> FixedIncomeMarket:
     monkeypatch.setattr(repository.fixed_income, "get_asset_by_uuid", lambda *_: None)
-    return FixedIncomeMarket(1, date(2040, 1, 1), start_date=START)
+    return FixedIncomeMarket(1, date(2040, 1, 1), start_date=START, random_seed=1)
 
 
 def test_market_offers_the_six_treasury_titles_every_month(market: FixedIncomeMarket):

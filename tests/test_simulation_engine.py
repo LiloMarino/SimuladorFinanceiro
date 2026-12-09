@@ -136,7 +136,9 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
 
 
 def _engine() -> SimulationEngine:
-    return SimulationEngine(TODAY, simulation_id=1, end_date=date(2030, 1, 1))
+    return SimulationEngine(
+        TODAY, simulation_id=1, end_date=date(2030, 1, 1), random_seed=1
+    )
 
 
 def _cashflows(events: list[BaseEventDTO]) -> list[tuple[CashflowEventType, Decimal]]:
@@ -548,7 +550,7 @@ def test_preview_max_short_quantity_is_absent_for_an_asset_that_cannot_be_sold_s
 def _next_day_engine() -> SimulationEngine:
     """Um pregão depois da compra: a venda não é day trade."""
     return SimulationEngine(
-        date(2020, 1, 7), simulation_id=1, end_date=date(2030, 1, 1)
+        date(2020, 1, 7), simulation_id=1, end_date=date(2030, 1, 1), random_seed=1
     )
 
 

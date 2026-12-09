@@ -275,7 +275,7 @@ def test_market_keeps_quote_and_sparkline_consistent_and_reuses_classification(
 ) -> None:
     sim = bare_simulation()
     sim._current_date = TODAY
-    sim._engine = SimulationEngine(TODAY, 1, date(2030, 1, 1))
+    sim._engine = SimulationEngine(TODAY, 1, date(2030, 1, 1), random_seed=1)
     sim._price_impact = PriceImpact(1, False, 0.02, 20)
     sim._government = None
     sim._funds = None

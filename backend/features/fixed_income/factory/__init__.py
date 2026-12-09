@@ -12,6 +12,7 @@ from backend.core.dto.fixed_income_asset import (
 from backend.core.enum import FixedIncomeType, RateIndexType
 from backend.features.fixed_income.factory.abstract_factory import (
     AbstractFixedIncomeFactory,
+    offer_uuid,
 )
 from backend.features.fixed_income.factory.cdb_factory import CDBFactory
 from backend.features.fixed_income.factory.lca_factory import LCAFactory
@@ -70,17 +71,19 @@ class FixedIncomeFactory:
     def get_factory(cls, asset_type: FixedIncomeType) -> AbstractFixedIncomeFactory:
         return cls._registry[asset_type]
 
+    @staticmethod
+    def month_rng(random_seed: int, month: date) -> random.Random:
+        """O gerador das ofertas do mês: sai da semente da partida e do mês, então a mesma semente dá as mesmas ofertas."""
+        return random.Random(f"{random_seed}:fixed-income:{month:%Y-%m}")
+
     @classmethod
     def generate_assets(
         cls,
         current_date: date,
         n: int,
-        seed: int | None = None,
+        rng: random.Random,
     ) -> dict[str, FixedIncomeAssetDTO]:
         """Os títulos de banco do mês; o Tesouro tem catálogo próprio, em `treasury`."""
-        if seed is not None:
-            random.seed(seed)
-
         combinations: list[tuple[FixedIncomeType, RateIndexType]] = [
             (atype, idx)
             for atype, factory in cls._registry.items()
@@ -98,14 +101,14 @@ class FixedIncomeFactory:
         for asset_type, rate_index in combinations:
             factory = cls._registry[asset_type]
             for _ in range(base_count):
-                asset = factory.create_asset(rate_index, current_date)
+                asset = factory.create_asset(rate_index, current_date, rng)
                 generated[str(asset.asset_uuid)] = asset
 
         # Restante aleatório porém balanceado
-        extras = random.sample(combinations, remainder)
+        extras = rng.sample(combinations, remainder)
         for asset_type, rate_index in extras:
             factory = cls._registry[asset_type]
-            asset = factory.create_asset(rate_index, current_date)
+            asset = factory.create_asset(rate_index, current_date, rng)
             generated[str(asset.asset_uuid)] = asset
 
         return generated
@@ -142,28 +145,29 @@ class FixedIncomeFactory:
 
     @classmethod
     def rare_daily_liquidity_offer(
-        cls, current_date: date
+        cls, current_date: date, rng: random.Random
     ) -> FixedIncomeAssetDTO | None:
         """
         A oferta rara do mês: um CDB acima de 100% do CDI com liquidez diária,
         com teto por jogador, que sai do catálogo no último dia do mês.
         """
-        if random.random() >= RARE_OFFER_CHANCE:
+        if rng.random() >= RARE_OFFER_CHANCE:
             return None
 
         low, high = RARE_OFFER_CDI_PCT_RANGE
         steps = int((high - low) / RARE_OFFER_RATE_STEP)
-        rate = low + RARE_OFFER_RATE_STEP * random.randint(0, steps)
-        issuer, short_name = random.choice(RARE_OFFER_ISSUERS)
+        rate = low + RARE_OFFER_RATE_STEP * rng.randint(0, steps)
+        issuer, short_name = rng.choice(RARE_OFFER_ISSUERS)
         min_years, max_years = RARE_OFFER_MATURITY_YEARS
         last_day = calendar.monthrange(current_date.year, current_date.month)[1]
         return FixedIncomeAssetDTO(
+            asset_uuid=offer_uuid(rng),
             name=f"CDB {short_name} Liquidez Diária",
             issuer=issuer,
             investment_type=FixedIncomeType.CDB,
             rate_index=RateIndexType.CDI,
             maturity_date=current_date
-            + timedelta(days=random.randint(min_years * 365, max_years * 365)),
+            + timedelta(days=rng.randint(min_years * 365, max_years * 365)),
             interest_rate=rate,
             daily_liquidity=True,
             player_cap=RARE_OFFER_PLAYER_CAP,

@@ -148,6 +148,8 @@ class SimulationEngine:
         simulation_id: int,
         end_date: date,
         start_date: date | None = None,
+        *,
+        random_seed: int,
     ):
         # Protege _cash (aqui) e _positions/_assets (Broker/FixedBroker) contra
         # mutação concorrente pela thread do loop e pelas threads de request HTTP.
@@ -159,7 +161,11 @@ class SimulationEngine:
         # O resgate e a cobertura alcançam só a renda fixa acima do bloqueio das operações alavancadas
         self.fixed_broker.blocked_source = self.leverage.fi_blocked
         self.fixed_income_market = FixedIncomeMarket(
-            simulation_id, end_date, self.risk_premium_on, start_date
+            simulation_id,
+            end_date,
+            self.risk_premium_on,
+            start_date,
+            random_seed=random_seed,
         )
         self.matching_engine = MatchingEngine(self.broker)
         self._cash: LazyDict[UUID, Decimal] = LazyDict(

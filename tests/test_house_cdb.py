@@ -128,7 +128,9 @@ def house_market(
     monkeypatch: pytest.MonkeyPatch, economy: None, captured_events
 ) -> FixedIncomeMarket:
     monkeypatch.setattr(repository.fixed_income, "get_asset_by_uuid", lambda *_: None)
-    result = FixedIncomeMarket(1, date(2040, 1, 1), start_date=date(2030, 9, 2))
+    result = FixedIncomeMarket(
+        1, date(2040, 1, 1), start_date=date(2030, 9, 2), random_seed=1
+    )
     result.use_house_cdb(lambda day: {OWNER: CAP})
     return result
 
@@ -205,7 +207,9 @@ def test_a_reloaded_market_rebuilds_the_same_offers(
 ):
     house_market.refresh_assets(FIRST)
     before = house_market.get_house_assets(OWNER)
-    reloaded = FixedIncomeMarket(1, date(2040, 1, 1), start_date=date(2030, 9, 2))
+    reloaded = FixedIncomeMarket(
+        1, date(2040, 1, 1), start_date=date(2030, 9, 2), random_seed=1
+    )
     reloaded.use_house_cdb(lambda day: {OWNER: CAP})
 
     reloaded.refresh_assets(FIRST)

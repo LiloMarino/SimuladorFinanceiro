@@ -34,16 +34,20 @@ class FixedIncomeMarket:
         end_date: date,
         risk_premium_on: Callable[[date], Decimal] = lambda _day: Decimal(0),
         start_date: date | None = None,
+        *,
+        random_seed: int,
     ):
         """
         `risk_premium_on` dá o prêmio de risco do país que o Tesouro soma às taxas do mês.
         `start_date` é a largada da partida, de onde o catálogo do Tesouro é recalculado;
         sem ela vale o mês da primeira emissão.
+        `random_seed` é a semente gravada na partida, de onde saem as ofertas dos bancos de cada mês.
         """
         self._simulation_id = simulation_id
         self._end_date = end_date
         self._risk_premium_on = risk_premium_on
         self._start_date = start_date
+        self._random_seed = random_seed
         self._current_month: tuple[int, int] | None = None
         self._assets: dict[str, FixedIncomeAssetDTO] = {}
         self._issued_assets: dict[str, FixedIncomeAssetDTO] = {}
@@ -122,19 +126,23 @@ class FixedIncomeMarket:
 
         year, month = self._current_month
         current_date = date(year, month, 1)
+        # As ofertas dos bancos do mês saem de um só gerador, derivado da semente da partida
+        rng = FixedIncomeFactory.month_rng(self._random_seed, current_date)
 
         # O CDB de 100% do CDI abre a vitrine; a oferta rara aparece em parte dos meses
         fixed = FixedIncomeFactory.daily_liquidity_cdb(
             self._simulation_id, self._end_date
         )
         dollar = FixedIncomeFactory.dollar_account(self._simulation_id, self._end_date)
-        rare = FixedIncomeFactory.rare_daily_liquidity_offer(current_date)
+        rare = FixedIncomeFactory.rare_daily_liquidity_offer(current_date, rng)
         self._assets = {
             str(asset.asset_uuid): asset
             for asset in (fixed, dollar, rare)
             if asset is not None
         }
-        self._assets.update(FixedIncomeFactory.generate_assets(current_date, n=10))
+        self._assets.update(
+            FixedIncomeFactory.generate_assets(current_date, n=10, rng=rng)
+        )
         self._start_date = self._start_date or current_date
         self._assets.update(
             treasury.issue(

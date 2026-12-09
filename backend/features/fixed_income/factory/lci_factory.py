@@ -9,6 +9,7 @@ from backend.core.enum import FixedIncomeType, IndicatorSeries, RateIndexType
 from backend.core.indicators import annual_index_rate
 from backend.features.fixed_income.factory.abstract_factory import (
     AbstractFixedIncomeFactory,
+    offer_uuid,
 )
 
 # Bancos que emitem LCI; o emissor entra no nome do título
@@ -38,10 +39,10 @@ class LCIFactory(AbstractFixedIncomeFactory):
             RateIndexType.PREFIXADO: self.create_prefixado,
         }
 
-    def create_cdi(self, current_date: date) -> FixedIncomeAssetDTO:
-        maturity_date = self._generate_maturity(current_date, 0, 6)
-        rate = self._generate_cdi_rate(multiplier=0.85)
-        issuer = random.choice(ISSUERS)
+    def create_cdi(self, current_date: date, rng: random.Random) -> FixedIncomeAssetDTO:
+        maturity_date = self._generate_maturity(current_date, 0, 6, rng)
+        rate = self._generate_cdi_rate(rng, multiplier=0.85)
+        issuer = rng.choice(ISSUERS)
 
         return FixedIncomeAssetDTO(
             name=f"LCI {issuer}",
@@ -50,16 +51,20 @@ class LCIFactory(AbstractFixedIncomeFactory):
             rate_index=RateIndexType.CDI,
             investment_type=FixedIncomeType.LCI,
             maturity_date=maturity_date,
+            asset_uuid=offer_uuid(rng),
         )
 
-    def create_ipca(self, current_date: date) -> FixedIncomeAssetDTO:
-        maturity_date = self._generate_maturity(current_date, 0, 8)
+    def create_ipca(
+        self, current_date: date, rng: random.Random
+    ) -> FixedIncomeAssetDTO:
+        maturity_date = self._generate_maturity(current_date, 0, 8, rng)
         spread = self._generate_ipca_spread(
             current_date,
             spread_index=partial(annual_index_rate, IndicatorSeries.CDI),
+            rng=rng,
             multiplier=0.85,
         )
-        issuer = random.choice(ISSUERS)
+        issuer = rng.choice(ISSUERS)
 
         return FixedIncomeAssetDTO(
             name=f"LCI IPCA+ {issuer}",
@@ -68,16 +73,20 @@ class LCIFactory(AbstractFixedIncomeFactory):
             rate_index=RateIndexType.IPCA,
             investment_type=FixedIncomeType.LCI,
             maturity_date=maturity_date,
+            asset_uuid=offer_uuid(rng),
         )
 
-    def create_prefixado(self, current_date: date) -> FixedIncomeAssetDTO:
-        maturity_date = self._generate_maturity(current_date, 0, 5)
+    def create_prefixado(
+        self, current_date: date, rng: random.Random
+    ) -> FixedIncomeAssetDTO:
+        maturity_date = self._generate_maturity(current_date, 0, 5, rng)
         rate = self._generate_prefixado_rate(
             current_date,
             base_index=partial(annual_index_rate, IndicatorSeries.CDI),
+            rng=rng,
             multiplier=0.85,
         )
-        issuer = random.choice(ISSUERS)
+        issuer = rng.choice(ISSUERS)
 
         return FixedIncomeAssetDTO(
             name=f"LCI Prefixado {issuer}",
@@ -86,4 +95,5 @@ class LCIFactory(AbstractFixedIncomeFactory):
             rate_index=RateIndexType.PREFIXADO,
             investment_type=FixedIncomeType.LCI,
             maturity_date=maturity_date,
+            asset_uuid=offer_uuid(rng),
         )
