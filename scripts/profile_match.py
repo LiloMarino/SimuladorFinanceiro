@@ -51,7 +51,7 @@ from backend.features.strategy.state import derive_state
 from backend.types import SID, ClientID, Event, JSONValue
 
 DATABASE_CHOICES = ("test", "current")
-SCRATCH_PREFIX = "profile-match-"
+SCRATCH_PREFIX = "perfil-"
 DEFAULT_DAYS = 1000
 DEFAULT_BOTS = 5
 # Dias das pontas da comparação (primeiros e últimos) e intervalo da curva de crescimento
@@ -274,7 +274,7 @@ def recipe(days: int, bots: int) -> Draft:
 
 
 def scratch_name() -> str:
-    return f"{SCRATCH_PREFIX}{datetime.now(UTC):%Y%m%d-%H%M%S}"
+    return f"{SCRATCH_PREFIX}{datetime.now(UTC):%y%m%d-%H%M%S}"
 
 
 def record(
