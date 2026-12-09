@@ -2697,6 +2697,464 @@ Os perfis gravam a espera entre os dias (70 s de `lock.acquire` no segundo); a s
 
 **F344 — Console do modo debug com autocompletar de terminal.** Do playtest de 28/11. Hoje as sugestões são uma fileira de chips embaixo do log (`debug-console.tsx:138-149`, até 12), que tira espaço do log (`ScrollArea h-56`). A tela do modo debug não diz que o console existe. Referências: o console da Valve abre uma lista embaixo do campo com o que começa pelo digitado; o do Minecraft mostra a lista acima do campo e a assinatura do comando em cinza, com o argumento da vez destacado; o zsh-autosuggestions completa em cinza dentro do campo, e a seta para a direita aceita; o PowerShell (PSReadLine) faz a previsão em cinza e lista as opções do argumento. Plano: (1) os chips saem; (2) texto fantasma: a primeira sugestão completa em cinza o que está sendo digitado, e Tab ou seta para a direita aceita; (3) uma lista flutuante acima do campo, só enquanto houver o que sugerir, com até 8 linhas: nome, assinatura em cinza e ajuda curta; as setas escolhem, Tab aceita, o primeiro Esc fecha a lista e o segundo fecha o console; (4) a assinatura do comando atual fica em cinza, com o argumento da vez destacado; (5) o log ocupa a altura toda do console menos o campo, e a lista flutua por cima dele; (6) a tela do modo debug ganha a linha "Console de comandos: tecla ' (à esquerda do 1), só para o host".
 
+### F34 · arquivado em 2026-12-09
+
+*Kanban:* Gráfico de ações em tela cheia, com ferramentas de trader · Feature · ✅ Concluído · atende N19 · marco M24
+
+**F34 — Gráfico de ações em tela cheia, com ferramentas de trader.** Serve N19; segue a D2. Um botão no card "Histórico de Preços" abre o gráfico em tela cheia, com os indicadores da F33 e o que uma plataforma de trader oferece: barra de ferramentas de desenho (linha de tendência, linha horizontal de suporte e resistência, canal, retângulo, retração de Fibonacci, texto), régua que mede variação % e pregões entre dois pontos, escala logarítmica, legenda com abertura, máxima, mínima, fechamento e volume do candle sob o cursor, comparação com outro ticker ou com o Ibovespa em %, e uma boleta compacta para comprar e vender sem sair da tela. Tudo entra na mesma entrega: a comparação e a boleta são o que faz da tela uma mesa de operação. Os desenhos ficam salvos por jogador e ticker numa tabela nova (`chart_drawings`, com os pontos em JSON), entrando por migration (D9). A posição da boleta se decide no código, e uma sessão de canvas entra só se o resultado ficar ruim.
+
+**Biblioteca: `lightweight-charts`, decidida pelo protótipo avulso.** O protótipo desenhou nas duas opções, com as velas de PETR4 e VALE3 de uma partida do banco de teste, a linha de tendência, o Fibonacci, a comparação em % e a anotação de vela. O KLineChart pediu menos código (185 linhas contra 329), mas a diferença vem quase toda de uma base comum aos desenhos e de um editor que cria, seleciona, arrasta e apaga, escritos uma vez só; depois deles, a linha de tendência custou 6 linhas e o Fibonacci 24. Pesaram a favor do `lightweight-charts`: o app já o usa em cinco arquivos (o gráfico de ações, as anotações de padrão de vela, o `ChartOverlay` e o gráfico de sinais das estratégias), e trocar obrigaria a migrar tudo ou carregar as duas bibliotecas; o KLineChart teve dois defeitos que falham sem erro no console (um `Map` no `extendData` chega vazio, e mudar o `extendData` não recalcula, o que deixou a comparação em -16,94% onde a conta dá -16,02%); pegar a linha com o mouse pede chegar a 2 px nele, fixo, contra 6 px ajustáveis no editor próprio; e o visual sai melhor sem ajuste. O tamanho pela rede empata (59,4 KB contra 60,9 KB em gzip).
+
+**Como fica no `lightweight-charts`:** as ferramentas de desenho são primitives da versão 5 sobre a base e o editor do protótipo (`.claude/trabalho/prototipo-grafico/src/`), que atende desenhos de dois pontos; o canal, de três, pede generalizar o editor. A legenda do candle sob o cursor se escreve (não vem pronta). Os desenhos guardam o índice do pregão, convertido em data para salvar em `chart_drawings`. A comparação usa o eixo percentual (`PriceScaleMode.Percentage`) com a segunda série alinhada por data, e a escala logarítmica vem pronta. A anotação de vela reaproveita `chart-annotations.ts` e o `ChartOverlay`. O logo da TradingView no canto do gráfico fica ligado, como no card "Histórico de Preços": ele é o link que a licença pede.
+
+**Decidido na implementação:**
+- Os desenhos são por partida: a chave é partida, jogador e ticker, e apagar a partida apaga os desenhos.
+- A comparação usa o eixo em %, que exclui a escala logarítmica. Ligar a comparação trava o log, com a dica "a comparação usa a escala em %", e desligá-la devolve o log como estava.
+- A régua é temporária: some no próximo clique ou no Esc e não é salva.
+- Entram também:
+  - o ímã nas velas, que gruda o ponto na abertura, máxima, mínima ou fechamento mais perto;
+  - um botão que apaga todos os desenhos do ticker, com confirmação;
+  - atalhos de teclado, uma tecla por ferramenta, com Esc para cancelar.
+
+### F167 · arquivado em 2026-12-09
+
+*Kanban:* Notícias do ativo como marcadores no gráfico de preço · Feature · ✅ Concluído · marco M24
+
+**F167 — Notícias do ativo como marcadores no gráfico de preço.** Serve N31. As manchetes do noticiário (F92) sobre a própria empresa aparecem também na tela do ativo, como marcadores no gráfico de preço, com a manchete ao passar o mouse; as do setor e da economia ficam só no Jornal. O marcador entra pelo mesmo caminho das anotações de vela (`chart-annotations.ts` e o `ChartOverlay` do `lightweight-charts`), então o formato e o agrupamento de várias notícias no mesmo pregão se decidem no código, no molde dos marcadores de padrão de vela; a tela vai ao canvas depois de pronta, para registro.
+
+**Decidido na implementação:**
+
+- **Quais manchetes:** as que citam o ticker. As da economia não citam nenhum, e não existe manchete só de setor.
+- **Onde e quando:** um selo na base do gráfico, no esquema dos selos de provento e desdobramento: sempre visível, no modo linha e no modo vela, com ou sem as dicas do gráfico, e com o item "Notícia" na legenda. Um selo por pregão, com o número de manchetes quando há mais de uma; no pregão que também tem provento ou desdobramento, o selo da notícia fica acima.
+- **Preferências:** seguem as do Jornal. O tipo de manchete desligado não aparece, e o tipo "só carteira" aparece só para quem tem o ativo.
+- **Ao passar o mouse:** com o cursor num pregão com notícia, uma caixa junto ao selo mostra as manchetes do dia (até 3, e "mais N").
+- **Cor:** verde quando a manchete é de alta, vermelha quando é de queda, neutra sem variação.
+- **Dado:** uma rota com as manchetes do ativo na partida, e a manchete nova chega pelo aviso que o Jornal já recebe.
+
+### F197 · arquivado em 2026-12-09
+
+*Kanban:* Rebalanceamento por meta com vários ativos · Melhoria · ✅ Concluído · atende N4 · marco M24
+
+**F197 — Rebalanceamento por meta com vários ativos.** Serve N4. Hoje o `TargetRebalance` (`backend/features/strategy/rebalance.py:55`) divide só entre um ativo de ações (BOVA11 por padrão) e a renda fixa de liquidez diária: a meta em ações vai de 10% a 90% (padrão 60%), e o desvio máximo, de 1 a 20 pontos (padrão 5). O playtest de 31/out pediu configurar a meta de cada classe.
+
+**O que muda:** os parâmetros viram uma lista de alvos, cada um com um ticker e a sua meta; a renda fixa de liquidez diária fica com o resto até 100%. Quem quer uma classe inteira (FII, por exemplo) escolhe um FII ou um ETF dela. Ações fora da lista ficam fora da conta: as metas valem sobre a soma dos alvos e da renda fixa. O limite é o do rebalanceamento por meta do Finance Manager, com dois números para a carteira toda: o **desvio máximo de um item** (padrão 5 pontos) e o **desbalanceamento máximo** (padrão 8 pontos), que junta os desvios de todos os itens num número só, a raiz da soma dos quadrados: desvios de +4, +3 e −5 pontos dão √(16+9+25) ≈ 7,1 pontos. Se um dos dois estoura, a carteira inteira volta à meta, vendendo o que passou antes de comprar o que ficou abaixo; dentro dos limites, só o caixa parado se move, primeiro para quem está mais abaixo da meta. Com alavancagem, a dívida financia os alvos de ações na proporção das metas. O formulário da estratégia mostra a lista com o total e o que sobra para a renda fixa, e recusa a lista que passa de 100%; o painel da estratégia mostra o desvio de cada item e o desbalanceamento com o limite. O padrão continua 60% em BOVA11 e 40% em renda fixa com 5 pontos por item; com dois itens o desbalanceamento é 1,41 vez o desvio, e o limite de 8 deixa o do item agir primeiro, então partidas salvas e backtests antigos dão o mesmo resultado; um teste compara os dois. Os parâmetros gravados (perfil, histórico da estratégia, bots e backtests) passam para a lista por uma migração.
+
+### F221 · arquivado em 2026-12-09
+
+*Kanban:* Lista de ações que aguenta muitas ações · Performance · ✅ Concluído · atende N40 · marco M24
+
+**F221 — Lista de ações que aguenta muitas ações.** Serve N40. A tela de ações (`variable-income.tsx`) busca todas as cotações de uma vez (`useVariableIncomeStocks`), filtra e ordena no navegador e desenha um mini gráfico por linha. A cada pregão chega um `stocks_update` com todas as ações, e a tabela inteira renderiza de novo. Com poucas ações não pesa; com muitas (uma base importada grande) o navegador trava. O playtest de 05/11 sugeriu paginar com carregamento por rolagem (como no Jornal) e só atualizar o que está na tela. O primeiro passo é medir: o custo do render por pregão com 100, 1.000 e 5.000 ações, para escolher entre paginar a busca, virtualizar as linhas (só as visíveis existem no DOM) ou assinar a atualização só das linhas visíveis. O filtro e a ordenação hoje são do navegador; paginar do lado do servidor leva os dois junto.
+
+### F335 · arquivado em 2026-12-09
+
+*Kanban:* Venda a descoberto e compra com margem · Feature · ✅ Concluído · atende N43 · marco M24
+
+**F335 — Venda a descoberto e compra com margem.** Serve N43. Qualquer jogador pode vender uma ação que não tem, ou comprar com dinheiro emprestado pela corretora. As duas são os lados de uma operação alavancada só: travam uma garantia, pagam um custo por pregão e, se o preço andar contra, sofrem chamada de margem e corte de perdas forçado. Jogo base, sem expansão, só na conta pessoal; estratégias, bots e gestoras não abrem operação alavancada.
+
+**Regras decididas:**
+- **Quem empresta as ações:** o mercado simulado, que não tem estoque e empresta sempre. O jogador que marca na carteira "emprestar minhas ações" recebe a taxa do doador a cada pregão, haja ou não alguém vendido. As ações emprestadas continuam dele e podem ser vendidas; a venda encerra o empréstimo daquela parte. Ações compradas com margem ficam fora, porque são garantia.
+- **Classes:** ações, FII, ETF e BDR, tanto para vender a descoberto, comprar com margem e emprestar. Cripto e cota de gestora ficam fora.
+- **Custo:** o vendido paga 3% ao ano sobre o valor da venda; o doador recebe 1% ao ano sobre o valor atual das ações; a compra com margem paga a SELIC do dia mais 4 pontos ao ano sobre o empréstimo. As três são regras numéricas do lobby, cobradas por pregão atravessado na base de 252. Abrir e fechar no mesmo pregão não paga nada. Ex.: R$ 10.000 vendidos por um mês custam uns R$ 25.
+- **Sua parte na operação:** (garantia + valor comprado − empréstimo − valor vendido) ÷ valor da posição. A operação abre em 50%: vender 100 ações a R$ 40 prende R$ 6.000 (R$ 4.000 da venda + R$ 2.000 do jogador), e comprar 100 a R$ 40 pede R$ 2.000 do jogador e R$ 2.000 emprestados. A parte do jogador sai do caixa livre e, se faltar, bloqueia renda fixa de liquidez diária, que continua rendendo presa.
+- **Chamada de margem e corte:** no fechamento do pregão, abaixo de 30% chega a chamada (a vendida acima, com a ação a R$ 46,15; a comprada, a R$ 28,57). No pregão seguinte o jogo puxa sozinho do caixa livre e da renda fixa até voltar a 50%; se não bastar, fecha só a quantidade que devolve 50% (recompra na vendida, venda na comprada). O que faltar sai pelo débito automático, e o caixa pode ficar negativo.
+- **Proventos:** o vendido paga o dividendo da data com, e o dinheiro sai do jogo; o doador recebe o da empresa, uma vez, como na vida real. O desdobramento ajusta a posição vendida. Na comprada com margem o dividendo vai ao jogador.
+- **Venda da comprada com margem:** o dinheiro paga primeiro o empréstimo; quitado, o bloqueio da renda fixa sai e o resto vai ao caixa.
+- **Imposto:** venda e recompra no mesmo pregão é day trade (20%). Em pregões diferentes, o lucro e o valor da venda entram no mês da recompra, com a isenção até R$ 20 mil desse mês, a 15%. O corte da comprada é uma venda comum.
+- **Patrimônio:** a posição vendida entra subtraindo e a garantia somando; a comprada com margem entra pelo valor menos o empréstimo.
+
+Na boleta, vender mais do que se tem ou comprar com margem abre a confirmação com o custo, a garantia e o risco; o servidor só aceita a operação alavancada com essa confirmação. O card da posição mostra a sua parte na operação, a chamada e o custo pago.
+
+### F336 · arquivado em 2026-12-09
+
+*Kanban:* Ordem stop e validade na boleta · Feature · ✅ Concluído · atende N43 · marco M24
+
+**F336 — Ordem stop e validade na boleta.** Serve N43. A boleta ganha um "Avançado" recolhido, fechado por padrão, com o stop (vira ordem a mercado ou limitada quando o preço cruza o gatilho: o stop loss limita a perda, o stop gain realiza o lucro) e a validade (vale hoje ou até cancelar; o padrão é até cancelar, como a limitada de hoje). `OrderType` ganha o stop e o stop limitado, o `order_book` dispara o gatilho a cada pregão e a lista de ordens pendentes mostra o gatilho. O stop bloqueia o dinheiro (na compra) ou as ações (na venda) ao ser enviado, como a limitada, e o bloqueio dura até executar ou ser cancelado: assim o stop sempre consegue executar quando o preço bate no gatilho. A boleta padrão continua com a ordem a mercado e a limitada. Fica fora a OCO e as outras ordens de nicho.
+
+### F345 · arquivado em 2026-12-09
+
+*Kanban:* Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar · Manutenção · ✅ Concluído · atende N15 · marco M24
+
+**F345 — Dívida do frontend: tipos da API, boleta dividida e arquivos no lugar.** Serve N15 pela base que sustenta a interface; vem da varredura de dívida técnica do frontend. Entra antes da venda a descoberto e da ordem stop, que acrescentam valores justamente às uniões e à boleta que este card arruma. Por dentro muda: (1) **tipos da API**: `"buy" | "sell"` e `"market" | "limit"` escritos à mão em `order-ticket.tsx`, `order-ticket-account.ts`, `fund-quota-block.tsx`, `fund-quota-order.ts` e `tutorial/topics/buy-stock.tsx` passam a vir de `OrderAction` e `OrderType` exportados em `types/api.ts`; `PromiseDraft` (`government/lib/promises.ts`) vira o `PromiseRequest`; o argumento inline de `useJoinMatch` vira o `JoinMatchRequest`; `ProgressEvent` (`shared/lib/backtest-progress.ts`), `BrazilRegionCode` (`brazil-geometry.ts`) e o retorno `"FOUND" | "NONE"` de `fund-preparation.ts` puxam o schema ou o enum que repetem; o `BacktestFormValues` de `backtest/lib/form.ts` passa a ser inferido do zod do mesmo arquivo; (2) **boleta**: `order-ticket.tsx` (558 linhas, 198 caminhos, 9 `useState`) se divide em um hook com o estado e a conta do tamanho da ordem (texto de quantidade, valor e limite, `orderSizeOf`, o preenchimento vindo do livro), com teste, e em componentes para o resumo e a estimativa de imposto; o componente que sobra só monta; (3) **dependências**: `shadcn` vai para `devDependencies` e o `pnpm install` acerta o `@hookform/resolvers` instalado (7.0.0) com o que o `package.json` pede (^7.0.6); (4) **utilitárias**: o `capitalize` copiado em 5 arquivos vira um só em `shared/lib`, e `map-trend.ts` e `map-fills.ts` formatam percentual e "p.p." pelo `displayPercent` e pelo `displayPercentagePoints`; (5) **o que tem um consumidor desce**: `useGovernment`, `useBudget` e `party-mark-pair` vão para `government`; `useSubmitOrder` e `fund-distributions-card` para `variable-income`; `useRedeemFixedIncome` para `fixed-income`; `useBacktestResult` e `useStatisticsNextUpdate` para `statistics`; `useNow` e `useAsyncLock` para `lobby`; `strategy-data-block` para `strategies`; `toFormData` para `import-assets`; `useActivePage` para `layouts`. A pasta `player-line-chart/` fica com o card dos gráficos padronizados, que a reorganiza; (6) **import cruzado**: o `usePending`, usado também por `funds/components/fund-room-list.tsx`, sobe para `shared/hooks/queries/`. O tutorial segue importando os componentes da renda variável: ele é composição, como `layouts/` e `App.tsx`. Por fora nada muda: mesmas telas, mesmos textos, mesma boleta. Confere-se pelo `pnpm run check` (o `tsc` acusa união divergente e import quebrado, o `knip` acusa arquivo órfão), pelo teste novo do hook da boleta e por uma compra e uma venda a mercado e limitada no app de teste, inclusive pelo livro de ofertas e no tutorial "comprar ação". Gatilho: antes da venda a descoberto e da ordem stop.
+
+**Aceite:** `order-ticket.tsx` com nota do FTA abaixo de 60 (hoje 88), e nenhuma união `"buy" | "sell"` ou `"market" | "limit"` fora de `types/`.
+
+### F346 · arquivado em 2026-12-09
+
+*Kanban:* Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo · Manutenção · ✅ Concluído · atende N3 · marco M24
+
+**F346 — Dívida do backend: erros visíveis, dinheiro num lugar só e features sem ciclo.** Serve N3 pelos helpers de dinheiro e pelas mensagens que dizem o número certo; vem da varredura de dívida técnica do backend e é o par do card da dívida do frontend. Entra antes da venda a descoberto e da ordem stop, que mexem no corretor e no livro de ofertas, justamente onde estão os ciclos de `variable_income`. O jogo não muda por fora: mesmos valores, mesmos textos (exceto onde o número escrito à mão já divergia da constante) e mesma API. Por dentro muda:
+
+(1) **exceções que escondem erro**: o `except Exception` de `strategy/runner.py` (`_run_one`) passa a cobrir só a chamada ao código da estratégia, e o erro do próprio motor sobe; `fetch_profile` em `import_data/importer_service.py` separa falha de rede (registra e devolve a falha) de perfil que não existe; os blocos de `simulation.py` (noticiário, conquistas, retrospectiva, prévias de ordem) e o de `feed_support.py` encolhem para a chamada ao subsistema, que continua isolada do pregão. Os três de `simulation_loop.py` ficam como a guarda final do loop.
+
+(2) **dinheiro e calendário num lugar só**, no `core`: `CENT` (hoje em 16 arquivos) e uma conversão para dinheiro só, no lugar de `to_money` (`variable_income/broker.py`), `money` (`strategy/fair_value_trading.py`) e `money` (`credit/price.py`), recebendo o modo de arredondamento do chamador, que fica explícito (para baixo nas taxas das gestoras, bancário no crédito); `log_return` e `dividend_factor` com uma versão cada, em vez da de `float` e da de `Decimal`; a diferença de meses (`months_between` de `funds/fund_book.py` e as cópias em `state_companies/book.py`, `state_companies/detail.py`, `variable_income/income_tax.py`, `profession/page.py` e `landlord.py`) e o `_next_month` de `strategy/momentum.py` e `state_companies/book.py` juntam-se ao `subtract_months` de `core/utils`, e o `timedelta(days=32)` de `funds/fund_details.py` vira esse helper; as três tabelas de meses (`government/measures.py`, `newsroom/text.py` e a das regras) e os formatadores de data do governo (`_day_month`, `_month_year`, `month_label`, `short_date`) viram uma só; o `_percent` copiado em `funds/headlines.py`, `state_companies/headlines.py` e três estratégias vira um; o `param_int(...) / 100` das estratégias ganha um helper de percentual; o bloco `urlopen` com timeout de `bcb_focus.py`, `bcb_sgs.py` e `fred.py` vira uma função. O `float` do preço de ordem, do livro e do PL dos fundos fica fora: é decisão separada.
+
+(3) **ciclos de execução entre features**: hoje 12 pares se importam nos dois sentidos fora de `TYPE_CHECKING` (`backtest`↔`simulation`, `candle_challenge`↔`realtime`, `credit`↔`statistics`, `economy`↔`government`, `funds`↔`simulation`, `funds`↔`variable_income`, `government`↔`simulation`, `market_maker`↔`variable_income`, `profession`↔`simulation`, `realtime`↔`variable_income`, `simulation`↔`strategy`, `statistics`↔`strategy`). Fica a direção de quem orquestra para quem é orquestrado. Na outra ponta, o import que só anota tipo vai para `TYPE_CHECKING` (é o caso do `SimulationEngine` em `funds`, `government` e `profession`, que fora da simulação nunca é instanciado), e o valor usado de verdade sobe para o ancestral comum (`RealizedKind`, `variable_income/quantity.py`, `variable_income/price_impact.py`, `funds/fund_account.py`, o `log_return` do item 2). Um teste em `tests/` percorre os imports de `backend/features` e falha quando aparece par em ciclo fora de `TYPE_CHECKING`. Par que só se desfaz com redesenho vira pergunta antes de ser contornado.
+
+(4) **mensagens montadas da constante**: "0,25 ponto" do passo da SELIC (`government_book.py`) sai de `SELIC_STEP`; "6 ou 12 meses" (`profession/exporter.py`) de `LOCK_TERMS_MONTHS`; "20% abaixo a 50% acima" (`profession/freelancer.py`) dos limites do freelancer; "2 a 8 letras" e "4 letras e 1 número" (`government_book.py`) da regra da sigla.
+
+(5) **cópias mecânicas**: os seis `_*_state_of` de `simulation.py` (graduado, assistência, corretor, administrador, CLT, exportador) viram um `_state_of(user_id, tipo)` tipado, que também apaga os cerca de 20 `cast()` de estado em `profession/`; os cinco `watch_fund_*_preview` viram um, recebendo o tipo da prévia.
+
+(6) **eventos do governo tipados**: cada evento de `government/state.py` ganha o seu `TypedDict` de payload (o JSON gravado não muda), o `apply` (267 linhas, 48 casos) vira um caso de uma linha por evento chamando o handler dele, e a regra `next_X_id = max(next_X_id, id + 1)`, copiada em seis handlers, vira um helper. Saem os `type: ignore` de `state.py`, `preparation.py` e `room_preparation.py`.
+
+(7) **consultas em loop**: `list_simulations` (`routes/simulation.py`) busca as cores de todas as partidas salvas numa consulta só; `add_bots` lê o estado da sala uma vez, e não cinco cópias de dicionário por bot; `house_report.resolve`, `stock.save_price_corrections`, `fund.save_issuance`, o INSERT por usuário de `repository/profession.py` e as consultas por período e por série de `generated_future.py` viram operação em lote.
+
+(8) **repositório só acessa dado**: a conta de `credit_history` e a propagação de aquisição hostil de `eliminations` (`core/repository/fund.py`) vão para `funds`, conferindo antes se os cinco campos fixos em `Decimal(0)` de `credit_history` são intenção; `portfolio.py`, `user.py`, `snapshot.py` e `series_version.py` recebem o `simulation_id` em vez de ler o `SimulationManager`.
+
+(9) **código morto e dependência**: saem `clear_broker` (`realtime_broker_manager.py`), `get_last_simulated` (`repository/simulation.py`) e `voter_group` (`core/enum`); a gravação do `config.toml` (`backend/config/toml_settings.py`) troca a biblioteca `toml`, sem versão nova desde 2020, pelo `tomli-w`, e a leitura segue no `tomllib`.
+
+Como se confere que nada quebrou: `pnpm run check` verde a cada item, com o pytest rodando os testes de banco; o item 2 roda antes do 3, porque é ele que tira o `log_return` de `statistics`; o `config.toml` gravado pelo `tomli-w` relido pelo `tomllib` dá o mesmo dicionário.
+
+**Aceite:** o teste de ciclos passa com zero pares fora de `TYPE_CHECKING`; nenhum `type: ignore` em `government/`; `CENT` definido uma vez; `toml` fora do `pyproject.toml`.
+
+### F348 · arquivado em 2026-12-09
+
+*Kanban:* Extrato de caixa · Feature · ✅ Concluído · atende N3, N43 · marco M24
+
+**F348 — Extrato de caixa.** Uma tela de extrato de caixa da conta pessoal, com cada lançamento que mexe no dinheiro do jogador: data, descrição, ativo quando há, valor e saldo depois. Hoje o jogo grava esses lançamentos, mas não tem onde mostrá-los. Os aportes, o salário, as despesas, o IR, os proventos e o crédito aparecem cada um no seu card, e os resgates automáticos da renda fixa aparecem só no aviso da hora.
+
+A venda a descoberto e a compra com margem deixaram a falta mais visível. O aluguel pago e o recebido, o juro da margem, a garantia presa e a liberada, o empréstimo tomado e o quitado, o provento pago pela vendida e o corte de perdas forçado só aparecem somados no card da posição. Já no histórico de negócios, a recompra e a venda do corte aparecem como negócios comuns.
+
+**Decidido na implementação:**
+- **Onde:** tela própria "Extrato" na barra lateral, em "Você", e um link "Ver extrato" na Carteira, perto do caixa.
+- **Filtros:** numa coluna à esquerda da tabela, como na loja da Steam: período (mês ou intervalo de datas), entrou ou saiu, tipo em grupos que abrem para os subtipos, e ativo, numa lista com busca. Cada tipo e cada ativo mostram quantos lançamentos têm.
+- **Tabela:** uma linha de data antes dos lançamentos de cada pregão, e o saldo depois de cada lançamento calculado no servidor. Uma faixa acima da tabela mostra quanto entrou, quanto saiu e a variação do caixa, seguindo os filtros.
+- **Lançamentos sem efeito no caixa:** a renda fixa bloqueada e liberada como garantia, o juro somado ao empréstimo e a marca do corte forçado entram na lista com o valor em cinza, a nota "sem efeito no caixa" e o saldo igual ao da linha anterior.
+- **Corte forçado:** a compra ou venda do corte leva o selo "corte forçado" só no extrato. O histórico de negócios do livro de ofertas é o do mercado inteiro e não muda.
+- **Tipos de lançamento:**
+  - a compra, a venda, a reserva e a devolução de dinheiro das ordens, a aplicação e os resgates da renda fixa, o depósito inicial e os demais movimentos que hoje caem em "Depósito" ou "Saque" ganham cada um o seu tipo;
+  - as linhas antigas das partidas em andamento aparecem como "Movimentação", no grupo "Outros".
+- **Ordem limitada executada:** a reserva volta inteira e a compra sai pelo preço executado, então toda compra tem a sua linha com o valor real. As reservas são um subtipo de Negociação.
+- **Quantidade:** a compra e a venda mostram a quantidade ("Compra de 100 ações"), numa coluna nova do lançamento; as linhas antigas ficam sem ela.
+
+### F349 · arquivado em 2026-12-09
+
+*Kanban:* Fundo Soberano não acha empresa elegível · Correção · ✅ Concluído · atende N34 · marco M24
+
+**F349 — Fundo Soberano não acha empresa elegível.** Do playtest de 04/12. Na boleta do Fundo Soberano, toda empresa mostra "Sem o número de ações em circulação, o fundo não compra esta empresa", e a fatia "Sem o número de papéis em circulação não há fatia para medir" (`sovereign-stake.tsx:28-53`). O número sai só de `issued_of()` (`government_book.py:351-358`), que lê o `ticker_profile.shares_outstanding`. Esse perfil só é gravado pelo yFinance quando a linha de classificação da importação busca o perfil (`importer_service.py:294-353`); ativo que nunca teve o perfil buscado, ou que o yFinance não devolve, fica sem número. A estatal fundada na partida também fica sem: o número existe em `state_companies.shares` (`state_companies/book.py:207-219`), mas `issued_of` não lê essa tabela, nem o "Ações da empresa" da marcação de estatal (`state_owned_stocks.shares`).
+
+Junto: a nota "Sai no Diário do Pregão de amanhã: Fundo Soberano compra R$ …" (`order-ticket-reading.ts:190-197`) aparece mesmo com a recusa na tela, e mostrou R$ 999.999.999.999,48. Com a recusa, a nota some.
+
+**Decidido em 06/12/2026:** o número sai das duas fontes.
+
+- `issued_of` lê, nesta ordem: a estatal fundada na partida (`state_companies.shares`), a marcação de estatal (`state_owned_stocks.shares`) e o perfil do yFinance (`ticker_profile.shares_outstanding`).
+- A importação busca o perfil do yFinance de todo ativo que está sem o número, e não só na linha de classificação. Ativo que o yFinance não devolve continua recusado com a frase de hoje.
+- A nota do Diário do Pregão some quando a boleta mostra a recusa, e o valor absurdo (R$ 999.999.999.999,48) se investiga junto: ele não aparece com a boleta válida.
+- Testes: estatal fundada e marcada são elegíveis sem perfil; ativo sem nenhuma fonte é recusado; a nota não aparece com a recusa.
+
+### F350 · arquivado em 2026-12-09
+
+*Kanban:* Boleta: largura e a seção Avançado revistas · Melhoria · ✅ Concluído · atende N43 · marco M24
+
+**F350 — Boleta: largura e a seção Avançado revistas.** Do playtest de 04/12 e 05/12. Três queixas na boleta da Renda variável:
+
+- **Transborda:** na coluna da boleta, com "Comprar com margem" ligado, o conteúdo passa da borda na horizontal (o "Máx" cortado, os valores do resumo e o botão "Comprar com margem 2561 PETR4 · R$ 107.587,6…" cortados) e o painel ganha barra de rolagem vertical.
+- **Avançado desmarca A mercado e Limitada:** escolher Stop ou Stop limitada no Avançado deixa os dois seletores de cima sem nenhum marcado (`order-ticket-fields.tsx:152`), o que parece quebrado.
+- **Desenho do Avançado** (`order-ticket-fields.tsx:266`), com a ordem stop e a validade: revisto com variantes lado a lado num mockup local em HTML, como foi feito com os filtros do extrato (`.claude/trabalho/mockup-extrato/`), ou no canvas, se a tela pedir o registro de antes e depois.
+
+**Decidido em 06/12/2026:** no mockup local em HTML (`.claude/trabalho/mockup-boleta/index.html`, combinação "A · Duas chaves" com "M2 · Resumo enxuto"), a boleta vira dois seletores e duas chaves, e a seção Avançado sai. O motor já aceita as 16 combinações de lado (compra, venda) × execução (a mercado, limitada) × gatilho (sem, stop) × alavancagem (margem na compra, descoberto na venda); a boleta passa a alcançar todas sem esconder nenhuma.
+
+- **Ordem dos campos:** Comprar/Vender; A mercado/Limitada, sempre um dos dois marcado; Quantidade (o seletor Quantidade/Valor continua só na compra a mercado sem margem); Preço limite, quando Limitada sem gatilho; a chave "Esperar um gatilho (stop)", que abre um bloco recuado com o Preço do gatilho e, quando Limitada, o "Preço limite depois do gatilho"; a chave "Comprar com margem", só na compra pela conta pessoal em ativo alavancável; resumo; botão.
+- **Stop e Stop limitada** deixam de ser tipos à parte na tela: são A mercado ou Limitada com a chave do gatilho ligada. O cabeçalho da boleta mostra o nome que o mercado usa num selo ("Stop", "Stop limitada", "com margem").
+- **Margem ligada, resumo enxuto:** o botão diz só "Comprar com margem" (ou "Programar compra com margem" com gatilho), sem quantidade e valor; o caixa vira uma linha "agora → depois"; um quadro âmbar "Margem" com o empréstimo, os juros de um mês e o preço da chamada de margem; a dica da quantidade fica curta ("Com a margem, paga até N."), com separador de milhar.
+- **Largura:** nada passa da coluna; o texto do botão quebra linha em vez de alargar a boleta.
+- **Venda a descoberto** continua sem chave: vender acima da posição vende a descoberto, com a confirmação de hoje, e a dica sob a quantidade avisa ("Você tem N. Acima disso, vende a descoberto.").
+- **Validade sai do jogo:** toda ordem que fica no livro vale até executar ou ser cancelada. Sai de ponta a ponta: o enum e o campo da ordem, o campo do pedido e a recusa de "vale hoje" na ordem a mercado na rota, o vencimento das ordens do dia no motor de casamento, o rótulo da validade na lista de ordens, o tutorial e os testes do back e do front; `pnpm openapi` depois. Tirar um campo do pedido quebra cliente da API: o commit leva `!`.
+
+### F351 · arquivado em 2026-12-09
+
+*Kanban:* Correções do playtest: gráfico, toasts, importação, calendário e console · Correção · ✅ Concluído · atende N15 · marco M24
+
+**F351 — Correções do playtest: gráfico, toasts, importação, calendário e console.** Do playtest de 04/12 e 05/12. Seis consertos:
+
+- **Cabeçalho do gráfico de preço quebrando linha:** no card Histórico de Preços, a legenda dos selos (Provento, Desdobramento ou grupamento, Notícia), "Ir pro dia de hoje" e "Tela cheia" ficam num grupo à direita da linha do período e do tipo (`stock-chart/index.tsx:408-440`). Na largura do detalhe do ativo o grupo inteiro cai para uma segunda linha e o cabeçalho fica torto. A legenda dos selos sai dessa linha e vai para perto do que ela explica (a base do gráfico ou a linha de legenda do preço), e o período, o tipo e os dois botões cabem numa linha só.
+- **Código HTTP nos toasts:** todo erro da API mostra embaixo da mensagem a linha "Erro 409 · conflito" (`ApiError.statusLine`, `toast-api-error.ts:6`), que não diz nada ao jogador. O toast fica só com a mensagem. A linha técnica continua onde ajuda a diagnosticar: a tela de erro (`error-state.tsx`) e o cadastro (`login.tsx`).
+- **Segmento na classificação do ativo:** o campo Segmento é um `Input` com `datalist` nativo (`classify-row.tsx:111-116`), que abre a lista do navegador, com outra cara, ao lado do Setor feito com `OptionSelect`. Passa a usar o mesmo `OptionSelect`, com busca e "Criar o segmento …", e continua opcional.
+- **Seletor de mês e ano do calendário:** no calendário (`ui/calendar.tsx:40-51`, usado na data da primeira eleição do lobby), o mês e o ano são um `select` nativo invisível sobre o rótulo, e escolher pede segurar o clique; soltar não seleciona. O mês e o ano passam a abrir uma lista do design system com um clique.
+- **Placeholder do console:** o campo vazio mostra "help" (`debug-console.tsx:210`), que parece a sugestão que o Tab aceita, e o Tab não faz nada até digitar. O placeholder passa a dizer o que fazer sem parecer sugestão, como "Digite um comando".
+- **Argumento do give_event:** a chave do imprevisto vem de `debug_life_events()` (`debug_console/service.py:48-52`). Na partida sem imprevistos a lista é vazia, e o console mostra o comando sem nenhuma sugestão para o último argumento. Comando cujo argumento de escolha não tem opção na partida some da lista.
+
+### F352 · arquivado em 2026-12-09
+
+*Kanban:* Tela de resultado esperando a lista de partidas · Performance · ✅ Concluído · atende N40 · marco M24
+
+**F352 — Tela de resultado esperando a lista de partidas.** Do playtest de 04/12: a tela de resultado demorou a abrir, com o log "GET /api/simulation/list levou 30391 ms". A tela de resultado (`match-result.tsx:36-63`) mostra o esqueleto até a lista de partidas chegar, só para saber se é backtest e para o topo. A lista (`list_simulations`, `routes/simulation.py:544`, e `describe` em `saved_simulation.py:103-126`) faz umas 8 consultas por partida salva, sem limite, e recalcula o relatório inteiro (`build_overview_report`, com todos os snapshots) de toda partida sem resultado guardado. A partida ativa nunca guarda o resultado (`saved_simulation.py:98`), e no `end_match` a que acabou de terminar ainda é a ativa (`simulation_loop.py:191-196`): o relatório dela é refeito a cada chamada, e chamadas simultâneas refazem em paralelo. Primeiro passo: medir a rota com muitas partidas salvas e logo depois do fim da partida, separando o recálculo do resto.
+
+### F353 · arquivado em 2026-12-09
+
+*Kanban:* Tela cheia do gráfico redesenhada · Melhoria · ✅ Concluído · atende N19 · marco M24
+
+**F353 — Tela cheia do gráfico redesenhada no canvas.** Do playtest de 05/12: a tela cheia funciona, mas a cara ficou ruim. A F34 previa uma sessão de canvas se o resultado ficasse ruim. Pontos vistos no print: a barra de cima espalha período, tipo, Log, comparação, a legenda dos selos e "Ir pro dia de hoje" numa linha só, com a legenda do candle (abertura, máxima…) solta embaixo; a barra de ferramentas de desenho é só de ícones; a boleta compacta usa "Tudo" e o seletor Quantidade/Valor, enquanto a boleta da tela do ativo usa "Máx".
+
+**Decidido em 06/12/2026:** no mockup local em HTML, a barra de cima em duas faixas, as ferramentas de desenho numa coluna com nome que recolhe, e o "Máx" nas duas boletas.
+
+- **Cabeçalho:** o ativo com o nome, a cotação e a variação do dia. Ao lado, a legenda da vela sob o cursor: o dia, a abertura, a máxima, a mínima, o fechamento com a variação e o volume. O rótulo fica em cinza, o valor na cor do texto e só a variação leva verde ou vermelho. O X no canto do cabeçalho fecha a tela inteira.
+- **Faixa de controles:** à esquerda o período, Linha/Velas, o Log e a comparação; à direita os Padrões de vela, os Indicadores e "Ir pro dia de hoje".
+- **Sobre o gráfico:** as séries (o preço e as médias) e o aviso dos padrões viram chips no canto de cima ("20 padrões de vela no período · Ver em velas"). A faixa azul dos padrões sai.
+- **Legenda dos selos:** provento, desdobramento ou grupamento e notícia, numa linha fina embaixo do gráfico.
+- **Ferramentas:** coluna à esquerda com ícone, nome e tecla, em dois grupos: Desenhar (tendência, horizontal, canal, retângulo, Fibonacci, texto) e Medir (régua). Depois vêm o ímã nas velas e, no pé, "Apagar todos". Um botão recolhe a coluna para só os ícones, com o nome e a tecla na dica; a tela abre com a coluna aberta.
+- **Boleta:** a mesma boleta compacta de hoje. O atalho do total passa a ser "Máx" em toda ordem, inclusive na compra a mercado, nas duas boletas: a compacta e a da tela do ativo.
+- **Tela de 1366×768:** tudo cabe sem passar da borda, e o gráfico fica com ~810×570 px com a coluna aberta.
+
+### F354 · arquivado em 2026-12-09
+
+*Kanban:* Emprestar minhas ações: lugar e efeito do controle · Melhoria · ✅ Concluído · atende N43 · marco M24
+
+**F354 — Emprestar minhas ações: lugar e efeito do controle.** Do playtest de 05/12. O "Emprestar minhas ações" é um interruptor colado em cima da tabela de Renda variável da Carteira, e parece empresta tudo sem dizer o que acontece. Hoje o efeito é só ganho: a taxa de 1% ao ano entra a cada pregão, as ações continuam suas, podem ser vendidas na hora e o dividendo chega como sempre. Sem custo nenhum, ligar é sempre a escolha certa, e o controle vira um botão que todo mundo liga uma vez. Na vida real (o aluguel da B3) o doador recebe o provento por reembolso, mas para vender o papel emprestado pede a devolução, que leva uns dias.
+
+**Decidido em 06/12/2026:** a contrapartida é a devolução, como na B3.
+
+- **Por posição:** o interruptor sai de cima da tabela. Cada posição da Carteira ganha o controle "Emprestar", com a frase do efeito: "Rende 1% ao ano a cada pregão e os proventos chegam como sempre. Para vender, você pede a devolução, e as ações voltam no pregão seguinte."
+- **Devolução leva um pregão:** a ação emprestada não entra no Máx da venda, não arma stop e não vende na hora. "Pedir devolução" na posição devolve as ações no pregão seguinte; enquanto isso a linha mostra "volta amanhã". A venda que passa das ações livres diz o motivo na boleta ("N ações estão emprestadas; peça a devolução").
+- **Emprestar só as livres:** ação reservada por ordem aberta e ação comprada com margem não entram no empréstimo.
+- Partida salva com o interruptor antigo ligado abre com as posições emprestadas.
+- Testes: vender ação emprestada é recusado; pedir a devolução libera no pregão seguinte; a taxa para de entrar no dia da devolução.
+
+### F355 · arquivado em 2026-12-09
+
+*Kanban:* Rebalanceamento por meta aplica o caixa aos pedaços · Correção · ✅ Concluído · atende N4 · marco M24
+
+**F355 — Rebalanceamento por meta aplica o caixa aos pedaços.** Do playtest de 05/12. Dentro dos limites, o rebalanceamento manda o caixa parado para o item mais abaixo da meta toda vez que sobra caixa: o histórico da estratégia fica com dezenas de linhas de R$ 7 a R$ 90 ("O caixa parado foi para o item abaixo da meta: aplicou R$ 19,52 em CDB…") e compras de 1 cota. O Finance Manager não faz assim: o aporte é dividido de uma vez entre todos os itens, o mais perto possível da meta (`distribute` em `backend/domain/rebalance.py`), e o caixa parado vira um aviso de saúde dos dados, não uma ordem por dia.
+
+**Decidido em 06/12/2026:** o caixa parado se aplica por limiar, como o aviso de caixa parado do Finance Manager.
+
+- A estratégia de rebalanceamento ganha o campo "Aplicar o caixa quando passar de R$ X", na tela da estratégia. Estratégia salva antes abre com um padrão.
+- Quando o caixa parado é **maior ou igual** ao limiar, ele é aplicado de uma vez, dividido entre todos os itens o mais perto possível da meta, pelo `distribute` que já existe em `backend/features/strategy/allocation.py`. Item cuja parte não compra 1 cota fica no caixa para a próxima vez.
+- Abaixo do limiar o caixa fica parado e não gera linha no histórico. Cada aplicação vira uma linha só, com o total e a divisão.
+- Testes: abaixo do limiar nada acontece; no limiar exato aplica; a divisão bate com o `distribute`; o histórico ganha uma linha por aplicação.
+
+### F356 · arquivado em 2026-12-09
+
+*Kanban:* Primeira eleição acompanha a janela da partida · Correção · ✅ Concluído · atende N34 · marco M24
+
+**F356 — Primeira eleição acompanha a janela da partida.** Do playtest de 05/12. A data da primeira eleição é uma data fixa no lobby (`first_election`, `simulation-form.ts:299,355`). Mudar a janela da partida deixa a data fora dela, e a partida dá erro em vez de ajustar.
+
+**Decidido em 06/12/2026:** a data vai à próxima eleição real.
+
+- No lobby, ao mudar o início ou o fim da partida, se a primeira eleição cai fora da janela, ela vai para o primeiro domingo de outubro do primeiro ano eleitoral de verdade (2002, 2006, 2010…) depois do início e dentro da partida, com um aviso embaixo do campo ("A eleição foi para 06/10/2002, a primeira dentro da partida"). Data que continua dentro não muda. A partida com governo tem 5 anos ou mais, então sempre há um ano eleitoral dentro.
+- O que a partida e o preset guardam não muda; o backend continua validando. Preset carregado com a data fora da janela passa pelo mesmo ajuste.
+- Testes: a conta da próxima eleição real (início antes e depois de outubro do ano eleitoral); a data dentro da janela fica.
+
+### F357 · arquivado em 2026-12-09
+
+*Kanban:* Central de dados atualizada para todos os jogadores · Correção · ✅ Concluído · atende N23 · marco M24
+
+**F357 — Central de dados atualizada para todos os jogadores.** Do playtest de 05/12. Os dois jogadores veem "24 desatualizadas" na Central de dados; o host atualiza, e o outro continua vendo 24 até o cache do navegador dele vencer. A atualização é HTTP e só o navegador de quem clicou relê. Pela regra do frontend, um aviso raro do websocket pede a releitura: ao terminar a atualização, o servidor avisa a sala e cada navegador relê a Central de dados. A varredura procura as outras ações do host com o mesmo defeito (o que um jogador muda por HTTP e outro vê com a tela aberta) e cada uma ganha o seu aviso.
+
+### F362 · arquivado em 2026-12-09
+
+*Kanban:* Correções das promessas de campanha · Correção · ✅ Concluído · atende N34 · marco M24
+
+**F362 — Correções das promessas de campanha: recuo de setor e prévia da rejeição.** Achados na auditoria do governo. Dois consertos:
+
+- **Manter a promessa de setor cobra recuo:** salvar a lista de promessas sem mexer numa promessa de setor (isenção de um setor ou segmento) conta como voltar atrás. `_dropped` (`promises.py:227-240`) devolve o pedaço abandonado sempre que a promessa é de setor, mesmo quando a lista nova traz a mesma promessa. Reproduzido: `backs_down(p, p)` dá verdadeiro, e `retreat(p, p)` cobra 4,40 de rejeição dos investidores, 5,96 dos empresários e 0,76 dos trabalhadores formais. O efeito aparece na lista do que recuou (`government_book.py:3178-3180`) e na rejeição gravada em `_apply_promises_set` (`state.py:1825`). O conserto: `new is None` continua devolvendo a promessa inteira, e a promessa de setor que segue na lista (a chave é a medida, o setor e o segmento) devolve nulo. Teste: manter a mesma promessa de setor não muda a rejeição.
+- **Prévia da promessa com a rejeição errada:** a prévia (`promise_panel.py:142` e `:155`) desconta o rendimento pela rejeição própria do partido (`party.rejection[group]`), e o motor desconta pela rejeição sentida (`party.felt_rejection(group)`, `state.py:191-206`: a própria mais metade da de cada parceiro de federação). Exemplo: com 10 de rejeição própria e 40 no parceiro, o eleitor sente 30, e a prévia mostra 1,8 ponto de apoio quando o voto recebe 1,4. Fora de federação os dois números batem. O conserto: a prévia lê `felt_rejection`. A prévia da campanha (`campaign_panel`) continua com a rejeição própria, porque a ação de campanha muda a rejeição do próprio partido. Teste: partido federado com parceiro rejeitado, a prévia bate com o que o motor soma.
+
+### F363 · arquivado em 2026-12-09
+
+*Kanban:* Estatal não fundada tentada de novo depois de recarregar · Correção · ✅ Concluído · atende N34 · marco M24
+
+**F363 — Estatal que não foi fundada volta a ser fundada depois de recarregar a partida.** Achado na auditoria do governo. Quando a fundação aprovada não acha ticker livre, `_found_state_company` (`government_book.py:4606-4627`) grava só uma manchete "não fundada" e um aviso no log, e guarda o número da medida em `_failed_foundings` (`government_book.py:254`), um conjunto que vive na memória. A cada pregão, `_put_state_measures_in_force` (`government_book.py:4539-4560`) pula a medida que está nesse conjunto. Depois de recarregar a partida o conjunto volta vazio, e no primeiro pregão a medida é tentada de novo: ou a manchete "não fundada" sai outra vez, ou, se o ticker ficou livre nesse meio tempo, a empresa nasce em silêncio com a data da vigência antiga.
+
+Como reproduzir: aprovar a fundação de uma estatal com o ticker de uma empresa que já existe, deixar a vigência passar, salvar e recarregar a partida; a manchete se repete no primeiro pregão.
+
+**Como fazer:** a falha vira um evento do governo (a fundação que não aconteceu, com a medida e o dia), e o replay do estado guarda as medidas que falharam. `_put_state_measures_in_force` lê do estado, e o `_failed_foundings` sai do livro. Teste: a fundação que falhou não é tentada de novo depois de remontar o estado pelos eventos.
+
+### F364 · arquivado em 2026-12-09
+
+*Kanban:* Aporte do Fundo Soberano consultado no banco a cada pregão · Performance · ✅ Concluído · atende N34, N40 · marco M24
+
+**F364 — Aporte do Fundo Soberano consultado no banco a cada pregão.** Achado na auditoria do governo. A cada pregão, `_put_state_measures_in_force` passa por todas as medidas e chama `_contribute_to_fund` (`government_book.py:4574-4589`) para cada aporte aprovado com vigência já passada. Cada chamada vira `SovereignFundBook.record` (`sovereign_fund/book.py:51-68`), que manda um `INSERT ... ON CONFLICT DO NOTHING` ao banco (`repository/sovereign_fund.py:79-84`). O banco descarta a repetição, e o resultado está certo, mas a partida com aportes aprovados paga um `INSERT` por aporte em todo pregão até o fim, e o número de aportes só cresce.
+
+**Medida de hoje:** numa partida com N aportes aprovados em vigor, cada pregão faz N `INSERT` no fundo, todos descartados. Como medir: contar as chamadas de `add_flow` por pregão no `profile:match` de uma partida com aportes aprovados.
+
+**Como fazer:** o livro do fundo já guarda os movimentos em memória (`self._flows`). Antes de ir ao banco, `record` confere se já existe movimento com aquele `measure_id` e, se existir, devolve falso. A restrição única do banco continua como garantia.
+
+**Aceite:** um aporte aprovado faz um `INSERT` no dia em que entra em vigor e nenhum nos pregões seguintes; o caixa do fundo e o do governo ficam iguais aos de antes.
+
+### F366 · arquivado em 2026-12-09
+
+*Kanban:* Correções do playtest: retrospectivas, link do extrato e notícias no gráfico · Correção · ✅ Concluído · atende N15 · marco M24
+
+**F366 — Correções do playtest de 06/12: retrospectivas, link do extrato e notícias no gráfico.** Três consertos pequenos:
+
+- **Retrospectivas não chegam:** a aba Retrospectivas da Estatística diz "Nada por aqui ainda" numa partida com anos jogados. Na virada do ano, `SummaryDelivery.on_year_turn` (`backend/features/summaries/service.py:34-35`) busca os snapshots com `user.id`, mas `history_between` (`backend/core/repository/summaries.py:61-80`) filtra por `portfolio_id` desde a separação da carteira em tabela própria. O histórico vem vazio, `year_review` devolve `None` e nada é gravado nem avisado. O `portfolio_id` certo já é calculado duas linhas abaixo; a consulta passa a usá-lo. O `tests/test_summaries.py` (`test_only_the_year_turn_delivers_the_review`) passa porque o id do jogador e o da carteira coincidem no teste: o teste passa a montar ids diferentes.
+- **"Ver extrato" escondido:** o link mora no bloco de dívida da Carteira (`portfolio-summary.tsx:107`, `{indebted && <DebtBreakdown/>}`) e só aparece com empréstimo em aberto. O card do extrato pedia o link perto do caixa, para todo jogador.
+- **Notícia no gráfico segue o Jornal:** o gráfico de preço aplica as preferências do Jornal aos selos "N" (`visibleNews` em `variable-income/lib/chart-news.ts:8`, chamado em `stock-chart/index.tsx:210-216`): tipo desligado some e "só carteira" só aparece para quem tem o ativo. As preferências do Jornal governam a manchete que aparece na faixa; o gráfico mostra toda notícia do ativo, tenha ou não a ação.
+
+### F367 · arquivado em 2026-12-09
+
+*Kanban:* Venda a descoberto e margem: recompra, encerrar e chamada à vista · Melhoria · ✅ Concluído · atende N43 · marco M24
+
+**F367 — Venda a descoberto e margem: recompra, encerrar e chamada à vista.** Do playtest de 06/12, na partida "Simulação #25" (vendeu 20 mil PETR4 a R$ 23,42 em 17/07/2029, sofreu o corte de 4.764 em 24/08/2029; vendeu 40 mil a R$ 16,22 em 12/04/2030, corte de 16.754 em 19/12/2030). O corte é parcial e devolve a operação a 50%, como manda o card da venda a descoberto, e os dividendos e o aluguel saíram no valor certo; o que quebra é a recompra, que não usa o dinheiro da garantia, e o jogador não consegue encerrar a posição nem ver para onde foi o dinheiro.
+
+- **Bug: a recompra não usa o dinheiro da garantia.** A recompra voluntária solta a fatia da garantia tirando primeiro a renda fixa bloqueada (`_share_release`, `leverage.py:487-496`), que volta para a renda fixa e não para o caixa; a checagem da compra (`_validate_market_order`, `broker.py:695-701`) só conta o caixa. O dinheiro da venda fica preso exatamente onde deveria pagar a recompra. Reproduzido em 07/12 com o motor de verdade: caixa zerado, venda de 100 a R$ 40 com o complemento vindo da renda fixa (R$ 4.500 de dinheiro na garantia e R$ 1.500 de renda fixa bloqueada); recomprar 50 a R$ 40 (custa R$ 2.000) é recusado, e recomprar tudo a R$ 46 (garantia em 130%, acima da chamada) também. Na partida, depois do corte de 19/12/2030 sobraram R$ 281 mil de dinheiro e R$ 312 mil de renda fixa na garantia para uma recompra de R$ 396 mil: o jogador não consegue encerrar. Em 14/01/2030 a recompra só saiu em degraus (292, 653, 1.463, 3.276, 7.336…).
+- **Encerrar a posição:** falta o "recomprar tudo" da vendida e o "vender tudo" da comprada com margem; hoje o jogador digita a quantidade exata. Comprar mais do que a vendida já recompra tudo e abre comprada com o resto (`apply_buy`, `position.py:75-88`), o que ninguém descobre sem errar.
+- **Máx da venda:** vai só até as ações livres (`size_max_order`, `simulation_engine.py:707-717`); para vender a descoberto o jogador digita, e o clique no Máx parece quebrado.
+- **Preço da chamada no card da posição:** o card da venda a descoberto pedia "a sua parte, a chamada e o custo pago", mas `LeverageRows` (`position-card.tsx:100-127`) e a Carteira (`positions-card.tsx:79-90`) mostram só a parte, o quanto repor e o prazo; o preço da chamada só aparece na boleta e no diálogo de confirmação. Ele muda com cada venda, recompra, dividendo pago e corte, então mora na posição.
+- **O corte parcial não se explica:** depois do corte a posição continua vendida (14.905 ações no primeiro caso), e o jogador entende que o corte falhou. O aviso do corte diz quantas recomprou, quantas continuam vendidas e o novo preço da chamada; o aviso da chamada (`MarginCallLineDTO`) ganha o preço.
+- **Para onde foi o dinheiro:** nada no card explica o resultado. Na venda de 40 mil a R$ 16,22, a perda de R$ 229 mil em 8 meses foi R$ 174,6 mil de dividendos da PETR4 repassados ao dono das ações (R$ 0,7552 por ação em 13/05/2030, o mesmo que receberam os comprados), R$ 40,5 mil de preço e R$ 14,2 mil de aluguel.
+- **Extrato:** a venda a descoberto entra como "Venda de 40.000 ações" e a recompra como "Compra", iguais às comuns (`statement-types.ts:40`), no meio de centenas de linhas diárias de "Aluguel recebido" e "Aluguel das ações vendidas" (797 e 364 na partida). O jogador não acha a operação.
+
+**Decidido em 07/12/2026:**
+
+- **Recompra (correção, commit fix: próprio antes do resto):** a recompra voluntária paga primeiro com o dinheiro da garantia (o da venda) e depois com a renda fixa bloqueada, desbloqueada e resgatada para pagar (`cover_before_debit`), na mesma ordem da recompra forçada; a fatia proporcional da garantia que sobra volta ao caixa e à renda fixa. A checagem e o Máx da compra contam o dinheiro e a renda fixa da garantia que a recompra solta; com a vendida aberta, o Máx da compra alcança pelo menos a recompra inteira, e encerrar só é recusado quando a garantia inteira não paga a recompra.
+- **Máx da venda:** continua sendo as ações livres. A dica da quantidade passa a dizer até quanto dá para vender a descoberto com a garantia de hoje; vender a descoberto segue sendo um número digitado.
+- **Encerrar:** o card da posição alavancada (na Carteira e na Renda variável) ganha "Encerrar posição", que abre a boleta preenchida a mercado: recompra das N vendidas, ou venda das N compradas com margem. Na boleta, com o lado que desfaz a operação, aparece ao lado do Máx o atalho "Recomprar N (zera a vendida)" ou "Vender N (zera a margem)". Comprar mais que a vendida continua recomprando tudo e abrindo comprada com o resto, e a dica da quantidade diz isso.
+- **Resultado à vista:** o card da posição alavancada mostra o resultado até agora separado em preço, dividendos pagos (ou juros, na margem) e aluguel, e "Se encerrar agora, volta R$ X ao caixa". A confirmação da venda a descoberto avisa quanto a ação pagou de dividendo por ação nos últimos 12 meses, que é o que a vendida paga ao dono das ações.
+- **Chamada à vista:** o card da posição mostra o preço da chamada; o aviso da chamada traz o preço, e o do corte diz quantas recomprou (ou vendeu), quantas continuam e o novo preço da chamada.
+- **Extrato:** a venda que abre a vendida sai como "Venda a descoberto de N ações" e a compra que a cobre como "Recompra de N ações"; a venda forçada e a recompra forçada mantêm o selo "corte forçado". O aluguel do mês vira uma linha só por ativo, no último pregão do mês ("Aluguel recebido de PETR4 em abril · 21 pregões"); o juro da margem e o resgate automático da renda fixa que paga o aluguel seguem a mesma regra. O saldo e o rendimento da renda fixa não mudam: muda só como o extrato agrupa.
+- Testes: com o caixa zerado e o complemento na renda fixa, recomprar metade ao mesmo preço passa, e recomprar tudo com o preço 15% acima passa resgatando a renda fixa; o "se encerrar agora" bate com o caixa depois de encerrar; o Máx da compra com vendida aberta cobre a recompra; o aviso do corte traz o resto e o novo preço da chamada; o extrato de um mês com aluguel diário mostra uma linha por ativo, com a soma do mês.
+
+### F368 · arquivado em 2026-12-09
+
+*Kanban:* Carteira: tabela de Renda variável com o Emprestar · Melhoria · ✅ Concluído · atende N43 · marco M24
+
+**F368 — Carteira: tabela de Renda variável com o Emprestar.** Do playtest de 06/12. O empréstimo por posição ficou melhor de usar, mas a tabela piorou: o controle "Emprestar" com ⓘ entra embaixo do nome da empresa, a linha engorda e a tabela ganha rolagem horizontal (no print, com uma posição só, as colunas Qtd., Preço médio, Preço atual, Valor, % do investido, DY 12m, YoC e Resultado não cabem). A tela foi desenhada no experimento dos quatro métodos (canvas, mockup local, a skill frontend-design e a skill impeccable), junto com a tela cheia do gráfico.
+
+**Decidido em 07/12/2026:** no desenho da skill impeccable (`.claude/trabalho/experimento/impeccable/carteira/index.html?v=1&foto=1`, variante "O empréstimo ganha coluna"; notas em `entrega.md` na mesma pasta), o empréstimo vira uma coluna sempre visível e a tabela cabe sem rolar:
+
+- Coluna **Empréstimo** com a chave e o efeito em reais ao lado ("rende R$ 11,37/mês"). Desligar uma posição emprestada pede a devolução, e a linha mostra "Volta amanhã · pode vender em 19 mar". O clique na chave não abre a tela da ação.
+- Quando não dá para emprestar, a célula diz a causa: "Sem ações livres · 120 na ordem de venda", "Não se empresta · comprada com margem / venda a descoberto".
+- As colunas viram pares: preço atual com o médio embaixo, valor com o % do investido embaixo; DY 12m e YoC entram juntos numa coluna **Proventos** em âmbar; Resultado vem logo depois do valor. São 6 colunas de número no lugar de 8, todas as linhas da mesma altura.
+- A tabela usa a densidade compacta (12 px de lado na célula, 10 px abaixo de 1400 de largura). Em 1366 sobram só 7 px; a implementação confere essa folga.
+- A ordenação usa o valor de cima de cada par. O rendimento do mês é valor × taxa ÷ 12, entregue pelo servidor junto com a posição.
+
+### F369 · arquivado em 2026-12-09
+
+*Kanban:* Tela cheia do gráfico: segunda rodada · Melhoria · ✅ Concluído · atende N19 · marco M24
+
+**F369 — Tela cheia do gráfico: segunda rodada.** Do playtest de 06/12, sobre o redesenho que acabou de entrar. A tela inteira ainda incomoda:
+
+- O gráfico tem rolagem vertical dentro da tela cheia, e a legenda dos selos embaixo ("Desdobramento ou grupamento", "Notícia") sai cortada pela borda de baixo e pela esquerda.
+- A boleta compacta não combina com o visual da tela cheia.
+- O Log é um botão solto; os Padrões de vela, os Indicadores e o "Ir pro dia de hoje" também destoam da faixa de controles.
+
+A tela foi desenhada de novo no experimento dos quatro métodos (canvas, mockup local, a skill frontend-design e a skill impeccable), junto com a tabela da Carteira com o Emprestar.
+
+**Decidido em 07/12/2026:** no desenho da skill impeccable (`.claude/trabalho/experimento/impeccable/tela-cheia/index.html?v=1&foto=1`, variante "Coluna da ordem"; notas em `entrega.md` na mesma pasta), a arquitetura de hoje fica (ferramentas à esquerda, ordem à direita) e tudo passa a falar a mesma língua:
+
+- A tela é uma grade da altura da janela; o gráfico divide o que sobra entre preço, volume e IFR, e nada mora embaixo dele. A rolagem de hoje vem da altura do gráfico descontar um valor fixo que esquece a linha dos chips, a legenda dos selos e a lista de padrões.
+- Todo controle tem 32 px; só o botão de enviar a ordem tem 40 px. A escala vira o grupo "Normal | Log", irmão de "Linha | Velas".
+- Padrões de vela e Indicadores viram o mesmo botão de camada, com ícone, contagem e seta, azul suave quando ligados. O liga/desliga dos padrões, a dica ⓘ e a lista do período passam para o painel que ele abre; desligar os padrões custa dois cliques.
+- A legenda dos selos sobe para a linha dos chips das séries, à direita. O "Hoje" vai para o canto onde o eixo do tempo encontra a escala de preço.
+- O desenho do jogador passa a grafite (o laranja fica só para a média de 20 dias). O nome do padrão aparece só onde não colide com outro rótulo; o marcador aparece sempre.
+- A boleta vira um painel chapado, com os mesmos controles de 32 px da faixa; o resumo do custo e o botão ficam presos ao pé, alinhados ao fim do gráfico. O vão em 1920 é onde o Avançado abre.
+- Variantes novas do design system: tamanho strip no `toggle-group`, variante layer e tamanho field-sm no `button`, variante pane no `card`; o token do desenho muda para grafite.
+
+### F370 · arquivado em 2026-12-09
+
+*Kanban:* Correções da conferência: extrato, dica da boleta, posição vendida e profissões · Correção · ✅ Concluído · atende N43, N15 · marco M24
+
+**F370 — Correções da conferência de 07/12: extrato, dica da boleta, posição vendida e textos das profissões.** Achados da conferência da partida "Simulação #25" depois da venda a descoberto com recompra e encerramento. Decidido em 07/12/2026:
+
+- **Saldo do extrato segue as linhas:** a linha mensal do aluguel, do juro da margem e do resgate automático do aluguel aparece no último lançamento do mês, mas o saldo de cada linha é o caixa real daquele ponto (`_ledger`, `backend/core/repository/statement.py:87-106`, soma acumulada sobre o livro diário). Uma linha do meio do mês mostra o saldo já sem o aluguel dos dias anteriores, sem linha que explique: em 04/06/2030 a "Renda fixa liberada da garantia" termina em R$ 4.922,76 depois de um "Aporte" que terminava em R$ 5.000,00, um degrau de R$ 77,24 (um dia de aluguel). O saldo passa a ser a soma das linhas como aparecem: cada saldo é o anterior mais o valor da linha, a linha mensal entra na posição dela, e no fim de cada mês e na linha do topo ele bate com o caixa real. Com filtro ligado, o saldo continua sendo calculado sobre todas as linhas agrupadas, antes do filtro.
+- **Datas repetidas no extrato:** `groupByDay` (`frontend/features/statement/lib/statement-days.ts:7-15`) agrupa só linhas consecutivas da mesma data, e `statement-table.tsx:111-112` usa a data como chave; a mesma data vira duas faixas e o React avisa de chave duplicada (ex.: 2030-11-22). Uma data é uma faixa só.
+- **Dica da quantidade de outra ordem:** ao alternar Comprar e Vender no VALE3 sem posição, a dica mostra por um instante "Você tem 179. Acima disso, vende a descoberto." (179 é o "O caixa paga até" da compra), e na stop com margem aparece "A margem paga até 0." durante "Conferindo a ordem…". `readOrderTicket` (`order-ticket-reading.ts:102`, `:157-186`) lê `preview.max_quantity` e `preview.held` sem checar se a prévia é da ordem na tela; só a alavancagem usa `requestMatches` (`order-ticket-state.ts:171-186`). Dica e erro da quantidade saem só da prévia que confere com a ordem; enquanto ela não chega, o campo fica sem dica.
+- **Venda de quem já está vendido:** na aba Vender da PETR4 vendida (−11.837) a boleta diz "Você não tem PETR4: vender abre uma venda a descoberto", a frase de quem não tem a ação (`free` e `max_quantity` são 0 para a vendida). A dica passa a dizer "Você está vendido em 11.837 PETR4: vender aumenta a venda a descoberto." seguida de até quanto a garantia de hoje sustenta.
+- **FGTS na troca de profissão:** a regra de saída (`LockedAssetKind.FGTS` em `backend/core/locked_assets.py:42-45`), mostrada na ⓘ da linha travada, diz "Sai só na demissão sem justa causa, com a multa de 40%"; na troca de profissão o saldo cai inteiro, sem multa, como diz o Como jogar (`docs/docs/como-usar/lobby.md:251`). O texto passa a dizer as duas saídas.
+- **Histórico do Locador:** o histórico da página Profissão não registra imóvel vago nem aluguel reajustado (`life_history.py:128-150` só escreve reajuste de salário e de despesa, e o de salário é pulado para o Locador). Entram "Imóvel X ficou vago", "Imóvel X voltou a alugar por R$ Y" e "Aluguel do imóvel X reajustado para R$ Y: IGP-M de Z%", no molde do reajuste de salário.
+- **Juro real do Aposentado é o de Fisher:** a renda vitalícia usa (1 + SELIC) ÷ (1 + IPCA esperado) − 1 (`backend/core/pension.py:70-72`), e a dica da tela já explica assim (`profession-metrics.ts:307`). O código fica; o Como jogar (`lobby.md:258`, "a SELIC acima do IPCA esperado") passa a dar a conta com um exemplo: SELIC de 13,76% e IPCA de 5,2% dão 8,1% ao ano.
+
+**Testes:** saldo de cada linha igual ao anterior mais o valor, com um mês de aluguel entre lançamentos comuns, e a linha do topo igual ao caixa; `groupByDay` com a mesma data fora de ordem; a dica não sai de uma prévia de outra ordem; a dica da venda com posição vendida; o histórico do Locador com vago, volta e reajuste.
+
+### F371 · arquivado em 2026-12-09
+
+*Kanban:* Recompra e compra com margem que não usam o dinheiro da garantia · Correção · ✅ Concluído · atende N43 · marco M24
+
+**F371 — Recompra e compra com margem que não usam o dinheiro da garantia.** Achado na implementação da recompra a mercado, em 07/12/2026, e ampliado na conferência da 4.4, em 08/12/2026. A ordem limitada (e a stop) de compra sem margem reserva o preço reservado × a quantidade só do caixa (`reserve_limit_order`, `backend/features/variable_income/broker.py:416-418`): com o caixa zerado e a garantia sobrando, a recompra da venda a descoberto é recusada por falta de caixa. A compra a mercado já soma ao caixa o que a recompra solta da garantia, em dinheiro e em renda fixa (`market_buy_limit`, `broker.py:611`, com `cover_release`).
+
+A compra **com margem** de quem está vendido tem o mesmo buraco. Vendido em 200 ações com o caixa zerado, o Máx da boleta com margem dá 0 em vez de 200: `_buying_power` (`broker.py:607-609`) não soma o `cover_release`, e o `size_max_order` (`simulation_engine.py:739-743`) e a prévia (`simulation_engine.py:839-848`) leem esse número. E a compra com margem de 201 a 300 ações, que recompra as 200 e abre 100 novas, falha em `_require_blockable` (`backend/features/variable_income/leverage.py:482`) depois de já ter aplicado a recompra e debitado o caixa: a ordem sai pela metade.
+
+- A ordem de compra que cobre uma posição vendida passa na checagem com o caixa mais o que a recompra da quantidade dela solta da garantia, como a compra a mercado — com ou sem margem.
+- O teto da boleta da ordem limitada, da stop e da compra com margem conta a mesma soma: hoje o Máx usa só o caixa (`simulation_engine.py:749-762`), a prévia só soma a garantia quando não há preço limite (`simulation_engine.py:872-879`) e o poder de compra da margem ignora a garantia solta.
+- A compra com margem que recompra e abre posição nova confere tudo antes de aplicar a primeira parte: ou executa inteira, ou é recusada sem mexer em nada.
+- A recompra limitada ou stop tira do caixa, ao entrar no livro, só o que a garantia não paga; a garantia continua presa à venda até a execução. Uma segunda recompra pendente da mesma venda conta só a garantia da parte que a primeira ainda não cobre.
+- Se a venda acaba antes (recompra a mercado, encerrar, chamada à vista), a recompra pendente que contava com a garantia é cancelada, devolve o que reservou e o jogador é avisado; a que reservou o preço inteiro do caixa continua no livro.
+- A compra limitada ou stop com margem de quem está vendido continua recusada: com margem e vendido, só a compra a mercado recompra e abre a posição nova de uma vez.
+
+**Testes:** com o caixa zerado e a garantia em dinheiro e em renda fixa, a recompra limitada de metade e a de tudo são aceitas e executam; o Máx da compra com margem de quem está vendido em 200 é pelo menos 200; a compra com margem que passa do que a garantia cobre é recusada sem mudar a posição nem o caixa; a compra limitada de outro ativo continua olhando só o caixa.
+
+### F372 · arquivado em 2026-12-09
+
+*Kanban:* Correções da segunda conferência: reserva pendente e gestora · Correção · ✅ Concluído · atende N43, N4, N23, N33 · marco M24
+
+**F372 — Correções da segunda conferência: reserva pendente e gestora.** Achados na conferência da 4.4, em 08/12/2026. Três consertos pequenos, cada um com o sintoma, como reproduzir, a causa e o conserto decidido.
+
+- **Reserva da venda limitada pendente some ao sair e entrar.** Com uma venda limitada pendente da BBAS3, a quantidade reservada aparece na posição; o jogador sai e entra de novo, e a reserva volta zerada: as ações ficam livres para uma segunda venda (ou para o Emprestar) que, somada à pendente, passa do que ele tem. Reproduz: comprar BBAS3, lançar uma venda limitada acima do preço, sair e entrar com o mesmo jogador e ler a posição. Causa: sair da conta chama `clear_user_cache` (`backend/features/simulation/simulation.py:5693`), e a posição é remontada por `replay_positions` (`backend/features/variable_income/broker.py:64-99`), que refaz as operações executadas mas não a reserva que `reserve_limit_order` (`broker.py:401-438`) fez para as ordens pendentes. Conserto: ao remontar a posição, refazer a reserva das ações de cada venda limitada ou stop pendente do jogador, pela quantidade que falta executar. A reserva da compra já volta sozinha, porque é um lançamento de caixa gravado.
+- **Estratégia da gestora sempre em "Prévia · ainda não salva".** Com os parâmetros já salvos, a página Estratégias operando a gestora continua oferecendo "Descartar" e "Salvar parâmetros". Reproduz: salvar a estratégia da gestora com o ativo ITUB4 e ler de volta: `GET /api/strategies?fund=true` lista só o parâmetro `asset`, mas o `PUT` gravou `{"asset": "ITUB4", "leverage": false, "target_debt": 20}`. Causa: `with_defaults` (`backend/features/strategy/catalog.py:78-99`) preenche também os parâmetros de alavancagem que `base_strategy.py:131-135` acrescenta, e o catálogo da gestora os tira (`catalog.py:66-70`); o front compara os dois (`sameValues`, `frontend/shared/lib/strategy-params.ts:137-147`, chamado em `frontend/features/strategies/components/strategy-detail.tsx:72-75`) e acha duas chaves a mais. Conserto: o servidor grava na estratégia da gestora só os parâmetros do catálogo dela.
+- **Consignado na conta da gestora cai em "a simulação não respondeu".** Operando a gestora, Crédito → Novo empréstimo → "Consignado da sua profissão" mostra "Não deu para calcular a parcela", e "Calcular de novo" repete o erro. Reproduz: `GET /api/credit/payroll/quote` com o `X-Account` da gestora responde 409 "O consignado é da conta pessoal, não da gestora." (`_payroll_salary`, `simulation.py:2881`). Causa: a aba aparece em qualquer conta, e a tela trata todo erro da cotação como falha de conexão. Conserto: na conta da gestora fica só o empréstimo comum, e a recusa da cotação mostra a mensagem do servidor.
+
+**Testes:** venda e compra limitadas pendentes, limpar o cache do jogador e remontar: a reserva continua igual e a segunda venda acima do livre é recusada; salvar a estratégia da gestora e ler de volta dá exatamente os parâmetros do catálogo dela, e a da conta pessoal mantém a alavancagem; e, na conta da gestora, Novo empréstimo mostra só o comum, e uma recusa 409 da cotação mostra o texto do servidor.
+
+### F373 · arquivado em 2026-12-09
+
+*Kanban:* Extrato repete ou some linha quando um pregão passa entre as páginas · Correção · ✅ Concluído · atende N3 · marco M24
+
+**F373 — Extrato repete ou some linha quando um pregão passa entre as páginas.** Achado na conferência da 4.4, em 08/12/2026. Com a partida rodando, o jogador rola o extrato: quando entra um lançamento novo entre o carregamento de uma página e o da seguinte, a primeira linha da página nova repete a última da anterior (e a mesma data aparece repartida em dois blocos); se um lançamento sai do topo, uma linha some.
+
+**Como reproduzir:** ler a primeira página do extrato, registrar um lançamento novo para o jogador e ler a segunda página com o mesmo tamanho: a linha que fechava a primeira página volta no começo da segunda.
+
+**Causa:** a paginação é por deslocamento (`offset`): a consulta pula as N primeiras linhas da ordem do momento (`backend/core/repository/statement.py:243-248`, rota em `backend/routes/statement.py:60-67`), e o front pede a página seguinte pelo número dela (`pageParam` em `frontend/features/statement/hooks/queries/useStatement.ts:29-33`). Lançamento novo empurra tudo uma posição para baixo.
+
+**Conserto decidido (corte no servidor):** a primeira página devolve o id do último lançamento gravado (`as_of_id`); as páginas seguintes pedem "até este id", e a consulta ignora o que entrou depois. Os lançamentos novos continuam anunciados pela barra "N lançamentos novos · Atualizar", e o Atualizar recomeça a lista com um corte novo.
+
+**Testes:** primeira página, um lançamento novo e a segunda página: nenhuma linha repetida nem faltando, e a soma das duas páginas é a lista inteira de antes do lançamento novo.
+
+### F374 · arquivado em 2026-12-09
+
+*Kanban:* Correções do playtest: tela cheia, switch, ofertas, faixa do jornal, preço da cota e ⓘ · Correção · ✅ Concluído · atende N15, N19, N3 · marco M24
+
+**F374 — Correções do playtest de 08/12: gráfico em tela cheia, switch, ofertas da renda fixa, faixa do jornal, preço da cota e dica ⓘ.** Achados na partida de 08/12/2026 com a lista curta da conferência. Decidido em 08/12/2026:
+
+- **Botão de recolher as ferramentas da tela cheia:** é o menor controle da tela (`size="icon-xs"`, 24 px com ícone de 12 px, em `frontend/features/variable-income/components/stock-chart/drawing-toolbar.tsx:102-124`) e o ícone de painel (`PanelLeftClose`/`PanelLeftOpen`) lembra o de abrir e fechar a barra lateral do app. Fica no mesmo canto, com 32 px como o resto da coluna e setas duplas (`ChevronsLeft`/`ChevronsRight`). Se na tela ainda destoar, a alternativa é um botão "« Recolher" no pé da coluna, do tamanho das ferramentas, que recolhida mostra só "»": a troca é pergunta ao usuário, com a captura das duas.
+- **Bolinha do switch fora do trilho:** desligado, a bolinha aparece deslocada para fora do trilho (visto no stop e na margem da boleta). O componente é `frontend/shared/components/ui/switch.tsx`; as classes parecem simétricas, então a causa se confirma no navegador antes do conserto, e o conserto fica no componente do design system.
+- **Rolagem horizontal nas Ofertas do mês da renda fixa:** a ~1375 px a tabela (`frontend/features/fixed-income/pages/fixed-income.tsx`, linha em `components/offer-row.tsx`) passa da largura útil e ganha rolagem; o nome com os selos e as células `whitespace-nowrap` empurram as colunas. A tabela cabe sem rolagem de 1366 a 1920 px: o nome quebra em duas linhas (ou os selos descem para baixo dele) em vez de esticar a coluna.
+- **Ferramenta Texto não põe o texto:** o clique abre o campo (`text-request-input.tsx`, com `autoFocus`), mas o `mousedown` que vem depois do `pointerdown` capturado (`frontend/features/variable-income/lib/chart-drawing-editor.ts:217`, `:309`) tira o foco, o `onBlur` responde com o campo vazio e o texto é descartado. Causa a confirmar no navegador. O campo continua aberto até o jogador confirmar ou sair dele de verdade.
+- **Sai o período 1S do gráfico:** o jogo anda de pregão em pregão e 1S mostra 5 velas. `TIME_SCALES` (`frontend/features/variable-income/components/stock-chart/chart-config.ts:4`), o rótulo e os dias saem; os períodos ficam 1M, 3M, 1A, 3A, 5A e Tudo, e o gráfico continua abrindo em 1M.
+- **Vão abaixo da faixa do jornal:** com o jornal em faixa, o formulário de Fundar gestora (`frontend/features/funds/components/fund-found-form.tsx:197`) e a boleta da Renda variável (`frontend/features/variable-income/pages/variable-income-details.tsx:197`) grudam no topo com `top-(--topbar-height)` e encostam na faixa. O topo do elemento preso passa a ser a altura do topo mais o vão que a página usa entre os cartões, e a altura máxima desconta o mesmo vão.
+- **Preço da cota no gráfico diferente do livro:** a AURO11 mostrava R$ 79,88 no gráfico e R$ 343,98 na melhor venda do livro. O livro está certo (o formador vende ao PL por cota × 1,02). O gráfico aplica à cota de gestora o fator de mercado das ações, que segue a SELIC e o PIB do governo (`get_stock_details`, `backend/features/simulation/simulation.py:5522-5525`, via `PriceImpact._market`, `price_impact.py:157`, e `economic.stock_factor`, `backend/features/economy/layer.py:482-506`): R$ 115,29 × ~0,693 = R$ 79,88, com os degraus mensais desse fator. A cota de gestora tem fator 1 (o preço dela é o do livro e o do PL), e isso vale também para os outros que leem o fator: `statistics/operations.py:99`, `statistics/report.py:525` e `strategy/price_history.py:57`. A lista do mercado já mostra o preço sem o fator.
+- **ⓘ acima da linha do texto:** na Profissão CLT, a ⓘ depois de "hoje +2,3%" da Hora extra fica acima da linha (`frontend/features/profession/components/clt-block.tsx:96-99`). O `InfoHint` (`frontend/shared/components/info-hint.tsx:20-27`) é um botão sem alinhamento dentro de um `<p>`; a ⓘ em linha com texto se alinha ao meio da linha, no próprio `InfoHint`, para valer em todo lugar que a usa assim.
+
+**Testes:** o fator de mercado de uma cota de gestora é 1 com a SELIC e o PIB mudando, e o histórico do gráfico da cota é o preço gravado; a ferramenta Texto com um clique no gráfico mantém o campo aberto e grava o texto digitado; os períodos do gráfico não têm 1S.
+
+### F375 · arquivado em 2026-12-09
+
+*Kanban:* Proventos e taxas da gestora sobre todas as cotas · Correção · ✅ Concluído · atende N41, N23 · marco M24
+
+**F375 — Proventos e taxas da gestora sobre todas as cotas, com o formador de mercado como cotista.** Achado no playtest de 08/12/2026: na partida #27 o fundador da Aurora, com 2,3% das cotas, recebeu R$ 81,5 milhões num só rendimento (65% do patrimônio da gestora) e R$ 137 milhões em 19 pagamentos.
+
+**Causa:** o rendimento por cota é `parte distribuída × lucro realizado ÷ cotas fora do formador` (`settle_month`, `backend/features/funds/distribution.py:30-48`), e o formador não recebe. Na #27 o formador tinha 97,7% das cotas (365.725 de 374.304), quase todas compradas na sobra das emissões com caixa sintético (`_maker_buys_leftover`, `backend/features/funds/fund_book.py`); a gestora aplicou esse dinheiro, e o lucro dele foi quase todo para o único cotista de fora. As taxas seguem a mesma base: a de administração e a de performance são calculadas só sobre as cotas de fora (`management_fee` e `performance_charge`, `backend/features/funds/fees.py:19-63`).
+
+**Na vida real:** o fundo distribui o mesmo valor por cota a todos os cotistas da data-com; o formador de mercado é um cotista como os outros e recebe pelas cotas que carrega. O que não se distribui fica no patrimônio do fundo, de todos os cotistas. A taxa de administração e a de performance incidem sobre o patrimônio inteiro.
+
+**Conserto decidido em 08/12/2026 (regra real):**
+
+- O rendimento por cota é `parte distribuída × lucro realizado ÷ todas as cotas em circulação`, e cada cotista recebe pelas cotas dele. A parte do formador sai do caixa da gestora para o caixa sintético dele (`maker_cash` em `backend/core/maker_account.py`). Quando o caixa não cobre, o valor por cota é o caixa ÷ todas as cotas (`payout_per_quota`).
+- A queda do PL por cota causada pelo pagamento passa a ser igual ao valor pago por cota (`drained_since`, `distribution.py:86-104`), e a marca d'água da performance segue essa conta.
+- A taxa de administração e a de performance são calculadas sobre todas as cotas em circulação, inclusive as do formador.
+- A compra da sobra da emissão pelo formador fica como está.
+- O texto da dica do rendimento por cota (`frontend/shared/lib/fund-metrics.ts:238-239`, hoje "O Mercado não recebe: a conta usa só as cotas de fora") e o Como jogar das gestoras (`docs/docs/como-usar/gestoras.md`) passam a dizer a regra: o mesmo valor por cota para todos, o Mercado inclusive, e as taxas sobre o patrimônio inteiro, com um exemplo numérico.
+- `outside_quotas` deixa de ser a base de rendimento e taxa; continua só onde a conta precisa mesmo das cotas fora do formador (o placar da assembleia, o teto da aquisição hostil), conferido em cada uso.
+
+**Testes:** com o formador tendo 90% das cotas e um lucro realizado, cada cotista recebe o mesmo valor por cota e o caixa sintético do formador sobe pela parte dele; com o caixa curto, o valor por cota é o caixa ÷ todas as cotas; a taxa de administração de um mês é a taxa anual ÷ 12 × PL por cota × todas as cotas; a performance acima do CDI cobra sobre todas as cotas e a marca d'água fica certa depois de um rendimento pago.
+
+### F376 · arquivado em 2026-12-09
+
+*Kanban:* Barra de filtros da lista de ações que não quebra linha · Melhoria · ✅ Concluído · atende N15 · marco M24
+
+**F376 — Barra de filtros da lista de ações que não quebra linha.** Achado no playtest de 08/12/2026: em ~1400 px a barra de filtros da Renda variável (`frontend/features/variable-income/pages/variable-income.tsx:119-175`) quebra, e o bloco da direita ("Na carteira" e o select de Setor, num `ml-auto flex flex-wrap` com `min-w-[200px]` no Setor) cai sozinho para a linha de baixo, encostado à direita. A medida mostrou que a quebra é de todas as resoluções: os cinco controles pedem ~1336 px numa linha, e o card dá 1222 px em 1920 e 1036 px em 1366.
+
+Decidido em 08/12/2026, no desenho pela impeccable (variante "Coluna de filtros"; HTML local em `.claude/trabalho/desenho-filtros-acoes/index.html`, modo foto `index.html?v=2&foto=1&estado=filtrado&oculta=faixa`):
+
+- Os filtros saem da barra e viram uma coluna de 220 px à esquerda da tabela, dentro do mesmo card e separada por uma borda. De cima para baixo: "Na carteira" (switch com a contagem), "Tipo" como lista vertical de escolha única com a contagem de cada item, "Origem" como caixas de marcar com a bandeira e a contagem (várias marcadas ao mesmo tempo, nenhuma marcada vale todas) e "Setor" com o select.
+- Acima da tabela, a busca (até 420 px) e, no fim da linha, o resumo "X de N ativos"; com algum filtro ligado, o resumo ganha "Limpar filtros" com o número de filtros ligados.
+- A contagem de cada tipo é a da base da partida e não reage à busca nem aos outros filtros. Tipo sem nenhum ativo na partida some da lista.
+- O gatilho do Setor diz "Todos os setores", e o select fica destacado (fundo `info-soft`) quando o valor sai do padrão.
+- A tabela passa a `Table density="compact"`. Abaixo de 1536 px de janela (o `2xl`), a coluna "Faixa do dia" some, e as outras dividem a largura.
+- O preço a partir de R$ 10.000 sai curto, pelo `displayMoneyCompact` ("R$ 342,2 mil"); as pontas da faixa do dia saem sem casa decimal ("R$ 330 mil"). Abaixo disso, o preço fica completo.
+- Variantes de design system que nascem: o item do `ToggleGroup variant="list"` (o das lentes do mapa) com a contagem à direita; o mesmo item com caixa de marcar, para o `ToggleGroup` com `multiple`; e o `OptionSelect` destacado quando o valor sai do padrão.
+- Medido no mock, com o bitcoin na lista: nada vaza nem rola de lado em 1366, 1400, 1440, 1536 e 1920 px.
+
 ## Itens descartados
 
 ### F15 · arquivado em 2026-10-17
@@ -2740,6 +3198,12 @@ Os perfis gravam a espera entre os dias (70 s de `lock.acquire` no segundo); a s
 *Kanban:* Como jogar sem cobrir a tela · Melhoria · 🚫 Descartado · atende N15, N25
 
 **F183 — Descartado.** 🚫 Sem problema na tela: o usuário avaliou os retratos de 03/11 e não vê a aba do Como jogar nem o balão cobrindo conteúdo que justifique um desenho. A F179 segue com a topbar, e o palco do Como jogar fica para depois da avaliação dele.
+
+### F72 · arquivado em 2026-12-09
+
+*Kanban:* Gráficos padronizados sobre o ChartContainer do shadcn · Manutenção · 🚫 Descartado · atende N15
+
+**F72 — Descartado.** 🚫 O jogador não veria diferença: as cores dos gráficos já vêm das variáveis do tema, então o tema escuro funciona sem a padronização, e o que sobrava era deixar os arquivos parecidos entre si (5 tooltips próprios e o mesmo esqueleto em 17 gráficos), ao custo de uma sessão de canvas e da migração de todos. O componente de gráfico do shadcn, sem nenhum uso, saiu do código.
 
 ## Marcos
 
@@ -2856,6 +3320,12 @@ Os perfis gravam a espera entre os dias (70 s de `lock.acquire` no segundo); a s
 *Marco:* Profissões · versão 4.3 · serve N39, N23, N4, N40, N15, N34 · itens F316, F317, F318, F337, F319, F320, F315, F321, F322, F323, F324, F340, F325, F326, F327, F328, F329, F330, F331, F332, F333, F111, F286, F341, F342, F343, F344, F334, F338, F339
 
 > **Objetivo:** Cada profissão ganha uma mecânica própria ligada à macroeconomia, como uma classe de RPG: nenhuma é ruim e cada uma tem como sair na frente se bem jogada; chega o Administrador, que troca de setor, os bots usam as mecânicas e tomam crédito, o modo debug ganha comandos para testar, e a calibração confere três alarmes contra o poupador da sala.
+
+### M24 · arquivado em 2026-12-09
+
+*Marco:* Mesa do trader · versão 4.4 · serve N19, N15, N4 · itens F221, F34, F197, F167, F345, F346, F335, F336, F349, F350, F351, F352, F353, F354, F355, F356, F357, F348, F362, F363, F364, F366, F367, F370, F368, F369, F371, F372, F373, F374, F375, F376
+
+> **Objetivo:** O detalhe do ativo vira mesa de operação: a lista de ações aguenta muitas ações, o gráfico abre em tela cheia com as notícias marcadas, o livro de ofertas e o rebalanceamento por meta chegam, e os gráficos seguem um molde só.
 
 ## Decisões
 
