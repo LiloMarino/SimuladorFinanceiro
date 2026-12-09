@@ -345,6 +345,11 @@ def is_valid_flags(values: Iterable[VoterValue]) -> bool:
     )
 
 
+def shared_flags(a: Iterable[VoterValue] | None, b: Iterable[VoterValue] | None) -> int:
+    """Quantas bandeiras os dois lados têm em comum."""
+    return len(set(a or ()) & set(b or ()))
+
+
 def initial_radar(flags: Iterable[VoterValue] | None) -> dict[VoterValue, Decimal]:
     """O perfil na fundação; sem bandeiras, neutro em tudo."""
     chosen = set(flags or ())

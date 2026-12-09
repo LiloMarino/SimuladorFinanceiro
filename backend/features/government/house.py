@@ -98,10 +98,6 @@ class House:
     # As listas das federações que disputaram a eleição da casa
     slates: tuple[Slate, ...] = ()
 
-    def slate_of(self, key: int) -> Slate | None:
-        """A lista federada de que a bancada fez parte."""
-        return next((s for s in self.slates if key in s.keys), None)
-
     def bloc(self, key: int) -> Bloc | None:
         return next((b for b in self.blocs if b.key == key), None)
 

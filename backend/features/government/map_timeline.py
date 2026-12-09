@@ -67,7 +67,7 @@ def build_timeline(
     chosen = _chosen(years, year)
     # Os pontos seguem a ordem do calendário: os marcos escolhem o par vizinho pelo índice da lista
     points = sorted(
-        _points(book, settings, chosen, today),
+        _points(book, settings, chosen),
         key=lambda p: (p.date, _KIND_ORDER[p.kind]),
     )
     return MapTimelineDTO(
@@ -154,7 +154,6 @@ def _points(
     book: GovernmentBook,
     settings: SimulationDTO,
     chosen: MapTimelineYearDTO,
-    today: date,
 ) -> list[MapTimelinePointDTO]:
     state = book.state
     if chosen.status is TimelineYearStatus.UPCOMING:

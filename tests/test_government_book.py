@@ -2305,7 +2305,6 @@ def test_the_engine_reads_the_risk_premium_from_the_budget(
     # A dívida de largada passa de 50% do PIB: o Tesouro já cobra prêmio no primeiro dia
     premium = engine.risk_premium_on(CAMPAIGN_OPEN)
 
-    assert premium == book.risk_premium_on(CAMPAIGN_OPEN)
     assert premium == book.budget().premium_on(CAMPAIGN_OPEN)
 
 

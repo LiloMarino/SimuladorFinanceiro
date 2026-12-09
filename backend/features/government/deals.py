@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from backend.core.enum import DealBreaker, DealStatus, VoterGroup, VoterValue
+from backend.features.government import voters
 
 ZERO = Decimal(0)
 
@@ -108,13 +109,6 @@ def has_recovered(approval: int) -> bool:
     return approval > RECOVERY_APPROVAL
 
 
-def shared_flags(
-    ally: Iterable[VoterValue] | None, government: Iterable[VoterValue] | None
-) -> int:
-    """Quantas bandeiras os dois partidos têm em comum."""
-    return len(set(ally or ()) & set(government or ()))
-
-
 def computer_accepts(
     abbr: str,
     ally_flags: Iterable[VoterValue] | None,
@@ -123,7 +117,7 @@ def computer_accepts(
     """O centrão aceita sempre; os outros, só quando os valores do governo combinam com os deles."""
     if abbr == CENTRAO:
         return True
-    return shared_flags(ally_flags, government_flags) >= SHARED_FLAGS
+    return voters.shared_flags(ally_flags, government_flags) >= SHARED_FLAGS
 
 
 def group_weights(mix: Mapping[VoterGroup, Decimal]) -> dict[VoterGroup, Decimal]:

@@ -68,6 +68,11 @@ class EffectNow:
     stocks: float
 
 
+def points(value: float) -> Decimal:
+    """Pontos de IPCA em 4 casas, como o painel os guarda."""
+    return Decimal(str(round(value, 4)))
+
+
 def elapsed_months(start: date, day: date) -> float:
     return (day - start).days / float(DAYS_PER_MONTH)
 

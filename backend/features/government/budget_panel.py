@@ -183,18 +183,17 @@ def measure_budget(
     affected = after_row or before_row
     end = projection_end(term_end, today)
     without = course.project(today, end)
+    # A linha do tempo com a medida vale para todo mês projetado
+    measured = (
+        timeline.with_measure(measure, effective) if measure.kind.is_spending else None
+    )
     with_measure = course.project(
         today,
         end,
         change,
         effective,
-        (
-            lambda day: (
-                timeline.with_measure(measure, effective).spending_on(day)
-                + amendments_on(day)
-            )
-        )
-        if measure.kind.is_spending
+        (lambda day: measured.spending_on(day) + amendments_on(day))
+        if measured is not None
         else None,
     )
     latest_debt = course.latest(today).debt

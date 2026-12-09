@@ -221,10 +221,6 @@ class LinkedEconomy:
         index = bisect_left(self._ends, day)
         return self._links[index - 1] if index else NO_LINK
 
-    def links_until(self, day: date) -> list[LinkMonth]:
-        """As ligações dos meses fechados até `day`, do mais antigo ao mais novo."""
-        return self._links[: bisect_left(self._ends, day + timedelta(days=1))]
-
     def _impulse_on(self, day: date) -> Decimal:
         """O impulso fiscal mais o empurrão permanente das estatais fundadas."""
         link = self.links_on(day)

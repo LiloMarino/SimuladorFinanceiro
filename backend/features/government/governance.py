@@ -185,7 +185,7 @@ def build_governance(
         term_end=end,
         next_election=book.cycle().first_round,
         next_inauguration=book.cycle().inauguration,
-        congress=house_panel.build_congress(book, viewer, today, people),
+        congress=house_panel.build_congress(book, viewer, today),
         approval=_approval(book, current, viewer, today),
         taxes=[
             _tax_row(
@@ -316,7 +316,7 @@ def monetary_card(book: GovernmentBook, today: date) -> MonetaryDTO | None:
         target=inflation_target(today),
         tolerance=inflation_tolerance(today),
         next_meeting=book.next_selic_meeting(today),
-        cap=book.selic_cap(),
+        cap=monetary.PRESIDENT_CAP,
         history_selic=book.selic_history(today),
         step=SELIC_STEP,
         floor=book.selic_floor(today),

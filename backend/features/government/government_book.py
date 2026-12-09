@@ -545,9 +545,6 @@ class GovernmentBook:
             return self.policy(measure.effective - timedelta(days=1))
         return self._timeline.latest
 
-    def risk_premium_on(self, day: date) -> Decimal:
-        return self._linked.premium_on(day)
-
     def economy(self) -> SpendingEconomy:
         return self._economy
 
@@ -822,7 +819,7 @@ class GovernmentBook:
                         IMPEACHMENT_REF,
                     )
                 )
-        return [item for item in items if item is not None]
+        return items
 
     def _unguided_item(
         self, title: str, vote_day: date, party: Party, standard: bool, ref: str
@@ -1553,7 +1550,7 @@ class GovernmentBook:
         if party is not None:
             return party.rules
         flags = COMPUTER_FLAGS.get(bloc.abbr) if bloc.is_computer else None
-        return house.flag_rules(flags) if flags else house.flag_rules(None)
+        return house.flag_rules(flags)
 
     def measure_orientations(
         self, measure: Measure, day: date
@@ -1724,7 +1721,7 @@ class GovernmentBook:
         )
         government_flags = government.flags if government else None
         flags = ally.flags if ally else COMPUTER_FLAGS.get(abbr)
-        shared = deals.shared_flags(flags, government_flags)
+        shared = voters.shared_flags(flags, government_flags)
         return deals.computer_accepts(abbr, flags, government_flags), shared
 
     def propose_deal(self, user: UserDTO, today: date, bloc_key: int) -> None:
@@ -1742,10 +1739,11 @@ class GovernmentBook:
         if blocker := self.deal_blocker(bloc, today):
             raise ConflictError(blocker[0])
         player = party is not None and not party.is_computer
+        deal_id = self.state.next_deal_id
         self._emit(
             GovernmentEventType.DEAL_PROPOSED,
             today,
-            deal_id=self.state.next_deal_id,
+            deal_id=deal_id,
             bloc_key=bloc.key,
             party_id=bloc.party_id,
             abbr=bloc.abbr,
@@ -1758,7 +1756,7 @@ class GovernmentBook:
                 else None
             ),
         )
-        deal = max(self.state.deals.values(), key=lambda d: d.id)
+        deal = self.state.deals[deal_id]
         self._notice(
             GovernmentNoticeKind.DEAL_PROPOSED,
             user,
@@ -1858,10 +1856,11 @@ class GovernmentBook:
         """O acordo com o preço novo substitui o anterior da bancada e vale até o mesmo fim de mandato."""
         party = self.state.parties.get(deal.party_id) if deal.party_id else None
         player = party is not None and not party.is_computer
+        deal_id = self.state.next_deal_id
         self._emit(
             GovernmentEventType.DEAL_PROPOSED,
             today,
-            deal_id=self.state.next_deal_id,
+            deal_id=deal_id,
             bloc_key=deal.bloc_key,
             party_id=deal.party_id,
             abbr=deal.abbr,
@@ -1870,7 +1869,7 @@ class GovernmentBook:
             proposer_id=user.id,
             answer_by=today.isoformat() if player else None,
         )
-        renewed = max(self.state.deals.values(), key=lambda d: d.id)
+        renewed = self.state.deals[deal_id]
         self._emit(
             GovernmentEventType.DEAL_ANSWERED,
             today,
@@ -2006,7 +2005,6 @@ class GovernmentBook:
                 today,
                 headlines.deal_broken(
                     president.nickname,
-                    government_abbr,
                     deal.abbr,
                     by is DealBreaker.ALLY,
                     oriented_no,
@@ -2158,14 +2156,7 @@ class GovernmentBook:
             and federation.candidate_id != candidate_user.id
         ):
             raise ConflictError("O candidato da federação foi nomeado na proposta.")
-        self._ensure_affiliated_in_time(candidate_user, cycle)
-        if not election.is_eligible(self.state, candidate_user.id):
-            raise ConflictError(
-                f"{candidate} cumpriu dois mandatos seguidos e não concorre de novo."
-            )
-        rival = election.vice_of_other(self.state, party, candidate_user.id)
-        if rival is not None:
-            raise ConflictError(f"{candidate} é vice do {rival.abbr} e não concorre.")
+        self._ensure_can_run(candidate_user, party, cycle)
         if party.vice_id == candidate_user.id:
             raise ConflictError(
                 "Candidato e vice precisam ser pessoas diferentes: retire o convite do vice."
@@ -2230,6 +2221,21 @@ class GovernmentBook:
             )
         else:
             self._notice(GovernmentNoticeKind.UPDATED, founder, party_abbr=party.abbr)
+
+    def _ensure_can_run(
+        self, person: UserDTO, party: Party, cycle: ElectionCycle
+    ) -> None:
+        """Quem concorre à presidência se filiou a tempo, ainda é elegível e não é vice de outra chapa."""
+        self._ensure_affiliated_in_time(person, cycle)
+        if not election.is_eligible(self.state, person.id):
+            raise ConflictError(
+                f"{person.nickname} cumpriu dois mandatos seguidos e não concorre de novo."
+            )
+        rival = election.vice_of_other(self.state, party, person.id)
+        if rival is not None:
+            raise ConflictError(
+                f"{person.nickname} é vice do {rival.abbr} e não concorre."
+            )
 
     def _ensure_affiliated_in_time(self, user: UserDTO, cycle: ElectionCycle) -> None:
         """Quem concorre, como candidato ou vice, se filiou até o prazo desta eleição."""
@@ -2425,17 +2431,8 @@ class GovernmentBook:
             None,
         )
         if person is None:
-            raise NotFoundError("O candidato precisa ser filiado ao partido dele.")
-        self._ensure_affiliated_in_time(person, self.cycle(cycle))
-        if not election.is_eligible(self.state, person.id):
-            raise ConflictError(
-                f"{person.nickname} cumpriu dois mandatos seguidos e não concorre de novo."
-            )
-        rival = election.vice_of_other(self.state, leader, person.id)
-        if rival is not None:
-            raise ConflictError(
-                f"{person.nickname} é vice do {rival.abbr} e não concorre."
-            )
+            raise NotFoundError("O candidato precisa ser filiado ao partido.")
+        self._ensure_can_run(person, leader, self.cycle(cycle))
         return person.id
 
     def withdraw_federation(self, founder: UserDTO, today: date) -> None:
@@ -3765,10 +3762,6 @@ class GovernmentBook:
             return last.selic
         return annual_index_rate(IndicatorSeries.SELIC, today)
 
-    def selic_cap(self) -> Decimal:
-        """O quanto a SELIC anda numa reunião: igual para qualquer IPCA."""
-        return monetary.PRESIDENT_CAP
-
     def selic_history(self, today: date) -> Decimal:
         """A SELIC da história no dia, que a janela da reunião sempre alcança."""
         return annual_index_rate(IndicatorSeries.SELIC, today, stored=True)
@@ -3791,7 +3784,7 @@ class GovernmentBook:
             if selic != to_step(selic):
                 raise UnprocessableEntityError(SELIC_STEP_MESSAGE)
             current = self.selic_now(today)
-            cap = self.selic_cap()
+            cap = monetary.PRESIDENT_CAP
             history = self.selic_history(today)
             floor = self.selic_floor(today)
             low, high = monetary.cap_window(current, cap, history, floor)
@@ -3989,7 +3982,7 @@ class GovernmentBook:
             else monetary.within_cap(
                 wanted,
                 current,
-                self.selic_cap(),
+                monetary.PRESIDENT_CAP,
                 self.selic_history(today),
                 self.selic_floor(today),
             )
@@ -4903,12 +4896,6 @@ class GovernmentBook:
             )
         return alliances
 
-    def house_field(
-        self,
-    ) -> tuple[list[house.Candidate], dict[int, dict[VoterGroup, Decimal]]]:
-        """Os partidos na disputa da casa e a força de cada um em cada grupo, como estão hoje."""
-        return self._house_field()
-
     def _house_field(
         self,
     ) -> tuple[list[house.Candidate], dict[int, dict[VoterGroup, Decimal]]]:
@@ -4980,15 +4967,13 @@ class GovernmentBook:
             shares=shares,
             finalists=finalists,
             winner=winner,
-            transfers=self._transfers(race, finalists),
+            transfers=self._transfers(race),
             satisfaction=election.start_satisfaction(vote, winner),
             groups=vote.groups,
             not_voted=vote.undecided,
         )
 
-    def _transfers(
-        self, race: second_round.Race | None, finalists: list[int]
-    ) -> dict[int, int]:
+    def _transfers(self, race: second_round.Race | None) -> dict[int, int]:
         """Para qual finalista foi, no total do país, a maior parte dos eleitores de cada partido que saiu."""
         if race is None:
             return {}

@@ -35,7 +35,7 @@ from backend.features.state_companies.book import StateCompanyBook, invested_by
 from backend.features.state_companies.orders import StateOrder
 from backend.features.tax_policy import DEFAULT_TAX_POLICY
 from tests.fakes import simulation_settings
-from tests.test_linked_economy import SIMULATION, START, stored_series
+from tests.test_linked_economy import SIMULATION, START, closed_links, stored_series
 
 D = Decimal
 ZERO = D(0)
@@ -136,8 +136,8 @@ def test_an_economy_fed_with_zeros_is_the_history(stored_series: None) -> None:
     fed.close_until(end)
     plain.close_until(end)
 
-    assert fed.links_until(end) == plain.links_until(end)
-    assert all(link.is_zero for link in fed.links_until(end))
+    assert closed_links(fed, end) == closed_links(plain, end)
+    assert all(link.is_zero for link in closed_links(fed, end))
     assert fed.budget.latest(end).debt == plain.budget.latest(end).debt
 
 
@@ -212,7 +212,7 @@ def test_the_founding_enters_the_fiscal_impulse(stored_series: None) -> None:
     founded.close_until(end)
     plain.close_until(end)
 
-    impulse = {link.month_end: link.impulse for link in founded.links_until(end)}
+    impulse = {link.month_end: link.impulse for link in closed_links(founded, end)}
     assert impulse[date(2020, 12, 31)] > 0
     assert impulse[end] == 0
     assert founded.budget.latest(date(2020, 12, 31)).state_spending > 0
@@ -227,7 +227,7 @@ def test_state_dividends_stay_out_of_the_impulse(stored_series: None) -> None:
     paying.close_until(end)
     plain.close_until(end)
 
-    assert all(link.impulse == 0 for link in paying.links_until(end))
+    assert all(link.impulse == 0 for link in closed_links(paying, end))
     assert paying.budget.latest(end).debt < plain.budget.latest(end).debt
 
 

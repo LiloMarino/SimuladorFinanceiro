@@ -31,6 +31,7 @@ from backend.features.economy.growth import (
     next_month,
     starting_month,
 )
+from backend.features.economy.links import LinkMonth
 from backend.features.economy.monetary import Monetary, SelicBoard, SelicDecision
 from backend.features.government import budget
 from backend.features.government.budget import base_spending_on
@@ -130,6 +131,11 @@ def month_ends(until: date) -> list[date]:
     return ends
 
 
+def closed_links(linked: LinkedEconomy, until: date) -> list[LinkMonth]:
+    """A ligação de cada mês fechado até `until`, lida como o jogo a lê: no dia seguinte ao fim do mês."""
+    return [linked.links_on(end + timedelta(days=1)) for end in month_ends(until)]
+
+
 def spender(effective: date = date(2020, 4, 1)) -> LinkedEconomy:
     """Auxílio de 1,5% para 3% do PIB e 2% do PIB a mais de gasto, desde abril de 2020."""
     return economy(
@@ -151,7 +157,7 @@ def test_without_the_government_the_game_is_the_history(stored_series: None):
         game = linked.budget.latest(month_end)
         base = linked.base_budget().latest(month_end)
         assert (game.debt, game.premium) == (base.debt, base.premium)
-    assert all(link.is_zero for link in linked.links_until(end))
+    assert all(link.is_zero for link in closed_links(linked, end))
     assert linked.layer.first_day() is None
     assert annual_index_rate(IndicatorSeries.SELIC, end) == annual_index_rate(
         IndicatorSeries.SELIC, end, stored=True
@@ -165,17 +171,17 @@ def test_a_spender_moves_the_links_from_the_month_after(stored_series: None):
 
     linked.close_until(end)
 
-    last = linked.links_until(end)[-1]
+    last = linked.links_on(end + timedelta(days=1))
     assert last.month_end == end
     # Gasto a mais é primário abaixo da história, dívida e prêmio acima dela
     assert last.primary_gap < 0
     assert last.premium_gap > 0
     # O empurrão no crescimento vale no ano em que o gasto subiu; mantido o patamar, acaba
-    first_year = linked.links_until(date(2020, 12, 31))[-1]
+    first_year = linked.links_on(date(2021, 1, 1))
     assert first_year.impulse > 0
     assert last.impulse == 0
     # A ligação de um mês vale do primeiro dia do seguinte em diante
-    november = linked.links_until(date(2022, 11, 30))[-1]
+    november = linked.links_on(date(2022, 12, 1))
     assert linked.links_on(date(2022, 12, 30)) == november
     assert linked.links_on(date(2023, 1, 2)) == last
     assert linked.premium_gap_on(date(2023, 1, 2)) == last.premium_gap
@@ -188,24 +194,24 @@ def test_reading_month_by_month_or_at_once_gives_the_same_economy(
     stepped = spender()
     for month_end in month_ends(end):
         stepped.close_until(month_end)
-    stepped_links = stepped.links_until(end)
+    stepped_links = closed_links(stepped, end)
     stepped_debt = stepped.budget.latest(end).debt
 
     at_once = spender()
     at_once.close_until(end)
 
-    assert at_once.links_until(end) == stepped_links
+    assert closed_links(at_once, end) == stepped_links
     assert at_once.budget.latest(end).debt == stepped_debt
 
 
 def test_a_closed_month_never_changes(stored_series: None):
     linked = spender()
     linked.close_until(date(2021, 6, 30))
-    before = linked.links_until(date(2021, 6, 30))
+    before = closed_links(linked, date(2021, 6, 30))
 
     linked.close_until(date(2022, 6, 30))
 
-    assert linked.links_until(date(2021, 6, 30)) == before
+    assert closed_links(linked, date(2021, 6, 30)) == before
 
 
 def test_ten_years_of_spending_stay_finite(stored_series: None):
@@ -332,7 +338,7 @@ def test_a_real_rate_below_history_raises_inflation_with_lag(stored_series: None
 
     linked.close_until(end)
 
-    links = linked.links_until(end)
+    links = closed_links(linked, end)
     # O juro real cai os 3 pontos da SELIC e mais o que a inflação sobe
     assert links[0].real_rate_gap == pytest.approx(
         Decimal("-0.03"), abs=Decimal("0.001")
@@ -358,8 +364,9 @@ def test_lost_credibility_costs_premium_and_inflation(stored_series: None):
     assert doubted.budget.latest(end).premium - calm.budget.latest(
         end
     ).premium == pytest.approx(Decimal("0.02"), abs=Decimal("0.001"))
+    after_end = end + timedelta(days=1)
     assert (
-        doubted.links_until(end)[-1].rate_points > calm.links_until(end)[-1].rate_points
+        doubted.links_on(after_end).rate_points > calm.links_on(after_end).rate_points
     )
 
 
@@ -388,7 +395,7 @@ def test_a_higher_consumption_tax_improves_the_primary_and_raises_prices(
 
     linked.close_until(end)
 
-    last = linked.links_until(end)[-1]
+    last = linked.links_on(end + timedelta(days=1))
     assert last.consumption_gap == Decimal("0.02")
     assert last.primary_gap > 0
     # A alta de 12 meses repassada aos preços: ainda vale no fim do primeiro ano
@@ -434,6 +441,6 @@ def test_the_personal_income_tax_changes_the_primary_but_no_link(stored_series: 
 
     linked.close_until(end)
 
-    last = linked.links_until(end)[-1]
+    last = linked.links_on(end + timedelta(days=1))
     assert last.primary_gap > 0
     assert last.consumption_gap == last.corporate_gap == last.payroll_gap == 0

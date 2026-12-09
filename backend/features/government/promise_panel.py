@@ -114,7 +114,7 @@ def build_promises_panel(
 
 
 def build_preview(
-    book: GovernmentBook, viewer: UserDTO, today: date, drafts: list[Promise]
+    book: GovernmentBook, viewer: UserDTO, drafts: list[Promise]
 ) -> PromisesPreviewDTO:
     """Cada promessa da lista como rende hoje e o que voltar atrás nas já anunciadas custaria."""
     party = book.founded_party(viewer)

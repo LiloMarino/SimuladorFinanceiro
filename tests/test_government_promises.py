@@ -368,7 +368,7 @@ def test_keeping_a_sector_promise_on_the_list_costs_no_rejection(
     drafts = book.draft_promises(
         ALICE, CAMPAIGN_OPEN, [sector_request(), request("0.05")]
     )
-    preview = build_preview(book, ALICE, CAMPAIGN_OPEN, drafts)
+    preview = build_preview(book, ALICE, drafts)
     assert all(total.retreat == 0 for total in preview.totals)
 
     # A isenção segue na lista e só o alvo da outra promessa sobe
@@ -409,7 +409,7 @@ def test_preview_lists_each_promise_and_the_cost_of_withdrawing(book: Government
     party = party_of(book, ALICE)
 
     drafts = book.draft_promises(ALICE, CAMPAIGN_OPEN, [])
-    preview = build_preview(book, ALICE, CAMPAIGN_OPEN, drafts)
+    preview = build_preview(book, ALICE, drafts)
 
     assert preview.items == []
     wanting = next(g for g in VoterGroup if promises.wanted(g, party.promises[0]) > 0)

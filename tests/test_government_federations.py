@@ -555,7 +555,7 @@ def test_the_promise_preview_discounts_by_the_felt_rejection_and_matches_the_vot
     items = [PromiseRequest(kind=MeasureKind.STOCK_PROFIT_RATE, target=Decimal("0.10"))]
 
     drafts = book.draft_promises(ALICE, LATER, items)
-    preview = build_preview(book, ALICE, LATER, drafts)
+    preview = build_preview(book, ALICE, drafts)
     book.set_promises(ALICE, LATER, items)
 
     # A própria rejeição é 10 e a sentida é 10 + 40 ÷ 2 = 30

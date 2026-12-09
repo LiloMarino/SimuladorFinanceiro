@@ -1208,7 +1208,7 @@ class Simulation:
     ) -> PromisesPreviewDTO:
         book = self._ensure_government()
         drafts = book.draft_promises(user, self._current_date, request.promises)
-        return build_preview(book, user, self._current_date, drafts)
+        return build_preview(book, user, drafts)
 
     @synchronized
     def set_promises(self, user: UserDTO, request: PromisesRequest) -> None:

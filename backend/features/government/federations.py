@@ -150,19 +150,15 @@ def inherited_rejection(partner: Decimal) -> Decimal:
     return partner * INHERITED_REJECTION
 
 
-def effective_rejection(
-    own: Decimal, partners: Iterable[Decimal], limit: Decimal = voters.HUNDRED
-) -> Decimal:
+def effective_rejection(own: Decimal, partners: Iterable[Decimal]) -> Decimal:
     """A rejeição que conta no voto: a própria mais a herdada de cada parceiro, até o teto."""
-    return min(limit, own + sum((inherited_rejection(p) for p in partners), Decimal(0)))
+    return min(
+        voters.HUNDRED,
+        own + sum((inherited_rejection(p) for p in partners), Decimal(0)),
+    )
 
 
 # O computador
-
-
-def shared_flags(a: Iterable[VoterValue] | None, b: Iterable[VoterValue] | None) -> int:
-    """Quantas bandeiras os dois partidos têm em comum."""
-    return len(set(a or ()) & set(b or ()))
 
 
 def opposed(a: Iterable[VoterValue] | None, b: Iterable[VoterValue] | None) -> bool:
@@ -174,7 +170,7 @@ def opposed(a: Iterable[VoterValue] | None, b: Iterable[VoterValue] | None) -> b
 
 def compatible(a: Iterable[VoterValue] | None, b: Iterable[VoterValue] | None) -> bool:
     """Ao menos uma bandeira em comum e nenhuma oposta."""
-    return shared_flags(a, b) >= 1 and not opposed(a, b)
+    return voters.shared_flags(a, b) >= 1 and not opposed(a, b)
 
 
 def computer_accepts(
@@ -195,7 +191,7 @@ def computer_partner(
     no empate, o de mais voto, e depois o mais antigo. `options` traz (id, bandeiras, voto).
     """
     fitting = [
-        (pid, shared_flags(flags, other), votes)
+        (pid, voters.shared_flags(flags, other), votes)
         for pid, other, votes in options
         if compatible(flags, other)
     ]

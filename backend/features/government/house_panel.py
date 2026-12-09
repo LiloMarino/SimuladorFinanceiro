@@ -30,12 +30,7 @@ from backend.features.government.state import ElectedHouse, Measure, Party
 PERCENT = Decimal(100)
 
 
-def build_congress(
-    book: GovernmentBook,
-    viewer: UserDTO,
-    today: date,
-    people: dict[int, UserDTO],
-) -> CongressDTO:
+def build_congress(book: GovernmentBook, viewer: UserDTO, today: date) -> CongressDTO:
     state = book.state
     mine = state.party_of(viewer.id)
     leader_bloc = _leading_bloc(book, mine, viewer, today) if mine is not None else None
@@ -57,8 +52,8 @@ def build_congress(
             if waiting is not None
             else None
         ),
-        impeachment_request=_request(book, viewer, today, people),
-        history=_history(book, today),
+        impeachment_request=_request(book, viewer, today),
+        history=_history(book),
         low_streak=state.low_streak,
         can_request_impeachment=(
             mine is not None and mine.founder_id == viewer.id and block is None
@@ -306,7 +301,7 @@ def _closed_vote(
 
 
 def _request(
-    book: GovernmentBook, viewer: UserDTO, today: date, people: dict[int, UserDTO]
+    book: GovernmentBook, viewer: UserDTO, today: date
 ) -> ImpeachmentRequestDTO | None:
     request = book.state.request
     if request is None:
@@ -342,7 +337,7 @@ def _request(
     )
 
 
-def _history(book: GovernmentBook, today: date) -> list[PastVoteDTO]:
+def _history(book: GovernmentBook) -> list[PastVoteDTO]:
     past = [
         PastVoteDTO(
             day=measure.decided,

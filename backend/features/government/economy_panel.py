@@ -39,7 +39,7 @@ from backend.features.government import measures as rules
 from backend.features.government import spending_effects
 from backend.features.government.budget import DebtChange
 from backend.features.government.linked_economy import LinkedEconomy
-from backend.features.government.spending_effects import SpendingEconomy
+from backend.features.government.spending_effects import SpendingEconomy, points
 from backend.features.government.state import Measure
 
 # A variação da dívida por causa soma os últimos 12 meses fechados
@@ -211,10 +211,6 @@ def dollar_parts(
         total=total,
         inflation=points(linked.links_on(today).dollar_inflation_points),
     )
-
-
-def points(value: float) -> Decimal:
-    return Decimal(str(round(value, 4)))
 
 
 def link_effects(linked: LinkedEconomy, today: date) -> list[LinkEffectDTO]:

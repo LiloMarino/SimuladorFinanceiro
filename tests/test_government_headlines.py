@@ -424,7 +424,6 @@ FACTS = {
     ),
     "deal_broken": lambda seed: headlines.deal_broken(
         "Alice",
-        "AAA",
         "UPR",
         True,
         False,

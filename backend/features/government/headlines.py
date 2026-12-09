@@ -989,7 +989,6 @@ def deal_made(
 
 def deal_broken(
     president: str,
-    government_abbr: str,
     ally_abbr: str,
     by_ally: bool,
     oriented_no: bool,

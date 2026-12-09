@@ -17,14 +17,10 @@ from backend.features.economy.layer import central_bank_reaction
 from backend.features.government import approval as approval_rules
 from backend.features.government import spending, spending_effects
 from backend.features.government.promises import Promise
+from backend.features.government.spending_effects import points
 from backend.features.government.state import Measure
 
 HUNDRED = Decimal(100)
-
-
-def points(value: float) -> Decimal:
-    """Pontos de IPCA em 4 casas, como o painel os guarda."""
-    return Decimal(str(round(value, 4)))
 
 
 def inflation_effect(

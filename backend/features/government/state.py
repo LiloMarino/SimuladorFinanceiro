@@ -708,13 +708,6 @@ class GovernmentState:
             None,
         )
 
-    def is_federated(self, party_id: int) -> bool:
-        """O partido tem federação de pé, em vigor ou agendada."""
-        return any(
-            f.status is FederationStatus.ACTIVE and f.includes(party_id)
-            for f in self.federations.values()
-        )
-
     def federation_blocked(self, party_id: int, cycle: int) -> bool:
         """O partido que saiu de uma federação fica impedido de se federar até a eleição seguinte à dela."""
         return cycle <= self.blocked.get(party_id, -1)
