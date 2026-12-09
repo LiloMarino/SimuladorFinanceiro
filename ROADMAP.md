@@ -77,7 +77,7 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
+| [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 
 <details>
@@ -134,7 +134,7 @@
 | 2 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | — | ✅ Concluído |
 | 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | ⏳ Pendente |
 | 4 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
-| 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | [F358](#f358), [F359](#f359) | 🔍 Em avaliação |
+| 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | [F358](#f358), [F359](#f359) | ⏳ Pendente |
 | 6 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
 | 7 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
 | 8 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ⏳ Pendente |
@@ -248,6 +248,7 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
+| **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | Alto | Alto | Alto | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
@@ -449,6 +450,21 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** os itens da lista "Sai" saíram, o check passa e o changelog da 5.0 lista o que deixou de valer para quem atualiza.
 
+<a id="f360"></a>
+**F360 — Banco redesenhado para a 5.0, sem migration da 4.4.** Serve N40 e N10; segue a D24, a D25 e a D18. A 5.0 é maior: pela D18, a linha de migrations recomeça numa só, e as partidas e os ativos da 4.4 não passam (o banco antigo vai para o backup). Isso libera a modelagem do zero: tabelas, chaves e índices, onde mora cada cópia derivada e o que o backtest rápido pede.
+
+**Entrada decidida (09/12):**
+- **Cópias derivadas** (da varredura dos recálculos, [F358](#f358)), cada uma atualizada no mesmo flush que grava o fato, de forma incremental, com o cálculo inteiro de hoje como reconstrução (D24):
+  - a série diária por jogador (retorno do dia, logaritmo do retorno, cota, queda desde o pico, nota e CDI acumulado), gravada junto do snapshot do dia; Risco, Geral, Histórico da nota, Retornos, Destaques e o resultado da partida passam a ler dela;
+  - o snapshot do dia somando o caixa do dia ao saldo do anterior, sem varrer todo o caixa da carteira;
+  - o fator de impacto do dia gravado no evento de compra e de venda de ação, e o custo de impacto de Operações vira uma soma.
+- **Retrocompatibilidade** ([F359](#f359)): a lista "Sai" do card, removida junto.
+- **O que o backtest pede** (da medição do dia do backtest, [F202](#f202)): o catálogo de ações e preços em memória; os eventos do dia acumulados e gravados em lote; nenhuma releitura do que o motor acabou de gravar (fluxo de ordens do impacto, eventos corporativos do dia); e toda leitura pelo id da partida, sem a "partida ativa".
+
+**Saída:** o diagrama novo na docs (`diagrama-banco-dados.mdx`), a migration inicial única com o catálogo e o commit com `!`.
+
+**Aceite:** a suíte passa sobre o banco novo; o `profile:match` e as rotas medidas na varredura não pioram, e Risco, Geral, Histórico da nota, Retornos, Destaques e Operações caem na maior partida salva (hoje de 1,5 a 4,7 s cada).
+
 <a id="f361"></a>
 **F361 — Classificação da partida gravada a cada pregão.** Serve N40; segue a D24. A lista de partidas salvas e a rota de uma partida descobrem o líder e a colocação de cada jogador montando o relatório Geral inteiro (`build_overview_report`, com todos os snapshots de todos os jogadores) só para tirar dele o ranking. A partida terminada grava esse resultado no fim. A ativa, rodando ou pausada, refaz a conta a cada chamada: ~6 s de servidor ocupado disputando com o motor. A tela de Estatísticas aberta no meio da partida pede a lista inteira em segundo plano só para saber se a partida é em equipes e se terminou (`statistics-report/shared.tsx` e `overview-tab.tsx`).
 
@@ -470,11 +486,10 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 | **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.2 | — | O visual numa rodada no canvas dedicada: animações atuais contra as primeiras, número do passo fora da cena, cursor e destaque, e o palco em tamanho real mostrando só o trecho do passo |
 | **F159** | Feature | Rodada de novas conquistas e revisão das existentes | N22 | D1 | M28 · 5.2 | [F123](#f123) | Quais conquistas novas entram e o que muda nas existentes; decidido com o usuário numa rodada de ideias |
 | **F193** | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | N25, N19 | D21 | M28 · 5.2 | [F158](#f158) | O molde do tópico em fases, quais indicadores entram primeiro e onde o 'i' abre o tópico sem cobrir a tela (F183). |
-| **F202** | Performance | Backtest que corre mais rápido que a partida comum | N10 | D8 | M25 · 5.0 | — | Medir o dia do backtest por etapa e escolher quais custos saem do caminho dele (eventos em memória gravados em lote, leituras do que o motor acabou de gravar, trava por pregão, imposto por dia), e como vários backtests rodam ao mesmo tempo |
+| **F202** | Performance | Backtest que corre mais rápido que a partida comum | N10 | D8 | M25 · 5.0 | — | Escolher por onde atacar o motor: o impacto de preço calculado para todas as ações, as séries do pandas montadas pelas estratégias a cada pregão, o imposto e o caixa do dia |
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202) | Medir as estratégias e os presets em várias bases e sorteios, fixar o limite de cada nível e escolher as estratégias novas |
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
-| **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras e da medição do dia do backtest |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -495,11 +510,24 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 **F193 — Indicadores técnicos e padrões de vela explicados no Como jogar.** Serve N25 e N19. Hoje cada indicador técnico diz Compra, Venda ou Neutro, com um "i" de texto curto que não ensina a ler, e o "i" dos padrões de vela nem abre. A ideia do playtest de 31/out: um tópico por indicador no Como jogar, em fases: o que é e como se calcula; por que ele aponta compra ou venda; um caso em que acerta; as ressalvas, quando ele engana. O "i" do indicador abre o tópico na aba dele. O mesmo molde serve aos padrões de vela, junto do catálogo (F131). As ordens a mercado e limitada já têm o tópico "Ordem a mercado e limitada" (`tutorial/topics/order-types.tsx`), que mostra a limitada esperando o preço chegar ao limite, e ficam como estão.
 
 <a id="f202"></a>
-**F202 — Backtest que corre mais rápido que a partida comum.** Serve N10; segue a D8. Depois da correção do dia que crescia, o backtest de 10 anos com 5 bots já fica mais rápido a cada pregão, mas ainda corre no ritmo de uma partida comum na velocidade máxima. Pelo `profile:match`, com 7 bots o dia custa ~90 ms: os ~2.500 pregões de 10 anos levam perto de 4 minutos. Um backtest não tem ninguém olhando cada pregão, então tudo o que o dia faz para a tela e para retomar a partida no meio é custo sem retorno.
+**F202 — Backtest que corre mais rápido que a partida comum.** Serve N10; segue a D8. O backtest de 10 anos com 5 bots (2.606 pregões) leva 92 s, 35 ms por pregão, e o dia cresce 1,28 vez do primeiro ao último ano. A partida comum de 2.500 dias com os mesmos 5 bots fica no mesmo ritmo: o dia vai de 30 a 42 ms. Um backtest não tem ninguém olhando cada pregão, então tudo o que o dia faz para a tela e para retomar a partida no meio é custo sem retorno.
 
-**Segundo motivo: o bot treinado por neuroevolução (F347).** A evolução dá nota a cada rede com um backtest inteiro, então uma rodada de treino pede milhares deles: 100 redes por 50 gerações são 5.000 backtests, e a 4 minutos cada isso são 14 dias de máquina. Por isso o alvo é o backtest mais rápido que o motor permitir, e não só a metade do tempo do aceite: a 10 s por backtest de 10 anos, as mesmas 5.000 notas levam 14 horas; a 2 s, menos de 3. O ganho vem de otimizar o próprio motor, pela D8, e de rodar vários backtests ao mesmo tempo, um por núcleo, já que a evolução avalia a população inteira de uma vez.
+**Segundo motivo: o bot treinado por neuroevolução (F347).** A evolução dá nota a cada rede com um backtest inteiro, então uma rodada de treino pede milhares deles: 100 redes por 50 gerações são 5.000 backtests, e a 92 s cada isso são 5 dias de máquina. Por isso o alvo é o backtest mais rápido que o motor permitir, e não só a metade do tempo do aceite: a 10 s por backtest de 10 anos, as mesmas 5.000 notas levam 14 horas; a 2 s, menos de 3. O ganho vem de otimizar o próprio motor, pela D8, e de rodar vários backtests ao mesmo tempo, um por núcleo, já que a evolução avalia a população inteira de uma vez.
 
-O backtest já pula os avisos por pregão e o governo e grava os snapshots em lote (`_record_backtest_day`, `flush_backtest`). O que continua igual à partida comum, e é candidato a sair do caminho do dia: gravar no banco os eventos de cada pregão no `flush` em vez de acumular em memória e gravar em lote, ler do banco o que o próprio motor acabou de escrever (fluxos de ordens no fator de impacto, preços do dia), a trava do motor tomada a cada pregão, e o cálculo do imposto e do caixa por dia. Para os backtests em paralelo, a leitura que cai na "partida ativa" quando não recebe id passa a receber o id da partida, e cada backtest grava na sua. Pela D8 o executor rápido é o mesmo motor com as mesmas estratégias e as mesmas regras do dia: muda só onde o dado mora enquanto o backtest corre e quando ele vai para o banco.
+**Medido em 09/12** (banco de teste, semente fixa, medida por etapa do modo debug e perfil do motor de 200 pregões):
+
+| Etapa do dia | Parte do tempo | O que pesa |
+|---|---|---|
+| Preços e impacto | 38% | o fator de impacto e o efeito do governo calculados para as ~1.400 ações todo dia (282 mil chamadas em 200 pregões), com ou sem ordem nelas |
+| Bots e estratégias | 37% | ~93 séries do pandas montadas por pregão para os indicadores |
+| Imposto e caixa | 14% | — |
+| Gravação do dia do backtest | 6,5% | lote de snapshots, ~14 ms a cada 20 pregões |
+| Aporte e crédito | 2,8% | — |
+| Renda fixa | 1,5% | — |
+
+O banco fica com 17% do total: 9 consultas por pregão (3 gravações), 4,5 ms. As leituras do dia são os eventos corporativos, a lista de ações, o fluxo de ordens do impacto e os jogadores; as gravações, o caixa, a renda fixa e o log das estratégias, um pregão por vez. Esperar o banco é ~10% do perfil; o resto é conta do motor.
+
+**O que o backtest pede do banco novo ([F360](#f360)):** o catálogo de ações e preços em memória; os eventos do dia acumulados e gravados em lote, como os snapshots já são; nenhuma releitura do que o motor acabou de gravar; e toda leitura pelo id da partida, sem cair na "partida ativa" (`get_stocks_by_date`, `economic.get_history` sem id), o que deixa vários backtests correrem ao mesmo tempo, cada um gravando na sua partida. Pela D8 o executor rápido é o mesmo motor com as mesmas estratégias e as mesmas regras do dia: muda só onde o dado mora enquanto o backtest corre e quando ele vai para o banco.
 
 **Como medir:** o tempo total do backtest de 10 anos com 5 bots, três rodadas no banco de teste, junto da medida por etapa do dia do modo debug e de um perfil do motor (yappi) de 200 pregões, antes e depois. Para conferir que o resultado não mudou, o mesmo backtest com a mesma semente dá o mesmo patrimônio final de cada bot, centavo por centavo.
 
@@ -529,13 +557,6 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
-
-<a id="f360"></a>
-**F360 — Banco redesenhado para a 5.0, sem migration da 4.4.** Serve N40 e N10; segue a D24, a D25 e a D18. A 5.0 é maior: pela D18, a linha de migrations recomeça numa só, e as partidas e os ativos da 4.4 não passam (o banco antigo vai para o backup). Isso libera a modelagem do zero: tabelas, chaves e índices, onde mora cada cópia derivada que as varreduras escolherem (a classificação da partida, o último dia de cada partida) e o que o backtest rápido pede (gravação em lote, leitura pela partida e não pela "partida ativa").
-
-**Entrada:** a lista da varredura dos recálculos caros, a da retrocompatibilidade e a medição do dia do backtest por etapa, que diz o que o backtest rápido pede do banco. **Saída:** o diagrama novo na docs (`diagrama-banco-dados.mdx`), a migration inicial única com o catálogo e o commit com `!`.
-
-**Aceite:** a suíte passa sobre o banco novo; o `profile:match` e as rotas medidas na varredura não pioram, e as escolhidas melhoram pelo número dela.
 
 ---
 
