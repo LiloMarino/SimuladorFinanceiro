@@ -45,6 +45,7 @@ from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.simulation.simulation_loop import simulation_controller
 from backend.features.strategy.bots import resolve_bot
 from backend.features.strategy.moving_average import MovingAverageCross
+from backend.features.strategy.runner import StrategyRunner
 from tests.fakes import simulation_settings
 from tests.test_simulation_loader import started  # noqa: F401
 
@@ -511,6 +512,22 @@ def test_strategy_failure_is_recorded_and_the_portfolio_stays(events, monkeypatc
         if e == "backtest_progress"
     ]
     assert any(f.nickname == "Grafista" for p in progress for f in p.failures)
+
+
+def test_every_participant_strategy_acts_on_the_first_session(events, monkeypatch):
+    """O primeiro pregão que corre já roda a estratégia de cada participante."""
+    runs: list[tuple[date, list[str]]] = []
+    original = StrategyRunner.run
+
+    def spy(self: StrategyRunner, users, today: date) -> None:
+        runs.append((today, [u.nickname for u in users if self.is_active(u.client_id)]))
+        original(self, users, today)
+
+    monkeypatch.setattr(StrategyRunner, "run", spy)
+
+    run_to_the_end(events)
+
+    assert runs[0] == (nth_day(1), ["Tio Patinhas", "Rentista", "Grafista"])
 
 
 def test_credit_closing_reads_every_session_before_the_month(events, monkeypatch):

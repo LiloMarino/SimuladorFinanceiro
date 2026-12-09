@@ -1,6 +1,7 @@
 """Início, parada e descarte do backtest, e o resultado de um backtest salvo."""
 
 import logging
+from datetime import date, timedelta
 from uuid import uuid4
 
 from backend import config as app_config
@@ -9,22 +10,29 @@ from backend.core.dto.backtest import (
     BacktestConfigDTO,
     BacktestEndedEventDTO,
     BacktestFailureDTO,
+    BacktestParticipantDTO,
     BacktestReferencePointDTO,
     BacktestResultDTO,
     BacktestStatusDTO,
 )
 from backend.core.dto.simulation import SimulationDTO
+from backend.core.dto.user import UserDTO
 from backend.core.enum import Profession, StrategyLogKind
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.indicators import ensure_indicator_coverage
+from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.simulation_manager import SimulationManager
+from backend.core.runtime.user_manager import BotConfig
+from backend.core.utils import next_business_day
 from backend.features.backtest import config as backtest_config
 from backend.features.backtest.progress import BacktestProgress
 from backend.features.backtest.reference import references_from_contributions
 from backend.features.simulation.saved_simulation import is_finished, resume_point
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loop import simulation_controller
+from backend.features.strategy.registry import get_strategy
+from backend.features.strategy.runner import StrategyAccount, enabled_row
 
 logger = logging.getLogger(__name__)
 
@@ -80,15 +88,15 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
             participants=[p for p, _ in participants],
             portfolio_ids=[portfolios[bot.id] for bot in bots],
         )
+        # Cada participante joga a estratégia dele desde o primeiro pregão que corre:
+        # a linha de modo está gravada antes do construtor, que a retoma e já roda o primeiro pregão
+        _enable_strategies(simulation_id, settings.start_date, bots, participants)
         sim = Simulation(
             SimulationDTO(id=simulation_id, **settings.model_dump()),
             random_seed=repository.simulation.get_random_seed(simulation_id),
             backtest=progress,
         )
         SimulationManager.register_simulation(sim, backtest=True)
-        # Cada participante joga a estratégia dele desde o primeiro pregão que corre
-        for bot, (_, bot_config) in zip(bots, participants, strict=True):
-            sim.set_my_strategy(bot, bot_config.strategy_key, bot_config.params)
     except Exception:
         logger.exception(
             "Falha ao preparar o backtest; a partida gravada é descartada."
@@ -101,6 +109,30 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
     simulation_controller.start()
     notify("backtest_started", status.to_json())
     return status
+
+
+def _enable_strategies(
+    simulation_id: int,
+    start_date: date,
+    bots: list[UserDTO],
+    participants: list[tuple[BacktestParticipantDTO, BotConfig]],
+) -> None:
+    """
+    Grava a linha "ligou" de cada bot, datada no primeiro pregão que corre. Os parâmetros
+    já vêm completos e validados de `backtest_config.resolve`.
+    """
+    first_day = next_business_day(start_date - timedelta(days=1))
+    for bot, (_, bot_config) in zip(bots, participants, strict=True):
+        EventManager.push_event(
+            enabled_row(
+                simulation_id,
+                StrategyAccount.of_user(bot),
+                get_strategy(bot_config.strategy_key),
+                bot_config.params,
+                first_day,
+            )
+        )
+    EventManager.flush()
 
 
 def status() -> BacktestStatusDTO:

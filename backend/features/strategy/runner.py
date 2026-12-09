@@ -503,7 +503,7 @@ class StrategyRunner:
                 reason += _canceled_phrase(canceled, previous.cls.name, account)
             else:
                 kind = StrategyLogKind.ENABLED
-                reason = f"{account.subject} ligou {cls.name}"
+                reason = enabled_reason(account, cls)
                 reason += _canceled_phrase(canceled, None, account)
             self._push_mode(
                 account,
@@ -1103,14 +1103,13 @@ class StrategyRunner:
         # A linha de "erro visto" não aparece no registro
         self._touch(account, rows=0 if kind is StrategyLogKind.ERROR_SEEN else 1)
         EventManager.push_event(
-            StrategyEventDTO(
-                simulation_id=self._engine.simulation_id,
-                user_id=account.user_id,
-                fund_id=account.fund_id,
-                event_date=today,
-                kind=kind,
-                strategy_key=key,
-                params=params,
+            mode_row(
+                self._engine.simulation_id,
+                account,
+                kind,
+                key,
+                params,
+                today,
                 reason=reason,
                 detail=detail,
                 quantity=quantity,
@@ -1264,6 +1263,58 @@ def _order_result(order: Order) -> dict:
         if order.remaining == 0
         else StrategyOrderStatus.PARTIAL,
     }
+
+
+def mode_row(
+    simulation_id: int,
+    account: StrategyAccount,
+    kind: StrategyLogKind,
+    key: str | None,
+    params: dict | None,
+    today: date,
+    *,
+    reason: str | None = None,
+    detail: str | None = None,
+    quantity: Decimal | None = None,
+) -> StrategyEventDTO:
+    """A linha de mudança de modo do registro da estratégia; todo modo gravado nasce aqui."""
+    return StrategyEventDTO(
+        simulation_id=simulation_id,
+        user_id=account.user_id,
+        fund_id=account.fund_id,
+        event_date=today,
+        kind=kind,
+        strategy_key=key,
+        params=params,
+        reason=reason,
+        detail=detail,
+        quantity=quantity,
+    )
+
+
+def enabled_reason(account: StrategyAccount, cls: type[BaseStrategy]) -> str:
+    """O texto da linha que liga a estratégia da conta."""
+    return f"{account.subject} ligou {cls.name}"
+
+
+def enabled_row(
+    simulation_id: int,
+    account: StrategyAccount,
+    cls: type[BaseStrategy],
+    params: dict[str, StrategyParamValue],
+    today: date,
+) -> StrategyEventDTO:
+    """A linha "ligou" de uma conta sem ordens abertas, a mesma que `set_mode` grava ao ligar a primeira estratégia."""
+    return mode_row(
+        simulation_id,
+        account,
+        StrategyLogKind.ENABLED,
+        cls.key,
+        params,
+        today,
+        reason=enabled_reason(account, cls),
+        quantity=Decimal(0),
+    )
 
 
 def _canceled_phrase(
