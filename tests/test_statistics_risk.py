@@ -8,9 +8,10 @@ from decimal import Decimal
 import pytest
 
 from backend.core import repository
+from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
-from backend.core.enum import IndicatorSeries
+from backend.core.enum import EquityEventType, IndicatorSeries
 from backend.core.volatility import (
     DailyReturns,
     annual_volatility,
@@ -18,7 +19,10 @@ from backend.core.volatility import (
     log_return,
 )
 from backend.features.statistics import risk
-from backend.features.statistics.report import build_risk_report
+from backend.features.statistics.report import (
+    build_composition_report,
+    build_risk_report,
+)
 from tests.conftest import SetIndicator
 from tests.fakes import daily_series
 
@@ -257,3 +261,69 @@ def test_monthly_returns_compound_days_and_cdi_by_calendar_month(cdi):
         (date(2020, 2, 1), Decimal("-0.05")),
     ]
     assert months[0].cdi == Decimal("0.0004")
+
+
+def _holder(nickname: str, simulation_id: int = 1) -> PlayerHistoryDTO:
+    return PlayerHistoryDTO(
+        player_nickname=nickname,
+        color="chart-1",
+        simulation_id=simulation_id,
+        simulation_name=f"Simulação #{simulation_id}",
+        starting_cash=Decimal("10000"),
+        goal_net_worth=Decimal("100000"),
+        history=history("10000", "12000"),
+    )
+
+
+def _bought(ticker: str, quantity: str) -> EquityEventDTO:
+    return EquityEventDTO(
+        simulation_id=1,
+        portfolio_id=1,
+        event_date=START,
+        ticker=ticker,
+        event_type=EquityEventType.BUY,
+        quantity=Decimal(quantity),
+        price=Decimal(10),
+    )
+
+
+def test_composition_reads_the_closes_once_per_simulation_and_day(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Jogadores da mesma partida com o mesmo último dia dividem uma só leitura dos fechamentos."""
+    players = [_holder("Ana"), _holder("Bia"), _holder("Caio")]
+    trades = {
+        (1, "Ana"): [_bought("AAAA3", "10")],
+        (1, "Bia"): [_bought("AAAA3", "5"), _bought("BBBB3", "2")],
+        (1, "Caio"): [],
+    }
+    closes_calls: list[tuple[date, int | None]] = []
+
+    def closes_on(day: date, simulation_id: int | None = None) -> dict[str, float]:
+        closes_calls.append((day, simulation_id))
+        return {"AAAA3": 20.0, "BBBB3": 50.0}
+
+    monkeypatch.setattr(
+        repository.statistics, "get_players_history", lambda _ids: players
+    )
+    monkeypatch.setattr(
+        repository.statistics, "get_players_trades", lambda _ids: trades
+    )
+    monkeypatch.setattr(repository.stock, "get_classification", lambda: {})
+    monkeypatch.setattr(repository.stock, "get_closes_on", closes_on)
+    monkeypatch.setattr(repository.stock, "get_asset_classes", lambda: {})
+    monkeypatch.setattr(repository.simulation, "get_simulation", lambda _id: None)
+
+    report = build_composition_report([1])
+
+    assert closes_calls == [(START + timedelta(days=1), 1)]
+    values = {
+        player.player_nickname: {s.sector: s.value for s in player.sectors}
+        for player in report.players
+    }
+    # Sem classificação, cada ativo cai no mesmo setor: valor = quantidade x fechamento
+    totals = {
+        nickname: sum(sectors.values(), Decimal(0))
+        for nickname, sectors in values.items()
+    }
+    assert totals == {"Ana": Decimal(200), "Bia": Decimal(200), "Caio": Decimal(0)}

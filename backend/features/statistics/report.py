@@ -394,6 +394,7 @@ def build_composition_report(simulation_ids: list[int]) -> CompositionReportDTO:
     trades = repository.statistics.get_players_trades(simulation_ids)
     classification = repository.stock.get_classification()
     price_impact = _price_impacts()
+    closes_on = _closes_reader()
     period = _chart_period(simulation_ids, players)
 
     entries = []
@@ -403,6 +404,7 @@ def build_composition_report(simulation_ids: list[int]) -> CompositionReportDTO:
             player_trades,
             player.history[-1].snapshot_date,
             price_impact(player.simulation_id),
+            closes_on,
         )
         allocation = allocate_by_sector(
             sectors.position_values(player_trades, prices), classification
@@ -514,12 +516,27 @@ def _chart_period(
     )
 
 
-def _last_day_prices(trades, day: date, impact: PriceImpact) -> dict[str, Decimal]:
+def _closes_reader() -> Callable[[int, date], dict[str, float]]:
+    """Os fechamentos de uma partida num dia, lidos do banco uma vez e reaproveitados pelos jogadores com esse último dia."""
+
+    @cache
+    def closes_on(simulation_id: int, day: date) -> dict[str, float]:
+        return repository.stock.get_closes_on(day, simulation_id=simulation_id)
+
+    return closes_on
+
+
+def _last_day_prices(
+    trades,
+    day: date,
+    impact: PriceImpact,
+    closes_on: Callable[[int, date], dict[str, float]],
+) -> dict[str, Decimal]:
     """Preço de cada ativo em carteira no dia, como a partida o via: o histórico x o fator."""
     held = sectors.final_quantities(trades)
     if not held:
         return {}
-    closes = repository.stock.get_closes_on(day, simulation_id=impact.simulation_id)
+    closes = closes_on(impact.simulation_id, day)
     return {
         ticker: to_decimal(
             closes.get(ticker, 0.0) * impact.factors_on(ticker, [day])[day]
