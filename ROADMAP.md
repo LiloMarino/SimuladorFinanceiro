@@ -77,7 +77,7 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | 🔍 |
-| [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | 🔍 |
+| [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | Médio | Médio | ⏳ |
@@ -132,7 +132,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | — | ⏳ Pendente |
 | 2 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | — | 🔍 Em avaliação |
-| 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | 🔍 Em avaliação |
+| 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | ⏳ Pendente |
 | 4 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
 | 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | [F358](#f358), [F359](#f359) | 🔍 Em avaliação |
 | 6 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
@@ -203,7 +203,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 · 1º | 0 | Médio | Médio | ⏳ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
-| [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 3º | 2 | — | — | 🔍 |
+| [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 3º | 2 | Médio | Bom | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 4º | 2 | — | — | 🔍 |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 8º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 9º | 0 | Alto | Bom | ⏳ |
@@ -249,6 +249,7 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
+| **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 | — | Médio | Baixo | Baixo | Médio |
 
@@ -434,6 +435,23 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
+<a id="f359"></a>
+**F359 — Fim da retrocompatibilidade na 5.0.** Segue a D25. A 5.0 já quebra a compatibilidade, então todo código que existe só para aceitar dado, formato ou configuração de versão anterior sai de uma vez. Entra aí também o que melhorias passadas deixaram na solução compatível para não quebrar. A remoção vai junto do banco novo ([F360](#f360)).
+
+**Política (decidida em 09/12): sai o dado antigo, fica o mecanismo.** Pela D18, na versão maior o banco antigo vai para o backup e o novo sobe vazio, só com o catálogo: contas, presets, preferências e bots salvos da 4.4 não passam, então nenhum dado antigo chega à 5.0. Mas a D25 manda a 5.1 abrir o que a 5.0 salvou, e isso funciona por mecanismo: regra nova da partida é campo com valor padrão, preset e última sala completam o que falta com o padrão e avisam "veio do padrão", e parâmetro de estratégia ausente vira o padrão. Esses mecanismos ficam, porque a primeira regra nova da 5.1 vai precisar deles. Sai a tolerância amarrada a um campo que a 4.4 já grava sempre.
+
+**Sai:**
+- **Eventos do governo:** os campos opcionais que o emissor atual sempre grava passam a obrigatórios no esquema (`event_payloads.py`: bandeiras e Congresso na fundação do partido, Congresso na filiação e na contribuição, vice aceito na chapa, verba de campanha, ação paga do caixa, grupos e abstenção na rodada da eleição, demanda e satisfação na aprovação, impeachment nas promessas, chapas na eleição da Câmara, a apuração da votação). Saem os `.get` com padrão correspondentes no replay (`state.py`), o `_set_flags` e o emissor `set_flags` em `government_book.py`, que só age em partido sem bandeiras, e a leitura tolerante da preparação dos partidos (`preparation.py`, `PreparedPayload` e `from_payload`).
+- **Colunas que aceitam vazio só por linha antiga:** moeda e origem da ação, tickers e partidos da notícia, pauta da assembleia da gestora, profissão do jogador (vazio valia CLT), quantidade, tipo coberto e detalhe do imóvel no lançamento de caixa. Viram obrigatórias, sem `server_default`, e saem os ramos de vazio que dependem delas: `repository/profession.py` (vazio vira CLT), `repository/simulation_player.py` (filtro de profissão vazia), `repository/event.py` (tipo coberto e detalhe vazios), `life_history.py` (lançamento sem detalhe sem rótulo), `fixed_income/liquidity.py` (a Selic gravada sem a marca de liquidez) e `simulation.py` `_profession_periods` (jogador sem período gravado).
+- **Migrations de dados da série 4:** somem com a linha recomeçando numa migration só.
+- **Eventos de vida:** `dto/life.py` `fill_family` (lista sem família) e o conjunto reduzido de chaves obrigatórias das salas antes do catálogo ampliado.
+- **Depósito e saque no extrato:** nenhum código atual gera esses tipos de lançamento; saem do enum do backend, o rótulo "Movimentação" do extrato (`statement-types.ts`) e os testes dele.
+- **Textos e sobras:** a promessa de que partidas salvas e `config.toml` continuam valendo na página do changelog (`scripts/changelog_page.py`) muda para a 5.0; a pasta `backend/features/inbox`, que só tem cache do Python, sai.
+
+**Fica (mecanismo entre versões menores ou fora do banco):** o backup e a recriação do banco de revisão desconhecida (`core/migration.py`, é o que leva a 4.4 ao backup); o merge de preset e da última sala com o aviso "veio do padrão"; o valor padrão por campo de regra da partida, das preferências e de parâmetro de estratégia (`base_strategy.param_bool`, `catalog.with_defaults`, a retomada da estratégia no `runner`); o descarte do bot salvo de estratégia removida (`saved_bots.py`); a checagem do cluster do Postgres de versão anterior (`embedded_postgres.py`); a leitura defensiva do estado do tutorial no navegador (`tutorial-storage.ts`), porque o armazenamento do navegador sobrevive ao banco recriado; e o ajuste da primeira eleição à janela da partida (`settings_manager._fit_first_election`), que é regra de jogo.
+
+**Aceite:** os itens da lista "Sai" saíram, o check passa e o changelog da 5.0 lista o que deixou de valer para quem atualiza.
+
 <a id="f361"></a>
 **F361 — Classificação da partida gravada a cada pregão.** Serve N40; segue a D24. A lista de partidas salvas e a rota de uma partida descobrem o líder e a colocação de cada jogador montando o relatório Geral inteiro (`build_overview_report`, com todos os snapshots de todos os jogadores) só para tirar dele o ranking. A partida terminada grava esse resultado no fim. A ativa, rodando ou pausada, refaz a conta a cada chamada: ~6 s de servidor ocupado disputando com o motor. A tela de Estatísticas aberta no meio da partida pede a lista inteira em segundo plano só para saber se a partida é em equipes e se terminou (`statistics-report/shared.tsx` e `overview-tab.tsx`).
 
@@ -482,7 +500,6 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 | — | Quais candidatos da lista viram cópia derivada |
-| **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Quais itens da varredura saem |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras e da medição do dia do backtest |
 
 <a id="f5"></a>
@@ -545,13 +562,6 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 **Como fazer:** as rotas do painel Desempenho e os perfis por rota numa partida longa (10 anos, 5 bots) com todas as telas caras abertas; o relatório de cada aba das Estatísticas; os replays feitos na leitura (posições de fundo, crédito). Para cada candidato, a lista diz o custo medido, a fonte da verdade, a cópia proposta, quando ela atualiza (qual flush), como se reconstrói e o custo estimado no dia do motor.
 
 **Aceite:** a lista ordenada por custo chega ao usuário; cada item escolhido vira card da 5.0 ou entra no desenho do banco novo.
-
-<a id="f359"></a>
-**F359 — Fim da retrocompatibilidade na 5.0.** Segue a D25. A 5.0 já quebra a compatibilidade, então todo código que existe só para aceitar dado, formato ou configuração de versão anterior sai de uma vez. Entra aí também o que melhorias passadas deixaram na solução compatível para não quebrar.
-
-**Como fazer:** primeiro uma varredura (Haikus, com arquivo:linha) de leitura tolerante de formato antigo, valor padrão que só serve a partida salva antiga, chave antiga do `config.toml` aceita por apelido, conversão de evento ou de JSON guardado, e ramo condicionado à versão de origem. A lista vai ao usuário, com o que cada item simplifica; o aprovado é removido junto do banco novo.
-
-**Aceite:** os itens aprovados saíram, o check passa e o changelog da 5.0 lista o que deixou de valer para quem atualiza.
 
 <a id="f360"></a>
 **F360 — Banco redesenhado para a 5.0, sem migration da 4.4.** Serve N40 e N10; segue a D24, a D25 e a D18. A 5.0 é maior: pela D18, a linha de migrations recomeça numa só, e as partidas e os ativos da 4.4 não passam (o banco antigo vai para o backup). Isso libera a modelagem do zero: tabelas, chaves e índices, onde mora cada cópia derivada que as varreduras escolherem (a classificação da partida, o último dia de cada partida) e o que o backtest rápido pede (gravação em lote, leitura pela partida e não pela "partida ativa").
