@@ -130,17 +130,17 @@
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | — | 🔍 Em avaliação |
-| 2 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | 🔍 Em avaliação |
-| 3 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | [F358](#f358), [F359](#f359) | 🔍 Em avaliação |
-| 4 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
-| 5 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
-| 6 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
-| 7 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ⏳ Pendente |
-| 8 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
-| 9 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
-| 10 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
-| 11 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | — | ⏳ Pendente |
+| 1 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | — | ⏳ Pendente |
+| 2 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | — | 🔍 Em avaliação |
+| 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | 🔍 Em avaliação |
+| 4 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
+| 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | [F358](#f358), [F359](#f359) | 🔍 Em avaliação |
+| 6 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
+| 7 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
+| 8 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ⏳ Pendente |
+| 9 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
+| 10 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
+| 11 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -201,14 +201,14 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 1º | 2 | — | — | 🔍 |
-| [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
-| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 5º | 2 | — | — | 🔍 |
-| [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 7º | 0 | Alto | Bom | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 8º | 0 | Alto | Bom | ⏳ |
-| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 9º | 0 | Médio | Médio | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 10º | 0 | Médio | Bom | ⏳ |
-| [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 · 11º | 0 | Médio | Médio | ⏳ |
+| [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 · 1º | 0 | Médio | Médio | ⏳ |
+| [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
+| [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 3º | 2 | — | — | 🔍 |
+| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 4º | 2 | — | — | 🔍 |
+| [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 8º | 0 | Alto | Bom | ⏳ |
+| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 9º | 0 | Alto | Bom | ⏳ |
+| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 10º | 0 | Médio | Médio | ⏳ |
+| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 11º | 0 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -483,7 +483,7 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 | — | Quais candidatos da lista viram cópia derivada |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Quais itens da varredura saem |
-| **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras |
+| **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras e da medição do dia do backtest |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -556,7 +556,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 <a id="f360"></a>
 **F360 — Banco redesenhado para a 5.0, sem migration da 4.4.** Serve N40 e N10; segue a D24, a D25 e a D18. A 5.0 é maior: pela D18, a linha de migrations recomeça numa só, e as partidas e os ativos da 4.4 não passam (o banco antigo vai para o backup). Isso libera a modelagem do zero: tabelas, chaves e índices, onde mora cada cópia derivada que as varreduras escolherem (a classificação da partida, o último dia de cada partida) e o que o backtest rápido pede (gravação em lote, leitura pela partida e não pela "partida ativa").
 
-**Entrada:** a lista da varredura dos recálculos caros e a da retrocompatibilidade. **Saída:** o diagrama novo na docs (`diagrama-banco-dados.mdx`), a migration inicial única com o catálogo e o commit com `!`.
+**Entrada:** a lista da varredura dos recálculos caros, a da retrocompatibilidade e a medição do dia do backtest por etapa, que diz o que o backtest rápido pede do banco. **Saída:** o diagrama novo na docs (`diagrama-banco-dados.mdx`), a migration inicial única com o catálogo e o commit com `!`.
 
 **Aceite:** a suíte passa sobre o banco novo; o `profile:match` e as rotas medidas na varredura não pioram, e as escolhidas melhoram pelo número dela.
 
