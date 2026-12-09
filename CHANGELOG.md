@@ -4,6 +4,61 @@ Mudanças de cada versão do Simulador Financeiro, da mais nova para a mais anti
 O número segue o [SemVer](https://semver.org/lang/pt-BR/): a versão maior avisa quando algo
 deixa de funcionar para quem atualiza, a menor traz novidade e a de correção conserta bug.
 
+## 4.4.0 Mesa do trader (09/12/2026)
+
+A Renda variável vira uma mesa de operação. O gráfico de ações abre em tela cheia com ferramentas de desenho (tendência, horizontal, canal, retângulo, Fibonacci, texto e régua, com ímã nas velas), padrões de vela, indicadores, comparação com outro ativo e as notícias do ativo como selos no dia em que saíram. A boleta ganha a ordem com gatilho (stop), a compra com margem e a venda a descoberto, com o resultado, o encerramento e a chamada de margem na tela, e as ações da carteira podem ser emprestadas por posição. O rebalanceamento passa a seguir uma meta com vários ativos e um limite de desbalanceamento, e o novo extrato de caixa mostra cada entrada e saída com filtros por período, tipo e ativo. A lista de ações aguenta muitas ações e ganha uma coluna de filtros com contagens. Nas gestoras, os proventos e as taxas passam a seguir a regra real: o mesmo valor por cota para todos os cotistas, o Mercado inclusive, e as taxas sobre o patrimônio inteiro.
+
+Suas partidas salvas e o `config.toml` continuam valendo.
+
+
+### Novidades
+
+- Adicionadas a ordem stop e a validade na boleta
+- Adicionado o rebalanceamento com vários alvos e o limite de desbalanceamento da carteira
+- Adicionadas a venda a descoberto e a compra com margem
+- Adicionado o gráfico de ações em tela cheia com ferramentas de trader
+- Adicionadas as notícias do ativo como selos no gráfico de preço
+- Adicionado o extrato de caixa com filtros por período, tipo e ativo
+- Adicionado o empréstimo das ações por posição, com devolução no pregão seguinte
+- Adicionada a boleta com gatilho e margem em chaves, sem a seção Avançado e sem validade
+- Redesenhada a tela cheia do gráfico, com ferramentas em coluna e o atalho Máx
+- Adicionados o resultado, o encerramento e a chamada da venda a descoberto no backend
+- Adicionados o encerramento, o resultado e a chamada da venda a descoberto na tela
+- Reorganizada a tabela de ações da Carteira com a coluna Empréstimo e os proventos
+- Refeita a tela cheia do gráfico com a grade da altura da janela, as camadas de padrões e indicadores e a boleta chapada
+- Adicionada a coluna de filtros ao lado da lista de ações, com contagens, limpar filtros e preço curto
+
+### Correções
+
+- Corrigida a curva de retorno do painel da estratégia, que lia outra carteira a partir da segunda partida
+- Corrigida a importação que falhava quando o dividendo real caía no dia de um dividendo gerado
+- Corrigidos o cabeçalho do gráfico de preço, os toasts de erro, o segmento da classificação, o seletor de mês e ano do calendário e o catálogo do console
+- Avisada a sala quando a Central de dados muda, para cada jogador reler a tela
+- Corrigida a estatal não fundada que voltava a ser tentada depois de recarregar a partida
+- Corrigido o Fundo Soberano que não achava empresa elegível
+- Corrigidos o recuo cobrado da promessa de setor mantida e a prévia das promessas com a rejeição errada
+- Corrigida a primeira eleição que ficava fora da janela da partida
+- Corrigido o rebalanceamento por meta que aplicava o caixa aos pedaços
+- Corrigidos os dados do tutorial sem os campos do empréstimo de ações
+- Corrigidas as retrospectivas, o link do extrato e as notícias no gráfico
+- Corrigida a recompra que não usava o dinheiro da garantia
+- Corrigidos o saldo e as datas do extrato, a dica da boleta, o ⓘ do FGTS e o histórico do Locador
+- Corrigida a assinatura do dublê do caixa no teste da cobertura automática
+- Corrigidas a recompra e a compra com margem que não usavam o dinheiro da garantia
+- Corrigidas a reserva da venda pendente depois de sair e entrar e a conta da gestora nas estratégias e no crédito
+- Corrigido o extrato que repetia ou perdia linha quando um pregão passava entre as páginas
+- Corrigidos os proventos e as taxas da gestora para contar todas as cotas, as do Mercado inclusive
+- Corrigidos o gráfico em tela cheia, o vão abaixo da faixa do jornal, o preço da cota no gráfico e a dica ⓘ
+- Corrigida a rolagem lateral da tabela de ofertas da renda fixa a 1366 px, com a tabela compacta, o nome quebrando em duas linhas e as linhas fixas sem os textos repetidos
+- Corrigida a quebra de linha da barra de filtros da renda fixa a 1366 px, com o tipo de título num select
+- Corrigida a ferramenta Texto do gráfico em tela cheia, que perdia o campo no clique
+
+### Desempenho
+
+- Virtualizadas as linhas da lista de ações, que deixa de pesar com muitas ações
+- Aberta a tela de resultado sem esperar a lista de partidas e gravado o resultado ao fim da partida
+- Evitado o INSERT repetido do aporte do Fundo Soberano a cada pregão
+
 ## 4.3.0 Profissões (01/12/2026)
 
 Cada profissão ganha uma mecânica própria ligada à economia da partida, como as classes de um RPG: o Locador compra e vende imóveis que podem ficar vagos, o Exportador escolhe quanto exporta e trava o câmbio, o Empreendedor reinveste o lucro, o Aposentado decide a previdência, o Recém-formado sobe a escada acadêmica, o Corretor recebe o relatório da casa e a comissão do volume da sala, e cada uma das outras tem a sua. Chega o Administrador, que troca de setor seguindo a economia, e qualquer jogador pode trocar de profissão no meio da partida. A página Profissão mostra a renda, a mecânica e o que a economia está fazendo com ela. Os bots passam a jogar a profissão com uma política razoável, as estratégias ganham crédito, e o modo debug ganha comandos de trapaça e o console com autocompletar. As profissões foram calibradas contra o poupador da sala, em partidas de 5 a 26 anos, para que nenhuma seja sempre a melhor nem sempre a pior. Nas gestoras, os bots cotistas e o Mercado votam o aumento de taxa e compram a sobra da emissão pelo desempenho e pelo ágio, e a página Estratégias passa a operar a conta ativa, inclusive a gestora. O dia da partida também ficou mais rápido com gestoras e bots.
