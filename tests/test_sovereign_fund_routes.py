@@ -283,6 +283,9 @@ def test_a_company_founded_in_the_match_is_bought_without_a_profile(
     engine, office, headlines, stored, notices, captured_events, monkeypatch
 ):
     _sources(monkeypatch)
+    # A fundada nasce agora: nenhuma carteira tem papel dela e ela ainda não fechou pregão
+    monkeypatch.setattr(repository.state_company, "shares_held", lambda *_args: D(0))
+    monkeypatch.setattr(repository.fund, "last_close", lambda *_args: None)
     founded = company("NOVA3", None).model_copy(
         update={"origin": StateCompanyOrigin.FOUNDED, "shares": 5000}
     )

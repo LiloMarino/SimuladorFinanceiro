@@ -192,6 +192,7 @@ def test_fund_quota_keeps_the_book_price_with_the_government_effect_moving(
     assert price_impact.apply_history("ABCD", history) == history
 
 
+@pytest.mark.usefixtures("flows")
 def test_fund_quota_born_mid_game_is_recognized_after_it_exists(
     market_effect, asset_classes
 ):
@@ -206,6 +207,7 @@ def test_fund_quota_born_mid_game_is_recognized_after_it_exists(
     assert price_impact.factors_on("ABCD", [TUESDAY])[TUESDAY] == 1.0
 
 
+@pytest.mark.usefixtures("flows")
 def test_stock_keeps_following_the_government_effect(market_effect):
     market_effect(0.5)
 

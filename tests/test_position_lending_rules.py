@@ -7,6 +7,7 @@ from decimal import Decimal
 
 import pytest
 
+from backend.core import repository
 from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.features.variable_income.entities.position import Position
@@ -21,9 +22,15 @@ from tests.test_leverage import (
 FRIDAY = date(2024, 3, 8)
 MONDAY = date(2024, 3, 11)
 
+# A cobrança do dia lê a Selic: as séries ficam em memória, vazias
+pytestmark = pytest.mark.usefixtures("indicators")
+
 
 @pytest.fixture(autouse=True)
-def isolated(captured_events: list[BaseEventDTO]) -> list[BaseEventDTO]:
+def isolated(
+    monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEventDTO]
+) -> list[BaseEventDTO]:
+    monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda *_args: [])
     return captured_events
 
 

@@ -79,6 +79,9 @@ def import_calls(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, object]]:
         ),
     )
     monkeypatch.setattr(
+        importer_service, "fetch_shares_outstanding", lambda _ticker: None
+    )
+    monkeypatch.setattr(
         repository.stock,
         "classify",
         lambda ticker, segment: calls.append(("classify", segment)),

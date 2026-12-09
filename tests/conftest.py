@@ -391,6 +391,27 @@ def _install_dirty_triggers(connection: Connection, tables: tuple[str, ...]) -> 
         )
 
 
+class UnservedDatabaseError(RuntimeError):
+    pass
+
+
+@pytest.fixture(autouse=True)
+def database_only_through_fixture(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    O teste chega ao banco só pela fixture `database` ou `market`, que o servem com um
+    banco próprio no head. O banco do .env é diferente em cada máquina: no CI ele nasce
+    vazio, e o teste que dependesse dele passaria numa máquina e falharia na outra.
+    """
+
+    def _unserved() -> sessionmaker:
+        raise UnservedDatabaseError(
+            "O teste consultou o banco sem pedir a fixture `database` ou `market`: "
+            "peça uma delas ou substitua a consulta do repositório."
+        )
+
+    monkeypatch.setattr(transactional_method, "get_session_factory", _unserved)
+
+
 def _serve(copy: WorkingCopy, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
     """A cópia de trabalho serve aos repositórios no lugar do .env e volta ao modelo no fim."""
     factory = sessionmaker(bind=copy.engine, autocommit=False, autoflush=False)
