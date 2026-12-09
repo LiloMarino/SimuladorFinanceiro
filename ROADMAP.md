@@ -76,13 +76,12 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (25 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (26 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -110,6 +109,7 @@
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | [F358](#f358), [F360](#f360), [F361](#f361) | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
+| [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
@@ -126,12 +126,12 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 1/11 concluídos
+> **Progresso:** 2/11 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | — | ✅ Concluído |
-| 2 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | — | 🔍 Em avaliação |
+| 2 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | — | ✅ Concluído |
 | 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | ⏳ Pendente |
 | 4 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
 | 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | [F358](#f358), [F359](#f359) | 🔍 Em avaliação |
@@ -201,7 +201,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 · 2º | 2 | — | — | 🔍 |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 3º | 2 | Médio | Bom | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 4º | 2 | — | — | 🔍 |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 8º | 0 | Alto | Bom | ⏳ |
@@ -475,7 +474,6 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202) | Medir as estratégias e os presets em várias bases e sorteios, fixar o limite de cada nível e escolher as estratégias novas |
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
-| **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 | — | Quais candidatos da lista viram cópia derivada |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | O desenho sai das duas varreduras e da medição do dia do backtest |
 
 <a id="f5"></a>
@@ -532,13 +530,6 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
 
-<a id="f358"></a>
-**F358 — Varredura dos recálculos caros que podem virar cópia derivada.** Serve N40; segue a D24. A lista de partidas salvas mostrou dois recálculos que crescem com cada partida jogada: o ranking refeito pelo relatório Geral e o último dia de cada partida, achado varrendo ~775 mil eventos de caixa e ~922 mil snapshots (`resume_point`). A varredura procura os outros: rotas e relatórios que refazem, a cada pedido, uma conta sobre o histórico, os eventos ou os snapshots, e cujo resultado muda pouco entre um pedido e outro.
-
-**Como fazer:** as rotas do painel Desempenho e os perfis por rota numa partida longa (10 anos, 5 bots) com todas as telas caras abertas; o relatório de cada aba das Estatísticas; os replays feitos na leitura (posições de fundo, crédito). Para cada candidato, a lista diz o custo medido, a fonte da verdade, a cópia proposta, quando ela atualiza (qual flush), como se reconstrói e o custo estimado no dia do motor.
-
-**Aceite:** a lista ordenada por custo chega ao usuário; cada item escolhido vira card da 5.0 ou entra no desenho do banco novo.
-
 <a id="f360"></a>
 **F360 — Banco redesenhado para a 5.0, sem migration da 4.4.** Serve N40 e N10; segue a D24, a D25 e a D18. A 5.0 é maior: pela D18, a linha de migrations recomeça numa só, e as partidas e os ativos da 4.4 não passam (o banco antigo vai para o backup). Isso libera a modelagem do zero: tabelas, chaves e índices, onde mora cada cópia derivada que as varreduras escolherem (a classificação da partida, o último dia de cada partida) e o que o backtest rápido pede (gravação em lote, leitura pela partida e não pela "partida ativa").
 
@@ -563,7 +554,35 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 |
+
+<a id="f358"></a>
+**F358 — Varredura dos recálculos caros que podem virar cópia derivada.** Serve N40; segue a D24. A lista de partidas salvas mostrou dois recálculos que crescem com cada partida jogada: o ranking refeito pelo relatório Geral e o último dia de cada partida, achado varrendo ~775 mil eventos de caixa e ~922 mil snapshots (`resume_point`). A varredura procurou os outros: rotas e relatórios que refazem, a cada pedido, uma conta sobre o histórico, os eventos ou os snapshots, e cujo resultado muda pouco entre um pedido e outro.
+
+**Medido em 09/12** no banco de teste, chamando as funções direto (sem o cache da partida ativa), mediana de 3 rodadas, na maior partida salva (3.823 pregões, 13 carteiras, 38 mil snapshots). Por custo:
+
+| Recálculo | Tempo | Onde vai o tempo |
+|---|---|---|
+| Risco | 4,7 s | ~40% em logaritmo decimal (153 mil chamadas, cada dia refeito ~3 vezes); ~1 s carregando os snapshots |
+| Geral, e o resultado da partida sem o guardado | 3,9 s | o mesmo logaritmo (115 mil chamadas) |
+| Composição | 2,9 s | 1,3 s na mesma consulta do último fechamento, repetida por jogador; ~0,9 s carregando os snapshots |
+| Histórico da nota | 2,8 s | não perfilado |
+| Operações | 1,9 s | 0,5 s refazendo o fator de impacto de cada dia com negócio; ~0,8 s carregando os snapshots |
+| Histórico patrimonial (13 carteiras) | 1,7 s | ~130 ms por carteira |
+| Retornos | 1,5 s | não perfilado |
+| Destaques | 1,3 a 2,0 s | não perfilado |
+| Bots, dividendos, último dia da partida | menos de 50 ms | — |
+| Lista de 30 partidas | 0,2 s | 210 consultas |
+
+No dia do motor, numa partida comum de 2.500 dias com 5 bots, o snapshot do dia vai de 5,7 a 7,9 ms entre os 50 primeiros e os 50 últimos dias (1,39 vez), porque soma todo o caixa da carteira desde o início. A renda fixa cresce 5,4 vezes, mas de 0,1 para 0,5 ms. O aviso da gestora a cada pregão não foi medido.
+
+**Escolhido (09/12), entra no banco novo ([F360](#f360)):**
+- **Série diária por jogador:** retorno do dia, logaritmo do retorno, cota, queda desde o pico, nota e CDI acumulado, gravados junto do snapshot do dia a partir da linha do dia anterior. Risco, Geral, Histórico da nota, Retornos, Destaques e o resultado da partida passam a ler a série. A reconstrução é o cálculo inteiro de hoje. Custo estimado no dia do motor: menos de 0,5 ms por pregão.
+- **Soma incremental no snapshot:** o snapshot do dia soma o caixa do dia ao saldo do anterior, em vez de varrer todo o caixa da carteira.
+- **Fator de impacto na compra e na venda:** o evento grava o fator do dia em que foi executado, e o custo de impacto de Operações vira uma soma.
+
+Fora do banco novo: a consulta do último fechamento da Composição passa a rodar uma vez por relatório (correção à parte, sem mudar número). O aviso da gestora fica como está.
 
 <a id="f365"></a>
 **F365 — Enxugar o código do governo.** Achado na auditoria do `backend/features/government`. Por dentro, sai código morto, parâmetro que nenhuma função lê e regra escrita duas vezes. Por fora, nada muda: as mesmas telas, os mesmos números e os mesmos eventos gravados. Estimativa: umas 55 linhas a menos, nenhuma dependência a menos.
