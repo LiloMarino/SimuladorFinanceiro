@@ -13,11 +13,12 @@ from fastapi.testclient import TestClient
 
 from backend import config
 from backend.core import repository
-from backend.core.dto.player import PlayerDTO
+from backend.core.dto.player import PlayerDTO, RoomPlayerDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     GameType,
     PlayerGrouping,
+    PlayerKind,
     Profession,
     SalaryMode,
     StrategyLogKind,
@@ -75,7 +76,7 @@ def refusal(call, status: int = 409) -> str:
     return str(error.value.detail)
 
 
-def bot_named(nickname: str) -> UserDTO:
+def bot_named(nickname: str) -> RoomPlayerDTO:
     return next(b for b, _ in UserManager.room_bots() if b.nickname == nickname)
 
 
@@ -224,17 +225,15 @@ def test_adding_a_bot_puts_a_new_bot_user_in_the_room(room):
 
     bot = UserManager.add_bot("Tio Patinhas", resolve_bot("buy_and_hold", {}))
 
-    assert bot.is_bot
-    stored = repository.user.get_by_client_id(bot.client_id)
-    assert stored is not None
-    assert stored.is_bot
+    assert bot.kind is PlayerKind.BOT
+    assert repository.user.get_by_client_id(bot.client_id) is None
     colors = UserManager.room_colors()
-    assert colors[ana.id] != colors[bot.id]
+    assert colors[ana.client_id] != colors[bot.client_id]
     info = UserManager.room_bot(bot)
     assert info is not None
     assert (info.strategy_name, info.locked) == ("Comprar e segurar", False)
     assert "asset" in info.params
-    assert UserManager.room_bot(ana) is None
+    assert UserManager.room_bot(UserManager.person_of(ana)) is None
 
 
 def test_configuring_a_bot_changes_name_strategy_and_color(room):
@@ -251,16 +250,14 @@ def test_configuring_a_bot_changes_name_strategy_and_color(room):
     )
 
     bot = bot_named("Rentista")
-    assert UserManager.room_colors()[bot.id] == "chart-5"
+    assert UserManager.room_colors()[bot.client_id] == "chart-5"
     info = UserManager.room_bot(bot)
     assert info is not None
     assert info.strategy_key == "cdi_100"
-    renamed = repository.user.get_by_client_id(bot.client_id)
-    assert renamed is not None
-    assert renamed.nickname == "Rentista"
+    assert bot.nickname == "Rentista"
 
 
-def test_removing_a_bot_frees_the_color_and_deletes_the_user(room):
+def test_removing_a_bot_frees_the_color(room):
     bot = UserManager.add_bot(
         "Tio Patinhas", resolve_bot("buy_and_hold", {}), color="chart-3"
     )
@@ -268,12 +265,11 @@ def test_removing_a_bot_frees_the_color_and_deletes_the_user(room):
     UserManager.remove_bot("Tio Patinhas")
 
     assert UserManager.room_bots() == []
-    assert bot.id not in UserManager.room_colors()
-    assert repository.user.get_by_client_id(bot.client_id) is None
+    assert bot.client_id not in UserManager.room_colors()
     again = UserManager.add_bot(
         "Outro", resolve_bot("buy_and_hold", {}), color="chart-3"
     )
-    assert UserManager.room_colors()[again.id] == "chart-3"
+    assert UserManager.room_colors()[again.client_id] == "chart-3"
 
 
 def test_a_player_beyond_the_room_limit_is_refused(room):
@@ -333,8 +329,8 @@ def test_adding_several_bots_gives_each_one_its_own_color(room):
 
     assert [b.nickname for b in bots] == ["Um", "Dois", "Tres"]
     colors = UserManager.room_colors()
-    assert len({colors[b.id] for b in bots}) == 3
-    assert all(b.is_bot for b in bots)
+    assert len({colors[b.client_id] for b in bots}) == 3
+    assert all(b.kind is PlayerKind.BOT for b in bots)
     assert len(UserManager.room_bots()) == 3
 
 
@@ -401,7 +397,7 @@ def test_bots_are_spread_over_teams_in_a_team_room(room, monkeypatch):
     )
     UserManager.add_bot("Um", resolve_bot("cdi_100", {}), team=3)
 
-    assert UserManager.room_teams()[bot_named("Um").id] == 3
+    assert UserManager.room_teams()[bot_named("Um").client_id] == 3
     refusal(
         lambda: UserManager.add_bot("Dois", resolve_bot("cdi_100", {}), team=99),
         status=422,
@@ -414,7 +410,6 @@ def test_a_nickname_is_not_owned_by_a_bot(room):
     # Bot repete nome de uma partida para outra; a pessoa com esse apelido é só a pessoa
     human = repository.user.create_user(uuid.uuid4(), "Rentista")
 
-    assert not human.is_bot
     found = repository.user.get_by_nickname("Rentista")
     assert found is not None
     assert found.id == human.id
@@ -485,9 +480,9 @@ def test_starting_the_match_moves_the_bots_out_of_the_room(room):
     simulation_id = SimulationManager.get_active_simulation_id()
     players = repository.player.participants(simulation_id)
     assert {p.nickname for p in players} == {"Ana", "Tio Patinhas"}
-    assert repository.player.colors(simulation_id)[bot.id]
-    assert repository.user.get_by_client_id(bot.client_id) is not None
-    assert ana.id in repository.player.colors(simulation_id)
+    assert repository.player.colors(simulation_id)[bot.client_id]
+    assert repository.user.get_by_client_id(bot.client_id) is None
+    assert ana.client_id in repository.player.colors(simulation_id)
 
 
 def test_starting_the_match_emits_no_exit_for_the_bots(room, monkeypatch):
@@ -544,8 +539,10 @@ def test_the_bot_runs_its_strategy_and_receives_the_contribution(room):
     # O aporte vale para o bot como para a pessoa
     simulation_id = SimulationManager.get_active_simulation_id()
     contribution = repository.user.get_total_contribution
-    assert contribution(simulation_id, bot.id) > 0
-    assert contribution(simulation_id, bot.id) == contribution(simulation_id, ana.id)
+    assert contribution(simulation_id, bot_player.id) > 0
+    assert contribution(simulation_id, bot_player.id) == contribution(
+        simulation_id, in_match(ana).id
+    )
 
 
 def test_the_profession_is_saved_in_the_match_and_returns_to_the_room_afterwards(
@@ -561,9 +558,9 @@ def test_the_profession_is_saved_in_the_match_and_returns_to_the_room_afterwards
     simulation = SimulationLoader.create(professions_rules)
 
     saved = repository.profession.current(simulation.id)
-    assert saved[ana.id] == Profession.RETIREE
+    assert saved[in_match(ana).id] == Profession.RETIREE
     assert remembered_professions[ana.id] == Profession.RETIREE
-    assert UserManager._professions[ana.id] == Profession.RETIREE
+    assert UserManager._professions[ana.client_id] == Profession.RETIREE
 
 
 def test_a_bot_never_unlocks_achievements(room):
@@ -576,7 +573,7 @@ def test_a_bot_never_unlocks_achievements(room):
         sim.next_tick()
     sim.end_match()
 
-    assert repository.achievements.unlocked_codes(bot.id) == set()
+    assert in_match(bot).user_id is None
     assert repository.achievements.unlocked_codes(ana.id) is not None
 
 
@@ -598,7 +595,7 @@ def _overview(first_is_bot: bool, in_teams: bool = False):
 def test_a_bot_in_first_place_gives_the_victory_to_nobody(monkeypatch):
     ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
     robot = PlayerDTO(
-        id=2, user_id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+        id=2, user_id=None, client_id=uuid.uuid4(), nickname="Robô", kind=PlayerKind.BOT
     )
     monkeypatch.setattr(
         evaluator, "build_overview_report", lambda _ids: _overview(first_is_bot=True)
@@ -613,7 +610,7 @@ def test_a_bot_in_first_place_gives_the_victory_to_nobody(monkeypatch):
 def test_a_person_in_first_place_wins_against_the_bot(monkeypatch):
     ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
     robot = PlayerDTO(
-        id=2, user_id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+        id=2, user_id=None, client_id=uuid.uuid4(), nickname="Robô", kind=PlayerKind.BOT
     )
     monkeypatch.setattr(
         evaluator, "build_overview_report", lambda _ids: _overview(first_is_bot=False)
@@ -625,7 +622,7 @@ def test_a_person_in_first_place_wins_against_the_bot(monkeypatch):
 def test_in_teams_the_people_of_the_winning_team_win_with_the_bot(monkeypatch):
     ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
     robot = PlayerDTO(
-        id=2, user_id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+        id=2, user_id=None, client_id=uuid.uuid4(), nickname="Robô", kind=PlayerKind.BOT
     )
     both = SimpleNamespace(
         players=[
@@ -645,7 +642,7 @@ def test_in_teams_the_people_of_the_winning_team_win_with_the_bot(monkeypatch):
 def test_the_last_standing_player_wins_even_with_a_bot_in_first_place(monkeypatch):
     ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
     robot = PlayerDTO(
-        id=2, user_id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+        id=2, user_id=None, client_id=uuid.uuid4(), nickname="Robô", kind=PlayerKind.BOT
     )
     overview = _overview(first_is_bot=True)
     overview.survivor_nickname = "Ana"
@@ -671,7 +668,7 @@ def test_in_the_political_victory_the_people_of_the_first_party_win_and_the_bot_
     ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
     beto = PlayerDTO(id=2, user_id=2, client_id=uuid.uuid4(), nickname="Beto")
     robot = PlayerDTO(
-        id=3, user_id=3, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+        id=3, user_id=None, client_id=uuid.uuid4(), nickname="Robô", kind=PlayerKind.BOT
     )
     cris = PlayerDTO(id=4, user_id=4, client_id=uuid.uuid4(), nickname="Cris")
     overview = _political_overview(
@@ -760,7 +757,7 @@ def test_a_saved_match_brings_its_bots_locked_and_parks_the_new_ones(room):
     UserManager.release_saved_colors()
 
     assert {b.nickname for b, _ in UserManager.room_bots()} == {"Novato"}
-    assert repository.user.get_by_client_id(novo.client_id) is not None
+    assert repository.user.get_by_client_id(novo.client_id) is None
 
 
 def test_resuming_a_match_brings_the_bot_back_with_the_same_parameters(room):
@@ -773,7 +770,11 @@ def test_resuming_a_match_brings_the_bot_back_with_the_same_parameters(room):
     sim = SimulationManager.get_active_simulation()
     for _ in range(3):
         sim.next_tick()
-    bot = next(p for p in repository.player.participants(simulation_id) if p.is_bot)
+    bot = next(
+        p
+        for p in repository.player.participants(simulation_id)
+        if p.kind is PlayerKind.BOT
+    )
     before = sim.get_my_strategy(bot).active
     assert before is not None
     SimulationManager.clear_simulation()
@@ -793,6 +794,58 @@ def test_resuming_a_match_brings_the_bot_back_with_the_same_parameters(room):
     assert UserManager.room_bots() == []
 
 
+def test_a_lobby_bot_becomes_a_bot_player_when_the_match_starts(room):
+    person("Ana")
+    bot = UserManager.add_bot("Tio Patinhas", resolve_bot("buy_and_hold", {}))
+    assert repository.user.get_by_nickname("Tio Patinhas") is None
+
+    SimulationLoader.create(rules())
+
+    simulation_id = SimulationManager.get_active_simulation_id()
+    [row] = [
+        p
+        for p in repository.player.participants(simulation_id)
+        if p.kind is PlayerKind.BOT
+    ]
+    assert (row.nickname, row.client_id, row.user_id) == (
+        "Tio Patinhas",
+        bot.client_id,
+        None,
+    )
+    assert in_match(bot).id == row.id
+    assert repository.user.get_by_nickname("Tio Patinhas") is None
+    assert repository.user.get_by_client_id(bot.client_id) is None
+
+
+def test_a_saved_bot_returns_to_the_room_without_a_user_and_keeps_its_player(room):
+    person("Ana")
+    bot = UserManager.add_bot("O Grafista", resolve_bot("moving_average_cross", {}))
+    SimulationLoader.create(rules())
+    simulation_id = SimulationManager.get_active_simulation_id()
+    player_id = in_match(bot).id
+    SimulationManager.clear_simulation()
+
+    UserManager.apply_saved_colors(
+        repository.player.colors(simulation_id),
+        repository.player.teams(simulation_id),
+        saved_bots(simulation_id),
+    )
+
+    returned = bot_named("O Grafista")
+    assert returned.client_id == bot.client_id
+    assert repository.user.get_by_client_id(bot.client_id) is None
+    summary = required(repository.simulation.get_simulation(simulation_id))
+    SimulationLoader.load(summary)
+
+    assert in_match(bot).id == player_id
+    bots = [
+        p
+        for p in repository.player.participants(simulation_id)
+        if p.kind is PlayerKind.BOT
+    ]
+    assert [p.id for p in bots] == [player_id]
+
+
 def professions_rules(**changes: object):
     return rules(
         game_type=GameType.FINANCIAL_INDEPENDENCE,
@@ -810,7 +863,7 @@ def test_a_bot_with_a_fixed_profession_keeps_it(room, monkeypatch):
         resolve_bot("cdi_100", {}, profession=Profession.HEIR),
     )
 
-    assert UserManager.get_profession(bot.id) is Profession.HEIR
+    assert UserManager.get_profession(bot.client_id) is Profession.HEIR
 
 
 def test_a_bot_without_a_profession_draws_one_the_room_allows(room, monkeypatch):
@@ -821,7 +874,7 @@ def test_a_bot_without_a_profession_draws_one_the_room_allows(room, monkeypatch)
 
     drawn = {
         UserManager.get_profession(
-            UserManager.add_bot(f"Bot {i}", resolve_bot("cdi_100", {})).id
+            UserManager.add_bot(f"Bot {i}", resolve_bot("cdi_100", {})).client_id
         )
         for i in range(8)
     }

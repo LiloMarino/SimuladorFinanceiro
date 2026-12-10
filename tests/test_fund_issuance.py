@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import NewsType, OrderAction
+from backend.core.enum import NewsType, OrderAction, PlayerKind
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
@@ -40,7 +40,7 @@ ANA = PlayerDTO(id=USER_ID, user_id=USER_ID, client_id=BUYER, nickname="Ana")
 CARLA = PlayerDTO(id=2, user_id=2, client_id=client("carla"), nickname="Carla")
 LATE = PlayerDTO(id=3, user_id=3, client_id=client("tardio"), nickname="Tardio")
 ROBOT = PlayerDTO(
-    id=4, user_id=4, client_id=client("robo"), nickname="Robô", is_bot=True
+    id=4, user_id=None, client_id=client("robo"), nickname="Robô", kind=PlayerKind.BOT
 )
 GESTOR = PlayerDTO(
     id=MANAGER_USER, user_id=MANAGER_USER, client_id=MANAGER, nickname="Gestor"

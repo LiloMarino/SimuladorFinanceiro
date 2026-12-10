@@ -28,7 +28,14 @@ from backend.core.dto.government import (
 )
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.enum import ElectionPhase, GameType, VicePhase, VoterGroup, VoterValue
+from backend.core.enum import (
+    ElectionPhase,
+    GameType,
+    PlayerKind,
+    VicePhase,
+    VoterGroup,
+    VoterValue,
+)
 from backend.core.runtime.user_manager import UserManager
 from backend.features.government import election, federations, voters
 from backend.features.government import measures as rules
@@ -145,7 +152,7 @@ def build_panel(
         can_found_or_join=(
             phase is not ElectionPhase.BETWEEN_ROUNDS
             and mine is None
-            and not viewer.is_bot
+            and viewer.kind != PlayerKind.BOT
         ),
         can_edit_ticket=(
             is_founder
@@ -324,7 +331,7 @@ def _vice_options(
         return []
     options = []
     for player in players:
-        if player.is_bot:
+        if player.kind == PlayerKind.BOT:
             continue
         home = state.party_of(player.id)
         options.append(

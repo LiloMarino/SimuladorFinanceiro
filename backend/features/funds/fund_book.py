@@ -47,6 +47,7 @@ from backend.core.enum import (
     IndicatorSeries,
     OrderAction,
     OrderStatus,
+    PlayerKind,
 )
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -949,7 +950,7 @@ class FundBook:
             (
                 u
                 for u in self.participants()
-                if u.nickname == buyer_nickname and not u.is_bot
+                if u.nickname == buyer_nickname and u.kind != PlayerKind.BOT
             ),
             None,
         )
@@ -1115,7 +1116,7 @@ class FundBook:
         total = fund.account.quotas
         rights: list[FundIssuanceRightDTO] = []
         for player in self.participants():
-            if player.is_bot:
+            if player.kind == PlayerKind.BOT:
                 continue
             position = self._engine.broker.get_positions(player.client_id).get(
                 fund.ticker

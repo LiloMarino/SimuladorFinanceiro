@@ -26,6 +26,8 @@ from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from backend.core.enum import (
+    PLAYER_KINDS_WITH_COLOR,
+    PLAYER_KINDS_WITH_OWN_NICKNAME,
     PLAYER_KINDS_WITH_USER,
     PlayerKind,
 )
@@ -445,13 +447,7 @@ class Users(Base):
     __table_args__ = (
         PrimaryKeyConstraint("id", name="users_pkey"),
         UniqueConstraint("client_id", name="users_client_id_key"),
-        # O apelido é único entre as pessoas; bot repete nome de uma partida para outra
-        Index(
-            "users_nickname_key",
-            "nickname",
-            unique=True,
-            postgresql_where=text("NOT is_bot"),
-        ),
+        UniqueConstraint("nickname", name="users_nickname_key"),
     )
 
     id: Mapped[int] = mapped_column(
@@ -469,10 +465,6 @@ class Users(Base):
     )
     client_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
     nickname: Mapped[str] = mapped_column(Text, nullable=False)
-    # Jogador sem pessoa por trás: o motor roda a estratégia dele a cada tick
-    is_bot: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, server_default=text("false")
-    )
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(True), nullable=False
     )
@@ -528,11 +520,15 @@ class Players(Base):
             name="players_user_by_kind_check",
         ),
         CheckConstraint(
-            f"(color IS NOT NULL) = ({_kind_in(PLAYER_KINDS_WITH_USER)})",
+            f"(nickname IS NOT NULL) = ({_kind_in(PLAYER_KINDS_WITH_OWN_NICKNAME)})",
+            name="players_nickname_by_kind_check",
+        ),
+        CheckConstraint(
+            f"(color IS NOT NULL) = ({_kind_in(PLAYER_KINDS_WITH_COLOR)})",
             name="players_color_by_kind_check",
         ),
         CheckConstraint(
-            f"({_kind_in(PLAYER_KINDS_WITH_USER)}) OR (team IS NULL AND party IS NULL)",
+            f"({_kind_in(PLAYER_KINDS_WITH_COLOR)}) OR (team IS NULL AND party IS NULL)",
             name="players_team_party_by_kind_check",
         ),
         # Cada partida tem um fundo soberano só
@@ -562,8 +558,10 @@ class Players(Base):
         Enum(*(kind.value for kind in PlayerKind), name="player_kind"),
         nullable=False,
     )
-    # A pessoa ou o bot; nulo na gestora e no Fundo Soberano
+    # A conta da pessoa; nulo no bot, na gestora e no Fundo Soberano
     user_id: Mapped[int | None] = mapped_column(Integer)
+    # O apelido do bot; o da pessoa mora no usuário
+    nickname: Mapped[str | None] = mapped_column(Text)
     # A conta do jogador no motor
     client_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
     # Só em pessoa e bot

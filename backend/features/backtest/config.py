@@ -159,11 +159,11 @@ def config_of(simulation_id: int) -> BacktestConfigDTO:
     participants = [
         BacktestParticipantDTO(
             nickname=bot.nickname,
-            color=colors[bot.id],
+            color=colors[bot.client_id],
             strategy_key=config.strategy_key,
             params=config.params,
         )
-        for bot, config in sorted(saved_bots(simulation_id), key=lambda b: b[0].id)
+        for bot, config in saved_bots(simulation_id)
     ]
     return BacktestConfigDTO(
         # Backtests salvos antes do limite podem ter nome maior; a cópia nasce com o nome cabendo

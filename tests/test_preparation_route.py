@@ -81,7 +81,11 @@ def http(monkeypatch: pytest.MonkeyPatch, profile: _Profile) -> Iterator[TestCli
     monkeypatch.setattr(SimulationManager, "_active_simulation", None)
     monkeypatch.setattr(RoomPreparation, "_entries", {})
     monkeypatch.setattr(RoomPreparation, "_left", {})
-    monkeypatch.setattr(UserManager, "list_active_players", lambda: [ANA, BIA])
+    monkeypatch.setattr(
+        UserManager,
+        "list_active_players",
+        lambda: [UserManager.person_of(ANA), UserManager.person_of(BIA)],
+    )
     monkeypatch.setattr(
         UserManager, "get_user", lambda cid: ANA if cid == ANA.client_id else BIA
     )

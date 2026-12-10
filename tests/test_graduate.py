@@ -802,7 +802,7 @@ def state_of(sim, user) -> GraduateState:
 
 
 def save(sim, user, state: GraduateState) -> None:
-    sim._profession_book.save_state(user.id, state)
+    sim._profession_book.save_state(in_match(user).id, state)
 
 
 def budget_of(sim, user) -> LifeBudget:

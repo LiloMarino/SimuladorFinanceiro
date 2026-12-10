@@ -22,16 +22,16 @@ from tests.test_simulation_loader import started  # noqa: F401
 
 def test_removing_a_person_frees_the_slot_and_the_color(room):  # noqa: F811
     ana = person("Ana")
-    color = UserManager.room_colors()[ana.id]
+    color = UserManager.room_colors()[ana.client_id]
 
     UserManager.remove_player("Ana")
 
     assert UserManager.list_active_players() == []
-    assert ana.id not in UserManager.room_colors()
+    assert ana.client_id not in UserManager.room_colors()
     # A conta segue: só a presença na sala acaba
     assert repository.user.get_by_client_id(ana.client_id) is not None
     bia = person("Bia")
-    assert UserManager.room_colors()[bia.id] == color
+    assert UserManager.room_colors()[bia.client_id] == color
 
 
 def test_the_removed_player_is_told_directly(room, monkeypatch):  # noqa: F811

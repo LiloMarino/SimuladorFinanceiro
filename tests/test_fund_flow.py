@@ -26,7 +26,9 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
+from backend.core.utils import required
 from backend.features.funds.fund_book import FundBook
+from backend.features.simulation import simulation as simulation_module
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.variable_income.entities.order import (
@@ -391,7 +393,8 @@ def test_ticker_check_ignores_the_fund_of_a_founder_in_another_match(
             update={"name": "Outra", "funds_enabled": True}
         )
     )
-    founder_there = open_players(other_match, [ana.user_id])[ana.user_id]
+    ana_user = required(ana.user_id)
+    founder_there = open_players(other_match, [ana_user])[ana_user]
     repository.fund.create(
         simulation_id=other_match,
         stock_id=stock.id,
@@ -1110,3 +1113,28 @@ def test_settled_directed_issuance_resumes_with_the_quotas_the_position_and_the_
     assert nav is None or after.nav is not None
     kinds = [m.type for m in resumed.get_fund(ana, fund_id).movements]
     assert kinds.count("directed_issuance") == 1
+
+
+def test_the_manager_receives_the_portfolio_of_the_fund_in_the_day_loop(
+    flow, monkeypatch: pytest.MonkeyPatch
+):
+    sim, ana = flow
+    fund = sim.found_fund(ana, found_request())
+    sent: list[tuple[str, dict, object]] = []
+    monkeypatch.setattr(
+        simulation_module, "subscribed_clients", lambda _event: {ana.client_id}
+    )
+    monkeypatch.setattr(
+        simulation_module,
+        "notify",
+        lambda event, payload, to=None: sent.append((event, payload, to)),
+    )
+
+    sim.next_tick()
+
+    accounts = [
+        payload["account"]
+        for event, payload, to in sent
+        if event == "portfolio_update" and to == ana.client_id
+    ]
+    assert fund.id in accounts

@@ -18,7 +18,7 @@ candle_challenge_router = APIRouter(
 
 def _player(client_id: ClientID) -> UserDTO:
     user = UserManager.get_user(client_id)
-    if user is None or user.is_bot:
+    if user is None:
         raise ForbiddenError("Só quem está na sala joga o desafio da vela.")
     return user
 

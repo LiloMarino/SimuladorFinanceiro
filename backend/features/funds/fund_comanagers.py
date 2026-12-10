@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Literal
 from backend.core import repository
 from backend.core.dto.fund import FundComanagerDTO, FundComanagerEventDTO
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import FundComanagerStatus
+from backend.core.enum import FundComanagerStatus, PlayerKind
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     NotFoundError,
@@ -141,7 +141,7 @@ class FundComanagers:
             (
                 u
                 for u in self._participants()
-                if u.nickname == nickname and not u.is_bot
+                if u.nickname == nickname and u.kind != PlayerKind.BOT
             ),
             None,
         )

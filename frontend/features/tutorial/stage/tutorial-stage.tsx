@@ -22,7 +22,7 @@ const realtime = { subscriber, connected: false };
 
 const auth: AuthContextValue = {
   session: null,
-  user: { id: 0, client_id: "00000000-0000-0000-0000-000000000000", nickname: "Lilo", is_bot: false },
+  user: { id: 0, client_id: "00000000-0000-0000-0000-000000000000", nickname: "Lilo" },
   logout: async () => {},
   deleteAccount: async () => {},
   loading: false,

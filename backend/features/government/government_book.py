@@ -62,6 +62,7 @@ from backend.core.enum import (
     MeasureStatus,
     PauseReason,
     PendingType,
+    PlayerKind,
     SelicControl,
     SovereignFlowKind,
     StateCompanyOrigin,
@@ -698,7 +699,7 @@ class GovernmentBook:
                     title=f"Convite para vice de {inviter}",
                 )
             )
-        if self.state.party_of(player.id) is None and not player.is_bot:
+        if self.state.party_of(player.id) is None and player.kind != PlayerKind.BOT:
             items.append(
                 registry.pending(
                     PendingType.CAMPAIGN_OPEN,
@@ -2255,7 +2256,7 @@ class GovernmentBook:
         person = next((u for u in players if u.nickname == nickname), None)
         if person is None:
             raise NotFoundError("Esse jogador não está na sala.")
-        if person.is_bot:
+        if person.kind == PlayerKind.BOT:
             raise ForbiddenError("Bot não é vice.")
         if person.id == candidate_id:
             raise ConflictError("Candidato e vice precisam ser pessoas diferentes.")
@@ -3972,7 +3973,7 @@ class GovernmentBook:
         president = self.president()
         if plan is not None:
             wanted = plan
-        elif president is None or president.is_bot:
+        elif president is None or president.kind == PlayerKind.BOT:
             stored = self.selic_history(today)
             reaction = self._linked.layer.rule_points(today)
             wanted = stored + Decimal(str(round(reaction / 100, 6)))
@@ -5324,7 +5325,7 @@ class GovernmentBook:
     # Regras de quem pode agir
 
     def _ensure_person(self, player: PlayerDTO) -> None:
-        if player.is_bot:
+        if player.kind == PlayerKind.BOT:
             raise ForbiddenError("Bot não participa de partido.")
 
     def _ensure_without_party(self, player: PlayerDTO) -> None:

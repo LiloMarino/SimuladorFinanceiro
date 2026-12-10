@@ -77,7 +77,7 @@ def state_of(sim, user) -> EntrepreneurState:
 
 def save(sim, user, **fields) -> None:
     """Grava o estado da Empreendedora com os campos dados."""
-    sim._profession_book.save_state(user.id, EntrepreneurState(**fields))
+    sim._profession_book.save_state(in_match(user).id, EntrepreneurState(**fields))
 
 
 def page_of(sim, user) -> EntrepreneurMechanicDTO:
@@ -339,7 +339,9 @@ def test_the_switch_turns_the_whole_capital_into_cash_with_the_discount(monkeypa
 def test_the_switch_turns_the_whole_fgts_into_cash_without_the_fine(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
     cash = sim.get_cash(ana.client_id)
 
     sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)

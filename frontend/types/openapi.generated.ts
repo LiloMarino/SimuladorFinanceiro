@@ -18633,11 +18633,6 @@ export interface components {
             client_id: string;
             /** Nickname */
             nickname: string;
-            /**
-             * Is Bot
-             * @default false
-             */
-            is_bot: boolean;
         };
         /** UserRegisterRequest */
         UserRegisterRequest: {

@@ -185,7 +185,6 @@ def test_light_snapshots_match_the_values_the_events_add_up_to(events, market: E
     simulation_id = run_to_the_end(events)
     bots = repository.player.participants(simulation_id)
     last_day = nth_day(total_days())
-    player_of_user = repository.player.ids(simulation_id)
     with Session(market) as session:
         stored = {
             row.player_id: row
@@ -196,11 +195,11 @@ def test_light_snapshots_match_the_values_the_events_add_up_to(events, market: E
                 )
             )
         }
-    assert set(stored) == {player_of_user[bot.id] for bot in bots}
+    assert set(stored) == {bot.id for bot in bots}
 
-    SimulationManager.set_simulation_id(simulation_id, player_of_user)
+    SimulationManager.set_simulation_id(simulation_id)
     for bot in bots:
-        player_id = player_of_user[bot.id]
+        player_id = bot.id
         # O caminho completo soma o caixa e o aporte direto dos eventos
         full = repository.snapshot.create_snapshot(
             simulation_id=simulation_id,
@@ -282,6 +281,8 @@ def test_discarding_deletes_the_backtest_and_its_bots(events, monkeypatch):
     service.discard()
 
     assert repository.simulation.get_simulation(simulation_id) is None
+    assert bots
+    assert repository.player.participants(simulation_id) == []
     assert all(repository.user.get_by_client_id(b.client_id) is None for b in bots)
     assert events[-1][1]["reason"] == "discarded"
 
@@ -318,9 +319,9 @@ def test_the_room_bots_stay_as_they_are(events):
     run_to_the_end(events)
 
     after = UserManager.room_bots()
-    assert [b.id for b, _ in after] == [room_bot.id]
+    assert [b.client_id for b, _ in after] == [room_bot.client_id]
     assert after == before
-    assert repository.user.get_by_client_id(room_bot.client_id) is not None
+    assert repository.user.get_by_client_id(room_bot.client_id) is None
 
 
 @pytest.mark.parametrize(

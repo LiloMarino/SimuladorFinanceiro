@@ -36,6 +36,7 @@ from backend.core.dto.candle_challenge import (
     ChallengeWinsDTO,
 )
 from backend.core.dto.user import UserDTO
+from backend.core.enum import PlayerKind
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
@@ -171,7 +172,9 @@ class CandleGame:
         with self._lock:
             if self._round is not None and not self._round.finished:
                 raise ConflictError("Já tem um desafio da vela rolando.")
-            humans = [u for u in UserManager.list_active_players() if not u.is_bot]
+            humans = [
+                u for u in UserManager.list_active_players() if u.kind != PlayerKind.BOT
+            ]
             solo = len(humans) <= 1
             self._round_seq += 1
             rnd = _Round(
@@ -484,7 +487,7 @@ class CandleGame:
             players.append(
                 ChallengePlayerDTO(
                     nickname=player.user.nickname,
-                    color=colors.get(player.user.id, ""),
+                    color=colors.get(player.user.client_id, ""),
                     position=position,
                     hits=player.hits,
                     answered=len(player.marks),

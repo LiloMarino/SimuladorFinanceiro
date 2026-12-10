@@ -369,7 +369,9 @@ def test_the_layoff_of_ten_thousand_puts_fourteen_thousand_in_the_cash(monkeypat
     sim = match(monkeypatch)
     layoff = with_layoff_on_demand(monkeypatch)
     mid_month(sim)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
     cash = sim.get_cash(ana.client_id)
 
     layoff["on"] = True
@@ -384,7 +386,9 @@ def test_the_layoff_leaves_a_withdrawal_row_in_the_history(monkeypatch):
     sim = match(monkeypatch)
     layoff = with_layoff_on_demand(monkeypatch)
     mid_month(sim)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
 
     layoff["on"] = True
     sim.next_tick()
@@ -429,7 +433,7 @@ def test_the_layoff_of_an_empty_account_pays_nothing_and_adds_no_row(monkeypatch
     sim = match(monkeypatch)
     layoff = with_layoff_on_demand(monkeypatch)
     mid_month(sim)
-    sim._profession_book.save_state(ana.id, CltState())
+    sim._profession_book.save_state(in_match(ana).id, CltState())
     cash = sim.get_cash(ana.client_id)
 
     layoff["on"] = True
@@ -447,7 +451,9 @@ def test_the_locked_balance_is_in_the_networth_by_the_single_definition(monkeypa
     with_tr(monkeypatch, None)
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
 
     portfolio = sim.get_portfolio(ana.client_id)
     snapshot = sim._balance_snapshot(in_match(ana))
@@ -472,7 +478,9 @@ def test_the_locked_balance_is_in_the_networth_by_the_single_definition(monkeypa
 def test_the_portfolio_shares_with_the_locked_class_still_add_up_to_one(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
 
     portfolio = sim.get_portfolio(ana.client_id)
 
@@ -487,7 +495,9 @@ def test_the_portfolio_shares_with_the_locked_class_still_add_up_to_one(monkeypa
 def test_the_snapshot_records_the_locked_balance_and_the_networth_sums_it(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
     player_id = SimulationManager.get_player_id(ana.id)
 
     [entry] = sim._snapshot_users([in_match(ana)])
@@ -516,7 +526,9 @@ def test_the_snapshot_records_the_locked_balance_and_the_networth_sums_it(monkey
 def test_the_ranking_networth_that_is_stored_counts_the_locked_balance(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
     cash_only = networth(
         cash=sim.get_cash(ana.client_id),
         equity=Decimal(0),
@@ -570,7 +582,7 @@ def test_the_overtime_action_is_logged_and_the_state_is_saved_and_read_back(
     sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_OFF))
     sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
 
-    stored = repository.profession.states(sim.settings.id)[ana.id]
+    stored = repository.profession.states(sim.settings.id)[in_match(ana).id]
     assert isinstance(stored, CltState) and stored.overtime
     assert stored.fgts_balance == state_of(sim, ana).fgts_balance
     keys = [

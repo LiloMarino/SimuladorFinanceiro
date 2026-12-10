@@ -33,7 +33,7 @@ from backend.core.dto.fund import (
     FundSeriesPointDTO,
 )
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import FixedIncomeType, FundComanagerStatus
+from backend.core.enum import FixedIncomeType, FundComanagerStatus, PlayerKind
 from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.fund_reference import PREMIUM_LIMIT
 from backend.core.utils import last_month_turn, next_month_turn, ratio
@@ -326,7 +326,7 @@ class FundDetailsBuilder:
                 continue
             holders.append(
                 FundHolderDTO(
-                    kind="bot" if player.is_bot else "player",
+                    kind="bot" if player.kind == PlayerKind.BOT else "player",
                     player_id=player.id,
                     nickname=player.nickname,
                     color=colors.get(player.id),
@@ -752,7 +752,9 @@ class FundDetailsBuilder:
         """Os compradores da oferta: cada jogador com as cotas dele, os bots somados e o
         formador de mercado, quando ele levou cotas."""
         colors = self._colors()
-        bots_by_player = {player.id: player.is_bot for player in players}
+        bots_by_player = {
+            player.id: player.kind == PlayerKind.BOT for player in players
+        }
         by_player: dict[int, Decimal] = defaultdict(Decimal)
         bots = maker = Decimal(0)
         for sale in sales:

@@ -15,6 +15,7 @@ from backend.core.enum import (
     FundComanagerStatus,
     NewsType,
     OrderStatus,
+    PlayerKind,
 )
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -51,7 +52,7 @@ ANA = PlayerDTO(id=1, user_id=1, client_id=BUYER, nickname="Ana")
 BETO = PlayerDTO(id=2, user_id=2, client_id=client("beto"), nickname="Beto")
 CAIO = PlayerDTO(id=3, user_id=3, client_id=client("caio"), nickname="Caio")
 ROBOT = PlayerDTO(
-    id=4, user_id=4, client_id=client("robo"), nickname="Robô", is_bot=True
+    id=4, user_id=None, client_id=client("robo"), nickname="Robô", kind=PlayerKind.BOT
 )
 
 SWAP = FundAssemblyAgenda.REPLACE_MANAGER

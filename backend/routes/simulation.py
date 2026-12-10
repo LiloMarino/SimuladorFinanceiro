@@ -18,6 +18,7 @@ from backend.core.dto.life import (
     LifeStatusDTO,
     default_life_events,
 )
+from backend.core.dto.player import RoomPlayerDTO
 from backend.core.dto.preparation import (
     FederationAnswerRequest,
     FederationOfferRequest,
@@ -463,7 +464,7 @@ def select_simulation(payload: SelectSimulationRequest, _: HostVerified):
         repository.player.colors(payload.id),
         repository.player.teams(payload.id),
         saved_bots(payload.id),
-        repository.profession.current_by_user(payload.id)
+        repository.profession.current_by_client(payload.id)
         if selected.uses_professions
         else {},
         repository.player.parties(payload.id),
@@ -634,15 +635,15 @@ def get_active_players():
     return [
         PlayerNickname(
             nickname=p.nickname,
-            color=colors[p.id],
-            team=teams.get(p.id),
-            profession=professions.get(p.id),
-            party=parties.get(p.id),
-            activity=activities.get(p.id),
+            color=colors[p.client_id],
+            team=teams.get(p.client_id),
+            profession=professions.get(p.client_id),
+            party=parties.get(p.client_id),
+            activity=activities.get(p.client_id),
             bot=UserManager.room_bot(p),
         )
         for p in UserManager.list_active_players()
-        if p.id in colors
+        if p.client_id in colors
     ]
 
 
@@ -660,9 +661,9 @@ def remove_player(nickname: str, _: HostVerified):
         (p for p in UserManager.list_active_players() if p.nickname == nickname), None
     )
     UserManager.remove_player(nickname)
-    if removed is not None:
-        RoomPreparation.drop(removed.id)
-        RoomFundPreparation.drop(removed.id)
+    if removed is not None and removed.user_id is not None:
+        RoomPreparation.drop(removed.user_id)
+        RoomFundPreparation.drop(removed.user_id)
         _notify_preparations()
 
 
@@ -711,7 +712,7 @@ def set_player_profession(payload: PlayerProfessionRequest, client_id: ClientID)
 
 
 def _room_humans() -> list[UserDTO]:
-    return [p for p in UserManager.list_active_players() if not p.is_bot]
+    return UserManager.room_humans()
 
 
 def _preparations() -> PreparationsDTO:
@@ -996,19 +997,19 @@ def get_match_players():
     uses_professions = (
         SimulationManager.get_active_simulation().settings.uses_professions
     )
-    professions = repository.profession.current_by_user(simulation_id)
+    professions = repository.profession.current_by_client(simulation_id)
     parties = repository.player.parties(simulation_id)
     bots = saved_bot_infos(simulation_id)
     return [
         PlayerNickname(
             nickname=p.nickname,
-            color=colors[p.id],
-            team=teams.get(p.id),
-            profession=professions[p.id] if uses_professions else None,
-            party=parties.get(p.id),
-            bot=bots.get(p.id),
+            color=colors[p.client_id],
+            team=teams.get(p.client_id),
+            profession=professions[p.client_id] if uses_professions else None,
+            party=parties.get(p.client_id),
+            bot=bots.get(p.client_id),
         )
-        for p in repository.player.users(simulation_id)
+        for p in repository.player.participants(simulation_id)
     ]
 
 
@@ -1149,15 +1150,15 @@ def remove_bot(nickname: str, _: HostVerified):
     UserManager.remove_bot(nickname)
 
 
-def _room_player(player: UserDTO) -> PlayerNickname:
+def _room_player(player: RoomPlayerDTO) -> PlayerNickname:
     """O jogador na sala, como a lista o mostra."""
     return PlayerNickname(
         nickname=player.nickname,
-        color=UserManager.room_colors()[player.id],
-        team=UserManager.room_teams().get(player.id),
-        profession=UserManager.room_professions().get(player.id),
-        party=UserManager.room_parties().get(player.id),
-        activity=UserManager.room_activities().get(player.id),
+        color=UserManager.room_colors()[player.client_id],
+        team=UserManager.room_teams().get(player.client_id),
+        profession=UserManager.room_professions().get(player.client_id),
+        party=UserManager.room_parties().get(player.client_id),
+        activity=UserManager.room_activities().get(player.client_id),
         bot=UserManager.room_bot(player),
     )
 
@@ -1608,11 +1609,11 @@ def get_simulation_settings(client_id: ClientID):
         selected_players = [
             PlayerNickname(
                 nickname=p.nickname,
-                color=colors[p.id],
-                team=teams.get(p.id),
-                bot=bots.get(p.id),
+                color=colors[p.client_id],
+                team=teams.get(p.client_id),
+                bot=bots.get(p.client_id),
             )
-            for p in repository.player.users(selected_id)
+            for p in repository.player.participants(selected_id)
         ]
     return SimulationSettingsResponse(
         is_host=user.nickname == host_nickname,

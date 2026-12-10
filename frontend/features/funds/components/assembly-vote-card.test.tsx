@@ -42,7 +42,7 @@ const assembly: AssemblyCurrent = {
 const render = (playerId: number | null) => {
   const session: Session = {
     authenticated: true,
-    user: { id: 3, client_id: "c", nickname: "Eu", is_bot: false },
+    user: { id: 3, client_id: "c", nickname: "Eu" },
     pending_join: false,
     player_id: playerId,
   };

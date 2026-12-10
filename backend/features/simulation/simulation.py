@@ -225,6 +225,7 @@ from backend.core.enum import (
     PauseReason,
     PendingType,
     PlayerGrouping,
+    PlayerKind,
     PrepaymentMode,
     Profession,
     PropertySize,
@@ -713,11 +714,7 @@ class Simulation:
             random_seed=random_seed,
         )
         # O jogador escolhe no perfil se a cobertura automática vende também Prefixado e IPCA+
-        self._engine.use_cover_marked(
-            lambda client_id: repository.settings.get_cover_with_treasury(
-                UserManager.get_user_id(client_id)
-            )
-        )
+        self._engine.use_cover_marked(UserManager.cover_with_treasury)
         # As três taxas do lobby
         self._engine.leverage.use_rates(
             lambda: LeverageRates(
@@ -2262,7 +2259,11 @@ class Simulation:
         def bot_demand(
             ticker: str, reference: FundReference, bias: float, quotas: Decimal
         ) -> Decimal:
-            bots = [player for player in book.participants() if player.is_bot]
+            bots = [
+                player
+                for player in book.participants()
+                if player.kind == PlayerKind.BOT
+            ]
             return self._strategies.leftover_demand(
                 bots, self._current_date, ticker, reference, bias, quotas
             )
@@ -2683,7 +2684,7 @@ class Simulation:
     @synchronized
     def debug_join_party(self, player: PlayerDTO, abbr: str) -> None:
         """Filia o jogador ao partido da sigla, já valendo para a eleição em curso."""
-        if player.is_bot:
+        if player.kind == PlayerKind.BOT:
             raise ConflictError("Bot não se filia.")
         self._ensure_government().join_for_next_election(
             player, self._current_date, abbr
@@ -3368,7 +3369,11 @@ class Simulation:
                     )
                     # Cada gestora que o jogador gere vai ao gestor marcada com o id dela
                     for fund in (
-                        self._funds.operated_by(player.id) if self._funds else []
+                        self._funds.operated_by(
+                            UserManager.get_player_id(player.client_id)
+                        )
+                        if self._funds
+                        else []
                     ):
                         notify(
                             "portfolio_update",
@@ -3430,7 +3435,9 @@ class Simulation:
                         else "Você perdeu a assembleia da sua gestora: agora só assiste"
                     ),
                 )
-        active = [u for u in players if not u.is_bot and u.id not in eliminated]
+        active = [
+            u for u in players if u.kind != PlayerKind.BOT and u.id not in eliminated
+        ]
         if self.settings.is_takeover_teams:
             # Quem joga sem equipe (chegou depois da largada) não sustenta a disputa
             teams = repository.player.player_teams(self.settings.id)
@@ -3551,7 +3558,7 @@ class Simulation:
         return {
             player.user_id: snapshot
             for player in players
-            if not player.is_bot
+            if player.user_id is not None
             if (snapshot := self._last_snapshots.get(player.id)) is not None
         }
 
@@ -3570,7 +3577,9 @@ class Simulation:
             logger.exception("Erro ao avaliar as conquistas")
             return
         for player in players:
-            if achievements := unlocked.get(player.user_id):
+            if player.user_id is not None and (
+                achievements := unlocked.get(player.user_id)
+            ):
                 notify(
                     "achievement_unlocked",
                     unlocked_event(achievements).to_json(),
@@ -3744,7 +3753,7 @@ class Simulation:
             self._engine.charge_unexpected(player.client_id, amount, event.key)
         if event.effect is LifeEventEffect.SKIP_NEXT_SALARY:
             self._pay_out_fgts(player)
-        if self.settings.uses_professions and not player.is_bot:
+        if self.settings.uses_professions and player.kind != PlayerKind.BOT:
             self._notify_life_event(event, amount, budget, player)
         return amount
 
@@ -4318,7 +4327,7 @@ class Simulation:
         )
         health_multiple = health.expense_multiple if health else Decimal(0)
         for player in players:
-            if not player.is_bot:
+            if player.kind != PlayerKind.BOT:
                 continue
             reserve = Reserve(
                 cash=self._engine.coverable_cash(player.client_id),
@@ -4800,7 +4809,7 @@ class Simulation:
             passed = state.exam_approved or exam_passed(
                 self._random_seed, player.id, state.exam_enrolled_on
             )
-            if not player.is_bot:
+            if player.kind != PlayerKind.BOT:
                 notify(
                     "exam_result",
                     ExamResultEventDTO(event_date=day, passed=passed).to_json(),
@@ -4808,7 +4817,7 @@ class Simulation:
                 )
             if not passed:
                 self._profession_book.save_state(player.id, clear_exam(state))
-            if not player.is_bot:
+            if player.kind != PlayerKind.BOT:
                 self._engine.record_profession_action(
                     player.client_id, EXAM_PASSED if passed else EXAM_FAILED
                 )
@@ -4934,7 +4943,10 @@ class Simulation:
         self._house_months_issued().add(month)
         self._house_open = [*self._house_open_ones(), *items]
         for player in players:
-            if player.is_bot or self._state_of(player.id, BrokerState) is None:
+            if (
+                player.kind == PlayerKind.BOT
+                or self._state_of(player.id, BrokerState) is None
+            ):
                 continue
             notify(
                 "house_report_issued",
@@ -4957,7 +4969,7 @@ class Simulation:
             return
         for player in players:
             state = self._state_of(player.id, BrokerState)
-            if not player.is_bot or state is None:
+            if player.kind != PlayerKind.BOT or state is None:
                 continue
             sheet = self._engine.balance_sheet(player.client_id)
             each = bot_budget_each(
@@ -4993,7 +5005,7 @@ class Simulation:
         next_day = next_business_day(day)
         for player in players:
             state = self._state_of(player.id, BrokerState)
-            if not player.is_bot or state is None or not state.bought:
+            if player.kind != PlayerKind.BOT or state is None or not state.bought:
                 continue
             recommendations = repository.house_report.by_ids(
                 [int(key) for key in state.bought]
@@ -5212,7 +5224,7 @@ class Simulation:
                 self._profession_book.save_state(
                     player.id, clear_overtime_waiting(state)
                 )
-                if player.is_bot:
+                if player.kind == PlayerKind.BOT:
                     continue
                 self._engine.record_profession_action(
                     player.client_id, OVERTIME_AVAILABLE
@@ -5337,9 +5349,7 @@ class Simulation:
             reserve_months=reserve / expense,
             reserve_cash=reserve_cash,
             reserve_daily_liquidity=reserve - reserve_cash,
-            cover_with_treasury=repository.settings.get_cover_with_treasury(
-                UserManager.get_user_id(client_id)
-            ),
+            cover_with_treasury=UserManager.cover_with_treasury(client_id),
             **self._profession_status(budget, day),
         )
 
@@ -5410,7 +5420,7 @@ class Simulation:
         """Cada jogador com lançamento novo no extrato recebe só a contagem; a lista ele relê quando quiser."""
         for client_id, count in self._engine.take_statement_news().items():
             player = UserManager.get_player(client_id)
-            if player is None or player.is_bot:
+            if player is None or player.kind == PlayerKind.BOT:
                 continue
             notify(
                 "statement_update",

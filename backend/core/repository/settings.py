@@ -19,6 +19,9 @@ PREPARATION_CHOICE_KEY = "preparation_choice"
 COVER_WITH_TREASURY_KEY = "cover_with_treasury"
 PROFESSION_KEY = "profession"
 PARTY_CHOICE_KEY = "commissioned_party"
+# O que o bot, que não tem conta nem perfil, usa dos ajustes de conta
+DEFAULT_COVER_WITH_TREASURY = False
+DEFAULT_PARTY_CONTRIBUTION = Decimal(0)
 # As chaves que o jogador grava pelas rotas próprias do perfil, e que as preferências atravessam
 PROFILE_KEYS = frozenset(
     {
@@ -86,16 +89,19 @@ class SettingsRepository:
 
     def get_party_contribution(self, user_id: int) -> Decimal:
         """A contribuição mensal que o jogador leva a cada partido; zero enquanto não salvou uma."""
-        return Decimal(
-            str(self.get_by_user_id(user_id).get(PARTY_CONTRIBUTION_KEY, "0"))
-        )
+        raw = self.get_by_user_id(user_id).get(PARTY_CONTRIBUTION_KEY)
+        return DEFAULT_PARTY_CONTRIBUTION if raw is None else Decimal(str(raw))
 
     def set_party_contribution(self, user_id: int, amount: Decimal) -> None:
         self._set_key(user_id, PARTY_CONTRIBUTION_KEY, str(amount))
 
     def get_cover_with_treasury(self, user_id: int) -> bool:
         """Se o resgate automático também vende Prefixado e IPCA+ (a mercado) para cobrir despesas; desligado até o jogador ligar."""
-        return bool(self.get_by_user_id(user_id).get(COVER_WITH_TREASURY_KEY, False))
+        return bool(
+            self.get_by_user_id(user_id).get(
+                COVER_WITH_TREASURY_KEY, DEFAULT_COVER_WITH_TREASURY
+            )
+        )
 
     def set_cover_with_treasury(self, user_id: int, enabled: bool) -> None:
         self._set_key(user_id, COVER_WITH_TREASURY_KEY, enabled)

@@ -10,7 +10,12 @@ from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
 from backend.core.dto.return_flows import ReturnFlowsDTO
-from backend.core.enum import CashflowEventType, EquityEventType, FixedIncomeEventType
+from backend.core.enum import (
+    CashflowEventType,
+    EquityEventType,
+    FixedIncomeEventType,
+    PlayerKind,
+)
 from backend.core.models.models import (
     EventCashflow,
     EventCredit,
@@ -23,6 +28,7 @@ from backend.core.models.models import (
     Users,
 )
 from backend.core.repository.credit import credit_event_dto
+from backend.core.repository.player_nickname import HAS_NICKNAME, PLAYER_NICKNAME
 from backend.core.repository.simulation import decode_settings
 
 # Jogador numa simulação: o nickname é único entre os usuários
@@ -39,22 +45,22 @@ class StatisticsRepository:
         players = session.execute(
             select(
                 Players.simulation_id,
-                Players.user_id,
+                Players.id,
                 Players.color,
                 Players.team,
-                Users.nickname,
-                Users.is_bot,
+                PLAYER_NICKNAME.label("nickname"),
+                Players.kind,
                 Simulations.name,
                 Simulations.rules,
             )
-            .join(Users, Users.id == Players.user_id)
+            .outerjoin(Users, Users.id == Players.user_id)
             .join(Simulations, Simulations.id == Players.simulation_id)
-            .where(Players.simulation_id.in_(simulation_ids))
+            .where(HAS_NICKNAME, Players.simulation_id.in_(simulation_ids))
         ).all()
         snapshots = session.execute(
             select(
                 Snapshots.simulation_id,
-                Players.user_id,
+                Players.id,
                 Players.starting_cash,
                 Snapshots.snapshot_date,
                 Snapshots.total_equity,
@@ -67,15 +73,15 @@ class StatisticsRepository:
             )
             .join(Players, Players.id == Snapshots.player_id)
             .where(Snapshots.simulation_id.in_(simulation_ids))
-            .order_by(Snapshots.simulation_id, Players.user_id, Snapshots.snapshot_date)
+            .order_by(Snapshots.simulation_id, Players.id, Snapshots.snapshot_date)
         ).all()
 
         # Agrupa os snapshots por jogador em cada simulação, preservando a ordem de data
         grouped: dict[tuple[int, int], list[PatrimonialHistoryDTO]] = defaultdict(list)
         starting_cash: dict[tuple[int, int], Decimal] = {}
         for row in snapshots:
-            starting_cash[(row.simulation_id, row.user_id)] = row.starting_cash
-            grouped[(row.simulation_id, row.user_id)].append(
+            starting_cash[(row.simulation_id, row.id)] = row.starting_cash
+            grouped[(row.simulation_id, row.id)].append(
                 PatrimonialHistoryDTO(
                     snapshot_date=row.snapshot_date,
                     total_equity=row.total_equity,
@@ -88,14 +94,14 @@ class StatisticsRepository:
                 )
             )
 
-        info = {(p.simulation_id, p.user_id): p for p in players}
+        info = {(p.simulation_id, p.id): p for p in players}
         settings = {p.simulation_id: decode_settings(p.name, p.rules) for p in players}
         return [
             PlayerHistoryDTO(
                 player_nickname=info[key].nickname,
                 color=info[key].color,
                 team=info[key].team,
-                is_bot=info[key].is_bot,
+                is_bot=info[key].kind == PlayerKind.BOT.value,
                 simulation_id=key[0],
                 simulation_name=info[key].name,
                 starting_cash=starting_cash[key],
@@ -111,11 +117,11 @@ class StatisticsRepository:
     ) -> dict[PlayerKey, list[EquityEventDTO]]:
         """Execuções de renda variável de cada jogador, em ordem de data."""
         rows = session.execute(
-            select(EventEquity, Stock.ticker, Users.nickname)
+            select(EventEquity, Stock.ticker, PLAYER_NICKNAME)
             .join(Stock, Stock.id == EventEquity.stock_id)
             .join(Players, Players.id == EventEquity.player_id)
-            .join(Users, Users.id == Players.user_id)
-            .where(EventEquity.simulation_id.in_(simulation_ids))
+            .outerjoin(Users, Users.id == Players.user_id)
+            .where(HAS_NICKNAME, EventEquity.simulation_id.in_(simulation_ids))
             .order_by(EventEquity.event_date, EventEquity.id)
         ).all()
 
@@ -143,19 +149,20 @@ class StatisticsRepository:
         rows = session.execute(
             select(
                 EventCashflow.simulation_id,
-                Users.nickname,
+                PLAYER_NICKNAME,
                 EventCashflow.life_event_key,
                 func.count(),
             )
             .join(Players, Players.id == EventCashflow.player_id)
-            .join(Users, Users.id == Players.user_id)
+            .outerjoin(Users, Users.id == Players.user_id)
             .where(
+                HAS_NICKNAME,
                 EventCashflow.simulation_id.in_(simulation_ids),
                 EventCashflow.event_type == CashflowEventType.UNEXPECTED_EXPENSE.value,
             )
             .group_by(
                 EventCashflow.simulation_id,
-                Users.nickname,
+                PLAYER_NICKNAME,
                 EventCashflow.life_event_key,
             )
         ).all()
@@ -172,16 +179,17 @@ class StatisticsRepository:
         rows = session.execute(
             select(
                 EventCashflow.simulation_id,
-                Users.nickname,
+                PLAYER_NICKNAME,
                 func.sum(EventCashflow.amount),
             )
             .join(Players, Players.id == EventCashflow.player_id)
-            .join(Users, Users.id == Players.user_id)
+            .outerjoin(Users, Users.id == Players.user_id)
             .where(
+                HAS_NICKNAME,
                 EventCashflow.simulation_id.in_(simulation_ids),
                 EventCashflow.event_type == CashflowEventType.TAX.value,
             )
-            .group_by(EventCashflow.simulation_id, Users.nickname)
+            .group_by(EventCashflow.simulation_id, PLAYER_NICKNAME)
         ).all()
         return {
             (simulation_id, nickname): total for simulation_id, nickname, total in rows
@@ -193,10 +201,10 @@ class StatisticsRepository:
     ) -> dict[PlayerKey, list[CreditEventDTO]]:
         """Os eventos de crédito de cada jogador, na ordem em que aconteceram."""
         rows = session.execute(
-            select(EventCredit, Users.nickname)
+            select(EventCredit, PLAYER_NICKNAME)
             .join(Players, Players.id == EventCredit.player_id)
-            .join(Users, Users.id == Players.user_id)
-            .where(EventCredit.simulation_id.in_(simulation_ids))
+            .outerjoin(Users, Users.id == Players.user_id)
+            .where(HAS_NICKNAME, EventCredit.simulation_id.in_(simulation_ids))
             .order_by(EventCredit.id)
         ).all()
         events: dict[PlayerKey, list[CreditEventDTO]] = defaultdict(list)
@@ -223,19 +231,20 @@ class StatisticsRepository:
         cashflow_rows = session.execute(
             select(
                 EventCashflow.simulation_id,
-                Users.nickname,
+                PLAYER_NICKNAME,
                 EventCashflow.event_type,
                 func.sum(EventCashflow.amount),
             )
             .join(Players, Players.id == EventCashflow.player_id)
-            .join(Users, Users.id == Players.user_id)
+            .outerjoin(Users, Users.id == Players.user_id)
             .where(
+                HAS_NICKNAME,
                 EventCashflow.simulation_id.in_(simulation_ids),
                 EventCashflow.event_date <= last_snapshot,
                 EventCashflow.event_type.in_([t.value for t in _CASHFLOW_FLOW_FIELDS]),
             )
             .group_by(
-                EventCashflow.simulation_id, Users.nickname, EventCashflow.event_type
+                EventCashflow.simulation_id, PLAYER_NICKNAME, EventCashflow.event_type
             )
         ).all()
 
@@ -250,20 +259,21 @@ class StatisticsRepository:
         fixed_rows = session.execute(
             select(
                 EventFixedIncome.simulation_id,
-                Users.nickname,
+                PLAYER_NICKNAME,
                 EventFixedIncome.event_type,
                 func.sum(EventFixedIncome.amount),
                 func.sum(EventFixedIncome.tax_withheld),
             )
             .join(Players, Players.id == EventFixedIncome.player_id)
-            .join(Users, Users.id == Players.user_id)
+            .outerjoin(Users, Users.id == Players.user_id)
             .where(
+                HAS_NICKNAME,
                 EventFixedIncome.simulation_id.in_(simulation_ids),
                 EventFixedIncome.event_date <= fixed_snapshot,
             )
             .group_by(
                 EventFixedIncome.simulation_id,
-                Users.nickname,
+                PLAYER_NICKNAME,
                 EventFixedIncome.event_type,
             )
         ).all()

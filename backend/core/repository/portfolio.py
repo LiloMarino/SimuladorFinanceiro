@@ -25,6 +25,7 @@ from backend.core.models.models import (
     Stock,
     Users,
 )
+from backend.core.repository.player_nickname import HAS_NICKNAME, PLAYER_NICKNAME
 
 
 class DividendTotal(NamedTuple):
@@ -78,11 +79,12 @@ class PortfolioRepository:
     ) -> list[TradeDTO]:
         """As últimas execuções de todos os jogadores da partida em `ticker`."""
         rows = session.execute(
-            select(EventEquity, Users.nickname, Players.color)
+            select(EventEquity, PLAYER_NICKNAME, Players.color)
             .join(Stock, Stock.id == EventEquity.stock_id)
             .join(Players, Players.id == EventEquity.player_id)
-            .join(Users, Users.id == Players.user_id)
+            .outerjoin(Users, Users.id == Players.user_id)
             .where(
+                HAS_NICKNAME,
                 Stock.ticker == ticker,
                 EventEquity.simulation_id == simulation_id,
                 # O desdobramento e a venda da fração não passam pelo book

@@ -11,10 +11,11 @@ import pytest
 from backend.core import repository
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.fund import FundIssuanceRequest
-from backend.core.dto.player import PlayerDTO
+from backend.core.dto.player import BotSeatDTO, PlayerDTO
 from backend.core.enum import (
     AssetClass,
     OrderAction,
+    PlayerKind,
     Profession,
     StrategyLogKind,
     StrategyOrderStatus,
@@ -49,11 +50,6 @@ def empty_match(
     """Partida com a expansão das gestoras e a jogadora Ana, mais os jogadores de `others` e os bots de `bots`, ainda sem gestora."""
     ana = new_user("Ana")
     humans = [ana, *(new_user(nickname) for nickname in others)]
-    robots = [
-        repository.user.create_user(uuid.uuid4(), nickname, is_bot=True)
-        for nickname in bots
-    ]
-    players = [*humans, *robots]
     for player in humans:
         UserManager.player_auth(player.client_id)
     simulation_id = repository.simulation.create_simulation(
@@ -66,14 +62,32 @@ def empty_match(
             }
         )
     )
-    repository.player.open(
+    seats = [
+        BotSeatDTO(
+            client_id=uuid.uuid4(),
+            nickname=nickname,
+            color=PLAYER_COLORS[len(humans) + i],
+            starting_cash=CASH,
+        )
+        for i, nickname in enumerate(bots)
+    ]
+    opened = repository.player.open(
         simulation_id,
-        {p.id: PLAYER_COLORS[i] for i, p in enumerate(players)},
+        {p.id: PLAYER_COLORS[i] for i, p in enumerate(humans)},
         START,
         CASH,
+        bots=seats,
     )
     repository.profession.open(
-        simulation_id, {p.id: Profession.CLT for p in players}, START
+        simulation_id,
+        {
+            player_id: Profession.CLT
+            for player_id in [
+                *opened.values(),
+                *repository.player.bot_player_ids(simulation_id).values(),
+            ]
+        },
+        START,
     )
     summary = repository.simulation.get_simulation(simulation_id)
     assert summary is not None
@@ -317,7 +331,7 @@ def test_the_estimate_ceiling_is_what_the_bot_and_the_maker_buy_and_the_fund_rec
     assert sim._funds is not None
     people = repository.player.participants(sim.settings.id)
     ana = next(u for u in people if u.id == ana_id)
-    bot = next(u for u in people if u.is_bot)
+    bot = next(u for u in people if u.kind is PlayerKind.BOT)
     fund = sim._funds.get(TICKER)
     sim._strategies.set_mode(
         StrategyAccount.of_player(bot),

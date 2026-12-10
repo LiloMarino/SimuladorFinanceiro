@@ -75,7 +75,7 @@ def join(sent: Sent) -> Join:
 
 
 def activity_of(user: UserDTO) -> PlayerActivity | None:
-    return UserManager.room_activities()[user.id]
+    return UserManager.room_activities()[user.client_id]
 
 
 def activity_events(sent: Sent) -> list[tuple[str, str | None]]:
@@ -116,7 +116,7 @@ def test_activity_event_carries_color_and_team(join: Join, sent: Sent):
     UserManager.set_activity(ana.client_id, "tab-1", LOBBY)
 
     _, payload = sent[-1]
-    assert payload["color"] == UserManager.get_color(ana.id)
+    assert payload["color"] == UserManager.get_color(ana.client_id)
     assert payload["team"] is None
 
 
@@ -227,7 +227,7 @@ def test_activity_of_each_player_is_independent(join: Join):
 
     UserManager.set_activity(ana.client_id, "tab-1", LOBBY)
 
-    assert UserManager.room_activities() == {ana.id: LOBBY, bia.id: None}
+    assert UserManager.room_activities() == {ana.client_id: LOBBY, bia.client_id: None}
 
 
 def test_room_list_route_returns_the_activity_of_each_player(join: Join):

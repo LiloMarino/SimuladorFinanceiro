@@ -48,6 +48,7 @@ from backend.core.models.models import (
     Users,
 )
 from backend.core.repository.player import add_account_player
+from backend.core.repository.player_nickname import HAS_NICKNAME, PLAYER_NICKNAME
 from backend.core.repository.ticker_claim import claim_stock, letters_taken
 
 # Colunas da linha de `funds` que mudam depois de a gestora nascer
@@ -611,7 +612,7 @@ class FundRepository:
             select(
                 Funds.simulation_id,
                 Players.id,
-                Users.nickname,
+                PLAYER_NICKNAME,
                 func.min(FundAssemblies.closed_on),
             )
             .select_from(FundAssemblies)
@@ -621,13 +622,14 @@ class FundRepository:
                 (Players.simulation_id == Funds.simulation_id)
                 & (Players.id == Funds.founder_player_id),
             )
-            .join(Users, Users.id == Players.user_id)
+            .outerjoin(Users, Users.id == Players.user_id)
             .where(
+                HAS_NICKNAME,
                 Funds.simulation_id.in_(simulation_ids),
                 FundAssemblies.previous_manager_player_id == Funds.founder_player_id,
                 FundAssemblies.status == FundAssemblyStatus.REPLACED.value,
             )
-            .group_by(Funds.simulation_id, Players.id, Users.nickname)
+            .group_by(Funds.simulation_id, Players.id, PLAYER_NICKNAME)
         ).all()
         return [(sim, user, name, day) for sim, user, name, day in rows]
 
@@ -641,10 +643,11 @@ class FundRepository:
                 Players.simulation_id,
                 Players.id,
                 Players.team,
-                Users.nickname,
+                PLAYER_NICKNAME,
             )
-            .join(Users, Users.id == Players.user_id)
+            .outerjoin(Users, Users.id == Players.user_id)
             .where(
+                HAS_NICKNAME,
                 Players.simulation_id.in_(simulation_ids),
                 Players.team.is_not(None),
             )

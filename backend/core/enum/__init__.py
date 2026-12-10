@@ -671,8 +671,14 @@ class PlayerKind(Enum):
     SOVEREIGN_FUND = "SOVEREIGN_FUND"
 
 
-# Os jogadores que têm usuário, cor, equipe e partido; a gestora e o Fundo Soberano não têm
-PLAYER_KINDS_WITH_USER = frozenset({PlayerKind.HUMAN, PlayerKind.BOT})
+# A pessoa é o único jogador com usuário (conta)
+PLAYER_KINDS_WITH_USER = frozenset({PlayerKind.HUMAN})
+
+# O bot é o único jogador com apelido próprio; o da pessoa mora no usuário
+PLAYER_KINDS_WITH_OWN_NICKNAME = frozenset({PlayerKind.BOT})
+
+# Os jogadores que têm cor, equipe e partido; a gestora e o Fundo Soberano não têm
+PLAYER_KINDS_WITH_COLOR = frozenset({PlayerKind.HUMAN, PlayerKind.BOT})
 
 
 class PreparationKind(Enum):

@@ -17,6 +17,7 @@ from backend.features.realtime.schemas import CreditInstallmentPaidEventDTO
 from backend.features.simulation import feed_support
 from backend.routes.credit import credit_router
 from tests.test_paused_trading import paused_match  # noqa: F401
+from tests.test_simulation_loader import in_match
 
 
 def test_contract_prepay_and_payoff_while_paused(paused_match):  # noqa: F811
@@ -51,7 +52,7 @@ def test_contract_prepay_and_payoff_while_paused(paused_match):  # noqa: F811
         assert sim.get_cash(user.client_id) == cash_before + 5000
         # O evento já está no banco: a partida segue parada
         events = repository.credit.get_events(
-            SimulationManager.get_active_simulation_id(), user.id
+            SimulationManager.get_active_simulation_id(), in_match(user).id
         )
         assert [e.event_type for e in events] == [CreditEventType.CONTRACT]
 

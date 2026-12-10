@@ -165,7 +165,9 @@ def match_result(
         names = {p.player_nickname for p in overview.players[:1]}
     return MatchResult(
         winners=frozenset(
-            u.user_id for u in participants if not u.is_bot and u.nickname in names
+            u.user_id
+            for u in participants
+            if u.user_id is not None and u.nickname in names
         ),
         players_count=len(participants),
         ended_by_goal=ended_by_goal,

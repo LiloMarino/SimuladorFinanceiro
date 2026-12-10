@@ -470,7 +470,7 @@ def test_pass_exam_forces_the_approval_when_the_result_comes(monkeypatch):
     run(sim, "pass_exam ana")
     turn_of_month(sim)
 
-    assert UserManager.get_profession(ana.id) is Profession.PUBLIC_SERVANT
+    assert UserManager.get_profession(ana.client_id) is Profession.PUBLIC_SERVANT
 
 
 def test_pass_exam_keeps_the_result_date(monkeypatch):
@@ -480,7 +480,7 @@ def test_pass_exam_keeps_the_result_date(monkeypatch):
 
     run(sim, "pass_exam ana")
 
-    assert UserManager.get_profession(ana.id) is Profession.ADMINISTRATOR
+    assert UserManager.get_profession(ana.client_id) is Profession.ADMINISTRATOR
     assert state_of(sim, ana).exam_approved
 
 
@@ -504,7 +504,7 @@ def test_a_failed_exam_clears_the_forced_approval(monkeypatch):
     sim.enroll_exam(in_match(ana))
     run(sim, "pass_exam ana")
 
-    sim._profession_book.save_state(ana.id, clear_exam(state_of(sim, ana)))
+    sim._profession_book.save_state(in_match(ana).id, clear_exam(state_of(sim, ana)))
 
     assert not state_of(sim, ana).exam_approved
 

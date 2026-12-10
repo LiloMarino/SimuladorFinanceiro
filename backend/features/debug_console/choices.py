@@ -3,6 +3,7 @@
 from collections.abc import Iterable
 
 from backend.core.dto.debug_console import DebugChoiceDTO
+from backend.core.enum import PlayerKind
 from backend.features.debug_console.registry import (
     Argument,
     ArgumentKind,
@@ -19,7 +20,9 @@ def _own_choices(
     match argument.kind:
         case ArgumentKind.PLAYER:
             return [
-                DebugChoiceDTO(value=p.nickname, label="bot" if p.is_bot else None)
+                DebugChoiceDTO(
+                    value=p.nickname, label="bot" if p.kind == PlayerKind.BOT else None
+                )
                 for p in context.players
             ]
         case ArgumentKind.TICKER:

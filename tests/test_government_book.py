@@ -26,6 +26,7 @@ from backend.core.enum import (
     MilestoneKind,
     NewsType,
     PauseReason,
+    PlayerKind,
     TimelinePointKind,
     TimelineYearStatus,
     VicePhase,
@@ -74,7 +75,9 @@ from tests.fakes import (
 ALICE = PlayerDTO(id=1, user_id=1, client_id=client("alice"), nickname="Alice")
 BOB = PlayerDTO(id=2, user_id=2, client_id=client("bob"), nickname="Bob")
 CARLA = PlayerDTO(id=3, user_id=3, client_id=client("carla"), nickname="Carla")
-BOT = PlayerDTO(id=4, user_id=4, client_id=client("bot"), nickname="Robo", is_bot=True)
+BOT = PlayerDTO(
+    id=4, user_id=None, client_id=client("bot"), nickname="Robo", kind=PlayerKind.BOT
+)
 USERS = [ALICE, BOB, CARLA, BOT]
 
 CAMPAIGN_OPEN = date(2020, 10, 7)

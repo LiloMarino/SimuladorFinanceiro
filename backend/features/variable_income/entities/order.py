@@ -10,6 +10,7 @@ from backend.core.enum import (
     OrderOwner,
     OrderStatus,
     OrderType,
+    PlayerKind,
     TriggerDirection,
 )
 from backend.core.runtime.simulation_manager import SimulationManager
@@ -97,7 +98,7 @@ class Order(ABC):
         player = UserManager.get_player(self.client_id)
         if player is None:
             return "Unknown", OrderOwner.PLAYER, None
-        owner = OrderOwner.BOT if player.is_bot else OrderOwner.PLAYER
+        owner = OrderOwner.BOT if player.kind == PlayerKind.BOT else OrderOwner.PLAYER
         return player.nickname, owner, UserManager.get_player_color(player.id)
 
 

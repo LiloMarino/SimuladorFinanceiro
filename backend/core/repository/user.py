@@ -21,19 +21,15 @@ def user_dto(user: Users) -> UserDTO:
         id=user.id,
         client_id=user.client_id,
         nickname=user.nickname,
-        is_bot=user.is_bot,
     )
 
 
 class UserRepository:
     @transactional
-    def create_user(
-        self, session: Session, client_id: UUID, nickname: str, *, is_bot: bool = False
-    ) -> UserDTO:
+    def create_user(self, session: Session, client_id: UUID, nickname: str) -> UserDTO:
         user = Users(
             client_id=client_id,
             nickname=nickname,
-            is_bot=is_bot,
             created_at=datetime.now(UTC),
         )
         session.add(user)
@@ -49,9 +45,8 @@ class UserRepository:
 
     @transactional
     def get_by_nickname(self, session: Session, nickname: str) -> UserDTO | None:
-        """A pessoa com esse apelido: bot não é dono de apelido, então nunca entra aqui."""
         user = session.execute(
-            select(Users).where(Users.nickname == nickname, Users.is_bot.is_(False))
+            select(Users).where(Users.nickname == nickname)
         ).scalar_one_or_none()
         return user_dto(user) if user else None
 
@@ -114,12 +109,6 @@ class UserRepository:
             .values(client_id=new_client_id)
         )
 
-        return user_dto(user)
-
-    @transactional
-    def rename(self, session: Session, user_id: int, nickname: str) -> UserDTO:
-        user = session.execute(select(Users).where(Users.id == user_id)).scalar_one()
-        user.nickname = nickname
         return user_dto(user)
 
     @transactional

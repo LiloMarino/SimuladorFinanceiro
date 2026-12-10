@@ -130,17 +130,8 @@ def user_claim(payload: UserClaimRequest, client_id: ClientID):
     if not existing_user:
         raise NotFoundError("Não existe conta com esse nickname.")
 
-    # Verifica se usuário já está ativo em outro client
-    active_players = UserManager.list_active_players()
-    if any(u.id == existing_user.id for u in active_players):
-        raise ConflictError(
-            "Esse jogador está conectado agora. Se é você, feche a outra aba e tente de novo."
-        )
-
-    # Atualizar client_id do usuário
-    updated_user = repository.user.update_client_id(existing_user.id, client_id)
-
-    return updated_user
+    # A troca de dono da conta recusa quem está conectado e leva a sala junto
+    return UserManager.claim(existing_user, client_id)
 
 
 @auth_router.delete(

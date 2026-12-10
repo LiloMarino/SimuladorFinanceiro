@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-from backend.core.enum import PLAYER_KINDS_WITH_USER, PlayerKind
+from backend.core.enum import PlayerKind
 
 revision: str = "d7f3a2c91b58"
 down_revision: str | Sequence[str] | None = "c4a8e1b7d526"
@@ -31,11 +31,12 @@ EVENT_TABLES = ("event_cashflow", "event_equity", "event_fixed_income", "event_c
 PLAYER_TABLES = ("profession_periods", "profession_states", "real_estate_properties")
 
 
+# Os tipos com usuário, cor, equipe e partido na época desta migration
+KINDS_WITH_USER = (PlayerKind.BOT, PlayerKind.HUMAN)
+
+
 def _kind_in() -> str:
-    values = ", ".join(
-        f"'{kind.value}'"
-        for kind in sorted(PLAYER_KINDS_WITH_USER, key=lambda kind: kind.value)
-    )
+    values = ", ".join(f"'{kind.value}'" for kind in KINDS_WITH_USER)
     return f"kind IN ({values})"
 
 

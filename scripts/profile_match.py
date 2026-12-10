@@ -35,8 +35,9 @@ from backend import config
 from backend.config.env_settings import ENV_PATH
 from backend.core import repository
 from backend.core.dto.backtest import BacktestConfigDTO, BacktestParticipantDTO
+from backend.core.dto.player import BotSeatDTO, RoomPlayerDTO
 from backend.core.dto.simulation import SimulationDTO, SimulationSettingsDTO
-from backend.core.enum import BacktestPriceImpact, Profession
+from backend.core.enum import BacktestPriceImpact, PlayerKind, Profession
 from backend.core.metrics import ENGINE_DAY, metrics
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.profiling import engine_day, profiler
@@ -109,7 +110,7 @@ def p95_ms(values: list[float]) -> float:
 class Player:
     """Quem joga o rascunho e a estratégia dele (vazia é o modo manual)."""
 
-    user_id: int
+    nickname: str
     color: str
     team: int | None = None
     strategy_key: str | None = None
@@ -159,44 +160,54 @@ def main(argv: list[str]) -> None:
     durations: dict[str, list[float]] = defaultdict(list)
     try:
         players = draft.players
-        if not args.source:
-            # Os bots do rascunho são usuários novos, apagados com ele
-            for player in players:
-                bot = repository.user.create_user(
-                    uuid4(), f"Bot {player.color}", is_bot=True
-                )
-                player.user_id = bot.id
-        players_by_user = repository.player.open(
-            scratch_id,
-            {p.user_id: p.color for p in players},
-            settings.start_date,
-            settings.starting_cash,
-            teams={p.user_id: p.team for p in players if p.team is not None} or None,
+        # Todo jogador do rascunho entra como bot: o rascunho é apagado com a partida
+        seats = [
+            BotSeatDTO(
+                client_id=uuid4(),
+                nickname=p.nickname,
+                color=p.color,
+                team=p.team,
+                starting_cash=settings.starting_cash,
+            )
+            for p in players
+        ]
+        repository.player.open(
+            scratch_id, {}, settings.start_date, settings.starting_cash, bots=seats
         )
+        participants = [
+            p
+            for p in repository.player.participants(scratch_id)
+            if p.kind is PlayerKind.BOT
+        ]
         repository.profession.open(
             scratch_id,
-            {p.user_id: Profession.CLT for p in players},
+            {p.id: Profession.CLT for p in participants},
             settings.start_date,
         )
-        participants = repository.player.participants(scratch_id)
         # Cada participante faz o papel de jogador conectado: o dia monta o
         # `portfolio_update` de cada um, como no jogo
-        UserManager.list_active_players = classmethod(lambda cls: participants)  # pyright: ignore[reportAttributeAccessIssue]
+        room = [
+            RoomPlayerDTO(
+                client_id=p.client_id, nickname=p.nickname, kind=p.kind, user_id=None
+            )
+            for p in participants
+        ]
+        UserManager.list_active_players = classmethod(lambda cls: room)  # pyright: ignore[reportAttributeAccessIssue]
 
         metrics.enabled = True
         metrics.record = lambda kind, name, ms: record(durations, kind, name, ms)  # pyright: ignore[reportAttributeAccessIssue]
         # O motor lê a partida ativa do gerenciador, como no jogo
-        SimulationManager.set_simulation_id(scratch_id, players_by_user)
+        SimulationManager.set_simulation_id(
+            scratch_id, bots={p.client_id: p for p in participants}
+        )
         sim = Simulation(
             SimulationDTO(id=scratch_id, **settings.model_dump()),
             random_seed=repository.simulation.get_random_seed(scratch_id),
         )
         SimulationManager.register_simulation(sim)
-        by_id = {p.user_id: p for p in players}
-        for user in participants:
-            player = by_id[user.id]
+        for bot, player in zip(participants, players, strict=True):
             if player.strategy_key is not None:
-                sim.set_my_strategy(user, player.strategy_key, player.params)
+                sim.set_my_strategy(bot, player.strategy_key, player.params)
         durations.clear()
 
         with profile_for(args.profile):
@@ -233,10 +244,19 @@ def copy_of(reference: str) -> Draft:
     colors = repository.player.colors(source.id)
     teams = repository.player.teams(source.id)
     players = []
-    for user_id, color in colors.items():
-        state = derive_state(repository.strategy.mode_rows(source.id, user_id))
+    for member in repository.player.participants(source.id):
+        color = colors.get(member.client_id)
+        if color is None:
+            continue
+        state = derive_state(repository.strategy.mode_rows(source.id, member.id))
         players.append(
-            Player(user_id, color, teams.get(user_id), state.key, state.params or {})
+            Player(
+                member.nickname,
+                color,
+                teams.get(member.client_id),
+                state.key,
+                state.params or {},
+            )
         )
     print(f"Origem: {source.name} (id {source.id}), {len(players)} jogadores")
     return Draft(settings, players)
@@ -267,7 +287,13 @@ def recipe(days: int, bots: int) -> Draft:
     )
     resolved = backtest_config.resolve(config)
     players = [
-        Player(0, participant.color, None, bot.strategy_key, bot.params)
+        Player(
+            participant.nickname,
+            participant.color,
+            None,
+            bot.strategy_key,
+            bot.params,
+        )
         for participant, bot in resolved
     ]
     print(f"Partida de rascunho: {bots} bots a partir de {start:%d/%m/%Y}")

@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
+from uuid import UUID
 
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -68,7 +69,7 @@ def join(monkeypatch: pytest.MonkeyPatch) -> Join:
 
 
 def color_of(user: UserDTO) -> str | None:
-    return UserManager.get_color(user.id)
+    return UserManager.get_color(user.client_id)
 
 
 def refusal(action: Callable[[], object], status: int = 409) -> str:
@@ -137,7 +138,11 @@ def test_leaving_frees_the_color(join: Join):
 def test_saved_match_restores_colors_and_locks_who_played(join: Join):
     ana, bia, caio = join("Ana"), join("Bia"), join("Caio")
     # Ana e Bia jogaram a partida; Caio nunca entrou; Duda jogou e está ausente
-    saved = {ana.id: PLAYER_COLORS[2], bia.id: PLAYER_COLORS[0], 4: PLAYER_COLORS[1]}
+    saved = {
+        ana.client_id: PLAYER_COLORS[2],
+        bia.client_id: PLAYER_COLORS[0],
+        client("Duda"): PLAYER_COLORS[1],
+    }
 
     UserManager.apply_saved_colors(saved)
 
@@ -158,7 +163,7 @@ def test_saved_match_restores_colors_and_locks_who_played(join: Join):
 
 def test_releasing_the_selection_unlocks_the_colors(join: Join):
     ana = join("Ana")
-    UserManager.apply_saved_colors({ana.id: PLAYER_COLORS[4]})
+    UserManager.apply_saved_colors({ana.client_id: PLAYER_COLORS[4]})
 
     UserManager.release_saved_colors()
     UserManager.set_color(ana.client_id, PLAYER_COLORS[8])
@@ -169,7 +174,7 @@ def test_releasing_the_selection_unlocks_the_colors(join: Join):
 def test_selection_that_does_not_fit_the_palette_is_refused(join: Join):
     for n in range(4):
         join(f"Novo{n}")
-    saved = {100 + n: PLAYER_COLORS[n] for n in range(MAX_PLAYERS - 3)}
+    saved = {client(f"P{n}"): PLAYER_COLORS[n] for n in range(MAX_PLAYERS - 3)}
 
     assert "só cabem mais 3" in refusal(lambda: UserManager.apply_saved_colors(saved))
 
@@ -211,8 +216,8 @@ def test_only_the_room_players_are_participants_with_the_deposit(database: Engin
     )
 
     assert repository.player.colors(simulation_id) == {
-        ana.id: PLAYER_COLORS[3],
-        bia.id: PLAYER_COLORS[0],
+        ana.client_id: PLAYER_COLORS[3],
+        bia.client_id: PLAYER_COLORS[0],
     }
     assert {p.nickname for p in repository.player.participants(simulation_id)} == {
         "Ana",
@@ -235,7 +240,7 @@ def test_saving_again_changes_the_color_of_who_is_already_a_participant(
     repository.player.create(simulation_id, {ana.id: PLAYER_COLORS[0]})
     repository.player.create(simulation_id, {ana.id: PLAYER_COLORS[6]})
 
-    assert repository.player.colors(simulation_id) == {ana.id: PLAYER_COLORS[6]}
+    assert repository.player.colors(simulation_id) == {ana.client_id: PLAYER_COLORS[6]}
 
 
 # =========================
@@ -243,9 +248,9 @@ def test_saving_again_changes_the_color_of_who_is_already_a_participant(
 # =========================
 
 
-def saved_match(players: int) -> dict[int, str]:
-    """Partida salva com `players` jogadores (ids 101...), cada um com uma cor."""
-    return {101 + n: PLAYER_COLORS[n] for n in range(players)}
+def saved_match(players: int) -> dict[UUID, str]:
+    """Partida salva com `players` jogadores (P101...), cada um com uma cor."""
+    return {client(f"P{101 + n}"): PLAYER_COLORS[n] for n in range(players)}
 
 
 def room_with_newcomers(join: Join, newcomers: int) -> list[UserDTO]:
@@ -293,7 +298,7 @@ def test_saved_match_that_does_not_fit_is_refused_with_the_names(
 def test_offline_players_of_the_saved_match_still_hold_their_slot(join: Join):
     # Todas as vagas da partida foram jogadas, mas só 4 deles estão na sala, mais 1 que nunca jogou
     colors = saved_match(MAX_PLAYERS)
-    for user_id in list(colors)[:4]:
+    for user_id in range(101, 105):
         user = UserDTO(
             id=user_id, client_id=client(f"P{user_id}"), nickname=f"P{user_id}"
         )
@@ -329,8 +334,8 @@ class MatchStore:
         self.participants = participants
         self.saved_teams: dict[int, int] = {}
 
-    def colors(self, _simulation_id: int) -> dict[int, str]:
-        return {uid: color for uid, (_, color) in self.participants.items()}
+    def colors(self, _simulation_id: int) -> dict[UUID, str]:
+        return {client(nick): color for nick, color in self.participants.values()}
 
     def participants_of(self, _simulation_id: int) -> list[PlayerDTO]:
         return [
@@ -338,8 +343,11 @@ class MatchStore:
             for uid, (nick, _) in self.participants.items()
         ]
 
-    def teams(self, _simulation_id: int) -> dict[int, int]:
-        return dict(self.saved_teams)
+    def teams(self, _simulation_id: int) -> dict[UUID, int]:
+        return {
+            client(self.participants[uid][0]): team
+            for uid, team in self.saved_teams.items()
+        }
 
     def save(
         self,
@@ -349,8 +357,9 @@ class MatchStore:
         professions: dict[int, Profession] | None = None,
         parties: dict[int, str] | None = None,
     ) -> None:
+        known = {u.id: u.nickname for u in UserManager._client_user_cache.values() if u}
         for uid, color in colors.items():
-            self.participants[uid] = (f"U{uid}", color)
+            self.participants[uid] = (known.get(uid, f"U{uid}"), color)
         self.saved_teams.update(teams or {})
 
 
@@ -474,7 +483,7 @@ def test_join_match_takes_the_free_color_and_the_deposit(start_match: StartMatch
     assert sim.opened_periods == {100 + late.id: Profession.CLT}
     assert color_of(late) == PLAYER_COLORS[3]
     assert not UserManager.is_pending_join(late)
-    assert repository.player.colors(1)[late.id] == PLAYER_COLORS[3]
+    assert repository.player.colors(1)[late.client_id] == PLAYER_COLORS[3]
 
 
 def test_join_match_with_a_taken_color_is_refused_and_nothing_is_saved(
@@ -487,7 +496,7 @@ def test_join_match_with_a_taken_color_is_refused_and_nothing_is_saved(
 
     assert message == "Ana pegou essa cor antes."
     assert sim.added == []
-    assert late.id not in repository.player.colors(1)
+    assert late.client_id not in repository.player.colors(1)
 
 
 def test_player_beyond_the_limit_cannot_join_the_match(start_match: StartMatch):
@@ -498,7 +507,7 @@ def test_player_beyond_the_limit_cannot_join_the_match(start_match: StartMatch):
         lambda: UserManager.join_match(late.client_id, PLAYER_COLORS[0]), status=423
     )
 
-    assert late.id not in repository.player.colors(1)
+    assert late.client_id not in repository.player.colors(1)
 
 
 def test_participant_cannot_join_twice(start_match: StartMatch):
@@ -535,7 +544,7 @@ def test_join_match_in_teams_needs_a_valid_team(start_match: StartMatch):
         lambda: UserManager.join_match(late.client_id, PLAYER_COLORS[3], 11),
         status=422,
     )
-    assert late.id not in repository.player.colors(1)
+    assert late.client_id not in repository.player.colors(1)
 
 
 def test_join_match_in_teams_saves_the_team_with_the_color(start_match: StartMatch):
@@ -547,8 +556,8 @@ def test_join_match_in_teams_saves_the_team_with_the_color(start_match: StartMat
 
     UserManager.join_match(late.client_id, PLAYER_COLORS[3], 2)
 
-    assert repository.player.teams(1) == {1: 1, late.id: 2}
-    assert UserManager.get_team(late.id) == 2
+    assert repository.player.teams(1) == {client("Ana"): 1, late.client_id: 2}
+    assert UserManager.get_team(late.client_id) == 2
 
 
 def test_join_match_individual_has_no_team(start_match: StartMatch):
@@ -559,7 +568,7 @@ def test_join_match_individual_has_no_team(start_match: StartMatch):
     UserManager.join_match(late.client_id, PLAYER_COLORS[3], 2)
 
     assert repository.player.teams(1) == {}
-    assert UserManager.get_team(late.id) is None
+    assert UserManager.get_team(late.client_id) is None
 
 
 def test_team_is_saved_with_the_color_and_read_back(database: Engine):
@@ -573,7 +582,10 @@ def test_team_is_saved_with_the_color_and_read_back(database: Engine):
         teams={ana.id: 3, bia.id: 7},
     )
 
-    assert repository.player.teams(simulation_id) == {ana.id: 3, bia.id: 7}
+    assert repository.player.teams(simulation_id) == {
+        ana.client_id: 3,
+        bia.client_id: 7,
+    }
 
 
 def test_player_without_a_team_is_not_listed_in_teams(database: Engine):
@@ -583,7 +595,7 @@ def test_player_without_a_team_is_not_listed_in_teams(database: Engine):
     repository.player.create(simulation_id, {ana.id: PLAYER_COLORS[0]})
 
     assert repository.player.teams(simulation_id) == {}
-    assert repository.player.colors(simulation_id) == {ana.id: PLAYER_COLORS[0]}
+    assert repository.player.colors(simulation_id) == {ana.client_id: PLAYER_COLORS[0]}
 
 
 def test_simulation_keeps_the_grouping_and_the_team_naming(database: Engine):
@@ -613,15 +625,15 @@ def test_the_colors_of_several_matches_come_in_one_lookup(database: Engine):
     colors = repository.player.colors_by_simulation([first, second, empty, first])
 
     assert colors == {
-        first: {ana.id: PLAYER_COLORS[1], bia.id: PLAYER_COLORS[2]},
-        second: {bia.id: PLAYER_COLORS[4]},
+        first: {ana.client_id: PLAYER_COLORS[1], bia.client_id: PLAYER_COLORS[2]},
+        second: {bia.client_id: PLAYER_COLORS[4]},
         empty: {},
     }
     # O que veio em lote já vale para a consulta de uma partida só
     assert repository.player.colors(second) == colors[second]
     repository.player.create(second, {bia.id: PLAYER_COLORS[5]})
     assert repository.player.colors_by_simulation([second]) == {
-        second: {bia.id: PLAYER_COLORS[5]}
+        second: {bia.client_id: PLAYER_COLORS[5]}
     }
 
 

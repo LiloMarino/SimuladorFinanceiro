@@ -25,7 +25,7 @@ from backend.core.dto.fund import (
     FundMergeSideDTO,
 )
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import FundAssemblyAgenda, FundAssemblyStatus
+from backend.core.enum import FundAssemblyAgenda, FundAssemblyStatus, PlayerKind
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     ForbiddenError,
@@ -348,7 +348,7 @@ class FundAssemblies:
         """As cotas na carteira pessoal dos participantes que são bots (`bots`) ou jogadores."""
         held: dict[int, Decimal] = {}
         for player in self._participants():
-            if player.is_bot is not bots:
+            if (player.kind == PlayerKind.BOT) is not bots:
                 continue
             position = self._engine.broker.get_positions(player.client_id).get(
                 fund.ticker
@@ -418,7 +418,7 @@ class FundAssemblies:
         holdings: Mapping[int, Decimal],
     ) -> bool:
         """Se `player` tem voto na pauta: cotista jogador; na troca de gestor e no aumento de taxa, quem opera a gestora não vota."""
-        if player.is_bot or holdings.get(player.id, Decimal(0)) <= 0:
+        if player.kind == PlayerKind.BOT or holdings.get(player.id, Decimal(0)) <= 0:
             return False
         if agenda is MERGE:
             return True
@@ -507,7 +507,7 @@ class FundAssemblies:
             (
                 u
                 for u in self._participants()
-                if u.nickname == nickname and not u.is_bot
+                if u.nickname == nickname and u.kind != PlayerKind.BOT
             ),
             None,
         )

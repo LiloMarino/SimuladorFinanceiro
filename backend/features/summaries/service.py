@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from backend.core import repository
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import IndicatorSeries
+from backend.core.enum import IndicatorSeries, PlayerKind
 from backend.core.indicators import last_known_value
 from backend.core.runtime.realtime import notify
 from backend.features.summaries.summary import year_review
@@ -23,7 +23,7 @@ class SummaryDelivery:
         """Roda no 1º pregão do ano, com os snapshots do ano anterior já gravados."""
         year_end = today.replace(month=1, day=1) - timedelta(days=1)
         year_start = year_end.replace(month=1, day=1)
-        people = [player for player in players if not player.is_bot]
+        people = [player for player in players if player.kind != PlayerKind.BOT]
         # O 1º pregão da partida também vira o ano, mas não há ano jogado para rever
         if not people or year_end < self._start_date:
             return

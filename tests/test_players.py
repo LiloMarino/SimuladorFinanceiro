@@ -62,11 +62,18 @@ def test_a_snapshot_of_another_match_is_refused_by_the_composite_key(
         )
 
 
-def _player(match: int, kind: PlayerKind, user_id: int | None, color: str | None):
+def _player(
+    match: int,
+    kind: PlayerKind,
+    user_id: int | None,
+    color: str | None,
+    nickname: str | None = None,
+):
     return Players(
         simulation_id=match,
         kind=kind.value,
         user_id=user_id,
+        nickname=nickname,
         client_id=uuid.uuid4(),
         color=color,
         starting_cash=Decimal(0),
@@ -78,6 +85,40 @@ def test_a_human_without_a_user_is_refused(database: Engine, matches):
 
     with Session(database) as session, pytest.raises(IntegrityError, match="players_"):
         session.add(_player(match_a, PlayerKind.HUMAN, None, "chart-5"))
+        session.commit()
+
+
+def test_a_bot_without_a_nickname_is_refused(database: Engine, matches):
+    match_a, _, _ = matches
+
+    with Session(database) as session, pytest.raises(IntegrityError, match="players_"):
+        session.add(_player(match_a, PlayerKind.BOT, None, "chart-6"))
+        session.commit()
+
+
+def test_a_bot_with_a_user_is_refused(database: Engine, matches):
+    match_a, _, _ = matches
+    bia = repository.user.create_user(client("Bia"), "Bia")
+
+    with Session(database) as session, pytest.raises(IntegrityError, match="players_"):
+        session.add(_player(match_a, PlayerKind.BOT, bia.id, "chart-6", "Robô"))
+        session.commit()
+
+
+def test_a_human_with_a_nickname_of_its_own_is_refused(database: Engine, matches):
+    match_a, _, _ = matches
+    bia = repository.user.create_user(client("Bia"), "Bia")
+
+    with Session(database) as session, pytest.raises(IntegrityError, match="players_"):
+        session.add(_player(match_a, PlayerKind.HUMAN, bia.id, "chart-6", "Bia"))
+        session.commit()
+
+
+def test_a_bot_with_a_nickname_and_no_user_is_accepted(database: Engine, matches):
+    match_a, _, _ = matches
+
+    with Session(database) as session:
+        session.add(_player(match_a, PlayerKind.BOT, None, "chart-6", "Robô"))
         session.commit()
 
 

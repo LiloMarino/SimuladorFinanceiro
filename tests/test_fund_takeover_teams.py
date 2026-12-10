@@ -176,8 +176,8 @@ def test_bots_do_not_block_the_start(lobby):
 
     assert repository.player.teams(
         SimulationManager.get_active_simulation_id()
-    ).keys() == {ana.id, bia.id}
-    assert bot.id not in repository.player.teams(
+    ).keys() == {ana.client_id, bia.client_id}
+    assert bot.client_id not in repository.player.teams(
         SimulationManager.get_active_simulation_id()
     )
 
@@ -199,9 +199,9 @@ def test_the_team_is_the_gestora_and_every_members_cash_goes_into_it(lobby):
 
     simulation_id = SimulationManager.get_active_simulation_id()
     teams = repository.player.teams(simulation_id)
-    assert teams[ana.id] == teams[caio.id]
-    assert teams[bia.id] == teams[dani.id]
-    assert teams[ana.id] != teams[bia.id]
+    assert teams[ana.client_id] == teams[caio.client_id]
+    assert teams[bia.client_id] == teams[dani.client_id]
+    assert teams[ana.client_id] != teams[bia.client_id]
     sim = SimulationManager.get_active_simulation()
     assert sim._funds is not None
     fund = sim._funds.get("AURA11")
@@ -223,8 +223,8 @@ def test_each_team_carries_the_name_of_the_gestora_its_founder_founded(lobby):
     simulation_id = SimulationManager.get_active_simulation_id()
     teams = repository.player.teams(simulation_id)
     assert repository.fund.team_names(simulation_id) == {
-        teams[ana.id]: "Aurora",
-        teams[bia.id]: "Brisa",
+        teams[ana.client_id]: "Aurora",
+        teams[bia.client_id]: "Brisa",
     }
     overview = build_overview_report([simulation_id])
     assert {t.name for t in overview.teams} == {"Aurora", "Brisa"}

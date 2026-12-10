@@ -169,10 +169,10 @@ def test_joining_the_match_opens_the_state_and_the_first_period(monkeypatch):
     states = repository.profession.states(sim.settings.id)
     periods = repository.profession.periods(sim.settings.id)
 
-    state = states[ana.id]
+    state = states[in_match(ana).id]
     assert isinstance(state, CltState)
     assert not state.overtime
-    assert periods[ana.id] == [
+    assert periods[in_match(ana).id] == [
         ProfessionPeriodDTO(profession=Profession.CLT, start=sim.settings.start_date)
     ]
 
@@ -320,7 +320,7 @@ def test_switching_in_the_middle_keeps_cash_and_starting_capital(monkeypatch):
     assert locked > 0
     assert sim.get_cash(ana.client_id) == cash + locked
     assert repository.player.starting_cash([portfolio]) == capital
-    assert UserManager.get_profession(ana.id) is Profession.PUBLIC_SERVANT
+    assert UserManager.get_profession(ana.client_id) is Profession.PUBLIC_SERVANT
     assert (
         sim.get_profession_state(ana.client_id).profession is Profession.PUBLIC_SERVANT
     )
@@ -469,22 +469,23 @@ def test_opening_the_professions_of_the_whole_room_keeps_who_already_has_them(
     ana = repository.user.create_user(client("Ana"), "Ana")
     bia = repository.user.create_user(client("Bia"), "Bia")
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    repository.player.create(
+    players = repository.player.create(
         simulation_id,
         {ana.id: PLAYER_COLORS[0], bia.id: PLAYER_COLORS[1]},
     )
+    ana_player, bia_player = players[ana.id], players[bia.id]
     start = date(2004, 3, 29)
 
     repository.profession.open(
-        simulation_id, {ana.id: Profession.CLT, bia.id: Profession.CLT}, start
+        simulation_id, {ana_player: Profession.CLT, bia_player: Profession.CLT}, start
     )
-    repository.profession.open(simulation_id, {ana.id: Profession.CLT}, start)
+    repository.profession.open(simulation_id, {ana_player: Profession.CLT}, start)
     repository.profession.open(simulation_id, {}, start)
 
-    assert set(repository.profession.states(simulation_id)) == {ana.id, bia.id}
+    assert set(repository.profession.states(simulation_id)) == {ana_player, bia_player}
     assert repository.profession.periods(simulation_id) == {
-        ana.id: [ProfessionPeriodDTO(profession=Profession.CLT, start=start)],
-        bia.id: [ProfessionPeriodDTO(profession=Profession.CLT, start=start)],
+        ana_player: [ProfessionPeriodDTO(profession=Profession.CLT, start=start)],
+        bia_player: [ProfessionPeriodDTO(profession=Profession.CLT, start=start)],
     }
 
 
@@ -537,7 +538,7 @@ def test_every_player_of_a_match_without_professions_has_a_clt_period():
             Profession.CLT
         )
     assert period.start == sim.get_current_date()
-    assert UserManager.get_profession(late.id) is None
+    assert UserManager.get_profession(late.client_id) is None
 
 
 def test_the_saved_match_lists_and_selects_the_profession_of_the_latest_period(
@@ -564,5 +565,5 @@ def test_the_saved_match_lists_and_selects_the_profession_of_the_latest_period(
     selected = http.put("/api/simulation/selection", json={"id": simulation_id})
 
     assert selected.status_code == 204
-    assert UserManager._saved_professions == {ana.id: Profession.PUBLIC_SERVANT}
-    assert UserManager.get_profession(ana.id) is Profession.PUBLIC_SERVANT
+    assert UserManager._saved_professions == {ana.client_id: Profession.PUBLIC_SERVANT}
+    assert UserManager.get_profession(ana.client_id) is Profession.PUBLIC_SERVANT

@@ -9,7 +9,7 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import GameType
+from backend.core.enum import GameType, PlayerKind
 from backend.features.achievements import evaluator
 from tests.test_bots import refusal
 from tests.test_fund_assembly import (
@@ -128,7 +128,7 @@ def test_the_last_standing_team_wins_with_all_its_members_and_no_bot(monkeypatch
     caio = PlayerDTO(id=2, user_id=2, client_id=uuid.uuid4(), nickname="Caio")
     beto = PlayerDTO(id=3, user_id=3, client_id=uuid.uuid4(), nickname="Beto")
     robot = PlayerDTO(
-        id=4, user_id=4, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+        id=4, user_id=None, client_id=uuid.uuid4(), nickname="Robô", kind=PlayerKind.BOT
     )
     overview = SimpleNamespace(
         players=[

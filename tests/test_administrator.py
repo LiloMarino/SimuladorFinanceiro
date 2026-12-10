@@ -84,11 +84,11 @@ def state_of(sim, user) -> AdministratorState:
 
 def save(sim, user, **fields) -> None:
     """Grava o estado do Administrador com os campos dados."""
-    sim._profession_book.save_state(user.id, AdministratorState(**fields))
+    sim._profession_book.save_state(in_match(user).id, AdministratorState(**fields))
 
 
 def budget_of(sim, user) -> LifeBudget:
-    return sim._life_budget(sim._life, user.id)
+    return sim._life_budget(sim._life, in_match(user).id)
 
 
 def page_of(sim, user) -> AdministratorMechanicDTO:
@@ -519,7 +519,9 @@ def enrolled_sim(monkeypatch, passed: bool):
     enrolled = date(2004, 4, 5)
     save(sim, ana, exam_enrolled_on=enrolled, experience={Profession.CLT: 6})
     sim._random_seed = next(
-        seed for seed in range(500) if exam_passed(seed, ana.id, enrolled) is passed
+        seed
+        for seed in range(500)
+        if exam_passed(seed, in_match(ana).id, enrolled) is passed
     )
     at(sim, date(2004, 10, 29))
     return sim, ana
@@ -530,7 +532,7 @@ def test_the_approval_turns_the_player_into_a_servant(monkeypatch):
 
     turn_of_month(sim)
 
-    assert UserManager.get_profession(ana.id) is Profession.PUBLIC_SERVANT
+    assert UserManager.get_profession(ana.client_id) is Profession.PUBLIC_SERVANT
     assert actions_of(sim, ana, EXAM_PASSED)
 
 
@@ -541,7 +543,7 @@ def test_the_failure_returns_to_the_normal_income_and_frees_a_new_enrollment(
 
     turn_of_month(sim)
 
-    assert UserManager.get_profession(ana.id) is Profession.ADMINISTRATOR
+    assert UserManager.get_profession(ana.client_id) is Profession.ADMINISTRATOR
     state = state_of(sim, ana)
     assert not state.studying
     assert state.months_in(Profession.CLT) >= 6
@@ -636,7 +638,7 @@ def test_the_bot_switches_to_the_better_sector_when_it_is_senior(monkeypatch):
     sim = match(monkeypatch)
     state = state_of(sim, bot)
     sim._profession_book.save_state(
-        bot.id, state.model_copy(update={"experience": {Profession.CLT: 12}})
+        in_match(bot).id, state.model_copy(update={"experience": {Profession.CLT: 12}})
     )
     day = sim.get_current_date()
     budget = budget_of(sim, bot)
@@ -661,7 +663,7 @@ def test_the_bot_enrolls_in_the_open_notice_when_the_servant_pays_more(monkeypat
     sim = match(monkeypatch)
     at(sim, date(2004, 4, 5))
     sim._profession_book.save_state(
-        bot.id,
+        in_match(bot).id,
         AdministratorState(
             experience={Profession.CLT: 3}, sector=Profession.ENTREPRENEUR
         ),

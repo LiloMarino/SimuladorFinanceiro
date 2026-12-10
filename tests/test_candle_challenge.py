@@ -246,7 +246,11 @@ class Room:
             "notify",
             lambda event, payload, to=None: self.events.append((event, payload)),
         )
-        monkeypatch.setattr(UserManager, "list_active_players", lambda: humans)
+        monkeypatch.setattr(
+            UserManager,
+            "list_active_players",
+            lambda: [UserManager.person_of(u) for u in humans],
+        )
         monkeypatch.setattr(UserManager, "room_colors", lambda: {})
         self.store = FakeStore()
         self.game = CandleGame(

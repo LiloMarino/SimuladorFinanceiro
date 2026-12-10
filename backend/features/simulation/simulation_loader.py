@@ -1,9 +1,11 @@
 from dataclasses import replace
 from datetime import date
 from decimal import ROUND_CEILING, Decimal
+from uuid import UUID
 
 from backend.core import repository
 from backend.core.dto.fund import FundContributionRequest, FundFoundRequest
+from backend.core.dto.player import BotSeatDTO
 from backend.core.dto.simulation import (
     SimulationDTO,
     SimulationSettingsDTO,
@@ -11,7 +13,7 @@ from backend.core.dto.simulation import (
     SimulationSummaryDTO,
 )
 from backend.core.dto.user import UserDTO
-from backend.core.enum import PlayerGrouping, Profession
+from backend.core.enum import PlayerGrouping, PlayerKind, Profession
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
@@ -45,35 +47,42 @@ class SimulationLoader:
             raise ConflictError("Há um backtest em andamento.")
 
     @staticmethod
-    def _starting_cash_by_user(
+    def _starting_cash[K](
         settings: SimulationSettingsDTO,
-        professions: dict[int, Profession],
-        user_ids: list[int],
+        professions: dict[K, Profession],
+        keys: list[K],
         joined: date,
-    ) -> dict[int, Decimal]:
+    ) -> dict[K, Decimal]:
         """O caixa inicial de cada jogador pela profissão dele; sem profissões, o da sala vale para todos (mapa vazio)."""
         if not settings.uses_professions:
             return {}
         life = LifeBudget.of(settings)
         return {
-            user_id: life.for_profession(professions[user_id]).starting_capital(
+            key: life.for_profession(professions[key]).starting_capital(
                 settings.starting_cash, joined, settings.end_date
             )
-            for user_id in user_ids
+            for key in keys
         }
 
     @staticmethod
-    def _opening_professions(
+    def _opening_professions[K](
         settings: SimulationSettingsDTO,
-        professions: dict[int, Profession],
-        user_ids: list[int],
-    ) -> dict[int, Profession]:
+        professions: dict[K, Profession],
+        keys: list[K],
+    ) -> dict[K, Profession]:
         """A profissão com que cada jogador abre o primeiro período; sem profissões, todos são CLT."""
         return {
-            user_id: professions.get(user_id, Profession.CLT)
+            key: professions.get(key, Profession.CLT)
             if settings.uses_professions
             else Profession.CLT
-            for user_id in user_ids
+            for key in keys
+        }
+
+    @staticmethod
+    def _by_user[V](people: list[UserDTO], by_client: dict[UUID, V]) -> dict[int, V]:
+        """O mapa da sala, por `client_id`, relido por conta: o que as pessoas guardam na partida se chaveia por `user_id`."""
+        return {
+            u.id: by_client[u.client_id] for u in people if u.client_id in by_client
         }
 
     @classmethod
@@ -82,16 +91,16 @@ class SimulationLoader:
         if not settings.uses_professions:
             return
         players = UserManager.list_active_players()
-        capitals = cls._starting_cash_by_user(
+        capitals = cls._starting_cash(
             settings,
             UserManager.chosen_professions(),
-            [p.id for p in players],
+            [p.client_id for p in players],
             settings.start_date,
         )
-        richest = max(players, key=lambda p: capitals[p.id], default=None)
+        richest = max(players, key=lambda p: capitals[p.client_id], default=None)
         if richest is None:
             return
-        capital = capitals[richest.id]
+        capital = capitals[richest.client_id]
         if LifeBudget.of(settings).goal_on(settings.start_date) <= capital:
             minimum = format_money(capital.to_integral_value(rounding=ROUND_CEILING))
             raise UnprocessableEntityError(
@@ -106,8 +115,8 @@ class SimulationLoader:
         stale = [
             p.nickname
             for p in humans
-            if UserManager.get_profession(p.id) is Profession.COMMISSIONED
-            and parties.get(p.id) not in valid
+            if UserManager.get_profession(p.client_id) is Profession.COMMISSIONED
+            and parties.get(p.client_id) not in valid
         ]
         if stale:
             raise ConflictError(
@@ -123,7 +132,7 @@ class SimulationLoader:
         # Na aquisição hostil em equipes a equipe nasce das gestoras e o bot joga sem equipe
         if in_teams and not settings.is_takeover_teams:
             UserManager.ensure_teams_ready({})
-        humans = [p for p in UserManager.list_active_players() if not p.is_bot]
+        humans = UserManager.room_humans()
         RoomPreparation.ensure_ready(humans)
         if settings.uses_professions:
             cls._ensure_commissioned_parties(humans)
@@ -144,31 +153,53 @@ class SimulationLoader:
 
         # O primeiro tick da Simulation já lê os participantes, que gravam antes dela
         room_colors = UserManager.room_colors()
+        room_teams = UserManager.chosen_teams()
+        capitals = cls._starting_cash(
+            settings,
+            UserManager.chosen_professions(),
+            list(room_colors),
+            settings.start_date,
+        )
+        # O bot vira jogador da partida aqui, com a vaga e o capital que tinha na sala
+        seats = [
+            BotSeatDTO(
+                client_id=bot.client_id,
+                nickname=bot.nickname,
+                color=room_colors[bot.client_id],
+                team=room_teams.get(bot.client_id)
+                if in_teams and not settings.is_takeover_teams
+                else None,
+                starting_cash=capitals.get(bot.client_id, settings.starting_cash),
+            )
+            for bot, _ in bots
+        ]
         players = repository.player.open(
             simulation_id,
-            room_colors,
+            cls._by_user(humans, room_colors),
             settings.start_date,
             settings.starting_cash,
-            cls._starting_cash_by_user(
-                settings,
-                UserManager.chosen_professions(),
-                list(room_colors),
-                settings.start_date,
-            ),
+            cls._by_user(humans, capitals),
             (
                 RoomFundPreparation.teams(humans)
                 if settings.is_takeover_teams
-                else UserManager.chosen_teams()
+                else cls._by_user(humans, room_teams)
             )
             if in_teams
             else None,
-            UserManager.chosen_parties() if settings.uses_professions else None,
+            cls._by_user(humans, UserManager.chosen_parties())
+            if settings.uses_professions
+            else None,
+            seats,
         )
+        player_by_client = {
+            **{u.client_id: players[u.id] for u in humans},
+            **repository.player.bot_player_ids(simulation_id),
+        }
         repository.profession.open(
             simulation_id,
             {
-                players[user_id]: profession
-                for user_id, profession in cls._opening_professions(
+                player_by_client[client_id]: profession
+                for client_id, profession in cls._opening_professions(
                     settings, UserManager.chosen_professions(), list(room_colors)
                 ).items()
             },
@@ -197,17 +228,17 @@ class SimulationLoader:
         UserManager.release_saved_colors()
         UserManager.release_room_teams()
 
+        # Da sala para a partida: cada conta passa a ser o jogador dela
+        participants = repository.player.participants(simulation_id)
+        player_of = {p.user_id: p for p in participants if p.user_id is not None}
+        bot_players = {p.client_id: p for p in participants if p.kind is PlayerKind.BOT}
         SimulationManager.clear_simulation()
-        SimulationManager.set_simulation_id(simulation_id, players)
+        SimulationManager.set_simulation_id(simulation_id, players, bot_players)
         sim = Simulation(
             SimulationDTO(id=simulation_id, **settings.model_dump()),
             random_seed=repository.simulation.get_random_seed(simulation_id),
         )
         SimulationManager.register_simulation(sim)
-        # Da sala para a partida: cada conta passa a ser o jogador dela
-        player_of = {
-            p.user_id: p for p in repository.player.participants(simulation_id)
-        }
         # Quem escolheu fundar leva a gestora (fechada, taxas zero) já no 1º dia
         if settings.funds_enabled:
             for founder_user, identity in founders:
@@ -237,7 +268,9 @@ class SimulationLoader:
                         sim.pool_cash_into_fund(fund.id, player_of[guest_user.id])
         # Cada bot joga a estratégia dele desde o primeiro pregão que o relógio roda
         for bot, config in bots:
-            sim.set_my_strategy(player_of[bot.id], config.strategy_key, config.params)
+            sim.set_my_strategy(
+                bot_players[bot.client_id], config.strategy_key, config.params
+            )
         SettingsManager.clear()
         # A partida começa: o desafio da vela do lobby, se rolava, é descartado
         candle_game.abort()
@@ -285,25 +318,32 @@ class SimulationLoader:
         # Na aquisição hostil em equipes os times são os da largada; quem chega depois joga sem equipe
         if in_teams and not summary.is_takeover_teams:
             UserManager.ensure_teams_ready(repository.player.teams(summary.id))
-        newcomers = {
-            user_id: color
-            for user_id, color in UserManager.room_colors().items()
-            if user_id not in saved
-        }
+        # Quem entra agora é gente: os bots da sala são os da partida, que já jogam nela
+        people = UserManager.room_humans()
+        newcomers = cls._by_user(
+            people,
+            {
+                client_id: color
+                for client_id, color in UserManager.room_colors().items()
+                if client_id not in saved
+            },
+        )
         room_teams = (
-            UserManager.chosen_teams()
+            cls._by_user(people, UserManager.chosen_teams())
             if in_teams and not summary.is_takeover_teams
             else {}
         )
         room_professions = (
-            UserManager.chosen_professions() if summary.uses_professions else {}
+            cls._by_user(people, UserManager.chosen_professions())
+            if summary.uses_professions
+            else {}
         )
         joined = repository.player.open(
             summary.id,
             newcomers,
             resume_from or summary.start_date,
             summary.starting_cash,
-            cls._starting_cash_by_user(
+            cls._starting_cash(
                 summary,
                 room_professions,
                 list(newcomers),
@@ -318,7 +358,9 @@ class SimulationLoader:
             else None,
             {
                 user_id: party
-                for user_id, party in UserManager.chosen_parties().items()
+                for user_id, party in cls._by_user(
+                    people, UserManager.chosen_parties()
+                ).items()
                 if user_id in newcomers
             }
             if summary.uses_professions
@@ -346,8 +388,11 @@ class SimulationLoader:
             repository.house_report.rewind(summary.id, resume_from)
 
         SimulationManager.clear_simulation()
+        # Os bots da partida salva seguem os mesmos jogadores de quando ela parou
         SimulationManager.set_simulation_id(
-            summary.id, repository.player.ids(summary.id)
+            summary.id,
+            repository.player.ids(summary.id),
+            {bot.client_id: bot for _, bot in repository.player.bots([summary.id])},
         )
         sim = Simulation(
             SimulationDTO.model_validate(

@@ -11,11 +11,11 @@ from backend.config import toml as app_toml
 from backend.core import repository
 from backend.core.dto.base import NAME_MAX_LENGTH
 from backend.core.dto.bot import RoomBotDTO
-from backend.core.dto.player import PlayerDTO
+from backend.core.dto.player import PlayerDTO, RoomPlayerDTO
 from backend.core.dto.presence import PlayerPresenceEventDTO, PlayerRemovedEventDTO
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.dto.user import UserDTO
-from backend.core.enum import PlayerActivity, PlayerGrouping, Profession
+from backend.core.enum import PlayerActivity, PlayerGrouping, PlayerKind, Profession
 from backend.core.exceptions import NoActiveSimulationError
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -29,6 +29,7 @@ from backend.core.professions import (
     available_professions,
     is_party_bound,
 )
+from backend.core.repository.settings import DEFAULT_COVER_WITH_TREASURY
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
@@ -65,11 +66,17 @@ class BotConfig:
 class ParkedBot:
     """Bot de partida nova guardado enquanto uma partida salva está selecionada."""
 
-    user: UserDTO
+    player: RoomPlayerDTO
     config: BotConfig
     color: str
     team: int | None
     profession: Profession
+
+
+def _rekey[V](table: dict[UUID, V], previous: UUID, client_id: UUID) -> None:
+    """A entrada de `previous` passa para a chave `client_id`."""
+    if previous in table:
+        table[client_id] = table.pop(previous)
 
 
 class UserManager:
@@ -86,39 +93,41 @@ class UserManager:
     - Guardar a equipe de cada player quando a sala joga em equipes
     - Guardar a profissão de cada player quando a sala joga com profissões
     - Guardar o que cada player está fazendo, aba por aba, e avisar a sala quando muda
-    - Manter os bots da sala: jogadores sem pessoa por trás, que moram em `_active_players`
-      como os demais e saem dela na largada
+    - Manter os bots da sala: jogadores sem conta, que moram só na memória, em
+      `_active_players` como os demais, e viram jogador da partida na largada
+
+    Cada vaga da sala tem por chave o `client_id` do jogador, pessoa ou bot.
     """
 
     # 🔹 Apenas players autenticados (presença)
-    _active_players: ClassVar[dict[UUID, UserDTO]] = {}
+    _active_players: ClassVar[dict[UUID, RoomPlayerDTO]] = {}
 
-    # 🔹 Cor de cada player da sala (user_id -> chave da paleta); a sala não repete cor
-    _colors: ClassVar[dict[int, str]] = {}
+    # 🔹 Cor de cada player da sala (client_id -> chave da paleta); a sala não repete cor
+    _colors: ClassVar[dict[UUID, str]] = {}
 
     # 🔹 Cores guardadas da partida salva selecionada, inclusive de quem está ausente:
     # quem participou fica travado nelas e ninguém mais toma essas cores
-    _saved_colors: ClassVar[dict[int, str]] = {}
+    _saved_colors: ClassVar[dict[UUID, str]] = {}
 
-    # 🔹 Equipe de cada player da sala (user_id -> 1..10); só existe no modo em equipes e
+    # 🔹 Equipe de cada player da sala (client_id -> 1..10); só existe no modo em equipes e
     # sobrevive à desconexão, para quem recarrega a página voltar para a mesma equipe
-    _teams: ClassVar[dict[int, int]] = {}
+    _teams: ClassVar[dict[UUID, int]] = {}
 
     # 🔹 Equipes guardadas da partida salva selecionada: quem já jogou fica travado nelas
-    _saved_teams: ClassVar[dict[int, int]] = {}
+    _saved_teams: ClassVar[dict[UUID, int]] = {}
 
-    # 🔹 Profissão de cada player da sala (user_id -> profissão); quem não escolheu é CLT e o
+    # 🔹 Profissão de cada player da sala (client_id -> profissão); quem não escolheu é CLT e o
     # bot recebe uma sorteada ao entrar. Só vale na sala com profissões, mas fica guardada
-    _professions: ClassVar[dict[int, Profession]] = {}
+    _professions: ClassVar[dict[UUID, Profession]] = {}
 
     # 🔹 Profissões guardadas da partida salva selecionada: quem já jogou fica travado nelas
-    _saved_professions: ClassVar[dict[int, Profession]] = {}
+    _saved_professions: ClassVar[dict[UUID, Profession]] = {}
 
     # 🔹 Partido (sigla) que cada Comissionado da sala escolheu; só vale para a profissão presa a partido
-    _parties: ClassVar[dict[int, str]] = {}
+    _parties: ClassVar[dict[UUID, str]] = {}
 
     # 🔹 Partidos guardados da partida salva selecionada: quem já jogou fica travado neles
-    _saved_parties: ClassVar[dict[int, str]] = {}
+    _saved_parties: ClassVar[dict[UUID, str]] = {}
 
     # 🔹 O que cada aba aberta do player está fazendo (client_id -> sid -> (ordem do aviso, atividade));
     # só memória. O selo da sala é o da aba mais relevante: aba à vista ganha de ausente, e entre
@@ -126,7 +135,7 @@ class UserManager:
     _activities: ClassVar[dict[UUID, dict[str, tuple[int, PlayerActivity | None]]]] = {}
     _activity_order = count()
 
-    # 🔹 Os bots da sala (client_id -> estratégia); o usuário do bot está em `_active_players`
+    # 🔹 Os bots da sala (client_id -> estratégia); o jogador do bot está em `_active_players`
     _bots: ClassVar[dict[UUID, BotConfig]] = {}
 
     # 🔹 Bots de partida nova guardados enquanto há partida salva selecionada; voltam
@@ -148,7 +157,7 @@ class UserManager:
     def unregister(cls, client_id: UUID):
         with cls._lock:
             player = cls._active_players.pop(client_id, None)
-            color = cls._colors.pop(player.id, None) if player else None
+            color = cls._colors.pop(client_id, None) if player else None
             cls._activities.pop(client_id, None)
 
         if player and color:
@@ -172,7 +181,7 @@ class UserManager:
         match_colors = cls._match_colors()
 
         # Quem não joga a partida entra autenticado, sem vaga na sala: a cor ele escolhe em join_match
-        if match_colors is not None and user.id not in match_colors:
+        if match_colors is not None and client_id not in match_colors:
             if len(match_colors) >= MAX_PLAYERS:
                 raise LockedError(cls._match_full())
             return user
@@ -188,33 +197,34 @@ class UserManager:
                 raise LockedError(ROOM_FULL)
 
             if match_colors is not None:
-                color = match_colors[user.id]
-            elif user.id in cls._saved_colors:
-                color = cls._saved_colors[user.id]
+                color = match_colors[client_id]
+            elif client_id in cls._saved_colors:
+                color = cls._saved_colors[client_id]
             else:
                 color = cls._free_color()
 
-            cls._active_players[client_id] = user
-            cls._colors[user.id] = color
+            player = cls.person_of(user)
+            cls._active_players[client_id] = player
+            cls._colors[client_id] = color
 
             # Na sala sem partida selecionada a profissão é a do perfil; a partida salva traz a dela
-            if match_colors is None and user.id not in cls._saved_professions:
+            if match_colors is None and client_id not in cls._saved_professions:
                 remembered = repository.settings.get_profession(user.id)
                 if remembered is not None:
-                    cls._professions.setdefault(user.id, remembered)
+                    cls._professions.setdefault(client_id, remembered)
                 party = repository.settings.get_party_choice(user.id)
                 if party is not None:
-                    cls._parties.setdefault(user.id, party)
+                    cls._parties.setdefault(client_id, party)
 
-        cls._emit_player_join(user, color)
+        cls._emit_player_join(player, color)
         return user
 
     @classmethod
     def player_logout(cls, client_id: UUID):
         with cls._lock:
             # Remove presença ativa (se existir)
-            user = cls._active_players.pop(client_id, None)
-            color = cls._colors.pop(user.id, None) if user else None
+            player = cls._active_players.pop(client_id, None)
+            color = cls._colors.pop(client_id, None) if player else None
             cls._activities.pop(client_id, None)
 
         # Limpa caches da simulação (se houver simulação ativa)
@@ -225,13 +235,39 @@ class UserManager:
             pass
 
         # Emite evento de saída se o usuário estava ativo
-        if user and color:
-            cls._emit_player_exit(user, color)
+        if player and color:
+            cls._emit_player_exit(player, color)
 
         # Limpa cache lazy (força sessão a virar "guest")
         cls._client_user_cache.pop(client_id, None)
 
         logger.info("Usuário saiu (logout): client_id=%s", client_id)
+
+    @classmethod
+    def claim(cls, user: UserDTO, client_id: UUID) -> UserDTO:
+        """
+        A conta `user` passa a ser a de `client_id`: quem a recupera de outro navegador
+        leva consigo o que a sala guarda dela, cor, equipe, profissão e partido, que
+        mudam de chave sob o mesmo lock da troca no banco. Conta conectada não se recupera.
+        """
+        previous = user.client_id
+        with cls._lock:
+            if previous in cls._active_players:
+                raise ConflictError(
+                    "Esse jogador está conectado agora. Se é você, feche a outra aba e tente de novo."
+                )
+            claimed = repository.user.update_client_id(user.id, client_id)
+            # As cores da partida gravada são lidas por conta: o cache nasce de novo
+            repository.player.forget_colors()
+            _rekey(cls._colors, previous, client_id)
+            _rekey(cls._teams, previous, client_id)
+            _rekey(cls._professions, previous, client_id)
+            _rekey(cls._parties, previous, client_id)
+            _rekey(cls._saved_colors, previous, client_id)
+            _rekey(cls._saved_teams, previous, client_id)
+            _rekey(cls._saved_professions, previous, client_id)
+            _rekey(cls._saved_parties, previous, client_id)
+        return claimed
 
     @classmethod
     def remove_player(cls, nickname: str) -> None:
@@ -252,7 +288,7 @@ class UserManager:
                 (
                     cid
                     for cid, p in cls._active_players.items()
-                    if cid not in cls._bots and p.nickname == nickname
+                    if p.kind is PlayerKind.HUMAN and p.nickname == nickname
                 ),
                 None,
             )
@@ -266,7 +302,7 @@ class UserManager:
     def is_pending_join(cls, user: UserDTO) -> bool:
         """Há partida em andamento e `user` não joga nela: precisa escolher uma cor em join_match."""
         match_colors = cls._match_colors()
-        return match_colors is not None and user.id not in match_colors
+        return match_colors is not None and user.client_id not in match_colors
 
     @classmethod
     def join_match(
@@ -327,17 +363,17 @@ class UserManager:
 
         with cls._lock:
             colors = repository.player.colors(simulation_id)
-            if user.id in colors:
+            if client_id in colors:
                 raise ConflictError("Você já faz parte da partida.")
             if len(colors) >= MAX_PLAYERS:
                 raise LockedError(cls._match_full())
 
-            owner_id = next((uid for uid, c in colors.items() if c == color), None)
+            owner_id = next((cid for cid, c in colors.items() if c == color), None)
             if owner_id is not None:
                 owner = next(
                     p.nickname
                     for p in repository.player.participants(simulation_id)
-                    if p.user_id == owner_id
+                    if p.client_id == owner_id
                 )
                 raise ConflictError(f"{owner} pegou essa cor antes.")
 
@@ -360,12 +396,13 @@ class UserManager:
                 },
                 joined_on,
             )
-            cls._active_players[client_id] = user
-            cls._colors[user.id] = color
+            player = cls.person_of(user)
+            cls._active_players[client_id] = player
+            cls._colors[client_id] = color
 
         # Depósito e snapshot do dia: o motor tem o próprio lock, fora do nosso
         sim.add_player(cls.player_of(user, created[user.id]), starting_cash)
-        cls._emit_player_join(user, color)
+        cls._emit_player_join(player, color)
 
     # =========================
     # Queries
@@ -388,15 +425,21 @@ class UserManager:
 
     @classmethod
     def get_player_id(cls, client_id: UUID) -> int:
-        """O jogador do player na partida ativa; a conta de gestora resolve pelo mapa das gestoras."""
+        """O jogador do player na partida ativa; o bot e a gestora resolvem pelos mapas da partida, sem conta."""
         fund_player = SimulationManager.find_fund_player(client_id)
         if fund_player is not None:
             return fund_player
+        bot = SimulationManager.find_bot(client_id)
+        if bot is not None:
+            return bot.id
         return SimulationManager.get_player_id(cls.get_user_id(client_id))
 
     @classmethod
     def get_player(cls, client_id: UUID) -> PlayerDTO | None:
         """O jogador da pessoa ou do bot na partida ativa; None quando a conta não joga nela."""
+        bot = SimulationManager.find_bot(client_id)
+        if bot is not None:
+            return bot
         user = cls.get_user(client_id)
         if user is None:
             return None
@@ -413,13 +456,39 @@ class UserManager:
             user_id=user.id,
             client_id=user.client_id,
             nickname=user.nickname,
-            is_bot=user.is_bot,
+            kind=PlayerKind.HUMAN,
+        )
+
+    @staticmethod
+    def person_of(user: UserDTO) -> RoomPlayerDTO:
+        """A conta `user` como vaga da sala."""
+        return RoomPlayerDTO(
+            client_id=user.client_id,
+            nickname=user.nickname,
+            kind=PlayerKind.HUMAN,
+            user_id=user.id,
         )
 
     @classmethod
-    def list_active_players(cls) -> list[UserDTO]:
+    def list_active_players(cls) -> list[RoomPlayerDTO]:
         with cls._lock:
             return list(cls._active_players.values())
+
+    @classmethod
+    def room_humans(cls) -> list[UserDTO]:
+        """As pessoas da sala, como contas."""
+        return [
+            UserDTO(id=p.user_id, client_id=p.client_id, nickname=p.nickname)
+            for p in cls.list_active_players()
+            if p.user_id is not None
+        ]
+
+    @classmethod
+    def cover_with_treasury(cls, client_id: UUID) -> bool:
+        """O ajuste da conta de quem joga; o bot não tem conta e joga com o padrão."""
+        if SimulationManager.find_bot(client_id) is not None:
+            return DEFAULT_COVER_WITH_TREASURY
+        return repository.settings.get_cover_with_treasury(cls.get_user_id(client_id))
 
     # =========================
     # Atividade
@@ -458,12 +527,12 @@ class UserManager:
             cls._emit_player_activity(player, after)
 
     @classmethod
-    def room_activities(cls) -> dict[int, PlayerActivity | None]:
-        """Atividade de cada player da sala, por user_id; nulo é "Online"."""
+    def room_activities(cls) -> dict[UUID, PlayerActivity | None]:
+        """Atividade de cada player da sala, por client_id; nulo é "Online"."""
         with cls._lock:
             return {
-                player.id: cls._resolve_activity(cls._activities.get(client_id))
-                for client_id, player in cls._active_players.items()
+                client_id: cls._resolve_activity(cls._activities.get(client_id))
+                for client_id in cls._active_players
             }
 
     @staticmethod
@@ -480,12 +549,12 @@ class UserManager:
     # =========================
 
     @classmethod
-    def get_color(cls, user_id: int) -> str | None:
+    def get_color(cls, client_id: UUID) -> str | None:
         """Cor na sala; quem saiu no meio da partida mantém a da partida."""
         with cls._lock:
-            color = cls._colors.get(user_id)
+            color = cls._colors.get(client_id)
         if color is None:
-            color = (cls._match_colors() or {}).get(user_id)
+            color = (cls._match_colors() or {}).get(client_id)
         return color
 
     @classmethod
@@ -497,8 +566,8 @@ class UserManager:
         return repository.player.player_colors(simulation_id).get(player_id)
 
     @classmethod
-    def room_colors(cls) -> dict[int, str]:
-        """Cor de cada player da sala, por user_id."""
+    def room_colors(cls) -> dict[UUID, str]:
+        """Cor de cada player da sala, por client_id."""
         with cls._lock:
             return dict(cls._colors)
 
@@ -516,17 +585,17 @@ class UserManager:
             if player is None:
                 raise NotFoundError("Você não está na sala.")
 
-            if player.id in cls._saved_colors:
+            if client_id in cls._saved_colors:
                 raise ConflictError("Sua cor é a da partida selecionada.")
 
-            if cls._colors.get(player.id) == color:
+            if cls._colors.get(client_id) == color:
                 return
 
             owner = next(
                 (
                     p.nickname
                     for p in cls._active_players.values()
-                    if cls._colors.get(p.id) == color
+                    if cls._colors.get(p.client_id) == color
                 ),
                 None,
             )
@@ -536,18 +605,18 @@ class UserManager:
             if color in cls._saved_colors.values():
                 raise ConflictError("Essa cor é de um jogador da partida selecionada.")
 
-            cls._colors[player.id] = color
+            cls._colors[client_id] = color
 
-        cls._emit_player_color(player, color, cls.get_team(player.id))
+        cls._emit_player_color(player, color, cls.get_team(client_id))
 
     @classmethod
     def apply_saved_colors(
         cls,
-        colors: dict[int, str],
-        teams: dict[int, int] | None = None,
-        bots: list[tuple[UserDTO, BotConfig]] | None = None,
-        professions: dict[int, Profession] | None = None,
-        parties: dict[int, str] | None = None,
+        colors: dict[UUID, str],
+        teams: dict[UUID, int] | None = None,
+        bots: list[tuple[RoomPlayerDTO, BotConfig]] | None = None,
+        professions: dict[UUID, Profession] | None = None,
+        parties: dict[UUID, str] | None = None,
     ) -> None:
         """
         Ao selecionar uma partida salva: quem já jogou volta com a cor (a equipe, a
@@ -570,7 +639,7 @@ class UserManager:
                 if any(
                     p.nickname.casefold() == bot.nickname.casefold()
                     for p in cls._active_players.values()
-                    if p.client_id not in cls._bots
+                    if p.kind is PlayerKind.HUMAN
                 )
             ]
             if clash:
@@ -579,7 +648,9 @@ class UserManager:
                 )
 
             left = cls._take_out_bots(park=True)
-            newcomers = [p for p in cls._active_players.values() if p.id not in colors]
+            newcomers = [
+                p for p in cls._active_players.values() if p.client_id not in colors
+            ]
 
             before = dict(cls._colors)
             cls._saved_colors = dict(colors)
@@ -587,60 +658,60 @@ class UserManager:
             cls._saved_professions = dict(professions or {})
             cls._saved_parties = dict(parties or {})
             for player in cls._active_players.values():
-                if player.id in colors:
-                    cls._colors[player.id] = colors[player.id]
-                if player.id in cls._saved_teams:
-                    cls._teams[player.id] = cls._saved_teams[player.id]
-                if player.id in cls._saved_professions:
-                    cls._professions[player.id] = cls._saved_professions[player.id]
-                if player.id in cls._saved_parties:
-                    cls._parties[player.id] = cls._saved_parties[player.id]
+                key = player.client_id
+                if key in colors:
+                    cls._colors[key] = colors[key]
+                if key in cls._saved_teams:
+                    cls._teams[key] = cls._saved_teams[key]
+                if key in cls._saved_professions:
+                    cls._professions[key] = cls._saved_professions[key]
+                if key in cls._saved_parties:
+                    cls._parties[key] = cls._saved_parties[key]
 
             # Cores guardadas valem para quem jogou; as dos ausentes ficam reservadas
             taken = set(colors.values())
             for player in newcomers:
-                mine = cls._colors[player.id]
+                mine = cls._colors[player.client_id]
                 if mine in taken:
                     mine = first_free_color(taken | set(cls._colors.values()))
-                    cls._colors[player.id] = mine
+                    cls._colors[player.client_id] = mine
                 taken.add(mine)
 
             changed = [
-                (p, cls._colors[p.id])
+                (p, cls._colors[p.client_id])
                 for p in cls._active_players.values()
-                if before.get(p.id) != cls._colors[p.id]
+                if before.get(p.client_id) != cls._colors[p.client_id]
             ]
             # A partida salva em equipes manda: fora dela ninguém tem equipe
             in_teams = bool(teams)
             effective = {
-                p.id: cls._teams.get(p.id) if in_teams else None
+                p.client_id: cls._teams.get(p.client_id) if in_teams else None
                 for p in cls._active_players.values()
             }
             players = list(cls._active_players.values())
 
             for bot, config in saved_bots:
-                cls._active_players[bot.client_id] = bot
-                cls._colors[bot.id] = colors[bot.id]
-                cls._bots[bot.client_id] = replace(config, locked=True)
-                if bot.id in cls._saved_teams:
-                    cls._teams[bot.id] = cls._saved_teams[bot.id]
-                cls._professions[bot.id] = cls._saved_professions.get(
-                    bot.id, Profession.CLT
-                )
+                key = bot.client_id
+                cls._active_players[key] = bot
+                cls._colors[key] = colors[key]
+                cls._bots[key] = replace(config, locked=True)
+                if key in cls._saved_teams:
+                    cls._teams[key] = cls._saved_teams[key]
+                cls._professions[key] = cls._saved_professions.get(key, Profession.CLT)
 
-        for user, color, info in left:
-            cls._emit_player_exit(user, color, info)
+        for player, color, info in left:
+            cls._emit_player_exit(player, color, info)
         for player, color in changed:
-            cls._emit_player_color(player, color, effective[player.id])
+            cls._emit_player_color(player, color, effective[player.client_id])
         for player in players:
-            cls._emit_player_team(player, effective[player.id])
-            if player.id in cls._saved_professions:
+            cls._emit_player_team(player, effective[player.client_id])
+            if player.client_id in cls._saved_professions:
                 cls._emit_player_profession(player)
         for bot, _ in saved_bots:
-            cls._emit_player_join(bot, colors[bot.id])
+            cls._emit_player_join(bot, colors[bot.client_id])
 
     @classmethod
-    def room_overflow(cls, colors: dict[int, str]) -> list[str]:
+    def room_overflow(cls, colors: dict[UUID, str]) -> list[str]:
         """Apelidos de quem está na sala e nunca jogou a partida `colors`, quando ela não os comporta."""
         with cls._lock:
             return cls._overflow(colors)
@@ -657,14 +728,12 @@ class UserManager:
             cls._saved_professions = {}
             cls._saved_parties = {}
             left = cls._take_out_bots(park=False)
-            restored, dropped = cls._restore_parked_bots()
+            restored = cls._restore_parked_bots()
 
-        for user, color, info in left:
-            cls._emit_player_exit(user, color, info)
-        for user in restored:
-            cls._emit_player_join(user, cls._colors[user.id])
-        for user in dropped:
-            repository.user.delete_user(user.id)
+        for player, color, info in left:
+            cls._emit_player_exit(player, color, info)
+        for player in restored:
+            cls._emit_player_join(player, cls._colors[player.client_id])
 
     # =========================
     # Equipes
@@ -685,31 +754,29 @@ class UserManager:
         return SettingsManager.effective_takeover_teams()
 
     @classmethod
-    def get_team(cls, user_id: int) -> int | None:
+    def get_team(cls, client_id: UUID) -> int | None:
         """Equipe na sala; na partida em andamento vale a gravada nela. `None` fora do modo em equipes."""
         if cls.grouping() is not PlayerGrouping.TEAMS:
             return None
         match_teams = cls._match_teams()
         if match_teams is not None:
-            return match_teams.get(user_id)
+            return match_teams.get(client_id)
         with cls._lock:
-            return cls._teams.get(user_id)
+            return cls._teams.get(client_id)
 
     @classmethod
-    def room_teams(cls) -> dict[int, int]:
-        """Equipe de cada player presente na sala, por user_id; vazio fora do modo em equipes e na aquisição hostil, onde a equipe é a gestora."""
+    def room_teams(cls) -> dict[UUID, int]:
+        """Equipe de cada player presente na sala, por client_id; vazio fora do modo em equipes e na aquisição hostil, onde a equipe é a gestora."""
         if cls.grouping() is not PlayerGrouping.TEAMS or cls.takeover_teams():
             return {}
         return cls.chosen_teams()
 
     @classmethod
-    def chosen_teams(cls) -> dict[int, int]:
+    def chosen_teams(cls) -> dict[UUID, int]:
         """Equipes que a sala escolheu, valham ou não para o agrupamento vigente (o host decide ao iniciar)."""
         with cls._lock:
             return {
-                p.id: cls._teams[p.id]
-                for p in cls._active_players.values()
-                if p.id in cls._teams
+                cid: cls._teams[cid] for cid in cls._active_players if cid in cls._teams
             }
 
     @classmethod
@@ -724,13 +791,13 @@ class UserManager:
             if player is None:
                 raise NotFoundError("Você não está na sala.")
 
-            if player.id in cls._saved_teams:
+            if client_id in cls._saved_teams:
                 raise ConflictError("Sua equipe é a da partida selecionada.")
 
-            if cls._teams.get(player.id) == team:
+            if cls._teams.get(client_id) == team:
                 return
 
-            cls._teams[player.id] = team
+            cls._teams[client_id] = team
 
         cls._emit_player_team(player, team)
 
@@ -758,64 +825,64 @@ class UserManager:
         return Profession.CLT
 
     @classmethod
-    def get_profession(cls, user_id: int) -> Profession | None:
+    def get_profession(cls, client_id: UUID) -> Profession | None:
         """Profissão na sala; na partida em andamento vale a gravada nela. `None` fora do modo de profissões."""
         if not cls.uses_professions():
             return None
         if SimulationManager.has_active_simulation():
-            return repository.profession.current_by_user(
+            return repository.profession.current_by_client(
                 SimulationManager.get_active_simulation_id()
-            )[user_id]
+            )[client_id]
         with cls._lock:
-            return cls._usable(cls._professions.get(user_id, Profession.CLT))
+            return cls._usable(cls._professions.get(client_id, Profession.CLT))
 
     @classmethod
-    def get_party(cls, user_id: int) -> str | None:
+    def get_party(cls, client_id: UUID) -> str | None:
         """A sigla do partido do Comissionado; nula para quem tem outra profissão ou ainda não escolheu."""
-        profession = cls.get_profession(user_id)
+        profession = cls.get_profession(client_id)
         if profession is None or not is_party_bound(profession):
             return None
         if SimulationManager.has_active_simulation():
             return repository.player.parties(
                 SimulationManager.get_active_simulation_id()
-            ).get(user_id)
+            ).get(client_id)
         with cls._lock:
-            return cls._parties.get(user_id)
+            return cls._parties.get(client_id)
 
     @classmethod
-    def chosen_parties(cls) -> dict[int, str]:
-        """O partido de cada Comissionado da sala, por user_id; quem tem outra profissão não entra."""
+    def chosen_parties(cls) -> dict[UUID, str]:
+        """O partido de cada Comissionado da sala, por client_id; quem tem outra profissão não entra."""
         with cls._lock:
             return {
-                p.id: cls._parties[p.id]
-                for p in cls._active_players.values()
-                if p.id in cls._parties
+                cid: cls._parties[cid]
+                for cid in cls._active_players
+                if cid in cls._parties
                 and is_party_bound(
-                    cls._usable(cls._professions.get(p.id, Profession.CLT))
+                    cls._usable(cls._professions.get(cid, Profession.CLT))
                 )
             }
 
     @classmethod
-    def room_parties(cls) -> dict[int, str]:
-        """O partido de cada Comissionado presente na sala, por user_id; vazio fora do modo de profissões."""
+    def room_parties(cls) -> dict[UUID, str]:
+        """O partido de cada Comissionado presente na sala, por client_id; vazio fora do modo de profissões."""
         if not cls.uses_professions():
             return {}
         return cls.chosen_parties()
 
     @classmethod
-    def room_professions(cls) -> dict[int, Profession]:
-        """Profissão de cada player presente na sala, por user_id; vazio fora do modo de profissões."""
+    def room_professions(cls) -> dict[UUID, Profession]:
+        """Profissão de cada player presente na sala, por client_id; vazio fora do modo de profissões."""
         if not cls.uses_professions():
             return {}
         return cls.chosen_professions()
 
     @classmethod
-    def chosen_professions(cls) -> dict[int, Profession]:
+    def chosen_professions(cls) -> dict[UUID, Profession]:
         """Profissões que a sala escolheu, valham ou não para o modo vigente (o host decide ao iniciar)."""
         with cls._lock:
             return {
-                p.id: cls._usable(cls._professions.get(p.id, Profession.CLT))
-                for p in cls._active_players.values()
+                cid: cls._usable(cls._professions.get(cid, Profession.CLT))
+                for cid in cls._active_players
             }
 
     @classmethod
@@ -839,28 +906,30 @@ class UserManager:
 
         with cls._lock:
             player = cls._active_players.get(client_id)
-            if player is None:
+            if player is None or player.user_id is None:
                 raise NotFoundError("Você não está na sala.")
 
-            if player.id in cls._saved_professions:
+            if client_id in cls._saved_professions:
                 raise ConflictError("Sua profissão é a da partida selecionada.")
 
-            repository.settings.set_profession(player.id, profession)
+            repository.settings.set_profession(player.user_id, profession)
             # Só a profissão presa a partido guarda sigla; as demais saem sem ela
-            repository.settings.set_party_choice(player.id, party if bound else None)
+            repository.settings.set_party_choice(
+                player.user_id, party if bound else None
+            )
             unchanged = cls._professions.get(
-                player.id, Profession.CLT
-            ) == profession and cls._parties.get(player.id) == (
+                client_id, Profession.CLT
+            ) == profession and cls._parties.get(client_id) == (
                 party if bound else None
             )
             if bound and party is not None:
-                cls._parties[player.id] = party
+                cls._parties[client_id] = party
             else:
-                cls._parties.pop(player.id, None)
+                cls._parties.pop(client_id, None)
             if unchanged:
                 return
 
-            cls._professions[player.id] = profession
+            cls._professions[client_id] = profession
 
         cls._emit_player_profession(player)
 
@@ -871,14 +940,18 @@ class UserManager:
         a sala passa a ler a nova profissão do jogador. Vale para quem já está na
         partida; o caminho do lobby é `set_profession`.
         """
-        user = cls.get_user(client_id)
-        if user is None:
-            return
         with cls._lock:
-            cls._professions[user.id] = profession
-            if user.id in cls._saved_professions:
-                cls._saved_professions[user.id] = profession
-        cls._emit_player_profession(user)
+            player = cls._active_players.get(client_id)
+        if player is None:
+            user = cls.get_user(client_id)
+            if user is None:
+                return
+            player = cls.person_of(user)
+        with cls._lock:
+            cls._professions[client_id] = profession
+            if client_id in cls._saved_professions:
+                cls._saved_professions[client_id] = profession
+        cls._emit_player_profession(player)
 
     @classmethod
     def distribute_teams(cls) -> None:
@@ -888,15 +961,13 @@ class UserManager:
         """
         cls._ensure_teams_editable()
 
-        placed: list[tuple[UserDTO, int]] = []
+        placed: list[tuple[RoomPlayerDTO, int]] = []
         with cls._lock:
             missing = [
-                p for p in cls._active_players.values() if p.id not in cls._teams
+                p for p in cls._active_players.values() if p.client_id not in cls._teams
             ]
             counts = Counter(
-                cls._teams[p.id]
-                for p in cls._active_players.values()
-                if p.id in cls._teams
+                cls._teams[cid] for cid in cls._active_players if cid in cls._teams
             )
             pool = sorted(counts)
             for team in range(1, TEAM_COUNT + 1):
@@ -907,7 +978,7 @@ class UserManager:
 
             for player in missing:
                 team = min(pool, key=lambda t: (counts[t], t))
-                cls._teams[player.id] = team
+                cls._teams[player.client_id] = team
                 counts[team] += 1
                 placed.append((player, team))
 
@@ -918,7 +989,9 @@ class UserManager:
     def reset_teams(cls) -> None:
         """Mudar o agrupamento da sala desfaz as equipes: nada foi jogado ainda."""
         with cls._lock:
-            affected = [p for p in cls._active_players.values() if p.id in cls._teams]
+            affected = [
+                p for p in cls._active_players.values() if p.client_id in cls._teams
+            ]
             cls._teams.clear()
 
         for player in affected:
@@ -932,24 +1005,24 @@ class UserManager:
             cls._professions.clear()
             cls._parties.clear()
             for player in cls._active_players.values():
-                if player.is_bot:
+                if player.user_id is None:
                     continue
-                remembered = repository.settings.get_profession(player.id)
+                remembered = repository.settings.get_profession(player.user_id)
                 if remembered is not None:
-                    cls._professions[player.id] = remembered
-                party = repository.settings.get_party_choice(player.id)
+                    cls._professions[player.client_id] = remembered
+                party = repository.settings.get_party_choice(player.user_id)
                 if party is not None:
-                    cls._parties[player.id] = party
+                    cls._parties[player.client_id] = party
 
     @classmethod
-    def ensure_teams_ready(cls, saved_teams: dict[int, int]) -> None:
+    def ensure_teams_ready(cls, saved_teams: dict[UUID, int]) -> None:
         """
         Conferido ao iniciar em equipes: todo mundo na sala tem equipe (quem já jogou a
         partida salva traz a dela) e a partida tem pelo menos duas.
         """
         with cls._lock:
             teams = {
-                p.nickname: saved_teams.get(p.id, cls._teams.get(p.id))
+                p.nickname: saved_teams.get(p.client_id, cls._teams.get(p.client_id))
                 for p in cls._active_players.values()
             }
         missing = [name for name, team in teams.items() if team is None]
@@ -977,21 +1050,21 @@ class UserManager:
             raise ConflictError("A partida já começou: as equipes ficam travadas.")
 
     @classmethod
-    def _match_teams(cls) -> dict[int, int] | None:
+    def _match_teams(cls) -> dict[UUID, int] | None:
         """Equipes dos participantes da partida em andamento; `None` sem partida."""
         if not SimulationManager.has_active_simulation():
             return None
         return repository.player.teams(SimulationManager.get_active_simulation_id())
 
     @classmethod
-    def _match_colors(cls) -> dict[int, str] | None:
+    def _match_colors(cls) -> dict[UUID, str] | None:
         """Cores dos participantes da partida em andamento; `None` sem partida."""
         if not SimulationManager.has_active_simulation():
             return None
         return repository.player.colors(SimulationManager.get_active_simulation_id())
 
     @classmethod
-    def _overflow(cls, colors: dict[int, str]) -> list[str]:
+    def _overflow(cls, colors: dict[UUID, str]) -> list[str]:
         """
         O chamador segura o `_lock`: ausentes da partida ocupam vaga, então novatos passam
         do teto. Bots não contam: os de partida nova ficam guardados na seleção.
@@ -999,7 +1072,7 @@ class UserManager:
         newcomers = [
             p.nickname
             for p in cls._active_players.values()
-            if p.id not in colors and p.client_id not in cls._bots
+            if p.client_id not in colors and p.client_id not in cls._bots
         ]
         return newcomers if len(colors) + len(newcomers) > MAX_PLAYERS else []
 
@@ -1014,9 +1087,7 @@ class UserManager:
         try:
             return first_free_color(taken)
         except ValueError:
-            absent = sum(
-                1 for user_id in cls._saved_colors if user_id not in cls._colors
-            )
+            absent = sum(1 for cid in cls._saved_colors if cid not in cls._colors)
             if absent:
                 raise LockedError(ROOM_RESERVED.format(n=absent)) from None
             raise LockedError(ROOM_FULL) from None
@@ -1032,9 +1103,9 @@ class UserManager:
         config: BotConfig,
         color: str | None = None,
         team: int | None = None,
-    ) -> UserDTO:
+    ) -> RoomPlayerDTO:
         """
-        Põe na sala um bot novo: um usuário próprio, com a estratégia e a cor (a próxima
+        Põe na sala um bot novo, só na memória, com a estratégia e a cor (a próxima
         livre, sem `color`). Nome, vaga e cor são conferidos e gravados sob o mesmo lock.
         """
         nickname = cls.bot_nickname(nickname)
@@ -1052,12 +1123,11 @@ class UserManager:
             chosen = cls._claim_color(color)
             bot = cls._create_bot(nickname, config, chosen, team)
 
-        cls._client_user_cache[bot.client_id] = bot
         cls._emit_player_join(bot, chosen)
         return bot
 
     @classmethod
-    def add_bots(cls, bots: list[tuple[str, BotConfig]]) -> list[UserDTO]:
+    def add_bots(cls, bots: list[tuple[str, BotConfig]]) -> list[RoomPlayerDTO]:
         """
         Põe na sala vários bots novos, cada um com a próxima cor livre e sem equipe. Vagas e
         nomes do lote inteiro são conferidos antes de criar o primeiro: ou entram todos, ou nenhum.
@@ -1069,7 +1139,7 @@ class UserManager:
             )
         cls._ensure_no_match()
 
-        created: list[tuple[UserDTO, str]] = []
+        created: list[tuple[RoomPlayerDTO, str]] = []
         with cls._lock:
             if len(cls._active_players) + len(bots) > MAX_PLAYERS:
                 raise LockedError(ROOM_FULL)
@@ -1093,7 +1163,6 @@ class UserManager:
         # A atividade da sala é lida uma vez para o lote: bot não tem aba, então sai sem atividade
         activities = cls.room_activities()
         for bot, chosen in created:
-            cls._client_user_cache[bot.client_id] = bot
             cls._emit_player_join(bot, chosen, activities)
         return [bot for bot, _ in created]
 
@@ -1115,20 +1184,23 @@ class UserManager:
         color: str,
         team: int | None,
         profession_pool: list[Profession] | None = None,
-    ) -> UserDTO:
+    ) -> RoomPlayerDTO:
         """O chamador segura o `_lock` e já conferiu vaga, nome e cor. `profession_pool` vem pronto quando o chamador cria vários bots."""
-        bot = repository.user.create_user(uuid4(), nickname, is_bot=True)
-        cls._active_players[bot.client_id] = bot
-        cls._colors[bot.id] = color
-        cls._bots[bot.client_id] = config
+        bot = RoomPlayerDTO(
+            client_id=uuid4(), nickname=nickname, kind=PlayerKind.BOT, user_id=None
+        )
+        key = bot.client_id
+        cls._active_players[key] = bot
+        cls._colors[key] = color
+        cls._bots[key] = config
         # A profissão do bot é a escolhida ou sai no sorteio de quando ele entra, e fica com ele
-        cls._professions[bot.id] = config.profession or random.choice(
+        cls._professions[key] = config.profession or random.choice(
             profession_pool
             if profession_pool is not None
             else cls._bot_profession_pool()
         )
         if team is not None:
-            cls._teams[bot.id] = team
+            cls._teams[key] = team
         return bot
 
     @classmethod
@@ -1149,43 +1221,40 @@ class UserManager:
             if new_nickname.casefold() != bot.nickname.casefold():
                 cls._ensure_name_free(new_nickname)
             chosen = (
-                cls._claim_color(color, owner_id=bot.id)
+                cls._claim_color(color, owner_id=client_id)
                 if color
-                else cls._colors[bot.id]
+                else cls._colors[client_id]
             )
             if new_nickname != bot.nickname:
-                bot = repository.user.rename(bot.id, new_nickname)
+                bot = bot.model_copy(update={"nickname": new_nickname})
             cls._active_players[client_id] = bot
-            cls._colors[bot.id] = chosen
+            cls._colors[client_id] = chosen
             cls._bots[client_id] = config
             if config.profession is not None:
-                cls._professions[bot.id] = config.profession
+                cls._professions[client_id] = config.profession
             if team is not None:
-                cls._teams[bot.id] = team
+                cls._teams[client_id] = team
 
-        cls._client_user_cache[client_id] = bot
         cls._emit_player_bot(bot, chosen, previous_nickname=nickname)
 
     @classmethod
     def remove_bot(cls, nickname: str) -> None:
-        """Tira o bot da sala e apaga o usuário dele: a vaga e a cor ficam livres."""
+        """Tira o bot da sala: a vaga e a cor ficam livres."""
         with cls._lock:
             client_id, bot = cls._editable_bot(nickname)
-            color = cls._colors.pop(bot.id)
+            color = cls._colors.pop(client_id)
             # O evento de saída leva a estratégia que o bot tinha
             info = cls.room_bot(bot)
             del cls._active_players[client_id]
             del cls._bots[client_id]
-            cls._teams.pop(bot.id, None)
-            cls._professions.pop(bot.id, None)
+            cls._teams.pop(client_id, None)
+            cls._professions.pop(client_id, None)
             cls._activities.pop(client_id, None)
 
-        repository.user.delete_user(bot.id)
-        cls._client_user_cache.pop(client_id, None)
         cls._emit_player_exit(bot, color, info)
 
     @classmethod
-    def room_bots(cls) -> list[tuple[UserDTO, BotConfig]]:
+    def room_bots(cls) -> list[tuple[RoomPlayerDTO, BotConfig]]:
         """Os bots da sala com a estratégia de cada um."""
         with cls._lock:
             return [
@@ -1195,9 +1264,9 @@ class UserManager:
             ]
 
     @classmethod
-    def room_bot(cls, user: UserDTO) -> RoomBotDTO | None:
+    def room_bot(cls, player: RoomPlayerDTO) -> RoomBotDTO | None:
         """O bot como a lista da sala o mostra; nulo para quem é pessoa."""
-        config = cls._bots.get(user.client_id)
+        config = cls._bots.get(player.client_id)
         if config is None:
             return None
         return RoomBotDTO(
@@ -1217,11 +1286,7 @@ class UserManager:
         """
         with cls._lock:
             cls._take_out_bots(park=False)
-            abandoned = list(cls._parked_bots.values())
             cls._parked_bots.clear()
-
-        for parked in abandoned:
-            repository.user.delete_user(parked.user.id)
 
     @classmethod
     def has_room_name(cls, nickname: str) -> bool:
@@ -1232,20 +1297,20 @@ class UserManager:
     @classmethod
     def _take_out_bots(
         cls, *, park: bool
-    ) -> list[tuple[UserDTO, str, RoomBotDTO | None]]:
+    ) -> list[tuple[RoomPlayerDTO, str, RoomBotDTO | None]]:
         """
         O chamador segura o `_lock`: tira os bots da sala. Os de partida nova ficam
         guardados com `park`; os da partida salva nunca ficam.
         """
-        left: list[tuple[UserDTO, str, RoomBotDTO | None]] = []
+        left: list[tuple[RoomPlayerDTO, str, RoomBotDTO | None]] = []
         for client_id in list(cls._bots):
             bot = cls._active_players[client_id]
             info = cls.room_bot(bot)
             config = cls._bots.pop(client_id)
             del cls._active_players[client_id]
-            color = cls._colors.pop(bot.id)
-            team = cls._teams.pop(bot.id, None)
-            profession = cls._professions.pop(bot.id, Profession.CLT)
+            color = cls._colors.pop(client_id)
+            team = cls._teams.pop(client_id, None)
+            profession = cls._professions.pop(client_id, Profession.CLT)
             cls._activities.pop(client_id, None)
             left.append((bot, color, info))
             if park and not config.locked:
@@ -1255,33 +1320,31 @@ class UserManager:
         return left
 
     @classmethod
-    def _restore_parked_bots(cls) -> tuple[list[UserDTO], list[UserDTO]]:
+    def _restore_parked_bots(cls) -> list[RoomPlayerDTO]:
         """
         O chamador segura o `_lock`: devolve à sala os bots guardados, na cor deles ou,
-        se alguém a pegou, na primeira livre. O que não cabe mais sai (segundo valor).
+        se alguém a pegou, na primeira livre. O que não cabe mais some.
         """
-        restored: list[UserDTO] = []
-        dropped: list[UserDTO] = []
+        restored: list[RoomPlayerDTO] = []
         for client_id, parked in list(cls._parked_bots.items()):
             del cls._parked_bots[client_id]
             if len(cls._active_players) >= MAX_PLAYERS:
-                dropped.append(parked.user)
                 continue
             taken = set(cls._colors.values())
             color = (
                 parked.color if parked.color not in taken else first_free_color(taken)
             )
-            cls._active_players[client_id] = parked.user
-            cls._colors[parked.user.id] = color
+            cls._active_players[client_id] = parked.player
+            cls._colors[client_id] = color
             cls._bots[client_id] = parked.config
             if parked.team is not None:
-                cls._teams[parked.user.id] = parked.team
-            cls._professions[parked.user.id] = parked.profession
-            restored.append(parked.user)
-        return restored, dropped
+                cls._teams[client_id] = parked.team
+            cls._professions[client_id] = parked.profession
+            restored.append(parked.player)
+        return restored
 
     @classmethod
-    def _editable_bot(cls, nickname: str) -> tuple[UUID, UserDTO]:
+    def _editable_bot(cls, nickname: str) -> tuple[UUID, RoomPlayerDTO]:
         """O chamador segura o `_lock`: o bot da sala com esse nome, se a sala ainda o deixa mexer."""
         found = next(
             (
@@ -1340,7 +1403,7 @@ class UserManager:
             raise ConflictError(BOT_NAME_TAKEN)
 
     @classmethod
-    def _claim_color(cls, color: str | None, owner_id: int | None = None) -> str:
+    def _claim_color(cls, color: str | None, owner_id: UUID | None = None) -> str:
         """O chamador segura o `_lock`: a cor pedida se está livre (a do próprio dono vale), ou a próxima livre."""
         if color is None:
             return cls._free_color()
@@ -1350,7 +1413,7 @@ class UserManager:
             (
                 p.nickname
                 for p in cls._active_players.values()
-                if p.id != owner_id and cls._colors.get(p.id) == color
+                if p.client_id != owner_id and cls._colors.get(p.client_id) == color
             ),
             None,
         )
@@ -1361,7 +1424,7 @@ class UserManager:
     @classmethod
     def _people_count(cls) -> int:
         """O chamador segura o `_lock`: quem está na sala sem ser bot."""
-        return sum(1 for client_id in cls._active_players if client_id not in cls._bots)
+        return sum(1 for p in cls._active_players.values() if p.user_id is not None)
 
     # =========================
     # Eventos
@@ -1370,9 +1433,9 @@ class UserManager:
     @classmethod
     def _emit_player_join(
         cls,
-        user: UserDTO,
+        user: RoomPlayerDTO,
         color: str,
-        activities: dict[int, PlayerActivity | None] | None = None,
+        activities: dict[UUID, PlayerActivity | None] | None = None,
     ):
         """`activities` vem pronto quando o chamador anuncia vários jogadores de uma vez."""
         if activities is None:
@@ -1383,17 +1446,17 @@ class UserManager:
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
                 color=color,
-                team=cls.get_team(user.id),
-                profession=cls.get_profession(user.id),
-                party=cls.get_party(user.id),
-                activity=activities.get(user.id),
+                team=cls.get_team(user.client_id),
+                profession=cls.get_profession(user.client_id),
+                party=cls.get_party(user.client_id),
+                activity=activities.get(user.client_id),
                 bot=cls.room_bot(user),
             ).to_json(),
         )
 
     @classmethod
     def _emit_player_exit(
-        cls, user: UserDTO, color: str, bot: RoomBotDTO | None = None
+        cls, user: RoomPlayerDTO, color: str, bot: RoomBotDTO | None = None
     ):
         logger.info("Jogador saiu da partida: %s", user.nickname)
         RealtimeBrokerManager.get_broker().notify(
@@ -1413,23 +1476,23 @@ class UserManager:
         )
 
     @classmethod
-    def _emit_player_color(cls, user: UserDTO, color: str, team: int | None):
+    def _emit_player_color(cls, user: RoomPlayerDTO, color: str, team: int | None):
         RealtimeBrokerManager.get_broker().notify(
             "player_color",
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
                 color=color,
                 team=team,
-                profession=cls.get_profession(user.id),
-                party=cls.get_party(user.id),
-                activity=cls.room_activities().get(user.id),
+                profession=cls.get_profession(user.client_id),
+                party=cls.get_party(user.client_id),
+                activity=cls.room_activities().get(user.client_id),
                 bot=cls.room_bot(user),
             ).to_json(),
         )
 
     @classmethod
-    def _emit_player_team(cls, user: UserDTO, team: int | None):
-        color = cls.get_color(user.id)
+    def _emit_player_team(cls, user: RoomPlayerDTO, team: int | None):
+        color = cls.get_color(user.client_id)
         if color is None:
             return
         RealtimeBrokerManager.get_broker().notify(
@@ -1438,16 +1501,16 @@ class UserManager:
                 nickname=user.nickname,
                 color=color,
                 team=team,
-                profession=cls.get_profession(user.id),
-                party=cls.get_party(user.id),
-                activity=cls.room_activities().get(user.id),
+                profession=cls.get_profession(user.client_id),
+                party=cls.get_party(user.client_id),
+                activity=cls.room_activities().get(user.client_id),
                 bot=cls.room_bot(user),
             ).to_json(),
         )
 
     @classmethod
-    def _emit_player_profession(cls, user: UserDTO):
-        color = cls.get_color(user.id)
+    def _emit_player_profession(cls, user: RoomPlayerDTO):
+        color = cls.get_color(user.client_id)
         if color is None:
             return
         RealtimeBrokerManager.get_broker().notify(
@@ -1455,17 +1518,19 @@ class UserManager:
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
                 color=color,
-                team=cls.get_team(user.id),
-                profession=cls.get_profession(user.id),
-                party=cls.get_party(user.id),
-                activity=cls.room_activities().get(user.id),
+                team=cls.get_team(user.client_id),
+                profession=cls.get_profession(user.client_id),
+                party=cls.get_party(user.client_id),
+                activity=cls.room_activities().get(user.client_id),
                 bot=cls.room_bot(user),
             ).to_json(),
         )
 
     @classmethod
-    def _emit_player_activity(cls, user: UserDTO, activity: PlayerActivity | None):
-        color = cls.get_color(user.id)
+    def _emit_player_activity(
+        cls, user: RoomPlayerDTO, activity: PlayerActivity | None
+    ):
+        color = cls.get_color(user.client_id)
         if color is None:
             return
         RealtimeBrokerManager.get_broker().notify(
@@ -1473,26 +1538,28 @@ class UserManager:
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
                 color=color,
-                team=cls.get_team(user.id),
-                profession=cls.get_profession(user.id),
-                party=cls.get_party(user.id),
+                team=cls.get_team(user.client_id),
+                profession=cls.get_profession(user.client_id),
+                party=cls.get_party(user.client_id),
                 activity=activity,
                 bot=cls.room_bot(user),
             ).to_json(),
         )
 
     @classmethod
-    def _emit_player_bot(cls, user: UserDTO, color: str, *, previous_nickname: str):
+    def _emit_player_bot(
+        cls, user: RoomPlayerDTO, color: str, *, previous_nickname: str
+    ):
         RealtimeBrokerManager.get_broker().notify(
             "player_bot",
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
                 previous_nickname=previous_nickname,
                 color=color,
-                team=cls.get_team(user.id),
-                profession=cls.get_profession(user.id),
-                party=cls.get_party(user.id),
-                activity=cls.room_activities().get(user.id),
+                team=cls.get_team(user.client_id),
+                profession=cls.get_profession(user.client_id),
+                party=cls.get_party(user.client_id),
+                activity=cls.room_activities().get(user.client_id),
                 bot=cls.room_bot(user),
             ).to_json(),
         )

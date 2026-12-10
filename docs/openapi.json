@@ -55254,11 +55254,6 @@
           "nickname": {
             "type": "string",
             "title": "Nickname"
-          },
-          "is_bot": {
-            "type": "boolean",
-            "title": "Is Bot",
-            "default": false
           }
         },
         "additionalProperties": false,
@@ -55266,8 +55261,7 @@
         "required": [
           "id",
           "client_id",
-          "nickname",
-          "is_bot"
+          "nickname"
         ],
         "title": "UserDTO"
       },

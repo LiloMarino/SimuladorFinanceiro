@@ -99,7 +99,7 @@ def retiree_budget(sim) -> LifeBudget:
 
 def save(sim, user, **fields) -> None:
     """Grava o estado da Aposentada com os campos dados."""
-    sim._profession_book.save_state(user.id, RetireeState(**fields))
+    sim._profession_book.save_state(in_match(user).id, RetireeState(**fields))
 
 
 def page_of(sim, user) -> RetireeMechanicDTO:

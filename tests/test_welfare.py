@@ -81,11 +81,11 @@ def state_of(sim, user) -> WelfareState:
 
 def save(sim, user, **fields) -> None:
     """Grava o estado do Auxílio com os campos dados."""
-    sim._profession_book.save_state(user.id, WelfareState(**fields))
+    sim._profession_book.save_state(in_match(user).id, WelfareState(**fields))
 
 
 def budget_of(sim, user) -> LifeBudget:
-    return sim._life_budget(sim._life, user.id)
+    return sim._life_budget(sim._life, in_match(user).id)
 
 
 def page_of(sim, user) -> WelfareMechanicDTO:
@@ -436,7 +436,7 @@ def test_the_conclusion_turns_the_player_into_clt_and_the_balance_falls_into_the
 
     day = turn_of_month(sim)
 
-    assert UserManager.get_profession(ana.id) is Profession.CLT
+    assert UserManager.get_profession(ana.client_id) is Profession.CLT
     assert isinstance(sim.get_profession_state(ana.client_id).state, CltState)
     clt = budget_of(sim, ana)
     assert clt.profession is Profession.CLT
@@ -463,7 +463,7 @@ def test_the_course_in_progress_does_not_conclude_before_the_twelve_months(
 
     turn_of_month(sim)
 
-    assert UserManager.get_profession(ana.id) is Profession.WELFARE
+    assert UserManager.get_profession(ana.client_id) is Profession.WELFARE
     assert state_of(sim, ana).balance >= 500
 
 

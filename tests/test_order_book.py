@@ -5,7 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 
-from backend.core.enum import OrderAction, OrderOwner
+from backend.core.enum import OrderAction, OrderOwner, PlayerKind
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.variable_income.entities.order import (
@@ -174,7 +174,7 @@ def test_synthetic_owners_are_named_and_have_no_color():
 
 def test_bot_order_dto_flags_the_robot(monkeypatch):
     """A ordem de um jogador sem pessoa por trás sai marcada como de robô."""
-    bot = SimpleNamespace(id=7, nickname="Surfista", is_bot=True)
+    bot = SimpleNamespace(id=7, nickname="Surfista", kind=PlayerKind.BOT)
     monkeypatch.setattr(
         UserManager, "get_player", classmethod(lambda cls, _client_id: bot)
     )
@@ -193,7 +193,7 @@ def test_bot_order_dto_flags_the_robot(monkeypatch):
 
 def test_player_order_dto_carries_the_player_color(monkeypatch):
     """O jogador aparece com o apelido e a cor da paleta dele."""
-    player = SimpleNamespace(id=3, nickname="Ana", is_bot=False)
+    player = SimpleNamespace(id=3, nickname="Ana", kind=PlayerKind.HUMAN)
     monkeypatch.setattr(
         UserManager, "get_player", classmethod(lambda cls, _client_id: player)
     )

@@ -1,4 +1,5 @@
 import datetime
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on, insert
@@ -125,26 +126,22 @@ class ProfessionRepository:
         return current_professions(session, simulation_id)
 
     @transactional
-    def current_by_user(
+    def current_by_client(
         self, session: Session, simulation_id: int
-    ) -> dict[int, Profession]:
-        """A profissão atual de cada conta da partida gravada, por `user_id`: a do último período."""
+    ) -> dict[UUID, Profession]:
+        """A profissão atual de cada jogador da partida gravada, por `client_id`: a do último período."""
         rows = session.execute(
-            select(Players.user_id, ProfessionPeriods.profession)
+            select(Players.client_id, ProfessionPeriods.profession)
             .join(
                 ProfessionPeriods,
                 (ProfessionPeriods.simulation_id == Players.simulation_id)
                 & (ProfessionPeriods.player_id == Players.id),
             )
             .where(Players.simulation_id == simulation_id)
-            .ext(distinct_on(Players.user_id))
-            .order_by(Players.user_id, ProfessionPeriods.start_date.desc())
+            .ext(distinct_on(Players.client_id))
+            .order_by(Players.client_id, ProfessionPeriods.start_date.desc())
         ).all()
-        return {
-            user_id: Profession(profession)
-            for user_id, profession in rows
-            if user_id is not None
-        }
+        return {client_id: Profession(profession) for client_id, profession in rows}
 
     @transactional
     def states(self, session: Session, simulation_id: int) -> dict[int, MechanicState]:

@@ -16,7 +16,9 @@ TERM = 24
 
 
 def installments_total(sim, ana) -> Decimal:
-    return sim.quote_payroll(ana, ana.client_id, Decimal(1000), TERM).margin_used
+    return sim.quote_payroll(
+        in_match(ana), ana.client_id, Decimal(1000), TERM
+    ).margin_used
 
 
 def test_with_a_small_estate_the_debt_limit_stops_the_loan_before_the_margin(

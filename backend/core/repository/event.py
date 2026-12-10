@@ -15,7 +15,7 @@ from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.enum import (
-    PLAYER_KINDS_WITH_USER,
+    PLAYER_KINDS_WITH_COLOR,
     AssetClass,
     CashflowEventType,
     EquityEventType,
@@ -172,7 +172,7 @@ class EventRepository:
                 ),
                 EventEquity.event_date >= start,
                 EventEquity.event_date < end,
-                Players.kind.in_([kind.value for kind in PLAYER_KINDS_WITH_USER]),
+                Players.kind.in_([kind.value for kind in PLAYER_KINDS_WITH_COLOR]),
                 Stock.asset_class.in_(
                     [
                         AssetClass.STOCK.value,

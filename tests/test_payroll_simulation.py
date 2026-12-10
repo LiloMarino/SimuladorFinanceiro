@@ -56,7 +56,7 @@ def servant_match(monkeypatch: pytest.MonkeyPatch, **changes: object):
 
 
 def net_salary(sim: Simulation, user) -> Decimal:
-    budget = sim._life_budget(LifeBudget.of(sim.settings), user.id)
+    budget = sim._life_budget(LifeBudget.of(sim.settings), in_match(user).id)
     return budget.net_salary_on(sim.get_current_date())
 
 
@@ -88,7 +88,8 @@ def cashflow(sim: Simulation, client_id: UUID):
 def credit_types(sim: Simulation, user) -> list[CreditEventType]:
     EventManager.flush()
     return [
-        e.event_type for e in repository.credit.get_events(sim.settings.id, user.id)
+        e.event_type
+        for e in repository.credit.get_events(sim.settings.id, in_match(user).id)
     ]
 
 

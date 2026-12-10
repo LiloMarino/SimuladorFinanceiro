@@ -33,7 +33,12 @@ from backend.features.strategy.context import StrategyContext
 from backend.features.strategy.registry import STRATEGIES
 from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
 from tests.fakes import move_cash
-from tests.test_simulation_loader import new_user, saved_match, started  # noqa: F401
+from tests.test_simulation_loader import (  # noqa: F401
+    in_match,
+    new_user,
+    saved_match,
+    started,
+)
 
 
 class Boom(BaseStrategy):
@@ -98,7 +103,7 @@ class InvestThenRedeem(BaseStrategy):
 
 @pytest.fixture
 def match(started, monkeypatch: pytest.MonkeyPatch):  # noqa: F811
-    """Partida retomada com Ana e Bia, Ana com ações; devolve a simulação e as duas."""
+    """Partida retomada com Ana e Bia, Ana com ações; devolve a simulação e o jogador de cada uma."""
     for strategy in (Boom, BuyEverything, BuyOne, InvestThenRedeem):
         monkeypatch.setitem(STRATEGIES, strategy.key, strategy)
     ana, bia = new_user("Ana"), new_user("Bia")
@@ -108,7 +113,7 @@ def match(started, monkeypatch: pytest.MonkeyPatch):  # noqa: F811
     summary = repository.simulation.get_simulation(simulation_id)
     assert summary is not None
     SimulationLoader.load(summary)
-    return SimulationManager.get_active_simulation(), ana, bia
+    return SimulationManager.get_active_simulation(), in_match(ana), in_match(bia)
 
 
 def log_of(sim: Simulation, user, kind: str = "all"):

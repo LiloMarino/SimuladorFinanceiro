@@ -11,6 +11,7 @@ import pytest
 
 from backend.core.dto.fund import FundDTO, FundOfferSaleDTO, FundSeriesPointDTO
 from backend.core.dto.player import PlayerDTO
+from backend.core.enum import PlayerKind
 from backend.core.fund_account import FundAccount
 from backend.features.funds import fund_details
 from backend.features.funds.fund_book import Fund, FundBook
@@ -227,10 +228,10 @@ def test_next_performance_counts_from_the_last_charge(flat_cdi):
 def user(user_id: int, nickname: str, *, bot: bool = False) -> PlayerDTO:
     return PlayerDTO(
         id=user_id,
-        user_id=user_id,
+        user_id=None if bot else user_id,
         client_id=client(nickname),
         nickname=nickname,
-        is_bot=bot,
+        kind=PlayerKind.BOT if bot else PlayerKind.HUMAN,
     )
 
 

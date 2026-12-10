@@ -16,11 +16,9 @@ from backend.core.dto.simulation import (
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.models.models import (
     EconomicIndicatorHistory,
-    Players,
     Simulations,
     StockCorporateEvent,
     StockPriceHistory,
-    Users,
 )
 
 _DEFAULT_NAME_PREFIX = "Simulação #"
@@ -161,14 +159,6 @@ class SimulationRepository:
         # Jogadores, eventos e snapshots saem em cascata pelas chaves estrangeiras;
         # a cópia congelada das séries (version = id da partida) não tem chave
         # estrangeira e sai na mesma transação.
-        bot_ids = session.scalars(
-            select(Users.id)
-            .join(Players, Players.user_id == Users.id)
-            .where(
-                Players.simulation_id == simulation_id,
-                Users.is_bot.is_(True),
-            )
-        ).all()
         session.execute(
             delete(EconomicIndicatorHistory).where(
                 EconomicIndicatorHistory.version == simulation_id
@@ -186,13 +176,6 @@ class SimulationRepository:
             delete(Simulations)
             .where(Simulations.id == simulation_id)
             .returning(Simulations.id)
-        )
-        # O bot é de uma partida só: sem ela, o usuário dele não serve a mais ninguém
-        session.execute(
-            delete(Users).where(
-                Users.id.in_(bot_ids),
-                ~select(Players.user_id).where(Players.user_id == Users.id).exists(),
-            )
         )
         return deleted_id is not None
 

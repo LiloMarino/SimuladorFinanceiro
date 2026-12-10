@@ -13,7 +13,7 @@ from sqlalchemy import Engine
 from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
-from backend.core.dto.player import PlayerDTO
+from backend.core.dto.player import PlayerDTO, RoomPlayerDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import CashflowEventType, EquityEventType
 from backend.core.player_colors import PLAYER_COLORS
@@ -38,7 +38,7 @@ def new_user(nickname: str) -> UserDTO:
     return repository.user.create_user(uuid.uuid4(), nickname)
 
 
-def in_match(user: UserDTO) -> PlayerDTO:
+def in_match(user: UserDTO | RoomPlayerDTO) -> PlayerDTO:
     """O jogador que a conta tem na partida ativa."""
     return required(UserManager.get_player(user.client_id))
 

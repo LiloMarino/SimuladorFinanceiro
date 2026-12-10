@@ -349,11 +349,11 @@ def page_of(sim, user) -> LandlordMechanicDTO:
 
 def budget_of(sim, user) -> LifeBudget:
     assert sim._life is not None
-    return sim._life_budget(sim._life, user.id)
+    return sim._life_budget(sim._life, in_match(user).id)
 
 
 def properties_of(sim, user) -> list[PropertyDTO]:
-    return sim._property_book.of(user.id)
+    return sim._property_book.of(in_match(user).id)
 
 
 def actions_of(sim, user, key: str):
@@ -375,7 +375,7 @@ def test_the_landlord_starts_with_three_rented_properties_that_pay_a_fifth_of_th
     ]
     assert all(i.status is PropertyStatus.RENTED for i in items)
     day = sim.get_current_date()
-    income = sim._rented_income_on(ana.id, day)
+    income = sim._rented_income_on(in_match(ana).id, day)
     assert abs(income - salary * RENTED_MULTIPLE) <= Decimal("0.02")
     block = page_of(sim, ana)
     assert block.status is MechanicStatus.ACTIVE
@@ -390,15 +390,15 @@ def test_the_rented_income_is_the_sum_of_the_rented_properties_and_zero_without_
     sim, ana = new_landlord(monkeypatch)
     day = sim.get_current_date()
     first, second, third = properties_of(sim, ana)
-    full = sim._rented_income_on(ana.id, day)
+    full = sim._rented_income_on(in_match(ana).id, day)
 
-    sim._property_book.vacate(ana.id, first.id, day)
+    sim._property_book.vacate(in_match(ana).id, first.id, day)
 
-    assert sim._rented_income_on(ana.id, day) == full - first.contract_rent
+    assert sim._rented_income_on(in_match(ana).id, day) == full - first.contract_rent
     assert page_of(sim, ana).income == full - first.contract_rent
-    sim._property_book.vacate(ana.id, second.id, day)
-    sim._property_book.vacate(ana.id, third.id, day)
-    assert sim._rented_income_on(ana.id, day) == 0
+    sim._property_book.vacate(in_match(ana).id, second.id, day)
+    sim._property_book.vacate(in_match(ana).id, third.id, day)
+    assert sim._rented_income_on(in_match(ana).id, day) == 0
     assert page_of(sim, ana).income == 0
     budget = budget_of(sim, ana)
     salary = sim._life.monthly_salary if sim._life else Decimal(0)
@@ -461,20 +461,20 @@ def test_a_saved_game_with_a_landlord_and_no_properties_gets_the_initial_ones(
     monkeypatch,
 ):
     sim, ana = new_landlord(monkeypatch)
-    sim._property_book.clear(ana.id)
-    sim._profession_book.save_state(ana.id, LandlordState())
+    sim._property_book.clear(in_match(ana).id)
+    sim._profession_book.save_state(in_match(ana).id, LandlordState())
 
     block = page_of(sim, ana)
 
     assert block.total == 3
     assert all(row.status is PropertyStatus.RENTED for row in block.properties)
-    state = sim._profession_book.state_of(ana.id, Profession.LANDLORD)
+    state = sim._profession_book.state_of(in_match(ana).id, Profession.LANDLORD)
     assert isinstance(state, LandlordState) and state.seeded
 
 
 def test_who_sold_everything_does_not_get_the_initial_ones_again(monkeypatch):
     sim, ana = new_landlord(monkeypatch)
-    sim._property_book.clear(ana.id)
+    sim._property_book.clear(in_match(ana).id)
 
     assert page_of(sim, ana).total == 0
 
@@ -547,7 +547,7 @@ def test_the_anniversary_of_the_contract_becomes_a_history_line_with_the_new_ren
         (second, add_months(previous_turn, -12)),
         (third, add_months(day, -6)),
     ):
-        sim._property_book.rent(ana.id, item.id, Decimal(1000), start)
+        sim._property_book.rent(in_match(ana).id, item.id, Decimal(1000), start)
     cash_before = life_history(sim, ana.client_id)[-1].cash_after
 
     sim._run_landlord_month([in_match(ana)], day)
@@ -658,7 +658,7 @@ def test_the_sale_concludes_one_month_later_at_the_price_of_that_day_minus_five_
     sim, ana = new_landlord(monkeypatch)
     day = sim.get_current_date()
     item = properties_of(sim, ana)[0]
-    rent = sim._rented_income_on(ana.id, day)
+    rent = sim._rented_income_on(in_match(ana).id, day)
 
     sim.sell_property(in_match(ana), item.id)
 
@@ -667,7 +667,7 @@ def test_the_sale_concludes_one_month_later_at_the_price_of_that_day_minus_five_
     assert due is not None
     assert selling.status is PropertyStatus.SELLING
     assert due == add_months(day, 1)
-    assert sim._rented_income_on(ana.id, day) == rent
+    assert sim._rented_income_on(in_match(ana).id, day) == rent
     row = next(r for r in page_of(sim, ana).properties if r.id == item.id)
     assert row.sale_due == due
     calls: list[tuple[str, Decimal]] = []

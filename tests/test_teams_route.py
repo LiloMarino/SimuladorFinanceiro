@@ -64,7 +64,7 @@ def test_player_picks_a_team_and_the_room_list_shows_it(
             "bot": None,
         }
     ]
-    assert UserManager.get_team(ana.id) == 4
+    assert UserManager.get_team(ana.client_id) == 4
 
 
 def test_unknown_team_is_unprocessable(api: tuple[TestClient, Join]):
@@ -160,7 +160,7 @@ def test_player_picks_a_profession_in_the_professions_room(
     )
 
     assert response.status_code == 204
-    assert UserManager.get_profession(ana.id) == Profession.RETIREE
+    assert UserManager.get_profession(ana.client_id) == Profession.RETIREE
     listed = http.get("/api/simulation/players").json()
     assert listed[0]["profession"] == "RETIREE"
 
@@ -190,7 +190,7 @@ def test_the_room_starts_with_the_profession_of_the_profile(
 
     ana = join("Ana")
 
-    assert UserManager.get_profession(ana.id) == Profession.LANDLORD
+    assert UserManager.get_profession(ana.client_id) == Profession.LANDLORD
 
 
 def test_the_profession_of_the_saved_match_wins_over_the_profile(
@@ -200,13 +200,17 @@ def test_the_profession_of_the_saved_match_wins_over_the_profile(
 ):
     _, join = api
     monkeypatch.setattr(SettingsManager, "_settings", professions_settings())
-    monkeypatch.setattr(UserManager, "_saved_professions", {1: Profession.RETIREE})
-    monkeypatch.setattr(UserManager, "_professions", {1: Profession.RETIREE})
+    monkeypatch.setattr(
+        UserManager, "_saved_professions", {client("Ana"): Profession.RETIREE}
+    )
+    monkeypatch.setattr(
+        UserManager, "_professions", {client("Ana"): Profession.RETIREE}
+    )
     remembered_professions[1] = Profession.LANDLORD
 
     ana = join("Ana")
 
-    assert UserManager.get_profession(ana.id) == Profession.RETIREE
+    assert UserManager.get_profession(ana.client_id) == Profession.RETIREE
 
 
 def test_the_profession_of_the_profile_returns_to_the_room_after_the_match_starts(
@@ -222,7 +226,7 @@ def test_the_profession_of_the_profile_returns_to_the_room_after_the_match_start
     UserManager.release_room_teams()
 
     assert remembered_professions == {ana.id: Profession.WELFARE}
-    assert UserManager.chosen_professions() == {ana.id: Profession.WELFARE}
+    assert UserManager.chosen_professions() == {ana.client_id: Profession.WELFARE}
 
 
 def test_the_heir_capital_is_the_room_cash_plus_the_inheritance_of_the_room_rules(
@@ -292,8 +296,8 @@ def test_commissioned_saves_the_party_in_the_room_and_the_profile(
     )
 
     assert response.status_code == 204
-    assert UserManager.get_profession(ana.id) == Profession.COMMISSIONED
-    assert UserManager._parties[ana.id] == "UPR"
+    assert UserManager.get_profession(ana.client_id) == Profession.COMMISSIONED
+    assert UserManager._parties[ana.client_id] == "UPR"
     listed = http.get("/api/simulation/players").json()
     assert listed[0]["party"] == "UPR"
 
@@ -334,7 +338,7 @@ def test_offers_banker_needs_the_funds_expansion(
 
     assert refused.status_code == 409
     assert accepted.status_code == 204
-    assert UserManager.get_profession(ana.id) == Profession.OFFERS_BANKER
+    assert UserManager.get_profession(ana.client_id) == Profession.OFFERS_BANKER
 
 
 def test_a_profession_without_party_drops_the_party_of_the_player(

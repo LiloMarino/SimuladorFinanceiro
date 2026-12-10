@@ -15,7 +15,7 @@ from backend.core.runtime.user_manager import UserManager
 from backend.features.simulation.room_fund_preparation import RoomFundPreparation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from tests.test_bots import person, refusal, room, rules  # noqa: F401
-from tests.test_simulation_loader import started  # noqa: F401
+from tests.test_simulation_loader import in_match, started  # noqa: F401
 
 
 @pytest.fixture(autouse=True)
@@ -39,7 +39,9 @@ def test_who_chose_to_found_starts_with_an_empty_closed_fund():
     assert sim._funds is not None
     [fund] = sim._funds.funds()
     assert (fund.terms.name, fund.ticker) == ("Aurora", "AURA11")
-    assert fund.terms.founder_player_id == fund.terms.manager_player_id == ana.id
+    assert (
+        fund.terms.founder_player_id == fund.terms.manager_player_id == in_match(ana).id
+    )
     assert fund.account.quotas == 0
     assert sim._engine.get_cash(fund.account.client_id) == Decimal(0)
     assert not fund.listed

@@ -4,6 +4,7 @@ from threading import Lock
 from typing import TYPE_CHECKING, ClassVar
 from uuid import UUID
 
+from backend.core.dto.player import PlayerDTO
 from backend.core.exceptions import NoActiveSimulationError
 from backend.core.exceptions.http_exceptions import NotFoundError
 
@@ -28,8 +29,10 @@ class SimulationManager:
     _active_simulation: Simulation | None = None
     _simulation_id: int | None = None
     _backtest = False
-    # user_id -> player_id dos jogadores com usuário da partida em `_simulation_id`
+    # user_id -> player_id das pessoas da partida em `_simulation_id`
     _players: ClassVar[dict[int, int]] = {}
+    # client_id do bot -> jogador dele: o bot não tem usuário
+    _bots: ClassVar[dict[UUID, PlayerDTO]] = {}
     # client_id da gestora -> player_id: o jogador dela não tem usuário
     _fund_players: ClassVar[dict[UUID, int]] = {}
     # client_id da gestora -> nome dela, que o livro de ofertas mostra como dono da ordem
@@ -40,6 +43,7 @@ class SimulationManager:
         with cls._lock:
             if cls._simulation_id != sim.settings.id:
                 cls._players = {}
+                cls._bots = {}
                 cls._fund_players = {}
                 cls._fund_names = {}
             cls._active_simulation = sim
@@ -81,7 +85,7 @@ class SimulationManager:
 
     @classmethod
     def get_player_id(cls, user_id: int) -> int:
-        """O jogador da pessoa ou do bot na partida ativa."""
+        """O jogador da pessoa na partida ativa."""
         player_id = cls._players.get(user_id)
         if player_id is None:
             raise NotFoundError(f"Jogador não encontrado para user_id={user_id}")
@@ -89,12 +93,17 @@ class SimulationManager:
 
     @classmethod
     def find_player_id(cls, user_id: int) -> int | None:
-        """O jogador da pessoa ou do bot na partida ativa, ou None quando ela não joga nela."""
+        """O jogador da pessoa na partida ativa, ou None quando ela não joga nela."""
         return cls._players.get(user_id)
 
     @classmethod
+    def find_bot(cls, client_id: UUID) -> PlayerDTO | None:
+        """O jogador do bot dono do `client_id`, ou None quando ele não é de bot."""
+        return cls._bots.get(client_id)
+
+    @classmethod
     def add_players(cls, players: dict[int, int]) -> None:
-        """Soma jogadores abertos com a partida em andamento (user_id -> player_id)."""
+        """Soma pessoas abertas com a partida em andamento (user_id -> player_id)."""
         with cls._lock:
             cls._players = {**cls._players, **players}
 
@@ -130,12 +139,16 @@ class SimulationManager:
 
     @classmethod
     def set_simulation_id(
-        cls, simulation_id: int, players: dict[int, int] | None = None
+        cls,
+        simulation_id: int,
+        players: dict[int, int] | None = None,
+        bots: dict[UUID, PlayerDTO] | None = None,
     ) -> None:
-        """Fixa a partida ativa com os jogadores dela; o mapa de outra partida não sobrevive."""
+        """Fixa a partida ativa com as pessoas (user_id -> player_id) e os bots dela; o mapa de outra partida não sobrevive."""
         with cls._lock:
             cls._simulation_id = simulation_id
             cls._players = dict(players or {})
+            cls._bots = dict(bots or {})
             cls._fund_players = {}
             cls._fund_names = {}
 
@@ -145,6 +158,7 @@ class SimulationManager:
             cls._active_simulation = None
             cls._simulation_id = None
             cls._players = {}
+            cls._bots = {}
             cls._fund_players = {}
             cls._fund_names = {}
             cls._backtest = False

@@ -16,7 +16,7 @@ from sqlalchemy import Engine
 from backend.core import repository
 from backend.core.decorators import transactional_method
 from backend.core.dto.events.equity import EquityEventDTO
-from backend.core.dto.player import PlayerDTO
+from backend.core.dto.player import BotSeatDTO, PlayerDTO
 from backend.core.dto.state_company import (
     StateCompanyDetailDTO,
     StateCompanyMonthDetailDTO,
@@ -232,10 +232,18 @@ def _player(simulation_id: int, *, bot: bool | None) -> int:
             return add_account_player(
                 session, simulation_id, PlayerKind.FUND, uuid.uuid4()
             ).id
-    user = repository.user.create_user(
-        uuid.uuid4(), f"user-{uuid.uuid4().hex[:6]}", is_bot=bot
-    )
+    nickname = f"user-{uuid.uuid4().hex[:6]}"
     color = PLAYER_COLORS[len(repository.player.ids(simulation_id))]
+    if bot:
+        seat = BotSeatDTO(
+            client_id=uuid.uuid4(),
+            nickname=nickname,
+            color=color,
+            starting_cash=Decimal(0),
+        )
+        repository.player.create(simulation_id, {}, bots=[seat])
+        return repository.player.bot_player_ids(simulation_id)[seat.client_id]
+    user = repository.user.create_user(uuid.uuid4(), nickname)
     return repository.player.create(simulation_id, {user.id: color})[user.id]
 
 
@@ -319,7 +327,7 @@ def _simulation(government: object) -> Simulation:
     return simulation
 
 
-USER = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana", is_bot=False)
+USER = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana")
 URL = "/api/variable-income/PNOV3/state-company"
 
 

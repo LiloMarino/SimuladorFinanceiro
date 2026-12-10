@@ -15,9 +15,9 @@ from backend.core.dto.backtest import (
     BacktestResultDTO,
     BacktestStatusDTO,
 )
+from backend.core.dto.player import BotSeatDTO, PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.dto.user import UserDTO
-from backend.core.enum import Profession, StrategyLogKind
+from backend.core.enum import PlayerKind, Profession, StrategyLogKind
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.indicators import ensure_indicator_coverage
 from backend.core.runtime.event_manager import EventManager
@@ -53,24 +53,38 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
 
     simulation_id = repository.simulation.create_simulation(settings, is_backtest=True)
     try:
-        bots = [
-            repository.user.create_user(uuid4(), participant.nickname, is_bot=True)
+        # Os participantes são bots que só existem na partida do backtest: jogador sem conta
+        seats = [
+            BotSeatDTO(
+                client_id=uuid4(),
+                nickname=participant.nickname,
+                color=participant.color,
+                starting_cash=settings.starting_cash,
+            )
             for participant, _ in participants
         ]
-        players = repository.player.open(
+        repository.player.open(
             simulation_id,
-            {bot.id: p.color for bot, (p, _) in zip(bots, participants, strict=True)},
+            {},
             settings.start_date,
             settings.starting_cash,
+            bots=seats,
         )
+        bots = [
+            p
+            for p in repository.player.participants(simulation_id)
+            if p.kind is PlayerKind.BOT
+        ]
         repository.profession.open(
             simulation_id,
-            {players[bot.id]: Profession.CLT for bot in bots},
+            {bot.id: Profession.CLT for bot in bots},
             settings.start_date,
         )
 
         SimulationManager.clear_simulation()
-        SimulationManager.set_simulation_id(simulation_id, players)
+        SimulationManager.set_simulation_id(
+            simulation_id, bots={bot.client_id: bot for bot in bots}
+        )
         progress = BacktestProgress(
             simulation_id=simulation_id,
             name=settings.name,
@@ -82,13 +96,11 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
                 settings.start_date, settings.end_date
             ),
             participants=[p for p, _ in participants],
-            player_ids=[players[bot.id] for bot in bots],
+            player_ids=[bot.id for bot in bots],
         )
         # Cada participante joga a estratégia dele desde o primeiro pregão que corre:
         # a linha de modo está gravada antes do construtor, que a retoma e já roda o primeiro pregão
-        _enable_strategies(
-            simulation_id, settings.start_date, bots, players, participants
-        )
+        _enable_strategies(simulation_id, settings.start_date, bots, participants)
         sim = Simulation(
             SimulationDTO(id=simulation_id, **settings.model_dump()),
             random_seed=repository.simulation.get_random_seed(simulation_id),
@@ -112,8 +124,7 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
 def _enable_strategies(
     simulation_id: int,
     start_date: date,
-    bots: list[UserDTO],
-    players: dict[int, int],
+    bots: list[PlayerDTO],
     participants: list[tuple[BacktestParticipantDTO, BotConfig]],
 ) -> None:
     """
@@ -125,7 +136,7 @@ def _enable_strategies(
         EventManager.push_event(
             enabled_row(
                 simulation_id,
-                StrategyAccount(players[bot.id], bot.client_id, nickname=bot.nickname),
+                StrategyAccount(bot.id, bot.client_id, nickname=bot.nickname),
                 get_strategy(bot_config.strategy_key),
                 bot_config.params,
                 first_day,

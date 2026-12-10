@@ -76,7 +76,9 @@ def test_the_clt_page_has_the_fgts_the_overtime_and_the_gdp_and_unemployment_ser
     ana = person("Ana")
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
 
     page = sim.get_profession_page(ana.client_id)
 
@@ -234,7 +236,9 @@ def test_the_overtime_that_the_recession_ended_is_announced_once_when_it_can_ret
 def test_the_fgts_is_a_locked_asset_with_the_exit_rule(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
 
     portfolio = sim.get_portfolio(ana.client_id)
 
@@ -281,7 +285,9 @@ def test_the_appointee_block_counts_the_months_to_the_election():
 def test_each_locked_asset_carries_its_share_of_the_networth(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
+    sim._profession_book.save_state(
+        in_match(ana).id, CltState(fgts_balance=Decimal(10000))
+    )
 
     portfolio = sim.get_portfolio(ana.client_id)
 

@@ -14,7 +14,7 @@ from backend.core.dto.fund import (
     FundComanagerInviteRequest,
     FundComanagerShareRequest,
 )
-from backend.core.dto.player import PlayerDTO
+from backend.core.dto.player import BotSeatDTO, PlayerDTO
 from backend.core.enum import (
     CashflowEventType,
     FundComanagerStatus,
@@ -140,9 +140,13 @@ def test_only_the_principal_invites(match):
 
 def test_a_bot_is_not_invited(started):  # noqa: F811
     sim, ana = empty_match("Bruno")
-    bot = repository.user.create_user(uuid4(), "Robô", is_bot=True)
-    UserManager.player_auth(bot.client_id)
-    repository.player.create(sim.settings.id, {ana.id: "#111111", bot.id: "#222222"})
+    seat = BotSeatDTO(
+        client_id=uuid4(),
+        nickname="Robô",
+        color="#222222",
+        starting_cash=Decimal(0),
+    )
+    repository.player.create(sim.settings.id, {ana.id: "#111111"}, bots=[seat])
     fund_id = fund_with_cash(sim, ana)
 
     with pytest.raises(UnprocessableEntityError, match="jogador"):

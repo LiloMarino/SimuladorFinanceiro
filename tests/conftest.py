@@ -129,6 +129,13 @@ def migrated_template(pg_server: URL) -> Iterator[URL]:
         pytest.skip("PostgreSQL indisponível")
     try:
         migrate(url.render_as_string(hide_password=False))
+        # Os ids de jogador começam longe dos de usuário: trocar um pelo outro falha em vez de passar calado
+        engine = create_engine(url, poolclass=NullPool)
+        with engine.begin() as connection:
+            connection.execute(
+                text("ALTER TABLE players ALTER COLUMN id RESTART WITH 100001")
+            )
+        engine.dispose()
         yield url
     finally:
         drop_databases(url, [str(url.database)])
