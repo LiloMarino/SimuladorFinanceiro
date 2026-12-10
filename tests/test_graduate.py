@@ -60,6 +60,7 @@ from backend.routes.dependencies import get_client_id
 from backend.routes.simulation import simulation_router
 from tests.fakes import macro_month
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     professions_rules,
     refusal,
@@ -365,7 +366,7 @@ def test_the_ladder_actions_belong_to_the_new_graduate_only():
 def test_the_enrollment_in_the_simulation_goes_to_the_history(monkeypatch):
     sim, ana = new_graduate(monkeypatch)
 
-    sim.enroll_step(ana, SPECIALIZATION)
+    sim.enroll_step(in_match(ana), SPECIALIZATION)
 
     state = state_of(sim, ana)
     assert state.current is not None and state.current.step is SPECIALIZATION
@@ -378,16 +379,20 @@ def test_the_simulation_refuses_the_graduation_the_wrong_order_and_other_profess
 ):
     ana, bia = person("Ana"), person("Bia")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.NEW_GRADUATE)
+    sim.switch_profession(in_match(ana), Profession.NEW_GRADUATE)
 
     assert "já vem concluída" in refusal(
-        lambda: sim.enroll_step(ana, AcademicStep.GRADUATION)
+        lambda: sim.enroll_step(in_match(ana), AcademicStep.GRADUATION)
     )
-    assert "próximo degrau" in refusal(lambda: sim.enroll_step(ana, MASTERS))
-    sim.enroll_step(ana, SPECIALIZATION)
-    assert "um degrau por vez" in refusal(lambda: sim.enroll_step(ana, SPECIALIZATION))
-    assert "Só o Recém-formado" in refusal(lambda: sim.enroll_step(bia, SPECIALIZATION))
-    assert "Só o Recém-formado" in refusal(lambda: sim.leave_home(bia))
+    assert "próximo degrau" in refusal(lambda: sim.enroll_step(in_match(ana), MASTERS))
+    sim.enroll_step(in_match(ana), SPECIALIZATION)
+    assert "um degrau por vez" in refusal(
+        lambda: sim.enroll_step(in_match(ana), SPECIALIZATION)
+    )
+    assert "Só o Recém-formado" in refusal(
+        lambda: sim.enroll_step(in_match(bia), SPECIALIZATION)
+    )
+    assert "Só o Recém-formado" in refusal(lambda: sim.leave_home(in_match(bia)))
 
 
 def test_the_months_of_a_step_are_counted_by_the_calendar():
@@ -453,18 +458,18 @@ def test_the_discount_stacks_with_the_tuition():
 def test_leaving_home_has_no_way_back(monkeypatch):
     sim, ana = new_graduate(monkeypatch)
 
-    sim.leave_home(ana)
+    sim.leave_home(in_match(ana))
 
     assert state_of(sim, ana).left_home_on == sim.get_current_date()
     assert actions_of(sim, ana, LEAVE_HOME)
-    assert "já saiu" in refusal(lambda: sim.leave_home(ana))
+    assert "já saiu" in refusal(lambda: sim.leave_home(in_match(ana)))
 
 
 def test_leaving_home_after_the_deadline_is_refused(monkeypatch):
     sim, ana = new_graduate(monkeypatch)
     sim._current_date = add_months(sim._current_date, 36)
 
-    assert "já acabou" in refusal(lambda: sim.leave_home(ana))
+    assert "já acabou" in refusal(lambda: sim.leave_home(in_match(ana)))
 
 
 def test_the_state_without_data_is_born_with_the_initial_curve_and_the_home():
@@ -727,7 +732,7 @@ def test_the_page_reads_the_step_in_progress(monkeypatch):
 
 def test_the_page_reads_the_home_after_leaving_and_after_the_deadline(monkeypatch):
     sim, ana = new_graduate(monkeypatch)
-    sim.leave_home(ana)
+    sim.leave_home(in_match(ana))
 
     left = page_of(sim, ana)
 
@@ -786,7 +791,7 @@ def new_graduate(monkeypatch, **changes):
     """A partida com a Ana de Recém-formada; devolve a partida e a jogadora."""
     ana = person("Ana")
     sim = match(monkeypatch, **changes)
-    sim.switch_profession(ana, Profession.NEW_GRADUATE)
+    sim.switch_profession(in_match(ana), Profession.NEW_GRADUATE)
     return sim, ana
 
 

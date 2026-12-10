@@ -35,8 +35,8 @@ const OFFER_COMMISSION_RATE = 0.01;
 function roleOf(fund: FundDetails, holder: Holder): string {
   if (holder.kind === "maker") return "Mercado";
   if (holder.kind === "bot") return "Bot";
-  if (holder.user_id === fund.manager_user_id) return "Gestor";
-  const comanager = fund.comanagers.some((item) => item.user_id === holder.user_id && item.status === "ACTIVE");
+  if (holder.player_id === fund.manager_player_id) return "Gestor";
+  const comanager = fund.comanagers.some((item) => item.player_id === holder.player_id && item.status === "ACTIVE");
   return comanager ? "Co-gestor" : "Cotista";
 }
 
@@ -104,7 +104,7 @@ function HoldersCard({ fund }: { fund: FundDetails }) {
           </TableHeader>
           <TableBody>
             {fund.holders.map((holder) => (
-              <TableRow key={`${holder.kind}-${holder.user_id ?? holder.nickname}`}>
+              <TableRow key={`${holder.kind}-${holder.player_id ?? holder.nickname}`}>
                 <TableCell wrap>
                   <span className="flex items-center gap-2">
                     <PlayerAvatar
@@ -224,10 +224,10 @@ function IssuancesCard({ fund }: { fund: FundDetails }) {
   );
 }
 
-type QuotasTabProps = { fund: FundDetails; userId: number; actions: FundTabActions };
+type QuotasTabProps = { fund: FundDetails; playerId: number; actions: FundTabActions };
 
 /** As cotas: quem as tem, o que está em andamento (oferta, emissão, recompra) e o histórico de emissões. */
-export function QuotasTab({ fund, userId, actions }: QuotasTabProps) {
+export function QuotasTab({ fund, playerId, actions }: QuotasTabProps) {
   const viewer = fund.my_role !== "manager";
   const directed = fund.directed_issuance;
 
@@ -235,7 +235,7 @@ export function QuotasTab({ fund, userId, actions }: QuotasTabProps) {
     <div className="grid gap-5 pt-3">
       {/* Em andamento */}
       {fund.listed_on !== null && fund.offer_closed_on === null && <FundOfferCard fund={fund} />}
-      {directed && directed.buyer_user_id !== userId && (
+      {directed && directed.buyer_player_id !== playerId && (
         <DirectedIssuanceAlert fund={fund} offer={directed} isBuyer={false} />
       )}
       <FundIssuanceCard fund={fund} onBuyPreference={() => actions.open("preference")} />

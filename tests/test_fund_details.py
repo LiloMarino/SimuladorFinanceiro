@@ -10,7 +10,7 @@ from typing import cast
 import pytest
 
 from backend.core.dto.fund import FundDTO, FundOfferSaleDTO, FundSeriesPointDTO
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.fund_account import FundAccount
 from backend.features.funds import fund_details
 from backend.features.funds.fund_book import Fund, FundBook
@@ -117,8 +117,8 @@ def fund_with(**terms: object) -> Fund:
         "ticker": "AURA11",
         "stock_id": 1,
         "client_id": client("aura"),
-        "founder_user_id": 1,
-        "manager_user_id": 1,
+        "founder_player_id": 1,
+        "manager_player_id": 1,
         "name": "Aura",
         "quotas": Decimal(0),
         "maker_quotas": Decimal(0),
@@ -224,16 +224,20 @@ def test_next_performance_counts_from_the_last_charge(flat_cdi):
     assert fees.performance_estimate == 0
 
 
-def user(user_id: int, nickname: str, *, bot: bool = False) -> UserDTO:
-    return UserDTO(
-        id=user_id, client_id=client(nickname), nickname=nickname, is_bot=bot
+def user(user_id: int, nickname: str, *, bot: bool = False) -> PlayerDTO:
+    return PlayerDTO(
+        id=user_id,
+        user_id=user_id,
+        client_id=client(nickname),
+        nickname=nickname,
+        is_bot=bot,
     )
 
 
 def sale(buyer: int | None, quotas: str) -> FundOfferSaleDTO:
     return FundOfferSaleDTO(
         day=date(2004, 3, 2),
-        buyer_user_id=buyer,
+        buyer_player_id=buyer,
         quotas=Decimal(quotas),
         price=Decimal(100),
     )
@@ -267,7 +271,7 @@ def test_a_sale_without_buyer_is_the_market_maker():
 
     result = builder()._buyers([sale(1, "2"), sale(None, "4")], users)
 
-    assert [(b.kind, b.user_id, b.nickname, b.quotas) for b in result] == [
+    assert [(b.kind, b.player_id, b.nickname, b.quotas) for b in result] == [
         ("player", 1, "ana", 2),
         ("maker", None, "Mercado", 4),
     ]

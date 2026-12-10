@@ -88,7 +88,7 @@ class DayFeed:
             return
         publish_each(
             "sovereign_fund_update",
-            lambda user: [self._simulation.get_sovereign_fund(user)],
+            lambda player: [self._simulation.get_sovereign_fund(player)],
         )
 
     def _publish_state_companies(self) -> None:
@@ -96,7 +96,7 @@ class DayFeed:
             return
         publish_each(
             "state_companies_update",
-            lambda user: [self._simulation.get_state_companies(user)],
+            lambda player: [self._simulation.get_state_companies(player)],
         )
 
     def _publish_treasury_catalog(self) -> None:
@@ -121,11 +121,11 @@ class DayFeed:
         simulation = self._simulation
         publish_each(
             "treasury_positions_update",
-            lambda user: [
+            lambda player: [
                 TreasuryPositionsUpdateEventDTO(
                     positions=simulation.get_treasury_positions(client_id),
                     account=account,
                 )
-                for account, client_id in operated_accounts(simulation._funds, user)
+                for account, client_id in operated_accounts(simulation._funds, player)
             ],
         )

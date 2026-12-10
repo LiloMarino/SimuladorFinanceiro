@@ -12,7 +12,7 @@ import pytest
 from backend.core import repository
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fund import FundComanagerDTO, FundDistributionDTO
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     EquityEventType,
     FundAssemblyAgenda,
@@ -67,12 +67,12 @@ DAUGHTER = "BORE11"
 PARKED: dict[UUID, Decimal] = {}
 
 
-def _position(setup: Setup, user: UserDTO, ticker: str) -> Decimal:
+def _position(setup: Setup, user: PlayerDTO, ticker: str) -> Decimal:
     position = setup.engine.broker.get_positions(user.client_id).get(ticker)
     return position.size if position is not None else Decimal(0)
 
 
-def _give_daughter(setup: Setup, user: UserDTO, quotas: int) -> None:
+def _give_daughter(setup: Setup, user: PlayerDTO, quotas: int) -> None:
     """Põe `quotas` cotas da incorporada na carteira do jogador, pagas ao PL dela."""
     nav = setup.book._nav(setup.book.get(DAUGHTER))
     assert nav is not None
@@ -116,8 +116,8 @@ def _two_funds(
     book.found(
         ticker=DAUGHTER,
         name="Boreal",
-        founder_user_id=MANAGER_USER,
-        manager_user_id=MANAGER_USER,
+        founder_player_id=MANAGER_USER,
+        manager_player_id=MANAGER_USER,
         management_fee=Decimal("0.02"),
         performance_fee=Decimal("0.20"),
     )
@@ -140,7 +140,7 @@ def _propose(setup: Setup) -> tuple[Fund, Fund]:
     return mother, daughter
 
 
-def _vote(setup: Setup, ticker: str, user: UserDTO, in_favor: bool) -> None:
+def _vote(setup: Setup, ticker: str, user: PlayerDTO, in_favor: bool) -> None:
     setup.book.cast_assembly_vote(ticker, MERGE, user, in_favor)
 
 
@@ -659,7 +659,7 @@ def test_the_daily_liquidity_fixed_income_covers_the_exit_the_cash_does_not(
     assert fixed.sold == 3000
 
 
-def _stay_value(setup: Setup, user: UserDTO, nav_of: dict[str, Decimal]) -> Decimal:
+def _stay_value(setup: Setup, user: PlayerDTO, nav_of: dict[str, Decimal]) -> Decimal:
     """O patrimônio do jogador nas duas gestoras: cotas de cada uma ao PL por cota dela, mais o caixa."""
     held = sum(
         (_position(setup, user, ticker) * nav for ticker, nav in nav_of.items()),
@@ -751,7 +751,7 @@ def test_the_pending_comanager_invites_of_the_daughter_go_with_it(
     setup = _two_funds(memory)
     daughter = setup.book.get(DAUGHTER)
     invite = FundComanagerDTO(
-        user_id=ANA.id,
+        player_id=ANA.id,
         status=FundComanagerStatus.INVITED,
         share=Decimal(0),
         pending_share=Decimal("0.2"),

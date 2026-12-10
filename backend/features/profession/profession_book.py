@@ -26,28 +26,28 @@ class ProfessionBook:
         self._states = None
         self._periods = None
 
-    def state_of(self, user_id: int, profession: Profession) -> MechanicState:
+    def state_of(self, player_id: int, profession: Profession) -> MechanicState:
         """O estado do jogador; quem ainda não tem linha começa no estado inicial da profissão."""
         if self._states is None:
             self._states = repository.profession.states(self._simulation_id)
-        state = self._states.get(user_id)
+        state = self._states.get(player_id)
         return initial_state(profession) if state is None else state
 
-    def save_state(self, user_id: int, state: MechanicState) -> None:
-        repository.profession.save_state(self._simulation_id, user_id, state)
+    def save_state(self, player_id: int, state: MechanicState) -> None:
+        repository.profession.save_state(self._simulation_id, player_id, state)
         if self._states is not None:
-            self._states = {**self._states, user_id: state}
+            self._states = {**self._states, player_id: state}
 
-    def periods_of(self, user_id: int) -> list[ProfessionPeriodDTO]:
+    def periods_of(self, player_id: int) -> list[ProfessionPeriodDTO]:
         """Os períodos de profissão do jogador, do mais antigo ao mais novo."""
         if self._periods is None:
             self._periods = repository.profession.periods(self._simulation_id)
-        return self._periods[user_id]
+        return self._periods[player_id]
 
-    def switch(self, user_id: int, profession: Profession, day: date) -> None:
+    def switch(self, player_id: int, profession: Profession, day: date) -> None:
         """Grava a troca: o período que abre em `day` e o estado inicial da nova profissão."""
         state = initial_state(profession)
         repository.profession.switch(
-            self._simulation_id, user_id, profession, day, state
+            self._simulation_id, player_id, profession, day, state
         )
         self.forget()

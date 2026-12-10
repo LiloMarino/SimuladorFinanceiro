@@ -74,6 +74,7 @@ def captured_events(monkeypatch: pytest.MonkeyPatch) -> list[BaseEventDTO]:
     events: list[BaseEventDTO] = []
     monkeypatch.setattr(EventManager, "push_event", events.append)
     monkeypatch.setattr(UserManager, "get_user", lambda _: None)
+    monkeypatch.setattr(UserManager, "get_player", lambda _: None)
     monkeypatch.setattr(UserManager, "get_user_id", lambda _: USER_ID)
     monkeypatch.setattr(UserManager, "get_player_id", lambda _: PLAYER_ID)
     monkeypatch.setattr(

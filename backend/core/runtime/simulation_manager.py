@@ -88,6 +88,11 @@ class SimulationManager:
         return player_id
 
     @classmethod
+    def find_player_id(cls, user_id: int) -> int | None:
+        """O jogador da pessoa ou do bot na partida ativa, ou None quando ela não joga nela."""
+        return cls._players.get(user_id)
+
+    @classmethod
     def add_players(cls, players: dict[int, int]) -> None:
         """Soma jogadores abertos com a partida em andamento (user_id -> player_id)."""
         with cls._lock:

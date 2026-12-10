@@ -13,6 +13,7 @@ from sqlalchemy import Engine
 
 from backend.core import repository
 from backend.core.dto.life import DEFAULT_LIFE_EVENTS
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.profession import (
     STATE_TYPES,
     CltState,
@@ -21,7 +22,6 @@ from backend.core.dto.profession import (
     ProfessionPeriodDTO,
     initial_state,
 )
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     CashflowEventType,
     LifeHistoryCategory,
@@ -50,6 +50,7 @@ from backend.routes.dependencies import get_client_id, verify_host
 from backend.routes.simulation import simulation_router
 from tests.fakes import client, macro_month, simulation_settings
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     professions_rules,
     refusal,
@@ -107,7 +108,7 @@ def match(monkeypatch: pytest.MonkeyPatch, **changes: object) -> Simulation:
     return SimulationManager.get_active_simulation()
 
 
-def join_as_clt(nickname: str) -> UserDTO:
+def join_as_clt(nickname: str) -> PlayerDTO:
     """Quem chega com a partida em andamento e entra nela como CLT."""
     user = person(nickname)
     UserManager.join_match(
@@ -115,7 +116,7 @@ def join_as_clt(nickname: str) -> UserDTO:
         first_free_color(set(UserManager.room_colors().values())),
         profession=Profession.CLT,
     )
-    return user
+    return in_match(user)
 
 
 def life_history(sim: Simulation, client_id: UUID):
@@ -180,8 +181,8 @@ def test_the_state_is_saved_typed_and_comes_back_typed(bonus_for_clt, monkeypatc
     ana = person("Ana")
     sim = match(monkeypatch)
 
-    sim.apply_profession_action(ana, Bump())
-    sim.apply_profession_action(ana, Bump())
+    sim.apply_profession_action(in_match(ana), Bump())
+    sim.apply_profession_action(in_match(ana), Bump())
 
     assert repository.profession.states(sim.settings.id)[ana.id] == Bonus(count=2)
     # O estado que volta do banco é o mesmo que a partida carrega ao ser retomada
@@ -197,9 +198,9 @@ def test_the_action_service_validates_persists_and_records_the_event(
     sim = match(monkeypatch)
 
     for _ in range(3):
-        sim.apply_profession_action(ana, Bump())
+        sim.apply_profession_action(in_match(ana), Bump())
     with pytest.raises(ConflictError, match="limite"):
-        sim.apply_profession_action(ana, Bump())
+        sim.apply_profession_action(in_match(ana), Bump())
 
     assert sim.get_profession_state(ana.client_id).state == Bonus(count=3)
     rows = [
@@ -219,7 +220,7 @@ def test_the_state_changes_the_income_of_the_month(bonus_for_clt, monkeypatch):
     day = sim.get_current_date()
     before = sim._life_budget(life, ana.id).income_parts(day)
 
-    sim.apply_profession_action(ana, Bump())
+    sim.apply_profession_action(in_match(ana), Bump())
 
     after = sim._life_budget(life, ana.id).income_parts(day)
     assert after[0] == before[0] * 2
@@ -313,7 +314,7 @@ def test_switching_in_the_middle_keeps_cash_and_starting_capital(monkeypatch):
     portfolio = repository.player.ids(sim.settings.id)[ana.id]
     capital = repository.player.starting_cash([portfolio])
 
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     # O FGTS acumulado cai no caixa pela regra de saída; o resto do caixa fica
     assert locked > 0
@@ -336,7 +337,7 @@ def test_switching_writes_the_period_and_the_zero_money_history_event(monkeypatc
         sim.next_tick()
     day = sim.get_current_date()
 
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     assert repository.profession.periods(sim.settings.id)[ana.id] == [
         ProfessionPeriodDTO(profession=Profession.CLT, start=sim.settings.start_date),
@@ -357,10 +358,10 @@ def test_the_switch_starts_the_new_profession_on_its_initial_state(
 ):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.apply_profession_action(ana, Bump())
+    sim.apply_profession_action(in_match(ana), Bump())
 
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
-    sim.switch_profession(ana, Profession.CLT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.CLT)
 
     assert sim.get_profession_state(ana.client_id).state == Bonus(count=0)
 
@@ -377,9 +378,11 @@ def test_the_switch_refuses_the_party_bound_destination_the_same_profession_and_
     )
 
     assert "partido" in refusal(
-        lambda: sim.switch_profession(ana, Profession.COMMISSIONED)
+        lambda: sim.switch_profession(in_match(ana), Profession.COMMISSIONED)
     )
-    assert "já exerce" in refusal(lambda: sim.switch_profession(ana, Profession.CLT))
+    assert "já exerce" in refusal(
+        lambda: sim.switch_profession(in_match(ana), Profession.CLT)
+    )
     assert repository.profession.periods(sim.settings.id)[ana.id] == [
         ProfessionPeriodDTO(profession=Profession.CLT, start=sim.settings.start_date)
     ]
@@ -395,7 +398,7 @@ def test_the_switch_is_refused_in_a_match_without_professions(monkeypatch):
     sim = SimulationManager.get_active_simulation()
 
     assert "profissões" in refusal(
-        lambda: sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+        lambda: sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
     )
 
 
@@ -448,7 +451,7 @@ def test_the_history_reads_the_profession_of_each_date():
 def test_the_route_returns_the_state_of_who_asks(bonus_for_clt, monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.apply_profession_action(ana, Bump())
+    sim.apply_profession_action(in_match(ana), Bump())
     app = FastAPI()
     app.include_router(simulation_router)
     app.dependency_overrides[get_client_id] = lambda: ana.client_id
@@ -543,7 +546,7 @@ def test_the_saved_match_lists_and_selects_the_profession_of_the_latest_period(
     ana = person("Ana")
     sim = match(monkeypatch)
     simulation_id = sim.settings.id
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
     app = FastAPI()
     app.include_router(simulation_router)
     app.dependency_overrides[get_client_id] = lambda: ana.client_id

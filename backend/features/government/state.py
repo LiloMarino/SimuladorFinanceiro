@@ -306,7 +306,7 @@ class Poll:
 @dataclass(frozen=True)
 class Donation:
     day: date
-    user_id: int
+    player_id: int
     party_id: int
     amount: Decimal
 
@@ -330,7 +330,7 @@ class CampaignRecord:
     kind: CampaignActionKind
     party_id: int
     # Quem disparou; nulo no partido do computador
-    user_id: int | None
+    player_id: int | None
     group: VoterGroup | None
     rival_id: int | None
     price: Decimal
@@ -365,7 +365,7 @@ class RunoffContribution:
     """A contribuição única de 2º turno de um filiado do finalista (nulo no computador)."""
 
     day: date
-    user_id: int | None
+    player_id: int | None
     party_id: int
     amount: Decimal
 
@@ -376,7 +376,7 @@ class Declaration:
 
     day: date
     party_id: int
-    user_id: int | None
+    player_id: int | None
     endorsed_id: int | None
 
 
@@ -807,9 +807,9 @@ class GovernmentState:
             Decimal(0),
         )
 
-    def party_of(self, user_id: int) -> Party | None:
+    def party_of(self, player_id: int) -> Party | None:
         return next(
-            (p for p in self.parties.values() if user_id in p.members),
+            (p for p in self.parties.values() if player_id in p.members),
             None,
         )
 
@@ -990,27 +990,27 @@ def _apply_party_joined(
     state: GovernmentState, day: date, p: PartyJoinedPayload
 ) -> None:
     party = state.parties[p["party_id"]]
-    user_id = p["user_id"]
-    party.members[user_id] = _money(p["contribution"])
-    party.joined[user_id] = day
-    party.congress = {**party.congress, **_congress(p["congress"], user_id)}
+    player_id = p["player_id"]
+    party.members[player_id] = _money(p["contribution"])
+    party.joined[player_id] = day
+    party.congress = {**party.congress, **_congress(p["congress"], player_id)}
 
 
 def _apply_party_left(state: GovernmentState, p: PartyLeftPayload) -> None:
-    _remove_member(state, p["user_id"])
+    _remove_member(state, p["player_id"])
 
 
 def _apply_member_expelled(state: GovernmentState, p: MemberExpelledPayload) -> None:
-    _remove_member(state, p["user_id"])
+    _remove_member(state, p["player_id"])
 
 
 def _apply_contribution_set(state: GovernmentState, p: ContributionSetPayload) -> None:
-    user_id = p["user_id"]
-    party = state.party_of(user_id)
+    player_id = p["player_id"]
+    party = state.party_of(player_id)
     if party is not None:
-        party.members[user_id] = _money(p["contribution"])
-        party.congress = {**party.congress, **_congress(p["congress"], user_id)}
-    state.unpaid.pop(user_id, None)
+        party.members[player_id] = _money(p["contribution"])
+        party.congress = {**party.congress, **_congress(p["congress"], player_id)}
+    state.unpaid.pop(player_id, None)
 
 
 def _apply_parties_prepared(state: GovernmentState, p: PartiesPreparedPayload) -> None:
@@ -1073,8 +1073,8 @@ def _apply_campaign_spent(
     collected = date.fromisoformat(p["month"])
     state.last_collection = collected
     state.unpaid = {
-        user_id: (collected, amount)
-        for user_id, amount in _money_map(p["unpaid"]).items()
+        player_id: (collected, amount)
+        for player_id, amount in _money_map(p["unpaid"]).items()
     }
     state.polls.append(
         Poll(
@@ -1108,7 +1108,7 @@ def _apply_donation_made(
         state.race.gain(party_id, voters.campaign_points(amount))
     else:
         party.add_campaign(amount)
-    state.donations.append(Donation(day, p["user_id"], party_id, amount))
+    state.donations.append(Donation(day, p["player_id"], party_id, amount))
 
 
 def _apply_runoff_poll(state: GovernmentState, day: date) -> None:
@@ -1555,24 +1555,24 @@ def _dissolve_federations(state: GovernmentState, party_id: int) -> None:
             proposal.status = FederationProposalStatus.VOID
 
 
-def _remove_member(state: GovernmentState, user_id: int) -> None:
-    state.unpaid.pop(user_id, None)
-    party = state.party_of(user_id)
+def _remove_member(state: GovernmentState, player_id: int) -> None:
+    state.unpaid.pop(player_id, None)
+    party = state.party_of(player_id)
     if party is None:
         return
-    del party.members[user_id]
+    del party.members[player_id]
     if not party.members:
         _dissolve_federations(state, party.id)
         del state.parties[party.id]
         return
     # A fundação passa ao filiado mais antigo que ficou
-    if party.founder_id == user_id:
+    if party.founder_id == player_id:
         party.founder_id = next(iter(party.members))
-    party.congress.pop(user_id, None)
-    party.joined.pop(user_id, None)
-    if party.candidate_id == user_id:
+    party.congress.pop(player_id, None)
+    party.joined.pop(player_id, None)
+    if party.candidate_id == player_id:
         party.candidate_id = None
-    if party.vice_id == user_id:
+    if party.vice_id == player_id:
         party.vice_id = None
         party.vice_accepted = False
 
@@ -1691,7 +1691,7 @@ def _apply_action(state: GovernmentState, day: date, p: CampaignActionPayload) -
         day=day,
         kind=kind,
         party_id=party.id,
-        user_id=p["user_id"],
+        player_id=p["player_id"],
         group=group,
         rival_id=p["rival_id"],
         price=_money(p["price"]),
@@ -1769,7 +1769,7 @@ def _apply_endorsement(
         for g in VoterGroup
     }
     race.endorse(party.id, endorsed, trust)
-    state.declarations.append(Declaration(day, party.id, p["user_id"], endorsed))
+    state.declarations.append(Declaration(day, party.id, p["player_id"], endorsed))
 
 
 def _apply_runoff_contribution(
@@ -1783,7 +1783,7 @@ def _apply_runoff_contribution(
     amount = _money(p["amount"])
     before = state.runoff_total(party.id)
     state.race_contributions.append(
-        RunoffContribution(day, p["user_id"], party.id, amount)
+        RunoffContribution(day, p["player_id"], party.id, amount)
     )
     party.spent += amount
     race.gain(party.id, second_round.contribution_points(before + amount, before))
@@ -2059,9 +2059,9 @@ def _flags(flags: list[str]) -> tuple[VoterValue, ...]:
     return tuple(VoterValue(value) for value in flags)
 
 
-def _congress(value: str, user_id: int) -> dict[int, Decimal]:
+def _congress(value: str, player_id: int) -> dict[int, Decimal]:
     """A parte da contribuição que vai ao Congresso."""
-    return {user_id: Decimal(value)}
+    return {player_id: Decimal(value)}
 
 
 def _tally(p: TallyPayload) -> house.Tally:

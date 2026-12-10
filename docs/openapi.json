@@ -11459,14 +11459,14 @@
         }
       }
     },
-    "/api/funds/{fund_id}/comanagers/{comanager_user_id}/share": {
+    "/api/funds/{fund_id}/comanagers/{comanager_player_id}/share": {
       "put": {
         "tags": [
           "Funds"
         ],
         "summary": "Mudar a parte de um co-gestor",
         "description": "A parte nova vale nas taxas do mês seguinte; as partes dos co-gestores precisam deixar parte para o gestor principal. Pedir a parte de hoje desfaz a mudança agendada.",
-        "operationId": "change_fund_comanager_share_api_funds__fund_id__comanagers__comanager_user_id__share_put",
+        "operationId": "change_fund_comanager_share_api_funds__fund_id__comanagers__comanager_player_id__share_put",
         "security": [
           {
             "APIKeyCookie": []
@@ -11483,12 +11483,12 @@
             }
           },
           {
-            "name": "comanager_user_id",
+            "name": "comanager_player_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Comanager User Id"
+              "title": "Comanager Player Id"
             }
           }
         ],
@@ -11529,14 +11529,14 @@
         }
       }
     },
-    "/api/funds/{fund_id}/comanagers/{comanager_user_id}": {
+    "/api/funds/{fund_id}/comanagers/{comanager_player_id}": {
       "delete": {
         "tags": [
           "Funds"
         ],
         "summary": "Remover um co-gestor ou retirar o convite",
         "description": "O gestor principal tira o co-gestor e o acesso cai no mesmo pregão; a parte volta a ele na próxima divisão de taxa. Num convite pendente, só o retira.",
-        "operationId": "remove_fund_comanager_api_funds__fund_id__comanagers__comanager_user_id__delete",
+        "operationId": "remove_fund_comanager_api_funds__fund_id__comanagers__comanager_player_id__delete",
         "security": [
           {
             "APIKeyCookie": []
@@ -11553,12 +11553,12 @@
             }
           },
           {
-            "name": "comanager_user_id",
+            "name": "comanager_player_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Comanager User Id"
+              "title": "Comanager Player Id"
             }
           }
         ],
@@ -27835,15 +27835,15 @@
           "status": {
             "$ref": "#/components/schemas/FundAssemblyStatus"
           },
-          "convener_user_id": {
+          "convener_player_id": {
             "type": "integer",
-            "title": "Convener User Id"
+            "title": "Convener Player Id"
           },
           "convener_nickname": {
             "type": "string",
             "title": "Convener Nickname"
           },
-          "candidate_user_id": {
+          "candidate_player_id": {
             "anyOf": [
               {
                 "type": "integer"
@@ -27852,7 +27852,7 @@
                 "type": "null"
               }
             ],
-            "title": "Candidate User Id"
+            "title": "Candidate Player Id"
           },
           "candidate_nickname": {
             "anyOf": [
@@ -27978,9 +27978,9 @@
           "id",
           "agenda",
           "status",
-          "convener_user_id",
+          "convener_player_id",
           "convener_nickname",
-          "candidate_user_id",
+          "candidate_player_id",
           "candidate_nickname",
           "fee",
           "merge",
@@ -28055,9 +28055,9 @@
       },
       "FundAssemblyVoterDTO": {
         "properties": {
-          "user_id": {
+          "player_id": {
             "type": "integer",
-            "title": "User Id"
+            "title": "Player Id"
           },
           "nickname": {
             "type": "string",
@@ -28093,7 +28093,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "user_id",
+          "player_id",
           "nickname",
           "color",
           "quotas",
@@ -28539,9 +28539,9 @@
       },
       "FundComanagerViewDTO": {
         "properties": {
-          "user_id": {
+          "player_id": {
             "type": "integer",
-            "title": "User Id"
+            "title": "Player Id"
           },
           "status": {
             "$ref": "#/components/schemas/FundComanagerStatus"
@@ -28621,7 +28621,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "user_id",
+          "player_id",
           "status",
           "share",
           "pending_share",
@@ -28737,13 +28737,13 @@
             "type": "string",
             "title": "Ticker"
           },
-          "founder_user_id": {
+          "founder_player_id": {
             "type": "integer",
-            "title": "Founder User Id"
+            "title": "Founder Player Id"
           },
-          "manager_user_id": {
+          "manager_player_id": {
             "type": "integer",
-            "title": "Manager User Id"
+            "title": "Manager Player Id"
           },
           "name": {
             "type": "string",
@@ -28919,7 +28919,7 @@
             ],
             "title": "Manager Since"
           },
-          "leave_manager_user_id": {
+          "leave_manager_player_id": {
             "anyOf": [
               {
                 "type": "integer"
@@ -28928,7 +28928,7 @@
                 "type": "null"
               }
             ],
-            "title": "Leave Manager User Id"
+            "title": "Leave Manager Player Id"
           },
           "nav": {
             "anyOf": [
@@ -29284,8 +29284,8 @@
         "required": [
           "id",
           "ticker",
-          "founder_user_id",
-          "manager_user_id",
+          "founder_player_id",
+          "manager_player_id",
           "name",
           "quotas",
           "maker_quotas",
@@ -29305,7 +29305,7 @@
           "distribution_rate",
           "pending_distribution_rate",
           "manager_since",
-          "leave_manager_user_id",
+          "leave_manager_player_id",
           "nav",
           "ranking_price",
           "price",
@@ -29356,9 +29356,9 @@
             "type": "integer",
             "title": "Id"
           },
-          "buyer_user_id": {
+          "buyer_player_id": {
             "type": "integer",
-            "title": "Buyer User Id"
+            "title": "Buyer Player Id"
           },
           "quotas": {
             "type": "string",
@@ -29400,7 +29400,7 @@
         "type": "object",
         "required": [
           "id",
-          "buyer_user_id",
+          "buyer_player_id",
           "quotas",
           "offered_on",
           "status",
@@ -29573,9 +29573,9 @@
             "type": "integer",
             "title": "Id"
           },
-          "buyer_user_id": {
+          "buyer_player_id": {
             "type": "integer",
-            "title": "Buyer User Id"
+            "title": "Buyer Player Id"
           },
           "quotas": {
             "type": "string",
@@ -29626,7 +29626,7 @@
         "type": "object",
         "required": [
           "id",
-          "buyer_user_id",
+          "buyer_player_id",
           "quotas",
           "offered_on",
           "status",
@@ -30050,7 +30050,7 @@
           "kind": {
             "$ref": "#/components/schemas/FundHolderKind"
           },
-          "user_id": {
+          "player_id": {
             "anyOf": [
               {
                 "type": "integer"
@@ -30059,7 +30059,7 @@
                 "type": "null"
               }
             ],
-            "title": "User Id"
+            "title": "Player Id"
           },
           "nickname": {
             "type": "string",
@@ -30089,7 +30089,7 @@
         "type": "object",
         "required": [
           "kind",
-          "user_id",
+          "player_id",
           "nickname",
           "color",
           "quotas",
@@ -30974,7 +30974,7 @@
           "kind": {
             "$ref": "#/components/schemas/FundHolderKind"
           },
-          "user_id": {
+          "player_id": {
             "anyOf": [
               {
                 "type": "integer"
@@ -30983,7 +30983,7 @@
                 "type": "null"
               }
             ],
-            "title": "User Id"
+            "title": "Player Id"
           },
           "nickname": {
             "type": "string",
@@ -31009,7 +31009,7 @@
         "type": "object",
         "required": [
           "kind",
-          "user_id",
+          "player_id",
           "nickname",
           "color",
           "quotas"
@@ -31410,13 +31410,13 @@
             "type": "string",
             "title": "Ticker"
           },
-          "founder_user_id": {
+          "founder_player_id": {
             "type": "integer",
-            "title": "Founder User Id"
+            "title": "Founder Player Id"
           },
-          "manager_user_id": {
+          "manager_player_id": {
             "type": "integer",
-            "title": "Manager User Id"
+            "title": "Manager Player Id"
           },
           "name": {
             "type": "string",
@@ -31592,7 +31592,7 @@
             ],
             "title": "Manager Since"
           },
-          "leave_manager_user_id": {
+          "leave_manager_player_id": {
             "anyOf": [
               {
                 "type": "integer"
@@ -31601,7 +31601,7 @@
                 "type": "null"
               }
             ],
-            "title": "Leave Manager User Id"
+            "title": "Leave Manager Player Id"
           },
           "nav": {
             "anyOf": [
@@ -31720,8 +31720,8 @@
         "required": [
           "id",
           "ticker",
-          "founder_user_id",
-          "manager_user_id",
+          "founder_player_id",
+          "manager_player_id",
           "name",
           "quotas",
           "maker_quotas",
@@ -31741,7 +31741,7 @@
           "distribution_rate",
           "pending_distribution_rate",
           "manager_since",
-          "leave_manager_user_id",
+          "leave_manager_player_id",
           "nav",
           "ranking_price",
           "price",
@@ -31868,13 +31868,13 @@
             "type": "string",
             "title": "Ticker"
           },
-          "founder_user_id": {
+          "founder_player_id": {
             "type": "integer",
-            "title": "Founder User Id"
+            "title": "Founder Player Id"
           },
-          "manager_user_id": {
+          "manager_player_id": {
             "type": "integer",
-            "title": "Manager User Id"
+            "title": "Manager Player Id"
           },
           "name": {
             "type": "string",
@@ -32050,7 +32050,7 @@
             ],
             "title": "Manager Since"
           },
-          "leave_manager_user_id": {
+          "leave_manager_player_id": {
             "anyOf": [
               {
                 "type": "integer"
@@ -32059,7 +32059,7 @@
                 "type": "null"
               }
             ],
-            "title": "Leave Manager User Id"
+            "title": "Leave Manager Player Id"
           },
           "nav": {
             "anyOf": [
@@ -32163,8 +32163,8 @@
         "required": [
           "id",
           "ticker",
-          "founder_user_id",
-          "manager_user_id",
+          "founder_player_id",
+          "manager_player_id",
           "name",
           "quotas",
           "maker_quotas",
@@ -32184,7 +32184,7 @@
           "distribution_rate",
           "pending_distribution_rate",
           "manager_since",
-          "leave_manager_user_id",
+          "leave_manager_player_id",
           "nav",
           "ranking_price",
           "price",
@@ -47801,6 +47801,17 @@
             "type": "boolean",
             "title": "Pending Join",
             "default": false
+          },
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id"
           }
         },
         "additionalProperties": false,
@@ -47808,7 +47819,8 @@
         "required": [
           "authenticated",
           "user",
-          "pending_join"
+          "pending_join",
+          "player_id"
         ],
         "title": "SessionDTO"
       },

@@ -11,7 +11,8 @@ FALLBACK_COLOR = "#7d879b"
 def party_ranking(simulation_id: int) -> list[PartyRankingDTO]:
     state = replay(repository.government.get_events(simulation_id))
     nicknames = {
-        user.id: user.nickname for user in repository.player.participants(simulation_id)
+        player.id: player.nickname
+        for player in repository.player.participants(simulation_id)
     }
     ranked = party_capital(state)
 

@@ -26,8 +26,8 @@ from backend.core.dto.government import (
     ViceOptionDTO,
     VoterGroupDTO,
 )
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import ElectionPhase, GameType, VicePhase, VoterGroup, VoterValue
 from backend.core.runtime.user_manager import UserManager
 from backend.features.government import election, federations, voters
@@ -60,15 +60,15 @@ DEFAULT_COLOR = "chart-1"
 def build_panel(
     book: GovernmentBook,
     settings: SimulationDTO,
-    users: list[UserDTO],
-    viewer: UserDTO,
+    players: list[PlayerDTO],
+    viewer: PlayerDTO,
     today: date,
     networths: dict[int, Decimal],
 ) -> ElectionPanelDTO:
     state = book.state
     # Os números de campanha chegam a hoje com a queda do tempo aplicada
     state.advance(today)
-    people = {user.id: user for user in users}
+    people = {player.id: player for player in players}
     phase = phase_of(state, book.cycle(), today)
     # Entre a apuração e a posse o ciclo já avançou: as datas são as da eleição que acabou
     cycle = book.cycle(
@@ -119,7 +119,7 @@ def build_panel(
         donations=[
             DonationDTO(
                 date=d.day,
-                nickname=_nickname(people, d.user_id),
+                nickname=_nickname(people, d.player_id),
                 party_id=d.party_id,
                 amount=d.amount,
             )
@@ -141,7 +141,7 @@ def build_panel(
             else None
         ),
         my_vices=_my_vices(state, viewer.id),
-        vice_options=_vice_options(state, mine, users) if is_founder else [],
+        vice_options=_vice_options(state, mine, players) if is_founder else [],
         can_found_or_join=(
             phase is not ElectionPhase.BETWEEN_ROUNDS
             and mine is None
@@ -164,7 +164,7 @@ def build_panel(
         term=build_term(state.term, state, people),
         pending_term=build_term(state.pending_term, state, people),
         decides_match=settings.game_type is GameType.POLITICAL,
-        player_standings=_players(state, users, networths),
+        player_standings=_players(state, players, networths),
         party_standings=_parties(state, people),
         computer_budget_factor=settings.computer_difficulty.budget_factor,
         federations=standing_federations(book, today),
@@ -284,17 +284,17 @@ def _seats(state: GovernmentState, party: Party, today: date) -> int:
     return bloc.seats if bloc is not None else 0
 
 
-def _nickname(people: dict[int, UserDTO], user_id: int | None) -> str:
-    user = people.get(user_id) if user_id is not None else None
-    return user.nickname if user else "?"
+def _nickname(people: dict[int, PlayerDTO], player_id: int | None) -> str:
+    player = people.get(player_id) if player_id is not None else None
+    return player.nickname if player else "?"
 
 
-def _color(user_id: int) -> str:
-    return UserManager.get_color(user_id) or DEFAULT_COLOR
+def _color(player_id: int) -> str:
+    return UserManager.get_player_color(player_id) or DEFAULT_COLOR
 
 
-def _vice_phase(party: Party, user_id: int) -> VicePhase:
-    if party.vice_id != user_id:
+def _vice_phase(party: Party, player_id: int) -> VicePhase:
+    if party.vice_id != player_id:
         return VicePhase.NONE
     return VicePhase.ACCEPTED if party.vice_accepted else VicePhase.PENDING
 
@@ -307,52 +307,52 @@ def _follows_leader(state: GovernmentState, party: Party | None) -> bool:
     return federation is not None and federation.candidate_party_id != party.id
 
 
-def _my_vices(state: GovernmentState, user_id: int) -> list[MyViceDTO]:
+def _my_vices(state: GovernmentState, player_id: int) -> list[MyViceDTO]:
     """Os convites de vice de quem vê, um por chapa: vários aguardam resposta, no máximo um está aceito."""
     return [
-        MyViceDTO(party_id=party.id, phase=_vice_phase(party, user_id))
+        MyViceDTO(party_id=party.id, phase=_vice_phase(party, player_id))
         for party in state.player_parties()
-        if party.vice_id == user_id
+        if party.vice_id == player_id
     ]
 
 
 def _vice_options(
-    state: GovernmentState, party: Party | None, users: list[UserDTO]
+    state: GovernmentState, party: Party | None, players: list[PlayerDTO]
 ) -> list[ViceOptionDTO]:
     """Todo jogador da sala, com o partido dele e o motivo quando não pode ser convidado."""
     if party is None:
         return []
     options = []
-    for user in users:
-        if user.is_bot:
+    for player in players:
+        if player.is_bot:
             continue
-        home = state.party_of(user.id)
+        home = state.party_of(player.id)
         options.append(
             ViceOptionDTO(
-                nickname=user.nickname,
-                color=_color(user.id),
+                nickname=player.nickname,
+                color=_color(player.id),
                 party_abbr=home.abbr if home else None,
-                blocked=election.vice_blocker(state, party, user.id),
+                blocked=election.vice_blocker(state, party, player.id),
             )
         )
     return options
 
 
 def _person(
-    people: dict[int, UserDTO], user_id: int | None
+    people: dict[int, PlayerDTO], player_id: int | None
 ) -> PartyCandidateDTO | None:
-    if user_id is None:
+    if player_id is None:
         return None
-    user = people.get(user_id)
+    player = people.get(player_id)
     return PartyCandidateDTO(
-        nickname=user.nickname if user else "?",
-        name=_nickname(people, user_id),
-        color=_color(user_id),
+        nickname=player.nickname if player else "?",
+        name=_nickname(people, player_id),
+        color=_color(player_id),
     )
 
 
 def _candidate(
-    people: dict[int, UserDTO],
+    people: dict[int, PlayerDTO],
     candidate_id: int | None,
     computer_name: str | None,
 ) -> PartyCandidateDTO | None:
@@ -364,7 +364,7 @@ def _candidate(
 def _party(
     state: GovernmentState,
     party: Party,
-    people: dict[int, UserDTO],
+    people: dict[int, PlayerDTO],
     latest: voters.Vote | None,
 ) -> PartyDTO:
     candidate_id, vice_id = election.effective_ticket(state, party)
@@ -395,15 +395,15 @@ def _party(
         founded=party.founded,
         members=[
             PartyMemberDTO(
-                nickname=_nickname(people, user_id),
-                color=_color(user_id),
+                nickname=_nickname(people, player_id),
+                color=_color(player_id),
                 contribution=contribution,
-                congress=party.congress.get(user_id, Decimal(0)),
-                is_founder=user_id == party.founder_id,
-                is_candidate=user_id == candidate_id,
-                vice=_vice_phase(party, user_id),
+                congress=party.congress.get(player_id, Decimal(0)),
+                is_founder=player_id == party.founder_id,
+                is_candidate=player_id == candidate_id,
+                vice=_vice_phase(party, player_id),
             )
-            for user_id, contribution in party.members.items()
+            for player_id, contribution in party.members.items()
         ],
         budget=party.budget,
         spent=party.spent,
@@ -425,7 +425,7 @@ def _party(
     )
 
 
-def _round(result: RoundResult, people: dict[int, UserDTO]) -> RoundResultDTO:
+def _round(result: RoundResult, people: dict[int, PlayerDTO]) -> RoundResultDTO:
     parties = [
         _round_party(pid, ticket, result, people)
         for pid, ticket in sorted(result.tickets.items())
@@ -450,7 +450,7 @@ def _round(result: RoundResult, people: dict[int, UserDTO]) -> RoundResultDTO:
 
 
 def _round_party(
-    pid: int, ticket: Ticket, result: RoundResult, people: dict[int, UserDTO]
+    pid: int, ticket: Ticket, result: RoundResult, people: dict[int, PlayerDTO]
 ) -> RoundPartyDTO:
     return RoundPartyDTO(
         party_id=pid,
@@ -467,7 +467,7 @@ def _round_party(
 
 
 def build_term_president(
-    term: Term, state: GovernmentState, people: dict[int, UserDTO]
+    term: Term, state: GovernmentState, people: dict[int, PlayerDTO]
 ) -> PartyCandidateDTO | None:
     """Quem governa: o jogador pelo apelido, ou o candidato do partido do computador."""
     party = state.parties.get(term.party_id) if term.party_id is not None else None
@@ -479,7 +479,7 @@ def build_term_president(
 
 
 def build_term(
-    term: Term | None, state: GovernmentState, people: dict[int, UserDTO]
+    term: Term | None, state: GovernmentState, people: dict[int, PlayerDTO]
 ) -> TermDTO | None:
     if term is None:
         return None
@@ -495,24 +495,24 @@ def build_term(
 
 
 def _players(
-    state: GovernmentState, users: list[UserDTO], networths: dict[int, Decimal]
+    state: GovernmentState, players: list[PlayerDTO], networths: dict[int, Decimal]
 ) -> list[PlayerStandingDTO]:
     standings = []
-    for user in users:
-        party = state.party_of(user.id)
+    for player in players:
+        party = state.party_of(player.id)
         standings.append(
             PlayerStandingDTO(
-                nickname=user.nickname,
-                color=_color(user.id),
+                nickname=player.nickname,
+                color=_color(player.id),
                 party_id=party.id if party else None,
-                total_networth=networths.get(user.id, Decimal(0)),
+                total_networth=networths.get(player.id, Decimal(0)),
             )
         )
     return sorted(standings, key=lambda s: s.total_networth, reverse=True)
 
 
 def _parties(
-    state: GovernmentState, people: dict[int, UserDTO]
+    state: GovernmentState, people: dict[int, PlayerDTO]
 ) -> list[PartyStandingDTO]:
     """Os partidos de jogador do maior capital político para o menor; o do computador fica fora."""
     return [

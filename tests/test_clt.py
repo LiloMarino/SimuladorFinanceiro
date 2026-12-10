@@ -60,6 +60,7 @@ from backend.routes.dependencies import get_client_id
 from backend.routes.simulation import simulation_router
 from tests.fakes import macro_month, simulation_settings
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     refusal,
     room,
@@ -317,7 +318,7 @@ def test_the_deposit_counts_the_overtime_in_the_gross(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     before = state_of(sim, ana).fgts_balance
 
     turn_of_month(sim)
@@ -412,7 +413,7 @@ def test_the_layoff_turns_the_overtime_off(monkeypatch):
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
     layoff = with_layoff_on_demand(monkeypatch)
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     mid_month(sim)
     assert state_of(sim, ana).overtime
 
@@ -449,7 +450,7 @@ def test_the_locked_balance_is_in_the_networth_by_the_single_definition(monkeypa
     sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
 
     portfolio = sim.get_portfolio(ana.client_id)
-    snapshot = sim._balance_snapshot(ana)
+    snapshot = sim._balance_snapshot(in_match(ana))
     sheet = sim._engine.balance_sheet(ana.client_id)
 
     assert portfolio.locked_value == Decimal(10000)
@@ -489,7 +490,7 @@ def test_the_snapshot_records_the_locked_balance_and_the_networth_sums_it(monkey
     sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
     player_id = SimulationManager.get_player_id(ana.id)
 
-    [entry] = sim._snapshot_users([ana])
+    [entry] = sim._snapshot_users([in_match(ana)])
     stored = repository.portfolio.get_patrimonial_history(
         SimulationManager.get_active_simulation_id(), player_id
     )[-1]
@@ -524,7 +525,7 @@ def test_the_ranking_networth_that_is_stored_counts_the_locked_balance(monkeypat
         debt=Decimal(0),
     )
 
-    stored = sim._balance_snapshot(ana).total_networth
+    stored = sim._balance_snapshot(in_match(ana)).total_networth
 
     assert stored == cash_only + Decimal(10000)
 
@@ -534,7 +535,7 @@ def test_the_locked_balance_is_zero_outside_the_clt_and_outside_the_professions_
 ):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     assert sim.get_portfolio(ana.client_id).locked_value == 0
     assert type(sim.get_profession_state(ana.client_id).state) is MechanicState
@@ -552,7 +553,9 @@ def test_a_match_without_professions_has_no_fgts_and_no_overtime(monkeypatch):
     assert sim._state_of(ana.id, CltState) is None
     assert sim.get_portfolio(ana.client_id).locked_value == 0
     assert "profissões" in refusal(
-        lambda: sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+        lambda: sim.apply_profession_action(
+            in_match(ana), SetOvertime(kind=OVERTIME_ON)
+        )
     )
 
 
@@ -563,9 +566,9 @@ def test_the_overtime_action_is_logged_and_the_state_is_saved_and_read_back(
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
 
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_OFF))
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_OFF))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
 
     stored = repository.profession.states(sim.settings.id)[ana.id]
     assert isinstance(stored, CltState) and stored.overtime
@@ -584,7 +587,9 @@ def test_the_overtime_cannot_be_turned_on_in_a_recession(monkeypatch):
     with_growth(sim, monkeypatch, RECESSION)
 
     assert "PIB" in refusal(
-        lambda: sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+        lambda: sim.apply_profession_action(
+            in_match(ana), SetOvertime(kind=OVERTIME_ON)
+        )
     )
     assert not state_of(sim, ana).overtime
 
@@ -595,7 +600,7 @@ def test_the_overtime_turns_off_by_itself_when_the_month_turns_in_a_recession(
     ana = person("Ana")
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     with_growth(sim, monkeypatch, RECESSION)
 
     turn_of_month(sim)
@@ -613,7 +618,7 @@ def test_the_overtime_ends_before_the_income_of_the_month_is_paid(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     with_growth(sim, monkeypatch, RECESSION)
     cash = sim.get_cash(ana.client_id)
 
@@ -647,7 +652,7 @@ def test_the_health_event_costs_double_with_the_overtime_on(monkeypatch):
         return before - sim.get_cash(ana.client_id)
 
     normal = cost()
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     doubled = cost()
 
     assert normal > 0
@@ -756,7 +761,7 @@ def test_the_state_resumes_with_the_balance_and_the_overtime(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     turn_of_month(sim)
 
     reread = ProfessionBook(sim.settings.id).state_of(ana.id, Profession.CLT)

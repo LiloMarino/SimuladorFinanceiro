@@ -143,7 +143,7 @@ def test_the_loan_of_the_incorporated_fund_passes_to_the_mother(match):
     book = book_of(sim)
     # A gestão passa à Ana, que passa a gerir as duas e tem cotas da segunda para votar
     held = book.by_id(daughter.id)
-    held.terms = held.terms.model_copy(update={"manager_user_id": ana.id})
+    held.terms = held.terms.model_copy(update={"manager_player_id": ana.id})
     sim._engine.broker.receive_position(
         ana.client_id, "BORE11", Decimal(10), Decimal(100)
     )

@@ -34,6 +34,7 @@ class Match:
     def __init__(self, simulation_id: int, user_id: int) -> None:
         self.simulation_id = simulation_id
         self.user_id = user_id
+        self.player_id = open_players(simulation_id, [user_id])[user_id]
         stock = repository.stock.add_stock(TICKER, "Aura", AssetClass.FUND)
         self.stock_id = stock.id
         self.fund = repository.fund.create(
@@ -41,8 +42,8 @@ class Match:
             stock_id=stock.id,
             ticker=TICKER,
             client_id=uuid4(),
-            founder_user_id=user_id,
-            manager_user_id=user_id,
+            founder_player_id=self.player_id,
+            manager_player_id=self.player_id,
             name="Aura",
             management_fee=Decimal("0.02"),
             performance_fee=Decimal("0.20"),
@@ -88,7 +89,10 @@ def test_fund_is_born_empty_with_a_portfolio_without_owner(match: Match):
 
     assert fund == match.fund
     assert fund.quotas == 0 and fund.listed_on is None
-    assert repository.player.ids(match.simulation_id) == {}
+    # O portfólio da gestora não tem dono: só o jogador da conta aparece
+    assert repository.player.ids(match.simulation_id) == {
+        match.user_id: match.player_id
+    }
 
 
 def test_save_keeps_every_mutable_column(match: Match):
@@ -184,7 +188,7 @@ def _quota_trade(match: Match, player_id: int, when: date) -> EquityEventDTO:
 
 
 def test_quota_trades_bring_the_last_ones_of_the_portfolio_oldest_first(match: Match):
-    mine = open_players(match.simulation_id, [match.user_id])[match.user_id]
+    mine = match.player_id
     days = [DAY + timedelta(days=offset) for offset in range(4)]
     repository.event.insert_many(
         [
@@ -203,9 +207,9 @@ def _assembly(match: Match, status: FundAssemblyStatus) -> FundAssemblyDTO:
     return FundAssemblyDTO(
         id=0,
         agenda=FundAssemblyAgenda.REPLACE_MANAGER,
-        convener_user_id=match.user_id,
-        candidate_user_id=match.user_id,
-        previous_manager_user_id=match.user_id,
+        convener_player_id=match.player_id,
+        candidate_player_id=match.player_id,
+        previous_manager_player_id=match.player_id,
         status=status,
         called_on=DAY,
         started_on=DAY,
@@ -234,12 +238,12 @@ def test_assembly_keeps_its_result_and_the_votes_change(match: Match):
     repository.fund.save_assembly(closed)
     repository.fund.save_assembly_vote(
         created.id,
-        FundAssemblyVoteDTO(user_id=match.user_id, in_favor=True, voted_on=DAY),
+        FundAssemblyVoteDTO(player_id=match.player_id, in_favor=True, voted_on=DAY),
     )
     repository.fund.save_assembly_vote(
         created.id,
         FundAssemblyVoteDTO(
-            user_id=match.user_id, in_favor=False, voted_on=date(2020, 1, 7)
+            player_id=match.player_id, in_favor=False, voted_on=date(2020, 1, 7)
         ),
     )
 
@@ -255,7 +259,7 @@ def test_last_removal_counts_only_replaced_assemblies(match: Match):
     repository.fund.save_assembly(
         kept.model_copy(update={"status": FundAssemblyStatus.KEPT, "closed_on": DAY})
     )
-    assert repository.fund.last_removal(match.simulation_id, match.user_id) is None
+    assert repository.fund.last_removal(match.simulation_id, match.player_id) is None
 
     replaced = repository.fund.create_assembly(
         match.fund.id, _assembly(match, FundAssemblyStatus.VOTING)
@@ -269,13 +273,16 @@ def test_last_removal_counts_only_replaced_assemblies(match: Match):
         )
     )
 
-    assert repository.fund.last_removal(match.simulation_id, match.user_id) == date(
+    assert repository.fund.last_removal(match.simulation_id, match.player_id) == date(
         2020, 1, 10
     )
 
 
 def test_save_issuance_keeps_the_sold_quotas_and_what_each_player_bought(match: Match):
-    other = repository.user.create_user(client("Bia"), "Bia")
+    other_user = repository.user.create_user(client("Bia"), "Bia")
+    other = repository.player.create(match.simulation_id, {other_user.id: "c2"})[
+        other_user.id
+    ]
     issuance = repository.fund.create_issuance(
         match.fund.id,
         FundIssuanceDTO(
@@ -291,10 +298,10 @@ def test_save_issuance_keeps_the_sold_quotas_and_what_each_player_bought(match: 
         ),
         [
             FundIssuanceRightDTO(
-                user_id=match.user_id, rights=Decimal(60), bought=Decimal(0)
+                player_id=match.player_id, rights=Decimal(60), bought=Decimal(0)
             ),
             FundIssuanceRightDTO(
-                user_id=other.id, rights=Decimal(40), bought=Decimal(0)
+                player_id=other, rights=Decimal(40), bought=Decimal(0)
             ),
         ],
     )
@@ -303,10 +310,10 @@ def test_save_issuance_keeps_the_sold_quotas_and_what_each_player_bought(match: 
         issuance.model_copy(update={"sold": Decimal(70), "closed_on": DAY}),
         [
             FundIssuanceRightDTO(
-                user_id=match.user_id, rights=Decimal(60), bought=Decimal(50)
+                player_id=match.player_id, rights=Decimal(60), bought=Decimal(50)
             ),
             FundIssuanceRightDTO(
-                user_id=other.id, rights=Decimal(40), bought=Decimal(20)
+                player_id=other, rights=Decimal(40), bought=Decimal(20)
             ),
         ],
     )
@@ -314,9 +321,9 @@ def test_save_issuance_keeps_the_sold_quotas_and_what_each_player_bought(match: 
     [saved] = repository.fund.issuances(match.fund.id)
     assert (saved.sold, saved.closed_on) == (Decimal(70), DAY)
     rights = repository.fund.issuance_rights(issuance.id)
-    assert {r.user_id: r.bought for r in rights} == {
-        match.user_id: Decimal(50),
-        other.id: Decimal(20),
+    assert {r.player_id: r.bought for r in rights} == {
+        match.player_id: Decimal(50),
+        other: Decimal(20),
     }
 
 
@@ -350,13 +357,15 @@ def test_replaced_founders_come_with_the_first_removal_day(match: Match):
 
     founders = repository.fund.replaced_founders([match.simulation_id])
 
-    assert founders == [(match.simulation_id, match.user_id, "Ana", date(2020, 1, 20))]
+    assert founders == [
+        (match.simulation_id, match.player_id, "Ana", date(2020, 1, 20))
+    ]
 
 
 def test_team_members_list_only_the_players_with_a_team(match: Match):
     other = repository.user.create_user(client("Bia"), "Bia")
     solo = repository.user.create_user(client("Caio"), "Caio")
-    repository.player.create(
+    player_ids = repository.player.create(
         match.simulation_id,
         {match.user_id: "c1", other.id: "c2", solo.id: "c3"},
         teams={match.user_id: 1, other.id: 1},
@@ -365,6 +374,6 @@ def test_team_members_list_only_the_players_with_a_team(match: Match):
     members = repository.fund.team_members([match.simulation_id])
 
     assert sorted(members) == [
-        (match.simulation_id, match.user_id, 1, "Ana"),
-        (match.simulation_id, other.id, 1, "Bia"),
+        (match.simulation_id, player_ids[match.user_id], 1, "Ana"),
+        (match.simulation_id, player_ids[other.id], 1, "Bia"),
     ]

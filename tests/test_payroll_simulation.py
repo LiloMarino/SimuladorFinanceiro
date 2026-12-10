@@ -31,6 +31,7 @@ from backend.features.strategy.cdi import CdiReference
 from backend.routes.credit import credit_router
 from backend.routes.dependencies import get_client_id
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     refusal,
     room,
@@ -50,7 +51,7 @@ def servant_match(monkeypatch: pytest.MonkeyPatch, **changes: object):
     """Uma partida com um jogador Servidor, sem imprevistos, e o jogador."""
     ana = person("Ana")
     sim = match(monkeypatch, **changes)
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
     return sim, ana
 
 
@@ -101,11 +102,11 @@ def test_only_the_public_servant_can_take_the_consignado(monkeypatch):
     sim = match(monkeypatch)
 
     message = refusal(
-        lambda: sim.contract_payroll(ana, ana.client_id, Decimal(1000), 12)
+        lambda: sim.contract_payroll(in_match(ana), ana.client_id, Decimal(1000), 12)
     )
 
     assert "Servidor" in message
-    assert sim.get_credit(ana, ana.client_id).debt == 0
+    assert sim.get_credit(in_match(ana), ana.client_id).debt == 0
     assert credit_types(sim, ana) == []
 
 
@@ -113,7 +114,7 @@ def test_the_quote_is_refused_outside_the_public_servant(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
 
-    refusal(lambda: sim.quote_payroll(ana, ana.client_id, Decimal(1000), 12))
+    refusal(lambda: sim.quote_payroll(in_match(ana), ana.client_id, Decimal(1000), 12))
 
 
 def test_a_match_without_professions_refuses_the_consignado(monkeypatch):
@@ -124,7 +125,7 @@ def test_a_match_without_professions_refuses_the_consignado(monkeypatch):
     sim = SimulationManager.get_active_simulation()
 
     message = refusal(
-        lambda: sim.contract_payroll(ana, ana.client_id, Decimal(1000), 12)
+        lambda: sim.contract_payroll(in_match(ana), ana.client_id, Decimal(1000), 12)
     )
 
     assert "Servidor" in message
@@ -133,7 +134,9 @@ def test_a_match_without_professions_refuses_the_consignado(monkeypatch):
 def test_the_fund_account_cannot_take_the_consignado(monkeypatch):
     sim, ana = servant_match(monkeypatch)
 
-    message = refusal(lambda: sim.contract_payroll(ana, uuid4(), Decimal(1000), 12))
+    message = refusal(
+        lambda: sim.contract_payroll(in_match(ana), uuid4(), Decimal(1000), 12)
+    )
 
     assert "conta pessoal" in message
 
@@ -147,13 +150,13 @@ def test_the_servant_contracts_and_the_money_falls_in_the_cash(monkeypatch):
     sim, ana = servant_match(monkeypatch)
     cash = sim.get_cash(ana.client_id)
 
-    loan = sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    loan = sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
 
     assert sim.get_cash(ana.client_id) == cash + 5000
     assert loan.principal == Decimal(5000)
     assert loan.total_installments == 24
     assert credit_types(sim, ana) == [CreditEventType.PAYROLL_CONTRACT]
-    overview = sim.get_credit(ana, ana.client_id)
+    overview = sim.get_credit(in_match(ana), ana.client_id)
     assert overview.loans == [] and overview.open_loans == 1
     assert len(overview.payroll_loans) == 1
     assert overview.debt == Decimal(5000)
@@ -164,7 +167,9 @@ def test_a_consignado_over_the_margin_is_refused_and_leaves_the_cash(monkeypatch
     cash = sim.get_cash(ana.client_id)
     over = max_amount(sim, ana) * 2
 
-    message = refusal(lambda: sim.contract_payroll(ana, ana.client_id, over, 24))
+    message = refusal(
+        lambda: sim.contract_payroll(in_match(ana), ana.client_id, over, 24)
+    )
 
     assert "margem" in message
     assert sim.get_cash(ana.client_id) == cash
@@ -173,7 +178,7 @@ def test_a_consignado_over_the_margin_is_refused_and_leaves_the_cash(monkeypatch
 def test_the_margin_is_the_share_of_the_net_salary_of_the_month(monkeypatch):
     sim, ana = servant_match(monkeypatch)
 
-    quote = sim.quote_payroll(ana, ana.client_id, Decimal(1000), 24)
+    quote = sim.quote_payroll(in_match(ana), ana.client_id, Decimal(1000), 24)
 
     assert quote.net_salary == net_salary(sim, ana)
     assert quote.margin == quote.net_salary * PAYROLL_MARGIN
@@ -181,7 +186,7 @@ def test_the_margin_is_the_share_of_the_net_salary_of_the_month(monkeypatch):
 
 def test_the_installment_leaves_at_the_month_turn_as_its_own_entry(monkeypatch):
     sim, ana = servant_match(monkeypatch)
-    loan = sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    loan = sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
     budget = sim._life_budget(LifeBudget.of(sim.settings), ana.id)
 
     day, cash = turn_of_first_installment(sim, ana.client_id)
@@ -202,7 +207,7 @@ def test_the_installment_leaves_at_the_month_turn_as_its_own_entry(monkeypatch):
 def test_the_contract_late_in_the_month_skips_the_next_turn(monkeypatch):
     # A partida abre em 29/3: a virada de abril fica a 3 dias e a de maio, a 35
     sim, ana = servant_match(monkeypatch)
-    loan = sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    loan = sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
 
     assert turn_of_month(sim).month == 4
     assert credit_types(sim, ana).count(CreditEventType.PAYROLL_INSTALLMENT) == 0
@@ -219,7 +224,7 @@ def test_the_contract_late_in_the_month_skips_the_next_turn(monkeypatch):
 
 def test_the_contract_on_the_first_trading_day_pays_in_the_next_month(monkeypatch):
     sim, ana = servant_match(monkeypatch, start_date=date(2004, 3, 1))
-    sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
 
     turn_of_month(sim)
 
@@ -235,7 +240,7 @@ def with_small_salary(monkeypatch: pytest.MonkeyPatch, value: Decimal) -> None:
 
 def test_a_salary_below_the_installment_leaves_the_rest_to_the_cash(monkeypatch):
     sim, ana = servant_match(monkeypatch)
-    loan = sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    loan = sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
     budget = sim._life_budget(LifeBudget.of(sim.settings), ana.id)
     small = loan.installment / 2
     with_small_salary(monkeypatch, small)
@@ -255,7 +260,7 @@ def test_a_salary_below_the_installment_leaves_the_rest_to_the_cash(monkeypatch)
 
 def test_the_installment_sells_fixed_income_when_the_cash_falls_short(monkeypatch):
     sim, ana = servant_match(monkeypatch, starting_cash=RICH)
-    sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
     cdb = next(
         asset
         for asset in sim._engine.fixed_income_market.get_available_assets()
@@ -279,7 +284,7 @@ def test_the_consignado_debt_enters_the_snapshot_and_the_networth(monkeypatch):
     sim, ana = servant_match(monkeypatch)
     before = sim._engine.networth(ana.client_id, Decimal(0))
 
-    sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
 
     debt = sim._engine.credit_book.debt(ana.client_id, sim.get_current_date())
     assert debt == Decimal(5000)
@@ -289,20 +294,20 @@ def test_the_consignado_debt_enters_the_snapshot_and_the_networth(monkeypatch):
 
 def test_the_consignado_reduces_the_common_loan_limit(monkeypatch):
     sim, ana = servant_match(monkeypatch)
-    before = sim.get_credit(ana, ana.client_id).offer
+    before = sim.get_credit(in_match(ana), ana.client_id).offer
 
-    sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
 
-    after = sim.get_credit(ana, ana.client_id).offer
+    after = sim.get_credit(in_match(ana), ana.client_id).offer
     assert after.annual_rate == before.annual_rate
     assert before.max_amount - after.max_amount == Decimal(5000)
 
 
 def test_the_payoff_route_service_closes_the_consignado(monkeypatch):
     sim, ana = servant_match(monkeypatch)
-    loan = sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    loan = sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
 
-    sim.payoff_loan(ana, ana.client_id, loan.id)
+    sim.payoff_loan(in_match(ana), ana.client_id, loan.id)
 
     assert sim._engine.credit_book.payroll_loans(ana.client_id) == []
     assert credit_types(sim, ana)[-1] is CreditEventType.PAYOFF
@@ -310,7 +315,7 @@ def test_the_payoff_route_service_closes_the_consignado(monkeypatch):
 
 def test_the_state_resumes_with_the_consignado(monkeypatch):
     sim, ana = servant_match(monkeypatch)
-    loan = sim.contract_payroll(ana, ana.client_id, Decimal(5000), 24)
+    loan = sim.contract_payroll(in_match(ana), ana.client_id, Decimal(5000), 24)
     turn_of_first_installment(sim, ana.client_id)
     EventManager.flush()
     book = sim._engine.credit_book
@@ -346,7 +351,7 @@ def test_the_quote_route_reads_the_installment_and_the_margin(monkeypatch):
 
     assert response.status_code == 200, response.text
     body = response.json()
-    expected = sim.quote_payroll(ana, ana.client_id, Decimal(3000), 24)
+    expected = sim.quote_payroll(in_match(ana), ana.client_id, Decimal(3000), 24)
     assert Decimal(body["installment"]) == expected.installment
     assert Decimal(body["margin_free"]) == expected.margin_free
     assert Decimal(body["max_amount"]) == expected.max_amount
@@ -382,7 +387,7 @@ def test_the_routes_refuse_outside_the_servant_and_over_the_margin(monkeypatch):
     bad_term = http.get(
         "/api/credit/payroll/quote", params={"amount": 3000, "term_months": 5}
     )
-    sim.switch_profession(ana, Profession.CLT)
+    sim.switch_profession(in_match(ana), Profession.CLT)
     clt = http.get(
         "/api/credit/payroll/quote", params={"amount": 3000, "term_months": 24}
     )

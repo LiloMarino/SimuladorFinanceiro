@@ -20,20 +20,24 @@ from backend.core.dto.fund import (
     FundFeesDTO,
     FundIssuanceRulesDTO,
 )
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import AssetClass, FundAssemblyAgenda, OrderAction
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.features.simulation.simulation import Simulation
 from backend.features.variable_income.entities.order import MarketOrder
-from backend.routes.dependencies import ActingClient, get_current_user
+from backend.routes.dependencies import (
+    ActingClient,
+    get_current_player,
+    get_current_user,
+)
 from backend.routes.dependencies.auth import get_client_id
 from backend.routes.dependencies.simulation import get_active_simulation
 from backend.routes.funds import funds_router
 from tests.fakes import bare_simulation, client
 
-ANA = UserDTO(id=1, client_id=client("ana"), nickname="Ana")
-BRUNO = UserDTO(id=2, client_id=client("bruno"), nickname="Bruno")
+ANA = PlayerDTO(id=1, user_id=1, client_id=client("ana"), nickname="Ana")
+BRUNO = PlayerDTO(id=2, user_id=2, client_id=client("bruno"), nickname="Bruno")
 ANA_FUND = client("fundo-da-ana")
 FOUND_BODY = {
     "name": "Aura",
@@ -63,36 +67,38 @@ class _Book:
         return None
 
     def convene_assembly(
-        self, ticker: str, convener: UserDTO, candidate_nickname: str | None
+        self, ticker: str, convener: PlayerDTO, candidate_nickname: str | None
     ) -> None:
         self.calls.append(("convene", ticker, convener.id, candidate_nickname))
 
-    def cancel_assembly(self, ticker: str, user: UserDTO) -> None:
+    def cancel_assembly(self, ticker: str, user: PlayerDTO) -> None:
         self.calls.append(("cancel", ticker, user.id))
 
-    def answer_assembly_invite(self, ticker: str, user: UserDTO, accept: bool) -> None:
+    def answer_assembly_invite(
+        self, ticker: str, user: PlayerDTO, accept: bool
+    ) -> None:
         self.calls.append(("answer", ticker, user.id, accept))
 
     def cast_assembly_vote(
-        self, ticker: str, agenda: FundAssemblyAgenda, user: UserDTO, in_favor: bool
+        self, ticker: str, agenda: FundAssemblyAgenda, user: PlayerDTO, in_favor: bool
     ) -> None:
         self.calls.append(("vote", ticker, user.id, in_favor))
 
-    def accept_directed(self, ticker: str, user: UserDTO) -> None:
+    def accept_directed(self, ticker: str, user: PlayerDTO) -> None:
         raise ConflictError("Caixa insuficiente para comprar as cotas")
 
     def frozen_until(self, fund: Any) -> date | None:
         return None
 
     def operators(self, fund: Any) -> list[int]:
-        return [fund.terms.manager_user_id]
+        return [fund.terms.manager_player_id]
 
     def by_id(self, fund_id: int) -> Any:
         if fund_id != 5:
             raise ConflictError("Gestora não encontrada")
         return SimpleNamespace(
             ticker="AURA11",
-            terms=SimpleNamespace(manager_user_id=ANA.id),
+            terms=SimpleNamespace(manager_player_id=ANA.id),
             account=SimpleNamespace(client_id=ANA_FUND),
         )
 
@@ -111,13 +117,13 @@ def _simulation(funds: object | None) -> Simulation:
     )
     simulation._funds = funds  # type: ignore[assignment]
     simulation._government = None
-    simulation._client_of_user = lambda user_id: (
-        ANA.client_id if user_id == ANA.id else BRUNO.client_id
+    simulation._client_of_player = lambda player_id: (
+        ANA.client_id if player_id == ANA.id else BRUNO.client_id
     )
     return simulation
 
 
-def _app(simulation: Simulation, user: UserDTO) -> TestClient:
+def _app(simulation: Simulation, user: PlayerDTO) -> TestClient:
     app = FastAPI()
     app.include_router(funds_router)
 
@@ -127,6 +133,7 @@ def _app(simulation: Simulation, user: UserDTO) -> TestClient:
 
     app.dependency_overrides[get_active_simulation] = lambda: simulation
     app.dependency_overrides[get_current_user] = lambda: user
+    app.dependency_overrides[get_current_player] = lambda: user
     app.dependency_overrides[get_client_id] = lambda: user.client_id
     return TestClient(app)
 
@@ -359,8 +366,8 @@ def _page(fund_id: int) -> FundDetailsDTO:
     return FundDetailsDTO(
         id=fund_id,
         ticker="AURA11",
-        founder_user_id=ANA.id,
-        manager_user_id=ANA.id,
+        founder_player_id=ANA.id,
+        manager_player_id=ANA.id,
         name="Aura",
         quotas=zero,
         maker_quotas=zero,
@@ -459,7 +466,7 @@ def _page(fund_id: int) -> FundDetailsDTO:
 def test_fund_page_is_built_for_the_player_who_asks(monkeypatch: pytest.MonkeyPatch):
     seen: list[tuple[int, int]] = []
 
-    def page(self: Simulation, user: UserDTO, fund_id: int) -> FundDetailsDTO:
+    def page(self: Simulation, user: PlayerDTO, fund_id: int) -> FundDetailsDTO:
         seen.append((user.id, fund_id))
         return _page(fund_id)
 

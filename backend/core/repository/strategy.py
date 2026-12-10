@@ -30,7 +30,7 @@ LOAN_NUMBER = "loan_number"
 def event_dto(row: StrategyLog) -> StrategyEventDTO:
     return StrategyEventDTO(
         simulation_id=row.simulation_id,
-        user_id=row.user_id,
+        player_id=row.player_id,
         fund_id=row.fund_id,
         event_date=row.event_date,
         created_at=row.created_at,
@@ -96,7 +96,7 @@ def log_models(events: list[StrategyEventDTO]) -> list[StrategyLog]:
     return [
         StrategyLog(
             simulation_id=e.simulation_id,
-            user_id=e.user_id,
+            player_id=e.player_id,
             fund_id=e.fund_id,
             event_date=e.event_date,
             created_at=e.created_at,
@@ -120,25 +120,25 @@ def log_models(events: list[StrategyEventDTO]) -> list[StrategyLog]:
 
 
 def owner_clauses(
-    user_id: int | None, fund_id: int | None
+    player_id: int | None, fund_id: int | None
 ) -> list[ColumnElement[bool]]:
-    """As linhas da gestora `fund_id`; sem ela, as da conta pessoal (de `user_id`, ou de todos)."""
+    """As linhas da gestora `fund_id`; sem ela, as da conta pessoal (de `player_id`, ou de todos)."""
     if fund_id is not None:
         return [StrategyLog.fund_id == fund_id]
     clauses: list[ColumnElement[bool]] = [StrategyLog.fund_id.is_(None)]
-    if user_id is not None:
-        clauses.append(StrategyLog.user_id == user_id)
+    if player_id is not None:
+        clauses.append(StrategyLog.player_id == player_id)
     return clauses
 
 
 def log_where(
-    simulation_id: int, user_id: int, kind: LogFilter, fund_id: int | None
+    simulation_id: int, player_id: int, kind: LogFilter, fund_id: int | None
 ) -> list[ColumnElement[bool]]:
     """As linhas do registro do jogador ou da gestora que o filtro `kind` mostra."""
     where = [
         StrategyLog.simulation_id == simulation_id,
         StrategyLog.kind != ERROR_SEEN,
-        *owner_clauses(user_id, fund_id),
+        *owner_clauses(player_id, fund_id),
     ]
     if kind == "orders":
         where.append(StrategyLog.kind == ORDER)
@@ -157,7 +157,7 @@ class StrategyRepository:
         self,
         session: Session,
         simulation_id: int,
-        user_id: int | None = None,
+        player_id: int | None = None,
         fund_id: int | None = None,
     ) -> list[StrategyEventDTO]:
         """As linhas de modo (tudo menos ordens) na ordem em que aconteceram."""
@@ -166,7 +166,7 @@ class StrategyRepository:
             .where(
                 StrategyLog.simulation_id == simulation_id,
                 StrategyLog.kind != ORDER,
-                *owner_clauses(user_id, fund_id),
+                *owner_clauses(player_id, fund_id),
             )
             .order_by(StrategyLog.id)
         )
@@ -193,14 +193,14 @@ class StrategyRepository:
         self,
         session: Session,
         simulation_id: int,
-        user_id: int,
+        player_id: int,
         kind: LogFilter,
         offset: int,
         limit: int,
         fund_id: int | None = None,
     ) -> tuple[list[StrategyLogRowDTO], int]:
         """Uma página do registro do jogador ou da gestora, da linha mais recente para a mais antiga."""
-        where = log_where(simulation_id, user_id, kind, fund_id)
+        where = log_where(simulation_id, player_id, kind, fund_id)
         total = session.execute(
             select(func.count()).select_from(StrategyLog).where(*where)
         ).scalar_one()
@@ -218,7 +218,7 @@ class StrategyRepository:
         self,
         session: Session,
         simulation_id: int,
-        user_id: int,
+        player_id: int,
         kind: LogFilter,
         before: int | None,
         limit: int,
@@ -229,7 +229,7 @@ class StrategyRepository:
         ela), na ordem do registro, e o total do filtro. Linha que não está no filtro, ou que
         deixou de existir, não tem linhas antes dela.
         """
-        where = log_where(simulation_id, user_id, kind, fund_id)
+        where = log_where(simulation_id, player_id, kind, fund_id)
         total = session.execute(
             select(func.count()).select_from(StrategyLog).where(*where)
         ).scalar_one()
@@ -256,11 +256,11 @@ class StrategyRepository:
         self,
         session: Session,
         simulation_id: int,
-        user_id: int,
+        player_id: int,
         fund_id: int | None = None,
     ) -> dict[LogFilter, int]:
         """O total de linhas do registro em cada filtro."""
-        where = log_where(simulation_id, user_id, "all", fund_id)
+        where = log_where(simulation_id, player_id, "all", fund_id)
         orders = session.execute(
             select(func.count())
             .select_from(StrategyLog)
@@ -282,14 +282,14 @@ class StrategyRepository:
                 StrategyLog.order_id == order_id,
             )
         ).first()
-        return None if row is None else (row_dto(row), row.user_id, row.fund_id)
+        return None if row is None else (row_dto(row), row.player_id, row.fund_id)
 
     @transactional
     def order_counts(
         self,
         session: Session,
         simulation_id: int,
-        user_id: int,
+        player_id: int,
         since: date,
         fund_id: int | None = None,
     ) -> dict[StrategyOrderStatus, int]:
@@ -300,7 +300,7 @@ class StrategyRepository:
                 StrategyLog.simulation_id == simulation_id,
                 StrategyLog.kind == ORDER,
                 StrategyLog.action != StrategyAction.CANCEL.value,
-                *owner_clauses(user_id, fund_id),
+                *owner_clauses(player_id, fund_id),
                 StrategyLog.event_date >= since,
             )
             .group_by(StrategyLog.status)
@@ -312,7 +312,7 @@ class StrategyRepository:
         self,
         session: Session,
         simulation_id: int,
-        user_id: int,
+        player_id: int,
         fund_id: int | None = None,
     ) -> StrategyEventDTO | None:
         row = session.scalars(
@@ -320,7 +320,7 @@ class StrategyRepository:
             .where(
                 StrategyLog.simulation_id == simulation_id,
                 StrategyLog.kind == ORDER,
-                *owner_clauses(user_id, fund_id),
+                *owner_clauses(player_id, fund_id),
             )
             .order_by(StrategyLog.event_date.desc(), StrategyLog.id.desc())
             .limit(1)

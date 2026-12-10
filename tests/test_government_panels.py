@@ -11,7 +11,7 @@ import pytest
 
 from backend.core import repository
 from backend.core.dto.government import FoundPartyRequest
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import CashflowEventType, VoterValue
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
@@ -20,7 +20,7 @@ from backend.core.runtime.user_manager import UserManager
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from tests.fakes import simulation_settings
-from tests.test_simulation_loader import new_user, started  # noqa: F401
+from tests.test_simulation_loader import in_match, new_user, started  # noqa: F401
 
 START = date(2004, 3, 1)
 CASH = Decimal(10000)
@@ -34,7 +34,7 @@ class Radio:
         self.listeners: dict[str, set[UUID]] = {}
         self.sent: list[tuple[str, dict, UUID | None]] = []
 
-    def listen(self, event: str, *clients: UserDTO) -> None:
+    def listen(self, event: str, *clients: PlayerDTO) -> None:
         self.listeners[event] = {c.client_id for c in clients}
 
     def events(self) -> list[str]:
@@ -59,7 +59,9 @@ def radio(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> Ra
     return radio
 
 
-def government_match(*, government: bool = True) -> tuple[Simulation, UserDTO, UserDTO]:
+def government_match(
+    *, government: bool = True
+) -> tuple[Simulation, PlayerDTO, PlayerDTO]:
     """Partida com Ana e Bruno, com ou sem a expansão Governo & Política."""
     ana, bruno = new_user("Ana"), new_user("Bruno")
     for player in (ana, bruno):
@@ -83,7 +85,7 @@ def government_match(*, government: bool = True) -> tuple[Simulation, UserDTO, U
     summary = repository.simulation.get_simulation(simulation_id)
     assert summary is not None
     SimulationLoader.load(summary)
-    return SimulationManager.get_active_simulation(), ana, bruno
+    return SimulationManager.get_active_simulation(), in_match(ana), in_match(bruno)
 
 
 def test_the_close_of_the_day_sends_the_three_panels_to_whoever_listens(radio: Radio):

@@ -109,7 +109,7 @@ export function AssemblyScoreboard({ assembly, tally }: AssemblyScoreboardProps)
       {(assembly.voters.length > 0 || showBots || showMarket) && (
         <ul className="grid">
           {assembly.voters.map((voter) => (
-            <VoterRow key={voter.user_id} voter={voter} managerVotes={assembly.agenda === "MERGE"} />
+            <VoterRow key={voter.player_id} voter={voter} managerVotes={assembly.agenda === "MERGE"} />
           ))}
           {showBots && <AutoVoteRow label="Bots cotistas" bot vote={bots} />}
           {showMarket && <AutoVoteRow label="Mercado" bot={false} vote={market} />}

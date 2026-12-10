@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from backend.core.dto.events.equity import EquityEventDTO
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import AssetClass, EquityEventType
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.import_data.importer_service import infer_asset_class
@@ -387,7 +387,14 @@ def test_tick_pays_darf_only_on_due_date(today, paid, monkeypatch: pytest.Monkey
     simulation._engine = engine  # type: ignore[assignment]
 
     simulation._collect_income_tax(
-        [UserDTO(id=USER_ID, client_id=client("player"), nickname="player")]
+        [
+            PlayerDTO(
+                id=USER_ID,
+                user_id=USER_ID,
+                client_id=client("player"),
+                nickname="player",
+            )
+        ]
     )
 
     assert engine.paid == paid

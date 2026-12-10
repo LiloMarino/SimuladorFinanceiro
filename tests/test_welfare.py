@@ -48,6 +48,7 @@ from backend.features.profession.welfare import (
 from backend.features.strategy.bots import resolve_bot
 from tests.fakes import macro_month
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     professions_rules,
     refusal,
@@ -68,7 +69,7 @@ def welfare(monkeypatch, **changes):
     """A partida com a Ana no Auxílio; devolve a partida e a jogadora."""
     ana = person("Ana")
     sim = match(monkeypatch, **changes)
-    sim.switch_profession(ana, Profession.WELFARE)
+    sim.switch_profession(in_match(ana), Profession.WELFARE)
     return sim, ana
 
 
@@ -299,7 +300,7 @@ def test_the_date_pays_the_balance_into_the_cash_and_writes_the_history(monkeypa
     cash = sim.get_cash(ana.client_id)
     at(sim, add_months(sim.settings.start_date, 24))
 
-    sim._run_welfare_savings([ana])
+    sim._run_welfare_savings([in_match(ana)])
 
     assert sim.get_cash(ana.client_id) == cash + 1840
     assert state_of(sim, ana).balance == 0
@@ -318,12 +319,12 @@ def test_a_negative_cash_in_the_period_postpones_and_the_next_date_releases(
     sim._engine.pay_expense(ana.client_id, sim.get_cash(ana.client_id) + 100)
     assert sim.get_cash(ana.client_id) < 0
     at(sim, add_months(start, 12))
-    sim._run_welfare_savings([ana])
+    sim._run_welfare_savings([in_match(ana)])
     assert state_of(sim, ana).cash_was_negative
 
     sim._engine.pay_salary(ana.client_id, Decimal(5000))
     at(sim, add_months(start, 24))
-    sim._run_welfare_savings([ana])
+    sim._run_welfare_savings([in_match(ana)])
 
     assert state_of(sim, ana).balance == 1840
     assert not state_of(sim, ana).cash_was_negative
@@ -332,7 +333,7 @@ def test_a_negative_cash_in_the_period_postpones_and_the_next_date_releases(
     cash = sim.get_cash(ana.client_id)
 
     at(sim, add_months(start, 48))
-    sim._run_welfare_savings([ana])
+    sim._run_welfare_savings([in_match(ana)])
 
     assert state_of(sim, ana).balance == 0
     assert sim.get_cash(ana.client_id) == cash + 1840
@@ -344,7 +345,7 @@ def test_a_date_before_the_player_joined_the_profession_is_not_logged(monkeypatc
     sim, ana = welfare(monkeypatch)
     at(sim, add_months(sim.settings.start_date, 60))
 
-    sim._run_welfare_savings([ana])
+    sim._run_welfare_savings([in_match(ana)])
 
     assert state_of(sim, ana).releases_done == 2
     assert not actions_of(sim, ana, SAVINGS_RELEASED)
@@ -359,7 +360,7 @@ def test_the_release_is_checked_every_day_not_only_on_the_turn_of_the_month(
     release_day = add_months(sim.settings.start_date, 24)
     at(sim, release_day + timedelta(days=15))
 
-    sim._run_welfare_savings([ana])
+    sim._run_welfare_savings([in_match(ana)])
 
     assert state_of(sim, ana).balance == 0
 
@@ -370,7 +371,7 @@ def test_the_release_is_checked_every_day_not_only_on_the_turn_of_the_month(
 def test_the_enrollment_starts_the_course_today(monkeypatch):
     sim, ana = welfare(monkeypatch)
 
-    sim.enroll_course(ana)
+    sim.enroll_course(in_match(ana))
 
     assert state_of(sim, ana).course_enrolled_on == sim.get_current_date()
     [row] = actions_of(sim, ana, ENROLL_COURSE)
@@ -380,11 +381,13 @@ def test_the_enrollment_starts_the_course_today(monkeypatch):
 def test_the_enrollment_is_refused_twice_and_outside_the_welfare(monkeypatch):
     ana, bia = person("Ana"), person("Bia")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.WELFARE)
-    sim.enroll_course(ana)
+    sim.switch_profession(in_match(ana), Profession.WELFARE)
+    sim.enroll_course(in_match(ana))
 
-    assert "já está matriculado" in refusal(lambda: sim.enroll_course(ana))
-    assert "Só quem vive do Auxílio" in refusal(lambda: sim.enroll_course(bia))
+    assert "já está matriculado" in refusal(lambda: sim.enroll_course(in_match(ana)))
+    assert "Só quem vive do Auxílio" in refusal(
+        lambda: sim.enroll_course(in_match(bia))
+    )
 
 
 def test_the_welfare_action_is_refused_by_other_mechanics():
@@ -506,7 +509,7 @@ def test_the_switch_of_profession_turns_the_whole_balance_into_cash(monkeypatch)
     save(sim, ana, balance=Decimal(1840))
     cash = sim.get_cash(ana.client_id)
 
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     assert sim.get_cash(ana.client_id) == cash + 1840
     assert sim.get_portfolio(ana.client_id).locked_value == 0

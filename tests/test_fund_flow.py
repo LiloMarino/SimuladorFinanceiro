@@ -19,7 +19,7 @@ from backend.core.dto.fund import (
     FundFeesRequest,
     FundFoundRequest,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import AssetClass, EquityEventType, OrderAction, OrderStatus
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.runtime.event_manager import EventManager
@@ -34,7 +34,7 @@ from backend.features.variable_income.entities.order import (
     LimitOrder,
     MarketOrder,
 )
-from tests.fakes import simulation_settings
+from tests.fakes import open_players, simulation_settings
 from tests.test_fund_simulation import TICKER, empty_match
 from tests.test_simulation_loader import started  # noqa: F401
 
@@ -49,7 +49,7 @@ def found_request(ticker: str = TICKER) -> FundFoundRequest:
 
 
 @pytest.fixture
-def flow(started) -> tuple[Simulation, UserDTO]:  # noqa: F811
+def flow(started) -> tuple[Simulation, PlayerDTO]:  # noqa: F811
     return empty_match()
 
 
@@ -178,7 +178,7 @@ def book_of(sim: Simulation) -> FundBook:
     return sim._funds
 
 
-def player(sim: Simulation, nickname: str) -> UserDTO:
+def player(sim: Simulation, nickname: str) -> PlayerDTO:
     return next(
         u
         for u in repository.player.participants(sim.settings.id)
@@ -186,7 +186,7 @@ def player(sim: Simulation, nickname: str) -> UserDTO:
     )
 
 
-def buy_at_market(sim: Simulation, user: UserDTO, ticker: str, size: int) -> None:
+def buy_at_market(sim: Simulation, user: PlayerDTO, ticker: str, size: int) -> None:
     """Compra a mercado e roda o pregão que executa a ordem."""
     sim._engine.matching_engine.submit(
         MarketOrder(
@@ -200,7 +200,7 @@ def buy_at_market(sim: Simulation, user: UserDTO, ticker: str, size: int) -> Non
     sim.next_tick()
 
 
-def fund_with_cash(sim: Simulation, ana: UserDTO) -> int:
+def fund_with_cash(sim: Simulation, ana: PlayerDTO) -> int:
     """A gestora da Ana com 5.000 integralizados em caixa (50 cotas ao PL de R$ 100)."""
     fund = sim.found_fund(ana, found_request())
     sim.contribute_to_fund(ana, fund.id, FundContributionRequest(cash=Decimal(5000)))
@@ -364,7 +364,7 @@ def test_ticker_check_tells_free_format_asset_and_fund_without_changing_anything
     repository.stock.add_stock("KNRI11", "Importado", AssetClass.FII)
     sim.found_fund(ana, found_request())
 
-    def check(ticker: str, user: UserDTO = bruno) -> tuple[str, str | None]:
+    def check(ticker: str, user: PlayerDTO = bruno) -> tuple[str, str | None]:
         result = sim.check_fund_ticker(user, ticker)
         return result.status, result.owner_name
 
@@ -391,13 +391,14 @@ def test_ticker_check_ignores_the_fund_of_a_founder_in_another_match(
             update={"name": "Outra", "funds_enabled": True}
         )
     )
+    founder_there = open_players(other_match, [ana.user_id])[ana.user_id]
     repository.fund.create(
         simulation_id=other_match,
         stock_id=stock.id,
         ticker="OMEG11",
         client_id=uuid4(),
-        founder_user_id=ana.id,
-        manager_user_id=ana.id,
+        founder_player_id=founder_there,
+        manager_player_id=founder_there,
         name="Omega",
         management_fee=Decimal("0.01"),
         performance_fee=Decimal("0.10"),
@@ -424,7 +425,7 @@ def test_offer_sold_out_is_closed_in_the_facade(flow):
         sim.open_fund_offer(ana, fund_id, 20)
 
 
-def governing(sim: Simulation, president: UserDTO, term_end: date) -> dict:
+def governing(sim: Simulation, president: PlayerDTO, term_end: date) -> dict:
     """Põe um governo de mentira em que `president` governa até `term_end`; trocar a chave `on` termina o mandato."""
     state = {"on": True}
     sovereign_client = uuid4()
@@ -512,7 +513,7 @@ def test_a_fund_of_someone_else_keeps_operating_while_the_manager_governs(starte
     sim._ensure_can_operate(book_of(sim).by_id(bruno_fund.id).account.client_id)
 
 
-def offered_match() -> tuple[Simulation, UserDTO, UserDTO, int]:
+def offered_match() -> tuple[Simulation, PlayerDTO, PlayerDTO, int]:
     """Ana gere a gestora (50 cotas, oferta de 20 aberta) e o Bruno comprou 5 da oferta."""
     sim, ana = empty_match("Bruno")
     bruno = player(sim, "Bruno")
@@ -582,8 +583,8 @@ def test_holders_are_listed_from_the_largest_with_color_and_share(started):  # n
         ("maker", "Mercado", 7, None),
         ("player", "Bruno", 5, "chart-2"),
     ]
-    assert page.holders[0].user_id == ana.id
-    assert page.holders[1].user_id is None
+    assert page.holders[0].player_id == ana.id
+    assert page.holders[1].player_id is None
     assert sum(h.share for h in page.holders) == 1
     assert page.holders[0].share == Decimal(50) / 62
 
@@ -643,7 +644,11 @@ def test_offer_in_progress_shows_sold_raised_and_buyers(started):  # noqa: F811
     assert (page.offer_sold, page.offer_raised) == (5, 500)
     assert page.offer_buyers is not None
     [buyer] = page.offer_buyers
-    assert (buyer.kind, buyer.user_id, buyer.nickname) == ("player", bruno.id, "Bruno")
+    assert (buyer.kind, buyer.player_id, buyer.nickname) == (
+        "player",
+        bruno.id,
+        "Bruno",
+    )
     assert (buyer.quotas, buyer.color) == (5, "chart-2")
 
 
@@ -726,10 +731,10 @@ def test_a_player_trade_with_the_day_and_value_of_an_offer_sale_is_not_a_buyer(
     assert sim._engine.broker.get_positions(caio.client_id)[TICKER].size == 10
     assert (page.offer_sold, page.offer_raised) == (5, 500)
     assert page.offer_buyers is not None
-    assert [(b.user_id, b.quotas) for b in page.offer_buyers] == [(bruno.id, 5)]
+    assert [(b.player_id, b.quotas) for b in page.offer_buyers] == [(bruno.id, 5)]
 
 
-def resumed_page(sim: Simulation, viewer: UserDTO, fund_id: int):
+def resumed_page(sim: Simulation, viewer: PlayerDTO, fund_id: int):
     """Grava a partida como está, retoma e devolve a página da gestora na partida retomada."""
     summary = repository.simulation.get_simulation(sim.settings.id)
     assert summary is not None
@@ -892,7 +897,7 @@ class FundsListWatch:
         self.watchers: dict = {}
         self.sent: list[tuple[str, object]] = []
 
-    def watch(self, user: UserDTO) -> None:
+    def watch(self, user: PlayerDTO) -> None:
         self.watchers[user.client_id] = user
 
     def count(self, event: str = "funds_list_update") -> int:
@@ -912,10 +917,10 @@ def sent_events(monkeypatch) -> FundsListWatch:
             notify=lambda event, payload, to=None: watch.sent.append((event, to)),
         ),
     )
-    original = UserManager.get_user
+    original = UserManager.get_player
     monkeypatch.setattr(
         UserManager,
-        "get_user",
+        "get_player",
         lambda client_id: watch.watchers.get(client_id) or original(client_id),
     )
     return watch
@@ -1052,7 +1057,7 @@ def resume(sim: Simulation) -> Simulation:
     return SimulationManager.get_active_simulation()
 
 
-def listed_fund_with_comanager(started) -> tuple[Simulation, UserDTO, UserDTO, int]:  # noqa: F811
+def listed_fund_with_comanager(started) -> tuple[Simulation, PlayerDTO, PlayerDTO, int]:  # noqa: F811
     """A gestora da Ana listada e sem oferta aberta, com Bruno co-gestor ativo."""
     sim, ana = empty_match("Bruno")
     bruno = player(sim, "Bruno")
@@ -1078,7 +1083,7 @@ def test_directed_offer_survives_the_resume_and_settles_after_it(started):  # no
 
     pending = book_of(resumed).get(TICKER).directed
     assert pending is not None
-    assert (pending.quotas, pending.buyer_user_id) == (10, bruno.id)
+    assert (pending.quotas, pending.buyer_player_id) == (10, bruno.id)
     cash = resumed._engine.get_cash(bruno.client_id)
     resumed.accept_fund_directed(bruno, fund_id)
     assert resumed._engine.get_cash(bruno.client_id) < cash

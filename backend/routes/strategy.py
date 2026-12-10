@@ -14,7 +14,7 @@ from backend.core.dto.strategy import (
     StrategyViewRequestDTO,
 )
 from backend.core.repository.strategy import LogFilter
-from backend.routes.dependencies import ActiveSimulation, CurrentUser
+from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
 
 strategy_router = APIRouter(prefix="/api/strategies", tags=["Strategy"])
 
@@ -37,8 +37,8 @@ def list_strategies(
     summary="Obter a minha estratégia",
     description="Retorna a estratégia que o jogador deixou ligada (ou nenhuma, no modo manual), o erro que o devolveu ao manual e o painel desde que ligou.",
 )
-def get_my_strategy(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_my_strategy(user)
+def get_my_strategy(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_my_strategy(player)
 
 
 @strategy_router.put(
@@ -48,9 +48,12 @@ def get_my_strategy(simulation: ActiveSimulation, user: CurrentUser):
     description="Liga a estratégia com os parâmetros, troca por outra, ajusta os parâmetros ou, sem chave, volta ao manual. Ligar, trocar e desligar cancelam as ordens abertas do jogador. Os parâmetros aceitos ficam salvos no perfil e abrem o formulário da estratégia nas próximas partidas.",
 )
 def set_my_strategy(
-    simulation: ActiveSimulation, user: CurrentUser, payload: SetStrategyRequestDTO
+    simulation: ActiveSimulation,
+    user: CurrentUser,
+    player: CurrentPlayer,
+    payload: SetStrategyRequestDTO,
 ):
-    simulation.set_my_strategy(user, payload.key, payload.params)
+    simulation.set_my_strategy(player, payload.key, payload.params)
     if payload.key is not None:
         repository.settings.set_strategy_params(user.id, payload.key, payload.params)
 
@@ -61,8 +64,8 @@ def set_my_strategy(
     summary="Marcar o erro como visto",
     description="Registra que o jogador viu o erro que desligou a estratégia, para o aviso do menu sair.",
 )
-def mark_error_seen(simulation: ActiveSimulation, user: CurrentUser):
-    simulation.mark_strategy_error_seen(user)
+def mark_error_seen(simulation: ActiveSimulation, player: CurrentPlayer):
+    simulation.mark_strategy_error_seen(player)
 
 
 @strategy_router.post(
@@ -83,11 +86,11 @@ def get_signal(simulation: ActiveSimulation, key: str, payload: SignalRequestDTO
 )
 def get_view(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     key: str,
     payload: StrategyViewRequestDTO,
 ):
-    return simulation.get_strategy_view(user, key, payload.params)
+    return simulation.get_strategy_view(player, key, payload.params)
 
 
 @strategy_router.get(
@@ -98,9 +101,9 @@ def get_view(
 )
 def get_strategy_log(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     kind: Annotated[LogFilter, Query()] = "all",
     before: Annotated[int | None, Query(ge=1)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ):
-    return simulation.get_strategy_log(user, kind, before, limit)
+    return simulation.get_strategy_log(player, kind, before, limit)

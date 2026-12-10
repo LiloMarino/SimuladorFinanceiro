@@ -42,7 +42,7 @@ def goal_reached(
         return any(networth >= goal for networth in networths.values())
 
     members: defaultdict[int, list[Decimal]] = defaultdict(list)
-    for user_id, networth in networths.items():
-        if user_id in teams:
-            members[teams[user_id]].append(networth)
+    for player_id, networth in networths.items():
+        if player_id in teams:
+            members[teams[player_id]].append(networth)
     return any((mean(values) or Decimal(0)) >= goal for values in members.values())

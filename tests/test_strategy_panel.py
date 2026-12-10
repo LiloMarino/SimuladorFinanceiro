@@ -43,6 +43,6 @@ def test_panel_return_comes_from_the_portfolio_of_the_player(database: Engine):
     _save_curve(simulation_id, player_of_user[zed.id], Decimal(1000), Decimal(900))
     _save_curve(simulation_id, player_of_user[ana.id], Decimal(1000), Decimal(1100))
 
-    panel = build_panel(simulation_id, ana.id, SINCE)
+    panel = build_panel(simulation_id, player_of_user[ana.id], SINCE)
 
     assert panel.return_pct == Decimal("0.1")

@@ -11,6 +11,7 @@ from backend.config import toml as app_toml
 from backend.core import repository
 from backend.core.dto.base import NAME_MAX_LENGTH
 from backend.core.dto.bot import RoomBotDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.presence import PlayerPresenceEventDTO, PlayerRemovedEventDTO
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.dto.user import UserDTO
@@ -336,25 +337,24 @@ class UserManager:
                 owner = next(
                     p.nickname
                     for p in repository.player.participants(simulation_id)
-                    if p.id == owner_id
+                    if p.user_id == owner_id
                 )
                 raise ConflictError(f"{owner} pegou essa cor antes.")
 
             # O jogador existe com a cor e o capital antes de constar entre os participantes
-            SimulationManager.add_players(
-                repository.player.create(
-                    simulation_id,
-                    {user.id: color},
-                    starting_cash,
-                    {user.id: team} if in_teams and team is not None else None,
-                    {user.id: chosen_party} if chosen_party is not None else None,
-                )
+            created = repository.player.create(
+                simulation_id,
+                {user.id: color},
+                starting_cash,
+                {user.id: team} if in_teams and team is not None else None,
+                {user.id: chosen_party} if chosen_party is not None else None,
             )
+            SimulationManager.add_players(created)
             # O primeiro período de profissão começa no dia da entrada
             repository.profession.open(
                 simulation_id,
                 {
-                    user.id: profession
+                    created[user.id]: profession
                     if uses_professions and profession is not None
                     else Profession.CLT
                 },
@@ -364,7 +364,7 @@ class UserManager:
             cls._colors[user.id] = color
 
         # Depósito e snapshot do dia: o motor tem o próprio lock, fora do nosso
-        sim.add_player(user, starting_cash)
+        sim.add_player(cls.player_of(user, created[user.id]), starting_cash)
         cls._emit_player_join(user, color)
 
     # =========================
@@ -393,6 +393,28 @@ class UserManager:
         if fund_player is not None:
             return fund_player
         return SimulationManager.get_player_id(cls.get_user_id(client_id))
+
+    @classmethod
+    def get_player(cls, client_id: UUID) -> PlayerDTO | None:
+        """O jogador da pessoa ou do bot na partida ativa; None quando a conta não joga nela."""
+        user = cls.get_user(client_id)
+        if user is None:
+            return None
+        player_id = SimulationManager.find_player_id(user.id)
+        if player_id is None:
+            return None
+        return cls.player_of(user, player_id)
+
+    @staticmethod
+    def player_of(user: UserDTO, player_id: int) -> PlayerDTO:
+        """A conta `user` como jogador `player_id` da partida."""
+        return PlayerDTO(
+            id=player_id,
+            user_id=user.id,
+            client_id=user.client_id,
+            nickname=user.nickname,
+            is_bot=user.is_bot,
+        )
 
     @classmethod
     def list_active_players(cls) -> list[UserDTO]:
@@ -465,6 +487,14 @@ class UserManager:
         if color is None:
             color = (cls._match_colors() or {}).get(user_id)
         return color
+
+    @classmethod
+    def get_player_color(cls, player_id: int) -> str | None:
+        """Cor do jogador na partida em andamento; None sem partida e para quem não tem cor, como a gestora."""
+        simulation_id = SimulationManager.find_active_simulation_id()
+        if simulation_id is None:
+            return None
+        return repository.player.player_colors(simulation_id).get(player_id)
 
     @classmethod
     def room_colors(cls) -> dict[int, str]:
@@ -733,7 +763,7 @@ class UserManager:
         if not cls.uses_professions():
             return None
         if SimulationManager.has_active_simulation():
-            return repository.profession.current(
+            return repository.profession.current_by_user(
                 SimulationManager.get_active_simulation_id()
             )[user_id]
         with cls._lock:
@@ -835,12 +865,15 @@ class UserManager:
         cls._emit_player_profession(player)
 
     @classmethod
-    def replace_profession(cls, user: UserDTO, profession: Profession) -> None:
+    def replace_profession(cls, client_id: UUID, profession: Profession) -> None:
         """
         A troca de profissão com a partida em andamento, depois de a partida a gravar:
         a sala passa a ler a nova profissão do jogador. Vale para quem já está na
         partida; o caminho do lobby é `set_profession`.
         """
+        user = cls.get_user(client_id)
+        if user is None:
+            return
         with cls._lock:
             cls._professions[user.id] = profession
             if user.id in cls._saved_professions:

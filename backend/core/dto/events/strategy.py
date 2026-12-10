@@ -8,7 +8,7 @@ from backend.core.enum import StrategyAction, StrategyLogKind, StrategyOrderStat
 class StrategyEventDTO(BaseEventDTO):
     """Uma linha do registro da estratégia: ordem enviada ou mudança de modo."""
 
-    user_id: int
+    player_id: int
     # A gestora dona da linha; ausente, a linha é da conta pessoal do jogador
     fund_id: int | None = None
     kind: StrategyLogKind

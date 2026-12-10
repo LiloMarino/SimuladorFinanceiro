@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from backend.core.dto.government import PromisesPanelDTO, SectorOptionDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.promises import (
     BalanceDTO,
     BalanceItemDTO,
@@ -19,7 +20,6 @@ from backend.core.dto.promises import (
     PromiseValueDTO,
     TermPromisesDTO,
 )
-from backend.core.dto.user import UserDTO
 from backend.core.enum import VoterGroup
 from backend.features.government import (
     congress,
@@ -78,7 +78,7 @@ def _effects_dto(effects: GroupEffects) -> list[PromiseEffectDTO]:
 
 def build_promises_panel(
     book: GovernmentBook,
-    viewer: UserDTO,
+    viewer: PlayerDTO,
     today: date,
     sectors: list[SectorOptionDTO],
 ) -> PromisesPanelDTO:
@@ -114,7 +114,7 @@ def build_promises_panel(
 
 
 def build_preview(
-    book: GovernmentBook, viewer: UserDTO, drafts: list[Promise]
+    book: GovernmentBook, viewer: PlayerDTO, drafts: list[Promise]
 ) -> PromisesPreviewDTO:
     """Cada promessa da lista como rende hoje e o que voltar atrás nas já anunciadas custaria."""
     party = book.founded_party(viewer)
@@ -174,7 +174,7 @@ def _rows(party: Party, promise: Promise) -> list[PromiseRowDTO]:
 
 
 def build_term_promises(
-    book: GovernmentBook, viewer: UserDTO, today: date
+    book: GovernmentBook, viewer: PlayerDTO, today: date
 ) -> TermPromisesDTO | None:
     state = book.state
     term = state.term
@@ -226,7 +226,7 @@ def _last_vote(end: date) -> date:
 # Balanço
 
 
-def build_balances(book: GovernmentBook, viewer: UserDTO) -> list[BalanceDTO]:
+def build_balances(book: GovernmentBook, viewer: PlayerDTO) -> list[BalanceDTO]:
     """Os balanços dos governos que acabaram, do mais recente ao mais antigo."""
     state = book.state
     return [
@@ -235,7 +235,7 @@ def build_balances(book: GovernmentBook, viewer: UserDTO) -> list[BalanceDTO]:
     ]
 
 
-def _balance(balance: Balance, party: Party | None, viewer: UserDTO) -> BalanceDTO:
+def _balance(balance: Balance, party: Party | None, viewer: PlayerDTO) -> BalanceDTO:
     # Os números por grupo são do partido: só os filiados veem
     mine = party is not None and viewer.id in party.members
     return BalanceDTO(

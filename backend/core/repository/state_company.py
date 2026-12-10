@@ -247,9 +247,17 @@ class StateCompanyRepository:
     ) -> None:
         """Grava (ou troca) o pedido da conta na oferta; a conta tem um pedido só por oferta."""
         values = {"quantity": quantity, "reserved_on": day}
+        simulation_id = session.execute(
+            select(StateCompanies.simulation_id).where(StateCompanies.id == company_id)
+        ).scalar_one()
         session.execute(
             pg_insert(StateOfferReservations)
-            .values(state_company_id=company_id, player_id=player_id, **values)
+            .values(
+                simulation_id=simulation_id,
+                state_company_id=company_id,
+                player_id=player_id,
+                **values,
+            )
             .on_conflict_do_update(
                 index_elements=["state_company_id", "player_id"], set_=values
             )

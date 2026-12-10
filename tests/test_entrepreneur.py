@@ -44,6 +44,7 @@ from backend.features.profession.entrepreneur import (
 from backend.features.strategy.bots import resolve_bot
 from tests.fakes import macro_month
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     professions_rules,
     refusal,
@@ -64,7 +65,7 @@ def entrepreneur(monkeypatch, **changes):
     """A partida com a Ana Empreendedora; devolve a partida e a jogadora."""
     ana = person("Ana")
     sim = match(monkeypatch, **changes)
-    sim.switch_profession(ana, Profession.ENTREPRENEUR)
+    sim.switch_profession(in_match(ana), Profession.ENTREPRENEUR)
     return sim, ana
 
 
@@ -198,7 +199,7 @@ def test_the_sale_takes_the_part_from_the_capital_and_puts_the_proceeds_in_the_c
     save(sim, ana, capital=Decimal(38000))
     cash = sim.get_cash(ana.client_id)
 
-    sim.sell_capital(ana, Decimal(share))
+    sim.sell_capital(in_match(ana), Decimal(share))
 
     sold = Decimal(38000) * Decimal(share)
     assert state_of(sim, ana).capital == Decimal(38000) - sold
@@ -215,11 +216,13 @@ def test_the_sale_is_refused_without_capital_out_of_the_options_and_outside_the_
 ):
     sim, ana = entrepreneur(monkeypatch)
 
-    assert "ainda não tem capital" in refusal(lambda: sim.sell_capital(ana, Decimal(1)))
+    assert "ainda não tem capital" in refusal(
+        lambda: sim.sell_capital(in_match(ana), Decimal(1))
+    )
     save(sim, ana, capital=Decimal(1000))
     for share in ("0.3", "0", "1.5"):
         assert "10%, 25%, 50% ou 100%" in refusal(
-            lambda share=share: sim.sell_capital(ana, Decimal(share))
+            lambda share=share: sim.sell_capital(in_match(ana), Decimal(share))
         )
     assert state_of(sim, ana).capital == 1000
 
@@ -232,13 +235,13 @@ def test_the_saved_share_goes_from_zero_to_one_in_steps_of_one_percent(monkeypat
     sim, ana = entrepreneur(monkeypatch)
     assert state_of(sim, ana).reinvest_share == 0
 
-    sim.set_reinvest_share(ana, Decimal("0.37"))
+    sim.set_reinvest_share(in_match(ana), Decimal("0.37"))
     assert state_of(sim, ana).reinvest_share == Decimal("0.37")
-    sim.set_reinvest_share(ana, Decimal(1))
-    sim.set_reinvest_share(ana, Decimal(0))
+    sim.set_reinvest_share(in_match(ana), Decimal(1))
+    sim.set_reinvest_share(in_match(ana), Decimal(0))
     for share in ("-0.01", "1.01", "0.375"):
         assert "0% a 100%" in refusal(
-            lambda share=share: sim.set_reinvest_share(ana, Decimal(share))
+            lambda share=share: sim.set_reinvest_share(in_match(ana), Decimal(share))
         )
     keys = [
         r.life_event_key
@@ -251,7 +254,7 @@ def test_the_saved_share_goes_from_zero_to_one_in_steps_of_one_percent(monkeypat
 def test_the_payment_sends_the_share_of_the_profit_to_the_capital(monkeypatch):
     sim, ana = entrepreneur(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
-    sim.set_reinvest_share(ana, Decimal("0.3"))
+    sim.set_reinvest_share(in_match(ana), Decimal("0.3"))
     moves = spy_capital_moves(sim, monkeypatch)
 
     turn_of_month(sim)
@@ -312,7 +315,7 @@ def test_the_capital_is_a_locked_asset_in_the_networth_and_the_portfolio(monkeyp
     assert "20%" in asset.exit_rule
     assert portfolio.locked_value == 38000
     assert portfolio.total_networth == cash_only + 38000
-    assert sim._balance_snapshot(ana).total_networth == cash_only + 38000
+    assert sim._balance_snapshot(in_match(ana)).total_networth == cash_only + 38000
 
 
 def test_the_switch_turns_the_whole_capital_into_cash_with_the_discount(monkeypatch):
@@ -320,7 +323,7 @@ def test_the_switch_turns_the_whole_capital_into_cash_with_the_discount(monkeypa
     save(sim, ana, capital=Decimal(38000))
     cash = sim.get_cash(ana.client_id)
 
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     assert sim.get_cash(ana.client_id) == cash + Decimal(30400)
     assert sim.get_portfolio(ana.client_id).locked_value == 0
@@ -339,7 +342,7 @@ def test_the_switch_turns_the_whole_fgts_into_cash_without_the_fine(monkeypatch)
     sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
     cash = sim.get_cash(ana.client_id)
 
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     assert sim.get_cash(ana.client_id) == cash + Decimal(10000)
     assert sim.get_portfolio(ana.client_id).locked_value == 0
@@ -364,7 +367,7 @@ def test_the_switch_without_locked_assets_pays_nothing(monkeypatch):
     sim, ana = entrepreneur(monkeypatch)
     cash = sim.get_cash(ana.client_id)
 
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     assert sim.get_cash(ana.client_id) == cash
 
@@ -469,7 +472,7 @@ def test_the_page_reads_the_block_before_and_after_saving_and_in_the_recession(
     ]
     assert all(option.proceeds == 0 for option in start.sale_options)
 
-    sim.set_reinvest_share(ana, Decimal("0.3"))
+    sim.set_reinvest_share(in_match(ana), Decimal("0.3"))
     save(sim, ana, capital=Decimal(38000), reinvest_share=Decimal("0.3"))
     saved = page_of(sim, ana)
     assert saved.status is MechanicStatus.ACTIVE

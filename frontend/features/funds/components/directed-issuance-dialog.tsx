@@ -101,7 +101,7 @@ export function DirectedIssuanceDialog({ open, onOpenChange, fund }: DirectedIss
               >
                 <ToggleGroupItem value={SELF}>Você</ToggleGroupItem>
                 {buyers.map((comanager) => (
-                  <ToggleGroupItem key={comanager.user_id} value={comanager.nickname}>
+                  <ToggleGroupItem key={comanager.player_id} value={comanager.nickname}>
                     {comanager.nickname}
                   </ToggleGroupItem>
                 ))}

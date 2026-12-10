@@ -18,7 +18,7 @@ from backend.core.dto.government import (
     ValueMoveDTO,
     VoteDTO,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import MeasureStatus, VoterGroup, VoterValue
 from backend.features.government import congress, house, voters
 from backend.features.government import measures as rules
@@ -30,7 +30,7 @@ from backend.features.government.state import ElectedHouse, Measure, Party
 PERCENT = Decimal(100)
 
 
-def build_congress(book: GovernmentBook, viewer: UserDTO, today: date) -> CongressDTO:
+def build_congress(book: GovernmentBook, viewer: PlayerDTO, today: date) -> CongressDTO:
     state = book.state
     mine = state.party_of(viewer.id)
     leader_bloc = _leading_bloc(book, mine, viewer, today) if mine is not None else None
@@ -76,7 +76,7 @@ def guidance_rules(party: Party) -> list[GuidanceRuleDTO]:
 
 def vote_dto(
     book: GovernmentBook,
-    viewer: UserDTO,
+    viewer: PlayerDTO,
     today: date,
     measure: Measure | None,
 ) -> VoteDTO | None:
@@ -132,7 +132,7 @@ def vote_dto(
 
 def _open_vote(
     book: GovernmentBook,
-    viewer: UserDTO,
+    viewer: PlayerDTO,
     today: date,
     needed: int,
     vote_day: date,
@@ -301,7 +301,7 @@ def _closed_vote(
 
 
 def _request(
-    book: GovernmentBook, viewer: UserDTO, today: date
+    book: GovernmentBook, viewer: PlayerDTO, today: date
 ) -> ImpeachmentRequestDTO | None:
     request = book.state.request
     if request is None:
@@ -367,7 +367,7 @@ def _history(book: GovernmentBook) -> list[PastVoteDTO]:
 
 
 def _leading_bloc(
-    book: GovernmentBook, party: Party, viewer: UserDTO, today: date
+    book: GovernmentBook, party: Party, viewer: PlayerDTO, today: date
 ) -> house.Bloc | None:
     """A bancada do partido do jogador, se ele é o líder e ela tem cadeira."""
     if party.founder_id != viewer.id:

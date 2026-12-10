@@ -10,7 +10,7 @@ import pytest
 from backend.core import repository
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.fund import FundContributionRequest, FundFeesRequest
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     FundComanagerStatus,
     StrategyLogKind,
@@ -40,16 +40,16 @@ def fund_client(sim: Simulation, fund_id: int):
     return book_of(sim).by_id(fund_id).account.client_id
 
 
-def turn_on(sim: Simulation, user: UserDTO, fund_id: int, key: str = KEY) -> None:
+def turn_on(sim: Simulation, user: PlayerDTO, fund_id: int, key: str = KEY) -> None:
     sim.set_fund_strategy(user, fund_id, key, {})
 
 
-def active_key(sim: Simulation, user: UserDTO, fund_id: int) -> str | None:
+def active_key(sim: Simulation, user: PlayerDTO, fund_id: int) -> str | None:
     active = sim.get_fund_strategy(user, fund_id).active
     return active.key if active else None
 
 
-def last_log(sim: Simulation, user: UserDTO, fund_id: int):
+def last_log(sim: Simulation, user: PlayerDTO, fund_id: int):
     return sim.get_fund_strategy_log(user, fund_id, "all", None, 10).items[0]
 
 
@@ -65,7 +65,7 @@ def test_the_strategy_orders_go_out_through_the_fund_account(match):  # noqa: F8
     intent = buy("BANK_A", 1, "teste", limit=0.01)
     row = StrategyEventDTO(
         simulation_id=sim.settings.id,
-        user_id=ana.id,
+        player_id=ana.id,
         fund_id=fund_id,
         event_date=sim._current_date,
         kind=StrategyLogKind.ORDER,
@@ -224,7 +224,7 @@ def test_taking_office_with_the_strategy_on_keeps_the_portfolio_running(match): 
     sim._take_office(ana, sim._current_date)
 
     fund = book_of(sim).get(TICKER)
-    assert fund.terms.manager_user_id == ana.id
+    assert fund.terms.manager_player_id == ana.id
     assert active_key(sim, ana, fund_id) == KEY
     assert book_of(sim).automatic(fund)
     assert book_of(sim).portfolio_frozen_until(fund) is None
@@ -325,7 +325,7 @@ def test_the_heir_takes_over_with_the_manager_and_the_strategy_goes_off(match): 
 
     sim._take_office(ana, sim._current_date)
 
-    assert book_of(sim).get(TICKER).terms.manager_user_id == bruno.id
+    assert book_of(sim).get(TICKER).terms.manager_player_id == bruno.id
     assert active_key(sim, bruno, fund_id) is None
     assert book_of(sim).automatic(book_of(sim).get(TICKER)) is False
     assert carla.id in book_of(sim).operators(book_of(sim).get(TICKER))
@@ -364,14 +364,14 @@ def test_the_comanager_who_accepts_during_the_presidency_takes_over_at_once(matc
     turn_on(sim, ana, fund_id)
     governing(sim, ana, TERM_END)
     sim._take_office(ana, sim._current_date)
-    assert book_of(sim).get(TICKER).terms.manager_user_id == ana.id
+    assert book_of(sim).get(TICKER).terms.manager_player_id == ana.id
     invite(sim, ana, fund_id, "Bruno")
 
     sim.answer_fund_comanager_invite(bruno, fund_id, True)
 
     fund = book_of(sim).get(TICKER)
-    assert fund.terms.manager_user_id == bruno.id
-    assert fund.terms.leave_manager_user_id == ana.id
+    assert fund.terms.manager_player_id == bruno.id
+    assert fund.terms.leave_manager_player_id == ana.id
     # O automático do presidente sai com a troca, e a carteira segue com o novo principal
     assert active_key(sim, bruno, fund_id) is None
     assert book_of(sim).frozen_until(fund) is None
@@ -386,7 +386,7 @@ def test_the_comanager_who_accepts_without_the_presidency_stays_a_comanager(matc
 
     sim.answer_fund_comanager_invite(bruno, fund_id, True)
 
-    assert book_of(sim).get(TICKER).terms.manager_user_id == ana.id
+    assert book_of(sim).get(TICKER).terms.manager_player_id == ana.id
     assert active_key(sim, ana, fund_id) == KEY
     row = comanager_of(sim, bruno)
     assert row is not None

@@ -18,8 +18,8 @@ from backend.core.dto.government import (
     MapResultPlaceDTO,
     MapValueDTO,
 )
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import ElectionPhase, PlaceKind, Region, VoterGroup
 from backend.core.utils import is_business_day, next_month_turn
 from backend.features.government import approval, election, places, second_round, voters
@@ -31,7 +31,7 @@ from backend.features.government.state import GovernmentState, Party, RoundResul
 
 
 def build_map(
-    book: GovernmentBook, settings: SimulationDTO, viewer: UserDTO, today: date
+    book: GovernmentBook, settings: SimulationDTO, viewer: PlayerDTO, today: date
 ) -> MapPanelDTO:
     state = book.state
     cycle = book.cycle()

@@ -53,7 +53,7 @@ from backend.features.simulation.fund_preview_feed import (
     MERGE,
     SUBSCRIPTION,
 )
-from backend.routes.dependencies import ActiveSimulation, CurrentUser
+from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
 
 funds_router = APIRouter(prefix="/api/funds", tags=["Funds"])
 
@@ -64,8 +64,8 @@ funds_router = APIRouter(prefix="/api/funds", tags=["Funds"])
     summary="Listar as gestoras da partida",
     description="Cada gestora com os termos, o PL por cota de agora, o preço de ranking e as cotas de quem consulta.",
 )
-def get_funds(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_funds(user)
+def get_funds(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_funds(player)
 
 
 @funds_router.post(
@@ -76,9 +76,9 @@ def get_funds(simulation: ActiveSimulation, user: CurrentUser):
     description="O ticker tem quatro letras e o sufixo 11 e fica reservado ao fundador. A gestora nasce sem cotas: o gestor integraliza antes de abrir a oferta.",
 )
 def found_fund(
-    simulation: ActiveSimulation, user: CurrentUser, payload: FundFoundRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: FundFoundRequest
 ):
-    return simulation.found_fund(user, payload)
+    return simulation.found_fund(player, payload)
 
 
 @funds_router.get(
@@ -87,8 +87,8 @@ def found_fund(
     summary="Listar as contas com que o jogador opera",
     description="A conta pessoal primeiro e depois cada gestora que o jogador gere, com o caixa de cada uma e o último dia do congelamento, quando o gestor governa o país.",
 )
-def get_fund_accounts(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_fund_accounts(user)
+def get_fund_accounts(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_fund_accounts(player)
 
 
 @funds_router.get(
@@ -97,8 +97,8 @@ def get_fund_accounts(simulation: ActiveSimulation, user: CurrentUser):
     summary="Listar as ofertas públicas",
     description="A preferência de quem consulta nas emissões abertas, as vendas abertas a qualquer investidor (oferta de abertura de gestora nova e sobra de emissão) e as encerradas com o preço da cota hoje ao lado do preço da oferta.",
 )
-def get_fund_offers(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_fund_offers(user)
+def get_fund_offers(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_fund_offers(player)
 
 
 @funds_router.get(
@@ -107,8 +107,8 @@ def get_fund_offers(simulation: ActiveSimulation, user: CurrentUser):
     summary="Conferir a sigla de uma gestora",
     description="Diz se a sigla está livre, fora do formato (quatro letras e 11), é de um ativo ou já é de uma gestora (com o nome do dono). Não altera nada.",
 )
-def check_fund_ticker(simulation: ActiveSimulation, user: CurrentUser, ticker: str):
-    return simulation.check_fund_ticker(user, ticker)
+def check_fund_ticker(simulation: ActiveSimulation, player: CurrentPlayer, ticker: str):
+    return simulation.check_fund_ticker(player, ticker)
 
 
 @funds_router.get(
@@ -117,8 +117,8 @@ def check_fund_ticker(simulation: ActiveSimulation, user: CurrentUser, ticker: s
     summary="Detalhar uma gestora",
     description="Quem tem as cotas, a composição, o desempenho de 12 meses contra o CDI, a série de preço e PL, o último relatório mensal, as taxas, os movimentos, a oferta em andamento e as cotas de quem consulta. A carteira posição a posição e o quanto o gestor vende sem perder o controle só vêm para o gestor.",
 )
-def get_fund(simulation: ActiveSimulation, user: CurrentUser, fund_id: int):
-    return simulation.get_fund(user, fund_id)
+def get_fund(simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int):
+    return simulation.get_fund(player, fund_id)
 
 
 @funds_router.get(
@@ -129,7 +129,7 @@ def get_fund(simulation: ActiveSimulation, user: CurrentUser, fund_id: int):
 )
 def get_fund_report(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     month: Annotated[str, Path(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")],
 ):
@@ -144,11 +144,11 @@ def get_fund_report(
 )
 def contribute_to_fund(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundContributionRequest,
 ):
-    return simulation.contribute_to_fund(user, fund_id, payload)
+    return simulation.contribute_to_fund(player, fund_id, payload)
 
 
 @funds_router.post(
@@ -159,11 +159,11 @@ def contribute_to_fund(
 )
 def open_fund_offer(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundOfferRequest,
 ):
-    return simulation.open_fund_offer(user, fund_id, payload.quotas)
+    return simulation.open_fund_offer(player, fund_id, payload.quotas)
 
 
 @funds_router.delete(
@@ -172,8 +172,8 @@ def open_fund_offer(
     summary="Encerrar a oferta pública",
     description="Retira do mercado as cotas da oferta que ainda não foram vendidas. A oferta também fecha sozinha ao fim do quinto pregão.",
 )
-def close_fund_offer(simulation: ActiveSimulation, user: CurrentUser, fund_id: int):
-    simulation.close_fund_offer(user, fund_id)
+def close_fund_offer(simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int):
+    simulation.close_fund_offer(player, fund_id)
 
 
 @funds_router.post(
@@ -185,11 +185,11 @@ def close_fund_offer(simulation: ActiveSimulation, user: CurrentUser, fund_id: i
 )
 def announce_fund_issuance(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundIssuanceRequest,
 ):
-    return simulation.announce_fund_issuance(user, fund_id, payload)
+    return simulation.announce_fund_issuance(player, fund_id, payload)
 
 
 @funds_router.post(
@@ -200,11 +200,11 @@ def announce_fund_issuance(
 )
 def subscribe_fund_issuance(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundIssuanceSubscriptionRequest,
 ):
-    simulation.subscribe_fund_issuance(user, fund_id, payload)
+    simulation.subscribe_fund_issuance(player, fund_id, payload)
 
 
 @funds_router.get(
@@ -215,11 +215,11 @@ def subscribe_fund_issuance(
 )
 def preview_fund_issuance(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_preview(ISSUANCE, user, fund_id, (quotas,))
+    return simulation.watch_fund_preview(ISSUANCE, player, fund_id, (quotas,))
 
 
 @funds_router.post(
@@ -236,11 +236,11 @@ def preview_fund_issuance(
 )
 def issue_fund_directed(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundDirectedIssuanceRequest,
 ):
-    offer = simulation.issue_fund_directed(user, fund_id, payload)
+    offer = simulation.issue_fund_directed(player, fund_id, payload)
     if offer is None:
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     return offer
@@ -252,8 +252,10 @@ def issue_fund_directed(
     summary="Aceitar a oferta de cotas novas",
     description="O co-gestor compra as cotas ao preço e dentro do teto de agora, pagando do caixa pessoal. Sem saldo, 409.",
 )
-def accept_fund_directed(simulation: ActiveSimulation, user: CurrentUser, fund_id: int):
-    simulation.accept_fund_directed(user, fund_id)
+def accept_fund_directed(
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
+):
+    simulation.accept_fund_directed(player, fund_id)
 
 
 @funds_router.post(
@@ -262,8 +264,10 @@ def accept_fund_directed(simulation: ActiveSimulation, user: CurrentUser, fund_i
     summary="Recusar a oferta de cotas novas",
     description="A oferta se encerra sem emitir cotas.",
 )
-def refuse_fund_directed(simulation: ActiveSimulation, user: CurrentUser, fund_id: int):
-    simulation.decline_fund_directed(user, fund_id)
+def refuse_fund_directed(
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
+):
+    simulation.decline_fund_directed(player, fund_id)
 
 
 @funds_router.delete(
@@ -272,8 +276,10 @@ def refuse_fund_directed(simulation: ActiveSimulation, user: CurrentUser, fund_i
     summary="Cancelar a oferta de cotas novas",
     description="O gestor principal retira a oferta que espera resposta.",
 )
-def cancel_fund_directed(simulation: ActiveSimulation, user: CurrentUser, fund_id: int):
-    simulation.cancel_fund_directed(user, fund_id)
+def cancel_fund_directed(
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
+):
+    simulation.cancel_fund_directed(player, fund_id)
 
 
 @funds_router.get(
@@ -284,11 +290,11 @@ def cancel_fund_directed(simulation: ActiveSimulation, user: CurrentUser, fund_i
 )
 def preview_fund_directed(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_preview(DIRECTED, user, fund_id, (quotas,))
+    return simulation.watch_fund_preview(DIRECTED, player, fund_id, (quotas,))
 
 
 @funds_router.get(
@@ -299,11 +305,11 @@ def preview_fund_directed(
 )
 def preview_fund_subscription(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     quotas: Annotated[int, Query(gt=0)],
 ):
-    return simulation.watch_fund_preview(SUBSCRIPTION, user, fund_id, (quotas,))
+    return simulation.watch_fund_preview(SUBSCRIPTION, player, fund_id, (quotas,))
 
 
 @funds_router.post(
@@ -315,11 +321,11 @@ def preview_fund_subscription(
 )
 def open_fund_buyback(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundBuybackRequest,
 ):
-    return simulation.open_fund_buyback(user, fund_id, payload)
+    return simulation.open_fund_buyback(player, fund_id, payload)
 
 
 @funds_router.delete(
@@ -328,8 +334,10 @@ def open_fund_buyback(
     summary="Cancelar o resto da recompra",
     description="Tira do livro o que a recompra ainda não comprou e devolve o caixa reservado. O que já foi comprado fica queimado.",
 )
-def cancel_fund_buyback(simulation: ActiveSimulation, user: CurrentUser, fund_id: int):
-    simulation.cancel_fund_buyback(user, fund_id)
+def cancel_fund_buyback(
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
+):
+    simulation.cancel_fund_buyback(player, fund_id)
 
 
 @funds_router.post(
@@ -340,11 +348,11 @@ def cancel_fund_buyback(simulation: ActiveSimulation, user: CurrentUser, fund_id
 )
 def convene_fund_assembly(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundAssemblyConveneRequest,
 ):
-    simulation.convene_fund_assembly(user, fund_id, payload)
+    simulation.convene_fund_assembly(player, fund_id, payload)
 
 
 @funds_router.post(
@@ -355,11 +363,11 @@ def convene_fund_assembly(
 )
 def propose_fund_fee_increase(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundAssemblyFeeProposalRequest,
 ):
-    simulation.propose_fund_fee_increase(user, fund_id, payload)
+    simulation.propose_fund_fee_increase(player, fund_id, payload)
 
 
 @funds_router.post(
@@ -370,11 +378,11 @@ def propose_fund_fee_increase(
 )
 def propose_fund_merge(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundMergeProposalRequest,
 ):
-    simulation.propose_fund_merge(user, fund_id, payload)
+    simulation.propose_fund_merge(player, fund_id, payload)
 
 
 @funds_router.get(
@@ -385,11 +393,11 @@ def propose_fund_merge(
 )
 def preview_fund_merge(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     daughter_fund_id: int,
 ):
-    return simulation.watch_fund_preview(MERGE, user, fund_id, (daughter_fund_id,))
+    return simulation.watch_fund_preview(MERGE, player, fund_id, (daughter_fund_id,))
 
 
 @funds_router.delete(
@@ -398,8 +406,10 @@ def preview_fund_merge(
     summary="Cancelar o convite da assembleia",
     description="Quem convocou cancela o convite que o aliado ainda não respondeu. O cancelamento não conta no intervalo entre assembleias.",
 )
-def cancel_fund_assembly(simulation: ActiveSimulation, user: CurrentUser, fund_id: int):
-    simulation.cancel_fund_assembly(user, fund_id)
+def cancel_fund_assembly(
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
+):
+    simulation.cancel_fund_assembly(player, fund_id)
 
 
 @funds_router.post(
@@ -409,9 +419,9 @@ def cancel_fund_assembly(simulation: ActiveSimulation, user: CurrentUser, fund_i
     description="O aliado indicado aceita e a votação abre, com quem convocou a favor.",
 )
 def accept_fund_assembly_invite(
-    simulation: ActiveSimulation, user: CurrentUser, fund_id: int
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
 ):
-    simulation.answer_fund_assembly_invite(user, fund_id, True)
+    simulation.answer_fund_assembly_invite(player, fund_id, True)
 
 
 @funds_router.post(
@@ -421,9 +431,9 @@ def accept_fund_assembly_invite(
     description="O aliado indicado recusa e a assembleia se encerra, sem contar no intervalo entre assembleias.",
 )
 def refuse_fund_assembly_invite(
-    simulation: ActiveSimulation, user: CurrentUser, fund_id: int
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
 ):
-    simulation.answer_fund_assembly_invite(user, fund_id, False)
+    simulation.answer_fund_assembly_invite(player, fund_id, False)
 
 
 @funds_router.put(
@@ -434,11 +444,11 @@ def refuse_fund_assembly_invite(
 )
 def vote_fund_assembly(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundAssemblyVoteRequest,
 ):
-    simulation.vote_fund_assembly(user, fund_id, payload)
+    simulation.vote_fund_assembly(player, fund_id, payload)
 
 
 @funds_router.post(
@@ -449,11 +459,11 @@ def vote_fund_assembly(
 )
 def invite_fund_comanager(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundComanagerInviteRequest,
 ):
-    simulation.invite_fund_comanager(user, fund_id, payload)
+    simulation.invite_fund_comanager(player, fund_id, payload)
 
 
 @funds_router.post(
@@ -463,9 +473,9 @@ def invite_fund_comanager(
     description="O convidado passa a operar a carteira da gestora na hora; a parte dele vale nas taxas do mês seguinte.",
 )
 def accept_fund_comanager_invite(
-    simulation: ActiveSimulation, user: CurrentUser, fund_id: int
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
 ):
-    simulation.answer_fund_comanager_invite(user, fund_id, True)
+    simulation.answer_fund_comanager_invite(player, fund_id, True)
 
 
 @funds_router.post(
@@ -475,9 +485,9 @@ def accept_fund_comanager_invite(
     description="O convite some e a parte reservada volta ao gestor principal.",
 )
 def refuse_fund_comanager_invite(
-    simulation: ActiveSimulation, user: CurrentUser, fund_id: int
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
 ):
-    simulation.answer_fund_comanager_invite(user, fund_id, False)
+    simulation.answer_fund_comanager_invite(player, fund_id, False)
 
 
 @funds_router.delete(
@@ -487,40 +497,42 @@ def refuse_fund_comanager_invite(
     description="O co-gestor deixa a gestão e o acesso à carteira cai no mesmo pregão. A parte dele volta ao gestor principal na próxima divisão de taxa.",
 )
 def leave_fund_comanagement(
-    simulation: ActiveSimulation, user: CurrentUser, fund_id: int
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
 ):
-    simulation.leave_fund_comanagement(user, fund_id)
+    simulation.leave_fund_comanagement(player, fund_id)
 
 
 @funds_router.put(
-    "/{fund_id}/comanagers/{comanager_user_id}/share",
+    "/{fund_id}/comanagers/{comanager_player_id}/share",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Mudar a parte de um co-gestor",
     description="A parte nova vale nas taxas do mês seguinte; as partes dos co-gestores precisam deixar parte para o gestor principal. Pedir a parte de hoje desfaz a mudança agendada.",
 )
 def change_fund_comanager_share(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
-    comanager_user_id: int,
+    comanager_player_id: int,
     payload: FundComanagerShareRequest,
 ):
-    simulation.change_fund_comanager_share(user, fund_id, comanager_user_id, payload)
+    simulation.change_fund_comanager_share(
+        player, fund_id, comanager_player_id, payload
+    )
 
 
 @funds_router.delete(
-    "/{fund_id}/comanagers/{comanager_user_id}",
+    "/{fund_id}/comanagers/{comanager_player_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Remover um co-gestor ou retirar o convite",
     description="O gestor principal tira o co-gestor e o acesso cai no mesmo pregão; a parte volta a ele na próxima divisão de taxa. Num convite pendente, só o retira.",
 )
 def remove_fund_comanager(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
-    comanager_user_id: int,
+    comanager_player_id: int,
 ):
-    simulation.remove_fund_comanager(user, fund_id, comanager_user_id)
+    simulation.remove_fund_comanager(player, fund_id, comanager_player_id)
 
 
 @funds_router.get(
@@ -531,12 +543,14 @@ def remove_fund_comanager(
 )
 def preview_fund_buyback(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     quantity: Annotated[int, Query(gt=0)],
     max_price: Annotated[Decimal, Query(gt=0, decimal_places=2)],
 ):
-    return simulation.watch_fund_preview(BUYBACK, user, fund_id, (quantity, max_price))
+    return simulation.watch_fund_preview(
+        BUYBACK, player, fund_id, (quantity, max_price)
+    )
 
 
 @funds_router.put(
@@ -547,11 +561,11 @@ def preview_fund_buyback(
 )
 def set_fund_distribution(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundDistributionRequest,
 ):
-    return simulation.set_fund_distribution(user, fund_id, payload)
+    return simulation.set_fund_distribution(player, fund_id, payload)
 
 
 @funds_router.put(
@@ -562,11 +576,11 @@ def set_fund_distribution(
 )
 def set_fund_fees(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: FundFeesRequest,
 ):
-    return simulation.set_fund_fees(user, fund_id, payload)
+    return simulation.set_fund_fees(player, fund_id, payload)
 
 
 @funds_router.get(
@@ -575,8 +589,10 @@ def set_fund_fees(
     summary="Obter o automático da gestora",
     description="Retorna a estratégia que opera a carteira da gestora (ou nenhuma, no manual), o erro que a devolveu ao manual e o painel desde que ligou. O principal e os co-gestores ativos consultam.",
 )
-def get_fund_strategy(simulation: ActiveSimulation, user: CurrentUser, fund_id: int):
-    return simulation.get_fund_strategy(user, fund_id)
+def get_fund_strategy(
+    simulation: ActiveSimulation, player: CurrentPlayer, fund_id: int
+):
+    return simulation.get_fund_strategy(player, fund_id)
 
 
 @funds_router.put(
@@ -588,10 +604,11 @@ def get_fund_strategy(simulation: ActiveSimulation, user: CurrentUser, fund_id: 
 def set_fund_strategy(
     simulation: ActiveSimulation,
     user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     payload: SetStrategyRequestDTO,
 ):
-    simulation.set_fund_strategy(user, fund_id, payload.key, payload.params)
+    simulation.set_fund_strategy(player, fund_id, payload.key, payload.params)
     if payload.key is not None:
         repository.settings.set_strategy_params(user.id, payload.key, payload.params)
 
@@ -604,12 +621,12 @@ def set_fund_strategy(
 )
 def get_fund_strategy_view(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     key: str,
     payload: StrategyViewRequestDTO,
 ):
-    return simulation.get_fund_strategy_view(user, fund_id, key, payload.params)
+    return simulation.get_fund_strategy_view(player, fund_id, key, payload.params)
 
 
 @funds_router.get(
@@ -620,10 +637,10 @@ def get_fund_strategy_view(
 )
 def get_fund_strategy_log(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     fund_id: int,
     kind: Annotated[LogFilter, Query()] = "all",
     before: Annotated[int | None, Query(ge=1)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ):
-    return simulation.get_fund_strategy_log(user, fund_id, kind, before, limit)
+    return simulation.get_fund_strategy_log(player, fund_id, kind, before, limit)

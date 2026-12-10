@@ -12,7 +12,7 @@ from backend.core import repository
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.dto.user import UserDTO
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
-from backend.routes.dependencies import get_current_user
+from backend.routes.dependencies import get_current_player, get_current_user
 from backend.routes.dependencies.simulation import get_active_simulation
 from backend.routes.funds import funds_router
 from backend.routes.strategy import strategy_router
@@ -53,6 +53,7 @@ def http(profile: _Profile) -> Iterator[TestClient]:
     app.include_router(strategy_router)
     app.dependency_overrides[get_active_simulation] = _Simulation
     app.dependency_overrides[get_current_user] = lambda: ALICE
+    app.dependency_overrides[get_current_player] = lambda: ALICE
     yield TestClient(app)
 
 
@@ -110,6 +111,7 @@ def fund_http(profile: _Profile) -> tuple[TestClient, _FundSimulation]:
     app.include_router(funds_router)
     app.dependency_overrides[get_active_simulation] = lambda: fake
     app.dependency_overrides[get_current_user] = lambda: ALICE
+    app.dependency_overrides[get_current_player] = lambda: ALICE
     return TestClient(app), fake
 
 

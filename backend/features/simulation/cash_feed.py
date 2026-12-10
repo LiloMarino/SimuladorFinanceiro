@@ -24,7 +24,7 @@ from fastapi import HTTPException
 
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.fixed_income_projection import FixedIncomeQuoteDTO
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import CashflowEventType
 from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.features.credit.overview import build_overview
@@ -185,8 +185,8 @@ class CashFeed:
     def _publish_life(self, moved: set[MovedAccount], day: bool) -> None:
         simulation = self._simulation
 
-        def build(user: UserDTO) -> list[LifeStatusUpdateEventDTO]:
-            status = simulation.get_life_status(user.client_id)
+        def build(player: PlayerDTO) -> list[LifeStatusUpdateEventDTO]:
+            status = simulation.get_life_status(player.client_id)
             return [] if status is None else [LifeStatusUpdateEventDTO(status=status)]
 
         publish_each("life_status_update", build, self._personal(moved, day))
@@ -199,7 +199,9 @@ class CashFeed:
         recipients = None if day else {client_id for client_id, _ in moved} | pending
         publish_each(
             "pending_update",
-            lambda user: [PendingUpdateEventDTO(items=simulation.get_pending(user))],
+            lambda player: [
+                PendingUpdateEventDTO(items=simulation.get_pending(player))
+            ],
             recipients,
         )
 
@@ -208,9 +210,9 @@ class CashFeed:
         simulation = self._simulation
         publish_each(
             "portfolio_update",
-            lambda user: [
+            lambda player: [
                 PortfolioUpdateEventDTO(
-                    portfolio=simulation.get_portfolio(user.client_id), account=None
+                    portfolio=simulation.get_portfolio(player.client_id), account=None
                 )
             ],
             portfolio,
@@ -220,10 +222,10 @@ class CashFeed:
         """O panorama das contas de crédito que mudaram e, depois do pregão, o das que têm parcela em atraso (multa e mora crescem por dia)."""
         simulation = self._simulation
 
-        def build(user: UserDTO) -> list[BaseDTO]:
+        def build(player: PlayerDTO) -> list[BaseDTO]:
             events: list[BaseDTO] = []
             for account, client_id in operated_accounts(
-                simulation._funds, user, managed_only=True
+                simulation._funds, player, managed_only=True
             ):
                 marked = client_id in credit
                 if not (marked or day):

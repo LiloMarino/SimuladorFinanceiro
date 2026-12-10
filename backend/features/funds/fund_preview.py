@@ -9,7 +9,7 @@ from backend.core.dto.fund import (
     FundIssuancePreviewDTO,
     FundIssuanceSubscriptionPreviewDTO,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.features.funds.fund_book import (
     ISSUANCE_LIMIT,
@@ -41,7 +41,7 @@ class FundPreviewBuilder:
         self,
         book: FundBook,
         engine: SimulationEngine,
-        manager: UserDTO,
+        manager: PlayerDTO,
         estimator: IssuanceEstimator,
     ) -> None:
         self._book = book
@@ -124,7 +124,7 @@ class FundPreviewBuilder:
         )
 
     def subscription(
-        self, fund: Fund, viewer: UserDTO, quotas: Decimal
+        self, fund: Fund, viewer: PlayerDTO, quotas: Decimal
     ) -> FundIssuanceSubscriptionPreviewDTO:
         """Comprar `quotas` da preferência: o custo, o caixa e a parte do jogador depois da compra."""
         issuance = fund.issuance

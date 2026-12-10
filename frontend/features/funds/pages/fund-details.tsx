@@ -4,7 +4,7 @@ import { CardState } from "@/shared/components/card-state";
 import { Badge } from "@/shared/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { useFund } from "@/shared/hooks/queries/useFund";
-import { useAuth } from "@/shared/hooks/useAuth";
+import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { managerQuotasOf } from "@/shared/lib/fund-view";
 import type { FundDetails } from "@/types";
@@ -51,9 +51,9 @@ export default function FundDetailsPage() {
 /** Resolve a gestora e o jogador e entrega a página já com eles. */
 function FundDetailsLoader({ id }: { id: number }) {
   const { data: fund, error, refetch } = useFund(id);
-  const { user } = useAuth();
+  const playerId = usePlayerId();
 
-  if (!fund || user === null) {
+  if (!fund || playerId === null) {
     return (
       <CardState
         bare
@@ -67,12 +67,12 @@ function FundDetailsLoader({ id }: { id: number }) {
     );
   }
 
-  return <FundDetailsContent fund={fund} userId={user.id} />;
+  return <FundDetailsContent fund={fund} playerId={playerId} />;
 }
 
-type DetailsContentProps = { fund: FundDetails; userId: number };
+type DetailsContentProps = { fund: FundDetails; playerId: number };
 
-function FundDetailsContent({ fund, userId }: DetailsContentProps) {
+function FundDetailsContent({ fund, playerId }: DetailsContentProps) {
   usePageLabel(fund.name);
   // Só o gestor principal comanda a gestora; o co-gestor opera a carteira e o resto da sala é cotista
   const manager = fund.my_role === "manager";
@@ -83,7 +83,7 @@ function FundDetailsContent({ fund, userId }: DetailsContentProps) {
 
   const tabs = visibleTabs(manager);
   const tab = tabFrom(params.get("tab"), tabs);
-  const pendingCount = fundPendingCount(fundPending(fund, userId));
+  const pendingCount = fundPendingCount(fundPending(fund, playerId));
   const votesToCast = votesToCastOf(fund.assembly).length;
   const total = Number(fund.quotas);
   const nav = fund.nav === null ? FIRST_QUOTA_PRICE : Number(fund.nav);
@@ -122,7 +122,7 @@ function FundDetailsContent({ fund, userId }: DetailsContentProps) {
 
         {/* O que o jogador decide e faz nesta gestora */}
         <TabsContent value="actions">
-          <ActionsTab fund={fund} userId={userId} actions={actions} />
+          <ActionsTab fund={fund} playerId={playerId} actions={actions} />
         </TabsContent>
 
         {/* Preço, retorno e composição */}
@@ -139,7 +139,7 @@ function FundDetailsContent({ fund, userId }: DetailsContentProps) {
 
         {/* Cotistas, ofertas e emissões */}
         <TabsContent value="quotas">
-          <QuotasTab fund={fund} userId={userId} actions={actions} />
+          <QuotasTab fund={fund} playerId={playerId} actions={actions} />
         </TabsContent>
 
         {/* Rendimentos pagos aos cotistas */}

@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.features.funds.fund_book import maker_stake, takeover_offer_size
 from tests.test_fund_assembly import BETO, CAIO, SWAP, _assemblable, _close_all_sessions
 from tests.test_fund_book import (
@@ -21,8 +21,10 @@ from tests.test_fund_book import (
     memory,
 )
 
-GESTOR = UserDTO(id=MANAGER_USER, client_id=MANAGER, nickname="Gestor")
-ANA = UserDTO(id=1, client_id=BUYER, nickname="Ana")
+GESTOR = PlayerDTO(
+    id=MANAGER_USER, user_id=MANAGER_USER, client_id=MANAGER, nickname="Gestor"
+)
+ANA = PlayerDTO(id=1, user_id=1, client_id=BUYER, nickname="Ana")
 CAP = Decimal("0.5")
 NAV = Decimal(100)
 LAST_SESSION = date(2020, 1, 10)
@@ -37,7 +39,7 @@ def _takeover(memory: MemoryFunds, *, listed: bool) -> Setup:
     """Gestora de 1000 cotas, todas do gestor, com o modo ligado e a carência acabando em TODAY."""
     setup = _setup(memory, participants=lambda: [GESTOR, ANA])
     accounts = {GESTOR.id: GESTOR.client_id, ANA.id: ANA.client_id}
-    setup.book._client_of_user = accounts.__getitem__
+    setup.book._client_of_player = accounts.__getitem__
     if listed:
         # A gestora lista antes do dia em que a carência acaba
         setup.engine.current_date = date(2020, 1, 3)
@@ -242,7 +244,7 @@ def test_the_founder_who_loses_the_assembly_is_eliminated(memory: MemoryFunds):
     setup = _lose_the_assembly(memory)
 
     assert set(setup.book.eliminated) == {GESTOR.id}
-    assert setup.book.get(TICKER).terms.manager_user_id == ANA.id
+    assert setup.book.get(TICKER).terms.manager_player_id == ANA.id
 
 
 def test_losing_the_assembly_without_the_mode_eliminates_nobody(memory: MemoryFunds):
@@ -263,8 +265,8 @@ def test_the_eliminated_manager_loses_the_other_fund_to_its_largest_holder(
     setup.book.found(
         ticker="BETA11",
         name="Beta",
-        founder_user_id=ANA.id,
-        manager_user_id=GESTOR.id,
+        founder_player_id=ANA.id,
+        manager_player_id=GESTOR.id,
         management_fee=Decimal("0.02"),
         performance_fee=Decimal("0.20"),
     )
@@ -281,5 +283,5 @@ def test_the_eliminated_manager_loses_the_other_fund_to_its_largest_holder(
 
     _close_all_sessions(setup)
 
-    assert beta.terms.manager_user_id == CAIO.id
-    assert setup.book.get(TICKER).terms.manager_user_id == ANA.id
+    assert beta.terms.manager_player_id == CAIO.id
+    assert setup.book.get(TICKER).terms.manager_player_id == ANA.id

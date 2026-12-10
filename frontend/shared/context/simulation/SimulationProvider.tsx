@@ -34,6 +34,8 @@ export function SimulationProvider({ children }: PropsWithChildren) {
       if (payload.active) {
         queryClient.setQueryData(queryKeys.simulationStatus(), payload);
         void revalidateSimulation(queryClient);
+        // Cada partida dá à conta um jogador novo: a sessão traz o id dele
+        void queryClient.invalidateQueries({ queryKey: queryKeys.authSession() });
         // A partida começou com as regras do lobby, e o servidor já as zerou para a próxima
         void queryClient.invalidateQueries({ queryKey: queryKeys.simulationSettings() });
         // Os bots deixam a sala ao iniciar, sem evento de saída

@@ -51,6 +51,10 @@ class FixedIncomeAsset(Base):
         UniqueConstraint(
             "simulation_id", "asset_uuid", name="fixed_income_asset_simulation_uuid_key"
         ),
+        # Alvo da chave composta dos eventos de renda fixa
+        UniqueConstraint(
+            "simulation_id", "id", name="fixed_income_asset_simulation_id_id_key"
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -97,7 +101,7 @@ class FixedIncomeAsset(Base):
     risk_premium: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
 
     event_fixed_income: Mapped[list["EventFixedIncome"]] = relationship(
-        "EventFixedIncome", back_populates="asset"
+        "EventFixedIncome", back_populates="asset", overlaps="event_fixed_income"
     )
 
 
@@ -429,7 +433,7 @@ class Simulations(Base):
         "EventEquity", back_populates="simulation"
     )
     event_fixed_income: Mapped[list["EventFixedIncome"]] = relationship(
-        "EventFixedIncome", back_populates="simulation"
+        "EventFixedIncome", back_populates="simulation", overlaps="event_fixed_income"
     )
     snapshots: Mapped[list["Snapshots"]] = relationship(
         "Snapshots", back_populates="simulation"
@@ -726,11 +730,11 @@ class EventFixedIncome(Base):
             name="event_fixed_income_simulation_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["asset_id"],
-            ["fixed_income_asset.id"],
+            ["simulation_id", "asset_id"],
+            ["fixed_income_asset.simulation_id", "fixed_income_asset.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="event_fixed_income_asset_id_fkey",
+            name="event_fixed_income_asset_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "player_id"],
@@ -779,10 +783,14 @@ class EventFixedIncome(Base):
     )
 
     asset: Mapped["FixedIncomeAsset"] = relationship(
-        "FixedIncomeAsset", back_populates="event_fixed_income"
+        "FixedIncomeAsset",
+        back_populates="event_fixed_income",
+        overlaps="event_fixed_income",
     )
     simulation: Mapped["Simulations"] = relationship(
-        "Simulations", back_populates="event_fixed_income"
+        "Simulations",
+        back_populates="event_fixed_income",
+        overlaps="asset,event_fixed_income",
     )
 
 
@@ -900,21 +908,21 @@ class StrategyLog(Base):
             name="strategy_log_simulation_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["user_id"],
-            ["users.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="strategy_log_user_id_fkey",
+            name="strategy_log_player_fkey",
         ),
         ForeignKeyConstraint(
-            ["fund_id"],
-            ["funds.id"],
+            ["simulation_id", "fund_id"],
+            ["funds.simulation_id", "funds.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="strategy_log_fund_id_fkey",
+            name="strategy_log_fund_fkey",
         ),
         PrimaryKeyConstraint("id", name="strategy_log_pkey"),
-        Index("strategy_log_user_idx", "simulation_id", "user_id", "event_date"),
+        Index("strategy_log_player_idx", "simulation_id", "player_id", "event_date"),
         # A ordem que sai do book acha a linha dela pelo id da ordem
         Index("strategy_log_order_idx", "simulation_id", "order_id"),
     )
@@ -933,7 +941,8 @@ class StrategyLog(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    # Quem agiu: o jogador, ou o gestor da gestora nas linhas dela
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # A gestora dona da linha; ausente, a linha é da conta pessoal do jogador
     fund_id: Mapped[int | None] = mapped_column(BigInteger)
     event_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
@@ -1104,14 +1113,14 @@ class Summaries(Base):
             name="summaries_simulation_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["user_id"],
-            ["users.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="summaries_user_id_fkey",
+            name="summaries_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="summaries_pkey"),
-        Index("summaries_simulation_user_idx", "simulation_id", "user_id"),
+        Index("summaries_simulation_player_idx", "simulation_id", "player_id"),
     )
 
     id: Mapped[int] = mapped_column(
@@ -1128,7 +1137,7 @@ class Summaries(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    user_id: Mapped[int | None] = mapped_column(Integer)
+    player_id: Mapped[int | None] = mapped_column(BigInteger)
     game_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     kind: Mapped[str] = mapped_column(
         Enum("YEAR_REVIEW", name="summary_kind"),
@@ -1154,14 +1163,16 @@ class ChartDrawings(Base):
             name="chart_drawings_simulation_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["user_id"],
-            ["users.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="chart_drawings_user_id_fkey",
+            name="chart_drawings_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="chart_drawings_pkey"),
-        Index("chart_drawings_player_ticker_idx", "simulation_id", "user_id", "ticker"),
+        Index(
+            "chart_drawings_player_ticker_idx", "simulation_id", "player_id", "ticker"
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -1178,7 +1189,7 @@ class ChartDrawings(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     ticker: Mapped[str] = mapped_column(Text, nullable=False)
     kind: Mapped[str] = mapped_column(Text, nullable=False)
     # Cada ponto guarda a data do pregão e o preço; o formato mora em `DrawingPointDTO`
@@ -1416,18 +1427,25 @@ class Funds(Base):
             name="funds_player_kind_fkey",
         ),
         ForeignKeyConstraint(
-            ["founder_user_id"],
-            ["users.id"],
+            ["simulation_id", "founder_player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="funds_founder_user_id_fkey",
+            name="funds_founder_player_fkey",
         ),
         ForeignKeyConstraint(
-            ["manager_user_id"],
-            ["users.id"],
+            ["simulation_id", "manager_player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="funds_manager_user_id_fkey",
+            name="funds_manager_player_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "leave_manager_player_id"],
+            ["players.simulation_id", "players.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="funds_leave_manager_player_fkey",
         ),
         ForeignKeyConstraint(
             ["merged_into_fund_id"],
@@ -1441,6 +1459,8 @@ class Funds(Base):
         UniqueConstraint(
             "simulation_id", "stock_id", name="funds_simulation_stock_key"
         ),
+        # Alvo das chaves compostas das tabelas da gestora
+        UniqueConstraint("simulation_id", "id", name="funds_simulation_id_id_key"),
     )
 
     # O id do jogador da gestora
@@ -1454,8 +1474,8 @@ class Funds(Base):
     )
     # A cota da gestora
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    founder_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    manager_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    founder_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    manager_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     # Cotas em circulação, com as do formador de mercado
     quotas: Mapped[decimal.Decimal] = mapped_column(
@@ -1509,7 +1529,7 @@ class Funds(Base):
     manager_since: Mapped[datetime.date | None] = mapped_column(Date)
     # O gestor que passou a gestão ao herdeiro na posse da presidência e a parte que o herdeiro
     # tinha nas taxas antes de virar principal; nulos sem gestor em licença
-    leave_manager_user_id: Mapped[int | None] = mapped_column(Integer)
+    leave_manager_player_id: Mapped[int | None] = mapped_column(BigInteger)
     leave_heir_share: Mapped[decimal.Decimal | None] = mapped_column(Numeric(8, 6))
     # O lucro realizado desde a última data-com, por origem: dividendos, juros e cupons da
     # renda fixa, ganho nas vendas e taxas pagas
@@ -1619,25 +1639,25 @@ class FundOfferSales(Base):
     __tablename__ = "fund_offer_sales"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["fund_id"],
-            ["funds.id"],
+            ["simulation_id", "fund_id"],
+            ["funds.simulation_id", "funds.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_offer_sales_fund_id_fkey",
+            name="fund_offer_sales_fund_fkey",
         ),
         ForeignKeyConstraint(
-            ["buyer_user_id"],
-            ["users.id"],
+            ["simulation_id", "buyer_player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_offer_sales_buyer_user_id_fkey",
+            name="fund_offer_sales_buyer_player_fkey",
         ),
         ForeignKeyConstraint(
-            ["issuance_id"],
-            ["fund_issuances.id"],
+            ["simulation_id", "issuance_id"],
+            ["fund_issuances.simulation_id", "fund_issuances.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_offer_sales_issuance_id_fkey",
+            name="fund_offer_sales_issuance_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_offer_sales_pkey"),
     )
@@ -1655,10 +1675,11 @@ class FundOfferSales(Base):
         ),
         primary_key=True,
     )
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     day: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # Nulo quando o comprador é o formador de mercado da própria gestora
-    buyer_user_id: Mapped[int | None] = mapped_column(Integer)
+    buyer_player_id: Mapped[int | None] = mapped_column(BigInteger)
     quotas: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     # A emissão a que a venda pertence; nulo na oferta pública de abertura
@@ -1671,13 +1692,17 @@ class FundIssuances(Base):
     __tablename__ = "fund_issuances"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["fund_id"],
-            ["funds.id"],
+            ["simulation_id", "fund_id"],
+            ["funds.simulation_id", "funds.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_issuances_fund_id_fkey",
+            name="fund_issuances_fund_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_issuances_pkey"),
+        # Alvo das chaves compostas dos direitos e das vendas da emissão
+        UniqueConstraint(
+            "simulation_id", "id", name="fund_issuances_simulation_id_id_key"
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -1693,6 +1718,7 @@ class FundIssuances(Base):
         ),
         primary_key=True,
     )
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     announced_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # As cotas postas à venda e o preço (o PL por cota do dia do anúncio), fixos até o fim
@@ -1715,26 +1741,27 @@ class FundIssuanceRights(Base):
     __tablename__ = "fund_issuance_rights"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["issuance_id"],
-            ["fund_issuances.id"],
+            ["simulation_id", "issuance_id"],
+            ["fund_issuances.simulation_id", "fund_issuances.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_issuance_rights_issuance_id_fkey",
+            name="fund_issuance_rights_issuance_fkey",
         ),
         ForeignKeyConstraint(
-            ["user_id"],
-            ["users.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_issuance_rights_user_id_fkey",
+            name="fund_issuance_rights_player_fkey",
         ),
         PrimaryKeyConstraint(
-            "issuance_id", "user_id", name="fund_issuance_rights_pkey"
+            "issuance_id", "player_id", name="fund_issuance_rights_pkey"
         ),
     )
 
     issuance_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # Cotas que o jogador pode comprar na preferência e quantas já comprou
     rights: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     bought: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
@@ -1785,32 +1812,32 @@ class FundAssemblies(Base):
     __tablename__ = "fund_assemblies"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["fund_id"],
-            ["funds.id"],
+            ["simulation_id", "fund_id"],
+            ["funds.simulation_id", "funds.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assemblies_fund_id_fkey",
+            name="fund_assemblies_fund_fkey",
         ),
         ForeignKeyConstraint(
-            ["convener_user_id"],
-            ["users.id"],
+            ["simulation_id", "convener_player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assemblies_convener_user_id_fkey",
+            name="fund_assemblies_convener_player_fkey",
         ),
         ForeignKeyConstraint(
-            ["candidate_user_id"],
-            ["users.id"],
+            ["simulation_id", "candidate_player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assemblies_candidate_user_id_fkey",
+            name="fund_assemblies_candidate_player_fkey",
         ),
         ForeignKeyConstraint(
-            ["previous_manager_user_id"],
-            ["users.id"],
+            ["simulation_id", "previous_manager_player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assemblies_previous_manager_user_id_fkey",
+            name="fund_assemblies_previous_manager_player_fkey",
         ),
         ForeignKeyConstraint(
             ["partner_fund_id"],
@@ -1820,6 +1847,10 @@ class FundAssemblies(Base):
             name="fund_assemblies_partner_fund_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_assemblies_pkey"),
+        # Alvo das chaves compostas dos votos
+        UniqueConstraint(
+            "simulation_id", "id", name="fund_assemblies_simulation_id_id_key"
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -1835,12 +1866,13 @@ class FundAssemblies(Base):
         ),
         primary_key=True,
     )
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    convener_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    convener_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # O indicado a gestor; nulo nas pautas que não trocam o gestor
-    candidate_user_id: Mapped[int | None] = mapped_column(Integer)
+    candidate_player_id: Mapped[int | None] = mapped_column(BigInteger)
     # O gestor de quando a assembleia foi convocada
-    previous_manager_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    previous_manager_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # Um valor de `FundAssemblyAgenda`
     agenda: Mapped[str] = mapped_column(Text, nullable=False)
     # Um valor de `FundAssemblyStatus`
@@ -1883,24 +1915,27 @@ class FundAssemblyVotes(Base):
     __tablename__ = "fund_assembly_votes"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["assembly_id"],
-            ["fund_assemblies.id"],
+            ["simulation_id", "assembly_id"],
+            ["fund_assemblies.simulation_id", "fund_assemblies.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assembly_votes_assembly_id_fkey",
+            name="fund_assembly_votes_assembly_fkey",
         ),
         ForeignKeyConstraint(
-            ["user_id"],
-            ["users.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_assembly_votes_user_id_fkey",
+            name="fund_assembly_votes_player_fkey",
         ),
-        PrimaryKeyConstraint("assembly_id", "user_id", name="fund_assembly_votes_pkey"),
+        PrimaryKeyConstraint(
+            "assembly_id", "player_id", name="fund_assembly_votes_pkey"
+        ),
     )
 
     assembly_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     in_favor: Mapped[bool] = mapped_column(Boolean, nullable=False)
     voted_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
 
@@ -1911,24 +1946,25 @@ class FundComanagers(Base):
     __tablename__ = "fund_comanagers"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["fund_id"],
-            ["funds.id"],
+            ["simulation_id", "fund_id"],
+            ["funds.simulation_id", "funds.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_comanagers_fund_id_fkey",
+            name="fund_comanagers_fund_fkey",
         ),
         ForeignKeyConstraint(
-            ["user_id"],
-            ["users.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_comanagers_user_id_fkey",
+            name="fund_comanagers_player_fkey",
         ),
-        PrimaryKeyConstraint("fund_id", "user_id", name="fund_comanagers_pkey"),
+        PrimaryKeyConstraint("fund_id", "player_id", name="fund_comanagers_pkey"),
     )
 
     fund_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # Um valor de `FundComanagerStatus`
     status: Mapped[str] = mapped_column(Text, nullable=False)
     # A parte das taxas em vigor, como fração: 0,30 é 30%; zero enquanto o convite espera
@@ -1947,18 +1983,18 @@ class FundComanagerEvents(Base):
     __tablename__ = "fund_comanager_events"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["fund_id"],
-            ["funds.id"],
+            ["simulation_id", "fund_id"],
+            ["funds.simulation_id", "funds.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_comanager_events_fund_id_fkey",
+            name="fund_comanager_events_fund_fkey",
         ),
         ForeignKeyConstraint(
-            ["user_id"],
-            ["users.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_comanager_events_user_id_fkey",
+            name="fund_comanager_events_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_comanager_events_pkey"),
     )
@@ -1976,8 +2012,9 @@ class FundComanagerEvents(Base):
         ),
         primary_key=True,
     )
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # `joined` (aceitou o convite) ou `left` (saiu, foi removido ou deixou a gestão)
     kind: Mapped[str] = mapped_column(Text, nullable=False)
     day: Mapped[datetime.date] = mapped_column(Date, nullable=False)
@@ -1991,18 +2028,18 @@ class FundDirectedIssuances(Base):
     __tablename__ = "fund_directed_issuances"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["fund_id"],
-            ["funds.id"],
+            ["simulation_id", "fund_id"],
+            ["funds.simulation_id", "funds.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_directed_issuances_fund_id_fkey",
+            name="fund_directed_issuances_fund_fkey",
         ),
         ForeignKeyConstraint(
-            ["buyer_user_id"],
-            ["users.id"],
+            ["simulation_id", "buyer_player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="fund_directed_issuances_buyer_user_id_fkey",
+            name="fund_directed_issuances_buyer_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_directed_issuances_pkey"),
     )
@@ -2020,8 +2057,9 @@ class FundDirectedIssuances(Base):
         ),
         primary_key=True,
     )
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    buyer_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    buyer_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     quotas: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     offered_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # Um valor de `FundDirectedIssuanceStatus`
@@ -2084,6 +2122,10 @@ class StateCompanies(Base):
         PrimaryKeyConstraint("id", name="state_companies_pkey"),
         UniqueConstraint(
             "simulation_id", "stock_id", name="state_companies_simulation_stock_key"
+        ),
+        # Alvo da chave composta das reservas da oferta
+        UniqueConstraint(
+            "simulation_id", "id", name="state_companies_simulation_id_id_key"
         ),
     )
 
@@ -2164,18 +2206,18 @@ class StateOfferReservations(Base):
     __tablename__ = "state_offer_reservations"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["state_company_id"],
-            ["state_companies.id"],
+            ["simulation_id", "state_company_id"],
+            ["state_companies.simulation_id", "state_companies.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="state_offer_reservations_state_company_id_fkey",
+            name="state_offer_reservations_state_company_fkey",
         ),
         ForeignKeyConstraint(
-            ["player_id"],
-            ["players.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="state_offer_reservations_player_id_fkey",
+            name="state_offer_reservations_player_fkey",
         ),
         PrimaryKeyConstraint(
             "state_company_id", "player_id", name="state_offer_reservations_pkey"
@@ -2184,6 +2226,7 @@ class StateOfferReservations(Base):
     )
 
     state_company_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # A conta que reserva: o jogador ou a gestora que ele comanda
     player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     quantity: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)

@@ -8,7 +8,7 @@ from backend.core.dto.fund import (
     FundOpenOfferDTO,
     FundPreferenceOfferDTO,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.utils import next_business_day
 from backend.features.funds import fund_ledger
 from backend.features.funds.fund_book import (
@@ -35,8 +35,8 @@ class FundOffersBuilder:
         self._book = book
         self._today = today
 
-    def build(self, viewer: UserDTO) -> FundOffersDTO:
-        nicknames = {user.id: user.nickname for user in self._book.participants()}
+    def build(self, viewer: PlayerDTO) -> FundOffersDTO:
+        nicknames = {player.id: player.nickname for player in self._book.participants()}
         preference: list[FundPreferenceOfferDTO] = []
         opened: list[FundOpenOfferDTO] = []
         closed: list[FundClosedOfferDTO] = []
@@ -54,7 +54,9 @@ class FundOffersBuilder:
         closed.sort(key=lambda item: (item.closed_on, item.ticker), reverse=True)
         return FundOffersDTO(preference=preference, open=opened, closed=closed)
 
-    def _preference(self, fund: Fund, viewer: UserDTO) -> list[FundPreferenceOfferDTO]:
+    def _preference(
+        self, fund: Fund, viewer: PlayerDTO
+    ) -> list[FundPreferenceOfferDTO]:
         """A preferência de `viewer` na emissão em andamento, enquanto ainda tem direito a usar."""
         issuance = fund.issuance
         if issuance is None or fund.issuance_phase(self._today) != "preference":
@@ -114,7 +116,7 @@ class FundOffersBuilder:
     def _open(self, fund: Fund, nicknames: dict[int, str]) -> list[FundOpenOfferDTO]:
         """A venda aberta a todos: a oferta de abertura ou a sobra da emissão."""
         terms = fund.terms
-        manager = nicknames.get(terms.manager_user_id)
+        manager = nicknames.get(terms.manager_player_id)
         issuance = fund.issuance
         if issuance is not None:
             if fund.issuance_phase(self._today) != "leftover":

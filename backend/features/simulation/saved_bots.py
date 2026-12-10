@@ -14,16 +14,21 @@ def saved_bots(simulation_id: int) -> list[tuple[UserDTO, BotConfig]]:
     bots = [p for p in repository.player.participants(simulation_id) if p.is_bot]
     if not bots:
         return []
+    # A sala é de contas: o bot sai como usuário, e o registro de estratégia se lê pelo jogador
+    users = {u.id: u for u in repository.player.users(simulation_id)}
 
     rows = repository.strategy.mode_rows(simulation_id)
     result: list[tuple[UserDTO, BotConfig]] = []
     for bot in bots:
-        state = derive_state([r for r in rows if r.user_id == bot.id])
+        state = derive_state([r for r in rows if r.player_id == bot.id])
         key = state.key or (state.error.strategy_key if state.error else None)
         params = state.params or (state.error.params if state.error else None)
         if key in STRATEGIES:
             result.append(
-                (bot, BotConfig(key, get_strategy(key).name, params or {}, locked=True))
+                (
+                    users[bot.user_id],
+                    BotConfig(key, get_strategy(key).name, params or {}, locked=True),
+                )
             )
     return result
 

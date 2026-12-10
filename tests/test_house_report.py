@@ -53,6 +53,7 @@ from backend.features.profession.broker import (
 from backend.features.strategy.bots import resolve_bot
 from tests.fakes import client, open_players, simulation_settings
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     professions_rules,
     room,
@@ -673,7 +674,7 @@ def broker_match(monkeypatch: pytest.MonkeyPatch, *others: str):
     """A partida com a Ana no Corretor e os `others` em CLT; devolve a partida e as pessoas na ordem."""
     people = [person(name) for name in ("Ana", *others)]
     sim = match(monkeypatch)
-    sim.switch_profession(people[0], Profession.BROKER)
+    sim.switch_profession(in_match(people[0]), Profession.BROKER)
     return sim, people
 
 
@@ -790,7 +791,7 @@ def test_the_open_recommendation_resolves_on_the_day_the_deadline_closes(monkeyp
 @pytest.mark.usefixtures("room")
 def test_the_month_turn_pays_the_commission_of_the_month_that_closed(monkeypatch):
     sim, (ana, bia) = broker_match(monkeypatch, "Bia")
-    sim.switch_profession(bia, Profession.BROKER)
+    sim.switch_profession(in_match(bia), Profession.BROKER)
     until(sim, date(2004, 4, 20))
     ana_portfolio = repository.player.ids(sim.settings.id)[ana.id]
     repository.event.insert_many(

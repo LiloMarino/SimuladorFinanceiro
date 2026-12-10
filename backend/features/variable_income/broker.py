@@ -699,7 +699,7 @@ class Broker:
                 order.ticker,
                 None
                 if buyer.client_id == MARKET_MAKER_CLIENT_ID
-                else UserManager.get_user_id(buyer.client_id),
+                else UserManager.get_player_id(buyer.client_id),
                 size,
                 to_decimal(price),
             )

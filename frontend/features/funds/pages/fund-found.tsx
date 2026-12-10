@@ -2,7 +2,7 @@ import { Navigate } from "react-router-dom";
 import { CardState } from "@/shared/components/card-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { usePortfolio } from "@/shared/hooks/queries/usePortfolio";
-import { useAuth } from "@/shared/hooks/useAuth";
+import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { useSimulation } from "@/shared/hooks/useSimulation";
 import { FundFoundForm } from "../components/fund-found-form";
@@ -12,14 +12,14 @@ import { isHeldBy } from "../lib/fund-room";
 /** Fundar a gestora: resolve a carteira e os tetos de taxa da partida e entrega o formulário já com eles. */
 export default function FundFoundPage() {
   usePageLabel("Fundar gestora");
-  const { user } = useAuth();
+  const playerId = usePlayerId();
   const { data: funds } = useFunds();
   const { simulation } = useSimulation();
   const { data: portfolio, error, refetch } = usePortfolio();
   const rules = simulation?.simulation;
 
   // Quem tem gestora (gerida, congelada ou em licença) volta à lista da sala
-  if (user && funds?.some((fund) => isHeldBy(fund, user.id))) return <Navigate to="/funds" replace />;
+  if (playerId !== null && funds?.some((fund) => isHeldBy(fund, playerId))) return <Navigate to="/funds" replace />;
 
   if (!portfolio || !rules) {
     return (

@@ -8,7 +8,7 @@ from backend.core.dto.state_company import (
     StateOrderRequest,
     StateReservationRequest,
 )
-from backend.routes.dependencies import ActiveSimulation, CurrentUser
+from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
 
 state_companies_router = APIRouter(
     prefix="/api/government/state-companies", tags=["Government"]
@@ -21,8 +21,8 @@ state_companies_router = APIRouter(
     summary="Obter as estatais",
     description="Retorna o resumo (o que o governo tem nas estatais, o que elas renderam ao Tesouro em 12 meses, a inflação represada e o teto de pontos de IPCA), uma linha por estatal com a ordem dada e a em vigor, os movimentos recentes e as ofertas de privatização abertas com o pedido de quem vê. A sala inteira lê; `is_president` diz quem comanda. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
 )
-def get_state_companies(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_state_companies(user)
+def get_state_companies(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_state_companies(player)
 
 
 @state_companies_router.post(
@@ -32,9 +32,11 @@ def get_state_companies(simulation: ActiveSimulation, user: CurrentUser):
     description="Só o presidente simula. Retorna a medida de fundar (voto, vigência e efeito na dívida) e os efeitos da empresa: o capital posto, o gasto da fundação por mês, o empurrão permanente no crescimento e o dividendo esperado ao Tesouro por ano.",
 )
 def preview_state_founding(
-    simulation: ActiveSimulation, user: CurrentUser, payload: FoundStateCompanyRequest
+    simulation: ActiveSimulation,
+    player: CurrentPlayer,
+    payload: FoundStateCompanyRequest,
 ):
-    return simulation.preview_state_founding(user, payload)
+    return simulation.preview_state_founding(player, payload)
 
 
 @state_companies_router.get(
@@ -43,8 +45,10 @@ def preview_state_founding(
     summary="Simular as ordens de uma estatal",
     description="Mostra o efeito de cada degrau do controle de preço (pontos de IPCA, corte de lucro, fator de preço e de dividendo, dividendo esperado ao Tesouro por mês e o motivo de estar bloqueado pelo teto) e de cada política de dividendos, mais o teto que sobra à estatal. A sala inteira lê.",
 )
-def preview_state_order(simulation: ActiveSimulation, user: CurrentUser, ticker: str):
-    return simulation.preview_state_order(user, ticker)
+def preview_state_order(
+    simulation: ActiveSimulation, player: CurrentPlayer, ticker: str
+):
+    return simulation.preview_state_order(player, ticker)
 
 
 @state_companies_router.put(
@@ -55,11 +59,11 @@ def preview_state_order(simulation: ActiveSimulation, user: CurrentUser, ticker:
 )
 def set_state_order(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     ticker: str,
     payload: StateOrderRequest,
 ):
-    simulation.set_state_order(user, ticker, payload)
+    simulation.set_state_order(player, ticker, payload)
 
 
 @state_companies_router.post(
@@ -69,6 +73,8 @@ def set_state_order(
     description="Pede a quantidade de ações na oferta aberta, sem reservar caixa: cada pedido substitui o anterior e o caixa só paga no fechamento. Recusa com 409 fora da janela da oferta.",
 )
 def reserve_state_offer(
-    simulation: ActiveSimulation, user: CurrentUser, payload: StateReservationRequest
+    simulation: ActiveSimulation,
+    player: CurrentPlayer,
+    payload: StateReservationRequest,
 ):
-    simulation.reserve_state_offer(user, payload)
+    simulation.reserve_state_offer(player, payload)

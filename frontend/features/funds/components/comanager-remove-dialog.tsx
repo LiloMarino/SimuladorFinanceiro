@@ -42,7 +42,7 @@ export function ComanagerRemoveDialog({ comanager, onClose, fundId }: ComanagerR
           <Button
             variant="destructive"
             disabled={remove.isPending}
-            onClick={() => comanager && remove.mutate(comanager.user_id, { onSuccess: onClose })}
+            onClick={() => comanager && remove.mutate(comanager.player_id, { onSuccess: onClose })}
           >
             {remove.isPending && <Spinner />}
             {invited ? "Retirar o convite" : "Tirar da gestão"}

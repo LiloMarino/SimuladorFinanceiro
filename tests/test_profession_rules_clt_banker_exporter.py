@@ -16,7 +16,7 @@ from backend.core.dto.profession import (
 )
 from backend.core.enum import LockedAssetKind, MechanicStatus
 from backend.core.locked_assets import LOCKED_EXITS
-from tests.test_bots import person, room, started  # noqa: F401
+from tests.test_bots import in_match, person, room, started  # noqa: F401
 from tests.test_clt import (
     GROWING,
     RECESSION,
@@ -48,7 +48,7 @@ def test_the_overtime_the_recession_cut_stays_off_until_the_player_turns_it_on(
     ana = person("Ana")
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     with_growth(sim, monkeypatch, RECESSION)
 
     turn_of_month(sim)
@@ -66,7 +66,7 @@ def test_the_overtime_the_recession_cut_stays_off_until_the_player_turns_it_on(
     assert clt_mechanic(sim, ana.client_id).status is MechanicStatus.AVAILABLE
     assert keys_of_actions(sim, ana.client_id).count(OVERTIME_ENDED) == 1
 
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     assert state_of(sim, ana).overtime
 
 

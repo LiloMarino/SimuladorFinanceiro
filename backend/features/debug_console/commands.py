@@ -2,7 +2,7 @@
 
 from decimal import Decimal
 
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.utils import format_money
 from backend.features.debug_console.choices import available_commands
@@ -34,12 +34,12 @@ def _signed(value: Decimal) -> str:
     return ("+" if value > 0 else "") + format_money(value)
 
 
-def _add_cash(context: ConsoleContext, player: UserDTO, amount: Decimal) -> str:
+def _add_cash(context: ConsoleContext, player: PlayerDTO, amount: Decimal) -> str:
     cash = context.simulation.debug_add_cash(player, amount)
     return f"Caixa de {player.nickname}: {format_money(cash)} ({_signed(amount)})."
 
 
-def _set_cash(context: ConsoleContext, player: UserDTO, amount: Decimal) -> str:
+def _set_cash(context: ConsoleContext, player: PlayerDTO, amount: Decimal) -> str:
     difference = context.simulation.debug_set_cash(player, amount)
     return (
         f"Caixa de {player.nickname}: {format_money(amount)} "
@@ -48,7 +48,7 @@ def _set_cash(context: ConsoleContext, player: UserDTO, amount: Decimal) -> str:
 
 
 def _give_stock(
-    context: ConsoleContext, player: UserDTO, ticker: str, quantity: Decimal
+    context: ConsoleContext, player: PlayerDTO, ticker: str, quantity: Decimal
 ) -> str:
     price = context.simulation.debug_give_stock(player, ticker, quantity)
     return (
@@ -58,18 +58,18 @@ def _give_stock(
 
 
 def _give_title(
-    context: ConsoleContext, player: UserDTO, code: str, value: Decimal
+    context: ConsoleContext, player: PlayerDTO, code: str, value: Decimal
 ) -> str:
     asset = context.simulation.debug_give_title(player, code, value)
     return f"{format_money(value)} em {asset.name} na carteira de {player.nickname}."
 
 
-def _give_event(context: ConsoleContext, player: UserDTO, key: str) -> str:
+def _give_event(context: ConsoleContext, player: PlayerDTO, key: str) -> str:
     amount = context.simulation.debug_give_event(player, key)
     return f"Imprevisto {key} aplicado a {player.nickname} ({format_money(amount)})."
 
 
-def _give_presidency(context: ConsoleContext, player: UserDTO) -> str:
+def _give_presidency(context: ConsoleContext, player: PlayerDTO) -> str:
     context.simulation.debug_assume_presidency(player)
     return f"{player.nickname} assumiu a presidência até a próxima posse."
 
@@ -87,17 +87,17 @@ def _set_selic(context: ConsoleContext, rate: Decimal) -> str:
     )
 
 
-def _join_party(context: ConsoleContext, player: UserDTO, abbr: str) -> str:
+def _join_party(context: ConsoleContext, player: PlayerDTO, abbr: str) -> str:
     context.simulation.debug_join_party(player, abbr)
     return f"{player.nickname} filiado ao {abbr}, já valendo para a próxima eleição."
 
 
-def _pass_exam(context: ConsoleContext, player: UserDTO) -> str:
+def _pass_exam(context: ConsoleContext, player: PlayerDTO) -> str:
     context.simulation.debug_pass_exam(player)
     return f"{player.nickname} passa no concurso: o resultado sai na data de sempre."
 
 
-def _unban_fund(context: ConsoleContext, player: UserDTO) -> str:
+def _unban_fund(context: ConsoleContext, player: PlayerDTO) -> str:
     context.simulation.debug_unban_fund(player)
     return f"{player.nickname} já pode fundar uma gestora."
 

@@ -13,6 +13,7 @@ from sqlalchemy import Engine
 from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import CashflowEventType, EquityEventType
 from backend.core.player_colors import PLAYER_COLORS
@@ -21,7 +22,7 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
-from backend.core.utils import next_business_day
+from backend.core.utils import next_business_day, required
 from backend.features.simulation import simulation_loader
 from backend.features.simulation.simulation_loader import SimulationLoader
 from tests.fakes import simulation_settings
@@ -35,6 +36,11 @@ QUANTITY = 10
 
 def new_user(nickname: str) -> UserDTO:
     return repository.user.create_user(uuid.uuid4(), nickname)
+
+
+def in_match(user: UserDTO) -> PlayerDTO:
+    """O jogador que a conta tem na partida ativa."""
+    return required(UserManager.get_player(user.client_id))
 
 
 def saved_match(players: list[UserDTO], buyer: UserDTO) -> int:

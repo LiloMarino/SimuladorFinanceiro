@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 
 from backend.core.dto.fund import FundComanagerDTO
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     FundAssemblyAgenda,
     FundAssemblyStatus,
@@ -44,11 +44,15 @@ from tests.test_fund_book import (
     memory,
 )
 
-GESTOR = UserDTO(id=MANAGER_USER, client_id=MANAGER, nickname="Gestor")
-ANA = UserDTO(id=1, client_id=BUYER, nickname="Ana")
-BETO = UserDTO(id=2, client_id=client("beto"), nickname="Beto")
-CAIO = UserDTO(id=3, client_id=client("caio"), nickname="Caio")
-ROBOT = UserDTO(id=4, client_id=client("robo"), nickname="Robô", is_bot=True)
+GESTOR = PlayerDTO(
+    id=MANAGER_USER, user_id=MANAGER_USER, client_id=MANAGER, nickname="Gestor"
+)
+ANA = PlayerDTO(id=1, user_id=1, client_id=BUYER, nickname="Ana")
+BETO = PlayerDTO(id=2, user_id=2, client_id=client("beto"), nickname="Beto")
+CAIO = PlayerDTO(id=3, user_id=3, client_id=client("caio"), nickname="Caio")
+ROBOT = PlayerDTO(
+    id=4, user_id=4, client_id=client("robo"), nickname="Robô", is_bot=True
+)
 
 SWAP = FundAssemblyAgenda.REPLACE_MANAGER
 FEE = FundAssemblyAgenda.FEE_INCREASE
@@ -58,7 +62,7 @@ FRIDAY = date(2020, 1, 10)
 LAST_SESSION = date(2020, 1, 10)
 
 
-def _give(setup: Setup, user: UserDTO, quotas: int) -> None:
+def _give(setup: Setup, user: PlayerDTO, quotas: int) -> None:
     """Põe `quotas` cotas na carteira do jogador, pagas ao PL da gestora."""
     setup.engine.cash[user.client_id] += NAV * quotas
     setup.engine.broker.buy_from_fund(user.client_id, TICKER, Decimal(quotas), NAV)
@@ -74,7 +78,7 @@ def _assemblable(memory: MemoryFunds, published: list[Headline] | None = None) -
     )
     # Cada usuário paga e recebe na própria conta pessoal
     accounts = {u.id: u.client_id for u in (GESTOR, ANA, BETO, CAIO, ROBOT)}
-    setup.book._client_of_user = accounts.__getitem__
+    setup.book._client_of_player = accounts.__getitem__
     setup.book.open_offer(TICKER, Decimal(200))
     setup.book.close_offer(TICKER)
     _give(setup, GESTOR, 400)
@@ -121,7 +125,7 @@ def test_tally_counts_the_manager_against_and_the_silent_as_abstention():
     """O gestor não vota (cotas contra); quem não votou e os sem voto (bots, formador) abstêm."""
     result = tally(
         total=Decimal(1000),
-        manager_user_id=1,
+        manager_player_id=1,
         holdings={1: Decimal(300), 2: Decimal(200), 3: Decimal(100)},
         votes={2: True},
     )
@@ -139,7 +143,7 @@ def test_tally_counts_the_manager_against_and_the_silent_as_abstention():
 def test_a_tie_keeps_the_manager():
     result = tally(
         total=Decimal(1000),
-        manager_user_id=1,
+        manager_player_id=1,
         holdings={1: Decimal(300), 2: Decimal(300)},
         votes={2: True},
     )
@@ -152,7 +156,7 @@ def test_a_tie_keeps_the_manager():
 def test_one_more_quota_in_favor_replaces():
     result = tally(
         total=Decimal(1000),
-        manager_user_id=1,
+        manager_player_id=1,
         holdings={1: Decimal(300), 2: Decimal(301)},
         votes={2: True},
     )
@@ -165,7 +169,7 @@ def test_voters_who_left_the_fund_weigh_nothing():
     """O peso é o das cotas que o votante tem na apuração: quem vendeu tudo sai do placar."""
     result = tally(
         total=Decimal(500),
-        manager_user_id=1,
+        manager_player_id=1,
         holdings={1: Decimal(100)},
         votes={2: True, 3: False},
     )
@@ -227,7 +231,7 @@ def test_convening_for_yourself_opens_the_vote_for_five_sessions(memory: MemoryF
     assembly = setup.book.get(TICKER).assemblies.get(SWAP)
     assert assembly is not None
     assert assembly.status is FundAssemblyStatus.VOTING
-    assert (assembly.candidate_user_id, assembly.started_on) == (ANA.id, TODAY)
+    assert (assembly.candidate_player_id, assembly.started_on) == (ANA.id, TODAY)
     assert assembly.ends_on == LAST_SESSION
     # Quem convocou entra a favor
     assert setup.book.get(TICKER).assembly_votes[SWAP] == {ANA.id: True}
@@ -238,7 +242,7 @@ def test_convening_needs_ten_percent_of_the_quotas(memory: MemoryFunds):
     setup = _assemblable(memory)
     # Caio tem 100 de ~1100: menos de 10%
     _give(setup, CAIO, 0)
-    small = UserDTO(id=9, client_id=client("pequeno"), nickname="Pequeno")
+    small = PlayerDTO(id=9, user_id=9, client_id=client("pequeno"), nickname="Pequeno")
     setup.engine.cash[small.client_id] += NAV * 5
     setup.engine.broker.buy_from_fund(small.client_id, TICKER, Decimal(5), NAV)
 
@@ -302,7 +306,7 @@ def test_the_ally_accepts_and_the_vote_opens(memory: MemoryFunds):
 
     assert fund.assemblies.get(SWAP) is not None
     assert fund.assemblies[SWAP].status is FundAssemblyStatus.VOTING
-    assert fund.assemblies[SWAP].candidate_user_id == BETO.id
+    assert fund.assemblies[SWAP].candidate_player_id == BETO.id
     assert fund.assembly_votes[SWAP] == {ANA.id: True}
     assert setup.book.invites_for(BETO) == []
     assert _types(published) == [NewsType.FUND_ASSEMBLY_CALLED]
@@ -360,7 +364,9 @@ def test_only_the_convener_cancels_and_only_while_invited(memory: MemoryFunds):
 def test_only_shareholders_vote_and_the_manager_never_does(memory: MemoryFunds):
     setup = _assemblable(memory)
     setup.book.convene_assembly(TICKER, ANA, None)
-    stranger = UserDTO(id=9, client_id=client("estranho"), nickname="Estranho")
+    stranger = PlayerDTO(
+        id=9, user_id=9, client_id=client("estranho"), nickname="Estranho"
+    )
 
     with pytest.raises(ForbiddenError, match="gestor não vota"):
         setup.book.cast_assembly_vote(TICKER, SWAP, GESTOR, True)
@@ -397,7 +403,7 @@ def test_the_replacement_wins_by_the_quotas_at_the_close_of_the_last_session(
 
     _close_all_sessions(setup)
 
-    assert fund.terms.manager_user_id == ANA.id
+    assert fund.terms.manager_player_id == ANA.id
     # O novo gestor conta o "desde" do dia em que a votação fechou
     assert fund.terms.manager_since == LAST_SESSION
     assert SWAP not in fund.assemblies
@@ -410,7 +416,7 @@ def test_the_replacement_wins_by_the_quotas_at_the_close_of_the_last_session(
         NewsType.FUND_ASSEMBLY_CALLED,
         NewsType.FUND_ASSEMBLY_REPLACED,
     ]
-    assert memory.funds[fund.terms.id].manager_user_id == ANA.id
+    assert memory.funds[fund.terms.id].manager_player_id == ANA.id
 
 
 def test_buying_quotas_on_the_last_session_changes_the_result(memory: MemoryFunds):
@@ -425,7 +431,7 @@ def test_buying_quotas_on_the_last_session_changes_the_result(memory: MemoryFund
     _give(setup, ANA, 150)
     _advance(setup, LAST_SESSION)
 
-    assert fund.terms.manager_user_id == ANA.id
+    assert fund.terms.manager_player_id == ANA.id
 
 
 def test_a_tie_keeps_the_manager_at_the_close(memory: MemoryFunds):
@@ -438,7 +444,7 @@ def test_a_tie_keeps_the_manager_at_the_close(memory: MemoryFunds):
 
     _close_all_sessions(setup)
 
-    assert fund.terms.manager_user_id == MANAGER_USER
+    assert fund.terms.manager_player_id == MANAGER_USER
     assert fund.assembly_history[-1].status is FundAssemblyStatus.KEPT
     assert _types(published) == [
         NewsType.FUND_ASSEMBLY_CALLED,
@@ -504,7 +510,7 @@ def test_the_swap_cancels_the_open_buyback_and_the_fund_orders(memory: MemoryFun
 
     _close_all_sessions(setup)
 
-    assert fund.terms.manager_user_id == ANA.id
+    assert fund.terms.manager_player_id == ANA.id
     assert fund.buyback is None
     assert fund.buyback_order is None
     assert order.status is OrderStatus.CANCELED
@@ -596,7 +602,7 @@ def test_the_scoreboard_is_reloaded_with_the_fund(memory: MemoryFunds):
 RAISED = (Decimal("0.03"), Decimal("0.20"))
 
 
-def _propose_fee(setup: Setup, proposer: UserDTO = GESTOR) -> None:
+def _propose_fee(setup: Setup, proposer: PlayerDTO = GESTOR) -> None:
     setup.book.propose_fee_increase(TICKER, proposer, *RAISED)
 
 
@@ -606,12 +612,12 @@ def _performance(setup: Setup, *, beats_cdi: bool) -> None:
     setup.book.get(TICKER).navs = [NavPoint(date(2020, 1, 2), start)]
 
 
-def _comanage(setup: Setup, user: UserDTO) -> None:
+def _comanage(setup: Setup, user: PlayerDTO) -> None:
     """Põe `user` como co-gestor ativo da gestora."""
     fund = setup.book.get(TICKER)
     fund.comanagers.append(
         FundComanagerDTO(
-            user_id=user.id,
+            player_id=user.id,
             status=FundComanagerStatus.ACTIVE,
             share=Decimal("0.3"),
             pending_share=None,
@@ -787,7 +793,7 @@ def test_the_interval_between_convocations_is_only_for_the_manager_swap(
     with pytest.raises(ConflictError, match="10/04/2020"):
         setup.book.convene_assembly(TICKER, CAIO, None)
     fund = setup.book.get(TICKER)
-    assert fund.terms.manager_user_id == MANAGER_USER
+    assert fund.terms.manager_player_id == MANAGER_USER
     _propose_fee(setup)
     assert FEE in fund.assemblies
 
@@ -821,7 +827,7 @@ def test_replacing_the_manager_cancels_the_fee_proposal_he_made(memory: MemoryFu
 
     _close_all_sessions(setup)
 
-    assert fund.terms.manager_user_id == ANA.id
+    assert fund.terms.manager_player_id == ANA.id
     assert FEE not in fund.assemblies
     assert [a.status for a in memory.assemblies(fund.terms.id)] == [
         FundAssemblyStatus.CANCELLED,
@@ -1014,7 +1020,7 @@ def test_the_panel_shows_bots_and_the_market_apart_from_the_players(
         fund.account.maker_quotas,
         "favor",
     )
-    assert {voter.user_id for voter in current.voters} == {ANA.id, BETO.id, CAIO.id}
+    assert {voter.player_id for voter in current.voters} == {ANA.id, BETO.id, CAIO.id}
 
 
 def test_swap_and_merge_votes_have_no_bot_or_market_vote(memory: MemoryFunds):

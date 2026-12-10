@@ -43,7 +43,7 @@ from backend.core.dto.government import (
 )
 from backend.core.dto.promises import BalanceDTO, PromisesPreviewDTO, PromisesRequest
 from backend.features.government.budget_panel import build_initial_account
-from backend.routes.dependencies import ActiveSimulation, CurrentUser
+from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
 
 government_router = APIRouter(prefix="/api/government", tags=["Government"])
 
@@ -54,8 +54,8 @@ government_router = APIRouter(prefix="/api/government", tags=["Government"])
     summary="Obter a eleição",
     description="Retorna as datas, os grupos de eleitores, os partidos com chapa, filiados, verba, bandeiras e perfil, as pesquisas com a margem de erro (no total e por grupo), o apoio e a rejeição do partido de quem vê em cada grupo, a disputa do 2º turno (pesquisa semanal, para onde foram os votos de quem saiu, declarações e contribuições), as doações, o resultado dos turnos, o governo em vigor e o ranking de jogadores e de partidos. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
 )
-def get_election(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_election(user)
+def get_election(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_election(player)
 
 
 @government_router.get(
@@ -64,8 +64,8 @@ def get_election(simulation: ActiveSimulation, user: CurrentUser):
     summary="Obter o mapa do Brasil",
     description="Retorna os 27 estados e as 5 regiões, cada um com o eleitorado, a margem da pesquisa e a mistura de grupos de eleitores; a pesquisa atual em cada lugar (com a variação desde a anterior; entre os turnos, só os finalistas), o resultado do último turno, a rejeição de cada partido e a aprovação do governo. A região é a soma dos estados pesada pelo eleitorado. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
 )
-def get_map(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_map(user)
+def get_map(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_map(player)
 
 
 @government_router.get(
@@ -75,7 +75,7 @@ def get_map(simulation: ActiveSimulation, user: CurrentUser):
     description="Retorna os anos de eleição, os pontos da régua do ano escolhido (as pesquisas mensais, o 1º turno, as pesquisas semanais e o 2º turno, com o que cada um mostrou no mapa) e os marcos entre dois pontos (promessas, campanha e alianças). Sem `year`, vale o ciclo em curso. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
 )
 def get_map_timeline(
-    simulation: ActiveSimulation, user: CurrentUser, year: int | None = None
+    simulation: ActiveSimulation, player: CurrentPlayer, year: int | None = None
 ):
     return simulation.get_map_timeline(year)
 
@@ -87,9 +87,12 @@ def get_map_timeline(
     description="Funda um partido com nome, sigla de 2 a 8 letras, cor, 3 bandeiras diferentes (Mercado livre e Justiça social não andam juntas) e a contribuição mensal de quem funda, que pode ser zero e fica salva no perfil. Desde o 1º dia da partida, menos entre os turnos; um partido por jogador.",
 )
 def found_party(
-    simulation: ActiveSimulation, user: CurrentUser, payload: FoundPartyRequest
+    simulation: ActiveSimulation,
+    user: CurrentUser,
+    player: CurrentPlayer,
+    payload: FoundPartyRequest,
 ):
-    simulation.found_party(user, payload)
+    simulation.found_party(player, payload)
     repository.settings.set_party_contribution(user.id, payload.contribution)
 
 
@@ -102,10 +105,11 @@ def found_party(
 def join_party(
     simulation: ActiveSimulation,
     user: CurrentUser,
+    player: CurrentPlayer,
     party_id: int,
     payload: JoinPartyRequest,
 ):
-    simulation.join_party(user, party_id, payload.contribution, payload.congress)
+    simulation.join_party(player, party_id, payload.contribution, payload.congress)
     repository.settings.set_party_contribution(user.id, payload.contribution)
 
 
@@ -115,8 +119,8 @@ def join_party(
     summary="Sair do partido",
     description="A contribuição para na hora e o que já saiu do caixa não volta. A fundadora que sai passa o partido ao filiado mais antigo; o último a sair desfaz o partido.",
 )
-def leave_party(simulation: ActiveSimulation, user: CurrentUser):
-    simulation.leave_party(user)
+def leave_party(simulation: ActiveSimulation, player: CurrentPlayer):
+    simulation.leave_party(player)
 
 
 @government_router.put(
@@ -126,9 +130,12 @@ def leave_party(simulation: ActiveSimulation, user: CurrentUser):
     description="Troca a contribuição mensal ao partido; vale a partir do próximo dia 1º e fica salva no perfil. Pode ser zero.",
 )
 def set_contribution(
-    simulation: ActiveSimulation, user: CurrentUser, payload: ContributionRequest
+    simulation: ActiveSimulation,
+    user: CurrentUser,
+    player: CurrentPlayer,
+    payload: ContributionRequest,
 ):
-    simulation.set_contribution(user, payload.contribution, payload.congress)
+    simulation.set_contribution(player, payload.contribution, payload.congress)
     repository.settings.set_party_contribution(user.id, payload.contribution)
 
 
@@ -139,9 +146,9 @@ def set_contribution(
     description="O líder do partido (o fundador; se ele sai, o filiado mais antigo) orienta a bancada com Sim ou Não numa medida da fila, ou no pedido de impeachment aberto quando `measure_id` vem nulo. Vale até o fim do dia da votação; sem orientação, a bancada segue a orientação padrão do partido. Com acordo de apoio em vigor, orientar Não numa medida rompe o acordo e exige `break_deal` verdadeiro. Recusa com 403 para quem não é líder e com 409 quando o partido não tem bancada, a votação já fechou ou falta a confirmação da quebra.",
 )
 def guide_bloc(
-    simulation: ActiveSimulation, user: CurrentUser, payload: GuidanceRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: GuidanceRequest
 ):
-    simulation.guide_bloc(user, payload.measure_id, payload.yes, payload.break_deal)
+    simulation.guide_bloc(player, payload.measure_id, payload.yes, payload.break_deal)
 
 
 @government_router.post(
@@ -150,8 +157,8 @@ def guide_bloc(
     summary="Pedir o impeachment do presidente",
     description="O líder do partido (o fundador; se ele sai, o filiado mais antigo) abre o pedido de impeachment; a casa vota no dia de votação do mês seguinte. Só abre contra o governo de um presidente jogador, com a aprovação abaixo do piso e depois da carência, para um partido com bancada que não seja o do presidente, e cada partido pede uma vez por mandato. Se a casa rejeitar, o partido que pediu ganha rejeição nos grupos que ainda aprovam o presidente. Recusa com 403 para quem não é líder e com 409 quando alguma dessas condições falha.",
 )
-def request_impeachment(simulation: ActiveSimulation, user: CurrentUser):
-    simulation.request_impeachment(user)
+def request_impeachment(simulation: ActiveSimulation, player: CurrentPlayer):
+    simulation.request_impeachment(player)
 
 
 @government_router.get(
@@ -160,8 +167,8 @@ def request_impeachment(simulation: ActiveSimulation, user: CurrentUser):
     summary="Obter a base do governo no Congresso",
     description="Retorna o partido do governo, as bancadas da casa com a situação de cada uma (na base, esperando resposta, o que impede propor), os acordos de apoio por emenda em vigor ou esperando resposta (preço, prazo, medidas orientadas Sim, cadeiras da base se acabar), o total das emendas e a última votação com a desobediência da base. Pública: a sala inteira vê. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
 )
-def get_base(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_base(user)
+def get_base(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_base(player)
 
 
 @government_router.get(
@@ -170,7 +177,7 @@ def get_base(simulation: ActiveSimulation, user: CurrentUser):
     summary="Ver a prévia de uma proposta de acordo",
     description="Para a bancada `bloc_key`, retorna a emenda (fração do PIB por ano e reais por mês), o prazo, as cadeiras da base antes e depois, a dívida no fim do mandato sem e com o acordo, os grupos do aliado e, no partido do computador, se ele deve aceitar e quantas bandeiras divide com o governo. Recusa com 404 quando a bancada não tem cadeira.",
 )
-def preview_deal(simulation: ActiveSimulation, user: CurrentUser, bloc_key: int):
+def preview_deal(simulation: ActiveSimulation, player: CurrentPlayer, bloc_key: int):
     return simulation.preview_deal(bloc_key)
 
 
@@ -181,9 +188,9 @@ def preview_deal(simulation: ActiveSimulation, user: CurrentUser, bloc_key: int)
     description="O presidente propõe à bancada entrar na base até a véspera da posse do novo Congresso: a emenda é 0,005% do PIB por ano por cadeira (o centrão, 1,5 vez; com a aprovação abaixo de 35, mais 50%) e a bancada orienta Sim em tudo o que o governo propuser. O partido de jogador tem 15 dias para responder; o do computador responde no pregão seguinte. Recusa com 403 para quem não preside e com 409 quando o partido já está na base, tem proposta esperando, recusou há menos de 30 dias ou o impeachment está em votação.",
 )
 def propose_deal(
-    simulation: ActiveSimulation, user: CurrentUser, payload: ProposeDealRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: ProposeDealRequest
 ):
-    simulation.propose_deal(user, payload.bloc_key)
+    simulation.propose_deal(player, payload.bloc_key)
 
 
 @government_router.put(
@@ -193,9 +200,9 @@ def propose_deal(
     description="O líder do partido aceita ou recusa a proposta que espera resposta; o acordo vale a partir de hoje. Ao aceitar, pode endereçar a emenda a um setor (e segmento), cujas ações sobem enquanto o acordo valer. Recusar não custa nada e não leva endereço (422). Recusa com 404 sem proposta ou setor desconhecido e com 409 depois do prazo.",
 )
 def answer_deal(
-    simulation: ActiveSimulation, user: CurrentUser, payload: AnswerDealRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: AnswerDealRequest
 ):
-    simulation.answer_deal(user, payload.accept, payload.sector, payload.segment)
+    simulation.answer_deal(player, payload.accept, payload.sector, payload.segment)
 
 
 @government_router.put(
@@ -206,11 +213,11 @@ def answer_deal(
 )
 def answer_demand(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     deal_id: int,
     payload: AnswerDealRequest,
 ):
-    simulation.answer_demand(user, deal_id, payload.accept)
+    simulation.answer_demand(player, deal_id, payload.accept)
 
 
 @government_router.post(
@@ -219,8 +226,8 @@ def answer_demand(
     summary="Sair da base do governo",
     description="O líder do partido aliado rompe o acordo: a emenda para e os grupos do governo somam rejeição ao partido dele. Recusa com 403 para quem não lidera o partido e com 409 quando o partido não está na base.",
 )
-def leave_base(simulation: ActiveSimulation, user: CurrentUser):
-    simulation.leave_base(user)
+def leave_base(simulation: ActiveSimulation, player: CurrentPlayer):
+    simulation.leave_base(player)
 
 
 @government_router.delete(
@@ -229,8 +236,8 @@ def leave_base(simulation: ActiveSimulation, user: CurrentUser):
     summary="Cancelar a proposta de acordo",
     description="O presidente cancela a proposta antes da resposta. Recusa com 403 para quem não preside e com 409 quando a proposta já foi respondida.",
 )
-def withdraw_deal(simulation: ActiveSimulation, user: CurrentUser, deal_id: int):
-    simulation.withdraw_deal(user, deal_id)
+def withdraw_deal(simulation: ActiveSimulation, player: CurrentPlayer, deal_id: int):
+    simulation.withdraw_deal(player, deal_id)
 
 
 @government_router.post(
@@ -239,8 +246,8 @@ def withdraw_deal(simulation: ActiveSimulation, user: CurrentUser, deal_id: int)
     summary="Romper o acordo de apoio",
     description="O presidente para de pagar a emenda: o acordo acaba na hora e os grupos do aliado somam rejeição ao partido do governo. Recusa com 403 para quem não preside e com 409 quando o acordo não está em vigor.",
 )
-def break_deal(simulation: ActiveSimulation, user: CurrentUser, deal_id: int):
-    simulation.break_deal(user, deal_id)
+def break_deal(simulation: ActiveSimulation, player: CurrentPlayer, deal_id: int):
+    simulation.break_deal(player, deal_id)
 
 
 @government_router.put(
@@ -250,9 +257,9 @@ def break_deal(simulation: ActiveSimulation, user: CurrentUser, deal_id: int):
     description="O líder troca a orientação padrão da bancada para um valor: Sim ou Não nas medidas que mais puxam esse valor. Vale quando o líder não orienta a votação.",
 )
 def set_guidance_rule(
-    simulation: ActiveSimulation, user: CurrentUser, payload: GuidanceRuleRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: GuidanceRuleRequest
 ):
-    simulation.set_guidance_rule(user, payload.value, payload.yes)
+    simulation.set_guidance_rule(player, payload.value, payload.yes)
 
 
 @government_router.post(
@@ -262,9 +269,9 @@ def set_guidance_rule(
     description="Só a fundadora expulsa. A expulsão é pública; se o expulso era candidato ou vice, a vaga abre.",
 )
 def expel_member(
-    simulation: ActiveSimulation, user: CurrentUser, payload: ExpelRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: ExpelRequest
 ):
-    simulation.expel_member(user, payload.nickname)
+    simulation.expel_member(player, payload.nickname)
 
 
 @government_router.put(
@@ -273,8 +280,10 @@ def expel_member(
     summary="Montar a chapa",
     description="Só a fundadora inscreve o candidato, entre os filiados, até o fim da inscrição (último dia do mês anterior ao 1º turno). Não vale quem já é vice de outra chapa nem quem é igual ao vice convidado. Inscrever não convida ninguém: o convite do vice é outro comando.",
 )
-def set_ticket(simulation: ActiveSimulation, user: CurrentUser, payload: TicketRequest):
-    simulation.set_ticket(user, payload.candidate)
+def set_ticket(
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: TicketRequest
+):
+    simulation.set_ticket(player, payload.candidate)
 
 
 @government_router.post(
@@ -284,9 +293,9 @@ def set_ticket(simulation: ActiveSimulation, user: CurrentUser, payload: TicketR
     description="Só a fundadora convida um jogador da sala (de outro partido ou sem partido) para vice, na mesma janela da chapa. O mesmo jogador pode receber convites de várias chapas e aceita uma só. A chapa tem uma vaga: o convite novo ocupa o lugar do anterior, que é avisado. Não vale quem já aceitou ser vice de outra chapa nem quem é candidato de outra.",
 )
 def invite_vice(
-    simulation: ActiveSimulation, user: CurrentUser, payload: ViceInviteRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: ViceInviteRequest
 ):
-    simulation.invite_vice(user, payload.vice)
+    simulation.invite_vice(player, payload.vice)
 
 
 @government_router.delete(
@@ -295,8 +304,8 @@ def invite_vice(
     summary="Retirar o convite de vice",
     description="Retira o convite aguardando, o vice já aceito ou a marca de convite recusado; o vice é avisado. Recusa com 409 sem convite.",
 )
-def withdraw_vice(simulation: ActiveSimulation, user: CurrentUser):
-    simulation.withdraw_vice(user)
+def withdraw_vice(simulation: ActiveSimulation, player: CurrentPlayer):
+    simulation.withdraw_vice(player)
 
 
 @government_router.post(
@@ -306,9 +315,9 @@ def withdraw_vice(simulation: ActiveSimulation, user: CurrentUser):
     description="Aceita ou recusa o convite de uma chapa (`party_id`). Aceitar recusa os outros convites abertos de quem responde, e as outras chapas são avisadas. Recusar não muda o partido de quem responde: a vaga volta para a fundadora indicar outro jogador.",
 )
 def answer_vice(
-    simulation: ActiveSimulation, user: CurrentUser, payload: ViceAnswerRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: ViceAnswerRequest
 ):
-    simulation.answer_vice(user, payload.party_id, payload.accept)
+    simulation.answer_vice(player, payload.party_id, payload.accept)
 
 
 @government_router.post(
@@ -319,11 +328,11 @@ def answer_vice(
 )
 def preview_federation(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     payload: PreviewFederationRequest,
 ):
     return simulation.preview_federation(
-        user, payload.partner_id, payload.candidate_party_id
+        player, payload.partner_id, payload.candidate_party_id
     )
 
 
@@ -335,11 +344,11 @@ def preview_federation(
 )
 def propose_federation(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     payload: ProposeFederationRequest,
 ):
     simulation.propose_federation(
-        user,
+        player,
         payload.partner_id,
         payload.name,
         payload.candidate_party_id,
@@ -353,8 +362,8 @@ def propose_federation(
     summary="Retirar a proposta de federação",
     description="O fundador retira a proposta que enviou antes da resposta. Recusa com 409 sem proposta enviada.",
 )
-def withdraw_federation(simulation: ActiveSimulation, user: CurrentUser):
-    simulation.withdraw_federation(user)
+def withdraw_federation(simulation: ActiveSimulation, player: CurrentPlayer):
+    simulation.withdraw_federation(player)
 
 
 @government_router.put(
@@ -365,10 +374,10 @@ def withdraw_federation(simulation: ActiveSimulation, user: CurrentUser):
 )
 def answer_federation(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     payload: AnswerFederationRequest,
 ):
-    simulation.answer_federation(user, payload.proposal_id, payload.accept)
+    simulation.answer_federation(player, payload.proposal_id, payload.accept)
 
 
 @government_router.delete(
@@ -377,8 +386,8 @@ def answer_federation(
     summary="Sair da federação",
     description="Sair antes do prazo desfaz a federação na hora para os dois partidos. Quem saiu fica impedido de se federar até a eleição seguinte. O jornal noticia. Recusa com 404 quando o partido não está numa federação.",
 )
-def leave_federation(simulation: ActiveSimulation, user: CurrentUser):
-    simulation.leave_federation(user)
+def leave_federation(simulation: ActiveSimulation, player: CurrentPlayer):
+    simulation.leave_federation(player)
 
 
 @government_router.post(
@@ -387,8 +396,10 @@ def leave_federation(simulation: ActiveSimulation, user: CurrentUser):
     summary="Doar a um finalista",
     description="Entre os turnos, quem ficou de fora doa a um dos finalistas, até a véspera do 2º turno. A doação é pública, sai do caixa de uma vez e vira apoio do finalista.",
 )
-def donate(simulation: ActiveSimulation, user: CurrentUser, payload: DonationRequest):
-    simulation.donate_to_party(user, payload.party_id, payload.amount)
+def donate(
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: DonationRequest
+):
+    simulation.donate_to_party(player, payload.party_id, payload.amount)
 
 
 @government_router.post(
@@ -398,9 +409,9 @@ def donate(simulation: ActiveSimulation, user: CurrentUser, payload: DonationReq
     description="A fundadora do partido que ficou de fora declara apoio a um dos finalistas, ou neutralidade (sem partido no pedido). A declaração é uma só e não se desfaz: os indecisos que vieram do partido seguem o apoio na medida da confiança de cada grupo nele. Vale até a véspera do 2º turno; o partido do computador declara sozinho.",
 )
 def endorse(
-    simulation: ActiveSimulation, user: CurrentUser, payload: EndorsementRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: EndorsementRequest
 ):
-    simulation.endorse(user, payload.party_id)
+    simulation.endorse(player, payload.party_id)
 
 
 @government_router.post(
@@ -411,10 +422,10 @@ def endorse(
 )
 def contribute_runoff(
     simulation: ActiveSimulation,
-    user: CurrentUser,
+    player: CurrentPlayer,
     payload: RunoffContributionRequest,
 ):
-    simulation.contribute_runoff(user, payload.amount)
+    simulation.contribute_runoff(player, payload.amount)
 
 
 @government_router.get(
@@ -423,8 +434,8 @@ def contribute_runoff(
     summary="Obter as ações de campanha do meu partido",
     description="Retorna, para o partido de quem vê, o preço de cada ação (TV, evento, comício e ataque), o que o dado rola em cada grupo e quanto a ação rende hoje pelo retorno decrescente, o apoio e a rejeição do partido, os rivais, as últimas ações, a verba de base e quanto do apoio de hoje ainda vale no 1º turno. Só os filiados veem; recusa com 409 a quem não tem partido.",
 )
-def get_campaign(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_campaign(user)
+def get_campaign(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_campaign(player)
 
 
 @government_router.get(
@@ -433,8 +444,8 @@ def get_campaign(simulation: ActiveSimulation, user: CurrentUser):
     summary="Obter o histórico de campanha do meu partido",
     description="Cada ação dos filiados com o dado e o efeito no dia, a verba de base e os ataques recebidos (sem o dado do rival), com quanto cada um vale hoje depois da queda pela metade a cada 3 meses. Só os filiados do partido veem.",
 )
-def get_campaign_history(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_campaign_history(user)
+def get_campaign_history(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_campaign_history(player)
 
 
 @government_router.post(
@@ -444,9 +455,9 @@ def get_campaign_history(simulation: ActiveSimulation, user: CurrentUser):
     description="Qualquer filiado dispara TV, evento com um grupo, comício ou ataque a um rival e paga na hora, da própria carteira. O dado sai da semente da partida e a resposta traz o número tirado, a faixa e o efeito. Vale da abertura da campanha até a véspera do 1º turno; a ação que falha antes do dado não cobra nada.",
 )
 def campaign_action(
-    simulation: ActiveSimulation, user: CurrentUser, payload: CampaignActionRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: CampaignActionRequest
 ):
-    return simulation.campaign_action(user, payload)
+    return simulation.campaign_action(player, payload)
 
 
 @government_router.get(
@@ -455,8 +466,8 @@ def campaign_action(
     summary="Obter as promessas da minha chapa",
     description="Retorna, para a fundadora do partido, as promessas anunciadas, as medidas gerais que se prometem com o que valem hoje e o passo de referência, os setores e até quando a lista aceita mudança (o último dia de inscrição das chapas). Recusa com 403 a quem não funda o partido.",
 )
-def get_promises(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_promises(user)
+def get_promises(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_promises(player)
 
 
 @government_router.post(
@@ -466,9 +477,9 @@ def get_promises(simulation: ActiveSimulation, user: CurrentUser):
     description="Mostra a lista de promessas como ficaria, sem anunciá-la: em cada grupo de eleitores, o apoio que cada promessa rende hoje (já descontado pela rejeição do partido), a afinidade e a reparação de rejeição se for cumprida e a rejeição que soma se for descumprida, mais a rejeição que voltar atrás nas já anunciadas custaria.",
 )
 def preview_promises(
-    simulation: ActiveSimulation, user: CurrentUser, payload: PromisesRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: PromisesRequest
 ):
-    return simulation.preview_promises(user, payload)
+    return simulation.preview_promises(player, payload)
 
 
 @government_router.put(
@@ -478,9 +489,9 @@ def preview_promises(
     description="Só a fundadora define a lista (até 3 medidas), da abertura da campanha até o fim da inscrição das chapas. Medida com valor leva um alvo; medida de setor é sim ou não. A promessa rende apoio desde o anúncio; retirar, trocar ou baixar o alvo depois dele soma rejeição nos grupos que queriam a medida. A lista substitui a anterior.",
 )
 def set_promises(
-    simulation: ActiveSimulation, user: CurrentUser, payload: PromisesRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: PromisesRequest
 ):
-    simulation.set_promises(user, payload)
+    simulation.set_promises(player, payload)
 
 
 @government_router.get(
@@ -489,8 +500,8 @@ def set_promises(
     summary="Obter os balanços de promessas",
     description="O balanço das promessas de cada governo que acabou, do mais recente ao mais antigo: o estado de cada promessa (cumprida, em andamento, descumprida ou na direção contrária) e a fração do caminho andada. Os números por grupo (afinidade somada e rejeição somada ou reparada) só chegam aos filiados do partido da chapa.",
 )
-def get_balances(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_balances(user)
+def get_balances(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_balances(player)
 
 
 @government_router.get(
@@ -499,8 +510,8 @@ def get_balances(simulation: ActiveSimulation, user: CurrentUser):
     summary="Obter o governo",
     description="Retorna o governo em vigor, a aprovação com o histórico e os fatores, os impostos de hoje, as medidas por setor, a fila do Congresso (pública) com o efeito de cada medida no orçamento e o da fila inteira, o próximo voto e a carteira congelada do presidente. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
 )
-def get_government(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_governance(user)
+def get_government(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_governance(player)
 
 
 @government_router.get(
@@ -509,8 +520,8 @@ def get_government(simulation: ActiveSimulation, user: CurrentUser):
     summary="Obter o resumo do governo",
     description="Retorna o que as telas de qualquer página leem do governo: quem governa, a aprovação geral com o histórico, quantas medidas esperam o próximo voto e a data dele, e, para o presidente, até quando a carteira fica congelada e o salário do cargo. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
 )
-def get_government_status(simulation: ActiveSimulation, user: CurrentUser):
-    return simulation.get_government_status(user)
+def get_government_status(simulation: ActiveSimulation, player: CurrentPlayer):
+    return simulation.get_government_status(player)
 
 
 @government_router.get(
@@ -519,7 +530,7 @@ def get_government_status(simulation: ActiveSimulation, user: CurrentUser):
     summary="Obter o orçamento",
     description="Retorna a conta do governo no último fechamento de mês (receita, gasto, juros, resultado e dívida, em % do PIB por ano e em reais), a receita de cada imposto do jogo contra a política padrão, os fechamentos já feitos, a projeção da dívida até o fim do mandato e a curva do prêmio de risco. Pública: a sala inteira vê. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
 )
-def get_budget(simulation: ActiveSimulation, user: CurrentUser):
+def get_budget(simulation: ActiveSimulation, player: CurrentPlayer):
     return simulation.get_budget()
 
 
@@ -529,7 +540,7 @@ def get_budget(simulation: ActiveSimulation, user: CurrentUser):
     summary="Obter a conta inicial do governo",
     description="Para uma data de início, mostra o que a partida herda nas duas contas iniciais: a dívida do fim do ano anterior em % do PIB, o resultado primário (zero na jogável, o real do ano de início na realista) e o prêmio de risco que a dívida já cobra. Antes de a sala existir, o lobby usa para explicar a escolha.",
 )
-def get_initial_account(user: CurrentUser, start: date):
+def get_initial_account(player: CurrentPlayer, start: date):
     return build_initial_account(start)
 
 
@@ -540,9 +551,9 @@ def get_initial_account(user: CurrentUser, start: date):
     description="Só o presidente propõe. A medida entra na fila do Congresso na hora, sem pausar a partida; no último dia útil do mês o Congresso vota a fila com chance igual à aprovação, e a aprovada vale 90 dias depois.",
 )
 def propose_measure(
-    simulation: ActiveSimulation, user: CurrentUser, payload: ProposeMeasureRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: ProposeMeasureRequest
 ):
-    simulation.propose_measure(user, payload)
+    simulation.propose_measure(player, payload)
 
 
 @government_router.post(
@@ -552,9 +563,9 @@ def propose_measure(
     description="Mostra o que a medida faria sem propô-la: faixa na régua, marca do governo antes e depois, pontos na aprovação, chance no próximo voto, quando passaria a valer, o efeito estimado no orçamento (imposto atingido, receita, resultado e dívida no fim do mandato) e, nas medidas de setor, quem tem os ativos atingidos.",
 )
 def preview_measure(
-    simulation: ActiveSimulation, user: CurrentUser, payload: ProposeMeasureRequest
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: ProposeMeasureRequest
 ):
-    return simulation.preview_measure(user, payload)
+    return simulation.preview_measure(player, payload)
 
 
 @government_router.post(
@@ -563,8 +574,10 @@ def preview_measure(
     summary="Marcar a SELIC da próxima reunião do Copom",
     description="Só o presidente marca, e só na partida com a SELIC nas mãos do governo. A taxa anda em passos de 0,25 ponto e no máximo o teto de hoje a partir da atual; a reunião re-limita pelo teto do dia dela, e a nova SELIC vale do dia seguinte. Nula desmarca: sem decisão, a SELIC fica.",
 )
-def set_selic(simulation: ActiveSimulation, user: CurrentUser, payload: SelicRequest):
-    simulation.set_selic(user, payload.selic)
+def set_selic(
+    simulation: ActiveSimulation, player: CurrentPlayer, payload: SelicRequest
+):
+    simulation.set_selic(player, payload.selic)
 
 
 @government_router.delete(
@@ -573,8 +586,10 @@ def set_selic(simulation: ActiveSimulation, user: CurrentUser, payload: SelicReq
     summary="Retirar uma medida da fila",
     description="Só o presidente retira, e só antes do voto do Congresso.",
 )
-def withdraw_measure(simulation: ActiveSimulation, user: CurrentUser, measure_id: int):
-    simulation.withdraw_measure(user, measure_id)
+def withdraw_measure(
+    simulation: ActiveSimulation, player: CurrentPlayer, measure_id: int
+):
+    simulation.withdraw_measure(player, measure_id)
 
 
 @government_router.post(
@@ -583,5 +598,7 @@ def withdraw_measure(simulation: ActiveSimulation, user: CurrentUser, measure_id
     summary="Propor de novo uma medida rejeitada",
     description="A medida rejeitada deste governo volta à fila do Congresso para o próximo voto.",
 )
-def repropose_measure(simulation: ActiveSimulation, user: CurrentUser, measure_id: int):
-    simulation.repropose_measure(user, measure_id)
+def repropose_measure(
+    simulation: ActiveSimulation, player: CurrentPlayer, measure_id: int
+):
+    simulation.repropose_measure(player, measure_id)

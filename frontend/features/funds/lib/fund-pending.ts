@@ -25,12 +25,12 @@ export type FundPending = {
 };
 
 /** O que espera decisão do jogador nesta gestora: convite, oferta dirigida, preferência da emissão e votação aberta. */
-export function fundPending(fund: FundDetails, userId: number): FundPending {
+export function fundPending(fund: FundDetails, playerId: number): FundPending {
   const directed = fund.directed_issuance;
 
   return {
-    invite: myInviteOf(fund, userId),
-    directed: directed !== null && directed.buyer_user_id === userId ? directed : undefined,
+    invite: myInviteOf(fund, playerId),
+    directed: directed !== null && directed.buyer_player_id === playerId ? directed : undefined,
     preferenceLeft: preferenceLeftOf(fund.issuance),
     votes: votesToCastOf(fund.assembly),
   };

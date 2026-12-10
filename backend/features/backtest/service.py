@@ -65,7 +65,7 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
         )
         repository.profession.open(
             simulation_id,
-            {bot.id: Profession.CLT for bot in bots},
+            {players[bot.id]: Profession.CLT for bot in bots},
             settings.start_date,
         )
 
@@ -86,7 +86,9 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
         )
         # Cada participante joga a estratégia dele desde o primeiro pregão que corre:
         # a linha de modo está gravada antes do construtor, que a retoma e já roda o primeiro pregão
-        _enable_strategies(simulation_id, settings.start_date, bots, participants)
+        _enable_strategies(
+            simulation_id, settings.start_date, bots, players, participants
+        )
         sim = Simulation(
             SimulationDTO(id=simulation_id, **settings.model_dump()),
             random_seed=repository.simulation.get_random_seed(simulation_id),
@@ -111,6 +113,7 @@ def _enable_strategies(
     simulation_id: int,
     start_date: date,
     bots: list[UserDTO],
+    players: dict[int, int],
     participants: list[tuple[BacktestParticipantDTO, BotConfig]],
 ) -> None:
     """
@@ -122,7 +125,7 @@ def _enable_strategies(
         EventManager.push_event(
             enabled_row(
                 simulation_id,
-                StrategyAccount.of_user(bot),
+                StrategyAccount(players[bot.id], bot.client_id, nickname=bot.nickname),
                 get_strategy(bot_config.strategy_key),
                 bot_config.params,
                 first_day,
@@ -186,7 +189,7 @@ def result(simulation_id: int) -> BacktestResultDTO:
     }
     failures = [
         BacktestFailureDTO(
-            nickname=nicknames.get(row.user_id, ""),
+            nickname=nicknames.get(row.player_id, ""),
             day=row.event_date,
             message=row.reason or "",
         )

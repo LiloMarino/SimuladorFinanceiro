@@ -109,7 +109,7 @@ export function FundManagersCard({ fund, actions }: FundManagersCardProps) {
           {/* Co-gestores que operam */}
           {active.map((comanager) => (
             <ManagerRow
-              key={comanager.user_id}
+              key={comanager.player_id}
               nickname={comanager.nickname}
               color={comanager.color}
               caption={comanager.since ? `Co-gestor desde ${displayIsoDate(comanager.since)}` : "Co-gestor"}
@@ -141,7 +141,7 @@ export function FundManagersCard({ fund, actions }: FundManagersCardProps) {
           {/* Convites pendentes */}
           {invited.map((comanager) => (
             <ManagerRow
-              key={comanager.user_id}
+              key={comanager.player_id}
               nickname={comanager.nickname}
               color={comanager.color}
               caption={

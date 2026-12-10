@@ -1,0 +1,344 @@
+"""As chaves compostas da partida: uma linha de uma partida não aponta para o jogador, a gestora ou o título de outra."""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import Engine, text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from backend.core import repository
+from backend.core.dto.fund import FundAssemblyDTO, FundIssuanceDTO
+from backend.core.enum import (
+    AssetClass,
+    FundAssemblyAgenda,
+    FundAssemblyStatus,
+    StateCompanyOrigin,
+)
+from backend.core.models.models import (
+    ChartDrawings,
+    EventFixedIncome,
+    FixedIncomeAsset,
+    FundAssemblyVotes,
+    FundComanagerEvents,
+    FundComanagers,
+    FundDirectedIssuances,
+    FundIssuanceRights,
+    FundOfferSales,
+    StateCompanies,
+    StateOfferReservations,
+    StrategyLog,
+    Summaries,
+)
+from tests.fakes import client, open_players, simulation_settings
+
+DAY = date(2020, 1, 6)
+NOW = datetime(2020, 1, 6, tzinfo=UTC)
+
+
+@dataclass
+class World:
+    """Duas partidas: a Ana joga a A; a Bia, a B, onde há uma gestora, uma emissão e uma assembleia."""
+
+    match_a: int
+    match_b: int
+    ana: int
+    bia: int
+    fund_id: int
+    issuance_id: int
+    assembly_id: int
+    state_company_b: int
+    state_company_a: int
+    asset_a: int
+
+
+def _fund_with(world: World, founder: int, manager: int):
+    stock = repository.stock.add_stock("NOVA11", "Nova", AssetClass.FUND)
+    return repository.fund.create(
+        simulation_id=world.match_b,
+        stock_id=stock.id,
+        ticker="NOVA11",
+        client_id=uuid.uuid4(),
+        founder_player_id=founder,
+        manager_player_id=manager,
+        name="Nova",
+        management_fee=Decimal("0.02"),
+        performance_fee=Decimal("0.20"),
+    )
+
+
+@pytest.fixture
+def world(database: Engine) -> World:
+    ana_user = repository.user.create_user(client("Ana"), "Ana")
+    bia_user = repository.user.create_user(client("Bia"), "Bia")
+    match_a = repository.simulation.create_simulation(simulation_settings())
+    match_b = repository.simulation.create_simulation(
+        simulation_settings().model_copy(update={"name": "Outra partida"})
+    )
+    ana = open_players(match_a, [ana_user.id])[ana_user.id]
+    bia = open_players(match_b, [bia_user.id])[bia_user.id]
+    stock = repository.stock.add_stock("ESTA3", "Estatal", AssetClass.STOCK)
+    fund_stock = repository.stock.add_stock("BASE11", "Base", AssetClass.FUND)
+    fund = repository.fund.create(
+        simulation_id=match_b,
+        stock_id=fund_stock.id,
+        ticker="BASE11",
+        client_id=uuid.uuid4(),
+        founder_player_id=bia,
+        manager_player_id=bia,
+        name="Base",
+        management_fee=Decimal("0.02"),
+        performance_fee=Decimal("0.20"),
+    )
+    issuance = repository.fund.create_issuance(
+        fund.id,
+        FundIssuanceDTO(
+            id=0,
+            announced_on=DAY,
+            quotas=Decimal(100),
+            price=Decimal(10),
+            preference_ends_on=DAY,
+            ends_on=DAY,
+            sold=Decimal(0),
+            closed_on=None,
+            book_price=None,
+        ),
+        [],
+    )
+    assembly = repository.fund.create_assembly(
+        fund.id,
+        FundAssemblyDTO(
+            id=0,
+            agenda=FundAssemblyAgenda.REPLACE_MANAGER,
+            convener_player_id=bia,
+            candidate_player_id=bia,
+            previous_manager_player_id=bia,
+            status=FundAssemblyStatus.VOTING,
+            called_on=DAY,
+            started_on=DAY,
+            ends_on=DAY,
+            closed_on=None,
+            in_favor_quotas=None,
+            against_quotas=None,
+            abstention_quotas=None,
+        ),
+    )
+    with Session(database) as session:
+        companies = [
+            StateCompanies(
+                simulation_id=sim,
+                stock_id=stock.id,
+                origin=StateCompanyOrigin.FOUNDED.value,
+                government_share=Decimal("0.51"),
+                shares=1000,
+            )
+            for sim in (match_a, match_b)
+        ]
+        asset = FixedIncomeAsset(
+            simulation_id=match_a,
+            asset_uuid=uuid.uuid4(),
+            name="CDB",
+            issuer="Banco",
+            investment_type="CDB",
+            rate_type="CDI",
+            maturity_date=date(2030, 1, 1),
+            interest_rate=Decimal("1.0"),
+        )
+        session.add_all([*companies, asset])
+        session.commit()
+        state_company_a, state_company_b = (c.id for c in companies)
+        asset_a = asset.id
+    return World(
+        match_a=match_a,
+        match_b=match_b,
+        ana=ana,
+        bia=bia,
+        fund_id=fund.id,
+        issuance_id=issuance.id,
+        assembly_id=assembly.id,
+        state_company_b=state_company_b,
+        state_company_a=state_company_a,
+        asset_a=asset_a,
+    )
+
+
+type Row = Callable[[World], object]
+
+# Cada linha vive na partida B e aponta, por uma só coluna, para algo da partida A
+ROWS: dict[str, tuple[Row, str]] = {
+    "offer_sale_buyer": (
+        lambda w: FundOfferSales(
+            simulation_id=w.match_b,
+            fund_id=w.fund_id,
+            day=DAY,
+            buyer_player_id=w.ana,
+            quotas=Decimal(1),
+            price=Decimal(10),
+        ),
+        "fund_offer_sales_buyer_player_fkey",
+    ),
+    "issuance_right_player": (
+        lambda w: FundIssuanceRights(
+            issuance_id=w.issuance_id,
+            player_id=w.ana,
+            simulation_id=w.match_b,
+            rights=Decimal(1),
+            bought=Decimal(0),
+        ),
+        "fund_issuance_rights_player_fkey",
+    ),
+    "assembly_vote_player": (
+        lambda w: FundAssemblyVotes(
+            assembly_id=w.assembly_id,
+            player_id=w.ana,
+            simulation_id=w.match_b,
+            in_favor=True,
+            voted_on=DAY,
+        ),
+        "fund_assembly_votes_player_fkey",
+    ),
+    "comanager_player": (
+        lambda w: FundComanagers(
+            fund_id=w.fund_id,
+            player_id=w.ana,
+            simulation_id=w.match_b,
+            status="INVITED",
+            share=Decimal("0.1"),
+            invited_on=DAY,
+        ),
+        "fund_comanagers_player_fkey",
+    ),
+    "comanager_event_player": (
+        lambda w: FundComanagerEvents(
+            simulation_id=w.match_b,
+            fund_id=w.fund_id,
+            player_id=w.ana,
+            kind="INVITED",
+            day=DAY,
+        ),
+        "fund_comanager_events_player_fkey",
+    ),
+    "directed_issuance_buyer": (
+        lambda w: FundDirectedIssuances(
+            simulation_id=w.match_b,
+            fund_id=w.fund_id,
+            buyer_player_id=w.ana,
+            quotas=Decimal(1),
+            offered_on=DAY,
+            status="OFFERED",
+        ),
+        "fund_directed_issuances_buyer_player_fkey",
+    ),
+    "strategy_log_player": (
+        lambda w: StrategyLog(
+            simulation_id=w.match_b,
+            player_id=w.ana,
+            event_date=DAY,
+            created_at=NOW,
+            kind="SIGNAL",
+        ),
+        "strategy_log_player_fkey",
+    ),
+    "summary_player": (
+        lambda w: Summaries(
+            simulation_id=w.match_b,
+            player_id=w.ana,
+            game_date=DAY,
+            kind="YEAR_REVIEW",
+            content={},
+            created_at=NOW,
+        ),
+        "summaries_player_fkey",
+    ),
+    "chart_drawing_player": (
+        lambda w: ChartDrawings(
+            simulation_id=w.match_b,
+            player_id=w.ana,
+            ticker="PETR4",
+            kind="LINE",
+            points=[],
+        ),
+        "chart_drawings_player_fkey",
+    ),
+    "offer_reservation_player": (
+        lambda w: StateOfferReservations(
+            state_company_id=w.state_company_b,
+            simulation_id=w.match_b,
+            player_id=w.ana,
+            quantity=Decimal(1),
+            reserved_on=DAY,
+        ),
+        "state_offer_reservations_player_fkey",
+    ),
+    "offer_reservation_company": (
+        lambda w: StateOfferReservations(
+            state_company_id=w.state_company_a,
+            simulation_id=w.match_b,
+            player_id=w.bia,
+            quantity=Decimal(1),
+            reserved_on=DAY,
+        ),
+        "state_offer_reservations_state_company_fkey",
+    ),
+    "fixed_income_event_asset": (
+        lambda w: EventFixedIncome(
+            simulation_id=w.match_b,
+            player_id=w.bia,
+            asset_id=w.asset_a,
+            event_type="BUY",
+            amount=Decimal(1),
+            tax_withheld=Decimal(0),
+            event_date=DAY,
+            created_at=NOW,
+        ),
+        "event_fixed_income_asset_fkey",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", ROWS)
+def test_a_row_mixing_matches_is_refused(database: Engine, world: World, case: str):
+    build, constraint = ROWS[case]
+
+    with Session(database) as session, pytest.raises(IntegrityError, match=constraint):
+        session.add(build(world))
+        session.commit()
+
+
+@pytest.mark.parametrize(
+    ("column", "constraint"),
+    [
+        ("founder_player_id", "funds_founder_player_fkey"),
+        ("manager_player_id", "funds_manager_player_fkey"),
+    ],
+)
+def test_a_fund_with_a_player_of_another_match_is_refused(
+    world: World, column: str, constraint: str
+):
+    founder, manager = (
+        (world.ana, world.bia)
+        if column == "founder_player_id"
+        else (world.bia, world.ana)
+    )
+
+    with pytest.raises(IntegrityError, match=constraint):
+        _fund_with(world, founder, manager)
+
+
+def test_a_fund_leaving_manager_of_another_match_is_refused(
+    database: Engine, world: World
+):
+    with (
+        database.begin() as connection,
+        pytest.raises(IntegrityError, match="funds_leave_manager_player_fkey"),
+    ):
+        connection.execute(
+            text("UPDATE funds SET leave_manager_player_id = :ana WHERE id = :fund"),
+            {"ana": world.ana, "fund": world.fund_id},
+        )

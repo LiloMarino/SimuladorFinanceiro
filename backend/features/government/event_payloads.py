@@ -15,6 +15,8 @@ from backend.features.government.promises import EffectPayload, PromisePayload
 GroupAmounts = dict[str, str]
 # Valor em dinheiro por id de partido (a chave é o id em texto)
 PartyAmounts = dict[str, str]
+# Valor em dinheiro por id de jogador (a chave é o id em texto)
+PlayerAmounts = dict[str, str]
 
 
 class PartyFoundedPayload(TypedDict):
@@ -42,22 +44,22 @@ class ComputerPartyRemovedPayload(TypedDict):
 
 class PartyJoinedPayload(TypedDict):
     party_id: int
-    user_id: int
+    player_id: int
     contribution: str
     congress: str
 
 
 class PartyLeftPayload(TypedDict):
-    user_id: int
+    player_id: int
 
 
 class MemberExpelledPayload(TypedDict):
-    user_id: int
+    player_id: int
     by: int
 
 
 class ContributionSetPayload(TypedDict):
-    user_id: int
+    player_id: int
     contribution: str
     congress: str
 
@@ -93,7 +95,7 @@ class CampaignSpentPayload(TypedDict):
     spent: PartyAmounts
     # A verba do Congresso
     house: PartyAmounts
-    unpaid: PartyAmounts
+    unpaid: PlayerAmounts
     # O partido de jogador recebe contribuições e fundo no caixa do partido
     fund: PartyAmounts
 
@@ -103,13 +105,13 @@ class CampaignLeftoverPayload(TypedDict):
 
 
 class DonationMadePayload(TypedDict):
-    user_id: int
+    player_id: int
     party_id: int
     amount: str
 
 
 class CampaignActionPayload(TypedDict):
-    user_id: int | None
+    player_id: int | None
     party_id: int
     action: str
     group: str | None
@@ -122,13 +124,13 @@ class CampaignActionPayload(TypedDict):
 
 class RunoffEndorsedPayload(TypedDict):
     party_id: int
-    user_id: int | None
+    player_id: int | None
     endorsed_id: int | None
 
 
 class RunoffContributionPayload(TypedDict):
     party_id: int
-    user_id: int | None
+    player_id: int | None
     amount: str
 
 
@@ -282,14 +284,14 @@ class BlocGuidedPayload(TypedDict):
     ref: str
     party_id: int
     yes: bool
-    user_id: int
+    player_id: int
 
 
 class GuidanceRuleSetPayload(TypedDict):
     party_id: int
     value: str
     yes: bool
-    user_id: int
+    player_id: int
 
 
 class ImpeachmentRequestedPayload(TypedDict):

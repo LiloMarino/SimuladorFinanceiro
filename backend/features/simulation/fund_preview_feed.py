@@ -28,7 +28,7 @@ from backend.core.dto.fund import (
     FundIssuanceSubscriptionPreviewDTO,
     FundMergePreviewDTO,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.runtime.user_manager import UserManager
 from backend.features.realtime.client_requests import ClientRequests
 from backend.features.realtime.schemas import (
@@ -58,7 +58,7 @@ class FundPreviewKind[T: BaseDTO]:
     # Prefixo do evento `{prefix}:{fund_id}`
     prefix: str
     # Os parâmetros do pedido (quantidade, preço, gestora incorporada) viram o resultado da prévia
-    compute: Callable[[Simulation, UserDTO, int, tuple], T]
+    compute: Callable[[Simulation, PlayerDTO, int, tuple], T]
     # Monta o aviso com os parâmetros do pedido e a prévia ou o motivo da recusa
     event: Callable[[tuple, T | None, str | None], BaseDTO]
     # A prévia lê o caixa pessoal de quem pediu
@@ -69,7 +69,7 @@ class FundPreviewKind[T: BaseDTO]:
 
 ISSUANCE = FundPreviewKind[FundIssuancePreviewDTO](
     "fund_issuance_preview",
-    lambda sim, user, fund_id, p: sim.preview_fund_issuance(user, fund_id, p[0]),
+    lambda sim, player, fund_id, p: sim.preview_fund_issuance(player, fund_id, p[0]),
     lambda p, preview, refused: FundIssuancePreviewEventDTO(
         quotas=p[0], preview=preview, refused=refused
     ),
@@ -77,7 +77,9 @@ ISSUANCE = FundPreviewKind[FundIssuancePreviewDTO](
 
 SUBSCRIPTION = FundPreviewKind[FundIssuanceSubscriptionPreviewDTO](
     "fund_subscription_preview",
-    lambda sim, user, fund_id, p: sim.preview_fund_subscription(user, fund_id, p[0]),
+    lambda sim, player, fund_id, p: sim.preview_fund_subscription(
+        player, fund_id, p[0]
+    ),
     lambda p, preview, refused: FundSubscriptionPreviewEventDTO(
         quotas=p[0], preview=preview, refused=refused
     ),
@@ -86,7 +88,7 @@ SUBSCRIPTION = FundPreviewKind[FundIssuanceSubscriptionPreviewDTO](
 
 DIRECTED = FundPreviewKind[FundDirectedIssuancePreviewDTO](
     "fund_directed_preview",
-    lambda sim, user, fund_id, p: sim.preview_fund_directed(user, fund_id, p[0]),
+    lambda sim, player, fund_id, p: sim.preview_fund_directed(player, fund_id, p[0]),
     lambda p, preview, refused: FundDirectedPreviewEventDTO(
         quotas=p[0], preview=preview, refused=refused
     ),
@@ -96,7 +98,7 @@ DIRECTED = FundPreviewKind[FundDirectedIssuancePreviewDTO](
 
 MERGE = FundPreviewKind[FundMergePreviewDTO](
     "fund_merge_preview",
-    lambda sim, user, fund_id, p: sim.preview_fund_merge(user, fund_id, p[0]),
+    lambda sim, player, fund_id, p: sim.preview_fund_merge(player, fund_id, p[0]),
     lambda p, preview, refused: FundMergePreviewEventDTO(
         daughter_fund_id=p[0], preview=preview, refused=refused
     ),
@@ -104,7 +106,9 @@ MERGE = FundPreviewKind[FundMergePreviewDTO](
 
 BUYBACK = FundPreviewKind[FundBuybackPreviewDTO](
     "fund_buyback_preview",
-    lambda sim, user, fund_id, p: sim.preview_fund_buyback(user, fund_id, p[0], p[1]),
+    lambda sim, player, fund_id, p: sim.preview_fund_buyback(
+        player, fund_id, p[0], p[1]
+    ),
     lambda p, preview, refused: FundBuybackPreviewEventDTO(
         quantity=p[0], max_price=p[1], preview=preview, refused=refused
     ),
@@ -162,7 +166,7 @@ class FundPreviewFeed:
     def watch[T: BaseDTO](
         self,
         kind: FundPreviewKind[T],
-        user: UserDTO,
+        player: PlayerDTO,
         fund_id: int,
         params: tuple,
     ) -> T:
@@ -171,26 +175,26 @@ class FundPreviewFeed:
         self._simulation._ensure_funds()
         watched = WatchedFundPreview(params)
         try:
-            preview = kind.compute(self._simulation, user, fund_id, params)
+            preview = kind.compute(self._simulation, player, fund_id, params)
         except HTTPException as exc:
             # Só a recusa de regra registra o pedido: o aviso traz o motivo e a prévia que voltar a caber
             reason = refusal_reason(exc)
             if reason is not None:
                 watched.seen = refusal_mark(reason)
-                self._register(kind, fund_id, user, watched)
+                self._register(kind, fund_id, player, watched)
             raise
         watched.seen = preview
-        self._register(kind, fund_id, user, watched)
+        self._register(kind, fund_id, player, watched)
         return preview
 
     def _register(
         self,
         kind: FundPreviewKind[Any],
         fund_id: int,
-        user: UserDTO,
+        player: PlayerDTO,
         watched: WatchedFundPreview,
     ) -> None:
-        self._requests[kind.prefix].remember(str(fund_id), user.client_id, watched)
+        self._requests[kind.prefix].remember(str(fund_id), player.client_id, watched)
         self._watched.add((kind, fund_id))
 
     # Publicação ao fechar a operação
@@ -224,13 +228,13 @@ class FundPreviewFeed:
         client_id: UUID,
         watched: WatchedFundPreview,
     ) -> None:
-        user = UserManager.get_user(client_id)
-        if user is None:
+        player = UserManager.get_player(client_id)
+        if player is None:
             return
         preview: BaseDTO | None = None
         refused: str | None = None
         try:
-            preview = kind.compute(self._simulation, user, fund_id, watched.params)
+            preview = kind.compute(self._simulation, player, fund_id, watched.params)
             seen: Any = preview
         except HTTPException as exc:
             refused = refusal_reason(exc)

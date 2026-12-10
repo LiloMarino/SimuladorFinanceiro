@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from backend import config
 from backend.core import repository
 from backend.core.administrator import exam_passed
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     CashflowEventType,
     LifeHistoryKind,
@@ -44,7 +44,7 @@ from tests.test_administrator import administrator_room, at, state_of
 from tests.test_bots import person, room, rules
 from tests.test_clt import turn_of_month
 from tests.test_profession_mechanics import life_history, match
-from tests.test_simulation_loader import started
+from tests.test_simulation_loader import in_match, started
 
 pytestmark = pytest.mark.usefixtures("room")
 
@@ -53,12 +53,12 @@ def run(sim: Simulation, line: str) -> str:
     return service.run(sim, line).message
 
 
-def cash_of(sim: Simulation, user: UserDTO) -> Decimal:
+def cash_of(sim: Simulation, user: PlayerDTO) -> Decimal:
     return sim._engine.get_cash(user.client_id)
 
 
 def cashflows(
-    sim: Simulation, user: UserDTO
+    sim: Simulation, user: PlayerDTO
 ) -> list[tuple[CashflowEventType, Decimal]]:
     """O extrato do jogador: o tipo e o valor de cada lançamento, na ordem."""
     EventManager.flush()
@@ -71,12 +71,12 @@ def cashflows(
 @pytest.fixture
 def table(
     monkeypatch: pytest.MonkeyPatch,
-) -> tuple[Simulation, UserDTO, UserDTO, UserDTO]:
+) -> tuple[Simulation, PlayerDTO, PlayerDTO, PlayerDTO]:
     """A partida com a Ana, a Bia e o bot Robo na sala."""
     ana, bia = person("Ana"), person("Bia")
     bot = UserManager.add_bot("Robo", resolve_bot("cdi_100", {}))
     sim = match(monkeypatch)
-    return sim, ana, bia, bot
+    return sim, in_match(ana), in_match(bia), in_match(bot)
 
 
 # O parser
@@ -361,7 +361,7 @@ def test_give_event_refuses_a_layoff_the_profession_does_not_feel(table):
         run(sim, "give_event ana layoff")
 
 
-def salaries_of(sim: Simulation, user: UserDTO) -> int:
+def salaries_of(sim: Simulation, user: PlayerDTO) -> int:
     return sum(
         1 for kind, _ in cashflows(sim, user) if kind is CashflowEventType.SALARY
     )
@@ -460,7 +460,7 @@ def test_the_catalog_omits_give_event_in_a_match_without_life_events(monkeypatch
 def test_pass_exam_forces_the_approval_when_the_result_comes(monkeypatch):
     sim, (ana,) = administrator_room(monkeypatch)
     at(sim, date(2004, 4, 5))
-    sim.enroll_exam(ana)
+    sim.enroll_exam(in_match(ana))
     # A semente de uma sala que reprovaria a inscrição
     sim._random_seed = next(
         seed for seed in range(500) if not exam_passed(seed, ana.id, date(2004, 4, 5))
@@ -476,7 +476,7 @@ def test_pass_exam_forces_the_approval_when_the_result_comes(monkeypatch):
 def test_pass_exam_keeps_the_result_date(monkeypatch):
     sim, (ana,) = administrator_room(monkeypatch)
     at(sim, date(2004, 4, 5))
-    sim.enroll_exam(ana)
+    sim.enroll_exam(in_match(ana))
 
     run(sim, "pass_exam ana")
 
@@ -501,7 +501,7 @@ def test_pass_exam_refuses_who_is_not_an_administrator(table):
 def test_a_failed_exam_clears_the_forced_approval(monkeypatch):
     sim, (ana,) = administrator_room(monkeypatch)
     at(sim, date(2004, 4, 5))
-    sim.enroll_exam(ana)
+    sim.enroll_exam(in_match(ana))
     run(sim, "pass_exam ana")
 
     sim._profession_book.save_state(ana.id, clear_exam(state_of(sim, ana)))
@@ -569,7 +569,7 @@ def senate(monkeypatch: pytest.MonkeyPatch):
     )
     assert sim._government is not None
     sim._government.found_party(
-        ana,
+        in_match(ana),
         sim.get_current_date(),
         name="Partido A",
         abbr="AAA",

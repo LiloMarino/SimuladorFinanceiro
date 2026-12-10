@@ -34,6 +34,7 @@ from backend.features.profession.freelancer import (
 from backend.features.simulation import simulation as simulation_module
 from backend.features.strategy.bots import resolve_bot
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     professions_rules,
     refusal,
@@ -227,10 +228,10 @@ def test_the_bot_repasses_the_inflation_and_adds_five_percent_with_the_unemploym
 def test_the_player_saves_the_price_and_the_history_records_the_action(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch, inflation_adjusted=True)
-    sim.switch_profession(ana, Profession.FREELANCER)
+    sim.switch_profession(in_match(ana), Profession.FREELANCER)
     reference = freelancer_page(sim, ana).reference
 
-    sim.set_price(ana, reference * Decimal("1.09"))
+    sim.set_price(in_match(ana), reference * Decimal("1.09"))
 
     state = sim.get_profession_state(ana.client_id).state
     assert isinstance(state, FreelancerState)
@@ -249,23 +250,23 @@ def test_the_player_price_is_refused_out_of_the_range_and_before_the_next_month(
 ):
     ana = person("Ana")
     sim = match(monkeypatch, inflation_adjusted=True)
-    sim.switch_profession(ana, Profession.FREELANCER)
+    sim.switch_profession(in_match(ana), Profession.FREELANCER)
     reference = freelancer_page(sim, ana).reference
 
     assert "20% abaixo a 50% acima" in refusal(
-        lambda: sim.set_price(ana, reference * 2)
+        lambda: sim.set_price(in_match(ana), reference * 2)
     )
-    sim.set_price(ana, reference)
-    assert "uma vez por mês" in refusal(lambda: sim.set_price(ana, reference))
+    sim.set_price(in_match(ana), reference)
+    assert "uma vez por mês" in refusal(lambda: sim.set_price(in_match(ana), reference))
     turn_of_month(sim)
-    sim.set_price(ana, reference)
+    sim.set_price(in_match(ana), reference)
 
 
 def test_only_the_freelancer_sets_the_price(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
 
-    assert "Autônomo" in refusal(lambda: sim.set_price(ana, Decimal(100)))
+    assert "Autônomo" in refusal(lambda: sim.set_price(in_match(ana), Decimal(100)))
 
 
 def test_the_page_reads_the_block_before_and_after_the_price_and_with_it_stalled(
@@ -273,7 +274,7 @@ def test_the_page_reads_the_block_before_and_after_the_price_and_with_it_stalled
 ):
     ana = person("Ana")
     sim = match(monkeypatch, inflation_adjusted=True, end_date=date(2006, 12, 31))
-    sim.switch_profession(ana, Profession.FREELANCER)
+    sim.switch_profession(in_match(ana), Profession.FREELANCER)
 
     start = sim.get_profession_page(ana.client_id).mechanic
     assert start.kind == "freelancer"
@@ -288,7 +289,7 @@ def test_the_page_reads_the_block_before_and_after_the_price_and_with_it_stalled
     assert abs(start.rows[0].clients - 34) < Decimal("0.01")
     assert abs(start.month_income - start.price * start.clients) < 1
 
-    sim.set_price(ana, start.reference * Decimal("1.09"))
+    sim.set_price(in_match(ana), start.reference * Decimal("1.09"))
     saved = sim.get_profession_page(ana.client_id).mechanic
     assert saved.kind == "freelancer"
     assert saved.status is MechanicStatus.ACTIVE

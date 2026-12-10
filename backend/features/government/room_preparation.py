@@ -35,7 +35,8 @@ from backend.features.government.preparation import PartyIdentity, Prepared
 
 
 class RoomPreparation:
-    # user_id -> o que o jogador preparou; quem não preparou nada não tem entrada
+    # user_id -> o que o jogador preparou, com os ids do usuário (o lobby não tem jogador ainda);
+    # quem não preparou nada não tem entrada
     _entries: ClassVar[dict[int, Prepared]] = {}
     # user_id -> a sigla do partido que saiu da preparação levando a filiação do jogador
     _left: ClassVar[dict[int, str]] = {}
@@ -321,7 +322,7 @@ class RoomPreparation:
     def _federated(cls, user_id: int) -> bool:
         """O fundador está numa federação já combinada, como proponente ou como parceiro."""
         return any(
-            e.federation_accepted and user_id in (e.user_id, e.federation_partner_id)
+            e.federation_accepted and user_id in (e.player_id, e.federation_partner_id)
             for e in cls._entries.values()
         )
 
@@ -410,9 +411,9 @@ class RoomPreparation:
             alive = leader is not None and leader.found is not None
             return entry if alive else None
         candidate = entry.candidate_id
-        if candidate is not None and candidate != entry.user_id:
+        if candidate is not None and candidate != entry.player_id:
             member = cls._entries.get(candidate)
-            if member is None or member.join_id != entry.user_id:
+            if member is None or member.join_id != entry.player_id:
                 candidate = None
         vice, accepted, declined = (
             entry.vice_id,
@@ -420,7 +421,7 @@ class RoomPreparation:
             entry.vice_declined_id,
         )
         gone = present is not None and vice is not None and vice not in present
-        if vice is not None and (gone or vice == (candidate or entry.user_id)):
+        if vice is not None and (gone or vice == (candidate or entry.player_id)):
             vice, accepted = None, False
         if present is not None and declined is not None and declined not in present:
             declined = None
@@ -454,7 +455,7 @@ class RoomPreparation:
             )
         candidate = entry.federation_candidate_id
         if candidate is not None and not (
-            cls._in_party(candidate, entry.user_id)
+            cls._in_party(candidate, entry.player_id)
             or cls._in_party(candidate, partner_id)
         ):
             return replace(entry, federation_candidate_id=None)
@@ -488,18 +489,18 @@ class RoomPreparation:
             partner_id = e.federation_partner_id
             if not e.federation_accepted or partner_id not in present:
                 continue
-            candidate = name(e.federation_candidate_id or e.user_id) or ""
+            candidate = name(e.federation_candidate_id or e.player_id) or ""
             label = e.federation_name or ""
-            combined[e.user_id] = PreparationFederationDTO(
+            combined[e.player_id] = PreparationFederationDTO(
                 partner=present[partner_id].nickname, name=label, candidate=candidate
             )
             combined[partner_id] = PreparationFederationDTO(
-                partner=present[e.user_id].nickname, name=label, candidate=candidate
+                partner=present[e.player_id].nickname, name=label, candidate=candidate
             )
 
         players = [
             PlayerPreparationDTO(
-                nickname=present[e.user_id].nickname,
+                nickname=present[e.player_id].nickname,
                 kind=PreparationKind.FOUND if e.found else PreparationKind.JOIN,
                 party=None
                 if e.found is None
@@ -510,10 +511,10 @@ class RoomPreparation:
                     flags=list(e.found.flags),
                 ),
                 founder=name(e.join_id),
-                candidate=name(e.candidate_id or (e.user_id if e.found else None)),
+                candidate=name(e.candidate_id or (e.player_id if e.found else None)),
                 vice=name(e.vice_id) if e.vice_accepted else None,
                 vice_accepted=e.vice_accepted,
-                federation=combined.get(e.user_id),
+                federation=combined.get(e.player_id),
             )
             for e in entries
         ]
@@ -558,9 +559,9 @@ class RoomPreparation:
 
         invites = [
             ViceInviteDTO(
-                owner=present[e.user_id].nickname,
+                owner=present[e.player_id].nickname,
                 abbr=found.abbr,
-                candidate=name_of(present, e.candidate_id or e.user_id) or "",
+                candidate=name_of(present, e.candidate_id or e.player_id) or "",
             )
             for e, found in owners
         ]
@@ -570,10 +571,10 @@ class RoomPreparation:
         vice_declined = name_of(present, own.vice_declined_id) if own else None
         federation_invites = [
             FederationInviteDTO(
-                owner=present[e.user_id].nickname,
+                owner=present[e.player_id].nickname,
                 abbr=found.abbr,
                 name=e.federation_name or "",
-                candidate=name_of(present, e.federation_candidate_id or e.user_id)
+                candidate=name_of(present, e.federation_candidate_id or e.player_id)
                 or "",
             )
             for e, found in offers
@@ -623,7 +624,7 @@ def name_of(present: dict[int, UserDTO], user_id: int | None) -> str | None:
 
 def _conflicts(entries: list[Prepared], present: dict[int, UserDTO]) -> list[str]:
     """Sigla, nome e cor repetidos entre os partidos preparados e com os do computador."""
-    founding = [(present[e.user_id].nickname, e.found) for e in entries if e.found]
+    founding = [(present[e.player_id].nickname, e.found) for e in entries if e.found]
     messages: list[str] = []
     for index, (nickname, identity) in enumerate(founding):
         if identity.abbr in house.COMPUTER_KEYS:

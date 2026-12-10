@@ -17,12 +17,12 @@ export const netWorthOf = (
   Number(fund.fees.loan_debt);
 
 /** A parte das cotas que o gestor tem (fração de 0 a 1). */
-export const managerShareOf = (fund: Pick<FundDetails, "holders" | "manager_user_id">) =>
-  Number(fund.holders.find((holder) => holder.user_id === fund.manager_user_id)?.share ?? 0);
+export const managerShareOf = (fund: Pick<FundDetails, "holders" | "manager_player_id">) =>
+  Number(fund.holders.find((holder) => holder.player_id === fund.manager_player_id)?.share ?? 0);
 
 /** As cotas do gestor, que dão o controle quando passam da metade. */
-export const managerQuotasOf = (fund: Pick<FundDetails, "holders" | "manager_user_id">) =>
-  Number(fund.holders.find((holder) => holder.user_id === fund.manager_user_id)?.quotas ?? 0);
+export const managerQuotasOf = (fund: Pick<FundDetails, "holders" | "manager_player_id">) =>
+  Number(fund.holders.find((holder) => holder.player_id === fund.manager_player_id)?.quotas ?? 0);
 
 /** A linha do histórico em que o mês fechou sem lucro realizado: nada a distribuir. */
 export const isLosingMonth = (row: FundDetails["distributions"][number]) => Number(row.realized_profit) <= 0;

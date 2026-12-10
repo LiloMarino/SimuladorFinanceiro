@@ -113,6 +113,7 @@ from backend.core.dto.patrimonial_history import (
     PortfolioHistoryPointDTO,
 )
 from backend.core.dto.pending import PendingDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.position import PositionDTO
 from backend.core.dto.profession import (
     CONCLUDE_PREFIX,
@@ -206,7 +207,6 @@ from backend.core.dto.treasury import (
     TreasuryPositionDTO,
     TreasurySaleQuoteDTO,
 )
-from backend.core.dto.user import UserDTO
 from backend.core.entrepreneur import BOT_SELL_SHARE, negative_quarters
 from backend.core.enum import (
     AcademicStep,
@@ -312,7 +312,6 @@ from backend.core.repository.statement import StatementFilter
 from backend.core.repository.strategy import LogFilter
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify, subscribed_clients
-from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import (
     format_money,
@@ -645,7 +644,7 @@ class Simulation:
     _sync_depth = 0
     _panels_stale = False
     _publishing_round = False
-    _participants_snapshot: list[UserDTO] | None = None
+    _participants_snapshot: list[PlayerDTO] | None = None
 
     def __init__(
         self,
@@ -684,13 +683,13 @@ class Simulation:
             if settings.game_type is GameType.FINANCIAL_INDEPENDENCE
             else None
         )
-        # A profissão de cada jogador (user_id), lida da partida quando ela joga com profissões
+        # A profissão de cada jogador (player_id), lida da partida quando ela joga com profissões
         self._professions: dict[int, Profession] = {}
-        # O partido de cada Comissionado (user_id) e os Banqueiros de ofertas da partida; lidos
+        # O partido de cada Comissionado (player_id) e os Banqueiros de ofertas da partida; lidos
         # da partida na primeira vez e refeitos quando entra jogador
         self._parties: dict[int, str] = {}
         self._offer_bankers: list[UUID] | None = None
-        # Os dias de demissão forçada pelo console do modo debug (user_id -> dias), lidos da partida na primeira consulta
+        # Os dias de demissão forçada pelo console do modo debug (player_id -> dias), lidos da partida na primeira consulta
         self._forced_layoffs: dict[int, tuple[date, ...]] | None = None
         # As recomendações da casa sem desfecho e os meses com relatório, lidos do banco na primeira consulta
         self._house_open: list[HouseRecommendationDTO] | None = None
@@ -787,7 +786,7 @@ class Simulation:
             FundBook(
                 settings.id,
                 self._engine,
-                self._client_of_user,
+                self._client_of_player,
                 lambda day, headline: news.publish(settings.id, day, headline),
                 self._manager_frozen_until,
                 self._participants,
@@ -801,7 +800,7 @@ class Simulation:
                 else None,
                 self._strategies.is_active,
                 self._stop_fund_strategy,
-                (lambda: repository.player.teams(settings.id))
+                (lambda: repository.player.player_teams(settings.id))
                 if settings.is_takeover_teams
                 else None,
             )
@@ -864,7 +863,7 @@ class Simulation:
         )
         # player_id -> o capital inicial do jogador; ele não muda depois que a carteira abre
         self._portfolio_cash: dict[int, Decimal] = {}
-        # user_id -> o snapshot do último pregão
+        # player_id -> o snapshot do último pregão
         self._last_snapshots: dict[int, SnapshotDTO] = {}
 
         # O mês do último dia processado já recebeu o aporte
@@ -1010,25 +1009,27 @@ class Simulation:
         return self._strategies.infos(self._current_date, for_fund=for_fund)
 
     @synchronized
-    def get_my_strategy(self, user: UserDTO) -> MyStrategyDTO:
-        return self._strategies.mine(StrategyAccount.of_user(user), self._current_date)
+    def get_my_strategy(self, player: PlayerDTO) -> MyStrategyDTO:
+        return self._strategies.mine(
+            StrategyAccount.of_player(player), self._current_date
+        )
 
     @synchronized
     def set_my_strategy(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         key: str | None,
         params: dict[str, StrategyParamValue],
     ) -> None:
         if key is not None:
-            self._ensure_can_trade(user.client_id)
+            self._ensure_can_trade(player.client_id)
         self._strategies.set_mode(
-            StrategyAccount.of_user(user), key, params, self._current_date
+            StrategyAccount.of_player(player), key, params, self._current_date
         )
 
     @synchronized
-    def mark_strategy_error_seen(self, user: UserDTO) -> None:
-        self._strategies.mark_error_seen(user, self._current_date)
+    def mark_strategy_error_seen(self, player: PlayerDTO) -> None:
+        self._strategies.mark_error_seen(player, self._current_date)
 
     @synchronized
     def get_strategy_signal(
@@ -1038,73 +1039,79 @@ class Simulation:
 
     @synchronized
     def get_strategy_view(
-        self, user: UserDTO, key: str, params: dict[str, StrategyParamValue]
+        self, player: PlayerDTO, key: str, params: dict[str, StrategyParamValue]
     ) -> StrategyViewDTO:
         return self._strategies.view(
-            StrategyAccount.of_user(user), key, params, self._current_date
+            StrategyAccount.of_player(player), key, params, self._current_date
         )
 
     @synchronized
     def get_strategy_log(
-        self, user: UserDTO, kind: LogFilter, before: int | None, limit: int
+        self, player: PlayerDTO, kind: LogFilter, before: int | None, limit: int
     ) -> StrategyLogPageDTO:
-        return self._strategies.log(StrategyAccount.of_user(user), kind, before, limit)
+        return self._strategies.log(
+            StrategyAccount.of_player(player), kind, before, limit
+        )
 
     @synchronized
-    def get_fund_strategy(self, user: UserDTO, fund_id: int) -> MyStrategyDTO:
-        fund = self._operated_fund(user, fund_id)
-        return self._strategies.mine(self._fund_account(user, fund), self._current_date)
+    def get_fund_strategy(self, player: PlayerDTO, fund_id: int) -> MyStrategyDTO:
+        fund = self._operated_fund(player, fund_id)
+        return self._strategies.mine(
+            self._fund_account(player, fund), self._current_date
+        )
 
     @synchronized
     def set_fund_strategy(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         fund_id: int,
         key: str | None,
         params: dict[str, StrategyParamValue],
     ) -> None:
         """Liga, troca ou desliga a estratégia da carteira da gestora; vale também com a carteira congelada pela presidência."""
-        fund = self._operated_fund(user, fund_id)
+        fund = self._operated_fund(player, fund_id)
         self._strategies.set_mode(
-            self._fund_account(user, fund), key, params, self._current_date
+            self._fund_account(player, fund), key, params, self._current_date
         )
         self._notify_funds_update()
 
     @synchronized
     def get_fund_strategy_view(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         fund_id: int,
         key: str,
         params: dict[str, StrategyParamValue],
     ) -> StrategyViewDTO:
-        fund = self._operated_fund(user, fund_id)
+        fund = self._operated_fund(player, fund_id)
         return self._strategies.view(
-            self._fund_account(user, fund), key, params, self._current_date
+            self._fund_account(player, fund), key, params, self._current_date
         )
 
     @synchronized
     def get_fund_strategy_log(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         fund_id: int,
         kind: LogFilter,
         before: int | None,
         limit: int,
     ) -> StrategyLogPageDTO:
-        fund = self._operated_fund(user, fund_id)
-        return self._strategies.log(self._fund_account(user, fund), kind, before, limit)
+        fund = self._operated_fund(player, fund_id)
+        return self._strategies.log(
+            self._fund_account(player, fund), kind, before, limit
+        )
 
-    def _operated_fund(self, user: UserDTO, fund_id: int) -> Fund:
+    def _operated_fund(self, player: PlayerDTO, fund_id: int) -> Fund:
         """A gestora cuja carteira o jogador opera, como principal ou co-gestor ativo; quem governa o país não a opera."""
-        self._ensure_not_eliminated(user)
+        self._ensure_not_eliminated(player)
         book = self._ensure_funds()
         fund = book.by_id(fund_id)
-        if user.id not in book.operators(fund):
+        if player.id not in book.operators(fund):
             raise ForbiddenError("Só quem gere a gestora liga o automático dela.")
         if (
-            user.id != fund.terms.manager_user_id
-            and self._manager_frozen_until(user.id) is not None
+            player.id != fund.terms.manager_player_id
+            and self._manager_frozen_until(player.id) is not None
         ):
             raise ConflictError(
                 "Você governa o país: a carteira da gestora fica congelada até o fim do mandato."
@@ -1112,16 +1119,16 @@ class Simulation:
         return fund
 
     @staticmethod
-    def _fund_account(user: UserDTO, fund: Fund) -> StrategyAccount:
+    def _fund_account(player: PlayerDTO, fund: Fund) -> StrategyAccount:
         return StrategyAccount(
-            user.id, fund.account.client_id, fund.terms.id, user.nickname
+            player.id, fund.account.client_id, fund.terms.id, player.nickname
         )
 
     def _stop_fund_strategy(self, fund: Fund, reason: str) -> None:
         """A gestora volta ao manual quando o principal muda; o registro guarda o motivo."""
         self._strategies.set_mode(
             StrategyAccount(
-                fund.terms.manager_user_id, fund.account.client_id, fund.terms.id
+                fund.terms.manager_player_id, fund.account.client_id, fund.terms.id
             ),
             None,
             {},
@@ -1130,27 +1137,27 @@ class Simulation:
         )
 
     @synchronized
-    def get_election(self, user: UserDTO) -> ElectionPanelDTO:
+    def get_election(self, player: PlayerDTO) -> ElectionPanelDTO:
         book = self._ensure_government()
         networths = {
-            user_id: snapshot.total_networth
-            for user_id, snapshot in self._last_snapshots.items()
+            player_id: snapshot.total_networth
+            for player_id, snapshot in self._last_snapshots.items()
         }
         return build_panel(
             book,
             self.settings,
             repository.player.participants(self.settings.id),
-            user,
+            player,
             self._current_date,
             networths,
         )
 
     @synchronized
-    def get_map(self, user: UserDTO) -> MapPanelDTO:
+    def get_map(self, player: PlayerDTO) -> MapPanelDTO:
         book = self._ensure_government()
         # Os números de campanha chegam a hoje com a queda do tempo aplicada
         book.state.advance(self._current_date)
-        return build_map(book, self.settings, user, self._current_date)
+        return build_map(book, self.settings, player, self._current_date)
 
     @synchronized
     def get_map_timeline(self, year: int | None) -> MapTimelineDTO:
@@ -1159,70 +1166,70 @@ class Simulation:
         return build_timeline(book, self.settings, self._current_date, year)
 
     @synchronized
-    def get_campaign(self, user: UserDTO) -> CampaignPanelDTO:
+    def get_campaign(self, player: PlayerDTO) -> CampaignPanelDTO:
         return build_campaign(
             self._ensure_government(),
             repository.player.participants(self.settings.id),
-            user,
+            player,
             self._current_date,
         )
 
     @synchronized
-    def get_campaign_history(self, user: UserDTO) -> CampaignHistoryDTO:
+    def get_campaign_history(self, player: PlayerDTO) -> CampaignHistoryDTO:
         return build_history(
             self._ensure_government(),
             repository.player.participants(self.settings.id),
-            user,
+            player,
             self._current_date,
         )
 
     @synchronized
     def campaign_action(
-        self, user: UserDTO, request: CampaignActionRequest
+        self, player: PlayerDTO, request: CampaignActionRequest
     ) -> CampaignRollDTO:
         book = self._ensure_government()
         result = book.campaign_action(
-            user, self._current_date, request.action, request.group, request.rival_id
+            player, self._current_date, request.action, request.group, request.rival_id
         )
         return build_roll(
             book,
             repository.player.participants(self.settings.id),
-            user,
+            player,
             self._current_date,
             result,
         )
 
     @synchronized
-    def get_promises(self, user: UserDTO) -> PromisesPanelDTO:
+    def get_promises(self, player: PlayerDTO) -> PromisesPanelDTO:
         return build_promises_panel(
             self._ensure_government(),
-            user,
+            player,
             self._current_date,
             sector_options(self._engine),
         )
 
     @synchronized
     def preview_promises(
-        self, user: UserDTO, request: PromisesRequest
+        self, player: PlayerDTO, request: PromisesRequest
     ) -> PromisesPreviewDTO:
         book = self._ensure_government()
-        drafts = book.draft_promises(user, self._current_date, request.promises)
-        return build_preview(book, user, drafts)
+        drafts = book.draft_promises(player, self._current_date, request.promises)
+        return build_preview(book, player, drafts)
 
     @synchronized
-    def set_promises(self, user: UserDTO, request: PromisesRequest) -> None:
+    def set_promises(self, player: PlayerDTO, request: PromisesRequest) -> None:
         self._ensure_government().set_promises(
-            user, self._current_date, request.promises
+            player, self._current_date, request.promises
         )
 
     @synchronized
-    def get_balances(self, user: UserDTO) -> list[BalanceDTO]:
-        return build_balances(self._ensure_government(), user)
+    def get_balances(self, player: PlayerDTO) -> list[BalanceDTO]:
+        return build_balances(self._ensure_government(), player)
 
     @synchronized
-    def found_party(self, user: UserDTO, party: FoundPartyRequest) -> None:
+    def found_party(self, player: PlayerDTO, party: FoundPartyRequest) -> None:
         self._ensure_government().found_party(
-            user,
+            player,
             self._current_date,
             name=party.name,
             abbr=party.abbr,
@@ -1234,46 +1241,46 @@ class Simulation:
 
     @synchronized
     def join_party(
-        self, user: UserDTO, party_id: int, contribution: Decimal, congress: Decimal
+        self, player: PlayerDTO, party_id: int, contribution: Decimal, congress: Decimal
     ) -> None:
         self._ensure_government().join_party(
-            user, self._current_date, party_id, contribution, congress
+            player, self._current_date, party_id, contribution, congress
         )
 
     @synchronized
-    def leave_party(self, user: UserDTO) -> None:
-        self._ensure_government().leave_party(user, self._current_date)
+    def leave_party(self, player: PlayerDTO) -> None:
+        self._ensure_government().leave_party(player, self._current_date)
 
     @synchronized
     def set_contribution(
-        self, user: UserDTO, contribution: Decimal, congress: Decimal
+        self, player: PlayerDTO, contribution: Decimal, congress: Decimal
     ) -> None:
         self._ensure_government().set_contribution(
-            user, self._current_date, contribution, congress
+            player, self._current_date, contribution, congress
         )
 
     @synchronized
     def guide_bloc(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         measure_id: int | None,
         yes: bool,
         break_deal: bool = False,
     ) -> None:
         self._ensure_government().guide(
-            user, self._current_date, measure_id, yes, break_deal
+            player, self._current_date, measure_id, yes, break_deal
         )
 
     @synchronized
-    def request_impeachment(self, user: UserDTO) -> None:
-        self._ensure_government().request_impeachment(user, self._current_date)
+    def request_impeachment(self, player: PlayerDTO) -> None:
+        self._ensure_government().request_impeachment(player, self._current_date)
 
     @synchronized
-    def get_base(self, user: UserDTO) -> CongressBaseDTO:
+    def get_base(self, player: PlayerDTO) -> CongressBaseDTO:
         return build_base(
             self._ensure_government(),
             repository.player.participants(self.settings.id),
-            user,
+            player,
             self._current_date,
         )
 
@@ -1287,47 +1294,49 @@ class Simulation:
         )
 
     @synchronized
-    def propose_deal(self, user: UserDTO, bloc_key: int) -> None:
-        self._ensure_government().propose_deal(user, self._current_date, bloc_key)
+    def propose_deal(self, player: PlayerDTO, bloc_key: int) -> None:
+        self._ensure_government().propose_deal(player, self._current_date, bloc_key)
 
     @synchronized
-    def withdraw_deal(self, user: UserDTO, deal_id: int) -> None:
-        self._ensure_government().withdraw_deal(user, self._current_date, deal_id)
+    def withdraw_deal(self, player: PlayerDTO, deal_id: int) -> None:
+        self._ensure_government().withdraw_deal(player, self._current_date, deal_id)
 
     @synchronized
     def answer_deal(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         accept: bool,
         sector: str | None = None,
         segment: str | None = None,
     ) -> None:
         self._ensure_government().answer_deal(
-            user, self._current_date, accept, sector, segment
+            player, self._current_date, accept, sector, segment
         )
 
     @synchronized
-    def answer_demand(self, user: UserDTO, deal_id: int, accept: bool) -> None:
+    def answer_demand(self, player: PlayerDTO, deal_id: int, accept: bool) -> None:
         self._ensure_government().answer_demand(
-            user, self._current_date, deal_id, accept
+            player, self._current_date, deal_id, accept
         )
 
     @synchronized
-    def break_deal(self, user: UserDTO, deal_id: int) -> None:
-        self._ensure_government().break_deal(user, self._current_date, deal_id)
+    def break_deal(self, player: PlayerDTO, deal_id: int) -> None:
+        self._ensure_government().break_deal(player, self._current_date, deal_id)
 
     @synchronized
-    def leave_base(self, user: UserDTO) -> None:
-        self._ensure_government().leave_base(user, self._current_date)
+    def leave_base(self, player: PlayerDTO) -> None:
+        self._ensure_government().leave_base(player, self._current_date)
 
     @synchronized
-    def set_guidance_rule(self, user: UserDTO, value: VoterValue, yes: bool) -> None:
+    def set_guidance_rule(
+        self, player: PlayerDTO, value: VoterValue, yes: bool
+    ) -> None:
         self._ensure_government().set_guidance_rule(
-            user, self._current_date, value, yes
+            player, self._current_date, value, yes
         )
 
     @synchronized
-    def expel_member(self, founder: UserDTO, nickname: str) -> None:
+    def expel_member(self, founder: PlayerDTO, nickname: str) -> None:
         self._ensure_government().expel(
             founder,
             self._current_date,
@@ -1336,7 +1345,7 @@ class Simulation:
         )
 
     @synchronized
-    def set_ticket(self, founder: UserDTO, candidate: str) -> None:
+    def set_ticket(self, founder: PlayerDTO, candidate: str) -> None:
         self._ensure_government().set_ticket(
             founder,
             self._current_date,
@@ -1345,7 +1354,7 @@ class Simulation:
         )
 
     @synchronized
-    def invite_vice(self, founder: UserDTO, vice: str) -> None:
+    def invite_vice(self, founder: PlayerDTO, vice: str) -> None:
         self._ensure_government().invite_vice(
             founder,
             self._current_date,
@@ -1354,31 +1363,31 @@ class Simulation:
         )
 
     @synchronized
-    def withdraw_vice(self, founder: UserDTO) -> None:
+    def withdraw_vice(self, founder: PlayerDTO) -> None:
         self._ensure_government().withdraw_vice(founder, self._current_date)
 
     @synchronized
-    def answer_vice(self, user: UserDTO, party_id: int, accept: bool) -> None:
+    def answer_vice(self, player: PlayerDTO, party_id: int, accept: bool) -> None:
         self._ensure_government().answer_vice(
-            user, self._current_date, accept, party_id
+            player, self._current_date, accept, party_id
         )
 
     @synchronized
     def preview_federation(
-        self, user: UserDTO, partner_id: int, candidate_party_id: int
+        self, player: PlayerDTO, partner_id: int, candidate_party_id: int
     ) -> FederationPreviewDTO:
         book = self._ensure_government()
         return preview_dto(
             book,
             book.federation_preview(
-                user, self._current_date, partner_id, candidate_party_id
+                player, self._current_date, partner_id, candidate_party_id
             ),
         )
 
     @synchronized
     def propose_federation(
         self,
-        founder: UserDTO,
+        founder: PlayerDTO,
         partner_id: int,
         name: str,
         candidate_party_id: int,
@@ -1395,48 +1404,52 @@ class Simulation:
         )
 
     @synchronized
-    def withdraw_federation(self, founder: UserDTO) -> None:
+    def withdraw_federation(self, founder: PlayerDTO) -> None:
         self._ensure_government().withdraw_federation(founder, self._current_date)
 
     @synchronized
-    def answer_federation(self, user: UserDTO, proposal_id: int, accept: bool) -> None:
+    def answer_federation(
+        self, player: PlayerDTO, proposal_id: int, accept: bool
+    ) -> None:
         self._ensure_government().answer_federation(
-            user, self._current_date, accept, proposal_id
+            player, self._current_date, accept, proposal_id
         )
 
     @synchronized
-    def leave_federation(self, founder: UserDTO) -> None:
+    def leave_federation(self, founder: PlayerDTO) -> None:
         self._ensure_government().leave_federation(founder, self._current_date)
 
     @synchronized
-    def donate_to_party(self, user: UserDTO, party_id: int, amount: Decimal) -> None:
-        self._ensure_government().donate(user, self._current_date, party_id, amount)
+    def donate_to_party(
+        self, player: PlayerDTO, party_id: int, amount: Decimal
+    ) -> None:
+        self._ensure_government().donate(player, self._current_date, party_id, amount)
 
     @synchronized
-    def endorse(self, user: UserDTO, party_id: int | None) -> None:
-        self._ensure_government().endorse(user, self._current_date, party_id)
+    def endorse(self, player: PlayerDTO, party_id: int | None) -> None:
+        self._ensure_government().endorse(player, self._current_date, party_id)
 
     @synchronized
-    def contribute_runoff(self, user: UserDTO, amount: Decimal) -> None:
-        self._ensure_government().contribute_runoff(user, self._current_date, amount)
+    def contribute_runoff(self, player: PlayerDTO, amount: Decimal) -> None:
+        self._ensure_government().contribute_runoff(player, self._current_date, amount)
 
     @synchronized
-    def get_governance(self, user: UserDTO) -> GovernmentPanelDTO:
+    def get_governance(self, player: PlayerDTO) -> GovernmentPanelDTO:
         return build_governance(
             self._ensure_government(),
             self._engine,
             repository.player.participants(self.settings.id),
-            user,
+            player,
             self._current_date,
             self._presidential_pay,
         )
 
     @synchronized
-    def get_government_status(self, user: UserDTO) -> GovernmentStatusDTO:
+    def get_government_status(self, player: PlayerDTO) -> GovernmentStatusDTO:
         return build_government_status(
             self._ensure_government(),
             self._current_date,
-            user,
+            player,
             self._presidential_pay,
         )
 
@@ -1452,9 +1465,11 @@ class Simulation:
         )
 
     @synchronized
-    def propose_measure(self, user: UserDTO, measure: ProposeMeasureRequest) -> None:
+    def propose_measure(
+        self, player: PlayerDTO, measure: ProposeMeasureRequest
+    ) -> None:
         self._ensure_government().propose(
-            user,
+            player,
             self._current_date,
             measure.kind,
             measure.value,
@@ -1468,10 +1483,10 @@ class Simulation:
 
     @synchronized
     def preview_measure(
-        self, user: UserDTO, measure: ProposeMeasureRequest
+        self, player: PlayerDTO, measure: ProposeMeasureRequest
     ) -> MeasurePreviewDTO:
         return self._ensure_government().preview(
-            user,
+            player,
             self._current_date,
             measure.kind,
             measure.value,
@@ -1484,36 +1499,35 @@ class Simulation:
         )
 
     @synchronized
-    def get_state_companies(self, user: UserDTO) -> StateCompaniesPanelDTO:
+    def get_state_companies(self, player: PlayerDTO) -> StateCompaniesPanelDTO:
         return self._ensure_government().state_panel(
-            user, self._current_date, SimulationManager.get_player_id(user.id)
+            player, self._current_date, player.id
         )
 
     @synchronized
     def get_state_company_detail(
-        self, user: UserDTO, ticker: str
+        self, player: PlayerDTO | None, ticker: str
     ) -> StateCompanyDetailDTO | None:
         """A estatal na tela da ação; None quando a partida não usa o governo ou o código não é de estatal."""
         if self._government is None:
             return None
-        try:
-            player_id = SimulationManager.get_player_id(user.id)
-        except NotFoundError:
-            player_id = None
+        player_id = player.id if player is not None else None
         return self._government.state_detail(self._current_date, ticker, player_id)
 
     @synchronized
-    def preview_state_order(self, user: UserDTO, ticker: str) -> StateOrderPreviewDTO:
+    def preview_state_order(
+        self, player: PlayerDTO, ticker: str
+    ) -> StateOrderPreviewDTO:
         return self._ensure_government().state_order_preview(
-            user, self._current_date, ticker
+            player, self._current_date, ticker
         )
 
     @synchronized
     def preview_state_founding(
-        self, user: UserDTO, request: FoundStateCompanyRequest
+        self, player: PlayerDTO, request: FoundStateCompanyRequest
     ) -> StateFoundingPreviewDTO:
         return self._ensure_government().state_founding_preview(
-            user,
+            player,
             self._current_date,
             request.name,
             request.ticker,
@@ -1522,23 +1536,23 @@ class Simulation:
         )
 
     @synchronized
-    def get_sovereign_fund(self, user: UserDTO) -> SovereignFundPanelDTO:
-        return self._ensure_government().sovereign_panel(user)
+    def get_sovereign_fund(self, player: PlayerDTO) -> SovereignFundPanelDTO:
+        return self._ensure_government().sovereign_panel(player)
 
     @synchronized
     def preview_sovereign_contribution(
-        self, user: UserDTO, request: SovereignContributionRequest
+        self, player: PlayerDTO, request: SovereignContributionRequest
     ) -> SovereignContributionPreviewDTO:
         return self._ensure_government().sovereign_contribution_preview(
-            user, self._current_date, request.value
+            player, self._current_date, request.value
         )
 
     @synchronized
     def set_state_order(
-        self, user: UserDTO, ticker: str, request: StateOrderRequest
+        self, player: PlayerDTO, ticker: str, request: StateOrderRequest
     ) -> None:
         self._ensure_government().set_state_order(
-            user,
+            player,
             self._current_date,
             ticker,
             request.control,
@@ -1547,27 +1561,27 @@ class Simulation:
 
     @synchronized
     def reserve_state_offer(
-        self, user: UserDTO, request: StateReservationRequest
+        self, player: PlayerDTO, request: StateReservationRequest
     ) -> None:
-        self._ensure_not_eliminated(user)
+        self._ensure_not_eliminated(player)
         self._ensure_government().reserve_state_offer(
             request.ticker,
-            SimulationManager.get_player_id(user.id),
+            player.id,
             Decimal(request.quantity),
             self._current_date,
         )
 
     @synchronized
-    def set_selic(self, user: UserDTO, selic: Decimal | None) -> None:
-        self._ensure_government().set_selic(user, self._current_date, selic)
+    def set_selic(self, player: PlayerDTO, selic: Decimal | None) -> None:
+        self._ensure_government().set_selic(player, self._current_date, selic)
 
     @synchronized
-    def withdraw_measure(self, user: UserDTO, measure_id: int) -> None:
-        self._ensure_government().withdraw(user, self._current_date, measure_id)
+    def withdraw_measure(self, player: PlayerDTO, measure_id: int) -> None:
+        self._ensure_government().withdraw(player, self._current_date, measure_id)
 
     @synchronized
-    def repropose_measure(self, user: UserDTO, measure_id: int) -> None:
-        self._ensure_government().repropose(user, self._current_date, measure_id)
+    def repropose_measure(self, player: PlayerDTO, measure_id: int) -> None:
+        self._ensure_government().repropose(player, self._current_date, measure_id)
 
     # =========================
     # Gestoras
@@ -1582,15 +1596,15 @@ class Simulation:
             return self._acting_sovereign(client_id)
         book = self._ensure_funds()
         fund = book.by_id(fund_id)
-        for user_id in book.operators(fund):
-            if user_id in book.eliminated:
+        for player_id in book.operators(fund):
+            if player_id in book.eliminated:
                 continue
-            if self._client_of_user(user_id) != client_id:
+            if self._client_of_player(player_id) != client_id:
                 continue
             # O co-gestor que governa o país não opera a gestora: o congelamento vale para ele
             if (
-                user_id != fund.terms.manager_user_id
-                and self._manager_frozen_until(user_id) is not None
+                player_id != fund.terms.manager_player_id
+                and self._manager_frozen_until(player_id) is not None
             ):
                 raise ConflictError(
                     "Você governa o país: a carteira da gestora fica congelada até o fim do mandato."
@@ -1609,7 +1623,7 @@ class Simulation:
         return FundQuotas(
             fund.terms.name,
             fund.account.quotas,
-            self._party_of(fund.terms.manager_user_id),
+            self._party_of(fund.terms.manager_player_id),
         )
 
     def _ensure_sovereign_order(self, order: Order) -> None:
@@ -1713,7 +1727,7 @@ class Simulation:
         return self._funds.audience_of(client_id) if self._funds is not None else None
 
     @synchronized
-    def get_fund_accounts(self, user: UserDTO) -> list[FundAccountDTO]:
+    def get_fund_accounts(self, player: PlayerDTO) -> list[FundAccountDTO]:
         """As contas do jogador: a pessoal, cada gestora que ele gere ou co-gere e, ao presidente, o Fundo Soberano."""
         book = self._funds
         if book is None and self._government is None:
@@ -1723,16 +1737,16 @@ class Simulation:
                 fund_id=None,
                 name="Conta pessoal",
                 ticker=None,
-                cash=self._engine.get_cash(user.client_id),
-                frozen_until=self._manager_frozen_until(user.id),
-                eliminated_on=book.eliminated.get(user.id) if book else None,
+                cash=self._engine.get_cash(player.client_id),
+                frozen_until=self._manager_frozen_until(player.id),
+                eliminated_on=book.eliminated.get(player.id) if book else None,
                 role=None,
             )
         ]
         government = self._government
         if government is not None:
             president = government.president()
-            if president is not None and president.id == user.id:
+            if president is not None and president.id == player.id:
                 accounts.append(
                     FundAccountDTO(
                         fund_id=fund_rules.ACCOUNT_ID,
@@ -1745,8 +1759,8 @@ class Simulation:
                         role="president",
                     )
                 )
-        for fund in book.operated_by(user.id) if book is not None else []:
-            is_manager = fund.terms.manager_user_id == user.id
+        for fund in book.operated_by(player.id) if book is not None else []:
+            is_manager = fund.terms.manager_player_id == player.id
             accounts.append(
                 FundAccountDTO(
                     fund_id=fund.terms.id,
@@ -1756,7 +1770,7 @@ class Simulation:
                     # O co-gestor que governa congela com o país, o principal com a carteira da gestora
                     frozen_until=required(book).portfolio_frozen_until(fund)
                     if is_manager
-                    else self._manager_frozen_until(user.id),
+                    else self._manager_frozen_until(player.id),
                     automatic=required(book).automatic(fund),
                     role="manager" if is_manager else "comanager",
                 )
@@ -1764,7 +1778,7 @@ class Simulation:
         return accounts
 
     @synchronized
-    def check_fund_ticker(self, user: UserDTO, ticker: str) -> FundTickerCheckDTO:
+    def check_fund_ticker(self, player: PlayerDTO, ticker: str) -> FundTickerCheckDTO:
         """Confere a sigla de uma gestora sem alterar nada: formato, ativo (as quatro letras), gestora de outro jogador da partida ou livre."""
         book = self._ensure_funds()
         if re.fullmatch(FUND_TICKER_PATTERN, ticker) is None:
@@ -1774,7 +1788,7 @@ class Simulation:
         ):
             return FundTickerCheckDTO(ticker=ticker, status="asset", owner_name=None)
         founder_id = book.founder_of(ticker)
-        if founder_id is not None and founder_id != user.id:
+        if founder_id is not None and founder_id != player.id:
             return FundTickerCheckDTO(
                 ticker=ticker,
                 status="fund",
@@ -1783,18 +1797,18 @@ class Simulation:
         return FundTickerCheckDTO(ticker=ticker, status="free", owner_name=None)
 
     @synchronized
-    def get_funds(self, user: UserDTO) -> list[FundRoomItemDTO]:
-        """As gestoras da sala, cada uma com as cotas e o papel de `user`."""
+    def get_funds(self, player: PlayerDTO) -> list[FundRoomItemDTO]:
+        """As gestoras da sala, cada uma com as cotas e o papel de `player`."""
         book = self._ensure_funds()
         summaries = book.summaries()
-        positions = self._engine.broker.get_positions(user.client_id)
+        positions = self._engine.broker.get_positions(player.client_id)
         nicknames = {p.id: p.nickname for p in book.participants()}
         room: list[FundRoomItemDTO] = []
         for summary in summaries:
             position = positions.get(summary.ticker)
             mine = position.size if position is not None and position.size > 0 else 0
             comanagers = [
-                c.user_id
+                c.player_id
                 for c in book.by_id(summary.id).comanagers
                 if c.status is FundComanagerStatus.ACTIVE
             ]
@@ -1805,29 +1819,29 @@ class Simulation:
                     comanager_nicknames=[
                         nicknames[uid] for uid in comanagers if uid in nicknames
                     ],
-                    i_comanage=user.id in comanagers,
+                    i_comanage=player.id in comanagers,
                 )
             )
         return room
 
     @synchronized
-    def get_fund_offers(self, user: UserDTO) -> FundOffersDTO:
-        """As ofertas públicas como `user` as vê: a preferência dele, as abertas a todos e as encerradas."""
+    def get_fund_offers(self, player: PlayerDTO) -> FundOffersDTO:
+        """As ofertas públicas como `player` as vê: a preferência dele, as abertas a todos e as encerradas."""
         book = self._ensure_funds()
-        return FundOffersBuilder(book, self._engine.current_date).build(user)
+        return FundOffersBuilder(book, self._engine.current_date).build(player)
 
     @synchronized
-    def get_fund(self, user: UserDTO, fund_id: int) -> FundDetailsDTO:
-        """A página da gestora como `user` a vê: a carteira viva é só do gestor."""
+    def get_fund(self, player: PlayerDTO, fund_id: int) -> FundDetailsDTO:
+        """A página da gestora como `player` a vê: a carteira viva é só do gestor."""
         book = self._ensure_funds()
         builder = FundDetailsBuilder(
             book,
             self._engine,
             self.settings.id,
-            lambda: repository.player.colors(self.settings.id),
+            lambda: repository.player.player_colors(self.settings.id),
             self._issuance_estimator(book),
         )
-        return builder.build(book.by_id(fund_id), user)
+        return builder.build(book.by_id(fund_id), player)
 
     @synchronized
     def get_fund_report(self, fund_id: int, month: date) -> FundMonthlyReportDTO:
@@ -1837,26 +1851,28 @@ class Simulation:
             book,
             self._engine,
             self.settings.id,
-            lambda: repository.player.colors(self.settings.id),
+            lambda: repository.player.player_colors(self.settings.id),
             self._issuance_estimator(book),
         )
         return builder.monthly_report(book.by_id(fund_id), month)
 
     @synchronized
-    def found_fund(self, user: UserDTO, request: FundFoundRequest) -> FundSummaryDTO:
-        self._ensure_not_eliminated(user)
+    def found_fund(
+        self, player: PlayerDTO, request: FundFoundRequest
+    ) -> FundSummaryDTO:
+        self._ensure_not_eliminated(player)
         book = self._ensure_funds()
         if self._government is not None and self._government.founding_reserves(
             request.ticker
         ):
             raise ConflictError("As quatro letras deste ticker já são de um ativo")
         # Quem tem gestora, inclusive a congelada ou em licença pela presidência, não funda outra
-        if book.held_by(user.id):
+        if book.held_by(player.id):
             raise ConflictError(
                 "Fundar exige não ter gestora: você já tem uma. Quem perde a gestora "
                 "(assembleia ou compra do controle) pode fundar outra."
             )
-        blocked_until = book.founding_blocked_until(user.id)
+        blocked_until = book.founding_blocked_until(player.id)
         if blocked_until is not None:
             raise ConflictError(
                 "Quem foi afastado da gestão por assembleia só funda outra gestora "
@@ -1868,8 +1884,8 @@ class Simulation:
         fund = book.found(
             ticker=request.ticker,
             name=request.name,
-            founder_user_id=user.id,
-            manager_user_id=user.id,
+            founder_player_id=player.id,
+            manager_player_id=player.id,
             management_fee=request.management_fee,
             performance_fee=request.performance_fee,
         )
@@ -1878,36 +1894,36 @@ class Simulation:
 
     @synchronized
     def contribute_to_fund(
-        self, user: UserDTO, fund_id: int, request: FundContributionRequest
+        self, player: PlayerDTO, fund_id: int, request: FundContributionRequest
     ) -> FundContributionResponse:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         stocks = {item.ticker: item.quantity for item in request.stocks}
         if len(stocks) != len(request.stocks):
             raise UnprocessableEntityError(
                 "Cada ativo entra uma vez só na integralização"
             )
-        quotas = book.contribute(fund.ticker, user.client_id, request.cash, stocks)
+        quotas = book.contribute(fund.ticker, player.client_id, request.cash, stocks)
         EventManager.flush()
         self._notify_funds_update()
         return FundContributionResponse(quotas=quotas)
 
     @synchronized
-    def pool_cash_into_fund(self, fund_id: int, user: UserDTO) -> None:
+    def pool_cash_into_fund(self, fund_id: int, player: PlayerDTO) -> None:
         """O caixa de um co-gestor da equipe entra na gestora no 1º dia e vira cotas dele."""
         book = self._ensure_funds()
-        cash = self.get_cash(user.client_id)
+        cash = self.get_cash(player.client_id)
         if cash > 0:
-            book.contribute(book.by_id(fund_id).ticker, user.client_id, cash, {})
+            book.contribute(book.by_id(fund_id).ticker, player.client_id, cash, {})
         EventManager.flush()
         self._notify_funds_update()
 
     @synchronized
     def open_fund_offer(
-        self, user: UserDTO, fund_id: int, quotas: int
+        self, player: PlayerDTO, fund_id: int, quotas: int
     ) -> FundSummaryDTO:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         if fund.listed:
             raise ConflictError("A oferta pública abre uma vez só.")
         if fund.account.quotas <= 0:
@@ -1918,8 +1934,8 @@ class Simulation:
         return book.summary(fund)
 
     @synchronized
-    def close_fund_offer(self, user: UserDTO, fund_id: int) -> None:
-        fund = self._managed_fund(user, fund_id)
+    def close_fund_offer(self, player: PlayerDTO, fund_id: int) -> None:
+        fund = self._managed_fund(player, fund_id)
         if fund.account.offer_remaining is None:
             raise ConflictError("A gestora não tem oferta aberta.")
         self._ensure_funds().close_offer(fund.ticker)
@@ -1927,10 +1943,10 @@ class Simulation:
 
     @synchronized
     def announce_fund_issuance(
-        self, user: UserDTO, fund_id: int, request: FundIssuanceRequest
+        self, player: PlayerDTO, fund_id: int, request: FundIssuanceRequest
     ) -> FundIssuanceDTO:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         issuance = book.announce_issuance(fund.ticker, Decimal(request.quotas))
         EventManager.flush()
         self._notify_funds_update()
@@ -1938,21 +1954,21 @@ class Simulation:
 
     @synchronized
     def subscribe_fund_issuance(
-        self, user: UserDTO, fund_id: int, request: FundIssuanceSubscriptionRequest
+        self, player: PlayerDTO, fund_id: int, request: FundIssuanceSubscriptionRequest
     ) -> None:
         book = self._ensure_funds()
         fund = book.by_id(fund_id)
-        self._ensure_can_operate(user.client_id)
-        book.subscribe_issuance(fund.ticker, user, Decimal(request.quotas))
+        self._ensure_can_operate(player.client_id)
+        book.subscribe_issuance(fund.ticker, player, Decimal(request.quotas))
         EventManager.flush()
         self._notify_funds_update()
 
     @synchronized
     def open_fund_buyback(
-        self, user: UserDTO, fund_id: int, request: FundBuybackRequest
+        self, player: PlayerDTO, fund_id: int, request: FundBuybackRequest
     ) -> FundBuybackDTO:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         buyback = book.open_buyback(
             fund.ticker, Decimal(request.quantity), request.max_price
         )
@@ -1961,106 +1977,106 @@ class Simulation:
         return buyback
 
     @synchronized
-    def cancel_fund_buyback(self, user: UserDTO, fund_id: int) -> None:
-        fund = self._managed_fund(user, fund_id)
+    def cancel_fund_buyback(self, player: PlayerDTO, fund_id: int) -> None:
+        fund = self._managed_fund(player, fund_id)
         self._ensure_funds().cancel_buyback(fund.ticker)
         EventManager.flush()
         self._notify_funds_update()
 
     @synchronized
     def convene_fund_assembly(
-        self, user: UserDTO, fund_id: int, request: FundAssemblyConveneRequest
+        self, player: PlayerDTO, fund_id: int, request: FundAssemblyConveneRequest
     ) -> None:
-        self._ensure_not_eliminated(user)
+        self._ensure_not_eliminated(player)
         book = self._ensure_funds()
         fund = book.by_id(fund_id)
-        book.convene_assembly(fund.ticker, user, request.candidate_nickname)
+        book.convene_assembly(fund.ticker, player, request.candidate_nickname)
         EventManager.flush()
         self._notify_funds_update()
 
     @synchronized
     def propose_fund_fee_increase(
-        self, user: UserDTO, fund_id: int, request: FundAssemblyFeeProposalRequest
+        self, player: PlayerDTO, fund_id: int, request: FundAssemblyFeeProposalRequest
     ) -> None:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         self._ensure_fees_within_ceiling(
             request.management_fee, request.performance_fee
         )
         book.propose_fee_increase(
-            fund.ticker, user, request.management_fee, request.performance_fee
+            fund.ticker, player, request.management_fee, request.performance_fee
         )
         EventManager.flush()
         self._notify_funds_update()
 
     @synchronized
     def propose_fund_merge(
-        self, user: UserDTO, fund_id: int, request: FundMergeProposalRequest
+        self, player: PlayerDTO, fund_id: int, request: FundMergeProposalRequest
     ) -> None:
         book = self._ensure_funds()
-        mother = self._managed_fund(user, fund_id)
-        daughter = self._managed_fund(user, request.daughter_fund_id)
-        book.propose_merge(mother.terms.id, daughter.terms.id, user)
+        mother = self._managed_fund(player, fund_id)
+        daughter = self._managed_fund(player, request.daughter_fund_id)
+        book.propose_merge(mother.terms.id, daughter.terms.id, player)
         EventManager.flush()
         self._notify_funds_update()
 
     @synchronized
     def preview_fund_merge(
-        self, user: UserDTO, fund_id: int, daughter_fund_id: int
+        self, player: PlayerDTO, fund_id: int, daughter_fund_id: int
     ) -> FundMergePreviewDTO:
         book = self._ensure_funds()
-        mother = self._managed_fund(user, fund_id)
-        daughter = self._managed_fund(user, daughter_fund_id)
+        mother = self._managed_fund(player, fund_id)
+        daughter = self._managed_fund(player, daughter_fund_id)
         return book.merge_preview(mother.terms.id, daughter.terms.id)
 
     @synchronized
-    def cancel_fund_assembly(self, user: UserDTO, fund_id: int) -> None:
+    def cancel_fund_assembly(self, player: PlayerDTO, fund_id: int) -> None:
         book = self._ensure_funds()
-        book.cancel_assembly(book.by_id(fund_id).ticker, user)
+        book.cancel_assembly(book.by_id(fund_id).ticker, player)
         EventManager.flush()
         self._notify_funds_update()
 
     @synchronized
     def answer_fund_assembly_invite(
-        self, user: UserDTO, fund_id: int, accept: bool
+        self, player: PlayerDTO, fund_id: int, accept: bool
     ) -> None:
-        self._ensure_not_eliminated(user)
+        self._ensure_not_eliminated(player)
         book = self._ensure_funds()
-        book.answer_assembly_invite(book.by_id(fund_id).ticker, user, accept)
+        book.answer_assembly_invite(book.by_id(fund_id).ticker, player, accept)
         EventManager.flush()
         self._notify_funds_update()
 
     @synchronized
     def invite_fund_comanager(
-        self, user: UserDTO, fund_id: int, request: FundComanagerInviteRequest
+        self, player: PlayerDTO, fund_id: int, request: FundComanagerInviteRequest
     ) -> None:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id, frozen_ok=True)
+        fund = self._managed_fund(player, fund_id, frozen_ok=True)
         invite = book.invite_comanager(fund.ticker, request.nickname, request.share)
         self._notify_comanager(
-            invite.user_id, "invited", fund, user.nickname, invite.future_share
+            invite.player_id, "invited", fund, player.nickname, invite.future_share
         )
 
     @synchronized
-    def seat_fund_comanager(self, fund_id: int, user_id: int, share: Decimal) -> None:
+    def seat_fund_comanager(self, fund_id: int, player_id: int, share: Decimal) -> None:
         """Põe na gestora o co-gestor que o lobby combinou, ativo e com a parte já valendo."""
         book = self._ensure_funds()
-        book.seat_comanager(book.by_id(fund_id).ticker, user_id, share)
+        book.seat_comanager(book.by_id(fund_id).ticker, player_id, share)
 
     @synchronized
     def answer_fund_comanager_invite(
-        self, user: UserDTO, fund_id: int, accept: bool
+        self, player: PlayerDTO, fund_id: int, accept: bool
     ) -> None:
         book = self._ensure_funds()
         fund = book.by_id(fund_id)
         # O aceite na presidência passa a gestão ao co-gestor: o aviso vai a quem convidou
-        inviter_id = fund.terms.manager_user_id
-        answered = book.answer_comanager_invite(fund.ticker, user, accept)
+        inviter_id = fund.terms.manager_player_id
+        answered = book.answer_comanager_invite(fund.ticker, player, accept)
         self._notify_comanager(
             inviter_id,
             "accepted" if accept else "declined",
             fund,
-            user.nickname,
+            player.nickname,
             answered.future_share,
         )
         self._notify_funds_update()
@@ -2068,40 +2084,40 @@ class Simulation:
     @synchronized
     def change_fund_comanager_share(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         fund_id: int,
-        comanager_user_id: int,
+        comanager_player_id: int,
         request: FundComanagerShareRequest,
     ) -> None:
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         self._ensure_funds().change_comanager_share(
-            fund.ticker, comanager_user_id, request.share
+            fund.ticker, comanager_player_id, request.share
         )
         self._notify_funds_update()
 
     @synchronized
     def remove_fund_comanager(
-        self, user: UserDTO, fund_id: int, comanager_user_id: int
+        self, player: PlayerDTO, fund_id: int, comanager_player_id: int
     ) -> None:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id, frozen_ok=True)
-        removed = book.remove_comanager(fund.ticker, comanager_user_id)
+        fund = self._managed_fund(player, fund_id, frozen_ok=True)
+        removed = book.remove_comanager(fund.ticker, comanager_player_id)
         self._notify_comanager(
-            removed.user_id, "removed", fund, user.nickname, removed.future_share
+            removed.player_id, "removed", fund, player.nickname, removed.future_share
         )
 
     @synchronized
-    def leave_fund_comanagement(self, user: UserDTO, fund_id: int) -> None:
+    def leave_fund_comanagement(self, player: PlayerDTO, fund_id: int) -> None:
         book = self._ensure_funds()
         fund = book.by_id(fund_id)
-        book.leave_comanagement(fund.ticker, user)
+        book.leave_comanagement(fund.ticker, player)
         self._notify_comanager(
-            fund.terms.manager_user_id, "left", fund, user.nickname, None
+            fund.terms.manager_player_id, "left", fund, player.nickname, None
         )
 
     def _notify_comanager(
         self,
-        recipient_user_id: int,
+        recipient_player_id: int,
         kind: ComanagerEventKind,
         fund: Fund,
         nickname: str,
@@ -2117,116 +2133,124 @@ class Simulation:
                 nickname=nickname,
                 share=share,
             ).to_json(),
-            to=self._client_of_user(recipient_user_id),
+            to=self._client_of_player(recipient_player_id),
         )
         self._notify_funds_update()
 
     @synchronized
     def issue_fund_directed(
-        self, user: UserDTO, fund_id: int, request: FundDirectedIssuanceRequest
+        self, player: PlayerDTO, fund_id: int, request: FundDirectedIssuanceRequest
     ) -> FundDirectedIssuanceDTO | None:
         """Emissão dirigida: para si, liquida na hora e devolve nulo; para um co-gestor, devolve a oferta que espera a resposta dele."""
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         quotas = Decimal(request.quotas)
         if request.buyer_nickname is None:
-            self._ensure_can_operate(user.client_id)
-            book.issue_directed(fund.ticker, user, quotas)
+            self._ensure_can_operate(player.client_id)
+            book.issue_directed(fund.ticker, player, quotas)
             EventManager.flush()
             self._notify_funds_update()
             return None
         offer = book.offer_directed(fund.ticker, request.buyer_nickname, quotas)
         self._notify_comanager(
-            offer.buyer_user_id, "directed_offered", fund, user.nickname, None
+            offer.buyer_player_id, "directed_offered", fund, player.nickname, None
         )
         return offer
 
     @synchronized
-    def accept_fund_directed(self, user: UserDTO, fund_id: int) -> None:
-        self._ensure_not_eliminated(user)
+    def accept_fund_directed(self, player: PlayerDTO, fund_id: int) -> None:
+        self._ensure_not_eliminated(player)
         book = self._ensure_funds()
         fund = book.by_id(fund_id)
-        self._ensure_can_operate(user.client_id)
-        book.accept_directed(fund.ticker, user)
+        self._ensure_can_operate(player.client_id)
+        book.accept_directed(fund.ticker, player)
         EventManager.flush()
         self._notify_comanager(
-            fund.terms.manager_user_id, "directed_accepted", fund, user.nickname, None
+            fund.terms.manager_player_id,
+            "directed_accepted",
+            fund,
+            player.nickname,
+            None,
         )
 
     @synchronized
-    def decline_fund_directed(self, user: UserDTO, fund_id: int) -> None:
+    def decline_fund_directed(self, player: PlayerDTO, fund_id: int) -> None:
         book = self._ensure_funds()
         fund = book.by_id(fund_id)
-        book.decline_directed(fund.ticker, user)
+        book.decline_directed(fund.ticker, player)
         self._notify_comanager(
-            fund.terms.manager_user_id, "directed_declined", fund, user.nickname, None
+            fund.terms.manager_player_id,
+            "directed_declined",
+            fund,
+            player.nickname,
+            None,
         )
 
     @synchronized
-    def cancel_fund_directed(self, user: UserDTO, fund_id: int) -> None:
+    def cancel_fund_directed(self, player: PlayerDTO, fund_id: int) -> None:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         offer = book.cancel_directed(fund.ticker)
         self._notify_comanager(
-            offer.buyer_user_id, "directed_cancelled", fund, user.nickname, None
+            offer.buyer_player_id, "directed_cancelled", fund, player.nickname, None
         )
 
     @synchronized
     def preview_fund_directed(
-        self, user: UserDTO, fund_id: int, quotas: int
+        self, player: PlayerDTO, fund_id: int, quotas: int
     ) -> FundDirectedIssuancePreviewDTO:
-        """A emissão dirigida vista por `user` como comprador: o principal e os co-gestores ativos a consultam."""
+        """A emissão dirigida vista por `player` como comprador: o principal e os co-gestores ativos a consultam."""
         book = self._ensure_funds()
         fund = book.by_id(fund_id)
-        if user.id not in book.operators(fund):
+        if player.id not in book.operators(fund):
             raise ForbiddenError("Só quem gere a gestora consulta a emissão dirigida.")
-        return self._fund_previews(user).directed(fund, Decimal(quotas))
+        return self._fund_previews(player).directed(fund, Decimal(quotas))
 
     @synchronized
     def vote_fund_assembly(
-        self, user: UserDTO, fund_id: int, request: FundAssemblyVoteRequest
+        self, player: PlayerDTO, fund_id: int, request: FundAssemblyVoteRequest
     ) -> None:
-        self._ensure_not_eliminated(user)
+        self._ensure_not_eliminated(player)
         book = self._ensure_funds()
         book.cast_assembly_vote(
-            book.by_id(fund_id).ticker, request.agenda, user, request.in_favor
+            book.by_id(fund_id).ticker, request.agenda, player, request.in_favor
         )
         EventManager.flush()
         self._notify_funds_update()
 
     @synchronized
     def preview_fund_issuance(
-        self, user: UserDTO, fund_id: int, quotas: int
+        self, player: PlayerDTO, fund_id: int, quotas: int
     ) -> FundIssuancePreviewDTO:
-        fund = self._managed_fund(user, fund_id)
-        return self._fund_previews(user).issuance(fund, Decimal(quotas))
+        fund = self._managed_fund(player, fund_id)
+        return self._fund_previews(player).issuance(fund, Decimal(quotas))
 
     @synchronized
     def preview_fund_subscription(
-        self, user: UserDTO, fund_id: int, quotas: int
+        self, player: PlayerDTO, fund_id: int, quotas: int
     ) -> FundIssuanceSubscriptionPreviewDTO:
         fund = self._ensure_funds().by_id(fund_id)
-        return self._fund_previews(user).subscription(fund, user, Decimal(quotas))
+        return self._fund_previews(player).subscription(fund, player, Decimal(quotas))
 
     @synchronized
     def preview_fund_buyback(
-        self, user: UserDTO, fund_id: int, quantity: int, max_price: Decimal
+        self, player: PlayerDTO, fund_id: int, quantity: int, max_price: Decimal
     ) -> FundBuybackPreviewDTO:
-        fund = self._managed_fund(user, fund_id)
-        return self._fund_previews(user).buyback(fund, Decimal(quantity), max_price)
+        fund = self._managed_fund(player, fund_id)
+        return self._fund_previews(player).buyback(fund, Decimal(quantity), max_price)
 
     @synchronized
     def watch_fund_preview[T: BaseDTO](
         self,
         kind: FundPreviewKind[T],
-        user: UserDTO,
+        player: PlayerDTO,
         fund_id: int,
         params: tuple[Any, ...],
     ) -> T:
         """A prévia de agora; o pedido fica registrado e a prévia nova chega pelo aviso `{kind.prefix}:{fund_id}`."""
-        return self._fund_preview_feed.watch(kind, user, fund_id, params)
+        return self._fund_preview_feed.watch(kind, player, fund_id, params)
 
-    def _fund_previews(self, manager: UserDTO) -> FundPreviewBuilder:
+    def _fund_previews(self, manager: PlayerDTO) -> FundPreviewBuilder:
         book = self._ensure_funds()
         return FundPreviewBuilder(
             book, self._engine, manager, self._issuance_estimator(book)
@@ -2238,7 +2262,7 @@ class Simulation:
         def bot_demand(
             ticker: str, reference: FundReference, bias: float, quotas: Decimal
         ) -> Decimal:
-            bots = [user for user in book.participants() if user.is_bot]
+            bots = [player for player in book.participants() if player.is_bot]
             return self._strategies.leftover_demand(
                 bots, self._current_date, ticker, reference, bias, quotas
             )
@@ -2247,10 +2271,10 @@ class Simulation:
 
     @synchronized
     def set_fund_fees(
-        self, user: UserDTO, fund_id: int, request: FundFeesRequest
+        self, player: PlayerDTO, fund_id: int, request: FundFeesRequest
     ) -> FundSummaryDTO:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         self._ensure_fees_within_ceiling(
             request.management_fee, request.performance_fee
         )
@@ -2260,10 +2284,10 @@ class Simulation:
 
     @synchronized
     def set_fund_distribution(
-        self, user: UserDTO, fund_id: int, request: FundDistributionRequest
+        self, player: PlayerDTO, fund_id: int, request: FundDistributionRequest
     ) -> FundSummaryDTO:
         book = self._ensure_funds()
-        fund = self._managed_fund(user, fund_id)
+        fund = self._managed_fund(player, fund_id)
         book.set_distribution(fund.ticker, request.distribution_rate)
         self._notify_funds_update()
         return book.summary(fund)
@@ -2306,7 +2330,7 @@ class Simulation:
             if self._sync_depth == 0:
                 self._publish_changed_screens()
 
-    def _participants(self) -> list[UserDTO]:
+    def _participants(self) -> list[PlayerDTO]:
         """Os jogadores da partida; numa rodada de publicação, a lista lida uma vez."""
         if not self._publishing_round:
             return repository.player.participants(self.settings.id)
@@ -2366,21 +2390,21 @@ class Simulation:
             raise ConflictError("Esta partida não usa a expansão Gestoras.")
         return self._funds
 
-    def _ensure_not_eliminated(self, user: UserDTO) -> None:
+    def _ensure_not_eliminated(self, player: PlayerDTO) -> None:
         """Quem perdeu a assembleia da própria gestora no modo aquisição hostil só assiste."""
-        if self._funds is not None and user.id in self._funds.eliminated:
+        if self._funds is not None and player.id in self._funds.eliminated:
             raise ConflictError(ELIMINATED_MESSAGE)
 
     def _managed_fund(
-        self, user: UserDTO, fund_id: int, *, frozen_ok: bool = False
+        self, player: PlayerDTO, fund_id: int, *, frozen_ok: bool = False
     ) -> Fund:
         """A gestora de `fund_id`, que só o gestor dela opera.
 
         Com `frozen_ok`, o gestor também a alcança durante a presidência: é o que convidar e retirar co-gestor pedem.
         """
-        self._ensure_not_eliminated(user)
+        self._ensure_not_eliminated(player)
         fund = self._ensure_funds().by_id(fund_id)
-        if fund.terms.manager_user_id != user.id:
+        if fund.terms.manager_player_id != player.id:
             raise ForbiddenError("Só o gestor opera esta gestora.")
         if not frozen_ok:
             self._ensure_fund_active(fund)
@@ -2395,20 +2419,20 @@ class Simulation:
                 f"operar em {short_date(until + timedelta(days=1))}."
             )
 
-    def _manager_frozen_until(self, user_id: int) -> date | None:
-        """O último dia do mandato de `user_id` quando ele é o presidente; sem governo ou sem mandato, nulo."""
+    def _manager_frozen_until(self, player_id: int) -> date | None:
+        """O último dia do mandato de `player_id` quando ele é o presidente; sem governo ou sem mandato, nulo."""
         government = self._government
         if government is None:
             return None
         president = government.president()
-        if president is None or president.id != user_id:
+        if president is None or president.id != player_id:
             return None
         return government.term_end()
 
-    def _nickname_of(self, user_id: int) -> str | None:
-        for user in repository.player.participants(self.settings.id):
-            if user.id == user_id:
-                return user.nickname
+    def _nickname_of(self, player_id: int) -> str | None:
+        for player in repository.player.participants(self.settings.id):
+            if player.id == player_id:
+                return player.nickname
         return None
 
     def _ensure_fees_within_ceiling(
@@ -2440,8 +2464,8 @@ class Simulation:
             if fund is not None and not self._funds.automatic(fund):
                 self._ensure_fund_active(fund)
             if any(
-                self._client_of_user(user_id) == client_id
-                for user_id in self._funds.eliminated
+                self._client_of_player(player_id) == client_id
+                for player_id in self._funds.eliminated
             ):
                 raise ConflictError(ELIMINATED_MESSAGE)
 
@@ -2449,21 +2473,21 @@ class Simulation:
         self._ensure_can_trade(client_id)
         self._strategies.ensure_manual(client_id)
 
-    def _take_office(self, president: UserDTO, day: date) -> None:
+    def _take_office(self, president: PlayerDTO, day: date) -> None:
         """Na posse as ordens abertas somem e o automático desliga: a carteira congela, com as gestoras do presidente."""
         self._engine.matching_engine.cancel_all(president.client_id)
         if self._funds is not None:
             self._funds.on_office(president.id)
             self._notify_funds_update()
         self._strategies.set_mode(
-            StrategyAccount.of_user(president),
+            StrategyAccount.of_player(president),
             None,
             {},
             day,
             reason="Você assumiu a presidência: a carteira fica congelada",
         )
 
-    def _leave_office(self, president: UserDTO, day: date) -> None:
+    def _leave_office(self, president: PlayerDTO, day: date) -> None:
         """O presidente deixou a presidência sem reeleição: a gestão das gestoras dele volta a ele.
 
         É o ponto do fim do mandato, no dia em que o sucessor assume; o que a posse desligou para
@@ -2473,55 +2497,57 @@ class Simulation:
             self._funds.on_leave_office(president.id)
             self._notify_funds_update()
 
-    def _presidential_pay(self, user: UserDTO, multiple: Decimal, day: date) -> Decimal:
-        """O que `multiple` salários do host valem em reais líquidos para `user` no dia; sem o viver de renda não há salário."""
+    def _presidential_pay(
+        self, player: PlayerDTO, multiple: Decimal, day: date
+    ) -> Decimal:
+        """O que `multiple` salários do host valem em reais líquidos para `player` no dia; sem o viver de renda não há salário."""
         if self._life is None:
             return Decimal(0)
-        budget = self._life.for_profession(self._profession_of(user.id))
+        budget = self._life.for_profession(self._profession_of(player.id))
         return budget.as_president(multiple).net_salary_on(day)
 
-    def _pay_legacy(self, president: UserDTO, salaries: Decimal) -> Decimal:
+    def _pay_legacy(self, president: PlayerDTO, salaries: Decimal) -> Decimal:
         """Credita ao ex-presidente o legado do mandato e devolve o valor pago em reais."""
         amount = self._presidential_pay(president, salaries, self._current_date)
         if amount > 0:
             self._engine.pay_legacy(president.client_id, amount)
         return amount
 
-    def _life_budget(self, life: LifeBudget, user_id: int) -> LifeBudget:
+    def _life_budget(self, life: LifeBudget, player_id: int) -> LifeBudget:
         """O orçamento do jogador no dia: o da profissão dele ou, no cargo de presidente, o do salário da presidência."""
         # O salário do 1º pregão do mês (`_live`) sai antes de `GovernmentBook.on_tick` do mesmo
         # dia, e o governo só passa a valer a partir do dia seguinte à posse: a troca de
         # governo muda a renda do Comissionado no mês seguinte
         budget = self._with_mechanic(
             self._with_party(
-                life.for_profession(self._profession_of(user_id)), user_id
+                life.for_profession(self._profession_of(player_id)), player_id
             ),
-            user_id,
-        ).with_profession_start(self._profession_periods(user_id)[-1].start)
+            player_id,
+        ).with_profession_start(self._profession_periods(player_id)[-1].start)
         if budget.profession is Profession.LANDLORD:
             budget = budget.with_rented_income(
-                lambda day: self._rented_income_on(user_id, day)
+                lambda day: self._rented_income_on(player_id, day)
             )
         president = self._government.president() if self._government else None
-        if president is not None and president.id == user_id:
+        if president is not None and president.id == player_id:
             return budget.as_president(presidency.SALARY_MULTIPLE)
         return budget
 
     # Console do modo debug: cada ação passa pelo caminho do jogo, sob o lock da partida
 
     @synchronized
-    def debug_add_cash(self, user: UserDTO, amount: Decimal) -> Decimal:
+    def debug_add_cash(self, player: PlayerDTO, amount: Decimal) -> Decimal:
         """Soma `amount` (negativo retira) ao caixa do jogador, com depósito ou saque no extrato; devolve o caixa novo."""
         if amount == 0:
             raise UnprocessableEntityError("O valor não pode ser zero.")
-        cash = self._engine.get_cash(user.client_id)
+        cash = self._engine.get_cash(player.client_id)
         if cash + amount < 0:
             raise ConflictError(
-                f"O caixa de {user.nickname} ficaria negativo: hoje ele tem "
+                f"O caixa de {player.nickname} ficaria negativo: hoje ele tem "
                 f"{format_money(cash)}."
             )
         self._engine.add_cash(
-            user.client_id,
+            player.client_id,
             amount,
             CashflowEventType.DEBUG_DEPOSIT
             if amount > 0
@@ -2531,14 +2557,14 @@ class Simulation:
         return cash + amount
 
     @synchronized
-    def debug_set_cash(self, user: UserDTO, amount: Decimal) -> Decimal:
+    def debug_set_cash(self, player: PlayerDTO, amount: Decimal) -> Decimal:
         """Leva o caixa do jogador a `amount` gravando a diferença como depósito ou saque; devolve a diferença."""
         if amount < 0:
             raise UnprocessableEntityError("O caixa não pode ficar negativo.")
-        difference = amount - self._engine.get_cash(user.client_id)
+        difference = amount - self._engine.get_cash(player.client_id)
         if difference != 0:
             self._engine.add_cash(
-                user.client_id,
+                player.client_id,
                 difference,
                 CashflowEventType.DEBUG_DEPOSIT
                 if difference > 0
@@ -2549,7 +2575,7 @@ class Simulation:
 
     @synchronized
     def debug_give_stock(
-        self, user: UserDTO, ticker: str, quantity: Decimal
+        self, player: PlayerDTO, ticker: str, quantity: Decimal
     ) -> Decimal:
         """Põe `quantity` do ativo na carteira do jogador pelo preço de fechamento do dia, sem debitar o caixa; devolve esse preço."""
         if ticker not in self._engine.stocks:
@@ -2561,7 +2587,7 @@ class Simulation:
         if last is None:
             raise ConflictError(f"O ativo {ticker} ainda não tem preço hoje.")
         price = to_decimal(last.close)
-        self._engine.broker.receive_position(user.client_id, ticker, quantity, price)
+        self._engine.broker.receive_position(player.client_id, ticker, quantity, price)
         EventManager.flush()
         return price
 
@@ -2584,82 +2610,89 @@ class Simulation:
 
     @synchronized
     def debug_give_title(
-        self, user: UserDTO, code: str, value: Decimal
+        self, player: PlayerDTO, code: str, value: Decimal
     ) -> FixedIncomeAssetDTO:
         """Aplica `value` no título de código `code` sem debitar o caixa; recusa título fora da oferta."""
-        asset = self.debug_titles(user.client_id).get(code)
+        asset = self.debug_titles(player.client_id).get(code)
         if asset is None:
             raise NotFoundError(f"O título {code} não está em oferta.")
-        self._engine.fixed_broker.grant(user.client_id, asset, value)
+        self._engine.fixed_broker.grant(player.client_id, asset, value)
         EventManager.flush()
         return asset
 
     @synchronized
-    def debug_give_event(self, user: UserDTO, key: str) -> Decimal:
+    def debug_give_event(self, player: PlayerDTO, key: str) -> Decimal:
         """Aplica ao jogador o imprevisto `key` como se tivesse sido sorteado; devolve o valor aplicado."""
         if self._life is None:
             raise ConflictError("Esta partida não tem imprevistos.")
         event = next((e for e in self.settings.life_events if e.key == key), None)
         if event is None:
             raise NotFoundError(f"O imprevisto {key} não existe nesta partida.")
-        budget = self._life_budget(self._life, user.id)
+        budget = self._life_budget(self._life, player.id)
         if (
             event.effect is LifeEventEffect.SKIP_NEXT_SALARY
             and budget.income_loss() is None
         ):
             raise ConflictError(
-                f"{user.nickname} não sente a demissão: a profissão, o cargo ou a "
+                f"{player.nickname} não sente a demissão: a profissão, o cargo ou a "
                 "bolsa dele não perde renda com ela."
             )
         if event.effect is LifeEventEffect.SKIP_NEXT_SALARY:
-            self._record_forced_layoff(user.id)
-        amount = self._apply_life_event(event, user, budget)
+            self._record_forced_layoff(player.id)
+        amount = self._apply_life_event(event, player, budget)
         EventManager.flush()
         return amount
 
-    def _record_forced_layoff(self, user_id: int) -> None:
+    def _record_forced_layoff(self, player_id: int) -> None:
         """Grava o dia de hoje como demissão do jogador: o salário do mês seguinte e o resumo da vida a contam como uma sorteada."""
         day = self._current_date
-        known = self._forced_layoffs_of(user_id)
-        repository.player.add_forced_layoff(self.settings.id, user_id, day)
-        self._forced_layoffs = {**(self._forced_layoffs or {}), user_id: (*known, day)}
+        known = self._forced_layoffs_of(player_id)
+        repository.player.add_forced_layoff(self.settings.id, player_id, day)
+        self._forced_layoffs = {
+            **(self._forced_layoffs or {}),
+            player_id: (*known, day),
+        }
 
     @synchronized
-    def debug_pass_exam(self, user: UserDTO) -> None:
+    def debug_pass_exam(self, player: PlayerDTO) -> None:
         """Garante a aprovação da inscrição aberta do Administrador no concurso; o resultado sai na data de sempre."""
-        state = self._state_of(user.id, AdministratorState)
+        state = self._state_of(player.id, AdministratorState)
         if state is None:
-            raise ConflictError(f"{user.nickname} não é Administrador.")
+            raise ConflictError(f"{player.nickname} não é Administrador.")
         if not state.studying:
             raise ConflictError(
-                f"{user.nickname} não tem inscrição aberta no concurso."
+                f"{player.nickname} não tem inscrição aberta no concurso."
             )
         self._profession_book.save_state(
-            user.id, state.model_copy(update={"exam_approved": True})
+            player.id, state.model_copy(update={"exam_approved": True})
         )
 
     @synchronized
-    def debug_unban_fund(self, user: UserDTO) -> None:
+    def debug_unban_fund(self, player: PlayerDTO) -> None:
         """Encerra a quarentena de 6 meses de quem foi afastado da gestão de uma gestora."""
         if self._funds is None:
             raise ConflictError("Esta partida não usa gestoras.")
-        if self._funds.founding_blocked_until(user.id) is None:
-            raise ConflictError(f"{user.nickname} não está em quarentena para fundar.")
+        if self._funds.founding_blocked_until(player.id) is None:
+            raise ConflictError(
+                f"{player.nickname} não está em quarentena para fundar."
+            )
         repository.player.lift_founding_ban(
-            self.settings.id, user.id, self._current_date
+            self.settings.id, player.id, self._current_date
         )
 
     @synchronized
-    def debug_join_party(self, user: UserDTO, abbr: str) -> None:
+    def debug_join_party(self, player: PlayerDTO, abbr: str) -> None:
         """Filia o jogador ao partido da sigla, já valendo para a eleição em curso."""
-        if user.is_bot:
+        if player.is_bot:
             raise ConflictError("Bot não se filia.")
-        self._ensure_government().join_for_next_election(user, self._current_date, abbr)
+        self._ensure_government().join_for_next_election(
+            player, self._current_date, abbr
+        )
 
     @synchronized
-    def debug_assume_presidency(self, user: UserDTO) -> None:
+    def debug_assume_presidency(self, player: PlayerDTO) -> None:
         """O jogador assume a presidência hoje pelo partido dele, até a próxima posse do calendário."""
-        self._ensure_government().assume_presidency(user, self._current_date)
+        self._ensure_government().assume_presidency(player, self._current_date)
 
     @synchronized
     def debug_start_impeachment(self) -> None:
@@ -2681,13 +2714,13 @@ class Simulation:
         return self._government
 
     @synchronized
-    def get_pending(self, user: UserDTO) -> list[PendingDTO]:
+    def get_pending(self, player: PlayerDTO) -> list[PendingDTO]:
         """O que pede ação do jogador agora: as graves primeiro, cada uma some quando a condição acaba."""
-        client_id, today = user.client_id, self._current_date
+        client_id, today = player.client_id, self._current_date
         items = self._engine.credit_book.pending(client_id, today)
         if self._funds is not None:
             # O atraso de parcela da gestora vai ao gestor principal e aponta para a gestora
-            for fund in self._funds.managed_by(user.id):
+            for fund in self._funds.managed_by(player.id):
                 items += self._engine.credit_book.pending(
                     fund.account.client_id,
                     today,
@@ -2717,7 +2750,7 @@ class Simulation:
                     title=f"Chamada de margem na {call.ticker}",
                 )
             )
-        items += self._strategies.pending(user)
+        items += self._strategies.pending(player)
         if self._funds is not None:
             items += [
                 registry.pending(
@@ -2727,7 +2760,7 @@ class Simulation:
                     title=f"Convite para gerir a {fund.ticker}",
                     fund_id=fund.terms.id,
                 )
-                for fund, invite, convener in self._funds.invites_for(user)
+                for fund, invite, convener in self._funds.invites_for(player)
             ]
             items += [
                 registry.pending(
@@ -2741,7 +2774,7 @@ class Simulation:
                     ),
                     fund_id=fund.terms.id,
                 )
-                for fund, assembly in self._funds.open_votes_for(user)
+                for fund, assembly in self._funds.open_votes_for(player)
             ]
             items += [
                 registry.pending(
@@ -2752,7 +2785,7 @@ class Simulation:
                     fund_id=fund.terms.id,
                 )
                 for fund, invite, manager, last_day in self._funds.comanager_invites_for(
-                    user
+                    player
                 )
             ]
             items += [
@@ -2764,7 +2797,7 @@ class Simulation:
                     fund_id=fund.terms.id,
                 )
                 for fund, offer, manager, last_day in self._funds.directed_offers_for(
-                    user
+                    player
                 )
             ]
             items += [
@@ -2774,24 +2807,26 @@ class Simulation:
                     ref=str(fund.terms.id),
                     title=f"Caixa curto para o rendimento da {fund.ticker}",
                 )
-                for fund, plan in self._funds.short_cash_plans(user)
+                for fund, plan in self._funds.short_cash_plans(player)
             ]
         if self._government is not None:
-            items += self._government.pending(user, today)
+            items += self._government.pending(player, today)
         return registry.sort_pending(items)
 
-    def _credit_account(self, user: UserDTO, acting: UUID) -> tuple[UUID, Fund | None]:
+    def _credit_account(
+        self, player: PlayerDTO, acting: UUID
+    ) -> tuple[UUID, Fund | None]:
         """A conta do crédito e, na conta de gestora, a gestora: o crédito é da conta pessoal ou da gestora do gestor principal."""
-        if acting == user.client_id:
+        if acting == player.client_id:
             return acting, None
         government = self._government
         if government is not None and acting == government.sovereign_fund().client_id:
             raise ForbiddenError(
                 "O Fundo Soberano não toma crédito.", code="credit_sovereign_fund"
             )
-        self._ensure_not_eliminated(user)
+        self._ensure_not_eliminated(player)
         fund = self._funds.of_client(acting) if self._funds is not None else None
-        if fund is None or fund.terms.manager_user_id != user.id:
+        if fund is None or fund.terms.manager_player_id != player.id:
             raise ForbiddenError(
                 "Só o gestor principal toma crédito pela gestora.",
                 code="credit_comanager",
@@ -2799,15 +2834,15 @@ class Simulation:
         return acting, fund
 
     @synchronized
-    def get_credit(self, user: UserDTO, acting: UUID) -> CreditOverviewDTO:
-        account, _ = self._credit_account(user, acting)
+    def get_credit(self, player: PlayerDTO, acting: UUID) -> CreditOverviewDTO:
+        account, _ = self._credit_account(player, acting)
         return build_overview(self._engine.credit_book, account, self._current_date)
 
     @synchronized
     def quote_loan(
-        self, user: UserDTO, acting: UUID, amount: Decimal, term_months: int
+        self, player: PlayerDTO, acting: UUID, amount: Decimal, term_months: int
     ) -> LoanQuoteDTO:
-        account, fund = self._credit_account(user, acting)
+        account, fund = self._credit_account(player, acting)
         if fund is not None:
             self._ensure_fund_borrows(fund)
         return build_loan_quote(
@@ -2821,18 +2856,18 @@ class Simulation:
 
     @synchronized
     def preview_prepayment(
-        self, user: UserDTO, acting: UUID, loan_id: UUID, amount: Decimal
+        self, player: PlayerDTO, acting: UUID, loan_id: UUID, amount: Decimal
     ) -> PrepaymentPreviewDTO:
-        account, _ = self._credit_account(user, acting)
+        account, _ = self._credit_account(player, acting)
         return build_prepayment_preview(
             self._engine.credit_book, account, loan_id, self._current_date, amount
         )
 
     @synchronized
     def contract_loan(
-        self, user: UserDTO, acting: UUID, amount: Decimal, term_months: int
+        self, player: PlayerDTO, acting: UUID, amount: Decimal, term_months: int
     ) -> None:
-        account, fund = self._credit_account(user, acting)
+        account, fund = self._credit_account(player, acting)
         if fund is not None:
             self._ensure_fund_borrows(fund)
             self._ensure_fund_active(fund)
@@ -2848,13 +2883,13 @@ class Simulation:
     @synchronized
     def prepay_loan(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         acting: UUID,
         loan_id: UUID,
         amount: Decimal,
         mode: PrepaymentMode,
     ) -> None:
-        account, fund = self._credit_account(user, acting)
+        account, fund = self._credit_account(player, acting)
         try:
             self._engine.credit_book.prepay(account, loan_id, amount, mode)
             self._after_fund_credit(fund)
@@ -2862,35 +2897,35 @@ class Simulation:
             EventManager.flush()
 
     @synchronized
-    def payoff_loan(self, user: UserDTO, acting: UUID, loan_id: UUID) -> None:
-        account, fund = self._credit_account(user, acting)
+    def payoff_loan(self, player: PlayerDTO, acting: UUID, loan_id: UUID) -> None:
+        account, fund = self._credit_account(player, acting)
         try:
             self._engine.credit_book.payoff(account, loan_id)
             self._after_fund_credit(fund)
         finally:
             EventManager.flush()
 
-    def _payroll_salary(self, user: UserDTO, acting: UUID) -> Decimal:
+    def _payroll_salary(self, player: PlayerDTO, acting: UUID) -> Decimal:
         """O salário líquido do mês de quem pode tomar o consignado: o Servidor, na conta pessoal e na partida com profissões."""
-        if acting != user.client_id:
+        if acting != player.client_id:
             raise ConflictError("O consignado é da conta pessoal, não da gestora.")
         if (
             self._life is None
             or not self.settings.uses_professions
-            or self._profession_of(user.id) is not Profession.PUBLIC_SERVANT
+            or self._profession_of(player.id) is not Profession.PUBLIC_SERVANT
         ):
             raise ConflictError("O consignado é exclusivo do Servidor Público.")
-        budget = self._life_budget(self._life, user.id)
+        budget = self._life_budget(self._life, player.id)
         return budget.net_salary_on(self._current_date)
 
     @synchronized
     def quote_payroll(
-        self, user: UserDTO, acting: UUID, amount: Decimal, term_months: int
+        self, player: PlayerDTO, acting: UUID, amount: Decimal, term_months: int
     ) -> PayrollQuoteDTO:
-        net_salary = self._payroll_salary(user, acting)
+        net_salary = self._payroll_salary(player, acting)
         return build_payroll_quote(
             self._engine.credit_book,
-            user.client_id,
+            player.client_id,
             self._current_date,
             amount,
             term_months,
@@ -2899,20 +2934,20 @@ class Simulation:
 
     @synchronized
     def contract_payroll(
-        self, user: UserDTO, acting: UUID, amount: Decimal, term_months: int
+        self, player: PlayerDTO, acting: UUID, amount: Decimal, term_months: int
     ) -> PayrollLoanDTO:
-        net_salary = self._payroll_salary(user, acting)
+        net_salary = self._payroll_salary(player, acting)
         try:
             loan = self._engine.credit_book.contract_payroll(
-                user.client_id, amount, term_months, net_salary
+                player.client_id, amount, term_months, net_salary
             )
             return build_payroll_loan(loan, self._current_date)
         finally:
             EventManager.flush()
 
     @synchronized
-    def pay_overdue(self, user: UserDTO, acting: UUID, loan_id: UUID) -> None:
-        account, fund = self._credit_account(user, acting)
+    def pay_overdue(self, player: PlayerDTO, acting: UUID, loan_id: UUID) -> None:
+        account, fund = self._credit_account(player, acting)
         try:
             self._engine.credit_book.pay_overdue(account, loan_id)
             self._after_fund_credit(fund)
@@ -3194,11 +3229,11 @@ class Simulation:
             stocks = self.get_stocks()
 
             # Só quem estava na sala ao iniciar participa: é quem tem depósito e cor
-            users = repository.player.participants(self.settings.id)
+            players = repository.player.participants(self.settings.id)
 
             # A chamada de margem de ontem corta antes de qualquer outro movimento do dia,
             # ainda ao fechamento que a mediu
-            margin_cuts = self._enforce_margin_calls(users)
+            margin_cuts = self._enforce_margin_calls(players)
 
             # Desdobramentos e dividendos entram na abertura, antes de o book executar
             # qualquer ordem do dia: a posição e as ordens já valem na unidade nova
@@ -3209,7 +3244,7 @@ class Simulation:
                     )
                 ),
                 stocks,
-                [user.client_id for user in users]
+                [player.client_id for player in players]
                 + (self._funds.client_ids if self._funds is not None else []),
             )
             self._engine.update_market_data(stocks)
@@ -3218,8 +3253,10 @@ class Simulation:
         with metrics.measure("engine", ENGINE_FIXED_INCOME):
             self._engine.next(self._current_date)
             # A devolução vence antes do encargo do dia: a taxa do empréstimo não cobre o pregão da volta
-            self._engine.broker.return_due_shares(user.client_id for user in users)
-            self._engine.leverage.charge_day(user.client_id for user in users)
+            self._engine.broker.return_due_shares(
+                player.client_id for player in players
+            )
+            self._engine.leverage.charge_day(player.client_id for player in players)
         # O PL e as ordens do formador e da oferta valem antes de qualquer jogador ou bot operar
         if self._funds is not None:
             with metrics.measure("engine", ENGINE_FUNDS):
@@ -3228,7 +3265,7 @@ class Simulation:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
                 self._government.open_state_market(self._current_date)
         with metrics.measure("engine", ENGINE_BOTS):
-            self._strategies.run(users, self._current_date)
+            self._strategies.run(players, self._current_date)
         month_changed = self._has_month_changed()
 
         # O aporte (ou o salário, a despesa e o imprevisto) e o DARF que vence hoje
@@ -3236,14 +3273,14 @@ class Simulation:
         # juro do cheque especial vem por último, sobre o caixa que sobrou do dia
         with metrics.measure("engine", ENGINE_CONTRIBUTION):
             if self._life is not None:
-                self._live(self._life, users, month_changed)
+                self._live(self._life, players, month_changed)
             elif month_changed:
-                self._apply_monthly_contributions(users)
-            self._settle_credit(users, month_changed)
+                self._apply_monthly_contributions(players)
+            self._settle_credit(players, month_changed)
         if self._government is not None:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
                 reason = self._government.on_tick(
-                    users, self._current_date, month_changed
+                    players, self._current_date, month_changed
                 )
             if reason:
                 self._pause_for_result(reason)
@@ -3251,15 +3288,15 @@ class Simulation:
             with metrics.measure("engine", ENGINE_FUNDS):
                 self._funds.on_month(self._current_date)
         with metrics.measure("engine", ENGINE_TAXES):
-            self._collect_income_tax(users)
+            self._collect_income_tax(players)
             if self._life is not None:
-                self._charge_overdraft(users)
-                self._run_welfare_savings(users)
-                self._run_house_report(users, stocks)
+                self._charge_overdraft(players)
+                self._run_welfare_savings(players)
+                self._run_house_report(players, stocks)
             EventManager.flush()
         # A parte que fechou abaixo de 30% avisa o jogador e vira pendência até o próximo pregão
         self._announce_statement_news()
-        self._announce_margin_calls(users, margin_cuts)
+        self._announce_margin_calls(players, margin_cuts)
         with metrics.measure("engine", ENGINE_NEWS):
             self._publish_newsroom(stocks)
 
@@ -3268,7 +3305,7 @@ class Simulation:
         if self._funds is not None:
             with metrics.measure("engine", ENGINE_FUNDS):
                 fund_candles = self._funds.on_close(self._current_date)
-            self._advance_eliminations(users)
+            self._advance_eliminations(players)
         created_candles = list(fund_candles)
         if self._government is not None:
             with metrics.measure("engine", ENGINE_GOVERNMENT):
@@ -3278,18 +3315,18 @@ class Simulation:
 
         if self.backtest is not None:
             with metrics.measure("engine", ENGINE_BACKTEST_DAY):
-                self._record_backtest_day(users, month_changed)
+                self._record_backtest_day(players, month_changed)
             return
 
         with metrics.measure("engine", ENGINE_SNAPSHOTS):
-            snapshots = self._create_daily_snapshots(users, month_changed)
+            snapshots = self._create_daily_snapshots(players, month_changed)
 
         # Emite notificações
         logger.debug(
             "Dia simulado: %s (%s ativos, %s jogadores)",
             self.get_current_date_formatted(),
             len(stocks),
-            len(users),
+            len(players),
         )
         with metrics.measure("engine", ENGINE_PUBLISH):
             # As linhas do registro e o modo das estratégias do dia saem com tudo já gravado
@@ -3358,32 +3395,32 @@ class Simulation:
                     )
         if self.settings.game_type.has_goal:
             with metrics.measure("engine", ENGINE_GOAL):
-                self._track_goal(users, snapshots)
+                self._track_goal(players, snapshots)
 
         self._last_snapshots = {
-            user.id: entry.snapshot
-            for user, entry in zip(users, snapshots, strict=True)
+            player.id: entry.snapshot
+            for player, entry in zip(players, snapshots, strict=True)
         }
         if month_changed and self._current_date.month == 1:
             with metrics.measure("engine", ENGINE_SUMMARIES):
-                self._deliver_summaries(users)
+                self._deliver_summaries(players)
         with metrics.measure("engine", ENGINE_ACHIEVEMENTS):
-            humans = self._human_snapshots(users)
+            humans = self._human_snapshots(players)
             self._unlock_achievements(
-                users, lambda: self._achievements.on_tick(humans, month_changed)
+                players, lambda: self._achievements.on_tick(humans, month_changed)
             )
 
-    def _advance_eliminations(self, users: list[UserDTO]) -> None:
+    def _advance_eliminations(self, players: list[PlayerDTO]) -> None:
         """Quem acabou de ser eliminado perde o automático; com um humano ativo só (em equipes, uma equipe só), a partida acaba."""
         funds = self._funds
         if funds is None or not funds.eliminated:
             return
         eliminated = funds.eliminated
-        for user in users:
-            if user.id in eliminated and user.id not in self._eliminations_handled:
-                self._eliminations_handled.add(user.id)
+        for player in players:
+            if player.id in eliminated and player.id not in self._eliminations_handled:
+                self._eliminations_handled.add(player.id)
                 self._strategies.set_mode(
-                    StrategyAccount.of_user(user),
+                    StrategyAccount.of_player(player),
                     None,
                     {},
                     self._current_date,
@@ -3393,10 +3430,10 @@ class Simulation:
                         else "Você perdeu a assembleia da sua gestora: agora só assiste"
                     ),
                 )
-        active = [u for u in users if not u.is_bot and u.id not in eliminated]
+        active = [u for u in players if not u.is_bot and u.id not in eliminated]
         if self.settings.is_takeover_teams:
             # Quem joga sem equipe (chegou depois da largada) não sustenta a disputa
-            teams = repository.player.teams(self.settings.id)
+            teams = repository.player.player_teams(self.settings.id)
             self._last_standing = (
                 len({teams[u.id] for u in active if u.id in teams}) <= 1
             )
@@ -3409,14 +3446,14 @@ class Simulation:
             fund = self._funds.of_client(client_id)
             if fund is not None:
                 return frozenset(self._funds.operators(fund))
-        user = UserManager.get_user(client_id)
-        return frozenset({user.id}) if user is not None else None
+        player = UserManager.get_player(client_id)
+        return frozenset({player.id}) if player is not None else None
 
-    def _client_of_user(self, user_id: int) -> UUID:
+    def _client_of_player(self, player_id: int) -> UUID:
         """O client_id do participante da partida."""
-        for user in repository.player.participants(self.settings.id):
-            if user.id == user_id:
-                return user.client_id
+        for player in repository.player.participants(self.settings.id):
+            if player.id == player_id:
+                return player.client_id
         raise NotFoundError("Jogador fora da partida")
 
     def _government_inflation(self, day: date) -> float:
@@ -3446,7 +3483,9 @@ class Simulation:
         except Exception:
             logger.exception("Erro ao montar o noticiário do pregão")
 
-    def _record_backtest_day(self, users: list[UserDTO], month_changed: bool) -> None:
+    def _record_backtest_day(
+        self, players: list[PlayerDTO], month_changed: bool
+    ) -> None:
         """
         O snapshot do dia sai do balanço do motor e espera o lote: a cada passo do
         gráfico o lote é gravado e a sala é avisada, nessa ordem, para quem abrir o
@@ -3457,16 +3496,16 @@ class Simulation:
             self.settings.monthly_contribution if month_changed else Decimal(0)
         )
         self._contributed += contribution
-        today = [self._balance_snapshot(user) for user in users]
+        today = [self._balance_snapshot(player) for player in players]
         self._pending_snapshots.extend(today)
         if backtest.record_day(self._current_date, today, contribution):
             self.flush_backtest()
             backtest.publish()
 
-    def _balance_snapshot(self, user: UserDTO) -> SnapshotDTO:
-        balance = self._engine.balance_sheet(user.client_id)
+    def _balance_snapshot(self, player: PlayerDTO) -> SnapshotDTO:
+        balance = self._engine.balance_sheet(player.client_id)
         return SnapshotDTO(
-            player_id=SimulationManager.get_player_id(user.id),
+            player_id=player.id,
             snapshot_date=self._current_date,
             total_equity=balance.total_equity,
             total_fixed=balance.total_fixed,
@@ -3498,31 +3537,31 @@ class Simulation:
         Conquistas que dependem do resultado: roda com a partida ainda ativa, depois
         do último flush.
         """
-        users = repository.player.participants(self.settings.id)
-        humans = self._human_snapshots(users)
+        players = repository.player.participants(self.settings.id)
+        humans = self._human_snapshots(players)
         self._unlock_achievements(
-            users,
+            players,
             lambda: self._achievements.on_match_end(
-                humans, match_result(self.settings.id, users, self._goal_reached)
+                humans, match_result(self.settings.id, players, self._goal_reached)
             ),
         )
 
-    def _human_snapshots(self, users: list[UserDTO]) -> dict[int, SnapshotDTO]:
-        """Conquista é de pessoa: os snapshots dos bots não chegam ao avaliador."""
-        bots = {u.id for u in users if u.is_bot}
+    def _human_snapshots(self, players: list[PlayerDTO]) -> dict[int, SnapshotDTO]:
+        """Conquista é de pessoa e vive na conta: os snapshots dos bots não chegam ao avaliador, e os demais chegam pelo id do usuário."""
         return {
-            user_id: snapshot
-            for user_id, snapshot in self._last_snapshots.items()
-            if user_id not in bots
+            player.user_id: snapshot
+            for player in players
+            if not player.is_bot
+            if (snapshot := self._last_snapshots.get(player.id)) is not None
         }
 
     def _unlock_achievements(
         self,
-        users: list[UserDTO],
+        players: list[PlayerDTO],
         evaluate: Callable[[], dict[int, list[Achievement]]],
     ) -> None:
         """
-        Avalia e avisa cada jogador, uma vez, com tudo o que saiu agora (o toast é um
+        Avalia (por id de usuário) e avisa cada jogador, uma vez, com tudo o que saiu agora (o toast é um
         só). As conquistas são um extra: um erro ao avaliá-las não interrompe a partida.
         """
         try:
@@ -3530,21 +3569,21 @@ class Simulation:
         except Exception:
             logger.exception("Erro ao avaliar as conquistas")
             return
-        for user in users:
-            if achievements := unlocked.get(user.id):
+        for player in players:
+            if achievements := unlocked.get(player.user_id):
                 notify(
                     "achievement_unlocked",
                     unlocked_event(achievements).to_json(),
-                    to=user.client_id,
+                    to=player.client_id,
                 )
 
-    def _deliver_summaries(self, users: list[UserDTO]) -> None:
+    def _deliver_summaries(self, players: list[PlayerDTO]) -> None:
         """
         A retrospectiva sai depois dos snapshots do dia. Ela é um extra:
         um erro ao montá-la não interrompe a partida.
         """
         try:
-            self._summaries.on_year_turn(users, self._current_date)
+            self._summaries.on_year_turn(players, self._current_date)
         except Exception:
             logger.exception("Erro ao montar a retrospectiva do ano")
 
@@ -3552,11 +3591,11 @@ class Simulation:
         return self._goal_progress
 
     def _track_goal(
-        self, users: list[UserDTO], snapshots: list[StatisticsSnapshotEntryDTO]
+        self, players: list[PlayerDTO], snapshots: list[StatisticsSnapshotEntryDTO]
     ) -> None:
         """Avisa onde cada um está na meta e marca o fim da partida quando alguém chega."""
-        colors = repository.player.colors(self.settings.id)
-        teams = repository.player.teams(self.settings.id)
+        colors = repository.player.player_colors(self.settings.id)
+        teams = repository.player.player_teams(self.settings.id)
         team_names = (
             repository.fund.team_names(self.settings.id)
             if self.settings.is_takeover_teams
@@ -3571,26 +3610,26 @@ class Simulation:
             players=[
                 GoalRunnerDTO(
                     nickname=entry.player_nickname,
-                    color=colors[user.id],
-                    team=teams.get(user.id),
-                    team_name=team_names.get(teams.get(user.id, 0)),
+                    color=colors[player.id],
+                    team=teams.get(player.id),
+                    team_name=team_names.get(teams.get(player.id, 0)),
                     networth=entry.snapshot.total_networth,
                 )
-                for user, entry in zip(users, snapshots, strict=True)
+                for player, entry in zip(players, snapshots, strict=True)
             ],
         )
         notify("goal_progress_update", self._goal_progress.to_json())
         self._goal_reached = goal_reached(
             {
-                user.id: entry.snapshot.total_networth
-                for user, entry in zip(users, snapshots, strict=True)
+                player.id: entry.snapshot.total_networth
+                for player, entry in zip(players, snapshots, strict=True)
             },
             teams,
             goal,
             self.settings.player_grouping is PlayerGrouping.TEAMS,
         )
 
-    def _live(self, life: LifeBudget, users: list[UserDTO], month_changed: bool):
+    def _live(self, life: LifeBudget, players: list[PlayerDTO], month_changed: bool):
         """
         No 1º pregão do mês a renda de cada jogador entra pela profissão dele (menos
         depois de uma demissão sorteada, nas profissões que a sentem) e a despesa sai;
@@ -3603,17 +3642,19 @@ class Simulation:
         per_year = self.settings.unexpected_per_year
         # O curso concluído troca a profissão e o degrau concluído abre o trecho novo da curva antes de montar os orçamentos: o primeiro salário do mês já é o novo
         if month_changed:
-            self._conclude_courses(users, day)
-            self._conclude_steps(users, day)
-            self._run_administrator_month(users, day)
-        self._conclude_property_sales(users, day)
-        budgets = {user.client_id: self._life_budget(life, user.id) for user in users}
+            self._conclude_courses(players, day)
+            self._conclude_steps(players, day)
+            self._run_administrator_month(players, day)
+        self._conclude_property_sales(players, day)
+        budgets = {
+            player.client_id: self._life_budget(life, player.id) for player in players
+        }
         skipped_by_key: dict[tuple[Decimal, tuple[date, ...]], bool] = {}
         event_by_weight: dict[Decimal, LifeEventTypeDTO | None] = {}
 
-        def skipped_for(user: UserDTO, budget: LifeBudget) -> bool:
+        def skipped_for(player: PlayerDTO, budget: LifeBudget) -> bool:
             # Jogadores com o mesmo peso e os mesmos dias forçados dividem o resultado
-            forced = self._forced_layoffs_of(user.id)
+            forced = self._forced_layoffs_of(player.id)
             key = (budget.layoff_weight_on(day), forced)
             if key not in skipped_by_key:
                 skipped_by_key[key] = salary_skipped(
@@ -3643,30 +3684,32 @@ class Simulation:
 
         if month_changed:
             # A recessão desliga a hora extra e a política do bot age antes da renda do mês: o estado que ficam vale já neste mês
-            self._end_overtime_in_recession(users, day)
-            self._run_bot_policies(users, day, budgets)
-            self._run_broker_month(users, day)
-            self._run_landlord_month(users, day)
-            for user in users:
-                budget = budgets[user.client_id]
+            self._end_overtime_in_recession(players, day)
+            self._run_bot_policies(players, day, budgets)
+            self._run_broker_month(players, day)
+            self._run_landlord_month(players, day)
+            for player in players:
+                budget = budgets[player.client_id]
                 loses_income = budget.income_loss() is not None and skipped_for(
-                    user, budget
+                    player, budget
                 )
                 salary = budget.net_salary_on(day, income_lost=loses_income)
-                self._run_welfare_month(user, budget, day)
+                self._run_welfare_month(player, budget, day)
                 if salary > 0 or not loses_income:
-                    self._engine.pay_salary(user.client_id, salary)
-                self._run_capital_month(user, budget, day, profit=salary)
-                self._run_pension_month(user, day)
+                    self._engine.pay_salary(player.client_id, salary)
+                self._run_capital_month(player, budget, day, profit=salary)
+                self._run_pension_month(player, day)
                 # A parcela do consignado sai do salário que acabou de entrar
-                self._engine.credit_book.collect_payroll(user.client_id, self._speed)
-                self._engine.pay_expense(user.client_id, budget.paid_expense_on(day))
-                self._run_fgts_month(user, budget, day, salary_paid=salary > 0)
-                self._run_exchange_lock_month(user, budget, day, salary_paid=salary > 0)
-            self._grow_administrator_experience(users)
+                self._engine.credit_book.collect_payroll(player.client_id, self._speed)
+                self._engine.pay_expense(player.client_id, budget.paid_expense_on(day))
+                self._run_fgts_month(player, budget, day, salary_paid=salary > 0)
+                self._run_exchange_lock_month(
+                    player, budget, day, salary_paid=salary > 0
+                )
+            self._grow_administrator_experience(players)
 
-        for user in users:
-            budget = budgets[user.client_id]
+        for player in players:
+            budget = budgets[player.client_id]
             event = event_for(budget)
             if event is None:
                 continue
@@ -3676,16 +3719,16 @@ class Simulation:
                 and budget.income_loss() is None
             ):
                 continue
-            self._apply_life_event(event, user, budget)
+            self._apply_life_event(event, player, budget)
         if not self.settings.uses_professions:
-            budget = budgets[users[0].client_id] if users else life
+            budget = budgets[players[0].client_id] if players else life
             event = event_for(budget)
             if event is not None:
                 amount = event.expense_multiple * budget.expense_on(day)
                 self._notify_life_event(event, amount, budget)
 
     def _apply_life_event(
-        self, event: LifeEventTypeDTO, user: UserDTO, budget: LifeBudget
+        self, event: LifeEventTypeDTO, player: PlayerDTO, budget: LifeBudget
     ) -> Decimal:
         """
         Um imprevisto na conta do jogador: o valor é o múltiplo da despesa do mês (vezes
@@ -3696,13 +3739,13 @@ class Simulation:
         health = budget.health_multiple if event.key == HEALTH_EVENT_KEY else 1
         amount = event.expense_multiple * budget.expense_on(self._current_date) * health
         if event.effect is LifeEventEffect.CASH_IN:
-            self._engine.receive_unexpected(user.client_id, amount, event.key)
+            self._engine.receive_unexpected(player.client_id, amount, event.key)
         else:
-            self._engine.charge_unexpected(user.client_id, amount, event.key)
+            self._engine.charge_unexpected(player.client_id, amount, event.key)
         if event.effect is LifeEventEffect.SKIP_NEXT_SALARY:
-            self._pay_out_fgts(user)
-        if self.settings.uses_professions and not user.is_bot:
-            self._notify_life_event(event, amount, budget, user)
+            self._pay_out_fgts(player)
+        if self.settings.uses_professions and not player.is_bot:
+            self._notify_life_event(event, amount, budget, player)
         return amount
 
     def _notify_life_event(
@@ -3710,10 +3753,10 @@ class Simulation:
         event: LifeEventTypeDTO,
         amount: Decimal,
         budget: LifeBudget,
-        user: UserDTO | None = None,
+        player: PlayerDTO | None = None,
     ):
         """O aviso do imprevisto: um só para a sala com salário igual, e o de cada jogador com profissões, com o nome, o valor e o efeito da dele."""
-        profession = budget.profession if user is not None else None
+        profession = budget.profession if player is not None else None
         notify(
             "life_event",
             LifeEventDTO(
@@ -3724,7 +3767,7 @@ class Simulation:
                 event_date=self._current_date,
                 income_loss=budget.income_loss(),
             ).to_json(),
-            to=user.client_id if user is not None else None,
+            to=player.client_id if player is not None else None,
         )
 
     def _unemployment_ratio_on(self, day: date) -> Decimal:
@@ -3741,11 +3784,11 @@ class Simulation:
             self._layoff_factor(day) * float(budget.layoff_weight_on(day))
         )
 
-    def _forced_layoffs_of(self, user_id: int) -> tuple[date, ...]:
+    def _forced_layoffs_of(self, player_id: int) -> tuple[date, ...]:
         """Os dias em que o console do modo debug forçou uma demissão do jogador, em ordem; contam junto com as sorteadas em `layoff_in`."""
         if self._forced_layoffs is None:
             self._forced_layoffs = repository.player.forced_layoffs(self.settings.id)
-        return self._forced_layoffs.get(user_id, ())
+        return self._forced_layoffs.get(player_id, ())
 
     def _dollar_change_on(self, day: date) -> Decimal:
         """A variação do dólar da partida em 12 meses; o dia consultado é o último a ficar no cache do motor."""
@@ -3794,48 +3837,48 @@ class Simulation:
         value = None if government is None else government.value_in_force(kind, day)
         return default if value is None else value
 
-    def _profession_of(self, user_id: int) -> Profession:
+    def _profession_of(self, player_id: int) -> Profession:
         """A profissão do jogador; sem o modo de profissões, todo mundo é CLT."""
         if not self.settings.uses_professions:
             return Profession.CLT
-        if user_id not in self._professions:
+        if player_id not in self._professions:
             self._professions = repository.profession.current(self.settings.id)
-        return self._professions[user_id]
+        return self._professions[player_id]
 
-    def _party_of(self, user_id: int) -> str | None:
+    def _party_of(self, player_id: int) -> str | None:
         """A sigla do partido que o Comissionado escolheu ao entrar."""
-        if user_id not in self._parties:
-            self._parties = repository.player.parties(self.settings.id)
-        return self._parties.get(user_id)
+        if player_id not in self._parties:
+            self._parties = repository.player.player_parties(self.settings.id)
+        return self._parties.get(player_id)
 
-    def _with_party(self, budget: LifeBudget, user_id: int) -> LifeBudget:
+    def _with_party(self, budget: LifeBudget, player_id: int) -> LifeBudget:
         """A renda de quem tem profissão presa a partido acompanha se o partido escolhido está no governo."""
         government = self._government
         if government is None or not is_party_bound(budget.profession):
             return budget
-        party = self._party_of(user_id)
+        party = self._party_of(player_id)
         if party is None:
             return budget
         return budget.with_party(lambda day: government.is_aligned(party, day))
 
-    def _mechanic_state_of(self, user_id: int) -> MechanicState:
+    def _mechanic_state_of(self, player_id: int) -> MechanicState:
         """O estado da mecânica da profissão que o jogador exerce agora; o saldo da previdência que ainda não abriu abre na primeira leitura."""
-        profession = self._profession_of(user_id)
-        state = self._profession_book.state_of(user_id, profession)
+        profession = self._profession_of(player_id)
+        state = self._profession_book.state_of(player_id, profession)
         if isinstance(state, RetireeState) and state.balance is None:
-            return self._open_pension(user_id, state)
+            return self._open_pension(player_id, state)
         if isinstance(state, LandlordState) and not state.seeded:
-            return self._seed_properties(user_id, state)
+            return self._seed_properties(player_id, state)
         return state
 
-    def _state_of[S: MechanicState](self, user_id: int, kind: type[S]) -> S | None:
+    def _state_of[S: MechanicState](self, player_id: int, kind: type[S]) -> S | None:
         """O estado da mecânica do tipo `kind` de quem exerce a profissão dele; nulo para as demais ou sem profissões na partida."""
         if not self.settings.uses_professions:
             return None
-        state = self._mechanic_state_of(user_id)
+        state = self._mechanic_state_of(player_id)
         return state if isinstance(state, kind) else None
 
-    def _seed_properties(self, user_id: int, state: LandlordState) -> LandlordState:
+    def _seed_properties(self, player_id: int, state: LandlordState) -> LandlordState:
         """Os 3 imóveis iniciais nascem na primeira leitura do Locador, alugados pelo preço do dia; a marca no estado impede que quem vendeu tudo os ganhe de novo."""
         if self._life is None or not self.settings.uses_professions:
             return state
@@ -3847,16 +3890,16 @@ class Simulation:
             start,
             max(self._current_date, start),
         )
-        self._property_book.add(user_id, drafts)
+        self._property_book.add(player_id, drafts)
         seeded = state.model_copy(update={"seeded": True})
-        self._profession_book.save_state(user_id, seeded)
+        self._profession_book.save_state(player_id, seeded)
         return seeded
 
-    def _rented_income_on(self, user_id: int, day: date) -> Decimal:
+    def _rented_income_on(self, player_id: int, day: date) -> Decimal:
         """A soma dos aluguéis que os imóveis do Locador pagam em `day`."""
-        self._mechanic_state_of(user_id)
+        self._mechanic_state_of(player_id)
         return sum(
-            (rent_on(item, day) for item in self._property_book.of(user_id)),
+            (rent_on(item, day) for item in self._property_book.of(player_id)),
             Decimal(0),
         )
 
@@ -3872,7 +3915,7 @@ class Simulation:
             day,
         )
 
-    def _open_pension(self, user_id: int, state: RetireeState) -> RetireeState:
+    def _open_pension(self, player_id: int, state: RetireeState) -> RetireeState:
         """
         Abre o saldo da previdência em 24 rendas do mês de hoje e o guarda: o tempo no
         plano conta daqui. A renda vem do orçamento da profissão sem o estado da mecânica,
@@ -3884,20 +3927,20 @@ class Simulation:
             self._current_date
         )
         opened = open_balance(state, income, self._current_date)
-        self._profession_book.save_state(user_id, opened)
+        self._profession_book.save_state(player_id, opened)
         return opened
 
-    def _with_mechanic(self, budget: LifeBudget, user_id: int) -> LifeBudget:
+    def _with_mechanic(self, budget: LifeBudget, player_id: int) -> LifeBudget:
         """A renda de quem tem mecânica acompanha o estado dela, lido a cada cálculo."""
-        return budget.with_mechanic_state(lambda: self._mechanic_state_of(user_id))
+        return budget.with_mechanic_state(lambda: self._mechanic_state_of(player_id))
 
     @synchronized
     def get_profession_state(self, client_id: UUID) -> ProfessionStateDTO:
         """A profissão de `client_id` e o estado da mecânica dela."""
-        user_id = UserManager.get_user_id(client_id)
+        player_id = UserManager.get_player_id(client_id)
         return ProfessionStateDTO(
-            profession=self._profession_of(user_id),
-            state=self._mechanic_state_of(user_id),
+            profession=self._profession_of(player_id),
+            state=self._mechanic_state_of(player_id),
         )
 
     @synchronized
@@ -3905,9 +3948,9 @@ class Simulation:
         """A página Profissão de `client_id`: o cabeçalho, os indicadores que mexem na renda e o bloco da mecânica."""
         if self._life is None or not self.settings.uses_professions:
             raise ConflictError("A partida joga com salário igual: não há profissões.")
-        user_id = UserManager.get_user_id(client_id)
+        player_id = UserManager.get_player_id(client_id)
         day = self._current_date
-        budget = self._life_budget(self._life, user_id)
+        budget = self._life_budget(self._life, player_id)
 
         def unemployment_on(on: date) -> Decimal:
             return self._macro.latest(on).unemployment
@@ -3922,16 +3965,16 @@ class Simulation:
                 self._lever_author_on,
                 lambda on: annual_index_rate(IndicatorSeries.IGP_M, on),
             ),
-            mechanic=self._mechanic_block(client_id, user_id, budget, day),
+            mechanic=self._mechanic_block(client_id, player_id, budget, day),
         )
 
     def _mechanic_block(
-        self, client_id: UUID, user_id: int, budget: LifeBudget, day: date
+        self, client_id: UUID, player_id: int, budget: LifeBudget, day: date
     ) -> MechanicBlockDTO:
         """O bloco da mecânica da profissão do jogador; as sem mecânica devolvem o bloco vazio."""
         match budget.profession:
             case Profession.CLT:
-                state = self._state_of(user_id, CltState)
+                state = self._state_of(player_id, CltState)
                 if state is None:
                     return no_block()
                 tr = last_known_rate(IndicatorSeries.TR, day)
@@ -3942,7 +3985,7 @@ class Simulation:
                     budget.growth_on(day),
                 )
             case Profession.ENTREPRENEUR:
-                state = self._mechanic_state_of(user_id)
+                state = self._mechanic_state_of(player_id)
                 if not isinstance(state, EntrepreneurState):
                     return no_block()
                 return entrepreneur_block(
@@ -3952,7 +3995,7 @@ class Simulation:
                     negative_quarters(self._gdp_quarters(day)),
                 )
             case Profession.RETIREE:
-                state = self._mechanic_state_of(user_id)
+                state = self._mechanic_state_of(player_id)
                 if not isinstance(state, RetireeState):
                     return no_block()
                 rate, expected, from_focus = self._pension_real_rate(day)
@@ -3967,7 +4010,7 @@ class Simulation:
                     rate,
                 )
             case Profession.WELFARE:
-                state = self._mechanic_state_of(user_id)
+                state = self._mechanic_state_of(player_id)
                 if not isinstance(state, WelfareState):
                     return no_block()
                 return welfare_block(
@@ -3978,14 +4021,14 @@ class Simulation:
                     self._engine.liquid_wealth(client_id),
                 )
             case Profession.NEW_GRADUATE:
-                state = self._mechanic_state_of(user_id)
+                state = self._mechanic_state_of(player_id)
                 if not isinstance(state, GraduateState):
                     return no_block()
                 return graduate_block(
                     state, budget, day, self._macro.latest(day).unemployment
                 )
             case Profession.BROKER:
-                state = self._mechanic_state_of(user_id)
+                state = self._mechanic_state_of(player_id)
                 if not isinstance(state, BrokerState):
                     return no_block()
                 months = self._house_months_issued()
@@ -4000,12 +4043,12 @@ class Simulation:
                     months,
                 )
             case Profession.LANDLORD:
-                state = self._mechanic_state_of(user_id)
+                state = self._mechanic_state_of(player_id)
                 if not isinstance(state, LandlordState):
                     return no_block()
                 macro = self._macro.latest(day)
                 return landlord_block(
-                    self._property_book.of(user_id),
+                    self._property_book.of(player_id),
                     self._property_offers(day),
                     self.settings.start_date,
                     day,
@@ -4013,7 +4056,7 @@ class Simulation:
                     vacancy_chance(self._unemployment_ratio_on(day), macro.growth),
                 )
             case Profession.ADMINISTRATOR:
-                state = self._mechanic_state_of(user_id)
+                state = self._mechanic_state_of(player_id)
                 if not isinstance(state, AdministratorState):
                     return no_block()
                 return administrator_block(
@@ -4024,12 +4067,12 @@ class Simulation:
                     self._government is not None,
                 )
             case Profession.EXPORTER:
-                state = self._mechanic_state_of(user_id)
+                state = self._mechanic_state_of(player_id)
                 if not isinstance(state, ExporterState):
                     return no_block()
                 return exporter_block(state, budget, day, self._exchange_quotes(day))
             case Profession.FREELANCER:
-                state = self._mechanic_state_of(user_id)
+                state = self._mechanic_state_of(player_id)
                 if not isinstance(state, FreelancerState):
                     return no_block()
                 return freelancer_block(
@@ -4055,7 +4098,7 @@ class Simulation:
                     lambda asset: self._held_value(client_id, asset),
                 )
             case Profession.HEIR:
-                periods = self._profession_periods(user_id)
+                periods = self._profession_periods(player_id)
                 return heir_block(
                     budget,
                     day,
@@ -4068,7 +4111,7 @@ class Simulation:
                 return appointee_block(
                     budget,
                     day,
-                    self._party_of(user_id),
+                    self._party_of(player_id),
                     None if government is None else government.cycle().first_round,
                 )
             case Profession.OFFERS_BANKER:
@@ -4088,26 +4131,26 @@ class Simulation:
 
     @synchronized
     def apply_profession_action(
-        self, user: UserDTO, action: MechanicAction, payout: Decimal = Decimal(0)
+        self, player: PlayerDTO, action: MechanicAction, payout: Decimal = Decimal(0)
     ) -> MechanicState:
         """
-        Aplica a ação de `user` na mecânica da profissão dele: valida pela regra da
+        Aplica a ação de `player` na mecânica da profissão dele: valida pela regra da
         mecânica, guarda o estado novo e lança a ação no histórico da vida, com o
         `payout` que a ação deixa no caixa. É o único caminho das ações: as rotas dos
         jogadores e a política dos bots passam por ele.
         """
         if not self.settings.uses_professions:
             raise ConflictError("A partida joga com salário igual: não há profissões.")
-        profession = self._profession_of(user.id)
+        profession = self._profession_of(player.id)
         state = apply_action(
             profession,
-            self._mechanic_state_of(user.id),
+            self._mechanic_state_of(player.id),
             action,
             self._current_date,
             self._macro.latest(self._current_date),
         )
-        self._profession_book.save_state(user.id, state)
-        self._engine.record_profession_action(user.client_id, action.kind, payout)
+        self._profession_book.save_state(player.id, state)
+        self._engine.record_profession_action(player.client_id, action.kind, payout)
         return state
 
     def _exchange_quotes(self, day: date) -> dict[int, Decimal]:
@@ -4122,10 +4165,10 @@ class Simulation:
 
     @synchronized
     def lock_exchange(
-        self, user: UserDTO, share: Decimal, months: int
+        self, player: PlayerDTO, share: Decimal, months: int
     ) -> MechanicState:
         """Contrata a trava de câmbio do Exportador pelo dólar travado do dia, pelo mesmo caminho das ações da mecânica."""
-        if self._profession_of(user.id) is not Profession.EXPORTER:
+        if self._profession_of(player.id) is not Profession.EXPORTER:
             raise ConflictError("Só o Exportador contrata trava de câmbio.")
         locked_dollar = forward_dollar(
             self._engine.dollar_on(self._current_date),
@@ -4134,49 +4177,50 @@ class Simulation:
             months,
         )
         return self.apply_profession_action(
-            user, LockExchange(share=share, months=months, locked_dollar=locked_dollar)
+            player,
+            LockExchange(share=share, months=months, locked_dollar=locked_dollar),
         )
 
     @synchronized
-    def set_export_mix(self, user: UserDTO, share: Decimal) -> MechanicState:
+    def set_export_mix(self, player: PlayerDTO, share: Decimal) -> MechanicState:
         """Muda a fração exportada do Exportador."""
-        if self._profession_of(user.id) is not Profession.EXPORTER:
+        if self._profession_of(player.id) is not Profession.EXPORTER:
             raise ConflictError("Só o Exportador muda o mix de exportação.")
-        return self.apply_profession_action(user, SetExportMix(share=share))
+        return self.apply_profession_action(player, SetExportMix(share=share))
 
     @synchronized
-    def set_price(self, user: UserDTO, price: Decimal) -> MechanicState:
+    def set_price(self, player: PlayerDTO, price: Decimal) -> MechanicState:
         """Salva o preço por atendimento do Autônomo, com a referência do mercado do dia, pelo mesmo caminho das ações da mecânica."""
-        if self._profession_of(user.id) is not Profession.FREELANCER:
+        if self._profession_of(player.id) is not Profession.FREELANCER:
             raise ConflictError("Só o Autônomo define o preço por atendimento.")
         if self._life is None:
             raise ConflictError("A partida joga com salário igual: não há profissões.")
-        reference = self._life_budget(self._life, user.id).reference_price_on(
+        reference = self._life_budget(self._life, player.id).reference_price_on(
             self._current_date
         )
         return self.apply_profession_action(
-            user, SetPrice(price=price, reference=reference)
+            player, SetPrice(price=price, reference=reference)
         )
 
     @synchronized
-    def set_reinvest_share(self, user: UserDTO, share: Decimal) -> MechanicState:
+    def set_reinvest_share(self, player: PlayerDTO, share: Decimal) -> MechanicState:
         """Salva a fração do lucro que o Empreendedor reinveste, pelo mesmo caminho das ações da mecânica."""
-        if self._profession_of(user.id) is not Profession.ENTREPRENEUR:
+        if self._profession_of(player.id) is not Profession.ENTREPRENEUR:
             raise ConflictError("Só o Empreendedor reinveste o lucro na empresa.")
-        return self.apply_profession_action(user, SetReinvestShare(share=share))
+        return self.apply_profession_action(player, SetReinvestShare(share=share))
 
     @synchronized
-    def sell_capital(self, user: UserDTO, share: Decimal) -> MechanicState:
+    def sell_capital(self, player: PlayerDTO, share: Decimal) -> MechanicState:
         """Vende a fração do capital da empresa do Empreendedor: a parte vendida sai do capital e entra no caixa com o desconto, na linha do histórico da venda."""
-        if self._profession_of(user.id) is not Profession.ENTREPRENEUR:
+        if self._profession_of(player.id) is not Profession.ENTREPRENEUR:
             raise ConflictError("Só o Empreendedor vende parte da empresa.")
-        state = self._mechanic_state_of(user.id)
+        state = self._mechanic_state_of(player.id)
         payout = (
             sale_payout(state, share)
             if isinstance(state, EntrepreneurState)
             else Decimal(0)
         )
-        return self.apply_profession_action(user, SellCapital(share=share), payout)
+        return self.apply_profession_action(player, SellCapital(share=share), payout)
 
     def _pension_real_rate(self, day: date) -> tuple[Decimal, Decimal, bool]:
         """
@@ -4190,29 +4234,31 @@ class Simulation:
         return real_rate(self._selic_on(day), expected), expected, from_focus
 
     @synchronized
-    def convert_pension(self, user: UserDTO, amount: Decimal) -> MechanicState:
+    def convert_pension(self, player: PlayerDTO, amount: Decimal) -> MechanicState:
         """Converte parte do saldo da previdência do Aposentado em renda vitalícia, ao juro real do dia, pelo mesmo caminho das ações da mecânica."""
-        if self._profession_of(user.id) is not Profession.RETIREE:
+        if self._profession_of(player.id) is not Profession.RETIREE:
             raise ConflictError("Só o Aposentado converte a previdência em renda.")
         rate, _, _ = self._pension_real_rate(self._current_date)
         return self.apply_profession_action(
-            user, ConvertPension(amount=amount, real_rate=rate)
+            player, ConvertPension(amount=amount, real_rate=rate)
         )
 
     @synchronized
-    def redeem_pension(self, user: UserDTO, amount: Decimal) -> MechanicState:
+    def redeem_pension(self, player: PlayerDTO, amount: Decimal) -> MechanicState:
         """Resgata parte do saldo da previdência do Aposentado: o valor sai do saldo e cai no caixa depois do IR regressivo, na linha do histórico do resgate."""
-        if self._profession_of(user.id) is not Profession.RETIREE:
+        if self._profession_of(player.id) is not Profession.RETIREE:
             raise ConflictError("Só o Aposentado resgata a previdência.")
-        state = self._mechanic_state_of(user.id)
+        state = self._mechanic_state_of(player.id)
         payout = Decimal(0)
         if isinstance(state, RetireeState) and state.since is not None:
             months = months_in_plan(state.since, self._current_date)
             payout = redeem_net(amount, months)
-        return self.apply_profession_action(user, RedeemPension(amount=amount), payout)
+        return self.apply_profession_action(
+            player, RedeemPension(amount=amount), payout
+        )
 
     @synchronized
-    def switch_profession(self, user: UserDTO, profession: Profession) -> None:
+    def switch_profession(self, player: PlayerDTO, profession: Profession) -> None:
         """
         A troca de profissão no meio da partida: o jogador mantém o caixa e o capital
         inicial, o período novo abre hoje com o estado inicial da mecânica nova e a
@@ -4233,29 +4279,29 @@ class Simulation:
             raise ConflictError(
                 "A profissão presa a partido só se escolhe ao entrar na partida."
             )
-        if self._profession_of(user.id) is profession:
+        if self._profession_of(player.id) is profession:
             raise ConflictError("O jogador já exerce essa profissão.")
-        payout = self._locked_exit_payout(user)
-        self._profession_book.switch(user.id, profession, self._current_date)
-        self._property_book.clear(user.id)
-        self._professions = {**self._professions, user.id: profession}
+        payout = self._locked_exit_payout(player)
+        self._profession_book.switch(player.id, profession, self._current_date)
+        self._property_book.clear(player.id)
+        self._professions = {**self._professions, player.id: profession}
         self._offer_bankers = None
-        UserManager.replace_profession(user, profession)
-        self._engine.record_profession_switch(user.client_id, profession, payout)
+        UserManager.replace_profession(player.client_id, profession)
+        self._engine.record_profession_switch(player.client_id, profession, payout)
 
-    def _locked_exit_payout(self, user: UserDTO) -> Decimal:
+    def _locked_exit_payout(self, player: PlayerDTO) -> Decimal:
         """O que os patrimônios travados da profissão atual deixam no caixa na troca de profissão: cada saldo pela regra de saída do tipo, no dia da troca."""
         day = self._current_date
         return sum(
             (
                 LOCKED_EXITS[asset.kind].payout(asset.value, asset.since, day)
-                for asset in self._locked_assets_for(user.id)
+                for asset in self._locked_assets_for(player.id)
             ),
             Decimal(0),
         )
 
     def _run_bot_policies(
-        self, users: list[UserDTO], day: date, budgets: dict[UUID, LifeBudget]
+        self, players: list[PlayerDTO], day: date, budgets: dict[UUID, LifeBudget]
     ) -> None:
         """Cada bot toma a ação que a política da profissão dele manda no mês, pelo mesmo caminho das ações dos jogadores."""
         if not self.settings.uses_professions:
@@ -4271,59 +4317,59 @@ class Simulation:
             None,
         )
         health_multiple = health.expense_multiple if health else Decimal(0)
-        for user in users:
-            if not user.is_bot:
+        for player in players:
+            if not player.is_bot:
                 continue
             reserve = Reserve(
-                cash=self._engine.coverable_cash(user.client_id),
+                cash=self._engine.coverable_cash(player.client_id),
                 health_cost=health_multiple
-                * budgets[user.client_id].paid_expense_on(day),
+                * budgets[player.client_id].paid_expense_on(day),
             )
             action = policy_action(
-                self._profession_of(user.id),
-                self._mechanic_state_of(user.id),
+                self._profession_of(player.id),
+                self._mechanic_state_of(player.id),
                 day,
                 macro,
                 reserve,
             )
             if action is not None:
-                self.apply_profession_action(user, action)
-            self._run_payroll_policy(user, budgets[user.client_id], day)
-            self._run_house_cdb_policy(user, budgets[user.client_id], reserve, day)
-            self._run_exporter_policy(user, day, macro)
-            self._run_freelancer_policy(user, budgets[user.client_id], day, macro)
-            self._run_entrepreneur_policy(user, budgets[user.client_id], day)
-            self._run_retiree_policy(user, day)
-            self._run_welfare_policy(user, day)
-            self._run_graduate_policy(user, budgets[user.client_id], day, macro)
-            self._run_landlord_policy(user, day, reserve)
-            self._run_administrator_policy(user, budgets[user.client_id], day)
+                self.apply_profession_action(player, action)
+            self._run_payroll_policy(player, budgets[player.client_id], day)
+            self._run_house_cdb_policy(player, budgets[player.client_id], reserve, day)
+            self._run_exporter_policy(player, day, macro)
+            self._run_freelancer_policy(player, budgets[player.client_id], day, macro)
+            self._run_entrepreneur_policy(player, budgets[player.client_id], day)
+            self._run_retiree_policy(player, day)
+            self._run_welfare_policy(player, day)
+            self._run_graduate_policy(player, budgets[player.client_id], day, macro)
+            self._run_landlord_policy(player, day, reserve)
+            self._run_administrator_policy(player, budgets[player.client_id], day)
 
-    def _is_landlord(self, user: UserDTO) -> bool:
+    def _is_landlord(self, player: PlayerDTO) -> bool:
         return (
             self.settings.uses_professions
-            and self._profession_of(user.id) is Profession.LANDLORD
+            and self._profession_of(player.id) is Profession.LANDLORD
         )
 
-    def _conclude_property_sales(self, users: list[UserDTO], day: date) -> None:
+    def _conclude_property_sales(self, players: list[PlayerDTO], day: date) -> None:
         """No dia em que a venda pedida vence, o imóvel sai da carteira e o valor do dia, menos o custo de transação, entra no caixa."""
         start = self.settings.start_date
-        for user in users:
+        for player in players:
             due = [
                 item
-                for item in self._property_book.of(user.id)
+                for item in self._property_book.of(player.id)
                 if item.sale_due is not None and item.sale_due <= day
             ]
             for item in due:
                 self._engine.record_profession_action(
-                    user.client_id,
+                    player.client_id,
                     PROPERTY_SOLD,
                     sale_proceeds(value_of(item, start, day)),
                 )
             if due:
-                self._property_book.remove(user.id, [item.id for item in due])
+                self._property_book.remove(player.id, [item.id for item in due])
 
-    def _run_landlord_month(self, users: list[UserDTO], day: date) -> None:
+    def _run_landlord_month(self, players: list[PlayerDTO], day: date) -> None:
         """
         Na virada do mês cada imóvel alugado do Locador sorteia a vacância e cada vago
         sorteia a volta ao aluguel, a 0,5% do valor de hoje num contrato novo. O contrato
@@ -4336,33 +4382,33 @@ class Simulation:
         macro = self._macro.latest(day)
         chance = vacancy_chance(self._unemployment_ratio_on(day), macro.growth)
         start = self.settings.start_date
-        for user in users:
-            if not self._is_landlord(user):
+        for player in players:
+            if not self._is_landlord(player):
                 continue
-            self._mechanic_state_of(user.id)
-            for item in self._property_book.of(user.id):
+            self._mechanic_state_of(player.id)
+            for item in self._property_book.of(player.id):
                 signed_now = item.contract_start.replace(day=1) == month
                 if (
                     item.status is PropertyStatus.RENTED
                     and not signed_now
                     and becomes_vacant(
-                        self._random_seed, user.id, month, item.id, chance
+                        self._random_seed, player.id, month, item.id, chance
                     )
                 ):
-                    self._property_book.vacate(user.id, item.id, day)
+                    self._property_book.vacate(player.id, item.id, day)
                     self._engine.record_profession_action(
-                        user.client_id,
+                        player.client_id,
                         PROPERTY_VACATED,
                         property_detail=PropertyDetailDTO(
                             name=item.name, rent=rent_on(item, day)
                         ),
                     )
                 elif item.status is PropertyStatus.VACANT:
-                    if is_rented_again(self._random_seed, user.id, month, item.id):
+                    if is_rented_again(self._random_seed, player.id, month, item.id):
                         rent = rent_of(value_of(item, start, day))
-                        self._property_book.rent(user.id, item.id, rent, day)
+                        self._property_book.rent(player.id, item.id, rent, day)
                         self._engine.record_profession_action(
-                            user.client_id,
+                            player.client_id,
                             PROPERTY_RENTED,
                             property_detail=PropertyDetailDTO(
                                 name=item.name, rent=rent
@@ -4372,7 +4418,7 @@ class Simulation:
                     rate = readjustment_rate(item.contract_start, previous_turn, day)
                     if rate is not None:
                         self._engine.record_profession_action(
-                            user.client_id,
+                            player.client_id,
                             PROPERTY_READJUSTED,
                             property_detail=PropertyDetailDTO(
                                 name=item.name,
@@ -4381,61 +4427,63 @@ class Simulation:
                             ),
                         )
 
-    def _run_landlord_policy(self, user: UserDTO, day: date, reserve: Reserve) -> None:
+    def _run_landlord_policy(
+        self, player: PlayerDTO, day: date, reserve: Reserve
+    ) -> None:
         """O Locador-bot vende o imóvel que rende abaixo do CDI e compra a oferta do mês quando o aluguel rende acima, pelas mesmas ações dos jogadores."""
-        if not self._is_landlord(user):
+        if not self._is_landlord(player):
             return
-        self._mechanic_state_of(user.id)
+        self._mechanic_state_of(player.id)
         start = self.settings.start_date
         cdi = annual_index_rate(IndicatorSeries.CDI, day)
         for property_id in policy_sales(
-            self._property_book.of(user.id), start, day, cdi
+            self._property_book.of(player.id), start, day, cdi
         ):
-            self.sell_property(user, property_id)
+            self.sell_property(player, property_id)
         offer = policy_purchase(
             self._property_offers(day),
-            bought_sizes(self._property_book.of(user.id), day.replace(day=1)),
+            bought_sizes(self._property_book.of(player.id), day.replace(day=1)),
             cdi,
-            self.get_cash(user.client_id),
+            self.get_cash(player.client_id),
             reserve,
         )
         if offer is not None:
-            self.buy_property(user, offer.size)
+            self.buy_property(player, offer.size)
 
     @synchronized
-    def buy_property(self, user: UserDTO, size: PropertySize) -> None:
+    def buy_property(self, player: PlayerDTO, size: PropertySize) -> None:
         """
         Compra a oferta do mês do tamanho `size`: o caixa paga o preço mais 5% de ITBI e
         corretagem, e o imóvel entra alugado num contrato aberto hoje. Cada oferta se
         compra uma vez.
         """
-        if not self._is_landlord(user):
+        if not self._is_landlord(player):
             raise ConflictError("Só o Locador compra imóveis.")
-        self._mechanic_state_of(user.id)
+        self._mechanic_state_of(player.id)
         day, start = self._current_date, self.settings.start_date
         month = day.replace(day=1)
-        if size in bought_sizes(self._property_book.of(user.id), month):
+        if size in bought_sizes(self._property_book.of(player.id), month):
             raise ConflictError("Você já comprou a oferta deste mês.")
         offer = next(
             offer for offer in self._property_offers(day) if offer.size is size
         )
         total = offer.price + offer.cost
-        if self._engine.get_cash(user.client_id) < total:
+        if self._engine.get_cash(player.client_id) < total:
             raise ConflictError(
                 f"Caixa insuficiente: a compra custa {format_money(total)}, o preço mais 5% de ITBI e corretagem."
             )
-        self._property_book.add(user.id, [bought_draft(offer, month, start, day)])
-        self._engine.record_profession_action(user.client_id, PROPERTY_BOUGHT, -total)
+        self._property_book.add(player.id, [bought_draft(offer, month, start, day)])
+        self._engine.record_profession_action(player.client_id, PROPERTY_BOUGHT, -total)
 
     @synchronized
-    def sell_property(self, user: UserDTO, property_id: int) -> None:
+    def sell_property(self, player: PlayerDTO, property_id: int) -> None:
         """Põe o imóvel à venda: conclui em 1 mês, pelo valor do dia da conclusão menos 5%, e até lá segue rendendo. Não se desfaz."""
-        if not self._is_landlord(user):
+        if not self._is_landlord(player):
             raise ConflictError("Só o Locador vende imóveis.")
         item = next(
             (
                 item
-                for item in self._property_book.of(user.id)
+                for item in self._property_book.of(player.id)
                 if item.id == property_id
             ),
             None,
@@ -4445,41 +4493,41 @@ class Simulation:
         if item.status is PropertyStatus.SELLING:
             raise ConflictError("Esse imóvel já está à venda.")
         self._property_book.put_on_sale(
-            user.id, property_id, add_months(self._current_date, SALE_MONTHS)
+            player.id, property_id, add_months(self._current_date, SALE_MONTHS)
         )
 
     def _run_house_cdb_policy(
-        self, user: UserDTO, budget: LifeBudget, reserve: Reserve, day: date
+        self, player: PlayerDTO, budget: LifeBudget, reserve: Reserve, day: date
     ) -> None:
         """O Bancário-bot aplica no CDB da casa de 3 anos com a SELIC acima da média, pelo mesmo serviço da compra dos jogadores."""
-        if self._profession_of(user.id) is not Profession.BANKER:
+        if self._profession_of(player.id) is not Profession.BANKER:
             return
         asset = self._engine.fixed_income_market.get_house_asset(
-            user.client_id, BOT_HOUSE_CDB_YEARS
+            player.client_id, BOT_HOUSE_CDB_YEARS
         )
         if asset is None or asset.player_cap is None:
             return
         amount = house_cdb_amount(
             annual_index_rate(IndicatorSeries.SELIC, day),
             monthly_average_rate(IndicatorSeries.SELIC, day, SELIC_AVERAGE_MONTHS),
-            asset.player_cap - self._applied(user.client_id, asset),
+            asset.player_cap - self._applied(player.client_id, asset),
             reserve,
         )
         # O caixa que a reserva enxerga é o que um débito alcança; a compra sai do caixa de fato
         amount = round_cents(
-            min(amount, self.get_cash(user.client_id)), ROUND_HALF_EVEN
+            min(amount, self.get_cash(player.client_id)), ROUND_HALF_EVEN
         )
         if amount <= 0:
             return
-        self._buy_fixed_income(user.client_id, asset, amount)
+        self._buy_fixed_income(player.client_id, asset, amount)
 
     def _run_freelancer_policy(
-        self, user: UserDTO, budget: LifeBudget, day: date, macro: MacroMonth
+        self, player: PlayerDTO, budget: LifeBudget, day: date, macro: MacroMonth
     ) -> None:
         """O Autônomo-bot reajusta o preço uma vez por ano pelo IPCA de 12 meses, com 5% a mais quando o desemprego está abaixo do neutro, dentro da faixa e pelas mesmas ações dos jogadores."""
-        if self._profession_of(user.id) is not Profession.FREELANCER:
+        if self._profession_of(player.id) is not Profession.FREELANCER:
             return
-        state = self._mechanic_state_of(user.id)
+        state = self._mechanic_state_of(player.id)
         if not isinstance(state, FreelancerState) or not price_due(
             state, self.settings.start_date, day
         ):
@@ -4491,7 +4539,7 @@ class Simulation:
             NEUTRAL_UNEMPLOYMENT,
         )
         low, high = budget.price_range_on(day)
-        self.set_price(user, min(max(target, low), high))
+        self.set_price(player, min(max(target, low), high))
 
     def _gdp_quarters(self, day: date) -> list[Decimal]:
         """O PIB de 12 meses de cada trimestre fechado até `day`, em ordem: o do último mês de cada trimestre, que o jogador vê no indicador."""
@@ -4502,101 +4550,101 @@ class Simulation:
         ]
 
     def _run_entrepreneur_policy(
-        self, user: UserDTO, budget: LifeBudget, day: date
+        self, player: PlayerDTO, budget: LifeBudget, day: date
     ) -> None:
         """O Empreendedor-bot reinveste 30% com o PIB de 12 meses acima do neutro e nada abaixo, e vende 25% do capital uma vez por recessão de dois trimestres negativos, pelas mesmas ações dos jogadores."""
-        if self._profession_of(user.id) is not Profession.ENTREPRENEUR:
+        if self._profession_of(player.id) is not Profession.ENTREPRENEUR:
             return
-        state = self._mechanic_state_of(user.id)
+        state = self._mechanic_state_of(player.id)
         if not isinstance(state, EntrepreneurState):
             return
         share = policy_reinvest_share(
             budget.growth_on(day), DRIVER_CURVES[IncomeDriver.GDP].neutral
         )
         if share != state.reinvest_share:
-            state = self.set_reinvest_share(user, share)
+            state = self.set_reinvest_share(player, share)
         quarters = self._gdp_quarters(day)
         sold = isinstance(state, EntrepreneurState) and policy_sale_due(state, quarters)
         if sold:
-            state = self.sell_capital(user, BOT_SELL_SHARE)
+            state = self.sell_capital(player, BOT_SELL_SHARE)
         if isinstance(state, EntrepreneurState):
             marked = policy_recession_flag(state, quarters, sold)
             if marked is not state:
-                self._profession_book.save_state(user.id, marked)
+                self._profession_book.save_state(player.id, marked)
 
-    def _run_retiree_policy(self, user: UserDTO, day: date) -> None:
+    def _run_retiree_policy(self, player: PlayerDTO, day: date) -> None:
         """O Aposentado-bot resgata o saldo inteiro na faixa de menor IR e converte metade do saldo uma vez, no primeiro mês com o juro real acima de 6% ao ano, pelas mesmas ações dos jogadores."""
-        if self._profession_of(user.id) is not Profession.RETIREE:
+        if self._profession_of(player.id) is not Profession.RETIREE:
             return
-        state = self._mechanic_state_of(user.id)
+        state = self._mechanic_state_of(player.id)
         if not isinstance(state, RetireeState):
             return
         redeem = policy_redeem_amount(state, day)
         if redeem is not None:
-            self.redeem_pension(user, redeem)
+            self.redeem_pension(player, redeem)
             return
         rate, _, _ = self._pension_real_rate(day)
         convert = policy_convert_amount(state, rate)
         if convert is not None:
-            self.convert_pension(user, convert)
+            self.convert_pension(player, convert)
 
     @synchronized
-    def enroll_course(self, user: UserDTO) -> MechanicState:
+    def enroll_course(self, player: PlayerDTO) -> MechanicState:
         """Matricula o jogador do Auxílio no curso técnico, pelo mesmo caminho das ações da mecânica."""
-        if self._profession_of(user.id) is not Profession.WELFARE:
+        if self._profession_of(player.id) is not Profession.WELFARE:
             raise ConflictError("Só quem vive do Auxílio faz o curso técnico.")
-        return self.apply_profession_action(user, EnrollCourse())
+        return self.apply_profession_action(player, EnrollCourse())
 
     @synchronized
-    def enroll_step(self, user: UserDTO, step: AcademicStep) -> MechanicState:
+    def enroll_step(self, player: PlayerDTO, step: AcademicStep) -> MechanicState:
         """Matricula o Recém-formado no degrau da escada acadêmica, pelo mesmo caminho das ações da mecânica."""
-        if self._profession_of(user.id) is not Profession.NEW_GRADUATE:
+        if self._profession_of(player.id) is not Profession.NEW_GRADUATE:
             raise ConflictError("Só o Recém-formado sobe a escada acadêmica.")
         if step is AcademicStep.GRADUATION:
             raise ConflictError("A graduação já vem concluída no início da carreira.")
         return self.apply_profession_action(
-            user, EnrollStep(kind=f"{ENROLL_PREFIX}{step.value.lower()}")
+            player, EnrollStep(kind=f"{ENROLL_PREFIX}{step.value.lower()}")
         )
 
     @synchronized
-    def leave_home(self, user: UserDTO) -> MechanicState:
+    def leave_home(self, player: PlayerDTO) -> MechanicState:
         """O Recém-formado sai da casa dos pais: a despesa volta ao normal, sem volta."""
-        state = self._state_of(user.id, GraduateState)
+        state = self._state_of(player.id, GraduateState)
         if state is None:
             raise ConflictError("Só o Recém-formado mora com os pais.")
-        start = self._profession_periods(user.id)[-1].start
+        start = self._profession_periods(player.id)[-1].start
         if state.left_home_on is None and not lives_with_parents(
             start, None, self._current_date
         ):
             raise ConflictError(
                 "O desconto da casa dos pais já acabou: a despesa já voltou ao normal."
             )
-        return self.apply_profession_action(user, LeaveHome())
+        return self.apply_profession_action(player, LeaveHome())
 
-    def _conclude_steps(self, users: list[UserDTO], day: date) -> None:
+    def _conclude_steps(self, players: list[PlayerDTO], day: date) -> None:
         """Na virada do mês em que os meses do degrau fecham, ele conclui: nasce o trecho novo da curva, sem salto, e a conclusão vai ao histórico da vida."""
-        for user in users:
-            state = self._state_of(user.id, GraduateState)
+        for player in players:
+            state = self._state_of(player.id, GraduateState)
             if state is None or state.current is None:
                 continue
             if not step_concluded(state.current.enrolled_on, state.current.step, day):
                 continue
             if self._life is None:
                 continue
-            budget = self._life_budget(self._life, user.id)
+            budget = self._life_budget(self._life, player.id)
             self._profession_book.save_state(
-                user.id,
+                player.id,
                 conclude_step(state, day, budget.multiple_on(day), budget.career_end),
             )
             self._engine.record_profession_action(
-                user.client_id, f"{CONCLUDE_PREFIX}{state.current.step.value.lower()}"
+                player.client_id, f"{CONCLUDE_PREFIX}{state.current.step.value.lower()}"
             )
 
     def _run_graduate_policy(
-        self, user: UserDTO, budget: LifeBudget, day: date, macro: MacroMonth
+        self, player: PlayerDTO, budget: LifeBudget, day: date, macro: MacroMonth
     ) -> None:
         """O Recém-formado-bot sobe o degrau seguinte só quando o que sobra da partida o paga, pela mesma ação dos jogadores."""
-        state = self._state_of(user.id, GraduateState)
+        state = self._state_of(player.id, GraduateState)
         if state is None:
             return
         step = policy_step(
@@ -4610,37 +4658,39 @@ class Simulation:
             budget.career_end,
         )
         if step is not None:
-            self.enroll_step(user, step)
+            self.enroll_step(player, step)
 
-    def _conclude_courses(self, users: list[UserDTO], day: date) -> None:
+    def _conclude_courses(self, players: list[PlayerDTO], day: date) -> None:
         """Na virada do mês em que os 12 meses fecham, o curso técnico conclui: o jogador vira CLT e o Pé-de-Meia cai no caixa pela regra de saída."""
-        for user in users:
-            state = self._state_of(user.id, WelfareState)
+        for player in players:
+            state = self._state_of(player.id, WelfareState)
             if (
                 state is not None
                 and state.course_enrolled_on is not None
                 and course_concluded(state.course_enrolled_on, day)
             ):
-                self.switch_profession(user, Profession.CLT)
+                self.switch_profession(player, Profession.CLT)
 
-    def _run_welfare_month(self, user: UserDTO, budget: LifeBudget, day: date) -> None:
+    def _run_welfare_month(
+        self, player: PlayerDTO, budget: LifeBudget, day: date
+    ) -> None:
         """
         A virada do mês do Auxílio, antes da renda do mês cair: o Pé-de-Meia recebe o
         depósito da sobra do mês que fechou, e o patrimônio líquido de hoje fica
         guardado como o início do mês que abre. O dinheiro é do governo: o caixa não muda.
         """
-        state = self._state_of(user.id, WelfareState)
+        state = self._state_of(player.id, WelfareState)
         if state is None:
             return
         turn = month_turn(
             state,
-            self._engine.liquid_wealth(user.client_id),
+            self._engine.liquid_wealth(player.client_id),
             budget.net_salary_on(day),
             budget.levers_on(day).welfare_spending,
         )
-        self._profession_book.save_state(user.id, turn.state)
+        self._profession_book.save_state(player.id, turn.state)
 
-    def _run_welfare_savings(self, users: list[UserDTO]) -> None:
+    def _run_welfare_savings(self, players: list[PlayerDTO]) -> None:
         """
         No fim do pregão, depois do juro do cheque especial: o caixa negativo do dia
         marca o período, e a data de liberação do Pé-de-Meia paga o saldo inteiro ou
@@ -4648,26 +4698,26 @@ class Simulation:
         """
         day = self._current_date
         start = self.settings.start_date
-        for user in users:
-            state = self._state_of(user.id, WelfareState)
+        for player in players:
+            state = self._state_of(player.id, WelfareState)
             if state is None:
                 continue
-            marked = mark_negative_cash(state, self.get_cash(user.client_id))
+            marked = mark_negative_cash(state, self.get_cash(player.client_id))
             if release_due(marked, start, day):
                 result = release(marked, start, day)
-                self._profession_book.save_state(user.id, result.state)
+                self._profession_book.save_state(player.id, result.state)
                 if result.postponed and marked.balance > 0:
                     self._engine.record_profession_action(
-                        user.client_id, SAVINGS_POSTPONED
+                        player.client_id, SAVINGS_POSTPONED
                     )
                 elif result.released > 0:
                     self._engine.record_profession_action(
-                        user.client_id, SAVINGS_RELEASED, result.released
+                        player.client_id, SAVINGS_RELEASED, result.released
                     )
             elif marked is not state:
-                self._profession_book.save_state(user.id, marked)
+                self._profession_book.save_state(player.id, marked)
 
-    def _run_broker_month(self, users: list[UserDTO], day: date) -> None:
+    def _run_broker_month(self, players: list[PlayerDTO], day: date) -> None:
         """
         Na virada do mês cada Corretor, e cada Administrador, guarda o volume que a sala
         negociou no mês civil que fechou e quantos dividem a comissão: os Corretores mais
@@ -4675,11 +4725,11 @@ class Simulation:
         hoje. O volume vem dos eventos já gravados, até o dia anterior.
         """
         holders = [
-            (user, state)
-            for user in users
+            (player, state)
+            for player in players
             if (
-                state := self._state_of(user.id, BrokerState)
-                or self._state_of(user.id, AdministratorState)
+                state := self._state_of(player.id, BrokerState)
+                or self._state_of(player.id, AdministratorState)
             )
             is not None
         ]
@@ -4693,34 +4743,34 @@ class Simulation:
         volume = repository.event.get_traded_volume(
             self.settings.id, previous_month_start(day), day.replace(day=1)
         )
-        for user, state in holders:
+        for player, state in holders:
             if isinstance(state, AdministratorState):
                 updated = with_broker_volume(state, volume, sharing)
             else:
                 updated = state.model_copy(
                     update={"volume": volume, "brokers": sharing}
                 )
-            self._profession_book.save_state(user.id, updated)
+            self._profession_book.save_state(player.id, updated)
 
     @synchronized
-    def switch_sector(self, user: UserDTO, sector: Profession) -> MechanicState:
+    def switch_sector(self, player: PlayerDTO, sector: Profession) -> MechanicState:
         """O Administrador começa a troca para o setor, pelo mesmo caminho das ações da mecânica."""
-        if self._state_of(user.id, AdministratorState) is None:
+        if self._state_of(player.id, AdministratorState) is None:
             raise ConflictError("Só o Administrador troca de setor.")
         if sector not in SECTORS:
             raise ConflictError("Esse setor não existe para o Administrador.")
         return self.apply_profession_action(
-            user, SwitchSector(kind=f"{SECTOR_PREFIX}{sector.value.lower()}")
+            player, SwitchSector(kind=f"{SECTOR_PREFIX}{sector.value.lower()}")
         )
 
     @synchronized
-    def enroll_exam(self, user: UserDTO) -> MechanicState:
+    def enroll_exam(self, player: PlayerDTO) -> MechanicState:
         """O Administrador se inscreve no concurso para Servidor, que só aceita inscrição no mês do edital."""
-        if self._state_of(user.id, AdministratorState) is None:
+        if self._state_of(player.id, AdministratorState) is None:
             raise ConflictError("Só o Administrador presta o concurso.")
         if not self._exam_open(self._current_date):
             raise ConflictError("Não há edital aberto neste mês.")
-        return self.apply_profession_action(user, EnrollExam())
+        return self.apply_profession_action(player, EnrollExam())
 
     def _exam_open(self, day: date) -> bool:
         """Se há edital aberto no mês: abril e outubro; julho só quando o gasto do governo no dia 1º passa do normal. Sem governo na sala não há edital extra."""
@@ -4732,58 +4782,58 @@ class Simulation:
         )
         return exam_open(day, extra)
 
-    def _run_administrator_month(self, users: list[UserDTO], day: date) -> None:
+    def _run_administrator_month(self, players: list[PlayerDTO], day: date) -> None:
         """
         Na virada do mês, antes de montar os orçamentos, a troca de setor que chegou ao
         fim entra no setor novo e o concurso que fechou os meses de estudo sai: o
         aprovado vira Servidor e o reprovado volta ao setor com a inscrição livre.
         """
-        for user in users:
-            state = self._state_of(user.id, AdministratorState)
+        for player in players:
+            state = self._state_of(player.id, AdministratorState)
             if state is None:
                 continue
             if switch_due(state, day):
-                self._profession_book.save_state(user.id, conclude_switch(state))
+                self._profession_book.save_state(player.id, conclude_switch(state))
                 continue
             if not exam_due(state, day) or state.exam_enrolled_on is None:
                 continue
             passed = state.exam_approved or exam_passed(
-                self._random_seed, user.id, state.exam_enrolled_on
+                self._random_seed, player.id, state.exam_enrolled_on
             )
-            if not user.is_bot:
+            if not player.is_bot:
                 notify(
                     "exam_result",
                     ExamResultEventDTO(event_date=day, passed=passed).to_json(),
-                    to=user.client_id,
+                    to=player.client_id,
                 )
             if not passed:
-                self._profession_book.save_state(user.id, clear_exam(state))
-            if not user.is_bot:
+                self._profession_book.save_state(player.id, clear_exam(state))
+            if not player.is_bot:
                 self._engine.record_profession_action(
-                    user.client_id, EXAM_PASSED if passed else EXAM_FAILED
+                    player.client_id, EXAM_PASSED if passed else EXAM_FAILED
                 )
             if passed:
-                self.switch_profession(user, Profession.PUBLIC_SERVANT)
+                self.switch_profession(player, Profession.PUBLIC_SERVANT)
 
-    def _grow_administrator_experience(self, users: list[UserDTO]) -> None:
+    def _grow_administrator_experience(self, players: list[PlayerDTO]) -> None:
         """Depois do pagamento do mês, soma o mês trabalhado ao setor atual do Administrador; o mês da troca não soma."""
-        for user in users:
-            state = self._state_of(user.id, AdministratorState)
+        for player in players:
+            state = self._state_of(player.id, AdministratorState)
             if state is not None:
-                self._profession_book.save_state(user.id, grow_experience(state))
+                self._profession_book.save_state(player.id, grow_experience(state))
 
     def _run_administrator_policy(
-        self, user: UserDTO, budget: LifeBudget, day: date
+        self, player: PlayerDTO, budget: LifeBudget, day: date
     ) -> None:
         """O Administrador-bot troca de setor quando outro rende mais de 20% acima do atual, já sênior, e presta o concurso quando o Servidor paga mais; as duas pelas mesmas ações dos jogadores."""
-        state = self._state_of(user.id, AdministratorState)
+        state = self._state_of(player.id, AdministratorState)
         if state is None:
             return
         sector = policy_sector(
             state, lambda option: budget.sector_income_on(option, day)
         )
         if sector is not None:
-            self.switch_sector(user, sector)
+            self.switch_sector(player, sector)
             return
         servant = (
             budget.for_profession(Profession.PUBLIC_SERVANT)
@@ -4796,7 +4846,7 @@ class Simulation:
             servant,
             budget.sector_income_on(state.sector, day),
         ):
-            self.enroll_exam(user)
+            self.enroll_exam(player)
 
     def _house_months_issued(self) -> set[date]:
         """Os meses da sala que já têm relatório."""
@@ -4820,10 +4870,10 @@ class Simulation:
     @synchronized
     def get_house_picks(self, client_id: UUID) -> list[HousePickDTO]:
         """A ação e o lado de cada recomendação do relatório vigente; só o Corretor vê, e quem não é recebe a lista vazia."""
-        user_id = UserManager.get_user_id(client_id)
+        player_id = UserManager.get_player_id(client_id)
         if (
             not self.settings.uses_professions
-            or self._profession_of(user_id) is not Profession.BROKER
+            or self._profession_of(player_id) is not Profession.BROKER
         ):
             return []
         months = self._house_months_issued()
@@ -4831,7 +4881,9 @@ class Simulation:
             return []
         return picks_of(repository.house_report.of_month(self.settings.id, max(months)))
 
-    def _run_house_report(self, users: list[UserDTO], candles: list[CandleDTO]) -> None:
+    def _run_house_report(
+        self, players: list[PlayerDTO], candles: list[CandleDTO]
+    ) -> None:
         """
         No fim do pregão, depois da gravação do dia: o desfecho das recomendações em
         aberto com a máxima, a mínima e o fechamento de hoje e, no 5º dia útil do mês, o
@@ -4852,11 +4904,11 @@ class Simulation:
             ]
         month = day.replace(day=1)
         if day == report_day(month) and month not in self._house_months_issued():
-            self._issue_house_report(users, candles, day, month)
-        self._run_broker_bot_sales(users, day)
+            self._issue_house_report(players, candles, day, month)
+        self._run_broker_bot_sales(players, day)
 
     def _issue_house_report(
-        self, users: list[UserDTO], candles: list[CandleDTO], day: date, month: date
+        self, players: list[PlayerDTO], candles: list[CandleDTO], day: date, month: date
     ) -> None:
         """Sorteia o relatório do mês entre as ações negociadas hoje, guarda e avisa os Corretores."""
         tradable = tradable_today(candles, day)
@@ -4881,18 +4933,18 @@ class Simulation:
         )
         self._house_months_issued().add(month)
         self._house_open = [*self._house_open_ones(), *items]
-        for user in users:
-            if user.is_bot or self._state_of(user.id, BrokerState) is None:
+        for player in players:
+            if player.is_bot or self._state_of(player.id, BrokerState) is None:
                 continue
             notify(
                 "house_report_issued",
                 HouseReportIssuedEventDTO(month=month, issued_on=day).to_json(),
-                to=user.client_id,
+                to=player.client_id,
             )
-        self._run_broker_bot_buys(users, day, items)
+        self._run_broker_bot_buys(players, day, items)
 
     def _run_broker_bot_buys(
-        self, users: list[UserDTO], day: date, items: list[HouseRecommendationDTO]
+        self, players: list[PlayerDTO], day: date, items: list[HouseRecommendationDTO]
     ) -> None:
         """
         No dia do relatório o Corretor-bot compra as recomendações de compra com 20% do
@@ -4903,11 +4955,11 @@ class Simulation:
         buys = bot_buys(items)
         if not buys:
             return
-        for user in users:
-            state = self._state_of(user.id, BrokerState)
-            if not user.is_bot or state is None:
+        for player in players:
+            state = self._state_of(player.id, BrokerState)
+            if not player.is_bot or state is None:
                 continue
-            sheet = self._engine.balance_sheet(user.client_id)
+            sheet = self._engine.balance_sheet(player.client_id)
             each = bot_budget_each(
                 sheet.total_equity + sheet.total_fixed + sheet.total_cash,
                 sheet.total_cash,
@@ -4919,7 +4971,7 @@ class Simulation:
             for item in buys:
                 order = MarketOrder(
                     placed_on=day,
-                    client_id=user.client_id,
+                    client_id=player.client_id,
                     ticker=item.ticker,
                     size=Decimal(0),
                     action=OrderAction.BUY,
@@ -4933,15 +4985,15 @@ class Simulation:
                 if order.size > 0:
                     bought[str(item.id)] = order.size
             self._profession_book.save_state(
-                user.id, state.model_copy(update={"bought": bought})
+                player.id, state.model_copy(update={"bought": bought})
             )
 
-    def _run_broker_bot_sales(self, users: list[UserDTO], day: date) -> None:
+    def _run_broker_bot_sales(self, players: list[PlayerDTO], day: date) -> None:
         """O Corretor-bot vende o que comprou de cada recomendação no último pregão do prazo dela."""
         next_day = next_business_day(day)
-        for user in users:
-            state = self._state_of(user.id, BrokerState)
-            if not user.is_bot or state is None or not state.bought:
+        for player in players:
+            state = self._state_of(player.id, BrokerState)
+            if not player.is_bot or state is None or not state.bought:
                 continue
             recommendations = repository.house_report.by_ids(
                 [int(key) for key in state.bought]
@@ -4953,7 +5005,7 @@ class Simulation:
                     continue
                 if item is not None:
                     free = self._engine.broker.get_available_position(
-                        user.client_id, item.ticker
+                        player.client_id, item.ticker
                     )
                     size = min(quantity, free)
                     if size > 0:
@@ -4961,7 +5013,7 @@ class Simulation:
                             self.create_order(
                                 MarketOrder(
                                     placed_on=day,
-                                    client_id=user.client_id,
+                                    client_id=player.client_id,
                                     ticker=item.ticker,
                                     size=size,
                                     action=OrderAction.SELL,
@@ -4975,31 +5027,33 @@ class Simulation:
                 del bought[key]
             if bought != state.bought:
                 self._profession_book.save_state(
-                    user.id, state.model_copy(update={"bought": bought})
+                    player.id, state.model_copy(update={"bought": bought})
                 )
 
-    def _run_welfare_policy(self, user: UserDTO, day: date) -> None:
+    def _run_welfare_policy(self, player: PlayerDTO, day: date) -> None:
         """O Auxílio-bot se matricula no curso técnico no primeiro mês da partida com 10 anos ou mais, pela mesma ação dos jogadores."""
-        state = self._state_of(user.id, WelfareState)
+        state = self._state_of(player.id, WelfareState)
         if state is not None and policy_enroll(
             state, self.settings.start_date, self.settings.end_date
         ):
-            self.enroll_course(user)
+            self.enroll_course(player)
 
-    def _run_pension_month(self, user: UserDTO, day: date) -> None:
+    def _run_pension_month(self, player: PlayerDTO, day: date) -> None:
         """O saldo da previdência no pagamento do mês: rende o CDI menos 1% ao ano, sem IR."""
         state = (
-            self._mechanic_state_of(user.id) if self.settings.uses_professions else None
+            self._mechanic_state_of(player.id)
+            if self.settings.uses_professions
+            else None
         )
         if not isinstance(state, RetireeState):
             return
         self._profession_book.save_state(
-            user.id,
+            player.id,
             pay_pension_month(state, annual_index_rate(IndicatorSeries.CDI, day)),
         )
 
     def _run_capital_month(
-        self, user: UserDTO, budget: LifeBudget, day: date, profit: Decimal
+        self, player: PlayerDTO, budget: LifeBudget, day: date, profit: Decimal
     ) -> None:
         """
         O capital da empresa no pagamento do mês: o rendimento sobre o capital do dia
@@ -5007,27 +5061,31 @@ class Simulation:
         caixa para o capital.
         """
         state = (
-            self._mechanic_state_of(user.id) if self.settings.uses_professions else None
+            self._mechanic_state_of(player.id)
+            if self.settings.uses_professions
+            else None
         )
         if not isinstance(state, EntrepreneurState):
             return
         paid, reinvested, income = pay_month(state, budget.growth_on(day), profit)
-        self._profession_book.save_state(user.id, paid)
+        self._profession_book.save_state(player.id, paid)
         if income > 0:
-            self._engine.pay_capital_income(user.client_id, income)
+            self._engine.pay_capital_income(player.client_id, income)
         if reinvested > 0:
-            self._engine.reinvest_profit(user.client_id, reinvested)
+            self._engine.reinvest_profit(player.client_id, reinvested)
 
-    def _run_exporter_policy(self, user: UserDTO, day: date, macro: MacroMonth) -> None:
+    def _run_exporter_policy(
+        self, player: PlayerDTO, day: date, macro: MacroMonth
+    ) -> None:
         """O Exportador-bot ajusta o mix pelo dólar e pelo PIB de 12 meses e trava o dólar acima da média, pelas mesmas ações dos jogadores."""
-        if self._profession_of(user.id) is not Profession.EXPORTER:
+        if self._profession_of(player.id) is not Profession.EXPORTER:
             return
-        state = self._mechanic_state_of(user.id)
+        state = self._mechanic_state_of(player.id)
         if not isinstance(state, ExporterState):
             return
         target = mix_target(self._dollar_change_on(day), macro.growth)
         if target != state.export_share and mix_change_allowed(state, day):
-            state = self.set_export_mix(user, target)
+            state = self.set_export_mix(player, target)
         dollar_start = self._dollar_history_start()
         turn_dollars = [
             self._engine.dollar_on(turn)
@@ -5037,54 +5095,56 @@ class Simulation:
         if isinstance(state, ExporterState) and lock_wanted(
             state, self._engine.dollar_on(day), turn_dollars
         ):
-            self.lock_exchange(user, BOT_LOCK_SHARE, BOT_LOCK_MONTHS)
+            self.lock_exchange(player, BOT_LOCK_SHARE, BOT_LOCK_MONTHS)
 
     def _dollar_history_start(self) -> date | None:
         """O primeiro dia da série do dólar; antes dele o motor devolve paridade, que não entra na média do bot."""
         return repository.economic.get_history(IndicatorSeries.PTAX, stored=True).start
 
     def _run_exchange_lock_month(
-        self, user: UserDTO, budget: LifeBudget, day: date, salary_paid: bool
+        self, player: PlayerDTO, budget: LifeBudget, day: date, salary_paid: bool
     ) -> None:
         """
         O pagamento do mês com a trava de câmbio: soma o que a trava rendeu e conta o
         mês; no último pagamento a trava vence e o histórico registra o fim.
         """
-        state = self._state_of(user.id, ExporterState)
+        state = self._state_of(player.id, ExporterState)
         if state is None or state.lock is None or not salary_paid:
             return
         state, ended = after_payment(state, budget.lock_gain_on(day))
-        self._profession_book.save_state(user.id, state)
+        self._profession_book.save_state(player.id, state)
         if ended:
-            self._engine.record_profession_action(user.client_id, EXCHANGE_LOCK_ENDED)
+            self._engine.record_profession_action(player.client_id, EXCHANGE_LOCK_ENDED)
 
     def _house_cdb_caps(self, day: date) -> dict[UUID, Decimal]:
         """O teto do CDB da casa de cada Bancário da partida: um salário líquido do mês de `day`."""
         if self._life is None or not self.settings.uses_professions:
             return {}
         caps: dict[UUID, Decimal] = {}
-        for user in repository.player.participants(self.settings.id):
-            if self._profession_of(user.id) is not Profession.BANKER:
+        for player in repository.player.participants(self.settings.id):
+            if self._profession_of(player.id) is not Profession.BANKER:
                 continue
-            salary = self._life_budget(self._life, user.id).net_salary_on(day)
+            salary = self._life_budget(self._life, player.id).net_salary_on(day)
             if salary > 0:
-                caps[user.client_id] = salary
+                caps[player.client_id] = salary
         return caps
 
-    def _run_payroll_policy(self, user: UserDTO, budget: LifeBudget, day: date) -> None:
+    def _run_payroll_policy(
+        self, player: PlayerDTO, budget: LifeBudget, day: date
+    ) -> None:
         """O Servidor-bot contrata o consignado com o Ibovespa fundo e o quita na volta ao topo, pelo mesmo serviço das rotas dos jogadores."""
-        if self._profession_of(user.id) is not Profession.PUBLIC_SERVANT:
+        if self._profession_of(player.id) is not Profession.PUBLIC_SERVANT:
             return
         book = self._engine.credit_book
-        loans = book.payroll_loans(user.client_id)
+        loans = book.payroll_loans(player.client_id)
         move = payroll_policy(stocks_drawdown(day), bool(loans))
         if move is PayrollMove.TAKE:
-            margin = book.payroll_margin(user.client_id, budget.net_salary_on(day))
+            margin = book.payroll_margin(player.client_id, budget.net_salary_on(day))
             amount = payroll_amount(margin, book.payroll_rate(day))
             if amount > 0:
                 try:
                     self.contract_payroll(
-                        user, user.client_id, amount, PAYROLL_TERM_MONTHS
+                        player, player.client_id, amount, PAYROLL_TERM_MONTHS
                     )
                 except ConflictError:
                     # O banco recusa o que passa da margem ou do limite de dívida: o bot fica sem o consignado no mês e decide de novo na virada seguinte
@@ -5092,29 +5152,31 @@ class Simulation:
         elif move is PayrollMove.PAY_OFF:
             for loan in loans:
                 self._engine.cover_before_debit(
-                    user.client_id, loan.payoff_on(day), CashflowEventType.LOAN_PAYMENT
+                    player.client_id,
+                    loan.payoff_on(day),
+                    CashflowEventType.LOAN_PAYMENT,
                 )
                 try:
-                    self.payoff_loan(user, user.client_id, loan.loan_id)
+                    self.payoff_loan(player, player.client_id, loan.loan_id)
                 except InsufficentCashError:
                     # Sem caixa nem renda fixa para vender, a quitação fica para o mês seguinte
                     return
 
     def _locked_assets_of(self, client_id: UUID) -> list[LockedAssetDTO]:
         """Os patrimônios travados da conta `client_id`, que entram no patrimônio dela; só o jogador com mecânica tem."""
-        user = UserManager.get_user(client_id)
-        if user is None or not self.settings.uses_professions:
+        player = UserManager.get_player(client_id)
+        if player is None or not self.settings.uses_professions:
             return []
-        return self._locked_assets_for(user.id)
+        return self._locked_assets_for(player.id)
 
-    def _locked_assets_for(self, user_id: int) -> list[LockedAssetDTO]:
+    def _locked_assets_for(self, player_id: int) -> list[LockedAssetDTO]:
         """Os patrimônios travados do jogador: os da mecânica e, no Locador, o valor dos imóveis pelo IVG-R de hoje."""
-        state = self._mechanic_state_of(user_id)
+        state = self._mechanic_state_of(player_id)
         assets = state.locked_assets
         if not isinstance(state, LandlordState):
             return assets
         day, start = self._current_date, self.settings.start_date
-        properties = self._property_book.of(user_id)
+        properties = self._property_book.of(player_id)
         value = sum((value_of(item, start, day) for item in properties), Decimal(0))
         if value <= 0:
             return assets
@@ -5132,38 +5194,40 @@ class Simulation:
             ),
         ]
 
-    def _end_overtime_in_recession(self, users: list[UserDTO], day: date) -> None:
+    def _end_overtime_in_recession(self, players: list[PlayerDTO], day: date) -> None:
         """
         Na virada do mês, a hora extra ligada acaba sozinha se o PIB de 12 meses ficou
         negativo, e a que a recessão desligou avisa o jogador quando volta a ser possível;
         os dois casos entram no histórico.
         """
         macro = self._macro.latest(day)
-        for user in users:
-            state = self._state_of(user.id, CltState)
+        for player in players:
+            state = self._state_of(player.id, CltState)
             if state is None:
                 continue
             if overtime_ends_with_recession(state, macro):
-                self._profession_book.save_state(user.id, end_overtime(state))
-                self._engine.record_profession_action(user.client_id, OVERTIME_ENDED)
+                self._profession_book.save_state(player.id, end_overtime(state))
+                self._engine.record_profession_action(player.client_id, OVERTIME_ENDED)
             elif overtime_returns(state, macro):
-                self._profession_book.save_state(user.id, clear_overtime_waiting(state))
-                if user.is_bot:
+                self._profession_book.save_state(
+                    player.id, clear_overtime_waiting(state)
+                )
+                if player.is_bot:
                     continue
                 self._engine.record_profession_action(
-                    user.client_id, OVERTIME_AVAILABLE
+                    player.client_id, OVERTIME_AVAILABLE
                 )
                 notify(
                     "overtime_available",
                     OvertimeAvailableEventDTO(event_date=day).to_json(),
-                    to=user.client_id,
+                    to=player.client_id,
                 )
 
     def _run_fgts_month(
-        self, user: UserDTO, budget: LifeBudget, day: date, salary_paid: bool
+        self, player: PlayerDTO, budget: LifeBudget, day: date, salary_paid: bool
     ) -> None:
         """O FGTS do mês: o saldo rende com a TR e, com o salário pago, recebe o depósito sobre o bruto da renda de CLT."""
-        state = self._state_of(user.id, CltState)
+        state = self._state_of(player.id, CltState)
         if state is None:
             return
         tr = last_known_rate(IndicatorSeries.TR, day)
@@ -5171,7 +5235,7 @@ class Simulation:
             budget.salary_on(day) if budget.presidency_multiple is None else Decimal(0)
         )
         self._profession_book.save_state(
-            user.id,
+            player.id,
             after_month(
                 state,
                 gross,
@@ -5180,15 +5244,15 @@ class Simulation:
             ),
         )
 
-    def _pay_out_fgts(self, user: UserDTO) -> None:
+    def _pay_out_fgts(self, player: PlayerDTO) -> None:
         """Na demissão sorteada o saldo do FGTS e a multa caem no caixa, a conta recomeça do zero e a hora extra desliga."""
-        state = self._state_of(user.id, CltState)
+        state = self._state_of(player.id, CltState)
         if state is None:
             return
         reset, payout = after_layoff(state)
-        self._profession_book.save_state(user.id, reset)
+        self._profession_book.save_state(player.id, reset)
         if payout > 0:
-            self._engine.withdraw_fgts(user.client_id, payout)
+            self._engine.withdraw_fgts(player.client_id, payout)
 
     def party_abbrs(self) -> frozenset[str]:
         """As siglas dos partidos da partida; vazio sem o Governo & Política."""
@@ -5201,18 +5265,18 @@ class Simulation:
         if self._offer_bankers is None:
             professions = repository.profession.current(self.settings.id)
             self._offer_bankers = [
-                user.client_id
-                for user in repository.player.participants(self.settings.id)
-                if professions[user.id] is Profession.OFFERS_BANKER
+                player.client_id
+                for player in repository.player.participants(self.settings.id)
+                if professions[player.id] is Profession.OFFERS_BANKER
             ]
         return self._offer_bankers
 
-    def _charge_overdraft(self, users: list[UserDTO]):
+    def _charge_overdraft(self, players: list[PlayerDTO]):
         rate = _overdraft_rate(self._current_date)
-        for user in users:
-            interest = overdraft_interest(self.get_cash(user.client_id), rate)
+        for player in players:
+            interest = overdraft_interest(self.get_cash(player.client_id), rate)
             if interest > 0:
-                self._engine.charge_overdraft_interest(user.client_id, interest)
+                self._engine.charge_overdraft_interest(player.client_id, interest)
 
     def get_life_status(self, client_id: UUID) -> LifeStatusDTO | None:
         """A vida financeira de `client_id` hoje; None fora do viver de renda."""
@@ -5221,9 +5285,9 @@ class Simulation:
         day = self._current_date
         seed, per_year = self._random_seed, self.settings.unexpected_per_year
         start = self.settings.start_date
-        user_id = UserManager.get_user_id(client_id)
-        budget = self._life_budget(self._life, user_id)
-        forced = self._forced_layoffs_of(user_id)
+        player_id = UserManager.get_player_id(client_id)
+        budget = self._life_budget(self._life, player_id)
+        forced = self._forced_layoffs_of(player_id)
         loss = budget.income_loss()
         expense = budget.expense_on(day)
         cash = self.get_cash(client_id)
@@ -5309,18 +5373,18 @@ class Simulation:
         )
         if self._life is None:
             return build_life_history(events, self.settings.life_events)
-        user_id = UserManager.get_user_id(client_id)
-        periods = self._profession_periods(user_id)
+        player_id = UserManager.get_player_id(client_id)
+        periods = self._profession_periods(player_id)
         changes: list[BudgetChange] = []
         history_periods: list[HistoryPeriod] = []
         for index, period in enumerate(periods):
             following = periods[index + 1].start if index + 1 < len(periods) else None
             # Só o trecho atual tem o estado da mecânica; os anteriores são de outra profissão
             budget = self._with_party(
-                self._life.for_profession(period.profession), user_id
+                self._life.for_profession(period.profession), player_id
             ).with_profession_start(period.start)
             if following is None:
-                budget = self._with_mechanic(budget, user_id)
+                budget = self._with_mechanic(budget, player_id)
             changes += budget_changes(
                 budget,
                 self._current_date if following is None else following,
@@ -5345,8 +5409,8 @@ class Simulation:
     def _announce_statement_news(self) -> None:
         """Cada jogador com lançamento novo no extrato recebe só a contagem; a lista ele relê quando quiser."""
         for client_id, count in self._engine.take_statement_news().items():
-            user = UserManager.get_user(client_id)
-            if user is None or user.is_bot:
+            player = UserManager.get_player(client_id)
+            if player is None or player.is_bot:
                 continue
             notify(
                 "statement_update",
@@ -5362,7 +5426,7 @@ class Simulation:
     def _statement_portfolio(self, client_id: UUID) -> int:
         """A carteira pessoal do jogador, com os lançamentos pendentes já gravados."""
         self._flush_cashflow_buffer()
-        return SimulationManager.get_player_id(UserManager.get_user_id(client_id))
+        return UserManager.get_player_id(client_id)
 
     def get_statement_page(
         self,
@@ -5381,7 +5445,7 @@ class Simulation:
         )
         names = {event.key: event for event in self.settings.life_events}
         profession = (
-            self._profession_of(UserManager.get_user_id(client_id))
+            self._profession_of(UserManager.get_player_id(client_id))
             if self.settings.uses_professions
             else None
         )
@@ -5410,9 +5474,9 @@ class Simulation:
         player_id = self._statement_portfolio(client_id)
         return repository.statement.facets(self.settings.id, player_id)
 
-    def _profession_periods(self, user_id: int) -> list[ProfessionPeriodDTO]:
+    def _profession_periods(self, player_id: int) -> list[ProfessionPeriodDTO]:
         """Os períodos de profissão do jogador, do mais antigo ao mais novo."""
-        return self._profession_book.periods_of(user_id)
+        return self._profession_book.periods_of(player_id)
 
     @synchronized
     def get_current_date(self) -> date:
@@ -5709,22 +5773,22 @@ class Simulation:
 
         return False
 
-    def _apply_monthly_contributions(self, users: list[UserDTO]):
+    def _apply_monthly_contributions(self, players: list[PlayerDTO]):
         if self.settings.monthly_contribution <= 0:
             return
 
-        for user in users:
+        for player in players:
             self._engine.add_contribution(
-                user.client_id, self.settings.monthly_contribution
+                player.client_id, self.settings.monthly_contribution
             )
 
-    def _settle_credit(self, users: list[UserDTO], month_changed: bool):
+    def _settle_credit(self, players: list[PlayerDTO], month_changed: bool):
         """
         A nota do mês que fechou vale antes das parcelas do dia, e as parcelas saem
         do caixa antes do IR e do juro do cheque especial.
         """
         credit = self._engine.credit_book
-        client_ids = [user.client_id for user in users]
+        client_ids = [player.client_id for player in players]
         # As gestoras pagam as parcelas dos empréstimos pelo caixa delas
         if self._funds is not None:
             client_ids += self._funds.client_ids
@@ -5738,7 +5802,7 @@ class Simulation:
         credit.monthly_summary(client_ids, self._current_date, self._speed)
 
     def _enforce_margin_calls(
-        self, users: list[UserDTO]
+        self, players: list[PlayerDTO]
     ) -> dict[UUID, list[MarginCutLineDTO]]:
         """
         A chamada do fechamento anterior roda na abertura: a recomposição puxa o caixa livre e a
@@ -5746,17 +5810,17 @@ class Simulation:
         """
         desk = self._engine.leverage
         cuts: dict[UUID, list[MarginCutLineDTO]] = {}
-        for user in users:
-            for call in desk.calls(user.client_id):
-                cut, pulled = desk.restore(user.client_id, call.ticker)
+        for player in players:
+            for call in desk.calls(player.client_id):
+                cut, pulled = desk.restore(player.client_id, call.ticker)
                 if cut > 0:
                     self._engine.broker.force_close(
-                        user.client_id, call.ticker, cut, call.price
+                        player.client_id, call.ticker, cut, call.price
                     )
                 if cut > 0 or pulled > 0:
                     # A operação medida depois do corte; sem nada aberto, nada sobra
-                    after = desk.status_now(user.client_id, call.ticker)
-                    cuts.setdefault(user.client_id, []).append(
+                    after = desk.status_now(player.client_id, call.ticker)
+                    cuts.setdefault(player.client_id, []).append(
                         MarginCutLineDTO(
                             ticker=call.ticker,
                             side=call.side,
@@ -5770,12 +5834,12 @@ class Simulation:
         return cuts
 
     def _announce_margin_calls(
-        self, users: list[UserDTO], cuts: dict[UUID, list[MarginCutLineDTO]]
+        self, players: list[PlayerDTO], cuts: dict[UUID, list[MarginCutLineDTO]]
     ) -> None:
         """Manda ao jogador as operações chamadas ao fechamento de hoje e o que a chamada de ontem fez."""
         desk = self._engine.leverage
         deadline = next_business_day(self._current_date)
-        for user in users:
+        for player in players:
             calls = [
                 MarginCallLineDTO(
                     ticker=status.ticker,
@@ -5785,17 +5849,17 @@ class Simulation:
                     deadline=deadline,
                     call_price=status.call_price,
                 )
-                for status in desk.calls(user.client_id)
+                for status in desk.calls(player.client_id)
             ]
-            done = cuts.get(user.client_id, [])
+            done = cuts.get(player.client_id, [])
             if calls or done:
                 notify(
                     "margin_call",
                     MarginCallEventDTO(calls=calls, cuts=done).to_json(),
-                    to=user.client_id,
+                    to=player.client_id,
                 )
 
-    def _collect_income_tax(self, users: list[UserDTO]):
+    def _collect_income_tax(self, players: list[PlayerDTO]):
         """
         O DARF do mês anterior vence no último dia útil do mês. O evento TAX fica
         datado do vencimento e a retomada começa no dia seguinte ao último evento,
@@ -5804,19 +5868,17 @@ class Simulation:
         if next_business_day(self._current_date).month == self._current_date.month:
             return
 
-        for user in users:
-            months = self._engine.assess_income_tax(
-                SimulationManager.get_player_id(user.id)
-            )
+        for player in players:
+            months = self._engine.assess_income_tax(player.id)
             darf = next(
                 (m.darf_amount for m in months if m.due_date == self._current_date),
                 None,
             )
             if darf:
-                self._engine.pay_income_tax(user.client_id, darf)
+                self._engine.pay_income_tax(player.client_id, darf)
 
     def _create_daily_snapshots(
-        self, users: list[UserDTO], month_changed: bool
+        self, players: list[PlayerDTO], month_changed: bool
     ) -> list[StatisticsSnapshotEntryDTO]:
         """
         `statistics_snapshot_update` faz a tela de Estatísticas buscar o histórico
@@ -5824,7 +5886,7 @@ class Simulation:
         do mês anterior sair; `snapshot_update` é um merge por data no cache da
         Carteira e sai todo dia.
         """
-        snapshots_payload = self._snapshot_users(users)
+        snapshots_payload = self._snapshot_users(players)
 
         if month_changed:
             self.statistics.clear()
@@ -5836,12 +5898,14 @@ class Simulation:
             )
         return snapshots_payload
 
-    def _snapshot_users(self, users: list[UserDTO]) -> list[StatisticsSnapshotEntryDTO]:
-        """Grava o snapshot do dia de `users` de uma vez, avisa a carteira de cada um e devolve as linhas das Estatísticas."""
+    def _snapshot_users(
+        self, players: list[PlayerDTO]
+    ) -> list[StatisticsSnapshotEntryDTO]:
+        """Grava o snapshot do dia de `players` de uma vez, avisa a carteira de cada um e devolve as linhas das Estatísticas."""
         balances = {}
-        for user in users:
-            balance = self._engine.balance_sheet(user.client_id)
-            balances[SimulationManager.get_player_id(user.id)] = DayBalanceDTO(
+        for player in players:
+            balance = self._engine.balance_sheet(player.client_id)
+            balances[player.id] = DayBalanceDTO(
                 balance.total_equity,
                 balance.total_fixed,
                 balance.total_debt,
@@ -5853,8 +5917,8 @@ class Simulation:
         )
 
         entries = []
-        for user in users:
-            snapshot = snapshots[SimulationManager.get_player_id(user.id)]
+        for player in players:
+            snapshot = snapshots[player.id]
             notify(
                 event="snapshot_update",
                 payload=SnapshotUpdateEventDTO(
@@ -5867,11 +5931,11 @@ class Simulation:
                         snapshot.player_id,
                     )
                 ).to_json(),
-                to=user.client_id,
+                to=player.client_id,
             )
             entries.append(
                 StatisticsSnapshotEntryDTO(
-                    player_nickname=user.nickname, snapshot=snapshot
+                    player_nickname=player.nickname, snapshot=snapshot
                 )
             )
         return entries
@@ -5886,7 +5950,7 @@ class Simulation:
         )
 
     @synchronized
-    def add_player(self, user: UserDTO, cash: Decimal) -> None:
+    def add_player(self, player: PlayerDTO, cash: Decimal) -> None:
         """
         Quem entra com a partida em andamento recebe o depósito inicial `cash` (o mesmo
         que a carteira dele guarda) no dia corrente e o snapshot desse dia; o aporte
@@ -5898,8 +5962,8 @@ class Simulation:
         self._property_book.forget()
         if cash > 0:
             self._engine.add_cash(
-                user.client_id, cash, CashflowEventType.INITIAL_DEPOSIT
+                player.client_id, cash, CashflowEventType.INITIAL_DEPOSIT
             )
         EventManager.flush()
-        self._snapshot_users([user])
+        self._snapshot_users([player])
         self.statistics.clear()

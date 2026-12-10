@@ -23,14 +23,14 @@ const STAGE = {
 } as const;
 
 /** O texto menor sob o nome: o ticker e o papel do jogador (ou de quem gere) na gestora. */
-function roleLine(fund: FundRoomItem, userId: number): string {
-  if (fund.manager_user_id === userId) {
+function roleLine(fund: FundRoomItem, playerId: number): string {
+  if (fund.manager_player_id === playerId) {
     if (fund.frozen_until) {
       const state = fund.automatic ? "no automático" : "congelada";
       return `${fund.ticker} · ${state} até o fim do mandato, em ${displayMonthSlashYear(fund.frozen_until)}`;
     }
     const since =
-      fund.manager_since && fund.manager_user_id !== fund.founder_user_id
+      fund.manager_since && fund.manager_player_id !== fund.founder_player_id
         ? ` desde ${displayDayMonth(fund.manager_since)}`
         : "";
     const names = fund.comanager_nicknames;
@@ -80,19 +80,19 @@ function priceCell(fund: FundRoomItem, stage: ReturnType<typeof fundStage>) {
 
 type FundRoomRowProps = {
   fund: FundRoomItem;
-  userId: number;
+  playerId: number;
   /** As decisões pendentes do jogador nesta gestora */
   pendingCount: number;
 };
 
 /** Uma gestora da lista da sala: etapa, patrimônio, preço, a parte do jogador e o botão que abre a página dela. */
-export function FundRoomRow({ fund, userId, pendingCount }: FundRoomRowProps) {
+export function FundRoomRow({ fund, playerId, pendingCount }: FundRoomRowProps) {
   const stage = fundStage(fund);
   const netWorth = roomNetWorth(fund);
   const price = priceCell(fund, stage);
   const mine = Number(fund.my_quotas);
-  const managed = operates(fund, userId);
-  const onLeave = fund.leave_manager_user_id === userId;
+  const managed = operates(fund, playerId);
+  const onLeave = fund.leave_manager_player_id === playerId;
   const offerToBuy = stage === "offer" && !managed && mine === 0;
 
   return (
@@ -103,7 +103,7 @@ export function FundRoomRow({ fund, userId, pendingCount }: FundRoomRowProps) {
           <FundMark name={fund.name} size="md" />
           <span className="grid min-w-0">
             <b className="line-clamp-4 font-semibold break-words">{fund.name}</b>
-            <span className="text-xs text-muted-foreground">{roleLine(fund, userId)}</span>
+            <span className="text-xs text-muted-foreground">{roleLine(fund, playerId)}</span>
           </span>
         </Link>
       </TableCell>

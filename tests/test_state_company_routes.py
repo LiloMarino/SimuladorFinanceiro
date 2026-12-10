@@ -18,8 +18,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
 from backend.core import repository
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     AssetClass,
     StateCompanySize,
@@ -30,7 +30,7 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.government import governance
 from backend.features.government.government_book import GovernmentBook
 from backend.features.simulation.simulation import Simulation
-from backend.routes.dependencies import get_current_user
+from backend.routes.dependencies import get_current_player, get_current_user
 from backend.routes.dependencies.auth import get_client_id
 from backend.routes.dependencies.simulation import (
     get_active_simulation,
@@ -81,7 +81,6 @@ def room(monkeypatch: pytest.MonkeyPatch, engine) -> None:
         )
     )
     monkeypatch.setattr(governance, "_portfolio", lambda *_: None)
-    monkeypatch.setattr(SimulationManager, "get_player_id", lambda _user_id: 1)
     monkeypatch.setattr(
         GovernmentBook, "_stock_name", lambda _self, ticker: f"Empresa {ticker}"
     )
@@ -99,16 +98,17 @@ def _simulation(book: GovernmentBook, day: date = TERM_START) -> Simulation:
     return simulation
 
 
-def _app(simulation: Simulation, user: UserDTO) -> TestClient:
+def _app(simulation: Simulation, user: PlayerDTO) -> TestClient:
     app = FastAPI()
     app.include_router(state_companies_router)
     app.dependency_overrides[get_active_simulation] = lambda: simulation
     app.dependency_overrides[get_current_user] = lambda: user
+    app.dependency_overrides[get_current_player] = lambda: user
     app.dependency_overrides[get_client_id] = lambda: user.client_id
     return TestClient(app)
 
 
-def _as(book: GovernmentBook, user: UserDTO, day: date = TERM_START) -> TestClient:
+def _as(book: GovernmentBook, user: PlayerDTO, day: date = TERM_START) -> TestClient:
     return _app(_simulation(book, day), user)
 
 
@@ -383,6 +383,12 @@ class Offering:
         assert self.ends_on is not None
         user = repository.user.create_user(client("reserva"), "Reserva")
         self.portfolio = open_players(simulation_id, [user.id])[user.id]
+        self.player = PlayerDTO(
+            id=self.portfolio,
+            user_id=user.id,
+            client_id=user.client_id,
+            nickname=user.nickname,
+        )
         self.company_id = found.id
 
     def reservations(self) -> dict[int, Decimal]:
@@ -404,14 +410,11 @@ def offering(
     book = new_state_book(engine, office, headlines, [])
     govern(book, engine)
     offering = Offering(book, match)
-    monkeypatch.setattr(
-        SimulationManager, "get_player_id", lambda _user_id: offering.portfolio
-    )
     return offering
 
 
 def test_a_reservation_inside_the_window_is_saved(offering: Offering):
-    response = _as(offering.book, BOB).post(
+    response = _as(offering.book, offering.player).post(
         f"{BASE}/offer/reservation", json={"ticker": "PNOV3", "quantity": 150}
     )
 
@@ -420,7 +423,7 @@ def test_a_reservation_inside_the_window_is_saved(offering: Offering):
 
 
 def test_a_new_reservation_replaces_the_previous_one(offering: Offering):
-    app = _as(offering.book, BOB)
+    app = _as(offering.book, offering.player)
 
     app.post(f"{BASE}/offer/reservation", json={"ticker": "PNOV3", "quantity": 150})
     app.post(f"{BASE}/offer/reservation", json={"ticker": "PNOV3", "quantity": 40})
@@ -432,7 +435,7 @@ def test_a_reservation_outside_the_window_is_a_conflict(offering: Offering):
     assert offering.ends_on is not None
     late = offering.ends_on + timedelta(days=1)
 
-    response = _as(offering.book, BOB, late).post(
+    response = _as(offering.book, offering.player, late).post(
         f"{BASE}/offer/reservation", json={"ticker": "PNOV3", "quantity": 10}
     )
 
@@ -442,7 +445,7 @@ def test_a_reservation_outside_the_window_is_a_conflict(offering: Offering):
 
 @pytest.mark.parametrize("quantity", [0, -3])
 def test_a_reservation_takes_a_positive_quantity(offering: Offering, quantity: int):
-    response = _as(offering.book, BOB).post(
+    response = _as(offering.book, offering.player).post(
         f"{BASE}/offer/reservation", json={"ticker": "PNOV3", "quantity": quantity}
     )
 
@@ -452,7 +455,7 @@ def test_a_reservation_takes_a_positive_quantity(offering: Offering, quantity: i
 def test_the_panel_shows_the_offer_and_the_reservation_of_who_looks(
     offering: Offering,
 ):
-    app = _as(offering.book, BOB)
+    app = _as(offering.book, offering.player)
     app.post(f"{BASE}/offer/reservation", json={"ticker": "PNOV3", "quantity": 150})
 
     panel = app.get(BASE).json()

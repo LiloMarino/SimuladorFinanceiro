@@ -10,7 +10,7 @@ from backend.core.dto.government import (
     DealDTO,
     DealPreviewDTO,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import DealStatus
 from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.utils import required
@@ -25,10 +25,10 @@ CAMPAIGN_EQUIVALENT = voters.campaign_amount(deal_rules.MONTHLY_SUPPORT)
 
 
 def build_base(
-    book: GovernmentBook, users: list[UserDTO], viewer: UserDTO, today: date
+    book: GovernmentBook, players: list[PlayerDTO], viewer: PlayerDTO, today: date
 ) -> CongressBaseDTO:
     state = book.state
-    people = {user.id: user for user in users}
+    people = {player.id: player for player in players}
     current = state.house_on(today)
     term = state.term
     president = book.president()
@@ -81,12 +81,12 @@ def build_base(
 
 def build_preview(
     book: GovernmentBook,
-    users: list[UserDTO],
+    players: list[PlayerDTO],
     today: date,
     bloc_key: int,
 ) -> DealPreviewDTO:
     """O que a proposta à bancada faz: preço, base, dívida no fim do mandato e se o computador deve aceitar."""
-    people = {user.id: user for user in users}
+    people = {player.id: player for player in players}
     bloc = book.state.house_on(today).bloc(bloc_key)
     if bloc is None or bloc.seats == 0:
         raise NotFoundError("Esse partido não tem bancada na casa.")
@@ -129,7 +129,7 @@ def _party(book: GovernmentBook, party_id: int | None) -> Party | None:
 
 
 def _leader(
-    book: GovernmentBook, bloc: house.Bloc, people: dict[int, UserDTO]
+    book: GovernmentBook, bloc: house.Bloc, people: dict[int, PlayerDTO]
 ) -> str | None:
     party = _party(book, bloc.party_id)
     if party is None or party.is_computer or party.founder_id is None:
@@ -139,7 +139,7 @@ def _leader(
 
 
 def _deal(
-    book: GovernmentBook, deal: Deal, people: dict[int, UserDTO], today: date
+    book: GovernmentBook, deal: Deal, people: dict[int, PlayerDTO], today: date
 ) -> DealDTO:
     state = book.state
     current = state.house_on(today)
@@ -214,7 +214,7 @@ def _deal(
 
 
 def _bloc(
-    book: GovernmentBook, bloc: house.Bloc, people: dict[int, UserDTO], today: date
+    book: GovernmentBook, bloc: house.Bloc, people: dict[int, PlayerDTO], today: date
 ) -> BaseBlocDTO:
     state = book.state
     term = state.term

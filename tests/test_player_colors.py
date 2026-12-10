@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from backend.core import repository
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationSettingsDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import (
@@ -331,9 +332,9 @@ class MatchStore:
     def colors(self, _simulation_id: int) -> dict[int, str]:
         return {uid: color for uid, (_, color) in self.participants.items()}
 
-    def participants_of(self, _simulation_id: int) -> list[UserDTO]:
+    def participants_of(self, _simulation_id: int) -> list[PlayerDTO]:
         return [
-            UserDTO(id=uid, client_id=client(nick), nickname=nick)
+            PlayerDTO(id=100 + uid, user_id=uid, client_id=client(nick), nickname=nick)
             for uid, (nick, _) in self.participants.items()
         ]
 
@@ -355,13 +356,13 @@ class MatchStore:
 
 class FakeRunningSimulation:
     def __init__(self, grouping: PlayerGrouping = PlayerGrouping.INDIVIDUAL):
-        self.added: list[UserDTO] = []
-        # user_id -> o depósito inicial recebido
+        self.added: list[PlayerDTO] = []
+        # player_id -> o depósito inicial recebido
         self.deposits: dict[int, Decimal] = {}
         # user_id -> o capital inicial gravado na carteira
         self.opened_with: dict[int, Decimal] = {}
         self.settings = simulation_settings(grouping)
-        # user_id -> a profissão do primeiro período aberto na entrada
+        # player_id -> a profissão do primeiro período aberto na entrada
         self.opened_periods: dict[int, Profession] = {}
 
     def get_current_date(self) -> date:
@@ -370,9 +371,9 @@ class FakeRunningSimulation:
     def starting_cash_for(self, _profession: Profession | None) -> Decimal:
         return self.settings.starting_cash
 
-    def add_player(self, user: UserDTO, cash: Decimal) -> None:
-        self.added.append(user)
-        self.deposits[user.id] = cash
+    def add_player(self, player: PlayerDTO, cash: Decimal) -> None:
+        self.added.append(player)
+        self.deposits[player.id] = cash
 
 
 type StartMatch = Callable[..., FakeRunningSimulation]
@@ -465,10 +466,12 @@ def test_join_match_takes_the_free_color_and_the_deposit(start_match: StartMatch
 
     UserManager.join_match(late.client_id, PLAYER_COLORS[3])
 
-    assert sim.added == [late]
+    assert sim.added == [UserManager.player_of(late, 100 + late.id)]
     # O depósito do dia é o mesmo capital inicial que a carteira guarda
-    assert sim.opened_with == sim.deposits == {late.id: sim.settings.starting_cash}
-    assert sim.opened_periods == {late.id: Profession.CLT}
+    cash = sim.settings.starting_cash
+    assert sim.opened_with == {late.id: cash}
+    assert sim.deposits == {100 + late.id: cash}
+    assert sim.opened_periods == {100 + late.id: Profession.CLT}
     assert color_of(late) == PLAYER_COLORS[3]
     assert not UserManager.is_pending_join(late)
     assert repository.player.colors(1)[late.id] == PLAYER_COLORS[3]

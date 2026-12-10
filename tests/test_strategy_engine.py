@@ -408,7 +408,7 @@ def test_a_strategy_saved_before_a_parameter_resumes_with_its_default(match):
     EventManager.push_event(
         StrategyEventDTO(
             simulation_id=sim.settings.id,
-            user_id=ana.id,
+            player_id=ana.id,
             fund_id=None,
             event_date=sim.get_current_date(),
             kind=StrategyLogKind.PARAMS,

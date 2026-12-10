@@ -463,7 +463,9 @@ def select_simulation(payload: SelectSimulationRequest, _: HostVerified):
         repository.player.colors(payload.id),
         repository.player.teams(payload.id),
         saved_bots(payload.id),
-        repository.profession.current(payload.id) if selected.uses_professions else {},
+        repository.profession.current_by_user(payload.id)
+        if selected.uses_professions
+        else {},
         repository.player.parties(payload.id),
     )
     SettingsManager.select_simulation(payload.id)
@@ -994,7 +996,7 @@ def get_match_players():
     uses_professions = (
         SimulationManager.get_active_simulation().settings.uses_professions
     )
-    professions = repository.profession.current(simulation_id)
+    professions = repository.profession.current_by_user(simulation_id)
     parties = repository.player.parties(simulation_id)
     bots = saved_bot_infos(simulation_id)
     return [
@@ -1006,7 +1008,7 @@ def get_match_players():
             party=parties.get(p.id),
             bot=bots.get(p.id),
         )
-        for p in repository.player.participants(simulation_id)
+        for p in repository.player.users(simulation_id)
     ]
 
 
@@ -1253,12 +1255,12 @@ def set_overtime(payload: OvertimeRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
     simulation.apply_profession_action(
-        user, SetOvertime(kind=OVERTIME_ON if payload.enabled else OVERTIME_OFF)
+        player, SetOvertime(kind=OVERTIME_ON if payload.enabled else OVERTIME_OFF)
     )
     return simulation.get_profession_state(client_id)
 
@@ -1275,11 +1277,11 @@ def lock_exchange(payload: ExchangeLockRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.lock_exchange(user, payload.share, payload.months)
+    simulation.lock_exchange(player, payload.share, payload.months)
     return simulation.get_profession_state(client_id)
 
 
@@ -1295,11 +1297,11 @@ def set_export_mix(payload: ExportMixRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.set_export_mix(user, payload.share)
+    simulation.set_export_mix(player, payload.share)
     return simulation.get_profession_state(client_id)
 
 
@@ -1315,11 +1317,11 @@ def set_price(payload: FreelancerPriceRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.set_price(user, payload.price)
+    simulation.set_price(player, payload.price)
     return simulation.get_profession_state(client_id)
 
 
@@ -1335,11 +1337,11 @@ def set_reinvest_share(payload: ReinvestShareRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.set_reinvest_share(user, payload.share)
+    simulation.set_reinvest_share(player, payload.share)
     return simulation.get_profession_state(client_id)
 
 
@@ -1355,11 +1357,11 @@ def sell_capital(payload: CapitalSaleRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.sell_capital(user, payload.share)
+    simulation.sell_capital(player, payload.share)
     return simulation.get_profession_state(client_id)
 
 
@@ -1375,11 +1377,11 @@ def buy_property(payload: BuyPropertyRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.buy_property(user, payload.size)
+    simulation.buy_property(player, payload.size)
     return simulation.get_profession_state(client_id)
 
 
@@ -1395,11 +1397,11 @@ def sell_property(payload: SellPropertyRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.sell_property(user, payload.property_id)
+    simulation.sell_property(player, payload.property_id)
     return simulation.get_profession_state(client_id)
 
 
@@ -1415,11 +1417,11 @@ def convert_pension(payload: PensionAmountRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.convert_pension(user, payload.amount)
+    simulation.convert_pension(player, payload.amount)
     return simulation.get_profession_state(client_id)
 
 
@@ -1435,11 +1437,11 @@ def redeem_pension(payload: PensionAmountRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.redeem_pension(user, payload.amount)
+    simulation.redeem_pension(player, payload.amount)
     return simulation.get_profession_state(client_id)
 
 
@@ -1455,11 +1457,11 @@ def enroll_step(payload: EnrollStepRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.enroll_step(user, payload.step)
+    simulation.enroll_step(player, payload.step)
     return simulation.get_profession_state(client_id)
 
 
@@ -1475,11 +1477,11 @@ def switch_sector(payload: SwitchSectorRequest, client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.switch_sector(user, payload.sector)
+    simulation.switch_sector(player, payload.sector)
     return simulation.get_profession_state(client_id)
 
 
@@ -1495,11 +1497,11 @@ def enroll_exam(client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.enroll_exam(user)
+    simulation.enroll_exam(player)
     return simulation.get_profession_state(client_id)
 
 
@@ -1515,11 +1517,11 @@ def leave_home(client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.leave_home(user)
+    simulation.leave_home(player)
     return simulation.get_profession_state(client_id)
 
 
@@ -1535,11 +1537,11 @@ def enroll_course(client_id: ClientID):
     """
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
-    user = UserManager.get_user(client_id)
-    if user is None:
+    player = UserManager.get_player(client_id)
+    if player is None:
         raise NotFoundError("Usuário não encontrado.")
     simulation = SimulationManager.get_active_simulation()
-    simulation.enroll_course(user)
+    simulation.enroll_course(player)
     return simulation.get_profession_state(client_id)
 
 
@@ -1610,7 +1612,7 @@ def get_simulation_settings(client_id: ClientID):
                 team=teams.get(p.id),
                 bot=bots.get(p.id),
             )
-            for p in repository.player.participants(selected_id)
+            for p in repository.player.users(selected_id)
         ]
     return SimulationSettingsResponse(
         is_host=user.nickname == host_nickname,

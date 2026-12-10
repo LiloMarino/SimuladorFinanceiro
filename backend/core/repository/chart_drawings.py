@@ -9,14 +9,14 @@ from backend.core.models.models import ChartDrawings
 class ChartDrawingsRepository:
     @transactional
     def of_ticker(
-        self, session: Session, simulation_id: int, user_id: int, ticker: str
+        self, session: Session, simulation_id: int, player_id: int, ticker: str
     ) -> ChartDrawingsDTO:
         """Os desenhos do jogador no ativo nesta partida, na ordem em que foram salvos."""
         rows = session.scalars(
             select(ChartDrawings)
             .where(
                 ChartDrawings.simulation_id == simulation_id,
-                ChartDrawings.user_id == user_id,
+                ChartDrawings.player_id == player_id,
                 ChartDrawings.ticker == ticker,
             )
             .order_by(ChartDrawings.id)
@@ -35,7 +35,7 @@ class ChartDrawingsRepository:
         self,
         session: Session,
         simulation_id: int,
-        user_id: int,
+        player_id: int,
         ticker: str,
         drawings: ChartDrawingsDTO,
     ) -> None:
@@ -43,7 +43,7 @@ class ChartDrawingsRepository:
         session.execute(
             delete(ChartDrawings).where(
                 ChartDrawings.simulation_id == simulation_id,
-                ChartDrawings.user_id == user_id,
+                ChartDrawings.player_id == player_id,
                 ChartDrawings.ticker == ticker,
             )
         )
@@ -54,7 +54,7 @@ class ChartDrawingsRepository:
             [
                 {
                     "simulation_id": simulation_id,
-                    "user_id": user_id,
+                    "player_id": player_id,
                     "ticker": ticker,
                     "kind": drawing.kind,
                     "points": drawing.to_json()["points"],

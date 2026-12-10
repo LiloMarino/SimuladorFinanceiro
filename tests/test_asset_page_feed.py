@@ -179,7 +179,7 @@ def server(monkeypatch: pytest.MonkeyPatch) -> RecordingServer:
     )
     monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: broker)
     monkeypatch.setattr(
-        UserManager, "get_user", lambda client_id: SimpleNamespace(client=client_id)
+        UserManager, "get_player", lambda client_id: SimpleNamespace(client=client_id)
     )
     recording.broker = broker
     return recording

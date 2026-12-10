@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.features.simulation.simulation import Simulation
 
 
@@ -35,7 +35,7 @@ class ConsoleContext:
     """A partida e os jogadores dela no instante do comando; os handlers agem só por aqui."""
 
     simulation: Simulation
-    players: list[UserDTO]
+    players: list[PlayerDTO]
 
 
 Handler = Callable[..., str]

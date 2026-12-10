@@ -1,6 +1,6 @@
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { useAuth } from "@/shared/hooks/useAuth";
+import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import { displayDayMonth } from "@/shared/lib/utils/display";
 import type { FundDetails } from "@/types";
 import { currentTitle, type AssemblyCurrent } from "../lib/fund-assembly";
@@ -12,11 +12,11 @@ type AssemblyVoteCardProps = { fund: FundDetails; assembly: AssemblyCurrent };
 
 /** A votação aberta de uma pauta: o placar ao vivo e, a quem tem cotas, o voto. */
 export function AssemblyVoteCard({ fund, assembly }: AssemblyVoteCardProps) {
-  const { user } = useAuth();
+  const playerId = usePlayerId();
   const { tally } = assembly;
-  if (user === null || tally === null) return null;
+  if (playerId === null || tally === null) return null;
 
-  const convener = assembly.convener_user_id === user.id ? "você" : assembly.convener_nickname;
+  const convener = assembly.convener_player_id === playerId ? "você" : assembly.convener_nickname;
   const ends = displayDayMonth(assembly.ends_on);
   const operatorOnFee = assembly.agenda === "FEE_INCREASE" && !assembly.can_vote && fund.my_role !== "viewer";
 

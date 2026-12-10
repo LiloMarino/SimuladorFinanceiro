@@ -10,9 +10,9 @@ import pytest
 
 from backend.core import repository
 from backend.core.dto.events.government import GovernmentEventDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     CampaignActionKind,
     CampaignEntryKind,
@@ -71,10 +71,10 @@ from tests.fakes import (
     simulation_settings,
 )
 
-ALICE = UserDTO(id=1, client_id=client("alice"), nickname="Alice")
-BOB = UserDTO(id=2, client_id=client("bob"), nickname="Bob")
-CARLA = UserDTO(id=3, client_id=client("carla"), nickname="Carla")
-BOT = UserDTO(id=4, client_id=client("bot"), nickname="Robo", is_bot=True)
+ALICE = PlayerDTO(id=1, user_id=1, client_id=client("alice"), nickname="Alice")
+BOB = PlayerDTO(id=2, user_id=2, client_id=client("bob"), nickname="Bob")
+CARLA = PlayerDTO(id=3, user_id=3, client_id=client("carla"), nickname="Carla")
+BOT = PlayerDTO(id=4, user_id=4, client_id=client("bot"), nickname="Robo", is_bot=True)
 USERS = [ALICE, BOB, CARLA, BOT]
 
 CAMPAIGN_OPEN = date(2020, 10, 7)
@@ -188,7 +188,7 @@ def watched_book(
 
 def found(
     book: GovernmentBook,
-    user: UserDTO,
+    user: PlayerDTO,
     abbr: str,
     color: str,
     amount="8000",
@@ -205,7 +205,7 @@ def found(
     )
 
 
-def party_of(book: GovernmentBook, user: UserDTO) -> Party:
+def party_of(book: GovernmentBook, user: PlayerDTO) -> Party:
     """O partido de quem já se filiou; o teste falha aqui se a filiação não existe."""
     party = book.state.party_of(user.id)
     assert party is not None
@@ -829,7 +829,7 @@ def test_panel_lists_every_human_with_the_reason_when_blocked(book: GovernmentBo
     found(book, BOB, "BBB", BLUE)
     networths = {u.id: Decimal(0) for u in USERS}
 
-    def panel(user: UserDTO):
+    def panel(user: PlayerDTO):
         return build_panel(book, settings(), USERS, user, CAMPAIGN_OPEN, networths)
 
     options = {o.nickname: o for o in panel(ALICE).vice_options}
@@ -961,6 +961,40 @@ def test_replay_rebuilds_the_same_state(book: GovernmentBook, stored):
     } == {p.id: (p.members, p.campaign, p.radar) for p in book.state.parties.values()}
 
 
+def test_replay_rebuilds_the_ticket_and_the_accepted_vice(book: GovernmentBook, stored):
+    found(book, ALICE, "AAA", RED)
+    party = party_of(book, ALICE)
+    book.join_party(BOB, CAMPAIGN_OPEN, party.id, Decimal(0))
+    book.set_ticket(ALICE, CAMPAIGN_OPEN, "Alice", USERS)
+    book.invite_vice(ALICE, CAMPAIGN_OPEN, "Bob", USERS)
+    book.answer_vice(BOB, CAMPAIGN_OPEN, True, party.id)
+
+    rebuilt = replay(stored)
+
+    again = rebuilt.parties[party.id]
+    assert again.founder_id == ALICE.id
+    assert again.members == party.members
+    assert (again.candidate_id, again.vice_id, again.vice_accepted) == (
+        ALICE.id,
+        BOB.id,
+        True,
+    )
+    assert election.effective_ticket(rebuilt, again) == (ALICE.id, BOB.id)
+
+
+def test_replay_rebuilds_the_declined_invite(book: GovernmentBook, stored):
+    found(book, ALICE, "AAA", RED)
+    party = party_of(book, ALICE)
+    book.join_party(BOB, CAMPAIGN_OPEN, party.id, Decimal(0))
+    book.set_ticket(ALICE, CAMPAIGN_OPEN, "Alice", USERS)
+    book.invite_vice(ALICE, CAMPAIGN_OPEN, "Bob", USERS)
+    book.answer_vice(BOB, CAMPAIGN_OPEN, False, party.id)
+
+    declined = replay(stored).parties[party.id]
+
+    assert (declined.vice_id, declined.vice_declined_id) == (None, BOB.id)
+
+
 def test_resumed_book_starts_from_the_stored_events(
     book: GovernmentBook, engine, stored, notices
 ):
@@ -986,7 +1020,7 @@ def test_panel_follows_the_phase_of_the_race(book: GovernmentBook):
     found(book, BOB, "BBB", BLUE, "2000", NICHE)
     networths = {u.id: Decimal(1000 * u.id) for u in USERS}
 
-    def panel(user: UserDTO, today: date):
+    def panel(user: PlayerDTO, today: date):
         return build_panel(book, settings(), USERS, user, today, networths)
 
     assert panel(CARLA, date(2020, 5, 1)).phase is ElectionPhase.BEFORE_CAMPAIGN
@@ -1645,7 +1679,7 @@ def test_panel_publishes_the_poll_with_margin_and_the_exact_standing_to_members(
     run_campaign(book)
     exact_rules = settings().model_copy(update={"poll_margin": False})
 
-    def panel(user: UserDTO, rules: SimulationDTO):
+    def panel(user: PlayerDTO, rules: SimulationDTO):
         return build_panel(book, rules, USERS, user, date(2021, 9, 10), {})
 
     published = panel(ALICE, settings())
@@ -1963,7 +1997,7 @@ def test_any_member_acts_and_the_return_halves_for_the_whole_party(
 
     assert (first.rate, second.rate) == (1, Decimal("0.5"))
     assert (other_group.rate, next_month.rate) == (1, 1)
-    assert second.user_id == CARLA.id
+    assert second.player_id == CARLA.id
 
 
 def test_the_card_names_who_made_the_first_action_of_the_month(
@@ -2156,7 +2190,7 @@ def test_computer_spends_part_of_its_monthly_budget_on_actions(
     book.on_tick(USERS, date(2020, 11, 3), True)
 
     computers = {p.id for p in book.state.computer_parties()}
-    actions = [a for a in book.state.actions if a.user_id is None]
+    actions = [a for a in book.state.actions if a.player_id is None]
     assert actions
     assert {a.party_id for a in actions} <= computers
     for computer in computers:
@@ -2334,7 +2368,7 @@ def legacy(book: GovernmentBook, office: list[int]) -> list[tuple[str, int, Deci
     """O que o livro entrega à partida ao pagar o legado, na ordem com a posse; cada salário vale R$ 1.000."""
     calls: list[tuple[str, int, Decimal]] = []
 
-    def pay(user: UserDTO, salaries: Decimal) -> Decimal:
+    def pay(user: PlayerDTO, salaries: Decimal) -> Decimal:
         calls.append(("legacy", user.id, salaries))
         return salaries * 1000
 

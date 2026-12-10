@@ -39,7 +39,7 @@ def test_who_chose_to_found_starts_with_an_empty_closed_fund():
     assert sim._funds is not None
     [fund] = sim._funds.funds()
     assert (fund.terms.name, fund.ticker) == ("Aurora", "AURA11")
-    assert fund.terms.founder_user_id == fund.terms.manager_user_id == ana.id
+    assert fund.terms.founder_player_id == fund.terms.manager_player_id == ana.id
     assert fund.account.quotas == 0
     assert sim._engine.get_cash(fund.account.client_id) == Decimal(0)
     assert not fund.listed
@@ -57,7 +57,7 @@ def test_each_founder_gets_their_own_fund_and_the_rest_get_none():
 
     sim = SimulationManager.get_active_simulation()
     assert sim._funds is not None
-    assert {f.ticker: f.terms.manager_user_id for f in sim._funds.funds()} == {
+    assert {f.ticker: f.terms.manager_player_id for f in sim._funds.funds()} == {
         "AURA11": ana.id,
         "BRIS11": bia.id,
     }

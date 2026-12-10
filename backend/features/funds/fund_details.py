@@ -32,11 +32,10 @@ from backend.core.dto.fund import (
     FundReportDTO,
     FundSeriesPointDTO,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import FixedIncomeType, FundComanagerStatus
 from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.fund_reference import PREMIUM_LIMIT
-from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import last_month_turn, next_month_turn, ratio
 from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
@@ -141,25 +140,25 @@ class FundDetailsBuilder:
         self._colors = colors
         self._estimator = estimator
 
-    def build(self, fund: Fund, viewer: UserDTO) -> FundDetailsDTO:
+    def build(self, fund: Fund, viewer: PlayerDTO) -> FundDetailsDTO:
         engine = self._engine
         book = self._book
         terms = fund.terms
         account = fund.account
         today = engine.current_date
-        users = book.participants()
-        summary = book.summary(fund, {user.id: user.nickname for user in users})
-        is_manager = viewer.id == terms.manager_user_id
+        players = book.participants()
+        summary = book.summary(fund, {player.id: player.nickname for player in players})
+        is_manager = viewer.id == terms.manager_player_id
         operators = book.operators(fund)
         is_operator = viewer.id in operators
         live = self._live_lines(fund)
 
-        holders = self._holders(fund, users)
+        holders = self._holders(fund, players)
         manager_quotas = next(
             (
                 holder.quotas
                 for holder in holders
-                if holder.user_id == terms.manager_user_id
+                if holder.player_id == terms.manager_player_id
             ),
             Decimal(0),
         )
@@ -176,16 +175,16 @@ class FundDetailsBuilder:
         return_12m, return_since, cdi_12m = self._returns(
             series, summary.nav, terms.listed_on, today
         )
-        offer = self._offer(fund, users)
+        offer = self._offer(fund, players)
         manager = next(
-            (user for user in users if user.id == terms.manager_user_id), None
+            (player for player in players if player.id == terms.manager_player_id), None
         )
         # O corte do movements fica com os mais novos: os últimos negócios do gestor bastam
         manager_trades = (
             repository.fund.quota_trades(
                 self._simulation_id,
                 terms.stock_id,
-                UserManager.get_player_id(manager.client_id),
+                manager.id,
                 fund_ledger.MOVEMENTS_LIMIT,
             )
             if manager
@@ -223,7 +222,7 @@ class FundDetailsBuilder:
                 directed_issuances=repository.fund_directed_issuance.settled_of_fund(
                     terms.id
                 ),
-                nicknames={user.id: user.nickname for user in users},
+                nicknames={player.id: player.nickname for player in players},
                 today=today,
             ),
             offer_sold=offer.facts.totals.sold if offer.facts else None,
@@ -239,10 +238,13 @@ class FundDetailsBuilder:
             ),
             buyback=book.buyback_of(fund),
             assembly=book.assembly_panel(
-                fund, viewer, {user.id: user.nickname for user in users}, self._colors()
+                fund,
+                viewer,
+                {player.id: player.nickname for player in players},
+                self._colors(),
             ),
             positions=positions_of(live) if is_operator else None,
-            comanagers=self._comanagers(fund, users),
+            comanagers=self._comanagers(fund, players),
             manager_share=manager_share(fund),
             my_role="manager"
             if is_manager
@@ -253,7 +255,7 @@ class FundDetailsBuilder:
             my_quotas=my_quotas,
             my_value=my_value,
             my_return=my_return,
-            directed_issuance=self._directed_issuance(fund, viewer, users),
+            directed_issuance=self._directed_issuance(fund, viewer, players),
         )
 
     # =========================
@@ -261,16 +263,16 @@ class FundDetailsBuilder:
     # =========================
 
     def _comanagers(
-        self, fund: Fund, users: list[UserDTO]
+        self, fund: Fund, players: list[PlayerDTO]
     ) -> list[FundComanagerViewDTO]:
         """Os co-gestores ativos e os convites pendentes, com apelido e cor."""
-        names = {user.id: user.nickname for user in users}
+        names = {player.id: player.nickname for player in players}
         colors = self._colors()
         return [
             FundComanagerViewDTO(
                 **comanager.model_dump(),
-                nickname=names.get(comanager.user_id, "?"),
-                color=colors.get(comanager.user_id),
+                nickname=names.get(comanager.player_id, "?"),
+                color=colors.get(comanager.player_id),
                 expires_on=expires_on(comanager)
                 if comanager.status is FundComanagerStatus.INVITED
                 else None,
@@ -279,28 +281,28 @@ class FundDetailsBuilder:
         ]
 
     def _directed_issuance(
-        self, fund: Fund, viewer: UserDTO, users: list[UserDTO]
+        self, fund: Fund, viewer: PlayerDTO, players: list[PlayerDTO]
     ) -> FundDirectedIssuanceViewDTO | None:
         """A oferta de cotas novas que espera resposta, para o principal e para o comprador."""
         offer = fund.directed
         if offer is None or viewer.id not in (
-            fund.terms.manager_user_id,
-            offer.buyer_user_id,
+            fund.terms.manager_player_id,
+            offer.buyer_player_id,
         ):
             return None
-        names = {user.id: user.nickname for user in users}
+        names = {player.id: player.nickname for player in players}
         return FundDirectedIssuanceViewDTO(
             **offer.model_dump(),
-            buyer_nickname=names.get(offer.buyer_user_id, "?"),
+            buyer_nickname=names.get(offer.buyer_player_id, "?"),
             expires_on=directed_expires_on(offer),
         )
 
-    def _my_share(self, fund: Fund, viewer: UserDTO) -> Decimal | None:
+    def _my_share(self, fund: Fund, viewer: PlayerDTO) -> Decimal | None:
         """A parte das taxas em vigor de quem consulta; nula para quem não gere a gestora."""
-        if viewer.id == fund.terms.manager_user_id:
+        if viewer.id == fund.terms.manager_player_id:
             return manager_share(fund)
         comanager = next(
-            (c for c in fund.comanagers if c.user_id == viewer.id),
+            (c for c in fund.comanagers if c.player_id == viewer.id),
             None,
         )
         if comanager is None or comanager.status is not FundComanagerStatus.ACTIVE:
@@ -311,23 +313,23 @@ class FundDetailsBuilder:
     # Quem tem as cotas
     # =========================
 
-    def _holders(self, fund: Fund, users: list[UserDTO]) -> list[FundHolderDTO]:
+    def _holders(self, fund: Fund, players: list[PlayerDTO]) -> list[FundHolderDTO]:
         """Jogadores, bots e o formador de mercado com cotas, do maior para o menor."""
         total = fund.account.quotas
         colors = self._colors()
         holders: list[FundHolderDTO] = []
-        for user in users:
-            position = self._engine.broker.get_positions(user.client_id).get(
+        for player in players:
+            position = self._engine.broker.get_positions(player.client_id).get(
                 fund.ticker
             )
             if position is None or position.size <= 0:
                 continue
             holders.append(
                 FundHolderDTO(
-                    kind="bot" if user.is_bot else "player",
-                    user_id=user.id,
-                    nickname=user.nickname,
-                    color=colors.get(user.id),
+                    kind="bot" if player.is_bot else "player",
+                    player_id=player.id,
+                    nickname=player.nickname,
+                    color=colors.get(player.id),
                     quotas=position.size,
                     share=ratio(position.size, total),
                 )
@@ -337,7 +339,7 @@ class FundDetailsBuilder:
             holders.append(
                 FundHolderDTO(
                     kind="maker",
-                    user_id=None,
+                    player_id=None,
                     nickname=MAKER_NICKNAME,
                     color=None,
                     quotas=maker,
@@ -347,7 +349,7 @@ class FundDetailsBuilder:
         return sorted(holders, key=lambda holder: holder.quotas, reverse=True)
 
     def _mine(
-        self, fund: Fund, viewer: UserDTO
+        self, fund: Fund, viewer: PlayerDTO
     ) -> tuple[Decimal, Decimal, Decimal | None]:
         """As cotas de quem consulta, o valor ao preço de ranking e o retorno sobre o custo médio."""
         position = self._engine.broker.get_positions(viewer.client_id).get(fund.ticker)
@@ -534,7 +536,9 @@ class FundDetailsBuilder:
             directed_issuances=repository.fund_directed_issuance.settled_of_fund(
                 terms.id
             ),
-            nicknames={user.id: user.nickname for user in self._book.participants()},
+            nicknames={
+                player.id: player.nickname for player in self._book.participants()
+            },
             asset_trades=equity_events,
             limit=None,
             today=self._engine.current_date,
@@ -695,7 +699,7 @@ class FundDetailsBuilder:
     # =========================
 
     def _issuance(
-        self, fund: Fund, viewer: UserDTO, today: date
+        self, fund: Fund, viewer: PlayerDTO, today: date
     ) -> FundIssuanceStatusDTO | None:
         """A emissão aberta com a fase de hoje e o direito de preferência de quem consulta."""
         issuance = fund.issuance
@@ -725,7 +729,7 @@ class FundDetailsBuilder:
     # Oferta
     # =========================
 
-    def _offer(self, fund: Fund, users: list[UserDTO]) -> _Offer:
+    def _offer(self, fund: Fund, players: list[PlayerDTO]) -> _Offer:
         """A oferta como a gestora a gravou e quem comprou nela; sem oferta fica vazia."""
         terms = fund.terms
         if terms.listed_on is None:
@@ -738,39 +742,39 @@ class FundDetailsBuilder:
             totals=fund_ledger.offer_totals(sales),
             closed_on=terms.offer_closed_on,
         )
-        buyers = self._buyers(sales, users) if facts.in_progress else None
-        count = len({sale.buyer_user_id for sale in sales if sale.buyer_user_id})
+        buyers = self._buyers(sales, players) if facts.in_progress else None
+        count = len({sale.buyer_player_id for sale in sales if sale.buyer_player_id})
         return _Offer(facts, buyers, count)
 
     def _buyers(
-        self, sales: list[FundOfferSaleDTO], users: list[UserDTO]
+        self, sales: list[FundOfferSaleDTO], players: list[PlayerDTO]
     ) -> list[FundOfferBuyerDTO]:
         """Os compradores da oferta: cada jogador com as cotas dele, os bots somados e o
         formador de mercado, quando ele levou cotas."""
         colors = self._colors()
-        bots_by_user = {user.id: user.is_bot for user in users}
-        players: dict[int, Decimal] = defaultdict(Decimal)
+        bots_by_player = {player.id: player.is_bot for player in players}
+        by_player: dict[int, Decimal] = defaultdict(Decimal)
         bots = maker = Decimal(0)
         for sale in sales:
-            if sale.buyer_user_id is None:
+            if sale.buyer_player_id is None:
                 maker += sale.quotas
-            elif bots_by_user.get(sale.buyer_user_id, False):
+            elif bots_by_player.get(sale.buyer_player_id, False):
                 bots += sale.quotas
             else:
-                players[sale.buyer_user_id] += sale.quotas
-        nicknames = {user.id: user.nickname for user in users}
+                by_player[sale.buyer_player_id] += sale.quotas
+        nicknames = {player.id: player.nickname for player in players}
         buyers = [
             FundOfferBuyerDTO(
                 kind="player",
-                user_id=user_id,
-                nickname=nicknames[user_id],
-                color=colors.get(user_id),
+                player_id=player_id,
+                nickname=nicknames[player_id],
+                color=colors.get(player_id),
                 quotas=quotas,
             )
-            for user_id, quotas in sorted(
-                players.items(), key=lambda item: item[1], reverse=True
+            for player_id, quotas in sorted(
+                by_player.items(), key=lambda item: item[1], reverse=True
             )
-            if user_id in nicknames
+            if player_id in nicknames
         ]
         others: list[tuple[FundHolderKind, str, Decimal]] = [
             ("bot", BOTS_NICKNAME, bots),
@@ -781,7 +785,7 @@ class FundDetailsBuilder:
                 buyers.append(
                     FundOfferBuyerDTO(
                         kind=kind,
-                        user_id=None,
+                        player_id=None,
                         nickname=nickname,
                         color=None,
                         quotas=quotas,

@@ -8,7 +8,7 @@ import uuid
 from decimal import Decimal
 from types import SimpleNamespace
 
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import GameType
 from backend.features.achievements import evaluator
 from tests.test_bots import refusal
@@ -70,7 +70,7 @@ def test_another_team_can_convene_the_assembly(memory):
 
     setup.book.convene_assembly(TICKER, ANA, None)
 
-    assert setup.book.get(TICKER).terms.manager_user_id == GESTOR.id
+    assert setup.book.get(TICKER).terms.manager_player_id == GESTOR.id
 
 
 def test_the_panel_blocks_the_swap_for_the_funds_own_team_only(memory):
@@ -107,7 +107,7 @@ def test_the_taken_gestora_eliminates_the_whole_team(memory):
     setup = _team_lose_the_assembly(memory)
 
     fund = setup.book.get(TICKER)
-    assert fund.terms.manager_user_id == ANA.id
+    assert fund.terms.manager_player_id == ANA.id
     assert set(setup.book.eliminated) == {GESTOR.id, CAIO.id}
 
 
@@ -124,10 +124,12 @@ def test_a_taken_gestora_without_teams_keeps_only_the_founder_eliminated(memory)
 
 
 def test_the_last_standing_team_wins_with_all_its_members_and_no_bot(monkeypatch):
-    ana = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana")
-    caio = UserDTO(id=2, client_id=uuid.uuid4(), nickname="Caio")
-    beto = UserDTO(id=3, client_id=uuid.uuid4(), nickname="Beto")
-    robot = UserDTO(id=4, client_id=uuid.uuid4(), nickname="Robô", is_bot=True)
+    ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
+    caio = PlayerDTO(id=2, user_id=2, client_id=uuid.uuid4(), nickname="Caio")
+    beto = PlayerDTO(id=3, user_id=3, client_id=uuid.uuid4(), nickname="Beto")
+    robot = PlayerDTO(
+        id=4, user_id=4, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+    )
     overview = SimpleNamespace(
         players=[
             SimpleNamespace(player_nickname="Beto", team=2),

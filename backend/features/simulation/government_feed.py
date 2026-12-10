@@ -19,7 +19,7 @@ from uuid import UUID
 from fastapi import HTTPException
 
 from backend.core.dto.base import BaseDTO
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.runtime.user_manager import UserManager
 from backend.features.simulation.feed_support import guarded
@@ -101,13 +101,14 @@ class GovernmentFeed:
         self._sent[(event, None)] = payload
         notify(event, payload)
 
-    def _each(self, event: str, build: Callable[[UserDTO], Panel]) -> None:
+    def _each(self, event: str, build: Callable[[PlayerDTO], Panel]) -> None:
         listeners = subscribed_clients(event)
         self._forget(event, listeners)
         if not listeners:
             return
-        for player in UserManager.list_active_players():
-            if player.client_id not in listeners:
+        for user in UserManager.list_active_players():
+            player = UserManager.get_player(user.client_id)
+            if player is None or player.client_id not in listeners:
                 continue
             try:
                 payload = _json(build(player))

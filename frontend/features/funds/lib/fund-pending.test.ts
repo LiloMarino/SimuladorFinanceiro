@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { FundDetails } from "@/types";
 import { fundPending, fundPendingCount, preferenceLeftOf, rightsLeftOf } from "./fund-pending";
 
-const invited = { user_id: 7, status: "INVITED" };
-const offer = { buyer_user_id: 7 };
+const invited = { player_id: 7, status: "INVITED" };
+const offer = { buyer_player_id: 7 };
 const issuance = { closed_on: null, phase: "preference", my_rights: "322", my_bought: "22" };
 
 const fundWith = (parts: Record<string, unknown>) =>

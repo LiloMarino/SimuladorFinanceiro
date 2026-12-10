@@ -41,7 +41,7 @@ def test_accepted_comanager_starts_active_with_the_share_in_force():
     assert sim._funds is not None
     [fund] = sim._funds.funds()
     [comanager] = fund.comanagers
-    assert comanager.user_id == bia.id
+    assert comanager.player_id == bia.id
     assert comanager.status is FundComanagerStatus.ACTIVE
     assert (comanager.share, comanager.pending_share) == (Decimal("0.2"), None)
     assert comanager.since == comanager.invited_on

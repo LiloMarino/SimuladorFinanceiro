@@ -40,6 +40,7 @@ from backend.features.profession.exporter import (
 from backend.features.simulation import simulation as simulation_module
 from backend.features.strategy.bots import resolve_bot
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     refusal,
     room,
@@ -293,10 +294,10 @@ def exporter_keys(sim, user) -> list[str | None]:
 def test_the_player_locks_the_exchange_and_the_history_records_the_action(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.EXPORTER)
+    sim.switch_profession(in_match(ana), Profession.EXPORTER)
     with_exchange_market(sim, monkeypatch)
 
-    sim.lock_exchange(ana, Decimal("0.5"), 12)
+    sim.lock_exchange(in_match(ana), Decimal("0.5"), 12)
 
     lock = exporter_state_of(sim, ana).lock
     assert lock is not None
@@ -304,7 +305,9 @@ def test_the_player_locks_the_exchange_and_the_history_records_the_action(monkey
         Decimal(2), Decimal("0.12"), Decimal("0.02"), 12
     )
     assert exporter_keys(sim, ana) == [EXCHANGE_LOCK]
-    assert "trava ativa" in refusal(lambda: sim.lock_exchange(ana, Decimal(1), 6))
+    assert "trava ativa" in refusal(
+        lambda: sim.lock_exchange(in_match(ana), Decimal(1), 6)
+    )
 
 
 def test_the_lock_expires_after_its_last_payment_and_the_history_records_the_end(
@@ -312,9 +315,9 @@ def test_the_lock_expires_after_its_last_payment_and_the_history_records_the_end
 ):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.EXPORTER)
+    sim.switch_profession(in_match(ana), Profession.EXPORTER)
     with_exchange_market(sim, monkeypatch)
-    sim.lock_exchange(ana, Decimal("0.5"), 6)
+    sim.lock_exchange(in_match(ana), Decimal("0.5"), 6)
 
     for month in range(6):
         turn_of_month(sim)
@@ -324,34 +327,40 @@ def test_the_lock_expires_after_its_last_payment_and_the_history_records_the_end
             assert lock.paid_months == month + 1
 
     assert exporter_keys(sim, ana) == [EXCHANGE_LOCK, EXCHANGE_LOCK_ENDED]
-    sim.lock_exchange(ana, Decimal("0.5"), 6)
+    sim.lock_exchange(in_match(ana), Decimal("0.5"), 6)
     assert exporter_state_of(sim, ana).lock is not None
 
 
 def test_the_mix_changes_once_per_quarter_and_the_history_records_it(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.EXPORTER)
+    sim.switch_profession(in_match(ana), Profession.EXPORTER)
 
-    sim.set_export_mix(ana, Decimal("0.6"))
+    sim.set_export_mix(in_match(ana), Decimal("0.6"))
 
     assert exporter_state_of(sim, ana).export_share == Decimal("0.6")
     assert exporter_keys(sim, ana) == [EXPORT_MIX]
-    assert "trimestre" in refusal(lambda: sim.set_export_mix(ana, Decimal("0.2")))
+    assert "trimestre" in refusal(
+        lambda: sim.set_export_mix(in_match(ana), Decimal("0.2"))
+    )
 
 
 def test_only_the_exporter_has_the_lock_and_the_mix(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
 
-    assert "Exportador" in refusal(lambda: sim.lock_exchange(ana, Decimal("0.5"), 12))
-    assert "Exportador" in refusal(lambda: sim.set_export_mix(ana, Decimal("0.5")))
+    assert "Exportador" in refusal(
+        lambda: sim.lock_exchange(in_match(ana), Decimal("0.5"), 12)
+    )
+    assert "Exportador" in refusal(
+        lambda: sim.set_export_mix(in_match(ana), Decimal("0.5"))
+    )
 
 
 def test_the_page_reads_the_exporter_block_in_the_three_states(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.EXPORTER)
+    sim.switch_profession(in_match(ana), Profession.EXPORTER)
     with_exchange_market(sim, monkeypatch)
 
     available = sim.get_profession_page(ana.client_id).mechanic
@@ -362,8 +371,8 @@ def test_the_page_reads_the_exporter_block_in_the_three_states(monkeypatch):
     assert available.next_mix_change is None
     assert available.mix_factor == available.exported_factor
 
-    sim.lock_exchange(ana, Decimal("0.5"), 12)
-    sim.set_export_mix(ana, Decimal("0.6"))
+    sim.lock_exchange(in_match(ana), Decimal("0.5"), 12)
+    sim.set_export_mix(in_match(ana), Decimal("0.6"))
     active = sim.get_profession_page(ana.client_id).mechanic
     assert active.kind == "exporter"
     assert active.status is MechanicStatus.ACTIVE

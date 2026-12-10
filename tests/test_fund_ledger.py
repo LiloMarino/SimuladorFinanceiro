@@ -69,7 +69,7 @@ def test_next_performance_is_the_month_turn_six_months_after_the_base():
 
 def sale(day: date, quotas: str, price: str) -> FundOfferSaleDTO:
     return FundOfferSaleDTO(
-        day=day, buyer_user_id=2, quotas=Decimal(quotas), price=Decimal(price)
+        day=day, buyer_player_id=2, quotas=Decimal(quotas), price=Decimal(price)
     )
 
 

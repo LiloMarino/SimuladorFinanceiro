@@ -14,7 +14,7 @@ type FundRoomBlockProps = {
   hint: string;
   tone: "fund" | "secondary";
   funds: FundRoomItem[];
-  userId: number;
+  playerId: number;
   /** As pendências do jogador, de onde sai a contagem de decisões de cada gestora */
   pending: Pending[];
   /** O que vem sob a tabela: o aviso do bloco */
@@ -22,7 +22,7 @@ type FundRoomBlockProps = {
 };
 
 /** Um bloco da lista da sala: o título com a contagem, a frase que explica o bloco e a tabela das gestoras. */
-export function FundRoomBlock({ title, hint, tone, funds, userId, pending, footer }: FundRoomBlockProps) {
+export function FundRoomBlock({ title, hint, tone, funds, playerId, pending, footer }: FundRoomBlockProps) {
   return (
     <Card>
       <CardHeader>
@@ -61,7 +61,7 @@ export function FundRoomBlock({ title, hint, tone, funds, userId, pending, foote
                 <FundRoomRow
                   key={fund.id}
                   fund={fund}
-                  userId={userId}
+                  playerId={playerId}
                   pendingCount={roomPendingCount(pending, fund.id)}
                 />
               ))}

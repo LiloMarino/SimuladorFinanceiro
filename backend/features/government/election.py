@@ -22,21 +22,21 @@ from backend.features.government.state import (
 MAJORITY = Decimal("0.5")
 
 
-def is_eligible(state: GovernmentState, user_id: int) -> bool:
+def is_eligible(state: GovernmentState, player_id: int) -> bool:
     """Quem cumpriu dois mandatos seguidos não concorre de novo."""
     term = state.term
     return not (
-        term is not None and term.president_id == user_id and term.consecutive >= 2
+        term is not None and term.president_id == player_id and term.consecutive >= 2
     )
 
 
-def vice_of_other(state: GovernmentState, party: Party, user_id: int) -> Party | None:
-    """A outra chapa de jogadores em que `user_id` já aceitou ser vice; convite sem resposta não conta."""
+def vice_of_other(state: GovernmentState, party: Party, player_id: int) -> Party | None:
+    """A outra chapa de jogadores em que `player_id` já aceitou ser vice; convite sem resposta não conta."""
     return next(
         (
             p
             for p in state.player_parties()
-            if p.id != party.id and p.vice_id == user_id and p.vice_accepted
+            if p.id != party.id and p.vice_id == player_id and p.vice_accepted
         ),
         None,
     )
@@ -57,9 +57,10 @@ def effective_ticket(
     if federation is not None and federation.candidate_party_id != party.id:
         return None, None
 
-    def can_run(user_id: int) -> bool:
+    def can_run(player_id: int) -> bool:
         return (
-            is_eligible(state, user_id) and vice_of_other(state, party, user_id) is None
+            is_eligible(state, player_id)
+            and vice_of_other(state, party, player_id) is None
         )
 
     candidate = federation.candidate_id if federation else party.candidate_id
@@ -69,18 +70,18 @@ def effective_ticket(
     return candidate, vice
 
 
-def vice_blocker(state: GovernmentState, party: Party, user_id: int) -> str | None:
+def vice_blocker(state: GovernmentState, party: Party, player_id: int) -> str | None:
     """
-    Por que `user_id` não pode ser vice da chapa de `party`; nulo quando pode. O vice é
+    Por que `player_id` não pode ser vice da chapa de `party`; nulo quando pode. O vice é
     qualquer jogador da sala, de outro partido ou sem partido, desde que não tenha aceitado
     ser vice de outra chapa nem seja candidato de outra; convites de outras chapas
     ainda sem resposta não bloqueiam.
     """
-    other = vice_of_other(state, party, user_id)
+    other = vice_of_other(state, party, player_id)
     if other is not None:
         return f"já é vice do {other.abbr}"
     for rival in state.player_parties():
-        if rival.id != party.id and effective_ticket(state, rival)[0] == user_id:
+        if rival.id != party.id and effective_ticket(state, rival)[0] == player_id:
             return f"candidato pelo {rival.abbr}"
     return None
 

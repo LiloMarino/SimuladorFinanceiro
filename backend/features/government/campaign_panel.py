@@ -14,7 +14,7 @@ from backend.core.dto.campaign import (
     CampaignTargetDTO,
     DiceBandDTO,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     CampaignActionKind,
     CampaignEntryKind,
@@ -31,7 +31,7 @@ RECENT = 4
 
 
 def build_campaign(
-    book: GovernmentBook, users: list[UserDTO], viewer: UserDTO, today: date
+    book: GovernmentBook, players: list[PlayerDTO], viewer: PlayerDTO, today: date
 ) -> CampaignPanelDTO:
     state = book.state
     state.advance(today)
@@ -39,7 +39,7 @@ def build_campaign(
     cycle = book.cycle()
     reason = book.campaign_closed_reason(today, party)
     cash = party.cash
-    entries = _entries(book, users, party, today)
+    entries = _entries(book, players, party, today)
     mine = [a for a in state.actions if a.party_id == party.id]
     charges = [c for c in state.charges if c.party_id == party.id and c.amount > 0]
     last = charges[-1] if charges else None
@@ -58,7 +58,7 @@ def build_campaign(
             else Decimal(1)
         ),
         actions=[
-            _action(book, users, party, kind, today, cash)
+            _action(book, players, party, kind, today, cash)
             for kind in CampaignActionKind
         ],
         rivals=[
@@ -90,17 +90,17 @@ def build_campaign(
 
 
 def build_history(
-    book: GovernmentBook, users: list[UserDTO], viewer: UserDTO, today: date
+    book: GovernmentBook, players: list[PlayerDTO], viewer: PlayerDTO, today: date
 ) -> CampaignHistoryDTO:
     book.state.advance(today)
     party = _my_party(book, viewer)
-    return CampaignHistoryDTO(entries=_entries(book, users, party, today))
+    return CampaignHistoryDTO(entries=_entries(book, players, party, today))
 
 
 def build_roll(
     book: GovernmentBook,
-    users: list[UserDTO],
-    viewer: UserDTO,
+    players: list[PlayerDTO],
+    viewer: PlayerDTO,
     today: date,
     result: CampaignResult,
 ) -> CampaignRollDTO:
@@ -108,7 +108,7 @@ def build_roll(
     state = book.state
     party = _my_party(book, viewer)
     record = result.record
-    entry = _record_entry(record, party, _people(users), state.parties, today)
+    entry = _record_entry(record, party, _people(players), state.parties, today)
     group = record.group
     target = state.parties.get(record.target_id)
     return CampaignRollDTO(
@@ -121,35 +121,35 @@ def build_roll(
     )
 
 
-def _my_party(book: GovernmentBook, viewer: UserDTO) -> Party:
+def _my_party(book: GovernmentBook, viewer: PlayerDTO) -> Party:
     party = book.state.party_of(viewer.id)
     if party is None:
         raise ConflictError("Você não está em nenhum partido.")
     return party
 
 
-def _people(users: list[UserDTO]) -> dict[int, UserDTO]:
-    return {user.id: user for user in users}
+def _people(players: list[PlayerDTO]) -> dict[int, PlayerDTO]:
+    return {player.id: player for player in players}
 
 
 def _action(
     book: GovernmentBook,
-    users: list[UserDTO],
+    players: list[PlayerDTO],
     party: Party,
     kind: CampaignActionKind,
     today: date,
     cash: Decimal,
 ) -> CampaignActionDTO:
     price = book.action_price(kind, today)
-    people = _people(users)
+    people = _people(players)
     targets = []
     for group in campaign.eligible_groups(kind):
         month = book.state.month_actions(party.id, kind, group, today)
         uses = len(month)
         first = month[0] if month else None
-        first_user = (
-            people.get(first.user_id)
-            if first is not None and first.user_id is not None
+        first_player = (
+            people.get(first.player_id)
+            if first is not None and first.player_id is not None
             else None
         )
         repair_left = (
@@ -164,7 +164,7 @@ def _action(
                 group=group,
                 uses_this_month=uses,
                 rate=campaign.repeat_rate(uses),
-                first_by=first_user.nickname if first_user else None,
+                first_by=first_player.nickname if first_player else None,
                 first_day=first.day if first else None,
                 repair_left=repair_left,
                 repair_limit=(
@@ -198,11 +198,11 @@ def _action(
 
 
 def _entries(
-    book: GovernmentBook, users: list[UserDTO], party: Party, today: date
+    book: GovernmentBook, players: list[PlayerDTO], party: Party, today: date
 ) -> list[CampaignEntryDTO]:
     """O que o partido fez e sofreu na campanha, do mais recente ao mais antigo."""
     state = book.state
-    people = _people(users)
+    people = _people(players)
     entries = [
         _record_entry(a, party, people, state.parties, today)
         for a in state.actions
@@ -224,7 +224,7 @@ def _share(day: date, today: date) -> Decimal:
 def _record_entry(
     record: CampaignRecord,
     mine: Party,
-    people: dict[int, UserDTO],
+    people: dict[int, PlayerDTO],
     parties: dict[int, Party],
     today: date,
 ) -> CampaignEntryDTO:
@@ -232,7 +232,7 @@ def _record_entry(
     actor = parties.get(record.party_id)
     rival = parties.get(record.rival_id) if record.rival_id is not None else None
     share = _share(record.day, today)
-    user = people.get(record.user_id) if record.user_id is not None else None
+    player = people.get(record.player_id) if record.player_id is not None else None
     return CampaignEntryDTO(
         id=record.id,
         date=record.day,
@@ -241,7 +241,7 @@ def _record_entry(
             if received
             else CampaignEntryKind(record.kind.value)
         ),
-        nickname=None if received else (user.nickname if user else None),
+        nickname=None if received else (player.nickname if player else None),
         party_abbr=actor.abbr if actor else "?",
         party_color=actor.color if actor else None,
         group=record.group,

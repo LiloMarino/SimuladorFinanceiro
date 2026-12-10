@@ -5,6 +5,7 @@ from fastapi import Depends
 from fastapi.security import APIKeyCookie
 
 from backend import config
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.user import UserDTO
 from backend.core.exceptions import SessionNotInitializedError
 from backend.core.exceptions.http_exceptions import ForbiddenError, NotFoundError
@@ -31,6 +32,16 @@ def get_current_user(
     if user is None:
         raise NotFoundError("Usuário não encontrado.")
     return user
+
+
+def get_current_player(
+    client_id: Annotated[UUID, Depends(get_client_id)],
+) -> PlayerDTO:
+    """O jogador da conta na partida em andamento; quem não joga nela não opera a partida."""
+    player = UserManager.get_player(client_id)
+    if player is None:
+        raise NotFoundError("Você não joga esta partida.")
+    return player
 
 
 def verify_host(

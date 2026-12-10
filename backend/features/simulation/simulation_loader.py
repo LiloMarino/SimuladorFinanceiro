@@ -166,20 +166,26 @@ class SimulationLoader:
         )
         repository.profession.open(
             simulation_id,
-            cls._opening_professions(
-                settings, UserManager.chosen_professions(), list(room_colors)
-            ),
+            {
+                players[user_id]: profession
+                for user_id, profession in cls._opening_professions(
+                    settings, UserManager.chosen_professions(), list(room_colors)
+                ).items()
+            },
             settings.start_date,
         )
-        # A preparação do lobby vira evento da partida, cada jogador com a contribuição do perfil
+        # A preparação do lobby vira evento da partida: a sala guarda ids de usuário, o
+        # perfil dá a contribuição de cada um e `in_players` leva tudo aos ids dos jogadores
         preparation.record(
             simulation_id,
             settings.start_date,
             [
                 replace(
                     p,
-                    contribution=repository.settings.get_party_contribution(p.user_id),
-                )
+                    contribution=repository.settings.get_party_contribution(
+                        p.player_id
+                    ),
+                ).in_players(players)
                 for p in RoomPreparation.prepared(humans)
             ],
         )
@@ -198,9 +204,14 @@ class SimulationLoader:
             random_seed=repository.simulation.get_random_seed(simulation_id),
         )
         SimulationManager.register_simulation(sim)
+        # Da sala para a partida: cada conta passa a ser o jogador dela
+        player_of = {
+            p.user_id: p for p in repository.player.participants(simulation_id)
+        }
         # Quem escolheu fundar leva a gestora (fechada, taxas zero) já no 1º dia
         if settings.funds_enabled:
-            for founder, identity in founders:
+            for founder_user, identity in founders:
+                founder = player_of[founder_user.id]
                 fund = sim.found_fund(
                     founder,
                     FundFoundRequest(
@@ -211,8 +222,8 @@ class SimulationLoader:
                     ),
                 )
                 # Os co-gestores combinados no lobby entram ativos, com a parte valendo desde o 1º mês
-                for guest, share in comanagers.get(founder.id, []):
-                    sim.seat_fund_comanager(fund.id, guest.id, share)
+                for guest_user, share in comanagers.get(founder_user.id, []):
+                    sim.seat_fund_comanager(fund.id, player_of[guest_user.id].id, share)
                 # No modo aquisição hostil toda a carteira do jogador entra na gestora no 1º dia
                 if settings.is_fund_takeover:
                     sim.contribute_to_fund(
@@ -222,11 +233,11 @@ class SimulationLoader:
                     )
                 # Em equipes o caixa de cada co-gestor também entra na gestora da equipe e vira cotas dele
                 if settings.is_takeover_teams:
-                    for guest, _ in comanagers.get(founder.id, []):
-                        sim.pool_cash_into_fund(fund.id, guest)
+                    for guest_user, _ in comanagers.get(founder_user.id, []):
+                        sim.pool_cash_into_fund(fund.id, player_of[guest_user.id])
         # Cada bot joga a estratégia dele desde o primeiro pregão que o relógio roda
         for bot, config in bots:
-            sim.set_my_strategy(bot, config.strategy_key, config.params)
+            sim.set_my_strategy(player_of[bot.id], config.strategy_key, config.params)
         SettingsManager.clear()
         # A partida começa: o desafio da vela do lobby, se rolava, é descartado
         candle_game.abort()
@@ -287,7 +298,7 @@ class SimulationLoader:
         room_professions = (
             UserManager.chosen_professions() if summary.uses_professions else {}
         )
-        repository.player.open(
+        joined = repository.player.open(
             summary.id,
             newcomers,
             resume_from or summary.start_date,
@@ -315,7 +326,12 @@ class SimulationLoader:
         )
         repository.profession.open(
             summary.id,
-            cls._opening_professions(summary, room_professions, list(newcomers)),
+            {
+                joined[user_id]: profession
+                for user_id, profession in cls._opening_professions(
+                    summary, room_professions, list(newcomers)
+                ).items()
+            },
             resume_from or summary.start_date,
         )
         RoomPreparation.clear()

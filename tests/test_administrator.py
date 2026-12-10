@@ -46,6 +46,7 @@ from backend.features.profession.administrator import (
 from backend.features.strategy.bots import resolve_bot
 from tests.fakes import macro_month
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     professions_rules,
     refusal,
@@ -65,7 +66,7 @@ def administrator_room(monkeypatch, *nicknames: str, **changes):
     """A partida com a Ana no Administrador e os demais jogadores, que a partida precisa conhecer ao nascer; devolve a partida e os jogadores na ordem dos nomes."""
     users = [person(nickname) for nickname in ("Ana", *nicknames)]
     sim = match(monkeypatch, **changes)
-    sim.switch_profession(users[0], Profession.ADMINISTRATOR)
+    sim.switch_profession(in_match(users[0]), Profession.ADMINISTRATOR)
     return sim, users
 
 
@@ -260,12 +261,12 @@ def test_the_broker_split_counts_the_brokers_and_the_administrators_in_the_secto
     monkeypatch,
 ):
     sim, (ana, bia, caio) = administrator_room(monkeypatch, "Bia", "Caio")
-    sim.switch_profession(bia, Profession.BROKER)
-    sim.switch_profession(caio, Profession.ADMINISTRATOR)
+    sim.switch_profession(in_match(bia), Profession.BROKER)
+    sim.switch_profession(in_match(caio), Profession.ADMINISTRATOR)
     save(sim, ana, sector=Profession.BROKER)
 
     day = turn_of_month(sim)
-    sim._run_broker_month([ana, bia, caio], day)
+    sim._run_broker_month([in_match(ana), in_match(bia), in_match(caio)], day)
 
     assert state_of(sim, ana).brokers == 2
     assert state_of(sim, caio).brokers == 2
@@ -355,7 +356,7 @@ def test_the_switch_pays_half_of_the_income_in_the_month_in_between(monkeypatch)
     save(sim, ana, experience={Profession.CLT: 12})
     full = budget_of(sim, ana).net_salary_on(day)
 
-    sim.switch_sector(ana, Profession.EXPORTER)
+    sim.switch_sector(in_match(ana), Profession.EXPORTER)
 
     assert close(budget_of(sim, ana).net_salary_on(day), full / 2)
     assert state_of(sim, ana).switching_to is Profession.EXPORTER
@@ -363,7 +364,7 @@ def test_the_switch_pays_half_of_the_income_in_the_month_in_between(monkeypatch)
 
 def test_the_switch_pays_the_new_sector_after_the_entry(monkeypatch):
     sim, ana = administrator(monkeypatch)
-    sim.switch_sector(ana, Profession.EXPORTER)
+    sim.switch_sector(in_match(ana), Profession.EXPORTER)
 
     turn_of_month(sim)
     assert state_of(sim, ana).sector is Profession.CLT
@@ -381,13 +382,15 @@ def test_the_switch_is_refused_in_the_current_sector_twice_and_for_non_sectors(
 ):
     sim, ana = administrator(monkeypatch)
 
-    assert "já trabalha" in refusal(lambda: sim.switch_sector(ana, Profession.CLT))
-    assert "não existe" in refusal(
-        lambda: sim.switch_sector(ana, Profession.PUBLIC_SERVANT)
+    assert "já trabalha" in refusal(
+        lambda: sim.switch_sector(in_match(ana), Profession.CLT)
     )
-    sim.switch_sector(ana, Profession.BANKER)
+    assert "não existe" in refusal(
+        lambda: sim.switch_sector(in_match(ana), Profession.PUBLIC_SERVANT)
+    )
+    sim.switch_sector(in_match(ana), Profession.BANKER)
     assert "já está em andamento" in refusal(
-        lambda: sim.switch_sector(ana, Profession.EXPORTER)
+        lambda: sim.switch_sector(in_match(ana), Profession.EXPORTER)
     )
 
 
@@ -396,12 +399,14 @@ def test_the_switch_is_refused_outside_the_administrator_and_while_studying(
 ):
     sim, (ana, bia) = administrator_room(monkeypatch, "Bia")
     at(sim, date(2004, 4, 5))
-    sim.enroll_exam(ana)
+    sim.enroll_exam(in_match(ana))
 
     assert "Só o Administrador" in refusal(
-        lambda: sim.switch_sector(bia, Profession.EXPORTER)
+        lambda: sim.switch_sector(in_match(bia), Profession.EXPORTER)
     )
-    assert "estudando" in refusal(lambda: sim.switch_sector(ana, Profession.EXPORTER))
+    assert "estudando" in refusal(
+        lambda: sim.switch_sector(in_match(ana), Profession.EXPORTER)
+    )
 
 
 # --- Os editais
@@ -454,10 +459,10 @@ def test_the_enrollment_needs_an_open_notice(monkeypatch):
     sim, ana = administrator(monkeypatch)
     at(sim, date(2004, 5, 5))
 
-    assert "edital" in refusal(lambda: sim.enroll_exam(ana))
+    assert "edital" in refusal(lambda: sim.enroll_exam(in_match(ana)))
 
     at(sim, date(2004, 4, 5))
-    sim.enroll_exam(ana)
+    sim.enroll_exam(in_match(ana))
 
     assert state_of(sim, ana).exam_enrolled_on == date(2004, 4, 5)
 
@@ -468,17 +473,17 @@ def test_the_enrollment_is_refused_while_switching_and_outside_the_administrator
     sim, (ana, bia) = administrator_room(monkeypatch, "Bia")
     at(sim, date(2004, 4, 5))
 
-    assert "Só o Administrador" in refusal(lambda: sim.enroll_exam(bia))
-    sim.switch_sector(ana, Profession.BANKER)
-    assert "em andamento" in refusal(lambda: sim.enroll_exam(ana))
+    assert "Só o Administrador" in refusal(lambda: sim.enroll_exam(in_match(bia)))
+    sim.switch_sector(in_match(ana), Profession.BANKER)
+    assert "em andamento" in refusal(lambda: sim.enroll_exam(in_match(ana)))
 
 
 def test_the_enrollment_is_refused_twice(monkeypatch):
     sim, ana = administrator(monkeypatch)
     at(sim, date(2004, 4, 5))
-    sim.enroll_exam(ana)
+    sim.enroll_exam(in_match(ana))
 
-    assert "já está inscrito" in refusal(lambda: sim.enroll_exam(ana))
+    assert "já está inscrito" in refusal(lambda: sim.enroll_exam(in_match(ana)))
 
 
 def test_the_study_pays_20_percent_less_and_the_experience_keeps_rising(monkeypatch):
@@ -487,7 +492,7 @@ def test_the_study_pays_20_percent_less_and_the_experience_keeps_rising(monkeypa
     save(sim, ana, experience={Profession.CLT: 12})
     full = budget_of(sim, ana).net_salary_on(day)
     at(sim, date(2004, 4, 5))
-    sim.enroll_exam(ana)
+    sim.enroll_exam(in_match(ana))
 
     assert close(budget_of(sim, ana).net_salary_on(day), full * Decimal("0.8"))
     assert grow_experience(state_of(sim, ana)).months_in(Profession.CLT) == 13
@@ -542,7 +547,7 @@ def test_the_failure_returns_to_the_normal_income_and_frees_a_new_enrollment(
     assert state.months_in(Profession.CLT) >= 6
     assert actions_of(sim, ana, EXAM_FAILED)
     at(sim, date(2004, 4, 5))
-    sim.enroll_exam(ana)
+    sim.enroll_exam(in_match(ana))
 
 
 def test_the_failure_clears_only_the_enrollment():
@@ -643,7 +648,7 @@ def test_the_bot_switches_to_the_better_sector_when_it_is_senior(monkeypatch):
         Profession.CLT, day
     ) * Decimal("1.2")
 
-    sim._run_administrator_policy(bot, budget, day)
+    sim._run_administrator_policy(in_match(bot), budget, day)
 
     assert (state_of(sim, bot).switching_to is best) is expected
 
@@ -670,7 +675,7 @@ def test_the_bot_enrolls_in_the_open_notice_when_the_servant_pays_more(monkeypat
     )
     current = budget.sector_income_on(Profession.ENTREPRENEUR, day)
 
-    sim._run_administrator_policy(bot, budget, day)
+    sim._run_administrator_policy(in_match(bot), budget, day)
 
     assert state_of(sim, bot).studying is (servant > current)
 
@@ -727,7 +732,7 @@ def test_the_page_reads_the_open_notice_with_the_deadline(monkeypatch):
 def test_the_page_reads_the_study_in_progress(monkeypatch):
     sim, ana = administrator(monkeypatch)
     at(sim, date(2004, 4, 5))
-    sim.enroll_exam(ana)
+    sim.enroll_exam(in_match(ana))
 
     block = page_of(sim, ana)
 
@@ -741,7 +746,7 @@ def test_the_page_reads_the_study_in_progress(monkeypatch):
 def test_the_page_reads_the_switch_in_progress_as_locked(monkeypatch):
     sim, ana = administrator(monkeypatch)
     at(sim, date(2004, 3, 14))
-    sim.switch_sector(ana, Profession.EXPORTER)
+    sim.switch_sector(in_match(ana), Profession.EXPORTER)
 
     block = page_of(sim, ana)
 

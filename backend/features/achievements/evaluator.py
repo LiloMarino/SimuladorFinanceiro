@@ -8,9 +8,9 @@ from backend.core.dto.achievements import (
     AchievementUnlockedEventDTO,
     UnlockedAchievementDTO,
 )
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.snapshot import SnapshotDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import GameType
 from backend.core.runtime.event_manager import EventManager
 from backend.features.achievements.catalog import CATALOG, Achievement
@@ -145,7 +145,7 @@ def unlock_from_lobby(user_id: int) -> list[Achievement]:
 
 
 def match_result(
-    simulation_id: int, participants: list[UserDTO], ended_by_goal: bool
+    simulation_id: int, participants: list[PlayerDTO], ended_by_goal: bool
 ) -> MatchResult:
     """
     Quem venceu a partida, pelo mesmo ranking do fechamento; em equipes, a equipe toda, na
@@ -165,7 +165,7 @@ def match_result(
         names = {p.player_nickname for p in overview.players[:1]}
     return MatchResult(
         winners=frozenset(
-            u.id for u in participants if not u.is_bot and u.nickname in names
+            u.user_id for u in participants if not u.is_bot and u.nickname in names
         ),
         players_count=len(participants),
         ended_by_goal=ended_by_goal,

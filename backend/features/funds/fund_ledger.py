@@ -177,7 +177,7 @@ def movements(
                     quotas=issuance.quotas,
                     price=issuance.price,
                     amount=event.amount,
-                    nickname=names.get(issuance.buyer_user_id, "?"),
+                    nickname=names.get(issuance.buyer_player_id, "?"),
                 )
             else:
                 add(event.event_date, "contribution", amount=event.amount)
@@ -271,7 +271,7 @@ def movements(
         add(
             change.day,
             "comanager_joined" if change.kind == "joined" else "comanager_left",
-            nickname=names.get(change.user_id, "?"),
+            nickname=names.get(change.player_id, "?"),
             share=change.share,
         )
 

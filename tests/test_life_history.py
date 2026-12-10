@@ -15,9 +15,9 @@ from pydantic import ValidationError
 from backend import config
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.life import DEFAULT_LIFE_EVENTS, LifeEventTypeDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.profession import ProfessionPeriodDTO, initial_state
 from backend.core.dto.real_estate import PropertyDetailDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     CASH_SIGN,
     CONTRIBUTION_TYPES,
@@ -297,7 +297,7 @@ def _living(
     seed: int,
     engine: _RecordingEngine,
     unemployment: Decimal = NEUTRAL_UNEMPLOYMENT,
-    president: UserDTO | None = None,
+    president: PlayerDTO | None = None,
 ):
     settings = simulation_settings().model_copy(
         update={"game_type": GameType.FINANCIAL_INDEPENDENCE, "unexpected_per_year": 6}
@@ -378,7 +378,10 @@ def test_first_trading_day_pays_salary_then_expense_and_draws_the_event(
     assert drawn is not None
 
     Simulation._live(
-        fake, life, [UserDTO(id=1, client_id=client("Ana"), nickname="Ana")], True
+        fake,
+        life,
+        [PlayerDTO(id=1, user_id=1, client_id=client("Ana"), nickname="Ana")],
+        True,
     )
 
     skipped = salary_skipped(
@@ -400,7 +403,7 @@ def test_the_president_earns_three_salaries_and_the_draw_does_not_skip_the_pay(
             s, day, 6, simulation_settings().start_date, DEFAULT_LIFE_EVENTS
         )
     )
-    ana = UserDTO(id=1, client_id=client("Ana"), nickname="Ana")
+    ana = PlayerDTO(id=1, user_id=1, client_id=client("Ana"), nickname="Ana")
     engine = _RecordingEngine()
     fake, life = _living(day, seed, engine, president=ana)
 
@@ -419,7 +422,7 @@ def test_negative_cash_pays_interest_and_positive_cash_does_not(
         IndicatorSeries.SELIC,
         daily_series(date(2019, 1, 1), date(2021, 1, 1), "0.0551"),
     )
-    ana = UserDTO(id=1, client_id=client("Ana"), nickname="Ana")
+    ana = PlayerDTO(id=1, user_id=1, client_id=client("Ana"), nickname="Ana")
     negative = _RecordingEngine(Decimal(-1000))
     positive = _RecordingEngine(Decimal(10))
 
@@ -595,7 +598,10 @@ def test_a_good_event_credits_the_cash_with_the_amount_of_its_multiple(
     fake, life = _living(day, seed, engine)
 
     Simulation._live(
-        fake, life, [UserDTO(id=1, client_id=client("Ana"), nickname="Ana")], True
+        fake,
+        life,
+        [PlayerDTO(id=1, user_id=1, client_id=client("Ana"), nickname="Ana")],
+        True,
     )
 
     assert (f"in:{drawn.key}", drawn.expense_multiple * 5000) in engine.calls

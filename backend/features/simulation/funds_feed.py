@@ -47,9 +47,9 @@ class FundsFeed:
         guarded(
             lambda: publish_each(
                 "fund_accounts_update",
-                lambda user: [
+                lambda player: [
                     FundAccountsUpdateEventDTO(
-                        accounts=simulation.get_fund_accounts(user)
+                        accounts=simulation.get_fund_accounts(player)
                     )
                 ],
             ),
@@ -58,14 +58,16 @@ class FundsFeed:
         guarded(
             lambda: publish_each(
                 "funds_list_update",
-                lambda user: [FundRoomUpdateEventDTO(funds=simulation.get_funds(user))],
+                lambda player: [
+                    FundRoomUpdateEventDTO(funds=simulation.get_funds(player))
+                ],
             ),
             "a lista das gestoras",
         )
         guarded(
             lambda: publish_each(
                 "fund_offers_update",
-                lambda user: [simulation.get_fund_offers(user)],
+                lambda player: [simulation.get_fund_offers(player)],
             ),
             "as ofertas das gestoras",
         )
@@ -75,7 +77,7 @@ class FundsFeed:
             if subscribed_clients(event):
                 guarded(
                     lambda event=event, fund_id=fund_id: publish_each(
-                        event, lambda user: [simulation.get_fund(user, fund_id)]
+                        event, lambda player: [simulation.get_fund(player, fund_id)]
                     ),
                     "a página da gestora",
                 )

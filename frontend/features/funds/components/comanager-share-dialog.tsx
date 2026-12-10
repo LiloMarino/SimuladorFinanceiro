@@ -29,12 +29,13 @@ type ShareFormProps = { comanager: Comanager; fund: FundDetails; onClose: () => 
 /** O formulário parte da parte que vai valer: a agendada, se houver, senão a de hoje. */
 function ShareForm({ comanager, fund, onClose }: ShareFormProps) {
   const update = useUpdateComanagerShare(fund.id);
-  const others = othersPoints(fund.comanagers, comanager.user_id);
+  const others = othersPoints(fund.comanagers, comanager.player_id);
   const max = maxSharePoints(others);
   const start = Math.round(futureShareOf(comanager) * 100);
   const [points, setPoints] = useState(Math.min(start, max));
 
-  const submit = () => update.mutate({ userId: comanager.user_id, share: feeToBody(points) }, { onSuccess: onClose });
+  const submit = () =>
+    update.mutate({ playerId: comanager.player_id, share: feeToBody(points) }, { onSuccess: onClose });
 
   return (
     <>

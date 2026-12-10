@@ -6,14 +6,15 @@ from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.fund import FundComanagerDTO, FundComanagerEventDTO
 from backend.core.enum import FundComanagerStatus
 from backend.core.models.models import FundComanagerEvents, FundComanagers
+from backend.core.repository.fund import fund_simulation
 
 # As colunas que identificam a linha e não mudam no upsert
-_KEY = ("fund_id", "user_id")
+_KEY = ("fund_id", "player_id")
 
 
 def _to_dto(row: FundComanagers) -> FundComanagerDTO:
     return FundComanagerDTO(
-        user_id=row.user_id,
+        player_id=row.player_id,
         status=FundComanagerStatus(row.status),
         share=row.share,
         pending_share=row.pending_share,
@@ -30,7 +31,7 @@ class FundComanagerRepository:
         rows = session.scalars(
             select(FundComanagers)
             .where(FundComanagers.fund_id == fund_id)
-            .order_by(FundComanagers.invited_on, FundComanagers.user_id)
+            .order_by(FundComanagers.invited_on, FundComanagers.player_id)
         ).all()
         return [_to_dto(row) for row in rows]
 
@@ -38,6 +39,7 @@ class FundComanagerRepository:
     def save(self, session: Session, fund_id: int, comanager: FundComanagerDTO) -> None:
         """Grava o convite novo ou o que muda no co-gestor: estado, parte e parte agendada."""
         values = {
+            "simulation_id": fund_simulation(session, fund_id),
             "fund_id": fund_id,
             **comanager.model_dump(),
             "status": comanager.status.value,
@@ -45,18 +47,18 @@ class FundComanagerRepository:
         statement = insert(FundComanagers).values(values)
         session.execute(
             statement.on_conflict_do_update(
-                index_elements=["fund_id", "user_id"],
+                index_elements=["fund_id", "player_id"],
                 set_={k: statement.excluded[k] for k in values if k not in _KEY},
             )
         )
 
     @transactional
-    def delete(self, session: Session, fund_id: int, user_id: int) -> None:
+    def delete(self, session: Session, fund_id: int, player_id: int) -> None:
         """Tira o co-gestor ou o convite da gestora."""
         session.execute(
             delete(FundComanagers).where(
                 FundComanagers.fund_id == fund_id,
-                FundComanagers.user_id == user_id,
+                FundComanagers.player_id == player_id,
             )
         )
 
@@ -65,7 +67,13 @@ class FundComanagerRepository:
         self, session: Session, fund_id: int, event: FundComanagerEventDTO
     ) -> None:
         """Anota a entrada ou a saída de um co-gestor."""
-        session.add(FundComanagerEvents(fund_id=fund_id, **event.model_dump()))
+        session.add(
+            FundComanagerEvents(
+                simulation_id=fund_simulation(session, fund_id),
+                fund_id=fund_id,
+                **event.model_dump(),
+            )
+        )
 
     @transactional
     def events(self, session: Session, fund_id: int) -> list[FundComanagerEventDTO]:
@@ -77,7 +85,7 @@ class FundComanagerRepository:
         ).all()
         return [
             FundComanagerEventDTO(
-                user_id=row.user_id,
+                player_id=row.player_id,
                 kind="joined" if row.kind == "joined" else "left",
                 day=row.day,
                 share=row.share,

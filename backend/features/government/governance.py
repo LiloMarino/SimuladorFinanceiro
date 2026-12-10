@@ -32,8 +32,8 @@ from backend.core.dto.government import (
     UpcomingEffectDTO,
     VoteDTO,
 )
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.portfolio import PortfolioDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     GroupVerdict,
     IndicatorSeries,
@@ -121,14 +121,14 @@ def _tax_row(
 def build_governance(
     book: GovernmentBook,
     engine: SimulationEngine,
-    users: list[UserDTO],
-    viewer: UserDTO,
+    players: list[PlayerDTO],
+    viewer: PlayerDTO,
     today: date,
-    pay_of: Callable[[UserDTO, Decimal, date], Decimal],
+    pay_of: Callable[[PlayerDTO, Decimal, date], Decimal],
 ) -> GovernmentPanelDTO:
     """`pay_of` converte salários do host em reais líquidos de um jogador no dia."""
     state = book.state
-    people = {user.id: user for user in users}
+    people = {player.id: player for player in players}
     term = state.term
     president = book.president()
     is_president = president is not None and president.id == viewer.id
@@ -251,8 +251,8 @@ def build_governance(
 def build_government_status(
     book: GovernmentBook,
     today: date,
-    viewer: UserDTO,
-    pay_of: Callable[[UserDTO, Decimal, date], Decimal],
+    viewer: PlayerDTO,
+    pay_of: Callable[[PlayerDTO, Decimal, date], Decimal],
 ) -> GovernmentStatusDTO:
     """O resumo do governo que as telas de qualquer página leem: o selo do topo e o congelamento do presidente."""
     state = book.state
@@ -326,9 +326,9 @@ def monetary_card(book: GovernmentBook, today: date) -> MonetaryDTO | None:
     )
 
 
-def _nickname(people: dict[int, UserDTO], user_id: int | None) -> str | None:
-    user = people.get(user_id) if user_id is not None else None
-    return user.nickname if user else None
+def _nickname(people: dict[int, PlayerDTO], player_id: int | None) -> str | None:
+    player = people.get(player_id) if player_id is not None else None
+    return player.nickname if player else None
 
 
 def _waiting(measure: Measure, today: date) -> bool:
@@ -438,7 +438,7 @@ def _approval_summary(
 def _approval(
     book: GovernmentBook,
     current: approval_rules.Approval | None,
-    viewer: UserDTO,
+    viewer: PlayerDTO,
     today: date,
 ) -> ApprovalDTO | None:
     term = book.state.term
@@ -515,7 +515,7 @@ def _group_approval(
     )
 
 
-def _closing(book: GovernmentBook, viewer: UserDTO) -> ClosingDTO | None:
+def _closing(book: GovernmentBook, viewer: PlayerDTO) -> ClosingDTO | None:
     """O que o último fechamento fez com o partido do presidente, para os filiados dele."""
     state = book.state
     term = state.term
@@ -538,9 +538,9 @@ def _closing(book: GovernmentBook, viewer: UserDTO) -> ClosingDTO | None:
 
 
 def _monthly_salary(
-    president: UserDTO,
+    president: PlayerDTO,
     today: date,
-    pay_of: Callable[[UserDTO, Decimal, date], Decimal],
+    pay_of: Callable[[PlayerDTO, Decimal, date], Decimal],
 ) -> Decimal:
     """O salário líquido de hoje do presidente, em reais."""
     return pay_of(president, presidency.SALARY_MULTIPLE, today)
@@ -548,9 +548,9 @@ def _monthly_salary(
 
 def _presidency(
     approvals: list[ApprovalPoint],
-    president: UserDTO,
+    president: PlayerDTO,
     today: date,
-    pay_of: Callable[[UserDTO, Decimal, date], Decimal],
+    pay_of: Callable[[PlayerDTO, Decimal, date], Decimal],
 ) -> PresidencyDTO:
     salaries = presidency.legacy_salaries(approvals)
     return PresidencyDTO(
@@ -568,7 +568,7 @@ def _presidency(
 
 def _portfolio(
     engine: SimulationEngine,
-    president: UserDTO,
+    president: PlayerDTO,
     end: date,
     pending: list[Measure],
     today: date,

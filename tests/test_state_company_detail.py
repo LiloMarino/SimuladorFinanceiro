@@ -16,6 +16,7 @@ from sqlalchemy import Engine
 from backend.core import repository
 from backend.core.decorators import transactional_method
 from backend.core.dto.events.equity import EquityEventDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.state_company import (
     StateCompanyDetailDTO,
     StateCompanyMonthDetailDTO,
@@ -30,15 +31,14 @@ from backend.core.enum import (
     StateCompanyStatus,
     StateMonthReason,
 )
-from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.repository.player import add_account_player
-from backend.core.runtime.simulation_manager import SimulationManager
+from backend.core.runtime.user_manager import UserManager
 from backend.features.simulation.simulation import Simulation
 from backend.features.state_companies import payout, reference
 from backend.features.state_companies.book import StateCompanyBook, government_shares
 from backend.features.state_companies.detail import build_detail
-from backend.routes.dependencies import get_current_user
+from backend.routes.dependencies import get_client_id
 from backend.routes.dependencies.simulation import get_active_simulation
 from backend.routes.operation import operation_router
 from tests.fakes import bare_simulation
@@ -307,7 +307,7 @@ def _client(simulation: Simulation, user: UserDTO) -> TestClient:
     app = FastAPI()
     app.include_router(operation_router)
     app.dependency_overrides[get_active_simulation] = lambda: simulation
-    app.dependency_overrides[get_current_user] = lambda: user
+    app.dependency_overrides[get_client_id] = lambda: user.client_id
     return TestClient(app)
 
 
@@ -323,7 +323,12 @@ USER = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana", is_bot=False)
 URL = "/api/variable-income/PNOV3/state-company"
 
 
-def test_the_route_returns_null_when_the_match_has_no_government() -> None:
+def test_the_route_returns_null_when_the_match_has_no_government(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        UserManager, "get_player", classmethod(lambda cls, _client_id: None)
+    )
     response = _client(_simulation(None), USER).get(URL)
 
     assert response.status_code == 200
@@ -355,7 +360,15 @@ def test_the_route_serves_the_detail_of_the_ticker(
             holders=None,
         )
 
-    monkeypatch.setattr(SimulationManager, "get_player_id", lambda _user_id: 9)
+    monkeypatch.setattr(
+        UserManager,
+        "get_player",
+        classmethod(
+            lambda cls, _client_id: PlayerDTO(
+                id=9, user_id=USER.id, client_id=USER.client_id, nickname="Ana"
+            )
+        ),
+    )
 
     response = _client(
         _simulation(SimpleNamespace(state_detail=state_detail)), USER
@@ -374,10 +387,9 @@ def test_the_route_serves_the_detail_of_the_ticker(
 def test_the_route_serves_the_viewer_without_player(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def no_player(_user_id: int) -> int:
-        raise NotFoundError("sem carteira")
-
-    monkeypatch.setattr(SimulationManager, "get_player_id", no_player)
+    monkeypatch.setattr(
+        UserManager, "get_player", classmethod(lambda cls, _client_id: None)
+    )
     government = SimpleNamespace(state_detail=lambda *_: None)
 
     response = _client(_simulation(government), USER).get(URL)

@@ -52,9 +52,9 @@ from backend.core.repository.ticker_claim import claim_stock, letters_taken
 
 # Colunas da linha de `funds` que mudam depois de a gestora nascer
 _MUTABLE = (
-    "manager_user_id",
+    "manager_player_id",
     "manager_since",
-    "leave_manager_user_id",
+    "leave_manager_player_id",
     "leave_heir_share",
     "quotas",
     "maker_quotas",
@@ -98,9 +98,9 @@ def _assembly_dto(row: FundAssemblies) -> FundAssemblyDTO:
     return FundAssemblyDTO(
         id=row.id,
         agenda=FundAssemblyAgenda(row.agenda),
-        convener_user_id=row.convener_user_id,
-        candidate_user_id=row.candidate_user_id,
-        previous_manager_user_id=row.previous_manager_user_id,
+        convener_player_id=row.convener_player_id,
+        candidate_player_id=row.candidate_player_id,
+        previous_manager_player_id=row.previous_manager_player_id,
         status=FundAssemblyStatus(row.status),
         called_on=row.called_on,
         started_on=row.started_on,
@@ -123,7 +123,7 @@ def _columns() -> list[str]:
     return [
         "id",
         "stock_id",
-        "founder_user_id",
+        "founder_player_id",
         "name",
         *_MUTABLE,
     ]
@@ -140,6 +140,13 @@ def _equity_event(event: EventEquity, ticker: str) -> EquityEventDTO:
         event_date=event.event_date,
         created_at=event.created_at,
     )
+
+
+def fund_simulation(session: Session, fund_id: int) -> int:
+    """A partida da gestora: as linhas dela levam a mesma partida nas chaves compostas."""
+    return session.execute(
+        select(Funds.simulation_id).where(Funds.id == fund_id)
+    ).scalar_one()
 
 
 class FundRepository:
@@ -162,8 +169,8 @@ class FundRepository:
         stock_id: int,
         ticker: str,
         client_id: uuid.UUID,
-        founder_user_id: int,
-        manager_user_id: int,
+        founder_player_id: int,
+        manager_player_id: int,
         name: str,
         management_fee: Decimal,
         performance_fee: Decimal,
@@ -176,8 +183,8 @@ class FundRepository:
             id=player.id,
             simulation_id=simulation_id,
             stock_id=stock_id,
-            founder_user_id=founder_user_id,
-            manager_user_id=manager_user_id,
+            founder_player_id=founder_player_id,
+            manager_player_id=manager_player_id,
             name=name,
             management_fee=management_fee,
             performance_fee=performance_fee,
@@ -215,7 +222,7 @@ class FundRepository:
             .join(
                 Funds,
                 (Funds.simulation_id == Players.simulation_id)
-                & (Funds.founder_user_id == Players.user_id),
+                & (Funds.founder_player_id == Players.id),
             )
             .where(
                 Players.simulation_id == simulation_id,
@@ -348,7 +355,13 @@ class FundRepository:
         self, session: Session, fund_id: int, sale: FundOfferSaleDTO
     ) -> None:
         """Grava uma venda da oferta pública no momento em que acontece."""
-        session.add(FundOfferSales(fund_id=fund_id, **sale.model_dump()))
+        session.add(
+            FundOfferSales(
+                simulation_id=fund_simulation(session, fund_id),
+                fund_id=fund_id,
+                **sale.model_dump(),
+            )
+        )
 
     @transactional
     def offer_sales(self, session: Session, fund_id: int) -> list[FundOfferSaleDTO]:
@@ -385,11 +398,19 @@ class FundRepository:
     ) -> FundIssuanceDTO:
         """Grava o anúncio de uma emissão com o retrato dos direitos; devolve com o id."""
         values = issuance.model_dump(exclude={"id"})
-        row = FundIssuances(fund_id=fund_id, **values)
+        row = FundIssuances(
+            simulation_id=fund_simulation(session, fund_id),
+            fund_id=fund_id,
+            **values,
+        )
         session.add(row)
         session.flush()
         session.add_all(
-            FundIssuanceRights(issuance_id=row.id, **right.model_dump())
+            FundIssuanceRights(
+                simulation_id=row.simulation_id,
+                issuance_id=row.id,
+                **right.model_dump(),
+            )
             for right in rights
         )
         return FundIssuanceDTO.model_validate(row)
@@ -413,7 +434,7 @@ class FundRepository:
                 [
                     {
                         "issuance_id": issuance.id,
-                        "user_id": right.user_id,
+                        "player_id": right.player_id,
                         "bought": right.bought,
                     }
                     for right in rights
@@ -438,7 +459,7 @@ class FundRepository:
         rows = session.execute(
             select(FundIssuanceRights)
             .where(FundIssuanceRights.issuance_id == issuance_id)
-            .order_by(FundIssuanceRights.user_id)
+            .order_by(FundIssuanceRights.player_id)
         ).scalars()
         return [FundIssuanceRightDTO.model_validate(row) for row in rows]
 
@@ -493,7 +514,11 @@ class FundRepository:
         values = assembly.model_dump(exclude={"id"})
         values["status"] = assembly.status.value
         values["agenda"] = assembly.agenda.value
-        row = FundAssemblies(fund_id=fund_id, **values)
+        row = FundAssemblies(
+            simulation_id=fund_simulation(session, fund_id),
+            fund_id=fund_id,
+            **values,
+        )
         session.add(row)
         session.flush()
         return _assembly_dto(row)
@@ -531,12 +556,19 @@ class FundRepository:
         self, session: Session, assembly_id: int, vote: FundAssemblyVoteDTO
     ) -> None:
         """Grava o voto do cotista; votar de novo troca o voto."""
-        values = {"assembly_id": assembly_id, **vote.model_dump()}
+        simulation_id = session.execute(
+            select(FundAssemblies.simulation_id).where(FundAssemblies.id == assembly_id)
+        ).scalar_one()
+        values = {
+            "simulation_id": simulation_id,
+            "assembly_id": assembly_id,
+            **vote.model_dump(),
+        }
         session.execute(
             insert(FundAssemblyVotes)
             .values(values)
             .on_conflict_do_update(
-                index_elements=["assembly_id", "user_id"],
+                index_elements=["assembly_id", "player_id"],
                 set_={"in_favor": vote.in_favor, "voted_on": vote.voted_on},
             )
         )
@@ -549,21 +581,21 @@ class FundRepository:
         rows = session.execute(
             select(FundAssemblyVotes)
             .where(FundAssemblyVotes.assembly_id == assembly_id)
-            .order_by(FundAssemblyVotes.user_id)
+            .order_by(FundAssemblyVotes.player_id)
         ).scalars()
         return [FundAssemblyVoteDTO.model_validate(row) for row in rows]
 
     @transactional
     def last_removal(
-        self, session: Session, simulation_id: int, user_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> date | None:
-        """O dia em que `user_id` foi afastado da gestão de uma gestora da partida, o mais recente."""
+        """O dia em que `player_id` foi afastado da gestão de uma gestora da partida, o mais recente."""
         return session.execute(
             select(FundAssemblies.closed_on)
             .join(Funds, Funds.id == FundAssemblies.fund_id)
             .where(
                 Funds.simulation_id == simulation_id,
-                FundAssemblies.previous_manager_user_id == user_id,
+                FundAssemblies.previous_manager_player_id == player_id,
                 FundAssemblies.status == FundAssemblyStatus.REPLACED.value,
             )
             .order_by(FundAssemblies.closed_on.desc())
@@ -574,23 +606,28 @@ class FundRepository:
     def replaced_founders(
         self, session: Session, simulation_ids: list[int]
     ) -> list[tuple[int, int, str, date | None]]:
-        """Os fundadores afastados da própria gestora por assembleia: simulação, id, apelido e o dia do primeiro afastamento."""
+        """Os fundadores afastados da própria gestora por assembleia: simulação, id do jogador, apelido e o dia do primeiro afastamento."""
         rows = session.execute(
             select(
                 Funds.simulation_id,
-                Users.id,
+                Players.id,
                 Users.nickname,
                 func.min(FundAssemblies.closed_on),
             )
             .select_from(FundAssemblies)
             .join(Funds, Funds.id == FundAssemblies.fund_id)
-            .join(Users, Users.id == Funds.founder_user_id)
+            .join(
+                Players,
+                (Players.simulation_id == Funds.simulation_id)
+                & (Players.id == Funds.founder_player_id),
+            )
+            .join(Users, Users.id == Players.user_id)
             .where(
                 Funds.simulation_id.in_(simulation_ids),
-                FundAssemblies.previous_manager_user_id == Funds.founder_user_id,
+                FundAssemblies.previous_manager_player_id == Funds.founder_player_id,
                 FundAssemblies.status == FundAssemblyStatus.REPLACED.value,
             )
-            .group_by(Funds.simulation_id, Users.id, Users.nickname)
+            .group_by(Funds.simulation_id, Players.id, Users.nickname)
         ).all()
         return [(sim, user, name, day) for sim, user, name, day in rows]
 
@@ -598,11 +635,11 @@ class FundRepository:
     def team_members(
         self, session: Session, simulation_ids: list[int]
     ) -> list[tuple[int, int, int, str]]:
-        """Os jogadores com equipe nas partidas: simulação, id, equipe e apelido."""
+        """Os jogadores com equipe nas partidas: simulação, id do jogador, equipe e apelido."""
         rows = session.execute(
             select(
                 Players.simulation_id,
-                Players.user_id,
+                Players.id,
                 Players.team,
                 Users.nickname,
             )
@@ -613,9 +650,9 @@ class FundRepository:
             )
         ).all()
         return [
-            (sim, user, team, name)
-            for sim, user, team, name in rows
-            if user is not None and team is not None
+            (sim, player, team, name)
+            for sim, player, team, name in rows
+            if team is not None
         ]
 
     @transactional

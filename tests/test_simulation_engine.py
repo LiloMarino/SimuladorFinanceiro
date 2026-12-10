@@ -14,10 +14,10 @@ from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.stock import StockDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     AssetClass,
     CashflowEventType,
@@ -592,7 +592,7 @@ def test_player_joining_mid_match_gets_the_starting_deposit_and_the_day_snapshot
         Simulation, "_snapshot_users", lambda _, users: snapshots.extend(users)
     )
     monkeypatch.setattr(EventManager, "flush", lambda: None)
-    user = UserDTO(id=USER_ID, client_id=PLAYER, nickname="Duda")
+    user = PlayerDTO(id=USER_ID, user_id=USER_ID, client_id=PLAYER, nickname="Duda")
 
     sim.add_player(user, Decimal("500"))
 

@@ -4,7 +4,8 @@ a chapa, o vice e a federação com o partido de outro fundador. Ela vira um eve
 quando a campanha abre.
 """
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from typing import TypedDict
@@ -24,7 +25,7 @@ class PartyIdentityPayload(TypedDict):
 class PreparedPayload(TypedDict):
     """A preparação de um jogador como vai gravada no evento."""
 
-    user_id: int
+    player_id: int
     found: PartyIdentityPayload | None
     join_id: int | None
     candidate_id: int | None
@@ -48,9 +49,13 @@ class PartyIdentity:
 
 @dataclass(frozen=True)
 class Prepared:
-    """O que um jogador preparou; `found` e `join_id` não vêm juntos."""
+    """
+    O que um jogador preparou; `found` e `join_id` não vêm juntos. Os ids são os de `players`;
+    a sala do lobby, onde o jogador ainda não existe, guarda os do usuário e
+    `in_players` troca todos pelos do jogador quando a partida nasce.
+    """
 
-    user_id: int
+    player_id: int
     # A identidade do partido que o jogador funda
     found: PartyIdentity | None = None
     # O fundador em cujo partido o jogador entra
@@ -69,9 +74,26 @@ class Prepared:
     federation_candidate_id: int | None = None
     federation_accepted: bool = False
 
+    def in_players(self, player_of_user: Mapping[int, int]) -> "Prepared":
+        """A mesma preparação com cada id de usuário trocado pelo id do jogador dele na partida."""
+
+        def swap(user_id: int | None) -> int | None:
+            return None if user_id is None else player_of_user[user_id]
+
+        return replace(
+            self,
+            player_id=player_of_user[self.player_id],
+            join_id=swap(self.join_id),
+            candidate_id=swap(self.candidate_id),
+            vice_id=swap(self.vice_id),
+            vice_declined_id=swap(self.vice_declined_id),
+            federation_partner_id=swap(self.federation_partner_id),
+            federation_candidate_id=swap(self.federation_candidate_id),
+        )
+
     def to_payload(self) -> PreparedPayload:
         return {
-            "user_id": self.user_id,
+            "player_id": self.player_id,
             "found": None
             if self.found is None
             else {
@@ -96,7 +118,7 @@ class Prepared:
     def from_payload(cls, data: PreparedPayload) -> "Prepared":
         found = data["found"]
         return cls(
-            user_id=data["user_id"],
+            player_id=data["player_id"],
             found=None
             if found is None
             else PartyIdentity(

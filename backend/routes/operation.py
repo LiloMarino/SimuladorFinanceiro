@@ -40,6 +40,7 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.core.money import round_cents, to_decimal
+from backend.core.runtime.user_manager import UserManager
 from backend.features.technical_analysis.assistance import ensure_chart_hints
 from backend.features.technical_analysis.patterns import build_candle_patterns
 from backend.features.technical_analysis.summary import price_frame
@@ -54,7 +55,6 @@ from backend.routes.dependencies import (
     ActingClient,
     ActiveSimulation,
     ClientID,
-    CurrentUser,
 )
 
 logger = logging.getLogger(__name__)
@@ -154,9 +154,10 @@ def get_variable_income_details(simulation: ActiveSimulation, asset: str):
     description="Retorna o que a tela da ação mostra de uma estatal: origem, preço, valor justo por ação, dividendos por ação, política de dividendos em vigor, beta, os meses (fundação, cada mês fechado e a venda, com preço, lucro, dividendo e o motivo) e quem tem as ações (governo, formador, outros jogadores, bots, gestoras e você). Devolve nulo quando o ativo não é de estatal da partida ou a partida não usa a expansão Governo & Política. A estatal importada traz só o preço, o provento dos 12 últimos meses e a política.",
 )
 def get_variable_income_state_company(
-    simulation: ActiveSimulation, user: CurrentUser, asset: str
+    client_id: ClientID, simulation: ActiveSimulation, asset: str
 ):
-    return simulation.get_state_company_detail(user, asset)
+    # Quem não joga a partida vê a estatal sem posição própria
+    return simulation.get_state_company_detail(UserManager.get_player(client_id), asset)
 
 
 @operation_router.get(

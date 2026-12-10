@@ -1,6 +1,6 @@
 import { CardState } from "@/shared/components/card-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { useAuth } from "@/shared/hooks/useAuth";
+import { usePlayerId } from "@/shared/hooks/usePlayerId";
 import usePageLabel from "@/shared/hooks/usePageLabel";
 import { FundRoomList } from "../components/fund-room-list";
 import { useFunds } from "../hooks/queries/useFunds";
@@ -8,10 +8,10 @@ import { useFunds } from "../hooks/queries/useFunds";
 /** As gestoras da sala em três blocos; quem não tem gestora vê o botão de fundar no topo. */
 export default function FundsPage() {
   usePageLabel("Gestoras");
-  const { user } = useAuth();
+  const playerId = usePlayerId();
   const { data: funds, error, refetch } = useFunds();
 
-  if (!funds || !user) {
+  if (!funds || playerId === null) {
     return (
       <CardState
         bare
@@ -26,5 +26,5 @@ export default function FundsPage() {
     );
   }
 
-  return <FundRoomList funds={funds} userId={user.id} />;
+  return <FundRoomList funds={funds} playerId={playerId} />;
 }

@@ -106,7 +106,7 @@ def server(monkeypatch: pytest.MonkeyPatch) -> RecordingServer:
     monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: broker)
     monkeypatch.setattr(
         UserManager,
-        "get_user",
+        "get_player",
         lambda client_id: SimpleNamespace(client_id=client_id, id=1),
     )
     # Os eventos reais têm a prévia inteira: o feed só repassa o que recebeu

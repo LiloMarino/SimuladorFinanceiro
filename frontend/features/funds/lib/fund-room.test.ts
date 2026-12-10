@@ -17,9 +17,9 @@ const ME = 7;
 const fund = (over: Partial<FundRoomItem>): FundRoomItem =>
   ({
     id: 1,
-    manager_user_id: 1,
-    founder_user_id: 1,
-    leave_manager_user_id: null,
+    manager_player_id: 1,
+    founder_player_id: 1,
+    leave_manager_player_id: null,
     frozen_until: null,
     automatic: false,
     manager_since: null,
@@ -32,8 +32,8 @@ const fund = (over: Partial<FundRoomItem>): FundRoomItem =>
 
 describe("roomBlocks", () => {
   it("põe a gestora que o jogador gere, a que está em licença, a das cotas e as outras cada uma no seu bloco", () => {
-    const managed = fund({ id: 1, manager_user_id: ME });
-    const onLeave = fund({ id: 2, manager_user_id: 3, leave_manager_user_id: ME });
+    const managed = fund({ id: 1, manager_player_id: ME });
+    const onLeave = fund({ id: 2, manager_player_id: 3, leave_manager_player_id: ME });
     const quotas = fund({ id: 3, my_quotas: "10" });
     const other = fund({ id: 4 });
 
@@ -45,7 +45,7 @@ describe("roomBlocks", () => {
   });
 
   it("a gestora que o jogador gere fica só no bloco dela, mesmo com cotas", () => {
-    const mine = fund({ manager_user_id: ME, my_quotas: "500" });
+    const mine = fund({ manager_player_id: ME, my_quotas: "500" });
 
     const blocks = roomBlocks([mine], ME);
 
@@ -56,8 +56,8 @@ describe("roomBlocks", () => {
 
 describe("isHeldBy", () => {
   it("vale para quem gere e para quem está em licença, não para os outros", () => {
-    expect(isHeldBy(fund({ manager_user_id: ME }), ME)).toBe(true);
-    expect(isHeldBy(fund({ leave_manager_user_id: ME }), ME)).toBe(true);
+    expect(isHeldBy(fund({ manager_player_id: ME }), ME)).toBe(true);
+    expect(isHeldBy(fund({ leave_manager_player_id: ME }), ME)).toBe(true);
     expect(isHeldBy(fund({}), ME)).toBe(false);
   });
 });
@@ -90,23 +90,23 @@ describe("co-gestor", () => {
 
 describe("roomLostFund", () => {
   it("é a gestora fundada pelo jogador que ele não gere, enquanto ele não tem outra", () => {
-    const lost = fund({ id: 1, founder_user_id: ME, manager_user_id: 3 });
+    const lost = fund({ id: 1, founder_player_id: ME, manager_player_id: 3 });
 
     expect(roomLostFund([lost], ME)?.id).toBe(1);
-    expect(roomLostFund([lost, fund({ id: 2, manager_user_id: ME, founder_user_id: ME })], ME)).toBeUndefined();
+    expect(roomLostFund([lost, fund({ id: 2, manager_player_id: ME, founder_player_id: ME })], ME)).toBeUndefined();
     expect(roomLostFund([lost], 99)).toBeUndefined();
   });
 
   it("a gestora em licença não está perdida: ela volta", () => {
     expect(
-      roomLostFund([fund({ founder_user_id: ME, manager_user_id: 3, leave_manager_user_id: ME })], ME),
+      roomLostFund([fund({ founder_player_id: ME, manager_player_id: 3, leave_manager_player_id: ME })], ME),
     ).toBeUndefined();
   });
 });
 
 describe("managedHint", () => {
   it("diz que a gestora congela enquanto o jogador é presidente sem co-gestor nem estratégia", () => {
-    const frozen = fund({ manager_user_id: ME, frozen_until: "2027-12-31" });
+    const frozen = fund({ manager_player_id: ME, frozen_until: "2027-12-31" });
 
     expect(managedHint([frozen], ME)).toBe(
       "A gestora congela enquanto você é presidente, a menos que tenha co-gestor ou estratégia ligada.",
@@ -114,23 +114,23 @@ describe("managedHint", () => {
   });
 
   it("diz que a gestora segue no automático quando a presidência tem estratégia ligada", () => {
-    const automatic = fund({ manager_user_id: ME, frozen_until: "2027-12-31", automatic: true });
+    const automatic = fund({ manager_player_id: ME, frozen_until: "2027-12-31", automatic: true });
 
     expect(managedHint([automatic], ME)).toBe("A gestora segue no automático enquanto você é presidente.");
   });
 
   it("diz que a gestora está com o co-gestor quando ela passou ao herdeiro", () => {
-    const onLeave = fund({ manager_user_id: 3, leave_manager_user_id: ME });
+    const onLeave = fund({ manager_player_id: 3, leave_manager_player_id: ME });
 
     expect(managedHint([onLeave], ME)).toBe("A gestora está com o co-gestor até o fim do mandato.");
   });
 
   it("conta a gestora ganha na assembleia, e não a recebida do presidente", () => {
-    const won = fund({ name: "Boreal", manager_user_id: ME, founder_user_id: 3, manager_since: "2023-11-10" });
+    const won = fund({ name: "Boreal", manager_player_id: ME, founder_player_id: 3, manager_since: "2023-11-10" });
     const inherited = fund({
-      manager_user_id: ME,
-      founder_user_id: 3,
-      leave_manager_user_id: 3,
+      manager_player_id: ME,
+      founder_player_id: 3,
+      leave_manager_player_id: 3,
       manager_since: "2023-11-10",
     });
 

@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from backend import config
 from backend.core import repository
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     GameType,
@@ -28,6 +29,7 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import BotConfig, UserManager
+from backend.core.utils import required
 from backend.features.achievements import evaluator
 from backend.features.simulation.saved_bots import saved_bots
 from backend.features.simulation.simulation_loader import SimulationLoader
@@ -37,7 +39,12 @@ from backend.features.strategy.bots_report import bot_orders, build_bots_report
 from backend.routes.dependencies import get_client_id
 from backend.routes.simulation import simulation_router
 from tests.fakes import simulation_settings
-from tests.test_simulation_loader import new_user, saved_match, started  # noqa: F401
+from tests.test_simulation_loader import (  # noqa: F401
+    in_match,
+    new_user,
+    saved_match,
+    started,
+)
 
 START = date(2004, 3, 29)
 
@@ -526,7 +533,8 @@ def test_the_bot_runs_its_strategy_and_receives_the_contribution(room):
         rules(starting_cash=Decimal(10000), monthly_contribution=Decimal(1000))
     )
     sim = SimulationManager.get_active_simulation()
-    assert sim.get_my_strategy(bot).active is not None
+    bot_player = required(UserManager.get_player(bot.client_id))
+    assert sim.get_my_strategy(bot_player).active is not None
 
     # 29/03 é o primeiro pregão; 01/04 vira o mês e traz o aporte
     for _ in range(5):
@@ -588,8 +596,10 @@ def _overview(first_is_bot: bool, in_teams: bool = False):
 
 
 def test_a_bot_in_first_place_gives_the_victory_to_nobody(monkeypatch):
-    ana = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana")
-    robot = UserDTO(id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True)
+    ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
+    robot = PlayerDTO(
+        id=2, user_id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+    )
     monkeypatch.setattr(
         evaluator, "build_overview_report", lambda _ids: _overview(first_is_bot=True)
     )
@@ -601,8 +611,10 @@ def test_a_bot_in_first_place_gives_the_victory_to_nobody(monkeypatch):
 
 
 def test_a_person_in_first_place_wins_against_the_bot(monkeypatch):
-    ana = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana")
-    robot = UserDTO(id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True)
+    ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
+    robot = PlayerDTO(
+        id=2, user_id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+    )
     monkeypatch.setattr(
         evaluator, "build_overview_report", lambda _ids: _overview(first_is_bot=False)
     )
@@ -611,8 +623,10 @@ def test_a_person_in_first_place_wins_against_the_bot(monkeypatch):
 
 
 def test_in_teams_the_people_of_the_winning_team_win_with_the_bot(monkeypatch):
-    ana = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana")
-    robot = UserDTO(id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True)
+    ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
+    robot = PlayerDTO(
+        id=2, user_id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+    )
     both = SimpleNamespace(
         players=[
             SimpleNamespace(player_nickname="Robô", team=1),
@@ -629,8 +643,10 @@ def test_in_teams_the_people_of_the_winning_team_win_with_the_bot(monkeypatch):
 
 
 def test_the_last_standing_player_wins_even_with_a_bot_in_first_place(monkeypatch):
-    ana = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana")
-    robot = UserDTO(id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True)
+    ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
+    robot = PlayerDTO(
+        id=2, user_id=2, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+    )
     overview = _overview(first_is_bot=True)
     overview.survivor_nickname = "Ana"
     overview.game_type = GameType.FUND_TAKEOVER
@@ -652,10 +668,12 @@ def _political_overview(parties: list[SimpleNamespace]):
 def test_in_the_political_victory_the_people_of_the_first_party_win_and_the_bot_does_not(
     monkeypatch,
 ):
-    ana = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana")
-    beto = UserDTO(id=2, client_id=uuid.uuid4(), nickname="Beto")
-    robot = UserDTO(id=3, client_id=uuid.uuid4(), nickname="Robô", is_bot=True)
-    cris = UserDTO(id=4, client_id=uuid.uuid4(), nickname="Cris")
+    ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
+    beto = PlayerDTO(id=2, user_id=2, client_id=uuid.uuid4(), nickname="Beto")
+    robot = PlayerDTO(
+        id=3, user_id=3, client_id=uuid.uuid4(), nickname="Robô", is_bot=True
+    )
+    cris = PlayerDTO(id=4, user_id=4, client_id=uuid.uuid4(), nickname="Cris")
     overview = _political_overview(
         [
             SimpleNamespace(members=["Ana", "Robô"]),
@@ -671,7 +689,7 @@ def test_in_the_political_victory_the_people_of_the_first_party_win_and_the_bot_
 
 
 def test_in_the_political_victory_without_parties_nobody_wins(monkeypatch):
-    ana = UserDTO(id=1, client_id=uuid.uuid4(), nickname="Ana")
+    ana = PlayerDTO(id=1, user_id=1, client_id=uuid.uuid4(), nickname="Ana")
     overview = _political_overview([])
     monkeypatch.setattr(evaluator, "build_overview_report", lambda _ids: overview)
 

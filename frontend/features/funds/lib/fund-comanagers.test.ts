@@ -10,7 +10,7 @@ import {
 } from "./fund-comanagers";
 
 const base: Comanager = {
-  user_id: 2,
+  player_id: 2,
   status: "ACTIVE",
   share: "0.2000",
   pending_share: null,
@@ -29,7 +29,7 @@ describe("co-gestores da gestora", () => {
   });
 
   it("os outros reservam a parte futura deles, sem contar o próprio co-gestor", () => {
-    const bia: Comanager = { ...base, user_id: 3, share: "0.1000", pending_share: "0.1500" };
+    const bia: Comanager = { ...base, player_id: 3, share: "0.1000", pending_share: "0.1500" };
     expect(othersPoints([base, bia], null)).toBeCloseTo(35, 9);
     expect(othersPoints([base, bia], 2)).toBeCloseTo(15, 9);
   });
@@ -50,7 +50,7 @@ describe("co-gestores da gestora", () => {
   });
 
   it("o convite do jogador é a linha pendente dele", () => {
-    const invited: Comanager = { ...base, user_id: 5, status: "INVITED" };
+    const invited: Comanager = { ...base, player_id: 5, status: "INVITED" };
     expect(myInviteOf({ comanagers: [base, invited] }, 5)).toBe(invited);
     expect(myInviteOf({ comanagers: [base, invited] }, 2)).toBeUndefined();
   });

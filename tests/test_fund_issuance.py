@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import pytest
 
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import NewsType, OrderAction
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -36,11 +36,15 @@ from tests.test_fund_book import (
     memory,
 )
 
-ANA = UserDTO(id=USER_ID, client_id=BUYER, nickname="Ana")
-CARLA = UserDTO(id=2, client_id=client("carla"), nickname="Carla")
-LATE = UserDTO(id=3, client_id=client("tardio"), nickname="Tardio")
-ROBOT = UserDTO(id=4, client_id=client("robo"), nickname="Robô", is_bot=True)
-GESTOR = UserDTO(id=MANAGER_USER, client_id=MANAGER, nickname="Gestor")
+ANA = PlayerDTO(id=USER_ID, user_id=USER_ID, client_id=BUYER, nickname="Ana")
+CARLA = PlayerDTO(id=2, user_id=2, client_id=client("carla"), nickname="Carla")
+LATE = PlayerDTO(id=3, user_id=3, client_id=client("tardio"), nickname="Tardio")
+ROBOT = PlayerDTO(
+    id=4, user_id=4, client_id=client("robo"), nickname="Robô", is_bot=True
+)
+GESTOR = PlayerDTO(
+    id=MANAGER_USER, user_id=MANAGER_USER, client_id=MANAGER, nickname="Gestor"
+)
 
 # Cotas em circulação depois da oferta de 200: 1000 + 120 do formador
 QUOTAS = Decimal(1120)
@@ -49,7 +53,7 @@ LEFTOVER_START = date(2020, 1, 20)
 ENDS_ON = date(2020, 1, 24)
 
 
-def _give(setup: Setup, user: UserDTO, quotas: int) -> None:
+def _give(setup: Setup, user: PlayerDTO, quotas: int) -> None:
     """Põe `quotas` cotas na carteira do jogador, pagas ao PL da gestora."""
     setup.engine.cash[user.client_id] += NAV * quotas
     setup.engine.broker.buy_from_fund(user.client_id, TICKER, Decimal(quotas), NAV)
@@ -59,7 +63,7 @@ def _issuable(
     memory: MemoryFunds,
     published: list[Headline] | None = None,
     *,
-    others: tuple[UserDTO, ...] = (),
+    others: tuple[PlayerDTO, ...] = (),
 ) -> Setup:
     """Gestora com a oferta encerrada, Ana com 10% das cotas e Carla com 5%; `others` também entram na sala."""
     log = published if published is not None else []
@@ -87,7 +91,7 @@ def _news(published: list[Headline]) -> list[NewsType]:
     ]
 
 
-def _cash(setup: Setup, user: UserDTO) -> Decimal:
+def _cash(setup: Setup, user: PlayerDTO) -> Decimal:
     return setup.engine.cash[user.client_id]
 
 
@@ -116,7 +120,7 @@ def test_announce_fixes_the_price_and_the_rights_of_the_players_with_quotas(
     assert issuance.price == NAV
     assert (issuance.announced_on, issuance.sold) == (TODAY, 0)
     assert issuance.preference_ends_on == date(2020, 1, 17)
-    assert {r.user_id: r.rights for r in fund.issuance_rights.values()} == {
+    assert {r.player_id: r.rights for r in fund.issuance_rights.values()} == {
         ANA.id: Decimal(20),  # floor(200 x 112 / 1120)
         CARLA.id: Decimal(10),  # floor(200 x 56 / 1120)
     }
@@ -167,7 +171,7 @@ def test_preference_purchase_moves_cash_issues_the_quotas_and_keeps_the_price(
     assert fund.issuance is not None and fund.issuance.sold == 15
     assert fund.issuance_rights[ANA.id].bought == 15
     [sale] = memory.issuance_sales(fund.issuance.id)
-    assert (sale.buyer_user_id, sale.quotas, sale.price) == (ANA.id, 15, NAV)
+    assert (sale.buyer_player_id, sale.quotas, sale.price) == (ANA.id, 15, NAV)
 
 
 def test_preference_purchase_is_limited_to_the_remaining_right(memory: MemoryFunds):
@@ -325,7 +329,7 @@ def test_an_issuance_in_progress_survives_stopping_and_resuming(memory: MemoryFu
     assert reloaded.issuance_rights[ANA.id].bought == 12
 
 
-def _seller(setup: Setup, user: UserDTO, quotas: int, price: float) -> None:
+def _seller(setup: Setup, user: PlayerDTO, quotas: int, price: float) -> None:
     """O jogador põe cotas à venda no livro."""
     setup.engine.matching_engine.submit(
         LimitOrder(
@@ -595,7 +599,7 @@ def test_the_maker_buys_the_fraction_of_the_leftover_that_the_premium_asks_in_th
     [closed] = memory.issuances(fund.terms.id)
     assert (closed.sold, closed.closed_on) == (20 + bought, ENDS_ON)
     [*_, sale] = memory.issuance_sales(closed.id)
-    assert (sale.buyer_user_id, sale.quotas, sale.price) == (None, bought, NAV)
+    assert (sale.buyer_player_id, sale.quotas, sale.price) == (None, bought, NAV)
 
 
 def test_the_maker_takes_the_whole_leftover_when_the_premium_reaches_the_limit(

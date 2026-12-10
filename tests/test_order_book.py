@@ -176,10 +176,10 @@ def test_bot_order_dto_flags_the_robot(monkeypatch):
     """A ordem de um jogador sem pessoa por trás sai marcada como de robô."""
     bot = SimpleNamespace(id=7, nickname="Surfista", is_bot=True)
     monkeypatch.setattr(
-        UserManager, "get_user", classmethod(lambda cls, _client_id: bot)
+        UserManager, "get_player", classmethod(lambda cls, _client_id: bot)
     )
     monkeypatch.setattr(
-        UserManager, "get_color", classmethod(lambda cls, _user_id: "teal")
+        UserManager, "get_player_color", classmethod(lambda cls, _player_id: "teal")
     )
 
     dto = _limit(10, OrderAction.BUY).to_dto()
@@ -195,10 +195,10 @@ def test_player_order_dto_carries_the_player_color(monkeypatch):
     """O jogador aparece com o apelido e a cor da paleta dele."""
     player = SimpleNamespace(id=3, nickname="Ana", is_bot=False)
     monkeypatch.setattr(
-        UserManager, "get_user", classmethod(lambda cls, _client_id: player)
+        UserManager, "get_player", classmethod(lambda cls, _client_id: player)
     )
     monkeypatch.setattr(
-        UserManager, "get_color", classmethod(lambda cls, _user_id: "chart-2")
+        UserManager, "get_player_color", classmethod(lambda cls, _player_id: "chart-2")
     )
 
     dto = _limit(10, OrderAction.BUY).to_dto()

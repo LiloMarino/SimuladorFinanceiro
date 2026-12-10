@@ -2,11 +2,10 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from backend.core import repository
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import IndicatorSeries
 from backend.core.indicators import last_known_value
 from backend.core.runtime.realtime import notify
-from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.summaries.summary import year_review
 
 
@@ -20,18 +19,18 @@ class SummaryDelivery:
         self._simulation_id = simulation_id
         self._start_date = start_date
 
-    def on_year_turn(self, users: list[UserDTO], today: date) -> None:
+    def on_year_turn(self, players: list[PlayerDTO], today: date) -> None:
         """Roda no 1º pregão do ano, com os snapshots do ano anterior já gravados."""
         year_end = today.replace(month=1, day=1) - timedelta(days=1)
         year_start = year_end.replace(month=1, day=1)
-        people = [user for user in users if not user.is_bot]
+        people = [player for player in players if not player.is_bot]
         # O 1º pregão da partida também vira o ano, mas não há ano jogado para rever
         if not people or year_end < self._start_date:
             return
 
         ibov = _ibov_change(year_start, year_end)
-        for user in people:
-            player_id = SimulationManager.get_player_id(user.id)
+        for player in people:
+            player_id = player.id
             history = repository.summaries.history_between(
                 self._simulation_id, player_id, year_start, year_end
             )
@@ -41,9 +40,9 @@ class SummaryDelivery:
             if review is None:
                 continue
             entry = repository.summaries.create(
-                self._simulation_id, user.id, today, review
+                self._simulation_id, player_id, today, review
             )
-            notify("summary_delivered", entry.to_json(), to=user.client_id)
+            notify("summary_delivered", entry.to_json(), to=player.client_id)
 
 
 def _ibov_change(start: date, end_date: date) -> Decimal | None:

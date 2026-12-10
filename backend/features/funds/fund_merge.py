@@ -66,7 +66,7 @@ def exit_price(daughter_nav: Decimal) -> Decimal:
 class MergeExit:
     """A saída de um cotista que votou contra na incorporada."""
 
-    user_id: int
+    player_id: int
     quotas: Decimal
     amount: Decimal
 

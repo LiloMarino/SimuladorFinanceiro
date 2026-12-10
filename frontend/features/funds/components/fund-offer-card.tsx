@@ -49,7 +49,7 @@ export function FundOfferCard({ fund, action }: { fund: FundDetails; action?: Re
             <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
               {fund.offer_buyers.map((buyer) => (
                 <li
-                  key={`${buyer.kind}-${buyer.user_id ?? buyer.nickname}`}
+                  key={`${buyer.kind}-${buyer.player_id ?? buyer.nickname}`}
                   className="flex items-center gap-1.5 text-xs"
                 >
                   <PlayerAvatar

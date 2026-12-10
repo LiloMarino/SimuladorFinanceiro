@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     PLAYER_KINDS_WITH_USER,
@@ -50,6 +51,8 @@ class PlayerRepository:
         # As cores por partida, lidas a cada ordem convertida para a tela; `create` é quem
         # grava a cor e descarta a partida depois de gravar, e cada troca substitui o dict inteiro
         self._colors: dict[int, dict[int, str]] = {}
+        # O mesmo cache chaveado pelo id do jogador, que a partida em andamento consulta
+        self._player_colors: dict[int, dict[int, str]] = {}
 
     def create(
         self,
@@ -71,6 +74,11 @@ class PlayerRepository:
         )
         self._colors = {
             key: value for key, value in self._colors.items() if key != simulation_id
+        }
+        self._player_colors = {
+            key: value
+            for key, value in self._player_colors.items()
+            if key != simulation_id
         }
         return player_ids_by_user
 
@@ -248,6 +256,48 @@ class PlayerRepository:
             if user_id is not None and color is not None
         }
 
+    def player_colors(self, simulation_id: int) -> dict[int, str]:
+        """Cor de cada jogador da partida, por `player_id`."""
+        colors = self._player_colors.get(simulation_id)
+        if colors is None:
+            colors = self._load_player_colors(simulation_id)
+            self._player_colors = {**self._player_colors, simulation_id: colors}
+        return dict(colors)
+
+    @transactional
+    def _load_player_colors(
+        self, session: Session, simulation_id: int
+    ) -> dict[int, str]:
+        rows = session.execute(
+            select(Players.id, Players.color).where(
+                Players.simulation_id == simulation_id,
+                Players.color.is_not(None),
+            )
+        ).all()
+        return {player_id: color for player_id, color in rows if color is not None}
+
+    @transactional
+    def player_teams(self, session: Session, simulation_id: int) -> dict[int, int]:
+        """Equipe de cada jogador da partida, por `player_id`; vazio fora do modo em equipes."""
+        rows = session.execute(
+            select(Players.id, Players.team).where(
+                Players.simulation_id == simulation_id,
+                Players.team.is_not(None),
+            )
+        ).all()
+        return {player_id: team for player_id, team in rows if team is not None}
+
+    @transactional
+    def player_parties(self, session: Session, simulation_id: int) -> dict[int, str]:
+        """Sigla do partido de cada Comissionado da partida, por `player_id`."""
+        rows = session.execute(
+            select(Players.id, Players.party).where(
+                Players.simulation_id == simulation_id,
+                Players.party.is_not(None),
+            )
+        ).all()
+        return {player_id: party for player_id, party in rows if party is not None}
+
     @transactional
     def teams(self, session: Session, simulation_id: int) -> dict[int, int]:
         """Equipe de cada participante da partida, por `user_id`; vazio fora do modo em equipes."""
@@ -280,26 +330,26 @@ class PlayerRepository:
 
     @transactional
     def founding_ban_lifted_on(
-        self, session: Session, simulation_id: int, user_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> date | None:
         """O dia em que a quarentena de fundar gestora foi encerrada à mão; nulo quando nunca foi."""
         return session.execute(
             select(Players.founding_ban_lifted_on).where(
                 Players.simulation_id == simulation_id,
-                Players.user_id == user_id,
+                Players.id == player_id,
             )
         ).scalar_one_or_none()
 
     @transactional
     def lift_founding_ban(
-        self, session: Session, simulation_id: int, user_id: int, day: date
+        self, session: Session, simulation_id: int, player_id: int, day: date
     ) -> None:
-        """Encerra a quarentena de `user_id` em `day`: os afastamentos até esse dia deixam de bloquear."""
+        """Encerra a quarentena de `player_id` em `day`: os afastamentos até esse dia deixam de bloquear."""
         session.execute(
             update(Players)
             .where(
                 Players.simulation_id == simulation_id,
-                Players.user_id == user_id,
+                Players.id == player_id,
             )
             .values(founding_ban_lifted_on=day)
         )
@@ -308,32 +358,27 @@ class PlayerRepository:
     def forced_layoffs(
         self, session: Session, simulation_id: int
     ) -> dict[int, tuple[date, ...]]:
-        """Os dias de demissão forçada de cada jogador da partida (user_id -> dias em ordem); quem não tem fica de fora."""
+        """Os dias de demissão forçada de cada jogador da partida (player_id -> dias em ordem); quem não tem fica de fora."""
         rows = session.execute(
-            select(Players.user_id, Players.forced_layoff_days)
+            select(Players.id, Players.forced_layoff_days)
             .where(
                 Players.simulation_id == simulation_id,
-                Players.user_id.is_not(None),
                 func.cardinality(Players.forced_layoff_days) > 0,
             )
-            .order_by(Players.user_id)
+            .order_by(Players.id)
         ).all()
-        return {
-            user_id: tuple(sorted(days))
-            for user_id, days in rows
-            if user_id is not None
-        }
+        return {player_id: tuple(sorted(days)) for player_id, days in rows}
 
     @transactional
     def add_forced_layoff(
-        self, session: Session, simulation_id: int, user_id: int, day: date
+        self, session: Session, simulation_id: int, player_id: int, day: date
     ) -> None:
-        """Registra a demissão forçada de `user_id` em `day`."""
+        """Registra a demissão forçada de `player_id` em `day`."""
         session.execute(
             update(Players)
             .where(
                 Players.simulation_id == simulation_id,
-                Players.user_id == user_id,
+                Players.id == player_id,
             )
             .values(
                 forced_layoff_days=func.array_append(Players.forced_layoff_days, day)
@@ -341,7 +386,28 @@ class PlayerRepository:
         )
 
     @transactional
-    def participants(self, session: Session, simulation_id: int) -> list[UserDTO]:
+    def participants(self, session: Session, simulation_id: int) -> list[PlayerDTO]:
+        """Os jogadores da partida com pessoa ou bot, pelo id de `players`."""
+        rows = session.execute(
+            select(Players.id, Users)
+            .join(Users, Users.id == Players.user_id)
+            .where(Players.simulation_id == simulation_id)
+            .order_by(Users.id)
+        ).all()
+        return [
+            PlayerDTO(
+                id=player_id,
+                user_id=user.id,
+                client_id=user.client_id,
+                nickname=user.nickname,
+                is_bot=user.is_bot,
+            )
+            for player_id, user in rows
+        ]
+
+    @transactional
+    def users(self, session: Session, simulation_id: int) -> list[UserDTO]:
+        """As contas que jogam a partida, pelo id do usuário: a leitura da partida gravada."""
         users = (
             session.execute(
                 select(Users)

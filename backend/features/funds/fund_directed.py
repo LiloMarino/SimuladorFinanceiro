@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from backend.core import repository
 from backend.core.dto.fund import FundDirectedIssuanceDTO
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import FundComanagerStatus, FundDirectedIssuanceStatus
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -55,19 +55,21 @@ class FundDirectedIssuances:
         return repository.fund_directed_issuance.pending_of_fund(fund_id)
 
     def offer(
-        self, fund: "Fund", buyer_user_id: int, quotas: Decimal, today: date
+        self, fund: "Fund", buyer_player_id: int, quotas: Decimal, today: date
     ) -> FundDirectedIssuanceDTO:
         """O principal oferece `quotas` cotas novas a um co-gestor ativo; a oferta vale por sete dias."""
         if fund.directed is not None:
             raise ConflictError(
                 "A gestora já tem uma oferta de cotas esperando resposta"
             )
-        buyer = next((c for c in fund.comanagers if c.user_id == buyer_user_id), None)
+        buyer = next(
+            (c for c in fund.comanagers if c.player_id == buyer_player_id), None
+        )
         if buyer is None or buyer.status is not FundComanagerStatus.ACTIVE:
             raise UnprocessableEntityError("O comprador precisa ser co-gestor ativo")
         fund.directed = repository.fund_directed_issuance.create(
             fund.terms.id,
-            buyer_user_id,
+            buyer_player_id,
             quotas,
             today,
             FundDirectedIssuanceStatus.OFFERED,
@@ -77,7 +79,7 @@ class FundDirectedIssuances:
     def record_settled(
         self,
         fund: "Fund",
-        buyer_user_id: int,
+        buyer_player_id: int,
         quotas: Decimal,
         price: Decimal,
         today: date,
@@ -85,7 +87,7 @@ class FundDirectedIssuances:
         """A emissão que o principal faz para si nasce já liquidada."""
         return repository.fund_directed_issuance.create(
             fund.terms.id,
-            buyer_user_id,
+            buyer_player_id,
             quotas,
             today,
             FundDirectedIssuanceStatus.ACCEPTED,
@@ -93,16 +95,16 @@ class FundDirectedIssuances:
             today,
         )
 
-    def pending_for(self, fund: "Fund", user: UserDTO) -> FundDirectedIssuanceDTO:
-        """A oferta que espera a resposta de `user`."""
+    def pending_for(self, fund: "Fund", player: PlayerDTO) -> FundDirectedIssuanceDTO:
+        """A oferta que espera a resposta de `player`."""
         offer = fund.directed
-        if offer is None or offer.buyer_user_id != user.id:
+        if offer is None or offer.buyer_player_id != player.id:
             raise NotFoundError("Não há oferta de cotas esperando a sua resposta")
         return offer
 
-    def decline(self, fund: "Fund", user: UserDTO) -> FundDirectedIssuanceDTO:
+    def decline(self, fund: "Fund", player: PlayerDTO) -> FundDirectedIssuanceDTO:
         """O co-gestor recusa: a oferta se encerra sem liquidar."""
-        offer = self.pending_for(fund, user)
+        offer = self.pending_for(fund, player)
         self._close(fund, FundDirectedIssuanceStatus.DECLINED)
         return offer
 
@@ -114,9 +116,9 @@ class FundDirectedIssuances:
         """A oferta pendente cai: o principal a cancelou ou o comprador deixou de ser co-gestor."""
         return self._close(fund, FundDirectedIssuanceStatus.CANCELLED)
 
-    def cancel_of(self, fund: "Fund", user_id: int) -> FundDirectedIssuanceDTO | None:
-        """Cancela a oferta pendente destinada a `user_id`, se houver."""
-        if fund.directed is None or fund.directed.buyer_user_id != user_id:
+    def cancel_of(self, fund: "Fund", player_id: int) -> FundDirectedIssuanceDTO | None:
+        """Cancela a oferta pendente destinada a `player_id`, se houver."""
+        if fund.directed is None or fund.directed.buyer_player_id != player_id:
             return None
         return self.cancel(fund)
 

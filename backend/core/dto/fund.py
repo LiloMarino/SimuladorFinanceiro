@@ -35,8 +35,8 @@ class FundTermsDTO(BaseDTO):
 
     id: int
     ticker: str
-    founder_user_id: int
-    manager_user_id: int
+    founder_player_id: int
+    manager_player_id: int
     name: str
     quotas: Decimal
     maker_quotas: Decimal
@@ -62,7 +62,7 @@ class FundTermsDTO(BaseDTO):
     manager_since: date | None = None
     # O gestor que passou a gestão ao herdeiro na posse da presidência e retoma no fim do
     # mandato; nulo sem gestor em licença
-    leave_manager_user_id: int | None = None
+    leave_manager_player_id: int | None = None
 
 
 class FundDTO(FundTermsDTO):
@@ -119,7 +119,7 @@ class FundOfferSaleDTO(BaseDTO):
     """Uma venda da oferta pública ou da emissão; sem comprador quando quem levou as cotas não é jogador."""
 
     day: date
-    buyer_user_id: int | None
+    buyer_player_id: int | None
     quotas: Decimal
     price: Decimal
     # A emissão a que a venda pertence; nulo na oferta pública de abertura
@@ -162,7 +162,7 @@ class FundIssuanceEstimateDTO(BaseDTO):
 class FundIssuanceRightDTO(BaseDTO):
     """O direito de preferência de um jogador, pela proporção que ele tinha no anúncio."""
 
-    user_id: int
+    player_id: int
     rights: Decimal
     bought: Decimal
 
@@ -187,11 +187,11 @@ class FundAssemblyDTO(BaseDTO):
 
     id: int
     agenda: FundAssemblyAgenda
-    convener_user_id: int
+    convener_player_id: int
     # O indicado a gestor; nulo nas pautas que não trocam o gestor
-    candidate_user_id: int | None
+    candidate_player_id: int | None
     # O gestor de quando a assembleia foi convocada
-    previous_manager_user_id: int
+    previous_manager_player_id: int
     status: FundAssemblyStatus
     called_on: date
     # O dia em que a votação abriu; nulo enquanto o convite espera o aliado
@@ -218,7 +218,7 @@ class FundAssemblyDTO(BaseDTO):
 class FundAssemblyVoteDTO(BaseDTO):
     """O voto de um cotista, que ele muda até o fim da votação."""
 
-    user_id: int
+    player_id: int
     in_favor: bool
     voted_on: date
 
@@ -296,7 +296,7 @@ type FundMovementType = Literal[
 class FundHolderDTO(BaseDTO):
     kind: FundHolderKind
     # Nulo no formador de mercado
-    user_id: int | None
+    player_id: int | None
     nickname: str
     color: str | None
     quotas: Decimal
@@ -422,7 +422,7 @@ class FundOfferBuyerDTO(BaseDTO):
     """Quem comprou na oferta em andamento; os bots entram somados numa linha só."""
 
     kind: FundHolderKind
-    user_id: int | None
+    player_id: int | None
     nickname: str
     color: str | None
     quotas: Decimal
@@ -540,7 +540,7 @@ type FundAssemblyBlock = Literal[
 class FundAssemblyVoterDTO(BaseDTO):
     """Um cotista jogador no placar: as cotas dele no momento e para onde elas vão."""
 
-    user_id: int
+    player_id: int
     nickname: str
     color: str | None
     quotas: Decimal
@@ -617,9 +617,9 @@ class FundAssemblyStatusDTO(BaseDTO):
     id: int
     agenda: FundAssemblyAgenda
     status: FundAssemblyStatus
-    convener_user_id: int
+    convener_player_id: int
     convener_nickname: str
-    candidate_user_id: int | None
+    candidate_player_id: int | None
     candidate_nickname: str | None
     # As taxas propostas; nulas fora da pauta de aumento
     fee: FundAssemblyFeeDTO | None
@@ -698,7 +698,7 @@ class FundAssemblyPanelDTO(BaseDTO):
 class FundComanagerDTO(BaseDTO):
     """Um co-gestor como a linha de `fund_comanagers` o guarda."""
 
-    user_id: int
+    player_id: int
     status: FundComanagerStatus
     # A parte das taxas em vigor, como fração (0,30 é 30%); zero enquanto o convite espera
     share: Decimal
@@ -718,7 +718,7 @@ class FundComanagerDTO(BaseDTO):
 class FundComanagerEventDTO(BaseDTO):
     """A entrada (`joined`) ou a saída (`left`) de um co-gestor, no dia em que aconteceu."""
 
-    user_id: int
+    player_id: int
     kind: Literal["joined", "left"]
     day: date
     share: Decimal | None
@@ -728,7 +728,7 @@ class FundDirectedIssuanceDTO(BaseDTO):
     """Uma emissão dirigida como a linha de `fund_directed_issuances` a guarda."""
 
     id: int
-    buyer_user_id: int
+    buyer_player_id: int
     # As cotas da oferta; o preço só nasce na liquidação
     quotas: Decimal
     offered_on: date

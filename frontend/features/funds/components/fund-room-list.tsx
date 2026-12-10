@@ -9,14 +9,14 @@ import type { FundRoomItem } from "@/types";
 import { isHeldBy, managedHint, roomBlocks, roomLostFund, roomTotalNetWorth } from "../lib/fund-room";
 import { FundRoomBlock } from "./fund-room-block";
 
-type FundRoomListProps = { funds: FundRoomItem[]; userId: number };
+type FundRoomListProps = { funds: FundRoomItem[]; playerId: number };
 
 /** A sala em três blocos (as que o jogador gere, as de que tem cotas e as outras); o botão de fundar aparece só a quem não tem gestora. */
-export function FundRoomList({ funds, userId }: FundRoomListProps) {
+export function FundRoomList({ funds, playerId }: FundRoomListProps) {
   const { data: pending = [] } = usePending();
-  const { managed, quotas, others } = roomBlocks(funds, userId);
-  const holdsFund = funds.some((fund) => isHeldBy(fund, userId));
-  const lost = roomLostFund(funds, userId);
+  const { managed, quotas, others } = roomBlocks(funds, playerId);
+  const holdsFund = funds.some((fund) => isHeldBy(fund, playerId));
+  const lost = roomLostFund(funds, playerId);
   const found = (
     <Button variant="fund" nativeButton={false} render={<Link to="/funds/new" />}>
       <Plus />
@@ -47,7 +47,8 @@ export function FundRoomList({ funds, userId }: FundRoomListProps) {
 
   // A gestora congelada ou em licença volta ao jogador quando o mandato acaba
   const returning = managed.find(
-    (fund) => (fund.frozen_until !== null && fund.manager_user_id === userId) || fund.leave_manager_user_id === userId,
+    (fund) =>
+      (fund.frozen_until !== null && fund.manager_player_id === playerId) || fund.leave_manager_player_id === playerId,
   );
   const lostQuotas = lost ? Number(lost.my_quotas) : 0;
 
@@ -88,10 +89,10 @@ export function FundRoomList({ funds, userId }: FundRoomListProps) {
       {managed.length > 0 && (
         <FundRoomBlock
           title="Você gere"
-          hint={managedHint(managed, userId)}
+          hint={managedHint(managed, playerId)}
           tone="fund"
           funds={managed}
-          userId={userId}
+          playerId={playerId}
           pending={pending}
           footer={
             <>
@@ -124,7 +125,7 @@ export function FundRoomList({ funds, userId }: FundRoomListProps) {
           hint="Você vê a gestora como cotista: carteira, rendimentos, assembleia e relatório."
           tone="secondary"
           funds={quotas}
-          userId={userId}
+          playerId={playerId}
           pending={pending}
         />
       )}
@@ -136,7 +137,7 @@ export function FundRoomList({ funds, userId }: FundRoomListProps) {
           hint="Cotas se compram na renda variável ou, durante a oferta, a preço fixo."
           tone="secondary"
           funds={others}
-          userId={userId}
+          playerId={playerId}
           pending={pending}
         />
       )}

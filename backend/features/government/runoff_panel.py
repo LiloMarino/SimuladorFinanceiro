@@ -11,8 +11,8 @@ from backend.core.dto.government import (
     TransferDTO,
     TransferGroupDTO,
 )
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import VoterGroup
 from backend.core.utils import required
 from backend.features.government import second_round, voters
@@ -26,8 +26,8 @@ ZERO = Decimal(0)
 def build_race(
     book: GovernmentBook,
     settings: SimulationDTO,
-    viewer: UserDTO,
-    people: dict[int, UserDTO],
+    viewer: PlayerDTO,
+    people: dict[int, PlayerDTO],
     today: date,
 ) -> RunoffRaceDTO:
     state = book.state
@@ -55,7 +55,7 @@ def build_race(
             DeclarationDTO(
                 date=d.day,
                 party_id=d.party_id,
-                nickname=_nickname(people, d.user_id),
+                nickname=_nickname(people, d.player_id),
                 endorsed_party_id=d.endorsed_id,
             )
             for d in state.declarations
@@ -63,14 +63,14 @@ def build_race(
         contributions=[
             RunoffContributionDTO(
                 date=c.day,
-                nickname=_nickname(people, c.user_id),
+                nickname=_nickname(people, c.player_id),
                 party_id=c.party_id,
                 amount=c.amount,
             )
             for c in state.race_contributions
         ],
         my_contribution=next(
-            (c.amount for c in state.race_contributions if c.user_id == viewer.id),
+            (c.amount for c in state.race_contributions if c.player_id == viewer.id),
             None,
         ),
         can_declare=(
@@ -84,7 +84,7 @@ def build_race(
             open_today
             and mine is not None
             and mine.id in race.finalists
-            and all(c.user_id != viewer.id for c in state.race_contributions)
+            and all(c.player_id != viewer.id for c in state.race_contributions)
         ),
         can_add_promise=(
             open_today
@@ -97,9 +97,9 @@ def build_race(
     )
 
 
-def _nickname(people: dict[int, UserDTO], user_id: int | None) -> str | None:
-    user = people.get(user_id) if user_id is not None else None
-    return user.nickname if user else None
+def _nickname(people: dict[int, PlayerDTO], player_id: int | None) -> str | None:
+    player = people.get(player_id) if player_id is not None else None
+    return player.nickname if player else None
 
 
 def _transfer(

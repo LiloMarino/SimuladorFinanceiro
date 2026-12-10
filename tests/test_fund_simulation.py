@@ -11,7 +11,7 @@ import pytest
 from backend.core import repository
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.fund import FundIssuanceRequest
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     AssetClass,
     OrderAction,
@@ -36,14 +36,16 @@ from backend.features.strategy.runner import StrategyAccount
 from backend.features.variable_income.entities.order import LimitOrder, MarketOrder
 from backend.features.variable_income.entities.position import Position
 from tests.fakes import move_cash, simulation_settings
-from tests.test_simulation_loader import new_user, started  # noqa: F401
+from tests.test_simulation_loader import in_match, new_user, started  # noqa: F401
 
 START = date(2004, 3, 1)
 CASH = Decimal(10000)
 TICKER = "AURA11"
 
 
-def empty_match(*others: str, bots: tuple[str, ...] = ()) -> tuple[Simulation, UserDTO]:
+def empty_match(
+    *others: str, bots: tuple[str, ...] = ()
+) -> tuple[Simulation, PlayerDTO]:
     """Partida com a expansão das gestoras e a jogadora Ana, mais os jogadores de `others` e os bots de `bots`, ainda sem gestora."""
     ana = new_user("Ana")
     humans = [ana, *(new_user(nickname) for nickname in others)]
@@ -78,7 +80,7 @@ def empty_match(*others: str, bots: tuple[str, ...] = ()) -> tuple[Simulation, U
     SimulationLoader.load(summary)
     sim = SimulationManager.get_active_simulation()
     assert sim._funds is not None
-    return sim, ana
+    return sim, in_match(ana)
 
 
 def fund_match(*bots: str) -> tuple[Simulation, int]:
@@ -88,8 +90,8 @@ def fund_match(*bots: str) -> tuple[Simulation, int]:
     fund = sim._funds.found(
         ticker=TICKER,
         name="Aura",
-        founder_user_id=ana.id,
-        manager_user_id=ana.id,
+        founder_player_id=ana.id,
+        manager_player_id=ana.id,
         management_fee=Decimal("0.02"),
         performance_fee=Decimal("0.20"),
     )
@@ -199,8 +201,8 @@ def test_resumed_match_keeps_the_merged_quota_in_the_catalog(started):  # noqa: 
         fund = book.found(
             ticker=ticker,
             name=name,
-            founder_user_id=ana.id,
-            manager_user_id=ana.id,
+            founder_player_id=ana.id,
+            manager_player_id=ana.id,
             management_fee=Decimal("0.02"),
             performance_fee=Decimal("0.20"),
         )
@@ -318,7 +320,7 @@ def test_the_estimate_ceiling_is_what_the_bot_and_the_maker_buy_and_the_fund_rec
     bot = next(u for u in people if u.is_bot)
     fund = sim._funds.get(TICKER)
     sim._strategies.set_mode(
-        StrategyAccount.of_user(bot),
+        StrategyAccount.of_player(bot),
         "fund_quotas",
         {"quota_pct": 100, "fund_pct": 100},
         sim._current_date,
@@ -430,7 +432,7 @@ def submit_bot_order(sim: Simulation, user_id: int, intent) -> list:
     )
     row = StrategyEventDTO(
         simulation_id=sim.settings.id,
-        user_id=ana.id,
+        player_id=ana.id,
         event_date=sim._current_date,
         kind=StrategyLogKind.ORDER,
         strategy_key="teste",
@@ -440,7 +442,7 @@ def submit_bot_order(sim: Simulation, user_id: int, intent) -> list:
         reason="teste",
         status=StrategyOrderStatus.REFUSED,
     )
-    sim._strategies._submit(StrategyAccount.of_user(ana), intent, row)
+    sim._strategies._submit(StrategyAccount.of_player(ana), intent, row)
     return sim._engine.matching_engine.order_book.orders_of(ana.client_id)
 
 
@@ -572,8 +574,8 @@ def test_market_leaves_out_the_fund_that_has_not_opened_its_offer(match):
     sim._funds.found(
         ticker="FECH11",
         name="Fechada",
-        founder_user_id=user_id,
-        manager_user_id=user_id,
+        founder_player_id=user_id,
+        manager_player_id=user_id,
         management_fee=Decimal("0.02"),
         performance_fee=Decimal("0.20"),
     )
@@ -591,8 +593,8 @@ def test_stock_details_carry_the_fund_id_and_the_closed_fund_has_none(match):
     sim._funds.found(
         ticker="FECH11",
         name="Fechada",
-        founder_user_id=user_id,
-        manager_user_id=user_id,
+        founder_player_id=user_id,
+        manager_player_id=user_id,
         management_fee=Decimal("0.02"),
         performance_fee=Decimal("0.20"),
     )

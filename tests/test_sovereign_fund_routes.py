@@ -16,19 +16,23 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.core import repository
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.position import PositionDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.state_company import StateOwnedStockDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.dto.ticker_profile import TickerProfileDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import AssetClass, OrderAction, StateCompanyOrigin
 from backend.core.exceptions.http_exceptions import ConflictError, ForbiddenError
 from backend.features.government import governance
 from backend.features.government.government_book import GovernmentBook
 from backend.features.simulation.simulation import Simulation
 from backend.features.variable_income.entities.order import Order
-from backend.routes.dependencies import ActingClient, get_current_user
+from backend.routes.dependencies import (
+    ActingClient,
+    get_current_player,
+    get_current_user,
+)
 from backend.routes.dependencies.auth import get_client_id
 from backend.routes.dependencies.simulation import get_active_simulation
 from backend.routes.sovereign_fund import sovereign_fund_router
@@ -81,7 +85,7 @@ def _simulation(
     return simulation
 
 
-def _app(simulation: Simulation, user: UserDTO) -> TestClient:
+def _app(simulation: Simulation, user: PlayerDTO) -> TestClient:
     app = FastAPI()
     app.include_router(sovereign_fund_router)
 
@@ -91,6 +95,7 @@ def _app(simulation: Simulation, user: UserDTO) -> TestClient:
 
     app.dependency_overrides[get_active_simulation] = lambda: simulation
     app.dependency_overrides[get_current_user] = lambda: user
+    app.dependency_overrides[get_current_player] = lambda: user
     app.dependency_overrides[get_client_id] = lambda: user.client_id
     return TestClient(app)
 

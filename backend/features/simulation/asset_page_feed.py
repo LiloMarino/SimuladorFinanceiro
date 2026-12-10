@@ -259,10 +259,10 @@ class AssetPageFeed:
     def _publish_state_company(self, ticker: str) -> None:
         event = f"{STATE_COMPANY_EVENT}:{ticker}"
         for client_id in subscribed_clients(event):
-            user = UserManager.get_user(client_id)
-            if user is None:
+            player = UserManager.get_player(client_id)
+            if player is None:
                 continue
-            detail = self._simulation.get_state_company_detail(user, ticker)
+            detail = self._simulation.get_state_company_detail(player, ticker)
             if detail is not None:
                 notify(
                     event,

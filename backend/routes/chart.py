@@ -17,7 +17,7 @@ chart_router = APIRouter(prefix="/api", tags=["Chart"])
 )
 def get_chart_drawings(client_id: ClientID, simulation: ActiveSimulation, asset: str):
     return repository.chart_drawings.of_ticker(
-        simulation.settings.id, UserManager.get_user_id(client_id), asset
+        simulation.settings.id, UserManager.get_player_id(client_id), asset
     )
 
 
@@ -34,7 +34,7 @@ def put_chart_drawings(
     payload: ChartDrawingsDTO,
 ):
     repository.chart_drawings.replace(
-        simulation.settings.id, UserManager.get_user_id(client_id), asset, payload
+        simulation.settings.id, UserManager.get_player_id(client_id), asset, payload
     )
     return payload
 

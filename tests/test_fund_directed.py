@@ -9,7 +9,7 @@ import pytest
 
 from backend.core import repository
 from backend.core.dto.fund import FundDirectedIssuanceRequest
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import FundDirectedIssuanceStatus, PendingType
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -34,7 +34,7 @@ def request(quotas: int, buyer: str | None = None) -> FundDirectedIssuanceReques
     return FundDirectedIssuanceRequest(quotas=quotas, buyer_nickname=buyer)
 
 
-def offers(sim: Simulation, user: UserDTO):
+def offers(sim: Simulation, user: PlayerDTO):
     return [
         p
         for p in sim.get_pending(user)

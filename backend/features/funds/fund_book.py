@@ -35,8 +35,8 @@ from backend.core.dto.fund import (
     FundSummaryDTO,
     FundTermsDTO,
 )
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.stock import StockDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     AssetClass,
     CashflowEventType,
@@ -280,14 +280,14 @@ class Fund:
     last_trade_price: Decimal | None = None
     # O relatório mensal do último fechamento de mês, guardado pelo dia da virada que o gerou
     report: tuple[date, FundReportDTO] | None = None
-    # A emissão aberta e o direito de preferência de cada jogador (por id de usuário)
+    # A emissão aberta e o direito de preferência de cada jogador (por id de jogador)
     issuance: FundIssuanceDTO | None = None
     issuance_rights: dict[int, FundIssuanceRightDTO] = field(default_factory=dict)
     # A recompra aberta e a ordem de compra dela no livro
     buyback: FundBuybackDTO | None = None
     buyback_order: LimitOrder | None = None
     # A assembleia em andamento de cada pauta (convite ou votação), os votos dela por id de
-    # usuário e as votações concluídas, da mais antiga à mais nova: delas sai o intervalo até
+    # jogador e as votações concluídas, da mais antiga à mais nova: delas sai o intervalo até
     # a próxima troca de gestor
     assemblies: dict[FundAssemblyAgenda, FundAssemblyDTO] = field(default_factory=dict)
     assembly_votes: dict[FundAssemblyAgenda, dict[int, bool]] = field(
@@ -337,10 +337,10 @@ class FundBook:
         self,
         simulation_id: int,
         engine: SimulationEngine,
-        client_of_user: Callable[[int], UUID],
+        client_of_player: Callable[[int], UUID],
         publish: Callable[[date, Headline], None] | None = None,
         frozen_until: Callable[[int], date | None] | None = None,
-        participants: Callable[[], list[UserDTO]] | None = None,
+        participants: Callable[[], list[PlayerDTO]] | None = None,
         grace_ends: date | None = None,
         manager_cap: Decimal | None = None,
         automatic: Callable[[UUID], bool] | None = None,
@@ -349,16 +349,16 @@ class FundBook:
     ) -> None:
         self._simulation_id = simulation_id
         self._engine = engine
-        self._client_of_user = client_of_user
+        self._client_of_player = client_of_player
         self._publish = publish
-        # O último dia do mandato do gestor que governa, por id de usuário; nulo se ele não governa
-        self._manager_frozen_until = frozen_until or (lambda _user_id: None)
+        # O último dia do mandato do gestor que governa, por id de jogador; nulo se ele não governa
+        self._manager_frozen_until = frozen_until or (lambda _player_id: None)
         # Se a conta da gestora (por client_id) tem uma estratégia ligada, e como desligá-la com o motivo
         self._automatic = automatic or (lambda _client_id: False)
         self._stop_automatic = stop_automatic or (lambda _fund, _reason: None)
         # Os jogadores e bots da partida, lidos a cada consulta
         self.participants = participants or (lambda: [])
-        # Na aquisição hostil em equipes, a equipe de cada jogador (por id de usuário), lida a
+        # Na aquisição hostil em equipes, a equipe de cada jogador (por id de jogador), lida a
         # cada consulta; nulo fora dela. Com ela, a equipe é a gestora e os times são fixos
         self._teams = teams
         # No modo aquisição hostil, a fração das cotas que o gestor mantém depois da carência;
@@ -367,11 +367,11 @@ class FundBook:
         # A ordem de venda das cotas do gestor acima do limite, por ticker
         self._takeover_orders: dict[str, LimitOrder] = {}
         # No modo aquisição hostil, o dia em que cada fundador (e, em equipes, a equipe dele)
-        # perdeu a assembleia da própria gestora e passou a só assistir, por id de usuário
+        # perdeu a assembleia da própria gestora e passou a só assistir, por id de jogador
         self._eliminated: dict[int, date] = {}
         if manager_cap is not None:
             self._eliminated = {
-                user_id: day for _, user_id, _, day in eliminations([simulation_id])
+                player_id: day for _, player_id, _, day in eliminations([simulation_id])
             }
         self._funds: dict[str, Fund] = {}
         # As gestoras incorporadas por fusão, por id: saíram do mercado e só guardam o nome
@@ -400,7 +400,7 @@ class FundBook:
 
     @property
     def eliminated(self) -> dict[int, date]:
-        """Os eliminados do modo aquisição hostil e o dia da eliminação, por id de usuário."""
+        """Os eliminados do modo aquisição hostil e o dia da eliminação, por id de jogador."""
         return dict(self._eliminated)
 
     @property
@@ -436,7 +436,7 @@ class FundBook:
     def founder_of(self, ticker: str) -> int | None:
         """O fundador da gestora que já tem este ticker na partida."""
         fund = self._funds.get(ticker)
-        return fund.terms.founder_user_id if fund else None
+        return fund.terms.founder_player_id if fund else None
 
     def of_client(self, client_id: UUID) -> Fund | None:
         """A gestora dona da conta `client_id` no motor."""
@@ -445,21 +445,23 @@ class FundBook:
                 return fund
         return None
 
-    def managed_by(self, user_id: int) -> list[Fund]:
+    def managed_by(self, player_id: int) -> list[Fund]:
         """As gestoras de que o jogador é o gestor principal."""
-        return [f for f in self._funds.values() if f.terms.manager_user_id == user_id]
+        return [
+            f for f in self._funds.values() if f.terms.manager_player_id == player_id
+        ]
 
-    def held_by(self, user_id: int) -> list[Fund]:
+    def held_by(self, player_id: int) -> list[Fund]:
         """As gestoras que o jogador tem: as que gere e as que passou ao herdeiro e retoma no fim do mandato."""
         return [
             f
             for f in self._funds.values()
-            if user_id in (f.terms.manager_user_id, f.terms.leave_manager_user_id)
+            if player_id in (f.terms.manager_player_id, f.terms.leave_manager_player_id)
         ]
 
-    def operated_by(self, user_id: int) -> list[Fund]:
+    def operated_by(self, player_id: int) -> list[Fund]:
         """As gestoras cuja carteira o jogador opera: como principal ou como co-gestor ativo."""
-        return [f for f in self._funds.values() if user_id in operators_of(f)]
+        return [f for f in self._funds.values() if player_id in operators_of(f)]
 
     def operators(self, fund: Fund) -> list[int]:
         """Os ids de quem opera a carteira da gestora: o principal e os co-gestores ativos."""
@@ -470,12 +472,12 @@ class FundBook:
         fund = self.of_client(client_id)
         if fund is None:
             return None
-        clients = tuple(self._client_of_user(u) for u in operators_of(fund))
+        clients = tuple(self._client_of_player(u) for u in operators_of(fund))
         return clients, fund.terms.id
 
     def frozen_until(self, fund: Fund) -> date | None:
         """O último dia em que a gestora fica congelada: o fim do mandato do gestor presidente."""
-        return self._manager_frozen_until(fund.terms.manager_user_id)
+        return self._manager_frozen_until(fund.terms.manager_player_id)
 
     def automatic(self, fund: Fund) -> bool:
         """Se uma estratégia opera a carteira da gestora."""
@@ -495,10 +497,10 @@ class FundBook:
     ) -> FundSummaryDTO:
         """A gestora com o PL por cota de agora, o preço de ranking, o último negócio, a oferta e o congelamento.
 
-        `nicknames` são os apelidos por id de usuário; sem eles a consulta lê os participantes.
+        `nicknames` são os apelidos por id de jogador; sem eles a consulta lê os participantes.
         """
         if nicknames is None:
-            nicknames = {user.id: user.nickname for user in self.participants()}
+            nicknames = {player.id: player.nickname for player in self.participants()}
         listed_on = fund.terms.listed_on
         # A oferta de abertura é a única que o resumo mostra; a emissão tem estado próprio,
         # e a sobra dela não faz a gestora voltar ao estágio de oferta
@@ -516,7 +518,7 @@ class FundBook:
             nav=self._nav(fund),
             ranking_price=self._engine.ranking_prices.get(fund.ticker),
             price=self.price(fund),
-            manager_nickname=nicknames.get(fund.terms.manager_user_id),
+            manager_nickname=nicknames.get(fund.terms.manager_player_id),
             offer_session=(
                 offer_session(open_on, self._engine.current_date) if open_on else None
             ),
@@ -524,15 +526,15 @@ class FundBook:
             frozen_until=self.frozen_until(fund),
             automatic=self.automatic(fund),
             leave_until=(
-                self._manager_frozen_until(fund.terms.leave_manager_user_id)
-                if fund.terms.leave_manager_user_id is not None
+                self._manager_frozen_until(fund.terms.leave_manager_player_id)
+                if fund.terms.leave_manager_player_id is not None
                 else None
             ),
         )
 
     def summaries(self) -> list[FundSummaryDTO]:
         """A lista de gestoras da partida, com os apelidos lidos uma vez."""
-        nicknames = {user.id: user.nickname for user in self.participants()}
+        nicknames = {player.id: player.nickname for player in self.participants()}
         return [self.summary(fund, nicknames) for fund in self._funds.values()]
 
     # =========================
@@ -544,8 +546,8 @@ class FundBook:
         *,
         ticker: str,
         name: str,
-        founder_user_id: int,
-        manager_user_id: int,
+        founder_player_id: int,
+        manager_player_id: int,
         management_fee: Decimal,
         performance_fee: Decimal,
     ) -> Fund:
@@ -560,8 +562,8 @@ class FundBook:
             stock_id=stock.id,
             ticker=ticker,
             client_id=uuid4(),
-            founder_user_id=founder_user_id,
-            manager_user_id=manager_user_id,
+            founder_player_id=founder_player_id,
+            manager_player_id=manager_player_id,
             name=name,
             management_fee=management_fee,
             performance_fee=performance_fee,
@@ -640,9 +642,9 @@ class FundBook:
         today = self._engine.current_date
         manager = next(
             (
-                user.nickname
-                for user in self.participants()
-                if user.id == fund.terms.manager_user_id
+                player.nickname
+                for player in self.participants()
+                if player.id == fund.terms.manager_player_id
             ),
             None,
         )
@@ -724,7 +726,7 @@ class FundBook:
     def _manager_held(self, fund: Fund) -> Decimal:
         """As cotas do gestor na carteira pessoal dele."""
         return self._assemblies.holdings(fund).get(
-            fund.terms.manager_user_id, Decimal(0)
+            fund.terms.manager_player_id, Decimal(0)
         )
 
     def _takeover_excess(self, fund: Fund, cap: Decimal) -> Decimal:
@@ -768,7 +770,7 @@ class FundBook:
         excess = self._takeover_excess(fund, cap)
         if excess <= 0 or fund.nav is None:
             return
-        manager_client = self._client_of_user(fund.terms.manager_user_id)
+        manager_client = self._client_of_player(fund.terms.manager_player_id)
         # A posição do gestor na cota fica livre para a ordem: as outras vendas dele saem
         matching = self._engine.matching_engine
         for order in matching.order_book.orders_of(manager_client):
@@ -817,7 +819,7 @@ class FundBook:
                 fund.terms.id,
                 FundOfferSaleDTO(
                     day=today,
-                    buyer_user_id=None,
+                    buyer_player_id=None,
                     quotas=left,
                     price=price,
                     issuance_id=None,
@@ -830,7 +832,7 @@ class FundBook:
             if left <= 0:
                 return
             # As cotas que o gestor não vendeu passam ao formador
-            manager_client = self._client_of_user(fund.terms.manager_user_id)
+            manager_client = self._client_of_player(fund.terms.manager_player_id)
             self._engine.broker.sell_to_fund(manager_client, fund.ticker, left, price)
             account.maker_trade(OrderAction.BUY, left, price)
         account.record_trade(left, price)
@@ -889,7 +891,7 @@ class FundBook:
             rights,
         )
         fund.issuance = issuance
-        fund.issuance_rights = {right.user_id: right for right in rights}
+        fund.issuance_rights = {right.player_id: right for right in rights}
         self._announce(today, headlines.issuance_opened(ticker, size, issuance.price))
         return issuance
 
@@ -956,7 +958,7 @@ class FundBook:
         self._ensure_directed_quantity(fund, quotas)
         return self._directed.offer(fund, buyer.id, quotas, self._engine.current_date)
 
-    def issue_directed(self, ticker: str, buyer: UserDTO, quotas: Decimal) -> Decimal:
+    def issue_directed(self, ticker: str, buyer: PlayerDTO, quotas: Decimal) -> Decimal:
         """O principal emite `quotas` cotas novas para si e devolve o preço pago por cota."""
         fund = self._funds[ticker]
         if fund.directed is not None:
@@ -970,7 +972,7 @@ class FundBook:
         )
         return price
 
-    def accept_directed(self, ticker: str, buyer: UserDTO) -> FundDirectedIssuanceDTO:
+    def accept_directed(self, ticker: str, buyer: PlayerDTO) -> FundDirectedIssuanceDTO:
         """O co-gestor aceita a oferta: a emissão liquida ao preço e ao teto de agora."""
         fund = self._funds[ticker]
         offer = self._directed.pending_for(fund, buyer)
@@ -985,7 +987,9 @@ class FundBook:
             }
         )
 
-    def decline_directed(self, ticker: str, buyer: UserDTO) -> FundDirectedIssuanceDTO:
+    def decline_directed(
+        self, ticker: str, buyer: PlayerDTO
+    ) -> FundDirectedIssuanceDTO:
         """O co-gestor recusa a oferta."""
         return self._directed.decline(self._funds[ticker], buyer)
 
@@ -997,19 +1001,19 @@ class FundBook:
         return offer
 
     def directed_offers_for(
-        self, user: UserDTO
+        self, player: PlayerDTO
     ) -> list[tuple[Fund, FundDirectedIssuanceDTO, str, date]]:
-        """As ofertas de cotas que esperam `user`: a gestora, a oferta, o apelido do principal e o último dia dela."""
+        """As ofertas de cotas que esperam `player`: a gestora, a oferta, o apelido do principal e o último dia dela."""
         names = self._nicknames()
         return [
             (
                 fund,
                 fund.directed,
-                names.get(fund.terms.manager_user_id, "?"),
+                names.get(fund.terms.manager_player_id, "?"),
                 directed_expires_on(fund.directed),
             )
             for fund in self._funds.values()
-            if fund.directed is not None and fund.directed.buyer_user_id == user.id
+            if fund.directed is not None and fund.directed.buyer_player_id == player.id
         ]
 
     def _ensure_directed_quantity(self, fund: Fund, quotas: Decimal) -> None:
@@ -1022,7 +1026,9 @@ class FundBook:
                 f"Uma emissão dirigida vai até {format_quantity(room)} cotas agora"
             )
 
-    def _settle_directed(self, fund: Fund, buyer: UserDTO, quotas: Decimal) -> Decimal:
+    def _settle_directed(
+        self, fund: Fund, buyer: PlayerDTO, quotas: Decimal
+    ) -> Decimal:
         """Liquida a emissão dirigida ao preço e ao teto de agora e devolve o preço por cota.
 
         O caixa do comprador entra na gestora, a taxa a pagar sai primeiro dele e as cotas
@@ -1051,7 +1057,9 @@ class FundBook:
         self._save(fund)
         return price
 
-    def subscribe_issuance(self, ticker: str, user: UserDTO, quotas: Decimal) -> None:
+    def subscribe_issuance(
+        self, ticker: str, player: PlayerDTO, quotas: Decimal
+    ) -> None:
         """O cotista compra `quotas` da preferência ao preço da emissão, dentro do direito que resta.
 
         A compra é direta: o caixa dele paga, a cota vira posição e o dinheiro entra no caixa da
@@ -1064,19 +1072,19 @@ class FundBook:
             raise ConflictError("A preferência desta emissão não está aberta")
         if quotas <= 0 or quotas != quotas.to_integral_value():
             raise UnprocessableEntityError("Informe uma quantidade inteira de cotas")
-        right = fund.issuance_rights.get(user.id)
+        right = fund.issuance_rights.get(player.id)
         left = right.rights - right.bought if right else Decimal(0)
         if right is None or quotas > left:
             raise UnprocessableEntityError(
                 f"Você tem direito a mais {format_quantity(left)} cotas nesta emissão"
             )
         cost = issuance.price * quotas
-        if self._engine.get_cash(user.client_id) < cost:
+        if self._engine.get_cash(player.client_id) < cost:
             raise UnprocessableEntityError("Caixa insuficiente para comprar as cotas")
 
         account = fund.account
         self._engine.broker.buy_from_fund(
-            user.client_id, ticker, quotas, issuance.price
+            player.client_id, ticker, quotas, issuance.price
         )
         account.subscribe(quotas)
         self._engine.credit_fund_offer(account.client_id, cost)
@@ -1084,13 +1092,13 @@ class FundBook:
             fund.terms.id,
             FundOfferSaleDTO(
                 day=today,
-                buyer_user_id=user.id,
+                buyer_player_id=player.id,
                 quotas=quotas,
                 price=issuance.price,
                 issuance_id=issuance.id,
             ),
         )
-        fund.issuance_rights[user.id] = right.model_copy(
+        fund.issuance_rights[player.id] = right.model_copy(
             update={"bought": right.bought + quotas}
         )
         self._add_issuance_sold(fund, quotas)
@@ -1106,10 +1114,10 @@ class FundBook:
         """
         total = fund.account.quotas
         rights: list[FundIssuanceRightDTO] = []
-        for user in self.participants():
-            if user.is_bot:
+        for player in self.participants():
+            if player.is_bot:
                 continue
-            position = self._engine.broker.get_positions(user.client_id).get(
+            position = self._engine.broker.get_positions(player.client_id).get(
                 fund.ticker
             )
             if position is None or position.size <= 0:
@@ -1120,7 +1128,7 @@ class FundBook:
             if quotas > 0:
                 rights.append(
                     FundIssuanceRightDTO(
-                        user_id=user.id, rights=quotas, bought=Decimal(0)
+                        player_id=player.id, rights=quotas, bought=Decimal(0)
                     )
                 )
         return rights
@@ -1314,7 +1322,7 @@ class FundBook:
     # =========================
 
     def convene_assembly(
-        self, ticker: str, convener: UserDTO, candidate_nickname: str | None
+        self, ticker: str, convener: PlayerDTO, candidate_nickname: str | None
     ) -> None:
         """Convoca a assembleia de troca de gestor; com o próprio convocador indicado a votação abre já."""
         fund = self._funds[ticker]
@@ -1323,21 +1331,23 @@ class FundBook:
         self._assemblies.convene(fund, convener, candidate_nickname, today)
         self._announce_voting_opened(fund, today)
 
-    def answer_assembly_invite(self, ticker: str, user: UserDTO, accept: bool) -> None:
+    def answer_assembly_invite(
+        self, ticker: str, player: PlayerDTO, accept: bool
+    ) -> None:
         """O aliado indicado aceita (a votação abre) ou recusa o convite."""
         fund = self._funds[ticker]
         today = self._engine.current_date
-        self._assemblies.answer(fund, user, accept, today)
+        self._assemblies.answer(fund, player, accept, today)
         self._announce_voting_opened(fund, today)
 
-    def cancel_assembly(self, ticker: str, user: UserDTO) -> None:
+    def cancel_assembly(self, ticker: str, player: PlayerDTO) -> None:
         """Quem convocou cancela o convite que o aliado ainda não respondeu."""
-        self._assemblies.cancel(self._funds[ticker], user, self._engine.current_date)
+        self._assemblies.cancel(self._funds[ticker], player, self._engine.current_date)
 
     def propose_fee_increase(
         self,
         ticker: str,
-        proposer: UserDTO,
+        proposer: PlayerDTO,
         management_fee: Decimal,
         performance_fee: Decimal,
     ) -> None:
@@ -1352,25 +1362,25 @@ class FundBook:
     # =========================
 
     def merge_block(
-        self, fund: Fund, user: UserDTO
+        self, fund: Fund, player: PlayerDTO
     ) -> tuple[FundAssemblyBlock | None, date | None]:
-        """Por que `user` não propõe a fusão a partir desta gestora; nulo quando pode.
+        """Por que `player` não propõe a fusão a partir desta gestora; nulo quando pode.
 
         Vale a gestora e a existência de outra que o mesmo gestor gere e que também esteja livre.
         """
-        block, next_allowed = self._merge_fund_block(fund, user)
+        block, next_allowed = self._merge_fund_block(fund, player)
         if block is not None:
             return block, next_allowed
-        if not self.merge_partners(fund, user):
+        if not self.merge_partners(fund, player):
             return "no_partner", None
         return None, None
 
     def _merge_fund_block(
-        self, fund: Fund, user: UserDTO
+        self, fund: Fund, player: PlayerDTO
     ) -> tuple[FundAssemblyBlock | None, date | None]:
         """Os impedimentos desta gestora para entrar numa fusão: os da assembleia, o congelamento do gestor e as ofertas em aberto."""
         block, next_allowed = self._assemblies.block_for(
-            fund, user, self._engine.current_date, MERGE
+            fund, player, self._engine.current_date, MERGE
         )
         if block is not None:
             return block, next_allowed
@@ -1381,14 +1391,14 @@ class FundBook:
             return "busy", None
         return None, None
 
-    def merge_partners(self, fund: Fund, user: UserDTO) -> list[Fund]:
-        """As outras gestoras que `user` gere e que podem se fundir com esta: as duas livres de impedimento para a fusão."""
-        if self._merge_fund_block(fund, user)[0] is not None:
+    def merge_partners(self, fund: Fund, player: PlayerDTO) -> list[Fund]:
+        """As outras gestoras que `player` gere e que podem se fundir com esta: as duas livres de impedimento para a fusão."""
+        if self._merge_fund_block(fund, player)[0] is not None:
             return []
         return [
             other
-            for other in self.managed_by(user.id)
-            if other is not fund and self._merge_fund_block(other, user)[0] is None
+            for other in self.managed_by(player.id)
+            if other is not fund and self._merge_fund_block(other, player)[0] is None
         ]
 
     def _merge_busy(self, fund: Fund) -> bool:
@@ -1401,7 +1411,7 @@ class FundBook:
         )
 
     def propose_merge(
-        self, mother_id: int, daughter_id: int, proposer: UserDTO
+        self, mother_id: int, daughter_id: int, proposer: PlayerDTO
     ) -> None:
         """O gestor principal das duas leva a fusão às duas assembleias: a primeira incorpora a segunda."""
         if mother_id == daughter_id:
@@ -1538,9 +1548,9 @@ class FundBook:
             votes = daughter.assembly_votes.get(MERGE, {})
             price = exit_price(valuation.daughter_nav)
             exits = [
-                MergeExit(user_id, quotas, price * quotas)
-                for user_id, quotas in self._assemblies.holdings(daughter).items()
-                if votes.get(user_id) is False
+                MergeExit(player_id, quotas, price * quotas)
+                for player_id, quotas in self._assemblies.holdings(daughter).items()
+                if votes.get(player_id) is False
             ]
         return MergePlan(
             mother_nav=valuation.mother_nav,
@@ -1660,7 +1670,7 @@ class FundBook:
         price = exit_price(plan.daughter_nav)
         for leaving in plan.exits:
             broker.sell_to_fund(
-                self._client_of_user(leaving.user_id),
+                self._client_of_player(leaving.player_id),
                 daughter.ticker,
                 leaving.quotas,
                 price,
@@ -1730,7 +1740,7 @@ class FundBook:
         for invited in [
             c for c in daughter.comanagers if c.status is FundComanagerStatus.INVITED
         ]:
-            self._comanagers.drop(daughter, invited.user_id)
+            self._comanagers.drop(daughter, invited.player_id)
 
         # A incorporada deixa o mercado: a gestora sai dos mapas vivos e guarda só o registro
         daughter.account.quotas = Decimal(0)
@@ -1772,25 +1782,25 @@ class FundBook:
             self._assemblies.cancel_open(partner, MERGE, today)
 
     def cast_assembly_vote(
-        self, ticker: str, agenda: FundAssemblyAgenda, user: UserDTO, in_favor: bool
+        self, ticker: str, agenda: FundAssemblyAgenda, player: PlayerDTO, in_favor: bool
     ) -> None:
         """O cotista vota na pauta aberta; mudar o voto vale até o fim."""
         self._assemblies.vote(
-            self._funds[ticker], agenda, user, in_favor, self._engine.current_date
+            self._funds[ticker], agenda, player, in_favor, self._engine.current_date
         )
 
-    def open_votes_for(self, user: UserDTO) -> list[tuple[Fund, FundAssemblyDTO]]:
-        """As votações abertas em que `user` pode votar e ainda não votou, com a gestora de cada uma."""
+    def open_votes_for(self, player: PlayerDTO) -> list[tuple[Fund, FundAssemblyDTO]]:
+        """As votações abertas em que `player` pode votar e ainda não votou, com a gestora de cada uma."""
         return [
             (fund, assembly)
             for fund in self._funds.values()
-            for assembly in self._assemblies.open_votes_for(fund, user)
+            for assembly in self._assemblies.open_votes_for(fund, player)
         ]
 
     def assembly_panel(
         self,
         fund: Fund,
-        viewer: UserDTO,
+        viewer: PlayerDTO,
         nicknames: Mapping[int, str],
         colors: Mapping[int, str],
     ) -> FundAssemblyPanelDTO:
@@ -1830,15 +1840,15 @@ class FundBook:
         ]
         return panel.model_copy(update={"options": options})
 
-    def invites_for(self, user: UserDTO) -> list[tuple[Fund, FundAssemblyDTO, str]]:
-        """Os convites de assembleia que esperam a resposta de `user`: a gestora, o convite e o apelido de quem convocou."""
+    def invites_for(self, player: PlayerDTO) -> list[tuple[Fund, FundAssemblyDTO, str]]:
+        """Os convites de assembleia que esperam a resposta de `player`: a gestora, o convite e o apelido de quem convocou."""
         names = self._nicknames()
         return [
-            (fund, invite, names.get(invite.convener_user_id, "?"))
+            (fund, invite, names.get(invite.convener_player_id, "?"))
             for fund in self._funds.values()
             if (invite := fund.assemblies.get(SWAP)) is not None
             and invite.status is FundAssemblyStatus.INVITED
-            and invite.candidate_user_id == user.id
+            and invite.candidate_player_id == player.id
         ]
 
     # =========================
@@ -1854,14 +1864,14 @@ class FundBook:
             self._funds[ticker], nickname, share, self._engine.current_date
         )
 
-    def seat_comanager(self, ticker: str, user_id: int, share: Decimal) -> None:
+    def seat_comanager(self, ticker: str, player_id: int, share: Decimal) -> None:
         """O co-gestor combinado no lobby entra ativo na gestora recém-fundada."""
         self._comanagers.seat(
-            self._funds[ticker], user_id, share, self._engine.current_date
+            self._funds[ticker], player_id, share, self._engine.current_date
         )
 
     def answer_comanager_invite(
-        self, ticker: str, user: UserDTO, accept: bool
+        self, ticker: str, player: PlayerDTO, accept: bool
     ) -> FundComanagerDTO:
         """O convidado aceita (a parte vale nas taxas do mês seguinte) ou recusa.
 
@@ -1871,62 +1881,62 @@ class FundBook:
         self._ensure_teams_open()
         fund = self._funds[ticker]
         answered = self._comanagers.answer(
-            fund, user, accept, self._engine.current_date
+            fund, player, accept, self._engine.current_date
         )
-        president_id = fund.terms.manager_user_id
+        president_id = fund.terms.manager_player_id
         if (
             accept
             and self.frozen_until(fund) is not None
-            and self._manager_frozen_until(user.id) is None
+            and self._manager_frozen_until(player.id) is None
         ):
             self._hand_over(fund, answered, answered.future_share, president_id)
         return answered
 
     def change_comanager_share(
-        self, ticker: str, user_id: int, share: Decimal
+        self, ticker: str, player_id: int, share: Decimal
     ) -> FundComanagerDTO:
         """Pede a parte nova do co-gestor, que vale nas taxas do mês seguinte."""
         return self._comanagers.change_share(
-            self._funds[ticker], user_id, share, self._engine.current_date
+            self._funds[ticker], player_id, share, self._engine.current_date
         )
 
-    def remove_comanager(self, ticker: str, user_id: int) -> FundComanagerDTO:
+    def remove_comanager(self, ticker: str, player_id: int) -> FundComanagerDTO:
         """O principal tira o co-gestor ou retira o convite; o acesso acaba no mesmo pregão."""
         self._ensure_teams_open()
         fund = self._funds[ticker]
-        removed = self._comanagers.remove(fund, user_id, self._engine.current_date)
-        self._directed.cancel_of(fund, user_id)
+        removed = self._comanagers.remove(fund, player_id, self._engine.current_date)
+        self._directed.cancel_of(fund, player_id)
         return removed
 
-    def leave_comanagement(self, ticker: str, user: UserDTO) -> None:
+    def leave_comanagement(self, ticker: str, player: PlayerDTO) -> None:
         """O co-gestor deixa a gestão; o acesso acaba no mesmo pregão."""
         self._ensure_teams_open()
         fund = self._funds[ticker]
-        self._comanagers.leave(fund, user, self._engine.current_date)
-        self._directed.cancel_of(fund, user.id)
+        self._comanagers.leave(fund, player, self._engine.current_date)
+        self._directed.cancel_of(fund, player.id)
 
     def comanager_invites_for(
-        self, user: UserDTO
+        self, player: PlayerDTO
     ) -> list[tuple[Fund, FundComanagerDTO, str, date]]:
-        """Os convites de co-gestão que esperam `user`: a gestora, o convite, o apelido do principal e o último dia dele."""
+        """Os convites de co-gestão que esperam `player`: a gestora, o convite, o apelido do principal e o último dia dele."""
         names = self._nicknames()
         return [
             (
                 fund,
                 comanager,
-                names.get(fund.terms.manager_user_id, "?"),
+                names.get(fund.terms.manager_player_id, "?"),
                 expires_on(comanager),
             )
             for fund in self._funds.values()
             for comanager in fund.comanagers
-            if comanager.user_id == user.id
+            if comanager.player_id == player.id
             and comanager.status is FundComanagerStatus.INVITED
         ]
 
-    def founding_blocked_until(self, user_id: int) -> date | None:
+    def founding_blocked_until(self, player_id: int) -> date | None:
         """Até quando o gestor afastado por assembleia não funda outra gestora."""
         return self._assemblies.founding_blocked_until(
-            user_id, self._engine.current_date
+            player_id, self._engine.current_date
         )
 
     def _announce_voting_opened(self, fund: Fund, today: date) -> None:
@@ -1935,7 +1945,7 @@ class FundBook:
         if (
             assembly is None
             or assembly.status is not FundAssemblyStatus.VOTING
-            or assembly.candidate_user_id is None
+            or assembly.candidate_player_id is None
         ):
             return
         names = self._nicknames()
@@ -1943,8 +1953,8 @@ class FundBook:
             today,
             headlines.assembly_called(
                 fund.ticker,
-                names.get(assembly.convener_user_id, "?"),
-                names.get(assembly.candidate_user_id, "?"),
+                names.get(assembly.convener_player_id, "?"),
+                names.get(assembly.candidate_player_id, "?"),
                 assembly.ends_on,
             ),
         )
@@ -1966,7 +1976,7 @@ class FundBook:
         if assembly.agenda is FEE:
             self._apply_fee_outcome(fund, assembly, today)
             return
-        candidate_id = assembly.candidate_user_id
+        candidate_id = assembly.candidate_player_id
         if candidate_id is None:
             return
         names = self._nicknames()
@@ -1978,20 +1988,20 @@ class FundBook:
                 today,
                 headlines.assembly_replaced(
                     fund.ticker,
-                    names.get(assembly.previous_manager_user_id, "?"),
+                    names.get(assembly.previous_manager_player_id, "?"),
                     names.get(candidate_id, "?"),
                 ),
             )
             if (
                 self._manager_cap is not None
-                and assembly.previous_manager_user_id == fund.terms.founder_user_id
+                and assembly.previous_manager_player_id == fund.terms.founder_player_id
             ):
-                self._eliminate(assembly.previous_manager_user_id, fund, today)
+                self._eliminate(assembly.previous_manager_player_id, fund, today)
         else:
             self._announce(
                 today,
                 headlines.assembly_kept(
-                    fund.ticker, names.get(assembly.previous_manager_user_id, "?")
+                    fund.ticker, names.get(assembly.previous_manager_player_id, "?")
                 ),
             )
 
@@ -2029,15 +2039,15 @@ class FundBook:
                 ),
             )
 
-    def _eliminate(self, user_id: int, lost: Fund, today: date) -> None:
+    def _eliminate(self, player_id: int, lost: Fund, today: date) -> None:
         """Quem perde a assembleia da gestora que fundou sai da disputa, e em equipes a equipe
         inteira com ele: as ordens saem do livro e as outras gestoras que gerem passam ao maior
         cotista ativo de cada uma."""
-        for loser in self._team_of(user_id):
+        for loser in self._team_of(player_id):
             self._eliminated.setdefault(loser, today)
-            self._engine.matching_engine.cancel_all(self._client_of_user(loser))
+            self._engine.matching_engine.cancel_all(self._client_of_player(loser))
         for fund in self._funds.values():
-            if fund is lost or fund.terms.manager_user_id not in self._eliminated:
+            if fund is lost or fund.terms.manager_player_id not in self._eliminated:
                 continue
             holders = {
                 holder: size
@@ -2047,22 +2057,22 @@ class FundBook:
             if holders:
                 self._replace_manager(fund, max(holders, key=lambda h: holders[h]))
 
-    def _team_of(self, user_id: int) -> set[int]:
+    def _team_of(self, player_id: int) -> set[int]:
         """O jogador e, em equipes, os colegas de equipe dele."""
         if self._teams is None:
-            return {user_id}
+            return {player_id}
         teams = self._teams()
-        team = teams.get(user_id)
-        return {user_id} | {
+        team = teams.get(player_id)
+        return {player_id} | {
             u for u, t in teams.items() if team is not None and t == team
         }
 
     def _release_comanagers(self, fund: Fund, today: date) -> None:
         """A gestora tomada perde os co-gestores da equipe que a perdeu: perdem o posto."""
         for comanager in list(fund.comanagers):
-            self._comanagers.remove(fund, comanager.user_id, today)
+            self._comanagers.remove(fund, comanager.player_id, today)
 
-    def _replace_manager(self, fund: Fund, manager_user_id: int) -> None:
+    def _replace_manager(self, fund: Fund, manager_player_id: int) -> None:
         """O candidato assume: as ordens do gestor afastado saem do livro e a recompra dele cai.
 
         A proposta de aumento de taxa é do gestor que sai: a votação dela encerra sem resultado.
@@ -2075,15 +2085,15 @@ class FundBook:
         # A oferta de cotas é do principal que sai
         self._directed.cancel(fund)
         # O candidato que já era co-gestor passa a principal e deixa a lista deles
-        if any(c.user_id == manager_user_id for c in fund.comanagers):
-            self._comanagers.drop(fund, manager_user_id)
+        if any(c.player_id == manager_player_id for c in fund.comanagers):
+            self._comanagers.drop(fund, manager_player_id)
         # A gestão muda de mão no dia de hoje: o "desde" do novo gestor começa aqui. Quem
         # estava em licença só retoma por `on_leave_office`: qualquer outra troca encerra a licença
         fund.terms = fund.terms.model_copy(
             update={
-                "manager_user_id": manager_user_id,
+                "manager_player_id": manager_player_id,
                 "manager_since": self._engine.current_date,
-                "leave_manager_user_id": None,
+                "leave_manager_player_id": None,
                 "leave_heir_share": None,
             }
         )
@@ -2097,16 +2107,16 @@ class FundBook:
                 "Na aquisição hostil em equipes os times são fixos: não há convite, saída nem remoção de co-gestor."
             )
 
-    def _on_managers_team(self, fund: Fund, user: UserDTO) -> bool:
-        """Em equipes, `user` é da equipe de quem gere a gestora."""
+    def _on_managers_team(self, fund: Fund, player: PlayerDTO) -> bool:
+        """Em equipes, `player` é da equipe de quem gere a gestora."""
         if self._teams is None:
             return False
         teams = self._teams()
-        owner_team = teams.get(fund.terms.manager_user_id)
-        return owner_team is not None and teams.get(user.id) == owner_team
+        owner_team = teams.get(fund.terms.manager_player_id)
+        return owner_team is not None and teams.get(player.id) == owner_team
 
     def _ensure_other_team(
-        self, fund: Fund, convener: UserDTO, candidate_nickname: str | None
+        self, fund: Fund, convener: PlayerDTO, candidate_nickname: str | None
     ) -> None:
         """Em equipes a assembleia serve para tomar a gestora de outra equipe: quem é da equipe de quem gere a gestora não convoca nela nem é o indicado."""
         if self._teams is None:
@@ -2122,9 +2132,9 @@ class FundBook:
                 )
 
     def _nicknames(self) -> dict[int, str]:
-        return {user.id: user.nickname for user in self.participants()}
+        return {player.id: player.nickname for player in self.participants()}
 
-    def on_office(self, manager_user_id: int) -> None:
+    def on_office(self, manager_player_id: int) -> None:
         """O gestor assumiu a presidência: as ordens abertas das gestoras dele saem do livro.
 
         Com co-gestor ativo a gestora segue operando: o de maior parte vira o principal e o
@@ -2133,13 +2143,13 @@ class FundBook:
         a carteira operando.
         """
         for fund in self._funds.values():
-            if fund.terms.manager_user_id != manager_user_id:
+            if fund.terms.manager_player_id != manager_player_id:
                 continue
             self._engine.matching_engine.cancel_all(fund.account.client_id)
             heir = heir_of(fund)
             if heir is None:
                 continue
-            self._hand_over(fund, heir, heir.share, manager_user_id)
+            self._hand_over(fund, heir, heir.share, manager_player_id)
 
     def _hand_over(
         self,
@@ -2150,10 +2160,10 @@ class FundBook:
     ) -> None:
         """O herdeiro vira o principal e o presidente sai em licença, com a parte do herdeiro guardada para o retorno."""
         self._comanagers.succeed(fund, heir, self._engine.current_date)
-        self._replace_manager(fund, heir.user_id)
+        self._replace_manager(fund, heir.player_id)
         fund.terms = fund.terms.model_copy(
             update={
-                "leave_manager_user_id": president_id,
+                "leave_manager_player_id": president_id,
                 "leave_heir_share": heir_share,
             }
         )
@@ -2170,13 +2180,13 @@ class FundBook:
         today = self._engine.current_date
         for fund in self._funds.values():
             # A gestora que seguiu no automático sob o presidente volta ao manual com o fim do mandato
-            if fund.terms.manager_user_id == president_id:
+            if fund.terms.manager_player_id == president_id:
                 self._stop_automatic(
                     fund, "O mandato acabou: a gestora voltou ao manual"
                 )
-            if fund.terms.leave_manager_user_id != president_id:
+            if fund.terms.leave_manager_player_id != president_id:
                 continue
-            heir_id = fund.terms.manager_user_id
+            heir_id = fund.terms.manager_player_id
             heir_share = fund.terms.leave_heir_share
             self._replace_manager(fund, president_id)
             if heir_share is not None:
@@ -2465,10 +2475,10 @@ class FundBook:
         if amount <= 0:
             return
         self._engine.charge_fund_fee(fund.account.client_id, amount, performance)
-        for user_id, share in split_fee(fund, amount):
+        for player_id, share in split_fee(fund, amount):
             if share > 0:
                 self._engine.receive_fund_fee(
-                    self._client_of_user(user_id), share, performance
+                    self._client_of_player(player_id), share, performance
                 )
 
     # =========================
@@ -2523,7 +2533,7 @@ class FundBook:
 
     def _holders(self, fund: Fund) -> list[tuple[UUID, Decimal]]:
         """Quem tem cota na corretora: jogadores, bots e outras gestoras, com a posição de cada um. O formador não tem posição: as cotas dele moram na conta da gestora."""
-        clients = [user.client_id for user in self.participants()]
+        clients = [player.client_id for player in self.participants()]
         clients += [c for c in self.client_ids if c != fund.account.client_id]
         positions = self._engine.broker
         holders: list[tuple[UUID, Decimal]] = []
@@ -2573,11 +2583,11 @@ class FundBook:
         fund.distributions = [*fund.distributions[:-1], paid]
 
     def short_cash_plans(
-        self, user: UserDTO
+        self, player: PlayerDTO
     ) -> list[tuple[Fund, FundDistributionPlanDTO]]:
         """As gestoras do jogador cujo caixa não cobre o rendimento projetado do mês."""
         plans = [
-            (fund, self.distribution_plan(fund)) for fund in self.managed_by(user.id)
+            (fund, self.distribution_plan(fund)) for fund in self.managed_by(player.id)
         ]
         return [(f, p) for f, p in plans if p.projected > 0 and not p.cash_enough]
 
@@ -2673,7 +2683,7 @@ class FundBook:
             ),
             issuance=issuance,
             issuance_rights={
-                right.user_id: right
+                right.player_id: right
                 for right in (
                     repository.fund.issuance_rights(issuance.id) if issuance else []
                 )
@@ -2722,9 +2732,9 @@ class FundBook:
             book_price=None if book_price is None else float(book_price),
         )
 
-    def quotas_of(self, fund: Fund, user: UserDTO) -> Decimal:
-        """As cotas da gestora que `user` tem na carteira pessoal."""
-        position = self._engine.broker.get_positions(user.client_id).get(fund.ticker)
+    def quotas_of(self, fund: Fund, player: PlayerDTO) -> Decimal:
+        """As cotas da gestora que `player` tem na carteira pessoal."""
+        position = self._engine.broker.get_positions(player.client_id).get(fund.ticker)
         return position.size if position else Decimal(0)
 
     def _nav(self, fund: Fund) -> Decimal | None:
@@ -2861,7 +2871,7 @@ class FundBook:
     def _record_offer_sale(
         self,
         ticker: str,
-        buyer_user_id: int | None,
+        buyer_player_id: int | None,
         quotas: Decimal,
         price: Decimal,
     ) -> None:
@@ -2874,7 +2884,7 @@ class FundBook:
             fund.terms.id,
             FundOfferSaleDTO(
                 day=today,
-                buyer_user_id=buyer_user_id,
+                buyer_player_id=buyer_player_id,
                 quotas=quotas,
                 price=price,
                 issuance_id=issuance.id if issuance else None,

@@ -10,7 +10,7 @@ from uuid import UUID
 from fastapi import HTTPException
 
 from backend.core.dto.base import BaseDTO
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.runtime.user_manager import UserManager
 
@@ -35,7 +35,7 @@ def refusal_mark(reason: str) -> tuple:
 
 def publish_each(
     event: str,
-    build: Callable[[UserDTO], Iterable[BaseDTO]],
+    build: Callable[[PlayerDTO], Iterable[BaseDTO]],
     only: Collection[UUID] | None = None,
 ) -> None:
     """
@@ -46,10 +46,10 @@ def publish_each(
     for client_id in subscribed_clients(event):
         if only is not None and client_id not in only:
             continue
-        user = UserManager.get_user(client_id)
-        if user is None:
+        player = UserManager.get_player(client_id)
+        if player is None:
             continue
-        for payload in build(user):
+        for payload in build(player):
             notify(event, payload.to_json(), to=client_id)
 
 
@@ -62,13 +62,15 @@ def guarded(step: Callable[[], None], label: str) -> None:
 
 
 def operated_accounts(
-    funds: FundBook | None, user: UserDTO, *, managed_only: bool = False
+    funds: FundBook | None, player: PlayerDTO, *, managed_only: bool = False
 ) -> list[tuple[int | None, UUID]]:
     """As contas do jogador no motor, como (id da gestora, client_id): a pessoal (id nulo) e as gestoras que ele opera, ou só gere."""
-    accounts: list[tuple[int | None, UUID]] = [(None, user.client_id)]
+    accounts: list[tuple[int | None, UUID]] = [(None, player.client_id)]
     if funds is not None:
         owned = (
-            funds.managed_by(user.id) if managed_only else funds.operated_by(user.id)
+            funds.managed_by(player.id)
+            if managed_only
+            else funds.operated_by(player.id)
         )
         accounts += [(fund.terms.id, fund.account.client_id) for fund in owned]
     return accounts

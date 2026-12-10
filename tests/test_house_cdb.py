@@ -34,6 +34,7 @@ from backend.routes.operation import operation_router
 from tests.conftest import SetIndicator
 from tests.fakes import client, daily_series, monthly_series
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     refusal,
     room,
@@ -302,7 +303,7 @@ def banker_match(monkeypatch: pytest.MonkeyPatch, **changes: object):
     """Uma partida com um Bancário (Ana) e um CLT (Beto), sem imprevistos, já na virada do primeiro mês com a emissão."""
     ana, beto = person("Ana"), person("Beto")
     sim = match(monkeypatch, **changes)
-    sim.switch_profession(ana, Profession.BANKER)
+    sim.switch_profession(in_match(ana), Profession.BANKER)
     turn_of_month(sim)
     return sim, ana, beto
 

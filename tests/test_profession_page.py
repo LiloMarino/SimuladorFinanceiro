@@ -34,6 +34,7 @@ from backend.features.profession.page import _lever_changes, appointee_block
 from backend.features.simulation import simulation as simulation_module
 from backend.features.simulation.simulation_loader import SimulationLoader
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     refusal,
     room,
@@ -102,7 +103,7 @@ def test_the_overtime_is_locked_in_a_recession_and_active_when_on(monkeypatch):
     assert clt_mechanic(sim, ana.client_id).status is MechanicStatus.LOCKED
 
     with_growth(sim, monkeypatch, GROWING)
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     page = sim.get_profession_page(ana.client_id)
 
     assert clt_mechanic(sim, ana.client_id).status is MechanicStatus.ACTIVE
@@ -112,7 +113,7 @@ def test_the_overtime_is_locked_in_a_recession_and_active_when_on(monkeypatch):
 def test_the_servant_page_shows_the_margin_and_the_lever_series(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     page = sim.get_profession_page(ana.client_id)
 
@@ -128,9 +129,9 @@ def test_the_servant_page_shows_the_margin_and_the_lever_series(monkeypatch):
 def test_the_servant_page_locks_when_the_margin_is_all_used(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch, starting_cash=Decimal(1000000))
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
-    quote = sim.quote_payroll(ana, ana.client_id, Decimal(1000), 24)
-    sim.contract_payroll(ana, ana.client_id, quote.max_amount, 24)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
+    quote = sim.quote_payroll(in_match(ana), ana.client_id, Decimal(1000), 24)
+    sim.contract_payroll(in_match(ana), ana.client_id, quote.max_amount, 24)
 
     mechanic = sim.get_profession_page(ana.client_id).mechanic
     assert isinstance(mechanic, PublicServantMechanicDTO)
@@ -147,7 +148,7 @@ def test_the_servant_page_locks_when_the_margin_is_all_used(monkeypatch):
 def test_the_banker_page_lists_the_three_house_cdbs(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.BANKER)
+    sim.switch_profession(in_match(ana), Profession.BANKER)
     turn_of_month(sim)
 
     page = sim.get_profession_page(ana.client_id)
@@ -163,7 +164,7 @@ def test_the_banker_page_lists_the_three_house_cdbs(monkeypatch):
 def test_the_retiree_has_no_mechanic_and_only_the_lever_series(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.RETIREE)
+    sim.switch_profession(in_match(ana), Profession.RETIREE)
 
     page = sim.get_profession_page(ana.client_id)
 
@@ -175,7 +176,7 @@ def test_the_retiree_has_no_mechanic_and_only_the_lever_series(monkeypatch):
 def test_the_heir_page_shows_the_inheritance(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.HEIR)
+    sim.switch_profession(in_match(ana), Profession.HEIR)
 
     page = sim.get_profession_page(ana.client_id)
 
@@ -212,7 +213,7 @@ def test_the_overtime_that_the_recession_ended_is_announced_once_when_it_can_ret
         lambda event, *args, **kwargs: sent.append(event),
     )
     with_growth(sim, monkeypatch, GROWING)
-    sim.apply_profession_action(ana, SetOvertime(kind=OVERTIME_ON))
+    sim.apply_profession_action(in_match(ana), SetOvertime(kind=OVERTIME_ON))
     with_growth(sim, monkeypatch, RECESSION)
     turn_of_month(sim)
     assert clt_mechanic(sim, ana.client_id).overtime_waiting
@@ -245,7 +246,7 @@ def test_the_fgts_is_a_locked_asset_with_the_exit_rule(monkeypatch):
 def test_the_banker_page_reads_the_term_and_the_value_today_of_each_cdb(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch, starting_cash=Decimal(1000000))
-    sim.switch_profession(ana, Profession.BANKER)
+    sim.switch_profession(in_match(ana), Profession.BANKER)
     turn_of_month(sim)
     market = sim._engine.fixed_income_market
     two_years = market.get_house_asset(ana.client_id, 2)

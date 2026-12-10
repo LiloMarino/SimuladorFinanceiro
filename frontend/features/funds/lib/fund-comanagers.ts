@@ -12,9 +12,9 @@ export const futureShareOf = (comanager: Pick<Comanager, "share" | "pending_shar
   Number(comanager.pending_share ?? comanager.share);
 
 /** O que os outros co-gestores já reservam, em pontos percentuais. */
-export const othersPoints = (comanagers: Comanager[], exceptUserId: number | null) =>
+export const othersPoints = (comanagers: Comanager[], exceptPlayerId: number | null) =>
   comanagers
-    .filter((comanager) => comanager.user_id !== exceptUserId)
+    .filter((comanager) => comanager.player_id !== exceptPlayerId)
     .reduce((sum, comanager) => sum + futureShareOf(comanager) * 100, 0);
 
 /** A parte do principal depois da mudança: o que sobra das partes dos co-gestores. */
@@ -35,5 +35,5 @@ export const hasScheduledChange = (comanager: Pick<Comanager, "status" | "pendin
   comanager.status === "ACTIVE" && comanager.pending_share !== null && comanager.pending_from !== null;
 
 /** O convite do jogador que consulta a gestora, se houver. */
-export const myInviteOf = (fund: Pick<FundDetails, "comanagers">, userId: number) =>
-  fund.comanagers.find((comanager) => comanager.user_id === userId && isInvited(comanager));
+export const myInviteOf = (fund: Pick<FundDetails, "comanagers">, playerId: number) =>
+  fund.comanagers.find((comanager) => comanager.player_id === playerId && isInvited(comanager));

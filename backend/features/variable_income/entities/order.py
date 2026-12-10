@@ -94,11 +94,11 @@ class Order(ABC):
         fund_name = SimulationManager.find_fund_name(self.client_id)
         if fund_name is not None:
             return fund_name, OrderOwner.FUND, None
-        user = UserManager.get_user(self.client_id)
-        if user is None:
+        player = UserManager.get_player(self.client_id)
+        if player is None:
             return "Unknown", OrderOwner.PLAYER, None
-        owner = OrderOwner.BOT if user.is_bot else OrderOwner.PLAYER
-        return user.nickname, owner, UserManager.get_color(user.id)
+        owner = OrderOwner.BOT if player.is_bot else OrderOwner.PLAYER
+        return player.nickname, owner, UserManager.get_player_color(player.id)
 
 
 @dataclass(kw_only=True)

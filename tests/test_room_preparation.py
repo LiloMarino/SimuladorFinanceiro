@@ -262,7 +262,7 @@ def test_absent_player_is_left_out_of_the_match():
 
     prepared = RoomPreparation.prepared([ANA, BIA])
 
-    assert [p.user_id for p in prepared] == [ANA.id]
+    assert [p.player_id for p in prepared] == [ANA.id]
     assert RoomPreparation.snapshot([ANA, BIA]).players[0].vice is None
 
 

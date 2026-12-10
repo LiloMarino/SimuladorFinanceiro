@@ -28,6 +28,7 @@ from backend.core.dto.government import (
     ValueMoveDTO,
 )
 from backend.core.dto.pending import PendingDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.promises import PromiseRequest
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.sovereign_fund import (
@@ -43,7 +44,6 @@ from backend.core.dto.state_company import (
     StateFoundingPreviewDTO,
     StateOrderPreviewDTO,
 )
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     CampaignActionKind,
     CashflowEventType,
@@ -207,8 +207,8 @@ class GovernmentBook:
         self,
         settings: SimulationDTO,
         engine: SimulationEngine,
-        on_office: Callable[[UserDTO, date], None],
-        on_legacy: Callable[[UserDTO, Decimal], Decimal],
+        on_office: Callable[[PlayerDTO, date], None],
+        on_legacy: Callable[[PlayerDTO, Decimal], Decimal],
         on_news: Callable[[date, Headline], None],
         random_seed: int,
         sovereign_fund: SovereignFundDTO,
@@ -216,7 +216,7 @@ class GovernmentBook:
         on_change: Callable[[], None] | None = None,
         state_companies: Iterable[StateCompanyDTO] = (),
         sovereign_flows: Iterable[SovereignFlowDTO] = (),
-        on_leave_office: Callable[[UserDTO, date], None] | None = None,
+        on_leave_office: Callable[[PlayerDTO, date], None] | None = None,
     ):
         """
         `on_office` roda na posse de cada presidente jogador: a carteira dele congela.
@@ -250,7 +250,7 @@ class GovernmentBook:
             repository.government.get_events(settings.id)
         )
         self._previous_day: date | None = None
-        self._people: dict[int, UserDTO] = {}
+        self._people: dict[int, PlayerDTO] = {}
         self._timeline = PolicyTimeline(self.state.measures.values())
         self._spending = SpendingTimeline(self.state.measures.values())
         # As séries e os preços da partida levam o efeito das medidas de gasto aprovadas
@@ -381,7 +381,7 @@ class GovernmentBook:
             and self.is_aligned(fund.manager_party, day)
         )
 
-    def sovereign_panel(self, user: UserDTO) -> SovereignFundPanelDTO:
+    def sovereign_panel(self, player: PlayerDTO) -> SovereignFundPanelDTO:
         """O fundo como a sala vê: caixa, carteira com a fatia de cada ativo e o que foi e voltou do Tesouro."""
         book = self._sovereign_fund
         positions = fund_panel.build_positions(
@@ -389,7 +389,7 @@ class GovernmentBook:
         )
         president = self.president()
         return SovereignFundPanelDTO(
-            is_president=president is not None and president.id == user.id,
+            is_president=president is not None and president.id == player.id,
             cash=self._engine.get_cash(book.client_id),
             contributed=book.contributed(),
             returned=book.returned(),
@@ -399,11 +399,11 @@ class GovernmentBook:
         )
 
     def sovereign_contribution_preview(
-        self, user: UserDTO, today: date, value: Decimal
+        self, player: PlayerDTO, today: date, value: Decimal
     ) -> SovereignContributionPreviewDTO:
         """A medida de aportar com o caixa do fundo antes e depois."""
         measure = self.preview(
-            user,
+            player,
             today,
             MeasureKind.CONTRIBUTE_SOVEREIGN_FUND,
             value,
@@ -486,10 +486,8 @@ class GovernmentBook:
         fund_client = SimulationManager.find_fund_client(player_id)
         if fund_client is not None:
             return fund_client
-        for person in self._people.values():
-            if SimulationManager.get_player_id(person.id) == player_id:
-                return person.client_id
-        return None
+        person = self._people.get(player_id)
+        return None if person is None else person.client_id
 
     def close_privatizations(self, today: date) -> None:
         """
@@ -602,7 +600,7 @@ class GovernmentBook:
         inauguration = pending.start if pending else self.cycle().inauguration
         return inauguration - timedelta(days=1)
 
-    def president(self) -> UserDTO | None:
+    def president(self) -> PlayerDTO | None:
         term = self.state.term
         if term is None or term.president_id is None:
             return None
@@ -666,29 +664,29 @@ class GovernmentBook:
             today,
         )
 
-    def pending(self, user: UserDTO, today: date) -> list[PendingDTO]:
+    def pending(self, player: PlayerDTO, today: date) -> list[PendingDTO]:
         """
         Risco de impeachment (só o presidente), acordo, votações sem orientação, contribuição
         não paga, convite de vice e campanha aberta sem filiação.
         """
         items: list[PendingDTO] = []
-        if risk := self._impeachment_risk(user, today):
+        if risk := self._impeachment_risk(player, today):
             items.append(risk)
-        if proposal := self._deal_proposal(user):
+        if proposal := self._deal_proposal(player):
             items.append(proposal)
-        items.extend(self._federation_proposals(user, today))
-        items.extend(self._deal_demands(user, today))
-        items.extend(self._unguided_votes(user, today))
-        if unpaid := self._unpaid_contribution(user, today):
+        items.extend(self._federation_proposals(player, today))
+        items.extend(self._deal_demands(player, today))
+        items.extend(self._unguided_votes(player, today))
+        if unpaid := self._unpaid_contribution(player, today):
             items.append(unpaid)
-        if meeting := self._selic_meeting_pending(user, today):
+        if meeting := self._selic_meeting_pending(player, today):
             items.append(meeting)
         if not self._ticket_open(today):
             return items
         # Um convite por chapa; a chave leva o partido de quem convidou
         deadline = self.cycle().ticket_deadline
         for party in self.state.player_parties():
-            if party.vice_id != user.id or party.vice_accepted:
+            if party.vice_id != player.id or party.vice_accepted:
                 continue
             founder = self._people.get(party.founder_id) if party.founder_id else None
             inviter = founder.nickname if founder else party.name
@@ -700,7 +698,7 @@ class GovernmentBook:
                     title=f"Convite para vice de {inviter}",
                 )
             )
-        if self.state.party_of(user.id) is None and not user.is_bot:
+        if self.state.party_of(player.id) is None and not player.is_bot:
             items.append(
                 registry.pending(
                     PendingType.CAMPAIGN_OPEN,
@@ -709,10 +707,10 @@ class GovernmentBook:
             )
         return items
 
-    def _federation_proposals(self, user: UserDTO, today: date) -> list[PendingDTO]:
+    def _federation_proposals(self, player: PlayerDTO, today: date) -> list[PendingDTO]:
         """As propostas de federação que esperam a resposta do fundador do partido convidado, uma pendência por proposta."""
-        party = self.state.party_of(user.id)
-        if party is None or party.founder_id != user.id:
+        party = self.state.party_of(player.id)
+        if party is None or party.founder_id != player.id:
             return []
         items = []
         for proposal in self.received_federations(party, today):
@@ -729,9 +727,9 @@ class GovernmentBook:
             )
         return items
 
-    def _unpaid_contribution(self, user: UserDTO, today: date) -> PendingDTO | None:
+    def _unpaid_contribution(self, player: PlayerDTO, today: date) -> PendingDTO | None:
         """A contribuição que a última cobrança da campanha não conseguiu tirar do caixa."""
-        missed = self.state.unpaid.get(user.id)
+        missed = self.state.unpaid.get(player.id)
         cycle = self.cycle()
         if missed is None or not cycle.campaign_start <= today < cycle.first_round:
             return None
@@ -741,12 +739,14 @@ class GovernmentBook:
             f"Sua contribuição de {format_money(amount)} não foi paga em {MONTH_NAMES[month.month - 1]}, por falta de caixa",
         )
 
-    def _selic_meeting_pending(self, user: UserDTO, today: date) -> PendingDTO | None:
+    def _selic_meeting_pending(
+        self, player: PlayerDTO, today: date
+    ) -> PendingDTO | None:
         """A reunião do Copom chegando sem a SELIC que o presidente quer."""
         president = self.president()
         if (
             president is None
-            or president.id != user.id
+            or president.id != player.id
             or not self.selic_by_government()
             or self.state.selic_plan is not None
         ):
@@ -760,9 +760,9 @@ class GovernmentBook:
             f"{rules.percent(self.selic_now(today))}",
         )
 
-    def _deal_proposal(self, user: UserDTO) -> PendingDTO | None:
+    def _deal_proposal(self, player: PlayerDTO) -> PendingDTO | None:
         """A proposta de acordo que espera a resposta do líder do partido."""
-        deal = self.incoming_deal(user)
+        deal = self.incoming_deal(player)
         if deal is None or deal.answer_by is None:
             return None
         president = self._people.get(deal.proposer_id)
@@ -772,10 +772,10 @@ class GovernmentBook:
             f"{who} propõe que o {deal.abbr} entre na base · responda até {deal.answer_by:%d/%m}",
         )
 
-    def _deal_demands(self, user: UserDTO, today: date) -> list[PendingDTO]:
+    def _deal_demands(self, player: PlayerDTO, today: date) -> list[PendingDTO]:
         """A cobrança de cada bancada da base, que o presidente aceita ou recusa até o prazo."""
         president = self.president()
-        if president is None or president.id != user.id:
+        if president is None or president.id != player.id:
             return []
         return [
             registry.pending(
@@ -787,10 +787,10 @@ class GovernmentBook:
             if deal.demand_ratio is not None and deal.demand_by is not None
         ]
 
-    def _unguided_votes(self, user: UserDTO, today: date) -> list[PendingDTO]:
+    def _unguided_votes(self, player: PlayerDTO, today: date) -> list[PendingDTO]:
         """Uma pendência por votação aberta em que o líder ainda não orientou a bancada."""
-        party = self.state.party_of(user.id)
-        if party is None or party.founder_id != user.id:
+        party = self.state.party_of(player.id)
+        if party is None or party.founder_id != player.id:
             return []
         bloc = self.state.house_on(today).of_party(party.id)
         if bloc is None or bloc.seats == 0:
@@ -845,9 +845,9 @@ class GovernmentBook:
             and cycle.campaign_start <= today <= cycle.ticket_deadline
         )
 
-    def _impeachment_risk(self, user: UserDTO, today: date) -> PendingDTO | None:
+    def _impeachment_risk(self, player: PlayerDTO, today: date) -> PendingDTO | None:
         term = self.state.term
-        if term is None or term.president_id != user.id:
+        if term is None or term.president_id != player.id:
             return None
         current = required(self.approval(today))
         if approval_rules.in_grace(term, today.replace(day=1)):
@@ -917,7 +917,7 @@ class GovernmentBook:
         )
 
     def on_tick(
-        self, users: list[UserDTO], today: date, month_changed: bool
+        self, players: list[PlayerDTO], today: date, month_changed: bool
     ) -> PauseReason | None:
         """
         Roda o calendário do dia: apuração do dia de votação anterior, posse, contribuição
@@ -927,14 +927,14 @@ class GovernmentBook:
         """
         self._ticking = True
         try:
-            return self._run_tick(users, today, month_changed)
+            return self._run_tick(players, today, month_changed)
         finally:
             self._ticking = False
 
     def _run_tick(
-        self, users: list[UserDTO], today: date, month_changed: bool
+        self, players: list[PlayerDTO], today: date, month_changed: bool
     ) -> PauseReason | None:
-        people = {user.id: user for user in users}
+        people = {player.id: player for player in players}
         self._people = people
         # O apoio de campanha chega ao dia de hoje com a queda do tempo aplicada
         self.state.advance(today)
@@ -1054,7 +1054,7 @@ class GovernmentBook:
     def _prepared(self) -> list[Prepared]:
         """O que os jogadores presentes prepararam no lobby; quem não está na partida fica de fora."""
         prepared = (Prepared.from_payload(d) for d in self.state.preparations)
-        return [p for p in prepared if p.user_id in self._people]
+        return [p for p in prepared if p.player_id in self._people]
 
     def _attempt(self, action: Callable[[], None]) -> None:
         """Um pedido da preparação que a regra de hoje recusa é descartado sem travar o resto."""
@@ -1075,7 +1075,7 @@ class GovernmentBook:
             identity = required(item.found)
             self._attempt(
                 lambda item=item, identity=identity: self.found_party(
-                    self._people[item.user_id],
+                    self._people[item.player_id],
                     today,
                     name=identity.name,
                     abbr=identity.abbr,
@@ -1089,7 +1089,7 @@ class GovernmentBook:
             if founded is not None:
                 self._attempt(
                     lambda item=item, founded=founded: self.join_party(
-                        self._people[item.user_id],
+                        self._people[item.player_id],
                         today,
                         founded.id,
                         item.contribution,
@@ -1103,10 +1103,10 @@ class GovernmentBook:
             self._apply_prepared_federation(item, today)
 
     def _apply_prepared_federation(self, item: Prepared, today: date) -> None:
-        proposer = self._people.get(item.user_id)
+        proposer = self._people.get(item.player_id)
         partner = self._people.get(item.federation_partner_id or 0)
         partner_party = self.state.party_of(item.federation_partner_id or 0)
-        nominee = self._people.get(item.federation_candidate_id or item.user_id)
+        nominee = self._people.get(item.federation_candidate_id or item.player_id)
         nominee_party = self.state.party_of(nominee.id) if nominee else None
         if (
             proposer is None
@@ -1144,23 +1144,23 @@ class GovernmentBook:
         if not self.state.preparations:
             return
         present = self._prepared()
-        users = list(self._people.values())
+        players = list(self._people.values())
         for item in (p for p in present if p.found is not None):
-            founder = self._people[item.user_id]
-            candidate = self._people.get(item.candidate_id or item.user_id)
+            founder = self._people[item.player_id]
+            candidate = self._people.get(item.candidate_id or item.player_id)
             vice = self._people.get(item.vice_id) if item.vice_id else None
             if candidate is None:
                 continue
             self._attempt(
                 lambda founder=founder, candidate=candidate: self.set_ticket(
-                    founder, today, candidate.nickname, users
+                    founder, today, candidate.nickname, players
                 )
             )
             if vice is None:
                 continue
             self._attempt(
                 lambda founder=founder, vice=vice: self.invite_vice(
-                    founder, today, vice.nickname, users
+                    founder, today, vice.nickname, players
                 )
             )
             party = self.state.party_of(founder.id)
@@ -1176,7 +1176,7 @@ class GovernmentBook:
 
     def found_party(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         *,
         name: str,
@@ -1186,9 +1186,9 @@ class GovernmentBook:
         contribution: Decimal,
         congress: Decimal = Decimal(0),
     ) -> None:
-        self._ensure_person(user)
+        self._ensure_person(player)
         self._ensure_membership_open()
-        self._ensure_without_party(user)
+        self._ensure_without_party(player)
         self._ensure_valid_flags(flags)
         self._ensure_contribution(contribution, congress)
         if not PARTY_ABBR_PATTERN.match(abbr):
@@ -1208,16 +1208,16 @@ class GovernmentBook:
             abbr=abbr,
             color=color.lower(),
             flags=[v.value for v in flags],
-            founder_id=user.id,
+            founder_id=player.id,
             contribution=str(contribution),
             congress=str(congress),
         )
         self._ensure_computers(today)
-        self._notice(GovernmentNoticeKind.PARTY_FOUNDED, user, party_abbr=abbr)
+        self._notice(GovernmentNoticeKind.PARTY_FOUNDED, player, party_abbr=abbr)
         self._on_news(
             today,
             headlines.party_founded(
-                user.nickname, abbr, name, seed=self._headline_seed(today, abbr)
+                player.nickname, abbr, name, seed=self._headline_seed(today, abbr)
             ),
         )
 
@@ -1230,7 +1230,7 @@ class GovernmentBook:
 
     def join_party(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         party_id: int,
         contribution: Decimal,
@@ -1238,9 +1238,9 @@ class GovernmentBook:
         joined_on: date | None = None,
     ) -> None:
         """Filia o jogador; `joined_on` é o dia que a filiação conta para o prazo da eleição (hoje, quando omitido)."""
-        self._ensure_person(user)
+        self._ensure_person(player)
         self._ensure_membership_open()
-        self._ensure_without_party(user)
+        self._ensure_without_party(player)
         self._ensure_contribution(contribution, congress)
         party = self._party(party_id)
         if party.is_computer:
@@ -1249,38 +1249,38 @@ class GovernmentBook:
             GovernmentEventType.PARTY_JOINED,
             joined_on or today,
             party_id=party.id,
-            user_id=user.id,
+            player_id=player.id,
             contribution=str(contribution),
             congress=str(congress),
         )
         self._ensure_computers(today)
-        self._notice(GovernmentNoticeKind.UPDATED, user, party_abbr=party.abbr)
+        self._notice(GovernmentNoticeKind.UPDATED, player, party_abbr=party.abbr)
 
-    def leave_party(self, user: UserDTO, today: date) -> None:
+    def leave_party(self, player: PlayerDTO, today: date) -> None:
         self._ensure_membership_open()
-        party = self._my_party(user)
-        self._emit(GovernmentEventType.PARTY_LEFT, today, user_id=user.id)
+        party = self._my_party(player)
+        self._emit(GovernmentEventType.PARTY_LEFT, today, player_id=player.id)
         self._ensure_computers(today)
-        self._notice(GovernmentNoticeKind.UPDATED, user, party_abbr=party.abbr)
+        self._notice(GovernmentNoticeKind.UPDATED, player, party_abbr=party.abbr)
 
     def set_contribution(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         contribution: Decimal,
         congress: Decimal = Decimal(0),
     ) -> None:
         self._ensure_membership_open()
         self._ensure_contribution(contribution, congress)
-        party = self._my_party(user)
+        party = self._my_party(player)
         self._emit(
             GovernmentEventType.CONTRIBUTION_SET,
             today,
-            user_id=user.id,
+            player_id=player.id,
             contribution=str(contribution),
             congress=str(congress),
         )
-        self._notice(GovernmentNoticeKind.UPDATED, user, party_abbr=party.abbr)
+        self._notice(GovernmentNoticeKind.UPDATED, player, party_abbr=party.abbr)
 
     def _ensure_contribution(self, contribution: Decimal, congress: Decimal) -> None:
         if not 0 <= congress <= contribution:
@@ -1292,7 +1292,7 @@ class GovernmentBook:
 
     def guide(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         measure_id: int | None,
         yes: bool,
@@ -1303,7 +1303,7 @@ class GovernmentBook:
         pedido de impeachment. Orientar Não numa medida com o acordo em vigor rompe o
         acordo, e o líder confirma isso com `breaks_deal`.
         """
-        party = self._leader_party(user)
+        party = self._leader_party(player)
         self._ensure_orients(party, today)
         bloc = self.state.house_on(today).of_party(party.id)
         if bloc is None or bloc.seats == 0:
@@ -1328,21 +1328,21 @@ class GovernmentBook:
                 raise ConflictError(
                     f"Orientar Não rompe o acordo do {party.abbr} com o governo: confirme para romper."
                 )
-            self._break(deal, today, DealBreaker.ALLY, user, oriented_no=True)
+            self._break(deal, today, DealBreaker.ALLY, player, oriented_no=True)
         self._emit(
             GovernmentEventType.BLOC_GUIDED,
             today,
             ref=measure_ref(measure_id),
             party_id=party.id,
             yes=yes,
-            user_id=user.id,
+            player_id=player.id,
         )
-        self._notice(GovernmentNoticeKind.UPDATED, user, party_abbr=party.abbr)
+        self._notice(GovernmentNoticeKind.UPDATED, player, party_abbr=party.abbr)
 
-    def request_impeachment(self, user: UserDTO, today: date) -> None:
+    def request_impeachment(self, player: PlayerDTO, today: date) -> None:
         """O líder de um partido com bancada abre o pedido de impeachment; a casa vota no dia de votação do mês seguinte."""
-        party = self._my_party(user)
-        if party.founder_id != user.id:
+        party = self._my_party(player)
+        if party.founder_id != player.id:
             raise ForbiddenError("Só o líder do partido pede o impeachment.")
         reason = self.impeachment_block(party, today)
         if reason is not None:
@@ -1351,39 +1351,39 @@ class GovernmentBook:
 
     # Console do modo debug: cada ação segue o caminho do jogo e grava o evento dele
 
-    def join_for_next_election(self, user: UserDTO, today: date, abbr: str) -> None:
+    def join_for_next_election(self, player: PlayerDTO, today: date, abbr: str) -> None:
         """Filia o jogador ao partido da sigla com a filiação já valendo para a eleição em curso: conta como feita no último dia do prazo."""
         party = next((p for p in self.state.parties.values() if p.abbr == abbr), None)
         if party is None:
             raise NotFoundError(f"Não existe partido com a sigla {abbr}.")
         deadline = self.cycle().affiliation_deadline
         self.join_party(
-            user, today, party.id, Decimal(0), joined_on=min(today, deadline)
+            player, today, party.id, Decimal(0), joined_on=min(today, deadline)
         )
 
-    def assume_presidency(self, user: UserDTO, today: date) -> None:
+    def assume_presidency(self, player: PlayerDTO, today: date) -> None:
         """
         O jogador assume hoje pelo partido dele, com os efeitos de uma troca de mandato, e
         governa até a próxima posse do calendário.
         """
-        party = self.state.party_of(user.id)
+        party = self.state.party_of(player.id)
         if party is None:
             raise ConflictError(
-                f"{user.nickname} não está em um partido: filie-se com join_party antes."
+                f"{player.nickname} não está em um partido: filie-se com join_party antes."
             )
         president = self.president()
-        if president is not None and president.id == user.id:
-            raise ConflictError(f"{user.nickname} já é o presidente.")
+        if president is not None and president.id == player.id:
+            raise ConflictError(f"{player.nickname} já é o presidente.")
         pending = self.state.pending_term
         if pending is not None:
             raise ConflictError(
                 f"O sucessor eleito toma posse em {pending.start:%d/%m/%Y}: a "
                 "presidência só muda depois dela."
             )
-        self._people[user.id] = user
+        self._people[player.id] = player
         incoming = Term(
             party_id=party.id,
-            president_id=user.id,
+            president_id=player.id,
             vice_id=None,
             start=today,
             consecutive=1,
@@ -1468,10 +1468,10 @@ class GovernmentBook:
         return None
 
     def set_guidance_rule(
-        self, user: UserDTO, today: date, value: VoterValue, yes: bool
+        self, player: PlayerDTO, today: date, value: VoterValue, yes: bool
     ) -> None:
         """O líder troca a orientação padrão do partido para um valor."""
-        party = self._leader_party(user)
+        party = self._leader_party(player)
         self._ensure_orients(party, today)
         self._emit(
             GovernmentEventType.GUIDANCE_RULE_SET,
@@ -1479,9 +1479,9 @@ class GovernmentBook:
             party_id=party.id,
             value=value.value,
             yes=yes,
-            user_id=user.id,
+            player_id=player.id,
         )
-        self._notice(GovernmentNoticeKind.UPDATED, user, party_abbr=party.abbr)
+        self._notice(GovernmentNoticeKind.UPDATED, player, party_abbr=party.abbr)
 
     def _ensure_orients(self, party: Party, today: date) -> None:
         """Na federação com Congresso em exercício a orientação é de um partido só; o outro segue."""
@@ -1495,9 +1495,9 @@ class GovernmentBook:
                 f"A orientação da federação é do {self._party(lead).abbr}."
             )
 
-    def _leader_party(self, user: UserDTO) -> Party:
-        party = self._my_party(user)
-        if party.founder_id != user.id:
+    def _leader_party(self, player: PlayerDTO) -> Party:
+        party = self._my_party(player)
+        if party.founder_id != player.id:
             raise ForbiddenError("Só o líder do partido orienta a bancada.")
         return party
 
@@ -1644,16 +1644,16 @@ class GovernmentBook:
         """Uma fração do PIB por ano, no mês, em reais."""
         return self._budget.latest(day).monthly(ratio)
 
-    def ally_leader(self, deal: deals.Deal) -> UserDTO | None:
+    def ally_leader(self, deal: deals.Deal) -> PlayerDTO | None:
         party = self.state.parties.get(deal.party_id) if deal.party_id else None
         if party is None or party.founder_id is None:
             return None
         return self._people.get(party.founder_id)
 
-    def incoming_deal(self, user: UserDTO) -> deals.Deal | None:
+    def incoming_deal(self, player: PlayerDTO) -> deals.Deal | None:
         """A proposta que espera a resposta do partido de quem é líder."""
-        party = self.state.party_of(user.id)
-        if party is None or party.founder_id != user.id:
+        party = self.state.party_of(player.id)
+        if party is None or party.founder_id != player.id:
             return None
         return next(
             (
@@ -1715,9 +1715,9 @@ class GovernmentBook:
         shared = voters.shared_flags(flags, government_flags)
         return deals.computer_accepts(abbr, flags, government_flags), shared
 
-    def propose_deal(self, user: UserDTO, today: date, bloc_key: int) -> None:
+    def propose_deal(self, player: PlayerDTO, today: date, bloc_key: int) -> None:
         """O presidente propõe à bancada entrar na base até o fim do mandato, pelo preço do dia."""
-        self._ensure_president(user)
+        self._ensure_president(player)
         term = required(self.state.term)
         bloc = self.state.house_on(today).bloc(bloc_key)
         if bloc is None or bloc.seats == 0:
@@ -1729,7 +1729,7 @@ class GovernmentBook:
             raise ConflictError(f"O {bloc.abbr} não existe mais.")
         if blocker := self.deal_blocker(bloc, today):
             raise ConflictError(blocker[0])
-        player = party is not None and not party.is_computer
+        human = party is not None and not party.is_computer
         deal_id = self.state.next_deal_id
         self._emit(
             GovernmentEventType.DEAL_PROPOSED,
@@ -1740,42 +1740,42 @@ class GovernmentBook:
             abbr=bloc.abbr,
             seats=bloc.seats,
             ratio=str(self.deal_price(bloc.abbr, bloc.seats, today)),
-            proposer_id=user.id,
+            proposer_id=player.id,
             answer_by=(
                 (today + timedelta(days=deals.ANSWER_DAYS)).isoformat()
-                if player
+                if human
                 else None
             ),
         )
         deal = self.state.deals[deal_id]
         self._notice(
             GovernmentNoticeKind.DEAL_PROPOSED,
-            user,
-            target=self.ally_leader(deal) if player else None,
+            player,
+            target=self.ally_leader(deal) if human else None,
             party_abbr=bloc.abbr,
             amount=self.monthly(deal.ratio, today),
             effective=deal.answer_by,
         )
 
-    def withdraw_deal(self, user: UserDTO, today: date, deal_id: int) -> None:
+    def withdraw_deal(self, player: PlayerDTO, today: date, deal_id: int) -> None:
         """O presidente cancela a proposta antes da resposta."""
-        self._ensure_president(user)
+        self._ensure_president(player)
         deal = self.state.deals.get(deal_id)
         if deal is None or deal.status is not DealStatus.PENDING:
             raise ConflictError("Essa proposta não espera mais resposta.")
         self._emit(GovernmentEventType.DEAL_WITHDRAWN, today, deal_id=deal.id)
-        self._notice(GovernmentNoticeKind.UPDATED, user, party_abbr=deal.abbr)
+        self._notice(GovernmentNoticeKind.UPDATED, player, party_abbr=deal.abbr)
 
     def answer_deal(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         accept: bool,
         sector: str | None = None,
         segment: str | None = None,
     ) -> None:
         """O líder do partido aceita (podendo endereçar a emenda a um setor) ou recusa a proposta; recusar não custa nada."""
-        deal = self.incoming_deal(user)
+        deal = self.incoming_deal(player)
         if deal is None:
             raise NotFoundError("Você não tem proposta de acordo para responder.")
         if deal.answer_by is not None and today > deal.answer_by:
@@ -1784,14 +1784,14 @@ class GovernmentBook:
             if not accept:
                 raise UnprocessableEntityError("A recusa não leva endereço de emenda.")
             self._ensure_located(sector, segment)
-        self._answer(deal, today, accept, user, sector, segment)
+        self._answer(deal, today, accept, player, sector, segment)
 
     def _answer(
         self,
         deal: deals.Deal,
         today: date,
         accept: bool,
-        user: UserDTO | None,
+        player: PlayerDTO | None,
         sector: str | None = None,
         segment: str | None = None,
     ) -> None:
@@ -1802,14 +1802,14 @@ class GovernmentBook:
             today,
             deal_id=deal.id,
             accepted=accept,
-            by=user.id if user else None,
+            by=player.id if player else None,
             end=end.isoformat() if accept else None,
             sector=sector,
             segment=segment,
         )
         self._notice(
             GovernmentNoticeKind.DEAL_ANSWERED,
-            user,
+            player,
             target=self._people.get(deal.proposer_id),
             party_abbr=deal.abbr,
             accepted=accept,
@@ -1822,10 +1822,10 @@ class GovernmentBook:
             self._announce_deal_made(deal, today, end)
 
     def answer_demand(
-        self, user: UserDTO, today: date, deal_id: int, accept: bool
+        self, player: PlayerDTO, today: date, deal_id: int, accept: bool
     ) -> None:
         """O presidente aceita a cobrança (o acordo segue até o fim do mandato, no preço novo) ou recusa (a bancada sai da base)."""
-        self._ensure_president(user)
+        self._ensure_president(player)
         deal = self.state.deals.get(deal_id)
         if (
             deal is None
@@ -1837,16 +1837,16 @@ class GovernmentBook:
         if today > deal.demand_by:
             raise ConflictError("O prazo para responder já passou.")
         if accept:
-            self._renew_at_demand(deal, today, user, deal.demand_ratio)
+            self._renew_at_demand(deal, today, player, deal.demand_ratio)
         else:
             self._leave_by_approval(deal, today)
 
     def _renew_at_demand(
-        self, deal: deals.Deal, today: date, user: UserDTO, ratio: Decimal
+        self, deal: deals.Deal, today: date, player: PlayerDTO, ratio: Decimal
     ) -> None:
         """O acordo com o preço novo substitui o anterior da bancada e vale até o mesmo fim de mandato."""
         party = self.state.parties.get(deal.party_id) if deal.party_id else None
-        player = party is not None and not party.is_computer
+        human = party is not None and not party.is_computer
         deal_id = self.state.next_deal_id
         self._emit(
             GovernmentEventType.DEAL_PROPOSED,
@@ -1857,8 +1857,8 @@ class GovernmentBook:
             abbr=deal.abbr,
             seats=deal.seats,
             ratio=str(ratio),
-            proposer_id=user.id,
-            answer_by=today.isoformat() if player else None,
+            proposer_id=player.id,
+            answer_by=today.isoformat() if human else None,
         )
         renewed = self.state.deals[deal_id]
         self._emit(
@@ -1871,7 +1871,7 @@ class GovernmentBook:
             sector=deal.sector,
             segment=deal.segment,
         )
-        self._notice(GovernmentNoticeKind.UPDATED, user, party_abbr=deal.abbr)
+        self._notice(GovernmentNoticeKind.UPDATED, player, party_abbr=deal.abbr)
 
     def _leave_by_approval(self, deal: deals.Deal, today: date) -> None:
         """A cobrança recusada ou vencida tira a bancada da base, sem quebra: ninguém soma rejeição."""
@@ -1926,31 +1926,31 @@ class GovernmentBook:
             ),
         )
 
-    def break_deal(self, user: UserDTO, today: date, deal_id: int) -> None:
+    def break_deal(self, player: PlayerDTO, today: date, deal_id: int) -> None:
         """O governo para de pagar: os grupos do aliado somam rejeição ao partido do presidente."""
-        self._ensure_president(user)
+        self._ensure_president(player)
         deal = self.state.deals.get(deal_id)
         if deal is None or not deal.in_force(today):
             raise ConflictError("Esse acordo não está em vigor.")
-        self._break(deal, today, DealBreaker.GOVERNMENT, user)
+        self._break(deal, today, DealBreaker.GOVERNMENT, player)
 
-    def leave_base(self, user: UserDTO, today: date) -> None:
+    def leave_base(self, player: PlayerDTO, today: date) -> None:
         """O líder do partido aliado sai da base: os grupos do governo somam rejeição ao aliado."""
-        party = self._leader_party(user)
+        party = self._leader_party(player)
         deal = next(
             (d for d in self.state.deals_in_force(today) if d.party_id == party.id),
             None,
         )
         if deal is None:
             raise ConflictError("O partido não está na base do governo.")
-        self._break(deal, today, DealBreaker.ALLY, user)
+        self._break(deal, today, DealBreaker.ALLY, player)
 
     def _break(
         self,
         deal: deals.Deal,
         today: date,
         by: DealBreaker,
-        user: UserDTO,
+        player: PlayerDTO,
         oriented_no: bool = False,
     ) -> None:
         current = self.state.house_on(today)
@@ -1981,7 +1981,7 @@ class GovernmentBook:
         )
         self._notice(
             GovernmentNoticeKind.DEAL_BROKEN,
-            user,
+            player,
             target=other,
             party_abbr=deal.abbr,
             rival_abbr=government_abbr,
@@ -2084,17 +2084,20 @@ class GovernmentBook:
         return before[-1].debt, after[-1].debt, end
 
     def expel(
-        self, founder: UserDTO, today: date, nickname: str, users: list[UserDTO]
+        self, founder: PlayerDTO, today: date, nickname: str, players: list[PlayerDTO]
     ) -> None:
         self._ensure_membership_open()
         party = self._founded_party(founder)
-        target = next((u for u in users if u.nickname == nickname), None)
+        target = next((u for u in players if u.nickname == nickname), None)
         if target is None or target.id not in party.members:
             raise NotFoundError("Esse jogador não é filiado ao seu partido.")
         if target.id == founder.id:
             raise ConflictError("Você não pode se expulsar do próprio partido.")
         self._emit(
-            GovernmentEventType.MEMBER_EXPELLED, today, user_id=target.id, by=founder.id
+            GovernmentEventType.MEMBER_EXPELLED,
+            today,
+            player_id=target.id,
+            by=founder.id,
         )
         self._ensure_computers(today)
         self._notice(
@@ -2108,7 +2111,7 @@ class GovernmentBook:
         )
 
     def _ticket_party(
-        self, founder: UserDTO, today: date
+        self, founder: PlayerDTO, today: date
     ) -> tuple[Party, federations.Federation | None, ElectionCycle]:
         """A chapa que a fundadora monta: só na janela de inscrição e, na federação, só a do líder."""
         self._ensure_membership_open()
@@ -2130,25 +2133,25 @@ class GovernmentBook:
 
     def set_ticket(
         self,
-        founder: UserDTO,
+        founder: PlayerDTO,
         today: date,
         candidate: str,
-        users: list[UserDTO],
+        players: list[PlayerDTO],
     ) -> None:
         """Inscreve o candidato; o vice já convidado segue como está, e convidar é outro comando."""
         party, federation, cycle = self._ticket_party(founder, today)
-        members = {u.nickname: u for u in users if u.id in party.members}
-        candidate_user = members.get(candidate)
-        if candidate_user is None:
+        members = {u.nickname: u for u in players if u.id in party.members}
+        candidate_player = members.get(candidate)
+        if candidate_player is None:
             raise NotFoundError("O candidato precisa ser filiado ao partido.")
         if (
             federation is not None
             and federation.candidate_id is not None
-            and federation.candidate_id != candidate_user.id
+            and federation.candidate_id != candidate_player.id
         ):
             raise ConflictError("O candidato da federação foi nomeado na proposta.")
-        self._ensure_can_run(candidate_user, party, cycle)
-        if party.vice_id == candidate_user.id:
+        self._ensure_can_run(candidate_player, party, cycle)
+        if party.vice_id == candidate_player.id:
             raise ConflictError(
                 "Candidato e vice precisam ser pessoas diferentes: retire o convite do vice."
             )
@@ -2156,19 +2159,19 @@ class GovernmentBook:
             GovernmentEventType.TICKET_SET,
             today,
             party_id=party.id,
-            candidate_id=candidate_user.id,
+            candidate_id=candidate_player.id,
             vice_id=party.vice_id,
             vice_accepted=party.vice_accepted,
         )
         self._notice(GovernmentNoticeKind.UPDATED, founder, party_abbr=party.abbr)
 
     def invite_vice(
-        self, founder: UserDTO, today: date, vice: str, users: list[UserDTO]
+        self, founder: PlayerDTO, today: date, vice: str, players: list[PlayerDTO]
     ) -> None:
         """Convida o jogador para vice da chapa; a chapa tem uma vaga, então o convite novo ocupa o lugar do anterior."""
         party, _, _ = self._ticket_party(founder, today)
         candidate_id = election.effective_ticket(self.state, party)[0]
-        person = self._pick_vice(party, vice, candidate_id, users)
+        person = self._pick_vice(party, vice, candidate_id, players)
         if party.vice_id == person.id:
             raise ConflictError(
                 f"{vice} já é o vice da chapa."
@@ -2196,7 +2199,7 @@ class GovernmentBook:
             party_abbr=party.abbr,
         )
 
-    def withdraw_vice(self, founder: UserDTO, today: date) -> None:
+    def withdraw_vice(self, founder: PlayerDTO, today: date) -> None:
         """Retira o convite aguardando, o vice já aceito ou a marca de convite recusado."""
         party, _, _ = self._ticket_party(founder, today)
         if party.vice_id is None and party.vice_declined_id is None:
@@ -2214,7 +2217,7 @@ class GovernmentBook:
             self._notice(GovernmentNoticeKind.UPDATED, founder, party_abbr=party.abbr)
 
     def _ensure_can_run(
-        self, person: UserDTO, party: Party, cycle: ElectionCycle
+        self, person: PlayerDTO, party: Party, cycle: ElectionCycle
     ) -> None:
         """Quem concorre à presidência se filiou a tempo, ainda é elegível e não é vice de outra chapa."""
         self._ensure_affiliated_in_time(person, cycle)
@@ -2228,13 +2231,15 @@ class GovernmentBook:
                 f"{person.nickname} é vice do {rival.abbr} e não concorre."
             )
 
-    def _ensure_affiliated_in_time(self, user: UserDTO, cycle: ElectionCycle) -> None:
+    def _ensure_affiliated_in_time(
+        self, player: PlayerDTO, cycle: ElectionCycle
+    ) -> None:
         """Quem concorre, como candidato ou vice, se filiou até o prazo desta eleição."""
-        party = self.state.party_of(user.id)
-        joined = party.joined.get(user.id) if party is not None else None
+        party = self.state.party_of(player.id)
+        joined = party.joined.get(player.id) if party is not None else None
         if joined is not None and joined > cycle.affiliation_deadline:
             raise ConflictError(
-                f"{user.nickname} se filiou depois de "
+                f"{player.nickname} se filiou depois de "
                 f"{short_date(cycle.affiliation_deadline)}: é filiado, mas não "
                 "concorre nesta eleição."
             )
@@ -2244,10 +2249,10 @@ class GovernmentBook:
         party: Party,
         nickname: str,
         candidate_id: int | None,
-        users: list[UserDTO],
-    ) -> UserDTO:
+        players: list[PlayerDTO],
+    ) -> PlayerDTO:
         """O vice é qualquer jogador da sala que a regra da chapa deixa convidar."""
-        person = next((u for u in users if u.nickname == nickname), None)
+        person = next((u for u in players if u.nickname == nickname), None)
         if person is None:
             raise NotFoundError("Esse jogador não está na sala.")
         if person.is_bot:
@@ -2261,20 +2266,20 @@ class GovernmentBook:
         return person
 
     def answer_vice(
-        self, user: UserDTO, today: date, accept: bool, party_id: int
+        self, player: PlayerDTO, today: date, accept: bool, party_id: int
     ) -> None:
         """Responde ao convite de uma chapa; aceitar um recusa os outros convites abertos do mesmo jogador."""
         party = self.state.parties.get(party_id)
-        if party is None or party.vice_id != user.id or party.vice_accepted:
+        if party is None or party.vice_id != player.id or party.vice_accepted:
             raise NotFoundError("Você não tem esse convite de vice para responder.")
-        if accept and (blocker := election.vice_blocker(self.state, party, user.id)):
+        if accept and (blocker := election.vice_blocker(self.state, party, player.id)):
             raise ConflictError(f"Você não pode ser vice do {party.abbr}: {blocker}.")
         self._emit(
             GovernmentEventType.VICE_ANSWERED, today, party_id=party.id, accepted=accept
         )
         self._notice(
             GovernmentNoticeKind.VICE_ANSWERED,
-            user,
+            player,
             target=self._founder_of(party),
             party_abbr=party.abbr,
             accepted=accept,
@@ -2283,7 +2288,11 @@ class GovernmentBook:
             return
         # Os outros convites abertos caem com o mesmo evento da recusa, marcado como automático
         for other in self.state.player_parties():
-            if other.id == party.id or other.vice_id != user.id or other.vice_accepted:
+            if (
+                other.id == party.id
+                or other.vice_id != player.id
+                or other.vice_accepted
+            ):
                 continue
             self._emit(
                 GovernmentEventType.VICE_ANSWERED,
@@ -2294,7 +2303,7 @@ class GovernmentBook:
             )
             self._notice(
                 GovernmentNoticeKind.VICE_TAKEN,
-                user,
+                player,
                 target=self._founder_of(other),
                 party_abbr=other.abbr,
             )
@@ -2359,13 +2368,13 @@ class GovernmentBook:
 
     def propose_federation(
         self,
-        founder: UserDTO,
+        founder: PlayerDTO,
         today: date,
         partner_id: int,
         name: str,
         candidate_party_id: int,
         candidate: str | None,
-        users: list[UserDTO],
+        players: list[PlayerDTO],
     ) -> None:
         """O fundador propõe a federação a outro partido, nomeando o partido do candidato e o candidato; a proposta vale 7 dias."""
         self._ensure_person(founder)
@@ -2383,7 +2392,7 @@ class GovernmentBook:
             raise UnprocessableEntityError("Dê um nome à federação.")
         cycle = required(self.federation_cycle(party, partner))
         leader = party if candidate_party_id == party.id else partner
-        candidate_id = self._federation_candidate(leader, candidate, users, cycle)
+        candidate_id = self._federation_candidate(leader, candidate, players, cycle)
         expires = federations.expires_on(today)
         self._emit(
             GovernmentEventType.FEDERATION_PROPOSED,
@@ -2408,7 +2417,7 @@ class GovernmentBook:
         )
 
     def _federation_candidate(
-        self, leader: Party, nickname: str | None, users: list[UserDTO], cycle: int
+        self, leader: Party, nickname: str | None, players: list[PlayerDTO], cycle: int
     ) -> int | None:
         """O candidato da federação: um filiado do partido líder que pode concorrer; o partido do computador traz o dele."""
         if leader.is_computer:
@@ -2418,7 +2427,7 @@ class GovernmentBook:
                 )
             return None
         person = next(
-            (u for u in users if u.id in leader.members and u.nickname == nickname),
+            (u for u in players if u.id in leader.members and u.nickname == nickname),
             None,
         )
         if person is None:
@@ -2426,7 +2435,7 @@ class GovernmentBook:
         self._ensure_can_run(person, leader, self.cycle(cycle))
         return person.id
 
-    def withdraw_federation(self, founder: UserDTO, today: date) -> None:
+    def withdraw_federation(self, founder: PlayerDTO, today: date) -> None:
         """O fundador retira a proposta enviada antes da resposta."""
         self._ensure_person(founder)
         party = self._founded_party(founder)
@@ -2439,12 +2448,12 @@ class GovernmentBook:
         self._notice(GovernmentNoticeKind.UPDATED, founder, party_abbr=party.abbr)
 
     def answer_federation(
-        self, user: UserDTO, today: date, accept: bool, proposal_id: int
+        self, player: PlayerDTO, today: date, accept: bool, proposal_id: int
     ) -> None:
         """O fundador do partido convidado aceita ou recusa uma das propostas recebidas; recusar não custa nada."""
-        self._ensure_person(user)
+        self._ensure_person(player)
         self._ensure_membership_open()
-        party = self._founded_party(user)
+        party = self._founded_party(player)
         proposal = next(
             (p for p in self.received_federations(party, today) if p.id == proposal_id),
             None,
@@ -2455,7 +2464,7 @@ class GovernmentBook:
             )
         if accept:
             self._ensure_federation_valid(proposal, today)
-        self._answer_federation(proposal, today, accept, user)
+        self._answer_federation(proposal, today, accept, player)
 
     def _ensure_federation_valid(
         self, proposal: federations.FederationProposal, today: date
@@ -2480,7 +2489,7 @@ class GovernmentBook:
         proposal: federations.FederationProposal,
         today: date,
         accept: bool,
-        user: UserDTO | None,
+        player: PlayerDTO | None,
     ) -> None:
         in_force, ends = self._federation_dates(
             proposal.cycle, (proposal.from_party_id, proposal.to_party_id), today
@@ -2511,7 +2520,7 @@ class GovernmentBook:
         receiver = self._party(proposal.to_party_id)
         self._notice(
             GovernmentNoticeKind.FEDERATION_ANSWERED,
-            user,
+            player,
             target=self._founder_of(sender),
             party_abbr=receiver.abbr,
             partner_abbr=sender.abbr,
@@ -2591,7 +2600,7 @@ class GovernmentBook:
 
     def federation_preview(
         self,
-        founder: UserDTO,
+        founder: PlayerDTO,
         today: date,
         partner_id: int,
         candidate_party_id: int,
@@ -2642,7 +2651,7 @@ class GovernmentBook:
             ),
         )
 
-    def leave_federation(self, founder: UserDTO, today: date) -> None:
+    def leave_federation(self, founder: PlayerDTO, today: date) -> None:
         """Sair antes do prazo desfaz a federação na hora para os dois; quem saiu fica impedido de se federar até a eleição seguinte."""
         self._ensure_person(founder)
         self._ensure_membership_open()
@@ -2672,7 +2681,7 @@ class GovernmentBook:
             ),
         )
 
-    def _founder_of(self, party: Party) -> UserDTO | None:
+    def _founder_of(self, party: Party) -> PlayerDTO | None:
         return self._people.get(party.founder_id) if party.founder_id else None
 
     def _resolve_federations(self, today: date) -> None:
@@ -2785,56 +2794,56 @@ class GovernmentBook:
         )
 
     def donate(
-        self, user: UserDTO, today: date, party_id: int, amount: Decimal
+        self, player: PlayerDTO, today: date, party_id: int, amount: Decimal
     ) -> None:
         finalists = self.state.runoff
         if finalists is None:
             raise ConflictError("A doação só abre entre o 1º e o 2º turno.")
         if today > self.cycle().donation_deadline:
             raise ConflictError("O prazo para doar acabou.")
-        mine = self._my_party(user)
+        mine = self._my_party(player)
         if mine.id in finalists:
             raise ConflictError("Só quem ficou de fora doa a um finalista.")
         if party_id not in finalists:
             raise ConflictError("A doação vai para um dos finalistas.")
-        if self._engine.get_cash(user.client_id) < amount:
+        if self._engine.get_cash(player.client_id) < amount:
             raise ConflictError("Caixa insuficiente para essa doação.")
         party = self._party(party_id)
         self._engine.pay_campaign(
-            user.client_id, amount, CashflowEventType.CAMPAIGN_DONATION
+            player.client_id, amount, CashflowEventType.CAMPAIGN_DONATION
         )
         self._emit(
             GovernmentEventType.DONATION_MADE,
             today,
-            user_id=user.id,
+            player_id=player.id,
             party_id=party_id,
             amount=str(amount),
         )
         self._notice(
             GovernmentNoticeKind.DONATION,
-            user,
+            player,
             party_abbr=party.abbr,
             amount=amount,
         )
         self._on_news(
             today,
             headlines.donation(
-                user.nickname,
+                player.nickname,
                 party.abbr,
                 amount,
-                seed=self._headline_seed(today, user.id, party_id),
+                seed=self._headline_seed(today, player.id, party_id),
             ),
         )
 
     # 2º turno: declaração de apoio e contribuição única
 
-    def endorse(self, user: UserDTO, today: date, endorsed_id: int | None) -> None:
+    def endorse(self, player: PlayerDTO, today: date, endorsed_id: int | None) -> None:
         """
         A fundadora do partido eliminado declara apoio a um finalista, ou neutralidade
         (`endorsed_id` nulo). A declaração é uma só e não se desfaz.
         """
-        self._ensure_person(user)
-        party = self._founded_party(user)
+        self._ensure_person(player)
+        party = self._founded_party(player)
         race = self._open_race(today)
         if party.id in race.finalists:
             raise ConflictError("Só quem ficou de fora declara apoio.")
@@ -2848,12 +2857,12 @@ class GovernmentBook:
             GovernmentEventType.RUNOFF_ENDORSED,
             today,
             party_id=party.id,
-            user_id=user.id,
+            player_id=player.id,
             endorsed_id=endorsed_id,
         )
         self._notice(
             GovernmentNoticeKind.ENDORSEMENT,
-            user,
+            player,
             party_abbr=party.abbr,
             rival_abbr=self._party_abbr(endorsed_id),
         )
@@ -2866,32 +2875,34 @@ class GovernmentBook:
             ),
         )
 
-    def contribute_runoff(self, user: UserDTO, today: date, amount: Decimal) -> None:
+    def contribute_runoff(
+        self, player: PlayerDTO, today: date, amount: Decimal
+    ) -> None:
         """A contribuição única do filiado de um finalista, que vai para a campanha do 2º turno."""
-        self._ensure_person(user)
-        party = self._my_party(user)
+        self._ensure_person(player)
+        party = self._my_party(player)
         race = self._open_race(today)
         if party.id not in race.finalists:
             raise ConflictError("Só filiado de finalista contribui; os demais doam.")
-        if any(c.user_id == user.id for c in self.state.race_contributions):
+        if any(c.player_id == player.id for c in self.state.race_contributions):
             raise ConflictError("A contribuição do 2º turno é uma só.")
         if amount <= 0:
             raise UnprocessableEntityError("Informe um valor maior que zero.")
-        if self._engine.get_cash(user.client_id) < amount:
+        if self._engine.get_cash(player.client_id) < amount:
             raise ConflictError("Caixa insuficiente para essa contribuição.")
         self._engine.pay_campaign(
-            user.client_id, amount, CashflowEventType.CAMPAIGN_DONATION
+            player.client_id, amount, CashflowEventType.CAMPAIGN_DONATION
         )
         self._emit(
             GovernmentEventType.RUNOFF_CONTRIBUTION,
             today,
-            user_id=user.id,
+            player_id=player.id,
             party_id=party.id,
             amount=str(amount),
         )
         self._notice(
             GovernmentNoticeKind.DONATION,
-            user,
+            player,
             party_abbr=party.abbr,
             amount=amount,
         )
@@ -2948,8 +2959,8 @@ class GovernmentBook:
             return race.groups[group].votes[party.id]
         return party.standing(group).support
 
-    def cash_of(self, user: UserDTO) -> Decimal:
-        return self._engine.get_cash(user.client_id)
+    def cash_of(self, player: PlayerDTO) -> Decimal:
+        return self._engine.get_cash(player.client_id)
 
     def running_parties(self) -> list[Party]:
         """Os partidos que concorrem hoje, do mais antigo ao mais novo."""
@@ -2957,19 +2968,19 @@ class GovernmentBook:
 
     def campaign_action(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         kind: CampaignActionKind,
         group: VoterGroup | None,
         rival_id: int | None,
     ) -> CampaignResult:
         """
-        Dispara uma ação de campanha do partido de `user`: a validação vem antes da
+        Dispara uma ação de campanha do partido de `player`: a validação vem antes da
         cobrança, então a ação que falha não cobra nada. A ação sai do caixa do partido, não
         do bolso de quem aperta. O dado sai da semente da partida.
         """
-        self._ensure_person(user)
-        party = self._my_party(user)
+        self._ensure_person(player)
+        party = self._my_party(player)
         reason = self.campaign_closed_reason(today, party)
         if reason is not None:
             raise ConflictError(reason)
@@ -2983,11 +2994,11 @@ class GovernmentBook:
         target = rival or party
         support_before = self.support_of(target, group) if group else None
         rejection_before = party.rejection[group] if group else None
-        record = self._emit_action(party, user.id, today, kind, group, rival, price)
+        record = self._emit_action(party, player.id, today, kind, group, rival, price)
         # Os outros filiados veem o dado e a rejeição; o partido atacado vê só o apoio perdido
         self._notice(
             GovernmentNoticeKind.CAMPAIGN_ACTION,
-            user,
+            player,
             party_abbr=party.abbr,
             campaign_action=kind,
             group=group,
@@ -2996,7 +3007,7 @@ class GovernmentBook:
             rejection=record.rejection,
             band=record.band,
             roll=record.roll,
-            to=[m for m in self._members_of(party) if m.id != user.id],
+            to=[m for m in self._members_of(party) if m.id != player.id],
         )
         if rival is not None:
             self._notice(
@@ -3042,7 +3053,7 @@ class GovernmentBook:
     def _emit_action(
         self,
         party: Party,
-        user_id: int | None,
+        player_id: int | None,
         today: date,
         kind: CampaignActionKind,
         group: VoterGroup | None,
@@ -3053,14 +3064,14 @@ class GovernmentBook:
         self._emit(
             GovernmentEventType.CAMPAIGN_ACTION,
             today,
-            user_id=user_id,
+            player_id=player_id,
             party_id=party.id,
             action=kind.value,
             group=group.value if group else None,
             rival_id=rival.id if rival else None,
             price=str(price),
             rolls=list(rolls),
-            from_cash=user_id is not None,
+            from_cash=player_id is not None,
         )
         record = self.state.actions[-1]
         headline = headlines.campaign_action(
@@ -3128,16 +3139,16 @@ class GovernmentBook:
         federation = self.state.federation_of(party.id, self.state.cycle)
         return federation is not None and federation.candidate_party_id != party.id
 
-    def founded_party(self, user: UserDTO) -> Party:
-        """O partido que `user` fundou (ou herdou)."""
-        self._ensure_person(user)
-        return self._founded_party(user)
+    def founded_party(self, player: PlayerDTO) -> Party:
+        """O partido que `player` fundou (ou herdou)."""
+        self._ensure_person(player)
+        return self._founded_party(player)
 
     def draft_promises(
-        self, user: UserDTO, today: date, items: list[PromiseRequest]
+        self, player: PlayerDTO, today: date, items: list[PromiseRequest]
     ) -> list[Promise]:
         """Valida a lista de promessas da chapa como ficaria; a que já existia mantém o "era" e o anúncio."""
-        party = self.founded_party(user)
+        party = self.founded_party(player)
         reason = self.promises_open_reason(today, party)
         if reason is not None:
             raise ConflictError(reason)
@@ -3159,15 +3170,15 @@ class GovernmentBook:
         return final
 
     def set_promises(
-        self, user: UserDTO, today: date, items: list[PromiseRequest]
+        self, player: PlayerDTO, today: date, items: list[PromiseRequest]
     ) -> None:
         """
         A fundadora anuncia a lista de promessas da chapa (até 3; até 4 no 2º turno, só acrescentando). Uma promessa nova rende
         desde o anúncio; voltar atrás depois dele (retirar, trocar ou baixar o alvo) soma
         rejeição em quem queria a medida.
         """
-        party = self.founded_party(user)
-        final = self.draft_promises(user, today, items)
+        party = self.founded_party(player)
+        final = self.draft_promises(player, today, items)
         if final == party.promises:
             raise ConflictError("As promessas não mudaram.")
         had_promises = bool(party.promises)
@@ -3183,7 +3194,7 @@ class GovernmentBook:
             party_id=party.id,
             promises=[promises.to_payload(p) for p in final],
         )
-        self._notice(GovernmentNoticeKind.PROMISES_SET, user, party_abbr=party.abbr)
+        self._notice(GovernmentNoticeKind.PROMISES_SET, player, party_abbr=party.abbr)
         self._on_news(
             today,
             headlines.promises_set(
@@ -3329,7 +3340,7 @@ class GovernmentBook:
 
     def propose(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         kind: MeasureKind,
         value: Decimal | None,
@@ -3340,9 +3351,9 @@ class GovernmentBook:
         size: StateCompanySize | None = None,
         lever: StateLever | None = None,
     ) -> None:
-        self._ensure_president(user)
+        self._ensure_president(player)
         draft = self._draft(
-            user, today, kind, value, sector, segment, name, ticker, size, lever
+            player, today, kind, value, sector, segment, name, ticker, size, lever
         )
         self._ensure_not_queued(draft)
         self._emit(
@@ -3355,7 +3366,7 @@ class GovernmentBook:
             sector=draft.sector,
             segment=draft.segment,
             stake=None if draft.stake is None else str(draft.stake),
-            proposer_id=user.id,
+            proposer_id=player.id,
             name=draft.name,
             renamed_from=draft.renamed_from,
             ticker=draft.ticker,
@@ -3364,26 +3375,26 @@ class GovernmentBook:
         )
         self._notice(
             GovernmentNoticeKind.MEASURE_PROPOSED,
-            user,
+            player,
             measure_title=rules.title(draft),
         )
         self._on_news(
             today,
             headlines.measure_proposed(
-                user.nickname,
+                player.nickname,
                 rules.title(draft),
                 draft.stake,
                 seed=self._headline_seed(today, rules.title(draft)),
             ),
         )
 
-    def repropose(self, user: UserDTO, today: date, measure_id: int) -> None:
-        self._ensure_president(user)
+    def repropose(self, player: PlayerDTO, today: date, measure_id: int) -> None:
+        self._ensure_president(player)
         old = self._measure(measure_id)
         if old.status is not MeasureStatus.REJECTED or not self.is_current(old):
             raise ConflictError("Só uma medida rejeitada deste governo volta à fila.")
         self.propose(
-            user,
+            player,
             today,
             old.kind,
             old.value,
@@ -3395,21 +3406,21 @@ class GovernmentBook:
             old.lever,
         )
 
-    def withdraw(self, user: UserDTO, today: date, measure_id: int) -> None:
-        self._ensure_president(user)
+    def withdraw(self, player: PlayerDTO, today: date, measure_id: int) -> None:
+        self._ensure_president(player)
         measure = self._measure(measure_id)
         if measure.status is not MeasureStatus.QUEUED:
             raise ConflictError("A medida já foi votada ou retirada.")
         self._emit(GovernmentEventType.MEASURE_WITHDRAWN, today, measure_id=measure.id)
         self._notice(
             GovernmentNoticeKind.MEASURE_WITHDRAWN,
-            user,
+            player,
             measure_title=rules.title(measure),
         )
         self._on_news(
             today,
             headlines.measure_withdrawn(
-                user.nickname,
+                player.nickname,
                 rules.title(measure),
                 seed=self._headline_seed(today, measure.id),
             ),
@@ -3417,7 +3428,7 @@ class GovernmentBook:
 
     def preview(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         kind: MeasureKind,
         value: Decimal | None,
@@ -3429,9 +3440,9 @@ class GovernmentBook:
         lever: StateLever | None = None,
     ) -> MeasurePreviewDTO:
         """O que a medida faria, sem propô-la: perfil do partido, pontos na aprovação, voto e vigência."""
-        self._ensure_president(user)
+        self._ensure_president(player)
         draft = self._draft(
-            user, today, kind, value, sector, segment, name, ticker, size, lever
+            player, today, kind, value, sector, segment, name, ticker, size, lever
         )
         vote = congress.next_vote_date(today)
         tickers = self.tickers(draft)
@@ -3486,7 +3497,7 @@ class GovernmentBook:
 
     def _draft(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         kind: MeasureKind,
         value: Decimal | None,
@@ -3519,7 +3530,7 @@ class GovernmentBook:
                 before=None,
                 sector=None,
                 segment=None,
-                proposer_id=user.id,
+                proposer_id=player.id,
                 term_start=term.start,
                 proposed=today,
             )
@@ -3534,7 +3545,7 @@ class GovernmentBook:
                 before=None,
                 sector=None,
                 segment=None,
-                proposer_id=user.id,
+                proposer_id=player.id,
                 term_start=term.start,
                 proposed=today,
                 name=name,
@@ -3578,7 +3589,7 @@ class GovernmentBook:
                     sector = segment = None
                 elif sector is not None or segment is not None:
                     self._ensure_located(sector, segment)
-                    stake = self._stake(user, required(sector), segment)
+                    stake = self._stake(player, required(sector), segment)
             # Mesmo valor com outro nome ou outro endereço é uma mudança
             readdressed = kind is MeasureKind.PUBLIC_WORKS and (
                 sector,
@@ -3605,7 +3616,7 @@ class GovernmentBook:
             sector=sector,
             segment=segment,
             stake=stake,
-            proposer_id=user.id,
+            proposer_id=player.id,
             term_start=term.start,
             proposed=today,
             name=name,
@@ -3614,9 +3625,9 @@ class GovernmentBook:
             ),
         )
 
-    def _stake(self, user: UserDTO, sector: str, segment: str | None) -> Decimal:
+    def _stake(self, player: PlayerDTO, sector: str, segment: str | None) -> Decimal:
         """A fatia da carteira do presidente no setor (ou segmento), de 0 a 1, no dia da proposta; a medida guarda esse valor."""
-        portfolio = self._engine.get_portfolio(user.client_id)
+        portfolio = self._engine.get_portfolio(player.client_id)
         share = sector_boost.portfolio_share(portfolio, sector, segment)
         return share.quantize(Decimal("0.0001"))
 
@@ -3689,12 +3700,12 @@ class GovernmentBook:
             ):
                 raise ConflictError("Já tem uma medida igual na fila.")
 
-    def is_president(self, user: UserDTO) -> bool:
+    def is_president(self, player: PlayerDTO) -> bool:
         president = self.president()
-        return president is not None and president.id == user.id
+        return president is not None and president.id == player.id
 
-    def _ensure_president(self, user: UserDTO) -> None:
-        if not self.is_president(user):
+    def _ensure_president(self, player: PlayerDTO) -> None:
+        if not self.is_president(player):
             raise ForbiddenError("Só o presidente propõe medidas.")
 
     def _measure(self, measure_id: int) -> Measure:
@@ -3761,7 +3772,7 @@ class GovernmentBook:
         """O piso da SELIC no dia: 0%, ou -0,5% com o IPCA de 12 meses negativo."""
         return monetary.selic_floor(annual_index_rate(IndicatorSeries.IPCA, today))
 
-    def set_selic(self, user: UserDTO, today: date, selic: Decimal | None) -> None:
+    def set_selic(self, player: PlayerDTO, today: date, selic: Decimal | None) -> None:
         """
         O presidente marca a SELIC da próxima reunião, no passo de 0,25 e dentro da janela
         da reunião (3 pontos de cada lado, e sempre até a SELIC da história). Nula desmarca.
@@ -3769,7 +3780,7 @@ class GovernmentBook:
         if self._settings.selic_control is not SelicControl.GOVERNMENT:
             raise ConflictError("Nesta partida a SELIC é do Banco Central autônomo.")
         president = self.president()
-        if president is None or president.id != user.id:
+        if president is None or president.id != player.id:
             raise ForbiddenError("Só o presidente marca a SELIC.")
         if selic is not None:
             if selic != to_step(selic):
@@ -3794,7 +3805,7 @@ class GovernmentBook:
 
     def set_state_order(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         ticker: str,
         control: StateControl,
@@ -3806,7 +3817,7 @@ class GovernmentBook:
         estatais juntas segura no máximo o teto de pontos de IPCA.
         """
         president = self.president()
-        if president is None or president.id != user.id:
+        if president is None or president.id != player.id:
             raise ForbiddenError("Só o presidente dá ordem às estatais.")
         company = self._state_companies.company(ticker)
         if company is None:
@@ -3837,14 +3848,14 @@ class GovernmentBook:
         self._notice(GovernmentNoticeKind.UPDATED)
 
     def state_panel(
-        self, user: UserDTO, today: date, player_id: int | None
+        self, player: PlayerDTO, today: date, player_id: int | None
     ) -> StateCompaniesPanelDTO:
         """O painel das estatais, que a sala inteira lê; a conta de quem vê traz o pedido dele na oferta."""
         accounts = EngineOfferAccounts(self._engine, self._offer_client)
         return state_panel.build_panel(
             self._state_companies,
             today=today,
-            is_president=self.is_president(user),
+            is_president=self.is_president(player),
             given=self.state.state_orders,
             privatizing={
                 m.ticker: m.id
@@ -3874,7 +3885,7 @@ class GovernmentBook:
         )
 
     def state_order_preview(
-        self, user: UserDTO, today: date, ticker: str
+        self, player: PlayerDTO, today: date, ticker: str
     ) -> StateOrderPreviewDTO:
         """O efeito de cada degrau e de cada política na estatal, com o teto que sobra a ela."""
         company = self._state_companies.company(ticker)
@@ -3883,7 +3894,7 @@ class GovernmentBook:
             ticker,
             today=today,
             can_command=(
-                self.is_president(user)
+                self.is_president(player)
                 and company is not None
                 and company.status is StateCompanyStatus.ACTIVE
                 and not self._privatization_pending(ticker)
@@ -3894,7 +3905,7 @@ class GovernmentBook:
 
     def state_founding_preview(
         self,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         name: str,
         ticker: str,
@@ -3903,7 +3914,7 @@ class GovernmentBook:
     ) -> StateFoundingPreviewDTO:
         """A medida de fundar com os efeitos da empresa: capital, gasto, crescimento e dividendo."""
         measure = self.preview(
-            user,
+            player,
             today,
             MeasureKind.FOUND_STATE_COMPANY,
             None,
@@ -4427,7 +4438,7 @@ class GovernmentBook:
             ),
         )
 
-    def _successor(self) -> UserDTO | None:
+    def _successor(self) -> PlayerDTO | None:
         term = required(self.state.term)
         if term.vice_id is None:
             return None
@@ -4642,7 +4653,7 @@ class GovernmentBook:
         """A semente do texto da manchete: a partida, o dia e o fato que ela conta."""
         return (self._settings.id, today, *fact)
 
-    def _collect(self, people: dict[int, UserDTO], today: date) -> None:
+    def _collect(self, people: dict[int, PlayerDTO], today: date) -> None:
         """
         No 1º dia útil do mês a sobra do caixa do mês anterior vira propaganda; cada
         filiado paga a contribuição que escolheu, se o caixa cobre, e quem não
@@ -4667,27 +4678,27 @@ class GovernmentBook:
             fund[str(party.id)] = str(self.fund_of(party, today))
             # Sem candidato à presidência, toda a contribuição vai para o Congresso
             runs = election.runs(self.state, party)
-            for user_id, member_contribution in party.members.items():
-                user = people.get(user_id)
+            for player_id, member_contribution in party.members.items():
+                player = people.get(player_id)
                 contribution = member_contribution
-                if user is None or contribution <= 0:
+                if player is None or contribution <= 0:
                     continue
                 self._engine.cover_before_debit(
-                    user.client_id,
+                    player.client_id,
                     contribution,
                     CashflowEventType.CAMPAIGN_CONTRIBUTION,
                 )
-                if self._engine.get_cash(user.client_id) < contribution:
-                    unpaid[str(user_id)] = str(contribution)
+                if self._engine.get_cash(player.client_id) < contribution:
+                    unpaid[str(player_id)] = str(contribution)
                     continue
                 self._engine.pay_campaign(
-                    user.client_id,
+                    player.client_id,
                     contribution,
                     CashflowEventType.CAMPAIGN_CONTRIBUTION,
                 )
                 total += contribution
                 house_total += (
-                    min(party.congress.get(user_id, Decimal(0)), contribution)
+                    min(party.congress.get(player_id, Decimal(0)), contribution)
                     if runs
                     else contribution
                 )
@@ -5001,7 +5012,7 @@ class GovernmentBook:
                 GovernmentEventType.RUNOFF_ENDORSED,
                 today,
                 party_id=party.id,
-                user_id=None,
+                player_id=None,
                 endorsed_id=endorsed,
             )
             self._on_news(
@@ -5043,7 +5054,7 @@ class GovernmentBook:
         self._emit(
             GovernmentEventType.RUNOFF_CONTRIBUTION,
             today,
-            user_id=None,
+            player_id=None,
             party_id=party.id,
             amount=str(amount),
         )
@@ -5181,7 +5192,7 @@ class GovernmentBook:
         return self._party_abbr(leader) if leader != winner else None
 
     def _start_term(
-        self, today: date, people: dict[int, UserDTO], incoming: Term
+        self, today: date, people: dict[int, PlayerDTO], incoming: Term
     ) -> None:
         """A posse de `incoming`: o legado do mandato que sai, a troca do governo em vigor, o aviso e a manchete."""
         # O presidente do mandato que acaba, lido antes de a posse trocar o mandato em curso
@@ -5312,12 +5323,12 @@ class GovernmentBook:
 
     # Regras de quem pode agir
 
-    def _ensure_person(self, user: UserDTO) -> None:
-        if user.is_bot:
+    def _ensure_person(self, player: PlayerDTO) -> None:
+        if player.is_bot:
             raise ForbiddenError("Bot não participa de partido.")
 
-    def _ensure_without_party(self, user: UserDTO) -> None:
-        if self.state.party_of(user.id) is not None:
+    def _ensure_without_party(self, player: PlayerDTO) -> None:
+        if self.state.party_of(player.id) is not None:
             raise ConflictError("Você já está em um partido. Saia dele antes.")
 
     def _ensure_membership_open(self) -> None:
@@ -5330,21 +5341,21 @@ class GovernmentBook:
             raise NotFoundError("Partido não encontrado.")
         return party
 
-    def _my_party(self, user: UserDTO) -> Party:
-        party = self.state.party_of(user.id)
+    def _my_party(self, player: PlayerDTO) -> Party:
+        party = self.state.party_of(player.id)
         if party is None:
             raise ConflictError("Você não está em nenhum partido.")
         return party
 
-    def _members_of(self, party: Party | None) -> list[UserDTO]:
+    def _members_of(self, party: Party | None) -> list[PlayerDTO]:
         """Os jogadores filiados ao partido que estão na partida."""
         if party is None:
             return []
         return [self._people[uid] for uid in party.members if uid in self._people]
 
-    def _founded_party(self, user: UserDTO) -> Party:
-        party = self._my_party(user)
-        if party.founder_id != user.id:
+    def _founded_party(self, player: PlayerDTO) -> Party:
+        party = self._my_party(player)
+        if party.founder_id != player.id:
             raise ForbiddenError("Só a fundadora do partido faz isso.")
         return party
 
@@ -5367,9 +5378,9 @@ class GovernmentBook:
     def _notice(
         self,
         kind: GovernmentNoticeKind,
-        actor: UserDTO | None = None,
+        actor: PlayerDTO | None = None,
         *,
-        target: UserDTO | None = None,
+        target: PlayerDTO | None = None,
         party_abbr: str | None = None,
         amount: Decimal | None = None,
         round_number: int | None = None,
@@ -5414,7 +5425,7 @@ class GovernmentBook:
         band: DiceBand | None = None,
         roll: int | None = None,
         received: bool | None = None,
-        to: Iterable[UserDTO] | None = None,
+        to: Iterable[PlayerDTO] | None = None,
     ) -> None:
         """
         Conta o fato à sala, ou só a `to` quando o aviso é de quem o recebe; o dado que o

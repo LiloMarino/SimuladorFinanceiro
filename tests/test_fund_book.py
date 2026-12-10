@@ -27,8 +27,8 @@ from backend.core.dto.fund import (
     FundIssuanceRightDTO,
     FundOfferSaleDTO,
 )
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.stock import StockDTO
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     AssetClass,
     FundAssemblyStatus,
@@ -271,7 +271,7 @@ class MemoryFunds:
         return list(self.assemblies_saved.get(fund_id, []))
 
     def save_assembly_vote(self, assembly_id: int, vote: FundAssemblyVoteDTO) -> None:
-        self.assembly_votes_saved.setdefault(assembly_id, {})[vote.user_id] = vote
+        self.assembly_votes_saved.setdefault(assembly_id, {})[vote.player_id] = vote
 
     def assembly_votes(self, assembly_id: int) -> list[FundAssemblyVoteDTO]:
         return list(self.assembly_votes_saved.get(assembly_id, {}).values())
@@ -281,7 +281,7 @@ class MemoryFunds:
             a.closed_on
             for rows in self.assemblies_saved.values()
             for a in rows
-            if a.previous_manager_user_id == user_id
+            if a.previous_manager_player_id == user_id
             and a.status is FundAssemblyStatus.REPLACED
             and a.closed_on is not None
         ]
@@ -339,10 +339,10 @@ class MemoryComanagers:
 
     def of_fund(self, fund_id: int) -> list[FundComanagerDTO]:
         found = self.rows.get(fund_id, {}).values()
-        return sorted(found, key=lambda row: (row.invited_on, row.user_id))
+        return sorted(found, key=lambda row: (row.invited_on, row.player_id))
 
     def save(self, fund_id: int, comanager: FundComanagerDTO) -> None:
-        self.rows.setdefault(fund_id, {})[comanager.user_id] = comanager
+        self.rows.setdefault(fund_id, {})[comanager.player_id] = comanager
 
     def delete(self, fund_id: int, user_id: int) -> None:
         self.rows.get(fund_id, {}).pop(user_id, None)
@@ -378,7 +378,7 @@ class MemoryDirectedIssuances:
     def create(
         self,
         fund_id: int,
-        buyer_user_id: int,
+        buyer_player_id: int,
         quotas: Decimal,
         offered_on: date,
         status: FundDirectedIssuanceStatus,
@@ -387,7 +387,7 @@ class MemoryDirectedIssuances:
     ) -> FundDirectedIssuanceDTO:
         row = FundDirectedIssuanceDTO(
             id=len(self.rows) + 1,
-            buyer_user_id=buyer_user_id,
+            buyer_player_id=buyer_player_id,
             quotas=quotas,
             offered_on=offered_on,
             status=status,
@@ -462,7 +462,7 @@ def _setup(
     cash: int = 100000,
     publish: Callable[[date, Headline], None] | None = None,
     frozen_until: Callable[[int], date | None] | None = None,
-    participants: Callable[[], list[UserDTO]] | None = None,
+    participants: Callable[[], list[PlayerDTO]] | None = None,
 ) -> Setup:
     engine = FundEngine()
     book = FundBook(
@@ -471,8 +471,8 @@ def _setup(
     book.found(
         ticker=TICKER,
         name="Aura",
-        founder_user_id=MANAGER_USER,
-        manager_user_id=MANAGER_USER,
+        founder_player_id=MANAGER_USER,
+        manager_player_id=MANAGER_USER,
         management_fee=Decimal("0.02"),
         performance_fee=Decimal("0.20"),
     )
@@ -1050,8 +1050,15 @@ def test_reload_recovers_the_last_trade_price_from_the_traded_candles(
 
 
 def test_summary_names_the_manager_from_the_participants(memory: MemoryFunds):
-    manager = UserDTO(id=MANAGER_USER, client_id=MANAGER, nickname="Ana")
-    other = UserDTO(id=MANAGER_USER + 1, client_id=uuid4(), nickname="Bruno")
+    manager = PlayerDTO(
+        id=MANAGER_USER, user_id=MANAGER_USER, client_id=MANAGER, nickname="Ana"
+    )
+    other = PlayerDTO(
+        id=MANAGER_USER + 1,
+        user_id=MANAGER_USER + 1,
+        client_id=uuid4(),
+        nickname="Bruno",
+    )
     setup = _setup(memory, participants=lambda: [other, manager])
 
     summary = setup.book.summary(setup.book.get(TICKER))
@@ -1086,8 +1093,8 @@ def test_found_rejects_a_ticker_whose_letters_belong_to_an_asset(
         setup.book.found(
             ticker="ZETA11",
             name="Zeta",
-            founder_user_id=8,
-            manager_user_id=8,
+            founder_player_id=8,
+            manager_player_id=8,
             management_fee=Decimal("0.01"),
             performance_fee=Decimal("0.10"),
         )
@@ -1286,7 +1293,7 @@ def test_a_purchase_from_the_offer_is_stored_as_a_sale_of_that_buyer(
     setup.buy(30)
 
     sales = memory.offer_sales(fund.terms.id)
-    assert [(s.day, s.buyer_user_id, s.quotas, s.price) for s in sales] == [
+    assert [(s.day, s.buyer_player_id, s.quotas, s.price) for s in sales] == [
         (TODAY, USER_ID, Decimal(30), Decimal(100))
     ]
     assert fund.terms.offer_closed_on is None
@@ -1361,8 +1368,10 @@ PAY_DAY = date(2020, 2, 3)  # primeiro pregão depois dele
 
 def _holding_setup(memory: MemoryFunds) -> Setup:
     """Uma gestora listada em que o gestor tem as 1.000 cotas de origem e o comprador, 30 da oferta."""
-    manager = UserDTO(id=MANAGER_USER, client_id=MANAGER, nickname="Ana")
-    buyer = UserDTO(id=USER_ID, client_id=BUYER, nickname="Bia")
+    manager = PlayerDTO(
+        id=MANAGER_USER, user_id=MANAGER_USER, client_id=MANAGER, nickname="Ana"
+    )
+    buyer = PlayerDTO(id=USER_ID, user_id=USER_ID, client_id=BUYER, nickname="Bia")
     setup = _setup(memory, participants=lambda: [manager, buyer])
     setup.book.open_offer(TICKER, Decimal(200))
     setup.engine.broker.get_positions(MANAGER)[TICKER] = Position(TICKER, Decimal(1000))

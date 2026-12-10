@@ -8,7 +8,8 @@ export function useRemoveComanager(fundId: number) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (userId: number) => apiFetch<void>(`/api/funds/${fundId}/comanagers/${userId}`, { method: "DELETE" }),
+    mutationFn: (playerId: number) =>
+      apiFetch<void>(`/api/funds/${fundId}/comanagers/${playerId}`, { method: "DELETE" }),
     onSettled: () => void queryClient.invalidateQueries({ queryKey: fundKeys.all() }),
     onError: (err) => toastApiError(err),
   });

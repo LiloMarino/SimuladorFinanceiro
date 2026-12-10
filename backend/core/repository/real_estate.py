@@ -7,8 +7,7 @@ from sqlalchemy.orm import Session
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.real_estate import PropertyDraft, PropertyDTO
 from backend.core.enum import PropertyStatus
-from backend.core.models.models import Players, RealEstateProperties
-from backend.core.repository.player import player_ids
+from backend.core.models.models import RealEstateProperties
 
 
 class RealEstateRepository:
@@ -18,20 +17,15 @@ class RealEstateRepository:
     ) -> dict[int, list[PropertyDTO]]:
         """Os imóveis de cada jogador da partida, na ordem em que entraram."""
         rows = session.execute(
-            select(RealEstateProperties, Players.user_id)
-            .join(
-                Players,
-                (Players.simulation_id == RealEstateProperties.simulation_id)
-                & (Players.id == RealEstateProperties.player_id),
-            )
+            select(RealEstateProperties)
             .where(RealEstateProperties.simulation_id == simulation_id)
             .order_by(RealEstateProperties.id)
         )
         properties: dict[int, list[PropertyDTO]] = {}
-        for row, user_id in rows:
-            if user_id is None:
-                continue
-            properties.setdefault(user_id, []).append(PropertyDTO.model_validate(row))
+        for row in rows.scalars():
+            properties.setdefault(row.player_id, []).append(
+                PropertyDTO.model_validate(row)
+            )
         return properties
 
     @transactional
@@ -39,11 +33,10 @@ class RealEstateRepository:
         self,
         session: Session,
         simulation_id: int,
-        user_id: int,
+        player_id: int,
         drafts: list[PropertyDraft],
     ) -> list[PropertyDTO]:
         """Grava os imóveis novos do jogador, todos alugados no contrato que o rascunho traz."""
-        player_id = player_ids(session, simulation_id)[user_id]
         rows = [
             RealEstateProperties(
                 simulation_id=simulation_id,
@@ -110,12 +103,11 @@ class RealEstateRepository:
         )
 
     @transactional
-    def clear(self, session: Session, simulation_id: int, user_id: int) -> None:
+    def clear(self, session: Session, simulation_id: int, player_id: int) -> None:
         """Esvazia a carteira de imóveis do jogador: a troca de profissão vende tudo."""
         session.execute(
             delete(RealEstateProperties).where(
                 RealEstateProperties.simulation_id == simulation_id,
-                RealEstateProperties.player_id
-                == player_ids(session, simulation_id)[user_id],
+                RealEstateProperties.player_id == player_id,
             )
         )

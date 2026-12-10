@@ -56,6 +56,7 @@ from backend.features.simulation import simulation as simulation_module
 from backend.features.strategy.bots import resolve_bot
 from tests.fakes import macro_month
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     professions_rules,
     refusal,
@@ -80,7 +81,7 @@ def retiree(monkeypatch, **changes):
     """A partida com a Ana Aposentada; devolve a partida e a jogadora."""
     ana = person("Ana")
     sim = match(monkeypatch, **changes)
-    sim.switch_profession(ana, Profession.RETIREE)
+    sim.switch_profession(in_match(ana), Profession.RETIREE)
     return sim, ana
 
 
@@ -266,7 +267,7 @@ def test_the_balance_opens_in_twenty_four_incomes_on_the_first_read_without_touc
     ana = person("Ana")
     sim = match(monkeypatch)
 
-    sim.switch_profession(ana, Profession.RETIREE)
+    sim.switch_profession(in_match(ana), Profession.RETIREE)
     cash = sim.get_cash(ana.client_id)
     state = state_of(sim, ana)
 
@@ -310,7 +311,7 @@ def test_the_pension_enters_the_networth_and_the_portfolio_as_a_locked_asset(
     assert "IR regressivo" in asset.exit_rule
     assert portfolio.locked_value == 60000
     assert portfolio.total_networth == cash + 60000
-    assert sim._balance_snapshot(ana).total_networth == cash + 60000
+    assert sim._balance_snapshot(in_match(ana)).total_networth == cash + 60000
 
 
 def test_the_month_pays_the_plan_yield_on_the_balance(monkeypatch):
@@ -370,7 +371,7 @@ def test_the_conversion_makes_a_lifelong_income_without_tax_and_leaves_the_cash(
     cash = sim.get_cash(ana.client_id)
     before = sim.get_profession_page(ana.client_id).header.income
 
-    sim.convert_pension(ana, Decimal(20000))
+    sim.convert_pension(in_match(ana), Decimal(20000))
 
     state = state_of(sim, ana)
     assert state.balance == 30000
@@ -395,7 +396,7 @@ def test_the_converted_income_stays_fixed_in_a_room_without_correction(monkeypat
     sim, ana = retiree(monkeypatch)
     save(sim, ana, balance=Decimal(50000), since=sim.get_current_date())
     with_rates(sim, monkeypatch)
-    sim.convert_pension(ana, Decimal(20000))
+    sim.convert_pension(in_match(ana), Decimal(20000))
     budget = retiree_budget(sim).with_mechanic_state(lambda: state_of(sim, ana))
 
     assert budget.converted_income_on(sim.get_current_date()) == Decimal("130.81")
@@ -409,7 +410,7 @@ def test_the_converted_income_follows_the_ipca_only_in_a_room_with_correction(
     save(sim, ana, balance=Decimal(50000), since=sim.get_current_date())
     with_rates(sim, monkeypatch)
     converted_on = sim.get_current_date()
-    sim.convert_pension(ana, Decimal(20000))
+    sim.convert_pension(in_match(ana), Decimal(20000))
     budget = retiree_budget(sim).with_mechanic_state(lambda: state_of(sim, ana))
     later = add_months(converted_on, 12)
 
@@ -427,15 +428,19 @@ def test_the_conversion_is_refused_outside_the_range_with_a_zero_real_rate_and_o
 
     for amount in ("0", "-5", "1000.01", "10.005"):
         assert "R$ 0,01 até o saldo" in refusal(
-            lambda amount=amount: sim.convert_pension(ana, Decimal(amount))
+            lambda amount=amount: sim.convert_pension(in_match(ana), Decimal(amount))
         )
-    sim.convert_pension(ana, Decimal("0.01"))
+    sim.convert_pension(in_match(ana), Decimal("0.01"))
     assert state_of(sim, ana).balance == Decimal("999.99")
 
     with_rates(sim, monkeypatch, real=Decimal(0))
-    assert "juro real" in refusal(lambda: sim.convert_pension(ana, Decimal(10)))
+    assert "juro real" in refusal(
+        lambda: sim.convert_pension(in_match(ana), Decimal(10))
+    )
     with_rates(sim, monkeypatch, real=Decimal("-0.01"))
-    assert "juro real" in refusal(lambda: sim.convert_pension(ana, Decimal(10)))
+    assert "juro real" in refusal(
+        lambda: sim.convert_pension(in_match(ana), Decimal(10))
+    )
     assert state_of(sim, ana).balance == Decimal("999.99")
 
     bia = join_as_clt("Bia")
@@ -452,7 +457,7 @@ def test_the_redeem_pays_the_tax_on_the_whole_amount_and_the_net_goes_to_the_cas
     save(sim, ana, balance=Decimal(50000), since=since)
     cash = sim.get_cash(ana.client_id)
 
-    sim.redeem_pension(ana, Decimal(20000))
+    sim.redeem_pension(in_match(ana), Decimal(20000))
 
     assert state_of(sim, ana).balance == 30000
     assert sim.get_cash(ana.client_id) == cash + Decimal("14000.00")
@@ -473,7 +478,7 @@ def test_the_redeem_is_refused_outside_the_range(monkeypatch):
 
     for amount in ("0", "-1", "1000.01", "5.001"):
         assert "R$ 0,01 até o saldo" in refusal(
-            lambda amount=amount: sim.redeem_pension(ana, Decimal(amount))
+            lambda amount=amount: sim.redeem_pension(in_match(ana), Decimal(amount))
         )
 
     assert state_of(sim, ana).balance == 1000
@@ -487,10 +492,10 @@ def test_the_switch_turns_the_balance_into_cash_with_the_tax_of_the_day_and_ends
     since = add_months(sim.get_current_date(), -50)
     save(sim, ana, balance=Decimal(40000), since=since)
     with_rates(sim, monkeypatch)
-    sim.convert_pension(ana, Decimal(10000))
+    sim.convert_pension(in_match(ana), Decimal(10000))
     cash = sim.get_cash(ana.client_id)
 
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     # Quatro anos e dois meses no plano: IR de 25% sobre o que restou no saldo
     assert sim.get_cash(ana.client_id) == cash + Decimal("22500.00")
@@ -605,7 +610,7 @@ def test_the_page_reads_the_block_with_the_table_the_next_bracket_and_the_conver
     assert start.income_rate == income_rate(BOARD_RATE)
     assert not start.inflation_indexed
 
-    sim.convert_pension(ana, Decimal(20000))
+    sim.convert_pension(in_match(ana), Decimal(20000))
     converted = page_of(sim, ana)
     assert converted.status is MechanicStatus.ACTIVE
     assert converted.balance == 30000

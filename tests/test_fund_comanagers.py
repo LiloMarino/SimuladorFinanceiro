@@ -14,7 +14,7 @@ from backend.core.dto.fund import (
     FundComanagerInviteRequest,
     FundComanagerShareRequest,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     CashflowEventType,
     FundComanagerStatus,
@@ -45,19 +45,19 @@ from tests.test_simulation_loader import started  # noqa: F401
 SHARE = Decimal("0.30")
 
 
-def invite(sim: Simulation, ana: UserDTO, fund_id: int, nickname: str, share=SHARE):
+def invite(sim: Simulation, ana: PlayerDTO, fund_id: int, nickname: str, share=SHARE):
     sim.invite_fund_comanager(
         ana, fund_id, FundComanagerInviteRequest(nickname=nickname, share=share)
     )
 
 
-def comanager_of(sim: Simulation, user: UserDTO):
+def comanager_of(sim: Simulation, user: PlayerDTO):
     fund = book_of(sim).get(TICKER)
-    return next((c for c in fund.comanagers if c.user_id == user.id), None)
+    return next((c for c in fund.comanagers if c.player_id == user.id), None)
 
 
 def active_comanager(
-    sim: Simulation, ana: UserDTO, fund_id: int, guest: UserDTO, share=SHARE
+    sim: Simulation, ana: PlayerDTO, fund_id: int, guest: PlayerDTO, share=SHARE
 ) -> None:
     """O convidado aceita e a parte dele já está em vigor."""
     invite(sim, ana, fund_id, guest.nickname, share)
@@ -349,7 +349,7 @@ def test_only_an_active_comanager_leaves(match):
 # =========================
 
 
-def cash_incomes(sim: Simulation, user: UserDTO) -> list[Decimal]:
+def cash_incomes(sim: Simulation, user: PlayerDTO) -> list[Decimal]:
     events = repository.event.get_cashflow_events(
         sim.settings.id, UserManager.get_player_id(user.client_id)
     )
@@ -419,11 +419,11 @@ def test_the_comanager_with_the_largest_share_becomes_principal_when_the_manager
     sim._take_office(ana, sim._current_date)
 
     fund = book_of(sim).get(TICKER)
-    assert fund.terms.manager_user_id == bruno.id
+    assert fund.terms.manager_player_id == bruno.id
     assert fund.terms.manager_since == sim._current_date
     # Ana sai da gestão, a parte de Bruno se soma à do principal e Carla mantém a dela
     assert book_of(sim).operators(fund) == [bruno.id, carla.id]
-    assert [c.user_id for c in fund.comanagers] == [carla.id]
+    assert [c.player_id for c in fund.comanagers] == [carla.id]
     page = sim.get_fund(bruno, fund_id)
     assert page.my_role == "manager"
     assert page.manager_share == 1 - Decimal("0.20")
@@ -450,7 +450,7 @@ def test_a_tie_goes_to_the_oldest_comanager(match):
 
     sim._take_office(ana, sim._current_date)
 
-    assert book.get(TICKER).terms.manager_user_id == bruno.id
+    assert book.get(TICKER).terms.manager_player_id == bruno.id
 
 
 def test_the_heir_takes_over_with_the_manager_on_leave(match):
@@ -460,11 +460,14 @@ def test_the_heir_takes_over_with_the_manager_on_leave(match):
     sim._take_office(ana, sim._current_date)
 
     terms = book_of(sim).get(TICKER).terms
-    assert (terms.manager_user_id, terms.leave_manager_user_id) == (bruno.id, ana.id)
+    assert (terms.manager_player_id, terms.leave_manager_player_id) == (
+        bruno.id,
+        ana.id,
+    )
     assert terms.leave_heir_share == Decimal("0.30")
     # A licença fica gravada, e a lista diz até quando a gestão está com o herdeiro
     [stored] = repository.fund.of_simulation(sim.settings.id)
-    assert (stored.leave_manager_user_id, stored.leave_heir_share) == (
+    assert (stored.leave_manager_player_id, stored.leave_heir_share) == (
         ana.id,
         Decimal("0.30"),
     )
@@ -482,9 +485,9 @@ def test_the_manager_resumes_the_fund_when_the_term_ends_without_reelection(matc
     sim._leave_office(ana, sim._current_date)
 
     fund = book_of(sim).get(TICKER)
-    assert fund.terms.manager_user_id == ana.id
+    assert fund.terms.manager_player_id == ana.id
     assert fund.terms.manager_since == sim._current_date
-    assert (fund.terms.leave_manager_user_id, fund.terms.leave_heir_share) == (
+    assert (fund.terms.leave_manager_player_id, fund.terms.leave_heir_share) == (
         None,
         None,
     )
@@ -501,8 +504,8 @@ def test_the_manager_resumes_the_fund_when_the_term_ends_without_reelection(matc
     assert page.manager_share == Decimal("0.50")
     assert sim.get_fund(bruno, fund_id).my_role == "comanager"
     [stored] = repository.fund.of_simulation(sim.settings.id)
-    assert stored.manager_user_id == ana.id
-    assert stored.leave_manager_user_id is None
+    assert stored.manager_player_id == ana.id
+    assert stored.leave_manager_player_id is None
 
 
 def test_the_fund_frozen_without_an_heir_needs_no_handover_when_the_term_ends(match):
@@ -515,8 +518,8 @@ def test_the_fund_frozen_without_an_heir_needs_no_handover_when_the_term_ends(ma
     sim._leave_office(ana, sim._current_date)
 
     fund = book_of(sim).get(TICKER)
-    assert fund.terms.manager_user_id == ana.id
-    assert fund.terms.leave_manager_user_id is None
+    assert fund.terms.manager_player_id == ana.id
+    assert fund.terms.leave_manager_player_id is None
     assert sim.get_fund(ana, fund_id).frozen_until is None
 
 
@@ -532,8 +535,8 @@ def test_the_assembly_that_replaced_the_heir_keeps_the_fund_from_the_manager(mat
     sim._leave_office(ana, sim._current_date)
 
     fund = book.get(TICKER)
-    assert fund.terms.manager_user_id == carla.id
-    assert fund.terms.leave_manager_user_id is None
+    assert fund.terms.manager_player_id == carla.id
+    assert fund.terms.leave_manager_player_id is None
     assert ana.id not in book.operators(fund)
     assert book.held_by(ana.id) == []
 
@@ -551,7 +554,7 @@ def test_the_heir_does_not_return_as_comanager_when_the_list_is_full(match):
     sim._leave_office(ana, sim._current_date)
 
     fund = book_of(sim).get(TICKER)
-    assert fund.terms.manager_user_id == ana.id
+    assert fund.terms.manager_player_id == ana.id
     assert comanager_of(sim, bruno) is None
 
 
@@ -568,7 +571,7 @@ def test_the_heir_does_not_return_as_comanager_when_the_shares_leave_nothing_for
     sim._leave_office(ana, sim._current_date)
 
     fund = book_of(sim).get(TICKER)
-    assert fund.terms.manager_user_id == ana.id
+    assert fund.terms.manager_player_id == ana.id
     assert comanager_of(sim, bruno) is None
 
 
@@ -624,7 +627,7 @@ def test_who_lost_the_fund_founds_another(match):
 
     founded = sim.found_fund(ana, found_request("OMEG11"))
 
-    assert founded.manager_user_id == ana.id
+    assert founded.manager_player_id == ana.id
     assert [f.ticker for f in book.held_by(ana.id)] == ["OMEG11"]
 
 
@@ -634,7 +637,7 @@ def test_without_a_comanager_the_fund_freezes_with_the_manager(match):
 
     sim._take_office(ana, sim._current_date)
 
-    assert book_of(sim).get(TICKER).terms.manager_user_id == ana.id
+    assert book_of(sim).get(TICKER).terms.manager_player_id == ana.id
     assert sim.get_fund(ana, fund_id).frozen_until == date(2004, 12, 31)
 
 
@@ -645,7 +648,7 @@ def test_an_invited_player_is_not_the_heir(match):
 
     sim._take_office(ana, sim._current_date)
 
-    assert book_of(sim).get(TICKER).terms.manager_user_id == ana.id
+    assert book_of(sim).get(TICKER).terms.manager_player_id == ana.id
     assert sim.get_fund(ana, fund_id).frozen_until == date(2004, 12, 31)
 
 
@@ -695,4 +698,4 @@ def test_saved_match_resumes_the_comanagers(match, started):  # noqa: F811
 
     loaded = repository.fund_comanager.of_fund(fund.terms.id)
 
-    assert [(c.user_id, c.share) for c in loaded] == [(bruno.id, SHARE)]
+    assert [(c.player_id, c.share) for c in loaded] == [(bruno.id, SHARE)]

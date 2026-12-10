@@ -120,7 +120,7 @@ def server(monkeypatch: pytest.MonkeyPatch) -> RecordingServer:
     monkeypatch.setattr(RealtimeBrokerManager, "get_broker", lambda: broker)
     monkeypatch.setattr(
         UserManager,
-        "get_user",
+        "get_player",
         lambda client_id: SimpleNamespace(client_id=client_id, id=1),
     )
     # A vida financeira real tem dezenas de campos: o feed só a repassa

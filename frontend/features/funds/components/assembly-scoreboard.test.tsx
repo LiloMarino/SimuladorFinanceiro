@@ -29,9 +29,9 @@ const assembly = (overrides: Partial<AssemblyCurrent> = {}): AssemblyCurrent => 
   id: 1,
   agenda: "FEE_INCREASE",
   status: "VOTING",
-  convener_user_id: 2,
+  convener_player_id: 2,
   convener_nickname: "Ana",
-  candidate_user_id: null,
+  candidate_player_id: null,
   candidate_nickname: null,
   fee: {
     management_from: "0.015000",

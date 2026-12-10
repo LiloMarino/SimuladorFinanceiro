@@ -149,16 +149,17 @@ def test_only_the_year_turn_delivers_the_review(
 ):
     sim, ana, sent = match_of_ana
     simulation_id = sim.settings.id
+    players = repository.player.ids(simulation_id)
 
     # Os meses viram em dezembro, mas só o ano que vira traz retrospectiva
     while sim.get_current_date() < date(2002, 12, 20):
         sim.next_tick()
-    assert repository.summaries.of_player(simulation_id, ana.id) == []
+    assert repository.summaries.of_player(simulation_id, players[ana.id]) == []
 
     while sim.get_current_date() < date(2003, 1, 6):
         sim.next_tick()
 
-    entries = repository.summaries.of_player(simulation_id, ana.id)
+    entries = repository.summaries.of_player(simulation_id, players[ana.id])
     assert [(e.content.kind, e.game_date.month) for e in entries] == [
         ("YEAR_REVIEW", 1)
     ]
@@ -177,18 +178,22 @@ def test_each_player_sees_only_the_own_reviews(
     sim, ana, _ = match_of_ana
     simulation_id = sim.settings.id
     bia = repository.user.create_user(uuid.uuid4(), "Bia")
+    repository.player.create(simulation_id, {bia.id: PLAYER_COLORS[1]})
+    players = repository.player.ids(simulation_id)
     content = year_review(
         2002, [snapshot(date(2002, 11, 26), 10000)], Decimal(10000), None
     )
     assert content is not None
     older = repository.summaries.create(
-        simulation_id, ana.id, date(2003, 1, 2), content
+        simulation_id, players[ana.id], date(2003, 1, 2), content
     )
     newer = repository.summaries.create(
-        simulation_id, ana.id, date(2004, 1, 2), content
+        simulation_id, players[ana.id], date(2004, 1, 2), content
     )
-    repository.summaries.create(simulation_id, bia.id, date(2003, 1, 2), content)
+    repository.summaries.create(
+        simulation_id, players[bia.id], date(2003, 1, 2), content
+    )
 
-    summaries = repository.summaries.of_player(simulation_id, ana.id)
+    summaries = repository.summaries.of_player(simulation_id, players[ana.id])
 
     assert [s.id for s in summaries] == [newer.id, older.id]

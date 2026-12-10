@@ -23,7 +23,7 @@ from backend.features.simulation.ibovespa import ibovespa_on, ibovespa_until
 from backend.routes.chart import chart_router
 from backend.routes.dependencies import get_client_id
 from backend.routes.dependencies.simulation import get_active_simulation
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, open_players, simulation_settings
 
 DAYS = [date(2020, 1, 2), date(2020, 1, 3), date(2020, 1, 6), date(2020, 1, 7)]
 
@@ -45,16 +45,23 @@ def drawings(*items: ChartDrawingDTO) -> ChartDrawingsDTO:
 
 
 @pytest.fixture
-def players(database: object) -> tuple[int, int]:
-    """Dois jogadores; devolve os ids de usuário."""
+def users(database: object) -> tuple[int, int]:
+    """Duas contas; devolve os ids de usuário."""
     ana = repository.user.create_user(client("Ana"), "Ana")
     bia = repository.user.create_user(client("Bia"), "Bia")
     return ana.id, bia.id
 
 
 @pytest.fixture
-def simulation_id(players: tuple[int, int]) -> int:
+def simulation_id(users: tuple[int, int]) -> int:
     return repository.simulation.create_simulation(simulation_settings())
+
+
+@pytest.fixture
+def players(simulation_id: int, users: tuple[int, int]) -> tuple[int, int]:
+    """As duas contas como jogadores da partida; devolve os ids de jogador."""
+    opened = open_players(simulation_id, list(users))
+    return opened[users[0]], opened[users[1]]
 
 
 def test_drawings_round_trip_in_the_order_they_were_made(
@@ -108,23 +115,26 @@ def test_drawings_are_isolated_by_player_and_by_simulation(
 
 
 def test_deleting_the_simulation_removes_its_drawings(
-    simulation_id: int, players: tuple[int, int]
+    simulation_id: int, players: tuple[int, int], users: tuple[int, int]
 ) -> None:
     ana, _ = players
     other_simulation = repository.simulation.create_simulation(
         simulation_settings().model_copy(update={"name": "Outra"})
     )
+    other_ana = open_players(other_simulation, [users[0]])[users[0]]
     repository.chart_drawings.replace(simulation_id, ana, "PETR4", drawings(trend()))
-    repository.chart_drawings.replace(other_simulation, ana, "PETR4", drawings(label()))
+    repository.chart_drawings.replace(
+        other_simulation, other_ana, "PETR4", drawings(label())
+    )
 
     repository.simulation.delete(simulation_id)
 
     assert (
         repository.chart_drawings.of_ticker(simulation_id, ana, "PETR4").drawings == []
     )
-    assert repository.chart_drawings.of_ticker(other_simulation, ana, "PETR4") == (
-        drawings(label())
-    )
+    assert repository.chart_drawings.of_ticker(
+        other_simulation, other_ana, "PETR4"
+    ) == (drawings(label()))
 
 
 @pytest.mark.parametrize(
@@ -159,7 +169,7 @@ def api(
         get_current_date=lambda: DAYS[2],
     )
     monkeypatch.setattr(
-        UserManager, "get_user_id", classmethod(lambda _cls, _client: players[0])
+        UserManager, "get_player_id", classmethod(lambda _cls, _client: players[0])
     )
     app = FastAPI()
     app.include_router(chart_router)

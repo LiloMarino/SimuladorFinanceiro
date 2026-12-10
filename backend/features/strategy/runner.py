@@ -15,6 +15,7 @@ from backend.core import repository
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
 from backend.core.dto.pending import PendingDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.dto.strategy import (
     AllocationViewDTO,
     MyStrategyDTO,
@@ -29,7 +30,6 @@ from backend.core.dto.strategy import (
     StrategyParamValue,
     StrategyViewDTO,
 )
-from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     IndicatorSeries,
     OrderAction,
@@ -126,10 +126,10 @@ class CreditActions:
     Cada uma recebe o jogador e a conta, e depois os argumentos da operação.
     """
 
-    contract: Callable[[UserDTO, UUID, Decimal, int], None]
-    prepay: Callable[[UserDTO, UUID, UUID, Decimal, PrepaymentMode], None]
-    payoff: Callable[[UserDTO, UUID, UUID], None]
-    pay_overdue: Callable[[UserDTO, UUID, UUID], None]
+    contract: Callable[[PlayerDTO, UUID, Decimal, int], None]
+    prepay: Callable[[PlayerDTO, UUID, UUID, Decimal, PrepaymentMode], None]
+    payoff: Callable[[PlayerDTO, UUID, UUID], None]
+    pay_overdue: Callable[[PlayerDTO, UUID, UUID], None]
 
 
 @dataclass(frozen=True)
@@ -137,7 +137,7 @@ class StrategyAccount:
     """A conta que a estratégia opera: a pessoal do jogador ou a carteira de uma gestora."""
 
     # O jogador dono da conta; na gestora, quem ligou a estratégia
-    user_id: int
+    player_id: int
     client_id: UUID
     # A gestora dona da conta; ausente, a conta é a pessoal do jogador
     fund_id: int | None = None
@@ -145,8 +145,8 @@ class StrategyAccount:
     nickname: str = ""
 
     @classmethod
-    def of_user(cls, user: UserDTO) -> StrategyAccount:
-        return cls(user.id, user.client_id, nickname=user.nickname)
+    def of_player(cls, player: PlayerDTO) -> StrategyAccount:
+        return cls(player.id, player.client_id, nickname=player.nickname)
 
     @property
     def subject(self) -> str:
@@ -155,8 +155,8 @@ class StrategyAccount:
 
     @property
     def seed(self) -> int:
-        """A semente do sorteio da estratégia; cada conta sorteia por si."""
-        return self.user_id if self.fund_id is None else -self.fund_id
+        """A semente do sorteio da estratégia: o id do jogador da conta, que na gestora é o da gestora; cada conta sorteia por si."""
+        return self.player_id if self.fund_id is None else self.fund_id
 
 
 @dataclass
@@ -207,7 +207,7 @@ class StrategyRunner:
         # As operações de crédito que as estratégias pedem; cada uma passa pelas mesmas regras da tela de Crédito
         self.credit_actions: CreditActions | None = None
         # Os jogadores da partida, por id: de quem a conta age
-        self._players: dict[int, UserDTO] = {}
+        self._players: dict[int, PlayerDTO] = {}
         # As contas que mudaram desde a última entrega, por client_id
         self._changed: dict[UUID, _Change] = {}
         engine.matching_engine.on_order_closed = self._on_order_closed
@@ -216,13 +216,13 @@ class StrategyRunner:
     # Estado
     # =========================
 
-    def load(self, users: list[UserDTO], resumed_on: date | None) -> None:
+    def load(self, players: list[PlayerDTO], resumed_on: date | None) -> None:
         """Retoma a estratégia de cada jogador a partir do registro gravado."""
         rows = repository.strategy.mode_rows(self._engine.simulation_id)
-        for user in users:
+        for player in players:
             self._resume(
-                StrategyAccount.of_user(user),
-                derive_state([r for r in rows if r.user_id == user.id]),
+                StrategyAccount.of_player(player),
+                derive_state([r for r in rows if r.player_id == player.id]),
                 resumed_on,
             )
 
@@ -232,7 +232,7 @@ class StrategyRunner:
         for fund_id, client_id in clients.items():
             fund_rows = [r for r in rows if r.fund_id == fund_id]
             if fund_rows:
-                account = StrategyAccount(fund_rows[-1].user_id, client_id, fund_id)
+                account = StrategyAccount(fund_rows[-1].player_id, client_id, fund_id)
                 self._resume(account, derive_state(fund_rows), resumed_on)
 
     def _resume(
@@ -288,14 +288,14 @@ class StrategyRunner:
         return derive_state(
             repository.strategy.mode_rows(
                 self._engine.simulation_id,
-                None if account.fund_id is not None else account.user_id,
+                None if account.fund_id is not None else account.player_id,
                 account.fund_id,
             )
         )
 
-    def pending(self, user: UserDTO) -> list[PendingDTO]:
+    def pending(self, player: PlayerDTO) -> list[PendingDTO]:
         """O erro que devolveu o jogador ao manual, até ele ligar uma estratégia de novo."""
-        state = self._state(StrategyAccount.of_user(user))
+        state = self._state(StrategyAccount.of_player(player))
         if state.error is None:
             return []
         return [
@@ -343,7 +343,7 @@ class StrategyRunner:
             ),
             panel=build_panel(
                 self._engine.simulation_id,
-                account.user_id,
+                account.player_id,
                 active.since,
                 account.fund_id,
             )
@@ -361,7 +361,7 @@ class StrategyRunner:
         """As `limit` linhas mais antigas que a linha `before` (as mais recentes, sem cursor) e o total do filtro."""
         rows, total = repository.strategy.log_before(
             self._engine.simulation_id,
-            account.user_id,
+            account.player_id,
             kind,
             before,
             min(limit, LOG_PAGE_LIMIT),
@@ -516,8 +516,8 @@ class StrategyRunner:
             )
         self._finish_mode_change(account)
 
-    def mark_error_seen(self, user: UserDTO, today: date) -> None:
-        account = StrategyAccount.of_user(user)
+    def mark_error_seen(self, player: PlayerDTO, today: date) -> None:
+        account = StrategyAccount.of_player(player)
         state = self._state(account)
         if state.error is None or state.error_seen:
             return
@@ -529,11 +529,11 @@ class StrategyRunner:
     # Fase do dia
     # =========================
 
-    def run(self, users: list[UserDTO], today: date) -> None:
+    def run(self, players: list[PlayerDTO], today: date) -> None:
         """Roda a estratégia de cada conta que a ligou: as pessoais na ordem dos jogadores, depois as das gestoras."""
         personal = [
             self._active[u.client_id]
-            for u in sorted(users, key=lambda u: u.id)
+            for u in sorted(players, key=lambda u: u.id)
             if u.client_id in self._active
         ]
         funds = sorted(
@@ -544,7 +544,7 @@ class StrategyRunner:
         if not running:
             return
 
-        self._players = {user.id: user for user in users}
+        self._players = {player.id: player for player in players}
         market = self._market(today)
         # A alta do Ibovespa é a mesma para todas as contas do dia
         levels = (
@@ -644,7 +644,7 @@ class StrategyRunner:
         """Executa a intenção; a recusa do mercado ou do caixa vira uma linha "Recusada"."""
         row = StrategyEventDTO(
             simulation_id=self._engine.simulation_id,
-            user_id=account.user_id,
+            player_id=account.player_id,
             fund_id=account.fund_id,
             event_date=today,
             kind=StrategyLogKind.ORDER,
@@ -702,8 +702,8 @@ class StrategyRunner:
     ) -> StrategyEventDTO:
         """Chama a operação da tela de Crédito em nome do jogador da conta; a recusa é uma `HTTPException`."""
         actions = required(self.credit_actions)
-        user = self._players.get(account.user_id)
-        if user is None:
+        player = self._players.get(account.player_id)
+        if player is None:
             raise ConflictError("O jogador da conta não está na partida")
         book = self._engine.credit_book
         client_id = account.client_id
@@ -712,7 +712,7 @@ class StrategyRunner:
 
         if intent.action is StrategyAction.TAKE_LOAN:
             amount = required(intent.value)
-            actions.contract(user, client_id, amount, required(intent.term_months))
+            actions.contract(player, client_id, amount, required(intent.term_months))
             loan = book.loans(client_id)[-1]
             return row.model_copy(
                 update={
@@ -731,7 +731,7 @@ class StrategyRunner:
         match intent.action:
             case StrategyAction.PREPAY_LOAN:
                 actions.prepay(
-                    user,
+                    player,
                     client_id,
                     loan_id,
                     required(intent.value),
@@ -739,12 +739,12 @@ class StrategyRunner:
                 )
             case StrategyAction.PAYOFF_LOAN:
                 done["price"] = loan.payoff_on(today)
-                actions.payoff(user, client_id, loan_id)
+                actions.payoff(player, client_id, loan_id)
             case _:
                 done["price"] = sum(
                     (o.charges(today).total for o in loan.overdue), Decimal(0)
                 )
-                actions.pay_overdue(user, client_id, loan_id)
+                actions.pay_overdue(player, client_id, loan_id)
         return row.model_copy(update=done)
 
     def _submit(
@@ -887,7 +887,7 @@ class StrategyRunner:
 
     def leftover_demand(
         self,
-        bots: list[UserDTO],
+        bots: list[PlayerDTO],
         today: date,
         ticker: str,
         reference: FundReference,
@@ -942,14 +942,14 @@ class StrategyRunner:
         found = repository.strategy.log_row_by_order(simulation_id, order.id)
         if found is None:
             return
-        row, user_id, fund_id = found
+        row, player_id, fund_id = found
         if status is StrategyOrderStatus.EXECUTED:
             # O painel do automático conta a ordem que acabou de executar
-            self._touch(StrategyAccount(user_id, order.client_id, fund_id))
+            self._touch(StrategyAccount(player_id, order.client_id, fund_id))
         # As linhas novas saem antes da alterada: a tela só troca pelo id uma linha que já conhece
         self.publish()
         self._send_log(
-            self._engine.audience(order.client_id)[0], user_id, fund_id, [row]
+            self._engine.audience(order.client_id)[0], player_id, fund_id, [row]
         )
 
     # =========================
@@ -1168,18 +1168,18 @@ class StrategyRunner:
             return
         newest, _ = repository.strategy.log_before(
             self._engine.simulation_id,
-            account.user_id,
+            account.player_id,
             "all",
             None,
             rows,
             account.fund_id,
         )
-        self._send_log(operators, account.user_id, account.fund_id, newest)
+        self._send_log(operators, account.player_id, account.fund_id, newest)
 
     def _send_log(
         self,
         operators: Iterable[UUID],
-        user_id: int,
+        player_id: int,
         fund_id: int | None,
         rows: list[StrategyLogRowDTO],
     ) -> None:
@@ -1187,7 +1187,7 @@ class StrategyRunner:
         if not listeners:
             return
         totals = repository.strategy.log_totals(
-            self._engine.simulation_id, user_id, fund_id
+            self._engine.simulation_id, player_id, fund_id
         )
         event = StrategyLogEventDTO(
             account=fund_id,
@@ -1280,7 +1280,7 @@ def mode_row(
     """A linha de mudança de modo do registro da estratégia; todo modo gravado nasce aqui."""
     return StrategyEventDTO(
         simulation_id=simulation_id,
-        user_id=account.user_id,
+        player_id=account.player_id,
         fund_id=account.fund_id,
         event_date=today,
         kind=kind,

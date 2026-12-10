@@ -72,6 +72,7 @@ from backend.routes.simulation import simulation_router
 from tests.conftest import SetIndicator
 from tests.fakes import monthly_series
 from tests.test_bots import (  # noqa: F401
+    in_match,
     person,
     professions_rules,
     refusal,
@@ -323,7 +324,7 @@ def landlord_match(monkeypatch, *names: str):
     monkeypatch.setattr(simulation_module, "goal_reached", lambda *args: False)
     sim = match(monkeypatch)
     for user in users:
-        sim.switch_profession(user, Profession.LANDLORD)
+        sim.switch_profession(in_match(user), Profession.LANDLORD)
         page_of(sim, user)
     return sim, *users
 
@@ -549,7 +550,7 @@ def test_the_anniversary_of_the_contract_becomes_a_history_line_with_the_new_ren
         sim._property_book.rent(ana.id, item.id, Decimal(1000), start)
     cash_before = life_history(sim, ana.client_id)[-1].cash_after
 
-    sim._run_landlord_month([ana], day)
+    sim._run_landlord_month([in_match(ana)], day)
 
     rows = actions_of(sim, ana, PROPERTY_READJUSTED)
     first = properties_of(sim, ana)[0]
@@ -580,7 +581,7 @@ def test_a_contract_signed_in_the_month_does_not_draw_vacancy(monkeypatch):
     day = sim.get_current_date()
     monkeypatch.setattr(simulation_module, "becomes_vacant", lambda *a: True)
 
-    sim._run_landlord_month([ana], day)
+    sim._run_landlord_month([in_match(ana)], day)
 
     assert all(i.status is PropertyStatus.RENTED for i in properties_of(sim, ana))
 
@@ -597,7 +598,7 @@ def test_the_purchase_takes_the_price_plus_five_percent_and_the_property_enters_
     cash = sim.get_cash(ana.client_id)
     day = sim.get_current_date()
 
-    sim.buy_property(ana, PropertySize.STUDIO)
+    sim.buy_property(in_match(ana), PropertySize.STUDIO)
 
     assert offer.cost == cents(offer.price * Decimal("0.05"))
     assert sim.get_cash(ana.client_id) == cash - offer.price - offer.cost
@@ -617,12 +618,12 @@ def test_the_purchase_takes_the_price_plus_five_percent_and_the_property_enters_
 
 def test_each_offer_is_bought_once_a_month(monkeypatch):
     sim, ana = new_landlord(monkeypatch)
-    sim.buy_property(ana, PropertySize.STUDIO)
+    sim.buy_property(in_match(ana), PropertySize.STUDIO)
 
-    message = refusal(lambda: sim.buy_property(ana, PropertySize.STUDIO))
+    message = refusal(lambda: sim.buy_property(in_match(ana), PropertySize.STUDIO))
 
     assert "já comprou" in message
-    sim.buy_property(ana, PropertySize.TWO_BEDROOM)
+    sim.buy_property(in_match(ana), PropertySize.TWO_BEDROOM)
     assert len(properties_of(sim, ana)) == 5
 
 
@@ -631,7 +632,7 @@ def test_the_purchase_is_refused_without_cash_for_the_price_and_the_cost(monkeyp
     cash = sim.get_cash(ana.client_id)
     fund(sim, ana, -cash + 1000)
 
-    message = refusal(lambda: sim.buy_property(ana, PropertySize.HOUSE))
+    message = refusal(lambda: sim.buy_property(in_match(ana), PropertySize.HOUSE))
 
     assert "Caixa insuficiente" in message
     assert len(properties_of(sim, ana)) == 3
@@ -640,12 +641,12 @@ def test_the_purchase_is_refused_without_cash_for_the_price_and_the_cost(monkeyp
 def test_only_the_landlord_buys_and_sells(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     with pytest.raises(ConflictError):
-        sim.buy_property(ana, PropertySize.STUDIO)
+        sim.buy_property(in_match(ana), PropertySize.STUDIO)
     with pytest.raises(ConflictError):
-        sim.sell_property(ana, 1)
+        sim.sell_property(in_match(ana), 1)
 
 
 # --- A venda
@@ -659,7 +660,7 @@ def test_the_sale_concludes_one_month_later_at_the_price_of_that_day_minus_five_
     item = properties_of(sim, ana)[0]
     rent = sim._rented_income_on(ana.id, day)
 
-    sim.sell_property(ana, item.id)
+    sim.sell_property(in_match(ana), item.id)
 
     selling = properties_of(sim, ana)[0]
     due = selling.sale_due
@@ -676,9 +677,9 @@ def test_the_sale_concludes_one_month_later_at_the_price_of_that_day_minus_five_
         lambda client_id, kind, payout=Decimal(0): calls.append((kind, payout)),
     )
 
-    sim._conclude_property_sales([ana], due - timedelta(days=1))
+    sim._conclude_property_sales([in_match(ana)], due - timedelta(days=1))
     assert calls == [] and len(properties_of(sim, ana)) == 3
-    sim._conclude_property_sales([ana], due)
+    sim._conclude_property_sales([in_match(ana)], due)
 
     start = sim.settings.start_date
     assert calls == [(PROPERTY_SOLD, sale_proceeds(value_of(item, start, due)))]
@@ -689,18 +690,20 @@ def test_the_sale_concludes_one_month_later_at_the_price_of_that_day_minus_five_
 def test_the_sale_cannot_be_asked_twice_or_for_a_stranger_property(monkeypatch):
     sim, ana = new_landlord(monkeypatch)
     item = properties_of(sim, ana)[0]
-    sim.sell_property(ana, item.id)
+    sim.sell_property(in_match(ana), item.id)
 
-    assert "já está à venda" in refusal(lambda: sim.sell_property(ana, item.id))
+    assert "já está à venda" in refusal(
+        lambda: sim.sell_property(in_match(ana), item.id)
+    )
     assert "não está na sua carteira" in refusal(
-        lambda: sim.sell_property(ana, 999_999), 404
+        lambda: sim.sell_property(in_match(ana), 999_999), 404
     )
 
 
 def test_the_sale_reaches_the_cash_when_the_match_runs(monkeypatch):
     sim, ana = new_landlord(monkeypatch)
     item = properties_of(sim, ana)[0]
-    sim.sell_property(ana, item.id)
+    sim.sell_property(in_match(ana), item.id)
     due = add_months(sim.get_current_date(), 1)
 
     while sim.get_current_date() < due:
@@ -740,7 +743,7 @@ def test_the_switch_sells_every_property_at_once_with_the_five_percent_cost(
     value = sum((value_of(i, start, day) for i in properties_of(sim, ana)), Decimal(0))
     cash = sim.get_cash(ana.client_id)
 
-    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
 
     assert abs(
         sim.get_cash(ana.client_id) - (cash + value * Decimal("0.95"))
@@ -779,7 +782,7 @@ def test_the_bot_buys_with_a_low_cdi(monkeypatch):
     sim, bot = landlord_bot(monkeypatch, "0.03")
     fund(sim, bot)
 
-    sim._run_landlord_policy(bot, sim.get_current_date(), NO_RESERVE)
+    sim._run_landlord_policy(in_match(bot), sim.get_current_date(), NO_RESERVE)
 
     assert len(properties_of(sim, bot)) == 4
     assert properties_of(sim, bot)[-1].offer_month is not None

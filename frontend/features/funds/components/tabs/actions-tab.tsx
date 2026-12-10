@@ -38,7 +38,7 @@ import { mergeBlockReason, mergeDescription } from "../../lib/fund-merge";
 import { fundPending, fundPendingCount } from "../../lib/fund-pending";
 import type { FundTabActions } from "../../lib/fund-tabs";
 
-type ActionsTabProps = { fund: FundDetails; userId: number; actions: FundTabActions };
+type ActionsTabProps = { fund: FundDetails; playerId: number; actions: FundTabActions };
 
 const cashOf = (fund: FundDetails) => fund.composition.find((item) => item.asset_class === "cash")?.value ?? "0";
 
@@ -83,7 +83,7 @@ function DirectedRow({ fund, offer }: { fund: FundDetails; offer: DirectedOffer 
 }
 
 /** Suas ações: o que o jogador decide e faz nesta gestora, num lugar só; cada linha abre o diálogo ou leva à aba onde a ação mora. */
-export function ActionsTab({ fund, userId, actions }: ActionsTabProps) {
+export function ActionsTab({ fund, playerId, actions }: ActionsTabProps) {
   const navigate = useNavigate();
   const { fund: activeFund, switchAccount } = useActiveAccount();
   const closeOffer = useCloseFundOffer(fund.id);
@@ -103,7 +103,7 @@ export function ActionsTab({ fund, userId, actions }: ActionsTabProps) {
   const mergeOpenNow = currentOf(fund.assembly, "MERGE") !== undefined;
   const assemblyOpenNow = currentOf(fund.assembly, "REPLACE_MANAGER") !== undefined || mergeOpenNow;
   const mergeOption = optionOf(fund.assembly, "MERGE");
-  const pending = fundPending(fund, userId);
+  const pending = fundPending(fund, playerId);
   const pendingCount = fundPendingCount(pending);
   const issuance = fund.issuance;
   const conveneReason = blockReason(optionOf(fund.assembly, "REPLACE_MANAGER"), fund.assembly);

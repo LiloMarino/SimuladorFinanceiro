@@ -61,11 +61,13 @@ def session_me(client_id: ClientID):
     Retorna os dados da sessão atual.
     """
     user_dto = UserManager.player_auth(client_id)
+    player = UserManager.get_player(client_id)
 
     session_dto = SessionDTO(
         authenticated=user_dto is not None,
         user=user_dto,
         pending_join=user_dto is not None and UserManager.is_pending_join(user_dto),
+        player_id=player.id if player is not None else None,
     )
 
     return session_dto

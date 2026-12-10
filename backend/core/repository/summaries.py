@@ -24,7 +24,7 @@ class SummaryRepository:
         self,
         session: Session,
         simulation_id: int,
-        user_id: int,
+        player_id: int,
         game_date: date,
         content: YearReviewDTO,
     ) -> SummaryDTO:
@@ -32,7 +32,7 @@ class SummaryRepository:
             insert(Summaries)
             .values(
                 simulation_id=simulation_id,
-                user_id=user_id,
+                player_id=player_id,
                 game_date=game_date,
                 kind=SummaryKind(content.kind).value,
                 content=content.to_json(),
@@ -44,14 +44,14 @@ class SummaryRepository:
 
     @transactional
     def of_player(
-        self, session: Session, simulation_id: int, user_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> list[SummaryDTO]:
         """Do mais novo para o mais antigo."""
         rows = session.scalars(
             select(Summaries)
             .where(
                 Summaries.simulation_id == simulation_id,
-                Summaries.user_id == user_id,
+                Summaries.player_id == player_id,
             )
             .order_by(Summaries.game_date.desc(), Summaries.id.desc())
         )

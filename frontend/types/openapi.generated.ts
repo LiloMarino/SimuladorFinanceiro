@@ -3632,7 +3632,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/funds/{fund_id}/comanagers/{comanager_user_id}/share": {
+    "/api/funds/{fund_id}/comanagers/{comanager_player_id}/share": {
         parameters: {
             query?: never;
             header?: never;
@@ -3644,7 +3644,7 @@ export interface paths {
          * Mudar a parte de um co-gestor
          * @description A parte nova vale nas taxas do mês seguinte; as partes dos co-gestores precisam deixar parte para o gestor principal. Pedir a parte de hoje desfaz a mudança agendada.
          */
-        put: operations["change_fund_comanager_share_api_funds__fund_id__comanagers__comanager_user_id__share_put"];
+        put: operations["change_fund_comanager_share_api_funds__fund_id__comanagers__comanager_player_id__share_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3652,7 +3652,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/funds/{fund_id}/comanagers/{comanager_user_id}": {
+    "/api/funds/{fund_id}/comanagers/{comanager_player_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3666,7 +3666,7 @@ export interface paths {
          * Remover um co-gestor ou retirar o convite
          * @description O gestor principal tira o co-gestor e o acesso cai no mesmo pregão; a parte volta a ele na próxima divisão de taxa. Num convite pendente, só o retira.
          */
-        delete: operations["remove_fund_comanager_api_funds__fund_id__comanagers__comanager_user_id__delete"];
+        delete: operations["remove_fund_comanager_api_funds__fund_id__comanagers__comanager_player_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -9274,12 +9274,12 @@ export interface components {
             id: number;
             agenda: components["schemas"]["FundAssemblyAgenda"];
             status: components["schemas"]["FundAssemblyStatus"];
-            /** Convener User Id */
-            convener_user_id: number;
+            /** Convener Player Id */
+            convener_player_id: number;
             /** Convener Nickname */
             convener_nickname: string;
-            /** Candidate User Id */
-            candidate_user_id: number | null;
+            /** Candidate Player Id */
+            candidate_player_id: number | null;
             /** Candidate Nickname */
             candidate_nickname: string | null;
             fee: components["schemas"]["FundAssemblyFeeDTO"] | null;
@@ -9339,8 +9339,8 @@ export interface components {
          * @description Um cotista jogador no placar: as cotas dele no momento e para onde elas vão.
          */
         FundAssemblyVoterDTO: {
-            /** User Id */
-            user_id: number;
+            /** Player Id */
+            player_id: number;
             /** Nickname */
             nickname: string;
             /** Color */
@@ -9525,8 +9525,8 @@ export interface components {
          * @description O co-gestor na página da gestora, com quem ele é e até quando o convite vale.
          */
         FundComanagerViewDTO: {
-            /** User Id */
-            user_id: number;
+            /** Player Id */
+            player_id: number;
             status: components["schemas"]["FundComanagerStatus"];
             /** Share */
             share: string;
@@ -9590,10 +9590,10 @@ export interface components {
             id: number;
             /** Ticker */
             ticker: string;
-            /** Founder User Id */
-            founder_user_id: number;
-            /** Manager User Id */
-            manager_user_id: number;
+            /** Founder Player Id */
+            founder_player_id: number;
+            /** Manager Player Id */
+            manager_player_id: number;
             /** Name */
             name: string;
             /** Quotas */
@@ -9635,8 +9635,8 @@ export interface components {
             pending_distribution_rate: string | null;
             /** Manager Since */
             manager_since: string | null;
-            /** Leave Manager User Id */
-            leave_manager_user_id: number | null;
+            /** Leave Manager Player Id */
+            leave_manager_player_id: number | null;
             /** Nav */
             nav: string | null;
             /** Ranking Price */
@@ -9719,8 +9719,8 @@ export interface components {
         FundDirectedIssuanceDTO: {
             /** Id */
             id: number;
-            /** Buyer User Id */
-            buyer_user_id: number;
+            /** Buyer Player Id */
+            buyer_player_id: number;
             /** Quotas */
             quotas: string;
             /**
@@ -9798,8 +9798,8 @@ export interface components {
         FundDirectedIssuanceViewDTO: {
             /** Id */
             id: number;
-            /** Buyer User Id */
-            buyer_user_id: number;
+            /** Buyer Player Id */
+            buyer_player_id: number;
             /** Quotas */
             quotas: string;
             /**
@@ -9945,8 +9945,8 @@ export interface components {
         /** FundHolderDTO */
         FundHolderDTO: {
             kind: components["schemas"]["FundHolderKind"];
-            /** User Id */
-            user_id: number | null;
+            /** Player Id */
+            player_id: number | null;
             /** Nickname */
             nickname: string;
             /** Color */
@@ -10269,8 +10269,8 @@ export interface components {
          */
         FundOfferBuyerDTO: {
             kind: components["schemas"]["FundHolderKind"];
-            /** User Id */
-            user_id: number | null;
+            /** Player Id */
+            player_id: number | null;
             /** Nickname */
             nickname: string;
             /** Color */
@@ -10437,10 +10437,10 @@ export interface components {
             id: number;
             /** Ticker */
             ticker: string;
-            /** Founder User Id */
-            founder_user_id: number;
-            /** Manager User Id */
-            manager_user_id: number;
+            /** Founder Player Id */
+            founder_player_id: number;
+            /** Manager Player Id */
+            manager_player_id: number;
             /** Name */
             name: string;
             /** Quotas */
@@ -10482,8 +10482,8 @@ export interface components {
             pending_distribution_rate: string | null;
             /** Manager Since */
             manager_since: string | null;
-            /** Leave Manager User Id */
-            leave_manager_user_id: number | null;
+            /** Leave Manager Player Id */
+            leave_manager_player_id: number | null;
             /** Nav */
             nav: string | null;
             /** Ranking Price */
@@ -10554,10 +10554,10 @@ export interface components {
             id: number;
             /** Ticker */
             ticker: string;
-            /** Founder User Id */
-            founder_user_id: number;
-            /** Manager User Id */
-            manager_user_id: number;
+            /** Founder Player Id */
+            founder_player_id: number;
+            /** Manager Player Id */
+            manager_player_id: number;
             /** Name */
             name: string;
             /** Quotas */
@@ -10599,8 +10599,8 @@ export interface components {
             pending_distribution_rate: string | null;
             /** Manager Since */
             manager_since: string | null;
-            /** Leave Manager User Id */
-            leave_manager_user_id: number | null;
+            /** Leave Manager Player Id */
+            leave_manager_player_id: number | null;
             /** Nav */
             nav: string | null;
             /** Ranking Price */
@@ -15989,6 +15989,8 @@ export interface components {
              * @default false
              */
             pending_join: boolean;
+            /** Player Id */
+            player_id: number | null;
         };
         /** SetSpeedRequest */
         SetSpeedRequest: {
@@ -26913,13 +26915,13 @@ export interface operations {
             };
         };
     };
-    change_fund_comanager_share_api_funds__fund_id__comanagers__comanager_user_id__share_put: {
+    change_fund_comanager_share_api_funds__fund_id__comanagers__comanager_player_id__share_put: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 fund_id: number;
-                comanager_user_id: number;
+                comanager_player_id: number;
             };
             cookie?: never;
         };
@@ -26956,13 +26958,13 @@ export interface operations {
             };
         };
     };
-    remove_fund_comanager_api_funds__fund_id__comanagers__comanager_user_id__delete: {
+    remove_fund_comanager_api_funds__fund_id__comanagers__comanager_player_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 fund_id: number;
-                comanager_user_id: number;
+                comanager_player_id: number;
             };
             cookie?: never;
         };

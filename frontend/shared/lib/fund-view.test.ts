@@ -17,8 +17,8 @@ describe("fundStage", () => {
 
 describe("leituras da página", () => {
   const holders = [
-    { kind: "player", user_id: 7, nickname: "Ana", color: "chart-1", quotas: "5800", share: "0.58" },
-    { kind: "bot", user_id: null, nickname: "Bot", color: null, quotas: "4200", share: "0.42" },
+    { kind: "player", player_id: 7, nickname: "Ana", color: "chart-1", quotas: "5800", share: "0.58" },
+    { kind: "bot", player_id: null, nickname: "Bot", color: null, quotas: "4200", share: "0.42" },
   ] as const;
 
   it("o patrimônio soma as classes", () => {
@@ -44,13 +44,13 @@ describe("leituras da página", () => {
   });
 
   it("a parte e as cotas do gestor vêm da linha dele nos cotistas", () => {
-    const fund = { holders: [...holders], manager_user_id: 7 };
+    const fund = { holders: [...holders], manager_player_id: 7 };
     expect(managerShareOf(fund)).toBeCloseTo(0.58, 6);
     expect(managerQuotasOf(fund)).toBe(5800);
   });
 
   it("sem linha do gestor, a parte é zero", () => {
-    expect(managerShareOf({ holders: [...holders], manager_user_id: 99 })).toBe(0);
+    expect(managerShareOf({ holders: [...holders], manager_player_id: 99 })).toBe(0);
   });
 });
 

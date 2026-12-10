@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from backend.core import repository
 from backend.core.dto.user import UserDTO
-from backend.routes.dependencies import get_current_user
+from backend.routes.dependencies import get_current_player, get_current_user
 from backend.routes.dependencies.simulation import get_active_simulation
 from backend.routes.government import government_router
 from tests.fakes import client
@@ -61,6 +61,7 @@ def http(profile: _Profile, simulation: _Simulation) -> Iterator[TestClient]:
     app.include_router(government_router)
     app.dependency_overrides[get_active_simulation] = lambda: simulation
     app.dependency_overrides[get_current_user] = lambda: ALICE
+    app.dependency_overrides[get_current_player] = lambda: ALICE
     yield TestClient(app)
 
 

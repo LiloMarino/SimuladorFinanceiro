@@ -24,7 +24,7 @@ from backend.core.dto.fund import (
     FundAssemblyVoterDTO,
     FundMergeSideDTO,
 )
-from backend.core.dto.user import UserDTO
+from backend.core.dto.player import PlayerDTO
 from backend.core.enum import FundAssemblyAgenda, FundAssemblyStatus
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -117,7 +117,7 @@ class Tally:
 def tally(
     *,
     total: Decimal,
-    manager_user_id: int,
+    manager_player_id: int,
     holdings: Mapping[int, Decimal],
     votes: Mapping[int, bool],
 ) -> Tally:
@@ -127,11 +127,11 @@ def tally(
     quem não votou, os bots e o formador de mercado (o que sobra de `total`) abstêm.
     """
     in_favor = Decimal(0)
-    against = holdings.get(manager_user_id, Decimal(0))
-    for user_id, quotas in holdings.items():
-        if user_id == manager_user_id or quotas <= 0:
+    against = holdings.get(manager_player_id, Decimal(0))
+    for player_id, quotas in holdings.items():
+        if player_id == manager_player_id or quotas <= 0:
             continue
-        vote = votes.get(user_id)
+        vote = votes.get(player_id)
         if vote is True:
             in_favor += quotas
         elif vote is False:
@@ -160,9 +160,9 @@ def fee_tally(
     e do formador de mercado (`automatic`) pesam inteiras para o lado de `automatic_in_favor`.
     """
     eligible = {
-        user_id: quotas
-        for user_id, quotas in holdings.items()
-        if user_id not in excluded and quotas > 0
+        player_id: quotas
+        for player_id, quotas in holdings.items()
+        if player_id not in excluded and quotas > 0
     }
     in_favor = sum((q for u, q in eligible.items() if votes.get(u) is True), Decimal(0))
     against = sum((q for u, q in eligible.items() if votes.get(u) is False), Decimal(0))
@@ -187,15 +187,15 @@ def raises_fee(fund: Fund, management_fee: Decimal, performance_fee: Decimal) ->
 
 
 def stance_of(
-    user_id: int, manager_user_id: int | None, votes: Mapping[int, bool]
+    player_id: int, manager_player_id: int | None, votes: Mapping[int, bool]
 ) -> FundAssemblyStance:
     """Para onde vão as cotas de um jogador: o gestor sempre contra, quem não votou abstém.
 
-    Sem `manager_user_id` (a pauta em que o gestor vota como qualquer cotista) vale só o voto.
+    Sem `manager_player_id` (a pauta em que o gestor vota como qualquer cotista) vale só o voto.
     """
-    if user_id == manager_user_id:
+    if player_id == manager_player_id:
         return "against"
-    vote = votes.get(user_id)
+    vote = votes.get(player_id)
     if vote is None:
         return "abstain"
     return "favor" if vote else "against"
@@ -289,7 +289,7 @@ class FundAssemblies:
         self,
         simulation_id: int,
         engine: SimulationEngine,
-        participants: Callable[[], list[UserDTO]],
+        participants: Callable[[], list[PlayerDTO]],
         beat_cdi: Callable[[Fund, date], bool],
         grace_ends: date | None = None,
     ) -> None:
@@ -317,19 +317,19 @@ class FundAssemblies:
         active = {a.agenda: a for a in rows if a.status in ACTIVE}
         votes = {
             agenda: {
-                v.user_id: v.in_favor for v in repository.fund.assembly_votes(a.id)
+                v.player_id: v.in_favor for v in repository.fund.assembly_votes(a.id)
             }
             for agenda, a in active.items()
         }
         return active, votes, [a for a in rows if a.status in CONCLUDED]
 
-    def founding_blocked_until(self, user_id: int, today: date) -> date | None:
+    def founding_blocked_until(self, player_id: int, today: date) -> date | None:
         """Até quando o gestor afastado não funda outra gestora; nulo sem bloqueio."""
-        removed_on = repository.fund.last_removal(self._simulation_id, user_id)
+        removed_on = repository.fund.last_removal(self._simulation_id, player_id)
         if removed_on is None:
             return None
         lifted_on = repository.player.founding_ban_lifted_on(
-            self._simulation_id, user_id
+            self._simulation_id, player_id
         )
         if lifted_on is not None and removed_on <= lifted_on:
             return None
@@ -341,20 +341,20 @@ class FundAssemblies:
     # =========================
 
     def holdings(self, fund: Fund) -> dict[int, Decimal]:
-        """As cotas dos jogadores (sem bots) na carteira pessoal, por id de usuário."""
+        """As cotas dos jogadores (sem bots) na carteira pessoal, por id de jogador."""
         return self._held_by(fund, bots=False)
 
     def _held_by(self, fund: Fund, *, bots: bool) -> dict[int, Decimal]:
         """As cotas na carteira pessoal dos participantes que são bots (`bots`) ou jogadores."""
         held: dict[int, Decimal] = {}
-        for user in self._participants():
-            if user.is_bot is not bots:
+        for player in self._participants():
+            if player.is_bot is not bots:
                 continue
-            position = self._engine.broker.get_positions(user.client_id).get(
+            position = self._engine.broker.get_positions(player.client_id).get(
                 fund.ticker
             )
             if position is not None and position.size > 0:
-                held[user.id] = position.size
+                held[player.id] = position.size
         return held
 
     def auto_vote(self, fund: Fund) -> AutoVote:
@@ -366,8 +366,8 @@ class FundAssemblies:
         bots = sum(
             (
                 quotas
-                for user_id, quotas in self._held_by(fund, bots=True).items()
-                if user_id not in operators
+                for player_id, quotas in self._held_by(fund, bots=True).items()
+                if player_id not in operators
             ),
             Decimal(0),
         )
@@ -405,7 +405,7 @@ class FundAssemblies:
             )
         return tally(
             total=fund.account.quotas,
-            manager_user_id=fund.terms.manager_user_id,
+            manager_player_id=fund.terms.manager_player_id,
             holdings=held,
             votes=votes,
         )
@@ -414,27 +414,27 @@ class FundAssemblies:
         self,
         fund: Fund,
         agenda: FundAssemblyAgenda,
-        user: UserDTO,
+        player: PlayerDTO,
         holdings: Mapping[int, Decimal],
     ) -> bool:
-        """Se `user` tem voto na pauta: cotista jogador; na troca de gestor e no aumento de taxa, quem opera a gestora não vota."""
-        if user.is_bot or holdings.get(user.id, Decimal(0)) <= 0:
+        """Se `player` tem voto na pauta: cotista jogador; na troca de gestor e no aumento de taxa, quem opera a gestora não vota."""
+        if player.is_bot or holdings.get(player.id, Decimal(0)) <= 0:
             return False
         if agenda is MERGE:
             return True
         if agenda is FEE:
-            return user.id not in operators_of(fund)
-        return user.id != fund.terms.manager_user_id
+            return player.id not in operators_of(fund)
+        return player.id != fund.terms.manager_player_id
 
-    def open_votes_for(self, fund: Fund, user: UserDTO) -> list[FundAssemblyDTO]:
-        """As votações abertas em que `user` pode votar e ainda não votou."""
+    def open_votes_for(self, fund: Fund, player: PlayerDTO) -> list[FundAssemblyDTO]:
+        """As votações abertas em que `player` pode votar e ainda não votou."""
         holdings = self.holdings(fund)
         return [
             assembly
             for agenda, assembly in fund.assemblies.items()
             if assembly.status is FundAssemblyStatus.VOTING
-            and self.can_vote(fund, agenda, user, holdings)
-            and user.id not in fund.assembly_votes.get(agenda, {})
+            and self.can_vote(fund, agenda, player, holdings)
+            and player.id not in fund.assembly_votes.get(agenda, {})
         ]
 
     # =========================
@@ -444,13 +444,13 @@ class FundAssemblies:
     def block_for(
         self,
         fund: Fund,
-        user: UserDTO,
+        player: PlayerDTO,
         today: date,
         agenda: FundAssemblyAgenda = SWAP,
         holdings: Mapping[int, Decimal] | None = None,
     ) -> tuple[FundAssemblyBlock | None, date | None]:
-        """Por que `user` não põe a pauta em votação agora; o intervalo entre convocações é só da troca de gestor."""
-        is_manager = user.id == fund.terms.manager_user_id
+        """Por que `player` não põe a pauta em votação agora; o intervalo entre convocações é só da troca de gestor."""
+        is_manager = player.id == fund.terms.manager_player_id
         active = agenda in fund.assemblies
         if agenda is FEE:
             return fee_block(
@@ -473,7 +473,7 @@ class FundAssemblies:
             (a for a in reversed(fund.assembly_history) if a.agenda is SWAP), None
         )
         return convene_block(
-            quotas=held.get(user.id, Decimal(0)),
+            quotas=held.get(player.id, Decimal(0)),
             total=fund.account.quotas,
             is_manager=is_manager,
             listed=fund.listed,
@@ -491,7 +491,7 @@ class FundAssemblies:
     def convene(
         self,
         fund: Fund,
-        convener: UserDTO,
+        convener: PlayerDTO,
         candidate_nickname: str | None,
         today: date,
     ) -> FundAssemblyDTO:
@@ -513,15 +513,15 @@ class FundAssemblies:
         )
         if candidate is None:
             raise UnprocessableEntityError("O indicado precisa ser um jogador da sala")
-        if candidate.id == fund.terms.manager_user_id:
+        if candidate.id == fund.terms.manager_player_id:
             raise UnprocessableEntityError("O indicado já é o gestor")
 
         assembly = FundAssemblyDTO(
             id=0,
             agenda=SWAP,
-            convener_user_id=convener.id,
-            candidate_user_id=candidate.id,
-            previous_manager_user_id=fund.terms.manager_user_id,
+            convener_player_id=convener.id,
+            candidate_player_id=candidate.id,
+            previous_manager_player_id=fund.terms.manager_player_id,
             status=FundAssemblyStatus.INVITED,
             called_on=today,
             started_on=None,
@@ -541,7 +541,7 @@ class FundAssemblies:
     def propose_fee(
         self,
         fund: Fund,
-        proposer: UserDTO,
+        proposer: PlayerDTO,
         management_fee: Decimal,
         performance_fee: Decimal,
         today: date,
@@ -560,9 +560,9 @@ class FundAssemblies:
         assembly = FundAssemblyDTO(
             id=0,
             agenda=FEE,
-            convener_user_id=proposer.id,
-            candidate_user_id=None,
-            previous_manager_user_id=terms.manager_user_id,
+            convener_player_id=proposer.id,
+            candidate_player_id=None,
+            previous_manager_player_id=terms.manager_player_id,
             status=FundAssemblyStatus.VOTING,
             called_on=today,
             started_on=today,
@@ -582,7 +582,7 @@ class FundAssemblies:
         return assembly
 
     def propose_merge(
-        self, mother: Fund, daughter: Fund, proposer: UserDTO, today: date
+        self, mother: Fund, daughter: Fund, proposer: PlayerDTO, today: date
     ) -> None:
         """O gestor principal das duas leva a fusão às assembleias, que abrem hoje juntas e fecham no mesmo pregão.
 
@@ -602,9 +602,9 @@ class FundAssemblies:
             assembly = FundAssemblyDTO(
                 id=0,
                 agenda=MERGE,
-                convener_user_id=proposer.id,
-                candidate_user_id=None,
-                previous_manager_user_id=fund.terms.manager_user_id,
+                convener_player_id=proposer.id,
+                candidate_player_id=None,
+                previous_manager_player_id=fund.terms.manager_player_id,
                 status=FundAssemblyStatus.VOTING,
                 called_on=today,
                 started_on=today,
@@ -656,13 +656,13 @@ class FundAssemblies:
         wins, loses = OUTCOMES[MERGE]
         return self._conclude(fund, counted, wins if approved else loses, today)
 
-    def answer(self, fund: Fund, user: UserDTO, accept: bool, today: date) -> None:
+    def answer(self, fund: Fund, player: PlayerDTO, accept: bool, today: date) -> None:
         """O aliado indicado responde ao convite: aceitar abre a votação, recusar encerra."""
         assembly = fund.assemblies.get(SWAP)
         if (
             assembly is None
             or assembly.status is not FundAssemblyStatus.INVITED
-            or assembly.candidate_user_id != user.id
+            or assembly.candidate_player_id != player.id
         ):
             raise ForbiddenError("Não há convite desta gestora esperando você")
         if accept:
@@ -670,12 +670,12 @@ class FundAssemblies:
         else:
             self._conclude(fund, assembly, FundAssemblyStatus.DECLINED, today)
 
-    def cancel(self, fund: Fund, user: UserDTO, today: date) -> None:
+    def cancel(self, fund: Fund, player: PlayerDTO, today: date) -> None:
         """Quem convocou cancela o convite que o aliado ainda não respondeu."""
         assembly = fund.assemblies.get(SWAP)
         if assembly is None or assembly.status is not FundAssemblyStatus.INVITED:
             raise ConflictError("Não há convite esperando resposta")
-        if assembly.convener_user_id != user.id:
+        if assembly.convener_player_id != player.id:
             raise ForbiddenError("Só quem convocou cancela o convite")
         self._conclude(fund, assembly, FundAssemblyStatus.CANCELLED, today)
 
@@ -704,7 +704,7 @@ class FundAssemblies:
         )
         repository.fund.save_assembly(voting)
         fund.assemblies[assembly.agenda] = voting
-        self._record_vote(fund, voting, assembly.convener_user_id, True, today)
+        self._record_vote(fund, voting, assembly.convener_player_id, True, today)
         return voting
 
     def _conclude(
@@ -737,7 +737,7 @@ class FundAssemblies:
         self,
         fund: Fund,
         agenda: FundAssemblyAgenda,
-        user: UserDTO,
+        player: PlayerDTO,
         in_favor: bool,
         today: date,
     ) -> None:
@@ -745,30 +745,30 @@ class FundAssemblies:
         assembly = fund.assemblies.get(agenda)
         if assembly is None or assembly.status is not FundAssemblyStatus.VOTING:
             raise ConflictError("Não há votação aberta desta pauta nesta gestora")
-        if agenda is not MERGE and user.id in operators_of(fund):
+        if agenda is not MERGE and player.id in operators_of(fund):
             raise ForbiddenError(
                 "O gestor não vota: as cotas dele contam contra"
                 if agenda is SWAP
                 else "O gestor e os co-gestores não votam o aumento de taxa"
             )
-        if not self.can_vote(fund, agenda, user, self.holdings(fund)):
+        if not self.can_vote(fund, agenda, player, self.holdings(fund)):
             raise ForbiddenError("Só vota quem tem cotas da gestora")
-        self._record_vote(fund, assembly, user.id, in_favor, today)
+        self._record_vote(fund, assembly, player.id, in_favor, today)
 
     def _record_vote(
         self,
         fund: Fund,
         assembly: FundAssemblyDTO,
-        user_id: int,
+        player_id: int,
         in_favor: bool,
         today: date,
     ) -> None:
         repository.fund.save_assembly_vote(
             assembly.id,
-            FundAssemblyVoteDTO(user_id=user_id, in_favor=in_favor, voted_on=today),
+            FundAssemblyVoteDTO(player_id=player_id, in_favor=in_favor, voted_on=today),
         )
         votes = fund.assembly_votes.setdefault(assembly.agenda, {})
-        votes[user_id] = in_favor
+        votes[player_id] = in_favor
 
     def close_voting(
         self, fund: Fund, agenda: FundAssemblyAgenda, today: date
@@ -804,7 +804,7 @@ class FundAssemblies:
     def panel(
         self,
         fund: Fund,
-        viewer: UserDTO,
+        viewer: PlayerDTO,
         today: date,
         nicknames: Mapping[int, str],
         colors: Mapping[int, str],
@@ -862,7 +862,7 @@ class FundAssemblies:
         self,
         fund: Fund,
         assembly: FundAssemblyDTO,
-        viewer: UserDTO,
+        viewer: PlayerDTO,
         today: date,
         holdings: Mapping[int, Decimal],
         nicknames: Mapping[int, str],
@@ -871,7 +871,7 @@ class FundAssemblies:
     ) -> FundAssemblyStatusDTO:
         agenda = assembly.agenda
         voting = assembly.status is FundAssemblyStatus.VOTING
-        manager_id = fund.terms.manager_user_id
+        manager_id = fund.terms.manager_player_id
         operators = operators_of(fund)
         votes = fund.assembly_votes.get(agenda, {})
         total = fund.account.quotas
@@ -881,18 +881,18 @@ class FundAssemblies:
             sorted(
                 (
                     FundAssemblyVoterDTO(
-                        user_id=user_id,
-                        nickname=nicknames.get(user_id, "?"),
-                        color=colors.get(user_id),
+                        player_id=player_id,
+                        nickname=nicknames.get(player_id, "?"),
+                        color=colors.get(player_id),
                         quotas=quotas,
                         share=ratio(quotas, total),
                         stance=stance_of(
-                            user_id, None if agenda is MERGE else manager_id, votes
+                            player_id, None if agenda is MERGE else manager_id, votes
                         ),
-                        is_manager=user_id == manager_id,
+                        is_manager=player_id == manager_id,
                     )
-                    for user_id, quotas in holdings.items()
-                    if agenda in (SWAP, MERGE) or user_id not in operators
+                    for player_id, quotas in holdings.items()
+                    if agenda in (SWAP, MERGE) or player_id not in operators
                 ),
                 key=lambda voter: voter.quotas,
                 reverse=True,
@@ -909,10 +909,10 @@ class FundAssemblies:
             id=assembly.id,
             agenda=agenda,
             status=assembly.status,
-            convener_user_id=assembly.convener_user_id,
-            convener_nickname=nicknames.get(assembly.convener_user_id, "?"),
-            candidate_user_id=assembly.candidate_user_id,
-            candidate_nickname=_nickname(assembly.candidate_user_id, nicknames),
+            convener_player_id=assembly.convener_player_id,
+            convener_nickname=nicknames.get(assembly.convener_player_id, "?"),
+            candidate_player_id=assembly.candidate_player_id,
+            candidate_nickname=_nickname(assembly.candidate_player_id, nicknames),
             fee=_fee_dto(assembly),
             merge=merge,
             called_on=assembly.called_on,
@@ -932,8 +932,8 @@ class FundAssemblies:
         )
 
 
-def _nickname(user_id: int | None, nicknames: Mapping[int, str]) -> str | None:
-    return None if user_id is None else nicknames.get(user_id, "?")
+def _nickname(player_id: int | None, nicknames: Mapping[int, str]) -> str | None:
+    return None if player_id is None else nicknames.get(player_id, "?")
 
 
 def _fee_dto(assembly: FundAssemblyDTO) -> FundAssemblyFeeDTO | None:
@@ -995,9 +995,11 @@ def _result(
         id=assembly.id,
         agenda=assembly.agenda,
         status=assembly.status,
-        convener_nickname=nicknames.get(assembly.convener_user_id, "?"),
-        candidate_nickname=_nickname(assembly.candidate_user_id, nicknames),
-        previous_manager_nickname=nicknames.get(assembly.previous_manager_user_id, "?"),
+        convener_nickname=nicknames.get(assembly.convener_player_id, "?"),
+        candidate_nickname=_nickname(assembly.candidate_player_id, nicknames),
+        previous_manager_nickname=nicknames.get(
+            assembly.previous_manager_player_id, "?"
+        ),
         started_on=assembly.started_on,
         closed_on=assembly.closed_on,
         tally=_tally_dto(
