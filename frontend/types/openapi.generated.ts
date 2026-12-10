@@ -15041,10 +15041,10 @@ export interface components {
         PropertySize: "STUDIO" | "TWO_BEDROOM" | "HOUSE";
         /**
          * PropertyStatus
-         * @description A situação do imóvel: alugado rende, vago não rende e vendendo segue rendendo até a venda concluir.
+         * @description A situação do imóvel: alugado rende, vago não rende, vendendo segue rendendo até a venda concluir e vendido sai da carteira.
          * @enum {string}
          */
-        PropertyStatus: "RENTED" | "VACANT" | "SELLING";
+        PropertyStatus: "RENTED" | "VACANT" | "SELLING" | "SOLD";
         /** ProposeDealRequest */
         ProposeDealRequest: {
             /** Bloc Key */

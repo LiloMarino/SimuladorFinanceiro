@@ -747,6 +747,13 @@ class CreditEventType(Enum):
     PAYROLL_INSTALLMENT = "PAYROLL_INSTALLMENT"
 
 
+class LoanKind(Enum):
+    """O tipo do empréstimo: o crédito comum, com nota, ou o consignado do Servidor, sem nota."""
+
+    CREDIT = "CREDIT"
+    PAYROLL = "PAYROLL"
+
+
 class PrepaymentMode(Enum):
     """O que a amortização faz com a sobra: encurta o prazo ou reduz a parcela."""
 
@@ -1673,11 +1680,12 @@ class PropertySize(Enum):
 
 
 class PropertyStatus(Enum):
-    """A situação do imóvel: alugado rende, vago não rende e vendendo segue rendendo até a venda concluir."""
+    """A situação do imóvel: alugado rende, vago não rende, vendendo segue rendendo até a venda concluir e vendido sai da carteira."""
 
     RENTED = "RENTED"
     VACANT = "VACANT"
     SELLING = "SELLING"
+    SOLD = "SOLD"
 
 
 class MechanicStatus(Enum):

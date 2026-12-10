@@ -17,6 +17,7 @@ from backend.core.dto.fund import (
     FundDayDTO,
     FundIssuanceDTO,
     FundIssuanceRightDTO,
+    FundOfferSaleDTO,
 )
 from backend.core.enum import (
     AssetClass,
@@ -278,7 +279,9 @@ def test_last_removal_counts_only_replaced_assemblies(match: Match):
     )
 
 
-def test_save_issuance_keeps_the_sold_quotas_and_what_each_player_bought(match: Match):
+def test_issuance_sold_is_the_sum_of_its_sales_and_save_keeps_the_closing_and_the_rights(
+    match: Match,
+):
     other_user = repository.user.create_user(client("Bia"), "Bia")
     other = repository.player.create(match.simulation_id, {other_user.id: "c2"})[
         other_user.id
@@ -306,8 +309,21 @@ def test_save_issuance_keeps_the_sold_quotas_and_what_each_player_bought(match: 
         ],
     )
 
+    for buyer, quotas in ((match.player_id, 50), (other, 20)):
+        repository.fund.record_offer_sale(
+            match.fund.id,
+            FundOfferSaleDTO(
+                day=DAY,
+                buyer_player_id=buyer,
+                quotas=Decimal(quotas),
+                price=Decimal(10),
+                issuance_id=issuance.id,
+            ),
+        )
+    assert repository.fund.issuances(match.fund.id)[0].sold == Decimal(70)
+
     repository.fund.save_issuance(
-        issuance.model_copy(update={"sold": Decimal(70), "closed_on": DAY}),
+        issuance.model_copy(update={"closed_on": DAY}),
         [
             FundIssuanceRightDTO(
                 player_id=match.player_id, rights=Decimal(60), bought=Decimal(50)

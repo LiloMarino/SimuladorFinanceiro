@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
-from backend.core.dto.events.credit import CreditEventDTO
+from backend.core.dto.events.credit import CreditEventDTO, CreditHistoryDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.enum import CreditEventType, CreditGrade
 from backend.core.utils import required
@@ -44,9 +44,10 @@ class CreditStanding:
 
 
 def credit_standing(
-    events: list[CreditEventDTO], history: list[PatrimonialHistoryDTO]
+    credit: CreditHistoryDTO, history: list[PatrimonialHistoryDTO]
 ) -> CreditStanding:
-    """Estado do crédito no último dia da série, reconstruído dos eventos."""
+    """Estado do crédito no último dia da série, reconstruído dos empréstimos e dos eventos."""
+    events = credit.events
     last = history[-1]
     client = ClientCredit()
     interest_paid = ZERO
@@ -56,7 +57,7 @@ def credit_standing(
         loan = client.contract_of(event.loan_id)
         if loan is not None:
             interest_paid += _interest_of(event, loan, late_principal)
-        client.apply(event)
+        client.apply(event, credit.loans)
 
     day = last.snapshot_date
     closed = close_rating(history, day)
@@ -85,7 +86,7 @@ def credit_standing(
             )
         ),
         late_installments=len(client.late_dates()),
-        cost_of_debt=_cost_of_debt(events, client, day),
+        cost_of_debt=_cost_of_debt(credit, client, day),
     )
 
 
@@ -125,16 +126,14 @@ def _interest_of(
 
 
 def _cost_of_debt(
-    events: list[CreditEventDTO], client: ClientCredit, day: date
+    credit: CreditHistoryDTO, client: ClientCredit, day: date
 ) -> Decimal | None:
     open_loans = client.open_contracts()
     if open_loans:
         weighted = [(loan.annual_rate, loan.debt_on(day)) for loan in open_loans]
     else:
         weighted = [
-            (e.annual_rate, e.amount)
-            for e in events
-            if e.event_type in CONTRACT_EVENTS and e.annual_rate is not None
+            (loan.annual_rate, loan.principal) for loan in credit.loans.values()
         ]
     total = sum((weight for _, weight in weighted), ZERO)
     if total <= 0:

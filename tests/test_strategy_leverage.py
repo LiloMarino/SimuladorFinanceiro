@@ -90,7 +90,7 @@ def test_the_credit_actions_only_queue_intents_with_the_reason():
     assert (take.value, take.term_months) == (Decimal(5000), 24)
     # A tela amortiza encurtando o prazo, e o contexto herda esse padrão
     assert prepay.mode is PrepaymentMode.SHORTEN_TERM
-    assert {i.asset_uuid for i in (prepay, payoff, overdue)} == {open_loan.id}
+    assert {i.loan_id for i in (prepay, payoff, overdue)} == {open_loan.id}
     assert [i.reason for i in ctx.intents] == [
         "Precisava de caixa",
         "Sobrou caixa",
@@ -203,7 +203,7 @@ def test_a_loan_in_arrears_that_the_sale_cannot_pay_off_gets_its_overdue_paid():
 
     [payment] = ctx.intents
     assert payment.action is StrategyAction.PAY_OVERDUE
-    assert payment.asset_uuid == late.id
+    assert payment.loan_id == late.id
 
 
 def test_it_pays_off_with_the_cash_before_selling_anything():
@@ -231,7 +231,7 @@ def test_idle_cash_prepays_the_most_expensive_loan_first():
 
     [prepay] = ctx.intents
     assert prepay.action is StrategyAction.PREPAY_LOAN
-    assert (prepay.asset_uuid, prepay.value) == (dear.id, Decimal("3000.00"))
+    assert (prepay.loan_id, prepay.value) == (dear.id, Decimal("3000.00"))
 
 
 def test_idle_cash_that_covers_the_balance_pays_the_loan_off():
@@ -273,7 +273,7 @@ def test_it_pays_the_overdue_installments_when_there_is_cash():
 
     [payment] = ctx.intents
     assert payment.action is StrategyAction.PAY_OVERDUE
-    assert payment.asset_uuid == late.id
+    assert payment.loan_id == late.id
 
 
 def test_it_leaves_the_overdue_alone_without_cash_for_it():
@@ -350,7 +350,7 @@ def test_in_an_uptrend_the_overdue_with_no_cash_makes_it_sell_and_pays_it_the_sa
     # mais que 800 mesmo com a margem, e a venda vem antes do pagamento na fila
     assert sells_of(ctx) == {"AAA": 9}
     assert actions(ctx) == [StrategyAction.SELL, StrategyAction.PAY_OVERDUE]
-    assert ctx.intents[1].asset_uuid == late.id
+    assert ctx.intents[1].loan_id == late.id
 
 
 def test_in_an_uptrend_the_overdue_paid_by_the_cash_does_not_count_in_the_gap():

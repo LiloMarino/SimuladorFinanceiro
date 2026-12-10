@@ -17,9 +17,10 @@ class StrategyEventDTO(BaseEventDTO):
     params: dict | None = None
     action: StrategyAction | None = None
     ticker: str | None = None
-    # Título de renda fixa, nas aplicações
+    # Título de renda fixa, nas aplicações e resgates
     asset_uuid: UUID | None = None
-    asset_name: str | None = None
+    # Empréstimo, nas operações de crédito
+    loan_id: UUID | None = None
     # Quantidade da ordem; nas linhas de modo, quantas ordens abertas foram canceladas
     quantity: Decimal | None = None
     price: Decimal | None = None

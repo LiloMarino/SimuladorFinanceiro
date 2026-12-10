@@ -89,7 +89,9 @@ def credit_types(sim: Simulation, user) -> list[CreditEventType]:
     EventManager.flush()
     return [
         e.event_type
-        for e in repository.credit.get_events(sim.settings.id, in_match(user).id)
+        for e in repository.credit.get_history(
+            sim.settings.id, in_match(user).id
+        ).events
     ]
 
 

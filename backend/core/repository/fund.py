@@ -143,6 +143,21 @@ def _equity_event(event: EventEquity, ticker: str) -> EquityEventDTO:
     )
 
 
+def _issuance_dto(row: FundIssuances, sold: Decimal) -> FundIssuanceDTO:
+    """A emissão com as cotas vendidas, que vêm da soma das vendas e não da linha."""
+    return FundIssuanceDTO(
+        id=row.id,
+        announced_on=row.announced_on,
+        quotas=row.quotas,
+        price=row.price,
+        preference_ends_on=row.preference_ends_on,
+        ends_on=row.ends_on,
+        sold=sold,
+        closed_on=row.closed_on,
+        book_price=row.book_price,
+    )
+
+
 def fund_simulation(session: Session, fund_id: int) -> int:
     """A partida da gestora: as linhas dela levam a mesma partida nas chaves compostas."""
     return session.execute(
@@ -398,7 +413,8 @@ class FundRepository:
         rights: list[FundIssuanceRightDTO],
     ) -> FundIssuanceDTO:
         """Grava o anúncio de uma emissão com o retrato dos direitos; devolve com o id."""
-        values = issuance.model_dump(exclude={"id"})
+        # As cotas vendidas não são coluna: são a soma das vendas da emissão
+        values = issuance.model_dump(exclude={"id", "sold"})
         row = FundIssuances(
             simulation_id=fund_simulation(session, fund_id),
             fund_id=fund_id,
@@ -414,7 +430,7 @@ class FundRepository:
             )
             for right in rights
         )
-        return FundIssuanceDTO.model_validate(row)
+        return _issuance_dto(row, Decimal(0))
 
     @transactional
     def save_issuance(
@@ -423,11 +439,11 @@ class FundRepository:
         issuance: FundIssuanceDTO,
         rights: list[FundIssuanceRightDTO],
     ) -> None:
-        """Grava o que muda na emissão: as cotas vendidas, o fechamento e o que cada jogador já comprou."""
+        """Grava o que muda na emissão: o fechamento e o que cada jogador já comprou."""
         session.execute(
             update(FundIssuances)
             .where(FundIssuances.id == issuance.id)
-            .values(sold=issuance.sold, closed_on=issuance.closed_on)
+            .values(closed_on=issuance.closed_on)
         )
         if rights:
             session.execute(
@@ -444,13 +460,26 @@ class FundRepository:
 
     @transactional
     def issuances(self, session: Session, fund_id: int) -> list[FundIssuanceDTO]:
-        """As emissões da gestora, da mais antiga à mais nova."""
+        """As emissões da gestora, da mais antiga à mais nova; as cotas vendidas são a soma das vendas da emissão."""
+        sold = (
+            select(
+                FundOfferSales.issuance_id.label("issuance_id"),
+                func.sum(FundOfferSales.quotas).label("sold"),
+            )
+            .where(
+                FundOfferSales.fund_id == fund_id,
+                FundOfferSales.issuance_id.is_not(None),
+            )
+            .group_by(FundOfferSales.issuance_id)
+            .subquery()
+        )
         rows = session.execute(
-            select(FundIssuances)
+            select(FundIssuances, func.coalesce(sold.c.sold, 0))
+            .outerjoin(sold, sold.c.issuance_id == FundIssuances.id)
             .where(FundIssuances.fund_id == fund_id)
             .order_by(FundIssuances.id)
-        ).scalars()
-        return [FundIssuanceDTO.model_validate(row) for row in rows]
+        ).all()
+        return [_issuance_dto(row, Decimal(total)) for row, total in rows]
 
     @transactional
     def issuance_rights(

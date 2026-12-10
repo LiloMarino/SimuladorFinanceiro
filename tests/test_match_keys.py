@@ -23,6 +23,8 @@ from backend.core.enum import (
 )
 from backend.core.models.models import (
     ChartDrawings,
+    EventCashflow,
+    EventCredit,
     EventFixedIncome,
     FixedIncomeAsset,
     FundAssemblyVotes,
@@ -31,6 +33,8 @@ from backend.core.models.models import (
     FundDirectedIssuances,
     FundIssuanceRights,
     FundOfferSales,
+    Loans,
+    RealEstateProperties,
     StateCompanies,
     StateOfferReservations,
     StrategyLog,
@@ -56,6 +60,9 @@ class World:
     state_company_b: int
     state_company_a: int
     asset_a: int
+    asset_uuid_a: uuid.UUID
+    loan_a: uuid.UUID
+    property_a: int
 
 
 def _fund_with(world: World, founder: int, manager: int):
@@ -150,10 +157,33 @@ def world(database: Engine) -> World:
             maturity_date=date(2030, 1, 1),
             interest_rate=Decimal("1.0"),
         )
-        session.add_all([*companies, asset])
+        loan = Loans(
+            id=uuid.uuid4(),
+            simulation_id=match_a,
+            player_id=ana,
+            kind="PAYROLL",
+            annual_rate=Decimal("0.1"),
+            term_months=12,
+            contracted_on=DAY,
+            principal=Decimal(1000),
+        )
+        house = RealEstateProperties(
+            simulation_id=match_a,
+            player_id=ana,
+            size="SMALL",
+            name="Apto",
+            base_price=Decimal(100000),
+            contract_rent=Decimal(500),
+            contract_start=DAY,
+            status="RENTED",
+        )
+        session.add_all([*companies, asset, loan, house])
         session.commit()
+        loan_a = loan.id
+        property_a = house.id
         state_company_a, state_company_b = (c.id for c in companies)
         asset_a = asset.id
+        asset_uuid_a = asset.asset_uuid
     return World(
         match_a=match_a,
         match_b=match_b,
@@ -165,6 +195,9 @@ def world(database: Engine) -> World:
         state_company_b=state_company_b,
         state_company_a=state_company_a,
         asset_a=asset_a,
+        asset_uuid_a=asset_uuid_a,
+        loan_a=loan_a,
+        property_a=property_a,
     )
 
 
@@ -245,6 +278,28 @@ ROWS: dict[str, tuple[Row, str]] = {
         ),
         "strategy_log_player_fkey",
     ),
+    "strategy_log_asset": (
+        lambda w: StrategyLog(
+            simulation_id=w.match_b,
+            player_id=w.bia,
+            event_date=DAY,
+            created_at=NOW,
+            kind="ORDER",
+            asset_uuid=w.asset_uuid_a,
+        ),
+        "strategy_log_asset_fkey",
+    ),
+    "strategy_log_loan": (
+        lambda w: StrategyLog(
+            simulation_id=w.match_b,
+            player_id=w.bia,
+            event_date=DAY,
+            created_at=NOW,
+            kind="ORDER",
+            loan_id=w.loan_a,
+        ),
+        "strategy_log_loan_fkey",
+    ),
     "summary_player": (
         lambda w: Summaries(
             simulation_id=w.match_b,
@@ -298,6 +353,43 @@ ROWS: dict[str, tuple[Row, str]] = {
             created_at=NOW,
         ),
         "event_fixed_income_asset_fkey",
+    ),
+    "loan_player": (
+        lambda w: Loans(
+            id=uuid.uuid4(),
+            simulation_id=w.match_b,
+            player_id=w.ana,
+            kind="PAYROLL",
+            annual_rate=Decimal("0.1"),
+            term_months=12,
+            contracted_on=DAY,
+            principal=Decimal(1000),
+        ),
+        "loans_player_fkey",
+    ),
+    "credit_event_loan": (
+        lambda w: EventCredit(
+            simulation_id=w.match_b,
+            player_id=w.bia,
+            loan_id=w.loan_a,
+            event_type="PAYROLL_CONTRACT",
+            amount=Decimal(1000),
+            event_date=DAY,
+            created_at=NOW,
+        ),
+        "event_credit_loan_fkey",
+    ),
+    "cashflow_event_property": (
+        lambda w: EventCashflow(
+            simulation_id=w.match_b,
+            player_id=w.bia,
+            event_type="PROPERTY_RENTED",
+            amount=Decimal(0),
+            property_id=w.property_a,
+            event_date=DAY,
+            created_at=NOW,
+        ),
+        "event_cashflow_property_fkey",
     ),
 }
 

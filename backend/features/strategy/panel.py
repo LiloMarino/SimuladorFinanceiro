@@ -6,7 +6,6 @@ from backend.core import repository
 from backend.core.dto.strategy import StrategyLastOrderDTO, StrategyPanelDTO
 from backend.core.enum import OrderType, StrategyOrderStatus
 from backend.core.repository.strategy import (
-    contract_rate,
     contract_term,
     loan_number,
 )
@@ -38,7 +37,8 @@ def build_panel(
     returns = cumulative_returns(history, daily_returns(history))
     ibov = ibov_cumulative([point.snapshot_date for point in history])
 
-    last = repository.strategy.last_order(simulation_id, player_id, fund_id)
+    found = repository.strategy.last_order(simulation_id, player_id, fund_id)
+    last, last_asset_name, last_rate = found if found else (None, None, None)
     return StrategyPanelDTO(
         orders_total=sum(counts.values()),
         executed=counts.get(StrategyOrderStatus.EXECUTED, 0),
@@ -51,10 +51,10 @@ def build_panel(
         last_order=StrategyLastOrderDTO(
             action=last.action,
             ticker=last.ticker,
-            asset_name=last.asset_name,
+            asset_name=last_asset_name,
             quantity=last.quantity,
             price=last.price,
-            annual_rate=contract_rate(last.params),
+            annual_rate=last_rate,
             term_months=contract_term(last.params),
             loan_number=loan_number(last.params),
             order_date=last.event_date,

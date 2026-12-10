@@ -30,11 +30,12 @@ class PropertyBook:
         """Os imóveis do jogador, na ordem em que entraram; vazio sem nenhum."""
         return self._loaded().get(player_id, [])
 
-    def add(self, player_id: int, drafts: list[PropertyDraft]) -> None:
-        """Grava imóveis novos, todos alugados no contrato do rascunho."""
+    def add(self, player_id: int, drafts: list[PropertyDraft]) -> list[PropertyDTO]:
+        """Grava imóveis novos, todos alugados no contrato do rascunho, e devolve os gravados."""
         items = self._loaded()
         created = repository.real_estate.insert(self._simulation_id, player_id, drafts)
         items[player_id] = [*items.get(player_id, []), *created]
+        return created
 
     def _replace(self, player_id: int, property_id: int, **changes: object) -> None:
         self._loaded()[player_id] = [
@@ -77,14 +78,14 @@ class PropertyBook:
             player_id, property_id, status=PropertyStatus.SELLING, sale_due=due
         )
 
-    def remove(self, player_id: int, property_ids: list[int]) -> None:
-        """Tira os imóveis vendidos da carteira."""
-        repository.real_estate.remove(property_ids)
+    def remove(self, player_id: int, property_ids: list[int], day: date) -> None:
+        """Tira da carteira os imóveis que a venda concluiu em `day`; a linha fica no banco como vendida."""
+        repository.real_estate.remove(property_ids, day)
         self._loaded()[player_id] = [
             item for item in self.of(player_id) if item.id not in property_ids
         ]
 
-    def clear(self, player_id: int) -> None:
-        """Esvazia a carteira do jogador: a troca de profissão vende tudo."""
-        repository.real_estate.clear(self._simulation_id, player_id)
+    def clear(self, player_id: int, day: date) -> None:
+        """Esvazia a carteira do jogador em `day`: a troca de profissão vende tudo, e as linhas ficam no banco como vendidas."""
+        repository.real_estate.clear(self._simulation_id, player_id, day)
         self._loaded()[player_id] = []

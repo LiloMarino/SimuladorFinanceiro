@@ -1,11 +1,12 @@
 from collections import defaultdict
 from decimal import Decimal
+from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
-from backend.core.dto.events.credit import CreditEventDTO
+from backend.core.dto.events.credit import CreditEventDTO, CreditHistoryDTO, LoanDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
@@ -21,13 +22,14 @@ from backend.core.models.models import (
     EventCredit,
     EventEquity,
     EventFixedIncome,
+    Loans,
     Players,
     Simulations,
     Snapshots,
     Stock,
     Users,
 )
-from backend.core.repository.credit import credit_event_dto
+from backend.core.repository.credit import credit_event_dto, loan_dto
 from backend.core.repository.player_nickname import HAS_NICKNAME, PLAYER_NICKNAME
 from backend.core.repository.simulation import decode_settings
 
@@ -198,8 +200,17 @@ class StatisticsRepository:
     @transactional
     def get_players_credit(
         self, session: Session, simulation_ids: list[int]
-    ) -> dict[PlayerKey, list[CreditEventDTO]]:
-        """Os eventos de crédito de cada jogador, na ordem em que aconteceram."""
+    ) -> dict[PlayerKey, CreditHistoryDTO]:
+        """Os empréstimos e os eventos de crédito de cada jogador, na ordem em que aconteceram."""
+        loan_rows = session.execute(
+            select(Loans, PLAYER_NICKNAME)
+            .join(Players, Players.id == Loans.player_id)
+            .outerjoin(Users, Users.id == Players.user_id)
+            .where(HAS_NICKNAME, Loans.simulation_id.in_(simulation_ids))
+        ).all()
+        loans: dict[PlayerKey, dict[UUID, LoanDTO]] = defaultdict(dict)
+        for loan, nickname in loan_rows:
+            loans[(loan.simulation_id, nickname)][loan.id] = loan_dto(loan)
         rows = session.execute(
             select(EventCredit, PLAYER_NICKNAME)
             .join(Players, Players.id == EventCredit.player_id)
@@ -210,7 +221,10 @@ class StatisticsRepository:
         events: dict[PlayerKey, list[CreditEventDTO]] = defaultdict(list)
         for row, nickname in rows:
             events[(row.simulation_id, nickname)].append(credit_event_dto(row))
-        return events
+        return {
+            key: CreditHistoryDTO(loans=loans[key], events=events[key])
+            for key in events
+        }
 
     @transactional
     def get_players_return_flows(

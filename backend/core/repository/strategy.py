@@ -14,14 +14,12 @@ from backend.core.enum import (
     StrategyLogKind,
     StrategyOrderStatus,
 )
-from backend.core.models.models import StrategyLog
+from backend.core.models.models import FixedIncomeAsset, Loans, StrategyLog
 
 type LogFilter = Literal["all", "orders", "modes"]
 
 ORDER = StrategyLogKind.ORDER.value
 ERROR_SEEN = StrategyLogKind.ERROR_SEEN.value
-# A chave de `params` onde a linha de contratação de empréstimo guarda o juro anual do contrato
-ANNUAL_RATE = "annual_rate"
 # As chaves de `params` do prazo contratado e do número do empréstimo nas linhas de crédito
 TERM_MONTHS = "term_months"
 LOAN_NUMBER = "loan_number"
@@ -40,7 +38,7 @@ def event_dto(row: StrategyLog) -> StrategyEventDTO:
         action=StrategyAction(row.action) if row.action else None,
         ticker=row.ticker,
         asset_uuid=row.asset_uuid,
-        asset_name=row.asset_name,
+        loan_id=row.loan_id,
         quantity=row.quantity,
         price=row.price,
         order_type=row.order_type,
@@ -49,12 +47,6 @@ def event_dto(row: StrategyLog) -> StrategyEventDTO:
         status=StrategyOrderStatus(row.status) if row.status else None,
         detail=row.detail,
     )
-
-
-def contract_rate(params: dict | None) -> Decimal | None:
-    """O juro do contrato, que a linha de contratação guarda em `params`."""
-    rate = params.get(ANNUAL_RATE) if params else None
-    return None if rate is None else Decimal(str(rate))
 
 
 def contract_term(params: dict | None) -> int | None:
@@ -69,7 +61,9 @@ def loan_number(params: dict | None) -> int | None:
     return None if number is None else int(number)
 
 
-def row_dto(row: StrategyLog) -> StrategyLogRowDTO:
+def row_dto(
+    row: StrategyLog, asset_name: str | None, annual_rate: Decimal | None
+) -> StrategyLogRowDTO:
     return StrategyLogRowDTO(
         id=row.id,
         event_date=row.event_date,
@@ -78,7 +72,7 @@ def row_dto(row: StrategyLog) -> StrategyLogRowDTO:
         strategy_name=None,
         action=StrategyAction(row.action) if row.action else None,
         ticker=row.ticker,
-        asset_name=row.asset_name,
+        asset_name=asset_name,
         quantity=row.quantity,
         price=row.price,
         order_type=OrderType(row.order_type) if row.order_type else None,
@@ -86,7 +80,7 @@ def row_dto(row: StrategyLog) -> StrategyLogRowDTO:
         status=StrategyOrderStatus(row.status) if row.status else None,
         # O rastro do erro fica na faixa de erro; na tabela só a causa da recusa
         detail=row.detail if row.kind == ORDER else None,
-        annual_rate=contract_rate(row.params),
+        annual_rate=annual_rate,
         term_months=contract_term(row.params),
         loan_number=loan_number(row.params),
     )
@@ -106,7 +100,7 @@ def log_models(events: list[StrategyEventDTO]) -> list[StrategyLog]:
             action=e.action.value if e.action else None,
             ticker=e.ticker,
             asset_uuid=e.asset_uuid,
-            asset_name=e.asset_name,
+            loan_id=e.loan_id,
             quantity=e.quantity,
             price=e.price,
             order_type=e.order_type,
@@ -117,6 +111,30 @@ def log_models(events: list[StrategyEventDTO]) -> list[StrategyLog]:
         )
         for e in events
     ]
+
+
+def with_cited_terms():
+    """
+    A linha do registro com o nome do título de renda fixa e o juro do empréstimo que ela
+    cita; vazios nas linhas que não citam um.
+    """
+    return (
+        select(StrategyLog, FixedIncomeAsset.name, Loans.annual_rate)
+        .outerjoin(
+            FixedIncomeAsset,
+            and_(
+                FixedIncomeAsset.simulation_id == StrategyLog.simulation_id,
+                FixedIncomeAsset.asset_uuid == StrategyLog.asset_uuid,
+            ),
+        )
+        .outerjoin(
+            Loans,
+            and_(
+                Loans.simulation_id == StrategyLog.simulation_id,
+                Loans.id == StrategyLog.loan_id,
+            ),
+        )
+    )
 
 
 def owner_clauses(
@@ -204,14 +222,14 @@ class StrategyRepository:
         total = session.execute(
             select(func.count()).select_from(StrategyLog).where(*where)
         ).scalar_one()
-        rows = session.scalars(
-            select(StrategyLog)
+        rows = session.execute(
+            with_cited_terms()
             .where(*where)
             .order_by(*LOG_ORDER)
             .offset(offset)
             .limit(limit)
         ).all()
-        return [row_dto(row) for row in rows], total
+        return [row_dto(row, name, rate) for row, name, rate in rows], total
 
     @transactional
     def log_before(
@@ -246,10 +264,10 @@ class StrategyRepository:
                     and_(StrategyLog.event_date == anchor, StrategyLog.id < before),
                 )
             )
-        rows = session.scalars(
-            select(StrategyLog).where(*where, *older).order_by(*LOG_ORDER).limit(limit)
+        rows = session.execute(
+            with_cited_terms().where(*where, *older).order_by(*LOG_ORDER).limit(limit)
         ).all()
-        return [row_dto(row) for row in rows], total
+        return [row_dto(row, name, rate) for row, name, rate in rows], total
 
     @transactional
     def log_totals(
@@ -276,13 +294,16 @@ class StrategyRepository:
         self, session: Session, simulation_id: int, order_id: str
     ) -> tuple[StrategyLogRowDTO, int, int | None] | None:
         """A linha da ordem, com o jogador e a gestora dona do registro em que ela está."""
-        row = session.scalars(
-            select(StrategyLog).where(
+        found = session.execute(
+            with_cited_terms().where(
                 StrategyLog.simulation_id == simulation_id,
                 StrategyLog.order_id == order_id,
             )
         ).first()
-        return None if row is None else (row_dto(row), row.player_id, row.fund_id)
+        if found is None:
+            return None
+        row, name, rate = found
+        return row_dto(row, name, rate), row.player_id, row.fund_id
 
     @transactional
     def order_counts(
@@ -314,9 +335,10 @@ class StrategyRepository:
         simulation_id: int,
         player_id: int,
         fund_id: int | None = None,
-    ) -> StrategyEventDTO | None:
-        row = session.scalars(
-            select(StrategyLog)
+    ) -> tuple[StrategyEventDTO, str | None, Decimal | None] | None:
+        """A última ordem do registro, com o nome do título e o juro do empréstimo quando ela cita um."""
+        found = session.execute(
+            with_cited_terms()
             .where(
                 StrategyLog.simulation_id == simulation_id,
                 StrategyLog.kind == ORDER,
@@ -325,7 +347,7 @@ class StrategyRepository:
             .order_by(StrategyLog.event_date.desc(), StrategyLog.id.desc())
             .limit(1)
         ).first()
-        return event_dto(row) if row else None
+        return None if found is None else (event_dto(found[0]), found[1], found[2])
 
     @transactional
     def set_order_status(

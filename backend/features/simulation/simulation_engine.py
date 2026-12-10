@@ -621,7 +621,7 @@ class SimulationEngine:
         payout: Decimal = Decimal(0),
         property_detail: PropertyDetailDTO | None = None,
     ) -> None:
-        """Lança a ação da mecânica da profissão no histórico da vida: a chave do evento é o nome da ação e o valor é o que ela deixou no caixa (negativo quando tirou), zero na ação sem dinheiro; a ação sobre um imóvel leva o detalhe dele."""
+        """Lança a ação da mecânica da profissão no histórico da vida: a chave do evento é o nome da ação e o valor é o que ela deixou no caixa (negativo quando tirou), zero na ação sem dinheiro; a ação sobre um imóvel leva o imóvel e o aluguel do contrato depois dela."""
         event_type = (
             CashflowEventType.PROFESSION_EXPENSE
             if payout < 0

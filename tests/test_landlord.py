@@ -8,9 +8,11 @@ from decimal import Decimal
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from backend.core import real_estate as real_estate_module
 from backend.core.dates import add_months
+from backend.core.decorators import transactional_method
 from backend.core.dto.profession import (
     PROPERTY_BOUGHT,
     PROPERTY_READJUSTED,
@@ -35,6 +37,7 @@ from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.indicators import annual_index_rate
 from backend.core.life_budget import LifeBudget
 from backend.core.locked_assets import LOCKED_EXITS, PROPERTY_COST_RATE
+from backend.core.models.models import RealEstateProperties
 from backend.core.money import cents
 from backend.core.real_estate import (
     INITIAL_PROPERTIES,
@@ -461,7 +464,7 @@ def test_a_saved_game_with_a_landlord_and_no_properties_gets_the_initial_ones(
     monkeypatch,
 ):
     sim, ana = new_landlord(monkeypatch)
-    sim._property_book.clear(in_match(ana).id)
+    sim._property_book.clear(in_match(ana).id, sim.get_current_date())
     sim._profession_book.save_state(in_match(ana).id, LandlordState())
 
     block = page_of(sim, ana)
@@ -474,7 +477,7 @@ def test_a_saved_game_with_a_landlord_and_no_properties_gets_the_initial_ones(
 
 def test_who_sold_everything_does_not_get_the_initial_ones_again(monkeypatch):
     sim, ana = new_landlord(monkeypatch)
-    sim._property_book.clear(in_match(ana).id)
+    sim._property_book.clear(in_match(ana).id, sim.get_current_date())
 
     assert page_of(sim, ana).total == 0
 
@@ -674,7 +677,9 @@ def test_the_sale_concludes_one_month_later_at_the_price_of_that_day_minus_five_
     monkeypatch.setattr(
         sim._engine,
         "record_profession_action",
-        lambda client_id, kind, payout=Decimal(0): calls.append((kind, payout)),
+        lambda client_id, kind, payout=Decimal(0), property_detail=None: calls.append(
+            (kind, payout)
+        ),
     )
 
     sim._conclude_property_sales([in_match(ana)], due - timedelta(days=1))
@@ -711,6 +716,68 @@ def test_the_sale_reaches_the_cash_when_the_match_runs(monkeypatch):
 
     assert all(i.id != item.id for i in properties_of(sim, ana))
     assert len(actions_of(sim, ana, PROPERTY_SOLD)) == 1
+
+
+def sold_rows_of(sim, user) -> list[tuple[int, str, date | None]]:
+    """Os imóveis do jogador como o banco os guarda, o vendido incluído: id, situação e dia da venda."""
+    with transactional_method.get_session_factory()() as session:
+        rows = session.scalars(
+            select(RealEstateProperties)
+            .where(
+                RealEstateProperties.simulation_id == sim.settings.id,
+                RealEstateProperties.player_id == in_match(user).id,
+            )
+            .order_by(RealEstateProperties.id)
+        )
+        return [(r.id, r.status, r.sold_on) for r in rows]
+
+
+def test_a_sold_property_stays_in_the_table_as_sold_and_keeps_the_label_of_its_events(
+    monkeypatch,
+):
+    sim, ana = new_landlord(monkeypatch)
+    monkeypatch.setattr(simulation_module, "becomes_vacant", lambda *a: True)
+    monkeypatch.setattr(simulation_module, "is_rented_again", lambda *a: False)
+    turn_of_month(sim)
+    item = properties_of(sim, ana)[0]
+    monkeypatch.setattr(simulation_module, "becomes_vacant", lambda *a: False)
+    sim.sell_property(in_match(ana), item.id)
+    due = add_months(sim.get_current_date(), 1)
+
+    while sim.get_current_date() < due:
+        sim.next_tick()
+
+    assert all(i.id != item.id for i in properties_of(sim, ana))
+    day, start = sim.get_current_date(), sim.settings.start_date
+    left = sum((value_of(i, start, day) for i in properties_of(sim, ana)), Decimal(0))
+    assert sim.get_portfolio(ana.client_id).locked_value == left
+    stored = {
+        row_id: (status, sold_on) for row_id, status, sold_on in sold_rows_of(sim, ana)
+    }
+    assert stored[item.id][0] == PropertyStatus.SOLD.value
+    sold_on = stored[item.id][1]
+    assert sold_on is not None
+    assert sold_on <= sim.get_current_date()
+    # O rótulo do imóvel vago continua no histórico depois da venda
+    vacated = [
+        row.label
+        for row in actions_of(sim, ana, PROPERTY_VACATED)
+        if row.label and item.name in row.label
+    ]
+    assert vacated == [f"Imóvel “{item.name}” ficou vago"]
+
+
+def test_the_switch_marks_every_property_as_sold_instead_of_deleting_it(monkeypatch):
+    sim, ana = new_landlord(monkeypatch)
+    ids = [i.id for i in properties_of(sim, ana)]
+
+    sim.switch_profession(in_match(ana), Profession.PUBLIC_SERVANT)
+
+    assert properties_of(sim, ana) == []
+    stored = sold_rows_of(sim, ana)
+    assert [row_id for row_id, _, _ in stored] == ids
+    assert all(status == PropertyStatus.SOLD.value for _, status, _ in stored)
+    assert all(sold_on == sim.get_current_date() for _, _, sold_on in stored)
 
 
 # --- O patrimônio travado e a troca de profissão

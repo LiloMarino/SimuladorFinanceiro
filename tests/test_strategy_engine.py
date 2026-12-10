@@ -453,6 +453,9 @@ def test_a_strategy_redeems_daily_liquidity_and_the_log_records_the_net(match):
     assert sim.get_cash(ana.client_id) - cash_after_invest == redeem.price
     [position] = sim.get_portfolio(ana.client_id).fixed_income
     assert position.redeemable_today is not None
+    # O nome do título nas aplicações e resgates vem do cadastro do título, não da linha do registro
+    assert {o.asset_name for o in orders} == {position.asset.name}
+    assert position.asset.name
 
 
 def test_the_registry_lists_the_references_first_and_then_the_tactics():

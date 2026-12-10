@@ -1103,6 +1103,7 @@ class FundBook:
             update={"bought": right.bought + quotas}
         )
         self._add_issuance_sold(fund, quotas)
+        repository.fund.save_issuance(issuance, list(fund.issuance_rights.values()))
         # A preferência que esgota a emissão a encerra na hora
         if fund.issuance is not None and fund.issuance.sold >= fund.issuance.quotas:
             self._close_issuance(fund, today)
@@ -1135,14 +1136,11 @@ class FundBook:
         return rights
 
     def _add_issuance_sold(self, fund: Fund, quotas: Decimal) -> None:
-        """Soma as cotas que acabaram de nascer na emissão e grava o andamento."""
+        """Soma as cotas que acabaram de nascer no contador da emissão; o que persiste é a venda gravada em `fund_offer_sales`."""
         issuance = fund.issuance
         if issuance is None:
             return
         fund.issuance = issuance.model_copy(update={"sold": issuance.sold + quotas})
-        repository.fund.save_issuance(
-            fund.issuance, list(fund.issuance_rights.values())
-        )
 
     def _advance_issuance(self, fund: Fund, today: date) -> None:
         """A virada do dia da emissão: a sobra vira a oferta do emissor; passado o fim, ela encerra.

@@ -227,7 +227,18 @@ class MemoryFunds:
         self.rights_saved[issuance.id] = list(rights)
 
     def issuances(self, fund_id: int) -> list[FundIssuanceDTO]:
-        return list(self.issuances_saved.get(fund_id, []))
+        # Como no banco: as cotas vendidas são a soma das vendas da emissão
+        return [
+            row.model_copy(
+                update={
+                    "sold": sum(
+                        (s.quotas for s in self.all_sales if s.issuance_id == row.id),
+                        Decimal(0),
+                    )
+                }
+            )
+            for row in self.issuances_saved.get(fund_id, [])
+        ]
 
     def issuance_rights(self, issuance_id: int) -> list[FundIssuanceRightDTO]:
         return list(self.rights_saved.get(issuance_id, []))

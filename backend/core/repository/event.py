@@ -2,14 +2,14 @@ from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import Case, func, select
+from sqlalchemy import Case, and_, func, select
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.daily_equity_flow import DailyEquityFlowDTO
 from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.cashflow import CashflowEventDTO
-from backend.core.dto.events.credit import CreditEventDTO
+from backend.core.dto.events.credit import CreditEventDTO, LoanDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.events.strategy import StrategyEventDTO
@@ -26,7 +26,9 @@ from backend.core.models.models import (
     EventEquity,
     EventFixedIncome,
     GovernmentEvent,
+    Loans,
     Players,
+    RealEstateProperties,
     Stock,
 )
 from backend.core.repository.strategy import log_models
@@ -52,6 +54,10 @@ class EventRepository:
         if FixedIncomeEventDTO in buckets:
             self._insert_fixed_income(session, buckets[FixedIncomeEventDTO])
 
+        # O empréstimo entra antes dos eventos dele, que apontam para a linha
+        if LoanDTO in buckets:
+            self._insert_loans(session, buckets[LoanDTO])
+
         if CreditEventDTO in buckets:
             self._insert_credit(session, buckets[CreditEventDTO])
 
@@ -64,8 +70,15 @@ class EventRepository:
     ) -> list[CashflowEventDTO]:
         """Os eventos de caixa da carteira na ordem em que aconteceram."""
         rows = session.execute(
-            select(EventCashflow, Stock.ticker)
+            select(EventCashflow, Stock.ticker, RealEstateProperties.name)
             .outerjoin(Stock, Stock.id == EventCashflow.stock_id)
+            .outerjoin(
+                RealEstateProperties,
+                and_(
+                    RealEstateProperties.simulation_id == EventCashflow.simulation_id,
+                    RealEstateProperties.id == EventCashflow.property_id,
+                ),
+            )
             .where(
                 EventCashflow.simulation_id == simulation_id,
                 EventCashflow.player_id == player_id,
@@ -86,11 +99,16 @@ class EventRepository:
                 covered_type=CashflowEventType(row.covered_type)
                 if row.covered_type
                 else None,
-                property_detail=PropertyDetailDTO.model_validate(row.property_detail)
-                if row.property_detail
+                property_detail=PropertyDetailDTO(
+                    id=row.property_id,
+                    name=property_name,
+                    rent=row.property_rent,
+                    igpm_rate=row.igpm_rate,
+                )
+                if row.property_id is not None
                 else None,
             )
-            for row, ticker in rows
+            for row, ticker, property_name in rows
         ]
 
     @transactional
@@ -205,9 +223,9 @@ class EventRepository:
                 stock_id=stock_map[e.ticker] if e.ticker is not None else None,
                 quantity=e.quantity,
                 covered_type=e.covered_type.value if e.covered_type else None,
-                property_detail=e.property_detail.to_json()
-                if e.property_detail
-                else None,
+                property_id=e.property_detail.id if e.property_detail else None,
+                property_rent=e.property_detail.rent if e.property_detail else None,
+                igpm_rate=e.property_detail.igpm_rate if e.property_detail else None,
             )
             for e in cashflow_events
         ]
@@ -260,6 +278,23 @@ class EventRepository:
     ) -> None:
         session.add_all(log_models(strategy_events))
 
+    def _insert_loans(self, session: Session, loans: list[LoanDTO]) -> None:
+        session.add_all(
+            Loans(
+                id=e.loan_id,
+                simulation_id=e.simulation_id,
+                player_id=e.player_id,
+                kind=e.kind.value,
+                annual_rate=e.annual_rate,
+                term_months=e.term_months,
+                grade=e.grade.value if e.grade else None,
+                contracted_on=e.event_date,
+                principal=e.principal,
+            )
+            for e in loans
+        )
+        session.flush()
+
     def _insert_credit(
         self, session: Session, credit_events: list[CreditEventDTO]
     ) -> None:
@@ -271,9 +306,6 @@ class EventRepository:
                 event_type=e.event_type.value,
                 amount=e.amount,
                 installment_number=e.installment_number,
-                annual_rate=e.annual_rate,
-                term_months=e.term_months,
-                grade=e.grade.value if e.grade else None,
                 prepayment_mode=e.prepayment_mode.value if e.prepayment_mode else None,
                 event_date=e.event_date,
                 created_at=e.created_at,

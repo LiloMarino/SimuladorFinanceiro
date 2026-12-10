@@ -648,17 +648,18 @@ def test_the_landlord_actions_read_the_name_and_the_rent_of_the_property():
     kitnet = "Kitnet"
     events = [
         _property_action(
-            "property_vacated", PropertyDetailDTO(name=kitnet, rent=Decimal("1500"))
+            "property_vacated",
+            PropertyDetailDTO(id=1, name=kitnet, rent=Decimal("1500")),
         ),
         _property_action(
             "property_rented",
-            PropertyDetailDTO(name=kitnet, rent=Decimal("1620.50")),
+            PropertyDetailDTO(id=1, name=kitnet, rent=Decimal("1620.50")),
             date(2012, 7, 2),
         ),
         _property_action(
             "property_readjusted",
             PropertyDetailDTO(
-                name=kitnet, rent=Decimal("1700.00"), igpm_rate=Decimal("0.0432")
+                id=1, name=kitnet, rent=Decimal("1700.00"), igpm_rate=Decimal("0.0432")
             ),
             date(2013, 7, 2),
         ),
@@ -687,11 +688,11 @@ def test_an_old_landlord_row_without_detail_keeps_the_generic_text_of_the_action
 def test_the_landlord_rows_sort_by_the_description_they_show():
     events = [
         _property_action(
-            "property_vacated", PropertyDetailDTO(name="Zeta", rent=Decimal(1))
+            "property_vacated", PropertyDetailDTO(id=1, name="Zeta", rent=Decimal(1))
         ),
         _property_action(
             "property_vacated",
-            PropertyDetailDTO(name="Alfa", rent=Decimal(1)),
+            PropertyDetailDTO(id=1, name="Alfa", rent=Decimal(1)),
             date(2012, 6, 2),
         ),
     ]

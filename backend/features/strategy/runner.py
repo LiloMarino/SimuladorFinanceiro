@@ -50,11 +50,9 @@ from backend.core.indicators import annual_index_rate
 from backend.core.maker_account import bot_room
 from backend.core.money import round_cents, to_decimal
 from backend.core.repository.strategy import (
-    ANNUAL_RATE,
     LOAN_NUMBER,
     TERM_MONTHS,
     LogFilter,
-    contract_rate,
     contract_term,
     loan_number,
 )
@@ -657,23 +655,27 @@ class StrategyRunner:
         )
         if intent.action in CREDIT_ACTIONS:
             row = row.model_copy(update=self._credit_fields(account, intent))
+        # O juro mora no empréstimo; a quitação o tira do livro, então a leitura vem antes
+        annual_rate = self._loan_rate(account, row.loan_id)
         try:
             row = self._submit(account, intent, row)
         except HTTPException as exc:
             row = row.model_copy(update={"detail": str(exc.detail)})
+        if annual_rate is None:
+            annual_rate = self._loan_rate(account, row.loan_id)
 
         EventManager.push_event(row)
         self._touch(account, rows=1)
         return StrategyOrderLineDTO(
             action=row.action or intent.action,
             ticker=row.ticker,
-            asset_name=row.asset_name,
+            asset_name=self._asset_name(account, row),
             quantity=row.quantity,
             price=row.price,
             status=required(row.status),
             reason=row.reason,
             asset_uuid=row.asset_uuid,
-            annual_rate=contract_rate(row.params),
+            annual_rate=annual_rate,
             term_months=contract_term(row.params),
             loan_number=loan_number(row.params),
         )
@@ -681,7 +683,8 @@ class StrategyRunner:
     def _credit_fields(self, account: StrategyAccount, intent: Intent) -> dict:
         """
         Como a linha de crédito se escreve, mesmo recusada: o valor em `price`; em `params`,
-        o prazo da contratação ou o número do empréstimo. `quantity` fica nula.
+        o prazo da contratação ou o número do empréstimo. `quantity` fica nula. `loan_id` só
+        cita o empréstimo que existe no livro da conta.
         """
         if intent.action is StrategyAction.TAKE_LOAN:
             return {
@@ -689,13 +692,22 @@ class StrategyRunner:
                 "params": {TERM_MONTHS: required(intent.term_months)},
             }
         loan = self._engine.credit_book.client(account.client_id).loans.get(
-            required(intent.asset_uuid)
+            required(intent.loan_id)
         )
         return {
-            "asset_uuid": intent.asset_uuid,
+            "loan_id": None if loan is None else loan.loan_id,
             "price": intent.value,
             "params": None if loan is None else {LOAN_NUMBER: loan.number},
         }
+
+    def _loan_rate(
+        self, account: StrategyAccount, loan_id: UUID | None
+    ) -> Decimal | None:
+        """O juro anual do empréstimo aberto da conta; vazio sem empréstimo."""
+        if loan_id is None:
+            return None
+        loan = self._engine.credit_book.client(account.client_id).loans.get(loan_id)
+        return None if loan is None else loan.annual_rate
 
     def _submit_credit(
         self, account: StrategyAccount, intent: Intent, row: StrategyEventDTO
@@ -717,16 +729,12 @@ class StrategyRunner:
             return row.model_copy(
                 update={
                     **done,
-                    "asset_uuid": loan.loan_id,
+                    "loan_id": loan.loan_id,
                     "price": amount,
-                    "params": {
-                        **(row.params or {}),
-                        ANNUAL_RATE: str(loan.annual_rate),
-                    },
                 }
             )
 
-        loan_id = required(intent.asset_uuid)
+        loan_id = required(intent.loan_id)
         loan = book.loan(client_id, loan_id)
         match intent.action:
             case StrategyAction.PREPAY_LOAN:
@@ -822,7 +830,6 @@ class StrategyRunner:
                 return row.model_copy(
                     update={
                         "asset_uuid": asset.asset_uuid,
-                        "asset_name": asset.name,
                         # Nas aplicações, o preço é o valor aplicado
                         "price": intent.value,
                         "order_type": "market",
@@ -849,13 +856,26 @@ class StrategyRunner:
                 return row.model_copy(
                     update={
                         "asset_uuid": asset.asset_uuid,
-                        "asset_name": asset.name,
                         # Nos resgates, o preço é o líquido que chegou ao caixa
                         "price": net,
                         "order_type": "market",
                         "status": StrategyOrderStatus.EXECUTED,
                     }
                 )
+
+    def _asset_name(
+        self, account: StrategyAccount, row: StrategyEventDTO
+    ) -> str | None:
+        """O nome do título nas aplicações e resgates; a linha guarda só o `asset_uuid`."""
+        if row.asset_uuid is None or row.action not in (
+            StrategyAction.INVEST,
+            StrategyAction.REDEEM,
+        ):
+            return None
+        asset = self._engine.fixed_income_market.get_asset(
+            account.client_id, str(row.asset_uuid)
+        )
+        return asset.name if asset else None
 
     def _quantity_allowed(self, account: StrategyAccount, intent: Intent) -> Decimal:
         """A quantidade da intenção; a compra de papel de preço sintético cabe em BOT_QUOTA_LIMIT dos papéis.

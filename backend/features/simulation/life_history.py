@@ -82,20 +82,23 @@ PROFESSION_ROWS = {
 
 
 def property_label(event: CashflowEventDTO) -> str | None:
-    """O texto do lançamento do Locador sobre um imóvel, com o nome e o aluguel; o lançamento antigo, sem o detalhe, fica sem rótulo e a tela mostra o texto geral da ação."""
+    """O texto do lançamento do Locador sobre um imóvel, com o nome e o aluguel; a compra e a venda não têm rótulo, e a tela mostra o texto geral da ação."""
     detail = event.property_detail
     if detail is None:
         return None
     name = f"“{detail.name}”"
-    rent = format_money(detail.rent)
     key = event.life_event_key
     if key == PROPERTY_VACATED:
         return f"Imóvel {name} ficou vago"
-    if key == PROPERTY_RENTED:
-        return f"Imóvel {name} voltou a alugar por {rent}"
-    if key == PROPERTY_READJUSTED and detail.igpm_rate is not None:
+    if key == PROPERTY_RENTED and detail.rent is not None:
+        return f"Imóvel {name} voltou a alugar por {format_money(detail.rent)}"
+    if (
+        key == PROPERTY_READJUSTED
+        and detail.rent is not None
+        and detail.igpm_rate is not None
+    ):
         rate = format_percent_one_decimal(detail.igpm_rate)
-        return f"Aluguel do imóvel {name} reajustado para {rent}: IGP-M de {rate}"
+        return f"Aluguel do imóvel {name} reajustado para {format_money(detail.rent)}: IGP-M de {rate}"
     return None
 
 

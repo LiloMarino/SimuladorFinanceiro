@@ -37,9 +37,11 @@ class PropertyDraft(BaseDTO):
 
 
 class PropertyDetailDTO(BaseDTO):
-    """O imóvel de um lançamento do Locador no histórico da vida: o nome, o aluguel do contrato depois do lançamento e, no reajuste, a taxa do IGP-M."""
+    """O imóvel de um lançamento do Locador no histórico da vida: o imóvel (id e nome), o aluguel do contrato depois do lançamento e, no reajuste, a taxa do IGP-M."""
 
+    id: int
     name: str
-    rent: Decimal
-    # A taxa de 12 meses que reajustou o aluguel; nula no que ficou vago e no que voltou a alugar
+    # Nulo no lançamento da venda, que encerra o contrato
+    rent: Decimal | None = None
+    # A taxa de 12 meses que reajustou o aluguel; nula fora do reajuste
     igpm_rate: Decimal | None = None

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
@@ -11,7 +11,7 @@ from uuid import UUID, uuid4
 
 from backend.core import repository
 from backend.core.dto.base import BaseDTO
-from backend.core.dto.events.credit import CreditEventDTO
+from backend.core.dto.events.credit import CreditEventDTO, CreditHistoryDTO, LoanDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.pending import PendingDTO
 from backend.core.enum import (
@@ -20,6 +20,7 @@ from backend.core.enum import (
     CreditGrade,
     FixedIncomeType,
     IndicatorSeries,
+    LoanKind,
     PendingType,
     PrepaymentMode,
 )
@@ -239,44 +240,43 @@ class ClientCredit:
     def recent_late(self, day: date) -> int:
         return count_recent_late(self.late_dates(), self.open_due_dates(), day)
 
-    def apply(self, event: CreditEventDTO) -> None:
+    def apply(self, event: CreditEventDTO, loans: Mapping[UUID, LoanDTO]) -> None:
         """
-        Aplica um evento ao estado: cada parcela (paga ou atrasada) avança o ciclo,
-        a amortização abate o saldo do dia do evento e a quitação encerra o empréstimo.
+        Aplica um evento ao estado: o contrato nasce dos termos de `loans`, cada parcela
+        (paga ou atrasada) avança o ciclo, a amortização abate o saldo do dia do evento
+        e a quitação encerra o empréstimo.
         """
         self.events.append(event)
         loan = self.loans.get(event.loan_id)
         payroll = self.payroll.get(event.loan_id)
         match event.event_type:
             case CreditEventType.CONTRACT:
-                annual_rate = required(event.annual_rate)
-                term_months = required(event.term_months)
-                grade = required(event.grade)
+                terms = loans[event.loan_id]
                 self.contracts += 1
                 self.loans[event.loan_id] = Loan(
                     loan_id=event.loan_id,
                     number=self.contracts,
-                    principal=event.amount,
-                    term_months=term_months,
-                    grade=grade,
+                    principal=terms.principal,
+                    term_months=terms.term_months,
+                    grade=required(terms.grade),
                     state=LoanState.sign(
-                        event.event_date,
-                        event.amount,
-                        annual_rate,
-                        term_months,
+                        terms.event_date,
+                        terms.principal,
+                        terms.annual_rate,
+                        terms.term_months,
                     ),
                 )
             case CreditEventType.PAYROLL_CONTRACT:
-                term_months = required(event.term_months)
+                terms = loans[event.loan_id]
                 self.payroll[event.loan_id] = PayrollLoan(
                     loan_id=event.loan_id,
-                    principal=event.amount,
-                    term_months=term_months,
+                    principal=terms.principal,
+                    term_months=terms.term_months,
                     state=LoanState.sign(
-                        event.event_date,
-                        event.amount,
-                        required(event.annual_rate),
-                        term_months,
+                        terms.event_date,
+                        terms.principal,
+                        terms.annual_rate,
+                        terms.term_months,
                     ),
                 )
             case CreditEventType.INSTALLMENT_PAID if loan:
@@ -338,13 +338,14 @@ def close_rating(history: list[PatrimonialHistoryDTO], day: date) -> ClosedRatin
     )
 
 
-def replay(events: list[CreditEventDTO]) -> ClientCredit:
+def replay(history: CreditHistoryDTO) -> ClientCredit:
     """
-    Reconstrói os empréstimos a partir dos eventos, na ordem em que aconteceram.
+    Reconstrói os empréstimos: os termos vêm de `loans` e as parcelas, da amortização
+    e da quitação, dos eventos, na ordem em que aconteceram.
     """
     client = ClientCredit()
-    for event in events:
-        client.apply(event)
+    for event in history.events:
+        client.apply(event, history.loans)
     return client
 
 
@@ -395,10 +396,10 @@ class CreditBook:
             notify(event, json, to=recipient)
 
     def _load(self, client_id: UUID) -> ClientCredit:
-        events = repository.credit.get_events(
+        history = repository.credit.get_history(
             self._engine.simulation_id, UserManager.get_player_id(client_id)
         )
-        client = replay(events)
+        client = replay(history)
         client.rating = self.closing(client_id, self._engine.current_date)
         client.seen = self._score(client, self._engine.current_date)
         return client
@@ -413,8 +414,8 @@ class CreditBook:
     def transfer_loans(self, source: UUID, target: UUID) -> list[Loan]:
         """Os empréstimos em aberto de `source` passam a `target`, com o histórico de cada um.
 
-        Os eventos de cada empréstimo mudam de carteira no banco e saem do estado de `source`;
-        `target` relê os seus eventos na ordem do banco: a dívida segue como estava, sem evento
+        O empréstimo e os eventos dele mudam de carteira no banco e saem do estado de `source`;
+        `target` relê o seu histórico na ordem do banco: a dívida segue como estava, sem evento
         novo de contratação nem de quitação.
         """
         with self._lock:
@@ -442,7 +443,7 @@ class CreditBook:
             # O estado de `target` sai da releitura dos eventos na ordem do banco: o número de cada
             # empréstimo é o mesmo que a carteira mostra depois de carregada de novo
             reloaded = replay(
-                repository.credit.get_events(self._engine.simulation_id, target_player)
+                repository.credit.get_history(self._engine.simulation_id, target_player)
             )
             reloaded.rating = to_client.rating
             reloaded.seen = to_client.seen
@@ -861,16 +862,8 @@ class CreditBook:
             )
             client.loans[loan.loan_id] = loan
             self._engine.receive_loan(client_id, amount)
-            self._record(
-                client,
-                client_id,
-                loan,
-                CreditEventType.CONTRACT,
-                amount,
-                annual_rate=offer.annual_rate,
-                term_months=term_months,
-                grade=offer.tier.grade,
-            )
+            self._record_loan(client_id, loan, LoanKind.CREDIT)
+            self._record(client, client_id, loan, CreditEventType.CONTRACT, amount)
             return loan
 
     def contract_payroll(
@@ -903,14 +896,9 @@ class CreditBook:
             )
             client.payroll[loan.loan_id] = loan
             self._engine.receive_loan(client_id, amount)
+            self._record_loan(client_id, loan, LoanKind.PAYROLL)
             self._record(
-                client,
-                client_id,
-                loan,
-                CreditEventType.PAYROLL_CONTRACT,
-                amount,
-                annual_rate=rate,
-                term_months=term_months,
+                client, client_id, loan, CreditEventType.PAYROLL_CONTRACT, amount
             )
             return loan
 
@@ -1028,6 +1016,22 @@ class CreditBook:
         if self._engine.get_cash(client_id) < amount:
             raise InsufficentCashError("Saldo insuficiente para pagar esse valor.")
 
+    def _record_loan(self, client_id: UUID, loan: LoanContract, kind: LoanKind) -> None:
+        """Grava o empréstimo recém-contratado; ele entra no mesmo lote do evento de contratação, antes dele."""
+        EventManager.push_event(
+            LoanDTO(
+                simulation_id=self._engine.simulation_id,
+                player_id=UserManager.get_player_id(client_id),
+                event_date=loan.contract_date,
+                loan_id=loan.loan_id,
+                kind=kind,
+                principal=loan.principal,
+                annual_rate=loan.annual_rate,
+                term_months=loan.term_months,
+                grade=loan.grade if isinstance(loan, Loan) else None,
+            )
+        )
+
     def _record(
         self,
         client: ClientCredit,
@@ -1037,9 +1041,6 @@ class CreditBook:
         amount: Decimal,
         installment_number: int | None = None,
         *,
-        annual_rate: Decimal | None = None,
-        term_months: int | None = None,
-        grade: CreditGrade | None = None,
         prepayment_mode: PrepaymentMode | None = None,
     ) -> None:
         event = CreditEventDTO(
@@ -1050,9 +1051,6 @@ class CreditBook:
             event_type=event_type,
             amount=amount,
             installment_number=installment_number,
-            annual_rate=annual_rate,
-            term_months=term_months,
-            grade=grade,
             prepayment_mode=prepayment_mode,
         )
         client.events.append(event)

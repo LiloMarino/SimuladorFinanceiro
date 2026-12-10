@@ -29,7 +29,9 @@ from backend.core.enum import (
     PLAYER_KINDS_WITH_COLOR,
     PLAYER_KINDS_WITH_OWN_NICKNAME,
     PLAYER_KINDS_WITH_USER,
+    LoanKind,
     PlayerKind,
+    PropertyStatus,
 )
 
 
@@ -606,7 +608,18 @@ class EventCashflow(Base):
             onupdate="CASCADE",
             name="event_cashflow_player_fkey",
         ),
+        ForeignKeyConstraint(
+            ["simulation_id", "property_id"],
+            ["real_estate_properties.simulation_id", "real_estate_properties.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="event_cashflow_property_fkey",
+        ),
         PrimaryKeyConstraint("id", name="event_cashflow_pkey"),
+        CheckConstraint(
+            "property_id IS NOT NULL OR (property_rent IS NULL AND igpm_rate IS NULL)",
+            name="event_cashflow_property_terms_check",
+        ),
         Index(
             "event_cashflow_simulation_player_idx",
             "simulation_id",
@@ -645,8 +658,12 @@ class EventCashflow(Base):
     quantity: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
     # Um valor de `CashflowEventType`: no resgate automático, o débito que ele cobriu; nulo nos outros lançamentos e nos antigos
     covered_type: Mapped[str | None] = mapped_column(Text)
-    # O imóvel do lançamento do Locador (nome, aluguel e taxa do IGP-M no reajuste), no formato de `PropertyDetailDTO`; nulo nos outros lançamentos e nos antigos
-    property_detail: Mapped[dict | None] = mapped_column(JSONB)
+    # O imóvel do lançamento do Locador; nulo nos outros lançamentos
+    property_id: Mapped[int | None] = mapped_column(BigInteger)
+    # O aluguel do contrato depois do lançamento; nulo na venda e nos lançamentos sem imóvel
+    property_rent: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    # A taxa de 12 meses do IGP-M que reajustou o aluguel; só no reajuste
+    igpm_rate: Mapped[decimal.Decimal | None] = mapped_column(Numeric(10, 6))
 
     simulation: Mapped["Simulations"] = relationship(
         "Simulations", back_populates="event_cashflow"
@@ -792,6 +809,52 @@ class EventFixedIncome(Base):
     )
 
 
+class Loans(Base):
+    """Um empréstimo do jogador: os termos travados na contratação; as parcelas, a amortização e a quitação saem dos eventos de crédito."""
+
+    __tablename__ = "loans"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="loans_simulation_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="loans_player_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="loans_pkey"),
+        # Alvo da chave composta dos eventos de crédito
+        UniqueConstraint("simulation_id", "id", name="loans_simulation_id_id_key"),
+        CheckConstraint(
+            f"(grade IS NOT NULL) = (kind = '{LoanKind.CREDIT.value}')",
+            name="loans_grade_by_kind_check",
+        ),
+        Index("loans_simulation_player_idx", "simulation_id", "player_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # Quem deve hoje: a dívida muda de dono com o histórico
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # Um valor de `LoanKind`
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    # Juro anual travado na assinatura
+    annual_rate: Mapped[decimal.Decimal] = mapped_column(Numeric(10, 6), nullable=False)
+    term_months: Mapped[int] = mapped_column(Integer, nullable=False)
+    # A nota da assinatura; só o crédito comum tem
+    grade: Mapped[str | None] = mapped_column(
+        Enum("AAA", "AA", "A", "BBB", "BB", "B", "CCC", "D", name="credit_grade")
+    )
+    contracted_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    principal: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+
+
 class EventCredit(Base):
     __tablename__ = "event_credit"
     __table_args__ = (
@@ -808,6 +871,13 @@ class EventCredit(Base):
             ondelete="CASCADE",
             onupdate="CASCADE",
             name="event_credit_player_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "loan_id"],
+            ["loans.simulation_id", "loans.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="event_credit_loan_fkey",
         ),
         PrimaryKeyConstraint("id", name="event_credit_pkey"),
         Index(
@@ -839,12 +909,6 @@ class EventCredit(Base):
     amount: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     # Número da parcela, nos eventos de parcela
     installment_number: Mapped[int | None] = mapped_column(Integer)
-    # Só no contrato: juro anual travado, prazo e a nota da assinatura
-    annual_rate: Mapped[decimal.Decimal | None] = mapped_column(Numeric(10, 6))
-    term_months: Mapped[int | None] = mapped_column(Integer)
-    grade: Mapped[str | None] = mapped_column(
-        Enum("AAA", "AA", "A", "BBB", "BB", "B", "CCC", "D", name="credit_grade")
-    )
     # Só na amortização
     prepayment_mode: Mapped[str | None] = mapped_column(
         Enum("SHORTEN_TERM", "REDUCE_INSTALLMENT", name="credit_prepayment_mode")
@@ -919,6 +983,20 @@ class StrategyLog(Base):
             onupdate="CASCADE",
             name="strategy_log_fund_fkey",
         ),
+        ForeignKeyConstraint(
+            ["simulation_id", "asset_uuid"],
+            ["fixed_income_asset.simulation_id", "fixed_income_asset.asset_uuid"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="strategy_log_asset_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id", "loan_id"],
+            ["loans.simulation_id", "loans.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="strategy_log_loan_fkey",
+        ),
         PrimaryKeyConstraint("id", name="strategy_log_pkey"),
         Index("strategy_log_player_idx", "simulation_id", "player_id", "event_date"),
         # A ordem que sai do book acha a linha dela pelo id da ordem
@@ -954,8 +1032,10 @@ class StrategyLog(Base):
     # buy, sell, cancel, invest, redeem, take_loan, prepay_loan, payoff_loan ou pay_overdue
     action: Mapped[str | None] = mapped_column(Text)
     ticker: Mapped[str | None] = mapped_column(Text)
+    # O título de renda fixa das aplicações e resgates
     asset_uuid: Mapped[uuid.UUID | None] = mapped_column(Uuid)
-    asset_name: Mapped[str | None] = mapped_column(Text)
+    # O empréstimo das operações de crédito
+    loan_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     quantity: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 8))
     price: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
     order_type: Mapped[str | None] = mapped_column(Text)
@@ -1725,8 +1805,6 @@ class FundIssuances(Base):
     # Último dia da preferência e último dia da sobra aberta
     preference_ends_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     ends_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    # Cotas que nasceram até agora (preferência e sobra)
-    sold: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     # O dia em que a emissão fechou; nulo com ela aberta
     closed_on: Mapped[datetime.date | None] = mapped_column(Date)
     # O preço de fechamento da cota na sessão anterior ao anúncio, fixo até o fim da emissão; nulo = sem ágio
@@ -2322,7 +2400,7 @@ class ProfessionPeriods(Base):
 
 
 class RealEstateProperties(Base):
-    """Os imóveis de um jogador Locador numa partida: uma linha por imóvel; o preço do dia e o aluguel em vigor saem da data de início da sala, do preço base e do contrato."""
+    """Os imóveis de um jogador Locador numa partida: uma linha por imóvel, o vendido incluído; o preço do dia e o aluguel em vigor saem da data de início da sala, do preço base e do contrato."""
 
     __tablename__ = "real_estate_properties"
     __table_args__ = (
@@ -2334,6 +2412,14 @@ class RealEstateProperties(Base):
             name="real_estate_properties_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="real_estate_properties_pkey"),
+        # Alvo da chave composta dos lançamentos do Locador
+        UniqueConstraint(
+            "simulation_id", "id", name="real_estate_properties_simulation_id_id_key"
+        ),
+        CheckConstraint(
+            f"(sold_on IS NOT NULL) = (status = '{PropertyStatus.SOLD.value}')",
+            name="real_estate_properties_sold_on_by_status_check",
+        ),
         Index(
             "real_estate_properties_player_idx",
             "simulation_id",
@@ -2374,3 +2460,5 @@ class RealEstateProperties(Base):
     vacant_since: Mapped[datetime.date | None] = mapped_column(Date)
     # O dia em que a venda pedida conclui; nulo fora da venda
     sale_due: Mapped[datetime.date | None] = mapped_column(Date)
+    # O dia em que a venda concluiu; só o imóvel vendido tem
+    sold_on: Mapped[datetime.date | None] = mapped_column(Date)

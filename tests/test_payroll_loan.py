@@ -13,6 +13,7 @@ from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.enum import (
     CreditEventType,
     IndicatorSeries,
+    LoanKind,
     PrepaymentMode,
 )
 from backend.core.exceptions.http_exceptions import (
@@ -53,6 +54,8 @@ from tests.test_credit_book import (  # noqa: F401
     START,
     CreditEngine,
     credit_events,
+    credit_history,
+    credit_records,
     engine,
     notices,
     stored_events,
@@ -114,8 +117,10 @@ def test_the_contract_has_selic_plus_two_fixed_and_the_price_installment(
     assert payroll_engine.get_cash(PLAYER) == Decimal(20000)
     [event] = credit_events(captured_events)
     assert event.event_type is CreditEventType.PAYROLL_CONTRACT
-    assert event.grade is None
-    assert event.annual_rate == expected_rate
+    [stored_loan] = credit_history(captured_events).loans.values()
+    assert stored_loan.kind is LoanKind.PAYROLL
+    assert stored_loan.grade is None
+    assert stored_loan.annual_rate == expected_rate
 
     # A SELIC muda e o contrato segue com o juro do dia em que foi assinado
     indicators(IndicatorSeries.SELIC, daily_series(START, date(2023, 12, 31), "0.0008"))
@@ -409,7 +414,7 @@ def test_the_standing_counts_the_debt_the_installments_and_the_interest(
         total_debt=book.debt(PLAYER, day),
     )
 
-    standing = credit_standing(credit_events(captured_events), [snapshot])
+    standing = credit_standing(credit_history(captured_events), [snapshot])
 
     assert standing.has_borrowed
     assert not standing.delinquent
@@ -440,7 +445,7 @@ def test_replay_rebuilds_the_consignado_as_the_live_book_has_it(
     for day in month_turns(FIRST_TURN, 3):
         turn_to(payroll_engine, day)
 
-    stored_events.extend(credit_events(captured_events))
+    stored_events.extend(credit_records(captured_events))
     resumed = PayrollEngine(
         cash={PLAYER: payroll_engine.get_cash(PLAYER)},
         current_date=payroll_engine.current_date,
@@ -463,7 +468,7 @@ def test_replay_keeps_the_grace_of_a_consignado_without_installments(
     stored_events,  # noqa: F811
 ):
     payroll_engine.credit_book.contract_payroll(PLAYER, Decimal(5000), 12, SALARY)
-    stored_events.extend(credit_events(captured_events))
+    stored_events.extend(credit_records(captured_events))
     resumed = PayrollEngine(
         cash={PLAYER: payroll_engine.get_cash(PLAYER)}, current_date=START
     )
@@ -485,7 +490,7 @@ def test_replay_forgets_a_paid_off_consignado(
     turn_to(payroll_engine, FIRST_TURN)
     book.payoff(PLAYER, loan.loan_id)
 
-    stored_events.extend(credit_events(captured_events))
+    stored_events.extend(credit_records(captured_events))
     resumed = PayrollEngine(
         cash={PLAYER: payroll_engine.get_cash(PLAYER)},
         current_date=payroll_engine.current_date,

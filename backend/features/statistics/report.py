@@ -9,6 +9,7 @@ from decimal import Decimal
 from functools import cache
 
 from backend.core import repository
+from backend.core.dto.events.credit import CreditHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
 from backend.core.dto.return_flows import ReturnFlowsDTO
 from backend.core.dto.statistics_report import (
@@ -175,10 +176,14 @@ def _credit_standings(
     simulation_ids: list[int], players: list[PlayerHistoryDTO]
 ) -> dict[tuple[int, str], CreditStanding]:
     """O crédito de cada jogador no último dia dele; sem evento de crédito, sem dívida e nota máxima."""
-    events = repository.statistics.get_players_credit(simulation_ids)
+    credit = repository.statistics.get_players_credit(simulation_ids)
     return {
         (p.simulation_id, p.player_nickname): credit_standing(
-            events.get((p.simulation_id, p.player_nickname), []), p.history
+            credit.get(
+                (p.simulation_id, p.player_nickname),
+                CreditHistoryDTO(loans={}, events=[]),
+            ),
+            p.history,
         )
         for p in players
     }

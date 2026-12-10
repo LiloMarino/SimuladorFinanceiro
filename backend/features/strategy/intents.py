@@ -17,8 +17,10 @@ class Intent:
     # Sem limite, a ordem é a mercado
     limit: float | None = None
     order_id: str | None = None
-    # Na renda fixa é o título; nas operações de crédito, o empréstimo
+    # O título, na renda fixa
     asset_uuid: UUID | None = None
+    # O empréstimo, nas operações de crédito
+    loan_id: UUID | None = None
     value: Decimal | None = None
     term_months: int | None = None
     mode: PrepaymentMode | None = None
@@ -61,15 +63,15 @@ def prepay_loan(
     return Intent(
         StrategyAction.PREPAY_LOAN,
         reason,
-        asset_uuid=loan_id,
+        loan_id=loan_id,
         value=amount,
         mode=mode,
     )
 
 
 def payoff_loan(loan_id: UUID, reason: str) -> Intent:
-    return Intent(StrategyAction.PAYOFF_LOAN, reason, asset_uuid=loan_id)
+    return Intent(StrategyAction.PAYOFF_LOAN, reason, loan_id=loan_id)
 
 
 def pay_overdue(loan_id: UUID, reason: str) -> Intent:
-    return Intent(StrategyAction.PAY_OVERDUE, reason, asset_uuid=loan_id)
+    return Intent(StrategyAction.PAY_OVERDUE, reason, loan_id=loan_id)

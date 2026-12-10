@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
@@ -15,10 +15,13 @@ class RealEstateRepository:
     def of_simulation(
         self, session: Session, simulation_id: int
     ) -> dict[int, list[PropertyDTO]]:
-        """Os imóveis de cada jogador da partida, na ordem em que entraram."""
+        """Os imóveis na carteira de cada jogador da partida, na ordem em que entraram; o vendido fica de fora."""
         rows = session.execute(
             select(RealEstateProperties)
-            .where(RealEstateProperties.simulation_id == simulation_id)
+            .where(
+                RealEstateProperties.simulation_id == simulation_id,
+                RealEstateProperties.status != PropertyStatus.SOLD.value,
+            )
             .order_by(RealEstateProperties.id)
         )
         properties: dict[int, list[PropertyDTO]] = {}
@@ -94,20 +97,25 @@ class RealEstateRepository:
         )
 
     @transactional
-    def remove(self, session: Session, property_ids: list[int]) -> None:
-        """Tira os imóveis vendidos da carteira."""
+    def remove(self, session: Session, property_ids: list[int], day: date) -> None:
+        """Marca vendidos, em `day`, os imóveis que a venda concluiu: a linha fica, fora da carteira."""
         session.execute(
-            delete(RealEstateProperties).where(
-                RealEstateProperties.id.in_(property_ids)
-            )
+            update(RealEstateProperties)
+            .where(RealEstateProperties.id.in_(property_ids))
+            .values(status=PropertyStatus.SOLD.value, sold_on=day)
         )
 
     @transactional
-    def clear(self, session: Session, simulation_id: int, player_id: int) -> None:
-        """Esvazia a carteira de imóveis do jogador: a troca de profissão vende tudo."""
+    def clear(
+        self, session: Session, simulation_id: int, player_id: int, day: date
+    ) -> None:
+        """Marca vendidos, em `day`, todos os imóveis do jogador: a troca de profissão vende tudo."""
         session.execute(
-            delete(RealEstateProperties).where(
+            update(RealEstateProperties)
+            .where(
                 RealEstateProperties.simulation_id == simulation_id,
                 RealEstateProperties.player_id == player_id,
+                RealEstateProperties.status != PropertyStatus.SOLD.value,
             )
+            .values(status=PropertyStatus.SOLD.value, sold_on=day)
         )

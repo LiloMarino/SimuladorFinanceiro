@@ -10,7 +10,7 @@ from decimal import Decimal
 import pytest
 
 from backend.core import repository
-from backend.core.dto.events.credit import CreditEventDTO
+from backend.core.dto.events.credit import CreditEventDTO, CreditHistoryDTO, LoanDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.enum import (
     CreditEventType,
@@ -66,12 +66,17 @@ class CreditEngine(FakeSimulationEngine):
 
 
 @pytest.fixture
-def stored_events(monkeypatch: pytest.MonkeyPatch) -> list[CreditEventDTO]:
-    """O que o repositório devolve na retomada; os testes o alimentam com os eventos gravados."""
-    stored: list[CreditEventDTO] = []
-    monkeypatch.setattr(
-        repository.credit, "get_events", lambda _simulation_id, _user_id: list(stored)
-    )
+def stored_events(monkeypatch: pytest.MonkeyPatch) -> list[LoanDTO | CreditEventDTO]:
+    """O que o repositório devolve na retomada; os testes o alimentam com os empréstimos e eventos gravados."""
+    stored: list[LoanDTO | CreditEventDTO] = []
+
+    def history(_simulation_id: int, _player_id: int) -> CreditHistoryDTO:
+        return CreditHistoryDTO(
+            loans={r.loan_id: r for r in stored if isinstance(r, LoanDTO)},
+            events=[r for r in stored if isinstance(r, CreditEventDTO)],
+        )
+
+    monkeypatch.setattr(repository.credit, "get_history", history)
     return stored
 
 
@@ -96,6 +101,18 @@ def credit_events(captured_events) -> list[CreditEventDTO]:
     return [e for e in captured_events if isinstance(e, CreditEventDTO)]
 
 
+def credit_records(captured_events) -> list[LoanDTO | CreditEventDTO]:
+    """Os empréstimos e os eventos de crédito, na ordem em que foram gravados."""
+    return [e for e in captured_events if isinstance(e, LoanDTO | CreditEventDTO)]
+
+
+def credit_history(captured_events) -> CreditHistoryDTO:
+    return CreditHistoryDTO(
+        loans={e.loan_id: e for e in captured_events if isinstance(e, LoanDTO)},
+        events=credit_events(captured_events),
+    )
+
+
 def run_until(engine: CreditEngine, end: date, speed: int = 1) -> None:
     """Corre os dias até `end`, liquidando os vencimentos como o tick faz."""
     day = engine.current_date
@@ -114,8 +131,13 @@ def test_contract_credits_cash_and_records_the_event(engine, captured_events):
     [event] = credit_events(captured_events)
     assert event.event_type is CreditEventType.CONTRACT
     assert event.amount == Decimal(5000)
-    assert event.term_months == 12
-    assert event.annual_rate == loan.annual_rate
+    # Os termos moram no empréstimo, gravado junto do evento de contratação
+    [stored_loan] = credit_history(captured_events).loans.values()
+    assert stored_loan.loan_id == event.loan_id
+    assert stored_loan.principal == Decimal(5000)
+    assert stored_loan.term_months == 12
+    assert stored_loan.annual_rate == loan.annual_rate
+    assert stored_loan.grade is not None
 
 
 def test_contract_beyond_the_limit_is_refused(engine):
@@ -426,7 +448,7 @@ def test_resume_rebuilds_the_same_debt_as_the_live_game(
     book.payoff(PLAYER, second.loan_id)
     run_until(engine, START + timedelta(days=320))
 
-    stored_events.extend(credit_events(captured_events))
+    stored_events.extend(credit_records(captured_events))
     resumed = CreditEngine(
         cash={PLAYER: engine.get_cash(PLAYER)}, current_date=engine.current_date
     )
@@ -507,7 +529,7 @@ def test_standing_reads_debt_delinquency_and_interest_from_the_events(
         total_debt=book.debt(PLAYER, engine.current_date),
     )
 
-    standing = credit_standing(credit_events(captured_events), [snapshot])
+    standing = credit_standing(credit_history(captured_events), [snapshot])
 
     assert standing.has_borrowed
     assert standing.delinquent

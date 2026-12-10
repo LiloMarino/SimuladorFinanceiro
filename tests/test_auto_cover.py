@@ -11,7 +11,7 @@ import pytest
 
 from backend.core import repository
 from backend.core.dto.events.base_event import BaseEventDTO
-from backend.core.dto.events.credit import CreditEventDTO
+from backend.core.dto.events.credit import CreditEventDTO, CreditHistoryDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.enum import (
     CashflowEventType,
@@ -364,7 +364,9 @@ def test_loan_installment_is_covered_before_it_becomes_late(
         history=lambda _client_id, _before, _last: [],
     )
     monkeypatch.setattr(
-        repository.credit, "get_events", lambda _simulation_id, _user_id: []
+        repository.credit,
+        "get_history",
+        lambda _simulation_id, _player_id: CreditHistoryDTO(loans={}, events=[]),
     )
     engine.receive_loan = lambda client_id, amount: engine.add_cash(client_id, amount)
     engine.pay_loan = lambda client_id, amount: engine.add_cash(client_id, -amount)

@@ -253,6 +253,9 @@ def test_the_leftover_opens_to_everyone_at_the_fixed_price(memory: MemoryFunds):
     assert fund.account.offer_remaining == 150
     [*_, sale] = memory.issuance_sales(fund.issuance.id)
     assert (sale.quotas, sale.price) == (30, NAV)
+    # O contador da memória é a soma das vendas gravadas: é o que a retomada recarrega
+    [stored] = memory.issuances(fund.terms.id)
+    assert stored.sold == fund.issuance.sold
 
 
 def test_what_does_not_sell_never_exists(memory: MemoryFunds):

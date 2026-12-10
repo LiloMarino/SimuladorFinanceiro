@@ -4292,7 +4292,7 @@ class Simulation:
             raise ConflictError("O jogador já exerce essa profissão.")
         payout = self._locked_exit_payout(player)
         self._profession_book.switch(player.id, profession, self._current_date)
-        self._property_book.clear(player.id)
+        self._property_book.clear(player.id, self._current_date)
         self._professions = {**self._professions, player.id: profession}
         self._offer_bankers = None
         UserManager.replace_profession(player.client_id, profession)
@@ -4374,9 +4374,10 @@ class Simulation:
                     player.client_id,
                     PROPERTY_SOLD,
                     sale_proceeds(value_of(item, start, day)),
+                    property_detail=PropertyDetailDTO(id=item.id, name=item.name),
                 )
             if due:
-                self._property_book.remove(player.id, [item.id for item in due])
+                self._property_book.remove(player.id, [item.id for item in due], day)
 
     def _run_landlord_month(self, players: list[PlayerDTO], day: date) -> None:
         """
@@ -4409,7 +4410,7 @@ class Simulation:
                         player.client_id,
                         PROPERTY_VACATED,
                         property_detail=PropertyDetailDTO(
-                            name=item.name, rent=rent_on(item, day)
+                            id=item.id, name=item.name, rent=rent_on(item, day)
                         ),
                     )
                 elif item.status is PropertyStatus.VACANT:
@@ -4420,7 +4421,7 @@ class Simulation:
                             player.client_id,
                             PROPERTY_RENTED,
                             property_detail=PropertyDetailDTO(
-                                name=item.name, rent=rent
+                                id=item.id, name=item.name, rent=rent
                             ),
                         )
                 else:
@@ -4430,6 +4431,7 @@ class Simulation:
                             player.client_id,
                             PROPERTY_READJUSTED,
                             property_detail=PropertyDetailDTO(
+                                id=item.id,
                                 name=item.name,
                                 rent=rent_on(item, day),
                                 igpm_rate=rate,
@@ -4481,8 +4483,17 @@ class Simulation:
             raise ConflictError(
                 f"Caixa insuficiente: a compra custa {format_money(total)}, o preço mais 5% de ITBI e corretagem."
             )
-        self._property_book.add(player.id, [bought_draft(offer, month, start, day)])
-        self._engine.record_profession_action(player.client_id, PROPERTY_BOUGHT, -total)
+        [bought] = self._property_book.add(
+            player.id, [bought_draft(offer, month, start, day)]
+        )
+        self._engine.record_profession_action(
+            player.client_id,
+            PROPERTY_BOUGHT,
+            -total,
+            property_detail=PropertyDetailDTO(
+                id=bought.id, name=bought.name, rent=bought.contract_rent
+            ),
+        )
 
     @synchronized
     def sell_property(self, player: PlayerDTO, property_id: int) -> None:

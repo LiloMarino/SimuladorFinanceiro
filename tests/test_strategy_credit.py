@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import Callable
 from decimal import Decimal
 
 import pytest
+from sqlalchemy import select, update
 
+from backend.core.decorators import transactional_method
 from backend.core.enum import StrategyAction, StrategyGroup, StrategyOrderStatus
+from backend.core.models.models import Loans, StrategyLog
 from backend.features.strategy.base_strategy import BaseStrategy
 from backend.features.strategy.context import StrategyContext
 from backend.features.strategy.registry import STRATEGIES
@@ -172,3 +176,44 @@ def test_the_cash_of_the_context_holds_back_the_installments_of_the_next_30_days
     assert reserve > 0
     assert ctx_cash == max(engine_cash - reserve, 0)
     assert ctx_cash < engine_cash
+
+
+def test_the_rate_of_a_credit_line_comes_from_the_loan_it_cites(credit_match):
+    sim, ana, _ = credit_match
+    STEPS.append(lambda ctx: ctx.take_loan(Decimal(5000), 24, "Tomou"))
+    sim.next_tick()
+    [line] = credit_lines(sim, ana)
+    [loan] = sim._engine.credit_book.loans(ana.client_id)
+
+    with transactional_method.get_session_factory()() as session, session.begin():
+        row = session.scalars(
+            select(StrategyLog).where(StrategyLog.action == "take_loan")
+        ).one()
+        # A linha guarda o empréstimo, e o juro mora só nele
+        assert row.loan_id == loan.loan_id
+        assert row.params == {"term_months": 24}
+        session.execute(
+            update(Loans)
+            .where(Loans.id == loan.loan_id)
+            .values(annual_rate=Decimal("0.123456"))
+        )
+
+    [reread] = credit_lines(sim, ana)
+    assert line.annual_rate == loan.annual_rate
+    assert reread.annual_rate == Decimal("0.123456")
+
+
+def test_a_refused_credit_line_for_an_unknown_loan_cites_no_loan(credit_match):
+    sim, ana, _ = credit_match
+    STEPS.append(lambda ctx: ctx.payoff_loan(uuid.uuid4(), "Quitou um fantasma"))
+
+    sim.next_tick()
+
+    [line] = credit_lines(sim, ana)
+    assert line.status is StrategyOrderStatus.REFUSED
+    assert line.loan_number is None and line.annual_rate is None
+    with transactional_method.get_session_factory()() as session:
+        row = session.scalars(
+            select(StrategyLog).where(StrategyLog.action == "payoff_loan")
+        ).one()
+        assert row.loan_id is None

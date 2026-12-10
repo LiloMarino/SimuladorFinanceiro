@@ -16,5 +16,5 @@ class CashflowEventDTO(PortfolioEventDTO):
     quantity: Decimal | None = None
     # No resgate automático, o tipo do débito que ele cobriu (aluguel, juro, imposto...); nulo nos outros lançamentos
     covered_type: CashflowEventType | None = None
-    # No lançamento do Locador sobre um imóvel (ficou vago, voltou a alugar, reajuste), o imóvel; nulo nos outros lançamentos e nos antigos
+    # No lançamento do Locador sobre um imóvel (ficou vago, voltou a alugar, reajuste, venda, compra), o imóvel; nulo nos outros lançamentos
     property_detail: PropertyDetailDTO | None = None

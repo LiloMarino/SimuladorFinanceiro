@@ -51,10 +51,11 @@ def test_contract_prepay_and_payoff_while_paused(paused_match):  # noqa: F811
         assert created.status_code == 204, created.text
         assert sim.get_cash(user.client_id) == cash_before + 5000
         # O evento já está no banco: a partida segue parada
-        events = repository.credit.get_events(
+        history = repository.credit.get_history(
             SimulationManager.get_active_simulation_id(), in_match(user).id
         )
-        assert [e.event_type for e in events] == [CreditEventType.CONTRACT]
+        assert [e.event_type for e in history.events] == [CreditEventType.CONTRACT]
+        assert [loan.term_months for loan in history.loans.values()] == [24]
 
         loans = http.get("/api/credit").json()["loans"]
         assert len(loans) == 1

@@ -11,6 +11,7 @@ from backend.core import repository
 from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.cashflow import CashflowEventDTO
+from backend.core.dto.events.credit import CreditHistoryDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
@@ -81,7 +82,9 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
         }[event_type],
     )
     monkeypatch.setattr(
-        repository.credit, "get_events", lambda _simulation_id, _player_id: []
+        repository.credit,
+        "get_history",
+        lambda _simulation_id, _player_id: CreditHistoryDTO(loans={}, events=[]),
     )
     monkeypatch.setattr(
         repository.portfolio, "get_patrimonial_history", lambda *_args: []
