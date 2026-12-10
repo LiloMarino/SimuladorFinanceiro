@@ -96,7 +96,9 @@ class LeverageEngine(FakeSimulationEngine):
 
 @pytest.fixture(autouse=True)
 def isolated(
-    monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEventDTO]
+    monkeypatch: pytest.MonkeyPatch,
+    captured_events: list[BaseEventDTO],
+    indicators: SetIndicator,
 ) -> list[BaseEventDTO]:
     monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda *_args: [])
     return captured_events
