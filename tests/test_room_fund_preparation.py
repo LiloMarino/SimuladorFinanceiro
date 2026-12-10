@@ -54,7 +54,9 @@ def lobby(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         repository,
         "fund",
-        SimpleNamespace(letters_taken_by_asset=lambda ticker: ticker[:4] == "PETR"),
+        SimpleNamespace(
+            letters_taken_by_asset=lambda ticker, _s=None: ticker[:4] == "PETR"
+        ),
     )
 
 

@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import Case, and_, func, select
+from sqlalchemy import Case, and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
@@ -203,14 +203,37 @@ class EventRepository:
         )
         return Decimal(volume or 0)
 
+    @staticmethod
+    def _stock_ids(
+        session: Session, wanted: set[tuple[int, str]]
+    ) -> dict[tuple[int, str], int]:
+        """O id do ativo de cada (partida, ticker): o do catálogo ou o que a partida criou."""
+        if not wanted:
+            return {}
+        simulations = {simulation_id for simulation_id, _ in wanted}
+        tickers = {ticker for _, ticker in wanted}
+        found = session.execute(
+            select(Stock.simulation_id, Stock.ticker, Stock.id).where(
+                Stock.ticker.in_(tickers),
+                or_(
+                    Stock.simulation_id.is_(None), Stock.simulation_id.in_(simulations)
+                ),
+            )
+        ).all()
+        # O ativo do catálogo vale para todas as partidas do lote; o criado, só para a dele
+        ids: dict[tuple[int, str], int] = {}
+        for owner, ticker, stock_id in found:
+            for simulation_id in simulations if owner is None else (owner,):
+                ids[simulation_id, ticker] = stock_id
+        return ids
+
     def _insert_cashflows(
         self, session: Session, cashflow_events: list[CashflowEventDTO]
     ) -> None:
-        tickers = {e.ticker for e in cashflow_events if e.ticker is not None}
-        stock_map = {
-            s.ticker: s.id
-            for s in session.query(Stock).filter(Stock.ticker.in_(tickers)).all()
-        }
+        stock_ids = self._stock_ids(
+            session,
+            {(e.simulation_id, e.ticker) for e in cashflow_events if e.ticker},
+        )
         cashflow_models = [
             EventCashflow(
                 simulation_id=e.simulation_id,
@@ -220,7 +243,7 @@ class EventRepository:
                 event_date=e.event_date,
                 created_at=e.created_at,
                 life_event_key=e.life_event_key,
-                stock_id=stock_map[e.ticker] if e.ticker is not None else None,
+                stock_id=stock_ids[e.simulation_id, e.ticker] if e.ticker else None,
                 quantity=e.quantity,
                 covered_type=e.covered_type.value if e.covered_type else None,
                 property_id=e.property_detail.id if e.property_detail else None,
@@ -234,16 +257,15 @@ class EventRepository:
     def _insert_equities(
         self, session: Session, equity_events: list[EquityEventDTO]
     ) -> None:
-        tickers = {e.ticker for e in equity_events}
-
-        stocks = session.query(Stock).filter(Stock.ticker.in_(tickers)).all()
-        stock_map = {s.ticker: s.id for s in stocks}
+        stock_ids = self._stock_ids(
+            session, {(e.simulation_id, e.ticker) for e in equity_events}
+        )
 
         equity_models = [
             EventEquity(
                 simulation_id=e.simulation_id,
                 player_id=e.player_id,
-                stock_id=stock_map[e.ticker],
+                stock_id=stock_ids[e.simulation_id, e.ticker],
                 event_type=e.event_type.value,
                 quantity=e.quantity,
                 price=e.price,

@@ -3941,7 +3941,7 @@ class GovernmentBook:
         self._state_companies.reserve(ticker, player_id, quantity, today)
 
     def _stock_name(self, ticker: str) -> str:
-        stock = repository.stock.get_by_ticker(ticker)
+        stock = repository.stock.get_by_ticker(ticker, self._settings.id)
         return ticker if stock is None else stock.name
 
     def _release_state_companies(self, today: date) -> None:

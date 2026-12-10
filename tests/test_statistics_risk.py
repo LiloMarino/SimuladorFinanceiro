@@ -311,7 +311,9 @@ def test_composition_reads_the_closes_once_per_simulation_and_day(
     )
     monkeypatch.setattr(repository.stock, "get_classification", lambda: {})
     monkeypatch.setattr(repository.stock, "get_closes_on", closes_on)
-    monkeypatch.setattr(repository.stock, "get_asset_classes", lambda: {})
+    monkeypatch.setattr(
+        repository.stock, "get_asset_classes", lambda _simulation_id: {}
+    )
     monkeypatch.setattr(repository.simulation, "get_simulation", lambda _id: None)
 
     report = build_composition_report([1])

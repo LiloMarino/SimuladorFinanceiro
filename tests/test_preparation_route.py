@@ -75,7 +75,9 @@ def http(monkeypatch: pytest.MonkeyPatch, profile: _Profile) -> Iterator[TestCli
     monkeypatch.setattr(SettingsManager, "_settings", rules)
     monkeypatch.setattr(RoomFundPreparation, "_entries", {})
     monkeypatch.setattr(
-        repository, "fund", SimpleNamespace(letters_taken_by_asset=lambda _t: False)
+        repository,
+        "fund",
+        SimpleNamespace(letters_taken_by_asset=lambda _t, _s=None: False),
     )
     monkeypatch.setattr(SettingsManager, "_selected_simulation_id", None)
     monkeypatch.setattr(SimulationManager, "_active_simulation", None)

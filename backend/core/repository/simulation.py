@@ -156,7 +156,8 @@ class SimulationRepository:
 
     @transactional
     def delete(self, session: Session, simulation_id: int) -> bool:
-        # Jogadores, eventos e snapshots saem em cascata pelas chaves estrangeiras;
+        # Jogadores, eventos, snapshots e as ações que a partida criou (com o preço, os
+        # eventos corporativos e a gestora delas) saem em cascata pelas chaves estrangeiras;
         # a cópia congelada das séries (version = id da partida) não tem chave
         # estrangeira e sai na mesma transação.
         session.execute(

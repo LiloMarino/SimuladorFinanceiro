@@ -94,7 +94,9 @@ def _impact(enabled: bool = True) -> PriceImpact:
 def asset_classes(monkeypatch: pytest.MonkeyPatch) -> dict[str, AssetClass]:
     """A classe de cada ticker no banco; o que não está aqui ainda não existe."""
     stored: dict[str, AssetClass] = {"ABCD": AssetClass.STOCK}
-    monkeypatch.setattr(repository.stock, "get_asset_classes", lambda: dict(stored))
+    monkeypatch.setattr(
+        repository.stock, "get_asset_classes", lambda _simulation_id: dict(stored)
+    )
     return stored
 
 
@@ -220,7 +222,7 @@ def test_asset_classes_are_read_once_while_the_tickers_exist(
     market_effect(0.5)
     reads: list[int] = []
 
-    def _get_asset_classes() -> dict[str, AssetClass]:
+    def _get_asset_classes(_simulation_id: int) -> dict[str, AssetClass]:
         reads.append(1)
         return {"ABCD": AssetClass.STOCK}
 

@@ -21,13 +21,11 @@ from backend.core.enum import (
     AssetOrigin,
     Currency,
     DataOrigin,
-    StateCompanyOrigin,
 )
 from backend.core.models.models import (
     EventEquity,
     Sectors,
     Segments,
-    StateCompanies,
     Stock,
     StockCorporateEvent,
     StockPriceHistory,
@@ -44,6 +42,7 @@ from backend.core.repository.series_version import (
     reading_version,
     seen_by,
 )
+from backend.core.repository.stock_scope import catalog_only, visible_in, visible_to
 
 
 class StockRepository:
@@ -56,13 +55,16 @@ class StockRepository:
         asset_class: AssetClass,
         currency: Currency = Currency.BRL,
         origin: AssetOrigin = AssetOrigin.DOMESTIC,
+        simulation_id: int | None = None,
     ) -> StockDTO:
+        """O ativo do catálogo, ou o criado na partida quando `simulation_id` vem."""
         stock = Stock(
             ticker=ticker,
             name=name,
             asset_class=asset_class.value,
             currency=currency.value,
             origin=origin.value,
+            simulation_id=simulation_id,
         )
         session.add(stock)
         session.flush()
@@ -71,7 +73,7 @@ class StockRepository:
     @transactional
     def get_currency(self, session: Session, ticker: str) -> Currency | None:
         value = session.execute(
-            select(Stock.currency).where(Stock.ticker == ticker)
+            select(Stock.currency).where(Stock.ticker == ticker, catalog_only())
         ).scalar_one_or_none()
         return Currency(value) if value else None
 
@@ -145,7 +147,9 @@ class StockRepository:
             select(Stock, price)
             .select_from(Stock)
             .join(latest, true())
-            .where(Stock.asset_class != AssetClass.FUND.value)
+            .where(
+                Stock.asset_class != AssetClass.FUND.value, visible_to(simulation_id)
+            )
             .order_by(Stock.id)
         ).all()
         return [CandleDTO.from_prices(stock, history) for stock, history in rows]
@@ -177,6 +181,7 @@ class StockRepository:
             select(Stock.ticker, recent.c.close)
             .select_from(Stock)
             .outerjoin(recent, true())
+            .where(visible_to(simulation_id))
             .order_by(Stock.id, recent.c.price_date)
         ).all()
         closes: dict[str, list[float]] = {}
@@ -212,6 +217,7 @@ class StockRepository:
             .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
             .where(
                 Stock.ticker.in_(tickers),
+                visible_to(simulation_id),
                 StockPriceHistory.price_date <= until,
                 seen_by(StockPriceHistory, reading_version(simulation_id)),
             )
@@ -258,6 +264,7 @@ class StockRepository:
                 select(Stock.ticker)
                 .select_from(Stock)
                 .join(recent, true())
+                .where(visible_to(simulation_id))
                 .group_by(Stock.id, Stock.ticker)
                 .order_by(traded.desc(), Stock.ticker)
                 .limit(limit)
@@ -273,7 +280,7 @@ class StockRepository:
         simulation_id: int | None = None,
     ) -> StockDetailsDTO | None:
         stock = session.execute(
-            select(Stock).where(Stock.ticker == ticker)
+            select(Stock).where(Stock.ticker == ticker, visible_to(simulation_id))
         ).scalar_one_or_none()
         if not stock:
             return None
@@ -324,6 +331,7 @@ class StockRepository:
             .join(Stock, Stock.id == StockPriceHistory.stock_id)
             .where(
                 Stock.ticker == ticker,
+                visible_to(simulation_id),
                 StockPriceHistory.price_date <= until,
                 seen_by(StockPriceHistory, reading_version(simulation_id)),
             )
@@ -346,6 +354,7 @@ class StockRepository:
         """A `get_average_volume` de cada um dos `days`, lendo o histórico uma vez."""
         series = (
             Stock.ticker == ticker,
+            visible_to(simulation_id),
             seen_by(StockPriceHistory, reading_version(simulation_id)),
         )
         # O pregão mais antigo que entra na média do primeiro dia
@@ -377,16 +386,29 @@ class StockRepository:
         return averages
 
     @transactional
-    def get_by_ticker(self, session: Session, ticker: str) -> StockDTO | None:
+    def get_by_ticker(
+        self, session: Session, ticker: str, simulation_id: int | None = None
+    ) -> StockDTO | None:
+        """O ativo do código: no catálogo, ou no catálogo e na partida quando `simulation_id` vem."""
+        scope = catalog_only() if simulation_id is None else visible_in(simulation_id)
         stock = session.execute(
-            select(Stock).where(Stock.ticker == ticker)
+            select(Stock).where(Stock.ticker == ticker, scope)
         ).scalar_one_or_none()
         return StockDTO.from_model(stock) if stock else None
 
     @transactional
-    def get_asset_classes(self, session: Session) -> dict[str, AssetClass]:
-        """A classe de cada ativo existente, cotas de gestora inclusive."""
-        rows = session.execute(select(Stock.ticker, Stock.asset_class)).all()
+    def get_by_id(self, session: Session, stock_id: int) -> StockDTO | None:
+        stock = session.get(Stock, stock_id)
+        return StockDTO.from_model(stock) if stock else None
+
+    @transactional
+    def get_asset_classes(
+        self, session: Session, simulation_id: int
+    ) -> dict[str, AssetClass]:
+        """A classe de cada ativo da partida: o catálogo e as cotas de gestora dela."""
+        rows = session.execute(
+            select(Stock.ticker, Stock.asset_class).where(visible_in(simulation_id))
+        ).all()
         return {ticker: AssetClass(value) for ticker, value in rows}
 
     @transactional
@@ -394,7 +416,7 @@ class StockRepository:
         self, session: Session, ticker: str, asset_class: AssetClass
     ) -> StockDTO | None:
         stock = session.execute(
-            select(Stock).where(Stock.ticker == ticker)
+            select(Stock).where(Stock.ticker == ticker, catalog_only())
         ).scalar_one_or_none()
         if not stock:
             return None
@@ -403,7 +425,9 @@ class StockRepository:
 
     @transactional
     def get_origins(self, session: Session) -> dict[str, AssetOrigin]:
-        rows = session.execute(select(Stock.ticker, Stock.origin)).all()
+        rows = session.execute(
+            select(Stock.ticker, Stock.origin).where(catalog_only())
+        ).all()
         return {ticker: AssetOrigin(origin) for ticker, origin in rows}
 
     @transactional
@@ -411,7 +435,7 @@ class StockRepository:
         self, session: Session, ticker: str, origin: AssetOrigin
     ) -> StockDTO | None:
         stock = session.execute(
-            select(Stock).where(Stock.ticker == ticker)
+            select(Stock).where(Stock.ticker == ticker, catalog_only())
         ).scalar_one_or_none()
         if not stock:
             return None
@@ -506,7 +530,7 @@ class StockRepository:
                 func.count().filter(StockPriceHistory.price_corrected),
             )
             .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
-            .where(StockPriceHistory.version == COMMON_VERSION)
+            .where(StockPriceHistory.version == COMMON_VERSION, catalog_only())
             .group_by(Stock.ticker, StockPriceHistory.origin)
         ).all()
         return [
@@ -527,14 +551,10 @@ class StockRepository:
         A cota de gestora e a ação de estatal fundada nascem na partida e vêm dos livros
         delas, não daqui.
         """
-        founded = select(StateCompanies.stock_id).where(
-            StateCompanies.origin == StateCompanyOrigin.FOUNDED.value
-        )
         stocks = (
             session.execute(
                 select(Stock)
-                .where(Stock.asset_class != AssetClass.FUND.value)
-                .where(Stock.id.not_in(founded))
+                .where(Stock.asset_class != AssetClass.FUND.value, catalog_only())
                 .order_by(Stock.ticker)
             )
             .scalars()
@@ -574,7 +594,7 @@ class StockRepository:
         nenhuma ação saem junto, então a lista de sugestões só tem o que está em uso.
         """
         stock = session.execute(
-            select(Stock).where(Stock.ticker == ticker)
+            select(Stock).where(Stock.ticker == ticker, catalog_only())
         ).scalar_one_or_none()
         if not stock:
             return None
@@ -592,7 +612,7 @@ class StockRepository:
         return session.execute(
             select(func.count(func.distinct(EventEquity.simulation_id)))
             .join(Stock, Stock.id == EventEquity.stock_id)
-            .where(Stock.ticker == ticker)
+            .where(Stock.ticker == ticker, catalog_only())
         ).scalar_one()
 
     @transactional
@@ -603,12 +623,11 @@ class StockRepository:
         False quando o código não existe.
         """
         stock = session.execute(
-            select(Stock).where(Stock.ticker == ticker)
+            select(Stock).where(Stock.ticker == ticker, catalog_only())
         ).scalar_one_or_none()
         if not stock:
             return False
 
-        # O histórico sai antes da ação: a FK de preço para ação é RESTRICT.
         session.execute(
             delete(StockPriceHistory).where(StockPriceHistory.stock_id == stock.id)
         )
@@ -662,6 +681,7 @@ class StockRepository:
             select(Stock.ticker, Sectors.name, Segments.name)
             .join(Segments, Segments.id == Stock.segment_id)
             .join(Sectors, Sectors.id == Segments.sector_id)
+            .where(catalog_only())
         ).all()
         return {
             ticker: StockSegmentDTO(sector=sector, segment=segment)
@@ -702,6 +722,7 @@ class StockRepository:
             .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
             .where(
                 Stock.ticker.in_(tickers),
+                visible_to(simulation_id),
                 StockPriceHistory.price_date.between(start, end),
                 seen_by(StockPriceHistory, reading_version(simulation_id)),
             )
@@ -731,6 +752,7 @@ class StockRepository:
             .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
             .where(
                 Stock.ticker.in_(tickers),
+                visible_to(simulation_id),
                 StockPriceHistory.price_date.between(start, end),
                 seen_by(StockPriceHistory, reading_version(simulation_id)),
             )
@@ -766,6 +788,6 @@ class StockRepository:
                 (last.c.stock_id == StockPriceHistory.stock_id)
                 & (last.c.price_date == StockPriceHistory.price_date),
             )
-            .where(seen)
+            .where(seen, visible_to(simulation_id))
         ).all()
         return {ticker: close for ticker, close in rows}

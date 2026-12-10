@@ -338,8 +338,23 @@ class Stock(Base):
             onupdate="CASCADE",
             name="stock_segment_id_fkey",
         ),
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="stock_simulation_id_fkey",
+        ),
         PrimaryKeyConstraint("id", name="stock_pkey"),
-        UniqueConstraint("ticker", name="stock_ticker_key"),
+        # Um ticker por escopo: um só no catálogo (partida vazia) e um só em cada partida
+        UniqueConstraint(
+            "simulation_id",
+            "ticker",
+            name="stock_ticker_key",
+            postgresql_nulls_not_distinct=True,
+        ),
+        # Alvo da chave composta da cota da gestora
+        UniqueConstraint("simulation_id", "id", name="stock_simulation_id_id_key"),
     )
 
     id: Mapped[int] = mapped_column(
@@ -372,6 +387,9 @@ class Stock(Base):
         nullable=False,
     )
     segment_id: Mapped[int | None] = mapped_column(Integer)
+    # Vazio é o ativo do catálogo real; preenchido é o ativo criado naquela partida
+    # (cota de gestora, estatal fundada), que sai junto com ela
+    simulation_id: Mapped[int | None] = mapped_column(BigInteger)
 
     segment: Mapped["Segments | None"] = relationship(
         "Segments", back_populates="stock"
@@ -597,7 +615,6 @@ class EventCashflow(Base):
         ForeignKeyConstraint(
             ["stock_id"],
             ["stock.id"],
-            ondelete="RESTRICT",
             onupdate="CASCADE",
             name="event_cashflow_stock_id_fkey",
         ),
@@ -683,7 +700,6 @@ class EventEquity(Base):
         ForeignKeyConstraint(
             ["stock_id"],
             ["stock.id"],
-            ondelete="RESTRICT",
             onupdate="CASCADE",
             name="event_equity_stock_id_fkey",
         ),
@@ -1379,7 +1395,7 @@ class StockPriceHistory(Base):
         ForeignKeyConstraint(
             ["stock_id"],
             ["stock.id"],
-            ondelete="RESTRICT",
+            ondelete="CASCADE",
             onupdate="CASCADE",
             name="stock_price_history_stock_id_fkey",
         ),
@@ -1420,7 +1436,7 @@ class StockCorporateEvent(Base):
         ForeignKeyConstraint(
             ["stock_id"],
             ["stock.id"],
-            ondelete="RESTRICT",
+            ondelete="CASCADE",
             onupdate="CASCADE",
             name="stock_corporate_event_stock_id_fkey",
         ),
@@ -1483,12 +1499,12 @@ class Funds(Base):
             onupdate="CASCADE",
             name="funds_simulation_id_fkey",
         ),
+        # A cota é sempre da partida da gestora; apagar a partida leva a cota e a gestora
         ForeignKeyConstraint(
-            ["stock_id"],
-            ["stock.id"],
-            ondelete="RESTRICT",
+            ["simulation_id", "stock_id"],
+            ["stock.simulation_id", "stock.id"],
             onupdate="CASCADE",
-            name="funds_stock_id_fkey",
+            name="funds_stock_fkey",
         ),
         ForeignKeyConstraint(
             ["simulation_id", "id"],
@@ -1550,11 +1566,10 @@ class Funds(Base):
         nullable=False,
         default=PlayerKind.FUND.value,
     )
-    # A cota da gestora
+    # A cota da gestora: o nome da gestora é o `name` dessa ação
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
     founder_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     manager_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    name: Mapped[str] = mapped_column(Text, nullable=False)
     # Cotas em circulação, com as do formador de mercado
     quotas: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")

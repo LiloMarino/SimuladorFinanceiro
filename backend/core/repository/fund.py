@@ -87,9 +87,11 @@ _MUTABLE = (
 )
 
 
-def _to_dto(fund: Funds, ticker: str, client_id: uuid.UUID) -> FundDTO:
+def _to_dto(fund: Funds, stock: StockDTO | Stock, client_id: uuid.UUID) -> FundDTO:
+    """A gestora com o ticker e o nome da cota dela: o nome mora na linha de `stock`."""
     return FundDTO(
-        ticker=ticker,
+        ticker=stock.ticker,
+        name=stock.name,
         client_id=client_id,
         **{k: getattr(fund, k) for k in _columns()},
     )
@@ -125,7 +127,6 @@ def _columns() -> list[str]:
         "id",
         "stock_id",
         "founder_player_id",
-        "name",
         *_MUTABLE,
     ]
 
@@ -167,14 +168,21 @@ def fund_simulation(session: Session, fund_id: int) -> int:
 
 class FundRepository:
     @transactional
-    def claim_stock(self, session: Session, ticker: str, name: str) -> StockDTO | None:
-        """A linha de `stock` da cota de uma gestora; None quando as letras são de um ativo importado."""
-        return claim_stock(session, ticker, name, AssetClass.FUND)
+    def claim_stock(
+        self, session: Session, simulation_id: int, ticker: str, name: str
+    ) -> StockDTO | None:
+        """A linha de `stock` da cota de uma gestora da partida; None quando as letras são de um ativo."""
+        return claim_stock(session, ticker, name, AssetClass.FUND, simulation_id)
 
     @transactional
-    def letters_taken_by_asset(self, session: Session, ticker: str) -> bool:
-        """A conferência de `claim_stock` sem gravar: as quatro letras já são de um ativo importado."""
-        return letters_taken(session, ticker, AssetClass.FUND)
+    def letters_taken_by_asset(
+        self, session: Session, ticker: str, simulation_id: int | None = None
+    ) -> bool:
+        """A conferência de `claim_stock` sem gravar: as quatro letras já são de um ativo do catálogo ou da partida.
+
+        Sem `simulation_id` (a sala ainda não tem partida) vale só o catálogo.
+        """
+        return letters_taken(session, ticker, AssetClass.FUND, simulation_id)
 
     @transactional
     def create(
@@ -182,12 +190,10 @@ class FundRepository:
         session: Session,
         *,
         simulation_id: int,
-        stock_id: int,
-        ticker: str,
+        stock: StockDTO,
         client_id: uuid.UUID,
         founder_player_id: int,
         manager_player_id: int,
-        name: str,
         management_fee: Decimal,
         performance_fee: Decimal,
         manager_since: date | None = None,
@@ -198,10 +204,9 @@ class FundRepository:
         fund = Funds(
             id=player.id,
             simulation_id=simulation_id,
-            stock_id=stock_id,
+            stock_id=stock.id,
             founder_player_id=founder_player_id,
             manager_player_id=manager_player_id,
-            name=name,
             management_fee=management_fee,
             performance_fee=performance_fee,
             manager_since=manager_since,
@@ -216,30 +221,31 @@ class FundRepository:
         )
         session.add(fund)
         session.flush()
-        return _to_dto(fund, ticker, client_id)
+        return _to_dto(fund, stock, client_id)
 
     @transactional
     def of_simulation(self, session: Session, simulation_id: int) -> list[FundDTO]:
         """As gestoras da partida, em ordem de criação."""
         rows = session.execute(
-            select(Funds, Stock.ticker, Players.client_id)
+            select(Funds, Stock, Players.client_id)
             .join(Stock, Stock.id == Funds.stock_id)
             .join(Players, Players.id == Funds.id)
             .where(Funds.simulation_id == simulation_id)
             .order_by(Funds.id)
         ).all()
-        return [_to_dto(fund, ticker, client_id) for fund, ticker, client_id in rows]
+        return [_to_dto(fund, stock, client_id) for fund, stock, client_id in rows]
 
     @transactional
     def team_names(self, session: Session, simulation_id: int) -> dict[int, str]:
         """O nome de cada equipe na aquisição hostil em equipes: o da gestora que o fundador dela fundou."""
         rows = session.execute(
-            select(Players.team, Funds.name)
+            select(Players.team, Stock.name)
             .join(
                 Funds,
                 (Funds.simulation_id == Players.simulation_id)
                 & (Funds.founder_player_id == Players.id),
             )
+            .join(Stock, Stock.id == Funds.stock_id)
             .where(
                 Players.simulation_id == simulation_id,
                 Players.team.is_not(None),

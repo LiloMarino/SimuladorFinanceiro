@@ -66,15 +66,14 @@ class World:
 
 
 def _fund_with(world: World, founder: int, manager: int):
-    stock = repository.stock.add_stock("NOVA11", "Nova", AssetClass.FUND)
+    stock = repository.fund.claim_stock(world.match_b, "NOVA11", "Nova")
+    assert stock is not None
     return repository.fund.create(
         simulation_id=world.match_b,
-        stock_id=stock.id,
-        ticker="NOVA11",
+        stock=stock,
         client_id=uuid.uuid4(),
         founder_player_id=founder,
         manager_player_id=manager,
-        name="Nova",
         management_fee=Decimal("0.02"),
         performance_fee=Decimal("0.20"),
     )
@@ -91,15 +90,14 @@ def world(database: Engine) -> World:
     ana = open_players(match_a, [ana_user.id])[ana_user.id]
     bia = open_players(match_b, [bia_user.id])[bia_user.id]
     stock = repository.stock.add_stock("ESTA3", "Estatal", AssetClass.STOCK)
-    fund_stock = repository.stock.add_stock("BASE11", "Base", AssetClass.FUND)
+    fund_stock = repository.fund.claim_stock(match_b, "BASE11", "Base")
+    assert fund_stock is not None
     fund = repository.fund.create(
         simulation_id=match_b,
-        stock_id=fund_stock.id,
-        ticker="BASE11",
+        stock=fund_stock,
         client_id=uuid.uuid4(),
         founder_player_id=bia,
         manager_player_id=bia,
-        name="Base",
         management_fee=Decimal("0.02"),
         performance_fee=Decimal("0.20"),
     )
@@ -433,4 +431,20 @@ def test_a_fund_leaving_manager_of_another_match_is_refused(
         connection.execute(
             text("UPDATE funds SET leave_manager_player_id = :ana WHERE id = :fund"),
             {"ana": world.ana, "fund": world.fund_id},
+        )
+
+
+def test_a_fund_with_a_quota_of_another_match_is_refused(world: World):
+    quota = repository.fund.claim_stock(world.match_a, "ZULU11", "Zulu")
+    assert quota is not None
+
+    with pytest.raises(IntegrityError, match="funds_stock_fkey"):
+        repository.fund.create(
+            simulation_id=world.match_b,
+            stock=quota,
+            client_id=uuid.uuid4(),
+            founder_player_id=world.bia,
+            manager_player_id=world.bia,
+            management_fee=Decimal("0.02"),
+            performance_fee=Decimal("0.20"),
         )

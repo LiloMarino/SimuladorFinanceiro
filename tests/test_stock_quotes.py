@@ -11,11 +11,12 @@ from sqlalchemy import Engine, event
 from sqlalchemy.orm import Session
 
 from backend.core import repository
+from backend.core.dto.simulation import SimulationDTO
 from backend.core.models.models import Stock, StockPriceHistory
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.variable_income.price_impact import PriceImpact
-from tests.fakes import bare_simulation
+from tests.fakes import bare_simulation, simulation_settings
 
 TODAY = date(2020, 1, 8)
 
@@ -286,6 +287,7 @@ def test_market_keeps_quote_and_sparkline_consistent_and_reuses_classification(
     quotes: Engine,
 ) -> None:
     sim = bare_simulation()
+    sim.settings = SimulationDTO(id=1, **simulation_settings().model_dump())
     sim._current_date = TODAY
     sim._engine = SimulationEngine(TODAY, 1, date(2030, 1, 1), random_seed=1)
     sim._price_impact = PriceImpact(1, False, 0.02, 20)

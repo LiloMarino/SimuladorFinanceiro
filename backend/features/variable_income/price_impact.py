@@ -162,7 +162,7 @@ class PriceImpact:
     def _is_fund_quota(self, ticker: str) -> bool:
         # A cota nasce no meio da partida: o ticker fora do mapa pede uma releitura
         if ticker not in self._asset_classes:
-            self._asset_classes = repository.stock.get_asset_classes()
+            self._asset_classes = repository.stock.get_asset_classes(self.simulation_id)
         return self._asset_classes.get(ticker) is AssetClass.FUND
 
     def _market(self, ticker: str, day: date) -> float:

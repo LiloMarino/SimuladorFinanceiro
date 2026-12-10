@@ -134,12 +134,17 @@ class MemoryFunds:
     def all_sales(self) -> list[FundOfferSaleDTO]:
         return [s for sales in self.offer_sales_saved.values() for s in sales]
 
-    def claim_stock(self, ticker: str, name: str) -> StockDTO | None:
+    def claim_stock(
+        self, simulation_id: int, ticker: str, name: str
+    ) -> StockDTO | None:
         return StockDTO(id=1, ticker=ticker, name=name, asset_class=AssetClass.FUND)
 
-    def create(self, *, simulation_id: int, **fields) -> FundDTO:
+    def create(self, *, simulation_id: int, stock: StockDTO, **fields) -> FundDTO:
         fund = FundDTO(
             id=len(self.funds) + 1,
+            stock_id=stock.id,
+            ticker=stock.ticker,
+            name=stock.name,
             quotas=Decimal(0),
             maker_quotas=Decimal(0),
             maker_cash=Decimal(0),

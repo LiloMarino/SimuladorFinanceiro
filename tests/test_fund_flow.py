@@ -75,22 +75,47 @@ def test_founding_the_same_ticker_twice_is_a_conflict(flow):
 
 
 def test_ticker_with_the_letters_of_an_imported_asset_is_not_claimed(flow):
+    sim, _ = flow
     repository.stock.add_stock("PETR4", "Importado", AssetClass.STOCK)
 
-    assert repository.fund.claim_stock("PETR11", "Aura") is None
-    assert repository.fund.claim_stock("PETS11", "Aura") is not None
+    assert repository.fund.claim_stock(sim.settings.id, "PETR11", "Aura") is None
+    assert repository.fund.claim_stock(sim.settings.id, "PETS11", "Aura") is not None
 
 
-def test_quota_row_is_shared_by_the_funds_with_the_same_ticker(flow):
-    """O ticker é uma linha global: outra partida, ou outro fundador, reusa a mesma cota."""
+def test_each_match_creates_its_own_quota_row_with_its_own_name(flow):
+    """Duas partidas fundando o mesmo ticker têm duas linhas de ação, cada uma com o nome da sua."""
     sim, ana = flow
     fund = sim.found_fund(ana, found_request())
+    other_match = repository.simulation.create_simulation(
+        simulation_settings().model_copy(
+            update={"name": "Outra", "funds_enabled": True}
+        )
+    )
 
-    reclaimed = repository.fund.claim_stock(TICKER, "Outra gestora")
+    other = repository.fund.claim_stock(other_match, TICKER, "Outra gestora")
 
-    assert reclaimed is not None
-    assert reclaimed.id == book_of(sim).get(TICKER).terms.stock_id
+    assert other is not None
+    assert other.id != book_of(sim).get(TICKER).terms.stock_id
+    assert other.name == "Outra gestora"
+    assert book_of(sim).get(TICKER).terms.name == "Aura"
     assert fund.ticker == TICKER
+
+
+def test_the_ticker_of_another_match_is_free_and_the_catalog_one_is_not(flow):
+    sim, ana = flow
+    sim.found_fund(ana, found_request())
+    other_match = repository.simulation.create_simulation(
+        simulation_settings().model_copy(
+            update={"name": "Outra", "funds_enabled": True}
+        )
+    )
+    repository.stock.add_stock("PETR4", "Importado", AssetClass.STOCK)
+
+    assert not repository.fund.letters_taken_by_asset("ZETA11", other_match)
+    # A cota nova convive com a de outra gestora; as letras de um ativo, não
+    assert not repository.fund.letters_taken_by_asset(TICKER, other_match)
+    assert repository.fund.letters_taken_by_asset("PETR11", other_match)
+    assert repository.fund.letters_taken_by_asset("PETR11")
 
 
 def test_cash_contribution_moves_the_money_and_issues_quotas_to_the_manager(flow):
@@ -386,23 +411,21 @@ def test_ticker_check_ignores_the_fund_of_a_founder_in_another_match(
     """A sigla é conferida só contra a partida: gestora de outro jogador em outra partida não conflita."""
     sim, ana = empty_match("Bruno")
     bruno = player(sim, "Bruno")
-    stock = repository.fund.claim_stock("OMEG11", "Omega")
-    assert stock is not None
     other_match = repository.simulation.create_simulation(
         simulation_settings().model_copy(
             update={"name": "Outra", "funds_enabled": True}
         )
     )
+    stock = repository.fund.claim_stock(other_match, "OMEG11", "Omega")
+    assert stock is not None
     ana_user = required(ana.user_id)
     founder_there = open_players(other_match, [ana_user])[ana_user]
     repository.fund.create(
         simulation_id=other_match,
-        stock_id=stock.id,
-        ticker="OMEG11",
+        stock=stock,
         client_id=uuid4(),
         founder_player_id=founder_there,
         manager_player_id=founder_there,
-        name="Omega",
         management_fee=Decimal("0.01"),
         performance_fee=Decimal("0.10"),
     )

@@ -1780,7 +1780,7 @@ class Simulation:
         book = self._ensure_funds()
         if re.fullmatch(FUND_TICKER_PATTERN, ticker) is None:
             return FundTickerCheckDTO(ticker=ticker, status="format", owner_name=None)
-        if repository.fund.letters_taken_by_asset(ticker) or (
+        if repository.fund.letters_taken_by_asset(ticker, self.settings.id) or (
             self._government is not None and self._government.founding_reserves(ticker)
         ):
             return FundTickerCheckDTO(ticker=ticker, status="asset", owner_name=None)
@@ -5536,13 +5536,17 @@ class Simulation:
     def get_stocks(self) -> list[CandleDTO]:
         return [
             self._price_impact.apply(stock)
-            for stock in repository.stock.get_stocks_by_date(self._current_date)
+            for stock in repository.stock.get_stocks_by_date(
+                self._current_date, self.settings.id
+            )
         ]
 
     @synchronized
     def get_market(self) -> list[MarketQuoteDTO]:
         """As cotações do dia com os 30 pregões do mini gráfico; o último ponto é o de hoje, com impacto."""
-        closes = repository.stock.get_recent_closes(self._current_date, SPARKLINE_DAYS)
+        closes = repository.stock.get_recent_closes(
+            self._current_date, SPARKLINE_DAYS, self.settings.id
+        )
         classification = self._engine.classification
         state_tickers = (
             self._government.state_companies().state_tickers()
@@ -5583,7 +5587,9 @@ class Simulation:
             return None
         if self._funds is not None and self._funds.is_merged(ticker):
             return None
-        details = repository.stock.get_stock_details(ticker, self._current_date)
+        details = repository.stock.get_stock_details(
+            ticker, self._current_date, self.settings.id
+        )
         if details is None:
             return None
         # A cota no pregão da estreia ainda não tem vela salva: o preço é o da vela plana do motor

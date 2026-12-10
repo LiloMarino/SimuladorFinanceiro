@@ -31,6 +31,7 @@ from backend.core.models.models import (
     StateOwnedStocks,
     Stock,
 )
+from backend.core.repository.stock_scope import catalog_only
 from backend.core.repository.ticker_claim import claim_stock, letters_taken
 
 
@@ -71,7 +72,7 @@ class StateCompanyRepository:
     ) -> StateOwnedStockDTO | None:
         """Marca (ou remarca) o ativo da base como estatal; None quando o código não existe."""
         stock_id = session.execute(
-            select(Stock.id).where(Stock.ticker == ticker)
+            select(Stock.id).where(Stock.ticker == ticker, catalog_only())
         ).scalar_one_or_none()
         if stock_id is None:
             return None
@@ -94,7 +95,7 @@ class StateCompanyRepository:
             delete(StateOwnedStocks)
             .where(
                 StateOwnedStocks.stock_id.in_(
-                    select(Stock.id).where(Stock.ticker == ticker)
+                    select(Stock.id).where(Stock.ticker == ticker, catalog_only())
                 )
             )
             .returning(StateOwnedStocks.stock_id)
@@ -107,7 +108,7 @@ class StateCompanyRepository:
         mark = session.execute(
             select(StateOwnedStocks)
             .join(Stock, Stock.id == StateOwnedStocks.stock_id)
-            .where(Stock.ticker == ticker)
+            .where(Stock.ticker == ticker, catalog_only())
         ).scalar_one_or_none()
         return _mark_dto(mark, ticker) if mark else None
 
@@ -163,14 +164,16 @@ class StateCompanyRepository:
         return [_company_dto(company, ticker) for company, ticker in rows]
 
     @transactional
-    def claim_stock(self, session: Session, ticker: str, name: str) -> StockDTO | None:
-        """A linha de `stock` da ação de uma estatal fundada; None quando as letras são de outro ativo."""
-        return claim_stock(session, ticker, name, AssetClass.STOCK)
+    def claim_stock(
+        self, session: Session, simulation_id: int, ticker: str, name: str
+    ) -> StockDTO | None:
+        """A linha de `stock` da ação de uma estatal fundada na partida; None quando as letras são de outro ativo."""
+        return claim_stock(session, ticker, name, AssetClass.STOCK, simulation_id)
 
     @transactional
-    def letters_taken(self, session: Session, ticker: str) -> bool:
+    def letters_taken(self, session: Session, simulation_id: int, ticker: str) -> bool:
         """A conferência de `claim_stock` sem gravar."""
-        return letters_taken(session, ticker, AssetClass.STOCK)
+        return letters_taken(session, ticker, AssetClass.STOCK, simulation_id)
 
     @transactional
     def insert_founded(

@@ -180,7 +180,7 @@ class StateCompanyBook:
         """O código é livre quando nenhuma estatal da partida o usa e as letras são de ninguém."""
         if ticker in self._companies:
             return False
-        return not repository.state_company.letters_taken(ticker)
+        return not repository.state_company.letters_taken(self._simulation_id, ticker)
 
     def found(
         self,
@@ -197,7 +197,7 @@ class StateCompanyBook:
         O retorno médio do valor justo parte do juro real histórico do dia da fundação.
         Devolve None quando as letras do código já são de outro ativo.
         """
-        stock = repository.state_company.claim_stock(ticker, name)
+        stock = repository.state_company.claim_stock(self._simulation_id, ticker, name)
         if stock is None:
             logger.warning("Fundação de %s sem ticker livre", ticker)
             return None

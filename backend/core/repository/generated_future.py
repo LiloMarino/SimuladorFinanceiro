@@ -25,6 +25,7 @@ from backend.core.repository.generated_swap import (
     played_periods,
 )
 from backend.core.repository.series_version import COMMON_VERSION
+from backend.core.repository.stock_scope import catalog_only
 
 type PriceRow = tuple[str, date, float, float, float, float, int]
 type IndicatorRow = tuple[str, date, Decimal]
@@ -107,6 +108,7 @@ class GeneratedFutureRepository:
             .where(
                 StockPriceHistory.version == COMMON_VERSION,
                 StockPriceHistory.origin == DataOrigin.REAL.value,
+                catalog_only(),
             )
             .order_by(Stock.ticker, StockPriceHistory.price_date)
         ).all()
@@ -197,7 +199,9 @@ class GeneratedFutureRepository:
             freeze_generated(session, model, [])
             drop_generated(session, model, [])
 
-        stock_ids = dict(session.execute(select(Stock.ticker, Stock.id)).all())
+        stock_ids = dict(
+            session.execute(select(Stock.ticker, Stock.id).where(catalog_only())).all()
+        )
         for done, generated in enumerate(series, start=1):
             on_progress(generated.key, done, len(series))
             if not generated.rows:

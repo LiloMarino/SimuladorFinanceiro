@@ -133,16 +133,14 @@ def test_a_fund_with_a_user_is_refused(database: Engine, matches):
 
 def test_a_fund_only_takes_the_id_of_a_fund_player(database: Engine, matches):
     match_a, _, human = matches
-    stock = repository.fund.claim_stock("OMEG11", "Omega")
+    stock = repository.fund.claim_stock(match_a, "OMEG11", "Omega")
     assert stock is not None
     fund = repository.fund.create(
         simulation_id=match_a,
-        stock_id=stock.id,
-        ticker="OMEG11",
+        stock=stock,
         client_id=uuid.uuid4(),
         founder_player_id=human,
         manager_player_id=human,
-        name="Omega",
         management_fee=Decimal("0.01"),
         performance_fee=Decimal("0.10"),
     )

@@ -251,8 +251,15 @@ def _sources(
     monkeypatch.setattr(
         repository.stock,
         "get_by_ticker",
-        lambda ticker: StockDTO(
+        lambda ticker, _simulation_id=None: StockDTO(
             id=1, ticker=ticker, name=ticker, asset_class=AssetClass.STOCK
+        ),
+    )
+    monkeypatch.setattr(
+        repository.stock,
+        "get_by_id",
+        lambda _stock_id: StockDTO(
+            id=1, ticker="X", name="X", asset_class=AssetClass.STOCK
         ),
     )
     monkeypatch.setattr(

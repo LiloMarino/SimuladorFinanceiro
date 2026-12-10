@@ -78,7 +78,7 @@ class StateCompanyMarket:
         )
         self._engine.broker.maker_accounts[company.ticker] = account
         self._engine.add_created_stock(
-            required(repository.stock.get_by_ticker(company.ticker))
+            required(repository.stock.get_by_id(company.stock_id))
         )
 
     def maker_stock(self, ticker: str) -> Decimal:

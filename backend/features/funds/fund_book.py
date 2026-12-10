@@ -555,17 +555,15 @@ class FundBook:
         """Cria a gestora vazia: a cota entra no catálogo da partida e a carteira dela, no motor."""
         if ticker in self._funds:
             raise ConflictError("Já existe uma gestora com este ticker na partida")
-        stock = repository.fund.claim_stock(ticker, name)
+        stock = repository.fund.claim_stock(self._simulation_id, ticker, name)
         if stock is None:
             raise ConflictError("As quatro letras deste ticker já são de um ativo")
         terms = repository.fund.create(
             simulation_id=self._simulation_id,
-            stock_id=stock.id,
-            ticker=ticker,
+            stock=stock,
             client_id=uuid4(),
             founder_player_id=founder_player_id,
             manager_player_id=manager_player_id,
-            name=name,
             management_fee=management_fee,
             performance_fee=performance_fee,
             manager_since=self._engine.current_date,

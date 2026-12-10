@@ -66,7 +66,7 @@ def test_founding_creates_the_stock_and_the_active_company(database: Engine) -> 
 
     company = _found(book)
 
-    stock = repository.stock.get_by_ticker("PNOV3")
+    stock = repository.stock.get_by_ticker("PNOV3", book._simulation_id)
     assert stock is not None
     assert stock.asset_class is AssetClass.STOCK
     assert company.origin is StateCompanyOrigin.FOUNDED

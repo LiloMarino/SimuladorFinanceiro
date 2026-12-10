@@ -36,16 +36,15 @@ class Match:
         self.simulation_id = simulation_id
         self.user_id = user_id
         self.player_id = open_players(simulation_id, [user_id])[user_id]
-        stock = repository.stock.add_stock(TICKER, "Aura", AssetClass.FUND)
+        stock = repository.fund.claim_stock(simulation_id, TICKER, "Aura")
+        assert stock is not None
         self.stock_id = stock.id
         self.fund = repository.fund.create(
             simulation_id=simulation_id,
-            stock_id=stock.id,
-            ticker=TICKER,
+            stock=stock,
             client_id=uuid4(),
             founder_player_id=self.player_id,
             manager_player_id=self.player_id,
-            name="Aura",
             management_fee=Decimal("0.02"),
             performance_fee=Decimal("0.20"),
         )
