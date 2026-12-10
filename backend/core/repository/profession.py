@@ -1,7 +1,7 @@
 import datetime
 
-from sqlalchemy import select, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
@@ -15,7 +15,6 @@ from backend.core.enum import Profession
 from backend.core.models.models import (
     ProfessionPeriods,
     ProfessionStates,
-    SimulationPlayers,
 )
 
 
@@ -56,6 +55,17 @@ def _upsert_period(
             set_={"profession": statement.excluded.profession},
         )
     )
+
+
+def current_professions(session: Session, simulation_id: int) -> dict[int, Profession]:
+    """A profissão atual de cada jogador da partida, por `user_id`: a do período de maior `start_date`."""
+    rows = session.execute(
+        select(ProfessionPeriods.user_id, ProfessionPeriods.profession)
+        .where(ProfessionPeriods.simulation_id == simulation_id)
+        .ext(distinct_on(ProfessionPeriods.user_id))
+        .order_by(ProfessionPeriods.user_id, ProfessionPeriods.start_date.desc())
+    ).all()
+    return {user_id: Profession(profession) for user_id, profession in rows}
 
 
 class ProfessionRepository:
@@ -107,21 +117,14 @@ class ProfessionRepository:
     def states(self, session: Session, simulation_id: int) -> dict[int, MechanicState]:
         """O estado de cada jogador da partida, no tipo da profissão atual dele."""
         rows = session.execute(
-            select(
-                ProfessionStates.user_id,
-                ProfessionStates.state,
-                SimulationPlayers.profession,
+            select(ProfessionStates.user_id, ProfessionStates.state).where(
+                ProfessionStates.simulation_id == simulation_id
             )
-            .join(
-                SimulationPlayers,
-                (SimulationPlayers.simulation_id == ProfessionStates.simulation_id)
-                & (SimulationPlayers.user_id == ProfessionStates.user_id),
-            )
-            .where(ProfessionStates.simulation_id == simulation_id)
         ).all()
+        professions = current_professions(session, simulation_id)
         return {
-            user_id: state_from_json(Profession(profession or Profession.CLT), data)
-            for user_id, data, profession in rows
+            user_id: state_from_json(professions[user_id], data)
+            for user_id, data in rows
         }
 
     @transactional
@@ -165,14 +168,6 @@ class ProfessionRepository:
         day: datetime.date,
         state: MechanicState,
     ) -> None:
-        """A troca no meio da partida, numa transação só: a profissão do jogador, o período que abre em `day` e o estado inicial da nova."""
-        session.execute(
-            update(SimulationPlayers)
-            .where(
-                SimulationPlayers.simulation_id == simulation_id,
-                SimulationPlayers.user_id == user_id,
-            )
-            .values(profession=profession.value)
-        )
+        """A troca no meio da partida, numa transação só: o período que abre em `day` e o estado inicial da nova profissão."""
         _upsert_period(session, simulation_id, user_id, profession, day)
         _upsert_state(session, simulation_id, user_id, state)

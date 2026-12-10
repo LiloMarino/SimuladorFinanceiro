@@ -3808,7 +3808,7 @@ class Simulation:
             self._professions = repository.simulation_player.professions(
                 self.settings.id
             )
-        return self._professions.get(user_id, Profession.CLT)
+        return self._professions[user_id]
 
     def _party_of(self, user_id: int) -> str | None:
         """A sigla do partido que o Comissionado escolheu ao entrar."""
@@ -5211,7 +5211,7 @@ class Simulation:
             self._offer_bankers = [
                 user.client_id
                 for user in repository.simulation_player.participants(self.settings.id)
-                if professions.get(user.id) is Profession.OFFERS_BANKER
+                if professions[user.id] is Profession.OFFERS_BANKER
             ]
         return self._offer_bankers
 
@@ -5419,13 +5419,8 @@ class Simulation:
         return repository.statement.facets(self.settings.id, portfolio_id)
 
     def _profession_periods(self, user_id: int) -> list[ProfessionPeriodDTO]:
-        """Os períodos de profissão do jogador; sem período gravado, a profissão dele vale desde o início da partida."""
-        return self._profession_book.periods_of(user_id) or [
-            ProfessionPeriodDTO(
-                profession=self._profession_of(user_id),
-                start=self.settings.start_date,
-            )
-        ]
+        """Os períodos de profissão do jogador, do mais antigo ao mais novo."""
+        return self._profession_book.periods_of(user_id)
 
     @synchronized
     def get_current_date(self) -> date:

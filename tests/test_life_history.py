@@ -15,7 +15,7 @@ from pydantic import ValidationError
 from backend import config
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.life import DEFAULT_LIFE_EVENTS, LifeEventTypeDTO
-from backend.core.dto.profession import initial_state
+from backend.core.dto.profession import ProfessionPeriodDTO, initial_state
 from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.dto.user import UserDTO
 from backend.core.enum import (
@@ -316,7 +316,11 @@ def _living(
         _government=SimpleNamespace(president=lambda: president),
         _profession_book=SimpleNamespace(
             state_of=lambda _user, profession: initial_state(profession),
-            periods_of=lambda _user: [],
+            periods_of=lambda _user: [
+                ProfessionPeriodDTO(
+                    profession=Profession.CLT, start=settings.start_date
+                )
+            ],
         ),
         _property_book=SimpleNamespace(of=lambda _user: []),
         _forced_layoffs={},

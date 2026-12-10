@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from uuid import UUID
 
@@ -21,6 +21,7 @@ from backend.core.dto.profession import (
     ProfessionPeriodDTO,
     initial_state,
 )
+from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     CashflowEventType,
     LifeHistoryCategory,
@@ -45,7 +46,7 @@ from backend.features.simulation.life_history import HistoryPeriod, build_histor
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.strategy.bots import resolve_bot
-from backend.routes.dependencies import get_client_id
+from backend.routes.dependencies import get_client_id, verify_host
 from backend.routes.simulation import simulation_router
 from tests.fakes import client, macro_month, simulation_settings
 from tests.test_bots import (  # noqa: F401
@@ -53,6 +54,7 @@ from tests.test_bots import (  # noqa: F401
     professions_rules,
     refusal,
     room,
+    rules,
     started,
 )
 from tests.test_life_history import event
@@ -103,6 +105,17 @@ def match(monkeypatch: pytest.MonkeyPatch, **changes: object) -> Simulation:
     monkeypatch.setattr(SettingsManager, "_settings", settings)
     SimulationLoader.create(settings)
     return SimulationManager.get_active_simulation()
+
+
+def join_as_clt(nickname: str) -> UserDTO:
+    """Quem chega com a partida em andamento e entra nela como CLT."""
+    user = person(nickname)
+    UserManager.join_match(
+        user.client_id,
+        first_free_color(set(UserManager.room_colors().values())),
+        profession=Profession.CLT,
+    )
+    return user
 
 
 def life_history(sim: Simulation, client_id: UUID):
@@ -456,7 +469,6 @@ def test_opening_the_professions_of_the_whole_room_keeps_who_already_has_them(
     repository.simulation_player.save(
         simulation_id,
         {ana.id: PLAYER_COLORS[0], bia.id: PLAYER_COLORS[1]},
-        professions={ana.id: Profession.CLT, bia.id: Profession.CLT},
     )
     start = date(2004, 3, 29)
 
@@ -471,3 +483,87 @@ def test_opening_the_professions_of_the_whole_room_keeps_who_already_has_them(
         ana.id: [ProfessionPeriodDTO(profession=Profession.CLT, start=start)],
         bia.id: [ProfessionPeriodDTO(profession=Profession.CLT, start=start)],
     }
+
+
+def test_the_current_profession_is_the_one_of_the_latest_period(database: Engine):
+    ana = repository.user.create_user(client("Ana"), "Ana")
+    simulation_id = repository.simulation.create_simulation(simulation_settings())
+    repository.simulation_player.save(simulation_id, {ana.id: PLAYER_COLORS[0]})
+    start = date(2004, 3, 29)
+    repository.profession.open(simulation_id, {ana.id: Profession.CLT}, start)
+    assert repository.simulation_player.professions(simulation_id) == {
+        ana.id: Profession.CLT
+    }
+
+    for profession, days in [(Profession.PUBLIC_SERVANT, 10), (Profession.RETIREE, 20)]:
+        repository.profession.switch(
+            simulation_id,
+            ana.id,
+            profession,
+            start + timedelta(days=days),
+            initial_state(profession),
+        )
+
+    assert repository.simulation_player.professions(simulation_id) == {
+        ana.id: Profession.RETIREE
+    }
+    assert isinstance(
+        repository.profession.states(simulation_id)[ana.id],
+        STATE_TYPES[Profession.RETIREE],
+    )
+    assert [
+        p.profession for p in repository.profession.periods(simulation_id)[ana.id]
+    ] == [
+        Profession.CLT,
+        Profession.PUBLIC_SERVANT,
+        Profession.RETIREE,
+    ]
+
+
+def test_every_player_of_a_match_without_professions_has_a_clt_period():
+    ana = person("Ana")
+    SimulationLoader.create(rules())
+    simulation_id = SimulationManager.get_active_simulation_id()
+    sim = SimulationManager.get_active_simulation()
+    late = person("Duda")
+
+    UserManager.join_match(
+        late.client_id, first_free_color(set(UserManager.room_colors().values()))
+    )
+
+    for player in (ana, late):
+        [period] = repository.profession.periods(simulation_id)[player.id]
+        assert period.profession is Profession.CLT
+        assert repository.simulation_player.professions(simulation_id)[player.id] is (
+            Profession.CLT
+        )
+    assert period.start == sim.get_current_date()
+    assert UserManager.get_profession(late.id) is None
+
+
+def test_the_saved_match_lists_and_selects_the_profession_of_the_latest_period(
+    monkeypatch,
+):
+    ana = person("Ana")
+    sim = match(monkeypatch)
+    simulation_id = sim.settings.id
+    sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
+    app = FastAPI()
+    app.include_router(simulation_router)
+    app.dependency_overrides[get_client_id] = lambda: ana.client_id
+    app.dependency_overrides[verify_host] = lambda: None
+    http = TestClient(app)
+
+    listed = http.get("/api/simulation/match-players")
+
+    assert listed.status_code == 200
+    assert [p["profession"] for p in listed.json()] == ["PUBLIC_SERVANT"]
+
+    SimulationManager.clear_simulation()
+    UserManager.release_saved_colors()
+
+    selected = http.put("/api/simulation/selection", json={"id": simulation_id})
+
+    assert selected.status_code == 204
+    assert UserManager._saved_professions == {ana.id: Profession.PUBLIC_SERVANT}
+    assert UserManager.get_profession(ana.id) is Profession.PUBLIC_SERVANT

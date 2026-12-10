@@ -15,6 +15,7 @@ from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     AssetClass,
     OrderAction,
+    Profession,
     StrategyLogKind,
     StrategyOrderStatus,
 )
@@ -65,6 +66,9 @@ def empty_match(*others: str, bots: tuple[str, ...] = ()) -> tuple[Simulation, U
     )
     repository.simulation_player.save(
         simulation_id, {p.id: PLAYER_COLORS[i] for i, p in enumerate(players)}
+    )
+    repository.profession.open(
+        simulation_id, {p.id: Profession.CLT for p in players}, START
     )
     repository.portfolio.open(simulation_id, [p.id for p in players], START, CASH)
     summary = repository.simulation.get_simulation(simulation_id)

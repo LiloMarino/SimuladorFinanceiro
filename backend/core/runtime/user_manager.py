@@ -348,9 +348,6 @@ class UserManager:
                 simulation_id,
                 {user.id: color},
                 {user.id: team} if in_teams and team is not None else None,
-                {user.id: profession}
-                if uses_professions and profession is not None
-                else None,
                 {user.id: chosen_party} if chosen_party is not None else None,
             )
             # O primeiro período de profissão começa no dia da entrada
@@ -738,7 +735,7 @@ class UserManager:
         if SimulationManager.has_active_simulation():
             return repository.simulation_player.professions(
                 SimulationManager.get_active_simulation_id()
-            ).get(user_id, Profession.CLT)
+            )[user_id]
         with cls._lock:
             return cls._usable(cls._professions.get(user_id, Profession.CLT))
 

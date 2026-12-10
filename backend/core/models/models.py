@@ -352,13 +352,11 @@ class Stock(Base):
     currency: Mapped[str] = mapped_column(
         Enum("BRL", "USD", name="currency"),
         nullable=False,
-        server_default=text("'BRL'"),
     )
     # Nacional ou internacional: nasce pela moeda e pela classe, e a Central de dados troca
     origin: Mapped[str] = mapped_column(
         Enum("DOMESTIC", "FOREIGN", name="asset_origin"),
         nullable=False,
-        server_default=text("'DOMESTIC'"),
     )
     segment_id: Mapped[int | None] = mapped_column(Integer)
 
@@ -518,8 +516,6 @@ class SimulationPlayers(Base):
     color: Mapped[str] = mapped_column(Text, nullable=False)
     # Índice da equipe (1 a 10); nulo fora do modo em equipes
     team: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
-    # Nome da profissão no viver de renda com profissões; nulo vale CLT
-    profession: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Sigla do partido que o Comissionado escolheu; nulo nas demais profissões
     party: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Dia em que a quarentena de fundar gestora foi encerrada à mão: afastamentos até ele deixam de bloquear
@@ -1259,13 +1255,9 @@ class News(Base):
     headline: Mapped[str] = mapped_column(Text, nullable=False)
     dek: Mapped[str | None] = mapped_column(Text)
     # Os ativos de que a manchete fala, para o filtro "só minha carteira"
-    tickers: Mapped[list[str]] = mapped_column(
-        ARRAY(Text), nullable=False, server_default=text("'{}'::text[]")
-    )
+    tickers: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
     # As siglas dos partidos que a manchete cita, na ordem do texto
-    party_abbrs: Mapped[list[str]] = mapped_column(
-        ARRAY(Text), nullable=False, server_default=text("'{}'::text[]")
-    )
+    party_abbrs: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
     # Variação do dia do ativo da manchete, em pontos percentuais com sinal; vazia nas demais
     change_pct: Mapped[decimal.Decimal | None] = mapped_column(Numeric(8, 2))
     created_at: Mapped[datetime.datetime] = mapped_column(
@@ -1883,9 +1875,7 @@ class FundAssemblies(Base):
     # O gestor de quando a assembleia foi convocada
     previous_manager_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
     # Um valor de `FundAssemblyAgenda`
-    agenda: Mapped[str] = mapped_column(
-        Text, nullable=False, server_default=text("'REPLACE_MANAGER'")
-    )
+    agenda: Mapped[str] = mapped_column(Text, nullable=False)
     # Um valor de `FundAssemblyStatus`
     status: Mapped[str] = mapped_column(Text, nullable=False)
     called_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)

@@ -463,7 +463,9 @@ def select_simulation(payload: SelectSimulationRequest, _: HostVerified):
         repository.simulation_player.colors(payload.id),
         repository.simulation_player.teams(payload.id),
         saved_bots(payload.id),
-        repository.simulation_player.professions(payload.id),
+        repository.simulation_player.professions(payload.id)
+        if selected.uses_professions
+        else {},
         repository.simulation_player.parties(payload.id),
     )
     SettingsManager.select_simulation(payload.id)
@@ -1004,9 +1006,7 @@ def get_match_players():
             nickname=p.nickname,
             color=colors[p.id],
             team=teams.get(p.id),
-            profession=professions.get(p.id, Profession.CLT)
-            if uses_professions
-            else None,
+            profession=professions[p.id] if uses_professions else None,
             party=parties.get(p.id),
             bot=bots.get(p.id),
         )

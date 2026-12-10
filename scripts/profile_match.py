@@ -36,7 +36,7 @@ from backend.config.env_settings import ENV_PATH
 from backend.core import repository
 from backend.core.dto.backtest import BacktestConfigDTO, BacktestParticipantDTO
 from backend.core.dto.simulation import SimulationDTO, SimulationSettingsDTO
-from backend.core.enum import BacktestPriceImpact
+from backend.core.enum import BacktestPriceImpact, Profession
 from backend.core.metrics import ENGINE_DAY, metrics
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.profiling import engine_day, profiler
@@ -170,6 +170,11 @@ def main(argv: list[str]) -> None:
             scratch_id,
             {p.user_id: p.color for p in players},
             {p.user_id: p.team for p in players if p.team is not None} or None,
+        )
+        repository.profession.open(
+            scratch_id,
+            {p.user_id: Profession.CLT for p in players},
+            settings.start_date,
         )
         portfolios = repository.portfolio.open(
             scratch_id,

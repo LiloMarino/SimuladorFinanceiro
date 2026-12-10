@@ -8,6 +8,7 @@ from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.user import UserDTO
 from backend.core.enum import Profession
 from backend.core.models.models import SimulationPlayers, Users
+from backend.core.repository.profession import current_professions
 from backend.core.repository.user import user_dto
 
 
@@ -22,16 +23,14 @@ class SimulationPlayerRepository:
         simulation_id: int,
         colors: dict[int, str],
         teams: dict[int, int] | None = None,
-        professions: dict[int, Profession] | None = None,
         parties: dict[int, str] | None = None,
     ) -> None:
         """
         Grava a cor de cada jogador na partida; quem já tem linha troca de cor.
         `teams` (user_id -> equipe) só vem em partida em equipes e grava junto com a cor;
-        `professions` (user_id -> profissão) só vem no viver de renda com profissões;
         `parties` (user_id -> sigla) é o partido de quem joga de Comissionado.
         """
-        self._save(simulation_id, colors, teams, professions, parties)
+        self._save(simulation_id, colors, teams, parties)
         self._colors = {
             key: value for key, value in self._colors.items() if key != simulation_id
         }
@@ -43,13 +42,11 @@ class SimulationPlayerRepository:
         simulation_id: int,
         colors: dict[int, str],
         teams: dict[int, int] | None = None,
-        professions: dict[int, Profession] | None = None,
         parties: dict[int, str] | None = None,
     ) -> None:
         if not colors:
             return
         teams = teams or {}
-        professions = professions or {}
         parties = parties or {}
         stmt = insert(SimulationPlayers).values(
             [
@@ -58,9 +55,6 @@ class SimulationPlayerRepository:
                     "user_id": user_id,
                     "color": color,
                     "team": teams.get(user_id),
-                    "profession": (
-                        professions[user_id].value if user_id in professions else None
-                    ),
                     "party": parties.get(user_id),
                 }
                 for user_id, color in colors.items()
@@ -72,7 +66,6 @@ class SimulationPlayerRepository:
                 set_={
                     "color": stmt.excluded.color,
                     "team": stmt.excluded.team,
-                    "profession": stmt.excluded.profession,
                     "party": stmt.excluded.party,
                 },
             )
@@ -144,18 +137,8 @@ class SimulationPlayerRepository:
     def professions(
         self, session: Session, simulation_id: int
     ) -> dict[int, Profession]:
-        """Profissão de cada participante da partida, por `user_id`; vazio fora do modo de profissões."""
-        rows = session.execute(
-            select(SimulationPlayers.user_id, SimulationPlayers.profession).where(
-                SimulationPlayers.simulation_id == simulation_id,
-                SimulationPlayers.profession.is_not(None),
-            )
-        ).all()
-        return {
-            user_id: Profession(profession)
-            for user_id, profession in rows
-            if profession is not None
-        }
+        """Profissão atual de cada participante da partida, por `user_id`: a do último período."""
+        return current_professions(session, simulation_id)
 
     @transactional
     def parties(self, session: Session, simulation_id: int) -> dict[int, str]:

@@ -63,7 +63,7 @@ from tests.test_bots import (  # noqa: F401
     started,
 )
 from tests.test_clt import turn_of_month
-from tests.test_profession_mechanics import life_history, match
+from tests.test_profession_mechanics import join_as_clt, life_history, match
 
 GROWING = macro_month("0.03")
 DAY = date(2020, 3, 2)
@@ -438,7 +438,7 @@ def test_the_conversion_is_refused_outside_the_range_with_a_zero_real_rate_and_o
     assert "juro real" in refusal(lambda: sim.convert_pension(ana, Decimal(10)))
     assert state_of(sim, ana).balance == Decimal("999.99")
 
-    bia = person("Bia")
+    bia = join_as_clt("Bia")
     assert "Aposentado" in refusal(lambda: sim.convert_pension(bia, Decimal(1)))
     assert "Aposentado" in refusal(lambda: sim.redeem_pension(bia, Decimal(1)))
 

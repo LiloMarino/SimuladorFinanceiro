@@ -51,7 +51,7 @@ from tests.test_bots import (  # noqa: F401
     started,
 )
 from tests.test_clt import turn_of_month, with_growth
-from tests.test_profession_mechanics import life_history, match
+from tests.test_profession_mechanics import join_as_clt, life_history, match
 
 GROWING = macro_month("0.03")
 RECESSION = macro_month("-0.012")
@@ -223,7 +223,7 @@ def test_the_sale_is_refused_without_capital_out_of_the_options_and_outside_the_
         )
     assert state_of(sim, ana).capital == 1000
 
-    bia = person("Bia")
+    bia = join_as_clt("Bia")
     assert "Empreendedor" in refusal(lambda: sim.sell_capital(bia, Decimal(1)))
     assert "Empreendedor" in refusal(lambda: sim.set_reinvest_share(bia, Decimal(0)))
 

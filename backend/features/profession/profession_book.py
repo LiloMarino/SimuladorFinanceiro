@@ -39,13 +39,13 @@ class ProfessionBook:
             self._states = {**self._states, user_id: state}
 
     def periods_of(self, user_id: int) -> list[ProfessionPeriodDTO]:
-        """Os períodos de profissão do jogador, do mais antigo ao mais novo; vazio quando a partida não os guarda dele."""
+        """Os períodos de profissão do jogador, do mais antigo ao mais novo."""
         if self._periods is None:
             self._periods = repository.profession.periods(self._simulation_id)
-        return self._periods.get(user_id, [])
+        return self._periods[user_id]
 
     def switch(self, user_id: int, profession: Profession, day: date) -> None:
-        """Grava a troca: a profissão do jogador, o período que abre em `day` e o estado inicial da nova."""
+        """Grava a troca: o período que abre em `day` e o estado inicial da nova profissão."""
         state = initial_state(profession)
         repository.profession.switch(
             self._simulation_id, user_id, profession, day, state

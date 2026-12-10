@@ -36,7 +36,13 @@ def _price(stock_id: int, day: int, opening: float, close: float) -> StockPriceH
 def quotes(database: Engine, monkeypatch: pytest.MonkeyPatch) -> Engine:
     with Session(database) as session:
         stocks = [
-            Stock(ticker=ticker, name=ticker, asset_class=asset_class)
+            Stock(
+                ticker=ticker,
+                name=ticker,
+                asset_class=asset_class,
+                currency="BRL",
+                origin="DOMESTIC",
+            )
             for ticker, asset_class in [
                 ("ZETA3", "STOCK"),
                 ("ALFA11", "FII"),
@@ -146,7 +152,13 @@ def test_query_count_does_not_grow_with_the_market(
 ) -> None:
     with Session(database) as session:
         stocks = [
-            Stock(ticker=f"ASSET{i}", name=f"Empresa {i}", asset_class="STOCK")
+            Stock(
+                ticker=f"ASSET{i}",
+                name=f"Empresa {i}",
+                asset_class="STOCK",
+                currency="BRL",
+                origin="DOMESTIC",
+            )
             for i in range(1, count + 1)
         ]
         session.add_all(stocks)

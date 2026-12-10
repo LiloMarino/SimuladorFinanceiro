@@ -154,7 +154,6 @@ class SimulationLoader:
             )
             if in_teams
             else None,
-            UserManager.chosen_professions() if settings.uses_professions else None,
             UserManager.chosen_parties() if settings.uses_professions else None,
         )
         repository.profession.open(
@@ -303,9 +302,6 @@ class SimulationLoader:
                 if user_id in room_teams
             }
             if in_teams
-            else None,
-            {user_id: room_professions[user_id] for user_id in newcomers}
-            if summary.uses_professions
             else None,
             {
                 user_id: party
