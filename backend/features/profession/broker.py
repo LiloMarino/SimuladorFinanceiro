@@ -36,7 +36,12 @@ def candidates_of(
 ) -> list[Candidate]:
     """Cada ação negociável com o preço de hoje e o futuro guardado dela."""
     return [
-        Candidate(candle.ticker, Decimal(str(candle.close)), future[candle.ticker])
+        Candidate(
+            candle.id,
+            candle.ticker,
+            Decimal(str(candle.close)),
+            future[candle.ticker],
+        )
         for candle in candles
         if future.get(candle.ticker)
     ]

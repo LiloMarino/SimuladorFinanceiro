@@ -298,7 +298,7 @@ def walk(seed: int, price: Decimal, start: date, days: int) -> Candidate:
                 close * Decimal("0.995"),
             )
         )
-    return Candidate(f"T{seed}", price, rows)
+    return Candidate(seed, f"T{seed}", price, rows)
 
 
 def universe(size: int, start: date, days: int = 130) -> list[Candidate]:
@@ -355,7 +355,7 @@ def test_the_same_seed_and_day_draw_the_same_report():
 
 
 def test_a_stock_without_a_future_is_skipped():
-    empty = Candidate("VAZIA", Decimal(100), [])
+    empty = Candidate(0, "VAZIA", Decimal(100), [])
 
     drafts = draw_report("seed", DAY, END, [empty, *universe(8, DAY)])
 
@@ -496,9 +496,18 @@ def simulation_id(database: Engine) -> int:
     return repository.simulation.create_simulation(simulation_settings())
 
 
+def stock_id(ticker: str) -> int:
+    """O id do ativo do catálogo, criado na primeira vez que o código aparece."""
+    found = repository.stock.get_by_ticker(ticker) or repository.stock.add_stock(
+        ticker, ticker, AssetClass.STOCK
+    )
+    return found.id
+
+
 def drafts(*tickers: str) -> list[Draft]:
     return [
         Draft(
+            stock_id(ticker),
             ticker,
             OrderAction.BUY if n % 2 == 0 else OrderAction.SELL,
             Decimal(100),
@@ -772,7 +781,14 @@ def test_the_open_recommendation_resolves_on_the_day_the_deadline_closes(monkeyp
         date(2004, 4, 1),
         date(2004, 4, 7),
         [
-            Draft(i.ticker, OrderAction.BUY, i.price, Decimal(10**6), date(2004, 4, 30))
+            Draft(
+                stock_id(i.ticker),
+                i.ticker,
+                OrderAction.BUY,
+                i.price,
+                Decimal(10**6),
+                date(2004, 4, 30),
+            )
             for i in items
         ],
     )
@@ -867,8 +883,22 @@ def test_the_bot_buys_on_the_report_day_and_sells_at_the_deadline(monkeypatch):
     monkeypatch.setattr(
         "backend.features.simulation.simulation.draw_report",
         lambda *args, **kwargs: [
-            Draft("POWER", OrderAction.BUY, Decimal(29), Decimal(10**6), deadline),
-            Draft("BANK_A", OrderAction.SELL, Decimal(12), Decimal(1), deadline),
+            Draft(
+                stock_id("POWER"),
+                "POWER",
+                OrderAction.BUY,
+                Decimal(29),
+                Decimal(10**6),
+                deadline,
+            ),
+            Draft(
+                stock_id("BANK_A"),
+                "BANK_A",
+                OrderAction.SELL,
+                Decimal(12),
+                Decimal(1),
+                deadline,
+            ),
         ],
     )
 

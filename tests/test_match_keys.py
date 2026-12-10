@@ -33,7 +33,10 @@ from backend.core.models.models import (
     FundDirectedIssuances,
     FundIssuanceRights,
     FundOfferSales,
+    HouseRecommendations,
     Loans,
+    News,
+    NewsStocks,
     RealEstateProperties,
     StateCompanies,
     StateOfferReservations,
@@ -63,6 +66,8 @@ class World:
     asset_uuid_a: uuid.UUID
     loan_a: uuid.UUID
     property_a: int
+    catalog_stock: int
+    news_b: int
 
 
 def _fund_with(world: World, founder: int, manager: int):
@@ -175,8 +180,17 @@ def world(database: Engine) -> World:
             contract_start=DAY,
             status="RENTED",
         )
-        session.add_all([*companies, asset, loan, house])
+        news = News(
+            simulation_id=match_b,
+            news_date=DAY,
+            news_type="PARTY_LIFE",
+            headline="Manchete",
+            party_abbrs=[],
+            created_at=NOW,
+        )
+        session.add_all([*companies, asset, loan, house, news])
         session.commit()
+        news_b = news.id
         loan_a = loan.id
         property_a = house.id
         state_company_a, state_company_b = (c.id for c in companies)
@@ -196,6 +210,8 @@ def world(database: Engine) -> World:
         asset_uuid_a=asset_uuid_a,
         loan_a=loan_a,
         property_a=property_a,
+        catalog_stock=stock.id,
+        news_b=news_b,
     )
 
 
@@ -313,7 +329,7 @@ ROWS: dict[str, tuple[Row, str]] = {
         lambda w: ChartDrawings(
             simulation_id=w.match_b,
             player_id=w.ana,
-            ticker="PETR4",
+            stock_id=w.catalog_stock,
             kind="LINE",
             points=[],
         ),
@@ -448,3 +464,59 @@ def test_a_fund_with_a_quota_of_another_match_is_refused(world: World):
             management_fee=Decimal("0.02"),
             performance_fee=Decimal("0.20"),
         )
+
+
+MISSING_STOCK = 2_000_000_000
+
+# Cada linha cita um ativo que não existe
+STOCK_CITATIONS: dict[str, tuple[Row, str]] = {
+    "strategy_log": (
+        lambda w: StrategyLog(
+            simulation_id=w.match_b,
+            player_id=w.bia,
+            event_date=DAY,
+            created_at=NOW,
+            kind="ORDER",
+            stock_id=MISSING_STOCK,
+        ),
+        "strategy_log_stock_id_fkey",
+    ),
+    "chart_drawings": (
+        lambda w: ChartDrawings(
+            simulation_id=w.match_b,
+            player_id=w.bia,
+            stock_id=MISSING_STOCK,
+            kind="LINE",
+            points=[],
+        ),
+        "chart_drawings_stock_id_fkey",
+    ),
+    "house_recommendations": (
+        lambda w: HouseRecommendations(
+            simulation_id=w.match_b,
+            report_month=DAY,
+            issued_on=DAY,
+            stock_id=MISSING_STOCK,
+            side="BUY",
+            price=Decimal(10),
+            target=Decimal(11),
+            deadline=DAY,
+        ),
+        "house_recommendations_stock_id_fkey",
+    ),
+    "news_stocks": (
+        lambda w: NewsStocks(news_id=w.news_b, stock_id=MISSING_STOCK),
+        "news_stocks_stock_id_fkey",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", STOCK_CITATIONS)
+def test_a_citation_of_a_missing_stock_is_refused(
+    database: Engine, world: World, case: str
+):
+    build, constraint = STOCK_CITATIONS[case]
+
+    with Session(database) as session, pytest.raises(IntegrityError, match=constraint):
+        session.add(build(world))
+        session.commit()

@@ -6,11 +6,22 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+from sqlalchemy import Engine, select
+from sqlalchemy.orm import Session
 
 from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
-from backend.core.enum import AssetClass, CashflowEventType, EquityEventType
+from backend.core.dto.events.strategy import StrategyEventDTO
+from backend.core.enum import (
+    AssetClass,
+    CashflowEventType,
+    EquityEventType,
+    StrategyAction,
+    StrategyLogKind,
+    StrategyOrderStatus,
+)
+from backend.core.models.models import StrategyLog
 from tests.fakes import client, open_players, simulation_settings
 
 DAY = date(2020, 1, 6)
@@ -102,3 +113,78 @@ def test_fund_shares_are_not_market_flow(match: tuple[int, int]):
     flow = repository.event.get_daily_equity_flow(simulation_id)
 
     assert [f.ticker for f in flow] == ["ABCD"]
+
+
+def order_line(
+    simulation_id: int, player_id: int, ticker: str, **fields: object
+) -> StrategyEventDTO:
+    return StrategyEventDTO(
+        simulation_id=simulation_id,
+        player_id=player_id,
+        event_date=DAY,
+        kind=StrategyLogKind.ORDER,
+        strategy_key="moving_average_cross",
+        action=StrategyAction.BUY,
+        ticker=ticker,
+        quantity=Decimal(10),
+        status=StrategyOrderStatus.EXECUTED,
+        **fields,  # type: ignore[arg-type]
+    )
+
+
+def test_each_match_strategy_line_points_to_the_stock_its_match_created(
+    database: Engine, match: tuple[int, int]
+):
+    player_id, simulation_id = match
+    other_simulation = repository.simulation.create_simulation(
+        simulation_settings().model_copy(update={"name": "Outra"})
+    )
+    other_user = repository.user.create_user(client("Bia"), "Bia")
+    other_player = open_players(other_simulation, [other_user.id])[other_user.id]
+    mine = repository.fund.claim_stock(simulation_id, "NOVA11", "Nova")
+    theirs = repository.fund.claim_stock(other_simulation, "NOVA11", "Nova")
+    assert mine is not None and theirs is not None
+
+    repository.event.insert_many(
+        [
+            order_line(simulation_id, player_id, "NOVA11"),
+            order_line(other_simulation, other_player, "NOVA11"),
+            order_line(simulation_id, player_id, "ABCD"),
+        ]
+    )
+
+    stored = {(row.simulation_id, row.stock_id) for row in _strategy_rows(database)}
+    assert stored == {
+        (simulation_id, mine.id),
+        (other_simulation, theirs.id),
+        (simulation_id, repository.stock.get_by_ticker("ABCD").id),  # type: ignore[union-attr]
+    }
+    rows, _ = repository.strategy.log_page(simulation_id, player_id, "all", 0, 10)
+    assert sorted(row.ticker or "" for row in rows) == ["ABCD", "NOVA11"]
+
+
+def test_a_refused_line_with_an_unknown_ticker_keeps_the_reason_without_the_stock(
+    database: Engine, match: tuple[int, int]
+):
+    player_id, simulation_id = match
+    refused = order_line(
+        simulation_id,
+        player_id,
+        "ZZZZ3",
+        detail="O ativo ZZZZ3 não existe",
+    ).model_copy(update={"status": StrategyOrderStatus.REFUSED})
+
+    repository.event.insert_many([refused])
+
+    (row,) = _strategy_rows(database)
+    assert row.stock_id is None
+    assert row.detail == "O ativo ZZZZ3 não existe"
+    assert row.status == StrategyOrderStatus.REFUSED.value
+    (line,), _ = repository.strategy.log_page(simulation_id, player_id, "all", 0, 10)
+    assert line.ticker is None
+    assert line.detail == "O ativo ZZZZ3 não existe"
+
+
+def _strategy_rows(database: Engine) -> list[StrategyLog]:
+    with Session(database) as session:
+        return list(session.scalars(select(StrategyLog).order_by(StrategyLog.id)))

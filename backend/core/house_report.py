@@ -104,6 +104,7 @@ def reached(side: OrderAction, target: Decimal, high: Decimal, low: Decimal) -> 
 class Draft:
     """Uma recomendação saída do sorteio."""
 
+    stock_id: int
     ticker: str
     side: OrderAction
     price: Decimal
@@ -115,6 +116,7 @@ class Draft:
 class Candidate:
     """Uma ação negociável no dia: o preço de hoje e a máxima e a mínima de cada pregão guardado até o maior prazo possível."""
 
+    stock_id: int
     ticker: str
     price: Decimal
     future: Sequence[tuple[date, Decimal, Decimal]]
@@ -131,6 +133,7 @@ def _reach(
 
 def recommend(
     rng: random.Random,
+    stock_id: int,
     ticker: str,
     price: Decimal,
     reach_up: float,
@@ -156,7 +159,7 @@ def recommend(
         distance = max(distance, wrong_reach * MISS_MARGIN + MISS_EXTRA)
     sign = 1 if side is OrderAction.BUY else -1
     target = cents(price * (1 + sign * Decimal(str(round(distance, 6)))))
-    return Draft(ticker, side, price, target, deadline)
+    return Draft(stock_id, ticker, side, price, target, deadline)
 
 
 def draw_report(
@@ -184,7 +187,15 @@ def draw_report(
         if not window or candidate.price <= 0:
             continue
         up, down = _reach(candidate.price, window)
-        draft = recommend(rng, candidate.ticker, candidate.price, up, down, deadline)
+        draft = recommend(
+            rng,
+            candidate.stock_id,
+            candidate.ticker,
+            candidate.price,
+            up,
+            down,
+            deadline,
+        )
         if draft is not None:
             picks.append(draft)
     return picks

@@ -14,7 +14,7 @@ from backend.core.enum import (
     StrategyLogKind,
     StrategyOrderStatus,
 )
-from backend.core.models.models import FixedIncomeAsset, Loans, StrategyLog
+from backend.core.models.models import FixedIncomeAsset, Loans, Stock, StrategyLog
 
 type LogFilter = Literal["all", "orders", "modes"]
 
@@ -25,7 +25,7 @@ TERM_MONTHS = "term_months"
 LOAN_NUMBER = "loan_number"
 
 
-def event_dto(row: StrategyLog) -> StrategyEventDTO:
+def event_dto(row: StrategyLog, ticker: str | None) -> StrategyEventDTO:
     return StrategyEventDTO(
         simulation_id=row.simulation_id,
         player_id=row.player_id,
@@ -36,7 +36,7 @@ def event_dto(row: StrategyLog) -> StrategyEventDTO:
         strategy_key=row.strategy_key,
         params=row.params,
         action=StrategyAction(row.action) if row.action else None,
-        ticker=row.ticker,
+        ticker=ticker,
         asset_uuid=row.asset_uuid,
         loan_id=row.loan_id,
         quantity=row.quantity,
@@ -62,7 +62,10 @@ def loan_number(params: dict | None) -> int | None:
 
 
 def row_dto(
-    row: StrategyLog, asset_name: str | None, annual_rate: Decimal | None
+    row: StrategyLog,
+    ticker: str | None,
+    asset_name: str | None,
+    annual_rate: Decimal | None,
 ) -> StrategyLogRowDTO:
     return StrategyLogRowDTO(
         id=row.id,
@@ -71,7 +74,7 @@ def row_dto(
         strategy_key=row.strategy_key,
         strategy_name=None,
         action=StrategyAction(row.action) if row.action else None,
-        ticker=row.ticker,
+        ticker=ticker,
         asset_name=asset_name,
         quantity=row.quantity,
         price=row.price,
@@ -86,7 +89,10 @@ def row_dto(
     )
 
 
-def log_models(events: list[StrategyEventDTO]) -> list[StrategyLog]:
+def log_models(
+    events: list[StrategyEventDTO], stock_ids: dict[tuple[int, str], int]
+) -> list[StrategyLog]:
+    """As linhas a gravar; a linha que cita um código que não é ativo grava sem o ativo."""
     return [
         StrategyLog(
             simulation_id=e.simulation_id,
@@ -98,7 +104,7 @@ def log_models(events: list[StrategyEventDTO]) -> list[StrategyLog]:
             strategy_key=e.strategy_key,
             params=e.params,
             action=e.action.value if e.action else None,
-            ticker=e.ticker,
+            stock_id=stock_ids.get((e.simulation_id, e.ticker)) if e.ticker else None,
             asset_uuid=e.asset_uuid,
             loan_id=e.loan_id,
             quantity=e.quantity,
@@ -115,11 +121,12 @@ def log_models(events: list[StrategyEventDTO]) -> list[StrategyLog]:
 
 def with_cited_terms():
     """
-    A linha do registro com o nome do título de renda fixa e o juro do empréstimo que ela
-    cita; vazios nas linhas que não citam um.
+    A linha do registro com o ticker do ativo, o nome do título de renda fixa e o juro do
+    empréstimo que ela cita; vazios nas linhas que não citam um.
     """
     return (
-        select(StrategyLog, FixedIncomeAsset.name, Loans.annual_rate)
+        select(StrategyLog, Stock.ticker, FixedIncomeAsset.name, Loans.annual_rate)
+        .outerjoin(Stock, Stock.id == StrategyLog.stock_id)
         .outerjoin(
             FixedIncomeAsset,
             and_(
@@ -180,7 +187,8 @@ class StrategyRepository:
     ) -> list[StrategyEventDTO]:
         """As linhas de modo (tudo menos ordens) na ordem em que aconteceram."""
         stmt = (
-            select(StrategyLog)
+            select(StrategyLog, Stock.ticker)
+            .outerjoin(Stock, Stock.id == StrategyLog.stock_id)
             .where(
                 StrategyLog.simulation_id == simulation_id,
                 StrategyLog.kind != ORDER,
@@ -188,7 +196,7 @@ class StrategyRepository:
             )
             .order_by(StrategyLog.id)
         )
-        return [event_dto(row) for row in session.scalars(stmt).all()]
+        return [event_dto(row, ticker) for row, ticker in session.execute(stmt).all()]
 
     @transactional
     def fund_mode_rows(
@@ -196,7 +204,8 @@ class StrategyRepository:
     ) -> list[StrategyEventDTO]:
         """As linhas de modo de todas as gestoras da partida, na ordem em que aconteceram."""
         stmt = (
-            select(StrategyLog)
+            select(StrategyLog, Stock.ticker)
+            .outerjoin(Stock, Stock.id == StrategyLog.stock_id)
             .where(
                 StrategyLog.simulation_id == simulation_id,
                 StrategyLog.kind != ORDER,
@@ -204,7 +213,7 @@ class StrategyRepository:
             )
             .order_by(StrategyLog.id)
         )
-        return [event_dto(row) for row in session.scalars(stmt).all()]
+        return [event_dto(row, ticker) for row, ticker in session.execute(stmt).all()]
 
     @transactional
     def log_page(
@@ -229,7 +238,9 @@ class StrategyRepository:
             .offset(offset)
             .limit(limit)
         ).all()
-        return [row_dto(row, name, rate) for row, name, rate in rows], total
+        return [
+            row_dto(row, ticker, name, rate) for row, ticker, name, rate in rows
+        ], total
 
     @transactional
     def log_before(
@@ -267,7 +278,9 @@ class StrategyRepository:
         rows = session.execute(
             with_cited_terms().where(*where, *older).order_by(*LOG_ORDER).limit(limit)
         ).all()
-        return [row_dto(row, name, rate) for row, name, rate in rows], total
+        return [
+            row_dto(row, ticker, name, rate) for row, ticker, name, rate in rows
+        ], total
 
     @transactional
     def log_totals(
@@ -302,8 +315,8 @@ class StrategyRepository:
         ).first()
         if found is None:
             return None
-        row, name, rate = found
-        return row_dto(row, name, rate), row.player_id, row.fund_id
+        row, ticker, name, rate = found
+        return row_dto(row, ticker, name, rate), row.player_id, row.fund_id
 
     @transactional
     def order_counts(
@@ -347,7 +360,11 @@ class StrategyRepository:
             .order_by(StrategyLog.event_date.desc(), StrategyLog.id.desc())
             .limit(1)
         ).first()
-        return None if found is None else (event_dto(found[0]), found[1], found[2])
+        return (
+            None
+            if found is None
+            else (event_dto(found[0], found[1]), found[2], found[3])
+        )
 
     @transactional
     def set_order_status(

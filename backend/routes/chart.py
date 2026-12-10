@@ -2,11 +2,20 @@ from fastapi import APIRouter
 
 from backend.core import repository
 from backend.core.dto.chart import ChartDrawingsDTO, IbovespaPointDTO
+from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.runtime.user_manager import UserManager
 from backend.features.simulation.ibovespa import ibovespa_until
 from backend.routes.dependencies import ActiveSimulation, ClientID
 
 chart_router = APIRouter(prefix="/api", tags=["Chart"])
+
+
+def _stock_id_of(simulation_id: int, asset: str) -> int:
+    """O id do ativo da partida; o ticker que não é ativo dela responde 404."""
+    stock_id = repository.chart_drawings.stock_id_of(simulation_id, asset)
+    if stock_id is None:
+        raise NotFoundError(f"Ativo '{asset}' não encontrado.")
+    return stock_id
 
 
 @chart_router.get(
@@ -16,8 +25,10 @@ chart_router = APIRouter(prefix="/api", tags=["Chart"])
     description="Os desenhos que o jogador fez no gráfico em tela cheia do ativo, nesta partida, na ordem em que foram feitos. Cada ponto traz a data do pregão e o preço.",
 )
 def get_chart_drawings(client_id: ClientID, simulation: ActiveSimulation, asset: str):
-    return repository.chart_drawings.of_ticker(
-        simulation.settings.id, UserManager.get_player_id(client_id), asset
+    return repository.chart_drawings.of_stock(
+        simulation.settings.id,
+        UserManager.get_player_id(client_id),
+        _stock_id_of(simulation.settings.id, asset),
     )
 
 
@@ -34,7 +45,10 @@ def put_chart_drawings(
     payload: ChartDrawingsDTO,
 ):
     repository.chart_drawings.replace(
-        simulation.settings.id, UserManager.get_player_id(client_id), asset, payload
+        simulation.settings.id,
+        UserManager.get_player_id(client_id),
+        _stock_id_of(simulation.settings.id, asset),
+        payload,
     )
     return payload
 

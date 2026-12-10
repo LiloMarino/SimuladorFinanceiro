@@ -17,7 +17,7 @@ from backend.core.dto.chart import (
     ChartDrawingsDTO,
     DrawingPointDTO,
 )
-from backend.core.enum import IndicatorSeries
+from backend.core.enum import AssetClass, IndicatorSeries
 from backend.core.runtime.user_manager import UserManager
 from backend.features.simulation.ibovespa import ibovespa_on, ibovespa_until
 from backend.routes.chart import chart_router
@@ -58,6 +58,15 @@ def simulation_id(users: tuple[int, int]) -> int:
 
 
 @pytest.fixture
+def stocks(database: object) -> dict[str, int]:
+    """Os ativos do catálogo em que os testes desenham; devolve o id de cada ticker."""
+    return {
+        ticker: repository.stock.add_stock(ticker, ticker, AssetClass.STOCK).id
+        for ticker in ("PETR4", "VALE3")
+    }
+
+
+@pytest.fixture
 def players(simulation_id: int, users: tuple[int, int]) -> tuple[int, int]:
     """As duas contas como jogadores da partida; devolve os ids de jogador."""
     opened = open_players(simulation_id, list(users))
@@ -65,75 +74,95 @@ def players(simulation_id: int, users: tuple[int, int]) -> tuple[int, int]:
 
 
 def test_drawings_round_trip_in_the_order_they_were_made(
-    simulation_id: int, players: tuple[int, int]
+    simulation_id: int, players: tuple[int, int], stocks: dict[str, int]
 ) -> None:
     ana, _ = players
     saved = drawings(trend(), label(), trend())
 
-    repository.chart_drawings.replace(simulation_id, ana, "PETR4", saved)
+    repository.chart_drawings.replace(simulation_id, ana, stocks["PETR4"], saved)
 
-    assert repository.chart_drawings.of_ticker(simulation_id, ana, "PETR4") == saved
+    assert (
+        repository.chart_drawings.of_stock(simulation_id, ana, stocks["PETR4"]) == saved
+    )
 
 
 def test_replace_swaps_the_whole_list_of_the_ticker(
-    simulation_id: int, players: tuple[int, int]
+    simulation_id: int, players: tuple[int, int], stocks: dict[str, int]
 ) -> None:
     ana, _ = players
-    repository.chart_drawings.replace(simulation_id, ana, "PETR4", drawings(trend()))
-    repository.chart_drawings.replace(simulation_id, ana, "VALE3", drawings(label()))
+    repository.chart_drawings.replace(
+        simulation_id, ana, stocks["PETR4"], drawings(trend())
+    )
+    repository.chart_drawings.replace(
+        simulation_id, ana, stocks["VALE3"], drawings(label())
+    )
 
-    repository.chart_drawings.replace(simulation_id, ana, "PETR4", drawings(label("A")))
+    repository.chart_drawings.replace(
+        simulation_id, ana, stocks["PETR4"], drawings(label("A"))
+    )
 
-    assert repository.chart_drawings.of_ticker(simulation_id, ana, "PETR4") == (
+    assert repository.chart_drawings.of_stock(simulation_id, ana, stocks["PETR4"]) == (
         drawings(label("A"))
     )
-    assert repository.chart_drawings.of_ticker(simulation_id, ana, "VALE3") == (
+    assert repository.chart_drawings.of_stock(simulation_id, ana, stocks["VALE3"]) == (
         drawings(label())
     )
-    repository.chart_drawings.replace(simulation_id, ana, "PETR4", drawings())
+    repository.chart_drawings.replace(simulation_id, ana, stocks["PETR4"], drawings())
     assert (
-        repository.chart_drawings.of_ticker(simulation_id, ana, "PETR4").drawings == []
+        repository.chart_drawings.of_stock(simulation_id, ana, stocks["PETR4"]).drawings
+        == []
     )
 
 
 def test_drawings_are_isolated_by_player_and_by_simulation(
-    simulation_id: int, players: tuple[int, int]
+    simulation_id: int, players: tuple[int, int], stocks: dict[str, int]
 ) -> None:
     ana, bia = players
     other_simulation = repository.simulation.create_simulation(
         simulation_settings().model_copy(update={"name": "Outra"})
     )
-    repository.chart_drawings.replace(simulation_id, ana, "PETR4", drawings(trend()))
+    repository.chart_drawings.replace(
+        simulation_id, ana, stocks["PETR4"], drawings(trend())
+    )
 
     assert (
-        repository.chart_drawings.of_ticker(simulation_id, bia, "PETR4").drawings == []
+        repository.chart_drawings.of_stock(simulation_id, bia, stocks["PETR4"]).drawings
+        == []
     )
     assert (
-        repository.chart_drawings.of_ticker(other_simulation, ana, "PETR4").drawings
+        repository.chart_drawings.of_stock(
+            other_simulation, ana, stocks["PETR4"]
+        ).drawings
         == []
     )
 
 
 def test_deleting_the_simulation_removes_its_drawings(
-    simulation_id: int, players: tuple[int, int], users: tuple[int, int]
+    simulation_id: int,
+    players: tuple[int, int],
+    users: tuple[int, int],
+    stocks: dict[str, int],
 ) -> None:
     ana, _ = players
     other_simulation = repository.simulation.create_simulation(
         simulation_settings().model_copy(update={"name": "Outra"})
     )
     other_ana = open_players(other_simulation, [users[0]])[users[0]]
-    repository.chart_drawings.replace(simulation_id, ana, "PETR4", drawings(trend()))
     repository.chart_drawings.replace(
-        other_simulation, other_ana, "PETR4", drawings(label())
+        simulation_id, ana, stocks["PETR4"], drawings(trend())
+    )
+    repository.chart_drawings.replace(
+        other_simulation, other_ana, stocks["PETR4"], drawings(label())
     )
 
     repository.simulation.delete(simulation_id)
 
     assert (
-        repository.chart_drawings.of_ticker(simulation_id, ana, "PETR4").drawings == []
+        repository.chart_drawings.of_stock(simulation_id, ana, stocks["PETR4"]).drawings
+        == []
     )
-    assert repository.chart_drawings.of_ticker(
-        other_simulation, other_ana, "PETR4"
+    assert repository.chart_drawings.of_stock(
+        other_simulation, other_ana, stocks["PETR4"]
     ) == (drawings(label()))
 
 
@@ -160,7 +189,10 @@ def test_a_ticker_holds_a_limited_number_of_drawings() -> None:
 
 @pytest.fixture
 def api(
-    monkeypatch: pytest.MonkeyPatch, simulation_id: int, players: tuple[int, int]
+    monkeypatch: pytest.MonkeyPatch,
+    simulation_id: int,
+    players: tuple[int, int],
+    stocks: dict[str, int],
 ) -> TestClient:
     """Rotas do gráfico com o jogador Ana na partida de teste, em 7/1/2020."""
     ana = client("Ana")
@@ -188,6 +220,43 @@ def test_routes_save_and_read_the_drawings(api: TestClient) -> None:
     assert put.status_code == 200
     assert read.json() == body
     assert other.json() == {"drawings": []}
+
+
+def test_routes_answer_404_for_a_ticker_that_is_not_a_stock_of_the_match(
+    api: TestClient,
+) -> None:
+    body = drawings(trend()).model_dump(mode="json")
+
+    assert api.put("/api/variable-income/ZZZZ3/drawings", json=body).status_code == 404
+    assert api.get("/api/variable-income/ZZZZ3/drawings").status_code == 404
+
+
+def test_each_match_draws_on_the_stock_it_created(
+    simulation_id: int, players: tuple[int, int], users: tuple[int, int]
+) -> None:
+    ana, _ = players
+    other_simulation = repository.simulation.create_simulation(
+        simulation_settings().model_copy(update={"name": "Outra"})
+    )
+    other_ana = open_players(other_simulation, [users[0]])[users[0]]
+    mine = repository.fund.claim_stock(simulation_id, "NOVA11", "Nova")
+    theirs = repository.fund.claim_stock(other_simulation, "NOVA11", "Nova")
+    assert mine is not None and theirs is not None and mine.id != theirs.id
+    assert repository.chart_drawings.stock_id_of(simulation_id, "NOVA11") == mine.id
+    assert (
+        repository.chart_drawings.stock_id_of(other_simulation, "NOVA11") == theirs.id
+    )
+    repository.chart_drawings.replace(simulation_id, ana, mine.id, drawings(trend()))
+    repository.chart_drawings.replace(
+        other_simulation, other_ana, theirs.id, drawings(label())
+    )
+
+    assert repository.chart_drawings.of_stock(simulation_id, ana, mine.id) == (
+        drawings(trend())
+    )
+    assert repository.chart_drawings.of_stock(
+        other_simulation, other_ana, theirs.id
+    ) == (drawings(label()))
 
 
 def test_route_refuses_a_drawing_with_the_wrong_number_of_points(

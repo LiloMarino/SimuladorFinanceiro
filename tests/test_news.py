@@ -8,9 +8,12 @@ from types import SimpleNamespace
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine, select
+from sqlalchemy.orm import Session
 
 from backend.core import repository
-from backend.core.enum import NewsType
+from backend.core.enum import AssetClass, NewsType
+from backend.core.models.models import News, NewsStocks
 from backend.features.notifications import news
 from backend.features.notifications.news import Headline
 from backend.routes.dependencies.simulation import get_active_simulation
@@ -25,6 +28,8 @@ def silent_room(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def simulation_id(database: object) -> int:
+    for ticker in ("PETR4", "VALE3"):
+        repository.stock.add_stock(ticker, ticker, AssetClass.STOCK)
     return repository.simulation.create_simulation(simulation_settings())
 
 
@@ -186,3 +191,58 @@ def test_the_asset_route_holds_only_the_headlines_that_cite_the_ticker(
     assert answer.status_code == 200
     assert [n["headline"] for n in answer.json()] == ["Corte no IR", "PETR4 sobe 4%"]
     assert http.get("/api/variable-income/ITUB4/news").json() == []
+
+
+def test_a_headline_citing_a_code_that_is_not_a_stock_is_stored_without_the_link(
+    database: Engine, simulation_id: int
+):
+    news.publish(
+        simulation_id,
+        date(2020, 1, 2),
+        Headline(
+            NewsType.MEASURE_VOTED,
+            "A fundação da Nova não saiu do papel: o código ABCD3 já é de outro ativo",
+            None,
+            ("ABCD3", "PETR4"),
+        ),
+    )
+
+    (headline,) = repository.news.of_month(simulation_id, date(2020, 1, 1))
+    assert "ABCD3" in headline.headline
+    assert headline.tickers == ["PETR4"]
+    with Session(database) as session:
+        assert len(session.scalars(select(NewsStocks)).all()) == 1
+
+
+def test_each_match_headline_points_to_the_stock_its_match_created(
+    database: Engine, simulation_id: int
+):
+    other_simulation = repository.simulation.create_simulation(
+        simulation_settings().model_copy(update={"name": "Outra"})
+    )
+    mine = repository.fund.claim_stock(simulation_id, "NOVA11", "Nova")
+    theirs = repository.fund.claim_stock(other_simulation, "NOVA11", "Nova")
+    assert mine is not None and theirs is not None
+    for simulation in (simulation_id, other_simulation):
+        news.publish(
+            simulation,
+            date(2020, 1, 2),
+            Headline(NewsType.FUND_OFFER_OPENED, "Oferta da NOVA11", None, ("NOVA11",)),
+        )
+
+    with Session(database) as session:
+        links = {
+            simulation: stock_id
+            for simulation, stock_id in session.execute(
+                select(News.simulation_id, NewsStocks.stock_id).join(
+                    NewsStocks, NewsStocks.news_id == News.id
+                )
+            )
+        }
+    assert links == {simulation_id: mine.id, other_simulation: theirs.id}
+    assert [n.headline for n in repository.news.of_ticker(simulation_id, "NOVA11")] == [
+        "Oferta da NOVA11"
+    ]
+    assert [
+        n.headline for n in repository.news.of_ticker(other_simulation, "NOVA11")
+    ] == ["Oferta da NOVA11"]

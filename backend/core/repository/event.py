@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import Case, and_, func, or_, select
+from sqlalchemy import Case, and_, func, select
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
@@ -31,6 +31,7 @@ from backend.core.models.models import (
     RealEstateProperties,
     Stock,
 )
+from backend.core.repository.stock_scope import stock_ids as resolve_stock_ids
 from backend.core.repository.strategy import log_models
 
 
@@ -45,11 +46,24 @@ class EventRepository:
         for event in events:
             buckets[type(event)].append(event)
 
+        # Uma consulta por lote resolve o ativo de todas as famílias que citam um
+        stock_ids = resolve_stock_ids(
+            session,
+            {
+                (event.simulation_id, event.ticker)
+                for event in events
+                if isinstance(
+                    event, CashflowEventDTO | EquityEventDTO | StrategyEventDTO
+                )
+                and event.ticker
+            },
+        )
+
         if CashflowEventDTO in buckets:
-            self._insert_cashflows(session, buckets[CashflowEventDTO])
+            self._insert_cashflows(session, buckets[CashflowEventDTO], stock_ids)
 
         if EquityEventDTO in buckets:
-            self._insert_equities(session, buckets[EquityEventDTO])
+            self._insert_equities(session, buckets[EquityEventDTO], stock_ids)
 
         if FixedIncomeEventDTO in buckets:
             self._insert_fixed_income(session, buckets[FixedIncomeEventDTO])
@@ -62,7 +76,7 @@ class EventRepository:
             self._insert_credit(session, buckets[CreditEventDTO])
 
         if StrategyEventDTO in buckets:
-            self._insert_strategy(session, buckets[StrategyEventDTO])
+            self._insert_strategy(session, buckets[StrategyEventDTO], stock_ids)
 
     @transactional
     def get_cashflow_events(
@@ -203,37 +217,12 @@ class EventRepository:
         )
         return Decimal(volume or 0)
 
-    @staticmethod
-    def _stock_ids(
-        session: Session, wanted: set[tuple[int, str]]
-    ) -> dict[tuple[int, str], int]:
-        """O id do ativo de cada (partida, ticker): o do catálogo ou o que a partida criou."""
-        if not wanted:
-            return {}
-        simulations = {simulation_id for simulation_id, _ in wanted}
-        tickers = {ticker for _, ticker in wanted}
-        found = session.execute(
-            select(Stock.simulation_id, Stock.ticker, Stock.id).where(
-                Stock.ticker.in_(tickers),
-                or_(
-                    Stock.simulation_id.is_(None), Stock.simulation_id.in_(simulations)
-                ),
-            )
-        ).all()
-        # O ativo do catálogo vale para todas as partidas do lote; o criado, só para a dele
-        ids: dict[tuple[int, str], int] = {}
-        for owner, ticker, stock_id in found:
-            for simulation_id in simulations if owner is None else (owner,):
-                ids[simulation_id, ticker] = stock_id
-        return ids
-
     def _insert_cashflows(
-        self, session: Session, cashflow_events: list[CashflowEventDTO]
+        self,
+        session: Session,
+        cashflow_events: list[CashflowEventDTO],
+        stock_ids: dict[tuple[int, str], int],
     ) -> None:
-        stock_ids = self._stock_ids(
-            session,
-            {(e.simulation_id, e.ticker) for e in cashflow_events if e.ticker},
-        )
         cashflow_models = [
             EventCashflow(
                 simulation_id=e.simulation_id,
@@ -255,12 +244,11 @@ class EventRepository:
         session.add_all(cashflow_models)
 
     def _insert_equities(
-        self, session: Session, equity_events: list[EquityEventDTO]
+        self,
+        session: Session,
+        equity_events: list[EquityEventDTO],
+        stock_ids: dict[tuple[int, str], int],
     ) -> None:
-        stock_ids = self._stock_ids(
-            session, {(e.simulation_id, e.ticker) for e in equity_events}
-        )
-
         equity_models = [
             EventEquity(
                 simulation_id=e.simulation_id,
@@ -296,9 +284,12 @@ class EventRepository:
         session.add_all(fixed_income_models)
 
     def _insert_strategy(
-        self, session: Session, strategy_events: list[StrategyEventDTO]
+        self,
+        session: Session,
+        strategy_events: list[StrategyEventDTO],
+        stock_ids: dict[tuple[int, str], int],
     ) -> None:
-        session.add_all(log_models(strategy_events))
+        session.add_all(log_models(strategy_events, stock_ids))
 
     def _insert_loans(self, session: Session, loans: list[LoanDTO]) -> None:
         session.add_all(

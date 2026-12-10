@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 
 import pandas as pd
-from sqlalchemy import bindparam, delete, func, or_, select, true, update
+from sqlalchemy import bindparam, delete, func, or_, select, true, union, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased, selectinload
 
@@ -23,12 +23,17 @@ from backend.core.enum import (
     DataOrigin,
 )
 from backend.core.models.models import (
+    ChartDrawings,
     EventEquity,
+    HouseRecommendations,
+    News,
+    NewsStocks,
     Sectors,
     Segments,
     Stock,
     StockCorporateEvent,
     StockPriceHistory,
+    StrategyLog,
     TickerProfile,
 )
 from backend.core.repository.generated_swap import (
@@ -608,11 +613,23 @@ class StockRepository:
 
     @transactional
     def count_simulations_trading(self, session: Session, ticker: str) -> int:
-        """Quantas partidas negociaram o código; cada uma guarda eventos que apontam para a ação."""
+        """Quantas partidas citam o código; cada uma guarda eventos, ordens, desenhos, manchetes ou recomendações que apontam para a ação."""
+        stock_id = select(Stock.id).where(Stock.ticker == ticker, catalog_only())
+        citing = union(
+            select(EventEquity.simulation_id).where(EventEquity.stock_id.in_(stock_id)),
+            select(StrategyLog.simulation_id).where(StrategyLog.stock_id.in_(stock_id)),
+            select(ChartDrawings.simulation_id).where(
+                ChartDrawings.stock_id.in_(stock_id)
+            ),
+            select(HouseRecommendations.simulation_id).where(
+                HouseRecommendations.stock_id.in_(stock_id)
+            ),
+            select(News.simulation_id)
+            .join(NewsStocks, NewsStocks.news_id == News.id)
+            .where(NewsStocks.stock_id.in_(stock_id)),
+        )
         return session.execute(
-            select(func.count(func.distinct(EventEquity.simulation_id)))
-            .join(Stock, Stock.id == EventEquity.stock_id)
-            .where(Stock.ticker == ticker, catalog_only())
+            select(func.count()).select_from(citing.subquery())
         ).scalar_one()
 
     @transactional

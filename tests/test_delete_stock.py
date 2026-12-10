@@ -9,17 +9,21 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from backend.core import repository
+from backend.core.dto.chart import ChartDrawingDTO, ChartDrawingsDTO, DrawingPointDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.ticker_profile import TickerProfileDTO
-from backend.core.enum import AssetClass, DataOrigin
+from backend.core.enum import AssetClass, DataOrigin, NewsType
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.models.models import (
     Sectors,
     StockPriceHistory,
     TickerProfile,
 )
+from backend.features.notifications import news
+from backend.features.notifications.news import Headline
 from backend.routes import importer as importer_routes
 from backend.routes.importer import delete_stock
+from tests.fakes import client, open_players, simulation_settings
 
 BANKS = StockSegmentDTO(sector="Financeiro", segment="Bancos")
 OIL = StockSegmentDTO(sector="Petróleo, Gás e Biocombustíveis", segment="Petróleo")
@@ -72,6 +76,41 @@ def test_delete_drops_every_version_profile_and_orphan_sector(
     # O setor do ativo apagado sai; o do ativo que ficou permanece
     assert [s.name for s in repository.stock.get_sectors()] == ["Financeiro"]
     assert _count(database, Sectors) == 1
+
+
+def test_a_stock_cited_by_a_drawing_or_a_headline_counts_as_in_a_saved_match(
+    database: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(news, "notify", lambda *_args, **_kwargs: None)
+    drawn = repository.stock.add_stock("DESE3", "Desenhada", AssetClass.STOCK)
+    repository.stock.add_stock("MANC3", "Manchetada", AssetClass.STOCK)
+    repository.stock.add_stock("LIVR3", "Livre", AssetClass.STOCK)
+    user = repository.user.create_user(client("Ana"), "Ana")
+    simulation_id = repository.simulation.create_simulation(simulation_settings())
+    player = open_players(simulation_id, [user.id])[user.id]
+    repository.chart_drawings.replace(
+        simulation_id,
+        player,
+        drawn.id,
+        ChartDrawingsDTO(
+            drawings=[
+                ChartDrawingDTO(
+                    kind="text",
+                    points=[DrawingPointDTO(date=date(2020, 1, 2), price=10)],
+                    text="Suporte",
+                )
+            ]
+        ),
+    )
+    news.publish(
+        simulation_id,
+        date(2020, 1, 2),
+        Headline(NewsType.STRONG_MOVE, "MANC3 sobe", None, ("MANC3",)),
+    )
+
+    assert repository.stock.count_simulations_trading("DESE3") == 1
+    assert repository.stock.count_simulations_trading("MANC3") == 1
+    assert repository.stock.count_simulations_trading("LIVR3") == 0
 
 
 def test_delete_unknown_ticker_returns_false(database: Engine) -> None:

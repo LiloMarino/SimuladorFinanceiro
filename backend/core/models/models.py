@@ -1013,6 +1013,12 @@ class StrategyLog(Base):
             onupdate="CASCADE",
             name="strategy_log_loan_fkey",
         ),
+        ForeignKeyConstraint(
+            ["stock_id"],
+            ["stock.id"],
+            onupdate="CASCADE",
+            name="strategy_log_stock_id_fkey",
+        ),
         PrimaryKeyConstraint("id", name="strategy_log_pkey"),
         Index("strategy_log_player_idx", "simulation_id", "player_id", "event_date"),
         # A ordem que sai do book acha a linha dela pelo id da ordem
@@ -1047,7 +1053,8 @@ class StrategyLog(Base):
     params: Mapped[dict | None] = mapped_column(JSONB)
     # buy, sell, cancel, invest, redeem, take_loan, prepay_loan, payoff_loan ou pay_overdue
     action: Mapped[str | None] = mapped_column(Text)
-    ticker: Mapped[str | None] = mapped_column(Text)
+    # O ativo da ordem; vazio na linha recusada por citar um código que não é ativo
+    stock_id: Mapped[int | None] = mapped_column(Integer)
     # O título de renda fixa das aplicações e resgates
     asset_uuid: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     # O empréstimo das operações de crédito
@@ -1263,9 +1270,15 @@ class ChartDrawings(Base):
             onupdate="CASCADE",
             name="chart_drawings_player_fkey",
         ),
+        ForeignKeyConstraint(
+            ["stock_id"],
+            ["stock.id"],
+            onupdate="CASCADE",
+            name="chart_drawings_stock_id_fkey",
+        ),
         PrimaryKeyConstraint("id", name="chart_drawings_pkey"),
         Index(
-            "chart_drawings_player_ticker_idx", "simulation_id", "player_id", "ticker"
+            "chart_drawings_player_stock_idx", "simulation_id", "player_id", "stock_id"
         ),
     )
 
@@ -1284,7 +1297,7 @@ class ChartDrawings(Base):
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    ticker: Mapped[str] = mapped_column(Text, nullable=False)
+    stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
     kind: Mapped[str] = mapped_column(Text, nullable=False)
     # Cada ponto guarda a data do pregão e o preço; o formato mora em `DrawingPointDTO`
     points: Mapped[list] = mapped_column(JSONB, nullable=False)
@@ -1327,8 +1340,6 @@ class News(Base):
     news_type: Mapped[str] = mapped_column(Text, nullable=False)
     headline: Mapped[str] = mapped_column(Text, nullable=False)
     dek: Mapped[str | None] = mapped_column(Text)
-    # Os ativos de que a manchete fala, para o filtro "só minha carteira"
-    tickers: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
     # As siglas dos partidos que a manchete cita, na ordem do texto
     party_abbrs: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
     # Variação do dia do ativo da manchete, em pontos percentuais com sinal; vazia nas demais
@@ -1336,6 +1347,32 @@ class News(Base):
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(True), nullable=False
     )
+
+
+class NewsStocks(Base):
+    """Os ativos de que a manchete fala, para o filtro "só minha carteira" e as marcas do gráfico; sai com a manchete."""
+
+    __tablename__ = "news_stocks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["news_id"],
+            ["news.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="news_stocks_news_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["stock_id"],
+            ["stock.id"],
+            onupdate="CASCADE",
+            name="news_stocks_stock_id_fkey",
+        ),
+        PrimaryKeyConstraint("news_id", "stock_id", name="news_stocks_pkey"),
+        Index("news_stocks_stock_idx", "stock_id"),
+    )
+
+    news_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
 class HouseRecommendations(Base):
@@ -1349,6 +1386,12 @@ class HouseRecommendations(Base):
             ondelete="CASCADE",
             onupdate="CASCADE",
             name="house_recommendations_simulation_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["stock_id"],
+            ["stock.id"],
+            onupdate="CASCADE",
+            name="house_recommendations_stock_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="house_recommendations_pkey"),
         Index(
@@ -1375,7 +1418,7 @@ class HouseRecommendations(Base):
     # O dia 1 do mês do relatório
     report_month: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     issued_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    ticker: Mapped[str] = mapped_column(Text, nullable=False)
+    stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
     # Um valor de `OrderAction`
     side: Mapped[str] = mapped_column(Text, nullable=False)
     # O preço do dia do relatório e o alvo
