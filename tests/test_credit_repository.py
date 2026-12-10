@@ -110,7 +110,7 @@ def test_snapshot_networth_discounts_the_debt(match: tuple[int, int]):
             CashflowEventDTO(
                 simulation_id=simulation_id,
                 portfolio_id=portfolio_id,
-                event_type=CashflowEventType.DEPOSIT,
+                event_type=CashflowEventType.CAPITAL_INCOME,
                 amount=Decimal(10000),
                 event_date=DAY,
             ),

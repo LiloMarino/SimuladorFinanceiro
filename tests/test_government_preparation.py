@@ -97,13 +97,6 @@ def test_parties_are_born_with_the_contribution_saved_in_the_profile(
     assert party_of(prepared, ALICE).members == {ALICE.id: 3000, BOB.id: 500}
 
 
-def test_payload_without_contribution_reads_as_zero():
-    payload = Prepared(ALICE.id, found=IDENTITY).to_payload()
-    del payload["contribution"]
-
-    assert Prepared.from_payload(payload).contribution == 0
-
-
 def test_founder_without_vice_is_the_candidate(book, engine, stored):
     prepared = prepare(
         engine, Prepared(ALICE.id, found=IDENTITY, candidate_id=ALICE.id)
@@ -179,4 +172,4 @@ def test_applied_preparation_is_not_replayed_twice(book, engine, stored):
     kinds = [e.event_type for e in stored]
     assert kinds.count(GovernmentEventType.PARTIES_PREPARED) == 2
     assert kinds.count(GovernmentEventType.PARTY_FOUNDED) == 1
-    assert VoterValue.STABILITY in party_of(prepared, ALICE).flags  # type: ignore[operator]
+    assert VoterValue.STABILITY in party_of(prepared, ALICE).flags

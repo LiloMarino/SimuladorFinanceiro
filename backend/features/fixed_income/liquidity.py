@@ -18,7 +18,7 @@ from backend.features.tax_policy import DEFAULT_TAX_POLICY, TaxPolicy
 
 
 def sellable_any_day(asset: FixedIncomeAssetDTO) -> bool:
-    """Vende em qualquer pregão: liquidez diária ou Tesouro (a Selic antiga está gravada sem a flag)."""
+    """Vende em qualquer pregão: liquidez diária ou título do Tesouro, que o Tesouro recompra todo dia."""
     return (
         asset.daily_liquidity or asset.investment_type is FixedIncomeType.TESOURO_DIRETO
     )

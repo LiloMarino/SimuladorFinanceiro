@@ -700,21 +700,6 @@ def test_replay_rebuilds_the_party_cash(book: GovernmentBook, stored):
     assert again.parties[mine.id].spent == mine.spent
 
 
-def test_events_without_fund_replay_as_the_verba_that_becomes_support_at_once(
-    book: GovernmentBook, stored
-):
-    found(book, ALICE, "AAA", RED, "8000")
-    party = party_of(book, ALICE)
-    book.on_tick(USERS, date(2020, 11, 3), True)
-    for event in stored:
-        event.payload.pop("fund", None)
-
-    again = replay(stored).parties[party.id]
-
-    assert again.cash == 0
-    assert again.campaign[WORKERS] > 0
-
-
 def test_between_rounds_only_donations_are_open(book: GovernmentBook):
     found(book, ALICE, "AAA", RED)
     found(book, BOB, "BBB", BLUE)
@@ -1621,35 +1606,6 @@ def test_party_needs_three_flags_without_both_extremes(book: GovernmentBook):
             RED,
             flags=[VoterValue.FREE_MARKET, VoterValue.SOCIAL_JUSTICE, FLAGS[0]],
         )
-
-
-def test_founder_of_a_party_without_flags_chooses_them_once(
-    book: GovernmentBook, engine, stored
-):
-    found(book, ALICE, "AAA", RED)
-    founded = next(e for e in stored if e.payload.get("abbr") == "AAA")
-    founded.payload.pop("flags")
-    resumed = GovernmentBook(
-        settings(),
-        engine,
-        lambda *_: None,
-        lambda *_: Decimal(0),
-        lambda *_: None,
-        SEED,
-    )
-    party = party_of(resumed, ALICE)
-    assert party.flags is None
-    assert set(party.radar.values()) == {voters.RADAR_NEUTRAL}
-
-    with pytest.raises(ConflictError, match="nenhum partido"):
-        resumed.set_flags(CARLA, CAMPAIGN_OPEN, FLAGS)
-    resumed.set_flags(ALICE, CAMPAIGN_OPEN, FLAGS)
-
-    party = party_of(resumed, ALICE)
-    assert party.flags == tuple(FLAGS)
-    assert party.radar[FLAGS[0]] == voters.RADAR_FLAG
-    with pytest.raises(ConflictError, match="já foram escolhidas"):
-        resumed.set_flags(ALICE, CAMPAIGN_OPEN, FLAGS)
 
 
 def test_approved_measure_moves_the_profile_of_the_governing_party(

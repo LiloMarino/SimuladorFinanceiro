@@ -40,7 +40,7 @@ def test_dividend_keeps_the_stock_it_came_from(match: tuple[int, int]):
         simulation_id=simulation_id,
         portfolio_id=portfolio_id,
         event_date=DAY,
-        event_type=CashflowEventType.DEPOSIT,
+        event_type=CashflowEventType.CAPITAL_INCOME,
         amount=Decimal(100),
     )
 
@@ -49,7 +49,7 @@ def test_dividend_keeps_the_stock_it_came_from(match: tuple[int, int]):
     read = repository.event.get_cashflow_events(simulation_id, portfolio_id)
     assert [(e.event_type, e.amount, e.ticker) for e in read] == [
         (CashflowEventType.DIVIDEND, Decimal("67.50"), "ABCD"),
-        (CashflowEventType.DEPOSIT, Decimal("100.00"), None),
+        (CashflowEventType.CAPITAL_INCOME, Decimal("100.00"), None),
     ]
 
 

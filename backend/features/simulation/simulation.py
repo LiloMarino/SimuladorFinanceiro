@@ -1235,10 +1235,6 @@ class Simulation:
         )
 
     @synchronized
-    def set_party_flags(self, user: UserDTO, flags: list[VoterValue]) -> None:
-        self._ensure_government().set_flags(user, self._current_date, flags)
-
-    @synchronized
     def join_party(
         self, user: UserDTO, party_id: int, contribution: Decimal, congress: Decimal
     ) -> None:
@@ -4273,17 +4269,22 @@ class Simulation:
         if not self.settings.uses_professions:
             return
         macro = self._macro.latest(day)
+        # O bot reserva para a saúde só enquanto o imprevisto de saúde pode sair
         health = next(
-            event
-            for event in self.settings.life_events
-            if event.key == HEALTH_EVENT_KEY
+            (
+                event
+                for event in self.settings.life_events
+                if event.key == HEALTH_EVENT_KEY and event.enabled
+            ),
+            None,
         )
+        health_multiple = health.expense_multiple if health else Decimal(0)
         for user in users:
             if not user.is_bot:
                 continue
             reserve = Reserve(
                 cash=self._engine.coverable_cash(user.client_id),
-                health_cost=health.expense_multiple
+                health_cost=health_multiple
                 * budgets[user.client_id].paid_expense_on(day),
             )
             action = policy_action(

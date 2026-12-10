@@ -2100,26 +2100,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/government/parties/flags": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Escolher as bandeiras do partido
-         * @description O fundador de um partido criado antes das bandeiras escolhe as 3; até lá, o perfil do partido é neutro. Depois de escolhidas, as bandeiras não mudam. Mercado livre e Justiça social não andam juntas.
-         */
-        put: operations["set_party_flags_api_government_parties_flags_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/government/parties/{party_id}/members": {
         parameters: {
             query?: never;
@@ -7080,7 +7060,7 @@ export interface components {
          * CashflowEventType
          * @enum {string}
          */
-        CashflowEventType: "DEPOSIT" | "WITHDRAW" | "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN";
+        CashflowEventType: "DIVIDEND" | "CONTRIBUTION" | "TAX" | "SALARY" | "EXPENSE" | "UNEXPECTED_EXPENSE" | "UNEXPECTED_INCOME" | "OVERDRAFT_INTEREST" | "LOAN_PROCEEDS" | "LOAN_PAYMENT" | "PAYROLL_PAYMENT" | "CAMPAIGN_CONTRIBUTION" | "CAMPAIGN_DONATION" | "CAMPAIGN_ACTION" | "PRESIDENT_LEGACY" | "FUND_TRANSFER_OUT" | "FUND_TRANSFER_IN" | "FUND_MANAGEMENT_FEE" | "FUND_PERFORMANCE_FEE" | "FUND_MANAGEMENT_FEE_INCOME" | "FUND_PERFORMANCE_FEE_INCOME" | "FUND_OFFER_PROCEEDS" | "OFFER_COMMISSION" | "FUND_MAKER_SUBSCRIPTION" | "FUND_DISTRIBUTION" | "FUND_MERGE_EXIT" | "FUND_MERGE_OUT" | "FUND_MERGE_IN" | "PROFESSION_SWITCHED" | "PROFESSION_ACTION" | "PROFESSION_EXPENSE" | "FGTS_WITHDRAWAL" | "CAPITAL_INCOME" | "CAPITAL_REINVESTMENT" | "LEVERAGE_COLLATERAL_LOCK" | "LEVERAGE_COLLATERAL_RELEASE" | "LEVERAGE_LOAN_PROCEEDS" | "LEVERAGE_LOAN_PAYMENT" | "SHORT_RENTAL_PAID" | "SHORT_RENTAL_INCOME" | "MARGIN_INTEREST" | "SHORT_DIVIDEND_PAID" | "LEVERAGE_FI_BLOCK" | "LEVERAGE_FI_UNBLOCK" | "LEVERAGE_LOAN_CAPITALIZED" | "LEVERAGE_FORCED_BUYBACK" | "LEVERAGE_FORCED_SALE" | "STOCK_BUY" | "STOCK_SELL" | "STOCK_SHORT_SELL" | "STOCK_COVER" | "STOCK_BUY_FORCED" | "STOCK_SELL_FORCED" | "ORDER_RESERVE" | "ORDER_RESERVE_REFUND" | "FIXED_INCOME_INVEST" | "FIXED_INCOME_REDEEM" | "FIXED_INCOME_MATURITY" | "FIXED_INCOME_AUTO_REDEEM" | "INITIAL_DEPOSIT" | "SPLIT_FRACTION_SALE" | "FUND_SUBSCRIPTION" | "FUND_BUYBACK" | "DEBUG_DEPOSIT" | "DEBUG_WITHDRAW" | "SOVEREIGN_FUND_CONTRIBUTION" | "SOVEREIGN_FUND_RETURN";
         /** @enum {string} */
         ChallengeDirection: "up" | "down";
         /** ChallengeFinalDTO */
@@ -13629,7 +13609,7 @@ export interface components {
             /** Is Computer */
             is_computer: boolean;
             /** Flags */
-            flags: components["schemas"]["VoterValue"][] | null;
+            flags: components["schemas"]["VoterValue"][];
             /** Radar */
             radar: components["schemas"]["ValueScoreDTO"][];
             /** Founding Radar */
@@ -13666,11 +13646,6 @@ export interface components {
             promises: components["schemas"]["PromiseDTO"][];
             /** Past Promises */
             past_promises: components["schemas"]["PromiseRecordDTO"][];
-        };
-        /** PartyFlagsRequest */
-        PartyFlagsRequest: {
-            /** Flags */
-            flags: components["schemas"]["VoterValue"][];
         };
         /**
          * PartyIdentityDTO
@@ -23600,46 +23575,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["FoundPartyRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unprocessable Content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationErrorResponse"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    set_party_flags_api_government_parties_flags_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PartyFlagsRequest"];
             };
         };
         responses: {

@@ -105,8 +105,6 @@ const TYPE_INFO: Record<CashflowEventType, TypeInfo> = {
   CAMPAIGN_ACTION: { label: "Ação de campanha", group: "MANAGER" },
   PRESIDENT_LEGACY: { label: "Legado da presidência", group: "MANAGER" },
 
-  DEPOSIT: { label: "Movimentação", group: "OTHER" },
-  WITHDRAW: { label: "Movimentação", group: "OTHER" },
   DEBUG_DEPOSIT: { label: "Ajuste do modo debug", group: "OTHER" },
   DEBUG_WITHDRAW: { label: "Ajuste do modo debug", group: "OTHER" },
   SOVEREIGN_FUND_CONTRIBUTION: { label: "Aporte do Tesouro ao fundo soberano", group: "OTHER" },

@@ -7026,56 +7026,6 @@
         ]
       }
     },
-    "/api/government/parties/flags": {
-      "put": {
-        "tags": [
-          "Government"
-        ],
-        "summary": "Escolher as bandeiras do partido",
-        "description": "O fundador de um partido criado antes das bandeiras escolhe as 3; até lá, o perfil do partido é neutro. Depois de escolhidas, as bandeiras não mudam. Mercado livre e Justiça social não andam juntas.",
-        "operationId": "set_party_flags_api_government_parties_flags_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PartyFlagsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Unprocessable Content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ]
-      }
-    },
     "/api/government/parties/{party_id}/members": {
       "post": {
         "tags": [
@@ -21458,8 +21408,6 @@
       "CashflowEventType": {
         "type": "string",
         "enum": [
-          "DEPOSIT",
-          "WITHDRAW",
           "DIVIDEND",
           "CONTRIBUTION",
           "TAX",
@@ -40729,17 +40677,10 @@
             "title": "Is Computer"
           },
           "flags": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/VoterValue"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "items": {
+              "$ref": "#/components/schemas/VoterValue"
+            },
+            "type": "array",
             "title": "Flags"
           },
           "radar": {
@@ -40887,23 +40828,6 @@
           "past_promises"
         ],
         "title": "PartyDTO"
-      },
-      "PartyFlagsRequest": {
-        "properties": {
-          "flags": {
-            "items": {
-              "$ref": "#/components/schemas/VoterValue"
-            },
-            "type": "array",
-            "title": "Flags"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "flags"
-        ],
-        "title": "PartyFlagsRequest"
       },
       "PartyIdentityDTO": {
         "properties": {

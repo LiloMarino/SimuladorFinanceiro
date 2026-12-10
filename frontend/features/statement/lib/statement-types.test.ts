@@ -74,12 +74,6 @@ describe("statementDescription", () => {
       "Imprevisto: Carro quebrou",
     );
   });
-
-  it("chama os lançamentos antigos de depósito e saque de Movimentação", () => {
-    expect(statementDescription(row({ event_type: "DEPOSIT" }), quantity)).toBe("Movimentação");
-    expect(statementDescription(row({ event_type: "WITHDRAW" }), quantity)).toBe("Movimentação");
-    expect(typeGroup("DEPOSIT")).toBe("OTHER");
-  });
 });
 
 describe("noCashNote", () => {
@@ -116,12 +110,6 @@ describe("statementGroups", () => {
       { label: "Compras", types: ["STOCK_BUY", "STOCK_COVER"] },
       { label: "Vendas", types: ["STOCK_SELL", "STOCK_SHORT_SELL"] },
     ]);
-  });
-
-  it("junta depósito e saque antigos num subtipo só", () => {
-    const other = statementGroups(["DEPOSIT", "WITHDRAW"])[0]!;
-    expect(other.label).toBe("Outros");
-    expect(other.subtypes).toEqual([{ label: "Movimentação", types: ["DEPOSIT", "WITHDRAW"] }]);
   });
 });
 

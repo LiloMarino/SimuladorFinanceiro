@@ -211,7 +211,7 @@ def _seed_saved_match(connection: Connection) -> None:
             text(
                 "INSERT INTO event_cashflow (simulation_id, user_id, event_type, "
                 "amount, event_date, created_at) VALUES (:simulation_id, :user_id, "
-                "'DEPOSIT', 1000 * :user_id, '2000-01-03', :now)"
+                "'CAPITAL_INCOME', 1000 * :user_id, '2000-01-03', :now)"
             ),
             owner,
         )
@@ -704,7 +704,7 @@ def _seed_lending_preference(connection: Connection) -> None:
     connection.execute(
         text(
             "INSERT INTO event_cashflow (simulation_id, portfolio_id, event_type, "
-            "amount, event_date, created_at) VALUES (1, 1, 'DEPOSIT', 10, "
+            "amount, event_date, created_at) VALUES (1, 1, 'CAPITAL_INCOME', 10, "
             "'2000-01-10', :now)"
         ),
         {"now": NOW},

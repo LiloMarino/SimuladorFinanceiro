@@ -203,7 +203,7 @@ STATEMENT_SIGN = {
     "ORDER_RESERVE_REFUND": 1,
     "DIVIDEND": 1,
     "FIXED_INCOME_MATURITY": 1,
-    "DEPOSIT": 1,
+    "CAPITAL_INCOME": 1,
     "STOCK_BUY": -1,
     "STOCK_BUY_FORCED": -1,
     "ORDER_RESERVE": -1,
@@ -236,7 +236,7 @@ def forge_statement(page: Page) -> None:
         (3, "LEVERAGE_LOAN_CAPITALIZED", "150", None, None, None),
         (2, "LEVERAGE_FORCED_BUYBACK", "3000", "VALE3", "STOCK", "40"),
         (2, "STOCK_BUY_FORCED", "3000", "VALE3", "STOCK", "40"),
-        (1, "DEPOSIT", "500", None, None, None),
+        (1, "CAPITAL_INCOME", "500", None, None, None),
         (1, "TAX", "120", None, None, None),
         (0, "FIXED_INCOME_MATURITY", "10450", None, None, None),
     ]

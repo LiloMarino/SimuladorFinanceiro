@@ -49,7 +49,7 @@ def trading_days(start: date, count: int) -> list[date]:
 YEARS = trading_days(START, 252 * 20)
 
 
-# Os três tipos que toda sala guarda, os únicos das salas salvas antes do catálogo ampliado
+# Os três tipos clássicos: conserto, saúde e demissão
 CLASSIC = tuple(
     e for e in DEFAULT_LIFE_EVENTS if e.key in ("REPAIR", "HEALTH", "LAYOFF")
 )
@@ -365,7 +365,6 @@ def test_the_factory_types_may_be_edited_and_custom_ones_added():
     "types",
     [
         [*DEFAULT_LIFE_EVENTS, DEFAULT_LIFE_EVENTS[0]],
-        [e for e in DEFAULT_LIFE_EVENTS if e.key != "REPAIR"],
         [
             *CLASSIC[:2],
             CLASSIC[2].model_copy(update={"effect": LifeEventEffect.CASH_OUT}),
@@ -375,7 +374,7 @@ def test_the_factory_types_may_be_edited_and_custom_ones_added():
             *(FINE.model_copy(update={"key": f"X{n}"}) for n in range(40)),
         ],
     ],
-    ids=["duplicate key", "factory type removed", "factory effect changed", "too many"],
+    ids=["duplicate key", "factory effect changed", "too many"],
 )
 def test_invalid_type_lists_are_rejected(types: list[LifeEventTypeDTO]):
     with pytest.raises(ValueError, match=r"única|removido|efeito|No máximo"):
@@ -458,18 +457,22 @@ def test_frequent_doubles_a_family_and_rare_halves_it_without_moving_the_others(
     assert frequent[expenses] == pytest.approx(normal[expenses], rel=0.05)
 
 
-def test_a_saved_room_with_the_three_original_types_still_validates():
-    legacy = [
-        {k: v for k, v in e.model_dump().items() if k != "family"} for e in CLASSIC
-    ]
+def test_a_list_without_any_of_the_three_classic_types_validates():
+    classic = {e.key for e in CLASSIC}
+    types = [e for e in DEFAULT_LIFE_EVENTS if e.key not in classic]
 
-    types = validate_life_events([LifeEventTypeDTO.model_validate(e) for e in legacy])
+    assert types
+    assert validate_life_events(types) == types
 
-    assert [e.family for e in types] == [
-        LifeEventFamily.EXPENSES,
-        LifeEventFamily.EXPENSES,
-        LifeEventFamily.INCOME,
-    ]
+
+def test_a_factory_type_with_another_effect_is_refused():
+    repair = next(e for e in DEFAULT_LIFE_EVENTS if e.key == "REPAIR")
+    changed = repair.model_copy(update={"effect": LifeEventEffect.CASH_IN})
+
+    with pytest.raises(
+        ValueError, match="O efeito do tipo «Conserto do carro» não muda"
+    ):
+        validate_life_events([changed])
 
 
 def layoff_days(seed: int, factor: float) -> set[date]:

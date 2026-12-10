@@ -261,6 +261,35 @@ def test_the_policy_gets_the_state_the_day_the_macro_and_the_reserve_of_the_mont
     assert reserve.health_cost == 2 * sim.settings.monthly_expense
 
 
+@pytest.mark.parametrize(
+    "turn_off",
+    [
+        lambda events: [
+            e.model_copy(update={"enabled": False}) if e.key == "HEALTH" else e
+            for e in events
+        ],
+        lambda events: [e for e in events if e.key != "HEALTH"],
+    ],
+    ids=["health disabled", "health absent"],
+)
+def test_the_bot_reserves_nothing_for_health_when_the_event_cannot_happen(
+    bonus_for_clt, monkeypatch, turn_off
+):
+    person("Ana")
+    UserManager.add_bot("Robô", resolve_bot("cdi_100", {}, profession=Profession.CLT))
+    seen: list[Reserve] = []
+
+    def record(state, day, macro, reserve):
+        seen.append(reserve)
+
+    monkeypatch.setitem(POLICIES, Profession.CLT, record)
+    sim = match(monkeypatch, life_events=turn_off(DEFAULT_LIFE_EVENTS))
+    sim.next_tick()
+
+    assert seen
+    assert seen[0].health_cost == 0
+
+
 def test_switching_in_the_middle_keeps_cash_and_starting_capital(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch)

@@ -56,7 +56,7 @@ def test_dividend_totals_split_the_match_from_the_recent_window(
             _cashflow(
                 match, date(2020, 8, 3), CashflowEventType.DIVIDEND, "25.50", "ABCD"
             ),
-            _cashflow(match, date(2020, 8, 3), CashflowEventType.DEPOSIT, "999"),
+            _cashflow(match, date(2020, 8, 3), CashflowEventType.CAPITAL_INCOME, "999"),
         ]
     )
 

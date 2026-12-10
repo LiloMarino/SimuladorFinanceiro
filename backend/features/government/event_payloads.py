@@ -1,8 +1,9 @@
 """
 O payload de cada evento do governo, como fica gravado no JSON da partida: o dinheiro vai
-como texto, a data como ISO e o dicionário por id com a chave em texto. A chave que o
-replay lê com valor padrão é `NotRequired`, porque o evento gravado numa versão antiga da
-partida pode não tê-la. `state.apply` entrega cada payload tipado ao handler do evento.
+como texto, a data como ISO e o dicionário por id com a chave em texto. Toda chave que o
+emissor grava sempre é obrigatória (um valor que pode faltar vai como `X | None`); só é
+`NotRequired` a chave que parte dos emissores omite. `state.apply` entrega cada payload
+tipado ao handler do evento.
 """
 
 from typing import NotRequired, TypedDict
@@ -21,15 +22,10 @@ class PartyFoundedPayload(TypedDict):
     name: str
     abbr: str
     color: str
-    flags: NotRequired[list[str] | None]
+    flags: list[str]
     founder_id: int
     contribution: str
-    congress: NotRequired[str | None]
-
-
-class PartyValuesSetPayload(TypedDict):
-    party_id: int
-    flags: list[str]
+    congress: str
 
 
 class ComputerPartyAddedPayload(TypedDict):
@@ -37,7 +33,7 @@ class ComputerPartyAddedPayload(TypedDict):
     name: str
     abbr: str
     candidate_name: str
-    flags: NotRequired[list[str] | None]
+    flags: list[str]
 
 
 class ComputerPartyRemovedPayload(TypedDict):
@@ -48,7 +44,7 @@ class PartyJoinedPayload(TypedDict):
     party_id: int
     user_id: int
     contribution: str
-    congress: NotRequired[str | None]
+    congress: str
 
 
 class PartyLeftPayload(TypedDict):
@@ -63,7 +59,7 @@ class MemberExpelledPayload(TypedDict):
 class ContributionSetPayload(TypedDict):
     user_id: int
     contribution: str
-    congress: NotRequired[str | None]
+    congress: str
 
 
 class PartiesPreparedPayload(TypedDict):
@@ -73,8 +69,8 @@ class PartiesPreparedPayload(TypedDict):
 class TicketSetPayload(TypedDict):
     party_id: int
     candidate_id: int
-    vice_id: NotRequired[int | None]
-    vice_accepted: NotRequired[bool]
+    vice_id: int | None
+    vice_accepted: bool
 
 
 class ViceInvitedPayload(TypedDict):
@@ -94,16 +90,16 @@ class ViceAnsweredPayload(TypedDict):
 
 class CampaignSpentPayload(TypedDict):
     month: str
-    spent: NotRequired[PartyAmounts]
-    # A verba do Congresso: ausente nas partidas de antes da campanha do Congresso
-    house: NotRequired[PartyAmounts]
-    unpaid: NotRequired[PartyAmounts]
-    # Com o mapa, o partido de jogador recebe contribuições e fundo no caixa; sem ele a verba vira apoio no ato
-    fund: NotRequired[PartyAmounts]
+    spent: PartyAmounts
+    # A verba do Congresso
+    house: PartyAmounts
+    unpaid: PartyAmounts
+    # O partido de jogador recebe contribuições e fundo no caixa do partido
+    fund: PartyAmounts
 
 
 class CampaignLeftoverPayload(TypedDict):
-    converted: NotRequired[PartyAmounts]
+    converted: PartyAmounts
 
 
 class DonationMadePayload(TypedDict):
@@ -113,42 +109,42 @@ class DonationMadePayload(TypedDict):
 
 
 class CampaignActionPayload(TypedDict):
-    user_id: NotRequired[int | None]
+    user_id: int | None
     party_id: int
     action: str
-    group: NotRequired[str | None]
-    rival_id: NotRequired[int | None]
+    group: str | None
+    rival_id: int | None
     price: str
     rolls: list[int]
     # A ação do jogador sai do caixa do partido: o evento a marca
-    from_cash: NotRequired[bool]
+    from_cash: bool
 
 
 class RunoffEndorsedPayload(TypedDict):
     party_id: int
-    user_id: NotRequired[int | None]
-    endorsed_id: NotRequired[int | None]
+    user_id: int | None
+    endorsed_id: int | None
 
 
 class RunoffContributionPayload(TypedDict):
     party_id: int
-    user_id: NotRequired[int | None]
+    user_id: int | None
     amount: str
 
 
 class TicketPayload(TypedDict):
-    candidate_id: NotRequired[int | None]
-    vice_id: NotRequired[int | None]
+    candidate_id: int | None
+    vice_id: int | None
     abbr: str
     name: str
-    color: NotRequired[str | None]
+    color: str | None
     is_computer: bool
-    candidate_name: NotRequired[str | None]
-    promises: NotRequired[list[PromisePayload]]
+    candidate_name: str | None
+    promises: list[PromisePayload]
 
 
 class GroupVotePayload(TypedDict):
-    shares: NotRequired[PartyAmounts]
+    shares: PartyAmounts
     undecided: str
 
 
@@ -156,34 +152,33 @@ class ElectionRoundPayload(TypedDict):
     cycle: int
     round: int
     tickets: dict[str, TicketPayload]
-    points: NotRequired[PartyAmounts]
-    shares: NotRequired[PartyAmounts]
+    points: PartyAmounts
+    shares: PartyAmounts
     finalists: list[int]
-    winner_id: NotRequired[int | None]
+    winner_id: int | None
     # No 2º turno: o partido eliminado (chave) e o finalista que recebeu os eleitores dele
     transfers: dict[str, int]
-    donations: NotRequired[PartyAmounts]
-    winner_satisfaction: NotRequired[GroupAmounts]
-    # Ausente nos eventos antigos
-    groups: NotRequired[dict[str, GroupVotePayload]]
-    not_voted: NotRequired[str]
+    donations: PartyAmounts
+    winner_satisfaction: GroupAmounts
+    groups: dict[str, GroupVotePayload]
+    not_voted: str
 
 
 class TermStartedPayload(TypedDict):
-    party_id: NotRequired[int | None]
-    president_id: NotRequired[int | None]
-    vice_id: NotRequired[int | None]
+    party_id: int | None
+    president_id: int | None
+    vice_id: int | None
     consecutive: int
 
 
 class MeasureProposedPayload(TypedDict):
     measure_id: int
     kind: str
-    value: NotRequired[str | None]
-    before: NotRequired[str | None]
-    sector: NotRequired[str | None]
-    segment: NotRequired[str | None]
-    proposer_id: NotRequired[int | None]
+    value: str | None
+    before: str | None
+    sector: str | None
+    segment: str | None
+    proposer_id: int | None
     name: NotRequired[str | None]
     renamed_from: NotRequired[str | None]
     stake: NotRequired[str | None]
@@ -202,16 +197,16 @@ class BlocVotePayload(TypedDict):
     yes: int
     no: int
     defected: int
-    cause: NotRequired[str | None]
+    cause: str | None
 
 
 class TallyPayload(TypedDict):
-    """O placar de uma votação; ausente nos eventos de antes da casa existir."""
+    """O placar de uma votação."""
 
-    yes: NotRequired[int]
-    no: NotRequired[int]
-    defected: NotRequired[int]
-    blocs: NotRequired[dict[str, BlocVotePayload]]
+    yes: int
+    no: int
+    defected: int
+    blocs: dict[str, BlocVotePayload]
 
 
 class MeasureVotedPayload(TallyPayload):
@@ -221,15 +216,15 @@ class MeasureVotedPayload(TallyPayload):
 
 class ApprovalMeasuredPayload(TypedDict):
     value: int
-    demand: NotRequired[bool]
-    satisfaction: NotRequired[GroupAmounts]
+    demand: bool
+    satisfaction: GroupAmounts
     low_streak: int
     month: str
 
 
 class ImpeachedPayload(TypedDict):
-    successor_id: NotRequired[int | None]
-    party_id: NotRequired[int | None]
+    successor_id: int | None
+    party_id: int | None
 
 
 class PromisesSetPayload(TypedDict):
@@ -251,7 +246,7 @@ class SettledItemPayload(TypedDict):
 class PromisesSettledPayload(TypedDict):
     party_id: int
     items: list[SettledItemPayload]
-    impeached: NotRequired[bool]
+    impeached: bool
 
 
 class SlatePayload(TypedDict):
@@ -263,10 +258,10 @@ class SlatePayload(TypedDict):
 
 class BlocPayload(TypedDict):
     key: int
-    party_id: NotRequired[int | None]
+    party_id: int | None
     abbr: str
     name: str
-    color: NotRequired[str | None]
+    color: str | None
     is_computer: bool
     votes: str
     seats: int
@@ -276,8 +271,7 @@ class BlocPayload(TypedDict):
 class HouseElectedPayload(TypedDict):
     cycle: int
     takes_office: str
-    # Ausente nas casas de antes das federações
-    slates: NotRequired[list[SlatePayload]]
+    slates: list[SlatePayload]
     blocs: list[BlocPayload]
     below: list[int]
     last: str
@@ -300,7 +294,7 @@ class GuidanceRuleSetPayload(TypedDict):
 
 class ImpeachmentRequestedPayload(TypedDict):
     vote_day: str
-    party_id: NotRequired[int | None]
+    party_id: int | None
 
 
 class ImpeachmentVotedPayload(TallyPayload):
@@ -310,12 +304,12 @@ class ImpeachmentVotedPayload(TallyPayload):
 class DealProposedPayload(TypedDict):
     deal_id: int
     bloc_key: int
-    party_id: NotRequired[int | None]
+    party_id: int | None
     abbr: str
     seats: int
     ratio: str
     proposer_id: int
-    answer_by: NotRequired[str | None]
+    answer_by: str | None
 
 
 class DealAnsweredPayload(TypedDict):
@@ -323,8 +317,8 @@ class DealAnsweredPayload(TypedDict):
     accepted: bool
     by: int | None
     end: str | None
-    sector: NotRequired[str | None]
-    segment: NotRequired[str | None]
+    sector: str | None
+    segment: str | None
 
 
 class DealWithdrawnPayload(TypedDict):
@@ -338,7 +332,7 @@ class DealBrokenPayload(TypedDict):
 
 
 class SelicSetPayload(TypedDict):
-    selic: NotRequired[str | None]
+    selic: str | None
 
 
 class SelicDecidedPayload(TypedDict):
@@ -349,7 +343,7 @@ class SelicDecidedPayload(TypedDict):
 
 
 class StateOrderSetPayload(TypedDict):
-    ticker: NotRequired[str | None]
+    ticker: str | None
     control: str
     dividend_policy: str
 
@@ -368,7 +362,7 @@ class FederationProposedPayload(TypedDict):
     to_party_id: int
     name: str
     candidate_party_id: int
-    candidate_id: NotRequired[int | None]
+    candidate_id: int | None
     cycle: int
     expires_on: str
 

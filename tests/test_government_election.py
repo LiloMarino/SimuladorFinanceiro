@@ -30,7 +30,7 @@ GROWTH = (V.FREE_MARKET, V.DEVELOPMENT, V.PUBLIC_SERVICE)
 
 def party(
     party_id: int,
-    flags: tuple[VoterValue, ...] | None = MARKET,
+    flags: tuple[VoterValue, ...] = MARKET,
     *,
     members: dict[int, str] | None = None,
     computer: bool = False,

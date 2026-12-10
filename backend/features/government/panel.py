@@ -381,7 +381,7 @@ def _party(
         abbr=party.abbr,
         color=party.color,
         is_computer=party.is_computer,
-        flags=list(party.flags) if party.flags is not None else None,
+        flags=list(party.flags),
         radar=_scores(party.radar),
         founding_radar=_scores(voters.initial_radar(party.flags)),
         affinity=_affinity(party.radar),

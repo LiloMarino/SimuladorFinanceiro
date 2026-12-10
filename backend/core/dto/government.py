@@ -149,8 +149,8 @@ class PartyDTO(BaseDTO):
     # Cor escolhida pelo fundador (#RRGGBB); nula no partido do computador
     color: str | None
     is_computer: bool
-    # As 3 bandeiras; nulas no partido fundado antes delas, até o fundador escolher
-    flags: list[VoterValue] | None
+    # As 3 bandeiras do partido
+    flags: list[VoterValue]
     # O perfil de hoje e o da fundação, de 0 a 100 em cada valor
     radar: list[ValueScoreDTO]
     founding_radar: list[ValueScoreDTO]
@@ -1305,10 +1305,6 @@ class FoundPartyRequest(BaseDTO):
     flags: list[VoterValue]
     contribution: Contribution = Decimal(0)
     congress: Contribution = Decimal(0)
-
-
-class PartyFlagsRequest(BaseDTO):
-    flags: list[VoterValue]
 
 
 class JoinPartyRequest(BaseDTO):

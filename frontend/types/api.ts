@@ -276,7 +276,6 @@ export type PoliticalCapital = components["schemas"]["PoliticalCapitalDTO"];
 export type ElectionRound = components["schemas"]["RoundResultDTO"];
 export type PartyCandidate = components["schemas"]["PartyCandidateDTO"];
 export type FoundPartyRequest = components["schemas"]["FoundPartyRequest"];
-export type PartyFlagsRequest = components["schemas"]["PartyFlagsRequest"];
 export type VoterGroup = components["schemas"]["VoterGroup"];
 export type VoterValue = components["schemas"]["VoterValue"];
 export type VoterGroupInfo = ElectionPanel["groups"][number];

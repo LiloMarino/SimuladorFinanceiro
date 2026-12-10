@@ -61,8 +61,6 @@ class RateIndexType(Enum):
 
 
 class CashflowEventType(Enum):
-    DEPOSIT = "DEPOSIT"
-    WITHDRAW = "WITHDRAW"
     DIVIDEND = "DIVIDEND"
     CONTRIBUTION = "CONTRIBUTION"
     TAX = "TAX"
@@ -169,8 +167,6 @@ class CashflowEventType(Enum):
 
 
 CASH_SIGN: dict[CashflowEventType, int] = {
-    CashflowEventType.DEPOSIT: 1,
-    CashflowEventType.WITHDRAW: -1,
     CashflowEventType.DIVIDEND: 1,
     CashflowEventType.CONTRIBUTION: 1,
     CashflowEventType.TAX: -1,
@@ -1039,8 +1035,6 @@ class GovernmentEventType(Enum):
     """Tudo o que muda o estado político da partida; o estado é o replay desses eventos."""
 
     PARTY_FOUNDED = "PARTY_FOUNDED"
-    # O fundador de um partido sem bandeiras escolhe as 3
-    PARTY_VALUES_SET = "PARTY_VALUES_SET"
     COMPUTER_PARTY_ADDED = "COMPUTER_PARTY_ADDED"
     COMPUTER_PARTY_REMOVED = "COMPUTER_PARTY_REMOVED"
     PARTY_JOINED = "PARTY_JOINED"

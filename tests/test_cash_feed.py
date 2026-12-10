@@ -400,7 +400,7 @@ def test_the_political_cash_of_the_personal_account_sends_the_new_portfolio(
 @pytest.mark.parametrize(
     ("account", "event_type"),
     [
-        (None, CashflowEventType.DEPOSIT),
+        (None, CashflowEventType.CAPITAL_INCOME),
         (None, None),
         (7, CashflowEventType.CAMPAIGN_DONATION),
     ],

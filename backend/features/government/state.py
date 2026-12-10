@@ -45,7 +45,6 @@ from backend.features.government import (
 from backend.features.government import (
     federations as federation_rules,
 )
-from backend.features.government.computer_parties import COMPUTER_FLAGS
 from backend.features.government.deals import Deal
 from backend.features.government.event_payloads import (
     ApprovalMeasuredPayload,
@@ -83,7 +82,6 @@ from backend.features.government.event_payloads import (
     PartyFoundedPayload,
     PartyJoinedPayload,
     PartyLeftPayload,
-    PartyValuesSetPayload,
     PromisesSetPayload,
     PromisesSettledPayload,
     PromisesWeighedPayload,
@@ -133,8 +131,8 @@ class Party:
     abbr: str
     # Cor escolhida pelo fundador (hex); o partido do computador não tem
     color: str | None
-    # As 3 bandeiras; nulas no partido fundado antes delas, até o fundador escolher
-    flags: tuple[VoterValue, ...] | None
+    # As 3 bandeiras do partido
+    flags: tuple[VoterValue, ...]
     founder_id: int | None
     is_computer: bool
     founded: date
@@ -839,8 +837,6 @@ def apply(state: GovernmentState, event: GovernmentEventDTO) -> None:
             _apply_party_founded(state, day, p)
         case Event.COMPUTER_PARTY_ADDED:
             _apply_computer_party_added(state, day, p)
-        case Event.PARTY_VALUES_SET:
-            _apply_party_values_set(state, p)
         case Event.COMPUTER_PARTY_REMOVED:
             _apply_computer_party_removed(state, p)
         case Event.PARTY_JOINED:
@@ -955,13 +951,13 @@ def _apply_party_founded(
         name=p["name"],
         abbr=p["abbr"],
         color=p["color"],
-        flags=_flags(p.get("flags")),
+        flags=_flags(p["flags"]),
         founder_id=founder,
         is_computer=False,
         founded=day,
         members={founder: _money(p["contribution"])},
         joined={founder: day},
-        congress=_congress(p.get("congress"), founder),
+        congress=_congress(p["congress"], founder),
     )
     state.next_party_id = _next_id(state.next_party_id, party_id)
 
@@ -975,19 +971,13 @@ def _apply_computer_party_added(
         name=p["name"],
         abbr=p["abbr"],
         color=None,
-        flags=_flags(p.get("flags")) or COMPUTER_FLAGS.get(p["abbr"]),
+        flags=_flags(p["flags"]),
         founder_id=None,
         is_computer=True,
         founded=day,
         candidate_name=p["candidate_name"],
     )
     state.next_party_id = _next_id(state.next_party_id, party_id)
-
-
-def _apply_party_values_set(state: GovernmentState, p: PartyValuesSetPayload) -> None:
-    _set_flags(
-        state.parties[p["party_id"]], tuple(VoterValue(value) for value in p["flags"])
-    )
 
 
 def _apply_computer_party_removed(
@@ -1003,7 +993,7 @@ def _apply_party_joined(
     user_id = p["user_id"]
     party.members[user_id] = _money(p["contribution"])
     party.joined[user_id] = day
-    party.congress = {**party.congress, **_congress(p.get("congress"), user_id)}
+    party.congress = {**party.congress, **_congress(p["congress"], user_id)}
 
 
 def _apply_party_left(state: GovernmentState, p: PartyLeftPayload) -> None:
@@ -1019,7 +1009,7 @@ def _apply_contribution_set(state: GovernmentState, p: ContributionSetPayload) -
     party = state.party_of(user_id)
     if party is not None:
         party.members[user_id] = _money(p["contribution"])
-        party.congress = {**party.congress, **_congress(p.get("congress"), user_id)}
+        party.congress = {**party.congress, **_congress(p["congress"], user_id)}
     state.unpaid.pop(user_id, None)
 
 
@@ -1030,8 +1020,8 @@ def _apply_parties_prepared(state: GovernmentState, p: PartiesPreparedPayload) -
 def _apply_ticket_set(state: GovernmentState, p: TicketSetPayload) -> None:
     party = state.parties[p["party_id"]]
     party.candidate_id = p["candidate_id"]
-    party.vice_id = p.get("vice_id")
-    party.vice_accepted = p.get("vice_accepted", False)
+    party.vice_id = p["vice_id"]
+    party.vice_accepted = p["vice_accepted"]
 
 
 def _apply_vice_invited(state: GovernmentState, p: ViceInvitedPayload) -> None:
@@ -1061,14 +1051,13 @@ def _apply_vice_answered(state: GovernmentState, p: ViceAnsweredPayload) -> None
 def _apply_campaign_spent(
     state: GovernmentState, day: date, p: CampaignSpentPayload
 ) -> None:
-    # Com o mapa `fund` o partido de jogador recebe contribuições e fundo no caixa
-    # do partido; sem ele a verba vira apoio no ato
-    funds = _money_map(p["fund"]) if "fund" in p else None
-    for party_id, amount in _money_map(p.get("spent")).items():
+    # O partido de jogador recebe contribuições e fundo no caixa do partido
+    funds = _money_map(p["fund"])
+    for party_id, amount in _money_map(p["spent"]).items():
         party = state.parties.get(party_id)
         if party is None:
             continue
-        if funds is not None and not party.is_computer:
+        if not party.is_computer:
             party.cash += amount + funds.get(party_id, Decimal(0))
             continue
         party.spent += amount
@@ -1076,7 +1065,7 @@ def _apply_campaign_spent(
         state.charges.append(
             BaseCharge(day, party_id, amount, voters.campaign_points(amount))
         )
-    for party_id, amount in _money_map(p.get("house")).items():
+    for party_id, amount in _money_map(p["house"]).items():
         party = state.parties.get(party_id)
         if party is not None:
             party.spent += amount
@@ -1085,7 +1074,7 @@ def _apply_campaign_spent(
     state.last_collection = collected
     state.unpaid = {
         user_id: (collected, amount)
-        for user_id, amount in _money_map(p.get("unpaid")).items()
+        for user_id, amount in _money_map(p["unpaid"]).items()
     }
     state.polls.append(
         Poll(
@@ -1099,7 +1088,7 @@ def _apply_campaign_spent(
 def _apply_campaign_leftover(
     state: GovernmentState, day: date, p: CampaignLeftoverPayload
 ) -> None:
-    for party_id, amount in _money_map(p.get("converted")).items():
+    for party_id, amount in _money_map(p["converted"]).items():
         party = state.parties.get(party_id)
         if party is not None and amount > 0:
             party.convert_leftover(amount)
@@ -1132,9 +1121,9 @@ def _apply_term_started(
 ) -> None:
     pending = state.pending_term
     state.term = Term(
-        party_id=p.get("party_id"),
-        president_id=p.get("president_id"),
-        vice_id=p.get("vice_id"),
+        party_id=p["party_id"],
+        president_id=p["president_id"],
+        vice_id=p["vice_id"],
         # O mandato começa na data da posse (1º de janeiro), mesmo que o primeiro pregão seja depois
         start=pending.start if pending else day,
         consecutive=p["consecutive"],
@@ -1155,11 +1144,11 @@ def _apply_measure_proposed(
     state.measures[measure_id] = Measure(
         id=measure_id,
         kind=MeasureKind(p["kind"]),
-        value=_opt_money(p.get("value")),
-        before=_opt_money(p.get("before")),
-        sector=p.get("sector"),
-        segment=p.get("segment"),
-        proposer_id=p.get("proposer_id"),
+        value=_opt_money(p["value"]),
+        before=_opt_money(p["before"]),
+        sector=p["sector"],
+        segment=p["segment"],
+        proposer_id=p["proposer_id"],
         term_start=required(state.term).start,
         proposed=day,
         party_id=required(state.term).party_id,
@@ -1198,12 +1187,12 @@ def _apply_measure_voted(
 def _apply_approval_measured(
     state: GovernmentState, day: date, p: ApprovalMeasuredPayload
 ) -> None:
-    satisfaction = _satisfaction(p.get("satisfaction"))
+    satisfaction = _satisfaction(p["satisfaction"])
     state.approvals.append(ApprovalPoint(day, satisfaction))
     state.low_streak = p["low_streak"]
     state.last_measured = date.fromisoformat(p["month"])
     _remember_month(state, satisfaction, day)
-    _apply_demands(state, day, p.get("demand", False), p["value"])
+    _apply_demands(state, day, p["demand"], p["value"])
     _record_governed_month(state, day, p["value"])
 
 
@@ -1218,7 +1207,7 @@ def _apply_guidance_rule_set(state: GovernmentState, p: GuidanceRuleSetPayload) 
 def _apply_impeachment_requested(
     state: GovernmentState, day: date, p: ImpeachmentRequestedPayload
 ) -> None:
-    requester = p.get("party_id")
+    requester = p["party_id"]
     state.request = ImpeachmentRequest(
         day, date.fromisoformat(p["vote_day"]), requester
     )
@@ -1231,7 +1220,7 @@ def _apply_deal_withdrawn(state: GovernmentState, p: DealWithdrawnPayload) -> No
 
 
 def _apply_selic_set(state: GovernmentState, p: SelicSetPayload) -> None:
-    state.selic_plan = _opt_money(p.get("selic"))
+    state.selic_plan = _opt_money(p["selic"])
 
 
 def _apply_selic_decided(
@@ -1282,7 +1271,7 @@ def _apply_sovereign_favoritism(
 
 def _apply_state_order(state: GovernmentState, p: StateOrderSetPayload) -> None:
     """A ordem dada vale da próxima virada de mês; sem código, solta todas as estatais."""
-    ticker = p.get("ticker")
+    ticker = p["ticker"]
     if ticker is None:
         state.state_orders = {}
         return
@@ -1311,7 +1300,7 @@ def _apply_federation_proposed(
         to_party_id=p["to_party_id"],
         name=p["name"],
         candidate_party_id=p["candidate_party_id"],
-        candidate_id=p.get("candidate_id"),
+        candidate_id=p["candidate_id"],
         cycle=p["cycle"],
         sent_on=day,
         expires_on=date.fromisoformat(p["expires_on"]),
@@ -1419,7 +1408,7 @@ def _record_governed_month(state: GovernmentState, day: date, approval: int) -> 
 
 def _apply_impeachment(state: GovernmentState, day: date, p: ImpeachedPayload) -> None:
     term = required(state.term)
-    successor = p.get("successor_id")
+    successor = p["successor_id"]
     state.impeachments.append(
         Impeachment(
             day=day,
@@ -1431,7 +1420,7 @@ def _apply_impeachment(state: GovernmentState, day: date, p: ImpeachedPayload) -
     )
     # Sem vice, governa o partido do computador com mais cadeiras; nulo, o governo neutro
     state.term = Term(
-        party_id=(term.party_id if successor is not None else p.get("party_id")),
+        party_id=(term.party_id if successor is not None else p["party_id"]),
         president_id=successor,
         vice_id=None,
         start=day,
@@ -1478,11 +1467,11 @@ def _apply_deal_proposed(
     state: GovernmentState, day: date, p: DealProposedPayload
 ) -> None:
     deal_id = p["deal_id"]
-    answer_by = p.get("answer_by")
+    answer_by = p["answer_by"]
     state.deals[deal_id] = Deal(
         id=deal_id,
         bloc_key=p["bloc_key"],
-        party_id=p.get("party_id"),
+        party_id=p["party_id"],
         abbr=p["abbr"],
         seats=p["seats"],
         ratio=_money(p["ratio"]),
@@ -1502,8 +1491,8 @@ def _apply_deal_answered(
     if not p["accepted"]:
         deal.status = DealStatus.DECLINED
         return
-    deal.sector = p.get("sector")
-    deal.segment = p.get("segment")
+    deal.sector = p["sector"]
+    deal.segment = p["segment"]
     deal.ramp_start = day
     for old in state.deals.values():
         if old.bloc_key == deal.bloc_key and old.status is DealStatus.ACTIVE:
@@ -1591,33 +1580,31 @@ def _remove_member(state: GovernmentState, user_id: int) -> None:
 def _apply_round(state: GovernmentState, day: date, p: ElectionRoundPayload) -> None:
     tickets = {
         int(pid): Ticket(
-            candidate_id=t.get("candidate_id"),
-            vice_id=t.get("vice_id"),
+            candidate_id=t["candidate_id"],
+            vice_id=t["vice_id"],
             abbr=t["abbr"],
             name=t["name"],
-            color=t.get("color"),
+            color=t["color"],
             is_computer=t["is_computer"],
-            candidate_name=t.get("candidate_name"),
-            promises=tuple(
-                promises.from_payload(item) for item in t.get("promises") or []
-            ),
+            candidate_name=t["candidate_name"],
+            promises=tuple(promises.from_payload(item) for item in t["promises"]),
         )
         for pid, t in p["tickets"].items()
     }
-    winner = p.get("winner_id")
+    winner = p["winner_id"]
     result = RoundResult(
         day=day,
         cycle=p["cycle"],
         round=p["round"],
-        points=_money_map(p.get("points")),
-        shares=_money_map(p.get("shares")),
+        points=_money_map(p["points"]),
+        shares=_money_map(p["shares"]),
         finalists=list(p["finalists"]),
         winner_id=winner,
         tickets=tickets,
         transfers={int(a): b for a, b in p["transfers"].items()},
-        donations=_money_map(p.get("donations")),
-        groups=_group_votes(p.get("groups")),
-        not_voted=Decimal(str(p.get("not_voted", 0))),
+        donations=_money_map(p["donations"]),
+        groups=_group_votes(p["groups"]),
+        not_voted=Decimal(str(p["not_voted"])),
     )
     state.results.append(result)
     # Sem finalistas ninguém concorreu: o governo continua do computador
@@ -1642,7 +1629,7 @@ def _apply_round(state: GovernmentState, day: date, p: ElectionRoundPayload) -> 
         vice_id=ticket.vice_id if ticket else None,
         start=date(day.year + 1, 1, 1),
         consecutive=(previous.consecutive + 1 if previous and same_president else 1),
-        satisfaction=_satisfaction(p.get("winner_satisfaction")),
+        satisfaction=_satisfaction(p["winner_satisfaction"]),
         promises=tuple(winner_party.promises) if winner_party else (),
     )
     # As promessas de quem perdeu ficam no histórico do partido, sem efeito
@@ -1689,7 +1676,7 @@ def _apply_action(state: GovernmentState, day: date, p: CampaignActionPayload) -
     if party is None:
         return
     kind = CampaignActionKind(p["action"])
-    group_value = p.get("group")
+    group_value = p["group"]
     group = VoterGroup(group_value) if group_value else None
     rolls = tuple(p["rolls"])
     result = campaign.outcome(
@@ -1704,9 +1691,9 @@ def _apply_action(state: GovernmentState, day: date, p: CampaignActionPayload) -
         day=day,
         kind=kind,
         party_id=party.id,
-        user_id=p.get("user_id"),
+        user_id=p["user_id"],
         group=group,
-        rival_id=p.get("rival_id"),
+        rival_id=p["rival_id"],
         price=_money(p["price"]),
         rolls=rolls,
         roll=result.roll,
@@ -1719,7 +1706,7 @@ def _apply_action(state: GovernmentState, day: date, p: CampaignActionPayload) -
     state.actions.append(record)
     party.spent += record.price
     # A ação do jogador sai do caixa do partido; o evento a marca com `from_cash`
-    if p.get("from_cash"):
+    if p["from_cash"]:
         party.cash -= record.price
     target = state.parties.get(record.target_id)
     affected_groups = [group] if group else list(VoterGroup)
@@ -1774,7 +1761,7 @@ def _apply_endorsement(
     party = state.parties.get(p["party_id"])
     if race is None or party is None or party.id in race.endorsements:
         return
-    endorsed = p.get("endorsed_id")
+    endorsed = p["endorsed_id"]
     trust = {
         g: second_round.trust(
             voters.affinity(g, party.radar) + party.loyalty[g], party.felt_rejection(g)
@@ -1782,7 +1769,7 @@ def _apply_endorsement(
         for g in VoterGroup
     }
     race.endorse(party.id, endorsed, trust)
-    state.declarations.append(Declaration(day, party.id, p.get("user_id"), endorsed))
+    state.declarations.append(Declaration(day, party.id, p["user_id"], endorsed))
 
 
 def _apply_runoff_contribution(
@@ -1796,22 +1783,22 @@ def _apply_runoff_contribution(
     amount = _money(p["amount"])
     before = state.runoff_total(party.id)
     state.race_contributions.append(
-        RunoffContribution(day, p.get("user_id"), party.id, amount)
+        RunoffContribution(day, p["user_id"], party.id, amount)
     )
     party.spent += amount
     race.gain(party.id, second_round.contribution_points(before + amount, before))
 
 
 def _group_votes(
-    stored: dict[str, GroupVotePayload] | None,
+    stored: dict[str, GroupVotePayload],
 ) -> dict[VoterGroup, voters.GroupVote]:
-    """O voto por grupo guardado no 2º turno; ausente nos eventos antigos, vazio."""
+    """O voto por grupo guardado no evento da rodada."""
     return {
         VoterGroup(group): voters.GroupVote(
-            shares=_money_map(value.get("shares")),
+            shares=_money_map(value["shares"]),
             undecided=_money(value["undecided"]),
         )
-        for group, value in (stored or {}).items()
+        for group, value in stored.items()
     }
 
 
@@ -1876,7 +1863,7 @@ def _apply_promises_settled(
         party_id=party_id,
         term_start=term.start,
         items=items,
-        impeached=bool(p.get("impeached", False)),
+        impeached=p["impeached"],
     )
     state.balances.append(balance)
     party = state.parties.get(party_id)
@@ -1890,15 +1877,6 @@ def _credit(party: Party, effects: GroupEffects) -> None:
     for group, effect in effects.items():
         party.loyalty[group] += effect.loyalty
         party.rejection[group] = voters.clamp(party.rejection[group] + effect.rejection)
-
-
-def _set_flags(party: Party, flags: tuple[VoterValue, ...]) -> None:
-    """O partido sem bandeiras sai do neutro: cada bandeira sobe ao nível de bandeira."""
-    party.flags = flags
-    for value in flags:
-        party.radar[value] = voters.clamp(
-            party.radar[value] + voters.RADAR_FLAG - voters.RADAR_NEUTRAL
-        )
 
 
 def _support_allies(state: GovernmentState, governing: set[int], day: date) -> None:
@@ -1945,10 +1923,10 @@ def _apply_house(state: GovernmentState, day: date, p: HouseElectedPayload) -> N
     blocs = tuple(
         house.Bloc(
             key=b["key"],
-            party_id=b.get("party_id"),
+            party_id=b["party_id"],
             abbr=b["abbr"],
             name=b["name"],
-            color=b.get("color"),
+            color=b["color"],
             is_computer=b["is_computer"],
             votes=_money(b["votes"]),
             seats=b["seats"],
@@ -1966,7 +1944,7 @@ def _apply_house(state: GovernmentState, day: date, p: HouseElectedPayload) -> N
                 below=tuple(p["below"]),
                 last=_money(p["last"]),
                 upcoming=_money(p["upcoming"]),
-                slates=tuple(_slate(s) for s in p.get("slates") or []),
+                slates=tuple(_slate(s) for s in p["slates"]),
             ),
         )
     )
@@ -1975,7 +1953,7 @@ def _apply_house(state: GovernmentState, day: date, p: HouseElectedPayload) -> N
 
 
 def _slate(s: SlatePayload) -> house.Slate:
-    """A lista federada guardada na casa eleita; ausente nas casas de antes das federações."""
+    """A lista federada guardada na casa eleita."""
     first, second = s["keys"]
     return house.Slate(
         keys=(first, second),
@@ -1995,7 +1973,7 @@ def _apply_impeachment_vote(
             day=day,
             opened=request.opened if request else day,
             president_id=state.term.president_id if state.term else None,
-            tally=_tally(p) or house.Tally(0, 0, {}),
+            tally=_tally(p),
             approved=approved,
         )
     )
@@ -2077,25 +2055,20 @@ def _opt_money(value: str | None) -> Decimal | None:
     return None if value is None else Decimal(str(value))
 
 
-def _flags(flags: list[str] | None) -> tuple[VoterValue, ...] | None:
-    if flags is None:
-        return None
+def _flags(flags: list[str]) -> tuple[VoterValue, ...]:
     return tuple(VoterValue(value) for value in flags)
 
 
-def _congress(value: str | None, user_id: int) -> dict[int, Decimal]:
-    """A parte da contribuição que vai ao Congresso; ausente no evento, zero."""
-    return {user_id: Decimal(str(value or 0))}
+def _congress(value: str, user_id: int) -> dict[int, Decimal]:
+    """A parte da contribuição que vai ao Congresso."""
+    return {user_id: Decimal(value)}
 
 
-def _tally(p: TallyPayload) -> house.Tally | None:
-    """A votação guardada no evento; ausente nos eventos de antes da casa existir."""
-    blocs = p.get("blocs")
-    if blocs is None:
-        return None
+def _tally(p: TallyPayload) -> house.Tally:
+    """A votação guardada no evento."""
     return house.Tally(
-        yes=required(p.get("yes")),
-        no=required(p.get("no")),
+        yes=p["yes"],
+        no=p["no"],
         blocs={
             int(key): house.BlocVote(
                 seats=b["seats"],
@@ -2103,21 +2076,19 @@ def _tally(p: TallyPayload) -> house.Tally | None:
                 yes=b["yes"],
                 no=b["no"],
                 defected=b["defected"],
-                cause=VoterGroup(cause) if (cause := b.get("cause")) else None,
+                cause=VoterGroup(cause) if (cause := b["cause"]) else None,
             )
-            for key, b in blocs.items()
+            for key, b in p["blocs"].items()
         },
     )
 
 
-def _satisfaction(stored: GroupAmounts | None) -> dict[VoterGroup, Decimal]:
-    """A satisfação por grupo guardada no evento; ausente, todos os grupos no ponto neutro."""
-    stored = stored or {}
+def _satisfaction(stored: GroupAmounts) -> dict[VoterGroup, Decimal]:
+    """A satisfação por grupo guardada no evento; o grupo sem valor fica no ponto neutro."""
     return {
         g: Decimal(str(stored.get(g.value, NEUTRAL_SATISFACTION))) for g in VoterGroup
     }
 
 
-def _money_map(stored: PartyAmounts | None) -> dict[int, Decimal]:
-    # Partidas gravadas antes da campanha do Congresso não têm o mapa `house`
-    return {int(k): Decimal(str(v)) for k, v in (stored or {}).items()}
+def _money_map(stored: PartyAmounts) -> dict[int, Decimal]:
+    return {int(k): Decimal(str(v)) for k, v in stored.items()}

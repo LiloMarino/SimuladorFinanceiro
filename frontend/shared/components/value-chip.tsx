@@ -25,15 +25,8 @@ export function ValueChip({ value }: { value: VoterValue }) {
   );
 }
 
-/** As bandeiras do partido em fila; sem bandeiras, o aviso de que o perfil está neutro. */
-export function ValueChips({ values }: { values: VoterValue[] | null }) {
-  if (values === null) {
-    return (
-      <Badge variant="warning" size="sm">
-        Bandeiras por escolher
-      </Badge>
-    );
-  }
+/** As bandeiras do partido em fila. */
+export function ValueChips({ values }: { values: VoterValue[] }) {
   return (
     <span className="flex flex-wrap gap-1">
       {values.map((value) => (

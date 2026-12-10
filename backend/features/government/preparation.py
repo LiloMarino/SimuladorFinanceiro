@@ -7,7 +7,7 @@ quando a campanha abre.
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import NotRequired, TypedDict
+from typing import TypedDict
 
 from backend.core import repository
 from backend.core.dto.events.government import GovernmentEventDTO
@@ -22,20 +22,20 @@ class PartyIdentityPayload(TypedDict):
 
 
 class PreparedPayload(TypedDict):
-    """A preparação de um jogador como vai gravada no evento; só o jogador é obrigatório."""
+    """A preparação de um jogador como vai gravada no evento."""
 
     user_id: int
-    found: NotRequired[PartyIdentityPayload | None]
-    join_id: NotRequired[int | None]
-    candidate_id: NotRequired[int | None]
-    vice_id: NotRequired[int | None]
-    vice_accepted: NotRequired[bool]
-    vice_declined_id: NotRequired[int | None]
-    contribution: NotRequired[str]
-    federation_partner_id: NotRequired[int | None]
-    federation_name: NotRequired[str | None]
-    federation_candidate_id: NotRequired[int | None]
-    federation_accepted: NotRequired[bool]
+    found: PartyIdentityPayload | None
+    join_id: int | None
+    candidate_id: int | None
+    vice_id: int | None
+    vice_accepted: bool
+    vice_declined_id: int | None
+    contribution: str
+    federation_partner_id: int | None
+    federation_name: str | None
+    federation_candidate_id: int | None
+    federation_accepted: bool
 
 
 @dataclass(frozen=True)
@@ -94,7 +94,7 @@ class Prepared:
 
     @classmethod
     def from_payload(cls, data: PreparedPayload) -> "Prepared":
-        found = data.get("found")
+        found = data["found"]
         return cls(
             user_id=data["user_id"],
             found=None
@@ -105,16 +105,16 @@ class Prepared:
                 color=found["color"],
                 flags=tuple(VoterValue(v) for v in found["flags"]),
             ),
-            join_id=data.get("join_id"),
-            candidate_id=data.get("candidate_id"),
-            vice_id=data.get("vice_id"),
-            vice_accepted=data.get("vice_accepted", False),
-            vice_declined_id=data.get("vice_declined_id"),
-            contribution=Decimal(str(data.get("contribution", "0"))),
-            federation_partner_id=data.get("federation_partner_id"),
-            federation_name=data.get("federation_name"),
-            federation_candidate_id=data.get("federation_candidate_id"),
-            federation_accepted=data.get("federation_accepted", False),
+            join_id=data["join_id"],
+            candidate_id=data["candidate_id"],
+            vice_id=data["vice_id"],
+            vice_accepted=data["vice_accepted"],
+            vice_declined_id=data["vice_declined_id"],
+            contribution=Decimal(data["contribution"]),
+            federation_partner_id=data["federation_partner_id"],
+            federation_name=data["federation_name"],
+            federation_candidate_id=data["federation_candidate_id"],
+            federation_accepted=data["federation_accepted"],
         )
 
 

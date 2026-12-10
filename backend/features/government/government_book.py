@@ -1216,20 +1216,6 @@ class GovernmentBook:
             ),
         )
 
-    def set_flags(self, user: UserDTO, today: date, flags: list[VoterValue]) -> None:
-        """O fundador do partido sem bandeiras escolhe as 3; depois elas não mudam mais."""
-        party = self._founded_party(user)
-        if party.flags is not None:
-            raise ConflictError("As bandeiras do partido já foram escolhidas.")
-        self._ensure_valid_flags(flags)
-        self._emit(
-            GovernmentEventType.PARTY_VALUES_SET,
-            today,
-            party_id=party.id,
-            flags=[v.value for v in flags],
-        )
-        self._notice(GovernmentNoticeKind.UPDATED, user, party_abbr=party.abbr)
-
     def _ensure_valid_flags(self, flags: list[VoterValue]) -> None:
         if not voters.is_valid_flags(flags):
             raise UnprocessableEntityError(

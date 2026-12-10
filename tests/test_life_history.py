@@ -76,7 +76,7 @@ def event(
 
 
 EVENTS = [
-    event(date(2012, 6, 1), T.DEPOSIT, "2660"),
+    event(date(2012, 6, 1), T.CAPITAL_INCOME, "2660"),
     event(date(2012, 6, 8), T.UNEXPECTED_EXPENSE, "5000", "REPAIR"),
     event(date(2012, 6, 11), T.OVERDRAFT_INTEREST, "8.60"),
     event(date(2012, 6, 12), T.OVERDRAFT_INTEREST, "8.63"),
@@ -562,7 +562,7 @@ def test_history_reads_label_and_effect_from_the_match_types():
         enabled=True,
     )
     events = [
-        event(date(2012, 6, 1), T.DEPOSIT, "9000"),
+        event(date(2012, 6, 1), T.CAPITAL_INCOME, "9000"),
         event(date(2012, 6, 8), T.UNEXPECTED_EXPENSE, "2500", "FINE"),
         event(date(2012, 6, 9), T.UNEXPECTED_EXPENSE, "100", "GONE"),
     ]

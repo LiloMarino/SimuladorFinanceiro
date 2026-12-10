@@ -328,7 +328,7 @@ def test_add_cash_rejects_a_type_with_the_other_sign(player_book, captured_event
 
 
 def test_fund_offer_proceeds_have_their_own_event_type(player_book, captured_events):
-    """O dinheiro da oferta pública entra no caixa como FUND_OFFER_PROCEEDS, e não como DEPOSIT."""
+    """O dinheiro da oferta pública entra no caixa como FUND_OFFER_PROCEEDS, e não como aporte."""
     engine = _engine()
 
     engine.credit_fund_offer(PLAYER, Decimal("300"))

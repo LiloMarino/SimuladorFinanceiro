@@ -30,7 +30,6 @@ from backend.core.dto.government import (
     MapPanelDTO,
     MapTimelineDTO,
     MeasurePreviewDTO,
-    PartyFlagsRequest,
     PreviewFederationRequest,
     PromisesPanelDTO,
     ProposeDealRequest,
@@ -92,18 +91,6 @@ def found_party(
 ):
     simulation.found_party(user, payload)
     repository.settings.set_party_contribution(user.id, payload.contribution)
-
-
-@government_router.put(
-    "/parties/flags",
-    status_code=status.HTTP_204_NO_CONTENT,
-    summary="Escolher as bandeiras do partido",
-    description="O fundador de um partido criado antes das bandeiras escolhe as 3; até lá, o perfil do partido é neutro. Depois de escolhidas, as bandeiras não mudam. Mercado livre e Justiça social não andam juntas.",
-)
-def set_party_flags(
-    simulation: ActiveSimulation, user: CurrentUser, payload: PartyFlagsRequest
-):
-    simulation.set_party_flags(user, payload.flags)
 
 
 @government_router.post(

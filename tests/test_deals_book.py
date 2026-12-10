@@ -692,6 +692,8 @@ def test_a_deal_signed_before_keeps_its_own_end_when_the_game_is_resumed(
         accepted=True,
         by=None,
         end=date(2022, 7, 2).isoformat(),
+        sector=None,
+        segment=None,
     )
 
     rebuilt = replay(stored)

@@ -70,7 +70,7 @@ def saved_match(players: list[UserDTO], buyer: UserDTO) -> int:
                 simulation_id=simulation_id,
                 portfolio_id=portfolios[buyer.id],
                 event_date=BOUGHT_ON,
-                event_type=CashflowEventType.WITHDRAW,
+                event_type=CashflowEventType.EXPENSE,
                 amount=PRICE * QUANTITY,
             ),
         ]

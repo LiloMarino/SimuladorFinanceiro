@@ -79,7 +79,7 @@ def match(database: object) -> Match:
             add(TUESDAY, Kind.DIVIDEND, "5", "ABCD"),
             add(TUESDAY, Kind.LEVERAGE_LOAN_CAPITALIZED, "30"),
             add(WEDNESDAY, Kind.STOCK_SELL, "50", "WXYZ", "4"),
-            add(WEDNESDAY, Kind.DEPOSIT, "200"),
+            add(WEDNESDAY, Kind.CAPITAL_INCOME, "200"),
             add(THURSDAY, Kind.TAX, "10"),
             _entry(simulation_id, other, MONDAY, Kind.INITIAL_DEPOSIT, "999"),
         ]
@@ -179,7 +179,7 @@ def test_rows_come_newest_first_with_the_id_breaking_ties(match: Match):
 
     assert [row.event_type for row in page.items] == [
         Kind.TAX,
-        Kind.DEPOSIT,
+        Kind.CAPITAL_INCOME,
         Kind.STOCK_SELL,
         Kind.LEVERAGE_LOAN_CAPITALIZED,
         Kind.DIVIDEND,
@@ -207,7 +207,7 @@ def test_no_effect_row_is_in_all_but_not_in_inflow_or_outflow(match: Match):
     assert Kind.LEVERAGE_LOAN_CAPITALIZED in everything
     assert Kind.LEVERAGE_LOAN_CAPITALIZED not in inflow + outflow
     assert inflow == [
-        Kind.DEPOSIT,
+        Kind.CAPITAL_INCOME,
         Kind.STOCK_SELL,
         Kind.DIVIDEND,
         Kind.INITIAL_DEPOSIT,
@@ -282,11 +282,10 @@ def test_facets_count_each_type_and_asset(match: Match):
     assert (facets.first_date, facets.last_date) == (MONDAY, THURSDAY)
 
 
-def test_old_deposit_and_withdraw_stay_readable_without_an_asset(match: Match):
-    row = next(r for r in _page(match).items if r.event_type is Kind.DEPOSIT)
+def test_cash_row_without_an_asset_has_no_ticker_or_quantity(match: Match):
+    row = next(r for r in _page(match).items if r.event_type is Kind.CAPITAL_INCOME)
 
     assert (row.ticker, row.quantity, row.delta) == (None, None, Decimal("200"))
-    assert Kind.WITHDRAW.sign < 0
 
 
 def test_trade_keeps_its_quantity(match: Match):

@@ -1,16 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import {
-  Flag,
-  Handshake,
-  Lock,
-  MailQuestion,
-  UserPlus,
-  HandCoins,
-  Megaphone,
-  PiggyBank,
-  ScrollText,
-} from "lucide-react";
+import { Handshake, MailQuestion, UserPlus, HandCoins, Megaphone, PiggyBank, ScrollText } from "lucide-react";
 import { CardState } from "@/shared/components/card-state";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { cn } from "@/shared/lib/utils";
@@ -28,7 +18,6 @@ import type { ElectionPanel, ElectionParty } from "@/types";
 import { CampaignOpenedDialog } from "../components/campaign-opened-dialog";
 import { CampaignSection } from "../components/campaign-section";
 import { CampaignNotMember } from "../components/campaign-states";
-import { ChooseFlagsDialog } from "../components/choose-flags-dialog";
 import { ContributionDialog } from "../components/contribution-dialog";
 import { DonateDialog } from "../components/donate-dialog";
 import { FirstRoundCard } from "../components/first-round-card";
@@ -117,7 +106,6 @@ type Dialog =
   | "campaign"
   | "leave"
   | "donate"
-  | "flags"
   | "endorse"
   | "runoff-contribution"
   | "federation-propose"
@@ -358,29 +346,6 @@ function ElectionContent({ panel, initialDialog, initialTab }: ElectionContentPr
         </>
       )}
 
-      {party && party.flags === null && (
-        <Alert variant={mine?.is_founder ? "warning" : "info"}>
-          {mine?.is_founder ? <Flag /> : <Lock />}
-          <AlertTitle>
-            {mine?.is_founder
-              ? `Escolha as bandeiras do ${party.abbr}`
-              : `O fundador do ${party.abbr} ainda não escolheu as bandeiras`}
-          </AlertTitle>
-          <AlertDescription>
-            {mine?.is_founder
-              ? `Até você escolher 3 bandeiras, o ${party.abbr} entra na pesquisa com um perfil neutro, com a mesma afinidade em todos os grupos.`
-              : "Até a escolha, o partido entra na pesquisa com um perfil neutro, com a mesma afinidade em todos os grupos."}
-          </AlertDescription>
-          {mine?.is_founder && (
-            <AlertAction>
-              <Button size="sm" onClick={() => setDialog("flags")}>
-                Escolher bandeiras
-              </Button>
-            </AlertAction>
-          )}
-        </Alert>
-      )}
-
       {/* O partido existe desde o 1º dia: antes da campanha, a página já serve a quem tem ou pode ter partido */}
       {!campaignOpen && !hasTerm && !mine && !panel.can_found_or_join && <BeforeCampaignEmpty panel={panel} />}
 
@@ -496,9 +461,6 @@ function ElectionContent({ panel, initialDialog, initialTab }: ElectionContentPr
             <FederationLeaveDialog open={dialog === "federation-leave"} onOpenChange={close} federation={federation} />
           )}
           <ExpelDialog nickname={expelling} onClose={() => setExpelling(null)} party={party} />
-          {mine.is_founder && party.flags === null && (
-            <ChooseFlagsDialog open={dialog === "flags"} onOpenChange={close} panel={panel} party={party} />
-          )}
         </>
       )}
       <ViceInviteDialog open={dialog === "vice"} onOpenChange={close} panel={panel} />

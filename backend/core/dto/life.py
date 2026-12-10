@@ -1,8 +1,8 @@
 from datetime import date
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated
 
-from pydantic import AfterValidator, Field, model_validator
+from pydantic import AfterValidator, Field
 
 from backend.core.dto.base import BaseDTO
 from backend.core.enum import (
@@ -21,13 +21,6 @@ LIFE_EVENT_LABEL_MAX_LENGTH = 40
 LIFE_EVENT_MAX_EXPENSE_MULTIPLE = 24
 LIFE_EVENTS_MAX_COUNT = 40
 
-# A família de uma lista guardada antes de existirem famílias vem do efeito do tipo
-_FAMILY_OF_EFFECT = {
-    LifeEventEffect.CASH_OUT.value: LifeEventFamily.EXPENSES,
-    LifeEventEffect.SKIP_NEXT_SALARY.value: LifeEventFamily.INCOME,
-    LifeEventEffect.CASH_IN.value: LifeEventFamily.GOOD,
-}
-
 
 class LifeEventTypeDTO(BaseDTO):
     """Um tipo de imprevisto das regras da partida: o motor, o histórico e a tela leem a mesma lista."""
@@ -41,16 +34,6 @@ class LifeEventTypeDTO(BaseDTO):
     # Quantas despesas mensais saem (ou entram) do caixa; a demissão não usa
     expense_multiple: Decimal = Field(ge=0, le=LIFE_EVENT_MAX_EXPENSE_MULTIPLE)
     enabled: bool
-
-    @model_validator(mode="before")
-    @classmethod
-    def fill_family(cls, data: Any) -> Any:
-        if isinstance(data, dict) and "family" not in data:
-            effect = data.get("effect")
-            effect = effect.value if isinstance(effect, LifeEventEffect) else effect
-            if effect in _FAMILY_OF_EFFECT:
-                return {**data, "family": _FAMILY_OF_EFFECT[effect]}
-        return data
 
 
 class LifeFrequenciesDTO(BaseDTO):
@@ -83,14 +66,11 @@ DEFAULT_LIFE_EVENTS: tuple[LifeEventTypeDTO, ...] = tuple(
     for spec in LIFE_EVENT_CATALOG
 )
 
-# Os tipos que toda lista guarda: salas salvas antes do catálogo ampliado só têm estes
-REQUIRED_LIFE_EVENT_KEYS = ("REPAIR", "HEALTH", "LAYOFF")
-
 
 def validate_life_events(
     events: list[LifeEventTypeDTO],
 ) -> list[LifeEventTypeDTO]:
-    """Os tipos de fábrica obrigatórios ficam sempre na lista (só se desligam) e as chaves não se repetem."""
+    """As chaves são únicas, a lista tem no máximo `LIFE_EVENTS_MAX_COUNT` tipos e todo tipo de fábrica presente mantém o efeito de fábrica."""
     keys = [event.key for event in events]
     if len(set(keys)) != len(keys):
         raise ValueError("Cada tipo de imprevisto precisa de uma chave única.")
@@ -98,13 +78,10 @@ def validate_life_events(
         raise ValueError(
             f"No máximo {LIFE_EVENTS_MAX_COUNT} tipos de imprevisto por partida."
         )
+    by_key = {event.key: event for event in events}
     for default in DEFAULT_LIFE_EVENTS:
-        if default.key not in REQUIRED_LIFE_EVENT_KEYS:
-            continue
-        found = next((e for e in events if e.key == default.key), None)
-        if found is None:
-            raise ValueError(f"O tipo «{default.label}» não pode ser removido.")
-        if found.effect is not default.effect:
+        found = by_key.get(default.key)
+        if found is not None and found.effect is not default.effect:
             raise ValueError(f"O efeito do tipo «{default.label}» não muda.")
     return events
 
