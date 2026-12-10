@@ -76,12 +76,11 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (26 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (27 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -110,6 +109,7 @@
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | [F358](#f358), [F360](#f360), [F361](#f361) | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
+| [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | ✅ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
@@ -126,13 +126,13 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 2/11 concluídos
+> **Progresso:** 3/11 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | — | ✅ Concluído |
 | 2 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | — | ✅ Concluído |
-| 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | ⏳ Pendente |
+| 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | ✅ Concluído |
 | 4 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
 | 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | [F358](#f358), [F359](#f359) | ⏳ Pendente |
 | 6 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
@@ -201,8 +201,8 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 · 3º | 2 | Médio | Bom | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 4º | 2 | — | — | 🔍 |
+| [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 · 5º | 1 | Alto | Bom | ⏳ |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 8º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 9º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 10º | 0 | Médio | Médio | ⏳ |
@@ -247,7 +247,6 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | Alto | Alto | Alto | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 
@@ -433,24 +432,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
-<a id="f359"></a>
-**F359 — Fim da retrocompatibilidade na 5.0.** Segue a D25. A 5.0 já quebra a compatibilidade, então todo código que existe só para aceitar dado, formato ou configuração de versão anterior sai de uma vez. Entra aí também o que melhorias passadas deixaram na solução compatível para não quebrar. A remoção vai junto do banco novo ([F360](#f360)).
-
-**Política (decidida em 09/12): sai o dado antigo, fica o mecanismo.** Pela D18, na versão maior o banco antigo vai para o backup e o novo sobe vazio, só com o catálogo: contas, presets, preferências e bots salvos da 4.4 não passam, então nenhum dado antigo chega à 5.0. Mas a D25 manda a 5.1 abrir o que a 5.0 salvou, e isso funciona por mecanismo: regra nova da partida é campo com valor padrão, preset e última sala completam o que falta com o padrão e avisam "veio do padrão", e parâmetro de estratégia ausente vira o padrão. Esses mecanismos ficam, porque a primeira regra nova da 5.1 vai precisar deles. Sai a tolerância amarrada a um campo que a 4.4 já grava sempre.
-
-**Sai:**
-- **Eventos do governo:** os campos opcionais que o emissor atual sempre grava passam a obrigatórios no esquema (`event_payloads.py`: bandeiras e Congresso na fundação do partido, Congresso na filiação e na contribuição, vice aceito na chapa, verba de campanha, ação paga do caixa, grupos e abstenção na rodada da eleição, demanda e satisfação na aprovação, impeachment nas promessas, chapas na eleição da Câmara, a apuração da votação). Saem os `.get` com padrão correspondentes no replay (`state.py`) e a leitura tolerante da preparação dos partidos (`preparation.py`, `PreparedPayload` e `from_payload`).
-- **Escolha de bandeiras para partido sem bandeiras (decidido em 09/12: sai inteira):** a rota `PUT /api/government/parties/flags`, `Simulation.set_party_flags`, `GovernmentBook.set_flags`, o replay de `PARTY_VALUES_SET` com o `_set_flags` e o valor do enum; no front, `useSetPartyFlags.ts`, `choose-flags-dialog.tsx` e `PartyFlagsRequest`.
-- **Colunas que aceitam vazio só por linha antiga:** moeda e origem da ação, partidos da notícia e pauta da assembleia da gestora viram obrigatórias, sem `server_default` (os tickers da notícia viram a tabela `news_stocks` na F360). **Profissão (decidido em 09/12):** todo jogador tem período de profissão, os modos sem profissões abrem um período CLT na entrada, `simulation_players.profession` sai e a profissão atual é o último período; saem os ramos de vazio de `repository/profession.py`, `repository/simulation_player.py` e `simulation.py` `_profession_periods`. **Lançamento de caixa (decidido em 09/12):** quantidade, tipo coberto e imóvel são obrigatórios por tipo, por CHECK (F360); saem os ramos de vazio de `repository/event.py` e `life_history.py`. `fixed_income/liquidity.py` (a Selic gravada sem a marca de liquidez) sai depois de conferir que toda Selic nasce com a marca.
-- **Migrations de dados da série 4:** somem com a linha recomeçando numa migration só.
-- **Eventos de vida:** `dto/life.py` `fill_family` (lista sem família) e o conjunto reduzido de chaves obrigatórias das salas antes do catálogo ampliado.
-- **Depósito e saque no extrato:** nenhum código atual gera esses tipos de lançamento; saem do enum do backend, o rótulo "Movimentação" do extrato (`statement-types.ts`) e os testes dele.
-- **Textos e sobras:** a promessa de que partidas salvas e `config.toml` continuam valendo na página do changelog (`scripts/changelog_page.py`) muda para a 5.0; a pasta `backend/features/inbox`, que só tem cache do Python, sai.
-
-**Fica (mecanismo entre versões menores ou fora do banco):** o backup e a recriação do banco de revisão desconhecida (`core/migration.py`, é o que leva a 4.4 ao backup); o merge de preset e da última sala com o aviso "veio do padrão"; o valor padrão por campo de regra da partida, das preferências e de parâmetro de estratégia (`base_strategy.param_bool`, `catalog.with_defaults`, a retomada da estratégia no `runner`); o descarte do bot salvo de estratégia removida (`saved_bots.py`); a checagem do cluster do Postgres de versão anterior (`embedded_postgres.py`); a leitura defensiva do estado do tutorial no navegador (`tutorial-storage.ts`), porque o armazenamento do navegador sobrevive ao banco recriado; e o ajuste da primeira eleição à janela da partida (`settings_manager._fit_first_election`), que é regra de jogo.
-
-**Aceite:** os itens da lista "Sai" saíram, o check passa e o changelog da 5.0 lista o que deixou de valer para quem atualiza.
-
 <a id="f360"></a>
 **F360 — Banco redesenhado para a 5.0, sem migration da 4.4.** Serve N40 e N10; segue a D24, a D25 e a D18. A 5.0 é maior: pela D18, a linha de migrations recomeça numa só, e as partidas e os ativos da 4.4 não passam (o banco antigo vai para o backup). Isso libera a modelagem do zero: tabelas, chaves e índices, onde mora cada cópia derivada e o que o backtest rápido pede.
 
@@ -586,6 +567,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 |
+| **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 |
 
 <a id="f358"></a>
@@ -614,6 +596,24 @@ No dia do motor, numa partida comum de 2.500 dias com 5 bots, o snapshot do dia 
 - **Fator de impacto na compra e na venda:** o evento grava o fator do dia em que foi executado, e o custo de impacto de Operações vira uma soma.
 
 Fora do banco novo: a consulta do último fechamento da Composição passa a rodar uma vez por relatório (correção à parte, sem mudar número). O aviso da gestora fica como está.
+
+<a id="f359"></a>
+**F359 — Fim da retrocompatibilidade na 5.0.** Segue a D25. A 5.0 já quebra a compatibilidade, então todo código que existe só para aceitar dado, formato ou configuração de versão anterior sai de uma vez. Entra aí também o que melhorias passadas deixaram na solução compatível para não quebrar. A remoção vai junto do banco novo ([F360](#f360)).
+
+**Política (decidida em 09/12): sai o dado antigo, fica o mecanismo.** Pela D18, na versão maior o banco antigo vai para o backup e o novo sobe vazio, só com o catálogo: contas, presets, preferências e bots salvos da 4.4 não passam, então nenhum dado antigo chega à 5.0. Mas a D25 manda a 5.1 abrir o que a 5.0 salvou, e isso funciona por mecanismo: regra nova da partida é campo com valor padrão, preset e última sala completam o que falta com o padrão e avisam "veio do padrão", e parâmetro de estratégia ausente vira o padrão. Esses mecanismos ficam, porque a primeira regra nova da 5.1 vai precisar deles. Sai a tolerância amarrada a um campo que a 4.4 já grava sempre.
+
+**Sai:**
+- **Eventos do governo:** os campos opcionais que o emissor atual sempre grava passam a obrigatórios no esquema (`event_payloads.py`: bandeiras e Congresso na fundação do partido, Congresso na filiação e na contribuição, vice aceito na chapa, verba de campanha, ação paga do caixa, grupos e abstenção na rodada da eleição, demanda e satisfação na aprovação, impeachment nas promessas, chapas na eleição da Câmara, a apuração da votação). Saem os `.get` com padrão correspondentes no replay (`state.py`) e a leitura tolerante da preparação dos partidos (`preparation.py`, `PreparedPayload` e `from_payload`).
+- **Escolha de bandeiras para partido sem bandeiras (decidido em 09/12: sai inteira):** a rota `PUT /api/government/parties/flags`, `Simulation.set_party_flags`, `GovernmentBook.set_flags`, o replay de `PARTY_VALUES_SET` com o `_set_flags` e o valor do enum; no front, `useSetPartyFlags.ts`, `choose-flags-dialog.tsx` e `PartyFlagsRequest`.
+- **Colunas que aceitam vazio só por linha antiga:** moeda e origem da ação, partidos da notícia e pauta da assembleia da gestora viram obrigatórias, sem `server_default` (os tickers da notícia viram a tabela `news_stocks` na F360). **Profissão (decidido em 09/12):** todo jogador tem período de profissão, os modos sem profissões abrem um período CLT na entrada, `simulation_players.profession` sai e a profissão atual é o último período; saem os ramos de vazio de `repository/profession.py`, `repository/simulation_player.py` e `simulation.py` `_profession_periods`. **Lançamento de caixa (decidido em 09/12):** quantidade, tipo coberto e imóvel são obrigatórios por tipo, por CHECK (F360); saem os ramos de vazio de `repository/event.py` e `life_history.py`. `fixed_income/liquidity.py` (a Selic gravada sem a marca de liquidez) sai depois de conferir que toda Selic nasce com a marca.
+- **Migrations de dados da série 4:** somem com a linha recomeçando numa migration só.
+- **Eventos de vida:** `dto/life.py` `fill_family` (lista sem família) e o conjunto reduzido de chaves obrigatórias das salas antes do catálogo ampliado.
+- **Depósito e saque no extrato:** nenhum código atual gera esses tipos de lançamento; saem do enum do backend, o rótulo "Movimentação" do extrato (`statement-types.ts`) e os testes dele.
+- **Textos e sobras:** a promessa de que partidas salvas e `config.toml` continuam valendo na página do changelog (`scripts/changelog_page.py`) muda para a 5.0; a pasta `backend/features/inbox`, que só tem cache do Python, sai.
+
+**Fica (mecanismo entre versões menores ou fora do banco):** o backup e a recriação do banco de revisão desconhecida (`core/migration.py`, é o que leva a 4.4 ao backup); o merge de preset e da última sala com o aviso "veio do padrão"; o valor padrão por campo de regra da partida, das preferências e de parâmetro de estratégia (`base_strategy.param_bool`, `catalog.with_defaults`, a retomada da estratégia no `runner`); o descarte do bot salvo de estratégia removida (`saved_bots.py`); a checagem do cluster do Postgres de versão anterior (`embedded_postgres.py`); a leitura defensiva do estado do tutorial no navegador (`tutorial-storage.ts`), porque o armazenamento do navegador sobrevive ao banco recriado; e o ajuste da primeira eleição à janela da partida (`settings_manager._fit_first_election`), que é regra de jogo.
+
+**Aceite:** os itens da lista "Sai" saíram, o check passa e o changelog da 5.0 lista o que deixou de valer para quem atualiza.
 
 <a id="f365"></a>
 **F365 — Enxugar o código do governo.** Achado na auditoria do `backend/features/government`. Por dentro, sai código morto, parâmetro que nenhuma função lê e regra escrita duas vezes. Por fora, nada muda: as mesmas telas, os mesmos números e os mesmos eventos gravados. Estimativa: umas 55 linhas a menos, nenhuma dependência a menos.
