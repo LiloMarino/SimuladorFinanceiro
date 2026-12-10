@@ -487,11 +487,11 @@ def test_the_snapshot_records_the_locked_balance_and_the_networth_sums_it(monkey
     ana = person("Ana")
     sim = match(monkeypatch)
     sim._profession_book.save_state(ana.id, CltState(fgts_balance=Decimal(10000)))
-    portfolio_id = SimulationManager.get_portfolio_id(ana.id)
+    player_id = SimulationManager.get_player_id(ana.id)
 
     [entry] = sim._snapshot_users([ana])
     stored = repository.portfolio.get_patrimonial_history(
-        SimulationManager.get_active_simulation_id(), portfolio_id
+        SimulationManager.get_active_simulation_id(), player_id
     )[-1]
 
     assert entry.snapshot.total_locked == Decimal(10000)

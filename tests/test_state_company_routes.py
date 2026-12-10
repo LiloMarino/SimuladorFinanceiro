@@ -38,7 +38,7 @@ from backend.routes.dependencies.simulation import (
 )
 from backend.routes.importer import import_router
 from backend.routes.state_companies import state_companies_router
-from tests.fakes import bare_simulation, client
+from tests.fakes import bare_simulation, client, open_players
 from tests.test_government_book import (
     ALICE,
     BOB,
@@ -81,7 +81,7 @@ def room(monkeypatch: pytest.MonkeyPatch, engine) -> None:
         )
     )
     monkeypatch.setattr(governance, "_portfolio", lambda *_: None)
-    monkeypatch.setattr(SimulationManager, "get_portfolio_id", lambda _user_id: 1)
+    monkeypatch.setattr(SimulationManager, "get_player_id", lambda _user_id: 1)
     monkeypatch.setattr(
         GovernmentBook, "_stock_name", lambda _self, ticker: f"Empresa {ticker}"
     )
@@ -382,7 +382,7 @@ class Offering:
         self.ends_on = book.state_companies().offer_ends_on("PNOV3")
         assert self.ends_on is not None
         user = repository.user.create_user(client("reserva"), "Reserva")
-        self.portfolio = repository.portfolio.create(simulation_id, [user.id])[user.id]
+        self.portfolio = open_players(simulation_id, [user.id])[user.id]
         self.company_id = found.id
 
     def reservations(self) -> dict[int, Decimal]:
@@ -405,7 +405,7 @@ def offering(
     govern(book, engine)
     offering = Offering(book, match)
     monkeypatch.setattr(
-        SimulationManager, "get_portfolio_id", lambda _user_id: offering.portfolio
+        SimulationManager, "get_player_id", lambda _user_id: offering.portfolio
     )
     return offering
 

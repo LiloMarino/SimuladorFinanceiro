@@ -11,7 +11,7 @@ from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.enum import AssetClass, CashflowEventType, StatementDirection
 from backend.core.repository.statement import StatementFilter
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, open_players, simulation_settings
 
 Kind = CashflowEventType
 MONDAY = date(2020, 1, 6)
@@ -32,7 +32,7 @@ NO_EFFECT_TYPES = [
 
 def _entry(
     simulation_id: int,
-    portfolio_id: int,
+    player_id: int,
     day: date,
     kind: CashflowEventType,
     amount: str,
@@ -41,7 +41,7 @@ def _entry(
 ) -> CashflowEventDTO:
     return CashflowEventDTO(
         simulation_id=simulation_id,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
         event_date=day,
         event_type=kind,
         amount=Decimal(amount),
@@ -54,7 +54,7 @@ def _player(database: object) -> Match:
     ana = repository.user.create_user(client("Ana"), "Ana")
     repository.stock.add_stock("ABCD", "ABCD", AssetClass.STOCK)
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    mine = repository.portfolio.create(simulation_id, [ana.id])[ana.id]
+    mine = open_players(simulation_id, [ana.id])[ana.id]
     return simulation_id, mine
 
 

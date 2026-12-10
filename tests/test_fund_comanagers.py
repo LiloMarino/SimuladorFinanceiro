@@ -142,9 +142,7 @@ def test_a_bot_is_not_invited(started):  # noqa: F811
     sim, ana = empty_match("Bruno")
     bot = repository.user.create_user(uuid4(), "Robô", is_bot=True)
     UserManager.player_auth(bot.client_id)
-    repository.simulation_player.save(
-        sim.settings.id, {ana.id: "#111111", bot.id: "#222222"}
-    )
+    repository.player.create(sim.settings.id, {ana.id: "#111111", bot.id: "#222222"})
     fund_id = fund_with_cash(sim, ana)
 
     with pytest.raises(UnprocessableEntityError, match="jogador"):
@@ -353,7 +351,7 @@ def test_only_an_active_comanager_leaves(match):
 
 def cash_incomes(sim: Simulation, user: UserDTO) -> list[Decimal]:
     events = repository.event.get_cashflow_events(
-        sim.settings.id, UserManager.get_portfolio_id(user.client_id)
+        sim.settings.id, UserManager.get_player_id(user.client_id)
     )
     return sorted(
         e.amount

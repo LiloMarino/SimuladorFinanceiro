@@ -140,7 +140,6 @@ class MemoryFunds:
     def create(self, *, simulation_id: int, **fields) -> FundDTO:
         fund = FundDTO(
             id=len(self.funds) + 1,
-            portfolio_id=100 + len(self.funds),
             quotas=Decimal(0),
             maker_quotas=Decimal(0),
             maker_cash=Decimal(0),
@@ -311,12 +310,12 @@ class MemoryFunds:
         return closes[-1] if closes else None
 
     def quota_trades(
-        self, simulation_id: int, stock_id: int, portfolio_id: int, limit: int
+        self, simulation_id: int, stock_id: int, player_id: int, limit: int
     ) -> list[EquityEventDTO]:
-        return [t for t in self.trades if t.portfolio_id == portfolio_id][-limit:]
+        return [t for t in self.trades if t.player_id == player_id][-limit:]
 
     def portfolio_equity_events(
-        self, simulation_id: int, portfolio_id: int
+        self, simulation_id: int, player_id: int
     ) -> list[EquityEventDTO]:
         return self.portfolio_events
 
@@ -326,7 +325,7 @@ def isolated(
     captured_events: list[BaseEventDTO], monkeypatch: pytest.MonkeyPatch
 ) -> list[BaseEventDTO]:
     monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda *_args: [])
-    monkeypatch.setattr(SimulationManager, "_fund_portfolios", {})
+    monkeypatch.setattr(SimulationManager, "_fund_players", {})
     monkeypatch.setattr(fund_book_module, "index_daily_rate", lambda *_: DAILY_CDI)
     return captured_events
 
@@ -421,7 +420,7 @@ def memory(monkeypatch: pytest.MonkeyPatch) -> MemoryFunds:
     monkeypatch.setattr(repository, "fund_comanager", MemoryComanagers())
     monkeypatch.setattr(repository, "fund_directed_issuance", MemoryDirectedIssuances())
     monkeypatch.setattr(
-        repository.simulation_player,
+        repository.player,
         "founding_ban_lifted_on",
         lambda _simulation_id, user_id: memory.ban_lifted.get(user_id),
     )
@@ -713,7 +712,7 @@ def test_reference_has_no_fixed_price_after_the_offer_ends(memory: MemoryFunds):
 def test_fund_portfolio_is_registered_for_the_engine(memory: MemoryFunds):
     setup = _setup(memory)
 
-    assert SimulationManager.find_fund_portfolio(setup.fund_client) is not None
+    assert SimulationManager.find_fund_player(setup.fund_client) is not None
 
 
 def test_management_fee_moves_cash_from_the_fund_to_the_manager(memory: MemoryFunds):
@@ -1677,7 +1676,7 @@ def test_yield_does_not_change_the_performance_fee(
     """Duas gestoras com o mesmo retorno total, uma rendendo 95% do lucro e a outra 0%, pagam
     a mesma taxa de performance."""
     distributing = _performance_fee_after_yield(memory, "0.95")
-    monkeypatch.setattr(SimulationManager, "_fund_portfolios", {})
+    monkeypatch.setattr(SimulationManager, "_fund_players", {})
     other = MemoryFunds()
     monkeypatch.setattr(repository, "fund", other)
     retaining = _performance_fee_after_yield(other, "0")

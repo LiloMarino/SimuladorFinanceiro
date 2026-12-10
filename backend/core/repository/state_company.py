@@ -16,6 +16,7 @@ from backend.core.dto.stock import StockDTO
 from backend.core.enum import (
     AssetClass,
     EquityEventType,
+    PlayerKind,
     StateCompanyOrigin,
     StateCompanySize,
     StateCompanyStatus,
@@ -23,13 +24,12 @@ from backend.core.enum import (
 )
 from backend.core.models.models import (
     EventEquity,
-    Portfolios,
+    Players,
     StateCompanies,
     StateCompanyMonths,
     StateOfferReservations,
     StateOwnedStocks,
     Stock,
-    Users,
 )
 from backend.core.repository.ticker_claim import claim_stock, letters_taken
 
@@ -241,7 +241,7 @@ class StateCompanyRepository:
         self,
         session: Session,
         company_id: int,
-        portfolio_id: int,
+        player_id: int,
         quantity: Decimal,
         day: date,
     ) -> None:
@@ -249,9 +249,9 @@ class StateCompanyRepository:
         values = {"quantity": quantity, "reserved_on": day}
         session.execute(
             pg_insert(StateOfferReservations)
-            .values(state_company_id=company_id, portfolio_id=portfolio_id, **values)
+            .values(state_company_id=company_id, player_id=player_id, **values)
             .on_conflict_do_update(
-                index_elements=["state_company_id", "portfolio_id"], set_=values
+                index_elements=["state_company_id", "player_id"], set_=values
             )
         )
 
@@ -259,11 +259,11 @@ class StateCompanyRepository:
     def reservations_of(self, session: Session, company_id: int) -> dict[int, Decimal]:
         """Os pedidos da oferta, por carteira, em ordem de carteira."""
         rows = session.execute(
-            select(StateOfferReservations.portfolio_id, StateOfferReservations.quantity)
+            select(StateOfferReservations.player_id, StateOfferReservations.quantity)
             .where(StateOfferReservations.state_company_id == company_id)
-            .order_by(StateOfferReservations.portfolio_id)
+            .order_by(StateOfferReservations.player_id)
         ).all()
-        return {portfolio_id: quantity for portfolio_id, quantity in rows}
+        return {player_id: quantity for player_id, quantity in rows}
 
     @transactional
     def shares_held(
@@ -285,38 +285,34 @@ class StateCompanyRepository:
         )
 
     @transactional
-    def shares_by_portfolio(
+    def shares_by_player(
         self, session: Session, simulation_id: int, stock_id: int, until: date
-    ) -> list[tuple[int, bool | None, Decimal]]:
-        """
-        As ações da empresa em cada carteira da partida até o dia: (carteira, se o dono é um
-        bot, saldo). O dono é None na carteira de gestora, que não tem usuário.
-        """
+    ) -> list[tuple[int, PlayerKind, Decimal]]:
+        """As ações da empresa em cada jogador da partida até o dia: (jogador, tipo, saldo)."""
         rows = session.execute(
             select(
-                EventEquity.portfolio_id,
-                Users.is_bot,
+                EventEquity.player_id,
+                Players.kind,
                 EventEquity.event_type,
                 func.sum(EventEquity.quantity),
             )
-            .join(Portfolios, Portfolios.id == EventEquity.portfolio_id)
-            .outerjoin(Users, Users.id == Portfolios.user_id)
+            .join(Players, Players.id == EventEquity.player_id)
             .where(
                 EventEquity.simulation_id == simulation_id,
                 EventEquity.stock_id == stock_id,
                 EventEquity.event_date <= until,
             )
-            .group_by(EventEquity.portfolio_id, Users.is_bot, EventEquity.event_type)
-            .order_by(EventEquity.portfolio_id)
+            .group_by(EventEquity.player_id, Players.kind, EventEquity.event_type)
+            .order_by(EventEquity.player_id)
         ).all()
-        held: dict[int, tuple[bool | None, Decimal]] = {}
-        for portfolio_id, is_bot, kind, total in rows:
-            _, balance = held.get(portfolio_id, (is_bot, Decimal(0)))
-            held[portfolio_id] = (
-                is_bot,
-                balance + EquityEventType(kind).quantity_sign * total,
+        held: dict[int, tuple[PlayerKind, Decimal]] = {}
+        for player_id, kind, event_type, total in rows:
+            _, balance = held.get(player_id, (PlayerKind(kind), Decimal(0)))
+            held[player_id] = (
+                PlayerKind(kind),
+                balance + EquityEventType(event_type).quantity_sign * total,
             )
-        return [(pid, is_bot, balance) for pid, (is_bot, balance) in held.items()]
+        return [(pid, kind, balance) for pid, (kind, balance) in held.items()]
 
     @transactional
     def save_month(self, session: Session, month: StateCompanyMonthDTO) -> None:

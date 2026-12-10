@@ -41,12 +41,12 @@ def history(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEventDTO]
     """Define o histórico de compras/vendas que `load_positions` lê de cada cliente."""
 
     def _set(by_client: History) -> None:
-        portfolio_ids = {client(name): i for i, name in enumerate(by_client, start=1)}
+        player_ids = {client(name): i for i, name in enumerate(by_client, start=1)}
         events = {
-            portfolio_ids[client(name)]: [
+            player_ids[client(name)]: [
                 EquityEventDTO(
                     simulation_id=1,
-                    portfolio_id=portfolio_ids[client(name)],
+                    player_id=player_ids[client(name)],
                     event_date=date(2020, 1, 2),
                     ticker="ABCD",
                     event_type=event_type,
@@ -59,13 +59,13 @@ def history(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEventDTO]
         }
         monkeypatch.setattr(
             UserManager,
-            "get_portfolio_id",
-            lambda client_id: portfolio_ids.get(client_id, 0),
+            "get_player_id",
+            lambda client_id: player_ids.get(client_id, 0),
         )
         monkeypatch.setattr(
             repository.portfolio,
             "get_equity_events",
-            lambda _simulation_id, portfolio_id: events.get(portfolio_id, []),
+            lambda _simulation_id, player_id: events.get(player_id, []),
         )
 
     _set({})

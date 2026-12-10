@@ -114,9 +114,9 @@ def match_of_ana(
     sent: list[tuple[str, object, object]] = []
     monkeypatch.setattr(SimulationManager, "_active_simulation", None)
     monkeypatch.setattr(SimulationManager, "_simulation_id", None)
-    monkeypatch.setattr(SimulationManager, "_portfolios", {})
+    monkeypatch.setattr(SimulationManager, "_players", {})
     monkeypatch.setattr(EventManager, "_events", [])
-    monkeypatch.setattr(EventManager, "_touched_portfolios", set())
+    monkeypatch.setattr(EventManager, "_touched_players", set())
     monkeypatch.setattr(
         RealtimeBrokerManager,
         "get_broker",
@@ -129,12 +129,14 @@ def match_of_ana(
         update={"start_date": date(2002, 11, 26), "end_date": date(2003, 1, 10)}
     )
     simulation_id = repository.simulation.create_simulation(settings)
-    repository.simulation_player.save(simulation_id, {user.id: PLAYER_COLORS[0]})
-    portfolios = repository.portfolio.open(
-        simulation_id, [user.id], settings.start_date, settings.starting_cash
+    player_of_user = repository.player.open(
+        simulation_id,
+        {user.id: PLAYER_COLORS[0]},
+        settings.start_date,
+        settings.starting_cash,
     )
-    assert portfolios[user.id] != user.id
-    SimulationManager.set_simulation_id(simulation_id, portfolios)
+    assert player_of_user[user.id] != user.id
+    SimulationManager.set_simulation_id(simulation_id, player_of_user)
     sim = Simulation(
         SimulationDTO(id=simulation_id, **settings.model_dump()), random_seed=7
     )

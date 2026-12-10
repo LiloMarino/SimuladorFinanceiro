@@ -144,9 +144,17 @@ class SimulationLoader:
 
         # O primeiro tick da Simulation já lê os participantes, que gravam antes dela
         room_colors = UserManager.room_colors()
-        repository.simulation_player.save(
+        players = repository.player.open(
             simulation_id,
             room_colors,
+            settings.start_date,
+            settings.starting_cash,
+            cls._starting_cash_by_user(
+                settings,
+                UserManager.chosen_professions(),
+                list(room_colors),
+                settings.start_date,
+            ),
             (
                 RoomFundPreparation.teams(humans)
                 if settings.is_takeover_teams
@@ -162,18 +170,6 @@ class SimulationLoader:
                 settings, UserManager.chosen_professions(), list(room_colors)
             ),
             settings.start_date,
-        )
-        portfolios = repository.portfolio.open(
-            simulation_id,
-            list(room_colors),
-            settings.start_date,
-            settings.starting_cash,
-            cls._starting_cash_by_user(
-                settings,
-                UserManager.chosen_professions(),
-                list(room_colors),
-                settings.start_date,
-            ),
         )
         # A preparação do lobby vira evento da partida, cada jogador com a contribuição do perfil
         preparation.record(
@@ -196,7 +192,7 @@ class SimulationLoader:
         UserManager.release_room_teams()
 
         SimulationManager.clear_simulation()
-        SimulationManager.set_simulation_id(simulation_id, portfolios)
+        SimulationManager.set_simulation_id(simulation_id, players)
         sim = Simulation(
             SimulationDTO(id=simulation_id, **settings.model_dump()),
             random_seed=repository.simulation.get_random_seed(simulation_id),
@@ -273,13 +269,11 @@ class SimulationLoader:
             )
         ensure_indicator_coverage(summary.start_date)
 
-        saved = repository.simulation_player.colors(summary.id)
+        saved = repository.player.colors(summary.id)
         in_teams = summary.player_grouping is PlayerGrouping.TEAMS
         # Na aquisição hostil em equipes os times são os da largada; quem chega depois joga sem equipe
         if in_teams and not summary.is_takeover_teams:
-            UserManager.ensure_teams_ready(
-                repository.simulation_player.teams(summary.id)
-            )
+            UserManager.ensure_teams_ready(repository.player.teams(summary.id))
         newcomers = {
             user_id: color
             for user_id, color in UserManager.room_colors().items()
@@ -293,9 +287,17 @@ class SimulationLoader:
         room_professions = (
             UserManager.chosen_professions() if summary.uses_professions else {}
         )
-        repository.simulation_player.save(
+        repository.player.open(
             summary.id,
             newcomers,
+            resume_from or summary.start_date,
+            summary.starting_cash,
+            cls._starting_cash_by_user(
+                summary,
+                room_professions,
+                list(newcomers),
+                resume_from or summary.start_date,
+            ),
             {
                 user_id: room_teams[user_id]
                 for user_id in newcomers
@@ -316,18 +318,6 @@ class SimulationLoader:
             cls._opening_professions(summary, room_professions, list(newcomers)),
             resume_from or summary.start_date,
         )
-        repository.portfolio.open(
-            summary.id,
-            list(newcomers),
-            resume_from or summary.start_date,
-            summary.starting_cash,
-            cls._starting_cash_by_user(
-                summary,
-                room_professions,
-                list(newcomers),
-                resume_from or summary.start_date,
-            ),
-        )
         RoomPreparation.clear()
         RoomFundPreparation.clear()
         UserManager.release_bots()
@@ -341,7 +331,7 @@ class SimulationLoader:
 
         SimulationManager.clear_simulation()
         SimulationManager.set_simulation_id(
-            summary.id, repository.portfolio.ids(summary.id)
+            summary.id, repository.player.ids(summary.id)
         )
         sim = Simulation(
             SimulationDTO.model_validate(

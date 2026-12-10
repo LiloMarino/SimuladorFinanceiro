@@ -80,7 +80,7 @@ def turn_of_first_installment(sim: Simulation, client_id: UUID) -> tuple[date, D
 def cashflow(sim: Simulation, client_id: UUID):
     EventManager.flush()
     return repository.event.get_cashflow_events(
-        sim.settings.id, UserManager.get_portfolio_id(client_id)
+        sim.settings.id, UserManager.get_player_id(client_id)
     )
 
 

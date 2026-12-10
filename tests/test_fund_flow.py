@@ -181,7 +181,7 @@ def book_of(sim: Simulation) -> FundBook:
 def player(sim: Simulation, nickname: str) -> UserDTO:
     return next(
         u
-        for u in repository.simulation_player.participants(sim.settings.id)
+        for u in repository.player.participants(sim.settings.id)
         if u.nickname == nickname
     )
 
@@ -251,7 +251,7 @@ def test_ranking_counts_the_quotas_once_and_keeps_the_fund_out_as_a_player(start
     assert sim._engine.get_cash(fund.account.client_id) == fund_cash - received
 
     # A gestora não é jogador: sem carteira de usuário, sem snapshot e sem linha no ranking
-    assert set(repository.portfolio.ids(sim.settings.id)) == {ana.id}
+    assert set(repository.player.ids(sim.settings.id)) == {ana.id}
     history = repository.statistics.get_players_history([sim.settings.id])
     assert [h.player_nickname for h in history] == ["Ana"]
     last = history[0].history[-1]
@@ -282,13 +282,13 @@ def test_stock_contribution_is_a_transfer_without_sale_or_darf(flow):
     assert held.size == 40
     # O custo médio acompanha as ações até a gestora
     assert held.avg_price == average_price
-    portfolio_id = SimulationManager.get_portfolio_id(ana.id)
-    events = repository.portfolio.get_equity_events(sim.settings.id, portfolio_id)
+    player_id = SimulationManager.get_player_id(ana.id)
+    events = repository.portfolio.get_equity_events(sim.settings.id, player_id)
     assert [e.event_type for e in events if e.ticker == "BANK_A"] == [
         EquityEventType.BUY,
         EquityEventType.TRANSFER_OUT,
     ]
-    months = sim._engine.assess_income_tax(portfolio_id)
+    months = sim._engine.assess_income_tax(player_id)
     assert all(m.stock_sales == 0 and m.darf_amount is None for m in months)
 
 

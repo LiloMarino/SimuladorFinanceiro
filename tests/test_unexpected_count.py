@@ -12,11 +12,11 @@ from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.enum import CashflowEventType
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.statistics.report import _unexpected_counts
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, open_players, simulation_settings
 
 
 def cashflow(
-    portfolio_id: int,
+    player_id: int,
     simulation_id: int,
     event_type: CashflowEventType,
     amount: str,
@@ -24,7 +24,7 @@ def cashflow(
 ) -> CashflowEventDTO:
     return CashflowEventDTO(
         simulation_id=simulation_id,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
         event_type=event_type,
         amount=Decimal(amount),
         event_date=date(2020, 1, 6),
@@ -40,7 +40,7 @@ def test_counts_each_players_unexpected_expenses_and_skips_the_layoff_and_good_e
     simulation_id = repository.simulation.create_simulation(simulation_settings())
     monkeypatch.setattr(SimulationManager, "_active_simulation", object())
     monkeypatch.setattr(SimulationManager, "_simulation_id", simulation_id)
-    owners = repository.portfolio.create(simulation_id, [ana.id, bia.id])
+    owners = open_players(simulation_id, [ana.id, bia.id])
     ana_portfolio, bia_portfolio = owners[ana.id], owners[bia.id]
     unexpected = CashflowEventType.UNEXPECTED_EXPENSE
     repository.event.insert_many(

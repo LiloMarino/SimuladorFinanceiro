@@ -202,20 +202,18 @@ def test_only_the_room_players_are_participants_with_the_deposit(database: Engin
     repository.user.create_user(client("Caio"), "Caio")  # conta fora da sala
     simulation_id = new_simulation("Partida")
 
-    repository.simulation_player.save(
-        simulation_id, {ana.id: PLAYER_COLORS[3], bia.id: PLAYER_COLORS[0]}
-    )
-    repository.portfolio.open(
-        simulation_id, [ana.id, bia.id], date(2020, 1, 1), Decimal(1000)
+    repository.player.open(
+        simulation_id,
+        {ana.id: PLAYER_COLORS[3], bia.id: PLAYER_COLORS[0]},
+        date(2020, 1, 1),
+        Decimal(1000),
     )
 
-    assert repository.simulation_player.colors(simulation_id) == {
+    assert repository.player.colors(simulation_id) == {
         ana.id: PLAYER_COLORS[3],
         bia.id: PLAYER_COLORS[0],
     }
-    assert {
-        p.nickname for p in repository.simulation_player.participants(simulation_id)
-    } == {
+    assert {p.nickname for p in repository.player.participants(simulation_id)} == {
         "Ana",
         "Bia",
     }
@@ -233,12 +231,10 @@ def test_saving_again_changes_the_color_of_who_is_already_a_participant(
     ana = repository.user.create_user(client("Ana"), "Ana")
     simulation_id = new_simulation("Partida")
 
-    repository.simulation_player.save(simulation_id, {ana.id: PLAYER_COLORS[0]})
-    repository.simulation_player.save(simulation_id, {ana.id: PLAYER_COLORS[6]})
+    repository.player.create(simulation_id, {ana.id: PLAYER_COLORS[0]})
+    repository.player.create(simulation_id, {ana.id: PLAYER_COLORS[6]})
 
-    assert repository.simulation_player.colors(simulation_id) == {
-        ana.id: PLAYER_COLORS[6]
-    }
+    assert repository.player.colors(simulation_id) == {ana.id: PLAYER_COLORS[6]}
 
 
 # =========================
@@ -325,7 +321,7 @@ def test_room_filled_by_reserved_colors_explains_the_reservation(join: Join):
 
 
 class MatchStore:
-    """Participantes da partida em andamento, em memória, no lugar de `simulation_players`."""
+    """Participantes da partida em andamento, em memória, no lugar de `players`."""
 
     def __init__(self, participants: dict[int, tuple[str, str]]):
         # user_id -> (apelido, cor)
@@ -396,15 +392,27 @@ def start_match(monkeypatch: pytest.MonkeyPatch, join: Join) -> StartMatch:
         sim = FakeRunningSimulation(grouping)
         monkeypatch.setattr(SimulationManager, "_active_simulation", sim)
         monkeypatch.setattr(SimulationManager, "_simulation_id", 1)
-        monkeypatch.setattr(SimulationManager, "_portfolios", {})
+        monkeypatch.setattr(SimulationManager, "_players", {})
 
         def create(
-            _simulation_id: int, user_ids: list[int], starting_cash: Decimal
+            simulation_id: int,
+            colors: dict[int, str],
+            starting_cash: Decimal | dict[int, Decimal] = Decimal(0),
+            teams: dict[int, int] | None = None,
+            parties: dict[int, str] | None = None,
         ) -> dict[int, int]:
-            sim.opened_with.update(dict.fromkeys(user_ids, starting_cash))
-            return {u: 100 + u for u in user_ids}
+            sim.opened_with.update(
+                {
+                    uid: starting_cash[uid]
+                    if isinstance(starting_cash, dict)
+                    else starting_cash
+                    for uid in colors
+                }
+            )
+            store.save(simulation_id, colors, teams, None, parties)
+            return {u: 100 + u for u in colors}
 
-        monkeypatch.setattr(repository.portfolio, "create", create)
+        monkeypatch.setattr(repository.player, "create", create)
         monkeypatch.setattr(
             repository.profession,
             "open",
@@ -412,12 +420,9 @@ def start_match(monkeypatch: pytest.MonkeyPatch, join: Join) -> StartMatch:
                 professions
             ),
         )
-        monkeypatch.setattr(repository.simulation_player, "colors", store.colors)
-        monkeypatch.setattr(
-            repository.simulation_player, "participants", store.participants_of
-        )
-        monkeypatch.setattr(repository.simulation_player, "save", store.save)
-        monkeypatch.setattr(repository.simulation_player, "teams", store.teams)
+        monkeypatch.setattr(repository.player, "colors", store.colors)
+        monkeypatch.setattr(repository.player, "participants", store.participants_of)
+        monkeypatch.setattr(repository.player, "teams", store.teams)
         return sim
 
     return _start
@@ -466,7 +471,7 @@ def test_join_match_takes_the_free_color_and_the_deposit(start_match: StartMatch
     assert sim.opened_periods == {late.id: Profession.CLT}
     assert color_of(late) == PLAYER_COLORS[3]
     assert not UserManager.is_pending_join(late)
-    assert repository.simulation_player.colors(1)[late.id] == PLAYER_COLORS[3]
+    assert repository.player.colors(1)[late.id] == PLAYER_COLORS[3]
 
 
 def test_join_match_with_a_taken_color_is_refused_and_nothing_is_saved(
@@ -479,7 +484,7 @@ def test_join_match_with_a_taken_color_is_refused_and_nothing_is_saved(
 
     assert message == "Ana pegou essa cor antes."
     assert sim.added == []
-    assert late.id not in repository.simulation_player.colors(1)
+    assert late.id not in repository.player.colors(1)
 
 
 def test_player_beyond_the_limit_cannot_join_the_match(start_match: StartMatch):
@@ -490,7 +495,7 @@ def test_player_beyond_the_limit_cannot_join_the_match(start_match: StartMatch):
         lambda: UserManager.join_match(late.client_id, PLAYER_COLORS[0]), status=423
     )
 
-    assert late.id not in repository.simulation_player.colors(1)
+    assert late.id not in repository.player.colors(1)
 
 
 def test_participant_cannot_join_twice(start_match: StartMatch):
@@ -527,7 +532,7 @@ def test_join_match_in_teams_needs_a_valid_team(start_match: StartMatch):
         lambda: UserManager.join_match(late.client_id, PLAYER_COLORS[3], 11),
         status=422,
     )
-    assert late.id not in repository.simulation_player.colors(1)
+    assert late.id not in repository.player.colors(1)
 
 
 def test_join_match_in_teams_saves_the_team_with_the_color(start_match: StartMatch):
@@ -539,7 +544,7 @@ def test_join_match_in_teams_saves_the_team_with_the_color(start_match: StartMat
 
     UserManager.join_match(late.client_id, PLAYER_COLORS[3], 2)
 
-    assert repository.simulation_player.teams(1) == {1: 1, late.id: 2}
+    assert repository.player.teams(1) == {1: 1, late.id: 2}
     assert UserManager.get_team(late.id) == 2
 
 
@@ -550,7 +555,7 @@ def test_join_match_individual_has_no_team(start_match: StartMatch):
 
     UserManager.join_match(late.client_id, PLAYER_COLORS[3], 2)
 
-    assert repository.simulation_player.teams(1) == {}
+    assert repository.player.teams(1) == {}
     assert UserManager.get_team(late.id) is None
 
 
@@ -559,25 +564,23 @@ def test_team_is_saved_with_the_color_and_read_back(database: Engine):
     bia = repository.user.create_user(client("Bia"), "Bia")
     simulation_id = new_simulation("Em equipes")
 
-    repository.simulation_player.save(
+    repository.player.create(
         simulation_id,
         {ana.id: PLAYER_COLORS[0], bia.id: PLAYER_COLORS[1]},
-        {ana.id: 3, bia.id: 7},
+        teams={ana.id: 3, bia.id: 7},
     )
 
-    assert repository.simulation_player.teams(simulation_id) == {ana.id: 3, bia.id: 7}
+    assert repository.player.teams(simulation_id) == {ana.id: 3, bia.id: 7}
 
 
 def test_player_without_a_team_is_not_listed_in_teams(database: Engine):
     ana = repository.user.create_user(client("Ana"), "Ana")
     simulation_id = new_simulation("Individual")
 
-    repository.simulation_player.save(simulation_id, {ana.id: PLAYER_COLORS[0]})
+    repository.player.create(simulation_id, {ana.id: PLAYER_COLORS[0]})
 
-    assert repository.simulation_player.teams(simulation_id) == {}
-    assert repository.simulation_player.colors(simulation_id) == {
-        ana.id: PLAYER_COLORS[0]
-    }
+    assert repository.player.teams(simulation_id) == {}
+    assert repository.player.colors(simulation_id) == {ana.id: PLAYER_COLORS[0]}
 
 
 def test_simulation_keeps_the_grouping_and_the_team_naming(database: Engine):
@@ -599,14 +602,12 @@ def test_the_colors_of_several_matches_come_in_one_lookup(database: Engine):
     first = new_simulation("Primeira")
     second = new_simulation("Segunda")
     empty = new_simulation("Vazia")
-    repository.simulation_player.save(
+    repository.player.create(
         first, {ana.id: PLAYER_COLORS[1], bia.id: PLAYER_COLORS[2]}
     )
-    repository.simulation_player.save(second, {bia.id: PLAYER_COLORS[4]})
+    repository.player.create(second, {bia.id: PLAYER_COLORS[4]})
 
-    colors = repository.simulation_player.colors_by_simulation(
-        [first, second, empty, first]
-    )
+    colors = repository.player.colors_by_simulation([first, second, empty, first])
 
     assert colors == {
         first: {ana.id: PLAYER_COLORS[1], bia.id: PLAYER_COLORS[2]},
@@ -614,9 +615,9 @@ def test_the_colors_of_several_matches_come_in_one_lookup(database: Engine):
         empty: {},
     }
     # O que veio em lote já vale para a consulta de uma partida só
-    assert repository.simulation_player.colors(second) == colors[second]
-    repository.simulation_player.save(second, {bia.id: PLAYER_COLORS[5]})
-    assert repository.simulation_player.colors_by_simulation([second]) == {
+    assert repository.player.colors(second) == colors[second]
+    repository.player.create(second, {bia.id: PLAYER_COLORS[5]})
+    assert repository.player.colors_by_simulation([second]) == {
         second: {bia.id: PLAYER_COLORS[5]}
     }
 
@@ -633,10 +634,10 @@ def test_the_saved_list_tells_per_match_who_of_the_room_does_not_fit(
         repository.user.create_user(client(f"P{n}"), f"P{n}")
         for n in range(MAX_PLAYERS)
     ]
-    repository.simulation_player.save(
+    repository.player.create(
         full, {u.id: PLAYER_COLORS[n] for n, u in enumerate(users)}
     )
-    repository.simulation_player.save(small, {users[0].id: PLAYER_COLORS[0]})
+    repository.player.create(small, {users[0].id: PLAYER_COLORS[0]})
     app = FastAPI()
     app.include_router(simulation_router)
     app.dependency_overrides[get_client_id] = lambda: client("Novato")
@@ -654,7 +655,7 @@ def test_a_single_saved_match_has_the_same_content_as_its_list_item(
     ana = repository.user.create_user(client("Ana"), "Ana")
     other = new_simulation("Outra")
     wanted = new_simulation("Procurada")
-    repository.simulation_player.save(wanted, {ana.id: PLAYER_COLORS[1]})
+    repository.player.create(wanted, {ana.id: PLAYER_COLORS[1]})
     app = FastAPI()
     app.include_router(simulation_router)
     app.dependency_overrides[get_client_id] = lambda: client("Ana")

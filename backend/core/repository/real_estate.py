@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.real_estate import PropertyDraft, PropertyDTO
 from backend.core.enum import PropertyStatus
-from backend.core.models.models import RealEstateProperties
+from backend.core.models.models import Players, RealEstateProperties
+from backend.core.repository.player import player_ids
 
 
 class RealEstateRepository:
@@ -16,16 +17,21 @@ class RealEstateRepository:
         self, session: Session, simulation_id: int
     ) -> dict[int, list[PropertyDTO]]:
         """Os imóveis de cada jogador da partida, na ordem em que entraram."""
-        rows = session.scalars(
-            select(RealEstateProperties)
+        rows = session.execute(
+            select(RealEstateProperties, Players.user_id)
+            .join(
+                Players,
+                (Players.simulation_id == RealEstateProperties.simulation_id)
+                & (Players.id == RealEstateProperties.player_id),
+            )
             .where(RealEstateProperties.simulation_id == simulation_id)
             .order_by(RealEstateProperties.id)
         )
         properties: dict[int, list[PropertyDTO]] = {}
-        for row in rows:
-            properties.setdefault(row.user_id, []).append(
-                PropertyDTO.model_validate(row)
-            )
+        for row, user_id in rows:
+            if user_id is None:
+                continue
+            properties.setdefault(user_id, []).append(PropertyDTO.model_validate(row))
         return properties
 
     @transactional
@@ -37,10 +43,11 @@ class RealEstateRepository:
         drafts: list[PropertyDraft],
     ) -> list[PropertyDTO]:
         """Grava os imóveis novos do jogador, todos alugados no contrato que o rascunho traz."""
+        player_id = player_ids(session, simulation_id)[user_id]
         rows = [
             RealEstateProperties(
                 simulation_id=simulation_id,
-                user_id=user_id,
+                player_id=player_id,
                 size=draft.size.value,
                 name=draft.name,
                 base_price=draft.base_price,
@@ -108,6 +115,7 @@ class RealEstateRepository:
         session.execute(
             delete(RealEstateProperties).where(
                 RealEstateProperties.simulation_id == simulation_id,
-                RealEstateProperties.user_id == user_id,
+                RealEstateProperties.player_id
+                == player_ids(session, simulation_id)[user_id],
             )
         )

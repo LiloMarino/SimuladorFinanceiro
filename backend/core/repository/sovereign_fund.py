@@ -1,5 +1,5 @@
 import uuid
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import insert, select
@@ -8,35 +8,26 @@ from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.sovereign_fund import SovereignFlowDTO, SovereignFundDTO
-from backend.core.enum import SovereignFlowKind
-from backend.core.models.models import (
-    Portfolios,
-    SovereignFundFlows,
-    SovereignFunds,
-)
+from backend.core.enum import PlayerKind, SovereignFlowKind
+from backend.core.models.models import Players, SovereignFundFlows
+from backend.core.repository.player import add_account_player
 
 
 class SovereignFundRepository:
     @transactional
     def ensure(self, session: Session, simulation_id: int) -> SovereignFundDTO:
-        """O fundo da partida: abre a carteira (sem jogador dono) e a conta dele na primeira vez."""
-        row = session.get(SovereignFunds, simulation_id)
-        if row is None:
-            portfolio = Portfolios(
-                simulation_id=simulation_id,
-                user_id=None,
-                created_at=datetime.now(UTC),
-                starting_cash=Decimal(0),
+        """O fundo da partida: abre o jogador dele (sem usuário dono) na primeira vez."""
+        player = session.scalars(
+            select(Players).where(
+                Players.simulation_id == simulation_id,
+                Players.kind == PlayerKind.SOVEREIGN_FUND.value,
             )
-            session.add(portfolio)
-            session.flush()
-            row = SovereignFunds(
-                simulation_id=simulation_id,
-                portfolio_id=portfolio.id,
-                client_id=uuid.uuid4(),
+        ).one_or_none()
+        if player is None:
+            player = add_account_player(
+                session, simulation_id, PlayerKind.SOVEREIGN_FUND, uuid.uuid4()
             )
-            session.add(row)
-        return SovereignFundDTO(portfolio_id=row.portfolio_id, client_id=row.client_id)
+        return SovereignFundDTO(player_id=player.id, client_id=player.client_id)
 
     @transactional
     def flows(self, session: Session, simulation_id: int) -> list[SovereignFlowDTO]:

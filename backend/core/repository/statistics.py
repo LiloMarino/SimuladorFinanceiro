@@ -16,8 +16,7 @@ from backend.core.models.models import (
     EventCredit,
     EventEquity,
     EventFixedIncome,
-    Portfolios,
-    SimulationPlayers,
+    Players,
     Simulations,
     Snapshots,
     Stock,
@@ -39,24 +38,24 @@ class StatisticsRepository:
         # garantindo métricas consistentes ao continuar/carregar simulações.
         players = session.execute(
             select(
-                SimulationPlayers.simulation_id,
-                SimulationPlayers.user_id,
-                SimulationPlayers.color,
-                SimulationPlayers.team,
+                Players.simulation_id,
+                Players.user_id,
+                Players.color,
+                Players.team,
                 Users.nickname,
                 Users.is_bot,
                 Simulations.name,
                 Simulations.rules,
             )
-            .join(Users, Users.id == SimulationPlayers.user_id)
-            .join(Simulations, Simulations.id == SimulationPlayers.simulation_id)
-            .where(SimulationPlayers.simulation_id.in_(simulation_ids))
+            .join(Users, Users.id == Players.user_id)
+            .join(Simulations, Simulations.id == Players.simulation_id)
+            .where(Players.simulation_id.in_(simulation_ids))
         ).all()
         snapshots = session.execute(
             select(
                 Snapshots.simulation_id,
-                Portfolios.user_id,
-                Portfolios.starting_cash,
+                Players.user_id,
+                Players.starting_cash,
                 Snapshots.snapshot_date,
                 Snapshots.total_equity,
                 Snapshots.total_fixed,
@@ -66,11 +65,9 @@ class StatisticsRepository:
                 Snapshots.total_debt,
                 Snapshots.total_locked,
             )
-            .join(Portfolios, Portfolios.id == Snapshots.portfolio_id)
+            .join(Players, Players.id == Snapshots.player_id)
             .where(Snapshots.simulation_id.in_(simulation_ids))
-            .order_by(
-                Snapshots.simulation_id, Portfolios.user_id, Snapshots.snapshot_date
-            )
+            .order_by(Snapshots.simulation_id, Players.user_id, Snapshots.snapshot_date)
         ).all()
 
         # Agrupa os snapshots por jogador em cada simulação, preservando a ordem de data
@@ -116,8 +113,8 @@ class StatisticsRepository:
         rows = session.execute(
             select(EventEquity, Stock.ticker, Users.nickname)
             .join(Stock, Stock.id == EventEquity.stock_id)
-            .join(Portfolios, Portfolios.id == EventEquity.portfolio_id)
-            .join(Users, Users.id == Portfolios.user_id)
+            .join(Players, Players.id == EventEquity.player_id)
+            .join(Users, Users.id == Players.user_id)
             .where(EventEquity.simulation_id.in_(simulation_ids))
             .order_by(EventEquity.event_date, EventEquity.id)
         ).all()
@@ -127,7 +124,7 @@ class StatisticsRepository:
             trades[(event.simulation_id, nickname)].append(
                 EquityEventDTO(
                     simulation_id=event.simulation_id,
-                    portfolio_id=event.portfolio_id,
+                    player_id=event.player_id,
                     event_date=event.event_date,
                     created_at=event.created_at,
                     ticker=ticker,
@@ -150,8 +147,8 @@ class StatisticsRepository:
                 EventCashflow.life_event_key,
                 func.count(),
             )
-            .join(Portfolios, Portfolios.id == EventCashflow.portfolio_id)
-            .join(Users, Users.id == Portfolios.user_id)
+            .join(Players, Players.id == EventCashflow.player_id)
+            .join(Users, Users.id == Players.user_id)
             .where(
                 EventCashflow.simulation_id.in_(simulation_ids),
                 EventCashflow.event_type == CashflowEventType.UNEXPECTED_EXPENSE.value,
@@ -178,8 +175,8 @@ class StatisticsRepository:
                 Users.nickname,
                 func.sum(EventCashflow.amount),
             )
-            .join(Portfolios, Portfolios.id == EventCashflow.portfolio_id)
-            .join(Users, Users.id == Portfolios.user_id)
+            .join(Players, Players.id == EventCashflow.player_id)
+            .join(Users, Users.id == Players.user_id)
             .where(
                 EventCashflow.simulation_id.in_(simulation_ids),
                 EventCashflow.event_type == CashflowEventType.TAX.value,
@@ -197,8 +194,8 @@ class StatisticsRepository:
         """Os eventos de crédito de cada jogador, na ordem em que aconteceram."""
         rows = session.execute(
             select(EventCredit, Users.nickname)
-            .join(Portfolios, Portfolios.id == EventCredit.portfolio_id)
-            .join(Users, Users.id == Portfolios.user_id)
+            .join(Players, Players.id == EventCredit.player_id)
+            .join(Users, Users.id == Players.user_id)
             .where(EventCredit.simulation_id.in_(simulation_ids))
             .order_by(EventCredit.id)
         ).all()
@@ -219,7 +216,7 @@ class StatisticsRepository:
             select(func.max(Snapshots.snapshot_date))
             .where(
                 Snapshots.simulation_id == EventCashflow.simulation_id,
-                Snapshots.portfolio_id == EventCashflow.portfolio_id,
+                Snapshots.player_id == EventCashflow.player_id,
             )
             .scalar_subquery()
         )
@@ -230,8 +227,8 @@ class StatisticsRepository:
                 EventCashflow.event_type,
                 func.sum(EventCashflow.amount),
             )
-            .join(Portfolios, Portfolios.id == EventCashflow.portfolio_id)
-            .join(Users, Users.id == Portfolios.user_id)
+            .join(Players, Players.id == EventCashflow.player_id)
+            .join(Users, Users.id == Players.user_id)
             .where(
                 EventCashflow.simulation_id.in_(simulation_ids),
                 EventCashflow.event_date <= last_snapshot,
@@ -246,7 +243,7 @@ class StatisticsRepository:
             select(func.max(Snapshots.snapshot_date))
             .where(
                 Snapshots.simulation_id == EventFixedIncome.simulation_id,
-                Snapshots.portfolio_id == EventFixedIncome.portfolio_id,
+                Snapshots.player_id == EventFixedIncome.player_id,
             )
             .scalar_subquery()
         )
@@ -258,8 +255,8 @@ class StatisticsRepository:
                 func.sum(EventFixedIncome.amount),
                 func.sum(EventFixedIncome.tax_withheld),
             )
-            .join(Portfolios, Portfolios.id == EventFixedIncome.portfolio_id)
-            .join(Users, Users.id == Portfolios.user_id)
+            .join(Players, Players.id == EventFixedIncome.player_id)
+            .join(Users, Users.id == Players.user_id)
             .where(
                 EventFixedIncome.simulation_id.in_(simulation_ids),
                 EventFixedIncome.event_date <= fixed_snapshot,

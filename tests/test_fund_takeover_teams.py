@@ -174,10 +174,10 @@ def test_bots_do_not_block_the_start(lobby):
 
     SimulationLoader.create(team_rules())
 
-    assert repository.simulation_player.teams(
+    assert repository.player.teams(
         SimulationManager.get_active_simulation_id()
     ).keys() == {ana.id, bia.id}
-    assert bot.id not in repository.simulation_player.teams(
+    assert bot.id not in repository.player.teams(
         SimulationManager.get_active_simulation_id()
     )
 
@@ -198,7 +198,7 @@ def test_the_team_is_the_gestora_and_every_members_cash_goes_into_it(lobby):
     SimulationLoader.create(settings)
 
     simulation_id = SimulationManager.get_active_simulation_id()
-    teams = repository.simulation_player.teams(simulation_id)
+    teams = repository.player.teams(simulation_id)
     assert teams[ana.id] == teams[caio.id]
     assert teams[bia.id] == teams[dani.id]
     assert teams[ana.id] != teams[bia.id]
@@ -221,7 +221,7 @@ def test_each_team_carries_the_name_of_the_gestora_its_founder_founded(lobby):
     SimulationLoader.create(team_rules())
 
     simulation_id = SimulationManager.get_active_simulation_id()
-    teams = repository.simulation_player.teams(simulation_id)
+    teams = repository.player.teams(simulation_id)
     assert repository.fund.team_names(simulation_id) == {
         teams[ana.id]: "Aurora",
         teams[bia.id]: "Brisa",

@@ -20,7 +20,7 @@ class SnapshotRepository:
     def create_snapshot(
         self,
         simulation_id: int,
-        portfolio_id: int,
+        player_id: int,
         snapshot_date: date,
         total_equity: Decimal,
         total_fixed: Decimal,
@@ -33,8 +33,8 @@ class SnapshotRepository:
             total_equity, total_fixed, total_debt, equity_by_class, total_locked
         )
         return self.create_snapshots(
-            simulation_id, snapshot_date, {portfolio_id: balance}
-        )[portfolio_id]
+            simulation_id, snapshot_date, {player_id: balance}
+        )[player_id]
 
     @transactional
     def create_snapshots(
@@ -45,7 +45,7 @@ class SnapshotRepository:
         balances: dict[int, DayBalanceDTO],
     ) -> dict[int, SnapshotDTO]:
         """
-        Grava o snapshot do dia de cada `portfolio_id` numa ida ao banco para ler e outra
+        Grava o snapshot do dia de cada `player_id` numa ida ao banco para ler e outra
         para gravar. As ações e a renda fixa vêm do motor: as ações ao preço negociado
         na simulação, que difere do histórico quando o impacto de preço está ligado, e
         a renda fixa com o rendimento do dia já acumulado. A dívida é o saldo devedor
@@ -53,28 +53,28 @@ class SnapshotRepository:
         são a soma dos eventos de caixa até o dia.
         """
         cashflow = {
-            portfolio_id: (Decimal(cash), Decimal(contribution))
-            for portfolio_id, cash, contribution in session.execute(
+            player_id: (Decimal(cash), Decimal(contribution))
+            for player_id, cash, contribution in session.execute(
                 select(
-                    EventCashflow.portfolio_id,
+                    EventCashflow.player_id,
                     cash_delta(),
                     cash_delta(CONTRIBUTION_TYPES),
                 )
                 .where(
-                    EventCashflow.portfolio_id.in_(balances),
+                    EventCashflow.player_id.in_(balances),
                     EventCashflow.simulation_id == simulation_id,
                     EventCashflow.event_date <= snapshot_date,
                 )
-                .group_by(EventCashflow.portfolio_id)
+                .group_by(EventCashflow.player_id)
             ).all()
         }
 
         created_at = datetime.now(UTC)
         snapshots: dict[int, SnapshotDTO] = {}
-        for portfolio_id, balance in balances.items():
-            cash, contribution = cashflow.get(portfolio_id, (Decimal(0), Decimal(0)))
-            snapshots[portfolio_id] = SnapshotDTO(
-                portfolio_id=portfolio_id,
+        for player_id, balance in balances.items():
+            cash, contribution = cashflow.get(player_id, (Decimal(0), Decimal(0)))
+            snapshots[player_id] = SnapshotDTO(
+                player_id=player_id,
                 snapshot_date=snapshot_date,
                 total_equity=balance.total_equity,
                 total_fixed=balance.total_fixed,
@@ -103,11 +103,11 @@ class SnapshotRepository:
         )
         session.execute(
             stmt.on_conflict_do_update(
-                index_elements=["simulation_id", "portfolio_id", "snapshot_date"],
+                index_elements=["simulation_id", "player_id", "snapshot_date"],
                 set_={
                     column: stmt.excluded[column]
                     for column in SnapshotDTO.model_fields
-                    if column not in ("portfolio_id", "snapshot_date")
+                    if column not in ("player_id", "snapshot_date")
                 },
             )
         )

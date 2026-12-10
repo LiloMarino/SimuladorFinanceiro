@@ -8,7 +8,9 @@ from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
 
+from backend.core import repository
 from backend.core.dto.simulation import SimulationSettingsDTO
+from backend.core.dto.sovereign_fund import SovereignFundDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.enum import (
     CashflowEventType,
@@ -16,6 +18,7 @@ from backend.core.enum import (
     PlayerGrouping,
     VictoryCriterion,
 )
+from backend.core.player_colors import PLAYER_COLORS
 from backend.core.utils import is_business_day, next_business_day
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.economy.growth import MacroMonth, aim_from
@@ -32,8 +35,8 @@ from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.leverage import LeverageDesk, LeveredBook
 
 USER_ID = 1
-# A carteira que o resolvedor devolve para todo cliente dos testes sem banco
-PORTFOLIO_ID = 1
+# O jogador que o resolvedor devolve para todo cliente dos testes sem banco
+PLAYER_ID = 1
 
 
 def bare_simulation() -> Simulation:
@@ -109,6 +112,19 @@ def macro_month(growth: str = "0.03") -> MacroMonth:
         base_growth=Decimal(growth),
         base_unemployment=Decimal("0.1"),
         base_aim=aim,
+    )
+
+
+# O Fundo Soberano dos livros montados sem banco
+SOVEREIGN_FUND = SovereignFundDTO(
+    player_id=900, client_id=uuid.uuid5(uuid.NAMESPACE_DNS, "Fundo Soberano")
+)
+
+
+def open_players(simulation_id: int, user_ids: list[int]) -> dict[int, int]:
+    """Abre o jogador de cada usuário na partida, uma cor da paleta para cada um e sem capital: user_id -> player_id."""
+    return repository.player.create(
+        simulation_id, {user_id: PLAYER_COLORS[i] for i, user_id in enumerate(user_ids)}
     )
 
 

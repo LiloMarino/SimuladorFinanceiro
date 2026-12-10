@@ -36,7 +36,7 @@ SETTINGS = SimulationDTO(id=1, **simulation_settings().model_dump())
 START = date(2020, 1, 2)
 
 
-def room_cash(_portfolio_id: int) -> Decimal:
+def room_cash(_player_id: int) -> Decimal:
     """Todos os jogadores abriram com o caixa da sala."""
     return SETTINGS.starting_cash
 
@@ -53,7 +53,7 @@ def snapshot(
     day: date = START,
 ) -> SnapshotDTO:
     return SnapshotDTO(
-        portfolio_id=1,
+        player_id=1,
         snapshot_date=day,
         total_equity=Decimal(equity),
         total_fixed=Decimal(0),
@@ -161,7 +161,7 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> FakeAchievements:
         repository.portfolio, "get_patrimonial_history", lambda *_args: []
     )
     monkeypatch.setattr(repository.candle_challenge, "total_hits", lambda _: 0)
-    monkeypatch.setattr(EventManager, "pop_touched_portfolios", lambda: set())
+    monkeypatch.setattr(EventManager, "pop_touched_players", lambda: set())
     return fake
 
 
@@ -214,7 +214,7 @@ def test_order_metrics_wait_for_the_player_to_have_new_events(
     evaluator = AchievementEvaluator(SETTINGS, starting_cash=room_cash)
 
     quiet = evaluator.on_tick({1: snapshot()}, month_changed=False)
-    monkeypatch.setattr(EventManager, "pop_touched_portfolios", lambda: {1})
+    monkeypatch.setattr(EventManager, "pop_touched_players", lambda: {1})
     busy = evaluator.on_tick({1: snapshot()}, month_changed=False)
 
     assert quiet == {}
@@ -264,8 +264,8 @@ def test_capital_multiple_counts_contributions_as_capital():
 def test_capital_multiple_uses_the_starting_cash_of_each_portfolio():
     """Herdeiro e Recém-formado dividem o patrimônio pelo capital que cada um colocou."""
     snap = snapshot("30000", contribution="10000")
-    heir = Sources(starting_cash=lambda _portfolio_id: Decimal(50000))
-    graduate = Sources(starting_cash=lambda _portfolio_id: Decimal(0))
+    heir = Sources(starting_cash=lambda _player_id: Decimal(50000))
+    graduate = Sources(starting_cash=lambda _player_id: Decimal(0))
 
     assert context(snap, sources=heir).value("capital_multiple") == Decimal("0.5")
     assert context(snap, sources=graduate).value("capital_multiple") == Decimal(3)
@@ -273,7 +273,7 @@ def test_capital_multiple_uses_the_starting_cash_of_each_portfolio():
 
 def test_capital_multiple_is_zero_without_capital_provided():
     """Recém-formado antes do primeiro aporte: sem capital colocado o múltiplo é zero."""
-    graduate = Sources(starting_cash=lambda _portfolio_id: Decimal(0))
+    graduate = Sources(starting_cash=lambda _player_id: Decimal(0))
 
     assert context(snapshot("0"), sources=graduate).value("capital_multiple") == 0
 
@@ -413,7 +413,7 @@ def test_exempt_month_needs_a_closed_month_with_exempt_stock_profit_and_no_tax()
         ([], 0),
     ]
     for months, expected in cases:
-        sources = Sources(income_tax=lambda _portfolio_id, m=months: m)
+        sources = Sources(income_tax=lambda _player_id, m=months: m)
 
         ctx = context(today, sources=sources)
 

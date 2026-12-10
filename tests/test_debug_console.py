@@ -63,7 +63,7 @@ def cashflows(
     """O extrato do jogador: o tipo e o valor de cada lançamento, na ordem."""
     EventManager.flush()
     rows = repository.event.get_cashflow_events(
-        sim.settings.id, SimulationManager.get_portfolio_id(user.id)
+        sim.settings.id, SimulationManager.get_player_id(user.id)
     )
     return [(row.event_type, row.amount) for row in rows]
 
@@ -338,7 +338,7 @@ def test_give_event_applies_the_cash_effect_with_the_game_value(table):
     keys = [
         row.life_event_key
         for row in repository.event.get_cashflow_events(
-            sim.settings.id, SimulationManager.get_portfolio_id(ana.id)
+            sim.settings.id, SimulationManager.get_player_id(ana.id)
         )
     ]
     assert keys[-2:] == ["REPAIR", "RAFFLE"]
@@ -424,9 +424,7 @@ def test_the_forced_layoff_is_stored_and_read_back_by_the_match(table):
 
     run(sim, "give_event ana layoff")
 
-    assert repository.simulation_player.forced_layoffs(sim.settings.id) == {
-        ana.id: (day,)
-    }
+    assert repository.player.forced_layoffs(sim.settings.id) == {ana.id: (day,)}
     sim._forced_layoffs = None
     assert sim._forced_layoffs_of(ana.id) == (day,)
     assert sim._forced_layoffs_of(bia.id) == ()
@@ -525,15 +523,10 @@ def test_the_lifted_ban_is_stored_per_player(table):
     sim, ana, bia, _ = table
     simulation_id = sim.settings.id
 
-    assert (
-        repository.simulation_player.founding_ban_lifted_on(simulation_id, ana.id)
-        is None
-    )
-    repository.simulation_player.lift_founding_ban(
-        simulation_id, ana.id, date(2004, 5, 3)
-    )
+    assert repository.player.founding_ban_lifted_on(simulation_id, ana.id) is None
+    repository.player.lift_founding_ban(simulation_id, ana.id, date(2004, 5, 3))
 
-    lifted = repository.simulation_player.founding_ban_lifted_on
+    lifted = repository.player.founding_ban_lifted_on
     assert lifted(simulation_id, ana.id) == date(2004, 5, 3)
     assert lifted(simulation_id, bia.id) is None
 

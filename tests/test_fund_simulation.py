@@ -64,13 +64,15 @@ def empty_match(*others: str, bots: tuple[str, ...] = ()) -> tuple[Simulation, U
             }
         )
     )
-    repository.simulation_player.save(
-        simulation_id, {p.id: PLAYER_COLORS[i] for i, p in enumerate(players)}
+    repository.player.open(
+        simulation_id,
+        {p.id: PLAYER_COLORS[i] for i, p in enumerate(players)},
+        START,
+        CASH,
     )
     repository.profession.open(
         simulation_id, {p.id: Profession.CLT for p in players}, START
     )
-    repository.portfolio.open(simulation_id, [p.id for p in players], START, CASH)
     summary = repository.simulation.get_simulation(simulation_id)
     assert summary is not None
     SimulationLoader.load(summary)
@@ -136,9 +138,7 @@ def test_player_buying_the_quota_pays_the_ranking_price_in_the_snapshot(match):
     tick de fechamento já deixou pronto."""
     sim, user_id = match
     ana = next(
-        u
-        for u in repository.simulation_player.participants(sim.settings.id)
-        if u.id == user_id
+        u for u in repository.player.participants(sim.settings.id) if u.id == user_id
     )
     sim.next_tick()
     sim._engine.matching_engine.submit(
@@ -163,8 +163,8 @@ def test_fund_portfolio_stays_out_of_the_snapshots(match):
 
     sim.next_tick()
 
-    portfolios = repository.portfolio.ids(sim.settings.id)
-    assert set(portfolios) == {user_id}
+    player_of_user = repository.player.ids(sim.settings.id)
+    assert set(player_of_user) == {user_id}
 
 
 def test_resumed_match_rebuilds_the_fund_from_the_saved_rows(match, started):  # noqa: F811
@@ -215,7 +215,7 @@ def test_resumed_match_keeps_the_merged_quota_in_the_catalog(started):  # noqa: 
     plan = book._merge_plan(mother, daughter)
     book._merge(mother, daughter, plan, sim._current_date)
     EventManager.flush()
-    portfolio_id = repository.portfolio.ids(sim.settings.id)[ana.id]
+    player_id = repository.player.ids(sim.settings.id)[ana.id]
     assert book.is_merged("BORE11")
     assert sim._engine.stocks["BORE11"].asset_class is AssetClass.FUND
     summary = repository.simulation.get_simulation(sim.settings.id)
@@ -230,7 +230,7 @@ def test_resumed_match_keeps_the_merged_quota_in_the_catalog(started):  # noqa: 
     assert resumed._engine.stocks["BORE11"].name == "Boreal"
     assert "BORE11" not in resumed._engine.broker.maker_accounts
     assert "BORE11" not in resumed._engine.ranking_prices
-    assert resumed._engine.assess_income_tax(portfolio_id)
+    assert resumed._engine.assess_income_tax(player_id)
 
 
 def test_bot_buy_is_cut_to_twenty_percent_of_the_quotas(match):
@@ -238,9 +238,7 @@ def test_bot_buy_is_cut_to_twenty_percent_of_the_quotas(match):
     compras abertas dele."""
     sim, user_id = match
     ana = next(
-        u
-        for u in repository.simulation_player.participants(sim.settings.id)
-        if u.id == user_id
+        u for u in repository.player.participants(sim.settings.id) if u.id == user_id
     )
     runner = sim._strategies
     assert runner._quantity_allowed(ana, buy(TICKER, 500, "teste")) == 224
@@ -270,9 +268,7 @@ def test_leftover_demand_counts_what_the_bots_buy_at_the_fixed_price_with_the_ph
     sem foto, com opinião pessimista, ele não compra."""
     sim, user_id = match
     ana = next(
-        u
-        for u in repository.simulation_player.participants(sim.settings.id)
-        if u.id == user_id
+        u for u in repository.player.participants(sim.settings.id) if u.id == user_id
     )
     sim.next_tick()
     sim.set_my_strategy(ana, "fund_quotas", {})
@@ -317,7 +313,7 @@ def test_the_estimate_ceiling_is_what_the_bot_and_the_maker_buy_and_the_fund_rec
     )
     sim, ana_id = fund_match("Cotista")
     assert sim._funds is not None
-    people = repository.simulation_player.participants(sim.settings.id)
+    people = repository.player.participants(sim.settings.id)
     ana = next(u for u in people if u.id == ana_id)
     bot = next(u for u in people if u.is_bot)
     fund = sim._funds.get(TICKER)
@@ -371,9 +367,7 @@ def test_the_estimate_ceiling_is_what_the_bot_and_the_maker_buy_and_the_fund_rec
 def test_bot_at_the_ceiling_is_refused_and_selling_is_untouched(match):
     sim, user_id = match
     ana = next(
-        u
-        for u in repository.simulation_player.participants(sim.settings.id)
-        if u.id == user_id
+        u for u in repository.player.participants(sim.settings.id) if u.id == user_id
     )
     runner = sim._strategies
     sim._engine.broker.get_positions(ana.client_id)[TICKER] = Position(
@@ -432,9 +426,7 @@ def test_resumed_offer_keeps_counting_its_sessions(match, started):  # noqa: F81
 def submit_bot_order(sim: Simulation, user_id: int, intent) -> list:
     """Passa a intenção pelo runner como se fosse da estratégia da Ana; devolve as ordens abertas dela."""
     ana = next(
-        u
-        for u in repository.simulation_player.participants(sim.settings.id)
-        if u.id == user_id
+        u for u in repository.player.participants(sim.settings.id) if u.id == user_id
     )
     row = StrategyEventDTO(
         simulation_id=sim.settings.id,
@@ -471,9 +463,7 @@ def test_automatic_market_buy_under_the_cap_executes(match):
     EventManager.flush()
 
     ana = next(
-        u
-        for u in repository.simulation_player.participants(sim.settings.id)
-        if u.id == user_id
+        u for u in repository.player.participants(sim.settings.id) if u.id == user_id
     )
     assert sim._engine.broker.get_positions(ana.client_id)[TICKER].size == 5
 

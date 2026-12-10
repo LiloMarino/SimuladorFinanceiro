@@ -460,13 +460,11 @@ def select_simulation(payload: SelectSimulationRequest, _: HostVerified):
         raise ConflictError("Backtest não se continua: rode de novo.")
 
     UserManager.apply_saved_colors(
-        repository.simulation_player.colors(payload.id),
-        repository.simulation_player.teams(payload.id),
+        repository.player.colors(payload.id),
+        repository.player.teams(payload.id),
         saved_bots(payload.id),
-        repository.simulation_player.professions(payload.id)
-        if selected.uses_professions
-        else {},
-        repository.simulation_player.parties(payload.id),
+        repository.profession.current(payload.id) if selected.uses_professions else {},
+        repository.player.parties(payload.id),
     )
     SettingsManager.select_simulation(payload.id)
     notify(
@@ -550,9 +548,7 @@ def list_simulations(client_id: ClientID, search: str | None = None):
     user = UserManager.get_user(client_id)
     nickname = user.nickname if user else None
     simulations = repository.simulation.list_simulations(search)
-    colors = repository.simulation_player.colors_by_simulation(
-        [s.id for s in simulations]
-    )
+    colors = repository.player.colors_by_simulation([s.id for s in simulations])
     return [
         describe(s, nickname, UserManager.room_overflow(colors[s.id]))
         for s in simulations
@@ -574,7 +570,7 @@ def get_saved_simulation(simulation_id: int, client_id: ClientID):
         raise NotFoundError("Simulação não encontrada.")
     user = UserManager.get_user(client_id)
     nickname = user.nickname if user else None
-    colors = repository.simulation_player.colors(simulation_id)
+    colors = repository.player.colors(simulation_id)
     return describe(summary, nickname, UserManager.room_overflow(colors))
 
 
@@ -993,13 +989,13 @@ def get_match_players():
     if not SimulationManager.has_active_simulation():
         raise ConflictError("Não há partida em andamento.")
     simulation_id = SimulationManager.get_active_simulation_id()
-    colors = repository.simulation_player.colors(simulation_id)
-    teams = repository.simulation_player.teams(simulation_id)
+    colors = repository.player.colors(simulation_id)
+    teams = repository.player.teams(simulation_id)
     uses_professions = (
         SimulationManager.get_active_simulation().settings.uses_professions
     )
-    professions = repository.simulation_player.professions(simulation_id)
-    parties = repository.simulation_player.parties(simulation_id)
+    professions = repository.profession.current(simulation_id)
+    parties = repository.player.parties(simulation_id)
     bots = saved_bot_infos(simulation_id)
     return [
         PlayerNickname(
@@ -1010,7 +1006,7 @@ def get_match_players():
             party=parties.get(p.id),
             bot=bots.get(p.id),
         )
-        for p in repository.simulation_player.participants(simulation_id)
+        for p in repository.player.participants(simulation_id)
     ]
 
 
@@ -1604,8 +1600,8 @@ def get_simulation_settings(client_id: ClientID):
     selected_id = SettingsManager.get_selected_simulation_id()
     selected_players = []
     if selected_id is not None:
-        colors = repository.simulation_player.colors(selected_id)
-        teams = repository.simulation_player.teams(selected_id)
+        colors = repository.player.colors(selected_id)
+        teams = repository.player.teams(selected_id)
         bots = saved_bot_infos(selected_id)
         selected_players = [
             PlayerNickname(
@@ -1614,7 +1610,7 @@ def get_simulation_settings(client_id: ClientID):
                 team=teams.get(p.id),
                 bot=bots.get(p.id),
             )
-            for p in repository.simulation_player.participants(selected_id)
+            for p in repository.player.participants(selected_id)
         ]
     return SimulationSettingsResponse(
         is_host=user.nickname == host_nickname,

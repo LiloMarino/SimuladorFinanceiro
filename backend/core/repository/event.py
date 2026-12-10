@@ -14,14 +14,19 @@ from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.real_estate import PropertyDetailDTO
-from backend.core.enum import AssetClass, CashflowEventType, EquityEventType
+from backend.core.enum import (
+    PLAYER_KINDS_WITH_USER,
+    AssetClass,
+    CashflowEventType,
+    EquityEventType,
+)
 from backend.core.models.models import (
     EventCashflow,
     EventCredit,
     EventEquity,
     EventFixedIncome,
     GovernmentEvent,
-    Portfolios,
+    Players,
     Stock,
 )
 from backend.core.repository.strategy import log_models
@@ -55,7 +60,7 @@ class EventRepository:
 
     @transactional
     def get_cashflow_events(
-        self, session: Session, simulation_id: int, portfolio_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> list[CashflowEventDTO]:
         """Os eventos de caixa da carteira na ordem em que aconteceram."""
         rows = session.execute(
@@ -63,14 +68,14 @@ class EventRepository:
             .outerjoin(Stock, Stock.id == EventCashflow.stock_id)
             .where(
                 EventCashflow.simulation_id == simulation_id,
-                EventCashflow.portfolio_id == portfolio_id,
+                EventCashflow.player_id == player_id,
             )
             .order_by(EventCashflow.event_date, EventCashflow.id)
         ).all()
         return [
             CashflowEventDTO(
                 simulation_id=row.simulation_id,
-                portfolio_id=row.portfolio_id,
+                player_id=row.player_id,
                 event_type=CashflowEventType(row.event_type),
                 amount=row.amount,
                 event_date=row.event_date,
@@ -152,14 +157,14 @@ class EventRepository:
     ) -> Decimal:
         """
         O volume negociado em [start, end): quantidade vezes preço das compras e vendas
-        de ações, FIIs, ETFs e BDRs dos jogadores e dos bots. Cripto, cota de gestora e as
-        carteiras da gestora e do Fundo Soberano (sem jogador) ficam de fora, assim como
+        de ações, FIIs, ETFs e BDRs dos jogadores e dos bots. Cripto, cota de gestora e os
+        jogadores gestora e Fundo Soberano ficam de fora, assim como
         desdobramento, fração, integralização e fusão.
         """
         volume = session.scalar(
             select(func.coalesce(func.sum(EventEquity.quantity * EventEquity.price), 0))
             .join(Stock, Stock.id == EventEquity.stock_id)
-            .join(Portfolios, Portfolios.id == EventEquity.portfolio_id)
+            .join(Players, Players.id == EventEquity.player_id)
             .where(
                 EventEquity.simulation_id == simulation_id,
                 EventEquity.event_type.in_(
@@ -167,7 +172,7 @@ class EventRepository:
                 ),
                 EventEquity.event_date >= start,
                 EventEquity.event_date < end,
-                Portfolios.user_id.is_not(None),
+                Players.kind.in_([kind.value for kind in PLAYER_KINDS_WITH_USER]),
                 Stock.asset_class.in_(
                     [
                         AssetClass.STOCK.value,
@@ -191,7 +196,7 @@ class EventRepository:
         cashflow_models = [
             EventCashflow(
                 simulation_id=e.simulation_id,
-                portfolio_id=e.portfolio_id,
+                player_id=e.player_id,
                 event_type=e.event_type.value,
                 amount=e.amount,
                 event_date=e.event_date,
@@ -219,7 +224,7 @@ class EventRepository:
         equity_models = [
             EventEquity(
                 simulation_id=e.simulation_id,
-                portfolio_id=e.portfolio_id,
+                player_id=e.player_id,
                 stock_id=stock_map[e.ticker],
                 event_type=e.event_type.value,
                 quantity=e.quantity,
@@ -237,7 +242,7 @@ class EventRepository:
         fixed_income_models = [
             EventFixedIncome(
                 simulation_id=e.simulation_id,
-                portfolio_id=e.portfolio_id,
+                player_id=e.player_id,
                 asset_id=e.asset_id,
                 event_type=e.event_type.value,
                 amount=e.amount,
@@ -261,7 +266,7 @@ class EventRepository:
         session.add_all(
             EventCredit(
                 simulation_id=e.simulation_id,
-                portfolio_id=e.portfolio_id,
+                player_id=e.player_id,
                 loan_id=e.loan_id,
                 event_type=e.event_type.value,
                 amount=e.amount,

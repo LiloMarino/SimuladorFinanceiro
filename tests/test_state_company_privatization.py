@@ -40,7 +40,7 @@ from backend.features.state_companies.book import (
 from backend.features.state_companies.market import StateCompanyMarket
 from backend.features.state_companies.orders import StateOrder
 from backend.features.tax_policy import DEFAULT_TAX_POLICY
-from tests.fakes import FakeSimulationEngine, client, simulation_settings
+from tests.fakes import FakeSimulationEngine, client, open_players, simulation_settings
 from tests.test_government_book import (
     TERM_START,
     close_months,
@@ -78,14 +78,12 @@ class Accounts:
         self.wallet = dict(wallet)
         self.delivered: dict[int, int] = {}
 
-    def cash(self, portfolio_id: int) -> Decimal:
-        return self.wallet.get(portfolio_id, D(0))
+    def cash(self, player_id: int) -> Decimal:
+        return self.wallet.get(player_id, D(0))
 
-    def deliver(
-        self, portfolio_id: int, ticker: str, shares: int, price: Decimal
-    ) -> None:
-        self.wallet[portfolio_id] -= shares * price
-        self.delivered[portfolio_id] = shares
+    def deliver(self, player_id: int, ticker: str, shares: int, price: Decimal) -> None:
+        self.wallet[player_id] -= shares * price
+        self.delivered[player_id] = shares
 
 
 class Offer:
@@ -111,15 +109,15 @@ class Offer:
             repository.user.create_user(client(name), name).id
             for name in ("Ana", "Bia")
         ]
-        portfolios = repository.portfolio.create(self.simulation_id, users)
-        self.ana, self.bia = (portfolios[user] for user in users)
+        player_of_user = open_players(self.simulation_id, users)
+        self.ana, self.bia = (player_of_user[user] for user in users)
 
     @property
     def offered(self) -> int:
         return government_shares(required_company(self.book))
 
-    def reserve(self, portfolio_id: int, quantity: int, day: date = OPENED_ON) -> None:
-        self.book.reserve("PNOV3", portfolio_id, D(quantity), day)
+    def reserve(self, player_id: int, quantity: int, day: date = OPENED_ON) -> None:
+        self.book.reserve("PNOV3", player_id, D(quantity), day)
 
     def close(self, accounts: Accounts, day: date = LAST_SESSION):
         return self.book.close_privatization("PNOV3", day, accounts)

@@ -16,8 +16,8 @@ class EventManager:
     """
 
     _events: ClassVar[list[BaseEventDTO]] = []
-    # Carteiras com evento financeiro desde a última leitura; o flush não as esvazia
-    _touched_portfolios: ClassVar[set[int]] = set()
+    # Jogadores com evento financeiro desde a última leitura; o flush não as esvazia
+    _touched_players: ClassVar[set[int]] = set()
     _lock = Lock()
 
     @classmethod
@@ -25,14 +25,14 @@ class EventManager:
         with cls._lock:
             cls._events.append(event)
             if isinstance(event, PortfolioEventDTO):
-                cls._touched_portfolios.add(event.portfolio_id)
+                cls._touched_players.add(event.player_id)
 
     @classmethod
-    def pop_touched_portfolios(cls) -> set[int]:
-        """As carteiras com evento financeiro desde a última chamada; zera a marcação."""
+    def pop_touched_players(cls) -> set[int]:
+        """Os jogadores com evento financeiro desde a última chamada; zera a marcação."""
         with cls._lock:
-            touched = set(cls._touched_portfolios)
-            cls._touched_portfolios.clear()
+            touched = set(cls._touched_players)
+            cls._touched_players.clear()
             return touched
 
     @classmethod

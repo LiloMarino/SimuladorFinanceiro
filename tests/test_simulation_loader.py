@@ -48,18 +48,18 @@ def saved_match(players: list[UserDTO], buyer: UserDTO) -> int:
             }
         )
     )
-    repository.simulation_player.save(
-        simulation_id, {p.id: PLAYER_COLORS[i] for i, p in enumerate(players)}
-    )
-    portfolios = repository.portfolio.open(
-        simulation_id, [p.id for p in players], START, CASH
+    player_of_user = repository.player.open(
+        simulation_id,
+        {p.id: PLAYER_COLORS[i] for i, p in enumerate(players)},
+        START,
+        CASH,
     )
     # A compra é gravada como o broker grava: a ação e o dinheiro que saiu do caixa
     repository.event.insert_many(
         [
             EquityEventDTO(
                 simulation_id=simulation_id,
-                portfolio_id=portfolios[buyer.id],
+                player_id=player_of_user[buyer.id],
                 event_date=BOUGHT_ON,
                 ticker="BANK_A",
                 event_type=EquityEventType.BUY,
@@ -68,7 +68,7 @@ def saved_match(players: list[UserDTO], buyer: UserDTO) -> int:
             ),
             CashflowEventDTO(
                 simulation_id=simulation_id,
-                portfolio_id=portfolios[buyer.id],
+                player_id=player_of_user[buyer.id],
                 event_date=BOUGHT_ON,
                 event_type=CashflowEventType.EXPENSE,
                 amount=PRICE * QUANTITY,
@@ -128,7 +128,7 @@ def test_loading_a_saved_match_restores_players_portfolio_and_date(started):
     caio = new_user("Caio")
     UserManager.player_auth(caio.client_id)
     # O host seleciona a partida no lobby: o novato fica com uma cor que ela não usa
-    UserManager.apply_saved_colors(repository.simulation_player.colors(simulation_id))
+    UserManager.apply_saved_colors(repository.player.colors(simulation_id))
     summary = repository.simulation.get_simulation(simulation_id)
     assert summary is not None
 
@@ -138,9 +138,11 @@ def test_loading_a_saved_match_restores_players_portfolio_and_date(started):
     assert settings.id == simulation_id
     assert SimulationManager.get_active_simulation_id() == simulation_id
     assert sim.get_current_date() == next_business_day(BOUGHT_ON)
-    assert {
-        p.nickname for p in repository.simulation_player.participants(simulation_id)
-    } == {"Ana", "Bia", "Caio"}
+    assert {p.nickname for p in repository.player.participants(simulation_id)} == {
+        "Ana",
+        "Bia",
+        "Caio",
+    }
 
     portfolio = sim.get_portfolio(ana.client_id)
     [position] = portfolio.variable_income

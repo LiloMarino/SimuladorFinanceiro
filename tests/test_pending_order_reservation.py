@@ -38,7 +38,7 @@ def held(
     """100 ações a R$ 40 compradas (evento no banco), R$ 10.000 em caixa e o livro ligado à corretora."""
     bought = EquityEventDTO(
         simulation_id=1,
-        portfolio_id=1,
+        player_id=1,
         ticker=TICKER,
         event_type=EquityEventType.BUY,
         quantity=Decimal(100),

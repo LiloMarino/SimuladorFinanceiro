@@ -14,6 +14,6 @@ class BaseEventDTO(BaseDTO):
 
 
 class PortfolioEventDTO(BaseEventDTO):
-    """Evento financeiro: pertence à carteira, não ao jogador que a controla."""
+    """Evento financeiro: pertence ao jogador da partida."""
 
-    portfolio_id: int
+    player_id: int

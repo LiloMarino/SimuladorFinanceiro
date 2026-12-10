@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
@@ -10,6 +10,7 @@ from backend.core.dto.user import UserDTO
 from backend.core.enum import CONTRIBUTION_TYPES, CashflowEventType
 from backend.core.models.models import (
     EventCashflow,
+    Players,
     Users,
 )
 from backend.core.repository.cashflow import cash_delta
@@ -56,13 +57,13 @@ class UserRepository:
 
     @transactional
     def get_user_balance(
-        self, session: Session, simulation_id: int, portfolio_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> Decimal:
         """O caixa da carteira: a soma dos eventos de caixa dela na partida ativa."""
         return Decimal(
             session.execute(
                 select(cash_delta()).where(
-                    EventCashflow.portfolio_id == portfolio_id,
+                    EventCashflow.player_id == player_id,
                     EventCashflow.simulation_id == simulation_id,
                 )
             ).scalar_one()
@@ -73,13 +74,13 @@ class UserRepository:
         self,
         session: Session,
         simulation_id: int,
-        portfolio_id: int,
+        player_id: int,
         event_type: CashflowEventType,
     ) -> Decimal:
         return Decimal(
             session.execute(
                 select(func.coalesce(func.sum(EventCashflow.amount), 0)).where(
-                    EventCashflow.portfolio_id == portfolio_id,
+                    EventCashflow.player_id == player_id,
                     EventCashflow.simulation_id == simulation_id,
                     EventCashflow.event_type == event_type.value,
                 )
@@ -88,13 +89,13 @@ class UserRepository:
 
     @transactional
     def get_total_contribution(
-        self, session: Session, simulation_id: int, portfolio_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> Decimal:
         """Capital que a carteira recebeu além do saldo inicial: aportes, salários, despesas e imprevistos."""
         return Decimal(
             session.execute(
                 select(cash_delta(CONTRIBUTION_TYPES)).where(
-                    EventCashflow.portfolio_id == portfolio_id,
+                    EventCashflow.player_id == player_id,
                     EventCashflow.simulation_id == simulation_id,
                 )
             ).scalar_one()
@@ -106,6 +107,12 @@ class UserRepository:
     ) -> UserDTO:
         user = session.execute(select(Users).where(Users.id == user_id)).scalar_one()
         user.client_id = new_client_id
+        # A conta do jogador no motor segue a do usuário em todas as partidas
+        session.execute(
+            update(Players)
+            .where(Players.user_id == user_id)
+            .values(client_id=new_client_id)
+        )
 
         return user_dto(user)
 

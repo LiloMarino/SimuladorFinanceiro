@@ -57,24 +57,20 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
             repository.user.create_user(uuid4(), participant.nickname, is_bot=True)
             for participant, _ in participants
         ]
-        repository.simulation_player.save(
+        players = repository.player.open(
             simulation_id,
             {bot.id: p.color for bot, (p, _) in zip(bots, participants, strict=True)},
+            settings.start_date,
+            settings.starting_cash,
         )
         repository.profession.open(
             simulation_id,
             {bot.id: Profession.CLT for bot in bots},
             settings.start_date,
         )
-        portfolios = repository.portfolio.open(
-            simulation_id,
-            [bot.id for bot in bots],
-            settings.start_date,
-            settings.starting_cash,
-        )
 
         SimulationManager.clear_simulation()
-        SimulationManager.set_simulation_id(simulation_id, portfolios)
+        SimulationManager.set_simulation_id(simulation_id, players)
         progress = BacktestProgress(
             simulation_id=simulation_id,
             name=settings.name,
@@ -86,7 +82,7 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
                 settings.start_date, settings.end_date
             ),
             participants=[p for p, _ in participants],
-            portfolio_ids=[portfolios[bot.id] for bot in bots],
+            player_ids=[players[bot.id] for bot in bots],
         )
         # Cada participante joga a estratégia dele desde o primeiro pregão que corre:
         # a linha de modo está gravada antes do construtor, que a retoma e já roda o primeiro pregão
@@ -186,8 +182,7 @@ def result(simulation_id: int) -> BacktestResultDTO:
     resumed = resume_point(simulation_id)
 
     nicknames = {
-        user.id: user.nickname
-        for user in repository.simulation_player.participants(simulation_id)
+        user.id: user.nickname for user in repository.player.participants(simulation_id)
     }
     failures = [
         BacktestFailureDTO(

@@ -201,9 +201,9 @@ def running_match(
     user = repository.user.create_user(uuid.uuid4(), "Ana")
     monkeypatch.setattr(SimulationManager, "_active_simulation", None)
     monkeypatch.setattr(SimulationManager, "_simulation_id", None)
-    monkeypatch.setattr(SimulationManager, "_portfolios", {})
+    monkeypatch.setattr(SimulationManager, "_players", {})
     monkeypatch.setattr(EventManager, "_events", [])
-    monkeypatch.setattr(EventManager, "_touched_portfolios", set())
+    monkeypatch.setattr(EventManager, "_touched_players", set())
     monkeypatch.setattr(
         RealtimeBrokerManager,
         "get_broker",
@@ -215,11 +215,13 @@ def running_match(
         update={"start_date": date(2003, 3, 27), "end_date": date(2003, 6, 30)}
     )
     simulation_id = repository.simulation.create_simulation(settings)
-    repository.simulation_player.save(simulation_id, {user.id: PLAYER_COLORS[0]})
-    portfolios = repository.portfolio.open(
-        simulation_id, [user.id], settings.start_date, settings.starting_cash
+    player_of_user = repository.player.open(
+        simulation_id,
+        {user.id: PLAYER_COLORS[0]},
+        settings.start_date,
+        settings.starting_cash,
     )
-    SimulationManager.set_simulation_id(simulation_id, portfolios)
+    SimulationManager.set_simulation_id(simulation_id, player_of_user)
     sim = Simulation(
         SimulationDTO(id=simulation_id, **settings.model_dump()), random_seed=7
     )

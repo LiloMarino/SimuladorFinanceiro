@@ -13,9 +13,11 @@ from backend.core.dto.profession import (
 )
 from backend.core.enum import Profession
 from backend.core.models.models import (
+    Players,
     ProfessionPeriods,
     ProfessionStates,
 )
+from backend.core.repository.player import player_ids
 
 
 def _upsert_state(
@@ -23,13 +25,13 @@ def _upsert_state(
 ) -> None:
     values = {
         "simulation_id": simulation_id,
-        "user_id": user_id,
+        "player_id": player_ids(session, simulation_id)[user_id],
         "state": state.to_json(),
     }
     statement = insert(ProfessionStates).values(values)
     session.execute(
         statement.on_conflict_do_update(
-            index_elements=["simulation_id", "user_id"],
+            index_elements=["simulation_id", "player_id"],
             set_={"state": statement.excluded.state},
         )
     )
@@ -44,14 +46,14 @@ def _upsert_period(
 ) -> None:
     values = {
         "simulation_id": simulation_id,
-        "user_id": user_id,
+        "player_id": player_ids(session, simulation_id)[user_id],
         "start_date": start,
         "profession": profession.value,
     }
     statement = insert(ProfessionPeriods).values(values)
     session.execute(
         statement.on_conflict_do_update(
-            index_elements=["simulation_id", "user_id", "start_date"],
+            index_elements=["simulation_id", "player_id", "start_date"],
             set_={"profession": statement.excluded.profession},
         )
     )
@@ -60,12 +62,21 @@ def _upsert_period(
 def current_professions(session: Session, simulation_id: int) -> dict[int, Profession]:
     """A profissão atual de cada jogador da partida, por `user_id`: a do período de maior `start_date`."""
     rows = session.execute(
-        select(ProfessionPeriods.user_id, ProfessionPeriods.profession)
-        .where(ProfessionPeriods.simulation_id == simulation_id)
-        .ext(distinct_on(ProfessionPeriods.user_id))
-        .order_by(ProfessionPeriods.user_id, ProfessionPeriods.start_date.desc())
+        select(Players.user_id, ProfessionPeriods.profession)
+        .join(
+            ProfessionPeriods,
+            (ProfessionPeriods.simulation_id == Players.simulation_id)
+            & (ProfessionPeriods.player_id == Players.id),
+        )
+        .where(Players.simulation_id == simulation_id)
+        .ext(distinct_on(Players.user_id))
+        .order_by(Players.user_id, ProfessionPeriods.start_date.desc())
     ).all()
-    return {user_id: Profession(profession) for user_id, profession in rows}
+    return {
+        user_id: Profession(profession)
+        for user_id, profession in rows
+        if user_id is not None
+    }
 
 
 class ProfessionRepository:
@@ -83,24 +94,25 @@ class ProfessionRepository:
         """
         if not professions:
             return
+        players = player_ids(session, simulation_id)
         states = insert(ProfessionStates).values(
             [
                 {
                     "simulation_id": simulation_id,
-                    "user_id": user_id,
+                    "player_id": players[user_id],
                     "state": initial_state(profession).to_json(),
                 }
                 for user_id, profession in professions.items()
             ]
         )
         session.execute(
-            states.on_conflict_do_nothing(index_elements=["simulation_id", "user_id"])
+            states.on_conflict_do_nothing(index_elements=["simulation_id", "player_id"])
         )
         periods = insert(ProfessionPeriods).values(
             [
                 {
                     "simulation_id": simulation_id,
-                    "user_id": user_id,
+                    "player_id": players[user_id],
                     "start_date": start,
                     "profession": profession.value,
                 }
@@ -109,22 +121,32 @@ class ProfessionRepository:
         )
         session.execute(
             periods.on_conflict_do_nothing(
-                index_elements=["simulation_id", "user_id", "start_date"]
+                index_elements=["simulation_id", "player_id", "start_date"]
             )
         )
+
+    @transactional
+    def current(self, session: Session, simulation_id: int) -> dict[int, Profession]:
+        """A profissão atual de cada jogador da partida, por `user_id`: a do último período."""
+        return current_professions(session, simulation_id)
 
     @transactional
     def states(self, session: Session, simulation_id: int) -> dict[int, MechanicState]:
         """O estado de cada jogador da partida, no tipo da profissão atual dele."""
         rows = session.execute(
-            select(ProfessionStates.user_id, ProfessionStates.state).where(
-                ProfessionStates.simulation_id == simulation_id
+            select(Players.user_id, ProfessionStates.state)
+            .join(
+                ProfessionStates,
+                (ProfessionStates.simulation_id == Players.simulation_id)
+                & (ProfessionStates.player_id == Players.id),
             )
+            .where(Players.simulation_id == simulation_id)
         ).all()
         professions = current_professions(session, simulation_id)
         return {
             user_id: state_from_json(professions[user_id], data)
             for user_id, data in rows
+            if user_id is not None
         }
 
     @transactional
@@ -144,15 +166,22 @@ class ProfessionRepository:
         """Os períodos de profissão de cada jogador, do mais antigo ao mais novo."""
         rows = session.execute(
             select(
-                ProfessionPeriods.user_id,
+                Players.user_id,
                 ProfessionPeriods.profession,
                 ProfessionPeriods.start_date,
             )
-            .where(ProfessionPeriods.simulation_id == simulation_id)
-            .order_by(ProfessionPeriods.user_id, ProfessionPeriods.start_date)
+            .join(
+                ProfessionPeriods,
+                (ProfessionPeriods.simulation_id == Players.simulation_id)
+                & (ProfessionPeriods.player_id == Players.id),
+            )
+            .where(Players.simulation_id == simulation_id)
+            .order_by(Players.user_id, ProfessionPeriods.start_date)
         ).all()
         periods: dict[int, list[ProfessionPeriodDTO]] = {}
         for user_id, profession, start in rows:
+            if user_id is None:
+                continue
             periods.setdefault(user_id, []).append(
                 ProfessionPeriodDTO(profession=Profession(profession), start=start)
             )

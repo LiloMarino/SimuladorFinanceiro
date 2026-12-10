@@ -278,7 +278,7 @@ def _holder(nickname: str, simulation_id: int = 1) -> PlayerHistoryDTO:
 def _bought(ticker: str, quantity: str) -> EquityEventDTO:
     return EquityEventDTO(
         simulation_id=1,
-        portfolio_id=1,
+        player_id=1,
         event_date=START,
         ticker=ticker,
         event_type=EquityEventType.BUY,

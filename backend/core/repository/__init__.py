@@ -19,13 +19,13 @@ from backend.core.repository.last_simulation_settings import (
     LastSimulationSettingsRepository,
 )
 from backend.core.repository.news import NewsRepository
+from backend.core.repository.player import PlayerRepository
 from backend.core.repository.portfolio import PortfolioRepository
 from backend.core.repository.preset import PresetRepository
 from backend.core.repository.profession import ProfessionRepository
 from backend.core.repository.real_estate import RealEstateRepository
 from backend.core.repository.settings import SettingsRepository
 from backend.core.repository.simulation import SimulationRepository
-from backend.core.repository.simulation_player import SimulationPlayerRepository
 from backend.core.repository.snapshot import SnapshotRepository
 from backend.core.repository.sovereign_fund import SovereignFundRepository
 from backend.core.repository.state_company import StateCompanyRepository
@@ -53,7 +53,7 @@ statement = StatementRepository()
 statistics = StatisticsRepository()
 settings = SettingsRepository()
 simulation = SimulationRepository()
-simulation_player = SimulationPlayerRepository()
+player = PlayerRepository()
 generated_future = GeneratedFutureRepository()
 import_settings = ImportSettingsRepository()
 last_simulation_settings = LastSimulationSettingsRepository()

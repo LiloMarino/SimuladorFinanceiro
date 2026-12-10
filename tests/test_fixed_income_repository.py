@@ -12,7 +12,7 @@ from backend.core import repository
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.enum import FixedIncomeEventType, FixedIncomeType, RateIndexType
 from backend.core.models.models import EventFixedIncome, FixedIncomeAsset
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, open_players, simulation_settings
 
 ASSET = FixedIncomeAssetDTO(
     name="CDB Teste",
@@ -30,12 +30,12 @@ def _match(name: str) -> int:
 
 
 def _buy(database: Engine, simulation_id: int, user_id: int, asset_id: int) -> None:
-    portfolio_id = repository.portfolio.create(simulation_id, [user_id])[user_id]
+    player_id = open_players(simulation_id, [user_id])[user_id]
     with Session(database) as session, session.begin():
         session.add(
             EventFixedIncome(
                 simulation_id=simulation_id,
-                portfolio_id=portfolio_id,
+                player_id=player_id,
                 asset_id=asset_id,
                 event_type=FixedIncomeEventType.BUY.value,
                 amount=Decimal(100),

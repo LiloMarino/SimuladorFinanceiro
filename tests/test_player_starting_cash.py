@@ -25,12 +25,9 @@ def room(database: Engine, monkeypatch: pytest.MonkeyPatch) -> int:
     heir = repository.user.create_user(client("Herdeiro"), "Herdeiro")
     graduate = repository.user.create_user(client("Formado"), "Formado")
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    repository.simulation_player.save(
-        simulation_id, {heir.id: "chart-1", graduate.id: "chart-2"}
-    )
-    portfolios = repository.portfolio.open(
+    player_of_user = repository.player.open(
         simulation_id,
-        [heir.id, graduate.id],
+        {heir.id: "chart-1", graduate.id: "chart-2"},
         DAY,
         Decimal(10000),
         {heir.id: HEIR_CASH, graduate.id: GRADUATE_CASH},
@@ -41,8 +38,8 @@ def room(database: Engine, monkeypatch: pytest.MonkeyPatch) -> int:
         simulation_id,
         DAY,
         {
-            portfolios[heir.id]: _balance(Decimal(0)),
-            portfolios[graduate.id]: _balance(Decimal(3000)),
+            player_of_user[heir.id]: _balance(Decimal(0)),
+            player_of_user[graduate.id]: _balance(Decimal(3000)),
         },
     )
     return simulation_id
@@ -53,9 +50,9 @@ def _balance(equity: Decimal):
 
 
 def test_portfolio_keeps_the_starting_cash_of_each_player(room: int):
-    portfolios = repository.portfolio.ids(room)
+    player_of_user = repository.player.ids(room)
 
-    cash = repository.portfolio.starting_cash(list(portfolios.values()))
+    cash = repository.player.starting_cash(list(player_of_user.values()))
 
     assert sorted(cash.values()) == [GRADUATE_CASH, HEIR_CASH]
 

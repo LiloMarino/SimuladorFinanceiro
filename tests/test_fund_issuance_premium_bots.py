@@ -68,9 +68,7 @@ def test_the_bot_demand_counts_the_premium_buy_when_the_fund_is_a_little_below_t
     """Pelo runner, a demanda da sobra com a gestora 1 ponto abaixo do CDI é positiva com a foto a R$ 110 e zero sem ela."""
     sim, user_id = match
     ana = next(
-        u
-        for u in repository.simulation_player.participants(sim.settings.id)
-        if u.id == user_id
+        u for u in repository.player.participants(sim.settings.id) if u.id == user_id
     )
     sim.next_tick()
     sim.set_my_strategy(ana, "fund_quotas", {})

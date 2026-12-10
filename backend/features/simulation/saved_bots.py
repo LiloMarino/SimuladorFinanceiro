@@ -11,9 +11,7 @@ def saved_bots(simulation_id: int) -> list[tuple[UserDTO, BotConfig]]:
     Os bots de uma partida salva com a estratégia em que ficaram: a ligada ou, se ela
     deu erro, a que deu. Entram na sala travados.
     """
-    bots = [
-        p for p in repository.simulation_player.participants(simulation_id) if p.is_bot
-    ]
+    bots = [p for p in repository.player.participants(simulation_id) if p.is_bot]
     if not bots:
         return []
 

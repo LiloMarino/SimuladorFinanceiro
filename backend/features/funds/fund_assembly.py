@@ -328,7 +328,7 @@ class FundAssemblies:
         removed_on = repository.fund.last_removal(self._simulation_id, user_id)
         if removed_on is None:
             return None
-        lifted_on = repository.simulation_player.founding_ban_lifted_on(
+        lifted_on = repository.player.founding_ban_lifted_on(
             self._simulation_id, user_id
         )
         if lifted_on is not None and removed_on <= lifted_on:

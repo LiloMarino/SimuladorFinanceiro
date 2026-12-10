@@ -169,7 +169,7 @@ def test_the_loan_of_the_incorporated_fund_passes_to_the_mother(match):
     assert sim.get_credit(ana, mother_client).loan_debt >= debt
     # A dívida mudou de carteira também no banco
     EventManager.flush()
-    portfolio = UserManager.get_portfolio_id(mother_client)
+    portfolio = UserManager.get_player_id(mother_client)
     events = repository.credit.get_events(sim.settings.id, portfolio)
     assert len(credit.loans(mother_client)) == 2
     # A numeração da tela é a de quando a carteira é carregada de novo: a da incorporada vem primeiro

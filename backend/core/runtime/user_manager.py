@@ -320,12 +320,12 @@ class UserManager:
                 raise UnprocessableEntityError("Escolha o partido do Comissionado.")
             chosen_party = party
 
-        # O capital inicial é um só: o da carteira e o do depósito do dia
+        # O capital inicial é um só: o do jogador e o do depósito do dia
         starting_cash = sim.starting_cash_for(profession)
         joined_on = sim.get_current_date()
 
         with cls._lock:
-            colors = repository.simulation_player.colors(simulation_id)
+            colors = repository.player.colors(simulation_id)
             if user.id in colors:
                 raise ConflictError("Você já faz parte da partida.")
             if len(colors) >= MAX_PLAYERS:
@@ -335,20 +335,20 @@ class UserManager:
             if owner_id is not None:
                 owner = next(
                     p.nickname
-                    for p in repository.simulation_player.participants(simulation_id)
+                    for p in repository.player.participants(simulation_id)
                     if p.id == owner_id
                 )
                 raise ConflictError(f"{owner} pegou essa cor antes.")
 
-            # A carteira existe antes de o jogador constar entre os participantes
-            SimulationManager.add_portfolios(
-                repository.portfolio.create(simulation_id, [user.id], starting_cash)
-            )
-            repository.simulation_player.save(
-                simulation_id,
-                {user.id: color},
-                {user.id: team} if in_teams and team is not None else None,
-                {user.id: chosen_party} if chosen_party is not None else None,
+            # O jogador existe com a cor e o capital antes de constar entre os participantes
+            SimulationManager.add_players(
+                repository.player.create(
+                    simulation_id,
+                    {user.id: color},
+                    starting_cash,
+                    {user.id: team} if in_teams and team is not None else None,
+                    {user.id: chosen_party} if chosen_party is not None else None,
+                )
             )
             # O primeiro período de profissão começa no dia da entrada
             repository.profession.open(
@@ -387,12 +387,12 @@ class UserManager:
         return user.id
 
     @classmethod
-    def get_portfolio_id(cls, client_id: UUID) -> int:
-        """A carteira do player na partida ativa; a conta de gestora resolve pelo mapa das gestoras."""
-        fund_portfolio = SimulationManager.find_fund_portfolio(client_id)
-        if fund_portfolio is not None:
-            return fund_portfolio
-        return SimulationManager.get_portfolio_id(cls.get_user_id(client_id))
+    def get_player_id(cls, client_id: UUID) -> int:
+        """O jogador do player na partida ativa; a conta de gestora resolve pelo mapa das gestoras."""
+        fund_player = SimulationManager.find_fund_player(client_id)
+        if fund_player is not None:
+            return fund_player
+        return SimulationManager.get_player_id(cls.get_user_id(client_id))
 
     @classmethod
     def list_active_players(cls) -> list[UserDTO]:
@@ -733,7 +733,7 @@ class UserManager:
         if not cls.uses_professions():
             return None
         if SimulationManager.has_active_simulation():
-            return repository.simulation_player.professions(
+            return repository.profession.current(
                 SimulationManager.get_active_simulation_id()
             )[user_id]
         with cls._lock:
@@ -746,7 +746,7 @@ class UserManager:
         if profession is None or not is_party_bound(profession):
             return None
         if SimulationManager.has_active_simulation():
-            return repository.simulation_player.parties(
+            return repository.player.parties(
                 SimulationManager.get_active_simulation_id()
             ).get(user_id)
         with cls._lock:
@@ -948,18 +948,14 @@ class UserManager:
         """Equipes dos participantes da partida em andamento; `None` sem partida."""
         if not SimulationManager.has_active_simulation():
             return None
-        return repository.simulation_player.teams(
-            SimulationManager.get_active_simulation_id()
-        )
+        return repository.player.teams(SimulationManager.get_active_simulation_id())
 
     @classmethod
     def _match_colors(cls) -> dict[int, str] | None:
         """Cores dos participantes da partida em andamento; `None` sem partida."""
         if not SimulationManager.has_active_simulation():
             return None
-        return repository.simulation_player.colors(
-            SimulationManager.get_active_simulation_id()
-        )
+        return repository.player.colors(SimulationManager.get_active_simulation_id())
 
     @classmethod
     def _overflow(cls, colors: dict[int, str]) -> list[str]:

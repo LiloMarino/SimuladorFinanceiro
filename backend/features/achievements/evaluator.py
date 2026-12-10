@@ -60,11 +60,11 @@ class AchievementEvaluator:
         Roda as métricas do pregão: as do snapshot sempre, as de ordens para quem
         deu ordens e as do histórico na virada do mês, quando o progresso também é guardado.
         """
-        touched = EventManager.pop_touched_portfolios()
+        touched = EventManager.pop_touched_players()
         unlocked = {}
         for user_id, snapshot in snapshots.items():
             triggers = {Trigger.TICK}
-            if snapshot.portfolio_id in touched:
+            if snapshot.player_id in touched:
                 triggers.add(Trigger.ORDER)
             if month_changed:
                 triggers.add(Trigger.MONTH)

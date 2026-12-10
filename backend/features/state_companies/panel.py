@@ -170,7 +170,7 @@ def _offer(
     name: str,
     today: date,
     market_price: MarketPrice,
-    portfolio_id: int | None,
+    player_id: int | None,
     cash_of: Callable[[int], Decimal],
 ) -> StateOfferDTO | None:
     ends_on = book.offer_ends_on(company.ticker)
@@ -186,10 +186,8 @@ def _offer(
         price=book.offer_price(company, today),
         market_price=market_price(company.ticker),
         reserved=sum(reservations.values(), Decimal(0)),
-        your_reservation=(
-            None if portfolio_id is None else reservations.get(portfolio_id)
-        ),
-        your_cash=Decimal(0) if portfolio_id is None else cash_of(portfolio_id),
+        your_reservation=(None if player_id is None else reservations.get(player_id)),
+        your_cash=Decimal(0) if player_id is None else cash_of(player_id),
     )
 
 
@@ -202,7 +200,7 @@ def build_panel(
     privatizing: Mapping[str, int],
     name_of: Callable[[str], str],
     market_price: MarketPrice,
-    portfolio_id: int | None,
+    player_id: int | None,
     cash_of: Callable[[int], Decimal],
 ) -> StateCompaniesPanelDTO:
     """
@@ -258,7 +256,7 @@ def build_panel(
                 proceeds=company.proceeds,
             )
         )
-        offer = _offer(book, company, name, today, market_price, portfolio_id, cash_of)
+        offer = _offer(book, company, name, today, market_price, player_id, cash_of)
         if offer is not None:
             offers.append(offer)
     return StateCompaniesPanelDTO(

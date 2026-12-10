@@ -82,7 +82,7 @@ def _monthly() -> ColumnElement[bool]:
 
 
 def _ledger(
-    simulation_id: int, portfolio_id: int, as_of_id: int | None = None
+    simulation_id: int, player_id: int, as_of_id: int | None = None
 ) -> Subquery:
     """
     Os lançamentos da carteira com o efeito de cada um no caixa.
@@ -103,7 +103,7 @@ def _ledger(
         _monthly().label("monthly"),
     ).where(
         EventCashflow.simulation_id == simulation_id,
-        EventCashflow.portfolio_id == portfolio_id,
+        EventCashflow.player_id == player_id,
     )
     if as_of_id is not None:
         query = query.where(EventCashflow.id <= as_of_id)
@@ -136,7 +136,7 @@ def _where(chosen: StatementFilter, ledger: Subquery) -> list[ColumnElement[bool
 
 def _grouped(
     simulation_id: int,
-    portfolio_id: int,
+    player_id: int,
     chosen: StatementFilter,
     as_of_id: int | None = None,
 ) -> Subquery:
@@ -148,7 +148,7 @@ def _grouped(
     e de `delta` e, em `sessions`, quantos pregões somou. Nos demais lançamentos `sessions` é
     nulo. `key` identifica o grupo, com ou sem filtro.
     """
-    ledger = _ledger(simulation_id, portfolio_id, as_of_id)
+    ledger = _ledger(simulation_id, player_id, as_of_id)
     columns = ledger.c
     month = cast(func.date_trunc("month", columns.event_date), String)
     # O lançamento comum é um grupo de si mesmo: o id entra na chave; no mensal, o mês entra
@@ -199,7 +199,7 @@ def _grouped(
 
 def _rows(
     simulation_id: int,
-    portfolio_id: int,
+    player_id: int,
     chosen: StatementFilter,
     *,
     with_balance: bool,
@@ -213,12 +213,12 @@ def _rows(
     do topo ele é o caixa real, e com filtro ligado a linha traz o saldo do grupo dela no extrato
     inteiro.
     """
-    rows = _grouped(simulation_id, portfolio_id, chosen, as_of_id)
+    rows = _grouped(simulation_id, player_id, chosen, as_of_id)
     if not with_balance:
         return rows
     everything = rows
     if chosen != StatementFilter():
-        everything = _grouped(simulation_id, portfolio_id, StatementFilter(), as_of_id)
+        everything = _grouped(simulation_id, player_id, StatementFilter(), as_of_id)
     running = select(
         everything.c.key,
         func.sum(everything.c.delta)
@@ -238,7 +238,7 @@ class StatementRepository:
         self,
         session: Session,
         simulation_id: int,
-        portfolio_id: int,
+        player_id: int,
         chosen: StatementFilter,
         offset: int,
         limit: int,
@@ -259,11 +259,11 @@ class StatementRepository:
             as_of_id = session.execute(
                 select(func.max(EventCashflow.id)).where(
                     EventCashflow.simulation_id == simulation_id,
-                    EventCashflow.portfolio_id == portfolio_id,
+                    EventCashflow.player_id == player_id,
                 )
             ).scalar_one()
         rows = _rows(
-            simulation_id, portfolio_id, chosen, with_balance=True, as_of_id=as_of_id
+            simulation_id, player_id, chosen, with_balance=True, as_of_id=as_of_id
         )
         page = session.execute(
             select(rows)
@@ -300,11 +300,11 @@ class StatementRepository:
         self,
         session: Session,
         simulation_id: int,
-        portfolio_id: int,
+        player_id: int,
         chosen: StatementFilter,
     ) -> StatementSummaryDTO:
         """Quanto as linhas filtradas puseram e tiraram do caixa, e quantas são."""
-        rows = _rows(simulation_id, portfolio_id, chosen, with_balance=False)
+        rows = _rows(simulation_id, player_id, chosen, with_balance=False)
         delta = rows.c.delta
         inflow, outflow, count = session.execute(
             select(
@@ -314,7 +314,7 @@ class StatementRepository:
             ).select_from(rows)
         ).one()
         everything = _rows(
-            simulation_id, portfolio_id, StatementFilter(), with_balance=False
+            simulation_id, player_id, StatementFilter(), with_balance=False
         )
         total_count = session.execute(
             select(func.count()).select_from(everything)
@@ -331,10 +331,10 @@ class StatementRepository:
 
     @transactional
     def facets(
-        self, session: Session, simulation_id: int, portfolio_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> StatementFacetsDTO:
         """Quantas linhas cada tipo e cada ativo têm no extrato da carteira, sem filtro."""
-        rows = _rows(simulation_id, portfolio_id, StatementFilter(), with_balance=False)
+        rows = _rows(simulation_id, player_id, StatementFilter(), with_balance=False)
         by_type = session.execute(
             select(rows.c.event_type, func.count()).group_by(rows.c.event_type)
         ).all()

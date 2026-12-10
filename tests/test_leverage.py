@@ -638,7 +638,7 @@ def test_replay_of_a_margin_buy_over_a_lent_position_is_not_lending():
     def event(kind: EquityEventType, quantity: int, price: int):
         return EquityEventDTO(
             simulation_id=1,
-            portfolio_id=1,
+            player_id=1,
             ticker=TICKER,
             event_type=kind,
             quantity=Decimal(quantity),
@@ -828,7 +828,7 @@ def test_replay_rebuilds_the_lending_and_the_pending_return():
     def event(kind: EquityEventType, day: date, quantity: int, price: int):
         return EquityEventDTO(
             simulation_id=1,
-            portfolio_id=1,
+            player_id=1,
             ticker=TICKER,
             event_type=kind,
             quantity=Decimal(quantity),
@@ -1360,7 +1360,7 @@ def test_a_saved_game_rebuilds_the_position_and_the_book_equal(
     cashflow = [
         CashflowEventDTO(
             simulation_id=1,
-            portfolio_id=1,
+            player_id=1,
             event_date=OPENED,
             event_type=CashflowEventType(kind),
             amount=abs(amount),
@@ -1585,7 +1585,7 @@ def test_a_saved_game_replays_the_short_dividend():
     cashflow = [
         CashflowEventDTO(
             simulation_id=1,
-            portfolio_id=1,
+            player_id=1,
             event_date=OPENED,
             event_type=CashflowEventType(kind),
             amount=abs(amount),

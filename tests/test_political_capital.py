@@ -359,9 +359,7 @@ def test_the_ranking_of_a_match_lists_the_gap_to_the_leader_in_points(
     book.on_tick(USERS, RUNOFF, False)
     book.on_tick(USERS, TERM_START, False)
     close_months(book, 3)
-    monkeypatch.setattr(
-        repository.simulation_player, "participants", lambda _simulation_id: USERS
-    )
+    monkeypatch.setattr(repository.player, "participants", lambda _simulation_id: USERS)
 
     first, second = party_ranking(1)
 
@@ -376,9 +374,7 @@ def test_the_ranking_of_a_match_lists_the_gap_to_the_leader_in_points(
 def test_the_ranking_of_a_match_without_players_is_empty(
     book: GovernmentBook, monkeypatch
 ):
-    monkeypatch.setattr(
-        repository.simulation_player, "participants", lambda _simulation_id: USERS
-    )
+    monkeypatch.setattr(repository.player, "participants", lambda _simulation_id: USERS)
 
     assert party_ranking(1) == []
 

@@ -13,6 +13,7 @@ from backend.core.dto.state_company import (
     StatePolicyPayoutDTO,
 )
 from backend.core.enum import (
+    PlayerKind,
     StateCompanyOrigin,
     StateCompanyStatus,
     StateMonthReason,
@@ -116,7 +117,7 @@ def _holders(
     company: StateCompanyDTO,
     simulation_id: int,
     today: date,
-    portfolio_id: int | None,
+    player_id: int | None,
     maker_stock: Decimal,
 ) -> StateCompanyHoldersDTO:
     """
@@ -124,17 +125,17 @@ def _holders(
     separadas em quem vê, os outros jogadores, os bots e as gestoras.
     """
     players = bots = funds = you = Decimal(0)
-    for held_by, is_bot, balance in repository.state_company.shares_by_portfolio(
+    for held_by, kind, balance in repository.state_company.shares_by_player(
         simulation_id, company.stock_id, today
     ):
-        if held_by == portfolio_id:
+        if held_by == player_id:
             you += balance
-        elif is_bot is None:
-            funds += balance
-        elif is_bot:
+        elif kind is PlayerKind.HUMAN:
+            players += balance
+        elif kind is PlayerKind.BOT:
             bots += balance
         else:
-            players += balance
+            funds += balance
     sold = company.status is StateCompanyStatus.PRIVATIZED
     return StateCompanyHoldersDTO(
         government=Decimal(0 if sold else government_shares(company)),
@@ -154,7 +155,7 @@ def build_detail(
     today: date,
     market_price: MarketPrice,
     maker_stock: Callable[[str], Decimal],
-    portfolio_id: int | None,
+    player_id: int | None,
 ) -> StateCompanyDetailDTO | None:
     """O detalhe da estatal na tela da ação; None quando a ação não é de estatal da partida."""
     company = book.company(ticker)
@@ -192,7 +193,7 @@ def build_detail(
         beta=Decimal(str(reference.MARKET_BETA)) if founded else None,
         months=months,
         holders=(
-            _holders(company, simulation_id, today, portfolio_id, maker_stock(ticker))
+            _holders(company, simulation_id, today, player_id, maker_stock(ticker))
             if founded
             else None
         ),

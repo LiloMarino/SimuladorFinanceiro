@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 import uuid
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -25,12 +25,14 @@ from backend.core.dto.user import UserDTO
 from backend.core.enum import (
     DividendPolicy,
     EquityEventType,
+    PlayerKind,
     StateCompanyOrigin,
     StateCompanyStatus,
     StateMonthReason,
 )
 from backend.core.exceptions.http_exceptions import NotFoundError
-from backend.core.models.models import Portfolios
+from backend.core.player_colors import PLAYER_COLORS
+from backend.core.repository.player import add_account_player
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.simulation.simulation import Simulation
 from backend.features.state_companies import payout, reference
@@ -55,7 +57,7 @@ def detail(
     ticker: str = "PNOV3",
     *,
     price: Decimal | None = PRICE,
-    portfolio_id: int | None = None,
+    player_id: int | None = None,
     today: date = TODAY,
 ) -> StateCompanyDetailDTO | None:
     return build_detail(
@@ -65,7 +67,7 @@ def detail(
         today=today,
         market_price=lambda _ticker: price,
         maker_stock=lambda _ticker: MAKER_STOCK,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
     )
 
 
@@ -223,28 +225,23 @@ def test_the_imported_company_has_no_months_holders_or_beta(database: Engine) ->
     assert result.fair_value is None
 
 
-def _portfolio(simulation_id: int, *, bot: bool | None) -> int:
-    """A carteira de um jogador (bot ou não) ou, com `bot=None`, a de gestora sem dono."""
-    user_id = None
-    if bot is not None:
-        user_id = repository.user.create_user(
-            uuid.uuid4(), f"user-{uuid.uuid4().hex[:6]}", is_bot=bot
-        ).id
-    with transactional_method.get_session_factory()() as session, session.begin():
-        portfolio = Portfolios(
-            simulation_id=simulation_id,
-            user_id=user_id,
-            created_at=datetime.now(UTC),
-            starting_cash=D(0),
-        )
-        session.add(portfolio)
-        session.flush()
-        return portfolio.id
+def _player(simulation_id: int, *, bot: bool | None) -> int:
+    """O jogador de uma pessoa ou de um bot ou, com `bot=None`, o de gestora sem usuário."""
+    if bot is None:
+        with transactional_method.get_session_factory()() as session, session.begin():
+            return add_account_player(
+                session, simulation_id, PlayerKind.FUND, uuid.uuid4()
+            ).id
+    user = repository.user.create_user(
+        uuid.uuid4(), f"user-{uuid.uuid4().hex[:6]}", is_bot=bot
+    )
+    color = PLAYER_COLORS[len(repository.player.ids(simulation_id))]
+    return repository.player.create(simulation_id, {user.id: color})[user.id]
 
 
 def _trade(
     simulation_id: int,
-    portfolio_id: int,
+    player_id: int,
     quantity: int,
     kind: EquityEventType = EquityEventType.BUY,
 ) -> None:
@@ -253,7 +250,7 @@ def _trade(
             EquityEventDTO(
                 simulation_id=simulation_id,
                 event_date=date(2022, 6, 1),
-                portfolio_id=portfolio_id,
+                player_id=player_id,
                 ticker="PNOV3",
                 event_type=kind,
                 quantity=D(quantity),
@@ -267,17 +264,17 @@ def test_the_holders_separate_you_players_bots_and_funds(database: Engine) -> No
     book = _book()
     company = _found(book)
     sim = book._simulation_id
-    you = _portfolio(sim, bot=False)
-    other = _portfolio(sim, bot=False)
-    robot = _portfolio(sim, bot=True)
-    fund = _portfolio(sim, bot=None)
+    you = _player(sim, bot=False)
+    other = _player(sim, bot=False)
+    robot = _player(sim, bot=True)
+    fund = _player(sim, bot=None)
     _trade(sim, you, 30)
     _trade(sim, other, 20)
     _trade(sim, robot, 10)
     _trade(sim, robot, 4, EquityEventType.SELL)
     _trade(sim, fund, 5)
 
-    result = detail(book, portfolio_id=you)
+    result = detail(book, player_id=you)
 
     assert result is not None
     assert result.holders is not None
@@ -292,13 +289,13 @@ def test_the_holders_separate_you_players_bots_and_funds(database: Engine) -> No
     assert holders.maker == MAKER_STOCK
 
 
-def test_a_viewer_without_portfolio_holds_nothing(database: Engine) -> None:
+def test_a_viewer_without_player_holds_nothing(database: Engine) -> None:
     book = _book()
     _found(book)
     sim = book._simulation_id
-    _trade(sim, _portfolio(sim, bot=False), 12)
+    _trade(sim, _player(sim, bot=False), 12)
 
-    result = detail(book, portfolio_id=None)
+    result = detail(book, player_id=None)
 
     assert result is not None
     assert result.holders is not None
@@ -338,8 +335,8 @@ def test_the_route_serves_the_detail_of_the_ticker(
 ) -> None:
     asked: list[tuple[date, str, int | None]] = []
 
-    def state_detail(today: date, ticker: str, portfolio_id: int | None):
-        asked.append((today, ticker, portfolio_id))
+    def state_detail(today: date, ticker: str, player_id: int | None):
+        asked.append((today, ticker, player_id))
         return StateCompanyDetailDTO(
             ticker=ticker,
             origin=StateCompanyOrigin.FOUNDED,
@@ -358,7 +355,7 @@ def test_the_route_serves_the_detail_of_the_ticker(
             holders=None,
         )
 
-    monkeypatch.setattr(SimulationManager, "get_portfolio_id", lambda _user_id: 9)
+    monkeypatch.setattr(SimulationManager, "get_player_id", lambda _user_id: 9)
 
     response = _client(
         _simulation(SimpleNamespace(state_detail=state_detail)), USER
@@ -374,13 +371,13 @@ def test_the_route_serves_the_detail_of_the_ticker(
     assert asked == [(TODAY, "PNOV3", 9)]
 
 
-def test_the_route_serves_the_viewer_without_portfolio(
+def test_the_route_serves_the_viewer_without_player(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def no_portfolio(_user_id: int) -> int:
+    def no_player(_user_id: int) -> int:
         raise NotFoundError("sem carteira")
 
-    monkeypatch.setattr(SimulationManager, "get_portfolio_id", no_portfolio)
+    monkeypatch.setattr(SimulationManager, "get_player_id", no_player)
     government = SimpleNamespace(state_detail=lambda *_: None)
 
     response = _client(_simulation(government), USER).get(URL)

@@ -11,26 +11,26 @@ from backend.core.dto.sector import StockSegmentDTO
 from backend.core.enum import AssetClass, DataOrigin, EquityEventType
 from backend.core.models.models import StockPriceHistory
 from backend.features.achievements import service
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, open_players, simulation_settings
 
 DAY = date(2020, 1, 2)
 
 
 @pytest.fixture
 def match(database: object) -> tuple[int, int, int]:
-    """Um jogador e uma partida no banco; devolve `(user_id, simulation_id, portfolio_id)`."""
+    """Um jogador e uma partida no banco; devolve `(user_id, simulation_id, player_id)`."""
     user = repository.user.create_user(client("Ana"), "Ana")
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    portfolio_id = repository.portfolio.create(simulation_id, [user.id])[user.id]
-    return user.id, simulation_id, portfolio_id
+    player_id = open_players(simulation_id, [user.id])[user.id]
+    return user.id, simulation_id, player_id
 
 
 def order(
-    portfolio_id: int, simulation_id: int, ticker: str, kind: EquityEventType, day: date
+    player_id: int, simulation_id: int, ticker: str, kind: EquityEventType, day: date
 ) -> EquityEventDTO:
     return EquityEventDTO(
         simulation_id=simulation_id,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
         event_date=day,
         ticker=ticker,
         event_type=kind,
@@ -112,25 +112,25 @@ def test_other_players_do_not_see_each_others_achievements(match: tuple[int, int
 
 
 def test_event_measures_follow_the_orders(match: tuple[int, int, int]):
-    _, simulation_id, portfolio_id = match
+    _, simulation_id, player_id = match
     for ticker in ("AAA", "BBB"):
         repository.stock.add_stock(ticker, ticker, AssetClass.STOCK)
     buy, sell = EquityEventType.BUY, EquityEventType.SELL
     repository.event.insert_many(
         [
-            order(portfolio_id, simulation_id, "AAA", buy, date(2020, 1, 2)),
-            order(portfolio_id, simulation_id, "BBB", buy, date(2020, 1, 3)),
-            order(portfolio_id, simulation_id, "AAA", sell, date(2020, 1, 6)),
+            order(player_id, simulation_id, "AAA", buy, date(2020, 1, 2)),
+            order(player_id, simulation_id, "BBB", buy, date(2020, 1, 3)),
+            order(player_id, simulation_id, "AAA", sell, date(2020, 1, 6)),
             # Ligar e devolver o empréstimo das ações não são ordens
             order(
-                portfolio_id,
+                player_id,
                 simulation_id,
                 "BBB",
                 EquityEventType.LENDING_ON,
                 date(2020, 1, 6),
             ),
             order(
-                portfolio_id,
+                player_id,
                 simulation_id,
                 "BBB",
                 EquityEventType.LENDING_RETURNED,
@@ -140,19 +140,19 @@ def test_event_measures_follow_the_orders(match: tuple[int, int, int]):
     )
     stats = repository.achievements
 
-    assert stats.equity_orders(simulation_id, portfolio_id, None) == 3
-    assert stats.equity_orders(simulation_id, portfolio_id, "SELL") == 1
-    assert stats.equity_order_dates(simulation_id, portfolio_id, "BUY") == [
+    assert stats.equity_orders(simulation_id, player_id, None) == 3
+    assert stats.equity_orders(simulation_id, player_id, "SELL") == 1
+    assert stats.equity_order_dates(simulation_id, player_id, "BUY") == [
         date(2020, 1, 2),
         date(2020, 1, 3),
     ]
     # AAA foi vendida inteira, sobra BBB
-    assert stats.held_assets(simulation_id, portfolio_id) == 1
-    assert stats.fixed_income_buys(simulation_id, portfolio_id) == 0
+    assert stats.held_assets(simulation_id, player_id) == 1
+    assert stats.fixed_income_buys(simulation_id, player_id) == 0
 
 
 def test_sector_day_trade_and_flow_measures(match: tuple[int, int, int]):
-    _, simulation_id, portfolio_id = match
+    _, simulation_id, player_id = match
     sectors = {"AAA": "Energia", "BBB": "Energia", "CCC": "Bancos"}
     for ticker, sector in sectors.items():
         repository.stock.add_stock(ticker, ticker, AssetClass.STOCK)
@@ -161,22 +161,22 @@ def test_sector_day_trade_and_flow_measures(match: tuple[int, int, int]):
     buy, sell = EquityEventType.BUY, EquityEventType.SELL
     repository.event.insert_many(
         [
-            order(portfolio_id, simulation_id, "AAA", buy, date(2020, 1, 2)),
-            order(portfolio_id, simulation_id, "BBB", buy, date(2020, 1, 2)),
-            order(portfolio_id, simulation_id, "CCC", buy, date(2020, 1, 2)),
+            order(player_id, simulation_id, "AAA", buy, date(2020, 1, 2)),
+            order(player_id, simulation_id, "BBB", buy, date(2020, 1, 2)),
+            order(player_id, simulation_id, "CCC", buy, date(2020, 1, 2)),
             # Sem setor, não conta
-            order(portfolio_id, simulation_id, "DDD", buy, date(2020, 1, 2)),
+            order(player_id, simulation_id, "DDD", buy, date(2020, 1, 2)),
             # CCC comprada e vendida no mesmo dia: day trade, e sai da carteira
-            order(portfolio_id, simulation_id, "CCC", sell, date(2020, 1, 2)),
-            order(portfolio_id, simulation_id, "AAA", sell, date(2020, 1, 3)),
+            order(player_id, simulation_id, "CCC", sell, date(2020, 1, 2)),
+            order(player_id, simulation_id, "AAA", sell, date(2020, 1, 3)),
         ]
     )
     stats = repository.achievements
 
     # AAA foi vendida inteira: sobram BBB (Energia) e DDD (sem setor)
-    assert stats.held_sectors(simulation_id, portfolio_id) == 1
-    assert stats.day_traded_assets(simulation_id, portfolio_id) == 1
-    assert stats.equity_flows(simulation_id, portfolio_id, date(2020, 1, 3)) == [
+    assert stats.held_sectors(simulation_id, player_id) == 1
+    assert stats.day_traded_assets(simulation_id, player_id) == 1
+    assert stats.equity_flows(simulation_id, player_id, date(2020, 1, 3)) == [
         ("AAA", date(2020, 1, 3), Decimal(-10))
     ]
 

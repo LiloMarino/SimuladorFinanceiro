@@ -44,7 +44,7 @@ from backend.features.government import measures as rules
 from backend.features.government.governance import build_governance
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.state import Measure, replay
-from tests.fakes import no_pay
+from tests.fakes import SOVEREIGN_FUND, no_pay
 from tests.test_government_book import (
     ALICE,
     CAMPAIGN_OPEN,
@@ -279,6 +279,7 @@ def test_a_resumed_game_rebuilds_the_same_effects_from_the_events(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
 
     assert resumed.economy().effects == book.economy().effects

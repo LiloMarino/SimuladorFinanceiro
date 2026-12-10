@@ -30,6 +30,7 @@ from backend.features.government.government_book import GovernmentBook
 from backend.features.government.panel import build_panel
 from backend.features.government.promise_panel import build_preview
 from backend.features.government.second_round import GroupRace, Race
+from tests.fakes import SOVEREIGN_FUND
 from tests.test_government_book import (
     ALICE,
     BLUE,
@@ -404,6 +405,7 @@ def test_resumed_game_has_the_same_federations_and_ban(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
 
     assert resumed.state.federations == book.state.federations

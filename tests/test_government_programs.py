@@ -27,6 +27,7 @@ from backend.features.government import (
 from backend.features.government import measures as rules
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.state import Measure
+from tests.fakes import SOVEREIGN_FUND
 from tests.test_government_book import (
     ALICE,
     SEED,
@@ -367,6 +368,7 @@ def test_a_resumed_game_rebuilds_the_programs_and_old_events_have_none(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
 
     assert resumed.spending_timeline().latest_name(AUX) == FAMILY
@@ -385,6 +387,7 @@ def test_a_resumed_game_rebuilds_the_programs_and_old_events_have_none(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
     assert legacy.state.measures[1].name is None
     assert legacy.spending_timeline().latest_name(AUX) is None

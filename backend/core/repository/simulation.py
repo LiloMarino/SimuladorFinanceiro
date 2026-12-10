@@ -16,7 +16,7 @@ from backend.core.dto.simulation import (
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.models.models import (
     EconomicIndicatorHistory,
-    SimulationPlayers,
+    Players,
     Simulations,
     StockCorporateEvent,
     StockPriceHistory,
@@ -163,9 +163,9 @@ class SimulationRepository:
         # estrangeira e sai na mesma transação.
         bot_ids = session.scalars(
             select(Users.id)
-            .join(SimulationPlayers, SimulationPlayers.user_id == Users.id)
+            .join(Players, Players.user_id == Users.id)
             .where(
-                SimulationPlayers.simulation_id == simulation_id,
+                Players.simulation_id == simulation_id,
                 Users.is_bot.is_(True),
             )
         ).all()
@@ -191,9 +191,7 @@ class SimulationRepository:
         session.execute(
             delete(Users).where(
                 Users.id.in_(bot_ids),
-                ~select(SimulationPlayers.user_id)
-                .where(SimulationPlayers.user_id == Users.id)
-                .exists(),
+                ~select(Players.user_id).where(Players.user_id == Users.id).exists(),
             )
         )
         return deleted_id is not None

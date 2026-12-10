@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 from typing import TYPE_CHECKING
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from backend.core import repository
 from backend.core.copom import SELIC_STEP, meeting_days, next_meeting, to_step
@@ -211,10 +211,10 @@ class GovernmentBook:
         on_legacy: Callable[[UserDTO, Decimal], Decimal],
         on_news: Callable[[date, Headline], None],
         random_seed: int,
+        sovereign_fund: SovereignFundDTO,
         macro: MacroCourse | None = None,
         on_change: Callable[[], None] | None = None,
         state_companies: Iterable[StateCompanyDTO] = (),
-        sovereign_fund: SovereignFundDTO | None = None,
         sovereign_flows: Iterable[SovereignFlowDTO] = (),
         on_leave_office: Callable[[UserDTO, date], None] | None = None,
     ):
@@ -232,8 +232,8 @@ class GovernmentBook:
         `on_change` roda depois de cada evento gravado fora do tick: o fim do dia publica
         os painéis uma vez só, então o tick não a chama.
         `state_companies` são as estatais da partida que já existem, importadas ou fundadas.
-        `sovereign_fund` e `sovereign_flows` são o registro do Fundo Soberano e o que ele já
-        trocou com o Tesouro; sem registro o fundo nasce em memória, com carteira de id zero.
+        `sovereign_fund` e `sovereign_flows` são o jogador do Fundo Soberano e o que ele já
+        trocou com o Tesouro.
         """
         self._on_change = on_change
         self._ticking = False
@@ -308,12 +308,17 @@ class GovernmentBook:
         self._state_market = StateCompanyMarket(
             settings.id, engine, self._state_companies
         )
-        # O Fundo Soberano: a carteira dele é a de uma gestora sem jogador dono, e o que a
-        # conta dele compra, vende e recebe de provento passa por aqui
-        fund = sovereign_fund or SovereignFundDTO(portfolio_id=0, client_id=uuid4())
-        self._sovereign_fund = SovereignFundBook(settings.id, fund, sovereign_flows)
-        SimulationManager.add_fund_portfolios({fund.client_id: fund.portfolio_id})
-        SimulationManager.add_fund_names({fund.client_id: fund_headlines.FUND})
+        # O Fundo Soberano é um jogador sem usuário dono, e o que a conta dele compra,
+        # vende e recebe de provento passa por aqui
+        self._sovereign_fund = SovereignFundBook(
+            settings.id, sovereign_fund, sovereign_flows
+        )
+        SimulationManager.add_fund_players(
+            {sovereign_fund.client_id: sovereign_fund.player_id}
+        )
+        SimulationManager.add_fund_names(
+            {sovereign_fund.client_id: fund_headlines.FUND}
+        )
         self._fund_lookup: FundLookup = lambda _ticker: None
         self._fund_bought: dict[str, tuple[Decimal, Decimal]] = {}
         self._fund_sold: dict[str, Decimal] = {}
@@ -476,13 +481,13 @@ class GovernmentBook:
         candle = self._engine.matching_engine.market_data.get_last(ticker)
         return None if candle is None else to_decimal(candle.close)
 
-    def _offer_client(self, portfolio_id: int) -> UUID | None:
+    def _offer_client(self, player_id: int) -> UUID | None:
         """A conta que opera a carteira na oferta: a da gestora, ou a do jogador da partida."""
-        fund_client = SimulationManager.find_fund_client(portfolio_id)
+        fund_client = SimulationManager.find_fund_client(player_id)
         if fund_client is not None:
             return fund_client
         for person in self._people.values():
-            if SimulationManager.get_portfolio_id(person.id) == portfolio_id:
+            if SimulationManager.get_player_id(person.id) == player_id:
                 return person.client_id
         return None
 
@@ -3832,7 +3837,7 @@ class GovernmentBook:
         self._notice(GovernmentNoticeKind.UPDATED)
 
     def state_panel(
-        self, user: UserDTO, today: date, portfolio_id: int | None
+        self, user: UserDTO, today: date, player_id: int | None
     ) -> StateCompaniesPanelDTO:
         """O painel das estatais, que a sala inteira lê; a conta de quem vê traz o pedido dele na oferta."""
         accounts = EngineOfferAccounts(self._engine, self._offer_client)
@@ -3850,12 +3855,12 @@ class GovernmentBook:
             },
             name_of=self._stock_name,
             market_price=self._market_price,
-            portfolio_id=portfolio_id,
+            player_id=player_id,
             cash_of=accounts.cash,
         )
 
     def state_detail(
-        self, today: date, ticker: str, portfolio_id: int | None
+        self, today: date, ticker: str, player_id: int | None
     ) -> StateCompanyDetailDTO | None:
         """A estatal na tela da ação; None quando o código não é de estatal da partida."""
         return state_detail.build_detail(
@@ -3865,7 +3870,7 @@ class GovernmentBook:
             today=today,
             market_price=self._market_price,
             maker_stock=self._state_market.maker_stock,
-            portfolio_id=portfolio_id,
+            player_id=player_id,
         )
 
     def state_order_preview(
@@ -3918,10 +3923,10 @@ class GovernmentBook:
         )
 
     def reserve_state_offer(
-        self, ticker: str, portfolio_id: int, quantity: Decimal, today: date
+        self, ticker: str, player_id: int, quantity: Decimal, today: date
     ) -> None:
         """A carteira pede ações na oferta de privatização aberta; cada pedido substitui o anterior."""
-        self._state_companies.reserve(ticker, portfolio_id, quantity, today)
+        self._state_companies.reserve(ticker, player_id, quantity, today)
 
     def _stock_name(self, ticker: str) -> str:
         stock = repository.stock.get_by_ticker(ticker)

@@ -166,23 +166,19 @@ def main(argv: list[str]) -> None:
                     uuid4(), f"Bot {player.color}", is_bot=True
                 )
                 player.user_id = bot.id
-        repository.simulation_player.save(
+        players_by_user = repository.player.open(
             scratch_id,
             {p.user_id: p.color for p in players},
-            {p.user_id: p.team for p in players if p.team is not None} or None,
+            settings.start_date,
+            settings.starting_cash,
+            teams={p.user_id: p.team for p in players if p.team is not None} or None,
         )
         repository.profession.open(
             scratch_id,
             {p.user_id: Profession.CLT for p in players},
             settings.start_date,
         )
-        portfolios = repository.portfolio.open(
-            scratch_id,
-            [p.user_id for p in players],
-            settings.start_date,
-            settings.starting_cash,
-        )
-        participants = repository.simulation_player.participants(scratch_id)
+        participants = repository.player.participants(scratch_id)
         # Cada participante faz o papel de jogador conectado: o dia monta o
         # `portfolio_update` de cada um, como no jogo
         UserManager.list_active_players = classmethod(lambda cls: participants)  # pyright: ignore[reportAttributeAccessIssue]
@@ -190,7 +186,7 @@ def main(argv: list[str]) -> None:
         metrics.enabled = True
         metrics.record = lambda kind, name, ms: record(durations, kind, name, ms)  # pyright: ignore[reportAttributeAccessIssue]
         # O motor lê a partida ativa do gerenciador, como no jogo
-        SimulationManager.set_simulation_id(scratch_id, portfolios)
+        SimulationManager.set_simulation_id(scratch_id, players_by_user)
         sim = Simulation(
             SimulationDTO(id=scratch_id, **settings.model_dump()),
             random_seed=repository.simulation.get_random_seed(scratch_id),
@@ -234,8 +230,8 @@ def copy_of(reference: str) -> Draft:
             "name": scratch_name(),
         }
     )
-    colors = repository.simulation_player.colors(source.id)
-    teams = repository.simulation_player.teams(source.id)
+    colors = repository.player.colors(source.id)
+    teams = repository.player.teams(source.id)
     players = []
     for user_id, color in colors.items():
         state = derive_state(repository.strategy.mode_rows(source.id, user_id))

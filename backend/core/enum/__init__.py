@@ -662,6 +662,19 @@ class PlayerGrouping(Enum):
     TEAMS = "TEAMS"
 
 
+class PlayerKind(Enum):
+    """Quem está por trás de um jogador da partida: uma pessoa, um bot, uma gestora ou o Fundo Soberano."""
+
+    HUMAN = "HUMAN"
+    BOT = "BOT"
+    FUND = "FUND"
+    SOVEREIGN_FUND = "SOVEREIGN_FUND"
+
+
+# Os jogadores que têm usuário, cor, equipe e partido; a gestora e o Fundo Soberano não têm
+PLAYER_KINDS_WITH_USER = frozenset({PlayerKind.HUMAN, PlayerKind.BOT})
+
+
 class PreparationKind(Enum):
     """O que o jogador prepara no lobby para a campanha: fundar um partido, entrar no de outro ou nada."""
 

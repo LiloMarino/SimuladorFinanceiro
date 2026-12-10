@@ -155,7 +155,7 @@ def config_of(simulation_id: int) -> BacktestConfigDTO:
     summary = repository.simulation.get_simulation(simulation_id)
     if summary is None or not summary.is_backtest:
         raise NotFoundError("Backtest não encontrado.")
-    colors = repository.simulation_player.colors(simulation_id)
+    colors = repository.player.colors(simulation_id)
     participants = [
         BacktestParticipantDTO(
             nickname=bot.nickname,

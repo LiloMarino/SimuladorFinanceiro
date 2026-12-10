@@ -24,16 +24,16 @@ def build_panel(
     counts = repository.strategy.order_counts(simulation_id, user_id, since, fund_id)
 
     # O retorno parte do patrimônio do dia em que ligou e descarta os aportes
-    portfolio_id = repository.portfolio.ids(simulation_id).get(user_id)
+    player_id = repository.player.ids(simulation_id).get(user_id)
     history = (
         [
             point
             for point in repository.portfolio.get_patrimonial_history(
-                simulation_id, portfolio_id
+                simulation_id, player_id
             )
             if point.snapshot_date >= since
         ]
-        if fund_id is None and portfolio_id is not None
+        if fund_id is None and player_id is not None
         else []
     )
     returns = cumulative_returns(history, daily_returns(history))

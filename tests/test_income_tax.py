@@ -16,7 +16,7 @@ from backend.features.variable_income.income_tax import (
     assess,
     darf_due_date,
 )
-from tests.fakes import PORTFOLIO_ID, USER_ID, bare_simulation, client
+from tests.fakes import PLAYER_ID, USER_ID, bare_simulation, client
 
 CLASSES = {
     "ABCD3": AssetClass.STOCK,
@@ -38,7 +38,7 @@ def _event(
 ) -> EquityEventDTO:
     return EquityEventDTO(
         simulation_id=1,
-        portfolio_id=PORTFOLIO_ID,
+        player_id=PLAYER_ID,
         event_date=day,
         ticker=ticker,
         event_type=event_type,
@@ -374,7 +374,7 @@ class _TaxEngine:
 )
 def test_tick_pays_darf_only_on_due_date(today, paid, monkeypatch: pytest.MonkeyPatch):
     """O DARF de fevereiro sai do caixa no último dia útil de março, e só nele."""
-    monkeypatch.setattr(SimulationManager, "get_portfolio_id", lambda _: PORTFOLIO_ID)
+    monkeypatch.setattr(SimulationManager, "get_player_id", lambda _: PLAYER_ID)
     simulation = bare_simulation()
     simulation._current_date = today
     engine = _TaxEngine(

@@ -396,7 +396,7 @@ def test_maker_trade_moves_synthetic_stock_without_reserving_or_events(
     assert market.account.maker_cash == Decimal(str(first.price)) * 3
     assert market.account.quotas == 1000
     assert market.simulation.cash[MARKET_MAKER_CLIENT_ID] == 0
-    assert [e.portfolio_id for e in isolated if isinstance(e, EquityEventDTO)] == [1]
+    assert [e.player_id for e in isolated if isinstance(e, EquityEventDTO)] == [1]
 
 
 def test_maker_buy_raises_stock_and_spends_synthetic_cash():

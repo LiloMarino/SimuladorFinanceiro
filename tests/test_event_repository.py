@@ -11,26 +11,26 @@ from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.enum import AssetClass, CashflowEventType, EquityEventType
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, open_players, simulation_settings
 
 DAY = date(2020, 1, 6)
 
 
 @pytest.fixture
 def match(database: object) -> tuple[int, int]:
-    """Um jogador, uma ação e uma partida no banco; devolve `(portfolio_id, simulation_id)`."""
+    """Um jogador, uma ação e uma partida no banco; devolve `(player_id, simulation_id)`."""
     user = repository.user.create_user(client("Ana"), "Ana")
     repository.stock.add_stock("ABCD", "ABCD", AssetClass.STOCK)
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    portfolio_id = repository.portfolio.create(simulation_id, [user.id])[user.id]
-    return portfolio_id, simulation_id
+    player_id = open_players(simulation_id, [user.id])[user.id]
+    return player_id, simulation_id
 
 
 def test_dividend_keeps_the_stock_it_came_from(match: tuple[int, int]):
-    portfolio_id, simulation_id = match
+    player_id, simulation_id = match
     dividend = CashflowEventDTO(
         simulation_id=simulation_id,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
         event_date=DAY,
         event_type=CashflowEventType.DIVIDEND,
         amount=Decimal("67.50"),
@@ -38,7 +38,7 @@ def test_dividend_keeps_the_stock_it_came_from(match: tuple[int, int]):
     )
     deposit = CashflowEventDTO(
         simulation_id=simulation_id,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
         event_date=DAY,
         event_type=CashflowEventType.CAPITAL_INCOME,
         amount=Decimal(100),
@@ -46,7 +46,7 @@ def test_dividend_keeps_the_stock_it_came_from(match: tuple[int, int]):
 
     repository.event.insert_many([dividend, deposit])
 
-    read = repository.event.get_cashflow_events(simulation_id, portfolio_id)
+    read = repository.event.get_cashflow_events(simulation_id, player_id)
     assert [(e.event_type, e.amount, e.ticker) for e in read] == [
         (CashflowEventType.DIVIDEND, Decimal("67.50"), "ABCD"),
         (CashflowEventType.CAPITAL_INCOME, Decimal("100.00"), None),
@@ -54,12 +54,12 @@ def test_dividend_keeps_the_stock_it_came_from(match: tuple[int, int]):
 
 
 def test_split_and_fraction_sale_are_not_market_flow(match: tuple[int, int]):
-    portfolio_id, simulation_id = match
+    player_id, simulation_id = match
 
     def equity(kind: EquityEventType, quantity: str) -> EquityEventDTO:
         return EquityEventDTO(
             simulation_id=simulation_id,
-            portfolio_id=portfolio_id,
+            player_id=player_id,
             event_date=DAY,
             ticker="ABCD",
             event_type=kind,
@@ -83,13 +83,13 @@ def test_split_and_fraction_sale_are_not_market_flow(match: tuple[int, int]):
 
 def test_fund_shares_are_not_market_flow(match: tuple[int, int]):
     """O preço da cota nasce do livro de ofertas: a compra dela não entra no fluxo do impacto."""
-    portfolio_id, simulation_id = match
+    player_id, simulation_id = match
     repository.stock.add_stock("FNDA", "FNDA", AssetClass.FUND)
 
     def buy(ticker: str) -> EquityEventDTO:
         return EquityEventDTO(
             simulation_id=simulation_id,
-            portfolio_id=portfolio_id,
+            player_id=player_id,
             event_date=DAY,
             ticker=ticker,
             event_type=EquityEventType.BUY,

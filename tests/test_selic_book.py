@@ -25,6 +25,7 @@ from backend.features.government.governance import monetary_card
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.state import replay
 from tests.conftest import SetIndicator
+from tests.fakes import SOVEREIGN_FUND
 from tests.test_government_book import (
     ALICE,
     BOB,
@@ -59,6 +60,7 @@ def selic_book(
         lambda *_: Decimal(0),
         lambda day, headline: headlines.append((day, headline)),
         SEED,
+        SOVEREIGN_FUND,
     )
 
 

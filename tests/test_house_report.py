@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import random
-from datetime import UTC, date, datetime, timedelta
+import uuid
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -21,6 +22,7 @@ from backend.core.enum import (
     HouseResult,
     MechanicStatus,
     OrderAction,
+    PlayerKind,
     Profession,
 )
 from backend.core.house_report import (
@@ -40,7 +42,7 @@ from backend.core.house_report import (
     report_day,
 )
 from backend.core.life_budget import LifeBudget
-from backend.core.models.models import Portfolios
+from backend.core.repository.player import add_account_player
 from backend.core.runtime.user_manager import UserManager
 from backend.features.profession.broker import (
     bot_budget_each,
@@ -49,7 +51,7 @@ from backend.features.profession.broker import (
     verdicts_of,
 )
 from backend.features.strategy.bots import resolve_bot
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, open_players, simulation_settings
 from tests.test_bots import (  # noqa: F401
     person,
     professions_rules,
@@ -149,7 +151,7 @@ def test_the_volume_of_the_month_that_closed_is_read_from_the_first_to_the_last_
 
 @pytest.fixture
 def traded(database: Engine) -> tuple[int, int, Engine]:
-    """Um jogador com a carteira, uma carteira sem dono e uma ação de cada classe numa partida; devolve `(simulation_id, portfolio_id, engine)`."""
+    """Um jogador e uma ação de cada classe numa partida; devolve `(simulation_id, player_id, engine)`."""
     user = repository.user.create_user(client("Ana"), "Ana")
     for ticker, asset_class in (
         ("ACAO3", AssetClass.STOCK),
@@ -161,13 +163,13 @@ def traded(database: Engine) -> tuple[int, int, Engine]:
     ):
         repository.stock.add_stock(ticker, ticker, asset_class)
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    portfolio_id = repository.portfolio.create(simulation_id, [user.id])[user.id]
-    return simulation_id, portfolio_id, database
+    player_id = open_players(simulation_id, [user.id])[user.id]
+    return simulation_id, player_id, database
 
 
 def equity(
     simulation_id: int,
-    portfolio_id: int,
+    player_id: int,
     ticker: str,
     kind: EquityEventType,
     *,
@@ -177,7 +179,7 @@ def equity(
 ) -> EquityEventDTO:
     return EquityEventDTO(
         simulation_id=simulation_id,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
         event_date=day,
         ticker=ticker,
         event_type=kind,
@@ -187,15 +189,15 @@ def equity(
 
 
 def test_the_volume_counts_buys_and_sells_of_stocks_fiis_etfs_and_bdrs(traded):
-    simulation_id, portfolio_id, _ = traded
+    simulation_id, player_id, _ = traded
     buy, sell = EquityEventType.BUY, EquityEventType.SELL
 
     repository.event.insert_many(
         [
-            equity(simulation_id, portfolio_id, "ACAO3", buy),
-            equity(simulation_id, portfolio_id, "FIIX11", sell),
-            equity(simulation_id, portfolio_id, "ETFX11", buy),
-            equity(simulation_id, portfolio_id, "BDRX34", sell),
+            equity(simulation_id, player_id, "ACAO3", buy),
+            equity(simulation_id, player_id, "FIIX11", sell),
+            equity(simulation_id, player_id, "ETFX11", buy),
+            equity(simulation_id, player_id, "BDRX34", sell),
         ]
     )
 
@@ -206,15 +208,15 @@ def test_the_volume_counts_buys_and_sells_of_stocks_fiis_etfs_and_bdrs(traded):
 
 
 def test_the_volume_leaves_out_crypto_fund_shares_and_the_other_events(traded):
-    simulation_id, portfolio_id, _ = traded
+    simulation_id, player_id, _ = traded
 
     repository.event.insert_many(
         [
-            equity(simulation_id, portfolio_id, "BTC", EquityEventType.BUY),
-            equity(simulation_id, portfolio_id, "FUNDA", EquityEventType.BUY),
-            equity(simulation_id, portfolio_id, "ACAO3", EquityEventType.SPLIT),
-            equity(simulation_id, portfolio_id, "ACAO3", EquityEventType.FRACTION_SELL),
-            equity(simulation_id, portfolio_id, "ACAO3", EquityEventType.BUY),
+            equity(simulation_id, player_id, "BTC", EquityEventType.BUY),
+            equity(simulation_id, player_id, "FUNDA", EquityEventType.BUY),
+            equity(simulation_id, player_id, "ACAO3", EquityEventType.SPLIT),
+            equity(simulation_id, player_id, "ACAO3", EquityEventType.FRACTION_SELL),
+            equity(simulation_id, player_id, "ACAO3", EquityEventType.BUY),
         ]
     )
 
@@ -223,16 +225,12 @@ def test_the_volume_leaves_out_crypto_fund_shares_and_the_other_events(traded):
     ) == Decimal(1000)
 
 
-def test_the_volume_leaves_out_portfolios_without_a_player_and_other_months(traded):
-    simulation_id, portfolio_id, engine = traded
+def test_the_volume_leaves_out_players_without_a_user_and_other_months(traded):
+    simulation_id, player_id, engine = traded
     with Session(engine) as session:
-        orphan = Portfolios(
-            simulation_id=simulation_id,
-            user_id=None,
-            created_at=datetime.now(UTC),
-            starting_cash=Decimal(0),
+        orphan = add_account_player(
+            session, simulation_id, PlayerKind.FUND, uuid.uuid4()
         )
-        session.add(orphan)
         session.commit()
         orphan_id = orphan.id
     buy = EquityEventType.BUY
@@ -240,9 +238,9 @@ def test_the_volume_leaves_out_portfolios_without_a_player_and_other_months(trad
     repository.event.insert_many(
         [
             equity(simulation_id, orphan_id, "ACAO3", buy),
-            equity(simulation_id, portfolio_id, "ACAO3", buy, day=date(2004, 3, 31)),
-            equity(simulation_id, portfolio_id, "ACAO3", buy, day=date(2004, 5, 3)),
-            equity(simulation_id, portfolio_id, "ACAO3", buy, day=date(2004, 4, 1)),
+            equity(simulation_id, player_id, "ACAO3", buy, day=date(2004, 3, 31)),
+            equity(simulation_id, player_id, "ACAO3", buy, day=date(2004, 5, 3)),
+            equity(simulation_id, player_id, "ACAO3", buy, day=date(2004, 4, 1)),
         ]
     )
 
@@ -794,7 +792,7 @@ def test_the_month_turn_pays_the_commission_of_the_month_that_closed(monkeypatch
     sim, (ana, bia) = broker_match(monkeypatch, "Bia")
     sim.switch_profession(bia, Profession.BROKER)
     until(sim, date(2004, 4, 20))
-    ana_portfolio = repository.portfolio.ids(sim.settings.id)[ana.id]
+    ana_portfolio = repository.player.ids(sim.settings.id)[ana.id]
     repository.event.insert_many(
         [
             equity(

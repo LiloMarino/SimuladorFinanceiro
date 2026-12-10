@@ -80,13 +80,11 @@ def no_growth_gap(_day: date) -> Decimal:
 class OfferAccounts(Protocol):
     """As contas que a oferta de privatização move, pela carteira: o caixa e a entrega das ações."""
 
-    def cash(self, portfolio_id: int) -> Decimal:
+    def cash(self, player_id: int) -> Decimal:
         """O caixa da conta; zero quando a conta não é mais da partida."""
         ...
 
-    def deliver(
-        self, portfolio_id: int, ticker: str, shares: int, price: Decimal
-    ) -> None:
+    def deliver(self, player_id: int, ticker: str, shares: int, price: Decimal) -> None:
         """Debita `shares` x `price` do caixa da conta e abre a posição dela."""
         ...
 
@@ -245,7 +243,7 @@ class StateCompanyBook:
         return window_end(company.offer_opened_on, PRIVATIZATION_SESSIONS)
 
     def reserve(
-        self, ticker: str, portfolio_id: int, quantity: Decimal, today: date
+        self, ticker: str, player_id: int, quantity: Decimal, today: date
     ) -> None:
         """
         A conta pede `quantity` ações na oferta, sem reservar caixa: cada chamada substitui
@@ -261,7 +259,7 @@ class StateCompanyBook:
         if quantity <= 0 or quantity != quantity.to_integral_value():
             raise UnprocessableEntityError("Informe uma quantidade inteira de ações.")
         repository.state_company.save_reservation(
-            company.id, portfolio_id, quantity, today
+            company.id, player_id, quantity, today
         )
 
     def offer_price(self, company: StateCompanyDTO, day: date) -> Decimal | None:
@@ -293,13 +291,13 @@ class StateCompanyBook:
         requested = repository.state_company.reservations_of(company.id)
         demand = sum(requested.values(), Decimal(0))
         delivered: dict[int, int] = {}
-        for portfolio_id, quantity in requested.items():
+        for player_id, quantity in requested.items():
             share = quantity if demand <= offered else quantity * offered / demand
-            affordable = max(accounts.cash(portfolio_id), Decimal(0)) // unit
+            affordable = max(accounts.cash(player_id), Decimal(0)) // unit
             shares = int(min(share // 1, affordable))
             if shares > 0:
-                accounts.deliver(portfolio_id, ticker, shares, unit)
-                delivered[portfolio_id] = shares
+                accounts.deliver(player_id, ticker, shares, unit)
+                delivered[player_id] = shares
         proceeds = unit * offered
         repository.state_company.mark_privatized(company.id, today, proceeds)
         self._companies[ticker] = company.model_copy(

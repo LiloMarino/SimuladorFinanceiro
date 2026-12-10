@@ -63,7 +63,13 @@ from backend.features.government.state import Party, Term, replay
 from backend.features.notifications.news import Headline
 from backend.features.tax_policy import LossPool
 from tests.conftest import SetIndicator
-from tests.fakes import FakeSimulationEngine, client, no_pay, simulation_settings
+from tests.fakes import (
+    SOVEREIGN_FUND,
+    FakeSimulationEngine,
+    client,
+    no_pay,
+    simulation_settings,
+)
 
 ALICE = UserDTO(id=1, client_id=client("alice"), nickname="Alice")
 BOB = UserDTO(id=2, client_id=client("bob"), nickname="Bob")
@@ -156,6 +162,7 @@ def new_book(engine, office, headlines, on_change=None) -> GovernmentBook:
         lambda *_: Decimal(0),
         lambda day, headline: headlines.append((day, headline)),
         SEED,
+        SOVEREIGN_FUND,
         on_change=on_change,
     )
 
@@ -313,6 +320,7 @@ def test_match_born_after_the_deadline_lets_first_day_members_run(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
     first_day = date(2021, 6, 1)
     late_book.found_party(
@@ -458,6 +466,7 @@ def test_campaign_opening_on_a_weekend_is_announced_on_the_next_tick(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
 
     weekend.on_tick(USERS, date(2020, 10, 1), False)
@@ -481,6 +490,7 @@ def test_campaign_that_opens_with_the_game_is_announced_on_the_first_day(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
 
     assert early.on_tick(USERS, date(2020, 1, 1), False) == PauseReason.CAMPAIGN_OPENED
@@ -499,6 +509,7 @@ def test_resumed_game_does_not_repeat_the_campaign_opening(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
 
     assert resumed.on_tick(USERS, date(2020, 2, 3), False) is None
@@ -963,6 +974,7 @@ def test_resumed_book_starts_from_the_stored_events(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
 
     assert party_of(resumed, ALICE).campaign == party_of(book, ALICE).campaign
@@ -1566,6 +1578,7 @@ def test_replay_rebuilds_measures_approval_and_policy(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
 
     assert resumed.state.measures == book.state.measures

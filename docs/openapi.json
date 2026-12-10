@@ -49137,9 +49137,9 @@
       },
       "SnapshotDTO": {
         "properties": {
-          "portfolio_id": {
+          "player_id": {
             "type": "integer",
-            "title": "Portfolio Id"
+            "title": "Player Id"
           },
           "snapshot_date": {
             "type": "string",
@@ -49190,7 +49190,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "portfolio_id",
+          "player_id",
           "snapshot_date",
           "total_equity",
           "total_fixed",

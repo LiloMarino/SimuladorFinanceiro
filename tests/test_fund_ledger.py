@@ -22,7 +22,7 @@ D3 = date(2004, 3, 3)
 def cash(kind: CashflowEventType, day: date, amount: str) -> CashflowEventDTO:
     return CashflowEventDTO(
         simulation_id=1,
-        portfolio_id=FUND_PORTFOLIO,
+        player_id=FUND_PORTFOLIO,
         event_type=kind,
         event_date=day,
         amount=Decimal(amount),
@@ -40,7 +40,7 @@ def equity(
 ) -> EquityEventDTO:
     return EquityEventDTO(
         simulation_id=1,
-        portfolio_id=portfolio,
+        player_id=portfolio,
         event_type=kind,
         event_date=day,
         ticker=ticker,

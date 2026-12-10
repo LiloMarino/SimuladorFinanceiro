@@ -15,7 +15,7 @@ from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.statement import StatementPageDTO, StatementRowDTO
 from backend.core.enum import AssetClass, CashflowEventType, StatementDirection
 from backend.core.repository.statement import StatementFilter
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, open_players, simulation_settings
 
 Kind = CashflowEventType
 PAGE_SIZE = 3
@@ -30,10 +30,10 @@ def _entry(
     amount: str,
     ticker: str | None = None,
 ) -> CashflowEventDTO:
-    simulation_id, portfolio_id = player
+    simulation_id, player_id = player
     return CashflowEventDTO(
         simulation_id=simulation_id,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
         event_date=date(2020, 1, day),
         event_type=kind,
         amount=Decimal(amount),
@@ -48,8 +48,8 @@ def player(database: object) -> Player:
     repository.stock.add_stock("ABCD", "ABCD", AssetClass.STOCK)
     repository.stock.add_stock("WXYZ", "WXYZ", AssetClass.STOCK)
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    portfolio_id = repository.portfolio.create(simulation_id, [ana.id])[ana.id]
-    me = (simulation_id, portfolio_id)
+    player_id = open_players(simulation_id, [ana.id])[ana.id]
+    me = (simulation_id, player_id)
     repository.event.insert_many(
         [
             _entry(me, 2, Kind.INITIAL_DEPOSIT, "1000"),
@@ -69,12 +69,12 @@ def _first_and_second_page(
     chosen: StatementFilter | None = None,
 ) -> tuple[StatementPageDTO, StatementPageDTO]:
     """A primeira página, um pregão que grava, e a segunda página pedida com o corte da primeira."""
-    simulation_id, portfolio_id = player
+    simulation_id, player_id = player
     chosen = chosen or StatementFilter()
-    first = repository.statement.page(simulation_id, portfolio_id, chosen, 0, PAGE_SIZE)
+    first = repository.statement.page(simulation_id, player_id, chosen, 0, PAGE_SIZE)
     repository.event.insert_many([new_entry])
     second = repository.statement.page(
-        simulation_id, portfolio_id, chosen, len(first.items), PAGE_SIZE, first.as_of_id
+        simulation_id, player_id, chosen, len(first.items), PAGE_SIZE, first.as_of_id
     )
     return first, second
 
@@ -92,10 +92,8 @@ def _logical_rows(rows: list[StatementRowDTO]) -> list[tuple[str, str | None, in
 
 
 def _max_id(player: Player) -> int:
-    simulation_id, portfolio_id = player
-    page = repository.statement.page(
-        simulation_id, portfolio_id, StatementFilter(), 0, 50
-    )
+    simulation_id, player_id = player
+    page = repository.statement.page(simulation_id, player_id, StatementFilter(), 0, 50)
     return max(row.id for row in page.items)
 
 
@@ -122,9 +120,9 @@ def test_a_monthly_row_that_rises_between_two_pages_is_not_lost(player: Player):
 def test_the_first_page_returns_the_cut_as_the_highest_id_of_the_portfolio(
     player: Player,
 ):
-    simulation_id, portfolio_id = player
+    simulation_id, player_id = player
     first = repository.statement.page(
-        simulation_id, portfolio_id, StatementFilter(), 0, PAGE_SIZE
+        simulation_id, player_id, StatementFilter(), 0, PAGE_SIZE
     )
 
     assert first.as_of_id == _max_id(player)
@@ -132,12 +130,12 @@ def test_the_first_page_returns_the_cut_as_the_highest_id_of_the_portfolio(
 
 def test_the_cut_also_applies_to_the_first_page(player: Player):
     """O topo nem sempre é o maior id: a linha mensal usa a data mais nova, e um lançamento de data antiga entra no extrato por último."""
-    simulation_id, portfolio_id = player
+    simulation_id, player_id = player
     old_id = _max_id(player)
     repository.event.insert_many([_entry(player, 1, Kind.SALARY, "10")])
 
     page = repository.statement.page(
-        simulation_id, portfolio_id, StatementFilter(), 0, 50, old_id
+        simulation_id, player_id, StatementFilter(), 0, 50, old_id
     )
 
     assert page.total == 6
@@ -148,10 +146,10 @@ def test_the_cut_also_applies_to_the_first_page(player: Player):
 def test_a_wallet_without_entries_returns_a_null_cut(database: object):
     ana = repository.user.create_user(client("Ana"), "Ana")
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    portfolio_id = repository.portfolio.create(simulation_id, [ana.id])[ana.id]
+    player_id = open_players(simulation_id, [ana.id])[ana.id]
 
     page = repository.statement.page(
-        simulation_id, portfolio_id, StatementFilter(), 0, PAGE_SIZE
+        simulation_id, player_id, StatementFilter(), 0, PAGE_SIZE
     )
 
     assert page.items == []

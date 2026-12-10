@@ -40,9 +40,9 @@ def patrimonial_history(days: list[FundDayDTO]) -> list[PatrimonialHistoryDTO]:
 
 
 def fund_patrimonial_history(
-    portfolio_id: int, before: date | None = None, last: int | None = None
+    player_id: int, before: date | None = None, last: int | None = None
 ) -> list[PatrimonialHistoryDTO]:
     """O histórico da gestora dona da carteira, em ordem de data; com `last`, só os `last` mais recentes antes de `before`."""
     return patrimonial_history(
-        repository.fund.days_of_portfolio(portfolio_id, before, last)
+        repository.fund.days_of_portfolio(player_id, before, last)
     )

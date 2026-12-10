@@ -183,12 +183,12 @@ def test_the_finished_backtest_is_saved_as_a_backtest_with_every_day_recorded(ev
 
 def test_light_snapshots_match_the_values_the_events_add_up_to(events, market: Engine):
     simulation_id = run_to_the_end(events)
-    bots = repository.simulation_player.participants(simulation_id)
+    bots = repository.player.participants(simulation_id)
     last_day = nth_day(total_days())
-    portfolios = repository.portfolio.ids(simulation_id)
+    player_of_user = repository.player.ids(simulation_id)
     with Session(market) as session:
         stored = {
-            row.portfolio_id: row
+            row.player_id: row
             for row in session.scalars(
                 select(Snapshots).where(
                     Snapshots.simulation_id == simulation_id,
@@ -196,15 +196,15 @@ def test_light_snapshots_match_the_values_the_events_add_up_to(events, market: E
                 )
             )
         }
-    assert set(stored) == {portfolios[bot.id] for bot in bots}
+    assert set(stored) == {player_of_user[bot.id] for bot in bots}
 
-    SimulationManager.set_simulation_id(simulation_id, portfolios)
+    SimulationManager.set_simulation_id(simulation_id, player_of_user)
     for bot in bots:
-        portfolio_id = portfolios[bot.id]
+        player_id = player_of_user[bot.id]
         # O caminho completo soma o caixa e o aporte direto dos eventos
         full = repository.snapshot.create_snapshot(
             simulation_id=simulation_id,
-            portfolio_id=portfolio_id,
+            player_id=player_id,
             snapshot_date=last_day,
             total_equity=Decimal(0),
             total_fixed=Decimal(0),
@@ -212,19 +212,19 @@ def test_light_snapshots_match_the_values_the_events_add_up_to(events, market: E
             equity_by_class={},
             total_locked=Decimal(0),
         )
-        assert stored[portfolio_id].total_cash == full.total_cash
-        assert stored[portfolio_id].total_contribution == full.total_contribution
-        assert stored[portfolio_id].total_networth == (
-            stored[portfolio_id].total_cash
-            + stored[portfolio_id].total_equity
-            + stored[portfolio_id].total_fixed
-            - stored[portfolio_id].total_debt
+        assert stored[player_id].total_cash == full.total_cash
+        assert stored[player_id].total_contribution == full.total_contribution
+        assert stored[player_id].total_networth == (
+            stored[player_id].total_cash
+            + stored[player_id].total_equity
+            + stored[player_id].total_fixed
+            - stored[player_id].total_debt
         )
         # Cada tipo e o total arredondam na sexta casa, cada um por si
-        by_class = stored[portfolio_id].equity_by_class
+        by_class = stored[player_id].equity_by_class
         assert by_class is not None
         split = sum(map(Decimal, by_class.values()), Decimal(0))
-        assert abs(split - stored[portfolio_id].total_equity) < Decimal("0.00001")
+        assert abs(split - stored[player_id].total_equity) < Decimal("0.00001")
 
 
 def nth_day(n: int) -> date:
@@ -277,7 +277,7 @@ def test_discarding_deletes_the_backtest_and_its_bots(events, monkeypatch):
     (reached,) = hold_after_first_step(monkeypatch)
     simulation_id = service.start(config()).progress.simulation_id  # type: ignore[union-attr]
     assert reached.wait(TIMEOUT)
-    bots = repository.simulation_player.participants(simulation_id)
+    bots = repository.player.participants(simulation_id)
 
     service.discard()
 
@@ -387,7 +387,7 @@ def test_the_same_strategy_can_enter_more_than_once(events):
 
     simulation_id = run_to_the_end(events, participants=twice)
 
-    assert len(repository.simulation_player.participants(simulation_id)) == 2
+    assert len(repository.player.participants(simulation_id)) == 2
 
 
 def test_config_of_returns_the_configuration_that_went_in(events):
@@ -535,8 +535,8 @@ def test_credit_closing_reads_every_session_before_the_month(events, monkeypatch
     reads: list[tuple[date, date | None]] = []
     original = repository.portfolio.get_patrimonial_history
 
-    def spy(simulation_id, portfolio_id, before=None, last=None):
-        rows = original(simulation_id, portfolio_id, before, last)
+    def spy(simulation_id, player_id, before=None, last=None):
+        rows = original(simulation_id, player_id, before, last)
         if before is not None:
             reads.append((before, rows[-1].snapshot_date if rows else None))
         return rows

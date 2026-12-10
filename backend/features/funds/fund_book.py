@@ -2683,7 +2683,7 @@ class FundBook:
         self._publish_fee_payable(fund)
         self._accounts[terms.ticker] = account
         self._engine.broker.maker_accounts[terms.ticker] = account
-        SimulationManager.add_fund_portfolios({terms.client_id: terms.portfolio_id})
+        SimulationManager.add_fund_players({terms.client_id: terms.player_id})
         SimulationManager.add_fund_names({terms.client_id: terms.name})
         self._register_quota(terms)
         return fund

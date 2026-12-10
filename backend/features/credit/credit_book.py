@@ -375,11 +375,11 @@ class CreditBook:
         self, client_id: UUID, before: date | None, last: int | None
     ) -> list[PatrimonialHistoryDTO]:
         """O histórico gravado da conta: os snapshots do jogador ou os fechamentos da gestora."""
-        portfolio_id = UserManager.get_portfolio_id(client_id)
-        if SimulationManager.find_fund_portfolio(client_id) is not None:
-            return fund_patrimonial_history(portfolio_id, before, last)
+        player_id = UserManager.get_player_id(client_id)
+        if SimulationManager.find_fund_player(client_id) is not None:
+            return fund_patrimonial_history(player_id, before, last)
         return repository.portfolio.get_patrimonial_history(
-            self._engine.simulation_id, portfolio_id, before, last
+            self._engine.simulation_id, player_id, before, last
         )
 
     def _changed(self, client_id: UUID) -> None:
@@ -396,7 +396,7 @@ class CreditBook:
 
     def _load(self, client_id: UUID) -> ClientCredit:
         events = repository.credit.get_events(
-            self._engine.simulation_id, UserManager.get_portfolio_id(client_id)
+            self._engine.simulation_id, UserManager.get_player_id(client_id)
         )
         client = replay(events)
         client.rating = self.closing(client_id, self._engine.current_date)
@@ -425,12 +425,12 @@ class CreditBook:
                 return []
             # Os eventos ainda no buffer precisam estar gravados para mudar de carteira
             EventManager.flush()
-            source_portfolio = UserManager.get_portfolio_id(source)
-            target_portfolio = UserManager.get_portfolio_id(target)
+            source_player = UserManager.get_player_id(source)
+            target_player = UserManager.get_player_id(target)
             repository.credit.move_loans(
                 self._engine.simulation_id,
-                source_portfolio,
-                target_portfolio,
+                source_player,
+                target_player,
                 moved_ids,
             )
             moving = set(moved_ids)
@@ -442,9 +442,7 @@ class CreditBook:
             # O estado de `target` sai da releitura dos eventos na ordem do banco: o número de cada
             # empréstimo é o mesmo que a carteira mostra depois de carregada de novo
             reloaded = replay(
-                repository.credit.get_events(
-                    self._engine.simulation_id, target_portfolio
-                )
+                repository.credit.get_events(self._engine.simulation_id, target_player)
             )
             reloaded.rating = to_client.rating
             reloaded.seen = to_client.seen
@@ -1046,7 +1044,7 @@ class CreditBook:
     ) -> None:
         event = CreditEventDTO(
             simulation_id=self._engine.simulation_id,
-            portfolio_id=UserManager.get_portfolio_id(client_id),
+            player_id=UserManager.get_player_id(client_id),
             event_date=self._engine.current_date,
             loan_id=loan.loan_id,
             event_type=event_type,

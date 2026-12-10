@@ -21,13 +21,11 @@ class EngineOfferAccounts:
         self._engine = engine
         self._resolve = resolve
 
-    def cash(self, portfolio_id: int) -> Decimal:
-        client_id = self._resolve(portfolio_id)
+    def cash(self, player_id: int) -> Decimal:
+        client_id = self._resolve(player_id)
         return Decimal(0) if client_id is None else self._engine.get_cash(client_id)
 
-    def deliver(
-        self, portfolio_id: int, ticker: str, shares: int, price: Decimal
-    ) -> None:
-        client_id = self._resolve(portfolio_id)
+    def deliver(self, player_id: int, ticker: str, shares: int, price: Decimal) -> None:
+        client_id = self._resolve(player_id)
         if client_id is not None:
             self._engine.broker.buy_from_fund(client_id, ticker, Decimal(shares), price)

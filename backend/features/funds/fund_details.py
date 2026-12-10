@@ -166,10 +166,10 @@ class FundDetailsBuilder:
         control = control_quotas(account.quotas)
 
         cash_events = repository.event.get_cashflow_events(
-            self._simulation_id, terms.portfolio_id
+            self._simulation_id, terms.player_id
         )
         fund_equity = repository.fund.portfolio_equity_events(
-            self._simulation_id, terms.portfolio_id
+            self._simulation_id, terms.player_id
         )
 
         series = self._series(fund, today)
@@ -185,7 +185,7 @@ class FundDetailsBuilder:
             repository.fund.quota_trades(
                 self._simulation_id,
                 terms.stock_id,
-                UserManager.get_portfolio_id(manager.client_id),
+                UserManager.get_player_id(manager.client_id),
                 fund_ledger.MOVEMENTS_LIMIT,
             )
             if manager
@@ -505,10 +505,10 @@ class FundDetailsBuilder:
             raise NotFoundError("Este mês ainda não tem relatório")
         turn = next_month_turn(month)
         cash_events = repository.event.get_cashflow_events(
-            self._simulation_id, terms.portfolio_id
+            self._simulation_id, terms.player_id
         )
         equity_events = repository.fund.portfolio_equity_events(
-            self._simulation_id, terms.portfolio_id
+            self._simulation_id, terms.player_id
         )
         report = self._report_at(fund, turn, cash_events, equity_events)
         # Os fechamentos do mês, com o último do mês anterior para abrir a conta

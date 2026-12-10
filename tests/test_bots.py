@@ -476,11 +476,11 @@ def test_starting_the_match_moves_the_bots_out_of_the_room(room):
     assert UserManager.room_bots() == []
     assert [p.nickname for p in UserManager.list_active_players()] == ["Ana"]
     simulation_id = SimulationManager.get_active_simulation_id()
-    players = repository.simulation_player.participants(simulation_id)
+    players = repository.player.participants(simulation_id)
     assert {p.nickname for p in players} == {"Ana", "Tio Patinhas"}
-    assert repository.simulation_player.colors(simulation_id)[bot.id]
+    assert repository.player.colors(simulation_id)[bot.id]
     assert repository.user.get_by_client_id(bot.client_id) is not None
-    assert ana.id in repository.simulation_player.colors(simulation_id)
+    assert ana.id in repository.player.colors(simulation_id)
 
 
 def test_starting_the_match_emits_no_exit_for_the_bots(room, monkeypatch):
@@ -552,7 +552,7 @@ def test_the_profession_is_saved_in_the_match_and_returns_to_the_room_afterwards
 
     simulation = SimulationLoader.create(professions_rules)
 
-    saved = repository.simulation_player.professions(simulation.id)
+    saved = repository.profession.current(simulation.id)
     assert saved[ana.id] == Profession.RETIREE
     assert remembered_professions[ana.id] == Profession.RETIREE
     assert UserManager._professions[ana.id] == Profession.RETIREE
@@ -722,8 +722,8 @@ def test_a_saved_match_brings_its_bots_locked_and_parks_the_new_ones(room):
     novo = UserManager.add_bot("Novato", resolve_bot("cdi_100", {}), color="chart-7")
 
     UserManager.apply_saved_colors(
-        repository.simulation_player.colors(simulation_id),
-        repository.simulation_player.teams(simulation_id),
+        repository.player.colors(simulation_id),
+        repository.player.teams(simulation_id),
         saved_bots(simulation_id),
     )
 
@@ -755,16 +755,14 @@ def test_resuming_a_match_brings_the_bot_back_with_the_same_parameters(room):
     sim = SimulationManager.get_active_simulation()
     for _ in range(3):
         sim.next_tick()
-    bot = next(
-        p for p in repository.simulation_player.participants(simulation_id) if p.is_bot
-    )
+    bot = next(p for p in repository.player.participants(simulation_id) if p.is_bot)
     before = sim.get_my_strategy(bot).active
     assert before is not None
     SimulationManager.clear_simulation()
 
     UserManager.apply_saved_colors(
-        repository.simulation_player.colors(simulation_id),
-        repository.simulation_player.teams(simulation_id),
+        repository.player.colors(simulation_id),
+        repository.player.teams(simulation_id),
         saved_bots(simulation_id),
     )
     summary = repository.simulation.get_simulation(simulation_id)

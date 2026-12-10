@@ -13,7 +13,7 @@ LOG_PAGE_LIMIT = 100
 def build_bots_report(simulation_ids: list[int]) -> list[BotReportDTO]:
     """Os bots das partidas com a estratégia em que terminaram: a ligada ou a que deu erro."""
     reports = []
-    for simulation_id, bot in repository.simulation_player.bots(simulation_ids):
+    for simulation_id, bot in repository.player.bots(simulation_ids):
         state = derive_state(repository.strategy.mode_rows(simulation_id, bot.id))
         key = state.key or (state.error.strategy_key if state.error else None)
         if key not in STRATEGIES:
@@ -47,7 +47,7 @@ def bot_orders(
     bot = next(
         (
             user
-            for _, user in repository.simulation_player.bots([simulation_id])
+            for _, user in repository.player.bots([simulation_id])
             if user.nickname == nickname
         ),
         None,

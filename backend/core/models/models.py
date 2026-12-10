@@ -25,6 +25,11 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+from backend.core.enum import (
+    PLAYER_KINDS_WITH_USER,
+    PlayerKind,
+)
+
 
 class Base(DeclarativeBase):
     pass
@@ -429,12 +434,6 @@ class Simulations(Base):
     snapshots: Mapped[list["Snapshots"]] = relationship(
         "Snapshots", back_populates="simulation"
     )
-    portfolios: Mapped[list["Portfolios"]] = relationship(
-        "Portfolios", back_populates="simulation"
-    )
-    simulation_players: Mapped[list["SimulationPlayers"]] = relationship(
-        "SimulationPlayers", back_populates="simulation"
-    )
 
 
 class Users(Base):
@@ -477,84 +476,67 @@ class Users(Base):
         JSONB, nullable=False, server_default=text("'{}'::jsonb")
     )
 
-    portfolios: Mapped[list["Portfolios"]] = relationship(
-        "Portfolios", back_populates="user"
+
+def _kind_in(kinds: frozenset[PlayerKind]) -> str:
+    """O trecho SQL `kind IN (...)` dos tipos de jogador dados."""
+    values = ", ".join(
+        f"'{kind.value}'" for kind in sorted(kinds, key=lambda k: k.value)
     )
-    simulation_players: Mapped[list["SimulationPlayers"]] = relationship(
-        "SimulationPlayers", back_populates="user"
-    )
+    return f"kind IN ({values})"
 
 
-class SimulationPlayers(Base):
-    __tablename__ = "simulation_players"
+class Players(Base):
+    """Quem joga uma partida: a pessoa, o bot, a gestora ou o Fundo Soberano; dono da carteira, dos eventos e dos snapshots."""
+
+    __tablename__ = "players"
     __table_args__ = (
         ForeignKeyConstraint(
             ["simulation_id"],
             ["simulations.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="simulation_players_simulation_id_fkey",
+            name="players_simulation_id_fkey",
         ),
         ForeignKeyConstraint(
             ["user_id"],
             ["users.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="simulation_players_user_id_fkey",
+            name="players_user_id_fkey",
         ),
-        PrimaryKeyConstraint(
-            "simulation_id", "user_id", name="simulation_players_pkey"
+        PrimaryKeyConstraint("id", name="players_pkey"),
+        UniqueConstraint(
+            "simulation_id", "client_id", name="players_simulation_id_client_id_key"
         ),
         UniqueConstraint(
-            "simulation_id", "color", name="simulation_players_simulation_id_color_key"
+            "simulation_id", "color", name="players_simulation_id_color_key"
         ),
-        CheckConstraint("team BETWEEN 1 AND 10", name="simulation_players_team_check"),
-    )
-
-    simulation_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    color: Mapped[str] = mapped_column(Text, nullable=False)
-    # Índice da equipe (1 a 10); nulo fora do modo em equipes
-    team: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
-    # Sigla do partido que o Comissionado escolheu; nulo nas demais profissões
-    party: Mapped[str | None] = mapped_column(Text, nullable=True)
-    # Dia em que a quarentena de fundar gestora foi encerrada à mão: afastamentos até ele deixam de bloquear
-    founding_ban_lifted_on: Mapped[datetime.date | None] = mapped_column(
-        Date, nullable=True
-    )
-    # Dias em que o console do modo debug forçou uma demissão do jogador; contam como as sorteadas
-    forced_layoff_days: Mapped[list[datetime.date]] = mapped_column(
-        ARRAY(Date), nullable=False, server_default=text("'{}'::date[]")
-    )
-
-    user: Mapped["Users"] = relationship("Users", back_populates="simulation_players")
-    simulation: Mapped["Simulations"] = relationship(
-        "Simulations", back_populates="simulation_players"
-    )
-
-
-class Portfolios(Base):
-    """A carteira de um jogador numa partida: dona dos eventos e dos snapshots dela."""
-
-    __tablename__ = "portfolios"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["simulation_id"],
-            ["simulations.id"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="portfolios_simulation_id_fkey",
-        ),
-        ForeignKeyConstraint(
-            ["user_id"],
-            ["users.id"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="portfolios_user_id_fkey",
-        ),
-        PrimaryKeyConstraint("id", name="portfolios_pkey"),
         UniqueConstraint(
-            "simulation_id", "user_id", name="portfolios_simulation_id_user_id_key"
+            "simulation_id", "user_id", name="players_simulation_id_user_id_key"
+        ),
+        # Alvo das chaves compostas dos eventos, dos snapshots e da profissão
+        UniqueConstraint("simulation_id", "id", name="players_simulation_id_id_key"),
+        # Alvo da chave composta da gestora, que prende o tipo
+        UniqueConstraint("id", "kind", name="players_id_kind_key"),
+        CheckConstraint("team BETWEEN 1 AND 10", name="players_team_check"),
+        CheckConstraint(
+            f"(user_id IS NOT NULL) = ({_kind_in(PLAYER_KINDS_WITH_USER)})",
+            name="players_user_by_kind_check",
+        ),
+        CheckConstraint(
+            f"(color IS NOT NULL) = ({_kind_in(PLAYER_KINDS_WITH_USER)})",
+            name="players_color_by_kind_check",
+        ),
+        CheckConstraint(
+            f"({_kind_in(PLAYER_KINDS_WITH_USER)}) OR (team IS NULL AND party IS NULL)",
+            name="players_team_party_by_kind_check",
+        ),
+        # Cada partida tem um fundo soberano só
+        Index(
+            "players_sovereign_fund_key",
+            "simulation_id",
+            unique=True,
+            postgresql_where=text(f"kind = '{PlayerKind.SOVEREIGN_FUND.value}'"),
         ),
     )
 
@@ -572,31 +554,29 @@ class Portfolios(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # O dono da carteira; nulo na carteira de uma gestora
-    user_id: Mapped[int | None] = mapped_column(Integer)
-    created_at: Mapped[datetime.datetime] = mapped_column(
-        DateTime(True), nullable=False
+    kind: Mapped[str] = mapped_column(
+        Enum(*(kind.value for kind in PlayerKind), name="player_kind"),
+        nullable=False,
     )
+    # A pessoa ou o bot; nulo na gestora e no Fundo Soberano
+    user_id: Mapped[int | None] = mapped_column(Integer)
+    # A conta do jogador no motor
+    client_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    # Só em pessoa e bot
+    color: Mapped[str | None] = mapped_column(Text)
+    # Índice da equipe (1 a 10); nulo fora do modo em equipes
+    team: Mapped[int | None] = mapped_column(SmallInteger)
+    # Sigla do partido que o Comissionado escolheu; nulo nas demais profissões
+    party: Mapped[str | None] = mapped_column(Text)
     # O capital com que o jogador entrou na partida: a base do capital colocado dele
     starting_cash: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False
     )
-
-    simulation: Mapped["Simulations"] = relationship(
-        "Simulations", back_populates="portfolios"
-    )
-    user: Mapped["Users | None"] = relationship("Users", back_populates="portfolios")
-    event_cashflow: Mapped[list["EventCashflow"]] = relationship(
-        "EventCashflow", back_populates="portfolio"
-    )
-    event_equity: Mapped[list["EventEquity"]] = relationship(
-        "EventEquity", back_populates="portfolio"
-    )
-    event_fixed_income: Mapped[list["EventFixedIncome"]] = relationship(
-        "EventFixedIncome", back_populates="portfolio"
-    )
-    snapshots: Mapped[list["Snapshots"]] = relationship(
-        "Snapshots", back_populates="portfolio"
+    # Dia em que a quarentena de fundar gestora foi encerrada à mão: afastamentos até ele deixam de bloquear
+    founding_ban_lifted_on: Mapped[datetime.date | None] = mapped_column(Date)
+    # Dias em que o console do modo debug forçou uma demissão do jogador; contam como as sorteadas
+    forced_layoff_days: Mapped[list[datetime.date]] = mapped_column(
+        ARRAY(Date), nullable=False, server_default=text("'{}'::date[]")
     )
 
 
@@ -618,17 +598,17 @@ class EventCashflow(Base):
             name="event_cashflow_stock_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["portfolio_id"],
-            ["portfolios.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="event_cashflow_portfolio_id_fkey",
+            name="event_cashflow_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="event_cashflow_pkey"),
         Index(
-            "event_cashflow_simulation_portfolio_idx",
+            "event_cashflow_simulation_player_idx",
             "simulation_id",
-            "portfolio_id",
+            "player_id",
             "event_date",
         ),
     )
@@ -647,7 +627,7 @@ class EventCashflow(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    portfolio_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # Um valor de `CashflowEventType`
     event_type: Mapped[str] = mapped_column(Text, nullable=False)
     amount: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
@@ -666,9 +646,6 @@ class EventCashflow(Base):
     # O imóvel do lançamento do Locador (nome, aluguel e taxa do IGP-M no reajuste), no formato de `PropertyDetailDTO`; nulo nos outros lançamentos e nos antigos
     property_detail: Mapped[dict | None] = mapped_column(JSONB)
 
-    portfolio: Mapped["Portfolios"] = relationship(
-        "Portfolios", back_populates="event_cashflow"
-    )
     simulation: Mapped["Simulations"] = relationship(
         "Simulations", back_populates="event_cashflow"
     )
@@ -692,17 +669,17 @@ class EventEquity(Base):
             name="event_equity_stock_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["portfolio_id"],
-            ["portfolios.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="event_equity_portfolio_id_fkey",
+            name="event_equity_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="event_equity_pkey"),
         Index(
-            "event_equity_simulation_portfolio_idx",
+            "event_equity_simulation_player_idx",
             "simulation_id",
-            "portfolio_id",
+            "player_id",
             "event_date",
         ),
     )
@@ -721,7 +698,7 @@ class EventEquity(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    portfolio_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
     # Um valor de `EquityEventType`
     event_type: Mapped[str] = mapped_column(Text, nullable=False)
@@ -733,9 +710,6 @@ class EventEquity(Base):
     )
 
     stock: Mapped["Stock"] = relationship("Stock", back_populates="event_equity")
-    portfolio: Mapped["Portfolios"] = relationship(
-        "Portfolios", back_populates="event_equity"
-    )
     simulation: Mapped["Simulations"] = relationship(
         "Simulations", back_populates="event_equity"
     )
@@ -759,17 +733,17 @@ class EventFixedIncome(Base):
             name="event_fixed_income_asset_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["portfolio_id"],
-            ["portfolios.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="event_fixed_income_portfolio_id_fkey",
+            name="event_fixed_income_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="event_fixed_income_pkey"),
         Index(
-            "event_fixed_income_simulation_portfolio_idx",
+            "event_fixed_income_simulation_player_idx",
             "simulation_id",
-            "portfolio_id",
+            "player_id",
             "event_date",
         ),
     )
@@ -788,7 +762,7 @@ class EventFixedIncome(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    portfolio_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     asset_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # Um valor de `FixedIncomeEventType`
     event_type: Mapped[str] = mapped_column(Text, nullable=False)
@@ -807,9 +781,6 @@ class EventFixedIncome(Base):
     asset: Mapped["FixedIncomeAsset"] = relationship(
         "FixedIncomeAsset", back_populates="event_fixed_income"
     )
-    portfolio: Mapped["Portfolios"] = relationship(
-        "Portfolios", back_populates="event_fixed_income"
-    )
     simulation: Mapped["Simulations"] = relationship(
         "Simulations", back_populates="event_fixed_income"
     )
@@ -826,17 +797,17 @@ class EventCredit(Base):
             name="event_credit_simulation_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["portfolio_id"],
-            ["portfolios.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="event_credit_portfolio_id_fkey",
+            name="event_credit_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="event_credit_pkey"),
         Index(
-            "event_credit_simulation_portfolio_idx",
+            "event_credit_simulation_player_idx",
             "simulation_id",
-            "portfolio_id",
+            "player_id",
             "event_date",
         ),
     )
@@ -855,7 +826,7 @@ class EventCredit(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    portfolio_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     loan_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
     # Um valor de `CreditEventType`
     event_type: Mapped[str] = mapped_column(Text, nullable=False)
@@ -1024,19 +995,19 @@ class Snapshots(Base):
             name="snapshots_simulation_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["portfolio_id"],
-            ["portfolios.id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="snapshots_portfolio_id_fkey",
+            name="snapshots_player_fkey",
         ),
         PrimaryKeyConstraint(
-            "simulation_id", "portfolio_id", "snapshot_date", name="snapshots_pkey"
+            "simulation_id", "player_id", "snapshot_date", name="snapshots_pkey"
         ),
     )
 
     simulation_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    portfolio_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     snapshot_date: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
     total_equity: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False
@@ -1061,9 +1032,6 @@ class Snapshots(Base):
         DateTime(True), nullable=False
     )
 
-    portfolio: Mapped["Portfolios"] = relationship(
-        "Portfolios", back_populates="snapshots"
-    )
     simulation: Mapped["Simulations"] = relationship(
         "Simulations", back_populates="snapshots"
     )
@@ -1415,7 +1383,7 @@ class TickerProfile(Base):
 
 
 class Funds(Base):
-    """Uma gestora numa partida: a cota é uma linha de `stock` e o caixa e as posições moram na carteira dela."""
+    """Uma gestora numa partida: subtipo do jogador de tipo FUND (o `id` é o do jogador); a cota é uma linha de `stock` e o caixa e as posições moram na carteira dele."""
 
     __tablename__ = "funds"
     __table_args__ = (
@@ -1434,11 +1402,18 @@ class Funds(Base):
             name="funds_stock_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["portfolio_id"],
-            ["portfolios.id"],
+            ["simulation_id", "id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="funds_portfolio_id_fkey",
+            name="funds_player_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["id", "kind"],
+            ["players.id", "players.kind"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="funds_player_kind_fkey",
         ),
         ForeignKeyConstraint(
             ["founder_user_id"],
@@ -1462,31 +1437,23 @@ class Funds(Base):
             name="funds_merged_into_fund_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="funds_pkey"),
-        UniqueConstraint("portfolio_id", name="funds_portfolio_id_key"),
+        CheckConstraint(f"kind = '{PlayerKind.FUND.value}'", name="funds_kind_check"),
         UniqueConstraint(
             "simulation_id", "stock_id", name="funds_simulation_stock_key"
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    # O id do jogador da gestora
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    # Sempre FUND: a chave composta com o jogador só aceita o id de um jogador desse tipo
+    kind: Mapped[str] = mapped_column(
+        Enum(*(kind.value for kind in PlayerKind), name="player_kind"),
+        nullable=False,
+        default=PlayerKind.FUND.value,
+    )
     # A cota da gestora
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    portfolio_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # A conta da gestora no motor
-    client_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
     founder_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
     manager_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)
@@ -2204,52 +2171,23 @@ class StateOfferReservations(Base):
             name="state_offer_reservations_state_company_id_fkey",
         ),
         ForeignKeyConstraint(
-            ["portfolio_id"],
-            ["portfolios.id"],
+            ["player_id"],
+            ["players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
-            name="state_offer_reservations_portfolio_id_fkey",
+            name="state_offer_reservations_player_id_fkey",
         ),
         PrimaryKeyConstraint(
-            "state_company_id", "portfolio_id", name="state_offer_reservations_pkey"
+            "state_company_id", "player_id", name="state_offer_reservations_pkey"
         ),
         CheckConstraint("quantity > 0", name="state_offer_reservations_quantity_check"),
     )
 
     state_company_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    # A conta que reserva: a carteira do jogador ou a da gestora que ele comanda
-    portfolio_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    # A conta que reserva: o jogador ou a gestora que ele comanda
+    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     quantity: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     reserved_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-
-
-class SovereignFunds(Base):
-    """O Fundo Soberano de uma partida: o caixa e as posições moram na carteira dele, que não tem dono jogador."""
-
-    __tablename__ = "sovereign_funds"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["simulation_id"],
-            ["simulations.id"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="sovereign_funds_simulation_id_fkey",
-        ),
-        ForeignKeyConstraint(
-            ["portfolio_id"],
-            ["portfolios.id"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="sovereign_funds_portfolio_id_fkey",
-        ),
-        PrimaryKeyConstraint("simulation_id", name="sovereign_funds_pkey"),
-        UniqueConstraint("portfolio_id", name="sovereign_funds_portfolio_id_key"),
-    )
-
-    simulation_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    portfolio_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # A conta do fundo no motor
-    client_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
 
 
 class SovereignFundFlows(Base):
@@ -2302,17 +2240,19 @@ class ProfessionStates(Base):
     __tablename__ = "profession_states"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["simulation_id", "user_id"],
-            ["simulation_players.simulation_id", "simulation_players.user_id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
             name="profession_states_player_fkey",
         ),
-        PrimaryKeyConstraint("simulation_id", "user_id", name="profession_states_pkey"),
+        PrimaryKeyConstraint(
+            "simulation_id", "player_id", name="profession_states_pkey"
+        ),
     )
 
     simulation_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     # `MechanicState.model_dump(mode="json")` do tipo da profissão atual do jogador
     state: Mapped[dict] = mapped_column(JSONB, nullable=False)
 
@@ -2323,19 +2263,19 @@ class ProfessionPeriods(Base):
     __tablename__ = "profession_periods"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["simulation_id", "user_id"],
-            ["simulation_players.simulation_id", "simulation_players.user_id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
             name="profession_periods_player_fkey",
         ),
         PrimaryKeyConstraint(
-            "simulation_id", "user_id", "start_date", name="profession_periods_pkey"
+            "simulation_id", "player_id", "start_date", name="profession_periods_pkey"
         ),
     )
 
     simulation_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     start_date: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
     profession: Mapped[str] = mapped_column(Text, nullable=False)
 
@@ -2346,8 +2286,8 @@ class RealEstateProperties(Base):
     __tablename__ = "real_estate_properties"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["simulation_id", "user_id"],
-            ["simulation_players.simulation_id", "simulation_players.user_id"],
+            ["simulation_id", "player_id"],
+            ["players.simulation_id", "players.id"],
             ondelete="CASCADE",
             onupdate="CASCADE",
             name="real_estate_properties_player_fkey",
@@ -2356,7 +2296,7 @@ class RealEstateProperties(Base):
         Index(
             "real_estate_properties_player_idx",
             "simulation_id",
-            "user_id",
+            "player_id",
         ),
     )
 
@@ -2374,7 +2314,7 @@ class RealEstateProperties(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # Um valor de `PropertySize`
     size: Mapped[str] = mapped_column(Text, nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)

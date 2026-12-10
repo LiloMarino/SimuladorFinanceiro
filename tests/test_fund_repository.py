@@ -24,7 +24,7 @@ from backend.core.enum import (
     FundAssemblyAgenda,
     FundAssemblyStatus,
 )
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, open_players, simulation_settings
 
 DAY = date(2020, 1, 6)
 TICKER = "AURA11"
@@ -88,7 +88,7 @@ def test_fund_is_born_empty_with_a_portfolio_without_owner(match: Match):
 
     assert fund == match.fund
     assert fund.quotas == 0 and fund.listed_on is None
-    assert repository.portfolio.ids(match.simulation_id) == {}
+    assert repository.player.ids(match.simulation_id) == {}
 
 
 def test_save_keeps_every_mutable_column(match: Match):
@@ -171,10 +171,10 @@ def test_quota_stays_out_of_the_imported_stock_lists(match: Match):
     }
 
 
-def _quota_trade(match: Match, portfolio_id: int, when: date) -> EquityEventDTO:
+def _quota_trade(match: Match, player_id: int, when: date) -> EquityEventDTO:
     return EquityEventDTO(
         simulation_id=match.simulation_id,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
         event_date=when,
         ticker=TICKER,
         event_type=EquityEventType.BUY,
@@ -184,21 +184,19 @@ def _quota_trade(match: Match, portfolio_id: int, when: date) -> EquityEventDTO:
 
 
 def test_quota_trades_bring_the_last_ones_of_the_portfolio_oldest_first(match: Match):
-    mine = repository.portfolio.create(match.simulation_id, [match.user_id])[
-        match.user_id
-    ]
+    mine = open_players(match.simulation_id, [match.user_id])[match.user_id]
     days = [DAY + timedelta(days=offset) for offset in range(4)]
     repository.event.insert_many(
         [
             *(_quota_trade(match, mine, when) for when in days),
-            _quota_trade(match, match.fund.portfolio_id, days[-1]),
+            _quota_trade(match, match.fund.player_id, days[-1]),
         ]
     )
 
     trades = repository.fund.quota_trades(match.simulation_id, match.stock_id, mine, 3)
 
     assert [trade.event_date for trade in trades] == days[1:]
-    assert {trade.portfolio_id for trade in trades} == {mine}
+    assert {trade.player_id for trade in trades} == {mine}
 
 
 def _assembly(match: Match, status: FundAssemblyStatus) -> FundAssemblyDTO:
@@ -326,15 +324,15 @@ def test_days_of_portfolio_follow_the_fund_that_owns_the_portfolio(match: Match)
     fund_id = match.fund.id
     for offset in range(5):
         repository.fund.save_day(fund_id, day(date(2020, 1, 6 + offset)))
-    portfolio_id = match.fund.portfolio_id
+    player_id = match.fund.player_id
 
-    everything = repository.fund.days_of_portfolio(portfolio_id)
-    recent = repository.fund.days_of_portfolio(portfolio_id, date(2020, 1, 10), 2)
+    everything = repository.fund.days_of_portfolio(player_id)
+    recent = repository.fund.days_of_portfolio(player_id, date(2020, 1, 10), 2)
 
     assert [d.day.day for d in everything] == [6, 7, 8, 9, 10]
     # Os dois mais recentes antes de 10/01, em ordem de data
     assert [d.day.day for d in recent] == [8, 9]
-    assert repository.fund.days_of_portfolio(portfolio_id + 1000) == []
+    assert repository.fund.days_of_portfolio(player_id + 1000) == []
 
 
 def test_replaced_founders_come_with_the_first_removal_day(match: Match):
@@ -358,7 +356,7 @@ def test_replaced_founders_come_with_the_first_removal_day(match: Match):
 def test_team_members_list_only_the_players_with_a_team(match: Match):
     other = repository.user.create_user(client("Bia"), "Bia")
     solo = repository.user.create_user(client("Caio"), "Caio")
-    repository.simulation_player.save(
+    repository.player.create(
         match.simulation_id,
         {match.user_id: "c1", other.id: "c2", solo.id: "c3"},
         teams={match.user_id: 1, other.id: 1},

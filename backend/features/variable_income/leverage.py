@@ -202,7 +202,7 @@ class LeverageDesk:
         self._books: LazyDict[UUID, LeveredBook] = LazyDict(
             lambda client_id: replay_leverage(
                 repository.portfolio.get_leverage_events(
-                    engine.simulation_id, UserManager.get_portfolio_id(client_id)
+                    engine.simulation_id, UserManager.get_player_id(client_id)
                 )
             )
         )

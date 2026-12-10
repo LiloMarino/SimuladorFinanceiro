@@ -107,9 +107,7 @@ def test_fund_cash_goes_to_the_manager_marked_with_the_fund(match, sent: _Sent):
     assert sim._funds is not None
     fund = sim._funds.get(TICKER)
     manager = next(
-        u
-        for u in repository.simulation_player.participants(sim.settings.id)
-        if u.id == user_id
+        u for u in repository.player.participants(sim.settings.id) if u.id == user_id
     )
 
     move_cash(sim._engine, fund.account.client_id, Decimal(10))
@@ -129,9 +127,7 @@ def test_tick_sends_one_portfolio_per_account_the_player_runs(
     assert sim._funds is not None
     fund = sim._funds.get(TICKER)
     manager = next(
-        u
-        for u in repository.simulation_player.participants(sim.settings.id)
-        if u.id == user_id
+        u for u in repository.player.participants(sim.settings.id) if u.id == user_id
     )
     monkeypatch.setattr(
         simulation_module, "subscribed_clients", lambda _event: {manager.client_id}

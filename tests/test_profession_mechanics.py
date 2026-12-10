@@ -310,21 +310,21 @@ def test_switching_in_the_middle_keeps_cash_and_starting_capital(monkeypatch):
         sim.next_tick()
     cash = sim.get_cash(ana.client_id)
     locked = sim.get_portfolio(ana.client_id).locked_value
-    portfolio = repository.portfolio.ids(sim.settings.id)[ana.id]
-    capital = repository.portfolio.starting_cash([portfolio])
+    portfolio = repository.player.ids(sim.settings.id)[ana.id]
+    capital = repository.player.starting_cash([portfolio])
 
     sim.switch_profession(ana, Profession.PUBLIC_SERVANT)
 
     # O FGTS acumulado cai no caixa pela regra de saída; o resto do caixa fica
     assert locked > 0
     assert sim.get_cash(ana.client_id) == cash + locked
-    assert repository.portfolio.starting_cash([portfolio]) == capital
+    assert repository.player.starting_cash([portfolio]) == capital
     assert UserManager.get_profession(ana.id) is Profession.PUBLIC_SERVANT
     assert (
         sim.get_profession_state(ana.client_id).profession is Profession.PUBLIC_SERVANT
     )
     assert (
-        repository.simulation_player.professions(sim.settings.id)[ana.id]
+        repository.profession.current(sim.settings.id)[ana.id]
         is Profession.PUBLIC_SERVANT
     )
 
@@ -466,7 +466,7 @@ def test_opening_the_professions_of_the_whole_room_keeps_who_already_has_them(
     ana = repository.user.create_user(client("Ana"), "Ana")
     bia = repository.user.create_user(client("Bia"), "Bia")
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    repository.simulation_player.save(
+    repository.player.create(
         simulation_id,
         {ana.id: PLAYER_COLORS[0], bia.id: PLAYER_COLORS[1]},
     )
@@ -488,12 +488,10 @@ def test_opening_the_professions_of_the_whole_room_keeps_who_already_has_them(
 def test_the_current_profession_is_the_one_of_the_latest_period(database: Engine):
     ana = repository.user.create_user(client("Ana"), "Ana")
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    repository.simulation_player.save(simulation_id, {ana.id: PLAYER_COLORS[0]})
+    repository.player.create(simulation_id, {ana.id: PLAYER_COLORS[0]})
     start = date(2004, 3, 29)
     repository.profession.open(simulation_id, {ana.id: Profession.CLT}, start)
-    assert repository.simulation_player.professions(simulation_id) == {
-        ana.id: Profession.CLT
-    }
+    assert repository.profession.current(simulation_id) == {ana.id: Profession.CLT}
 
     for profession, days in [(Profession.PUBLIC_SERVANT, 10), (Profession.RETIREE, 20)]:
         repository.profession.switch(
@@ -504,9 +502,7 @@ def test_the_current_profession_is_the_one_of_the_latest_period(database: Engine
             initial_state(profession),
         )
 
-    assert repository.simulation_player.professions(simulation_id) == {
-        ana.id: Profession.RETIREE
-    }
+    assert repository.profession.current(simulation_id) == {ana.id: Profession.RETIREE}
     assert isinstance(
         repository.profession.states(simulation_id)[ana.id],
         STATE_TYPES[Profession.RETIREE],
@@ -534,7 +530,7 @@ def test_every_player_of_a_match_without_professions_has_a_clt_period():
     for player in (ana, late):
         [period] = repository.profession.periods(simulation_id)[player.id]
         assert period.profession is Profession.CLT
-        assert repository.simulation_player.professions(simulation_id)[player.id] is (
+        assert repository.profession.current(simulation_id)[player.id] is (
             Profession.CLT
         )
     assert period.start == sim.get_current_date()

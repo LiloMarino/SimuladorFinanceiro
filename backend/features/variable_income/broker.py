@@ -93,9 +93,9 @@ def replay_positions(events: Iterable[EquityEventDTO]) -> dict[str, Position]:
 
 def load_positions(simulation_id: int, client_id: UUID) -> dict[str, Position]:
     """Reconstrói as posições da carteira do cliente a partir dos eventos dela."""
-    portfolio_id = UserManager.get_portfolio_id(client_id)
+    player_id = UserManager.get_player_id(client_id)
     return replay_positions(
-        repository.portfolio.get_equity_events(simulation_id, portfolio_id)
+        repository.portfolio.get_equity_events(simulation_id, player_id)
     )
 
 
@@ -295,7 +295,7 @@ class Broker:
         EventManager.push_event(
             EquityEventDTO(
                 simulation_id=self._simulation_engine.simulation_id,
-                portfolio_id=UserManager.get_portfolio_id(client_id),
+                player_id=UserManager.get_player_id(client_id),
                 event_type=event_type,
                 ticker=ticker,
                 quantity=quantity,
@@ -1143,7 +1143,7 @@ class Broker:
         EventManager.push_event(
             EquityEventDTO(
                 simulation_id=engine.simulation_id,
-                portfolio_id=UserManager.get_portfolio_id(client_id),
+                player_id=UserManager.get_player_id(client_id),
                 event_type=EquityEventType.SELL,
                 ticker=ticker,
                 quantity=size,

@@ -29,6 +29,7 @@ from backend.core.enum import (
     EquityEventType,
     FundAssemblyAgenda,
     FundAssemblyStatus,
+    PlayerKind,
 )
 from backend.core.models.models import (
     EventEquity,
@@ -41,12 +42,12 @@ from backend.core.models.models import (
     FundIssuances,
     FundOfferSales,
     Funds,
-    Portfolios,
-    SimulationPlayers,
+    Players,
     Stock,
     StockPriceHistory,
     Users,
 )
+from backend.core.repository.player import add_account_player
 from backend.core.repository.ticker_claim import claim_stock, letters_taken
 
 # Colunas da linha de `funds` que mudam depois de a gestora nascer
@@ -85,8 +86,12 @@ _MUTABLE = (
 )
 
 
-def _to_dto(fund: Funds, ticker: str) -> FundDTO:
-    return FundDTO(ticker=ticker, **{k: getattr(fund, k) for k in _columns()})
+def _to_dto(fund: Funds, ticker: str, client_id: uuid.UUID) -> FundDTO:
+    return FundDTO(
+        ticker=ticker,
+        client_id=client_id,
+        **{k: getattr(fund, k) for k in _columns()},
+    )
 
 
 def _assembly_dto(row: FundAssemblies) -> FundAssemblyDTO:
@@ -118,8 +123,6 @@ def _columns() -> list[str]:
     return [
         "id",
         "stock_id",
-        "portfolio_id",
-        "client_id",
         "founder_user_id",
         "name",
         *_MUTABLE,
@@ -129,7 +132,7 @@ def _columns() -> list[str]:
 def _equity_event(event: EventEquity, ticker: str) -> EquityEventDTO:
     return EquityEventDTO(
         simulation_id=event.simulation_id,
-        portfolio_id=event.portfolio_id,
+        player_id=event.player_id,
         event_type=EquityEventType(event.event_type),
         ticker=ticker,
         quantity=event.quantity,
@@ -166,21 +169,13 @@ class FundRepository:
         performance_fee: Decimal,
         manager_since: date | None = None,
     ) -> FundDTO:
-        """Abre a carteira da gestora (sem jogador dono) e grava a gestora com zero cota."""
+        """Abre o jogador da gestora (sem usuário dono) e grava a gestora com zero cota."""
         now = datetime.now(UTC)
-        portfolio = Portfolios(
-            simulation_id=simulation_id,
-            user_id=None,
-            created_at=now,
-            starting_cash=Decimal(0),
-        )
-        session.add(portfolio)
-        session.flush()
+        player = add_account_player(session, simulation_id, PlayerKind.FUND, client_id)
         fund = Funds(
+            id=player.id,
             simulation_id=simulation_id,
             stock_id=stock_id,
-            portfolio_id=portfolio.id,
-            client_id=client_id,
             founder_user_id=founder_user_id,
             manager_user_id=manager_user_id,
             name=name,
@@ -198,32 +193,33 @@ class FundRepository:
         )
         session.add(fund)
         session.flush()
-        return _to_dto(fund, ticker)
+        return _to_dto(fund, ticker, client_id)
 
     @transactional
     def of_simulation(self, session: Session, simulation_id: int) -> list[FundDTO]:
         """As gestoras da partida, em ordem de criação."""
         rows = session.execute(
-            select(Funds, Stock.ticker)
+            select(Funds, Stock.ticker, Players.client_id)
             .join(Stock, Stock.id == Funds.stock_id)
+            .join(Players, Players.id == Funds.id)
             .where(Funds.simulation_id == simulation_id)
             .order_by(Funds.id)
         ).all()
-        return [_to_dto(fund, ticker) for fund, ticker in rows]
+        return [_to_dto(fund, ticker, client_id) for fund, ticker, client_id in rows]
 
     @transactional
     def team_names(self, session: Session, simulation_id: int) -> dict[int, str]:
         """O nome de cada equipe na aquisição hostil em equipes: o da gestora que o fundador dela fundou."""
         rows = session.execute(
-            select(SimulationPlayers.team, Funds.name)
+            select(Players.team, Funds.name)
             .join(
                 Funds,
-                (Funds.simulation_id == SimulationPlayers.simulation_id)
-                & (Funds.founder_user_id == SimulationPlayers.user_id),
+                (Funds.simulation_id == Players.simulation_id)
+                & (Funds.founder_user_id == Players.user_id),
             )
             .where(
-                SimulationPlayers.simulation_id == simulation_id,
-                SimulationPlayers.team.is_not(None),
+                Players.simulation_id == simulation_id,
+                Players.team.is_not(None),
             )
             .order_by(Funds.id.desc())
         ).all()
@@ -269,7 +265,7 @@ class FundRepository:
     def days_of_portfolio(
         self,
         session: Session,
-        portfolio_id: int,
+        player_id: int,
         before: date | None = None,
         last: int | None = None,
     ) -> list[FundDayDTO]:
@@ -277,7 +273,7 @@ class FundRepository:
         stmt = (
             select(FundDays)
             .join(Funds, Funds.id == FundDays.fund_id)
-            .where(Funds.portfolio_id == portfolio_id)
+            .where(Funds.id == player_id)
         )
         if before is not None:
             stmt = stmt.where(FundDays.day < before)
@@ -605,21 +601,21 @@ class FundRepository:
         """Os jogadores com equipe nas partidas: simulação, id, equipe e apelido."""
         rows = session.execute(
             select(
-                SimulationPlayers.simulation_id,
-                SimulationPlayers.user_id,
-                SimulationPlayers.team,
+                Players.simulation_id,
+                Players.user_id,
+                Players.team,
                 Users.nickname,
             )
-            .join(Users, Users.id == SimulationPlayers.user_id)
+            .join(Users, Users.id == Players.user_id)
             .where(
-                SimulationPlayers.simulation_id.in_(simulation_ids),
-                SimulationPlayers.team.is_not(None),
+                Players.simulation_id.in_(simulation_ids),
+                Players.team.is_not(None),
             )
         ).all()
         return [
             (sim, user, team, name)
             for sim, user, team, name in rows
-            if team is not None
+            if user is not None and team is not None
         ]
 
     @transactional
@@ -715,7 +711,7 @@ class FundRepository:
         session: Session,
         simulation_id: int,
         stock_id: int,
-        portfolio_id: int,
+        player_id: int,
         limit: int,
     ) -> list[EquityEventDTO]:
         """As `limit` últimas compras e vendas da cota pela carteira, na ordem em que aconteceram."""
@@ -724,7 +720,7 @@ class FundRepository:
             .join(Stock, Stock.id == EventEquity.stock_id)
             .where(
                 EventEquity.simulation_id == simulation_id,
-                EventEquity.portfolio_id == portfolio_id,
+                EventEquity.player_id == player_id,
                 EventEquity.stock_id == stock_id,
                 EventEquity.event_type.in_(
                     [EquityEventType.BUY.value, EquityEventType.SELL.value]
@@ -737,7 +733,7 @@ class FundRepository:
 
     @transactional
     def portfolio_equity_events(
-        self, session: Session, simulation_id: int, portfolio_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> list[EquityEventDTO]:
         """Os eventos de renda variável da carteira na partida, na ordem em que aconteceram."""
         rows = session.execute(
@@ -745,7 +741,7 @@ class FundRepository:
             .join(Stock, Stock.id == EventEquity.stock_id)
             .where(
                 EventEquity.simulation_id == simulation_id,
-                EventEquity.portfolio_id == portfolio_id,
+                EventEquity.player_id == player_id,
             )
             .order_by(EventEquity.event_date, EventEquity.id)
         ).all()

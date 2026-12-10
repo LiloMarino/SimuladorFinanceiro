@@ -19,7 +19,7 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_engine import SimulationEngine
-from tests.fakes import bare_simulation, client, simulation_settings
+from tests.fakes import bare_simulation, client, open_players, simulation_settings
 
 Kind = CashflowEventType
 MONDAY = date(2020, 1, 6)
@@ -32,7 +32,7 @@ type Match = tuple[int, int, int]
 
 def _entry(
     simulation_id: int,
-    portfolio_id: int,
+    player_id: int,
     day: date,
     kind: CashflowEventType,
     amount: str,
@@ -42,7 +42,7 @@ def _entry(
 ) -> CashflowEventDTO:
     return CashflowEventDTO(
         simulation_id=simulation_id,
-        portfolio_id=portfolio_id,
+        player_id=player_id,
         event_date=day,
         event_type=kind,
         amount=Decimal(amount),
@@ -56,7 +56,7 @@ def _entry(
 def match(database: object) -> Match:
     """
     Um jogador com sete lançamentos e outro jogador com um; devolve
-    `(simulation_id, portfolio_id, other_portfolio_id)`.
+    `(simulation_id, player_id, other_player_id)`.
 
     Em ordem de gravação: depósito inicial +1000, compra -100, provento +5, juro somado
     ao empréstimo (sem efeito no caixa), venda +50, movimentação +200, imposto -10.
@@ -66,8 +66,8 @@ def match(database: object) -> Match:
     repository.stock.add_stock("ABCD", "ABCD", AssetClass.STOCK)
     repository.stock.add_stock("WXYZ", "WXYZ", AssetClass.STOCK)
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    portfolios = repository.portfolio.create(simulation_id, [ana.id, bia.id])
-    mine, other = portfolios[ana.id], portfolios[bia.id]
+    player_of_user = open_players(simulation_id, [ana.id, bia.id])
+    mine, other = player_of_user[ana.id], player_of_user[bia.id]
 
     def add(*args: str | date | CashflowEventType | None) -> CashflowEventDTO:
         return _entry(simulation_id, mine, *args)  # type: ignore[arg-type]
@@ -100,7 +100,7 @@ def rental(database: object) -> Match:
     repository.stock.add_stock("ABCD", "ABCD", AssetClass.STOCK)
     repository.stock.add_stock("WXYZ", "WXYZ", AssetClass.STOCK)
     simulation_id = repository.simulation.create_simulation(simulation_settings())
-    mine = repository.portfolio.create(simulation_id, [ana.id])[ana.id]
+    mine = open_players(simulation_id, [ana.id])[ana.id]
     redeem = Kind.FIXED_INCOME_AUTO_REDEEM
 
     def add(*args, **kwargs) -> CashflowEventDTO:
@@ -306,7 +306,7 @@ def _simulation_of(match: Match, monkeypatch: pytest.MonkeyPatch) -> Simulation:
         SimpleNamespace(_lock=threading.RLock(), clear_statement_news=lambda _c: None),
     )
     monkeypatch.setattr(UserManager, "get_user_id", lambda _client: 1)
-    monkeypatch.setattr(SimulationManager, "get_portfolio_id", lambda _user_id: mine)
+    monkeypatch.setattr(SimulationManager, "get_player_id", lambda _user_id: mine)
     monkeypatch.setattr(EventManager, "_events", [])
     return simulation
 

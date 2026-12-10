@@ -19,6 +19,7 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.state import replay
+from tests.fakes import SOVEREIGN_FUND
 from tests.test_government_book import (
     ALICE,
     BOB,
@@ -56,6 +57,7 @@ def selic_book(
         lambda *_: Decimal(0),
         lambda day, headline: headlines.append((day, headline)),
         SEED,
+        SOVEREIGN_FUND,
     )
 
 

@@ -74,7 +74,7 @@ class FixedIncomeRepository:
 
     @transactional
     def get_events(
-        self, session: Session, simulation_id: int, portfolio_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> list[tuple[FixedIncomeAssetDTO, FixedIncomeEventDTO]]:
         """Eventos de renda fixa da carteira, em ordem cronológica, com o ativo de cada um."""
         rows = session.execute(
@@ -82,7 +82,7 @@ class FixedIncomeRepository:
             .join(FixedIncomeAsset, FixedIncomeAsset.id == EventFixedIncome.asset_id)
             .where(
                 EventFixedIncome.simulation_id == simulation_id,
-                EventFixedIncome.portfolio_id == portfolio_id,
+                EventFixedIncome.player_id == player_id,
             )
             .order_by(EventFixedIncome.event_date, EventFixedIncome.id)
         ).all()
@@ -92,7 +92,7 @@ class FixedIncomeRepository:
                 _to_asset_dto(asset),
                 FixedIncomeEventDTO(
                     simulation_id=event.simulation_id,
-                    portfolio_id=event.portfolio_id,
+                    player_id=event.player_id,
                     asset_id=event.asset_id,
                     event_type=FixedIncomeEventType(event.event_type),
                     amount=event.amount,

@@ -16621,8 +16621,8 @@ export interface components {
         };
         /** SnapshotDTO */
         SnapshotDTO: {
-            /** Portfolio Id */
-            portfolio_id: number;
+            /** Player Id */
+            player_id: number;
             /**
              * Snapshot Date
              * Format: date

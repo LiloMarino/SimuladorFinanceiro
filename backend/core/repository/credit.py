@@ -12,7 +12,7 @@ from backend.core.models.models import EventCredit
 def credit_event_dto(row: EventCredit) -> CreditEventDTO:
     return CreditEventDTO(
         simulation_id=row.simulation_id,
-        portfolio_id=row.portfolio_id,
+        player_id=row.player_id,
         loan_id=row.loan_id,
         event_type=CreditEventType(row.event_type),
         amount=row.amount,
@@ -31,14 +31,14 @@ def credit_event_dto(row: EventCredit) -> CreditEventDTO:
 class CreditRepository:
     @transactional
     def get_events(
-        self, session: Session, simulation_id: int, portfolio_id: int
+        self, session: Session, simulation_id: int, player_id: int
     ) -> list[CreditEventDTO]:
         """Os eventos de crédito da carteira na ordem em que aconteceram."""
         rows = session.scalars(
             select(EventCredit)
             .where(
                 EventCredit.simulation_id == simulation_id,
-                EventCredit.portfolio_id == portfolio_id,
+                EventCredit.player_id == player_id,
             )
             .order_by(EventCredit.id)
         ).all()
@@ -49,8 +49,8 @@ class CreditRepository:
         self,
         session: Session,
         simulation_id: int,
-        source_portfolio_id: int,
-        target_portfolio_id: int,
+        source_player_id: int,
+        target_player_id: int,
         loan_ids: list[uuid.UUID],
     ) -> None:
         """Passa os eventos dos empréstimos à outra carteira: a dívida muda de dono com o histórico."""
@@ -58,8 +58,8 @@ class CreditRepository:
             update(EventCredit)
             .where(
                 EventCredit.simulation_id == simulation_id,
-                EventCredit.portfolio_id == source_portfolio_id,
+                EventCredit.player_id == source_player_id,
                 EventCredit.loan_id.in_(loan_ids),
             )
-            .values(portfolio_id=target_portfolio_id)
+            .values(player_id=target_player_id)
         )

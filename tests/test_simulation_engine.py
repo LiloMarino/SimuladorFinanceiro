@@ -37,7 +37,7 @@ from backend.features.statistics.cache import ReportCache
 from backend.features.variable_income.entities.candle import Candle
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.leverage import LeveredState
-from tests.fakes import PORTFOLIO_ID, USER_ID, bare_simulation, client
+from tests.fakes import PLAYER_ID, USER_ID, bare_simulation, client
 
 PLAYER = client("player")
 TODAY = date(2020, 1, 6)
@@ -61,27 +61,27 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
     monkeypatch.setattr(
         repository.user,
         "get_user_balance",
-        lambda _simulation_id, _portfolio_id: Decimal("880"),
+        lambda _simulation_id, _player_id: Decimal("880"),
     )
     monkeypatch.setattr(
         repository.user,
         "get_total_contribution",
-        lambda _simulation_id, _portfolio_id: Decimal("600"),
+        lambda _simulation_id, _player_id: Decimal("600"),
     )
     monkeypatch.setattr(
-        repository.portfolio,
+        repository.player,
         "starting_cash",
-        lambda portfolio_ids: dict.fromkeys(portfolio_ids, STARTING_CASH),
+        lambda player_ids: dict.fromkeys(player_ids, STARTING_CASH),
     )
     monkeypatch.setattr(
         repository.user,
         "get_total_cashflow",
-        lambda _simulation_id, _portfolio_id, event_type: {
+        lambda _simulation_id, _player_id, event_type: {
             CashflowEventType.TAX: Decimal("0")
         }[event_type],
     )
     monkeypatch.setattr(
-        repository.credit, "get_events", lambda _simulation_id, _portfolio_id: []
+        repository.credit, "get_events", lambda _simulation_id, _player_id: []
     )
     monkeypatch.setattr(
         repository.portfolio, "get_patrimonial_history", lambda *_args: []
@@ -107,7 +107,7 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
         lambda _simulation_id, _user_id: [
             EquityEventDTO(
                 simulation_id=1,
-                portfolio_id=PORTFOLIO_ID,
+                player_id=PLAYER_ID,
                 event_date=TODAY,
                 ticker="ABCD",
                 event_type=EquityEventType.BUY,
@@ -124,7 +124,7 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
                 FIXED_ASSET,
                 FixedIncomeEventDTO(
                     simulation_id=1,
-                    portfolio_id=PORTFOLIO_ID,
+                    player_id=PLAYER_ID,
                     asset_id=1,
                     event_type=FixedIncomeEventType.BUY,
                     amount=Decimal("1000"),
@@ -232,7 +232,7 @@ def test_balance_sheet_splits_equity_by_asset_class(
         lambda _simulation_id, _user_id: [
             EquityEventDTO(
                 simulation_id=1,
-                portfolio_id=PORTFOLIO_ID,
+                player_id=PLAYER_ID,
                 event_date=TODAY,
                 ticker=ticker,
                 event_type=EquityEventType.BUY,
@@ -288,12 +288,12 @@ def test_stock_catalog_is_reused_and_reloaded_for_a_new_simulation(
     engine = _engine()
     first = engine.get_portfolio(PLAYER)
     assert engine.get_portfolio(PLAYER) == first
-    engine.assess_income_tax(PORTFOLIO_ID)
+    engine.assess_income_tax(PLAYER_ID)
     engine.preview_order(PLAYER, "ABCD", OrderAction.SELL, Decimal(1), 12)
     assert calls == [True]
 
     # O catálogo não é global: uma nova partida vê o que a Central alterou.
-    _engine().assess_income_tax(PORTFOLIO_ID)
+    _engine().assess_income_tax(PLAYER_ID)
     assert calls == [True, True]
 
 

@@ -28,10 +28,10 @@ class SimulationManager:
     _active_simulation: Simulation | None = None
     _simulation_id: int | None = None
     _backtest = False
-    # user_id -> portfolio_id das carteiras da partida em `_simulation_id`
-    _portfolios: ClassVar[dict[int, int]] = {}
-    # client_id da gestora -> portfolio_id: a carteira dela não tem jogador dono
-    _fund_portfolios: ClassVar[dict[UUID, int]] = {}
+    # user_id -> player_id dos jogadores com usuário da partida em `_simulation_id`
+    _players: ClassVar[dict[int, int]] = {}
+    # client_id da gestora -> player_id: o jogador dela não tem usuário
+    _fund_players: ClassVar[dict[UUID, int]] = {}
     # client_id da gestora -> nome dela, que o livro de ofertas mostra como dono da ordem
     _fund_names: ClassVar[dict[UUID, str]] = {}
 
@@ -39,8 +39,8 @@ class SimulationManager:
     def register_simulation(cls, sim: Simulation, *, backtest: bool = False) -> None:
         with cls._lock:
             if cls._simulation_id != sim.settings.id:
-                cls._portfolios = {}
-                cls._fund_portfolios = {}
+                cls._players = {}
+                cls._fund_players = {}
                 cls._fund_names = {}
             cls._active_simulation = sim
             cls._simulation_id = sim.settings.id
@@ -80,37 +80,37 @@ class SimulationManager:
             return cls._simulation_id
 
     @classmethod
-    def get_portfolio_id(cls, user_id: int) -> int:
-        """A carteira do jogador na partida ativa."""
-        portfolio_id = cls._portfolios.get(user_id)
-        if portfolio_id is None:
-            raise NotFoundError(f"Carteira não encontrada para user_id={user_id}")
-        return portfolio_id
+    def get_player_id(cls, user_id: int) -> int:
+        """O jogador da pessoa ou do bot na partida ativa."""
+        player_id = cls._players.get(user_id)
+        if player_id is None:
+            raise NotFoundError(f"Jogador não encontrado para user_id={user_id}")
+        return player_id
 
     @classmethod
-    def add_portfolios(cls, portfolios: dict[int, int]) -> None:
-        """Soma carteiras abertas com a partida em andamento (user_id -> portfolio_id)."""
+    def add_players(cls, players: dict[int, int]) -> None:
+        """Soma jogadores abertos com a partida em andamento (user_id -> player_id)."""
         with cls._lock:
-            cls._portfolios = {**cls._portfolios, **portfolios}
+            cls._players = {**cls._players, **players}
 
     @classmethod
-    def find_fund_portfolio(cls, client_id: UUID) -> int | None:
-        """A carteira da gestora dona do `client_id`, ou None quando ele não é de gestora."""
-        return cls._fund_portfolios.get(client_id)
+    def find_fund_player(cls, client_id: UUID) -> int | None:
+        """O jogador da gestora dona do `client_id`, ou None quando ele não é de gestora."""
+        return cls._fund_players.get(client_id)
 
     @classmethod
-    def find_fund_client(cls, portfolio_id: int) -> UUID | None:
-        """A conta da gestora dona da carteira, ou None quando a carteira não é de gestora."""
-        for client_id, fund_portfolio in cls._fund_portfolios.items():
-            if fund_portfolio == portfolio_id:
+    def find_fund_client(cls, player_id: int) -> UUID | None:
+        """A conta da gestora dona do jogador, ou None quando o jogador não é de gestora."""
+        for client_id, fund_player in cls._fund_players.items():
+            if fund_player == player_id:
                 return client_id
         return None
 
     @classmethod
-    def add_fund_portfolios(cls, portfolios: dict[UUID, int]) -> None:
-        """Soma as carteiras de gestora da partida em andamento (client_id -> portfolio_id)."""
+    def add_fund_players(cls, players: dict[UUID, int]) -> None:
+        """Soma os jogadores de gestora da partida em andamento (client_id -> player_id)."""
         with cls._lock:
-            cls._fund_portfolios = {**cls._fund_portfolios, **portfolios}
+            cls._fund_players = {**cls._fund_players, **players}
 
     @classmethod
     def find_fund_name(cls, client_id: UUID) -> str | None:
@@ -125,13 +125,13 @@ class SimulationManager:
 
     @classmethod
     def set_simulation_id(
-        cls, simulation_id: int, portfolios: dict[int, int] | None = None
+        cls, simulation_id: int, players: dict[int, int] | None = None
     ) -> None:
-        """Fixa a partida ativa com as carteiras dela; o mapa de outra partida não sobrevive."""
+        """Fixa a partida ativa com os jogadores dela; o mapa de outra partida não sobrevive."""
         with cls._lock:
             cls._simulation_id = simulation_id
-            cls._portfolios = dict(portfolios or {})
-            cls._fund_portfolios = {}
+            cls._players = dict(players or {})
+            cls._fund_players = {}
             cls._fund_names = {}
 
     @classmethod
@@ -139,7 +139,7 @@ class SimulationManager:
         with cls._lock:
             cls._active_simulation = None
             cls._simulation_id = None
-            cls._portfolios = {}
-            cls._fund_portfolios = {}
+            cls._players = {}
+            cls._fund_players = {}
             cls._fund_names = {}
             cls._backtest = False

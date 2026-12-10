@@ -30,7 +30,7 @@ from backend.core.models.models import (
 from backend.features.import_data import future
 from backend.features.import_data.coverage import get_series_coverage
 from backend.features.import_data.importer_service import upsert_dataframe
-from tests.fakes import simulation_settings
+from tests.fakes import open_players, simulation_settings
 from tests.test_synthetic_series import LAST_REAL
 
 UNTIL = date(2005, 6, 30)
@@ -73,12 +73,12 @@ def saved_match(engine: Engine, start: date, played_until: date) -> int:
         )
     )
     user = repository.user.create_user(uuid.uuid4(), f"J{uuid.uuid4().hex[:6]}")
-    portfolio_id = repository.portfolio.create(simulation_id, [user.id])[user.id]
+    player_id = open_players(simulation_id, [user.id])[user.id]
     with Session(engine) as session:
         session.add(
             Snapshots(
                 simulation_id=simulation_id,
-                portfolio_id=portfolio_id,
+                player_id=player_id,
                 snapshot_date=played_until,
                 total_equity=Decimal(0),
                 total_fixed=Decimal(0),

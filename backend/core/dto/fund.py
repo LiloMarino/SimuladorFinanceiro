@@ -69,7 +69,7 @@ class FundDTO(FundTermsDTO):
     """Uma gestora da partida, como a linha de `funds` a guarda."""
 
     stock_id: int
-    portfolio_id: int
+    # A conta da gestora no motor, a do jogador dela
     client_id: uuid.UUID
     maker_cash: Decimal
     # A parte nas taxas que o herdeiro tinha como co-gestor antes de virar principal; volta com
@@ -88,6 +88,11 @@ class FundDTO(FundTermsDTO):
     # A taxa que o caixa não cobriu, por tipo
     management_fee_payable: Decimal = Decimal(0)
     performance_fee_payable: Decimal = Decimal(0)
+
+    @property
+    def player_id(self) -> int:
+        """O id da gestora é o do jogador dela."""
+        return self.id
 
     @property
     def fee_payable(self) -> Decimal:

@@ -13,6 +13,7 @@ from backend.features.government import preparation
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.preparation import PartyIdentity, Prepared
 from backend.features.government.state import replay
+from tests.fakes import SOVEREIGN_FUND
 from tests.test_government_book import (
     ALICE,
     BOB,
@@ -46,6 +47,7 @@ def prepare(engine, *players: Prepared) -> GovernmentBook:
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
 
 
@@ -155,6 +157,7 @@ def test_parties_on_the_first_day_ticket_at_the_campaign_across_a_resume(
         lambda *_: Decimal(0),
         lambda *_: None,
         SEED,
+        SOVEREIGN_FUND,
     )
     assert len(resumed.state.preparations) == 2
 

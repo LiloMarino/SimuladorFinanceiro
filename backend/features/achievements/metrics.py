@@ -71,7 +71,7 @@ class MatchResult:
 NO_MATCH = MatchResult(winners=frozenset(), players_count=0, ended_by_goal=False)
 
 
-def no_income_tax(_portfolio_id: int) -> list[MonthlyTax]:
+def no_income_tax(_player_id: int) -> list[MonthlyTax]:
     return []
 
 
@@ -79,7 +79,7 @@ def no_market_end() -> date | None:
     return None
 
 
-def no_starting_cash(_portfolio_id: int) -> Decimal:
+def no_starting_cash(_player_id: int) -> Decimal:
     return ZERO
 
 
@@ -110,8 +110,8 @@ class Context:
     _values: dict[str, Decimal] = field(default_factory=dict)
 
     @property
-    def portfolio_id(self) -> int:
-        return self.snapshot.portfolio_id
+    def player_id(self) -> int:
+        return self.snapshot.player_id
 
     @property
     def today(self) -> date:
@@ -120,7 +120,7 @@ class Context:
     @cached_property
     def history(self) -> list[PatrimonialHistoryDTO]:
         return repository.portfolio.get_patrimonial_history(
-            self.settings.id, self.portfolio_id
+            self.settings.id, self.player_id
         )
 
     @cached_property
@@ -138,12 +138,12 @@ class Context:
 
     def buy_dates(self) -> list[date]:
         return repository.achievements.equity_order_dates(
-            self.settings.id, self.portfolio_id, "BUY"
+            self.settings.id, self.player_id, "BUY"
         )
 
     def sell_dates(self) -> list[date]:
         return repository.achievements.equity_order_dates(
-            self.settings.id, self.portfolio_id, "SELL"
+            self.settings.id, self.player_id, "SELL"
         )
 
     def value(self, name: str) -> Decimal:
@@ -191,7 +191,7 @@ def networth(ctx: Context) -> Decimal:
 def capital_multiple(ctx: Context) -> Decimal:
     """Quantas vezes o patrimônio é o que o jogador colocou: saldo inicial mais aportes."""
     provided = (
-        ctx.sources.starting_cash(ctx.portfolio_id) + ctx.snapshot.total_contribution
+        ctx.sources.starting_cash(ctx.player_id) + ctx.snapshot.total_contribution
     )
     return ctx.snapshot.total_networth / provided if provided > 0 else ZERO
 
@@ -228,50 +228,44 @@ def candle_challenge_hits(ctx: Context) -> Decimal:
 @metric("equity_buys", Trigger.ORDER)
 def equity_buys(ctx: Context) -> Decimal:
     return Decimal(
-        repository.achievements.equity_orders(ctx.settings.id, ctx.portfolio_id, "BUY")
+        repository.achievements.equity_orders(ctx.settings.id, ctx.player_id, "BUY")
     )
 
 
 @metric("equity_sells", Trigger.ORDER)
 def equity_sells(ctx: Context) -> Decimal:
     return Decimal(
-        repository.achievements.equity_orders(ctx.settings.id, ctx.portfolio_id, "SELL")
+        repository.achievements.equity_orders(ctx.settings.id, ctx.player_id, "SELL")
     )
 
 
 @metric("fixed_income_buys", Trigger.ORDER)
 def fixed_income_buys(ctx: Context) -> Decimal:
     return Decimal(
-        repository.achievements.fixed_income_buys(ctx.settings.id, ctx.portfolio_id)
+        repository.achievements.fixed_income_buys(ctx.settings.id, ctx.player_id)
     )
 
 
 @metric("order_count", Trigger.ORDER)
 def order_count(ctx: Context) -> Decimal:
-    equity = repository.achievements.equity_orders(
-        ctx.settings.id, ctx.portfolio_id, None
-    )
+    equity = repository.achievements.equity_orders(ctx.settings.id, ctx.player_id, None)
     return Decimal(equity) + ctx.value("fixed_income_buys")
 
 
 @metric("held_assets", Trigger.ORDER)
 def held_assets(ctx: Context) -> Decimal:
-    return Decimal(
-        repository.achievements.held_assets(ctx.settings.id, ctx.portfolio_id)
-    )
+    return Decimal(repository.achievements.held_assets(ctx.settings.id, ctx.player_id))
 
 
 @metric("held_sectors", Trigger.ORDER)
 def held_sectors(ctx: Context) -> Decimal:
-    return Decimal(
-        repository.achievements.held_sectors(ctx.settings.id, ctx.portfolio_id)
-    )
+    return Decimal(repository.achievements.held_sectors(ctx.settings.id, ctx.player_id))
 
 
 @metric("day_traded", Trigger.ORDER)
 def day_traded(ctx: Context) -> Decimal:
     return _flag(
-        repository.achievements.day_traded_assets(ctx.settings.id, ctx.portfolio_id) > 0
+        repository.achievements.day_traded_assets(ctx.settings.id, ctx.player_id) > 0
     )
 
 
@@ -287,7 +281,7 @@ def moved_market(ctx: Context) -> Decimal:
         return ZERO
     since = ctx.today - timedelta(days=MARKET_MOVE_LOOKBACK_DAYS)
     for ticker, day, quantity in repository.achievements.equity_flows(
-        settings.id, ctx.portfolio_id, since
+        settings.id, ctx.player_id, since
     ):
         average_volume = repository.stock.get_average_volume(
             ticker, day, AVERAGE_VOLUME_WINDOW, simulation_id=settings.id
@@ -346,7 +340,7 @@ def exempt_month(ctx: Context) -> Decimal:
             (m.year, m.month) < current_month
             and m.stock_exempt_profit > 0
             and m.tax == 0
-            for m in ctx.sources.income_tax(ctx.portfolio_id)
+            for m in ctx.sources.income_tax(ctx.player_id)
         )
     )
 

@@ -45,7 +45,7 @@ class SovereignFundBook:
         flows: Iterable[SovereignFlowDTO] = (),
     ) -> None:
         self._simulation_id = simulation_id
-        self.portfolio_id = fund.portfolio_id
+        self.player_id = fund.player_id
         self.client_id = fund.client_id
         self._flows = list(flows)
         # Os movimentos que nascem de uma medida, um por (tipo, medida); espelha a restrição única do banco

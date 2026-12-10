@@ -32,6 +32,7 @@ from backend.features.government.government_book import GovernmentBook
 from backend.features.government.state import replay
 from backend.features.state_companies import levers
 from backend.features.state_companies.orders import StateOrder
+from tests.fakes import SOVEREIGN_FUND
 from tests.test_government_book import (
     ALICE,
     BOB,
@@ -93,6 +94,7 @@ def new_state_book(
         lambda *_: D(0),
         lambda day, headline: headlines.append((day, headline)),
         SEED,
+        SOVEREIGN_FUND,
         state_companies=companies,
     )
 

@@ -170,7 +170,7 @@ class SimulationEngine:
         self.matching_engine = MatchingEngine(self.broker)
         self._cash: LazyDict[UUID, Decimal] = LazyDict(
             loader=lambda client_id: repository.user.get_user_balance(
-                simulation_id, UserManager.get_portfolio_id(client_id)
+                simulation_id, UserManager.get_player_id(client_id)
             )
         )
         self.current_date: date = current_date
@@ -360,7 +360,7 @@ class SimulationEngine:
         EventManager.push_event(
             CashflowEventDTO(
                 simulation_id=self.simulation_id,
-                portfolio_id=UserManager.get_portfolio_id(client_id),
+                player_id=UserManager.get_player_id(client_id),
                 event_type=event_type,
                 amount=abs(delta),
                 event_date=self.current_date,
@@ -468,7 +468,7 @@ class SimulationEngine:
         EventManager.push_event(
             CashflowEventDTO(
                 simulation_id=self.simulation_id,
-                portfolio_id=UserManager.get_portfolio_id(client_id),
+                player_id=UserManager.get_player_id(client_id),
                 event_type=event_type,
                 amount=amount,
                 event_date=self.current_date,
@@ -668,9 +668,9 @@ class SimulationEngine:
         """Debita a contribuição mensal ou a doação de campanha; quem chama já conferiu o caixa."""
         self._move_cash(client_id, -amount, event_type)
 
-    def assess_income_tax(self, portfolio_id: int) -> list[MonthlyTax]:
+    def assess_income_tax(self, player_id: int) -> list[MonthlyTax]:
         return self._assess(
-            repository.portfolio.get_equity_events(self.simulation_id, portfolio_id),
+            repository.portfolio.get_equity_events(self.simulation_id, player_id),
             self.current_date,
         )
 
@@ -981,13 +981,11 @@ class SimulationEngine:
         quantity = sold
 
         # IR da venda: o imposto do mês com a venda hipotética menos o imposto sem ela
-        portfolio_id = UserManager.get_portfolio_id(client_id)
-        events = repository.portfolio.get_equity_events(
-            self.simulation_id, portfolio_id
-        )
+        player_id = UserManager.get_player_id(client_id)
+        events = repository.portfolio.get_equity_events(self.simulation_id, player_id)
         sale = EquityEventDTO(
             simulation_id=self.simulation_id,
-            portfolio_id=portfolio_id,
+            player_id=player_id,
             event_date=self.current_date,
             ticker=ticker,
             event_type=EquityEventType.SELL,
@@ -1215,18 +1213,18 @@ class SimulationEngine:
         )
 
         # O capital colocado é o inicial do jogador mais os aportes: aporte não é rendimento
-        portfolio_id = UserManager.get_portfolio_id(client_id)
-        starting_cash = repository.portfolio.starting_cash([portfolio_id])[portfolio_id]
+        player_id = UserManager.get_player_id(client_id)
+        starting_cash = repository.player.starting_cash([player_id])[player_id]
         capital_provided = starting_cash + repository.user.get_total_contribution(
-            self.simulation_id, portfolio_id
+            self.simulation_id, player_id
         )
 
         # A pagar: o apurado que ainda não venceu, o saldo abaixo do mínimo do DARF
         # e o mês corrente até agora
         income_tax_paid = repository.user.get_total_cashflow(
-            self.simulation_id, portfolio_id, CashflowEventType.TAX
+            self.simulation_id, player_id, CashflowEventType.TAX
         )
-        months = self.assess_income_tax(portfolio_id)
+        months = self.assess_income_tax(player_id)
         income_tax_assessed = sum((m.tax for m in months), Decimal(0))
         today = self.current_date
         this_month = next(
@@ -1245,7 +1243,7 @@ class SimulationEngine:
 
         # Proventos: a soma por ativo vem do caixa; o rendimento usa o provento por ação do dia
         received = repository.portfolio.get_dividend_totals(
-            self.simulation_id, portfolio_id, trailing_window_start(today)
+            self.simulation_id, player_id, trailing_window_start(today)
         )
         per_share = self.dividends_per_share(today)
 

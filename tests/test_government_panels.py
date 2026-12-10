@@ -74,10 +74,12 @@ def government_match(*, government: bool = True) -> tuple[Simulation, UserDTO, U
         }
     )
     simulation_id = repository.simulation.create_simulation(rules)
-    repository.simulation_player.save(
-        simulation_id, {p.id: PLAYER_COLORS[i] for i, p in enumerate((ana, bruno))}
+    repository.player.open(
+        simulation_id,
+        {p.id: PLAYER_COLORS[i] for i, p in enumerate((ana, bruno))},
+        START,
+        CASH,
     )
-    repository.portfolio.open(simulation_id, [ana.id, bruno.id], START, CASH)
     summary = repository.simulation.get_simulation(simulation_id)
     assert summary is not None
     SimulationLoader.load(summary)

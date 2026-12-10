@@ -17,7 +17,7 @@ from backend.features.simulation.simulation import Simulation
 def _context(simulation: Simulation) -> ConsoleContext:
     return ConsoleContext(
         simulation=simulation,
-        players=repository.simulation_player.participants(simulation.settings.id),
+        players=repository.player.participants(simulation.settings.id),
     )
 
 

@@ -10,9 +10,9 @@ from backend.core.enum import SovereignFlowKind
 
 
 class SovereignFundDTO(BaseDTO):
-    """O registro do fundo na partida: a carteira e a conta que opera nela."""
+    """O registro do fundo na partida: o jogador de tipo Fundo Soberano e a conta que o opera."""
 
-    portfolio_id: int
+    player_id: int
     client_id: UUID
 
 

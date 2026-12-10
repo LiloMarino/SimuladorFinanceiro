@@ -116,7 +116,6 @@ def fund_with(**terms: object) -> Fund:
         "id": 1,
         "ticker": "AURA11",
         "stock_id": 1,
-        "portfolio_id": 100,
         "client_id": client("aura"),
         "founder_user_id": 1,
         "manager_user_id": 1,
