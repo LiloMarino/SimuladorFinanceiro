@@ -62,7 +62,7 @@ O banco do `.env` precisa estar no head antes de gerar uma revisão nova: subir 
   op.execute("ALTER TYPE asset_class ADD VALUE 'BOND'")
   ```
 
-  Os tipos de evento (`event_type` das tabelas `event_*` e de `event_government`, e `news.news_type`) são texto: o valor válido é o do enum do Python, e o tipo novo nasce nele, sem migration.
+  Isso vale também para os tipos de evento (`cashflow_event_type`, `credit_event_type`, `government_event_type`, `news_type`…), que são `ENUM` nativos gerados do enum do Python. Os CHECKs por tipo ficam em [Modelo do banco](./modelo-banco-dados.md).
 
 * **`ENUM` removido no `downgrade`** sobrevive ao `drop_table` e é dropado explicitamente: `sa.Enum(name="...").drop(op.get_bind())`.
 * **Coluna `NOT NULL` nova em tabela com dado** precisa de valor para as linhas existentes: `server_default` na coluna ou um `UPDATE` na própria migration, antes de tornar a coluna obrigatória.
@@ -73,7 +73,7 @@ O banco do `.env` precisa estar no head antes de gerar uma revisão nova: subir 
 
 No release de cada versão, as migrations que nasceram nela se juntam numa só, que leva o ID da última delas para os bancos de desenvolvimento que já estavam no fim se reconhecerem. A linha de revisões começa na migration inicial, que é o banco da última versão que o jogador ainda pode ter. Juntar não quebra quem atualiza de fora, mas cortar o caminho de uma versão antiga é perda para quem atualiza e só acontece numa versão maior ([versionamento](./versionamento.md)).
 
-Antes de apagar as migrations antigas, confira que o `pg_dump --schema-only` de um banco feito pela cadeia antiga é igual ao de um banco feito pela nova, inclusive a ordem das colunas e dos valores dos enums.
+Antes de apagar as migrations antigas, confira que o catálogo (`pg_catalog`) de um banco feito pela cadeia antiga é igual ao de um banco feito pela nova: tabelas, colunas, constraints, índices e os valores dos enums, na ordem. A ordem física das colunas segue a dos models na migration nova, e na cadeia antiga a dos `ADD COLUMN`; ela não entra na comparação.
 
 ---
 

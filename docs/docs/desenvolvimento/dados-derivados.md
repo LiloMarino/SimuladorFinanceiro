@@ -11,10 +11,13 @@ O que aconteceu na partida mora nos **eventos**: operações, fluxos de caixa, e
 | Fonte | Cópia derivada | O que ela poupa |
 | --- | --- | --- |
 | Eventos de operação e de caixa | Snapshots diários do patrimônio de cada jogador | Refazer o patrimônio dia a dia a cada gráfico ou relatório |
+| Snapshots diários | `player_daily_stats`, a série da pontuação de cada jogador, com a mesma chave do snapshot | Refazer a pontuação varrendo todos os snapshots |
+| Parcelas do snapshot | `total_equity` e `total_networth`, colunas geradas pelo Postgres | Somar as parcelas em cada leitura e em cada gravação |
+| Evento de ação | `event_equity.impact_factor`, o fator de impacto do dia gravado no evento | Reler o dia do preço para separar o preço histórico do executado |
 | Eventos do governo | Estado político em memória, pelo replay | Reler a história política a cada pregão |
 | Eventos de crédito | Empréstimos em memória, pelo replay | Reler os contratos a cada operação |
 
-Se os snapshots fossem apagados, os eventos os refariam: eles existem só para ninguém recalcular.
+Se os snapshots fossem apagados, os eventos os refariam: eles existem só para ninguém recalcular. O `player_daily_stats` é gravado na mesma transação do snapshot, e `backend/features/statistics/score.py` o reconstrói a partir deles; o teste `test_daily_stats` confere que a linha do motor e a reconstruída são iguais. As colunas geradas dispensam o reconstrutor: o banco recalcula a soma a cada escrita das parcelas.
 
 ## Quando vale uma cópia
 
