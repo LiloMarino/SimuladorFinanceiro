@@ -111,21 +111,26 @@ def _frozen_at_elimination(
     players: list[PlayerHistoryDTO], eliminated: dict[tuple[int, str], date]
 ) -> list[PlayerHistoryDTO]:
     """A linha do eliminado fica como estava no dia da eliminação."""
-    frozen = []
+    histories = {}
     for player in players:
-        day = eliminated.get((player.simulation_id, player.player_nickname))
+        key = (player.simulation_id, player.player_nickname)
+        day = eliminated.get(key)
         history = (
             [point for point in player.history if point.snapshot_date <= day]
             if day
             else []
         )
-        daily = [row for row in player.daily if row.day <= day] if day else []
-        frozen.append(
-            player.model_copy(update={"history": history, "daily": daily})
-            if history
-            else player
-        )
-    return frozen
+        if history:
+            histories[key] = history
+    stats = repository.statistics.get_players_stats_on(
+        {key: history[-1].snapshot_date for key, history in histories.items()}
+    )
+    return [
+        player.model_copy(update={"history": histories[key], "stats": stats[key]})
+        if (key := (player.simulation_id, player.player_nickname)) in histories
+        else player
+        for player in players
+    ]
 
 
 def _party_ranking(simulation_ids: list[int]) -> list[PartyRankingDTO]:
@@ -268,6 +273,8 @@ def _shared_rules(
 def build_returns_report(simulation_ids: list[int]) -> ReturnsReportDTO:
     team_naming, in_teams = _team_context(simulation_ids)
     players = repository.statistics.get_players_history(simulation_ids)
+    daily = repository.statistics.get_players_daily(simulation_ids)
+    closes = repository.statistics.get_players_month_closes(simulation_ids)
     standings = _credit_standings(simulation_ids, players)
     period = _chart_period(simulation_ids, players)
     flows = repository.statistics.get_players_return_flows(simulation_ids)
@@ -276,8 +283,8 @@ def build_returns_report(simulation_ids: list[int]) -> ReturnsReportDTO:
     entries = []
     for player in players:
         key = (player.simulation_id, player.player_nickname)
-        last = player.daily[-1]
-        months = risk.monthly_returns_of(player.daily)
+        last = player.stats
+        months = risk.monthly_returns_of(closes[key])
         entries.append(
             PlayerReturnsDTO(
                 **_ref(player),
@@ -285,9 +292,7 @@ def build_returns_report(simulation_ids: list[int]) -> ReturnsReportDTO:
                     [(h.snapshot_date, h.total_networth) for h in player.history],
                     period,
                 ),
-                cumulative_return=_points(
-                    returns.cumulative_curve(player.daily), period
-                ),
+                cumulative_return=_points(returns.cumulative_curve(daily[key]), period),
                 capital_provided=capital_provided(player),
                 annual_return=risk.annual_return(last),
                 months_above_cdi=sum(1 for m in months if m.value > m.cdi),
@@ -337,18 +342,21 @@ def build_returns_report(simulation_ids: list[int]) -> ReturnsReportDTO:
 def build_risk_report(simulation_ids: list[int]) -> RiskReportDTO:
     team_naming, in_teams = _team_context(simulation_ids)
     players = repository.statistics.get_players_history(simulation_ids)
+    daily = repository.statistics.get_players_daily(simulation_ids)
     standings = _credit_standings(simulation_ids, players)
     period = _chart_period(simulation_ids, players)
     entries = []
     for player in players:
-        standing = standings[(player.simulation_id, player.player_nickname)]
-        last = player.daily[-1]
+        key = (player.simulation_id, player.player_nickname)
+        standing = standings[key]
+        last = player.stats
+        points = daily[key]
         entries.append(
             PlayerRiskDTO(
                 **_ref(player),
-                drawdown=_points(risk.drawdown_curve(player.daily), period),
+                drawdown=_points(risk.drawdown_curve(points), period),
                 rolling_volatility=_points(
-                    risk.rolling_volatility(player.daily, ROLLING_WINDOW), period
+                    risk.rolling_volatility(points, ROLLING_WINDOW), period
                 ),
                 max_drawdown=risk.max_drawdown(last),
                 annual_volatility=risk.annual_volatility(last),
@@ -374,10 +382,13 @@ def build_risk_report(simulation_ids: list[int]) -> RiskReportDTO:
 
 def build_score_history_report(simulation_ids: list[int]) -> ScoreHistoryReportDTO:
     team_naming, in_teams = _team_context(simulation_ids)
+    closes = repository.statistics.get_players_month_closes(simulation_ids)
     entries = [
         PlayerScoreHistoryDTO(
             **_ref(player),
-            points=score_history(player.daily),
+            points=score_history(
+                closes[(player.simulation_id, player.player_nickname)]
+            ),
         )
         for player in repository.statistics.get_players_history(simulation_ids)
     ]
@@ -585,6 +596,7 @@ def _price_impacts() -> Callable[[int], PriceImpact]:
 def build_highlights(simulation_ids: list[int], nickname: str | None) -> HighlightsDTO:
     """Os destaques do fechamento: quem foi melhor em quê, e o melhor mês de quem está vendo."""
     players = repository.statistics.get_players_history(simulation_ids)
+    closes = repository.statistics.get_players_month_closes(simulation_ids)
     trades = repository.statistics.get_players_trades(simulation_ids)
     taxes = repository.statistics.get_players_tax(simulation_ids)
     flows = repository.statistics.get_players_return_flows(simulation_ids)
@@ -597,7 +609,7 @@ def build_highlights(simulation_ids: list[int], nickname: str | None) -> Highlig
     your_best: BestMonthDTO | None = None
     for player in players:
         key = (player.simulation_id, player.player_nickname)
-        last = player.daily[-1]
+        last = player.stats
         capital = capital_provided(player)
         if capital > 0:
             returns.append(
@@ -623,7 +635,7 @@ def build_highlights(simulation_ids: list[int], nickname: str | None) -> Highlig
             )
         )
         if player.player_nickname == nickname and (
-            months := risk.monthly_returns_of(player.daily)
+            months := risk.monthly_returns_of(closes[key])
         ):
             best = max(months, key=lambda m: m.value)
             your_best = BestMonthDTO(month=best.month, value=best.value)

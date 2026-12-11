@@ -3,7 +3,7 @@
 from datetime import date
 from decimal import Decimal
 
-from backend.core.daily_stats import DailyStats
+from backend.core.daily_stats import DailyPoint
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.enum import IndicatorSeries
 from backend.core.indicators import last_known_value
@@ -27,7 +27,7 @@ def cumulative_returns(
     ]
 
 
-def cumulative_curve(rows: list[DailyStats]) -> DailyReturns:
+def cumulative_curve(rows: list[DailyPoint]) -> DailyReturns:
     """Cota - 1 em cada dia com rendimento, lida das linhas diárias, partindo de 0 no primeiro dia."""
     if not rows:
         return []

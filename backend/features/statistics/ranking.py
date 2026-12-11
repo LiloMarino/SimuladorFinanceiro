@@ -99,7 +99,7 @@ def build_overview(
             return_value=return_value,
             return_percent=return_percent,
             days=len(player.history),
-            months=risk.month_count(player.daily[-1]),
+            months=risk.month_count(player.stats),
             score=score,
             sharpe_ratio=sharpe,
             criterion_value=measure(performance),
@@ -388,7 +388,7 @@ def _performance(player: PlayerHistoryDTO) -> Performance:
     capital = capital_provided(player)
     return_value = last.total_networth - capital
     return_percent = return_value / capital if capital > 0 else Decimal(0)
-    stats = player.daily[-1]
+    stats = player.stats
     sharpe = risk.sharpe_ratio(stats)
     score = score_dto(stats)
     return player, return_percent, last.total_networth, return_value, score, sharpe

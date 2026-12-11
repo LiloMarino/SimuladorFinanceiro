@@ -10,7 +10,7 @@ from datetime import date
 from decimal import Decimal
 from typing import get_args
 
-from backend.core.daily_stats import Balance, DailyStats
+from backend.core.daily_stats import Balance, DailyStats, MonthClose
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.statistics_report import (
     ScoreAxis,
@@ -328,19 +328,16 @@ def player_score(history: list[PatrimonialHistoryDTO]) -> ScoreDTO | None:
     return score_dto(rebuild(history, scored=False)[-1])
 
 
-def score_history(rows: list[DailyStats]) -> list[SeriesPointDTO]:
+def score_history(closes: list[MonthClose]) -> list[SeriesPointDTO]:
     """
     A nota total da última linha de cada mês; a última linha é a nota de hoje. Os
     meses antes de 63 retornos ficam de fora.
     """
-    points = []
-    last = len(rows) - 1
-    for i, row in enumerate(rows):
-        if i < last and rows[i + 1].day.replace(day=1) == row.day.replace(day=1):
-            continue
-        if row.score is not None:
-            points.append(SeriesPointDTO(date=row.day, value=row.score))
-    return points
+    return [
+        SeriesPointDTO(date=close.day, value=close.score)
+        for close in closes
+        if close.score is not None
+    ]
 
 
 def _points(band: Band, value: Decimal | None) -> Decimal | None:

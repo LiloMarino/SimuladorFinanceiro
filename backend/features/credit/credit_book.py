@@ -327,7 +327,12 @@ def close_rating(history: list[PatrimonialHistoryDTO], day: date) -> ClosedRatin
         )
     last = closed[-1]
     value = leverage(last.total_debt, last.total_networth)
-    returns = [r for _, r in daily_returns(closed)][-ROLLING_WINDOW:]
+    # A janela sai da cauda do histórico; faltando retornos válidos nela (véspera com
+    # patrimônio zerado), a leitura volta ao histórico inteiro
+    tail = closed[-(ROLLING_WINDOW + 1) :]
+    returns = [r for _, r in daily_returns(tail)]
+    if len(returns) < ROLLING_WINDOW and len(tail) < len(closed):
+        returns = [r for _, r in daily_returns(closed)][-ROLLING_WINDOW:]
     volatility = annual_volatility(returns)
     return ClosedRating(
         leverage=value,

@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import Engine
 
 from backend.core import repository
-from backend.core.daily_stats import DailyStats
+from backend.core.daily_stats import DailyPoint, DailyStats, MonthClose
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.enum import CashflowEventType, GameType
@@ -32,7 +32,14 @@ from backend.features.statistics.score import (
     score_values,
 )
 from tests.conftest import SetIndicator
-from tests.fakes import client, simulation_settings, snapshot_row, stats_for
+from tests.fakes import (
+    client,
+    closes_of,
+    points_of,
+    simulation_settings,
+    snapshot_row,
+    stats_for,
+)
 from tests.test_bots import person, room, rules, started  # noqa: F401
 from tests.test_simulation_loader import in_match
 
@@ -78,11 +85,16 @@ def lived_match(request, room):  # noqa: F811
 
 def stored(
     simulation_id: int,
-) -> list[tuple[list[PatrimonialHistoryDTO], list[DailyStats]]]:
-    """O histórico e as linhas diárias de cada jogador, como o banco guarda."""
+) -> list[
+    tuple[list[PatrimonialHistoryDTO], DailyStats, list[DailyPoint], list[MonthClose]]
+]:
+    """O histórico, o último dia, a série das curvas e os fechamentos de mês de cada jogador, como o banco os guarda."""
+    daily = repository.statistics.get_players_daily([simulation_id])
+    closes = repository.statistics.get_players_month_closes([simulation_id])
     return [
-        (player.history, player.daily)
+        (player.history, player.stats, daily[key], closes[key])
         for player in repository.statistics.get_players_history([simulation_id])
+        if (key := (player.simulation_id, player.player_nickname))
     ]
 
 
@@ -95,9 +107,29 @@ def test_the_row_of_the_engine_equals_the_rebuilt_row_of_the_stored_snapshots(
     players = stored(simulation_id)
 
     assert players
-    for history, daily in players:
-        assert len(daily) == len(history) > 100
-        assert daily == rebuild(history, simulation_id)
+    for history, stats, points, closes in players:
+        rebuilt = rebuild(history, simulation_id)
+        assert len(points) == len(history) > 100
+        assert stats == rebuilt[-1]
+        assert points == points_of(rebuilt)
+        assert closes == closes_of(rebuilt)
+
+
+def test_the_state_of_a_given_day_is_the_row_stored_for_it(lived_match):
+    sim, _ = lived_match
+    simulation_id = sim.settings.id
+    players = repository.statistics.get_players_history([simulation_id])
+    days = {
+        (p.simulation_id, p.player_nickname): p.history[50].snapshot_date
+        for p in players
+    }
+
+    stats = repository.statistics.get_players_stats_on(days)
+
+    assert set(stats) == set(days)
+    for player in players:
+        key = (player.simulation_id, player.player_nickname)
+        assert stats[key] == rebuild(player.history, simulation_id)[50]
 
 
 def test_writing_the_day_twice_leaves_the_row_of_a_single_write(
@@ -124,9 +156,12 @@ def test_writing_the_day_twice_leaves_the_row_of_a_single_write(
     sim._snapshot_users([player])
 
     after = stored(simulation_id)
-    assert [len(d) for _, d in after] == [len(d) for _, d in before]
-    for history, daily in after:
-        assert daily == rebuild(history, simulation_id)
+    assert [len(p) for _, _, p, _ in after] == [len(p) for _, _, p, _ in before]
+    for history, stats, points, closes in after:
+        rebuilt = rebuild(history, simulation_id)
+        assert stats == rebuilt[-1]
+        assert points == points_of(rebuilt)
+        assert closes == closes_of(rebuilt)
     assert after != before
 
 
@@ -142,7 +177,7 @@ def test_a_resumed_match_continues_the_row_as_the_uninterrupted_one(lived_match)
     snapshots = [s for s in sim._last_snapshots.values() if s.snapshot_date == today]
     assert snapshots
     recorded = {
-        player.player_nickname: player.daily[-1]
+        player.player_nickname: player.stats
         for player in repository.statistics.get_players_history([simulation_id])
     }
     nickname_of = {

@@ -26,7 +26,7 @@ from backend.features.statistics.report import (
 )
 from backend.features.statistics.score import rebuild
 from tests.conftest import SetIndicator
-from tests.fakes import daily_series
+from tests.fakes import daily_series, points_of
 
 START = date(2020, 1, 1)
 
@@ -88,10 +88,15 @@ def test_api_reports_drawdown_from_peak_to_trough(monkeypatch: pytest.MonkeyPatc
         starting_cash=Decimal("10000"),
         goal_net_worth=Decimal("100000"),
         history=history("10000", "15000", "12000"),
-        daily=rebuild(history("10000", "15000", "12000")),
+        stats=rebuild(history("10000", "15000", "12000"))[-1],
     )
     monkeypatch.setattr(
         repository.statistics, "get_players_history", lambda _ids: [player]
+    )
+    monkeypatch.setattr(
+        repository.statistics,
+        "get_players_daily",
+        lambda _ids: {(1, "Lilo"): points_of(rebuild(player.history))},
     )
     monkeypatch.setattr(repository.simulation, "get_simulation", lambda _id: None)
     monkeypatch.setattr(repository.statistics, "get_players_credit", lambda _ids: {})
@@ -208,7 +213,7 @@ def test_time_underwater_is_the_longest_stretch_below_the_peak():
     rows = rows_of("100", "110", "100", "105", "108", "111", "105")
 
     assert risk.time_underwater(rows[-1]) == 3
-    assert [round(d, 4) for _, d in risk.drawdown_curve(rows)] == [
+    assert [round(d, 4) for _, d in risk.drawdown_curve(points_of(rows))] == [
         0,
         Decimal("0.0909"),
         Decimal("0.0455"),
@@ -222,7 +227,7 @@ def test_rolling_volatility_starts_after_a_full_window():
     """Com janela de 3 pregões, a primeira volatilidade sai no 3º retorno."""
     rows = rows_of("100", "102", "101", "104", "103")
     days = returns_of("100", "102", "101", "104", "103")
-    rolling = risk.rolling_volatility(rows, window=3)
+    rolling = risk.rolling_volatility(points_of(rows), window=3)
 
     assert [day for day, _ in rolling] == [days[2][0], days[3][0]]
     first = annual_volatility([r for _, r in days[:3]])
@@ -234,7 +239,7 @@ def test_rolling_volatility_matches_the_sample_deviation_of_every_window():
     """A janela deslizante dá o mesmo desvio que refazer a conta de cada janela."""
     networths = [str(100 + (i * 7) % 11 - (i * 3) % 5) for i in range(40)]
     days = returns_of(*networths)
-    rolling = risk.rolling_volatility(rows_of(*networths), window=5)
+    rolling = risk.rolling_volatility(points_of(rows_of(*networths)), window=5)
 
     assert len(rolling) == len(days) - 4
     for index, (_, volatility) in enumerate(rolling):
@@ -277,7 +282,7 @@ def _holder(nickname: str, simulation_id: int = 1) -> PlayerHistoryDTO:
         starting_cash=Decimal("10000"),
         goal_net_worth=Decimal("100000"),
         history=history("10000", "12000"),
-        daily=rebuild(history("10000", "12000")),
+        stats=rebuild(history("10000", "12000"))[-1],
     )
 
 

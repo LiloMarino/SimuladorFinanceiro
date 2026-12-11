@@ -19,12 +19,11 @@ class PlayerHistoryDTO(BaseDTO):
     # Patrimônio-alvo da simulação, para a fração da meta no ranking
     goal_net_worth: Decimal
     history: list[PatrimonialHistoryDTO]
-    # O estado diário da nota: uma linha por snapshot, no mesmo dia e na mesma ordem
-    daily: list[DailyStats]
+    # O estado diário da nota no último dia do histórico
+    stats: DailyStats
 
     @model_validator(mode="after")
-    def _daily_follows_history(self) -> "PlayerHistoryDTO":
-        days = [point.snapshot_date for point in self.history]
-        if days != [row.day for row in self.daily]:
-            raise ValueError("daily precisa ter uma linha por snapshot do history")
+    def _stats_follow_history(self) -> "PlayerHistoryDTO":
+        if self.history and self.stats.day != self.history[-1].snapshot_date:
+            raise ValueError("stats precisa ser do último dia do history")
         return self

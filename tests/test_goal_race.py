@@ -40,7 +40,7 @@ def player(nickname: str, networth: str, team: int | None = None) -> PlayerHisto
         starting_cash=Decimal(10000),
         goal_net_worth=GOAL,
         history=history,
-        daily=rebuild(history),
+        stats=rebuild(history)[-1],
     )
 
 

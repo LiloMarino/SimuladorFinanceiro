@@ -9,7 +9,7 @@ from decimal import Decimal
 from itertools import groupby
 
 from backend.core import repository
-from backend.core.daily_stats import DailyStats
+from backend.core.daily_stats import DailyPoint, DailyStats, MonthClose
 from backend.core.enum import IndicatorSeries
 from backend.core.indicators import index_daily_rate
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
@@ -44,7 +44,7 @@ def quota_series(returns: list[Decimal]) -> list[Decimal]:
     return quotas
 
 
-def drawdown_curve(rows: list[DailyStats]) -> DailyReturns:
+def drawdown_curve(rows: list[DailyPoint]) -> DailyReturns:
     """Quanto a cota está abaixo do maior valor já alcançado, em cada dia com rendimento."""
     return [(row.day, row.drawdown) for row in rows if row.drawdown is not None]
 
@@ -71,7 +71,7 @@ def annual_volatility(stats: DailyStats) -> Decimal | None:
 
 
 def rolling_volatility(
-    rows: list[DailyStats], window: int = ROLLING_WINDOW
+    rows: list[DailyPoint], window: int = ROLLING_WINDOW
 ) -> DailyReturns:
     """Volatilidade anual dos últimos `window` pregões com rendimento, a partir do pregão `window`."""
     days = [(row.day, row.log_return) for row in rows if row.log_return is not None]
@@ -198,10 +198,12 @@ def monthly_returns(days: DailyReturns) -> list[MonthlyReturn]:
     return months
 
 
-def monthly_returns_of(rows: list[DailyStats]) -> list[MonthlyReturn]:
+def monthly_returns_of(closes: list[MonthClose]) -> list[MonthlyReturn]:
     """Os retornos compostos de cada mês civil, lidos da última linha de cada um."""
-    last_of_month = {row.month: row for row in rows if row.month is not None}
     return [
-        MonthlyReturn(month=month, value=row.month_value - 1, cdi=row.month_cdi - 1)
-        for month, row in last_of_month.items()
+        MonthlyReturn(
+            month=close.month, value=close.month_value - 1, cdi=close.month_cdi - 1
+        )
+        for close in closes
+        if close.month is not None
     ]

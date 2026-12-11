@@ -32,6 +32,7 @@ from backend.features.statistics.teams import (
     team_score_history,
 )
 from tests.conftest import SetIndicator
+from tests.fakes import closes_of
 
 pytestmark = pytest.mark.usefixtures("indicators")
 
@@ -70,7 +71,7 @@ def member(
         starting_cash=Decimal(starting_cash),
         goal_net_worth=Decimal("100000"),
         history=history(days or [networth]),
-        daily=rebuild(history(days or [networth])),
+        stats=rebuild(history(days or [networth]))[-1],
     )
 
 
@@ -139,7 +140,7 @@ def test_team_score_history_ends_at_the_team_score(indicators: SetIndicator):
             simulation_name=p.simulation_name,
             team=p.team,
             is_bot=p.is_bot,
-            points=score_history(p.daily),
+            points=score_history(closes_of(rebuild(p.history))),
         )
         for p in players
     ]

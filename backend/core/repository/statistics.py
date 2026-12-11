@@ -1,13 +1,15 @@
 from collections import defaultdict
 from dataclasses import fields
+from datetime import date
 from decimal import Decimal
 from typing import cast
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, tuple_
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from backend.core.daily_stats import DailyStats
+from backend.core.daily_stats import DailyPoint, DailyStats, MonthClose
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.events.credit import CreditEventDTO, CreditHistoryDTO, LoanDTO
 from backend.core.dto.events.equity import EquityEventDTO
@@ -41,8 +43,10 @@ from backend.core.repository.simulation import decode_settings
 type PlayerKey = tuple[int, str]
 
 
-# As colunas na ordem dos campos de `DailyStats`, para montar a linha por posição
+# As colunas na ordem dos campos de cada tipo, para montar a linha por posição
 _STATS_COLUMNS = [getattr(PlayerDailyStats, f.name) for f in fields(DailyStats)]
+_POINT_COLUMNS = [getattr(PlayerDailyStats, name) for name in DailyPoint._fields]
+_CLOSE_COLUMNS = [getattr(PlayerDailyStats, name) for name in MonthClose._fields]
 
 
 class StatisticsRepository:
@@ -50,12 +54,15 @@ class StatisticsRepository:
     def get_players_history(
         self, session: Session, simulation_ids: list[int]
     ) -> list[PlayerHistoryDTO]:
+        # As leituras em massa passam pela conexão: as linhas chegam sem o ORM
+        connection = session.connection()
         # O capital inicial de cada jogador vem da carteira dele (nunca do formulário),
         # garantindo métricas consistentes ao continuar/carregar simulações.
-        players = session.execute(
+        players = connection.execute(
             select(
                 Players.simulation_id,
                 Players.id,
+                Players.starting_cash,
                 Players.color,
                 Players.team,
                 PLAYER_NICKNAME.label("nickname"),
@@ -67,11 +74,10 @@ class StatisticsRepository:
             .join(Simulations, Simulations.id == Players.simulation_id)
             .where(HAS_NICKNAME, Players.simulation_id.in_(simulation_ids))
         ).all()
-        snapshots = session.execute(
+        snapshots = connection.execute(
             select(
                 Snapshots.simulation_id,
-                Players.id,
-                Players.starting_cash,
+                Snapshots.player_id,
                 Snapshots.snapshot_date,
                 Snapshots.total_equity,
                 Snapshots.total_fixed,
@@ -81,45 +87,61 @@ class StatisticsRepository:
                 Snapshots.total_debt,
                 Snapshots.total_locked,
             )
-            .join(Players, Players.id == Snapshots.player_id)
             .where(Snapshots.simulation_id.in_(simulation_ids))
-            .order_by(Snapshots.simulation_id, Players.id, Snapshots.snapshot_date)
+            .order_by(
+                Snapshots.simulation_id, Snapshots.player_id, Snapshots.snapshot_date
+            )
         ).all()
 
         # Agrupa os snapshots por jogador em cada simulação, preservando a ordem de data
         grouped: dict[tuple[int, int], list[PatrimonialHistoryDTO]] = defaultdict(list)
-        starting_cash: dict[tuple[int, int], Decimal] = {}
-        for row in snapshots:
-            starting_cash[(row.simulation_id, row.id)] = row.starting_cash
-            grouped[(row.simulation_id, row.id)].append(
+        for (
+            sim_id,
+            player_id,
+            day,
+            equity,
+            fixed,
+            cash,
+            networth,
+            contribution,
+            debt,
+            locked,
+        ) in snapshots:
+            grouped[(sim_id, player_id)].append(
                 PatrimonialHistoryDTO(
-                    snapshot_date=row.snapshot_date,
-                    total_equity=row.total_equity,
-                    total_fixed=row.total_fixed,
-                    total_cash=row.total_cash,
-                    total_networth=row.total_networth,
-                    total_contribution=row.total_contribution,
-                    total_debt=row.total_debt,
-                    total_locked=row.total_locked,
+                    snapshot_date=day,
+                    total_equity=equity,
+                    total_fixed=fixed,
+                    total_cash=cash,
+                    total_networth=networth,
+                    total_contribution=contribution,
+                    total_debt=debt,
+                    total_locked=locked,
                 )
             )
 
-        # O estado diário acompanha o snapshot do mesmo dia, na mesma ordem
-        daily: dict[tuple[int, int], list[DailyStats]] = defaultdict(list)
-        for simulation_id, player_id, *values in session.execute(
-            select(
-                PlayerDailyStats.simulation_id,
-                PlayerDailyStats.player_id,
-                *_STATS_COLUMNS,
+        # A linha completa do estado diário vem só do último dia de cada jogador
+        stats = {
+            (row.simulation_id, row.player_id): DailyStats.from_row(row)
+            for row in connection.execute(
+                select(
+                    PlayerDailyStats.simulation_id,
+                    PlayerDailyStats.player_id,
+                    *_STATS_COLUMNS,
+                ).where(
+                    tuple_(
+                        PlayerDailyStats.simulation_id,
+                        PlayerDailyStats.player_id,
+                        PlayerDailyStats.day,
+                    ).in_(
+                        [
+                            (*key, history[-1].snapshot_date)
+                            for key, history in grouped.items()
+                        ]
+                    )
+                )
             )
-            .where(PlayerDailyStats.simulation_id.in_(simulation_ids))
-            .order_by(
-                PlayerDailyStats.simulation_id,
-                PlayerDailyStats.player_id,
-                PlayerDailyStats.day,
-            )
-        ):
-            daily[(simulation_id, player_id)].append(DailyStats(*values))
+        }
 
         info = {(p.simulation_id, p.id): p for p in players}
         settings = {p.simulation_id: decode_settings(p.name, p.rules) for p in players}
@@ -131,13 +153,101 @@ class StatisticsRepository:
                 is_bot=info[key].kind == PlayerKind.BOT.value,
                 simulation_id=key[0],
                 simulation_name=info[key].name,
-                starting_cash=starting_cash[key],
+                starting_cash=info[key].starting_cash,
                 goal_net_worth=settings[key[0]].goal_net_worth,
                 history=history,
-                daily=daily[key],
+                stats=stats[key],
             )
             for key, history in grouped.items()
         ]
+
+    @transactional
+    def get_players_daily(
+        self, session: Session, simulation_ids: list[int]
+    ) -> dict[PlayerKey, list[DailyPoint]]:
+        """A série diária das curvas de cada jogador, um ponto por snapshot e em ordem de data."""
+        daily: dict[PlayerKey, list[DailyPoint]] = defaultdict(list)
+        rows = (
+            session.connection()
+            .execute(
+                select(PlayerDailyStats.simulation_id, PLAYER_NICKNAME, *_POINT_COLUMNS)
+                .join(Players, Players.id == PlayerDailyStats.player_id)
+                .outerjoin(Users, Users.id == Players.user_id)
+                .where(HAS_NICKNAME, PlayerDailyStats.simulation_id.in_(simulation_ids))
+                .order_by(
+                    PlayerDailyStats.simulation_id,
+                    PlayerDailyStats.player_id,
+                    PlayerDailyStats.day,
+                )
+            )
+            .all()
+        )
+        for row in rows:
+            daily[(row[0], row[1])].append(DailyPoint._make(row[2:]))
+        return daily
+
+    @transactional
+    def get_players_month_closes(
+        self, session: Session, simulation_ids: list[int]
+    ) -> dict[PlayerKey, list[MonthClose]]:
+        """A última linha de cada mês civil de cada jogador, em ordem de mês."""
+        month = func.date_trunc("month", PlayerDailyStats.day)
+        rows = (
+            session.connection()
+            .execute(
+                select(PlayerDailyStats.simulation_id, PLAYER_NICKNAME, *_CLOSE_COLUMNS)
+                .join(Players, Players.id == PlayerDailyStats.player_id)
+                .outerjoin(Users, Users.id == Players.user_id)
+                .where(HAS_NICKNAME, PlayerDailyStats.simulation_id.in_(simulation_ids))
+                .ext(
+                    distinct_on(
+                        PlayerDailyStats.simulation_id,
+                        PlayerDailyStats.player_id,
+                        month,
+                    )
+                )
+                .order_by(
+                    PlayerDailyStats.simulation_id,
+                    PlayerDailyStats.player_id,
+                    month,
+                    PlayerDailyStats.day.desc(),
+                )
+            )
+            .all()
+        )
+        closes: dict[PlayerKey, list[MonthClose]] = defaultdict(list)
+        for row in rows:
+            closes[(row[0], row[1])].append(MonthClose._make(row[2:]))
+        return closes
+
+    @transactional
+    def get_players_stats_on(
+        self, session: Session, days: dict[PlayerKey, date]
+    ) -> dict[PlayerKey, DailyStats]:
+        """O estado diário completo de cada jogador no dia pedido para ele."""
+        if not days:
+            return {}
+        rows = session.connection().execute(
+            select(
+                PlayerDailyStats.simulation_id,
+                PLAYER_NICKNAME.label("nickname"),
+                *_STATS_COLUMNS,
+            )
+            .join(Players, Players.id == PlayerDailyStats.player_id)
+            .outerjoin(Users, Users.id == Players.user_id)
+            .where(
+                HAS_NICKNAME,
+                tuple_(PlayerDailyStats.simulation_id, PlayerDailyStats.day).in_(
+                    {(simulation_id, day) for (simulation_id, _), day in days.items()}
+                ),
+            )
+        )
+        # O filtro traz também os colegas que têm linha nesses dias: ficam os pedidos
+        return {
+            key: DailyStats.from_row(row)
+            for row in rows
+            if days.get(key := (row.simulation_id, row.nickname)) == row.day
+        }
 
     @transactional
     def get_players_trades(

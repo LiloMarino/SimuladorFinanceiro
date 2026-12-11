@@ -23,7 +23,8 @@ from backend.core.enum import (
 from backend.core.exceptions import InsufficentCashError
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.utils import format_money
-from backend.features.credit.credit_book import CreditBook
+from backend.core.volatility import ROLLING_WINDOW, annual_volatility, daily_returns
+from backend.features.credit.credit_book import CreditBook, close_rating
 from backend.features.credit.overview import build_overview, build_quote
 from backend.features.fixed_income.market import FixedIncomeMarket
 from backend.features.statistics.credit import credit_standing
@@ -306,6 +307,28 @@ def volatile_history() -> list[PatrimonialHistoryDTO]:
         )
         for i in range(25)
     ]
+
+
+@pytest.mark.parametrize("empty_day", [None, 120])
+def test_close_rating_volatility_is_over_the_last_valid_returns(empty_day):
+    """A janela é a dos últimos retornos válidos, com ou sem um patrimônio zerado dentro dela."""
+    history = [
+        PatrimonialHistoryDTO(
+            snapshot_date=date(2019, 12, 1) + timedelta(days=i),
+            total_networth=Decimal(0 if i == empty_day else 1000 + (i % 7) * 37),
+            total_equity=Decimal(0),
+            total_fixed=Decimal(0),
+            total_cash=Decimal(0),
+            total_contribution=Decimal(0),
+        )
+        for i in range(150)
+    ]
+    expected = [r for _, r in daily_returns(history)][-ROLLING_WINDOW:]
+
+    rating = close_rating(history, date(2020, 5, 1))
+
+    assert rating.sample_size == ROLLING_WINDOW
+    assert rating.volatility == annual_volatility(expected)
 
 
 def test_grade_d_blocks_new_credit(engine):

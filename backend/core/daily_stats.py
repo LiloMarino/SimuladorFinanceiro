@@ -14,6 +14,28 @@ class Balance(NamedTuple):
     contribution: Decimal
 
 
+class DailyPoint(NamedTuple):
+    """
+    O que as curvas diárias das telas leem de cada dia (cota, queda e retorno): a série de
+    todos os dias carrega só estas colunas, e a linha completa fica com o último dia.
+    """
+
+    day: date
+    quota: Decimal
+    drawdown: Decimal | None
+    log_return: Decimal | None
+
+
+class MonthClose(NamedTuple):
+    """A última linha de cada mês civil de um jogador: o retorno do mês, o CDI do mês e a nota."""
+
+    day: date
+    month: date | None
+    month_value: Decimal
+    month_cdi: Decimal
+    score: Decimal | None
+
+
 @dataclass(frozen=True, slots=True)
 class DailyStats:
     """

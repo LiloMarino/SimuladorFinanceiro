@@ -29,7 +29,7 @@ from backend.features.statistics.sampling import chart_period, thin
 from backend.features.statistics.score import player_score, rebuild, score_history
 from backend.routes.statistics import get_overview
 from tests.conftest import SetIndicator
-from tests.fakes import simulation_settings
+from tests.fakes import closes_of, points_of, simulation_settings
 
 
 class Report(BaseModel):
@@ -139,7 +139,7 @@ def test_score_history_point_is_the_score_of_the_history_up_to_it(
     days = history(oscillating(150))
     by_date = {h.snapshot_date: i for i, h in enumerate(days)}
 
-    points = score_history(rebuild(days))
+    points = score_history(closes_of(rebuild(days)))
 
     assert [p.date for p in points] == [
         date(2020, 3, 31),
@@ -166,7 +166,7 @@ def test_long_match_sends_weekly_series_and_comparison_keeps_every_day(
             starting_cash=Decimal(10000),
             goal_net_worth=Decimal(100000),
             history=days,
-            daily=rebuild(days),
+            stats=rebuild(days)[-1],
         )
         for simulation_id, name in [(1, "Ana"), (2, "Bia")]
     ]
@@ -174,6 +174,15 @@ def test_long_match_sends_weekly_series_and_comparison_keeps_every_day(
         repository.statistics,
         "get_players_history",
         lambda ids: [p for p in players if p.simulation_id in ids],
+    )
+    monkeypatch.setattr(
+        repository.statistics,
+        "get_players_daily",
+        lambda ids: {
+            (p.simulation_id, p.player_nickname): points_of(rebuild(p.history))
+            for p in players
+            if p.simulation_id in ids
+        },
     )
     monkeypatch.setattr(repository.statistics, "get_players_credit", lambda _ids: {})
     monkeypatch.setattr(

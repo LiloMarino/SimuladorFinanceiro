@@ -37,7 +37,7 @@ def player(
         starting_cash=Decimal(starting_cash),
         goal_net_worth=Decimal("100000"),
         history=[snapshot],
-        daily=rebuild([snapshot]),
+        stats=rebuild([snapshot])[-1],
     )
 
 

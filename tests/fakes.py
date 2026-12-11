@@ -5,11 +5,12 @@ import uuid
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
+from itertools import groupby
 from types import SimpleNamespace
 from typing import Any
 
 from backend.core import repository
-from backend.core.daily_stats import Balance, DailyStats
+from backend.core.daily_stats import Balance, DailyPoint, DailyStats, MonthClose
 from backend.core.dto.simulation import SimulationSettingsDTO
 from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.dto.sovereign_fund import SovereignFundDTO
@@ -188,6 +189,22 @@ def stats_for(
         rows[i] = row
         base[snapshot.player_id] = (row, today)
     return [rows[i] for i in range(len(snapshots))]
+
+
+def points_of(rows: list[DailyStats]) -> list[DailyPoint]:
+    """A série diária das curvas, como a leitura do banco a entrega."""
+    return [
+        DailyPoint(*(getattr(row, name) for name in DailyPoint._fields)) for row in rows
+    ]
+
+
+def closes_of(rows: list[DailyStats]) -> list[MonthClose]:
+    """A última linha de cada mês civil, como a leitura do banco a entrega."""
+    return [
+        MonthClose(*(getattr(last, name) for name in MonthClose._fields))
+        for _, month in groupby(rows, key=lambda row: row.day.replace(day=1))
+        for last in [list(month)[-1]]
+    ]
 
 
 def client(name: str) -> uuid.UUID:
