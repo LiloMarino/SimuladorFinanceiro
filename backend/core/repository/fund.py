@@ -140,6 +140,7 @@ def _equity_event(event: EventEquity, ticker: str) -> EquityEventDTO:
         quantity=event.quantity,
         price=event.price,
         event_date=event.event_date,
+        impact_factor=event.impact_factor,
     )
 
 

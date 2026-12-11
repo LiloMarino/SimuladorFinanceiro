@@ -7,9 +7,11 @@ from decimal import Decimal
 
 import pytest
 
+from backend.core import repository
+from backend.core.dto.daily_equity_flow import DailyEquityFlowDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
-from backend.core.enum import EquityEventType
+from backend.core.enum import AssetClass, EquityEventType
 from backend.features.statistics import operations
 from backend.features.variable_income.price_impact import PriceImpact
 
@@ -17,7 +19,13 @@ BUY, SELL = EquityEventType.BUY, EquityEventType.SELL
 JAN, FEB = date(2020, 1, 6), date(2020, 2, 3)
 
 
-def trade(day: date, kind: EquityEventType, quantity: int, price: str):
+def trade(
+    day: date,
+    kind: EquityEventType,
+    quantity: int,
+    price: str,
+    impact_factor: str = "1",
+):
     return EquityEventDTO(
         simulation_id=1,
         player_id=1,
@@ -26,18 +34,8 @@ def trade(day: date, kind: EquityEventType, quantity: int, price: str):
         event_type=kind,
         quantity=Decimal(quantity),
         price=Decimal(price),
+        impact_factor=Decimal(impact_factor),
     )
-
-
-class FixedImpact(PriceImpact):
-    """Fator de impacto conhecido por dia, sem passar pelos eventos."""
-
-    def __init__(self, factors: dict[date, float]):
-        super().__init__(1, enabled=True, k=0.02, decay_days=20)
-        self.factors = factors
-
-    def factors_on(self, ticker: str, days: list[date]) -> dict[date, float]:
-        return {day: self.factors[day] for day in days}
 
 
 def test_impact_cost_charges_buys_above_and_sells_below_history():
@@ -45,26 +43,103 @@ def test_impact_cost_charges_buys_above_and_sells_below_history():
     Compra de 100 a R$ 11 com fator 1,1 (histórico R$ 10) custa R$ 100; venda de
     100 a R$ 9 com fator 0,9 (histórico R$ 10) custa mais R$ 100.
     """
-    trades = [trade(JAN, BUY, 100, "11"), trade(FEB, SELL, 100, "9")]
-    cost = operations.impact_cost(trades, FixedImpact({JAN: 1.1, FEB: 0.9}))
+    trades = [
+        trade(JAN, BUY, 100, "11", "1.1"),
+        trade(FEB, SELL, 100, "9", "0.9"),
+    ]
+    cost = operations.impact_cost(trades, enabled=True)
 
     assert cost is not None
     assert float(cost) == pytest.approx(200)
 
 
 def test_selling_above_history_is_a_gain():
-    cost = operations.impact_cost(
-        [trade(JAN, SELL, 100, "11")], FixedImpact({JAN: 1.1})
-    )
+    cost = operations.impact_cost([trade(JAN, SELL, 100, "11", "1.1")], enabled=True)
 
     assert cost is not None
     assert float(cost) == pytest.approx(-100)
 
 
 def test_impact_cost_is_none_with_impact_disabled():
-    impact = PriceImpact(1, enabled=False, k=0.02, decay_days=20)
+    assert operations.impact_cost([trade(JAN, BUY, 1, "10")], enabled=False) is None
 
-    assert operations.impact_cost([trade(JAN, BUY, 1, "10")], impact) is None
+
+def test_only_market_buys_and_sells_carry_the_impact():
+    trades = [
+        trade(JAN, EquityEventType.SPLIT, 100, "0", "1.1"),
+        trade(JAN, EquityEventType.FRACTION_SELL, 1, "5", "1.1"),
+    ]
+
+    assert operations.impact_cost(trades, enabled=True) == Decimal(0)
+
+
+def test_impact_cost_from_the_recorded_factor_matches_the_rebuilt_one(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    O fator que cada execução grava no dia dela dá o mesmo custo que reconstruir o fator
+    dos eventos: a compra de segunda e a venda de terça empurram o preço dos dias seguintes.
+    """
+    monday, tuesday, wednesday, thursday = (date(2020, 1, d) for d in (6, 7, 8, 9))
+    flows = [
+        DailyEquityFlowDTO(ticker="ITUB4", flow_date=monday, quantity=Decimal(300_000)),
+        DailyEquityFlowDTO(
+            ticker="ITUB4", flow_date=tuesday, quantity=Decimal(-150_000)
+        ),
+    ]
+    monkeypatch.setattr(
+        repository.event,
+        "get_daily_equity_flow",
+        lambda simulation_id, since=None, ticker=None: [
+            f for f in flows if since is None or f.flow_date >= since
+        ],
+    )
+    monkeypatch.setattr(
+        repository.stock,
+        "get_average_volumes",
+        lambda ticker, days, window, simulation_id=None: dict.fromkeys(
+            days, 1_000_000.0
+        ),
+    )
+    monkeypatch.setattr(
+        repository.stock,
+        "get_asset_classes",
+        lambda _simulation_id: {"ITUB4": AssetClass.STOCK},
+    )
+
+    price_impact = PriceImpact(1, enabled=True, k=0.02, decay_days=20)
+    executions = [
+        (monday, BUY, 300_000, "10"),
+        (tuesday, BUY, 100, "10.05"),
+        (tuesday, SELL, 150_000, "10.05"),
+        (wednesday, SELL, 200, "10.02"),
+        (thursday, BUY, 50, "9.98"),
+    ]
+    recorded = []
+    for day in (monday, tuesday, wednesday, thursday):
+        price_impact.refresh(day)
+        factor = Decimal(str(price_impact.factor("ITUB4", day)))
+        recorded += [
+            trade(d, kind, quantity, price, str(factor))
+            for d, kind, quantity, price in executions
+            if d == day
+        ]
+
+    rebuilt = PriceImpact(1, enabled=True, k=0.02, decay_days=20).factors_on(
+        "ITUB4", [monday, tuesday, wednesday, thursday]
+    )
+    expected = sum(
+        (
+            t.event_type.quantity_sign
+            * t.quantity
+            * (t.price - t.price / Decimal(str(rebuilt[t.event_date])))
+            for t in recorded
+        ),
+        Decimal(0),
+    )
+
+    assert {t.impact_factor for t in recorded} != {Decimal(1)}
+    assert operations.impact_cost(recorded, enabled=True) == expected
 
 
 def test_turnover_and_monthly_volume():

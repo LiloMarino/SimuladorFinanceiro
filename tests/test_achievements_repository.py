@@ -41,6 +41,7 @@ def order(
         event_type=kind,
         quantity=Decimal(10),
         price=Decimal(20),
+        impact_factor=Decimal(1),
     )
 
 

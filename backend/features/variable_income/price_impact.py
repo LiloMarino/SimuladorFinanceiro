@@ -109,12 +109,13 @@ class PriceImpact:
         }
         self._factors_by_day[today] = self._factors
 
+    def factor(self, ticker: str, day: date) -> float:
+        """O fator do ativo no dia corrente: o das ordens, calculado no último `refresh`, vezes o efeito do governo na bolsa."""
+        return self._factors.get(ticker, 1.0) * self._market(ticker, day)
+
     def apply(self, candle: CandleRow) -> CandleRow:
-        """Candle do dia corrente com o fator calculado no último `refresh` e o efeito do governo na bolsa."""
-        factor = self._factors.get(candle.ticker, 1.0) * self._market(
-            candle.ticker, candle.price_date
-        )
-        return _scale(candle, factor)
+        """Candle do dia corrente escalado pelo `factor` do ativo."""
+        return _scale(candle, self.factor(candle.ticker, candle.price_date))
 
     def apply_history(
         self, ticker: str, history: list[StockPriceHistoryDTO]

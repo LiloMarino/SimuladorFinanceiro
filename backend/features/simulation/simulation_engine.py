@@ -292,6 +292,17 @@ class SimulationEngine:
         source = self._premium_gap_source
         return Decimal(0) if source is None else source(day)
 
+    # O fator de impacto do preço de um ativo num dia, que cada evento de ação grava; sem a
+    # fonte (testes, sem partida) o preço não tem impacto e o fator é 1
+    _impact_factor_source: Callable[[str, date], float] | None = None
+
+    def use_impact_factor(self, source: Callable[[str, date], float]) -> None:
+        self._impact_factor_source = source
+
+    def impact_factor_on(self, ticker: str, day: date) -> Decimal:
+        source = self._impact_factor_source
+        return Decimal(1) if source is None else Decimal(str(source(ticker, day)))
+
     # Se o jogador liberou a venda de Prefixado e IPCA+ na cobertura automática; sem a
     # fonte (testes, sem perfil) só os títulos sem perda de marcação são vendidos
     _cover_marked_source: Callable[[UUID], bool] | None = None
@@ -1025,6 +1036,7 @@ class SimulationEngine:
             event_type=EquityEventType.SELL,
             quantity=quantity,
             price=price,
+            impact_factor=self.impact_factor_on(ticker, self.current_date),
         )
         today = self.current_date
         without = _month(self._assess(events, today), today)

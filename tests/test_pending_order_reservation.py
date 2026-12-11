@@ -44,6 +44,7 @@ def held(
         quantity=Decimal(100),
         price=Decimal(40),
         event_date=DAY,
+        impact_factor=Decimal(1),
     )
     monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda *_: [bought])
     monkeypatch.setattr(me, "notify", lambda **_: None)

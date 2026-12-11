@@ -186,6 +186,7 @@ def equity(
         event_type=kind,
         quantity=Decimal(quantity),
         price=Decimal(price),
+        impact_factor=Decimal(1),
     )
 
 

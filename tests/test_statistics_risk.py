@@ -290,6 +290,7 @@ def _bought(ticker: str, quantity: str) -> EquityEventDTO:
         event_type=EquityEventType.BUY,
         quantity=Decimal(quantity),
         price=Decimal(10),
+        impact_factor=Decimal(1),
     )
 
 

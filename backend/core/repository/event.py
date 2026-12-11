@@ -272,6 +272,7 @@ class EventRepository:
                 quantity=e.quantity,
                 price=e.price,
                 event_date=e.event_date,
+                impact_factor=e.impact_factor,
             )
             for e in equity_events
         ]

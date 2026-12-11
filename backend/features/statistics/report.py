@@ -458,7 +458,7 @@ def build_operations_report(simulation_ids: list[int]) -> OperationsReportDTO:
                 turnover_style=operations.turnover_style(turn),
                 income_tax_paid=taxes.get(key, Decimal(0)),
                 impact_cost=operations.impact_cost(
-                    player_trades, price_impact(player.simulation_id)
+                    player_trades, price_impact(player.simulation_id).enabled
                 ),
                 monthly_volume=operations.monthly_volume(player_trades, player.history),
             )

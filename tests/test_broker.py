@@ -52,6 +52,7 @@ def history(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEventDTO]
                     event_type=event_type,
                     price=Decimal(price),
                     quantity=Decimal(quantity),
+                    impact_factor=Decimal(1),
                 )
                 for event_type, price, quantity in trades
             ]

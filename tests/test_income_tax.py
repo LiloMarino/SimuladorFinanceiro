@@ -44,6 +44,7 @@ def _event(
         event_type=event_type,
         quantity=Decimal(quantity),
         price=Decimal(price),
+        impact_factor=Decimal(1),
     )
 
 

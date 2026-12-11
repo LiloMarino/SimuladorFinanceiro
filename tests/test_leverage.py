@@ -646,6 +646,7 @@ def test_replay_of_a_margin_buy_over_a_lent_position_is_not_lending():
             quantity=Decimal(quantity),
             price=Decimal(price),
             event_date=OPENED,
+            impact_factor=Decimal(1),
         )
 
     replayed = replay_positions(
@@ -836,6 +837,7 @@ def test_replay_rebuilds_the_lending_and_the_pending_return():
             quantity=Decimal(quantity),
             price=Decimal(price),
             event_date=day,
+            impact_factor=Decimal(1),
         )
 
     bought = event(EquityEventType.BUY, OPENED, 100, 40)

@@ -4,13 +4,11 @@ import statistics
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
-from itertools import groupby
 
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.statistics_report import MonthlyVolumeDTO, TurnoverStyle
 from backend.core.enum import EquityEventType
-from backend.features.variable_income.price_impact import PriceImpact
 
 
 def traded_volume(trades: list[EquityEventDTO]) -> Decimal:
@@ -82,26 +80,21 @@ def monthly_volume(
     ]
 
 
-def impact_cost(trades: list[EquityEventDTO], impact: PriceImpact) -> Decimal | None:
+def impact_cost(trades: list[EquityEventDTO], enabled: bool) -> Decimal | None:
     """
     Executado - histórico de cada execução, com o sinal de quem paga: comprar
     acima do histórico e vender abaixo dele é custo; o contrário é ganho. O preço
-    histórico é o executado ÷ o fator de impacto do dia.
+    histórico é o executado ÷ o fator de impacto gravado no evento.
     """
-    if not impact.enabled:
+    if not enabled:
         return None
 
     total = Decimal(0)
-    for ticker, group in groupby(
-        sorted(trades, key=lambda t: t.ticker), key=lambda t: t.ticker
-    ):
-        ticker_trades = list(group)
-        factors = impact.factors_on(ticker, [t.event_date for t in ticker_trades])
-        for trade in ticker_trades:
-            # Só a compra e a venda de mercado carregam o impacto de preço
-            if trade.event_type not in (EquityEventType.BUY, EquityEventType.SELL):
-                continue
-            historical = trade.price / Decimal(str(factors[trade.event_date]))
-            sign = trade.event_type.quantity_sign
-            total += sign * trade.quantity * (trade.price - historical)
+    for trade in trades:
+        # Só a compra e a venda de mercado carregam o impacto de preço
+        if trade.event_type not in (EquityEventType.BUY, EquityEventType.SELL):
+            continue
+        historical = trade.price / trade.impact_factor
+        sign = trade.event_type.quantity_sign
+        total += sign * trade.quantity * (trade.price - historical)
     return total

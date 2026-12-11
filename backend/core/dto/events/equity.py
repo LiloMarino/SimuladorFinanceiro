@@ -9,3 +9,5 @@ class EquityEventDTO(PortfolioEventDTO):
     event_type: EquityEventType
     quantity: Decimal
     price: Decimal
+    # O fator de impacto do preço do ativo no dia do evento: 1 sem impacto
+    impact_factor: Decimal

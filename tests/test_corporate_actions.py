@@ -188,6 +188,7 @@ def test_replay_reaches_the_same_state_as_the_live_game(
         event_type=EquityEventType.BUY,
         quantity=Decimal(15),
         price=Decimal(10),
+        impact_factor=Decimal(1),
     )
 
     _apply(broker, [_split(1.1), _split(0.5), _dividend(0.2)])

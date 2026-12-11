@@ -164,6 +164,7 @@ class StatisticsRepository:
                     event_type=EquityEventType(event.event_type),
                     quantity=event.quantity,
                     price=event.price,
+                    impact_factor=event.impact_factor,
                 )
             )
         return trades

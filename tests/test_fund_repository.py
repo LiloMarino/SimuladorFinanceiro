@@ -184,6 +184,7 @@ def _quota_trade(match: Match, player_id: int, when: date) -> EquityEventDTO:
         event_type=EquityEventType.BUY,
         quantity=Decimal(10),
         price=Decimal(100),
+        impact_factor=Decimal(1),
     )
 
 

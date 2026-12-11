@@ -46,6 +46,7 @@ def equity(
         ticker=ticker,
         quantity=Decimal(quantity),
         price=Decimal(price),
+        impact_factor=Decimal(1),
     )
 
 

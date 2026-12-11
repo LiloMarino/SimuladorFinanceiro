@@ -263,6 +263,7 @@ def _trade(
                 event_type=kind,
                 quantity=D(quantity),
                 price=D(10),
+                impact_factor=D(1),
             )
         ]
     )

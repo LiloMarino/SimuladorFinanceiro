@@ -77,6 +77,7 @@ def test_split_and_fraction_sale_are_not_market_flow(match: tuple[int, int]):
             event_type=kind,
             quantity=Decimal(quantity),
             price=Decimal(0),
+            impact_factor=Decimal(1),
         )
 
     repository.event.insert_many(
@@ -107,6 +108,7 @@ def test_fund_shares_are_not_market_flow(match: tuple[int, int]):
             event_type=EquityEventType.BUY,
             quantity=Decimal(10),
             price=Decimal(1),
+            impact_factor=Decimal(1),
         )
 
     repository.event.insert_many([buy("ABCD"), buy("FNDA")])

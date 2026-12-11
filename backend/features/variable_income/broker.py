@@ -299,6 +299,9 @@ class Broker:
                 quantity=quantity,
                 price=Decimal(price),
                 event_date=self._simulation_engine.current_date,
+                impact_factor=self._simulation_engine.impact_factor_on(
+                    ticker, self._simulation_engine.current_date
+                ),
             )
         )
 
@@ -1147,6 +1150,7 @@ class Broker:
                 quantity=size,
                 price=price,
                 event_date=engine.current_date,
+                impact_factor=engine.impact_factor_on(ticker, engine.current_date),
             )
         )
         engine.record_settlement(client_id, EquityEventType.SELL, ticker, size, price)

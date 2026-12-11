@@ -116,6 +116,7 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
                 event_type=EquityEventType.BUY,
                 quantity=Decimal(10),
                 price=Decimal("10"),
+                impact_factor=Decimal(1),
             )
         ],
     )
@@ -241,6 +242,7 @@ def test_balance_sheet_splits_equity_by_asset_class(
                 event_type=EquityEventType.BUY,
                 quantity=Decimal(quantity),
                 price=Decimal(price),
+                impact_factor=Decimal(1),
             )
             for ticker, quantity, price in [("ABCD", 10, 10), ("FIIX11", 2, 100)]
         ],

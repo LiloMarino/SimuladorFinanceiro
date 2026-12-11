@@ -736,6 +736,8 @@ class Simulation:
             settings.price_impact_k,
             settings.price_impact_decay_days,
         )
+        # Cada evento de ação grava o fator de impacto do ativo no dia
+        self._engine.use_impact_factor(self._price_impact.factor)
 
         # As estratégias ligadas voltam antes do primeiro tick, que já as roda
         self._strategies = StrategyRunner(

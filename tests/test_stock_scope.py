@@ -59,6 +59,7 @@ def _trade_and_price(database: Engine, match: int, player: int, stock: StockDTO)
                 quantity=Decimal(10),
                 price=Decimal(100),
                 event_date=DAY,
+                impact_factor=Decimal(1),
             )
         )
         session.add(

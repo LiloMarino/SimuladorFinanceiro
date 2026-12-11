@@ -889,6 +889,7 @@ class EventEquity(Base):
     quantity: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     event_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    impact_factor: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
 
     stock: Mapped["Stock"] = relationship("Stock", back_populates="event_equity")
     simulation: Mapped["Simulations"] = relationship(

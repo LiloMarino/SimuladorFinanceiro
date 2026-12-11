@@ -29,6 +29,7 @@ def trade(ticker: str, kind: EquityEventType, quantity: int, price: str):
         event_type=kind,
         quantity=Decimal(quantity),
         price=Decimal(price),
+        impact_factor=Decimal(1),
     )
 
 

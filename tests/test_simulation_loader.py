@@ -71,6 +71,7 @@ def saved_match(players: list[UserDTO], buyer: UserDTO) -> int:
                 event_type=EquityEventType.BUY,
                 quantity=Decimal(QUANTITY),
                 price=PRICE,
+                impact_factor=Decimal(1),
             ),
             CashflowEventDTO(
                 simulation_id=simulation_id,
