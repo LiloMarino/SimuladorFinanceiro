@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from backend.core import repository
+from backend.core.daily_stats import Balance, DailyStats
 from backend.core.dto.simulation import SimulationSettingsDTO
 from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.dto.sovereign_fund import SovereignFundDTO
@@ -34,6 +35,7 @@ from backend.features.simulation.fund_preview_feed import FundPreviewFeed
 from backend.features.simulation.funds_feed import FundsFeed
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_engine import SimulationEngine
+from backend.features.statistics.score import day_stats, market_on
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.leverage import LeverageDesk, LeveredBook
 
@@ -164,6 +166,26 @@ def snapshot_row(
         collateral_cash=collateral_cash,
         margin_loan=margin_loan,
     )
+
+
+def stats_for(
+    snapshots: list[SnapshotDTO], simulation_id: int | None = None
+) -> list[DailyStats]:
+    """O estado diário de cada snapshot, pelo passo do motor sobre o balanço gravado, na ordem da lista."""
+    order = sorted(
+        range(len(snapshots)),
+        key=lambda i: (snapshots[i].player_id, snapshots[i].snapshot_date),
+    )
+    rows: dict[int, DailyStats] = {}
+    base: dict[int, tuple[DailyStats, Balance]] = {}
+    for i in order:
+        snapshot = snapshots[i]
+        today = snapshot.stored_balance()
+        market = market_on(snapshot.snapshot_date, simulation_id)
+        row = day_stats(base.get(snapshot.player_id), today, market)
+        rows[i] = row
+        base[snapshot.player_id] = (row, today)
+    return [rows[i] for i in range(len(snapshots))]
 
 
 def client(name: str) -> uuid.UUID:

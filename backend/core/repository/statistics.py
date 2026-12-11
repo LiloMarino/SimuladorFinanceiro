@@ -1,4 +1,5 @@
 from collections import defaultdict
+from dataclasses import fields
 from decimal import Decimal
 from typing import cast
 from uuid import UUID
@@ -6,6 +7,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from backend.core.daily_stats import DailyStats
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.events.credit import CreditEventDTO, CreditHistoryDTO, LoanDTO
 from backend.core.dto.events.equity import EquityEventDTO
@@ -24,6 +26,7 @@ from backend.core.models.models import (
     EventEquity,
     EventFixedIncome,
     Loans,
+    PlayerDailyStats,
     Players,
     Simulations,
     Snapshots,
@@ -36,6 +39,10 @@ from backend.core.repository.simulation import decode_settings
 
 # Jogador numa simulação: o nickname é único entre os usuários
 type PlayerKey = tuple[int, str]
+
+
+# As colunas na ordem dos campos de `DailyStats`, para montar a linha por posição
+_STATS_COLUMNS = [getattr(PlayerDailyStats, f.name) for f in fields(DailyStats)]
 
 
 class StatisticsRepository:
@@ -97,6 +104,23 @@ class StatisticsRepository:
                 )
             )
 
+        # O estado diário acompanha o snapshot do mesmo dia, na mesma ordem
+        daily: dict[tuple[int, int], list[DailyStats]] = defaultdict(list)
+        for simulation_id, player_id, *values in session.execute(
+            select(
+                PlayerDailyStats.simulation_id,
+                PlayerDailyStats.player_id,
+                *_STATS_COLUMNS,
+            )
+            .where(PlayerDailyStats.simulation_id.in_(simulation_ids))
+            .order_by(
+                PlayerDailyStats.simulation_id,
+                PlayerDailyStats.player_id,
+                PlayerDailyStats.day,
+            )
+        ):
+            daily[(simulation_id, player_id)].append(DailyStats(*values))
+
         info = {(p.simulation_id, p.id): p for p in players}
         settings = {p.simulation_id: decode_settings(p.name, p.rules) for p in players}
         return [
@@ -110,6 +134,7 @@ class StatisticsRepository:
                 starting_cash=starting_cash[key],
                 goal_net_worth=settings[key[0]].goal_net_worth,
                 history=history,
+                daily=daily[key],
             )
             for key, history in grouped.items()
         ]

@@ -45,12 +45,7 @@ from backend.core.enum import (
 )
 from backend.core.money import to_decimal
 from backend.core.sectors import allocate_by_sector
-from backend.core.volatility import (
-    ROLLING_WINDOW,
-    DailyReturns,
-    annual_volatility,
-    daily_returns,
-)
+from backend.core.volatility import ROLLING_WINDOW, DailyReturns
 from backend.features.funds.eliminations import eliminations
 from backend.features.government.standings import party_ranking
 from backend.features.statistics import operations, returns, risk, sectors
@@ -124,8 +119,11 @@ def _frozen_at_elimination(
             if day
             else []
         )
+        daily = [row for row in player.daily if row.day <= day] if day else []
         frozen.append(
-            player.model_copy(update={"history": history}) if history else player
+            player.model_copy(update={"history": history, "daily": daily})
+            if history
+            else player
         )
     return frozen
 
@@ -278,8 +276,8 @@ def build_returns_report(simulation_ids: list[int]) -> ReturnsReportDTO:
     entries = []
     for player in players:
         key = (player.simulation_id, player.player_nickname)
-        days = daily_returns(player.history)
-        months = risk.monthly_returns(days)
+        last = player.daily[-1]
+        months = risk.monthly_returns_of(player.daily)
         entries.append(
             PlayerReturnsDTO(
                 **_ref(player),
@@ -288,10 +286,10 @@ def build_returns_report(simulation_ids: list[int]) -> ReturnsReportDTO:
                     period,
                 ),
                 cumulative_return=_points(
-                    returns.cumulative_returns(player.history, days), period
+                    returns.cumulative_curve(player.daily), period
                 ),
                 capital_provided=capital_provided(player),
-                annual_return=risk.annual_return(days),
+                annual_return=risk.annual_return(last),
                 months_above_cdi=sum(1 for m in months if m.value > m.cdi),
                 positive_months=sum(1 for m in months if m.value > 0),
                 months=len(months),
@@ -312,8 +310,8 @@ def build_returns_report(simulation_ids: list[int]) -> ReturnsReportDTO:
     benchmarks = []
     for simulation_id, simulation_name, dates in _simulation_dates(players):
         references: list[tuple[BenchmarkSeries, DailyReturns]] = [
-            ("CDI", returns.cdi_cumulative(dates)),
-            ("IBOV", returns.ibov_cumulative(dates)),
+            ("CDI", returns.cdi_cumulative(dates, simulation_id)),
+            ("IBOV", returns.ibov_cumulative(dates, simulation_id)),
         ]
         for series, cumulative in references:
             if cumulative:
@@ -344,22 +342,22 @@ def build_risk_report(simulation_ids: list[int]) -> RiskReportDTO:
     entries = []
     for player in players:
         standing = standings[(player.simulation_id, player.player_nickname)]
-        days = daily_returns(player.history)
-        volatility = annual_volatility([r for _, r in days])
-        months = risk.monthly_returns(days)
+        last = player.daily[-1]
         entries.append(
             PlayerRiskDTO(
                 **_ref(player),
-                drawdown=_points(risk.drawdown_series(days), period),
-                rolling_volatility=_points(risk.rolling_volatility(days), period),
-                max_drawdown=risk.max_drawdown(days),
-                annual_volatility=volatility,
-                sharpe_ratio=risk.sharpe_ratio(days, volatility),
-                sortino_ratio=risk.sortino_ratio(days),
-                time_underwater=risk.time_underwater(days),
-                worst_month=min((m.value for m in months), default=None),
-                annual_return=risk.annual_return(days),
-                days=len(days),
+                drawdown=_points(risk.drawdown_curve(player.daily), period),
+                rolling_volatility=_points(
+                    risk.rolling_volatility(player.daily, ROLLING_WINDOW), period
+                ),
+                max_drawdown=risk.max_drawdown(last),
+                annual_volatility=risk.annual_volatility(last),
+                sharpe_ratio=risk.sharpe_ratio(last),
+                sortino_ratio=risk.sortino_ratio(last),
+                time_underwater=risk.time_underwater(last),
+                worst_month=risk.worst_month(last),
+                annual_return=risk.annual_return(last),
+                days=last.returns,
                 debt=standing.debt,
                 leverage=standing.leverage,
                 credit_grade=standing.grade,
@@ -379,7 +377,7 @@ def build_score_history_report(simulation_ids: list[int]) -> ScoreHistoryReportD
     entries = [
         PlayerScoreHistoryDTO(
             **_ref(player),
-            points=score_history(player.history),
+            points=score_history(player.daily),
         )
         for player in repository.statistics.get_players_history(simulation_ids)
     ]
@@ -599,7 +597,7 @@ def build_highlights(simulation_ids: list[int], nickname: str | None) -> Highlig
     your_best: BestMonthDTO | None = None
     for player in players:
         key = (player.simulation_id, player.player_nickname)
-        days = daily_returns(player.history)
+        last = player.daily[-1]
         capital = capital_provided(player)
         if capital > 0:
             returns.append(
@@ -607,7 +605,7 @@ def build_highlights(simulation_ids: list[int], nickname: str | None) -> Highlig
                     player, (player.history[-1].total_networth - capital) / capital
                 )
             )
-        if (drawdown := risk.max_drawdown(days)) is not None:
+        if (drawdown := risk.max_drawdown(last)) is not None:
             drawdowns.append(_highlight(player, drawdown))
         market_trades = [
             t
@@ -625,7 +623,7 @@ def build_highlights(simulation_ids: list[int], nickname: str | None) -> Highlig
             )
         )
         if player.player_nickname == nickname and (
-            months := risk.monthly_returns(days)
+            months := risk.monthly_returns_of(player.daily)
         ):
             best = max(months, key=lambda m: m.value)
             your_best = BestMonthDTO(month=best.month, value=best.value)

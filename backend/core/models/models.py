@@ -1404,6 +1404,69 @@ class Snapshots(Base):
     )
 
 
+class PlayerDailyStats(Base):
+    """
+    O estado da nota do jogador no fim de cada dia, gravado junto do snapshot: o
+    acumulado dos retornos, da cota, das somas da volatilidade e dos meses até o dia.
+    As telas de Estatísticas leem daqui o que o desempenho do jogador vale naquele dia.
+    """
+
+    __tablename__ = "player_daily_stats"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id", "player_id", "day"],
+            [
+                "snapshots.simulation_id",
+                "snapshots.player_id",
+                "snapshots.snapshot_date",
+            ],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="player_daily_stats_snapshot_fkey",
+        ),
+        PrimaryKeyConstraint(
+            "simulation_id", "player_id", "day", name="player_daily_stats_pkey"
+        ),
+    )
+
+    simulation_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    day: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    # Snapshots vistos depois do primeiro e quantos deles renderam (a véspera tinha patrimônio)
+    periods: Mapped[int] = mapped_column(Integer, nullable=False)
+    returns: Mapped[int] = mapped_column(Integer, nullable=False)
+    # A cota que só os rendimentos movem, o pico dela e a maior queda desde o pico
+    quota: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    peak: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    max_drawdown: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    # A sequência de pregões abaixo do pico em curso e a maior já vista
+    underwater: Mapped[int] = mapped_column(Integer, nullable=False)
+    longest_underwater: Mapped[int] = mapped_column(Integer, nullable=False)
+    # As somas dos retornos logarítmicos, dos quadrados, do excesso sobre o CDI e da queda abaixo dele
+    log_sum: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    log_squares: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    excess_sum: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    downside_sum: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    # O mês civil em curso (o primeiro dia dele) e o composto do jogador e do CDI nele
+    month: Mapped[datetime.date | None] = mapped_column(Date)
+    month_value: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    month_cdi: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    # Os meses já fechados: o pior, quantos, quantos acima do CDI e quantos positivos
+    worst_month: Mapped[decimal.Decimal | None] = mapped_column(Numeric)
+    months: Mapped[int] = mapped_column(Integer, nullable=False)
+    months_above_cdi: Mapped[int] = mapped_column(Integer, nullable=False)
+    positive_months: Mapped[int] = mapped_column(Integer, nullable=False)
+    # O CDI composto desde o primeiro dia e o Ibovespa na base e no dia (nulos sem dado do índice)
+    cdi_growth: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    ibov_base: Mapped[decimal.Decimal | None] = mapped_column(Numeric)
+    ibov_level: Mapped[decimal.Decimal | None] = mapped_column(Numeric)
+    # Os valores do próprio dia; nulos no primeiro dia e no dia sem rendimento
+    log_return: Mapped[decimal.Decimal | None] = mapped_column(Numeric)
+    drawdown: Mapped[decimal.Decimal | None] = mapped_column(Numeric)
+    # A nota total do dia; nula antes da amostra mínima de retornos
+    score: Mapped[decimal.Decimal | None] = mapped_column(Numeric)
+
+
 class Achievements(Base):
     __tablename__ = "achievements"
     __table_args__ = (

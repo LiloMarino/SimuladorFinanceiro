@@ -26,7 +26,7 @@ from backend.features.simulation.simulation import Simulation
 from backend.features.statistics.cache import ReportCache, match_cache
 from backend.features.statistics.report import build_risk_report
 from backend.features.statistics.sampling import chart_period, thin
-from backend.features.statistics.score import player_score, score_history
+from backend.features.statistics.score import player_score, rebuild, score_history
 from backend.routes.statistics import get_overview
 from tests.conftest import SetIndicator
 from tests.fakes import simulation_settings
@@ -139,7 +139,7 @@ def test_score_history_point_is_the_score_of_the_history_up_to_it(
     days = history(oscillating(150))
     by_date = {h.snapshot_date: i for i, h in enumerate(days)}
 
-    points = score_history(days)
+    points = score_history(rebuild(days))
 
     assert [p.date for p in points] == [
         date(2020, 3, 31),
@@ -166,6 +166,7 @@ def test_long_match_sends_weekly_series_and_comparison_keeps_every_day(
             starting_cash=Decimal(10000),
             goal_net_worth=Decimal(100000),
             history=days,
+            daily=rebuild(days),
         )
         for simulation_id, name in [(1, "Ana"), (2, "Bia")]
     ]

@@ -12,12 +12,25 @@ from backend.core.enum import GameType
 from backend.features.simulation.saved_simulation import leader_reached_goal
 from backend.features.statistics.goal import goal_reached
 from backend.features.statistics.ranking import build_overview
+from backend.features.statistics.score import rebuild
 from backend.routes.simulation import CreateSimulationRequest
+
+pytestmark = pytest.mark.usefixtures("indicators")
 
 GOAL = Decimal(100000)
 
 
 def player(nickname: str, networth: str, team: int | None = None) -> PlayerHistoryDTO:
+    history = [
+        PatrimonialHistoryDTO(
+            snapshot_date=date(2020, 1, 31),
+            total_networth=Decimal(networth),
+            total_equity=Decimal(0),
+            total_fixed=Decimal(0),
+            total_cash=Decimal(networth),
+            total_contribution=Decimal(0),
+        )
+    ]
     return PlayerHistoryDTO(
         player_nickname=nickname,
         color="chart-1",
@@ -26,16 +39,8 @@ def player(nickname: str, networth: str, team: int | None = None) -> PlayerHisto
         team=team,
         starting_cash=Decimal(10000),
         goal_net_worth=GOAL,
-        history=[
-            PatrimonialHistoryDTO(
-                snapshot_date=date(2020, 1, 31),
-                total_networth=Decimal(networth),
-                total_equity=Decimal(0),
-                total_fixed=Decimal(0),
-                total_cash=Decimal(networth),
-                total_contribution=Decimal(0),
-            )
-        ],
+        history=history,
+        daily=rebuild(history),
     )
 
 

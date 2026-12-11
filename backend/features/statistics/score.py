@@ -5,11 +5,12 @@ toda partida, para que a nota compare partidas diferentes.
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from typing import get_args
 
+from backend.core.daily_stats import Balance, DailyStats
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.statistics_report import (
     ScoreAxis,
@@ -22,7 +23,7 @@ from backend.core.dto.statistics_report import (
 from backend.core.enum import IndicatorSeries
 from backend.core.indicators import last_known_value
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
-from backend.core.volatility import ROLLING_WINDOW, VOLATILITY_ANNUALIZER, log_return
+from backend.core.volatility import ROLLING_WINDOW, log_return
 from backend.features.statistics import risk
 
 # Abaixo de ~3 meses, anualizar engana: 10 dias com +2% viram ~64% ao ano
@@ -86,137 +87,237 @@ def build_score(values: Mapping[ScoreMetric, Decimal | None]) -> ScoreDTO:
     return ScoreDTO(total=total, axes=axes)
 
 
-class _ScoreWalk:
+@dataclass(frozen=True, slots=True)
+class DayMarket:
+    """O que o mercado fez no dia e o passo lê: o CDI (simples e logarítmico) e o nível do Ibovespa."""
+
+    cdi: Decimal
+    cdi_log: Decimal
+    ibov: Decimal | None
+
+
+def market_on(day: date, simulation_id: int | None = None) -> DayMarket:
+    """O mercado do dia, nas séries da partida `simulation_id` (sem ela, a da ativa)."""
+    return DayMarket(
+        cdi=risk.cdi_return(day, simulation_id),
+        cdi_log=risk.cdi_log_return(day, simulation_id),
+        ibov=last_known_value(IndicatorSeries.IBOV, day, simulation_id=simulation_id),
+    )
+
+
+def first_day(today: Balance, market: DayMarket) -> DailyStats:
+    """O estado do primeiro dia do jogador: nada andou ainda, e o Ibovespa do dia vira a base."""
+    return DailyStats(
+        day=today.day,
+        periods=0,
+        returns=0,
+        quota=Decimal(1),
+        peak=Decimal(1),
+        max_drawdown=Decimal(0),
+        underwater=0,
+        longest_underwater=0,
+        log_sum=Decimal(0),
+        log_squares=Decimal(0),
+        excess_sum=Decimal(0),
+        downside_sum=Decimal(0),
+        month=None,
+        month_value=Decimal(1),
+        month_cdi=Decimal(1),
+        worst_month=None,
+        months=0,
+        months_above_cdi=0,
+        positive_months=0,
+        cdi_growth=Decimal(1),
+        ibov_base=market.ibov,
+        ibov_level=market.ibov,
+        log_return=None,
+        drawdown=None,
+        score=None,
+    )
+
+
+def advance(
+    previous: DailyStats, prior: Balance, today: Balance, market: DayMarket
+) -> DailyStats:
     """
-    As métricas da nota andando um snapshot por vez: `score` dá a nota sobre os
-    snapshots vistos até ali, a mesma de `player_score` sobre esse começo do histórico.
+    O estado de `today` a partir do estado e do balanço da véspera: o único cálculo
+    da caminhada da nota, que o motor roda a cada pregão e o reconstrutor repete
+    sobre os snapshots. A véspera sem patrimônio só avança os dias, o CDI e o Ibovespa.
     """
-
-    def __init__(self, first: PatrimonialHistoryDTO) -> None:
-        self._previous = first
-        self._periods = 0
-        self._ibov_base = last_known_value(IndicatorSeries.IBOV, first.snapshot_date)
-        self._ibov_level = self._ibov_base
-        self._cdi_growth = Decimal(1)
-        # Os retornos do dia: quantos, a cota, o pico dela e as somas (logarítmicas) da volatilidade
-        self._returns = 0
-        self._quota = self._peak = Decimal(1)
-        self._max_drawdown = Decimal(0)
-        self._underwater = self._longest_underwater = 0
-        self._sum = self._squares = Decimal(0)
-        # O excesso sobre o CDI de cada dia, para o Sharpe e o Sortino
-        self._excess = self._downside = Decimal(0)
-        # Os meses fechados resumidos; o mês corrente fica em aberto
-        self._worst_month: Decimal | None = None
-        self._months = self._months_above_cdi = self._positive_months = 0
-        self._month: date | None = None
-        self._month_value = self._month_cdi = Decimal(1)
-
-    def add(self, snapshot: PatrimonialHistoryDTO) -> None:
-        day = snapshot.snapshot_date
-        self._periods += 1
-        cdi = risk.cdi_return(day)
-        self._cdi_growth *= 1 + cdi
-        if self._ibov_base:
-            self._ibov_level = last_known_value(IndicatorSeries.IBOV, day)
-
-        previous, self._previous = self._previous, snapshot
-        if previous.total_networth <= 0:
-            return
-        contribution = snapshot.total_contribution - previous.total_contribution
-        gain = snapshot.total_networth - contribution - previous.total_networth
-        daily = gain / previous.total_networth
-
-        self._returns += 1
-        self._quota *= 1 + daily
-        self._peak = max(self._peak, self._quota)
-        drawdown = (self._peak - self._quota) / self._peak
-        self._max_drawdown = max(self._max_drawdown, drawdown)
-        self._underwater = self._underwater + 1 if drawdown > 0 else 0
-        self._longest_underwater = max(self._longest_underwater, self._underwater)
-
-        # Volatilidade, Sharpe e Sortino somam o retorno em escala logarítmica
-        logged = log_return(daily)
-        self._sum += logged
-        self._squares += logged * logged
-
-        excess = logged - risk.cdi_log_return(day)
-        self._excess += excess
-        self._downside += min(excess, Decimal(0)) ** 2
-
-        month = day.replace(day=1)
-        if month != self._month:
-            self._close_month()
-            self._month = month
-            self._month_value = self._month_cdi = Decimal(1)
-        self._month_value *= 1 + daily
-        self._month_cdi *= 1 + cdi
-
-    def score(self) -> ScoreDTO | None:
-        """None com menos de 63 retornos."""
-        n = self._returns
-        if n < MIN_SCORE_DAYS:
-            return None
-
-        annual = risk.annualize_growth(self._quota - 1, n)
-        cdi = risk.annualize_growth(self._cdi_growth - 1, self._periods)
-        ibov = (
-            risk.annualize_growth(
-                self._ibov_level / self._ibov_base - 1
-                if self._ibov_level
-                else Decimal(0),
-                self._periods,
-            )
-            if self._ibov_base
-            else None
-        )
-        variance = max(
-            (self._squares - self._sum * self._sum / n) / (n - 1), Decimal(0)
-        )
-        volatility = variance.sqrt() * VOLATILITY_ANNUALIZER
-        mean_excess = self._excess / n
-        downside = (self._downside / n).sqrt() * VOLATILITY_ANNUALIZER
-
-        # O mês corrente entra como na amostra: composto até o último dia visto
-        month_value, month_cdi = self._month_value - 1, self._month_cdi - 1
-        months = self._months + 1
-        worst = (
-            month_value
-            if self._worst_month is None
-            else min(self._worst_month, month_value)
-        )
-        above_cdi = self._months_above_cdi + (month_value > month_cdi)
-        positive = self._positive_months + (month_value > 0)
-
-        return build_score(
-            {
-                "return_over_cdi": _excess(annual, cdi),
-                "return_over_ibov": _excess(annual, ibov),
-                "max_drawdown": self._max_drawdown,
-                "annual_volatility": volatility,
-                "time_underwater": Decimal(self._longest_underwater),
-                "worst_month": worst,
-                "months_above_cdi": Decimal(above_cdi) / months,
-                "positive_months": Decimal(positive) / months,
-                "sharpe_ratio": mean_excess * BUSINESS_DAYS_PER_YEAR / volatility
-                if volatility
-                else None,
-                "sortino_ratio": mean_excess * BUSINESS_DAYS_PER_YEAR / downside
-                if downside
-                else None,
-            }
+    cdi_growth = previous.cdi_growth * (1 + market.cdi)
+    ibov_level = market.ibov if previous.ibov_base else previous.ibov_level
+    if prior.networth <= 0:
+        return replace(
+            previous,
+            day=today.day,
+            periods=previous.periods + 1,
+            cdi_growth=cdi_growth,
+            ibov_level=ibov_level,
+            log_return=None,
+            drawdown=None,
+            score=None,
         )
 
-    def _close_month(self) -> None:
-        if self._month is None:
-            return
-        value, cdi = self._month_value - 1, self._month_cdi - 1
-        self._worst_month = (
-            value if self._worst_month is None else min(self._worst_month, value)
+    contribution = today.contribution - prior.contribution
+    gain = today.networth - contribution - prior.networth
+    daily = gain / prior.networth
+
+    quota = previous.quota * (1 + daily)
+    peak = max(previous.peak, quota)
+    drawdown = (peak - quota) / peak
+    underwater = previous.underwater + 1 if drawdown > 0 else 0
+
+    # Volatilidade, Sharpe e Sortino somam o retorno em escala logarítmica
+    logged = log_return(daily)
+    excess = logged - market.cdi_log
+
+    # O mês corrente fecha no resumo quando o dia abre outro
+    month = today.day.replace(day=1)
+    months = previous.months
+    months_above_cdi = previous.months_above_cdi
+    positive_months = previous.positive_months
+    worst_month = previous.worst_month
+    month_value, month_cdi = previous.month_value, previous.month_cdi
+    if month != previous.month:
+        if previous.month is not None:
+            closed = month_value - 1
+            worst_month = closed if worst_month is None else min(worst_month, closed)
+            months += 1
+            months_above_cdi += closed > month_cdi - 1
+            positive_months += closed > 0
+        month_value = month_cdi = Decimal(1)
+    month_value *= 1 + daily
+    month_cdi *= 1 + market.cdi
+
+    return DailyStats(
+        day=today.day,
+        periods=previous.periods + 1,
+        returns=previous.returns + 1,
+        quota=quota,
+        peak=peak,
+        max_drawdown=max(previous.max_drawdown, drawdown),
+        underwater=underwater,
+        longest_underwater=max(previous.longest_underwater, underwater),
+        log_sum=previous.log_sum + logged,
+        log_squares=previous.log_squares + logged * logged,
+        excess_sum=previous.excess_sum + excess,
+        downside_sum=previous.downside_sum + min(excess, Decimal(0)) ** 2,
+        month=month,
+        month_value=month_value,
+        month_cdi=month_cdi,
+        worst_month=worst_month,
+        months=months,
+        months_above_cdi=months_above_cdi,
+        positive_months=positive_months,
+        cdi_growth=cdi_growth,
+        ibov_base=previous.ibov_base,
+        ibov_level=ibov_level,
+        log_return=logged,
+        drawdown=drawdown,
+        score=None,
+    )
+
+
+def day_stats(
+    base: tuple[DailyStats, Balance] | None, today: Balance, market: DayMarket
+) -> DailyStats:
+    """A linha do dia completa, com a nota: `base` é a última linha anterior ao dia e o balanço dela (nada, no primeiro dia)."""
+    stats = (
+        first_day(today, market)
+        if base is None
+        else advance(base[0], base[1], today, market)
+    )
+    return replace(stats, score=score_total(score_values(stats)))
+
+
+def rebuild(
+    history: list[PatrimonialHistoryDTO],
+    simulation_id: int | None = None,
+    *,
+    scored: bool = True,
+) -> list[DailyStats]:
+    """
+    As linhas diárias refeitas sobre os snapshots, pelo mesmo passo do motor; sem
+    `scored`, a coluna da nota fica vazia e `score_dto` a lê do estado quando precisa.
+    """
+    rows: list[DailyStats] = []
+    base: tuple[DailyStats, Balance] | None = None
+    for snapshot in history:
+        today = Balance(
+            snapshot.snapshot_date,
+            snapshot.total_networth,
+            snapshot.total_contribution,
         )
-        self._months += 1
-        self._months_above_cdi += value > cdi
-        self._positive_months += value > 0
+        market = market_on(today.day, simulation_id)
+        if scored:
+            stats = day_stats(base, today, market)
+        elif base is None:
+            stats = first_day(today, market)
+        else:
+            stats = advance(base[0], base[1], today, market)
+        rows.append(stats)
+        base = (stats, today)
+    return rows
+
+
+def score_values(stats: DailyStats) -> dict[ScoreMetric, Decimal | None] | None:
+    """As dez métricas da nota sobre o estado do dia; None com menos de 63 retornos."""
+    n = stats.returns
+    if n < MIN_SCORE_DAYS:
+        return None
+
+    annual = risk.annual_return(stats)
+    cdi = risk.annualize_growth(stats.cdi_growth - 1, stats.periods)
+    ibov = (
+        risk.annualize_growth(
+            stats.ibov_level / stats.ibov_base - 1 if stats.ibov_level else Decimal(0),
+            stats.periods,
+        )
+        if stats.ibov_base
+        else None
+    )
+    volatility = risk.annual_volatility(stats)
+
+    # O mês corrente entra como na amostra: composto até o último dia visto
+    month_value, month_cdi = stats.month_value - 1, stats.month_cdi - 1
+    months = risk.month_count(stats)
+    above_cdi = stats.months_above_cdi + (month_value > month_cdi)
+    positive = stats.positive_months + (month_value > 0)
+
+    return {
+        "return_over_cdi": _excess(annual, cdi),
+        "return_over_ibov": _excess(annual, ibov),
+        "max_drawdown": stats.max_drawdown,
+        "annual_volatility": volatility,
+        "time_underwater": Decimal(stats.longest_underwater),
+        "worst_month": risk.worst_month(stats),
+        "months_above_cdi": Decimal(above_cdi) / months,
+        "positive_months": Decimal(positive) / months,
+        "sharpe_ratio": risk.sharpe_ratio(stats),
+        "sortino_ratio": risk.sortino_ratio(stats),
+    }
+
+
+def score_total(values: Mapping[ScoreMetric, Decimal | None] | None) -> Decimal | None:
+    """A nota total de `build_score` sem montar o detalhe: o dia a dia do motor só precisa do número."""
+    if values is None:
+        return None
+    total = Decimal(0)
+    for axis in get_args(ScoreAxis.__value__):
+        points = [
+            band.points(value)
+            for band in BANDS
+            if band.axis == axis and (value := values.get(band.metric)) is not None
+        ]
+        if points:
+            total += sum(points, Decimal(0)) / len(points)
+    return total
+
+
+def score_dto(stats: DailyStats) -> ScoreDTO | None:
+    """A nota detalhada sobre o estado do dia; None com menos de 63 retornos."""
+    values = score_values(stats)
+    return None if values is None else build_score(values)
 
 
 def player_score(history: list[PatrimonialHistoryDTO]) -> ScoreDTO | None:
@@ -224,35 +325,21 @@ def player_score(history: list[PatrimonialHistoryDTO]) -> ScoreDTO | None:
     # Cada retorno liga dois snapshots: com poucos, a nota nem chega a ler o mercado
     if len(history) <= MIN_SCORE_DAYS:
         return None
-    walk = _ScoreWalk(history[0])
-    for snapshot in history[1:]:
-        walk.add(snapshot)
-    return walk.score()
+    return score_dto(rebuild(history, scored=False)[-1])
 
 
-def score_history(history: list[PatrimonialHistoryDTO]) -> list[SeriesPointDTO]:
+def score_history(rows: list[DailyStats]) -> list[SeriesPointDTO]:
     """
-    A nota total no último snapshot de cada mês, calculada só com os snapshots até
-    ele; o último ponto é o último snapshot, então é a nota de `player_score` hoje.
-    Os meses antes de 63 retornos ficam de fora.
+    A nota total da última linha de cada mês; a última linha é a nota de hoje. Os
+    meses antes de 63 retornos ficam de fora.
     """
-    if len(history) <= MIN_SCORE_DAYS:
-        return []
-    walk = _ScoreWalk(history[0])
-    last = len(history) - 1
     points = []
-    for i, h in enumerate(history):
-        if i > 0:
-            walk.add(h)
-        day = h.snapshot_date
-        if i < last and (day.year, day.month) == (
-            history[i + 1].snapshot_date.year,
-            history[i + 1].snapshot_date.month,
-        ):
+    last = len(rows) - 1
+    for i, row in enumerate(rows):
+        if i < last and rows[i + 1].day.replace(day=1) == row.day.replace(day=1):
             continue
-        score = walk.score()
-        if score is not None:
-            points.append(SeriesPointDTO(date=day, value=score.total))
+        if row.score is not None:
+            points.append(SeriesPointDTO(date=row.day, value=row.score))
     return points
 
 

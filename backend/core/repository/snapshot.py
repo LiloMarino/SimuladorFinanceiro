@@ -1,16 +1,23 @@
+from dataclasses import fields
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import and_, func, insert, select
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.orm import Session
 
+from backend.core.daily_stats import Balance, DailyStats
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.models.models import (
     SNAPSHOT_EQUITY_COLUMNS,
+    PlayerDailyStats,
     Snapshots,
 )
+
+# Linhas por comando: o Postgres aceita até 65535 parâmetros por consulta
+_STATS_CHUNK = 2000
+_STATS_KEYS = ("simulation_id", "player_id", "day")
 
 
 def _row(snapshot: SnapshotDTO) -> dict[str, object]:
@@ -33,14 +40,33 @@ def _row(snapshot: SnapshotDTO) -> dict[str, object]:
     }
 
 
+def _stats_rows(
+    simulation_id: int, snapshots: list[SnapshotDTO], stats: list[DailyStats]
+) -> list[dict[str, object]]:
+    """As linhas da tabela diária, cada uma na chave do snapshot que ela acompanha."""
+    return [
+        {
+            "simulation_id": simulation_id,
+            "player_id": snapshot.player_id,
+            **{field.name: getattr(row, field.name) for field in fields(DailyStats)},
+        }
+        for snapshot, row in zip(snapshots, stats, strict=True)
+    ]
+
+
 class SnapshotRepository:
     @transactional
     def upsert_many(
-        self, session: Session, simulation_id: int, snapshots: list[SnapshotDTO]
+        self,
+        session: Session,
+        simulation_id: int,
+        snapshots: list[SnapshotDTO],
+        stats: list[DailyStats],
     ) -> None:
         """
         Grava as linhas do dia, que o motor monta (ações e renda fixa ao preço do dia,
-        dívida como saldo devedor, caixa e aporte do motor), numa ida ao banco. Quem
+        dívida como saldo devedor, caixa e aporte do motor), numa ida ao banco, e junto
+        delas o estado diário de cada jogador (`stats`, uma linha por snapshot). Quem
         entra no meio do dia e o fechamento do dia gravam a mesma chave, a última vale.
         """
         if not snapshots:
@@ -57,12 +83,28 @@ class SnapshotRepository:
                 },
             )
         )
+        stats_rows = _stats_rows(simulation_id, snapshots, stats)
+        stats_stmt = upsert(PlayerDailyStats).values(stats_rows)
+        session.execute(
+            stats_stmt.on_conflict_do_update(
+                index_elements=list(_STATS_KEYS),
+                set_={
+                    column: stats_stmt.excluded[column]
+                    for column in stats_rows[0]
+                    if column not in _STATS_KEYS
+                },
+            )
+        )
 
     @transactional
     def create_many(
-        self, session: Session, simulation_id: int, snapshots: list[SnapshotDTO]
+        self,
+        session: Session,
+        simulation_id: int,
+        snapshots: list[SnapshotDTO],
+        stats: list[DailyStats],
     ) -> None:
-        """Grava os snapshots já calculados numa transação só (o backtest grava em lote)."""
+        """Grava os snapshots já calculados e o estado diário deles numa transação só (o backtest grava em lote)."""
         if not snapshots:
             return
         session.execute(
@@ -76,6 +118,63 @@ class SnapshotRepository:
                 ]
             )
         )
+        stats_rows = _stats_rows(simulation_id, snapshots, stats)
+        for start in range(0, len(stats_rows), _STATS_CHUNK):
+            session.execute(
+                insert(PlayerDailyStats).values(
+                    stats_rows[start : start + _STATS_CHUNK]
+                )
+            )
+
+    @transactional
+    def last_days(
+        self, session: Session, simulation_id: int
+    ) -> dict[int, list[tuple[DailyStats, Balance]]]:
+        """
+        Os dois últimos dias de cada jogador, do mais antigo ao mais novo, com o estado
+        diário e o patrimônio e o aporte do snapshot: o que o motor precisa para seguir
+        a partida de onde ela parou.
+        """
+        rank = (
+            func.row_number()
+            .over(
+                partition_by=PlayerDailyStats.player_id,
+                order_by=PlayerDailyStats.day.desc(),
+            )
+            .label("rank")
+        )
+        ranked = (
+            select(
+                PlayerDailyStats,
+                Snapshots.total_networth.label("networth"),
+                Snapshots.total_contribution.label("contribution"),
+                rank,
+            )
+            .join(
+                Snapshots,
+                and_(
+                    Snapshots.simulation_id == PlayerDailyStats.simulation_id,
+                    Snapshots.player_id == PlayerDailyStats.player_id,
+                    Snapshots.snapshot_date == PlayerDailyStats.day,
+                ),
+            )
+            .where(PlayerDailyStats.simulation_id == simulation_id)
+            .subquery()
+        )
+        rows = session.execute(
+            select(ranked)
+            .where(ranked.c.rank <= 2)
+            .order_by(ranked.c.player_id, ranked.c.day)
+        ).all()
+        days: dict[int, list[tuple[DailyStats, Balance]]] = {}
+        for row in rows:
+            days.setdefault(row.player_id, []).append(
+                (
+                    DailyStats.from_row(row),
+                    Balance(row.day, row.networth, row.contribution),
+                )
+            )
+        return days
 
     @transactional
     def contributions(

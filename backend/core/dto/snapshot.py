@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING
 
 from pydantic import field_serializer
 
+from backend.core.daily_stats import Balance
 from backend.core.dto.base import BaseDTO
 from backend.core.enum import AssetClass
+from backend.core.networth import networth
 
 if TYPE_CHECKING:
     from backend.core.models.models import Snapshots
@@ -41,6 +43,34 @@ class SnapshotDTO(BaseDTO):
             asset_class.value: str(total.quantize(SCALE))
             for asset_class, total in value.items()
         }
+
+    def stored_balance(self) -> Balance:
+        """
+        O patrimônio e o aporte como o banco os guarda: cada parcela na escala das
+        colunas e o patrimônio somado das parcelas. O motor e o reconstrutor leem o
+        mesmo número, venha ele da memória ou da linha gravada.
+        """
+
+        def stored(value: Decimal) -> Decimal:
+            return value.quantize(SCALE, rounding=ROUND_HALF_UP)
+
+        equity = (
+            sum((stored(v) for v in self.equity_by_class.values()), Decimal(0))
+            + stored(self.short_value)
+            + stored(self.collateral_cash)
+            - stored(self.margin_loan)
+        )
+        return Balance(
+            self.snapshot_date,
+            networth(
+                cash=stored(self.total_cash),
+                equity=equity,
+                fixed=stored(self.total_fixed),
+                locked=stored(self.total_locked),
+                debt=stored(self.total_debt),
+            ),
+            stored(self.total_contribution),
+        )
 
     @staticmethod
     def from_model(m: Snapshots) -> SnapshotDTO:

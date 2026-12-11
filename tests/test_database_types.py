@@ -15,7 +15,13 @@ from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.enum import AssetClass, CashflowEventType
 from backend.core.models.models import SNAPSHOT_EQUITY_COLUMNS, Simulations
 from backend.core.runtime.simulation_manager import SimulationManager
-from tests.fakes import client, open_players, simulation_settings, snapshot_row
+from tests.fakes import (
+    client,
+    open_players,
+    simulation_settings,
+    snapshot_row,
+    stats_for,
+)
 
 DAY = date(2020, 1, 6)
 # O total gravado soma partes arredondadas em seis casas: a diferença cabe na quinta
@@ -79,7 +85,9 @@ def test_stored_totals_match_the_engine_with_short_selling_and_margin(
         collateral_cash=collateral_cash,
         margin_loan=margin_loan,
     )
-    repository.snapshot.create_many(simulation_id, [engine_snapshot])
+    repository.snapshot.create_many(
+        simulation_id, [engine_snapshot], stats_for([engine_snapshot], simulation_id)
+    )
 
     (stored,) = repository.portfolio.get_patrimonial_history(simulation_id, player_id)
     assert abs(stored.total_equity - engine_snapshot.total_equity) < TOLERANCE
@@ -89,13 +97,11 @@ def test_stored_totals_match_the_engine_with_short_selling_and_margin(
 def test_equity_by_class_reads_back_only_the_positive_classes(match: tuple[int, int]):
     simulation_id, player_id = match
     by_class = {AssetClass.STOCK: Decimal("120.5"), AssetClass.FII: Decimal("190")}
+    snapshots = [
+        snapshot_row(player_id, DAY, equity=Decimal("310.5"), equity_by_class=by_class)
+    ]
     repository.snapshot.create_many(
-        simulation_id,
-        [
-            snapshot_row(
-                player_id, DAY, equity=Decimal("310.5"), equity_by_class=by_class
-            )
-        ],
+        simulation_id, snapshots, stats_for(snapshots, simulation_id)
     )
 
     (stored,) = repository.portfolio.get_patrimonial_history(simulation_id, player_id)

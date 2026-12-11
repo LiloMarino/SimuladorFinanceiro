@@ -3,13 +3,13 @@ Retornos e risco sobre os snapshots diários. Cada snapshot é um dia útil, ent
 anualizar é multiplicar por 252 (retorno) ou por √252 (volatilidade).
 """
 
-import statistics
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from itertools import groupby
 
 from backend.core import repository
+from backend.core.daily_stats import DailyStats
 from backend.core.enum import IndicatorSeries
 from backend.core.indicators import index_daily_rate
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
@@ -44,38 +44,38 @@ def quota_series(returns: list[Decimal]) -> list[Decimal]:
     return quotas
 
 
-def drawdown_series(days: DailyReturns) -> DailyReturns:
-    """Quanto a cota está abaixo do maior valor já alcançado, dia a dia."""
-    peak = Decimal(1)
-    series = []
-    for (day, _), quota in zip(days, quota_series([r for _, r in days]), strict=True):
-        peak = max(peak, quota)
-        series.append((day, (peak - quota) / peak))
-    return series
+def drawdown_curve(rows: list[DailyStats]) -> DailyReturns:
+    """Quanto a cota está abaixo do maior valor já alcançado, em cada dia com rendimento."""
+    return [(row.day, row.drawdown) for row in rows if row.drawdown is not None]
 
 
-def max_drawdown(days: DailyReturns) -> Decimal | None:
-    """Maior queda a partir de um pico, medida na cota."""
-    drawdowns = [d for _, d in drawdown_series(days)]
-    return max(drawdowns, default=None)
+def max_drawdown(stats: DailyStats) -> Decimal | None:
+    """Maior queda a partir de um pico, medida na cota; None sem rendimento."""
+    return stats.max_drawdown if stats.returns else None
 
 
-def time_underwater(days: DailyReturns) -> int | None:
+def time_underwater(stats: DailyStats) -> int | None:
     """Maior sequência de pregões com a cota abaixo do pico anterior."""
-    if not days:
+    return stats.longest_underwater if stats.returns else None
+
+
+def annual_volatility(stats: DailyStats) -> Decimal | None:
+    """Desvio-padrão amostral dos retornos logarítmicos x √252, das somas guardadas; None com menos de 2 retornos."""
+    n = stats.returns
+    if n < 2:
         return None
-    longest = current = 0
-    for _, drawdown in drawdown_series(days):
-        current = current + 1 if drawdown > 0 else 0
-        longest = max(longest, current)
-    return longest
+    variance = max(
+        (stats.log_squares - stats.log_sum * stats.log_sum / n) / (n - 1), Decimal(0)
+    )
+    return variance.sqrt() * VOLATILITY_ANNUALIZER
 
 
 def rolling_volatility(
-    days: DailyReturns, window: int = ROLLING_WINDOW
+    rows: list[DailyStats], window: int = ROLLING_WINDOW
 ) -> DailyReturns:
-    """Volatilidade anual dos últimos `window` pregões, a partir do pregão `window`."""
-    returns = [log_return(r) for _, r in days]
+    """Volatilidade anual dos últimos `window` pregões com rendimento, a partir do pregão `window`."""
+    days = [(row.day, row.log_return) for row in rows if row.log_return is not None]
+    returns = [r for _, r in days]
     if len(returns) < window:
         return []
 
@@ -102,12 +102,11 @@ def annualize_growth(cumulative: Decimal, periods: int) -> Decimal:
     return compound(cumulative, Decimal(BUSINESS_DAYS_PER_YEAR) / periods)
 
 
-def annual_return(days: DailyReturns) -> Decimal | None:
+def annual_return(stats: DailyStats) -> Decimal | None:
     """Retorno da cota composto para um ano: cota_final^(252/n) - 1."""
-    if not days:
+    if not stats.returns:
         return None
-    quota = quota_series([r for _, r in days])[-1]
-    return annualize_growth(quota - 1, len(days))
+    return annualize_growth(stats.quota - 1, stats.returns)
 
 
 # As taxas já calculadas valem para a série em memória a que pertencem: quando o
@@ -120,26 +119,28 @@ _cdi_memo: tuple[IndicatorHistory | None, dict[date, Decimal], dict[date, Decima
 )
 
 
-def cdi_return(day: date) -> Decimal:
+def cdi_return(day: date, simulation_id: int | None = None) -> Decimal:
     """
     O que um título de 100% do CDI rendeu entre o snapshot anterior e `day`: a
-    taxa do dia útil anterior.
+    taxa do dia útil anterior, na série da partida `simulation_id` (sem ela, a da ativa).
     """
     global _cdi_memo
-    history = repository.economic.get_history(IndicatorSeries.CDI)
+    history = repository.economic.get_history(IndicatorSeries.CDI, simulation_id)
     if _cdi_memo[0] is not history:
         _cdi_memo = (history, {}, {})
     rates = _cdi_memo[1]
     rate = rates.get(day)
     if rate is None:
-        daily = index_daily_rate(IndicatorSeries.CDI, subtract_business_days(day, 1))
+        daily = index_daily_rate(
+            IndicatorSeries.CDI, subtract_business_days(day, 1), simulation_id
+        )
         rate = rates[day] = daily if daily is not None else Decimal(0)
     return rate
 
 
-def cdi_log_return(day: date) -> Decimal:
+def cdi_log_return(day: date, simulation_id: int | None = None) -> Decimal:
     """O `cdi_return` de `day` em escala logarítmica, para medir o excesso sobre o CDI."""
-    rate = cdi_return(day)
+    rate = cdi_return(day, simulation_id)
     log_rates = _cdi_memo[2]
     log_rate = log_rates.get(day)
     if log_rate is None:
@@ -147,33 +148,42 @@ def cdi_log_return(day: date) -> Decimal:
     return log_rate
 
 
-def sharpe_ratio(days: DailyReturns, volatility: Decimal | None) -> Decimal | None:
+def sharpe_ratio(stats: DailyStats) -> Decimal | None:
     """
     (retorno anual - CDI anual) ÷ volatilidade anual, com os anuais como a média
     diária x 252, ambos em escala logarítmica.
     """
+    volatility = annual_volatility(stats)
     if not volatility:
         return None
-
-    excess = statistics.mean(log_return(r) - cdi_log_return(day) for day, r in days)
-    return excess * BUSINESS_DAYS_PER_YEAR / volatility
+    return stats.excess_sum / stats.returns * BUSINESS_DAYS_PER_YEAR / volatility
 
 
-def sortino_ratio(days: DailyReturns) -> Decimal | None:
+def sortino_ratio(stats: DailyStats) -> Decimal | None:
     """
     Como o Sharpe, mas o risco é só a oscilação para baixo do CDI: o desvio
     calculado apenas com os dias que renderam menos que o CDI (os outros contam zero).
     """
-    if len(days) < 2:
+    n = stats.returns
+    if n < 2:
         return None
-
-    excess = [log_return(r) - cdi_log_return(day) for day, r in days]
-    downside = (
-        sum((min(e, Decimal(0)) ** 2 for e in excess), Decimal(0)) / len(excess)
-    ).sqrt() * VOLATILITY_ANNUALIZER
+    downside = (stats.downside_sum / n).sqrt() * VOLATILITY_ANNUALIZER
     if not downside:
         return None
-    return statistics.mean(excess) * BUSINESS_DAYS_PER_YEAR / downside
+    return stats.excess_sum / n * BUSINESS_DAYS_PER_YEAR / downside
+
+
+def worst_month(stats: DailyStats) -> Decimal | None:
+    """O pior mês, com o mês em curso contando como na amostra; None sem rendimento."""
+    if stats.month is None:
+        return None
+    current = stats.month_value - 1
+    return current if stats.worst_month is None else min(stats.worst_month, current)
+
+
+def month_count(stats: DailyStats) -> int:
+    """Os meses da amostra: os fechados e o em curso."""
+    return stats.months + (stats.month is not None)
 
 
 def monthly_returns(days: DailyReturns) -> list[MonthlyReturn]:
@@ -186,3 +196,12 @@ def monthly_returns(days: DailyReturns) -> list[MonthlyReturn]:
             cdi *= 1 + cdi_return(day)
         months.append(MonthlyReturn(month=month, value=value - 1, cdi=cdi - 1))
     return months
+
+
+def monthly_returns_of(rows: list[DailyStats]) -> list[MonthlyReturn]:
+    """Os retornos compostos de cada mês civil, lidos da última linha de cada um."""
+    last_of_month = {row.month: row for row in rows if row.month is not None}
+    return [
+        MonthlyReturn(month=month, value=row.month_value - 1, cdi=row.month_cdi - 1)
+        for month, row in last_of_month.items()
+    ]

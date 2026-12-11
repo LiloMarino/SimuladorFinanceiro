@@ -12,7 +12,7 @@ from backend.core import repository
 from backend.core.enum import AssetClass
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.statistics.ranking import build_overview
-from tests.fakes import client, simulation_settings, snapshot_row
+from tests.fakes import client, simulation_settings, snapshot_row, stats_for
 
 DAY = date(2020, 1, 6)
 HEIR_CASH = Decimal(500000)
@@ -34,12 +34,12 @@ def room(database: Engine, monkeypatch: pytest.MonkeyPatch) -> int:
     )
     monkeypatch.setattr(SimulationManager, "_active_simulation", object())
     monkeypatch.setattr(SimulationManager, "_simulation_id", simulation_id)
+    snapshots = [
+        _snapshot(player_of_user[heir.id], HEIR_CASH, Decimal(0)),
+        _snapshot(player_of_user[graduate.id], GRADUATE_CASH, Decimal(3000)),
+    ]
     repository.snapshot.create_many(
-        simulation_id,
-        [
-            _snapshot(player_of_user[heir.id], HEIR_CASH, Decimal(0)),
-            _snapshot(player_of_user[graduate.id], GRADUATE_CASH, Decimal(3000)),
-        ],
+        simulation_id, snapshots, stats_for(snapshots, simulation_id)
     )
     return simulation_id
 

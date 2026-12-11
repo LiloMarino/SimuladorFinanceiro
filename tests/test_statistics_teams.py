@@ -7,6 +7,8 @@ from __future__ import annotations
 from datetime import date, timedelta
 from decimal import Decimal
 
+import pytest
+
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
 from backend.core.dto.statistics_report import (
@@ -20,7 +22,7 @@ from backend.core.dto.statistics_report import (
 )
 from backend.core.enum import GameType, PlayerGrouping, TeamNaming, VictoryCriterion
 from backend.features.statistics.ranking import build_overview
-from backend.features.statistics.score import MIN_SCORE_DAYS, score_history
+from backend.features.statistics.score import MIN_SCORE_DAYS, rebuild, score_history
 from backend.features.statistics.teams import (
     mean,
     mean_series,
@@ -30,6 +32,8 @@ from backend.features.statistics.teams import (
     team_score_history,
 )
 from tests.conftest import SetIndicator
+
+pytestmark = pytest.mark.usefixtures("indicators")
 
 FELL = date(2020, 1, 20)
 
@@ -66,6 +70,7 @@ def member(
         starting_cash=Decimal(starting_cash),
         goal_net_worth=Decimal("100000"),
         history=history(days or [networth]),
+        daily=rebuild(history(days or [networth])),
     )
 
 
@@ -134,7 +139,7 @@ def test_team_score_history_ends_at_the_team_score(indicators: SetIndicator):
             simulation_name=p.simulation_name,
             team=p.team,
             is_bot=p.is_bot,
-            points=score_history(p.history),
+            points=score_history(p.daily),
         )
         for p in players
     ]

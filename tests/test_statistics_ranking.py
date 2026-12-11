@@ -10,7 +10,10 @@ from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
 from backend.core.enum import GameType, VictoryCriterion
 from backend.features.statistics.ranking import build_overview
+from backend.features.statistics.score import rebuild
 from backend.routes.auth import UserRegisterRequest
+
+pytestmark = pytest.mark.usefixtures("indicators")
 
 FELL = date(2020, 1, 20)
 
@@ -34,6 +37,7 @@ def player(
         starting_cash=Decimal(starting_cash),
         goal_net_worth=Decimal("100000"),
         history=[snapshot],
+        daily=rebuild([snapshot]),
     )
 
 

@@ -135,15 +135,18 @@ NOMINAL_GDP: dict[int, Decimal] = {
 }
 
 
-def index_value_on(series: IndicatorSeries, day: date) -> Percent | None:
+def index_value_on(
+    series: IndicatorSeries, day: date, simulation_id: int | None = None
+) -> Percent | None:
     """
-    Valor publicado do indexador que vale para o dia útil `day`.
+    Valor publicado do indexador que vale para o dia útil `day`, na série da partida
+    `simulation_id` (sem ela, a da partida ativa).
 
     Dentro da série, um dia sem valor de CDI/SELIC é dia sem pregão (feriado) e
     devolve None. Depois do fim da série vale o último valor conhecido, como no
     preço das ações. O IPCA vale para todos os dias do mês.
     """
-    history = repository.economic.get_history(series)
+    history = repository.economic.get_history(series, simulation_id)
     if series is IndicatorSeries.IPCA:
         value = history.last_known(day.replace(day=1))
     elif series is IndicatorSeries.FED_FUNDS:
@@ -157,10 +160,16 @@ def index_value_on(series: IndicatorSeries, day: date) -> Percent | None:
 
 
 def last_known_value(
-    series: IndicatorSeries, on: date, *, stored: bool = False
+    series: IndicatorSeries,
+    on: date,
+    *,
+    stored: bool = False,
+    simulation_id: int | None = None,
 ) -> Decimal | None:
-    """Último valor publicado de uma série de nível, como o IBOV, até `on`; com `stored`, o da série guardada."""
-    return repository.economic.get_history(series, stored=stored).last_known(on)
+    """Último valor publicado de uma série de nível, como o IBOV, até `on`; com `stored`, o da série guardada; `simulation_id` escolhe a série da partida."""
+    return repository.economic.get_history(
+        series, simulation_id, stored=stored
+    ).last_known(on)
 
 
 def last_known_rate(
@@ -188,9 +197,11 @@ def daily_rate(series: IndicatorSeries, value: Percent, day: date) -> Decimal:
     return from_percent(value)
 
 
-def index_daily_rate(series: IndicatorSeries, day: date) -> Decimal | None:
+def index_daily_rate(
+    series: IndicatorSeries, day: date, simulation_id: int | None = None
+) -> Decimal | None:
     """Fração que o indexador rende no dia útil `day`; None em dia sem pregão."""
-    value = index_value_on(series, day)
+    value = index_value_on(series, day, simulation_id)
     return None if value is None else daily_rate(series, value, day)
 
 

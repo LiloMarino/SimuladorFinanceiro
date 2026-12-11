@@ -8,6 +8,7 @@ from decimal import Decimal
 import pytest
 
 from backend.core import repository
+from backend.core.daily_stats import DailyStats
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
@@ -23,6 +24,7 @@ from backend.features.statistics.report import (
     build_composition_report,
     build_risk_report,
 )
+from backend.features.statistics.score import rebuild
 from tests.conftest import SetIndicator
 from tests.fakes import daily_series
 
@@ -53,6 +55,11 @@ def returns_of(*days: str | tuple[str, str]) -> DailyReturns:
     return daily_returns(history(*days))
 
 
+def rows_of(*days: str | tuple[str, str]) -> list[DailyStats]:
+    """As linhas diárias do histórico, pelo mesmo passo que o motor roda."""
+    return rebuild(history(*days))
+
+
 @pytest.fixture(autouse=True)
 def no_database(indicators: SetIndicator):
     """O CDI vem de séries em memória; sem `cdi(...)`, a série fica vazia."""
@@ -81,6 +88,7 @@ def test_api_reports_drawdown_from_peak_to_trough(monkeypatch: pytest.MonkeyPatc
         starting_cash=Decimal("10000"),
         goal_net_worth=Decimal("100000"),
         history=history("10000", "15000", "12000"),
+        daily=rebuild(history("10000", "15000", "12000")),
     )
     monkeypatch.setattr(
         repository.statistics, "get_players_history", lambda _ids: [player]
@@ -96,35 +104,34 @@ def test_api_reports_drawdown_from_peak_to_trough(monkeypatch: pytest.MonkeyPatc
 
 def test_contribution_does_not_hide_a_drop():
     """O aporte que repõe a queda não conta como recuperação: o drawdown continua 20%."""
-    days = returns_of("10000", "15000", ("15000", "3000"))
+    last = rows_of("10000", "15000", ("15000", "3000"))[-1]
 
-    assert risk.max_drawdown(days) == Decimal("0.2")
+    assert risk.max_drawdown(last) == Decimal("0.2")
 
 
 def test_contribution_alone_is_not_return():
     """Patrimônio que só cresceu pelo aporte não rende nem cai."""
-    days = returns_of("10000", ("11000", "1000"), ("12000", "2000"))
+    last = rows_of("10000", ("11000", "1000"), ("12000", "2000"))[-1]
 
-    assert risk.max_drawdown(days) == Decimal("0")
-    assert annual_volatility([r for _, r in days]) == Decimal("0")
+    assert risk.max_drawdown(last) == Decimal("0")
+    assert risk.annual_volatility(last) == Decimal("0")
 
 
 def test_flat_series_has_no_volatility_and_no_sharpe():
     """Sem oscilação não há risco para dividir: Sharpe e Sortino ficam indefinidos."""
-    days = returns_of("10000", "10000", "10000")
-    volatility = annual_volatility([r for _, r in days])
+    last = rows_of("10000", "10000", "10000")[-1]
 
-    assert volatility == Decimal("0")
-    assert risk.sharpe_ratio(days, volatility) is None
-    assert risk.sortino_ratio(days) is None
+    assert risk.annual_volatility(last) == Decimal("0")
+    assert risk.sharpe_ratio(last) is None
+    assert risk.sortino_ratio(last) is None
 
 
 def test_volatility_and_sharpe_of_a_known_series(cdi):
     """Retornos de +2% e -1% em escala logarítmica, anualizados por 252."""
     cdi("0.04")
-    days = returns_of("10000", "10200", "10098")
-    volatility = annual_volatility([r for _, r in days])
-    sharpe = risk.sharpe_ratio(days, volatility)
+    last = rows_of("10000", "10200", "10098")[-1]
+    volatility = risk.annual_volatility(last)
+    sharpe = risk.sharpe_ratio(last)
 
     logs = [math.log(1.02), math.log(0.99)]
     expected_volatility = statistics.stdev(logs) * math.sqrt(252)
@@ -142,8 +149,7 @@ def test_sortino_counts_only_days_below_cdi(cdi):
     √((0² + excesso²) ÷ 2) e só ele entra no denominador.
     """
     cdi("0.04")
-    days = returns_of("10000", "10200", "10098")
-    sortino = risk.sortino_ratio(days)
+    sortino = risk.sortino_ratio(rows_of("10000", "10200", "10098")[-1])
 
     cdi_daily = math.log(1.0004)
     excesses = [math.log(1.02) - cdi_daily, math.log(0.99) - cdi_daily]
@@ -174,11 +180,10 @@ def test_near_zero_networth_counts_as_oscillation_and_not_as_gain(cdi):
     before = [Decimal(30000) * rate**i for i in range(31)]
     after = [Decimal(7500) * rate**i for i in range(1, 32)]
     values = [*before, Decimal("0.01"), Decimal(7500), *after]
-    days = returns_of(*[str(v) for v in values])
+    last = rows_of(*[str(v) for v in values])[-1]
 
-    volatility = annual_volatility([r for _, r in days])
-    sharpe = risk.sharpe_ratio(days, volatility)
-    sortino = risk.sortino_ratio(days)
+    sharpe = risk.sharpe_ratio(last)
+    sortino = risk.sortino_ratio(last)
 
     assert sharpe is not None and sortino is not None
     assert sharpe < 0
@@ -187,23 +192,23 @@ def test_near_zero_networth_counts_as_oscillation_and_not_as_gain(cdi):
 
 def test_short_series_leaves_metrics_undefined():
     """Um dia não tem retorno; dois dias têm um retorno, o que não basta para medir oscilação."""
-    one_day = returns_of("10000")
-    two_days = returns_of("10000", "9000")
+    one_day = rows_of("10000")[-1]
+    two_days = rows_of("10000", "9000")[-1]
 
     assert risk.max_drawdown(one_day) is None
     assert risk.time_underwater(one_day) is None
     assert risk.annual_return(one_day) is None
     assert risk.max_drawdown(two_days) == Decimal("0.1")
-    assert annual_volatility([r for _, r in two_days]) is None
+    assert risk.annual_volatility(two_days) is None
     assert risk.sortino_ratio(two_days) is None
 
 
 def test_time_underwater_is_the_longest_stretch_below_the_peak():
     """Cai no 2º dia e só volta ao topo no 5º: três pregões abaixo do pico."""
-    days = returns_of("100", "110", "100", "105", "108", "111", "105")
+    rows = rows_of("100", "110", "100", "105", "108", "111", "105")
 
-    assert risk.time_underwater(days) == 3
-    assert [round(d, 4) for _, d in risk.drawdown_series(days)] == [
+    assert risk.time_underwater(rows[-1]) == 3
+    assert [round(d, 4) for _, d in risk.drawdown_curve(rows)] == [
         0,
         Decimal("0.0909"),
         Decimal("0.0455"),
@@ -215,8 +220,9 @@ def test_time_underwater_is_the_longest_stretch_below_the_peak():
 
 def test_rolling_volatility_starts_after_a_full_window():
     """Com janela de 3 pregões, a primeira volatilidade sai no 3º retorno."""
+    rows = rows_of("100", "102", "101", "104", "103")
     days = returns_of("100", "102", "101", "104", "103")
-    rolling = risk.rolling_volatility(days, window=3)
+    rolling = risk.rolling_volatility(rows, window=3)
 
     assert [day for day, _ in rolling] == [days[2][0], days[3][0]]
     first = annual_volatility([r for _, r in days[:3]])
@@ -228,7 +234,7 @@ def test_rolling_volatility_matches_the_sample_deviation_of_every_window():
     """A janela deslizante dá o mesmo desvio que refazer a conta de cada janela."""
     networths = [str(100 + (i * 7) % 11 - (i * 3) % 5) for i in range(40)]
     days = returns_of(*networths)
-    rolling = risk.rolling_volatility(days, window=5)
+    rolling = risk.rolling_volatility(rows_of(*networths), window=5)
 
     assert len(rolling) == len(days) - 4
     for index, (_, volatility) in enumerate(rolling):
@@ -240,8 +246,7 @@ def test_rolling_volatility_matches_the_sample_deviation_of_every_window():
 
 def test_annual_return_compounds_the_quota():
     """+1% ao dia em 2 pregões vira (1,01²)^(252/2) - 1."""
-    days = returns_of("100", "101", "102.01")
-    annual = risk.annual_return(days)
+    annual = risk.annual_return(rows_of("100", "101", "102.01")[-1])
 
     assert annual is not None
     assert float(annual) == pytest.approx(1.01**252 - 1)
@@ -272,6 +277,7 @@ def _holder(nickname: str, simulation_id: int = 1) -> PlayerHistoryDTO:
         starting_cash=Decimal("10000"),
         goal_net_worth=Decimal("100000"),
         history=history("10000", "12000"),
+        daily=rebuild(history("10000", "12000")),
     )
 
 

@@ -3,6 +3,7 @@
 from datetime import date
 from decimal import Decimal
 
+from backend.core.daily_stats import DailyStats
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.enum import IndicatorSeries
 from backend.core.indicators import last_known_value
@@ -26,26 +27,41 @@ def cumulative_returns(
     ]
 
 
-def cdi_cumulative(dates: list[date]) -> DailyReturns:
-    """Quanto um título de 100% do CDI acumulou desde a primeira data, em cada data."""
+def cumulative_curve(rows: list[DailyStats]) -> DailyReturns:
+    """Cota - 1 em cada dia com rendimento, lida das linhas diárias, partindo de 0 no primeiro dia."""
+    if not rows:
+        return []
+    return [(rows[0].day, Decimal(0))] + [
+        (row.day, row.quota - 1) for row in rows if row.drawdown is not None
+    ]
+
+
+def cdi_cumulative(dates: list[date], simulation_id: int | None = None) -> DailyReturns:
+    """Quanto um título de 100% do CDI acumulou desde a primeira data, em cada data, na série da partida."""
     if not dates:
         return []
     growth = Decimal(1)
     series = [(dates[0], Decimal(0))]
     for day in dates[1:]:
-        growth *= 1 + cdi_return(day)
+        growth *= 1 + cdi_return(day, simulation_id)
         series.append((day, growth - 1))
     return series
 
 
-def ibov_cumulative(dates: list[date]) -> DailyReturns:
-    """Variação do Ibovespa desde a primeira data; vazia sem dado do índice."""
-    base = last_known_value(IndicatorSeries.IBOV, dates[0]) if dates else None
+def ibov_cumulative(
+    dates: list[date], simulation_id: int | None = None
+) -> DailyReturns:
+    """Variação do Ibovespa desde a primeira data, na série da partida; vazia sem dado do índice."""
+    base = (
+        last_known_value(IndicatorSeries.IBOV, dates[0], simulation_id=simulation_id)
+        if dates
+        else None
+    )
     if not base:
         return []
     series = []
     for day in dates:
-        level = last_known_value(IndicatorSeries.IBOV, day)
+        level = last_known_value(IndicatorSeries.IBOV, day, simulation_id=simulation_id)
         series.append((day, level / base - 1 if level else Decimal(0)))
     return series
 

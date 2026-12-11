@@ -15,6 +15,7 @@ from backend.features.statistics.score import (
     MIN_SCORE_DAYS,
     build_score,
     player_score,
+    rebuild,
     score_history,
 )
 from tests.conftest import SetIndicator
@@ -143,7 +144,7 @@ def test_score_history_ends_at_todays_score(indicators: SetIndicator):
     days = history(oscillating(150))
     score = player_score(days)
 
-    points = score_history(days)
+    points = score_history(rebuild(days))
 
     assert score is not None
     assert points[-1].date == days[-1].snapshot_date
@@ -158,7 +159,7 @@ def test_score_history_has_one_point_per_month_from_the_first_score(
     04/03), então janeiro e fevereiro ficam de fora: fim de março, de abril e o
     último dia.
     """
-    points = score_history(history(oscillating(150)))
+    points = score_history(rebuild(history(oscillating(150))))
 
     assert [p.date for p in points] == [
         date(2020, 3, 31),
@@ -168,8 +169,11 @@ def test_score_history_has_one_point_per_month_from_the_first_score(
 
 
 def test_score_history_is_empty_before_the_minimum_sample(indicators: SetIndicator):
-    assert score_history(history(["10000"] * MIN_SCORE_DAYS)) == []
-    assert len(score_history(history(["10000"] * (MIN_SCORE_DAYS + 1)))) == 1
+    short = rebuild(history(["10000"] * MIN_SCORE_DAYS))
+    enough = rebuild(history(["10000"] * (MIN_SCORE_DAYS + 1)))
+
+    assert score_history(short) == []
+    assert len(score_history(enough)) == 1
 
 
 def test_ranking_puts_players_without_score_last(indicators: SetIndicator):
@@ -182,6 +186,7 @@ def test_ranking_puts_players_without_score_last(indicators: SetIndicator):
         starting_cash=Decimal("10000"),
         goal_net_worth=Decimal("100000"),
         history=history(["10000"] * (MIN_SCORE_DAYS + 1)),
+        daily=rebuild(history(["10000"] * (MIN_SCORE_DAYS + 1))),
     )
     unscored = PlayerHistoryDTO(
         player_nickname="Lilo",
@@ -191,6 +196,7 @@ def test_ranking_puts_players_without_score_last(indicators: SetIndicator):
         starting_cash=Decimal("10000"),
         goal_net_worth=Decimal("100000"),
         history=history(["10000", "12000"]),
+        daily=rebuild(history(["10000", "12000"])),
     )
 
     report = build_overview([unscored, scored])

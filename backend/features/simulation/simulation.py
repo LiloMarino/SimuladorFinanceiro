@@ -20,6 +20,7 @@ from backend.core.administrator import (
     exam_open,
     exam_passed,
 )
+from backend.core.daily_stats import Balance, DailyStats
 from backend.core.dates import MONTHS_PER_QUARTER, add_months, short_date
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.budget import BudgetDTO
@@ -544,6 +545,7 @@ from backend.features.sovereign_fund import rules as fund_rules
 from backend.features.sovereign_fund.book import FundQuotas
 from backend.features.statistics.cache import ReportCache
 from backend.features.statistics.goal import goal_on, goal_reached
+from backend.features.statistics.score import day_stats, market_on
 from backend.features.strategy.runner import (
     CreditActions,
     StrategyAccount,
@@ -666,8 +668,13 @@ class Simulation:
         # Quem parou a partida; vale enquanto a velocidade é 0
         self._pause_reason = PauseReason.HOST
         self.backtest = backtest
-        # Snapshots do backtest ainda não gravados
+        # Snapshots do backtest ainda não gravados, e o estado diário de cada um
         self._pending_snapshots: list[SnapshotDTO] = []
+        self._pending_stats: list[DailyStats] = []
+        # Os dois últimos dias de cada jogador (estado diário e balanço), de onde sai o passo do dia;
+        # numa partida retomada vêm do banco no primeiro uso
+        self._recent_days: dict[int, list[tuple[DailyStats, Balance]]] = {}
+        self._recent_days_loaded = resume_from is None
         self.settings = settings
         self._random_seed = random_seed
         self._life = (
@@ -3503,6 +3510,7 @@ class Simulation:
         )
         today = [self._balance_snapshot(player) for player in players]
         self._pending_snapshots.extend(today)
+        self._pending_stats.extend(self._daily_stats(today))
         if backtest.record_day(self._current_date, today, contribution):
             self.flush_backtest()
             backtest.publish()
@@ -3536,9 +3544,36 @@ class Simulation:
         required(self.backtest).fail(nickname, day, message)
 
     def flush_backtest(self) -> None:
-        """Grava os snapshots pendentes do backtest."""
-        repository.snapshot.create_many(self.settings.id, self._pending_snapshots)
+        """Grava os snapshots pendentes do backtest com o estado diário de cada um."""
+        repository.snapshot.create_many(
+            self.settings.id, self._pending_snapshots, self._pending_stats
+        )
         self._pending_snapshots = []
+        self._pending_stats = []
+
+    def _daily_stats(self, snapshots: list[SnapshotDTO]) -> list[DailyStats]:
+        """
+        O estado diário de cada snapshot do dia corrente, pelo passo único da caminhada
+        da nota. A base de cada jogador é a última linha anterior ao dia: gravar o
+        mesmo dia duas vezes dá a mesma linha.
+        """
+        if not self._recent_days_loaded:
+            self._recent_days = repository.snapshot.last_days(self.settings.id)
+            self._recent_days_loaded = True
+        market = market_on(self._current_date, self.settings.id)
+        rows = []
+        for snapshot in snapshots:
+            today = snapshot.stored_balance()
+            recent = self._recent_days.setdefault(snapshot.player_id, [])
+            base = next((e for e in reversed(recent) if e[1].day < today.day), None)
+            stats = day_stats(base, today, market)
+            if recent and recent[-1][1].day == today.day:
+                recent[-1] = (stats, today)
+            else:
+                recent.append((stats, today))
+                del recent[:-2]
+            rows.append(stats)
+        return rows
 
     def end_match(self) -> None:
         """
@@ -5932,7 +5967,9 @@ class Simulation:
     ) -> list[StatisticsSnapshotEntryDTO]:
         """Grava o snapshot do dia de `players` de uma vez, avisa a carteira de cada um e devolve as linhas das Estatísticas."""
         snapshots = [self._balance_snapshot(player) for player in players]
-        repository.snapshot.upsert_many(self.settings.id, snapshots)
+        repository.snapshot.upsert_many(
+            self.settings.id, snapshots, self._daily_stats(snapshots)
+        )
 
         entries = []
         for player, snapshot in zip(players, snapshots, strict=True):

@@ -12,7 +12,7 @@ from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.enum import AssetClass, CashflowEventType
 from backend.core.runtime.simulation_manager import SimulationManager
-from tests.fakes import client, open_players, simulation_settings
+from tests.fakes import client, open_players, simulation_settings, stats_for
 
 
 @pytest.fixture
@@ -93,25 +93,25 @@ def test_dividend_payments_come_in_date_order_with_the_asset(match: tuple[int, i
 def test_return_flows_stop_at_the_last_snapshot(match: tuple[int, int]):
     player_id, simulation_id = match
     last_day = date(2020, 3, 2)
+    snapshots = [
+        SnapshotDTO(
+            player_id=player_id,
+            snapshot_date=last_day,
+            total_equity=Decimal(0),
+            total_fixed=Decimal(0),
+            total_cash=Decimal(0),
+            total_contribution=Decimal(0),
+            total_debt=Decimal(0),
+            total_networth=Decimal(0),
+            total_locked=Decimal(0),
+            equity_by_class={},
+            short_value=Decimal(0),
+            collateral_cash=Decimal(0),
+            margin_loan=Decimal(0),
+        )
+    ]
     repository.snapshot.create_many(
-        simulation_id,
-        [
-            SnapshotDTO(
-                player_id=player_id,
-                snapshot_date=last_day,
-                total_equity=Decimal(0),
-                total_fixed=Decimal(0),
-                total_cash=Decimal(0),
-                total_contribution=Decimal(0),
-                total_debt=Decimal(0),
-                total_networth=Decimal(0),
-                total_locked=Decimal(0),
-                equity_by_class={},
-                short_value=Decimal(0),
-                collateral_cash=Decimal(0),
-                margin_loan=Decimal(0),
-            )
-        ],
+        simulation_id, snapshots, stats_for(snapshots, simulation_id)
     )
     repository.event.insert_many(
         [
