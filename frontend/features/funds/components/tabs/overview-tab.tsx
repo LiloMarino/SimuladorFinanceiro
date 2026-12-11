@@ -79,7 +79,7 @@ function NowCard({ fund, actions }: { fund: FundDetails; actions: Pick<FundTabAc
       <div className="grid">
         <div className="flex items-center gap-3 border-t border-muted py-2.5 first:border-t-0 first:pt-0">
           <div className="grid min-w-0 flex-1 gap-0.5">
-            <b className="text-[13px] font-semibold">Rendimento de {displayMonthName(plan.data_com_on)}</b>
+            <b className="text-[13px] font-semibold">Rendimento de {displayMonthName(plan.cum_date_on)}</b>
             <span className="text-xs text-muted-foreground">
               {displayMoney(plan.projected_per_quota)} por cota, se fechasse hoje
             </span>

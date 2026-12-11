@@ -139,7 +139,6 @@ def test_an_event_type_outside_the_enum_is_refused(database: Engine, context: Co
             event_type="NOT_AN_EVENT",
             amount=Decimal(1),
             event_date=DAY,
-            created_at=NOW,
         ),
     )
 
@@ -151,13 +150,31 @@ def test_a_strategy_key_outside_the_enum_is_refused(database: Engine, context: C
             simulation_id=context.simulation_id,
             player_id=context.player_id,
             event_date=DAY,
-            created_at=NOW,
             kind=StrategyLogKind.ENABLED.value,
             strategy_key="not_a_strategy",
             params={},
             quantity=Decimal(0),
         ),
     )
+
+
+def test_a_strategy_log_refuses_the_json_null_in_params(
+    database: Engine, context: Context
+):
+    with Session(database) as session:
+        log = StrategyLog(
+            simulation_id=context.simulation_id,
+            player_id=context.player_id,
+            event_date=DAY,
+            kind=StrategyLogKind.ENABLED.value,
+            strategy_key=StrategyKey.MOVING_AVERAGE_CROSS.value,
+            params={},
+            quantity=Decimal(0),
+        )
+        session.add(log)
+        session.commit()
+        with pytest.raises(IntegrityError, match="params_not_json_null"):
+            session.execute(text("UPDATE strategy_logs SET params = 'null'::jsonb"))
 
 
 def test_an_assembly_agenda_outside_the_enum_is_refused(
@@ -213,7 +230,6 @@ def _cashflow(c: Context, **columns: Any) -> dict[str, Any]:
         "event_type": CashflowEventType.CAPITAL_INCOME.value,
         "amount": Decimal(1),
         "event_date": DAY,
-        "created_at": NOW,
         **columns,
     }
 
@@ -226,7 +242,6 @@ def _credit(c: Context, **columns: Any) -> dict[str, Any]:
         "event_type": CreditEventType.CONTRACT.value,
         "amount": Decimal(1),
         "event_date": DAY,
-        "created_at": NOW,
         **columns,
     }
 
@@ -331,7 +346,6 @@ def _log(c: Context, **columns: Any) -> dict[str, Any]:
         "simulation_id": c.simulation_id,
         "player_id": c.player_id,
         "event_date": DAY,
-        "created_at": NOW,
         "kind": StrategyLogKind.DISABLED.value,
         "quantity": Decimal(0),
         **columns,
@@ -507,27 +521,27 @@ RULES: dict[str, Rule] = {
             lambda c: _loan(c, kind=LoanKind.PAYROLL.value, grade="AAA"),
         ],
     ),
-    "strategy_log_action_by_kind_check": Rule(
+    "strategy_logs_action_by_kind_check": Rule(
         StrategyLog,
         _order,
         [lambda c: _log(c, action=StrategyAction.BUY.value)],
     ),
-    "strategy_log_status_by_kind_check": Rule(
+    "strategy_logs_status_by_kind_check": Rule(
         StrategyLog,
         _order,
         [lambda c: _log(c, status=StrategyOrderStatus.EXECUTED.value)],
     ),
-    "strategy_log_order_columns_by_kind_check": Rule(
+    "strategy_logs_order_columns_by_kind_check": Rule(
         StrategyLog,
         lambda c: _order(c, price=Decimal(10)),
         [lambda c: _log(c, price=Decimal(10))],
     ),
-    "strategy_log_target_by_action_check": Rule(
+    "strategy_logs_target_by_action_check": Rule(
         StrategyLog,
         _order,
         [lambda c: _order(c, action=StrategyAction.INVEST.value, quantity=None)],
     ),
-    "strategy_log_params_by_kind_check": Rule(
+    "strategy_logs_params_by_kind_check": Rule(
         StrategyLog,
         _enabled,
         [
@@ -535,7 +549,7 @@ RULES: dict[str, Rule] = {
             lambda c: _log(c, params={}),
         ],
     ),
-    "strategy_log_key_by_kind_check": Rule(
+    "strategy_logs_key_by_kind_check": Rule(
         StrategyLog,
         _enabled,
         [
@@ -543,7 +557,7 @@ RULES: dict[str, Rule] = {
             lambda c: _log(c, strategy_key=StrategyKey.CDI_100.value),
         ],
     ),
-    "strategy_log_error_by_kind_check": Rule(
+    "strategy_logs_error_by_kind_check": Rule(
         StrategyLog,
         lambda c: _enabled(
             c,
@@ -561,7 +575,7 @@ RULES: dict[str, Rule] = {
             )
         ],
     ),
-    "strategy_log_quantity_by_kind_check": Rule(
+    "strategy_logs_quantity_by_kind_check": Rule(
         StrategyLog,
         _order,
         [

@@ -1,7 +1,7 @@
 """Gravação do futuro gerado, cópia na troca e o real ocupando o lugar do gerado."""
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
@@ -80,14 +80,10 @@ def saved_match(engine: Engine, start: date, played_until: date) -> int:
                 simulation_id=simulation_id,
                 player_id=player_id,
                 snapshot_date=played_until,
-                total_equity=Decimal(0),
                 total_fixed=Decimal(0),
                 total_cash=Decimal(0),
                 total_contribution=Decimal(0),
                 total_debt=Decimal(0),
-                total_networth=Decimal(0),
-                equity_by_class={},
-                created_at=datetime.now(UTC),
             )
         )
         session.commit()

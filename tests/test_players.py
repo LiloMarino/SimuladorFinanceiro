@@ -58,7 +58,18 @@ def test_a_snapshot_of_another_match_is_refused_by_the_composite_key(
         repository.snapshot.create_snapshots(
             match_b,
             DAY,
-            {player: DayBalanceDTO(Decimal(0), Decimal(0), Decimal(0), {}, Decimal(0))},
+            {
+                player: DayBalanceDTO(
+                    Decimal(0),
+                    Decimal(0),
+                    Decimal(0),
+                    {},
+                    Decimal(0),
+                    Decimal(0),
+                    Decimal(0),
+                    Decimal(0),
+                )
+            },
         )
 
 

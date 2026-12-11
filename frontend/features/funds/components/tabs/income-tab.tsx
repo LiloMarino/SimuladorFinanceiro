@@ -34,7 +34,7 @@ function CurrentMonthCard({ fund, actions, manager }: IncomeTabProps) {
 
   return (
     <FundSection
-      title={`Rendimento de ${displayMonthName(plan.data_com_on)}`}
+      title={`Rendimento de ${displayMonthName(plan.cum_date_on)}`}
       action={
         manager && (
           <Button size="xs" variant="outline" onClick={() => actions.goTo("settings")}>
@@ -55,7 +55,7 @@ function CurrentMonthCard({ fund, actions, manager }: IncomeTabProps) {
             value={displayMoney(plan.projected_per_quota)}
             note={`Previsto para os cotistas, se o mês fechasse hoje (${displayMoney(plan.projected)} no total)`}
           />
-          <KeyValueRow label="Apuração (data-com)" value={displayIsoDate(plan.data_com_on)} />
+          <KeyValueRow label="Apuração (data-com)" value={displayIsoDate(plan.cum_date_on)} />
           <KeyValueRow label="Pagamento aos cotistas" value={displayIsoDate(plan.pay_on)} total />
         </div>
         {!plan.cash_enough && (
@@ -118,7 +118,7 @@ function HistoryRow({ row }: { row: Distribution }) {
     <TableRow>
       <TableCell>
         <span className="flex items-center gap-2">
-          {displayShortMonthYear(row.data_com)}
+          {displayShortMonthYear(row.cum_date)}
           {!paid && !losing && (
             <Badge variant="warning" size="tag">
               a pagar
@@ -133,7 +133,7 @@ function HistoryRow({ row }: { row: Distribution }) {
       </TableCell>
       <TableCell numeric>{paid && row.paid_per_quota !== null ? displayMoney(row.paid_per_quota) : "—"}</TableCell>
       <TableCell numeric variant="note">
-        {displayShortDate(row.data_com)}
+        {displayShortDate(row.cum_date)}
       </TableCell>
       <TableCell numeric variant="note">
         {row.paid_on ? displayShortDate(row.paid_on) : "—"}
@@ -144,7 +144,7 @@ function HistoryRow({ row }: { row: Distribution }) {
 
 /** O histórico de rendimentos, do mais novo ao mais antigo, de 6 em 6 meses. */
 function HistoryCard({ fund }: { fund: FundDetails }) {
-  const rows = [...fund.distributions].sort((a, b) => b.data_com.localeCompare(a.data_com));
+  const rows = [...fund.distributions].sort((a, b) => b.cum_date.localeCompare(a.cum_date));
   const paging = usePagedRows(rows, PAGE_SIZE);
 
   return (
@@ -168,7 +168,7 @@ function HistoryCard({ fund }: { fund: FundDetails }) {
           </TableHeader>
           <TableBody>
             {paging.shown.map((row) => (
-              <HistoryRow key={row.data_com} row={row} />
+              <HistoryRow key={row.cum_date} row={row} />
             ))}
           </TableBody>
         </Table>

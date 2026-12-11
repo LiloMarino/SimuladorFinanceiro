@@ -1,5 +1,5 @@
 import uuid
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import delete, func, select, update
@@ -140,7 +140,6 @@ def _equity_event(event: EventEquity, ticker: str) -> EquityEventDTO:
         quantity=event.quantity,
         price=event.price,
         event_date=event.event_date,
-        created_at=event.created_at,
     )
 
 
@@ -199,7 +198,6 @@ class FundRepository:
         manager_since: date | None = None,
     ) -> FundDTO:
         """Abre o jogador da gestora (sem usuário dono) e grava a gestora com zero cota."""
-        now = datetime.now(UTC)
         player = add_account_player(session, simulation_id, PlayerKind.FUND, client_id)
         fund = Funds(
             id=player.id,
@@ -217,7 +215,6 @@ class FundRepository:
             month_fees=Decimal(0),
             management_fee_payable=Decimal(0),
             performance_fee_payable=Decimal(0),
-            created_at=now,
         )
         session.add(fund)
         session.flush()
@@ -330,9 +327,9 @@ class FundRepository:
             insert(FundDistributions)
             .values(values)
             .on_conflict_do_update(
-                index_elements=["fund_id", "data_com"],
+                index_elements=["fund_id", "cum_date"],
                 set_={
-                    k: v for k, v in values.items() if k not in ("fund_id", "data_com")
+                    k: v for k, v in values.items() if k not in ("fund_id", "cum_date")
                 },
             )
         )
@@ -346,9 +343,9 @@ class FundRepository:
             select(FundDistributions)
             .where(
                 FundDistributions.fund_id == fund_id,
-                FundDistributions.data_com < before,
+                FundDistributions.cum_date < before,
             )
-            .order_by(FundDistributions.data_com)
+            .order_by(FundDistributions.cum_date)
         ).scalars()
         return [FundDistributionDTO.model_validate(row) for row in rows]
 
@@ -360,7 +357,7 @@ class FundRepository:
         session.execute(
             delete(FundDistributions).where(
                 FundDistributions.fund_id == fund_id,
-                FundDistributions.data_com >= day,
+                FundDistributions.cum_date >= day,
             )
         )
         session.execute(

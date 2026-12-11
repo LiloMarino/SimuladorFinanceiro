@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -65,7 +65,9 @@ def snapshot(
         total_contribution=Decimal(contribution),
         total_networth=Decimal(networth),
         equity_by_class={},
-        created_at=datetime(2020, 1, 2, tzinfo=UTC),
+        short_value=Decimal(0),
+        collateral_cash=Decimal(0),
+        margin_loan=Decimal(0),
     )
 
 

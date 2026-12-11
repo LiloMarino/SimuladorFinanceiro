@@ -135,7 +135,6 @@ class StatisticsRepository:
                     simulation_id=event.simulation_id,
                     player_id=event.player_id,
                     event_date=event.event_date,
-                    created_at=event.created_at,
                     ticker=ticker,
                     event_type=EquityEventType(event.event_type),
                     quantity=event.quantity,

@@ -559,7 +559,7 @@ class FundDetailsBuilder:
             nav_end=end.nav,
             cdi_return=cdi_growth(start_day, end.day) - 1,
             distribution=next(
-                (d for d in fund.distributions if d.data_com.replace(day=1) == month),
+                (d for d in fund.distributions if d.cum_date.replace(day=1) == month),
                 None,
             ),
             management_fee_paid=management,

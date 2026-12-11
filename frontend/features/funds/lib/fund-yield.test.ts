@@ -3,7 +3,7 @@ import type { FundDetails } from "@/types";
 import { fundYield } from "./fund-yield";
 
 const row = (paidOn: string | null, perQuota: string | null): FundDetails["distributions"][number] =>
-  ({ data_com: "2004-01-30", paid_on: paidOn, paid_per_quota: perQuota }) as FundDetails["distributions"][number];
+  ({ cum_date: "2004-01-30", paid_on: paidOn, paid_per_quota: perQuota }) as FundDetails["distributions"][number];
 
 describe("fundYield", () => {
   it("soma o que a cota pagou e divide pelo preço de mercado", () => {

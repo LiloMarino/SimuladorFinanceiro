@@ -95,7 +95,7 @@ function DistributionForm({ fund, onOpenChange }: DistributionFormProps) {
         </div>
         <MonthBreakdown plan={plan} points={points} />
         <div>
-          <KeyValueRow label="Apuração (data-com)" value={displayIsoDate(plan.data_com_on)} />
+          <KeyValueRow label="Apuração (data-com)" value={displayIsoDate(plan.cum_date_on)} />
           <KeyValueRow label="Pagamento aos cotistas" value={displayIsoDate(plan.pay_on)} />
         </div>
         {!plan.cash_enough && (

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -107,7 +107,9 @@ def test_return_flows_stop_at_the_last_snapshot(match: tuple[int, int]):
                 total_networth=Decimal(0),
                 total_locked=Decimal(0),
                 equity_by_class={},
-                created_at=datetime.now(UTC),
+                short_value=Decimal(0),
+                collateral_cash=Decimal(0),
+                margin_loan=Decimal(0),
             )
         ],
     )

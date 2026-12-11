@@ -182,7 +182,6 @@ class PortfolioRepository:
                 event_type=CashflowEventType(event.event_type),
                 amount=event.amount,
                 event_date=event.event_date,
-                created_at=event.created_at,
                 ticker=ticker,
             )
             for event, ticker in rows
@@ -212,7 +211,6 @@ class PortfolioRepository:
                 quantity=event.quantity,
                 price=event.price,
                 event_date=event.event_date,
-                created_at=event.created_at,
             )
             for event, ticker in rows
         ]

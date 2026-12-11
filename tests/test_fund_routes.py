@@ -447,7 +447,7 @@ def _page(fund_id: int) -> FundDetailsDTO:
             projected_per_quota=zero,
             cash=zero,
             cash_enough=True,
-            data_com_on=date(2020, 1, 31),
+            cum_date_on=date(2020, 1, 31),
             pay_on=date(2020, 2, 3),
         ),
         distributions=[],

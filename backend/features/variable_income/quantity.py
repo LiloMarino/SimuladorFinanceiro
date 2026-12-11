@@ -2,6 +2,7 @@
 
 from decimal import ROUND_DOWN, Decimal
 
+# Quantidade negocia com oito casas, como as colunas de quantidade do banco
 QUANTITY_STEP = Decimal("1E-8")
 
 

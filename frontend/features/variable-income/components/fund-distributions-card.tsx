@@ -23,14 +23,14 @@ function DistributionRow({ row }: { row: Distribution }) {
 
   return (
     <TableRow>
-      <TableCell variant="note">{displayShortDate(row.data_com)}</TableCell>
+      <TableCell variant="note">{displayShortDate(row.cum_date)}</TableCell>
       <TableCell numeric>{displayMoney(row.realized_profit)}</TableCell>
       <TableCell numeric>
         {losing ? "Mês de prejuízo" : paid && row.paid !== null ? displayMoney(row.paid) : "A pagar"}
       </TableCell>
       <TableCell numeric>{paid && row.paid_per_quota !== null ? displayMoney(row.paid_per_quota) : "—"}</TableCell>
       <TableCell numeric variant="note">
-        {row.paid_on ? displayShortDate(row.paid_on) : displayIsoDate(row.data_com)}
+        {row.paid_on ? displayShortDate(row.paid_on) : displayIsoDate(row.cum_date)}
       </TableCell>
     </TableRow>
   );
@@ -64,7 +64,7 @@ export function FundDistributionsCard({ fund, onChange }: { fund: FundDetails; o
             value={`${displayMoney(plan.projected_per_quota)} por cota, se fechasse hoje`}
           />
           <KeyValueRow label="Rende neste mês, se fechasse hoje" value={displayMoney(plan.projected)} />
-          <KeyValueRow label="Apuração (data-com)" value={displayIsoDate(plan.data_com_on)} />
+          <KeyValueRow label="Apuração (data-com)" value={displayIsoDate(plan.cum_date_on)} />
           <KeyValueRow label="Pagamento aos cotistas" value={displayIsoDate(plan.pay_on)} total />
         </div>
         {!plan.cash_enough && (
@@ -102,7 +102,7 @@ export function FundDistributionsCard({ fund, onChange }: { fund: FundDetails; o
             </TableHeader>
             <TableBody>
               {paging.shown.map((row) => (
-                <DistributionRow key={row.data_com} row={row} />
+                <DistributionRow key={row.cum_date} row={row} />
               ))}
             </TableBody>
           </Table>

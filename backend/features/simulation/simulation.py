@@ -6,7 +6,7 @@ import threading
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
 from functools import wraps
 from typing import TYPE_CHECKING, Any, Concatenate, ParamSpec, TypeVar
@@ -3528,7 +3528,9 @@ class Simulation:
                 debt=balance.total_debt,
             ),
             equity_by_class=balance.equity_by_class,
-            created_at=datetime.now(UTC),
+            short_value=balance.short_value,
+            collateral_cash=balance.collateral_cash,
+            margin_loan=balance.margin_loan,
         )
 
     def _backtest_failed(self, nickname: str, day: date, message: str) -> None:
@@ -5938,6 +5940,9 @@ class Simulation:
                 balance.total_debt,
                 balance.equity_by_class,
                 balance.total_locked,
+                balance.short_value,
+                balance.collateral_cash,
+                balance.margin_loan,
             )
         snapshots = repository.snapshot.create_snapshots(
             self.settings.id, self._current_date, balances

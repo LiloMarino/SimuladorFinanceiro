@@ -18,7 +18,7 @@ START = date(2020, 1, 6)
 
 def distribution(paid_on: date, paid_per_quota: str | None) -> FundDistributionDTO:
     return FundDistributionDTO(
-        data_com=paid_on - timedelta(days=5),
+        cum_date=paid_on - timedelta(days=5),
         realized_profit=Decimal(0),
         rate=Decimal(0),
         quotas=Decimal(0),

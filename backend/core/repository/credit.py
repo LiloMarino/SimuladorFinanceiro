@@ -21,7 +21,6 @@ def credit_event_dto(row: EventCredit) -> CreditEventDTO:
             PrepaymentMode(row.prepayment_mode) if row.prepayment_mode else None
         ),
         event_date=row.event_date,
-        created_at=row.created_at,
     )
 
 

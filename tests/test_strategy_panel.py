@@ -8,6 +8,7 @@ from decimal import Decimal
 from sqlalchemy import Engine
 
 from backend.core import repository
+from backend.core.enum import AssetClass
 from backend.features.strategy.panel import build_panel
 from tests.fakes import client, simulation_settings
 
@@ -26,7 +27,7 @@ def _save_curve(
             equity,
             Decimal(0),
             Decimal(0),
-            {},
+            {AssetClass.STOCK: equity},
             Decimal(0),
         )
 

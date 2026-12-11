@@ -105,6 +105,11 @@ class BalanceSheet(NamedTuple):
     equity_by_class: dict[AssetClass, Decimal]
     # O saldo das contas travadas do jogador (o FGTS)
     total_locked: Decimal
+    # As partes do total_equity além do que o jogador possui: a venda a descoberto
+    # (negativa), a garantia em caixa e o empréstimo da margem
+    short_value: Decimal
+    collateral_cash: Decimal
+    margin_loan: Decimal
 
 
 # O que o toast do resgate automático diz que foi coberto
@@ -1141,8 +1146,10 @@ class SimulationEngine:
         """Ações, renda fixa, caixa e dívida do dia: o que o snapshot guarda, sem montar o portfólio da tela."""
         equity, fixed, cash = self._holdings(client_id)
         equity_by_class: dict[AssetClass, Decimal] = {}
+        short_value = Decimal(0)
         for p in equity:
             if p.current_value <= 0:
+                short_value += p.current_value
                 continue
             asset_class = self.stocks[p.ticker].asset_class
             equity_by_class[asset_class] = (
@@ -1155,6 +1162,9 @@ class SimulationEngine:
             total_debt=self.credit_book.debt(client_id, self.current_date),
             equity_by_class=equity_by_class,
             total_locked=self.locked_value(client_id),
+            short_value=short_value,
+            collateral_cash=self.leverage.collateral_cash(client_id),
+            margin_loan=self.leverage.loans(client_id),
         )
 
     def liquid_wealth(self, client_id: UUID) -> Decimal:

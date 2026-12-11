@@ -35,7 +35,7 @@ def _settle(
 
 def _row(paid_per_quota: str | None, paid_on: date | None) -> FundDistributionDTO:
     return FundDistributionDTO(
-        data_com=date(2020, 1, 31),
+        cum_date=date(2020, 1, 31),
         realized_profit=Decimal(0),
         rate=Decimal("0.95"),
         quotas=Decimal(900),

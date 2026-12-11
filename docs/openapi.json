@@ -29720,10 +29720,10 @@
       },
       "FundDistributionDTO": {
         "properties": {
-          "data_com": {
+          "cum_date": {
             "type": "string",
             "format": "date",
-            "title": "Data Com"
+            "title": "Cum Date"
           },
           "realized_profit": {
             "type": "string",
@@ -29779,7 +29779,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "data_com",
+          "cum_date",
           "realized_profit",
           "rate",
           "quotas",
@@ -29856,10 +29856,10 @@
             "type": "boolean",
             "title": "Cash Enough"
           },
-          "data_com_on": {
+          "cum_date_on": {
             "type": "string",
             "format": "date",
-            "title": "Data Com On"
+            "title": "Cum Date On"
           },
           "pay_on": {
             "type": "string",
@@ -29882,7 +29882,7 @@
           "projected_per_quota",
           "cash",
           "cash_enough",
-          "data_com_on",
+          "cum_date_on",
           "pay_on"
         ],
         "title": "FundDistributionPlanDTO",
@@ -49257,10 +49257,17 @@
             "type": "object",
             "title": "Equity By Class"
           },
-          "created_at": {
+          "short_value": {
             "type": "string",
-            "format": "date-time",
-            "title": "Created At"
+            "title": "Short Value"
+          },
+          "collateral_cash": {
+            "type": "string",
+            "title": "Collateral Cash"
+          },
+          "margin_loan": {
+            "type": "string",
+            "title": "Margin Loan"
           }
         },
         "additionalProperties": false,
@@ -49276,7 +49283,9 @@
           "total_networth",
           "total_locked",
           "equity_by_class",
-          "created_at"
+          "short_value",
+          "collateral_cash",
+          "margin_loan"
         ],
         "title": "SnapshotDTO"
       },

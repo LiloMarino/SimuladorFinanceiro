@@ -10,6 +10,7 @@ from sqlalchemy import Engine
 
 from backend.core import repository
 from backend.core.dto.snapshot import DayBalanceDTO
+from backend.core.enum import AssetClass
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.statistics.ranking import build_overview
 from tests.fakes import client, simulation_settings
@@ -46,7 +47,9 @@ def room(database: Engine, monkeypatch: pytest.MonkeyPatch) -> int:
 
 
 def _balance(equity: Decimal):
-    return DayBalanceDTO(equity, Decimal(0), Decimal(0), {}, Decimal(0))
+    zero = Decimal(0)
+    by_class = {AssetClass.STOCK: equity} if equity else {}
+    return DayBalanceDTO(equity, zero, zero, by_class, zero, zero, zero, zero)
 
 
 def test_portfolio_keeps_the_starting_cash_of_each_player(room: int):

@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import func, insert, select
@@ -9,11 +9,32 @@ from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.snapshot import DayBalanceDTO, SnapshotDTO
 from backend.core.enum import CONTRIBUTION_TYPES, AssetClass
 from backend.core.models.models import (
+    SNAPSHOT_EQUITY_COLUMNS,
     EventCashflow,
     Snapshots,
 )
 from backend.core.networth import networth
 from backend.core.repository.cashflow import cash_delta
+
+
+def _row(snapshot: SnapshotDTO) -> dict[str, object]:
+    """As colunas gravadas: as partes do patrimônio; o banco soma `total_equity` e `total_networth`."""
+    return {
+        "player_id": snapshot.player_id,
+        "snapshot_date": snapshot.snapshot_date,
+        "total_fixed": snapshot.total_fixed,
+        "total_cash": snapshot.total_cash,
+        "total_contribution": snapshot.total_contribution,
+        "total_debt": snapshot.total_debt,
+        "total_locked": snapshot.total_locked,
+        "short_value": snapshot.short_value,
+        "collateral_cash": snapshot.collateral_cash,
+        "margin_loan": snapshot.margin_loan,
+        **{
+            column: snapshot.equity_by_class.get(asset_class, Decimal(0))
+            for asset_class, column in SNAPSHOT_EQUITY_COLUMNS.items()
+        },
+    }
 
 
 class SnapshotRepository:
@@ -27,10 +48,20 @@ class SnapshotRepository:
         total_debt: Decimal,
         equity_by_class: dict[AssetClass, Decimal],
         total_locked: Decimal,
+        short_value: Decimal = Decimal(0),
+        collateral_cash: Decimal = Decimal(0),
+        margin_loan: Decimal = Decimal(0),
     ) -> SnapshotDTO:
         """O snapshot de uma carteira só, pelo mesmo caminho do dia de todos."""
         balance = DayBalanceDTO(
-            total_equity, total_fixed, total_debt, equity_by_class, total_locked
+            total_equity,
+            total_fixed,
+            total_debt,
+            equity_by_class,
+            total_locked,
+            short_value,
+            collateral_cash,
+            margin_loan,
         )
         return self.create_snapshots(
             simulation_id, snapshot_date, {player_id: balance}
@@ -69,7 +100,6 @@ class SnapshotRepository:
             ).all()
         }
 
-        created_at = datetime.now(UTC)
         snapshots: dict[int, SnapshotDTO] = {}
         for player_id, balance in balances.items():
             cash, contribution = cashflow.get(player_id, (Decimal(0), Decimal(0)))
@@ -90,24 +120,25 @@ class SnapshotRepository:
                     debt=balance.total_debt,
                 ),
                 equity_by_class=balance.equity_by_class,
-                created_at=created_at,
+                short_value=balance.short_value,
+                collateral_cash=balance.collateral_cash,
+                margin_loan=balance.margin_loan,
             )
         if not snapshots:
             return snapshots
 
-        stmt = upsert(Snapshots).values(
-            [
-                {"simulation_id": simulation_id, **snapshot.model_dump()}
-                for snapshot in snapshots.values()
-            ]
-        )
+        rows = [
+            {"simulation_id": simulation_id, **_row(snapshot)}
+            for snapshot in snapshots.values()
+        ]
+        stmt = upsert(Snapshots).values(rows)
         session.execute(
             stmt.on_conflict_do_update(
                 index_elements=["simulation_id", "player_id", "snapshot_date"],
                 set_={
                     column: stmt.excluded[column]
-                    for column in SnapshotDTO.model_fields
-                    if column not in ("player_id", "snapshot_date")
+                    for column in rows[0]
+                    if column not in ("simulation_id", "player_id", "snapshot_date")
                 },
             )
         )
@@ -125,7 +156,7 @@ class SnapshotRepository:
                 [
                     {
                         "simulation_id": simulation_id,
-                        **snapshot.model_dump(),
+                        **_row(snapshot),
                     }
                     for snapshot in snapshots
                 ]

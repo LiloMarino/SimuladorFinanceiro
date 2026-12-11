@@ -198,7 +198,6 @@ def world(database: Engine) -> World:
             news_type="PARTY_LIFE",
             headline="Manchete",
             party_abbrs=[],
-            created_at=NOW,
         )
         session.add_all([*companies, asset, loan, house, news])
         session.commit()
@@ -300,39 +299,36 @@ ROWS: dict[str, tuple[Row, str]] = {
             simulation_id=w.match_b,
             player_id=w.ana,
             event_date=DAY,
-            created_at=NOW,
             kind=StrategyLogKind.DISABLED.value,
             quantity=Decimal(0),
         ),
-        "strategy_log_player_fkey",
+        "strategy_logs_player_fkey",
     ),
     "strategy_log_asset": (
         lambda w: StrategyLog(
             simulation_id=w.match_b,
             player_id=w.bia,
             event_date=DAY,
-            created_at=NOW,
             kind=StrategyLogKind.ORDER.value,
             strategy_key=StrategyKey.CDI_100.value,
             action=StrategyAction.INVEST.value,
             status=StrategyOrderStatus.EXECUTED.value,
             asset_uuid=w.asset_uuid_a,
         ),
-        "strategy_log_asset_fkey",
+        "strategy_logs_asset_fkey",
     ),
     "strategy_log_loan": (
         lambda w: StrategyLog(
             simulation_id=w.match_b,
             player_id=w.bia,
             event_date=DAY,
-            created_at=NOW,
             kind=StrategyLogKind.ORDER.value,
             strategy_key=StrategyKey.CDI_100.value,
             action=StrategyAction.TAKE_LOAN.value,
             status=StrategyOrderStatus.EXECUTED.value,
             loan_id=w.loan_a,
         ),
-        "strategy_log_loan_fkey",
+        "strategy_logs_loan_fkey",
     ),
     "summary_player": (
         lambda w: Summaries(
@@ -341,7 +337,6 @@ ROWS: dict[str, tuple[Row, str]] = {
             game_date=DAY,
             kind="YEAR_REVIEW",
             content={},
-            created_at=NOW,
         ),
         "summaries_player_fkey",
     ),
@@ -384,7 +379,6 @@ ROWS: dict[str, tuple[Row, str]] = {
             amount=Decimal(1),
             tax_withheld=Decimal(0),
             event_date=DAY,
-            created_at=NOW,
         ),
         "event_fixed_income_asset_fkey",
     ),
@@ -409,7 +403,6 @@ ROWS: dict[str, tuple[Row, str]] = {
             event_type="PAYROLL_CONTRACT",
             amount=Decimal(1000),
             event_date=DAY,
-            created_at=NOW,
         ),
         "event_credit_loan_fkey",
     ),
@@ -423,7 +416,6 @@ ROWS: dict[str, tuple[Row, str]] = {
             property_id=w.property_a,
             property_rent=Decimal(1),
             event_date=DAY,
-            created_at=NOW,
         ),
         "event_cashflow_property_fkey",
     ),
@@ -492,12 +484,11 @@ MISSING_STOCK = 2_000_000_000
 
 # Cada linha cita um ativo que não existe
 STOCK_CITATIONS: dict[str, tuple[Row, str]] = {
-    "strategy_log": (
+    "strategy_logs": (
         lambda w: StrategyLog(
             simulation_id=w.match_b,
             player_id=w.bia,
             event_date=DAY,
-            created_at=NOW,
             kind=StrategyLogKind.ORDER.value,
             strategy_key=StrategyKey.CDI_100.value,
             action=StrategyAction.BUY.value,
@@ -505,7 +496,7 @@ STOCK_CITATIONS: dict[str, tuple[Row, str]] = {
             quantity=Decimal(1),
             stock_id=MISSING_STOCK,
         ),
-        "strategy_log_stock_id_fkey",
+        "strategy_logs_stock_id_fkey",
     ),
     "chart_drawings": (
         lambda w: ChartDrawings(

@@ -100,6 +100,9 @@ class FundEngine(FakeSimulationEngine):
             self.fund_fee_payable.get(client_id, Decimal(0)),
             {},
             Decimal(0),
+            Decimal(0),
+            Decimal(0),
+            Decimal(0),
         )
 
     def add_created_stock(self, stock: StockDTO) -> None:
@@ -186,18 +189,18 @@ class MemoryFunds:
         self, fund_id: int, distribution: FundDistributionDTO
     ) -> None:
         rows = self.distributions_saved.setdefault(fund_id, [])
-        rows[:] = [r for r in rows if r.data_com != distribution.data_com]
+        rows[:] = [r for r in rows if r.cum_date != distribution.cum_date]
         rows.append(distribution)
 
     def distributions(self, fund_id: int, before: date) -> list[FundDistributionDTO]:
         rows = self.distributions_saved.get(fund_id, [])
         return sorted(
-            (r for r in rows if r.data_com < before), key=lambda r: r.data_com
+            (r for r in rows if r.cum_date < before), key=lambda r: r.cum_date
         )
 
     def drop_distributions_from(self, fund_id: int, day: date) -> None:
         self.distributions_saved[fund_id] = [
-            r for r in self.distributions_saved.get(fund_id, []) if r.data_com < day
+            r for r in self.distributions_saved.get(fund_id, []) if r.cum_date < day
         ]
 
     def record_offer_sale(self, fund_id: int, sale: FundOfferSaleDTO) -> None:
@@ -1381,7 +1384,7 @@ def test_the_maker_bids_stay_below_the_offer_so_it_never_buys_from_it(
 # Rendimentos mensais
 # =========================
 
-DATA_COM = date(2020, 1, 31)  # último pregão de janeiro
+CUM_DATE = date(2020, 1, 31)  # último pregão de janeiro
 PAY_DAY = date(2020, 2, 3)  # primeiro pregão depois dele
 
 
@@ -1410,7 +1413,7 @@ def _earn(setup: Setup, amount: str, kind: str = "dividends") -> None:
     setup.engine.record_realized(setup.fund_client, kind, value)  # type: ignore[arg-type]
 
 
-def test_data_com_settles_the_month_and_resets_the_accumulators(memory: MemoryFunds):
+def test_cum_date_settles_the_month_and_resets_the_accumulators(memory: MemoryFunds):
     """No último pregão do mês o lucro realizado vira rendimento por cota e o mês zera."""
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
@@ -1418,10 +1421,10 @@ def test_data_com_settles_the_month_and_resets_the_accumulators(memory: MemoryFu
     _earn(setup, "500", "sales_gain")
     quotas = fund.account.quotas
 
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
 
     row = fund.distributions[-1]
-    assert row.data_com == DATA_COM
+    assert row.cum_date == CUM_DATE
     assert row.realized_profit == Decimal(1500)
     assert row.quotas == quotas
     assert row.per_quota == (Decimal("0.95") * 1500 / quotas).quantize(
@@ -1433,7 +1436,7 @@ def test_data_com_settles_the_month_and_resets_the_accumulators(memory: MemoryFu
     assert memory.distributions_saved[fund.terms.id] == [row]
 
 
-def test_a_day_that_is_not_the_data_com_settles_nothing(memory: MemoryFunds):
+def test_a_day_that_is_not_the_cum_date_settles_nothing(memory: MemoryFunds):
     setup = _holding_setup(memory)
     _earn(setup, "1000")
 
@@ -1452,7 +1455,7 @@ def test_yield_is_paid_at_the_next_open_as_a_dividend_of_the_quota(
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     per_quota = fund.distributions[-1].per_quota
     cash = setup.engine.cash[setup.fund_client]
     maker_pay = holder_payment(fund.account.maker_quotas, per_quota)
@@ -1482,7 +1485,7 @@ def test_the_maker_receives_the_yield_of_its_quotas_in_its_synthetic_cash(
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     per_quota = fund.distributions[-1].per_quota
     maker_cash = fund.account.maker_cash
     expected = holder_payment(fund.account.maker_quotas, per_quota)
@@ -1505,7 +1508,7 @@ def test_every_holder_gets_the_same_value_per_quota_with_a_dominant_maker(
     fund.account.maker_quotas += Decimal(90000)
     setup.engine.cash[setup.fund_client] = Decimal(100000)
     _earn(setup, "10000")
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     row = fund.distributions[-1]
     assert row.per_quota == (Decimal("0.95") * 10000 / fund.account.quotas).quantize(
         Decimal("0.000001"), "ROUND_DOWN"
@@ -1532,13 +1535,13 @@ def test_the_drop_in_nav_per_quota_equals_the_value_paid_per_quota(memory: Memor
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
 
     setup.tick(PAY_DAY)
 
     row = fund.distributions[-1]
     assert row.paid_per_quota is not None
-    drained = drained_since(fund.distributions, DATA_COM, fund.account.quotas)
+    drained = drained_since(fund.distributions, CUM_DATE, fund.account.quotas)
     # Cada cotista perde até R$ 0,01 no arredondamento do centavo
     assert drained == pytest.approx(row.paid_per_quota, abs=Decimal("0.0001"))
 
@@ -1551,7 +1554,7 @@ def test_short_cash_pays_cash_over_quotas_and_does_not_owe_the_rest(
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     setup.engine.cash[setup.fund_client] = Decimal(103)
     per_quota = (Decimal(103) / fund.account.quotas).quantize(
         Decimal("0.000001"), "ROUND_DOWN"
@@ -1573,7 +1576,7 @@ def test_the_yield_pays_only_the_cash_left_after_the_payable_fee(memory: MemoryF
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     fund.terms = fund.terms.model_copy(update={"performance_fee_payable": Decimal(500)})
     setup.engine.cash[setup.fund_client] = Decimal(600)
 
@@ -1607,7 +1610,7 @@ def test_a_losing_month_distributes_nothing(memory: MemoryFunds):
     fund = setup.book.get(TICKER)
     fund.terms = fund.terms.model_copy(update={"month_fees": Decimal(100)})
 
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     setup.tick(PAY_DAY)
 
     row = fund.distributions[-1]
@@ -1629,7 +1632,7 @@ def test_month_fees_reduce_the_realized_profit(memory: MemoryFunds):
     fees = fund.terms.month_fees
     assert fees > 0
 
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
 
     assert fund.distributions[-1].realized_profit == Decimal(1000) - fees
 
@@ -1644,7 +1647,7 @@ def test_new_distribution_rate_waits_for_the_month_turn(memory: MemoryFunds):
     assert fund.terms.distribution_rate == Decimal("0.95")
     assert fund.terms.pending_distribution_rate == Decimal("0.5")
     assert fund.terms.pending_from == PAY_DAY
-    setup.book.on_month(DATA_COM)
+    setup.book.on_month(CUM_DATE)
     assert fund.terms.distribution_rate == Decimal("0.95")
     setup.book.on_month(PAY_DAY)
     assert fund.terms.distribution_rate == Decimal("0.5")
@@ -1690,7 +1693,7 @@ def _performance_fee_after_yield(memory: MemoryFunds, rate: str) -> Decimal:
     _earn(setup, "20000")
     # Sem a taxa de administração, a diferença entre as gestoras é só o rendimento
     fund.terms = fund.terms.model_copy(update={"management_fee": Decimal(0)})
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     setup.tick(PAY_DAY)
     setup.tick(date(2020, 7, 1))
     manager_cash = setup.engine.cash[MANAGER]
@@ -1717,15 +1720,15 @@ def test_reload_keeps_the_settled_rows_and_drops_the_later_ones(memory: MemoryFu
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     setup.tick(PAY_DAY)
     # Uma apuração gravada depois do dia retomado é refeita pelo tick
     memory.save_distribution(
         fund.terms.id,
-        fund.distributions[-1].model_copy(update={"data_com": date(2020, 2, 28)}),
+        fund.distributions[-1].model_copy(update={"cum_date": date(2020, 2, 28)}),
     )
     setup.engine.current_date = PAY_DAY
 
     reloaded = FundBook(1, setup.engine, lambda user_id: MANAGER).get(TICKER)
 
-    assert [d.data_com for d in reloaded.distributions] == [DATA_COM]
+    assert [d.cum_date for d in reloaded.distributions] == [CUM_DATE]

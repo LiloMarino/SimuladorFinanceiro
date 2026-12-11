@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import date
 
 from sqlalchemy import Select, func, insert, select
 from sqlalchemy.dialects.postgresql import aggregate_order_by
@@ -60,7 +60,6 @@ class NewsRepository:
                 dek=dek,
                 party_abbrs=party_abbrs,
                 change_pct=change_pct,
-                created_at=datetime.now(UTC),
             )
             .returning(News)
         ).one()

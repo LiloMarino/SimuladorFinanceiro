@@ -62,7 +62,7 @@ O banco do `.env` precisa estar no head antes de gerar uma revisão nova: subir 
   op.execute("ALTER TYPE asset_class ADD VALUE 'BOND'")
   ```
 
-  Os tipos de evento (`event_type` das tabelas `event_*` e de `government_event`, e `news.news_type`) são texto: o valor válido é o do enum do Python, e o tipo novo nasce nele, sem migration.
+  Os tipos de evento (`event_type` das tabelas `event_*` e de `event_government`, e `news.news_type`) são texto: o valor válido é o do enum do Python, e o tipo novo nasce nele, sem migration.
 
 * **`ENUM` removido no `downgrade`** sobrevive ao `drop_table` e é dropado explicitamente: `sa.Enum(name="...").drop(op.get_bind())`.
 * **Coluna `NOT NULL` nova em tabela com dado** precisa de valor para as linhas existentes: `server_default` na coluna ou um `UPDATE` na própria migration, antes de tornar a coluna obrigatória.

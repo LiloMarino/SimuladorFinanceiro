@@ -15,7 +15,7 @@ from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
 from backend.core.enum import CashflowEventType, FixedIncomeType, RateIndexType
 from backend.features.fixed_income.fixed_broker import CoverSale
 from tests.test_fund_book import (
-    DATA_COM,
+    CUM_DATE,
     MANAGER,
     PAY_DAY,
     TICKER,
@@ -142,7 +142,7 @@ def test_the_yield_is_paid_in_full_by_selling_fixed_income(
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     setup.engine.cash[setup.fund_client] = Decimal(103)
     fixed = _with_fixed_income(setup, "1000000")
     pending = fund.distributions[-1]
@@ -162,7 +162,7 @@ def test_the_yield_pays_what_the_cash_and_the_fixed_income_reach(memory: MemoryF
     setup = _holding_setup(memory)
     fund = setup.book.get(TICKER)
     _earn(setup, "1000")
-    _close_day(setup, DATA_COM)
+    _close_day(setup, CUM_DATE)
     setup.engine.cash[setup.fund_client] = Decimal(103)
     _with_fixed_income(setup, "100")
 

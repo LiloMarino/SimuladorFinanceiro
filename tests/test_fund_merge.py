@@ -773,7 +773,7 @@ def test_the_pending_comanager_invites_of_the_daughter_go_with_it(
 def _pend_distribution(fund: Fund, per_quota: int) -> None:
     """Põe na gestora um rendimento apurado na data-com e ainda não pago."""
     pending = FundDistributionDTO(
-        data_com=TODAY,
+        cum_date=TODAY,
         realized_profit=Decimal(0),
         rate=Decimal(1),
         quotas=fund.account.quotas,

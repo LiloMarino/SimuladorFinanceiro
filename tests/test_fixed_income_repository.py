@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import Engine, func, select
@@ -41,7 +41,6 @@ def _buy(database: Engine, simulation_id: int, user_id: int, asset_id: int) -> N
                 amount=Decimal(100),
                 tax_withheld=Decimal(0),
                 event_date=date(2020, 1, 2),
-                created_at=datetime.now(UTC),
             )
         )
 

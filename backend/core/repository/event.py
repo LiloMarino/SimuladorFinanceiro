@@ -114,7 +114,6 @@ class EventRepository:
                 event_type=CashflowEventType(row.event_type),
                 amount=row.amount,
                 event_date=row.event_date,
-                created_at=row.created_at,
                 life_event_key=row.life_event_key,
                 ticker=ticker,
                 quantity=row.quantity,
@@ -244,7 +243,6 @@ class EventRepository:
                 event_type=e.event_type.value,
                 amount=e.amount,
                 event_date=e.event_date,
-                created_at=e.created_at,
                 life_event=_key_in(e, CASHFLOW_TYPES_WITH_LIFE_EVENT),
                 profession=_key_in(e, CASHFLOW_TYPES_WITH_PROFESSION),
                 profession_action=_key_in(e, CASHFLOW_TYPES_WITH_PROFESSION_ACTION),
@@ -274,7 +272,6 @@ class EventRepository:
                 quantity=e.quantity,
                 price=e.price,
                 event_date=e.event_date,
-                created_at=e.created_at,
             )
             for e in equity_events
         ]
@@ -293,7 +290,6 @@ class EventRepository:
                 tax_withheld=e.tax_withheld,
                 fx_rate=e.fx_rate,
                 event_date=e.event_date,
-                created_at=e.created_at,
             )
             for e in fixed_income_events
         ]
@@ -337,7 +333,6 @@ class EventRepository:
                 installment_number=e.installment_number,
                 prepayment_mode=e.prepayment_mode.value if e.prepayment_mode else None,
                 event_date=e.event_date,
-                created_at=e.created_at,
             )
             for e in credit_events
         )

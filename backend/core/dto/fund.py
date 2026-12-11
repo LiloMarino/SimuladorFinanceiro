@@ -104,7 +104,7 @@ class FundDTO(FundTermsDTO):
 class FundDistributionDTO(BaseDTO):
     """O rendimento de um mês: o lucro realizado que a data-com apurou e o que foi pago por cota."""
 
-    data_com: date
+    cum_date: date
     realized_profit: Decimal
     rate: Decimal
     # Todas as cotas em circulação, as do formador inclusive, que dividem o rendimento
@@ -377,7 +377,7 @@ class FundDistributionPlanDTO(BaseDTO):
     # O caixa da gestora e se ele cobre o rendimento projetado
     cash: Decimal
     cash_enough: bool
-    data_com_on: date
+    cum_date_on: date
     pay_on: date
 
 

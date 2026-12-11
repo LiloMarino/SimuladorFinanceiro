@@ -45,15 +45,13 @@ from backend.features.variable_income.entities.order import (
 )
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.leverage import OPENING_SHARE
+from backend.features.variable_income.quantity import QUANTITY_STEP
 
 if TYPE_CHECKING:
     from backend.features.simulation.simulation_engine import SimulationEngine
 
 logger = logging.getLogger(__name__)
 
-
-# Quantidade negocia com oito casas, como a coluna dos eventos
-QUANTITY_STEP = Decimal("1e-8")
 
 # Contas sintéticas do motor: as ordens delas não reservam caixa nem posição
 UNRESERVED_CLIENT_IDS = frozenset(

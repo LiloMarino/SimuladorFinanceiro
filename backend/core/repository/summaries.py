@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import date
 
 from sqlalchemy import func, insert, or_, select
 from sqlalchemy.orm import Session
@@ -36,7 +36,6 @@ class SummaryRepository:
                 game_date=game_date,
                 kind=SummaryKind(content.kind).value,
                 content=content.to_json(),
-                created_at=datetime.now(UTC),
             )
             .returning(Summaries)
         ).one()

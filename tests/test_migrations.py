@@ -7,11 +7,13 @@ import uuid
 from collections.abc import Iterator
 
 import pytest
+from alembic import command
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
 
 from backend.core.migration import (
+    alembic_config,
     backups_to_drop,
     current_revision,
     drop_databases,
@@ -90,7 +92,7 @@ def test_empty_database_comes_up_with_the_built_in_presets(scratch_url: URL) -> 
 
     names = _scalar(
         scratch_url,
-        "SELECT string_agg(name, ',' ORDER BY id) FROM preset WHERE built_in",
+        "SELECT string_agg(name, ',' ORDER BY id) FROM presets WHERE built_in",
     )
     assert names == "Iniciante,Clássico,Realista"
     assert _scalar(scratch_url, "SELECT version_num FROM alembic_version") == (
@@ -133,4 +135,20 @@ def test_database_without_revision_and_unlike_the_models_restarts_empty(
 
     assert _scalar(scratch_url, "SELECT to_regclass('old_game')") is None
     assert len(_backups_of(scratch_url)) == 1
-    assert _scalar(scratch_url, "SELECT count(*) FROM preset") == 3
+    assert _scalar(scratch_url, "SELECT count(*) FROM presets") == 3
+
+
+def test_the_last_migration_goes_back_and_forth(scratch_url: URL) -> None:
+    """Descer uma revisão e subir de novo termina no schema dos models."""
+    url = scratch_url.render_as_string(hide_password=False)
+    migrate_database(url)
+    config = alembic_config(url)
+
+    command.downgrade(config, "-1")
+    command.upgrade(config, "head")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    try:
+        assert schema_diff(engine) == []
+    finally:
+        engine.dispose()

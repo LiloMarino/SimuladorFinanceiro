@@ -9850,10 +9850,10 @@ export interface components {
          */
         FundDistributionDTO: {
             /**
-             * Data Com
+             * Cum Date
              * Format: date
              */
-            data_com: string;
+            cum_date: string;
             /** Realized Profit */
             realized_profit: string;
             /** Rate */
@@ -9899,10 +9899,10 @@ export interface components {
             /** Cash Enough */
             cash_enough: boolean;
             /**
-             * Data Com On
+             * Cum Date On
              * Format: date
              */
-            data_com_on: string;
+            cum_date_on: string;
             /**
              * Pay On
              * Format: date
@@ -16664,11 +16664,12 @@ export interface components {
             equity_by_class: {
                 [key: string]: string;
             };
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
+            /** Short Value */
+            short_value: string;
+            /** Collateral Cash */
+            collateral_cash: string;
+            /** Margin Loan */
+            margin_loan: string;
         };
         /** SnapshotUpdateEventDTO */
         SnapshotUpdateEventDTO: {

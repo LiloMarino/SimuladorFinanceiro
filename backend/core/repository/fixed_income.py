@@ -99,7 +99,6 @@ class FixedIncomeRepository:
                     tax_withheld=event.tax_withheld,
                     fx_rate=event.fx_rate,
                     event_date=event.event_date,
-                    created_at=event.created_at,
                 ),
             )
             for event, asset in rows

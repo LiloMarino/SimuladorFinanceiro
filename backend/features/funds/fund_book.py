@@ -241,15 +241,15 @@ def issuance_windows(announced_on: date) -> tuple[date, date]:
     return preference_ends_on, window_end(leftover_starts_on, LEFTOVER_SESSIONS)
 
 
-def is_data_com(day: date) -> bool:
+def is_cum_date(day: date) -> bool:
     """Se `day` é o último pregão do mês: o dia em que o lucro realizado do mês fecha."""
     return next_business_day(day).month != day.month
 
 
-def data_com_of_month(day: date) -> date:
+def cum_date_of_month(day: date) -> date:
     """O último pregão do mês de `day`."""
     last = day
-    while not is_data_com(last):
+    while not is_cum_date(last):
         last = next_business_day(last)
     return last
 
@@ -2500,7 +2500,7 @@ class FundBook:
 
     def _settle_distribution(self, fund: Fund, today: date) -> None:
         """A data-com, no último pregão do mês: apura o rendimento por cota e zera o mês."""
-        if not is_data_com(today):
+        if not is_cum_date(today):
             return
         terms = fund.terms
         settlement = settle_month(
@@ -2512,7 +2512,7 @@ class FundBook:
             quotas=fund.account.quotas,
         )
         distribution = FundDistributionDTO(
-            data_com=today,
+            cum_date=today,
             realized_profit=settlement.realized_profit,
             rate=terms.distribution_rate,
             quotas=fund.account.quotas,
@@ -2607,7 +2607,7 @@ class FundBook:
         )
         projected = settlement.per_quota * quotas
         cash = self._engine.get_cash(fund.account.client_id)
-        data_com_on = data_com_of_month(today)
+        cum_date_on = cum_date_of_month(today)
         return FundDistributionPlanDTO(
             rate=terms.distribution_rate,
             pending_rate=terms.pending_distribution_rate,
@@ -2628,8 +2628,8 @@ class FundBook:
             projected_per_quota=settlement.per_quota,
             cash=cash,
             cash_enough=cash - terms.fee_payable >= projected,
-            data_com_on=data_com_on,
-            pay_on=next_business_day(data_com_on),
+            cum_date_on=cum_date_on,
+            pay_on=next_business_day(cum_date_on),
         )
 
     # =========================

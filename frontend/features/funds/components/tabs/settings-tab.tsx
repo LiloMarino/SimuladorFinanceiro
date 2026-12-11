@@ -31,7 +31,7 @@ function DistributionCard({ fund }: { fund: FundDetails }) {
   const profit = Number(plan.realized_profit);
   const perQuotaAt = (value: number) => (total > 0 ? distributedOf(profit, value) / total : 0);
   const stays = profit > 0 && total > 0 ? (profit - distributedOf(profit, points)) / total : 0;
-  const nextMonth = displayMonthName(plan.data_com_on, 1);
+  const nextMonth = displayMonthName(plan.cum_date_on, 1);
   // A marca de hoje substitui a ponta da régua que ficaria a menos de MARK_GAP pontos dela
   const marks = [
     { value: 0, label: "0%" },
@@ -74,7 +74,7 @@ function DistributionCard({ fund }: { fund: FundDetails }) {
         {/* Prévia por cota */}
         <div>
           <KeyValueRow
-            label={`Com o lucro de ${displayMonthName(plan.data_com_on)} até hoje`}
+            label={`Com o lucro de ${displayMonthName(plan.cum_date_on)} até hoje`}
             value={displayMoney(plan.realized_profit)}
           />
           <KeyValueRow label={`Hoje, com ${today}%`} value={`${displayMoney(perQuotaAt(today))} por cota`} />

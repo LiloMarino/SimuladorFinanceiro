@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
@@ -215,7 +215,6 @@ class PlayerRepository:
         amounts: dict[int, Decimal],
     ) -> None:
         """O depósito inicial de cada jogador (player_id -> valor)."""
-        now = datetime.now(UTC)
         session.add_all(
             EventCashflow(
                 simulation_id=simulation_id,
@@ -223,7 +222,6 @@ class PlayerRepository:
                 event_type=CashflowEventType.INITIAL_DEPOSIT.value,
                 amount=amount,
                 event_date=event_date,
-                created_at=now,
             )
             for player_id, amount in amounts.items()
             if amount > 0

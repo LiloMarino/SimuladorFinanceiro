@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -59,7 +59,6 @@ def _trade_and_price(database: Engine, match: int, player: int, stock: StockDTO)
                 quantity=Decimal(10),
                 price=Decimal(100),
                 event_date=DAY,
-                created_at=datetime(2020, 1, 6, tzinfo=UTC),
             )
         )
         session.add(
@@ -143,7 +142,7 @@ def test_the_ticker_of_another_match_is_free_and_the_catalog_one_is_not(
         rows = session.scalars(select(Stock).where(Stock.ticker == "AURA11")).all()
         assert {row.simulation_id for row in rows} == {match_a, match_b}
     # O ticker do catálogo é único no catálogo
-    with pytest.raises(IntegrityError, match="stock_ticker_key"):
+    with pytest.raises(IntegrityError, match="stocks_ticker_key"):
         repository.stock.add_stock("PETR4", "Repetida", AssetClass.STOCK)
 
 
@@ -194,4 +193,4 @@ def test_the_catalog_stock_traded_in_a_match_is_not_deleted(
         database.begin() as connection,
         pytest.raises(IntegrityError, match="event_equity_stock_id_fkey"),
     ):
-        connection.execute(text("DELETE FROM stock WHERE id = :id"), {"id": petr.id})
+        connection.execute(text("DELETE FROM stocks WHERE id = :id"), {"id": petr.id})

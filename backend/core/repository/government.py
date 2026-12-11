@@ -16,7 +16,6 @@ class GovernmentRepository:
                 event_type=event.event_type.value,
                 payload=event.payload,
                 event_date=event.event_date,
-                created_at=event.created_at,
             )
         )
 
@@ -36,7 +35,6 @@ class GovernmentRepository:
                 event_type=GovernmentEventType(row.event_type),
                 payload=row.payload,
                 event_date=row.event_date,
-                created_at=row.created_at,
             )
             for row in rows
         ]

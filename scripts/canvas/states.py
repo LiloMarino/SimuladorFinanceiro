@@ -2711,7 +2711,7 @@ def funds_long_distributions(page: Page) -> None:
             profit = 4200 + 310 * (index % 5)
             rows.append(
                 {
-                    "data_com": day,
+                    "cum_date": day,
                     "realized_profit": str(profit),
                     "rate": "0.9",
                     "quotas": "500",
