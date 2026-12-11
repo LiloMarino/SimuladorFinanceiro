@@ -30,7 +30,7 @@
 | **N12** | — | Continuar jogando depois do último dia com dado real | — | — | — | — | — |
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F123](#f123) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F123](#f123), [F377](#f377), [F378](#f378) | — | — | — |
 | **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F131](#f131), [F193](#f193) | — | — | — |
 | **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | [F285](#f285) | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
@@ -41,7 +41,7 @@
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F93](#f93) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
-| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F365](#f365) | — | — | — |
+| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F365](#f365), [F377](#f377), [F378](#f378) | — | — | — |
 | **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
 | **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F358](#f358), [F360](#f360), [F361](#f361) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
@@ -77,6 +77,8 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 | — | Baixo | Bom | ⏳ |
+| [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (28 itens — clique pra expandir)</strong></summary>
@@ -126,7 +128,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 4/11 concluídos
+> **Progresso:** 4/13 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -135,12 +137,14 @@
 | 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | ✅ Concluído |
 | 4 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
 | 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | — | ✅ Concluído |
-| 6 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
-| 7 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
-| 8 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ⏳ Pendente |
-| 9 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
-| 10 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
-| 11 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
+| 6 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | — | ⏳ Pendente |
+| 7 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | — | ⏳ Pendente |
+| 8 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
+| 9 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
+| 10 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ⏳ Pendente |
+| 11 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
+| 12 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
+| 13 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -202,11 +206,13 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 4º | 2 | — | — | 🔍 |
-| [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 · 6º | 0 | Médio | Bom | ⏳ |
-| [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 8º | 0 | Alto | Bom | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 9º | 0 | Alto | Bom | ⏳ |
-| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 10º | 0 | Médio | Médio | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 11º | 0 | Médio | Bom | ⏳ |
+| [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 · 6º | 0 | Baixo | Bom | ⏳ |
+| [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 · 7º | 0 | Baixo | Bom | ⏳ |
+| [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 · 8º | 0 | Médio | Bom | ⏳ |
+| [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 10º | 0 | Alto | Bom | ⏳ |
+| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 11º | 0 | Alto | Bom | ⏳ |
+| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 12º | 0 | Médio | Médio | ⏳ |
+| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 13º | 0 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -248,6 +254,8 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
+| **F377** | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | N34, N15 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
+| **F378** | Melhoria | Nome e ticker sorteados ao fundar uma estatal | N34, N15 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -439,6 +447,28 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 **Como medir:** a lista com 40 partidas salvas e uma ativa pausada, e a rota de uma partida ativa, antes e depois; o dia do motor pelo `profile:match`, para a gravação da linha não pesar no pregão.
 
 **Aceite:** a rota de uma partida e a lista com a partida ativa respondem em menos de 50 ms no servidor; a classificação lida bate com a reconstruída até o mesmo dia; o dia do motor não fica mais lento além do ruído.
+
+<a id="f377"></a>
+**F377 — Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano.** Achados na partida de 11/12/2026, com a expansão Governo & Política ligada e o jogador operando pela conta do Fundo Soberano. Decidido em 11/12/2026:
+
+- **Prazo do acordo invade a coluna ao lado:** no diálogo "O governo X propõe que o PL entre na base" (`frontend/features/government/components/deal-proposal-dialog.tsx:59-83`), os três números ficam em três colunas, e o Prazo tem como valor o texto "até o fim do mandato". O valor do `Kpi` é `font-mono whitespace-nowrap` (`frontend/shared/components/kpi.tsx:21`), então o texto não quebra e passa por cima do "21 → 38" da Base do governo. O Prazo mostra a data do fim do mandato (`term_end` do painel do governo, que o diálogo já carrega com `useGovernment`, no formato mês/ano de `displayMonthSlashYear`), e a nota embaixo diz "fim do mandato, a partir da sua resposta". Os três valores usam o `size="sm"` do `Kpi` no lugar do `text-lg` posto por fora, num `<span>` dentro do valor.
+- **Fundo Soberano não compra cota de gestora:** o backend aceita ação e cota de gestora (`_ensure_sovereign_order`, `backend/features/simulation/simulation.py:1646-1648`), e o governo.md, o cartão do fundo e o aviso de troca de conta dizem que ele compra as duas. A boleta bloqueia a cota para qualquer conta que não seja a pessoal: `quotaOnFundAccount = quotaFund !== undefined && fund !== null` (`frontend/features/variable-income/components/order-ticket.tsx:92`), e o Fundo Soberano é uma conta com `fund_id` 0, não nula. O `canSubmit` (`frontend/features/variable-income/lib/order-ticket-reading.ts:150`) fica falso e a boleta mostra "Cota de gestora se compra na sua carteira pessoal." O bloqueio vale só para a carteira de gestora; com o Fundo Soberano ativo a cota se compra e se vende como uma ação, com o teto de 20%.
+- **Máx do Fundo Soberano dá erro ao comprar:** o Máx calcula a quantidade só pelo caixa (`size_max_order`, `backend/features/simulation/simulation_engine.py:805-850`, e `max_quantity` da prévia, `simulation_engine.py:952-954`), e o teto de 20% das ações emitidas é conferido depois, no envio (`simulation.py:1654-1661`, com `fund_rules.room`, `backend/features/sovereign_fund/rules.py:27-29`). Com R$ 500 mi de caixa, ação a R$ 10 e 1 mi de ações emitidas, o Máx pede 50 mi e o teto aceita 200 mil, e a ordem volta com "O fundo não passa de 20% do que existe". Com o Fundo Soberano ativo, o Máx e o `max_quantity` da prévia são o menor entre o que o caixa paga e o que cabe no teto (o `room`, que já desconta a posição e as ordens de compra abertas), e a dica do Máx diz qual dos dois limitou.
+- **IR estimado na venda do Fundo Soberano:** a prévia da venda mostra "IR estimado nessa venda" (`frontend/features/variable-income/components/order-tax-estimate.tsx`, a partir de `tax` calculado em `simulation_engine.py:1053-1056`), mas o fundo nunca paga esse IR: o DARF mensal (`_collect_income_tax`, `simulation.py:5925-5941`) só passa pelos participantes com apelido, humanos e bots, e a venda e o provento do fundo voltam brutos ao Tesouro (`backend/features/government/government_book.py:431-451`). O fundo é do governo, que é quem receberia o imposto, então ele é isento: a prévia da venda com o Fundo Soberano ativo vem com `tax` nulo e sem a régua da isenção, e a boleta não mostra o bloco do IR.
+- **Fundo Soberano com a cor da gestora:** no menu "Operar com" o selo "FS" do Fundo Soberano é verde, a cor da expansão Gestoras, e não a da expansão Governo. O `FundMark` (`frontend/shared/components/fund-mark.tsx`) usa a cor de gestora quando `palette` fica de fora, e três lugares que mostram a conta ativa não passam a paleta: o menu (`frontend/layouts/partial/account-menu.tsx:46`, onde o item escolhido também usa a variante `fund`, com `bg-fund-soft`), o aviso de origem das boletas (`frontend/shared/components/account-origin-notice.tsx:13-14`, com `bg-fund-soft` no fundo) e o cabeçalho do Automático (`frontend/features/strategies/components/account-header.tsx:9`). A cor sai de `accountTone` (`frontend/shared/lib/active-account.ts:59-64`) nos três: o selo leva `palette="government"` e o fundo claro vira `bg-expansion-government-soft`; o `DropdownMenuItem` ganha a variante `government` no componente do design system, ao lado da `fund`.
+
+**Testes:** com o Fundo Soberano ativo, a boleta de uma cota de gestora deixa enviar a compra e a ordem passa no backend; o Máx do fundo numa ação com teto menor que o caixa devolve a quantidade do teto e a compra é aceita; a prévia de venda do fundo vem sem IR; o diálogo do acordo mostra a data do fim do mandato no Prazo.
+
+<a id="f378"></a>
+**F378 — Nome e ticker sorteados ao fundar uma estatal.** Pedido no playtest de 11/12/2026: o diálogo "Fundar uma estatal" (`frontend/features/government/components/state-companies/found-state-company-dialog.tsx:80-83`) abre com nome e ticker vazios, e o presidente digita os dois a cada fundação. Os bots já ganham nome sorteado de uma lista da estratégia (`bot_names`, entregue pelo catálogo em `backend/features/strategy/catalog.py:58` e sorteado por `drawBotName`, `frontend/shared/lib/bot-names.ts`).
+
+Decidido em 11/12/2026:
+
+- **A lista mora com a alavanca:** cada alavanca (Combustíveis, Energia, Banco) tem uma lista de pares nome e ticker fictícios, no tom de estatal brasileira ("Combustíveis do Brasil" · CBRS3, "Centrais Elétricas do Norte" · ELNO3, "Banco Federal de Fomento" · BFFO3), com uns dez pares por alavanca. O backend entrega no `StateLeverRuleDTO` das regras do painel (`backend/core/dto/state_company.py:181-189`) só os pares ainda livres na partida: o nome e o ticker que nenhuma estatal e nenhum ativo da partida usam.
+- **O diálogo abre preenchido:** nome e ticker vêm sorteados da alavanca escolhida. Ao trocar a alavanca, um nome que ainda é o sorteado é trocado por um da nova alavanca; um nome digitado fica. Ao lado do nome, um botão de dado sorteia outro par. Os campos continuam editáveis, com a mesma validação de hoje.
+- **Lista esgotada:** sem par livre na alavanca, os campos abrem vazios, como hoje.
+
+**Testes:** o sorteio só devolve par livre na partida; trocar a alavanca troca o nome sorteado e mantém o digitado; o dado troca o par.
 
 ---
 
