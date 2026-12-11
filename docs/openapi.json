@@ -49287,7 +49287,8 @@
           "collateral_cash",
           "margin_loan"
         ],
-        "title": "SnapshotDTO"
+        "title": "SnapshotDTO",
+        "description": "A linha do dia do jogador: o motor monta tudo, e o caixa e o aporte são os do motor."
       },
       "SnapshotUpdateEventDTO": {
         "properties": {

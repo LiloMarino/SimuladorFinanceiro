@@ -197,22 +197,17 @@ def test_light_snapshots_match_the_values_the_events_add_up_to(events, market: E
         }
     assert set(stored) == {bot.id for bot in bots}
 
-    SimulationManager.set_simulation_id(simulation_id)
     for bot in bots:
         player_id = bot.id
-        # O caminho completo soma o caixa e o aporte direto dos eventos
-        full = repository.snapshot.create_snapshot(
-            simulation_id=simulation_id,
-            player_id=player_id,
-            snapshot_date=last_day,
-            total_equity=Decimal(0),
-            total_fixed=Decimal(0),
-            total_debt=Decimal(0),
-            equity_by_class={},
-            total_locked=Decimal(0),
+        # O caixa e o aporte do motor são a soma dos eventos gravados
+        assert stored[player_id].total_cash == repository.user.get_user_balance(
+            simulation_id, player_id
         )
-        assert stored[player_id].total_cash == full.total_cash
-        assert stored[player_id].total_contribution == full.total_contribution
+        assert stored[
+            player_id
+        ].total_contribution == repository.user.get_total_contribution(
+            simulation_id, player_id
+        )
         assert stored[player_id].total_networth == (
             stored[player_id].total_cash
             + stored[player_id].total_equity

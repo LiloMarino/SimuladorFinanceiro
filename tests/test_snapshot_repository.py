@@ -11,7 +11,7 @@ from sqlalchemy import Engine
 from backend.core import repository
 from backend.core.enum import AssetClass
 from backend.core.runtime.simulation_manager import SimulationManager
-from tests.fakes import client, open_players, simulation_settings
+from tests.fakes import client, open_players, simulation_settings, snapshot_row
 
 DAY = date(2020, 1, 6)
 NEXT_DAY = date(2020, 1, 7)
@@ -30,25 +30,14 @@ def match(database: Engine, monkeypatch: pytest.MonkeyPatch) -> tuple[int, int]:
 def test_history_returns_the_equity_by_class_that_was_recorded(match: tuple[int, int]):
     simulation_id, player_id = match
     by_class = {AssetClass.STOCK: Decimal("120.5"), AssetClass.FII: Decimal("190")}
-    repository.snapshot.create_snapshot(
+    repository.snapshot.create_many(
         simulation_id,
-        player_id,
-        DAY,
-        Decimal("310.5"),
-        Decimal(0),
-        Decimal(0),
-        by_class,
-        Decimal(0),
-    )
-    repository.snapshot.create_snapshot(
-        simulation_id,
-        player_id,
-        NEXT_DAY,
-        Decimal(0),
-        Decimal(0),
-        Decimal(0),
-        {},
-        Decimal(0),
+        [
+            snapshot_row(
+                player_id, DAY, equity=Decimal("310.5"), equity_by_class=by_class
+            ),
+            snapshot_row(player_id, NEXT_DAY),
+        ],
     )
 
     history = repository.portfolio.get_patrimonial_history(simulation_id, player_id)

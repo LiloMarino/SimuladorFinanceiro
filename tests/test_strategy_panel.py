@@ -10,7 +10,7 @@ from sqlalchemy import Engine
 from backend.core import repository
 from backend.core.enum import AssetClass
 from backend.features.strategy.panel import build_panel
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, simulation_settings, snapshot_row
 
 SINCE = date(2020, 1, 6)
 NEXT_DAY = date(2020, 1, 7)
@@ -20,15 +20,16 @@ def _save_curve(
     simulation_id: int, player_id: int, start: Decimal, end: Decimal
 ) -> None:
     for day, equity in ((SINCE, start), (NEXT_DAY, end)):
-        repository.snapshot.create_snapshot(
+        repository.snapshot.create_many(
             simulation_id,
-            player_id,
-            day,
-            equity,
-            Decimal(0),
-            Decimal(0),
-            {AssetClass.STOCK: equity},
-            Decimal(0),
+            [
+                snapshot_row(
+                    player_id,
+                    day,
+                    equity=equity,
+                    equity_by_class={AssetClass.STOCK: equity},
+                )
+            ],
         )
 
 

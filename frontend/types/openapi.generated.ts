@@ -16637,7 +16637,10 @@ export interface components {
             /** Seats */
             seats: number;
         };
-        /** SnapshotDTO */
+        /**
+         * SnapshotDTO
+         * @description A linha do dia do jogador: o motor monta tudo, e o caixa e o aporte são os do motor.
+         */
         SnapshotDTO: {
             /** Player Id */
             player_id: number;

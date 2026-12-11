@@ -25,6 +25,7 @@ from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.enum import (
+    CONTRIBUTION_TYPES,
     AssetClass,
     CashflowEventType,
     CorporateEventKind,
@@ -180,6 +181,13 @@ class SimulationEngine:
                 simulation_id, UserManager.get_player_id(client_id)
             )
         )
+        # O capital que a conta recebeu além do saldo inicial: soma, ao lado do caixa, o
+        # delta dos eventos de CONTRIBUTION_TYPES; na retomada nasce da soma gravada
+        self._contributed: LazyDict[UUID, Decimal] = LazyDict(
+            loader=lambda client_id: repository.user.get_total_contribution(
+                simulation_id, UserManager.get_player_id(client_id)
+            )
+        )
         self.current_date: date = current_date
         self.simulation_id = simulation_id
         # As cotas de gestora desta partida e o preço de ranking do dia de cada uma
@@ -309,6 +317,11 @@ class SimulationEngine:
         with self._lock:
             return self._cash[client_id]
 
+    def contributed(self, client_id: UUID) -> Decimal:
+        """O capital que a conta recebeu além do saldo inicial: aportes, salários, despesas e imprevistos, com o sinal do caixa."""
+        with self._lock:
+            return self._contributed[client_id]
+
     def _covers_marked(self, client_id: UUID) -> bool:
         """O título marcado como reserva só entra na conta pessoal que o jogador liberou no perfil."""
         source = self._cover_marked_source
@@ -364,6 +377,8 @@ class SimulationEngine:
         with self._lock:
             self._cash[client_id] += delta
             new_cash = self._cash[client_id]
+            if event_type in CONTRIBUTION_TYPES:
+                self._contributed[client_id] += delta
         EventManager.push_event(
             CashflowEventDTO(
                 simulation_id=self.simulation_id,
@@ -1239,9 +1254,7 @@ class SimulationEngine:
         # O capital colocado é o inicial do jogador mais os aportes: aporte não é rendimento
         player_id = UserManager.get_player_id(client_id)
         starting_cash = repository.player.starting_cash([player_id])[player_id]
-        capital_provided = starting_cash + repository.user.get_total_contribution(
-            self.simulation_id, player_id
-        )
+        capital_provided = starting_cash + self.contributed(client_id)
 
         # A pagar: o apurado que ainda não venceu, o saldo abaixo do mínimo do DARF
         # e o mês corrente até agora

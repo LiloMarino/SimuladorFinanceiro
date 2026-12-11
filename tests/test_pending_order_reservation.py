@@ -92,6 +92,7 @@ def _leave_and_return(engine: LeverageEngine) -> None:
     simulation = SimpleNamespace(
         _engine=SimpleNamespace(
             _cash={},
+            _contributed={},
             broker=engine.broker,
             fixed_broker=SimpleNamespace(_assets={}),
             credit_book=SimpleNamespace(forget=lambda _client: None),

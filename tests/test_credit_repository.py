@@ -9,10 +9,8 @@ from uuid import uuid4
 import pytest
 
 from backend.core import repository
-from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.dto.events.credit import CreditEventDTO, LoanDTO
 from backend.core.enum import (
-    CashflowEventType,
     CreditEventType,
     CreditGrade,
     LoanKind,
@@ -144,41 +142,3 @@ def test_replay_from_loans_and_events_survives_a_transfer(match: tuple[int, int]
     assert loan.state.cycles_done == 1
     assert loan.balance_on(DAY) == moved.balance_on(DAY) > 0
     assert replay(repository.credit.get_history(simulation_id, player_id)).loans == {}
-
-
-def test_snapshot_networth_discounts_the_debt(match: tuple[int, int]):
-    player_id, simulation_id = match
-    repository.event.insert_many(
-        [
-            CashflowEventDTO(
-                simulation_id=simulation_id,
-                player_id=player_id,
-                event_type=CashflowEventType.CAPITAL_INCOME,
-                amount=Decimal(10000),
-                event_date=DAY,
-            ),
-            CashflowEventDTO(
-                simulation_id=simulation_id,
-                player_id=player_id,
-                event_type=CashflowEventType.LOAN_PROCEEDS,
-                amount=Decimal(5000),
-                event_date=DAY,
-            ),
-        ]
-    )
-
-    snapshot = repository.snapshot.create_snapshot(
-        simulation_id,
-        player_id,
-        DAY,
-        Decimal(0),
-        Decimal(0),
-        Decimal(5000),
-        {},
-        Decimal(0),
-    )
-
-    # Caixa de 15.000 menos a dívida de 5.000: tomar o empréstimo não muda o patrimônio
-    assert snapshot.total_cash == Decimal(15000)
-    assert snapshot.total_debt == Decimal(5000)
-    assert snapshot.total_networth == Decimal(10000)

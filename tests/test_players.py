@@ -13,11 +13,10 @@ from sqlalchemy.orm import Session
 
 from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
-from backend.core.dto.snapshot import DayBalanceDTO
 from backend.core.enum import CashflowEventType, PlayerKind
 from backend.core.models.models import Players
 from backend.core.repository.player import add_account_player
-from tests.fakes import client, open_players, simulation_settings
+from tests.fakes import client, open_players, simulation_settings, snapshot_row
 
 DAY = date(2020, 1, 6)
 
@@ -55,22 +54,7 @@ def test_a_snapshot_of_another_match_is_refused_by_the_composite_key(
     _, match_b, player = matches
 
     with pytest.raises(IntegrityError, match="snapshots_player_fkey"):
-        repository.snapshot.create_snapshots(
-            match_b,
-            DAY,
-            {
-                player: DayBalanceDTO(
-                    Decimal(0),
-                    Decimal(0),
-                    Decimal(0),
-                    {},
-                    Decimal(0),
-                    Decimal(0),
-                    Decimal(0),
-                    Decimal(0),
-                )
-            },
-        )
+        repository.snapshot.create_many(match_b, [snapshot_row(player, DAY)])
 
 
 def _player(

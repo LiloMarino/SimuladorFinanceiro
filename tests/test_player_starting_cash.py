@@ -9,11 +9,10 @@ import pytest
 from sqlalchemy import Engine
 
 from backend.core import repository
-from backend.core.dto.snapshot import DayBalanceDTO
 from backend.core.enum import AssetClass
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.statistics.ranking import build_overview
-from tests.fakes import client, simulation_settings
+from tests.fakes import client, simulation_settings, snapshot_row
 
 DAY = date(2020, 1, 6)
 HEIR_CASH = Decimal(500000)
@@ -35,21 +34,21 @@ def room(database: Engine, monkeypatch: pytest.MonkeyPatch) -> int:
     )
     monkeypatch.setattr(SimulationManager, "_active_simulation", object())
     monkeypatch.setattr(SimulationManager, "_simulation_id", simulation_id)
-    repository.snapshot.create_snapshots(
+    repository.snapshot.create_many(
         simulation_id,
-        DAY,
-        {
-            player_of_user[heir.id]: _balance(Decimal(0)),
-            player_of_user[graduate.id]: _balance(Decimal(3000)),
-        },
+        [
+            _snapshot(player_of_user[heir.id], HEIR_CASH, Decimal(0)),
+            _snapshot(player_of_user[graduate.id], GRADUATE_CASH, Decimal(3000)),
+        ],
     )
     return simulation_id
 
 
-def _balance(equity: Decimal):
-    zero = Decimal(0)
+def _snapshot(player_id: int, cash: Decimal, equity: Decimal):
     by_class = {AssetClass.STOCK: equity} if equity else {}
-    return DayBalanceDTO(equity, zero, zero, by_class, zero, zero, zero, zero)
+    return snapshot_row(
+        player_id, DAY, cash=cash, equity=equity, equity_by_class=by_class
+    )
 
 
 def test_portfolio_keeps_the_starting_cash_of_each_player(room: int):

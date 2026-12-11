@@ -12,11 +12,10 @@ from sqlalchemy.orm import Session
 
 from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
-from backend.core.dto.snapshot import DayBalanceDTO
 from backend.core.enum import AssetClass, CashflowEventType
 from backend.core.models.models import SNAPSHOT_EQUITY_COLUMNS, Simulations
 from backend.core.runtime.simulation_manager import SimulationManager
-from tests.fakes import client, open_players, simulation_settings
+from tests.fakes import client, open_players, simulation_settings, snapshot_row
 
 DAY = date(2020, 1, 6)
 # O total gravado soma partes arredondadas em seis casas: a diferença cabe na quinta
@@ -59,17 +58,6 @@ def test_stored_totals_match_the_engine_with_short_selling_and_margin(
     match: tuple[int, int],
 ):
     simulation_id, player_id = match
-    repository.event.insert_many(
-        [
-            CashflowEventDTO(
-                simulation_id=simulation_id,
-                player_id=player_id,
-                event_date=DAY,
-                event_type=CashflowEventType.CAPITAL_INCOME,
-                amount=Decimal("12345.678912345"),
-            )
-        ]
-    )
     by_class = {
         AssetClass.STOCK: Decimal("1000.1234567"),
         AssetClass.CRYPTO: Decimal("250.9876543"),
@@ -78,20 +66,20 @@ def test_stored_totals_match_the_engine_with_short_selling_and_margin(
     collateral_cash = Decimal("450.4444444")
     margin_loan = Decimal("120.1212121")
     equity = sum(by_class.values()) + short_value + collateral_cash - margin_loan
-    balance = DayBalanceDTO(
-        equity,
-        Decimal("800.5555555"),
-        Decimal("60.6666666"),
-        by_class,
-        Decimal("40.7777777"),
-        short_value,
-        collateral_cash,
-        margin_loan,
+    engine_snapshot = snapshot_row(
+        player_id,
+        DAY,
+        cash=Decimal("12345.678912345"),
+        equity=equity,
+        fixed=Decimal("800.5555555"),
+        debt=Decimal("60.6666666"),
+        equity_by_class=by_class,
+        locked=Decimal("40.7777777"),
+        short_value=short_value,
+        collateral_cash=collateral_cash,
+        margin_loan=margin_loan,
     )
-
-    engine_snapshot = repository.snapshot.create_snapshots(
-        simulation_id, DAY, {player_id: balance}
-    )[player_id]
+    repository.snapshot.create_many(simulation_id, [engine_snapshot])
 
     (stored,) = repository.portfolio.get_patrimonial_history(simulation_id, player_id)
     assert abs(stored.total_equity - engine_snapshot.total_equity) < TOLERANCE
@@ -101,15 +89,13 @@ def test_stored_totals_match_the_engine_with_short_selling_and_margin(
 def test_equity_by_class_reads_back_only_the_positive_classes(match: tuple[int, int]):
     simulation_id, player_id = match
     by_class = {AssetClass.STOCK: Decimal("120.5"), AssetClass.FII: Decimal("190")}
-    zero = Decimal(0)
-    repository.snapshot.create_snapshots(
+    repository.snapshot.create_many(
         simulation_id,
-        DAY,
-        {
-            player_id: DayBalanceDTO(
-                Decimal("310.5"), zero, zero, by_class, zero, zero, zero, zero
+        [
+            snapshot_row(
+                player_id, DAY, equity=Decimal("310.5"), equity_by_class=by_class
             )
-        },
+        ],
     )
 
     (stored,) = repository.portfolio.get_patrimonial_history(simulation_id, player_id)

@@ -167,7 +167,7 @@ from backend.core.dto.profession_page import (
 from backend.core.dto.promises import BalanceDTO, PromisesPreviewDTO, PromisesRequest
 from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.dto.simulation import SimulationDTO
-from backend.core.dto.snapshot import DayBalanceDTO, SnapshotDTO
+from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.dto.sovereign_fund import (
     SovereignContributionPreviewDTO,
     SovereignContributionRequest,
@@ -666,9 +666,8 @@ class Simulation:
         # Quem parou a partida; vale enquanto a velocidade é 0
         self._pause_reason = PauseReason.HOST
         self.backtest = backtest
-        # Snapshots do backtest ainda não gravados, e o aporte acumulado de cada jogador
+        # Snapshots do backtest ainda não gravados
         self._pending_snapshots: list[SnapshotDTO] = []
-        self._contributed = Decimal(0)
         self.settings = settings
         self._random_seed = random_seed
         self._life = (
@@ -3502,7 +3501,6 @@ class Simulation:
         contribution = (
             self.settings.monthly_contribution if month_changed else Decimal(0)
         )
-        self._contributed += contribution
         today = [self._balance_snapshot(player) for player in players]
         self._pending_snapshots.extend(today)
         if backtest.record_day(self._current_date, today, contribution):
@@ -3510,6 +3508,7 @@ class Simulation:
             backtest.publish()
 
     def _balance_snapshot(self, player: PlayerDTO) -> SnapshotDTO:
+        """A linha do dia do jogador, a única da partida e do backtest: o caixa e o aporte são do motor."""
         balance = self._engine.balance_sheet(player.client_id)
         return SnapshotDTO(
             player_id=player.id,
@@ -3517,7 +3516,7 @@ class Simulation:
             total_equity=balance.total_equity,
             total_fixed=balance.total_fixed,
             total_cash=balance.total_cash,
-            total_contribution=self._contributed,
+            total_contribution=self._engine.contributed(player.client_id),
             total_debt=balance.total_debt,
             total_locked=balance.total_locked,
             total_networth=networth(
@@ -5775,8 +5774,9 @@ class Simulation:
     @synchronized
     def clear_user_cache(self, client_id: UUID) -> None:
         EventManager.flush()
-        # Remove saldo em cache
+        # Remove saldo e aporte em cache
         self._engine._cash.pop(client_id, None)
+        self._engine._contributed.pop(client_id, None)
         # Remove posições de renda variável em cache
         self._engine.broker._positions.pop(client_id, None)
         # Remove ativos de renda fixa em cache
@@ -5931,26 +5931,11 @@ class Simulation:
         self, players: list[PlayerDTO]
     ) -> list[StatisticsSnapshotEntryDTO]:
         """Grava o snapshot do dia de `players` de uma vez, avisa a carteira de cada um e devolve as linhas das Estatísticas."""
-        balances = {}
-        for player in players:
-            balance = self._engine.balance_sheet(player.client_id)
-            balances[player.id] = DayBalanceDTO(
-                balance.total_equity,
-                balance.total_fixed,
-                balance.total_debt,
-                balance.equity_by_class,
-                balance.total_locked,
-                balance.short_value,
-                balance.collateral_cash,
-                balance.margin_loan,
-            )
-        snapshots = repository.snapshot.create_snapshots(
-            self.settings.id, self._current_date, balances
-        )
+        snapshots = [self._balance_snapshot(player) for player in players]
+        repository.snapshot.upsert_many(self.settings.id, snapshots)
 
         entries = []
-        for player in players:
-            snapshot = snapshots[player.id]
+        for player, snapshot in zip(players, snapshots, strict=True):
             notify(
                 event="snapshot_update",
                 payload=SnapshotUpdateEventDTO(

@@ -10,14 +10,17 @@ from typing import Any
 
 from backend.core import repository
 from backend.core.dto.simulation import SimulationSettingsDTO
+from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.dto.sovereign_fund import SovereignFundDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.enum import (
+    AssetClass,
     CashflowEventType,
     GameType,
     PlayerGrouping,
     VictoryCriterion,
 )
+from backend.core.networth import networth
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.utils import is_business_day, next_business_day
 from backend.core.utils.lazy_dict import LazyDict
@@ -125,6 +128,41 @@ def open_players(simulation_id: int, user_ids: list[int]) -> dict[int, int]:
     """Abre o jogador de cada usuário na partida, uma cor da paleta para cada um e sem capital: user_id -> player_id."""
     return repository.player.create(
         simulation_id, {user_id: PLAYER_COLORS[i] for i, user_id in enumerate(user_ids)}
+    )
+
+
+def snapshot_row(
+    player_id: int,
+    day: date,
+    *,
+    equity: Decimal = Decimal(0),
+    fixed: Decimal = Decimal(0),
+    cash: Decimal = Decimal(0),
+    contribution: Decimal = Decimal(0),
+    debt: Decimal = Decimal(0),
+    locked: Decimal = Decimal(0),
+    equity_by_class: dict[AssetClass, Decimal] | None = None,
+    short_value: Decimal = Decimal(0),
+    collateral_cash: Decimal = Decimal(0),
+    margin_loan: Decimal = Decimal(0),
+) -> SnapshotDTO:
+    """A linha do dia como o motor a monta, com o patrimônio somado das partes."""
+    return SnapshotDTO(
+        player_id=player_id,
+        snapshot_date=day,
+        total_equity=equity,
+        total_fixed=fixed,
+        total_cash=cash,
+        total_contribution=contribution,
+        total_debt=debt,
+        total_networth=networth(
+            cash=cash, equity=equity, fixed=fixed, locked=locked, debt=debt
+        ),
+        total_locked=locked,
+        equity_by_class=equity_by_class or {},
+        short_value=short_value,
+        collateral_cash=collateral_cash,
+        margin_loan=margin_loan,
     )
 
 
