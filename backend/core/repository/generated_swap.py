@@ -38,7 +38,7 @@ from backend.core.models.models import (
     StockCorporateEvent,
     StockPriceHistory,
 )
-from backend.core.repository.series_version import COMMON_VERSION, SeriesModel
+from backend.core.repository.series_version import SeriesModel
 from backend.core.repository.simulation import decode_settings
 
 
@@ -80,7 +80,7 @@ def _generated(
     model: SeriesModel, where: list[ColumnElement[bool]]
 ) -> list[ColumnElement[bool]]:
     return [
-        model.version == COMMON_VERSION,
+        model.simulation_id.is_(None),
         model.origin == DataOrigin.GENERATED.value,
         *where,
     ]
@@ -93,13 +93,13 @@ def freeze_generated(
     until: date | None = None,
 ) -> None:
     """
-    Copia o gerado comum que cada partida salva jogou para a versão dela. Cópia
+    Copia o gerado comum que cada partida salva jogou para a cópia dela. Cópia
     que já existe fica: a partida continua vendo o que viu da primeira vez.
     """
     periods = played_periods(session)
     if not periods:
         return
-    columns = [c.name for c in model.__table__.columns if c.name != "version"]
+    columns = [c.name for c in model.__table__.columns if c.name != "simulation_id"]
     day = _date_column(model)
     played = (
         values(
@@ -116,18 +116,18 @@ def freeze_generated(
         )
         .alias("played")
     )
-    # Uma cópia só para todas as partidas: cada dia gerado vai para a versão de quem o jogou
+    # Uma cópia só para todas as partidas: cada dia gerado vai para a cópia de quem o jogou
     source = (
         select(
             *(model.__table__.c[name] for name in columns),
-            played.c.simulation_id.label("version"),
+            played.c.simulation_id.label("simulation_id"),
         )
         .join(played, day.between(played.c.start, played.c.last))
         .where(*_generated(model, where))
     )
     session.execute(
         insert(model)
-        .from_select([*columns, "version"], source)
+        .from_select([*columns, "simulation_id"], source)
         .on_conflict_do_nothing()
     )
 

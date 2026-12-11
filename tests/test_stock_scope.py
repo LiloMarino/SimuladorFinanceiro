@@ -72,7 +72,7 @@ def _trade_and_price(database: Engine, match: int, player: int, stock: StockDTO)
                 close=100,
                 volume=10,
                 origin=DataOrigin.GENERATED.value,
-                version=0,
+                simulation_id=None,
             )
         )
         session.add(
@@ -82,7 +82,7 @@ def _trade_and_price(database: Engine, match: int, player: int, stock: StockDTO)
                 kind="DIVIDEND",
                 value=Decimal(1),
                 origin=DataOrigin.GENERATED.value,
-                version=0,
+                simulation_id=None,
             )
         )
 

@@ -488,6 +488,7 @@ def _save_real_prices(
             volume=row["Volume"],
             origin=DataOrigin.REAL.value,
             price_corrected=day in corrected_days,
+            simulation_id=None,
         )
         for day, (_, row) in zip(
             df.index.to_numpy().astype("datetime64[D]").tolist(),

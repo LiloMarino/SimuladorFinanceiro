@@ -112,10 +112,32 @@ class FixedIncomeAsset(Base):
 class EconomicIndicatorHistory(Base):
     __tablename__ = "economic_indicator_history"
     __table_args__ = (
-        PrimaryKeyConstraint(
-            "series", "ref_date", "version", name="economic_indicator_history_pkey"
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="economic_indicator_history_simulation_id_fkey",
+        ),
+        # Uma linha por (série, dia) na série comum (partida vazia) e uma por partida
+        UniqueConstraint(
+            "series",
+            "ref_date",
+            "simulation_id",
+            name="economic_indicator_history_key",
+            postgresql_nulls_not_distinct=True,
+        ),
+        # As cópias são poucas: o índice parcial deixa a cascata do apagar da partida direto nelas
+        Index(
+            "economic_indicator_history_simulation_id_idx",
+            "simulation_id",
+            postgresql_where=text("simulation_id IS NOT NULL"),
         ),
     )
+    # A chave é a UQ do banco; o ORM identifica a linha pelas mesmas colunas
+    __mapper_args__ = {  # noqa: RUF012
+        "primary_key": ["series", "ref_date", "simulation_id"]
+    }
 
     series: Mapped[str] = mapped_column(
         Enum(
@@ -136,17 +158,14 @@ class EconomicIndicatorHistory(Base):
             "TR",
             name="indicator_series",
         ),
-        primary_key=True,
     )
-    ref_date: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    ref_date: Mapped[datetime.date] = mapped_column(Date)
     value: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     origin: Mapped[str] = mapped_column(
         Enum("REAL", "GENERATED", name="data_origin"), nullable=False
     )
-    # 0 é a série comum; N é a cópia congelada da partida simulations.id = N
-    version: Mapped[int] = mapped_column(
-        BigInteger, primary_key=True, server_default=text("0")
-    )
+    # Vazio é a série comum; preenchido é a cópia congelada daquela partida
+    simulation_id: Mapped[int | None] = mapped_column(BigInteger)
 
 
 class FetchLog(Base):
@@ -1442,13 +1461,35 @@ class StockPriceHistory(Base):
             onupdate="CASCADE",
             name="stock_price_history_stock_id_fkey",
         ),
-        PrimaryKeyConstraint(
-            "stock_id", "price_date", "version", name="stock_price_history_pkey"
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="stock_price_history_simulation_id_fkey",
+        ),
+        # Uma linha por (ativo, dia) na série comum (partida vazia) e uma por partida
+        UniqueConstraint(
+            "stock_id",
+            "price_date",
+            "simulation_id",
+            name="stock_price_history_key",
+            postgresql_nulls_not_distinct=True,
+        ),
+        # As cópias são poucas: o índice parcial deixa a cascata do apagar da partida direto nelas
+        Index(
+            "stock_price_history_simulation_id_idx",
+            "simulation_id",
+            postgresql_where=text("simulation_id IS NOT NULL"),
         ),
     )
+    # A chave é a UQ do banco; o ORM identifica a linha pelas mesmas colunas
+    __mapper_args__ = {  # noqa: RUF012
+        "primary_key": ["stock_id", "price_date", "simulation_id"]
+    }
 
-    stock_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    price_date: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    stock_id: Mapped[int] = mapped_column(Integer)
+    price_date: Mapped[datetime.date] = mapped_column(Date)
     open: Mapped[float] = mapped_column(Double(53), nullable=False)
     high: Mapped[float] = mapped_column(Double(53), nullable=False)
     low: Mapped[float] = mapped_column(Double(53), nullable=False)
@@ -1463,10 +1504,8 @@ class StockPriceHistory(Base):
     price_corrected: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
     )
-    # 0 é a série comum; N é a cópia congelada da partida simulations.id = N
-    version: Mapped[int] = mapped_column(
-        BigInteger, primary_key=True, server_default=text("0")
-    )
+    # Vazio é a série comum; preenchido é a cópia congelada daquela partida
+    simulation_id: Mapped[int | None] = mapped_column(BigInteger)
 
     stock: Mapped["Stock"] = relationship("Stock", back_populates="stock_price_history")
 
@@ -1483,19 +1522,38 @@ class StockCorporateEvent(Base):
             onupdate="CASCADE",
             name="stock_corporate_event_stock_id_fkey",
         ),
-        PrimaryKeyConstraint(
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="stock_corporate_event_simulation_id_fkey",
+        ),
+        # Uma linha por (ativo, dia, tipo) na série comum (partida vazia) e uma por partida
+        UniqueConstraint(
             "stock_id",
             "ex_date",
             "kind",
-            "version",
-            name="stock_corporate_event_pkey",
+            "simulation_id",
+            name="stock_corporate_event_key",
+            postgresql_nulls_not_distinct=True,
+        ),
+        # As cópias são poucas: o índice parcial deixa a cascata do apagar da partida direto nelas
+        Index(
+            "stock_corporate_event_simulation_id_idx",
+            "simulation_id",
+            postgresql_where=text("simulation_id IS NOT NULL"),
         ),
     )
+    # A chave é a UQ do banco; o ORM identifica a linha pelas mesmas colunas
+    __mapper_args__ = {  # noqa: RUF012
+        "primary_key": ["stock_id", "ex_date", "kind", "simulation_id"]
+    }
 
-    stock_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    ex_date: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    stock_id: Mapped[int] = mapped_column(Integer)
+    ex_date: Mapped[datetime.date] = mapped_column(Date)
     kind: Mapped[str] = mapped_column(
-        Enum("SPLIT", "DIVIDEND", name="corporate_event_kind"), primary_key=True
+        Enum("SPLIT", "DIVIDEND", name="corporate_event_kind")
     )
     # Razão do desdobramento (2 é 2:1; 0,1 é grupamento 10:1) ou dividendo por cota, bruto
     value: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
@@ -1504,10 +1562,8 @@ class StockCorporateEvent(Base):
         nullable=False,
         server_default=text("'REAL'"),
     )
-    # 0 é a série comum; N é a cópia congelada da partida simulations.id = N
-    version: Mapped[int] = mapped_column(
-        BigInteger, primary_key=True, server_default=text("0")
-    )
+    # Vazio é a série comum; preenchido é a cópia congelada daquela partida
+    simulation_id: Mapped[int | None] = mapped_column(BigInteger)
 
     stock: Mapped["Stock"] = relationship(
         "Stock", back_populates="stock_corporate_event"

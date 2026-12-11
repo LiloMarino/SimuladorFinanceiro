@@ -1,8 +1,8 @@
 # Cotações em lote
 
 O mercado e os minigráficos buscam os preços de todos os ativos em uma consulta
-por operação, com corte na data da partida. O banco aproveita o índice primário
-de `stock_price_history`, em `(stock_id, price_date, version)`, para buscar a última
+por operação, com corte na data da partida. O banco aproveita o índice único
+de `stock_price_history`, em `(stock_id, price_date, simulation_id)`, para buscar a última
 cotação ou os últimos fechamentos de cada ativo.
 
 ## Por que a consulta foi alterada
@@ -59,8 +59,8 @@ na lista de mercado e no detalhe do ativo, preservando o contrato da API.
 As duas consultas aplicam `seen_by` dentro da busca limitada: a cópia congelada da
 partida substitui a linha comum da mesma data, e datas sem cópia continuam usando
 a série comum. São preservadas tanto a escolha explícita de `simulation_id` quanto
-a versão da partida ativa quando o argumento é omitido. O limite vem depois desse
-filtro, para não duplicar dias nem deixar versões de outras partidas ocuparem a janela.
+a partida ativa quando o argumento é omitido. O limite vem depois desse
+filtro, para não duplicar dias nem deixar cópias de outras partidas ocuparem a janela.
 
 ## Verificação de regressão
 

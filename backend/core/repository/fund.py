@@ -710,7 +710,7 @@ class FundRepository:
         values = {
             "stock_id": candle.id,
             "price_date": candle.price_date,
-            "version": simulation_id,
+            "simulation_id": simulation_id,
             "open": candle.open,
             "high": candle.high,
             "low": candle.low,
@@ -722,11 +722,11 @@ class FundRepository:
             insert(StockPriceHistory)
             .values(values)
             .on_conflict_do_update(
-                index_elements=["stock_id", "price_date", "version"],
+                index_elements=["stock_id", "price_date", "simulation_id"],
                 set_={
                     k: v
                     for k, v in values.items()
-                    if k not in ("stock_id", "price_date", "version")
+                    if k not in ("stock_id", "price_date", "simulation_id")
                 },
             )
         )
@@ -740,7 +740,7 @@ class FundRepository:
             select(StockPriceHistory.close)
             .where(
                 StockPriceHistory.stock_id == stock_id,
-                StockPriceHistory.version == simulation_id,
+                StockPriceHistory.simulation_id == simulation_id,
                 StockPriceHistory.price_date <= until,
             )
             .order_by(StockPriceHistory.price_date.desc())
@@ -756,7 +756,7 @@ class FundRepository:
             select(StockPriceHistory.price_date, StockPriceHistory.close)
             .where(
                 StockPriceHistory.stock_id == stock_id,
-                StockPriceHistory.version == simulation_id,
+                StockPriceHistory.simulation_id == simulation_id,
                 StockPriceHistory.price_date <= until,
             )
             .order_by(StockPriceHistory.price_date)
@@ -772,7 +772,7 @@ class FundRepository:
             select(StockPriceHistory.close)
             .where(
                 StockPriceHistory.stock_id == stock_id,
-                StockPriceHistory.version == simulation_id,
+                StockPriceHistory.simulation_id == simulation_id,
                 StockPriceHistory.price_date <= until,
                 StockPriceHistory.volume > 0,
             )

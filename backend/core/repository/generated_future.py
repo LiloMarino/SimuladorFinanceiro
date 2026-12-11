@@ -24,7 +24,6 @@ from backend.core.repository.generated_swap import (
     freeze_generated,
     played_periods,
 )
-from backend.core.repository.series_version import COMMON_VERSION
 from backend.core.repository.stock_scope import catalog_only
 
 type PriceRow = tuple[str, date, float, float, float, float, int]
@@ -77,7 +76,7 @@ class GeneratedFutureRepository:
         on_generated = [
             select(model)
             .where(
-                model.version == COMMON_VERSION,
+                model.simulation_id.is_(None),
                 model.origin == DataOrigin.GENERATED.value,
                 day.between(played.c.start, played.c.end),
             )
@@ -106,7 +105,7 @@ class GeneratedFutureRepository:
             )
             .join(Stock, Stock.id == StockPriceHistory.stock_id)
             .where(
-                StockPriceHistory.version == COMMON_VERSION,
+                StockPriceHistory.simulation_id.is_(None),
                 StockPriceHistory.origin == DataOrigin.REAL.value,
                 catalog_only(),
             )
@@ -122,7 +121,7 @@ class GeneratedFutureRepository:
                 EconomicIndicatorHistory.value,
             )
             .where(
-                EconomicIndicatorHistory.version == COMMON_VERSION,
+                EconomicIndicatorHistory.simulation_id.is_(None),
                 EconomicIndicatorHistory.origin == DataOrigin.REAL.value,
             )
             .order_by(
@@ -140,7 +139,7 @@ class GeneratedFutureRepository:
                 func.max(StockPriceHistory.price_date),
             )
             .where(
-                StockPriceHistory.version == COMMON_VERSION,
+                StockPriceHistory.simulation_id.is_(None),
                 StockPriceHistory.origin == DataOrigin.REAL.value,
             )
             .group_by(StockPriceHistory.stock_id)
@@ -154,7 +153,7 @@ class GeneratedFutureRepository:
                 func.sum(EconomicIndicatorHistory.value),
             )
             .where(
-                EconomicIndicatorHistory.version == COMMON_VERSION,
+                EconomicIndicatorHistory.simulation_id.is_(None),
                 EconomicIndicatorHistory.origin == DataOrigin.REAL.value,
             )
             .group_by(EconomicIndicatorHistory.series)
@@ -168,7 +167,7 @@ class GeneratedFutureRepository:
                 func.sum(StockCorporateEvent.value),
             )
             .where(
-                StockCorporateEvent.version == COMMON_VERSION,
+                StockCorporateEvent.simulation_id.is_(None),
                 StockCorporateEvent.origin == DataOrigin.REAL.value,
             )
             .group_by(StockCorporateEvent.stock_id)
@@ -217,7 +216,7 @@ class GeneratedFutureRepository:
                         **row,
                         **key,
                         "origin": DataOrigin.GENERATED.value,
-                        "version": COMMON_VERSION,
+                        "simulation_id": None,
                     }
                     for row in generated.rows
                 ],
@@ -230,7 +229,7 @@ class GeneratedFutureRepository:
                             **event,
                             **key,
                             "origin": DataOrigin.GENERATED.value,
-                            "version": COMMON_VERSION,
+                            "simulation_id": None,
                         }
                         for event in generated.events
                     ],

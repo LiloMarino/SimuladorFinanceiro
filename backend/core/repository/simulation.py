@@ -14,12 +14,7 @@ from backend.core.dto.simulation import (
     SimulationSummaryDTO,
 )
 from backend.core.exceptions.http_exceptions import ConflictError
-from backend.core.models.models import (
-    EconomicIndicatorHistory,
-    Simulations,
-    StockCorporateEvent,
-    StockPriceHistory,
-)
+from backend.core.models.models import Simulations
 
 _DEFAULT_NAME_PREFIX = "Simulação #"
 _DEFAULT_NAME_PATTERN = re.compile(r"^Simulação #(\d+)$")
@@ -156,23 +151,9 @@ class SimulationRepository:
 
     @transactional
     def delete(self, session: Session, simulation_id: int) -> bool:
-        # Jogadores, eventos, snapshots e as ações que a partida criou (com o preço, os
-        # eventos corporativos e a gestora delas) saem em cascata pelas chaves estrangeiras;
-        # a cópia congelada das séries (version = id da partida) não tem chave
-        # estrangeira e sai na mesma transação.
-        session.execute(
-            delete(EconomicIndicatorHistory).where(
-                EconomicIndicatorHistory.version == simulation_id
-            )
-        )
-        session.execute(
-            delete(StockPriceHistory).where(StockPriceHistory.version == simulation_id)
-        )
-        session.execute(
-            delete(StockCorporateEvent).where(
-                StockCorporateEvent.version == simulation_id
-            )
-        )
+        # Jogadores, eventos, snapshots, a cópia congelada das séries e as ações que a partida
+        # criou (com o preço, os eventos corporativos e a gestora delas) saem em cascata pelas
+        # chaves estrangeiras.
         deleted_id = session.scalar(
             delete(Simulations)
             .where(Simulations.id == simulation_id)

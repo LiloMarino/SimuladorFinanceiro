@@ -43,7 +43,6 @@ from backend.core.repository.generated_swap import (
     swap_generated_for_real,
 )
 from backend.core.repository.series_version import (
-    COMMON_VERSION,
     reading_version,
     seen_by,
 )
@@ -114,7 +113,7 @@ class StockRepository:
             drop_generated(session, StockCorporateEvent, event_stock)
             session.execute(
                 delete(StockPriceHistory).where(
-                    *same_stock, StockPriceHistory.version == COMMON_VERSION
+                    *same_stock, StockPriceHistory.simulation_id.is_(None)
                 )
             )
         else:
@@ -456,7 +455,7 @@ class StockRepository:
                 select(StockPriceHistory)
                 .where(
                     StockPriceHistory.stock_id == stock_id,
-                    StockPriceHistory.version == COMMON_VERSION,
+                    StockPriceHistory.simulation_id.is_(None),
                     StockPriceHistory.origin == DataOrigin.REAL.value,
                 )
                 .order_by(StockPriceHistory.price_date.desc())
@@ -477,7 +476,7 @@ class StockRepository:
                 select(StockPriceHistory)
                 .where(
                     StockPriceHistory.stock_id == stock_id,
-                    StockPriceHistory.version == COMMON_VERSION,
+                    StockPriceHistory.simulation_id.is_(None),
                     StockPriceHistory.origin == DataOrigin.REAL.value,
                 )
                 .order_by(StockPriceHistory.price_date)
@@ -499,7 +498,7 @@ class StockRepository:
             update(StockPriceHistory)
             .where(
                 StockPriceHistory.stock_id == stock_id,
-                StockPriceHistory.version == COMMON_VERSION,
+                StockPriceHistory.simulation_id.is_(None),
                 StockPriceHistory.origin == DataOrigin.REAL.value,
                 StockPriceHistory.price_date == bindparam("day"),
             )
@@ -535,7 +534,7 @@ class StockRepository:
                 func.count().filter(StockPriceHistory.price_corrected),
             )
             .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
-            .where(StockPriceHistory.version == COMMON_VERSION, catalog_only())
+            .where(StockPriceHistory.simulation_id.is_(None), catalog_only())
             .group_by(Stock.ticker, StockPriceHistory.origin)
         ).all()
         return [

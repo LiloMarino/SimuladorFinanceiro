@@ -216,68 +216,81 @@ def test_last_imported_price_is_limited_in_sql(quotes: Engine) -> None:
     assert repository.stock.get_last_stock_price_history(empty.id) is None
 
 
+def _create_match(name: str) -> int:
+    return repository.simulation.create_simulation(
+        simulation_settings().model_copy(update={"name": name})
+    )
+
+
 @pytest.mark.parametrize(
-    ("version", "expected"),
-    [(0, [9, 12, 10.25]), (1, [9, 102, 103]), (2, [9, 12, 203])],
+    ("reader", "expected"),
+    [(None, [9, 12, 10.25]), (0, [9, 102, 103]), (1, [9, 12, 203])],
 )
-def test_batch_reads_respect_frozen_versions_without_duplicate_dates(
-    quotes: Engine, version: int, expected: list[float]
+def test_batch_reads_respect_match_copies_without_duplicate_dates(
+    quotes: Engine, reader: int | None, expected: list[float]
 ) -> None:
     stock = repository.stock.get_by_ticker("ZETA3")
     assert stock is not None
+    matches = [_create_match("Primeira"), _create_match("Segunda")]
     with Session(quotes) as session:
-        for copy_version, day, close in [
-            (1, 6, 102),
-            (1, 8, 103),
-            (2, 8, 203),
-            (1, 12, 999),
+        for match, day, close in [
+            (0, 6, 102),
+            (0, 8, 103),
+            (1, 8, 203),
+            (0, 12, 999),
         ]:
             price = _price(stock.id, day, close - 1, close)
-            price.version = copy_version
+            price.simulation_id = matches[match]
             price.origin = "GENERATED"
             session.add(price)
         session.commit()
+    simulation_id = None if reader is None else matches[reader]
 
     with _selects(quotes) as statements:
-        candles = repository.stock.get_stocks_by_date(TODAY, simulation_id=version)
+        candles = repository.stock.get_stocks_by_date(
+            TODAY, simulation_id=simulation_id
+        )
     assert len(statements) == 1
     candle = next(c for c in candles if c.ticker == "ZETA3")
     assert candle.close == expected[-1]
     with _selects(quotes) as statements:
-        closes = repository.stock.get_recent_closes(TODAY, 30, simulation_id=version)
+        closes = repository.stock.get_recent_closes(
+            TODAY, 30, simulation_id=simulation_id
+        )
     assert len(statements) == 1
     assert closes["ZETA3"] == expected
     assert (
-        repository.stock.get_recent_closes(TODAY, 2, simulation_id=version)["ZETA3"]
+        repository.stock.get_recent_closes(TODAY, 2, simulation_id=simulation_id)[
+            "ZETA3"
+        ]
         == expected[-2:]
     )
-    detail = repository.stock.get_stock_details("ZETA3", TODAY, simulation_id=version)
+    detail = repository.stock.get_stock_details(
+        "ZETA3", TODAY, simulation_id=simulation_id
+    )
     assert detail is not None
     assert detail.model_dump(exclude={"history", "fund_id"}) == candle.model_dump()
     assert [p.close for p in detail.history] == expected
 
 
-def test_batch_reads_use_active_match_version_and_import_uses_only_real_common_prices(
+def test_batch_reads_use_active_match_copy_and_import_uses_only_real_common_prices(
     quotes: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     stock = repository.stock.get_by_ticker("ZETA3")
     assert stock is not None
+    match = _create_match("Ativa")
     with Session(quotes) as session:
         copy = _price(stock.id, 8, 90, 99)
-        copy.version = 7
+        copy.simulation_id = match
         copy.origin = "GENERATED"
         generated = _price(stock.id, 12, 70, 75)
         generated.origin = "GENERATED"
         session.add_all([copy, generated])
         session.commit()
-    monkeypatch.setattr(SimulationManager, "find_active_simulation_id", lambda: 7)
+    monkeypatch.setattr(SimulationManager, "find_active_simulation_id", lambda: match)
     candles = repository.stock.get_stocks_by_date(TODAY)
     assert next(c.close for c in candles if c.ticker == "ZETA3") == 99
     assert repository.stock.get_recent_closes(TODAY, 2)["ZETA3"] == [12, 99]
-    assert repository.stock.get_recent_closes(TODAY, 2, simulation_id=0)["ZETA3"] == [
-        12,
-        10.25,
-    ]
     last_imported = repository.stock.get_last_stock_price_history(stock.id)
     assert last_imported is not None
     assert (last_imported.price_date, last_imported.close) == (date(2020, 1, 10), 60)

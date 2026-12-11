@@ -34,7 +34,7 @@ def _count(engine: Engine, model: type) -> int:
         return session.execute(select(func.count()).select_from(model)).scalar_one()
 
 
-def _price(stock_id: int, version: int) -> StockPriceHistory:
+def _price(stock_id: int, simulation_id: int | None) -> StockPriceHistory:
     return StockPriceHistory(
         stock_id=stock_id,
         price_date=date(2020, 1, 2),
@@ -44,22 +44,23 @@ def _price(stock_id: int, version: int) -> StockPriceHistory:
         close=10,
         volume=100,
         origin=DataOrigin.REAL.value,
-        version=version,
+        simulation_id=simulation_id,
     )
 
 
-def test_delete_drops_every_version_profile_and_orphan_sector(
+def test_delete_drops_every_copy_profile_and_orphan_sector(
     database: Engine,
 ) -> None:
     broken = repository.stock.add_stock("BUGA3", "Bugada", AssetClass.STOCK)
     kept = repository.stock.add_stock("ITUB4", "Itaú", AssetClass.STOCK)
     repository.stock.classify("BUGA3", OIL)
     repository.stock.classify("ITUB4", BANKS)
-    repository.stock.save_real_prices(broken.id, [_price(broken.id, 0)])
-    repository.stock.save_real_prices(kept.id, [_price(kept.id, 0)])
+    repository.stock.save_real_prices(broken.id, [_price(broken.id, None)])
+    repository.stock.save_real_prices(kept.id, [_price(kept.id, None)])
     # Cópia congelada de uma partida salva
+    copy_match = repository.simulation.create_simulation(simulation_settings())
     with Session(database) as session, session.begin():
-        session.add(_price(broken.id, 7))
+        session.add(_price(broken.id, copy_match))
     repository.stock.save_ticker_profile(
         TickerProfileDTO(
             ticker="BUGA3", name=None, quote_type=None, sector=None, industry=None

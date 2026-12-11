@@ -4,7 +4,7 @@ from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
 from backend.core.models.models import Stock
-from backend.core.repository.series_version import COMMON_VERSION, reading_version
+from backend.core.repository.series_version import reading_version
 
 
 def catalog_only() -> ColumnElement[bool]:
@@ -19,8 +19,8 @@ def visible_in(simulation_id: int) -> ColumnElement[bool]:
 
 def visible_to(simulation_id: int | None) -> ColumnElement[bool]:
     """O escopo da partida pedida, senão o da ativa, senão só o catálogo."""
-    version = reading_version(simulation_id)
-    return catalog_only() if version == COMMON_VERSION else visible_in(version)
+    reading = reading_version(simulation_id)
+    return catalog_only() if reading is None else visible_in(reading)
 
 
 def stock_ids(

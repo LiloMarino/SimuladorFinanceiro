@@ -11,7 +11,6 @@ from backend.core.dto.corporate_event import CorporateEventDTO
 from backend.core.enum import CorporateEventKind, DataOrigin
 from backend.core.models.models import StockCorporateEvent
 from backend.core.repository.series_version import (
-    COMMON_VERSION,
     reading_version,
     seen_by,
 )
@@ -33,7 +32,7 @@ class CorporateEventRepository:
         session.execute(
             delete(StockCorporateEvent).where(
                 StockCorporateEvent.stock_id == stock_id,
-                StockCorporateEvent.version == COMMON_VERSION,
+                StockCorporateEvent.simulation_id.is_(None),
                 StockCorporateEvent.origin == DataOrigin.REAL.value,
                 StockCorporateEvent.ex_date >= since,
             )
@@ -66,11 +65,11 @@ class CorporateEventRepository:
                 stock_id=stock_id,
                 ex_date=ex_date,
                 kind=CorporateEventKind.DIVIDEND.value,
-                version=simulation_id,
+                simulation_id=simulation_id,
                 **values,
             )
             .on_conflict_do_update(
-                index_elements=["stock_id", "ex_date", "kind", "version"],
+                index_elements=["stock_id", "ex_date", "kind", "simulation_id"],
                 set_=values,
             )
         )
@@ -130,7 +129,7 @@ class CorporateEventRepository:
             session.execute(
                 select(StockCorporateEvent)
                 .where(
-                    StockCorporateEvent.version == COMMON_VERSION,
+                    StockCorporateEvent.simulation_id.is_(None),
                     StockCorporateEvent.origin == DataOrigin.REAL.value,
                 )
                 .order_by(StockCorporateEvent.stock_id, StockCorporateEvent.ex_date)

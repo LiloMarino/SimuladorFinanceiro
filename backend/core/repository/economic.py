@@ -17,7 +17,6 @@ from backend.core.enum import DataOrigin, IndicatorSeries
 from backend.core.models.models import EconomicIndicatorHistory, FetchLog
 from backend.core.repository.generated_swap import swap_generated_for_real
 from backend.core.repository.series_version import (
-    COMMON_VERSION,
     reading_version,
     seen_by,
 )
@@ -84,9 +83,9 @@ class EconomicRepository:
     def __init__(self) -> None:
         # O motor lê as séries a cada tick e por posição; o cache, por série e
         # versão, só muda quando algo grava, e cada troca substitui o dict inteiro
-        self._histories: dict[tuple[IndicatorSeries, int], IndicatorHistory] = {}
+        self._histories: dict[tuple[IndicatorSeries, int | None], IndicatorHistory] = {}
         # A série como a partida a lê, com o efeito do governo por cima da guardada
-        self._adjusted: dict[tuple[IndicatorSeries, int], IndicatorHistory] = {}
+        self._adjusted: dict[tuple[IndicatorSeries, int | None], IndicatorHistory] = {}
         self._adjustments: dict[int, EconomyAdjustment] = {}
 
     def get_history(
@@ -102,7 +101,7 @@ class EconomicRepository:
         if history is None:
             history = self._load_history(*key)
             self._histories = {**self._histories, key: history}
-        adjustment = self._adjustments.get(key[1])
+        adjustment = None if key[1] is None else self._adjustments.get(key[1])
         if stored or adjustment is None:
             return history
         adjusted = self._adjusted.get(key)
@@ -153,13 +152,13 @@ class EconomicRepository:
 
     @transactional
     def _load_history(
-        self, session: Session, series: IndicatorSeries, version: int
+        self, session: Session, series: IndicatorSeries, simulation_id: int | None
     ) -> IndicatorHistory:
         rows = session.execute(
             select(EconomicIndicatorHistory.ref_date, EconomicIndicatorHistory.value)
             .where(
                 EconomicIndicatorHistory.series == series.value,
-                seen_by(EconomicIndicatorHistory, version),
+                seen_by(EconomicIndicatorHistory, simulation_id),
             )
             .order_by(EconomicIndicatorHistory.ref_date)
         ).all()
@@ -193,14 +192,13 @@ class EconomicRepository:
                         "ref_date": ref_date,
                         "value": value,
                         "origin": DataOrigin.REAL.value,
-                        "version": COMMON_VERSION,
                     }
                     for ref_date, value in chunk
                 ]
             )
             session.execute(
                 statement.on_conflict_do_update(
-                    index_elements=["series", "ref_date", "version"],
+                    index_elements=["series", "ref_date", "simulation_id"],
                     set_={
                         "value": statement.excluded.value,
                         "origin": statement.excluded.origin,
@@ -217,7 +215,7 @@ class EconomicRepository:
             select(func.max(EconomicIndicatorHistory.ref_date)).where(
                 EconomicIndicatorHistory.series == series.value,
                 EconomicIndicatorHistory.origin == DataOrigin.REAL.value,
-                EconomicIndicatorHistory.version == COMMON_VERSION,
+                EconomicIndicatorHistory.simulation_id.is_(None),
             )
         ).scalar()
 
@@ -230,7 +228,7 @@ class EconomicRepository:
                 func.min(EconomicIndicatorHistory.ref_date),
                 func.max(EconomicIndicatorHistory.ref_date),
             )
-            .where(EconomicIndicatorHistory.version == COMMON_VERSION)
+            .where(EconomicIndicatorHistory.simulation_id.is_(None))
             .group_by(EconomicIndicatorHistory.series, EconomicIndicatorHistory.origin)
         ).all()
         return [

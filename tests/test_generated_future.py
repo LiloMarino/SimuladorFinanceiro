@@ -94,7 +94,9 @@ def saved_match(engine: Engine, start: date, played_until: date) -> int:
     return simulation_id
 
 
-def generated_closes(engine: Engine, version: int = 0) -> dict[date, float]:
+def generated_closes(
+    engine: Engine, simulation_id: int | None = None
+) -> dict[date, float]:
     stock = repository.stock.get_by_ticker("BANK_A")
     assert stock is not None
     with Session(engine) as session:
@@ -103,7 +105,9 @@ def generated_closes(engine: Engine, version: int = 0) -> dict[date, float]:
             .where(
                 StockPriceHistory.stock_id == stock.id,
                 StockPriceHistory.origin == DataOrigin.GENERATED.value,
-                StockPriceHistory.version == version,
+                StockPriceHistory.simulation_id.is_(simulation_id)
+                if simulation_id is None
+                else StockPriceHistory.simulation_id == simulation_id,
             )
             .order_by(StockPriceHistory.price_date)
         ).all()
@@ -197,7 +201,7 @@ def test_indicator_refresh_copies_before_the_upsert_changes_the_origin(base: Eng
                     EconomicIndicatorHistory.ref_date, EconomicIndicatorHistory.value
                 ).where(
                     EconomicIndicatorHistory.series == IndicatorSeries.SELIC.value,
-                    EconomicIndicatorHistory.version == 0,
+                    EconomicIndicatorHistory.simulation_id.is_(None),
                     EconomicIndicatorHistory.ref_date <= date(2005, 1, 31),
                     EconomicIndicatorHistory.ref_date > LAST_REAL,
                 )
@@ -385,7 +389,7 @@ def put_generated_dividends(engine: Engine, *days: date) -> int:
                 kind="DIVIDEND",
                 value=Decimal("0.5"),
                 origin=DataOrigin.GENERATED.value,
-                version=0,
+                simulation_id=None,
             )
             for day in days
         )
@@ -393,12 +397,16 @@ def put_generated_dividends(engine: Engine, *days: date) -> int:
     return stock.id
 
 
-def events_of(engine: Engine, version: int) -> list[date]:
+def events_of(engine: Engine, simulation_id: int | None) -> list[date]:
     with Session(engine) as session:
         return list(
             session.scalars(
                 select(StockCorporateEvent.ex_date)
-                .where(StockCorporateEvent.version == version)
+                .where(
+                    StockCorporateEvent.simulation_id.is_(None)
+                    if simulation_id is None
+                    else StockCorporateEvent.simulation_id == simulation_id
+                )
                 .order_by(StockCorporateEvent.ex_date)
             )
         )
@@ -412,7 +420,7 @@ def test_regenerating_freezes_the_played_dividends_and_drops_the_rest(base: Engi
     future.record(params(2))
 
     assert events_of(base, simulation_id) == [date(2005, 1, 10)]
-    assert date(2005, 1, 10) not in events_of(base, 0)
+    assert date(2005, 1, 10) not in events_of(base, None)
 
 
 def test_real_arriving_takes_the_place_of_the_generated_dividends(base: Engine):
@@ -427,7 +435,7 @@ def test_real_arriving_takes_the_place_of_the_generated_dividends(base: Engine):
     upsert_dataframe(real, "BANK_A")
 
     # O dividendo gerado coberto pelo real sai; o que ficou depois dele permanece
-    assert events_of(base, 0) == [date(2005, 4, 11)]
+    assert events_of(base, None) == [date(2005, 4, 11)]
 
 
 def test_real_dividend_on_a_generated_dividend_day_takes_its_place(base: Engine):
@@ -454,7 +462,7 @@ def test_real_dividend_on_a_generated_dividend_day_takes_its_place(base: Engine)
             select(StockCorporateEvent.ex_date, StockCorporateEvent.origin)
             .where(
                 StockCorporateEvent.stock_id == stock_id,
-                StockCorporateEvent.version == 0,
+                StockCorporateEvent.simulation_id.is_(None),
             )
             .order_by(StockCorporateEvent.ex_date)
         ).all()
