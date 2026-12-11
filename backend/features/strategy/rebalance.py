@@ -12,6 +12,7 @@ from backend.core.dto.strategy import (
 )
 from backend.core.enum import (
     StrategyGroup,
+    StrategyKey,
     StrategyParamKind,
     StrategyView,
 )
@@ -114,7 +115,7 @@ class TargetRebalance(BaseStrategy):
     mais perto possível das metas, sem vender nada.
     """
 
-    key = "target_rebalance"
+    key = StrategyKey.TARGET_REBALANCE
     name = "Rebalanceamento por meta"
     bot_names = ("Equilibrista", "Mestre da Meta", "Balanceado")
     summary = "Volta às metas escolhidas quando a carteira sai delas."

@@ -2,7 +2,13 @@ from decimal import Decimal
 from uuid import UUID
 
 from backend.core.dto.events.base_event import BaseEventDTO
-from backend.core.enum import StrategyAction, StrategyLogKind, StrategyOrderStatus
+from backend.core.enum import (
+    OrderType,
+    StrategyAction,
+    StrategyKey,
+    StrategyLogKind,
+    StrategyOrderStatus,
+)
 
 
 class StrategyEventDTO(BaseEventDTO):
@@ -12,7 +18,7 @@ class StrategyEventDTO(BaseEventDTO):
     # A gestora dona da linha; ausente, a linha é da conta pessoal do jogador
     fund_id: int | None = None
     kind: StrategyLogKind
-    strategy_key: str | None = None
+    strategy_key: StrategyKey | None = None
     # Parâmetros em vigor, nas linhas que ligam, trocam ou mudam a estratégia
     params: dict | None = None
     action: StrategyAction | None = None
@@ -24,7 +30,7 @@ class StrategyEventDTO(BaseEventDTO):
     # Quantidade da ordem; nas linhas de modo, quantas ordens abertas foram canceladas
     quantity: Decimal | None = None
     price: Decimal | None = None
-    order_type: str | None = None
+    order_type: OrderType | None = None
     order_id: str | None = None
     reason: str | None = None
     status: StrategyOrderStatus | None = None

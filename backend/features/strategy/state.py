@@ -4,14 +4,14 @@ from dataclasses import dataclass
 from datetime import date
 
 from backend.core.dto.events.strategy import StrategyEventDTO
-from backend.core.enum import StrategyLogKind
+from backend.core.enum import StrategyKey, StrategyLogKind
 
 
 @dataclass(frozen=True)
 class ModeState:
     """O modo do jogador, derivado das linhas de modo do registro."""
 
-    key: str | None = None
+    key: StrategyKey | None = None
     params: dict | None = None
     # Dia em que ligou ou trocou para a estratégia em vigor
     since: date | None = None

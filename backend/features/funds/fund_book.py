@@ -5,7 +5,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from backend.core import repository
@@ -42,6 +42,7 @@ from backend.core.enum import (
     CashflowEventType,
     FundAssemblyAgenda,
     FundAssemblyStatus,
+    FundBuybackState,
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
     IndicatorSeries,
@@ -1240,7 +1241,7 @@ class FundBook:
                 max_price=price,
                 bought=Decimal(0),
                 paid=Decimal(0),
-                state="open",
+                state=FundBuybackState.OPEN,
             ),
         )
         order = LimitOrder(
@@ -1257,7 +1258,7 @@ class FundBook:
         try:
             self._engine.matching_engine.submit(order)
         except Exception:
-            self._finish_buyback(fund, "canceled")
+            self._finish_buyback(fund, FundBuybackState.CANCELED)
             raise
         self._announce(today, headlines.buyback_opened(ticker, quantity, price))
         self._sync_buyback(fund)
@@ -1288,10 +1289,13 @@ class FundBook:
         if order.status in (OrderStatus.PENDING, OrderStatus.PARTIAL):
             return
         self._finish_buyback(
-            fund, "done" if order.status is OrderStatus.EXECUTED else "canceled"
+            fund,
+            FundBuybackState.DONE
+            if order.status is OrderStatus.EXECUTED
+            else FundBuybackState.CANCELED,
         )
 
-    def _finish_buyback(self, fund: Fund, state: Literal["done", "canceled"]) -> None:
+    def _finish_buyback(self, fund: Fund, state: FundBuybackState) -> None:
         buyback = fund.buyback
         if buyback is None:
             return
@@ -2095,7 +2099,7 @@ class FundBook:
             }
         )
         self._engine.matching_engine.cancel_all(fund.account.client_id)
-        self._finish_buyback(fund, "canceled")
+        self._finish_buyback(fund, FundBuybackState.CANCELED)
 
     def _ensure_teams_open(self) -> None:
         """Na aquisição hostil em equipes os co-gestores são os do lobby até o fim da partida."""

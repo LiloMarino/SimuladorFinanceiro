@@ -15,6 +15,7 @@ from backend.core.dto.candle_challenge import (
 )
 from backend.core.dto.candle_patterns import PatternStatsDTO
 from backend.core.dto.user import UserDTO
+from backend.core.enum import AchievementCode
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     ForbiddenError,
@@ -620,19 +621,22 @@ def test_first_hit_unlocks_first_reading_in_the_lobby(player: int):
 
     unlocked = unlock_from_lobby(player)
 
-    assert [a.code for a in unlocked] == ["first_candle_read"]
+    assert [a.code for a in unlocked] == [AchievementCode.FIRST_CANDLE_READ]
     assert unlock_from_lobby(player) == []
 
 
 def test_ten_hits_unlock_candle_reader_and_keep_progress(player: int):
     repository.candle_challenge.add_hits(player, 4)
     unlock_from_lobby(player)
-    assert repository.achievements.best_progress(player)["candle_reader"] == 4
+    assert (
+        repository.achievements.best_progress(player)[AchievementCode.CANDLE_READER]
+        == 4
+    )
 
     repository.candle_challenge.add_hits(player, 6)
     unlocked = unlock_from_lobby(player)
 
-    assert [a.code for a in unlocked] == ["candle_reader"]
+    assert [a.code for a in unlocked] == [AchievementCode.CANDLE_READER]
 
 
 def test_metric_reads_the_total_hits_of_the_player(player: int):

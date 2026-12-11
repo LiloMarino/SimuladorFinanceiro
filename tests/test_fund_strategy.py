@@ -13,6 +13,7 @@ from backend.core.dto.fund import FundContributionRequest, FundFeesRequest
 from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
     FundComanagerStatus,
+    StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
 )
@@ -32,7 +33,7 @@ from tests.test_fund_flow import book_of, governing, player
 from tests.test_fund_simulation import TICKER
 from tests.test_simulation_loader import started  # noqa: F401
 
-KEY = "cdi_100"
+KEY = StrategyKey.CDI_100
 TERM_END = date(2004, 12, 31)
 
 
@@ -40,11 +41,13 @@ def fund_client(sim: Simulation, fund_id: int):
     return book_of(sim).by_id(fund_id).account.client_id
 
 
-def turn_on(sim: Simulation, user: PlayerDTO, fund_id: int, key: str = KEY) -> None:
+def turn_on(
+    sim: Simulation, user: PlayerDTO, fund_id: int, key: str = KEY.value
+) -> None:
     sim.set_fund_strategy(user, fund_id, key, {})
 
 
-def active_key(sim: Simulation, user: PlayerDTO, fund_id: int) -> str | None:
+def active_key(sim: Simulation, user: PlayerDTO, fund_id: int) -> StrategyKey | None:
     active = sim.get_fund_strategy(user, fund_id).active
     return active.key if active else None
 
@@ -96,7 +99,7 @@ def test_the_fund_strategy_is_independent_from_the_personal_account(match):  # n
     sim._ensure_can_operate(ana.client_id)
     with pytest.raises(ConflictError, match="automático"):
         sim._ensure_can_operate(fund_client(sim, fund_id))
-    sim.set_my_strategy(ana, KEY, {})
+    sim.set_my_strategy(ana, KEY.value, {})
     sim.set_fund_strategy(ana, fund_id, None, {})
     assert sim.get_my_strategy(ana).active is not None
     sim._ensure_can_operate(fund_client(sim, fund_id))

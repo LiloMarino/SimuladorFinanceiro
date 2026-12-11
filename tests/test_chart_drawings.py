@@ -17,7 +17,7 @@ from backend.core.dto.chart import (
     ChartDrawingsDTO,
     DrawingPointDTO,
 )
-from backend.core.enum import AssetClass, IndicatorSeries
+from backend.core.enum import AssetClass, DrawingKind, IndicatorSeries
 from backend.core.runtime.user_manager import UserManager
 from backend.features.simulation.ibovespa import ibovespa_on, ibovespa_until
 from backend.routes.chart import chart_router
@@ -33,11 +33,13 @@ def point(day: date = DAYS[0], price: float = 10.0) -> DrawingPointDTO:
 
 
 def trend() -> ChartDrawingDTO:
-    return ChartDrawingDTO(kind="trend", points=[point(DAYS[0]), point(DAYS[2], 12)])
+    return ChartDrawingDTO(
+        kind=DrawingKind.TREND, points=[point(DAYS[0]), point(DAYS[2], 12)]
+    )
 
 
 def label(text: str = "Suporte") -> ChartDrawingDTO:
-    return ChartDrawingDTO(kind="text", points=[point()], text=text)
+    return ChartDrawingDTO(kind=DrawingKind.TEXT, points=[point()], text=text)
 
 
 def drawings(*items: ChartDrawingDTO) -> ChartDrawingsDTO:
@@ -177,9 +179,9 @@ def test_drawing_needs_the_points_of_its_kind(kind: Any, count: int) -> None:
 
 def test_only_text_drawings_carry_text() -> None:
     with pytest.raises(ValidationError):
-        ChartDrawingDTO(kind="horizontal", points=[point()], text="oi")
+        ChartDrawingDTO(kind=DrawingKind.HORIZONTAL, points=[point()], text="oi")
     with pytest.raises(ValidationError):
-        ChartDrawingDTO(kind="text", points=[point()])
+        ChartDrawingDTO(kind=DrawingKind.TEXT, points=[point()])
 
 
 def test_a_ticker_holds_a_limited_number_of_drawings() -> None:

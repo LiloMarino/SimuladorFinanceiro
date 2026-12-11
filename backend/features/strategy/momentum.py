@@ -12,7 +12,12 @@ from backend.core.dto.strategy import (
     RankingViewDTO,
     StrategyParamValue,
 )
-from backend.core.enum import StrategyGroup, StrategyParamKind, StrategyView
+from backend.core.enum import (
+    StrategyGroup,
+    StrategyKey,
+    StrategyParamKind,
+    StrategyView,
+)
 from backend.features.strategy.base_strategy import (
     BaseStrategy,
     ParamSpec,
@@ -34,7 +39,7 @@ class TwelveMonthMomentum(BaseStrategy):
     do ranking fica em caixa até a próxima troca.
     """
 
-    key = "momentum_12m"
+    key = StrategyKey.MOMENTUM_12M
     name = "Momentum de 12 meses"
     bot_names = ("Surfista", "Maré Alta", "Tendencialista")
     summary = "Fica com as que mais subiram no ano."

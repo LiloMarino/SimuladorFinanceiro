@@ -12,7 +12,7 @@ from backend.core import repository
 from backend.core.dto.chart import ChartDrawingDTO, ChartDrawingsDTO, DrawingPointDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.ticker_profile import TickerProfileDTO
-from backend.core.enum import AssetClass, DataOrigin, NewsType
+from backend.core.enum import AssetClass, DataOrigin, DrawingKind, NewsType
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.models.models import (
     Sectors,
@@ -96,7 +96,7 @@ def test_a_stock_cited_by_a_drawing_or_a_headline_counts_as_in_a_saved_match(
         ChartDrawingsDTO(
             drawings=[
                 ChartDrawingDTO(
-                    kind="text",
+                    kind=DrawingKind.TEXT,
                     points=[DrawingPointDTO(date=date(2020, 1, 2), price=10)],
                     text="Suporte",
                 )

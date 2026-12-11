@@ -269,6 +269,52 @@ CONTRIBUTION_TYPES = frozenset(
     }
 )
 
+# Os lançamentos que são a perna de uma operação com um ativo: citam o ativo e a quantidade
+CASHFLOW_TYPES_WITH_QUANTITY = frozenset(
+    {
+        CashflowEventType.ORDER_RESERVE,
+        CashflowEventType.ORDER_RESERVE_REFUND,
+        CashflowEventType.STOCK_BUY,
+        CashflowEventType.STOCK_SELL,
+        CashflowEventType.STOCK_BUY_FORCED,
+        CashflowEventType.STOCK_SELL_FORCED,
+        CashflowEventType.STOCK_SHORT_SELL,
+        CashflowEventType.STOCK_COVER,
+        CashflowEventType.SPLIT_FRACTION_SALE,
+        CashflowEventType.FUND_SUBSCRIPTION,
+        CashflowEventType.FUND_BUYBACK,
+    }
+)
+
+# Os lançamentos que citam o ativo sem quantidade: o provento, o livro da operação
+# alavancada e as marcas do corte forçado
+CASHFLOW_TYPES_WITH_ASSET_ONLY = (
+    frozenset(
+        {
+            CashflowEventType.DIVIDEND,
+            CashflowEventType.SHORT_RENTAL_INCOME,
+            CashflowEventType.LEVERAGE_FORCED_BUYBACK,
+            CashflowEventType.LEVERAGE_FORCED_SALE,
+        }
+    )
+    | LEVERAGE_LEDGER_TYPES
+)
+
+# O lançamento que a cobertura automática grava com o tipo do que ela vendeu
+CASHFLOW_TYPES_WITH_COVERED_TYPE = frozenset(
+    {CashflowEventType.FIXED_INCOME_AUTO_REDEEM}
+)
+
+# Cada coluna do lançamento que guarda o nome do que aconteceu na vida do jogador: o
+# imprevisto, a nova profissão ou a ação da mecânica da profissão
+CASHFLOW_TYPES_WITH_LIFE_EVENT = frozenset(
+    {CashflowEventType.UNEXPECTED_EXPENSE, CashflowEventType.UNEXPECTED_INCOME}
+)
+CASHFLOW_TYPES_WITH_PROFESSION = frozenset({CashflowEventType.PROFESSION_SWITCHED})
+CASHFLOW_TYPES_WITH_PROFESSION_ACTION = frozenset(
+    {CashflowEventType.PROFESSION_ACTION, CashflowEventType.PROFESSION_EXPENSE}
+)
+
 
 class StatementDirection(Enum):
     """O sentido que o extrato filtra: tudo, só o que entrou no caixa ou só o que saiu dele."""
@@ -1794,3 +1840,217 @@ class AcademicStep(Enum):
     SPECIALIZATION = "SPECIALIZATION"
     MASTERS = "MASTERS"
     DOCTORATE = "DOCTORATE"
+
+
+class StrategyKey(Enum):
+    """A chave de cada estratégia do app, gravada no registro; a estratégia nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta a chave dela ao tipo do banco."""
+
+    BUY_AND_HOLD = "buy_and_hold"
+    CDI_100 = "cdi_100"
+    TARGET_REBALANCE = "target_rebalance"
+    MOVING_AVERAGE_CROSS = "moving_average_cross"
+    RSI = "rsi"
+    VOLUME_BREAKOUT = "volume_breakout"
+    MOMENTUM_12M = "momentum_12m"
+    FUND_QUOTAS = "fund_quotas"
+    STATE_COMPANIES = "state_companies"
+
+
+class AchievementCode(Enum):
+    """O código de cada conquista do catálogo, gravado no banco e nunca alterado; a conquista nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta o código dela ao tipo do banco."""
+
+    FIRST_BUY = "first_buy"
+    FIRST_FIXED_INCOME = "first_fixed_income"
+    FIRST_SALE = "first_sale"
+    HANDS_ON = "hands_on"
+    FIRST_CANDLE_READ = "first_candle_read"
+    DOUBLED_CAPITAL = "doubled_capital"
+    NETWORTH_100K = "networth_100k"
+    NETWORTH_1M = "networth_1m"
+    NETWORTH_1B = "networth_1b"
+    MANY_BASKETS = "many_baskets"
+    EVERY_SECTOR = "every_sector"
+    OUTPERFORMED_STORM = "outperformed_storm"
+    COLD_BLOOD = "cold_blood"
+    BOUGHT_THE_DIP = "bought_the_dip"
+    ABOVE_CDI = "above_cdi"
+    BEAT_IBOV_YEAR = "beat_ibov_year"
+    CANDLE_READER = "candle_reader"
+    WITHIN_EXEMPTION = "within_exemption"
+    DAY_TRADER = "day_trader"
+    MOVED_THE_MARKET = "moved_the_market"
+    FIRST_WIN = "first_win"
+    FULL_ROOM = "full_room"
+    FINISHED_MATCH = "finished_match"
+    GOAL_RACE_WIN = "goal_race_win"
+    FINANCIAL_INDEPENDENCE = "financial_independence"
+    NO_CRUTCHES = "no_crutches"
+    WINNING_TEAM = "winning_team"
+    BEYOND_THE_HORIZON = "beyond_the_horizon"
+    ACE_SCORE = "ace_score"
+    MONK_PATIENCE = "monk_patience"
+    PUNCTUAL = "punctual"
+    EMPTY_CASH = "empty_cash"
+
+
+class DrawingKind(Enum):
+    """Os desenhos que o jogador faz no gráfico em tela cheia."""
+
+    TREND = "trend"
+    HORIZONTAL = "horizontal"
+    CHANNEL = "channel"
+    RECTANGLE = "rectangle"
+    FIBONACCI = "fibonacci"
+    TEXT = "text"
+
+
+class FundBuybackState(Enum):
+    """A situação da recompra de cotas: aberta, concluída ou cancelada."""
+
+    OPEN = "open"
+    DONE = "done"
+    CANCELED = "canceled"
+
+
+class FundComanagerEventKind(Enum):
+    """A entrada ou a saída de um co-gestor da gestora."""
+
+    JOINED = "joined"
+    LEFT = "left"
+
+
+class LifeEventKey(Enum):
+    """Os tipos de imprevisto do catálogo de fábrica, mais o revés e a boa fase de cada profissão."""
+
+    REPAIR = "REPAIR"
+    HEALTH = "HEALTH"
+    HOME_REPAIR = "HOME_REPAIR"
+    APPLIANCE = "APPLIANCE"
+    PHONE = "PHONE"
+    TRAFFIC_FINE = "TRAFFIC_FINE"
+    VET = "VET"
+    DENTIST = "DENTIST"
+    CARD_SCAM = "CARD_SCAM"
+    EMERGENCY_TRIP = "EMERGENCY_TRIP"
+    CONDO_FEE = "CONDO_FEE"
+    RELATIVE_HELP = "RELATIVE_HELP"
+    LAYOFF = "LAYOFF"
+    SETBACK = "SETBACK"
+    TAX_REFUND = "TAX_REFUND"
+    WORK_BONUS = "WORK_BONUS"
+    RAFFLE = "RAFFLE"
+    SMALL_INHERITANCE = "SMALL_INHERITANCE"
+    USED_SALE = "USED_SALE"
+    FAMILY_GIFT = "FAMILY_GIFT"
+    BOOM = "BOOM"
+
+
+class ProfessionAction(Enum):
+    """
+    O nome de cada ação da mecânica da profissão no histórico da vida. Os nomes compostos
+    (degrau da escada acadêmica e setor do Administrador) estão todos enumerados aqui.
+    """
+
+    PROPERTY_BOUGHT = "property_bought"
+    PROPERTY_SOLD = "property_sold"
+    PROPERTY_VACATED = "property_vacated"
+    PROPERTY_RENTED = "property_rented"
+    PROPERTY_READJUSTED = "property_readjusted"
+    OVERTIME_ON = "overtime_on"
+    OVERTIME_OFF = "overtime_off"
+    OVERTIME_ENDED = "overtime_ended"
+    OVERTIME_AVAILABLE = "overtime_available"
+    EXCHANGE_LOCK = "exchange_lock"
+    EXPORT_MIX = "export_mix"
+    EXCHANGE_LOCK_ENDED = "exchange_lock_ended"
+    SET_PRICE = "set_price"
+    SET_REINVEST_SHARE = "set_reinvest_share"
+    SELL_CAPITAL = "sell_capital"
+    CONVERT_PENSION = "convert_pension"
+    REDEEM_PENSION = "redeem_pension"
+    ENROLL_COURSE = "enroll_course"
+    SAVINGS_RELEASED = "savings_released"
+    SAVINGS_POSTPONED = "savings_postponed"
+    LEAVE_HOME = "leave_home"
+    EXAM_ENROLLED = "exam_enrolled"
+    EXAM_PASSED = "exam_passed"
+    EXAM_FAILED = "exam_failed"
+    ENROLL_GRADUATION = "enroll_graduation"
+    ENROLL_SPECIALIZATION = "enroll_specialization"
+    ENROLL_MASTERS = "enroll_masters"
+    ENROLL_DOCTORATE = "enroll_doctorate"
+    CONCLUDE_GRADUATION = "conclude_graduation"
+    CONCLUDE_SPECIALIZATION = "conclude_specialization"
+    CONCLUDE_MASTERS = "conclude_masters"
+    CONCLUDE_DOCTORATE = "conclude_doctorate"
+    SECTOR_CLT = "sector_clt"
+    SECTOR_ENTREPRENEUR = "sector_entrepreneur"
+    SECTOR_EXPORTER = "sector_exporter"
+    SECTOR_BANKER = "sector_banker"
+    SECTOR_FREELANCER = "sector_freelancer"
+    SECTOR_BROKER = "sector_broker"
+
+
+# As ações que acontecem sobre um imóvel do Locador
+PROPERTY_ACTIONS = frozenset(
+    {
+        ProfessionAction.PROPERTY_BOUGHT,
+        ProfessionAction.PROPERTY_SOLD,
+        ProfessionAction.PROPERTY_VACATED,
+        ProfessionAction.PROPERTY_RENTED,
+        ProfessionAction.PROPERTY_READJUSTED,
+    }
+)
+
+# As que levam o aluguel do contrato: todas as do imóvel, menos a venda
+PROPERTY_ACTIONS_WITH_RENT = PROPERTY_ACTIONS - {ProfessionAction.PROPERTY_SOLD}
+
+
+# Os eventos de crédito que citam a parcela e o que cita o modo da amortização
+CREDIT_TYPES_WITH_INSTALLMENT = frozenset(
+    {
+        CreditEventType.PAYROLL_INSTALLMENT,
+        CreditEventType.INSTALLMENT_PAID,
+        CreditEventType.INSTALLMENT_LATE,
+        CreditEventType.OVERDUE_PAID,
+    }
+)
+CREDIT_TYPES_WITH_PREPAYMENT_MODE = frozenset({CreditEventType.PREPAYMENT})
+
+# Os estados da estatal em que a oferta de privatização já abriu
+STATE_COMPANY_STATUSES_WITH_OFFER = frozenset(
+    {StateCompanyStatus.PRIVATIZING, StateCompanyStatus.PRIVATIZED}
+)
+
+# A linha do registro das estratégias: o que cada tipo e cada ação carrega
+STRATEGY_KINDS_WITH_PARAMS = frozenset(
+    {
+        StrategyLogKind.ENABLED,
+        StrategyLogKind.SWITCHED,
+        StrategyLogKind.PARAMS,
+        StrategyLogKind.RESUMED,
+        StrategyLogKind.ERROR,
+    }
+)
+STRATEGY_KINDS_WITHOUT_KEY = frozenset(
+    {StrategyLogKind.DISABLED, StrategyLogKind.ERROR_SEEN}
+)
+STRATEGY_KINDS_WITH_QUANTITY = frozenset(
+    {StrategyLogKind.ENABLED, StrategyLogKind.DISABLED, StrategyLogKind.SWITCHED}
+)
+STRATEGY_ACTIONS_ON_STOCK = frozenset(
+    {StrategyAction.BUY, StrategyAction.SELL, StrategyAction.CANCEL}
+)
+STRATEGY_ACTIONS_ON_FIXED_INCOME = frozenset(
+    {StrategyAction.INVEST, StrategyAction.REDEEM}
+)
+STRATEGY_ACTIONS_ON_LOAN = frozenset(
+    {
+        StrategyAction.TAKE_LOAN,
+        StrategyAction.PREPAY_LOAN,
+        StrategyAction.PAYOFF_LOAN,
+        StrategyAction.PAY_OVERDUE,
+    }
+)
+# Compra e venda sempre trazem a quantidade; o cancelamento traz quando achou a ordem
+STRATEGY_ACTIONS_WITH_QUANTITY = frozenset({StrategyAction.BUY, StrategyAction.SELL})

@@ -4,7 +4,7 @@ from collections.abc import Callable
 from decimal import Decimal
 
 from backend.core.dto.strategy import StrategyParamValue
-from backend.core.enum import StrategyGroup, StrategyParamKind
+from backend.core.enum import StrategyGroup, StrategyKey, StrategyParamKind
 from backend.core.fund_reference import (
     FundReference,
     performance_premium,
@@ -52,7 +52,7 @@ class FundQuotas(BaseStrategy):
     valor e vende quando alguém paga acima.
     """
 
-    key = "fund_quotas"
+    key = StrategyKey.FUND_QUOTAS
     name = "Cotas de gestoras"
     bot_names = ("Cotista", "Caçador de Ágio", "Dona Cota")
     summary = "Compra cota abaixo do valor que dá a ela e vende acima."

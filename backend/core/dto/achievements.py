@@ -2,7 +2,12 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from backend.core.dto.base import BaseDTO
-from backend.core.enum import AchievementCategory, AchievementIcon, AchievementUnit
+from backend.core.enum import (
+    AchievementCategory,
+    AchievementCode,
+    AchievementIcon,
+    AchievementUnit,
+)
 
 
 class AchievementProgressDTO(BaseDTO):
@@ -24,7 +29,7 @@ class AchievementUnlockDTO(BaseDTO):
 
 
 class AchievementDTO(BaseDTO):
-    code: str
+    code: AchievementCode
     # Secreta e bloqueada: sem nome nem descrição, o servidor não os revela
     name: str | None
     description: str | None
@@ -36,7 +41,7 @@ class AchievementDTO(BaseDTO):
 
 
 class UnlockedAchievementDTO(BaseDTO):
-    code: str
+    code: AchievementCode
     name: str
     description: str
     icon: AchievementIcon

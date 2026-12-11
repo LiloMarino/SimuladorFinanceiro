@@ -19,7 +19,11 @@ from backend.core.dto.fund import (
     FundMovementType,
     FundOfferSaleDTO,
 )
-from backend.core.enum import CashflowEventType, EquityEventType
+from backend.core.enum import (
+    CashflowEventType,
+    EquityEventType,
+    FundComanagerEventKind,
+)
 from backend.core.utils import is_business_day, next_business_day, next_month_turn
 
 MOVEMENTS_LIMIT = 30
@@ -270,7 +274,9 @@ def movements(
     for change in comanager_events:
         add(
             change.day,
-            "comanager_joined" if change.kind == "joined" else "comanager_left",
+            "comanager_joined"
+            if change.kind is FundComanagerEventKind.JOINED
+            else "comanager_left",
             nickname=names.get(change.player_id, "?"),
             share=change.share,
         )

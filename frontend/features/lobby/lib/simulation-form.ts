@@ -14,6 +14,7 @@ import type {
   InitialAccount,
   LifeEventEffect,
   LifeEventFamily,
+  LifeEventKey,
   LifeFrequency,
   PlayerGrouping,
   SalaryMode,
@@ -83,7 +84,7 @@ const LIFE_EVENT_MAX_EXPENSE_MULTIPLE = 24;
 
 const lifeEventSchema = z
   .object({
-    key: z.string(),
+    key: z.custom<LifeEventKey>((value) => typeof value === "string"),
     label: z.string().trim().min(1, "Dê um nome ao imprevisto").max(LIFE_EVENT_LABEL_MAX_LENGTH, "Nome longo demais"),
     effect: z.custom<LifeEventEffect>((value) => LIFE_EVENT_EFFECTS.some((effect) => effect === value)),
     family: z.custom<LifeEventFamily>((value) => LIFE_EVENT_FAMILIES.some(([family]) => family === value)),

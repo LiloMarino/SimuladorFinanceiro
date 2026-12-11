@@ -7,7 +7,7 @@ function row(id: number, overrides: Partial<StrategyLogRow> = {}): StrategyLogRo
     id,
     event_date: "2026-03-10",
     kind: "order",
-    strategy_key: "buy_one",
+    strategy_key: "buy_and_hold",
     strategy_name: "Compra um",
     action: "buy",
     ticker: "PETR4",

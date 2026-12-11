@@ -282,7 +282,7 @@ def test_issuance_sold_is_the_sum_of_its_sales_and_save_keeps_the_closing_and_th
     match: Match,
 ):
     other_user = repository.user.create_user(client("Bia"), "Bia")
-    other = repository.player.create(match.simulation_id, {other_user.id: "c2"})[
+    other = repository.player.create(match.simulation_id, {other_user.id: "chart-2"})[
         other_user.id
     ]
     issuance = repository.fund.create_issuance(
@@ -382,7 +382,7 @@ def test_team_members_list_only_the_players_with_a_team(match: Match):
     solo = repository.user.create_user(client("Caio"), "Caio")
     player_ids = repository.player.create(
         match.simulation_id,
-        {match.user_id: "c1", other.id: "c2", solo.id: "c3"},
+        {match.user_id: "chart-1", other.id: "chart-2", solo.id: "chart-3"},
         teams={match.user_id: 1, other.id: 1},
     )
 

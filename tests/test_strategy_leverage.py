@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from decimal import Decimal
 
-from backend.core.enum import CreditGrade, PrepaymentMode, StrategyAction
+from backend.core.enum import CreditGrade, PrepaymentMode, StrategyAction, StrategyKey
 from backend.core.utils import required
 from backend.features.strategy import leverage
 from backend.features.strategy.base_strategy import LEVERAGE_KEY, TARGET_DEBT_KEY
@@ -18,14 +18,14 @@ from tests.strategy_helpers import closes, context, credit_offer, loan, offer
 ON = {LEVERAGE_KEY: True, TARGET_DEBT_KEY: 20}
 OFF = {LEVERAGE_KEY: False, TARGET_DEBT_KEY: 20}
 SUPPORTING = {
-    "buy_and_hold",
-    "target_rebalance",
-    "moving_average_cross",
-    "rsi",
-    "volume_breakout",
-    "momentum_12m",
-    "state_companies",
-    "fund_quotas",
+    StrategyKey.BUY_AND_HOLD,
+    StrategyKey.TARGET_REBALANCE,
+    StrategyKey.MOVING_AVERAGE_CROSS,
+    StrategyKey.RSI,
+    StrategyKey.VOLUME_BREAKOUT,
+    StrategyKey.MOMENTUM_12M,
+    StrategyKey.STATE_COMPANIES,
+    StrategyKey.FUND_QUOTAS,
 }
 
 

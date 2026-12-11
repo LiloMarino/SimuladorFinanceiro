@@ -16,6 +16,7 @@ from backend.core.enum import (
     SignalLineStyle,
     SignalPane,
     StrategyGroup,
+    StrategyKey,
     StrategyParamKind,
     StrategyView,
 )
@@ -38,7 +39,7 @@ class RelativeStrength(BaseStrategy):
     nível de venda. A ordem é a mercado e o ativo sem histórico suficiente fica sem sinal.
     """
 
-    key = "rsi"
+    key = StrategyKey.RSI
     name = "IFR (RSI)"
     bot_names = ("Pé no Freio", "Sobrevendido", "Sr. IFR")
     summary = "Compra quando o preço caiu rápido demais."

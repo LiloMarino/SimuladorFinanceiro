@@ -27,6 +27,7 @@ from backend.core.enum import (
     IndicatorSeries,
     LifeEventEffect,
     LifeEventFamily,
+    LifeEventKey,
     LifeHistoryCategory,
     LifeHistoryKind,
     LifeHistorySort,
@@ -34,7 +35,7 @@ from backend.core.enum import (
 )
 from backend.core.indicators import annual_index_rate
 from backend.core.life_budget import LifeBudget
-from backend.core.life_events import BOOM_KEY, life_event_label
+from backend.core.life_events import life_event_label
 from backend.core.periods import MONTHS_PER_YEAR
 from backend.core.professions import no_levers
 from backend.core.rates import period_rate
@@ -560,7 +561,7 @@ def test_history_interleaves_budget_changes_by_date_and_cites_unemployment():
 
 def test_history_reads_label_and_effect_from_the_match_types():
     fine = LifeEventTypeDTO(
-        key="FINE",
+        key=LifeEventKey.TRAFFIC_FINE,
         label="Multa",
         effect=LifeEventEffect.CASH_OUT,
         family=LifeEventFamily.EXPENSES,
@@ -570,16 +571,14 @@ def test_history_reads_label_and_effect_from_the_match_types():
     )
     events = [
         event(date(2012, 6, 1), T.CAPITAL_INCOME, "9000"),
-        event(date(2012, 6, 8), T.UNEXPECTED_EXPENSE, "2500", "FINE"),
-        event(date(2012, 6, 9), T.UNEXPECTED_EXPENSE, "100", "GONE"),
+        event(date(2012, 6, 8), T.UNEXPECTED_EXPENSE, "2500", "TRAFFIC_FINE"),
     ]
+    types = [fine if e.key is fine.key else e for e in DEFAULT_LIFE_EVENTS]
 
-    custom, removed = build_history(events, [*DEFAULT_LIFE_EVENTS, fine])
+    (custom,) = build_history(events, types)
 
     assert custom.label == "Multa"
     assert custom.kind is LifeHistoryKind.UNEXPECTED_EXPENSE
-    # A chave de um tipo que saiu da lista aparece como está
-    assert removed.label == "GONE"
 
 
 def test_a_good_event_credits_the_cash_with_the_amount_of_its_multiple(
@@ -610,18 +609,20 @@ def test_a_good_event_credits_the_cash_with_the_amount_of_its_multiple(
 
 def test_each_profession_reads_its_own_text_of_the_same_good_event():
     labels = {
-        profession: life_event_label(BOOM_KEY, "Boa fase da profissão", profession)
+        profession: life_event_label(
+            LifeEventKey.BOOM, "Boa fase da profissão", profession
+        )
         for profession in Profession
     }
 
     assert len(set(labels.values())) == len(Profession)
-    assert life_event_label(BOOM_KEY, "Boa fase da profissão", None) == (
+    assert life_event_label(LifeEventKey.BOOM, "Boa fase da profissão", None) == (
         "Boa fase da profissão"
     )
 
 
 def test_a_good_event_is_a_positive_row_with_the_text_of_the_profession():
-    good = event(date(2012, 6, 8), T.UNEXPECTED_INCOME, "8000", BOOM_KEY)
+    good = event(date(2012, 6, 8), T.UNEXPECTED_INCOME, "8000", LifeEventKey.BOOM.value)
 
     rows = build_history(
         [good],

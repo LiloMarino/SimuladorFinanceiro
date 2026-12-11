@@ -3291,7 +3291,7 @@
           "Import Assets"
         ],
         "summary": "Apagar um ativo",
-        "description": "Apaga o ativo com o histórico de preços, o perfil e a classificação. Ativo negociado em partida salva não pode ser apagado.",
+        "description": "Apaga o ativo com o histórico de preços, o perfil e a classificação. A exclusão só é bloqueada pelo ativo citado em uma partida salva, por ordem, desenho, recomendação ou manchete.",
         "operationId": "delete_stock_api_import_assets_stocks__ticker__delete",
         "parameters": [
           {
@@ -17157,11 +17157,49 @@
         ],
         "title": "AchievementCategory"
       },
+      "AchievementCode": {
+        "type": "string",
+        "enum": [
+          "first_buy",
+          "first_fixed_income",
+          "first_sale",
+          "hands_on",
+          "first_candle_read",
+          "doubled_capital",
+          "networth_100k",
+          "networth_1m",
+          "networth_1b",
+          "many_baskets",
+          "every_sector",
+          "outperformed_storm",
+          "cold_blood",
+          "bought_the_dip",
+          "above_cdi",
+          "beat_ibov_year",
+          "candle_reader",
+          "within_exemption",
+          "day_trader",
+          "moved_the_market",
+          "first_win",
+          "full_room",
+          "finished_match",
+          "goal_race_win",
+          "financial_independence",
+          "no_crutches",
+          "winning_team",
+          "beyond_the_horizon",
+          "ace_score",
+          "monk_patience",
+          "punctual",
+          "empty_cash"
+        ],
+        "title": "AchievementCode",
+        "description": "O código de cada conquista do catálogo, gravado no banco e nunca alterado; a conquista nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta o código dela ao tipo do banco."
+      },
       "AchievementDTO": {
         "properties": {
           "code": {
-            "type": "string",
-            "title": "Code"
+            "$ref": "#/components/schemas/AchievementCode"
           },
           "name": {
             "anyOf": [
@@ -24731,7 +24769,9 @@
           "rectangle",
           "fibonacci",
           "text"
-        ]
+        ],
+        "title": "DrawingKind",
+        "description": "Os desenhos que o jogador faz no gráfico em tela cheia."
       },
       "DrawingPointDTO": {
         "properties": {
@@ -28301,7 +28341,9 @@
           "open",
           "done",
           "canceled"
-        ]
+        ],
+        "title": "FundBuybackState",
+        "description": "A situação da recompra de cotas: aberta, concluída ou cancelada."
       },
       "FundClosedOfferDTO": {
         "properties": {
@@ -36477,8 +36519,7 @@
       "LifeEventDTO": {
         "properties": {
           "key": {
-            "type": "string",
-            "title": "Key"
+            "$ref": "#/components/schemas/LifeEventKey"
           },
           "label": {
             "type": "string",
@@ -36539,13 +36580,38 @@
         "title": "LifeEventFamily",
         "description": "O grupo do imprevisto, cuja frequência o anfitrião regula no lobby."
       },
+      "LifeEventKey": {
+        "type": "string",
+        "enum": [
+          "REPAIR",
+          "HEALTH",
+          "HOME_REPAIR",
+          "APPLIANCE",
+          "PHONE",
+          "TRAFFIC_FINE",
+          "VET",
+          "DENTIST",
+          "CARD_SCAM",
+          "EMERGENCY_TRIP",
+          "CONDO_FEE",
+          "RELATIVE_HELP",
+          "LAYOFF",
+          "SETBACK",
+          "TAX_REFUND",
+          "WORK_BONUS",
+          "RAFFLE",
+          "SMALL_INHERITANCE",
+          "USED_SALE",
+          "FAMILY_GIFT",
+          "BOOM"
+        ],
+        "title": "LifeEventKey",
+        "description": "Os tipos de imprevisto do catálogo de fábrica, mais o revés e a boa fase de cada profissão."
+      },
       "LifeEventTypeDTO-Input": {
         "properties": {
           "key": {
-            "type": "string",
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Key"
+            "$ref": "#/components/schemas/LifeEventKey"
           },
           "label": {
             "type": "string",
@@ -36599,10 +36665,7 @@
       "LifeEventTypeDTO-Output": {
         "properties": {
           "key": {
-            "type": "string",
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Key"
+            "$ref": "#/components/schemas/LifeEventKey"
           },
           "label": {
             "type": "string",
@@ -51555,8 +51618,7 @@
       "StrategyActiveDTO": {
         "properties": {
           "key": {
-            "type": "string",
-            "title": "Key"
+            "$ref": "#/components/schemas/StrategyKey"
           },
           "params": {
             "additionalProperties": {
@@ -51585,13 +51647,12 @@
           "strategy_key": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/StrategyKey"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Strategy Key"
+            ]
           },
           "error_date": {
             "type": "string",
@@ -51706,6 +51767,22 @@
           "params"
         ],
         "title": "StrategyInfoDTO"
+      },
+      "StrategyKey": {
+        "type": "string",
+        "enum": [
+          "buy_and_hold",
+          "cdi_100",
+          "target_rebalance",
+          "moving_average_cross",
+          "rsi",
+          "volume_breakout",
+          "momentum_12m",
+          "fund_quotas",
+          "state_companies"
+        ],
+        "title": "StrategyKey",
+        "description": "A chave de cada estratégia do app, gravada no registro; a estratégia nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta a chave dela ao tipo do banco."
       },
       "StrategyLastOrderDTO": {
         "properties": {
@@ -51920,13 +51997,12 @@
           "strategy_key": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/StrategyKey"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Strategy Key"
+            ]
           },
           "strategy_name": {
             "anyOf": [
@@ -54803,8 +54879,7 @@
       "UnlockedAchievementDTO": {
         "properties": {
           "code": {
-            "type": "string",
-            "title": "Code"
+            "$ref": "#/components/schemas/AchievementCode"
           },
           "name": {
             "type": "string",

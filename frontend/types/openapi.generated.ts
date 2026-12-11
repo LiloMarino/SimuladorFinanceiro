@@ -932,7 +932,7 @@ export interface paths {
         post?: never;
         /**
          * Apagar um ativo
-         * @description Apaga o ativo com o histórico de preços, o perfil e a classificação. Ativo negociado em partida salva não pode ser apagado.
+         * @description Apaga o ativo com o histórico de preços, o perfil e a classificação. A exclusão só é bloqueada pelo ativo citado em uma partida salva, por ordem, desenho, recomendação ou manchete.
          */
         delete: operations["delete_stock_api_import_assets_stocks__ticker__delete"];
         options?: never;
@@ -5571,10 +5571,15 @@ export interface components {
          * @enum {string}
          */
         AchievementCategory: "FIRST_STEPS" | "WEALTH" | "MARKET" | "MATCH" | "SECRET";
+        /**
+         * AchievementCode
+         * @description O código de cada conquista do catálogo, gravado no banco e nunca alterado; a conquista nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta o código dela ao tipo do banco.
+         * @enum {string}
+         */
+        AchievementCode: "first_buy" | "first_fixed_income" | "first_sale" | "hands_on" | "first_candle_read" | "doubled_capital" | "networth_100k" | "networth_1m" | "networth_1b" | "many_baskets" | "every_sector" | "outperformed_storm" | "cold_blood" | "bought_the_dip" | "above_cdi" | "beat_ibov_year" | "candle_reader" | "within_exemption" | "day_trader" | "moved_the_market" | "first_win" | "full_room" | "finished_match" | "goal_race_win" | "financial_independence" | "no_crutches" | "winning_team" | "beyond_the_horizon" | "ace_score" | "monk_patience" | "punctual" | "empty_cash";
         /** AchievementDTO */
         AchievementDTO: {
-            /** Code */
-            code: string;
+            code: components["schemas"]["AchievementCode"];
             /** Name */
             name: string | null;
             /** Description */
@@ -8184,7 +8189,11 @@ export interface components {
              */
             trough: string;
         };
-        /** @enum {string} */
+        /**
+         * DrawingKind
+         * @description Os desenhos que o jogador faz no gráfico em tela cheia.
+         * @enum {string}
+         */
         DrawingKind: "trend" | "horizontal" | "channel" | "rectangle" | "fibonacci" | "text";
         /**
          * DrawingPointDTO
@@ -9427,7 +9436,11 @@ export interface components {
             /** Max Price */
             max_price: number | string;
         };
-        /** @enum {string} */
+        /**
+         * FundBuybackState
+         * @description A situação da recompra de cotas: aberta, concluída ou cancelada.
+         * @enum {string}
+         */
         FundBuybackState: "open" | "done" | "canceled";
         /**
          * FundClosedOfferDTO
@@ -12169,8 +12182,7 @@ export interface components {
          * @description Imprevisto sorteado no pregão: o mesmo para todos os jogadores, que cada um sente pela profissão.
          */
         LifeEventDTO: {
-            /** Key */
-            key: string;
+            key: components["schemas"]["LifeEventKey"];
             /** Label */
             label: string;
             effect: components["schemas"]["LifeEventEffect"];
@@ -12195,12 +12207,17 @@ export interface components {
          */
         LifeEventFamily: "EXPENSES" | "INCOME" | "GOOD";
         /**
+         * LifeEventKey
+         * @description Os tipos de imprevisto do catálogo de fábrica, mais o revés e a boa fase de cada profissão.
+         * @enum {string}
+         */
+        LifeEventKey: "REPAIR" | "HEALTH" | "HOME_REPAIR" | "APPLIANCE" | "PHONE" | "TRAFFIC_FINE" | "VET" | "DENTIST" | "CARD_SCAM" | "EMERGENCY_TRIP" | "CONDO_FEE" | "RELATIVE_HELP" | "LAYOFF" | "SETBACK" | "TAX_REFUND" | "WORK_BONUS" | "RAFFLE" | "SMALL_INHERITANCE" | "USED_SALE" | "FAMILY_GIFT" | "BOOM";
+        /**
          * LifeEventTypeDTO
          * @description Um tipo de imprevisto das regras da partida: o motor, o histórico e a tela leem a mesma lista.
          */
         "LifeEventTypeDTO-Input": {
-            /** Key */
-            key: string;
+            key: components["schemas"]["LifeEventKey"];
             /** Label */
             label: string;
             effect: components["schemas"]["LifeEventEffect"];
@@ -12217,8 +12234,7 @@ export interface components {
          * @description Um tipo de imprevisto das regras da partida: o motor, o histórico e a tela leem a mesma lista.
          */
         "LifeEventTypeDTO-Output": {
-            /** Key */
-            key: string;
+            key: components["schemas"]["LifeEventKey"];
             /** Label */
             label: string;
             effect: components["schemas"]["LifeEventEffect"];
@@ -17453,8 +17469,7 @@ export interface components {
         StrategyAction: "buy" | "sell" | "cancel" | "invest" | "redeem" | "take_loan" | "prepay_loan" | "payoff_loan" | "pay_overdue";
         /** StrategyActiveDTO */
         StrategyActiveDTO: {
-            /** Key */
-            key: string;
+            key: components["schemas"]["StrategyKey"];
             /** Params */
             params: {
                 [key: string]: components["schemas"]["StrategyParamValue"];
@@ -17467,8 +17482,7 @@ export interface components {
         };
         /** StrategyErrorDTO */
         StrategyErrorDTO: {
-            /** Strategy Key */
-            strategy_key: string | null;
+            strategy_key: components["schemas"]["StrategyKey"] | null;
             /**
              * Error Date
              * Format: date
@@ -17507,6 +17521,12 @@ export interface components {
             /** Params */
             params: components["schemas"]["StrategyParamDTO"][];
         };
+        /**
+         * StrategyKey
+         * @description A chave de cada estratégia do app, gravada no registro; a estratégia nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta a chave dela ao tipo do banco.
+         * @enum {string}
+         */
+        StrategyKey: "buy_and_hold" | "cdi_100" | "target_rebalance" | "moving_average_cross" | "rsi" | "volume_breakout" | "momentum_12m" | "fund_quotas" | "state_companies";
         /** StrategyLastOrderDTO */
         StrategyLastOrderDTO: {
             action: components["schemas"]["StrategyAction"];
@@ -17570,8 +17590,7 @@ export interface components {
              */
             event_date: string;
             kind: components["schemas"]["StrategyLogKind"];
-            /** Strategy Key */
-            strategy_key: string | null;
+            strategy_key: components["schemas"]["StrategyKey"] | null;
             /** Strategy Name */
             strategy_name: string | null;
             action: components["schemas"]["StrategyAction"] | null;
@@ -18426,8 +18445,7 @@ export interface components {
         TurnoverStyle: "Segura" | "Moderado" | "Ativo" | "Muito ativo";
         /** UnlockedAchievementDTO */
         UnlockedAchievementDTO: {
-            /** Code */
-            code: string;
+            code: components["schemas"]["AchievementCode"];
             /** Name */
             name: string;
             /** Description */

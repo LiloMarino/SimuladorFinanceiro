@@ -4,7 +4,7 @@ from decimal import ROUND_DOWN, Decimal
 
 from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
 from backend.core.dto.strategy import StrategyParamValue
-from backend.core.enum import RateIndexType, StrategyGroup
+from backend.core.enum import RateIndexType, StrategyGroup, StrategyKey
 from backend.core.money import CENT
 from backend.features.strategy.base_strategy import BaseStrategy
 from backend.features.strategy.context import StrategyContext
@@ -19,7 +19,7 @@ class CdiReference(BaseStrategy):
     que paga mais depois do imposto no vencimento.
     """
 
-    key = "cdi_100"
+    key = StrategyKey.CDI_100
     name = "100% no CDI"
     bot_names = ("Rentista", "Dona Selic", "Conservador")
     summary = "Todo o dinheiro na renda fixa que paga o CDI."

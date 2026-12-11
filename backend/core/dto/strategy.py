@@ -12,6 +12,7 @@ from backend.core.enum import (
     SignalPane,
     StrategyAction,
     StrategyGroup,
+    StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
     StrategyParamKind,
@@ -72,14 +73,14 @@ class StrategyInfoDTO(BaseDTO):
 
 
 class StrategyActiveDTO(BaseDTO):
-    key: str
+    key: StrategyKey
     params: dict[str, StrategyParamValue]
     # Dia da partida em que o jogador ligou esta estratégia
     since: date
 
 
 class StrategyErrorDTO(BaseDTO):
-    strategy_key: str | None
+    strategy_key: StrategyKey | None
     error_date: date
     # A causa em português
     message: str
@@ -239,7 +240,7 @@ class StrategyLogRowDTO(BaseDTO):
     id: int
     event_date: date
     kind: StrategyLogKind
-    strategy_key: str | None
+    strategy_key: StrategyKey | None
     strategy_name: str | None
     action: StrategyAction | None
     ticker: str | None

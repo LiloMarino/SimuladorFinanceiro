@@ -4,25 +4,22 @@ jogador e a série do Ibovespa da comparação.
 """
 
 from datetime import date
-from typing import Literal, Self
+from typing import Self
 
 from pydantic import Field, model_validator
 
 from backend.core.dto.base import BaseDTO
-
-type DrawingKind = Literal[
-    "trend", "horizontal", "channel", "rectangle", "fibonacci", "text"
-]
+from backend.core.enum import DrawingKind
 
 # Quantos pontos cada desenho tem: a linha de tendência, o retângulo e o Fibonacci vão de um
 # ponto a outro; a horizontal e o texto ficam num ponto; o canal tem a linha e a largura
 POINTS_PER_KIND: dict[DrawingKind, int] = {
-    "trend": 2,
-    "horizontal": 1,
-    "channel": 3,
-    "rectangle": 2,
-    "fibonacci": 2,
-    "text": 1,
+    DrawingKind.TREND: 2,
+    DrawingKind.HORIZONTAL: 1,
+    DrawingKind.CHANNEL: 3,
+    DrawingKind.RECTANGLE: 2,
+    DrawingKind.FIBONACCI: 2,
+    DrawingKind.TEXT: 1,
 }
 
 MAX_DRAWINGS_PER_TICKER = 200
@@ -46,8 +43,8 @@ class ChartDrawingDTO(BaseDTO):
     def points_fit_the_kind(self) -> Self:
         expected = POINTS_PER_KIND[self.kind]
         if len(self.points) != expected:
-            raise ValueError(f"O desenho {self.kind} tem {expected} ponto(s)")
-        if (self.kind == "text") != bool(self.text):
+            raise ValueError(f"O desenho {self.kind.value} tem {expected} ponto(s)")
+        if (self.kind is DrawingKind.TEXT) != bool(self.text):
             raise ValueError("Só o desenho de texto tem texto, e ele não fica vazio")
         return self
 

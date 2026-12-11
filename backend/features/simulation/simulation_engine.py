@@ -30,8 +30,10 @@ from backend.core.enum import (
     CorporateEventKind,
     EquityEventType,
     LeveragedSide,
+    LifeEventKey,
     OrderAction,
     Profession,
+    ProfessionAction,
 )
 from backend.core.exceptions import InsufficentCashError
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
@@ -598,10 +600,14 @@ class SimulationEngine:
         self.cover_before_debit(client_id, amount, CashflowEventType.EXPENSE)
         self._move_cash(client_id, -amount, CashflowEventType.EXPENSE)
 
-    def charge_unexpected(self, client_id: UUID, amount: Decimal, key: str) -> None:
+    def charge_unexpected(
+        self, client_id: UUID, amount: Decimal, key: LifeEventKey
+    ) -> None:
         """Debita um imprevisto, vendendo renda fixa antes se o caixa não cobre; a demissão entra com valor zero, para ficar no histórico."""
         self.cover_before_debit(client_id, amount, CashflowEventType.UNEXPECTED_EXPENSE)
-        self._move_cash(client_id, -amount, CashflowEventType.UNEXPECTED_EXPENSE, key)
+        self._move_cash(
+            client_id, -amount, CashflowEventType.UNEXPECTED_EXPENSE, key.value
+        )
 
     def record_profession_switch(
         self, client_id: UUID, profession: Profession, payout: Decimal = Decimal(0)
@@ -628,7 +634,11 @@ class SimulationEngine:
             else CashflowEventType.PROFESSION_ACTION
         )
         self._move_cash(
-            client_id, payout, event_type, kind, property_detail=property_detail
+            client_id,
+            payout,
+            event_type,
+            ProfessionAction(kind).value,
+            property_detail=property_detail,
         )
 
     def pay_capital_income(self, client_id: UUID, amount: Decimal) -> None:
@@ -643,9 +653,13 @@ class SimulationEngine:
         """Credita no caixa o saldo do FGTS e a multa da demissão; a conta travada some do patrimônio no mesmo instante em que o caixa sobe."""
         self._move_cash(client_id, amount, CashflowEventType.FGTS_WITHDRAWAL)
 
-    def receive_unexpected(self, client_id: UUID, amount: Decimal, key: str) -> None:
+    def receive_unexpected(
+        self, client_id: UUID, amount: Decimal, key: LifeEventKey
+    ) -> None:
         """Credita no caixa um imprevisto bom (restituição, herança, bônus...)."""
-        self._move_cash(client_id, amount, CashflowEventType.UNEXPECTED_INCOME, key)
+        self._move_cash(
+            client_id, amount, CashflowEventType.UNEXPECTED_INCOME, key.value
+        )
 
     def charge_overdraft_interest(self, client_id: UUID, amount: Decimal) -> None:
         self._move_cash(client_id, -amount, CashflowEventType.OVERDRAFT_INTEREST)

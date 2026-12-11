@@ -53,7 +53,7 @@ def infos(
     tickers = default_tickers(today, simulation_id)
     return [
         StrategyInfoDTO(
-            key=cls.key,
+            key=cls.key.value,
             name=cls.name,
             bot_names=list(cls.bot_names),
             summary=cls.summary,

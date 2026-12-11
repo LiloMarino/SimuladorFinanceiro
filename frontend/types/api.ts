@@ -225,6 +225,8 @@ export type SimulationState = Partial<components["schemas"]["SimulationStateResp
 export type SimulationData = components["schemas"]["SimulationDTO"];
 export type CreateSimulationRequest = components["schemas"]["CreateSimulationRequest"];
 export type SimulationSettingsData = components["schemas"]["SimulationSettingsDTO"];
+// A chave de um tipo de imprevisto
+export type LifeEventKey = SimulationSettingsData["life_events"][number]["key"];
 // O efeito de um tipo de imprevisto no caixa
 export type LifeEventEffect = SimulationSettingsData["life_events"][number]["effect"];
 // A família de um tipo de imprevisto (despesas, renda e emprego, eventos bons) e o nível de frequência dela

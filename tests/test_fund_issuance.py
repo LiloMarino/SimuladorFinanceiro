@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import NewsType, OrderAction, PlayerKind
+from backend.core.enum import FundBuybackState, NewsType, OrderAction, PlayerKind
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     UnprocessableEntityError,
@@ -389,7 +389,7 @@ def test_buyback_burns_the_quotas_it_buys_and_never_makes_a_position(
     assert fund.account.quotas == QUOTAS - 20
     assert setup.engine.broker.get_positions(setup.fund_client).get(TICKER) is None
     [stored] = memory.buybacks(fund.terms.id)
-    assert (stored.bought, stored.state) == (20, "done")
+    assert (stored.bought, stored.state) == (20, FundBuybackState.DONE)
     assert stored.paid == 20 * Decimal("99.90")
 
 
@@ -422,7 +422,7 @@ def test_cancel_returns_the_reserved_cash_and_keeps_what_was_bought(
 
     assert fund.buyback is None
     [stored] = memory.buybacks(fund.terms.id)
-    assert stored.state == "canceled"
+    assert stored.state is FundBuybackState.CANCELED
     assert setup.book.nav_of(fund) == nav
     with pytest.raises(ConflictError, match="não tem recompra"):
         setup.book.cancel_buyback(TICKER)
@@ -436,7 +436,7 @@ def test_resuming_cancels_the_buyback_that_was_open(memory: MemoryFunds):
 
     assert reloaded.buyback is None
     [stored] = memory.buybacks(reloaded.terms.id)
-    assert stored.state == "canceled"
+    assert stored.state is FundBuybackState.CANCELED
 
 
 def test_a_buyback_cannot_take_all_the_quotas(memory: MemoryFunds):

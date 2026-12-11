@@ -97,7 +97,7 @@ def _ledger(
         EventCashflow.event_type,
         EventCashflow.amount,
         EventCashflow.quantity,
-        EventCashflow.life_event_key,
+        EventCashflow.life_event_key.label("life_event_key"),
         EventCashflow.stock_id,
         delta.label("delta"),
         _monthly().label("monthly"),

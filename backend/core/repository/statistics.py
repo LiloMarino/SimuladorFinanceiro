@@ -1,5 +1,6 @@
 from collections import defaultdict
 from decimal import Decimal
+from typing import cast
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -152,7 +153,7 @@ class StatisticsRepository:
             select(
                 EventCashflow.simulation_id,
                 PLAYER_NICKNAME,
-                EventCashflow.life_event_key,
+                EventCashflow.life_event,
                 func.count(),
             )
             .join(Players, Players.id == EventCashflow.player_id)
@@ -165,12 +166,13 @@ class StatisticsRepository:
             .group_by(
                 EventCashflow.simulation_id,
                 PLAYER_NICKNAME,
-                EventCashflow.life_event_key,
+                EventCashflow.life_event,
             )
         ).all()
         counts: dict[PlayerKey, dict[str, int]] = defaultdict(dict)
         for simulation_id, nickname, key, total in rows:
-            counts[(simulation_id, nickname)][key or ""] = total
+            # O imprevisto sempre guarda o tipo na coluna `life_event`
+            counts[(simulation_id, nickname)][cast(str, key)] = total
         return counts
 
     @transactional

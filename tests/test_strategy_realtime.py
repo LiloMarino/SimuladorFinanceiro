@@ -7,7 +7,12 @@ from typing import Any
 import pytest
 
 from backend.core.dto.strategy import StrategyParamValue
-from backend.core.enum import StrategyGroup, StrategyLogKind, StrategyOrderStatus
+from backend.core.enum import (
+    StrategyGroup,
+    StrategyKey,
+    StrategyLogKind,
+    StrategyOrderStatus,
+)
 from backend.features.simulation import feed_support
 from backend.features.strategy import runner as runner_module
 from backend.features.strategy.base_strategy import BaseStrategy
@@ -20,7 +25,7 @@ from tests.test_strategy_engine import Boom, BuyOne, match  # noqa: F401
 class BuyFarBelow(BaseStrategy):
     """Deixa uma ordem limitada longe do preço: ela segue aberta no book."""
 
-    key = "buy_far_below"
+    key = StrategyKey.MOVING_AVERAGE_CROSS
     name = "Compra longe"
     summary = "Teste"
     description = "Teste"
@@ -69,7 +74,7 @@ def sent(match, monkeypatch: pytest.MonkeyPatch) -> Sent:  # noqa: F811
 
 def test_the_log_pages_by_id_without_repeating_or_skipping_a_row(match):  # noqa: F811
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
     for _ in range(4):
         sim.next_tick()
 
@@ -91,7 +96,7 @@ def test_the_log_pages_by_id_without_repeating_or_skipping_a_row(match):  # noqa
 
 def test_a_cursor_that_is_not_in_the_filter_has_no_rows_before_it(match):  # noqa: F811
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
     sim.next_tick()
     [order] = [
         row
@@ -107,7 +112,7 @@ def test_a_cursor_that_is_not_in_the_filter_has_no_rows_before_it(match):  # noq
 
 def test_the_new_rows_are_sent_with_id_after_they_are_saved(match, sent):  # noqa: F811
     sim, ana, _bia = match
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
     sent.clear()
 
     sim.next_tick()
@@ -124,7 +129,7 @@ def test_the_new_rows_are_sent_with_id_after_they_are_saved(match, sent):  # noq
 
 def test_a_limit_order_that_closes_later_sends_the_changed_row(match, sent):  # noqa: F811
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "buy_far_below", {})
+    sim.set_my_strategy(ana, "moving_average_cross", {})
     sim.next_tick()
     [open_row] = [
         row
@@ -146,19 +151,19 @@ def test_a_limit_order_that_closes_later_sends_the_changed_row(match, sent):  # 
 
 def test_the_mode_goes_with_the_strategy_update(match, sent):  # noqa: F811
     sim, ana, _bia = match
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
 
     updates = sent.of("strategy_update")
 
     assert [to for to, _ in updates] == [ana.client_id]
     [(_, payload)] = updates
     assert payload["account"] is None
-    assert payload["my_strategy"]["active"]["key"] == "buy_one"
+    assert payload["my_strategy"]["active"]["key"] == "volume_breakout"
 
 
 def test_the_error_returns_the_player_to_manual_and_updates_the_pending(match, sent):  # noqa: F811
     sim, ana, bia = match
-    sim.set_my_strategy(ana, "boom", {})
+    sim.set_my_strategy(ana, "state_companies", {})
     sent.clear()
 
     sim.next_tick()

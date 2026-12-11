@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, cast
 
 from backend.core.dates import MONTH_NAMES, next_month_start
 from backend.core.dto.events.cashflow import CashflowEventDTO
@@ -275,7 +275,7 @@ def build_history(
     demissão é para ela e o nome que o imprevisto lê nela. A troca de profissão e a
     ação da mecânica entram como linhas sem dinheiro.
     """
-    kinds = {kind.key: kind for kind in life_events}
+    kinds = {kind.key.value: kind for kind in life_events}
     rows: list[LifeHistoryRowDTO] = []
     interest: LifeHistoryRowDTO | None = None
     cash = Decimal(0)
@@ -473,8 +473,9 @@ def _unexpected_row(
     unemployment_on: Callable[[date], Decimal] | None,
     period: HistoryPeriod,
 ) -> LifeHistoryRowDTO:
-    kind = kinds.get(event.life_event_key or "")
-    if kind is not None and kind.effect is LifeEventEffect.SKIP_NEXT_SALARY:
+    # O imprevisto sempre guarda a chave de um tipo das regras da partida
+    kind = kinds[cast(str, event.life_event_key)]
+    if kind.effect is LifeEventEffect.SKIP_NEXT_SALARY:
         name = _LOSS_NAMES.get(period.loss) if period.loss is not None else None
         if unemployment_on is None:
             label = name or kind.label
@@ -496,9 +497,7 @@ def _unexpected_row(
         if income
         else LifeHistoryKind.UNEXPECTED_EXPENSE,
         cash,
-        life_event_label(kind.key, kind.label, period.profession)
-        if kind
-        else event.life_event_key,
+        life_event_label(kind.key, kind.label, period.profession),
         amount=event.amount if income else -event.amount,
     )
 

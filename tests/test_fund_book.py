@@ -32,6 +32,7 @@ from backend.core.dto.stock import StockDTO
 from backend.core.enum import (
     AssetClass,
     FundAssemblyStatus,
+    FundBuybackState,
     FundDirectedIssuanceStatus,
     OrderAction,
 )
@@ -266,8 +267,10 @@ class MemoryFunds:
     def cancel_open_buybacks(self, fund_id: int) -> None:
         rows = self.buybacks_saved.get(fund_id, [])
         for index, row in enumerate(rows):
-            if row.state == "open":
-                rows[index] = row.model_copy(update={"state": "canceled"})
+            if row.state is FundBuybackState.OPEN:
+                rows[index] = row.model_copy(
+                    update={"state": FundBuybackState.CANCELED}
+                )
 
     def create_assembly(
         self, fund_id: int, assembly: FundAssemblyDTO

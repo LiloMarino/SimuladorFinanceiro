@@ -14,7 +14,7 @@ from backend.core import repository
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.snapshot import SnapshotDTO
-from backend.core.enum import GameType, PlayerGrouping
+from backend.core.enum import EquityEventType, GameType, PlayerGrouping
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR
 from backend.core.utils import next_business_day
 from backend.core.volatility import DailyReturns, daily_returns
@@ -138,12 +138,12 @@ class Context:
 
     def buy_dates(self) -> list[date]:
         return repository.achievements.equity_order_dates(
-            self.settings.id, self.player_id, "BUY"
+            self.settings.id, self.player_id, EquityEventType.BUY
         )
 
     def sell_dates(self) -> list[date]:
         return repository.achievements.equity_order_dates(
-            self.settings.id, self.player_id, "SELL"
+            self.settings.id, self.player_id, EquityEventType.SELL
         )
 
     def value(self, name: str) -> Decimal:
@@ -228,14 +228,18 @@ def candle_challenge_hits(ctx: Context) -> Decimal:
 @metric("equity_buys", Trigger.ORDER)
 def equity_buys(ctx: Context) -> Decimal:
     return Decimal(
-        repository.achievements.equity_orders(ctx.settings.id, ctx.player_id, "BUY")
+        repository.achievements.equity_orders(
+            ctx.settings.id, ctx.player_id, EquityEventType.BUY
+        )
     )
 
 
 @metric("equity_sells", Trigger.ORDER)
 def equity_sells(ctx: Context) -> Decimal:
     return Decimal(
-        repository.achievements.equity_orders(ctx.settings.id, ctx.player_id, "SELL")
+        repository.achievements.equity_orders(
+            ctx.settings.id, ctx.player_id, EquityEventType.SELL
+        )
     )
 
 

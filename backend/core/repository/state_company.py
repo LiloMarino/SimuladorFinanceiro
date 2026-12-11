@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import delete, func, insert, literal, select, update
+from sqlalchemy import cast, delete, func, insert, literal, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -128,7 +128,10 @@ class StateCompanyRepository:
         marks = select(
             literal(simulation_id),
             StateOwnedStocks.stock_id,
-            literal(StateCompanyOrigin.IMPORTED.value),
+            cast(
+                literal(StateCompanyOrigin.IMPORTED.value), StateCompanies.origin.type
+            ),
+            cast(literal(StateCompanyStatus.ACTIVE.value), StateCompanies.status.type),
             StateOwnedStocks.government_share,
             StateOwnedStocks.shares,
             StateOwnedStocks.lever,
@@ -140,6 +143,7 @@ class StateCompanyRepository:
                     "simulation_id",
                     "stock_id",
                     "origin",
+                    "status",
                     "government_share",
                     "shares",
                     "lever",

@@ -37,7 +37,9 @@ def saved_bots(simulation_id: int) -> list[tuple[RoomPlayerDTO, BotConfig]]:
                         kind=PlayerKind.BOT,
                         user_id=None,
                     ),
-                    BotConfig(key, get_strategy(key).name, params or {}, locked=True),
+                    BotConfig(
+                        key.value, STRATEGIES[key].name, params or {}, locked=True
+                    ),
                 )
             )
     return result
@@ -48,7 +50,7 @@ def saved_bot_infos(simulation_id: int) -> dict[UUID, RoomBotDTO]:
     return {
         bot.client_id: RoomBotDTO(
             strategy_key=config.strategy_key,
-            strategy_name=STRATEGIES[config.strategy_key].name,
+            strategy_name=get_strategy(config.strategy_key).name,
             params=config.params,
             locked=True,
         )

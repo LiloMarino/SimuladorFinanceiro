@@ -1,6 +1,8 @@
 import datetime
 import decimal
 import uuid
+from collections.abc import Iterable
+from enum import Enum as PyEnum
 
 from sqlalchemy import (
     BigInteger,
@@ -20,23 +22,93 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    cast,
+    func,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from backend.core.enum import (
+    CASHFLOW_TYPES_WITH_ASSET_ONLY,
+    CASHFLOW_TYPES_WITH_COVERED_TYPE,
+    CASHFLOW_TYPES_WITH_LIFE_EVENT,
+    CASHFLOW_TYPES_WITH_PROFESSION,
+    CASHFLOW_TYPES_WITH_PROFESSION_ACTION,
+    CASHFLOW_TYPES_WITH_QUANTITY,
+    CREDIT_TYPES_WITH_INSTALLMENT,
+    CREDIT_TYPES_WITH_PREPAYMENT_MODE,
     PLAYER_KINDS_WITH_COLOR,
     PLAYER_KINDS_WITH_OWN_NICKNAME,
     PLAYER_KINDS_WITH_USER,
+    PROPERTY_ACTIONS,
+    PROPERTY_ACTIONS_WITH_RENT,
+    STATE_COMPANY_STATUSES_WITH_OFFER,
+    STRATEGY_ACTIONS_ON_FIXED_INCOME,
+    STRATEGY_ACTIONS_ON_LOAN,
+    STRATEGY_ACTIONS_ON_STOCK,
+    STRATEGY_ACTIONS_WITH_QUANTITY,
+    STRATEGY_KINDS_WITH_PARAMS,
+    STRATEGY_KINDS_WITH_QUANTITY,
+    STRATEGY_KINDS_WITHOUT_KEY,
+    AchievementCode,
+    CashflowEventType,
+    CreditEventType,
+    DrawingKind,
+    EquityEventType,
+    FixedIncomeEventType,
+    FundAssemblyAgenda,
+    FundAssemblyStatus,
+    FundBuybackState,
+    FundComanagerEventKind,
+    FundComanagerStatus,
+    FundDirectedIssuanceStatus,
+    GovernmentEventType,
+    HouseResult,
+    LifeEventKey,
     LoanKind,
+    NewsType,
+    OrderAction,
+    OrderType,
     PlayerKind,
+    Profession,
+    ProfessionAction,
+    PropertySize,
     PropertyStatus,
+    SovereignFlowKind,
+    StateCompanyOrigin,
+    StateCompanySize,
+    StateCompanyStatus,
+    StateLever,
+    StrategyAction,
+    StrategyKey,
+    StrategyLogKind,
+    StrategyOrderStatus,
 )
+from backend.core.player_colors import PLAYER_COLORS
 
 
 class Base(DeclarativeBase):
     pass
+
+
+def _native_enum(members: Iterable[PyEnum], name: str) -> Enum:
+    """O tipo nativo do Postgres com os valores do enum do Python: o código lê e grava o `.value`."""
+    return Enum(*(member.value for member in members), name=name)
+
+
+def _in(column: str, members: Iterable[PyEnum]) -> str:
+    """O trecho SQL `coluna IN (...)` dos membros dados, em ordem de valor."""
+    values = ", ".join(
+        f"'{member.value}'" for member in sorted(members, key=lambda m: m.value)
+    )
+    return f"{column} IN ({values})"
+
+
+def _filled_in(column: str, members: Iterable[PyEnum]) -> str:
+    """Verdadeiro só com a coluna preenchida e entre os membros: coluna vazia dá falso, nunca nulo."""
+    return f"({column} IS NOT NULL AND {_in(column, members)})"
 
 
 class FixedIncomeAsset(Base):
@@ -514,10 +586,7 @@ class Users(Base):
 
 def _kind_in(kinds: frozenset[PlayerKind]) -> str:
     """O trecho SQL `kind IN (...)` dos tipos de jogador dados."""
-    values = ", ".join(
-        f"'{kind.value}'" for kind in sorted(kinds, key=lambda k: k.value)
-    )
-    return f"kind IN ({values})"
+    return _in("kind", kinds)
 
 
 class Players(Base):
@@ -594,7 +663,7 @@ class Players(Base):
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     kind: Mapped[str] = mapped_column(
-        Enum(*(kind.value for kind in PlayerKind), name="player_kind"),
+        _native_enum(PlayerKind, "player_kind"),
         nullable=False,
     )
     # A conta da pessoa; nulo no bot, na gestora e no Fundo Soberano
@@ -604,7 +673,7 @@ class Players(Base):
     # A conta do jogador no motor
     client_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
     # Só em pessoa e bot
-    color: Mapped[str | None] = mapped_column(Text)
+    color: Mapped[str | None] = mapped_column(Enum(*PLAYER_COLORS, name="player_color"))
     # Índice da equipe (1 a 10); nulo fora do modo em equipes
     team: Mapped[int | None] = mapped_column(SmallInteger)
     # Sigla do partido que o Comissionado escolheu; nulo nas demais profissões
@@ -653,8 +722,35 @@ class EventCashflow(Base):
         ),
         PrimaryKeyConstraint("id", name="event_cashflow_pkey"),
         CheckConstraint(
-            "property_id IS NOT NULL OR (property_rent IS NULL AND igpm_rate IS NULL)",
-            name="event_cashflow_property_terms_check",
+            f"(stock_id IS NOT NULL) = ({_in('event_type', CASHFLOW_TYPES_WITH_QUANTITY | CASHFLOW_TYPES_WITH_ASSET_ONLY)})",
+            name="event_cashflow_stock_by_type_check",
+        ),
+        CheckConstraint(
+            f"(quantity IS NOT NULL) = ({_in('event_type', CASHFLOW_TYPES_WITH_QUANTITY)})",
+            name="event_cashflow_quantity_by_type_check",
+        ),
+        CheckConstraint(
+            f"(covered_type IS NOT NULL) = ({_in('event_type', CASHFLOW_TYPES_WITH_COVERED_TYPE)})",
+            name="event_cashflow_covered_type_by_type_check",
+        ),
+        CheckConstraint(
+            f"(life_event IS NOT NULL) = ({_in('event_type', CASHFLOW_TYPES_WITH_LIFE_EVENT)})",
+            name="event_cashflow_life_event_by_type_check",
+        ),
+        CheckConstraint(
+            f"(profession IS NOT NULL) = ({_in('event_type', CASHFLOW_TYPES_WITH_PROFESSION)})",
+            name="event_cashflow_profession_by_type_check",
+        ),
+        CheckConstraint(
+            f"(profession_action IS NOT NULL) = ({_in('event_type', CASHFLOW_TYPES_WITH_PROFESSION_ACTION)})",
+            name="event_cashflow_profession_action_by_type_check",
+        ),
+        # O imóvel, o aluguel e a taxa do IGP-M vêm só nas ações do Locador que os têm
+        CheckConstraint(
+            f"((property_id IS NOT NULL) = {_filled_in('profession_action', PROPERTY_ACTIONS)})"
+            f" AND ((property_rent IS NOT NULL) = {_filled_in('profession_action', PROPERTY_ACTIONS_WITH_RENT)})"
+            f" AND ((igpm_rate IS NOT NULL) = {_filled_in('profession_action', [ProfessionAction.PROPERTY_READJUSTED])})",
+            name="event_cashflow_property_by_action_check",
         ),
         Index(
             "event_cashflow_simulation_player_idx",
@@ -679,21 +775,34 @@ class EventCashflow(Base):
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Um valor de `CashflowEventType`
-    event_type: Mapped[str] = mapped_column(Text, nullable=False)
+    event_type: Mapped[str] = mapped_column(
+        _native_enum(CashflowEventType, "cashflow_event_type"), nullable=False
+    )
     amount: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
-    # Qual imprevisto foi, para o histórico; nulo nos outros eventos
-    life_event_key: Mapped[str | None] = mapped_column(Text)
+    # Qual imprevisto foi, para o histórico; só nos imprevistos
+    life_event: Mapped[str | None] = mapped_column(
+        _native_enum(LifeEventKey, "life_event")
+    )
+    # A profissão nova; só na troca de profissão
+    profession: Mapped[str | None] = mapped_column(
+        _native_enum(Profession, "profession")
+    )
+    # O nome da ação da mecânica da profissão; só nas ações e despesas dela
+    profession_action: Mapped[str | None] = mapped_column(
+        _native_enum(ProfessionAction, "profession_action")
+    )
     # O ativo de que veio o dividendo; nulo nos eventos que não vêm de um ativo
     stock_id: Mapped[int | None] = mapped_column(Integer)
     event_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(True), nullable=False
     )
-    # Quantos papéis a compra, a venda ou a subscrição moveu; nulo nos outros lançamentos e nos antigos
+    # Quantos papéis a compra, a venda ou a subscrição moveu; nulo nos outros lançamentos
     quantity: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
-    # Um valor de `CashflowEventType`: no resgate automático, o débito que ele cobriu; nulo nos outros lançamentos e nos antigos
-    covered_type: Mapped[str | None] = mapped_column(Text)
+    # No resgate automático, o débito que ele cobriu; nulo nos outros lançamentos
+    covered_type: Mapped[str | None] = mapped_column(
+        _native_enum(CashflowEventType, "cashflow_event_type")
+    )
     # O imóvel do lançamento do Locador; nulo nos outros lançamentos
     property_id: Mapped[int | None] = mapped_column(BigInteger)
     # O aluguel do contrato depois do lançamento; nulo na venda e nos lançamentos sem imóvel
@@ -704,6 +813,20 @@ class EventCashflow(Base):
     simulation: Mapped["Simulations"] = relationship(
         "Simulations", back_populates="event_cashflow"
     )
+
+    @hybrid_property
+    def life_event_key(self) -> str | None:
+        """O que o lançamento do histórico da vida cita: o imprevisto, a profissão nova ou a ação da mecânica."""
+        return self.life_event or self.profession or self.profession_action
+
+    @life_event_key.inplace.expression
+    @classmethod
+    def _life_event_key_expression(cls):
+        return func.coalesce(
+            cast(cls.life_event, Text),
+            cast(cls.profession, Text),
+            cast(cls.profession_action, Text),
+        )
 
 
 class EventEquity(Base):
@@ -754,8 +877,9 @@ class EventEquity(Base):
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    # Um valor de `EquityEventType`
-    event_type: Mapped[str] = mapped_column(Text, nullable=False)
+    event_type: Mapped[str] = mapped_column(
+        _native_enum(EquityEventType, "equity_event_type"), nullable=False
+    )
     quantity: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     event_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
@@ -818,8 +942,9 @@ class EventFixedIncome(Base):
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     asset_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Um valor de `FixedIncomeEventType`
-    event_type: Mapped[str] = mapped_column(Text, nullable=False)
+    event_type: Mapped[str] = mapped_column(
+        _native_enum(FixedIncomeEventType, "fixed_income_event_type"), nullable=False
+    )
     amount: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     # IR e IOF retidos no resgate (bruto - líquido); zero na aplicação
     tax_withheld: Mapped[decimal.Decimal] = mapped_column(
@@ -877,8 +1002,9 @@ class Loans(Base):
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # Quem deve hoje: a dívida muda de dono com o histórico
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Um valor de `LoanKind`
-    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[str] = mapped_column(
+        _native_enum(LoanKind, "loan_kind"), nullable=False
+    )
     # Juro anual travado na assinatura
     annual_rate: Mapped[decimal.Decimal] = mapped_column(Numeric(10, 6), nullable=False)
     term_months: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -915,6 +1041,14 @@ class EventCredit(Base):
             name="event_credit_loan_fkey",
         ),
         PrimaryKeyConstraint("id", name="event_credit_pkey"),
+        CheckConstraint(
+            f"(installment_number IS NOT NULL) = ({_in('event_type', CREDIT_TYPES_WITH_INSTALLMENT)})",
+            name="event_credit_installment_by_type_check",
+        ),
+        CheckConstraint(
+            f"(prepayment_mode IS NOT NULL) = ({_in('event_type', CREDIT_TYPES_WITH_PREPAYMENT_MODE)})",
+            name="event_credit_prepayment_mode_by_type_check",
+        ),
         Index(
             "event_credit_simulation_player_idx",
             "simulation_id",
@@ -939,8 +1073,9 @@ class EventCredit(Base):
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     loan_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
-    # Um valor de `CreditEventType`
-    event_type: Mapped[str] = mapped_column(Text, nullable=False)
+    event_type: Mapped[str] = mapped_column(
+        _native_enum(CreditEventType, "credit_event_type"), nullable=False
+    )
     amount: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     # Número da parcela, nos eventos de parcela
     installment_number: Mapped[int | None] = mapped_column(Integer)
@@ -984,8 +1119,9 @@ class GovernmentEvent(Base):
         primary_key=True,
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Um valor de `GovernmentEventType`
-    event_type: Mapped[str] = mapped_column(Text, nullable=False)
+    event_type: Mapped[str] = mapped_column(
+        _native_enum(GovernmentEventType, "government_event_type"), nullable=False
+    )
     # Os dados do evento; o formato de cada tipo mora no DTO de `GovernmentEventDTO`
     payload: Mapped[dict] = mapped_column(JSONB, nullable=False)
     event_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
@@ -1039,6 +1175,47 @@ class StrategyLog(Base):
             name="strategy_log_stock_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="strategy_log_pkey"),
+        # Ação e estado são da linha de ordem; os alvos da ordem seguem a ação
+        CheckConstraint(
+            f"(action IS NOT NULL) = (kind = '{StrategyLogKind.ORDER.value}')",
+            name="strategy_log_action_by_kind_check",
+        ),
+        CheckConstraint(
+            f"(status IS NOT NULL) = (kind = '{StrategyLogKind.ORDER.value}')",
+            name="strategy_log_status_by_kind_check",
+        ),
+        CheckConstraint(
+            f"kind = '{StrategyLogKind.ORDER.value}' OR (stock_id IS NULL AND asset_uuid IS NULL AND loan_id IS NULL AND price IS NULL AND order_type IS NULL AND order_id IS NULL)",
+            name="strategy_log_order_columns_by_kind_check",
+        ),
+        CheckConstraint(
+            f"(stock_id IS NULL OR {_filled_in('action', STRATEGY_ACTIONS_ON_STOCK)})"
+            f" AND (asset_uuid IS NULL OR {_filled_in('action', STRATEGY_ACTIONS_ON_FIXED_INCOME)})"
+            f" AND (loan_id IS NULL OR {_filled_in('action', STRATEGY_ACTIONS_ON_LOAN)})",
+            name="strategy_log_target_by_action_check",
+        ),
+        # Os parâmetros acompanham os tipos que mexem na estratégia; a ordem de crédito pode levá-los
+        CheckConstraint(
+            f"(kind = '{StrategyLogKind.ORDER.value}' AND (params IS NULL OR {_filled_in('action', STRATEGY_ACTIONS_ON_LOAN)}))"
+            f" OR (kind <> '{StrategyLogKind.ORDER.value}' AND (params IS NOT NULL) = ({_in('kind', STRATEGY_KINDS_WITH_PARAMS)}))",
+            name="strategy_log_params_by_kind_check",
+        ),
+        CheckConstraint(
+            f"(strategy_key IS NOT NULL) = (NOT {_in('kind', STRATEGY_KINDS_WITHOUT_KEY)})",
+            name="strategy_log_key_by_kind_check",
+        ),
+        CheckConstraint(
+            f"kind <> '{StrategyLogKind.ERROR.value}' OR (reason IS NOT NULL AND detail IS NOT NULL)",
+            name="strategy_log_error_by_kind_check",
+        ),
+        # A quantidade sai dos tipos que a levam; o cancelamento a leva quando achou a ordem
+        CheckConstraint(
+            f"(quantity IS NULL OR {_in('kind', STRATEGY_KINDS_WITH_QUANTITY)}"
+            f" OR (kind = '{StrategyLogKind.ORDER.value}' AND {_in('action', STRATEGY_ACTIONS_WITH_QUANTITY | {StrategyAction.CANCEL})}))"
+            f" AND (quantity IS NOT NULL OR NOT ({_in('kind', STRATEGY_KINDS_WITH_QUANTITY)}"
+            f" OR (kind = '{StrategyLogKind.ORDER.value}' AND {_in('action', STRATEGY_ACTIONS_WITH_QUANTITY)})))",
+            name="strategy_log_quantity_by_kind_check",
+        ),
         Index("strategy_log_player_idx", "simulation_id", "player_id", "event_date"),
         # A ordem que sai do book acha a linha dela pelo id da ordem
         Index("strategy_log_order_idx", "simulation_id", "order_id"),
@@ -1066,12 +1243,17 @@ class StrategyLog(Base):
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(True), nullable=False
     )
-    # order, enabled, switched, params, disabled, error, error_seen ou resumed
-    kind: Mapped[str] = mapped_column(Text, nullable=False)
-    strategy_key: Mapped[str | None] = mapped_column(Text)
-    params: Mapped[dict | None] = mapped_column(JSONB)
-    # buy, sell, cancel, invest, redeem, take_loan, prepay_loan, payoff_loan ou pay_overdue
-    action: Mapped[str | None] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(
+        _native_enum(StrategyLogKind, "strategy_log_kind"), nullable=False
+    )
+    strategy_key: Mapped[str | None] = mapped_column(
+        _native_enum(StrategyKey, "strategy_key")
+    )
+    # Sem parâmetros a coluna guarda NULL do banco, que é o que o CHECK por tipo lê
+    params: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    action: Mapped[str | None] = mapped_column(
+        _native_enum(StrategyAction, "strategy_action")
+    )
     # O ativo da ordem; vazio na linha recusada por citar um código que não é ativo
     stock_id: Mapped[int | None] = mapped_column(Integer)
     # O título de renda fixa das aplicações e resgates
@@ -1080,11 +1262,15 @@ class StrategyLog(Base):
     loan_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     quantity: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 8))
     price: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
-    order_type: Mapped[str | None] = mapped_column(Text)
+    order_type: Mapped[str | None] = mapped_column(
+        _native_enum(OrderType, "order_type")
+    )
     order_id: Mapped[str | None] = mapped_column(Text)
     reason: Mapped[str | None] = mapped_column(Text)
-    # executed, partial, open, canceled ou refused; só a linha de ordem muda depois de gravada
-    status: Mapped[str | None] = mapped_column(Text)
+    # Só a linha de ordem muda depois de gravada
+    status: Mapped[str | None] = mapped_column(
+        _native_enum(StrategyOrderStatus, "strategy_order_status")
+    )
     detail: Mapped[str | None] = mapped_column(Text)
 
 
@@ -1188,7 +1374,9 @@ class Achievements(Base):
 
     user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     # Código estável do catálogo; o texto e o ícone vivem no código
-    code: Mapped[str] = mapped_column(Text, primary_key=True)
+    code: Mapped[str] = mapped_column(
+        _native_enum(AchievementCode, "achievement_code"), primary_key=True
+    )
     # Nulo quando a partida em que saiu foi excluída: a conquista é do jogador
     simulation_id: Mapped[int | None] = mapped_column(BigInteger)
     unlocked_at: Mapped[datetime.datetime] = mapped_column(
@@ -1216,7 +1404,9 @@ class AchievementProgress(Base):
     )
 
     user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    code: Mapped[str] = mapped_column(Text, primary_key=True)
+    code: Mapped[str] = mapped_column(
+        _native_enum(AchievementCode, "achievement_code"), primary_key=True
+    )
     best: Mapped[decimal.Decimal] = mapped_column(Numeric(30, 6), nullable=False)
 
 
@@ -1317,7 +1507,9 @@ class ChartDrawings(Base):
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[str] = mapped_column(
+        _native_enum(DrawingKind, "drawing_kind"), nullable=False
+    )
     # Cada ponto guarda a data do pregão e o preço; o formato mora em `DrawingPointDTO`
     points: Mapped[list] = mapped_column(JSONB, nullable=False)
     # Só o desenho de texto tem o que escrever
@@ -1355,8 +1547,9 @@ class News(Base):
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     news_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    # Um valor de `NewsType`
-    news_type: Mapped[str] = mapped_column(Text, nullable=False)
+    news_type: Mapped[str] = mapped_column(
+        _native_enum(NewsType, "news_type"), nullable=False
+    )
     headline: Mapped[str] = mapped_column(Text, nullable=False)
     dek: Mapped[str | None] = mapped_column(Text)
     # As siglas dos partidos que a manchete cita, na ordem do texto
@@ -1413,6 +1606,11 @@ class HouseRecommendations(Base):
             name="house_recommendations_stock_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="house_recommendations_pkey"),
+        # O desfecho vem inteiro ou não vem
+        CheckConstraint(
+            "num_nonnulls(result, result_price, resolved_on) IN (0, 3)",
+            name="house_recommendations_resolution_check",
+        ),
         Index(
             "house_recommendations_simulation_month_idx",
             "simulation_id",
@@ -1438,14 +1636,17 @@ class HouseRecommendations(Base):
     report_month: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     issued_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    # Um valor de `OrderAction`
-    side: Mapped[str] = mapped_column(Text, nullable=False)
+    side: Mapped[str] = mapped_column(
+        _native_enum(OrderAction, "order_action"), nullable=False
+    )
     # O preço do dia do relatório e o alvo
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     target: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     deadline: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    # Um valor de `HouseResult`; nulo enquanto a recomendação está em aberto
-    result: Mapped[str | None] = mapped_column(Text)
+    # Nulo enquanto a recomendação está em aberto
+    result: Mapped[str | None] = mapped_column(
+        _native_enum(HouseResult, "house_result")
+    )
     # O preço que o placar mostra (o que o alvo alcançou ou o fechamento do prazo) e o dia do desfecho
     result_price: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
     resolved_on: Mapped[datetime.date | None] = mapped_column(Date)
@@ -1992,8 +2193,9 @@ class FundBuybacks(Base):
     # Cotas já recompradas e o total pago por elas
     bought: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     paid: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
-    # Um valor de `FundBuybackState`
-    state: Mapped[str] = mapped_column(Text, nullable=False)
+    state: Mapped[str] = mapped_column(
+        _native_enum(FundBuybackState, "fund_buyback_state"), nullable=False
+    )
 
 
 class FundAssemblies(Base):
@@ -2037,6 +2239,24 @@ class FundAssemblies(Base):
             name="fund_assemblies_partner_fund_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_assemblies_pkey"),
+        # Cada pauta traz os campos dela e só eles
+        CheckConstraint(
+            f"(candidate_player_id IS NOT NULL) = (agenda = '{FundAssemblyAgenda.REPLACE_MANAGER.value}')",
+            name="fund_assemblies_candidate_by_agenda_check",
+        ),
+        CheckConstraint(
+            "num_nonnulls(previous_management_fee, previous_performance_fee, proposed_management_fee, proposed_performance_fee)"
+            f" = (CASE WHEN agenda = '{FundAssemblyAgenda.FEE_INCREASE.value}' THEN 4 ELSE 0 END)",
+            name="fund_assemblies_fees_by_agenda_check",
+        ),
+        CheckConstraint(
+            f"(partner_fund_id IS NOT NULL) = (agenda = '{FundAssemblyAgenda.MERGE.value}')",
+            name="fund_assemblies_partner_by_agenda_check",
+        ),
+        CheckConstraint(
+            f"merge_shortfall IS NULL OR agenda = '{FundAssemblyAgenda.MERGE.value}'",
+            name="fund_assemblies_shortfall_by_agenda_check",
+        ),
         # Alvo das chaves compostas dos votos
         UniqueConstraint(
             "simulation_id", "id", name="fund_assemblies_simulation_id_id_key"
@@ -2063,10 +2283,12 @@ class FundAssemblies(Base):
     candidate_player_id: Mapped[int | None] = mapped_column(BigInteger)
     # O gestor de quando a assembleia foi convocada
     previous_manager_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Um valor de `FundAssemblyAgenda`
-    agenda: Mapped[str] = mapped_column(Text, nullable=False)
-    # Um valor de `FundAssemblyStatus`
-    status: Mapped[str] = mapped_column(Text, nullable=False)
+    agenda: Mapped[str] = mapped_column(
+        _native_enum(FundAssemblyAgenda, "fund_assembly_agenda"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(
+        _native_enum(FundAssemblyStatus, "fund_assembly_status"), nullable=False
+    )
     called_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # O dia em que a votação abriu; nulo enquanto o convite espera o aliado
     started_on: Mapped[datetime.date | None] = mapped_column(Date)
@@ -2155,8 +2377,9 @@ class FundComanagers(Base):
     fund_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Um valor de `FundComanagerStatus`
-    status: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        _native_enum(FundComanagerStatus, "fund_comanager_status"), nullable=False
+    )
     # A parte das taxas em vigor, como fração: 0,30 é 30%; zero enquanto o convite espera
     share: Mapped[decimal.Decimal] = mapped_column(Numeric(7, 6), nullable=False)
     # A parte agendada e o dia em que passa a valer
@@ -2187,6 +2410,10 @@ class FundComanagerEvents(Base):
             name="fund_comanager_events_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_comanager_events_pkey"),
+        CheckConstraint(
+            f"(share IS NOT NULL) = (kind = '{FundComanagerEventKind.JOINED.value}')",
+            name="fund_comanager_events_share_by_kind_check",
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -2205,8 +2432,11 @@ class FundComanagerEvents(Base):
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # `joined` (aceitou o convite) ou `left` (saiu, foi removido ou deixou a gestão)
-    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    # `joined` é o convite aceito; `left` é a saída, a remoção ou o fim da gestão
+    kind: Mapped[str] = mapped_column(
+        _native_enum(FundComanagerEventKind, "fund_comanager_event_kind"),
+        nullable=False,
+    )
     day: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # A parte das taxas de quem entrou; nula na saída
     share: Mapped[decimal.Decimal | None] = mapped_column(Numeric(7, 6))
@@ -2252,8 +2482,10 @@ class FundDirectedIssuances(Base):
     buyer_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     quotas: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     offered_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    # Um valor de `FundDirectedIssuanceStatus`
-    status: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        _native_enum(FundDirectedIssuanceStatus, "fund_directed_issuance_status"),
+        nullable=False,
+    )
     # O preço e o dia da liquidação; nulos enquanto a oferta espera ou se ela não liquidou
     price: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
     settled_on: Mapped[datetime.date | None] = mapped_column(Date)
@@ -2286,8 +2518,8 @@ class StateOwnedStocks(Base):
     )
     # Ações em circulação da empresa
     shares: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Um valor de `StateLever`; nulo quando a empresa não tem preço a segurar
-    lever: Mapped[str | None] = mapped_column(Text)
+    # Nulo quando a empresa não tem preço a segurar
+    lever: Mapped[str | None] = mapped_column(_native_enum(StateLever, "state_lever"))
 
 
 class StateCompanies(Base):
@@ -2310,6 +2542,24 @@ class StateCompanies(Base):
             name="state_companies_stock_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="state_companies_pkey"),
+        # O que só a fundada tem
+        CheckConstraint(
+            f"(size IS NOT NULL) = (origin = '{StateCompanyOrigin.FOUNDED.value}')",
+            name="state_companies_size_by_origin_check",
+        ),
+        CheckConstraint(
+            f"num_nonnulls(mean_return, seed, founded_on) = (CASE WHEN origin = '{StateCompanyOrigin.FOUNDED.value}' THEN 3 ELSE 0 END)",
+            name="state_companies_founding_by_origin_check",
+        ),
+        # A oferta abre na privatização e o desfecho vem só com a estatal privatizada
+        CheckConstraint(
+            f"(offer_opened_on IS NOT NULL) = ({_in('status', STATE_COMPANY_STATUSES_WITH_OFFER)})",
+            name="state_companies_offer_by_status_check",
+        ),
+        CheckConstraint(
+            f"num_nonnulls(privatized_on, proceeds) = (CASE WHEN status = '{StateCompanyStatus.PRIVATIZED.value}' THEN 2 ELSE 0 END)",
+            name="state_companies_privatization_by_status_check",
+        ),
         UniqueConstraint(
             "simulation_id", "stock_id", name="state_companies_simulation_stock_key"
         ),
@@ -2334,16 +2584,19 @@ class StateCompanies(Base):
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    # Um valor de `StateCompanyOrigin`
-    origin: Mapped[str] = mapped_column(Text, nullable=False)
+    origin: Mapped[str] = mapped_column(
+        _native_enum(StateCompanyOrigin, "state_company_origin"), nullable=False
+    )
     government_share: Mapped[decimal.Decimal] = mapped_column(
         Numeric(6, 5), nullable=False
     )
     shares: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Um valor de `StateLever`; nulo sem preço a segurar
-    lever: Mapped[str | None] = mapped_column(Text)
-    # Um valor de `StateCompanySize`; só a fundada tem porte
-    size: Mapped[str | None] = mapped_column(Text)
+    # Nulo sem preço a segurar
+    lever: Mapped[str | None] = mapped_column(_native_enum(StateLever, "state_lever"))
+    # Só a fundada tem porte
+    size: Mapped[str | None] = mapped_column(
+        _native_enum(StateCompanySize, "state_company_size")
+    )
     # Capital que o governo pôs na fundação; zero na importada
     invested: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
@@ -2351,9 +2604,8 @@ class StateCompanies(Base):
     # Retorno anual médio e semente do sorteio do valor justo; nulos na importada, que segue a história
     mean_return: Mapped[decimal.Decimal | None] = mapped_column(Numeric(8, 6))
     seed: Mapped[int | None] = mapped_column(BigInteger)
-    # Um valor de `StateCompanyStatus`
     status: Mapped[str] = mapped_column(
-        Text, nullable=False, server_default=text("'ACTIVE'")
+        _native_enum(StateCompanyStatus, "state_company_status"), nullable=False
     )
     founded_on: Mapped[datetime.date | None] = mapped_column(Date)
     # Dia em que a oferta de privatização abriu
@@ -2461,7 +2713,9 @@ class SovereignFundFlows(Base):
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     day: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[str] = mapped_column(
+        _native_enum(SovereignFlowKind, "sovereign_flow_kind"), nullable=False
+    )
     amount: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     # A medida do aporte; nulo na venda e no dividendo
     measure_id: Mapped[int | None] = mapped_column(Integer)
@@ -2510,7 +2764,9 @@ class ProfessionPeriods(Base):
     simulation_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     player_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     start_date: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
-    profession: Mapped[str] = mapped_column(Text, nullable=False)
+    profession: Mapped[str] = mapped_column(
+        _native_enum(Profession, "profession"), nullable=False
+    )
 
 
 class RealEstateProperties(Base):
@@ -2534,6 +2790,14 @@ class RealEstateProperties(Base):
             f"(sold_on IS NOT NULL) = (status = '{PropertyStatus.SOLD.value}')",
             name="real_estate_properties_sold_on_by_status_check",
         ),
+        CheckConstraint(
+            f"(vacant_since IS NOT NULL) = (status = '{PropertyStatus.VACANT.value}')",
+            name="real_estate_properties_vacant_since_by_status_check",
+        ),
+        CheckConstraint(
+            f"(sale_due IS NOT NULL) = (status = '{PropertyStatus.SELLING.value}')",
+            name="real_estate_properties_sale_due_by_status_check",
+        ),
         Index(
             "real_estate_properties_player_idx",
             "simulation_id",
@@ -2556,8 +2820,9 @@ class RealEstateProperties(Base):
     )
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    # Um valor de `PropertySize`
-    size: Mapped[str] = mapped_column(Text, nullable=False)
+    size: Mapped[str] = mapped_column(
+        _native_enum(PropertySize, "property_size"), nullable=False
+    )
     name: Mapped[str] = mapped_column(Text, nullable=False)
     # O preço do imóvel na data de início da sala: o do dia sai dele vezes o IVG-R acumulado
     base_price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
@@ -2568,8 +2833,9 @@ class RealEstateProperties(Base):
         Numeric(20, 6), nullable=False
     )
     contract_start: Mapped[datetime.date] = mapped_column(Date, nullable=False)
-    # Um valor de `PropertyStatus`
-    status: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        _native_enum(PropertyStatus, "property_status"), nullable=False
+    )
     # Desde quando está vago; nulo fora da vacância
     vacant_since: Mapped[datetime.date | None] = mapped_column(Date)
     # O dia em que a venda pedida conclui; nulo fora da venda

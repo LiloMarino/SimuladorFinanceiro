@@ -14,7 +14,6 @@ from backend.core.dto.fund import (
     FundAssemblyDTO,
     FundAssemblyVoteDTO,
     FundBuybackDTO,
-    FundBuybackState,
     FundDayDTO,
     FundDistributionDTO,
     FundDTO,
@@ -29,6 +28,7 @@ from backend.core.enum import (
     EquityEventType,
     FundAssemblyAgenda,
     FundAssemblyStatus,
+    FundBuybackState,
     PlayerKind,
 )
 from backend.core.models.models import (
@@ -504,7 +504,9 @@ class FundRepository:
         self, session: Session, fund_id: int, buyback: FundBuybackDTO
     ) -> FundBuybackDTO:
         """Grava a recompra aberta; devolve com o id."""
-        row = FundBuybacks(fund_id=fund_id, **buyback.model_dump(exclude={"id"}))
+        values = buyback.model_dump(exclude={"id"})
+        values["state"] = buyback.state.value
+        row = FundBuybacks(fund_id=fund_id, **values)
         session.add(row)
         session.flush()
         return FundBuybackDTO.model_validate(row)
@@ -518,7 +520,7 @@ class FundRepository:
             .values(
                 bought=buyback.bought,
                 paid=buyback.paid,
-                state=buyback.state,
+                state=buyback.state.value,
             )
         )
 
@@ -535,11 +537,13 @@ class FundRepository:
     @transactional
     def cancel_open_buybacks(self, session: Session, fund_id: int) -> None:
         """A retomada da partida desfaz as ordens abertas: a recompra em aberto fica cancelada."""
-        canceled: FundBuybackState = "canceled"
         session.execute(
             update(FundBuybacks)
-            .where(FundBuybacks.fund_id == fund_id, FundBuybacks.state == "open")
-            .values(state=canceled)
+            .where(
+                FundBuybacks.fund_id == fund_id,
+                FundBuybacks.state == FundBuybackState.OPEN.value,
+            )
+            .values(state=FundBuybackState.CANCELED.value)
         )
 
     @transactional

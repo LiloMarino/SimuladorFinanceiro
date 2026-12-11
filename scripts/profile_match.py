@@ -254,7 +254,7 @@ def copy_of(reference: str) -> Draft:
                 member.nickname,
                 color,
                 teams.get(member.client_id),
-                state.key,
+                state.key.value if state.key else None,
                 state.params or {},
             )
         )
@@ -268,7 +268,7 @@ def recipe(days: int, bots: int) -> Draft:
     start = backtest_config.coverage().first_date
     if start is None:
         sys.exit("Não há dados de mercado para montar a partida.")
-    keys = list(STRATEGIES)
+    keys = [key.value for key in STRATEGIES]
     config = BacktestConfigDTO(
         name=scratch_name(),
         start_date=start,

@@ -36,7 +36,7 @@ def _own_choices(
             ]
         case ArgumentKind.EVENT:
             return [
-                DebugChoiceDTO(value=e.key, label=e.label)
+                DebugChoiceDTO(value=e.key.value, label=e.label)
                 for e in simulation.debug_life_events()
             ]
         case ArgumentKind.PARTY:

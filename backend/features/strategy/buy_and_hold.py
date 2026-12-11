@@ -7,6 +7,7 @@ from backend.core.enum import (
     SignalLineStyle,
     SignalPane,
     StrategyGroup,
+    StrategyKey,
     StrategyParamKind,
     StrategyView,
 )
@@ -30,7 +31,7 @@ class BuyAndHold(BaseStrategy):
     arredondamento fica no caixa até o dia seguinte.
     """
 
-    key = "buy_and_hold"
+    key = StrategyKey.BUY_AND_HOLD
     name = "Comprar e segurar"
     bot_names = ("Tio Patinhas", "Vovô Investidor", "Paciência")
     summary = "Compra um ETF do Ibovespa e não vende mais."

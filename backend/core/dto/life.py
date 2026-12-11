@@ -9,6 +9,7 @@ from backend.core.enum import (
     IncomeLoss,
     LifeEventEffect,
     LifeEventFamily,
+    LifeEventKey,
     LifeFrequency,
     LifeHistoryCategory,
     LifeHistoryKind,
@@ -19,13 +20,12 @@ from backend.core.professions import IncomeDriver, TaxBase
 
 LIFE_EVENT_LABEL_MAX_LENGTH = 40
 LIFE_EVENT_MAX_EXPENSE_MULTIPLE = 24
-LIFE_EVENTS_MAX_COUNT = 40
 
 
 class LifeEventTypeDTO(BaseDTO):
     """Um tipo de imprevisto das regras da partida: o motor, o histórico e a tela leem a mesma lista."""
 
-    key: str = Field(min_length=1, max_length=40)
+    key: LifeEventKey
     label: str = Field(min_length=1, max_length=LIFE_EVENT_LABEL_MAX_LENGTH)
     effect: LifeEventEffect
     family: LifeEventFamily
@@ -70,14 +70,10 @@ DEFAULT_LIFE_EVENTS: tuple[LifeEventTypeDTO, ...] = tuple(
 def validate_life_events(
     events: list[LifeEventTypeDTO],
 ) -> list[LifeEventTypeDTO]:
-    """As chaves são únicas, a lista tem no máximo `LIFE_EVENTS_MAX_COUNT` tipos e todo tipo de fábrica presente mantém o efeito de fábrica."""
+    """As chaves são únicas e todo tipo de fábrica presente mantém o efeito de fábrica."""
     keys = [event.key for event in events]
     if len(set(keys)) != len(keys):
         raise ValueError("Cada tipo de imprevisto precisa de uma chave única.")
-    if len(events) > LIFE_EVENTS_MAX_COUNT:
-        raise ValueError(
-            f"No máximo {LIFE_EVENTS_MAX_COUNT} tipos de imprevisto por partida."
-        )
     by_key = {event.key: event for event in events}
     for default in DEFAULT_LIFE_EVENTS:
         found = by_key.get(default.key)
@@ -97,7 +93,7 @@ def default_life_events() -> list[LifeEventTypeDTO]:
 class LifeEventDTO(BaseDTO):
     """Imprevisto sorteado no pregão: o mesmo para todos os jogadores, que cada um sente pela profissão."""
 
-    key: str
+    key: LifeEventKey
     label: str
     effect: LifeEventEffect
     # Quanto saiu (ou entrou, no efeito CASH_IN) do caixa de cada jogador; zero na demissão, que tira o salário do mês seguinte

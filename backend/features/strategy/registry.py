@@ -1,3 +1,4 @@
+from backend.core.enum import StrategyKey
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.professions import Expansion
 from backend.features.strategy.base_strategy import BaseStrategy
@@ -12,7 +13,7 @@ from backend.features.strategy.rsi import RelativeStrength
 from backend.features.strategy.state_companies import StateCompanies
 
 # As estratégias do app, na ordem da lista: referências e depois táticas
-STRATEGIES: dict[str, type[BaseStrategy]] = {
+STRATEGIES: dict[StrategyKey, type[BaseStrategy]] = {
     strategy.key: strategy
     for strategy in (
         BuyAndHold,
@@ -47,7 +48,8 @@ def ensure_available(
 
 
 def get_strategy(key: str) -> type[BaseStrategy]:
-    strategy = STRATEGIES.get(key)
-    if strategy is None:
-        raise UnprocessableEntityError(f"Estratégia desconhecida: {key}.")
-    return strategy
+    """A estratégia da chave que chega de fora (rota, partida salva); chave que não é de estratégia é recusada."""
+    try:
+        return STRATEGIES[StrategyKey(key)]
+    except (ValueError, KeyError):
+        raise UnprocessableEntityError(f"Estratégia desconhecida: {key}.") from None

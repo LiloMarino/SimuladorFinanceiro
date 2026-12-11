@@ -4,14 +4,18 @@ O catálogo de conquistas. Uma conquista é uma linha: aponta para uma métrica
 progresso (atual de meta); sem ele, a conquista é de tudo ou nada.
 
 Acrescentar uma conquista é acrescentar uma linha aqui; se a medida não existe,
-uma função `@metric` nova em `metrics.py`. O `code` é a chave gravada no banco e
-nunca muda; nome, descrição, ícone e categoria podem mudar quando quiser.
+uma função `@metric` nova em `metrics.py`. O `code` é o valor de `AchievementCode`, gravado no banco, e nunca muda; nome, descrição, ícone e categoria podem mudar quando quiser.
 """
 
 from dataclasses import dataclass
 from decimal import Decimal
 
-from backend.core.enum import AchievementCategory, AchievementIcon, AchievementUnit
+from backend.core.enum import (
+    AchievementCategory,
+    AchievementCode,
+    AchievementIcon,
+    AchievementUnit,
+)
 
 Category = AchievementCategory
 Icon = AchievementIcon
@@ -20,7 +24,7 @@ Unit = AchievementUnit
 
 @dataclass(frozen=True)
 class Achievement:
-    code: str
+    code: AchievementCode
     name: str
     description: str
     icon: AchievementIcon
@@ -34,7 +38,7 @@ class Achievement:
 CATALOG: tuple[Achievement, ...] = (
     # Primeiros passos
     Achievement(
-        "first_buy",
+        AchievementCode.FIRST_BUY,
         "Primeira compra",
         "Comprou a primeira ação.",
         Icon.SHOPPING_CART,
@@ -42,7 +46,7 @@ CATALOG: tuple[Achievement, ...] = (
         "equity_buys",
     ),
     Achievement(
-        "first_fixed_income",
+        AchievementCode.FIRST_FIXED_INCOME,
         "Renda fixa também conta",
         "Investiu pela primeira vez num título de renda fixa.",
         Icon.LANDMARK,
@@ -50,7 +54,7 @@ CATALOG: tuple[Achievement, ...] = (
         "fixed_income_buys",
     ),
     Achievement(
-        "first_sale",
+        AchievementCode.FIRST_SALE,
         "Primeira venda",
         "Vendeu uma ação.",
         Icon.HAND_COINS,
@@ -58,7 +62,7 @@ CATALOG: tuple[Achievement, ...] = (
         "equity_sells",
     ),
     Achievement(
-        "hands_on",
+        AchievementCode.HANDS_ON,
         "Mão na massa",
         "Deu 100 ordens numa partida.",
         Icon.HAMMER,
@@ -68,7 +72,7 @@ CATALOG: tuple[Achievement, ...] = (
         Unit.COUNT,
     ),
     Achievement(
-        "first_candle_read",
+        AchievementCode.FIRST_CANDLE_READ,
         "Primeira leitura",
         "Acertou um desafio da vela no lobby.",
         Icon.CHART_CANDLESTICK,
@@ -77,7 +81,7 @@ CATALOG: tuple[Achievement, ...] = (
     ),
     # Patrimônio
     Achievement(
-        "doubled_capital",
+        AchievementCode.DOUBLED_CAPITAL,
         "Dobrou a aposta",
         "Dobrou o dinheiro que colocou numa partida.",
         Icon.TRENDING_UP,
@@ -86,7 +90,7 @@ CATALOG: tuple[Achievement, ...] = (
         Decimal(2),
     ),
     Achievement(
-        "networth_100k",
+        AchievementCode.NETWORTH_100K,
         "Primeiros R$ 100 mil",
         "Chegou a R$ 100.000 de patrimônio.",
         Icon.PIGGY_BANK,
@@ -96,7 +100,7 @@ CATALOG: tuple[Achievement, ...] = (
         Unit.BRL,
     ),
     Achievement(
-        "networth_1m",
+        AchievementCode.NETWORTH_1M,
         "Primeiro milhão",
         "Chegou a R$ 1.000.000 de patrimônio.",
         Icon.GEM,
@@ -106,7 +110,7 @@ CATALOG: tuple[Achievement, ...] = (
         Unit.BRL,
     ),
     Achievement(
-        "networth_1b",
+        AchievementCode.NETWORTH_1B,
         "Primeiro bilhão",
         "Chegou a R$ 1.000.000.000 de patrimônio.",
         Icon.CROWN,
@@ -116,7 +120,7 @@ CATALOG: tuple[Achievement, ...] = (
         Unit.BRL,
     ),
     Achievement(
-        "many_baskets",
+        AchievementCode.MANY_BASKETS,
         "Ovos em várias cestas",
         "Manteve 8 ativos diferentes ao mesmo tempo.",
         Icon.EGG,
@@ -126,7 +130,7 @@ CATALOG: tuple[Achievement, ...] = (
         Unit.COUNT,
     ),
     Achievement(
-        "every_sector",
+        AchievementCode.EVERY_SECTOR,
         "Em todo setor",
         "Manteve ações de 5 setores diferentes ao mesmo tempo.",
         Icon.LAYERS,
@@ -137,7 +141,7 @@ CATALOG: tuple[Achievement, ...] = (
     ),
     # Mercado
     Achievement(
-        "outperformed_storm",
+        AchievementCode.OUTPERFORMED_STORM,
         "Atravessou a tempestade",
         "Atravessou uma queda de 30% do Ibovespa perdendo menos que ele.",
         Icon.CLOUD_LIGHTNING,
@@ -145,7 +149,7 @@ CATALOG: tuple[Achievement, ...] = (
         "outperformed_storm",
     ),
     Achievement(
-        "cold_blood",
+        AchievementCode.COLD_BLOOD,
         "Sangue frio",
         "Não vendeu nada durante uma queda de 20% do Ibovespa.",
         Icon.SNOWFLAKE,
@@ -153,7 +157,7 @@ CATALOG: tuple[Achievement, ...] = (
         "held_through_downturn",
     ),
     Achievement(
-        "bought_the_dip",
+        AchievementCode.BOUGHT_THE_DIP,
         "Comprou no pânico",
         "Comprou ações durante uma queda de 20% do Ibovespa.",
         Icon.SHIELD_CHECK,
@@ -161,7 +165,7 @@ CATALOG: tuple[Achievement, ...] = (
         "bought_in_downturn",
     ),
     Achievement(
-        "above_cdi",
+        AchievementCode.ABOVE_CDI,
         "Acima do CDI",
         "Bateu o CDI 12 meses seguidos.",
         Icon.PERCENT,
@@ -171,7 +175,7 @@ CATALOG: tuple[Achievement, ...] = (
         Unit.MONTHS,
     ),
     Achievement(
-        "beat_ibov_year",
+        AchievementCode.BEAT_IBOV_YEAR,
         "Mais que o Ibovespa",
         "Rendeu mais que o Ibovespa em 12 meses.",
         Icon.TARGET,
@@ -179,7 +183,7 @@ CATALOG: tuple[Achievement, ...] = (
         "beat_ibov_year",
     ),
     Achievement(
-        "candle_reader",
+        AchievementCode.CANDLE_READER,
         "Leitor de velas",
         "Acertou 10 desafios da vela no lobby.",
         Icon.CHART_CANDLESTICK,
@@ -189,7 +193,7 @@ CATALOG: tuple[Achievement, ...] = (
         Unit.COUNT,
     ),
     Achievement(
-        "within_exemption",
+        AchievementCode.WITHIN_EXEMPTION,
         "Dentro da isenção",
         "Fechou um mês vendendo ações com lucro e sem pagar imposto, por ficar abaixo do limite de isenção.",
         Icon.RECEIPT,
@@ -197,7 +201,7 @@ CATALOG: tuple[Achievement, ...] = (
         "exempt_month",
     ),
     Achievement(
-        "day_trader",
+        AchievementCode.DAY_TRADER,
         "Day trader",
         "Comprou e vendeu o mesmo ativo no mesmo dia.",
         Icon.ZAP,
@@ -205,7 +209,7 @@ CATALOG: tuple[Achievement, ...] = (
         "day_traded",
     ),
     Achievement(
-        "moved_the_market",
+        AchievementCode.MOVED_THE_MARKET,
         "Mexeu o mercado",
         "Fez uma ordem grande o bastante para mover o preço do ativo, numa partida com impacto de preço.",
         Icon.ACTIVITY,
@@ -214,7 +218,7 @@ CATALOG: tuple[Achievement, ...] = (
     ),
     # Partida
     Achievement(
-        "first_win",
+        AchievementCode.FIRST_WIN,
         "Primeira vitória",
         "Venceu uma partida com pelo menos mais um jogador.",
         Icon.TROPHY,
@@ -222,7 +226,7 @@ CATALOG: tuple[Achievement, ...] = (
         "matches_won",
     ),
     Achievement(
-        "full_room",
+        AchievementCode.FULL_ROOM,
         "Sala cheia",
         "Venceu uma sala com 8 jogadores.",
         Icon.USERS,
@@ -231,7 +235,7 @@ CATALOG: tuple[Achievement, ...] = (
         Decimal(8),
     ),
     Achievement(
-        "finished_match",
+        AchievementCode.FINISHED_MATCH,
         "Partida até o fim",
         "Jogou uma partida até a data final.",
         Icon.FLAG,
@@ -239,7 +243,7 @@ CATALOG: tuple[Achievement, ...] = (
         "finished_to_end",
     ),
     Achievement(
-        "goal_race_win",
+        AchievementCode.GOAL_RACE_WIN,
         "Primeiro na meta",
         "Venceu uma corrida à meta de patrimônio.",
         Icon.ROCKET,
@@ -247,7 +251,7 @@ CATALOG: tuple[Achievement, ...] = (
         "won_goal_race",
     ),
     Achievement(
-        "financial_independence",
+        AchievementCode.FINANCIAL_INDEPENDENCE,
         "Viveu de renda",
         "Alcançou a independência financeira.",
         Icon.SUNRISE,
@@ -255,7 +259,7 @@ CATALOG: tuple[Achievement, ...] = (
         "won_financial_independence",
     ),
     Achievement(
-        "no_crutches",
+        AchievementCode.NO_CRUTCHES,
         "Sem muletas",
         "Venceu uma partida no modo Especialista, sem nenhuma ajuda.",
         Icon.MOUNTAIN,
@@ -263,7 +267,7 @@ CATALOG: tuple[Achievement, ...] = (
         "won_expert_mode",
     ),
     Achievement(
-        "winning_team",
+        AchievementCode.WINNING_TEAM,
         "Time vencedor",
         "Venceu uma partida em equipes.",
         Icon.HANDSHAKE,
@@ -271,7 +275,7 @@ CATALOG: tuple[Achievement, ...] = (
         "won_as_team",
     ),
     Achievement(
-        "beyond_the_horizon",
+        AchievementCode.BEYOND_THE_HORIZON,
         "Além do horizonte",
         "Jogou um dia depois do último com dado real: daqui em diante o mercado é gerado.",
         Icon.TELESCOPE,
@@ -279,7 +283,7 @@ CATALOG: tuple[Achievement, ...] = (
         "beyond_horizon",
     ),
     Achievement(
-        "ace_score",
+        AchievementCode.ACE_SCORE,
         "Nota de craque",
         "Chegou a 250 pontos na nota geral.",
         Icon.MEDAL,
@@ -290,7 +294,7 @@ CATALOG: tuple[Achievement, ...] = (
     ),
     # Secretas
     Achievement(
-        "monk_patience",
+        AchievementCode.MONK_PATIENCE,
         "Paciência de monge",
         "Ficou 2 anos sem vender nenhuma ação.",
         Icon.HOURGLASS,
@@ -300,7 +304,7 @@ CATALOG: tuple[Achievement, ...] = (
         secret=True,
     ),
     Achievement(
-        "punctual",
+        AchievementCode.PUNCTUAL,
         "Pontual",
         "Comprou uma ação no primeiro pregão da partida.",
         Icon.FLAME,
@@ -309,7 +313,7 @@ CATALOG: tuple[Achievement, ...] = (
         secret=True,
     ),
     Achievement(
-        "empty_cash",
+        AchievementCode.EMPTY_CASH,
         "Caixa zerado",
         "Investiu tudo, com menos de 1% do patrimônio em caixa.",
         Icon.WALLET,
@@ -319,4 +323,4 @@ CATALOG: tuple[Achievement, ...] = (
     ),
 )
 
-BY_CODE: dict[str, Achievement] = {a.code: a for a in CATALOG}
+BY_CODE: dict[AchievementCode, Achievement] = {a.code: a for a in CATALOG}

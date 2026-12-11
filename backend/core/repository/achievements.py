@@ -7,7 +7,14 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
-from backend.core.enum import NON_TRADE_EQUITY_TYPES, AssetClass, DataOrigin
+from backend.core.enum import (
+    NON_TRADE_EQUITY_TYPES,
+    AchievementCode,
+    AssetClass,
+    DataOrigin,
+    EquityEventType,
+    FixedIncomeEventType,
+)
 from backend.core.models.models import (
     AchievementProgress,
     Achievements,
@@ -23,7 +30,7 @@ from backend.core.repository.series_version import seen_by
 
 @dataclass(frozen=True)
 class UnlockRow:
-    code: str
+    code: AchievementCode
     simulation_id: int | None
     simulation_name: str | None
     unlocked_at: datetime
@@ -33,22 +40,23 @@ class UnlockRow:
 
 class AchievementsRepository:
     @transactional
-    def unlocked_codes(self, session: Session, user_id: int) -> set[str]:
-        return set(
-            session.scalars(
+    def unlocked_codes(self, session: Session, user_id: int) -> set[AchievementCode]:
+        return {
+            AchievementCode(code)
+            for code in session.scalars(
                 select(Achievements.code).where(Achievements.user_id == user_id)
             )
-        )
+        }
 
     @transactional
     def unlock(
         self,
         session: Session,
         user_id: int,
-        codes: list[str],
+        codes: list[AchievementCode],
         simulation_id: int | None,
         game_date: date,
-    ) -> list[str]:
+    ) -> list[AchievementCode]:
         """Grava as conquistas; devolve só as que não existiam, que são as que saíram agora."""
         if not codes:
             return []
@@ -58,7 +66,7 @@ class AchievementsRepository:
                 [
                     {
                         "user_id": user_id,
-                        "code": code,
+                        "code": code.value,
                         "simulation_id": simulation_id,
                         "unlocked_at": datetime.now(UTC),
                         "game_date": game_date,
@@ -69,7 +77,7 @@ class AchievementsRepository:
             .on_conflict_do_nothing(index_elements=["user_id", "code"])
             .returning(Achievements.code)
         )
-        return list(session.scalars(stmt))
+        return [AchievementCode(code) for code in session.scalars(stmt)]
 
     @transactional
     def unlocks(self, session: Session, user_id: int) -> list[UnlockRow]:
@@ -80,7 +88,7 @@ class AchievementsRepository:
         ).all()
         return [
             UnlockRow(
-                code=a.code,
+                code=AchievementCode(a.code),
                 simulation_id=a.simulation_id,
                 simulation_name=name,
                 unlocked_at=a.unlocked_at,
@@ -91,24 +99,26 @@ class AchievementsRepository:
         ]
 
     @transactional
-    def best_progress(self, session: Session, user_id: int) -> dict[str, Decimal]:
+    def best_progress(
+        self, session: Session, user_id: int
+    ) -> dict[AchievementCode, Decimal]:
         rows = session.execute(
             select(AchievementProgress.code, AchievementProgress.best).where(
                 AchievementProgress.user_id == user_id
             )
         ).all()
-        return {code: best for code, best in rows}
+        return {AchievementCode(code): best for code, best in rows}
 
     @transactional
     def save_progress(
-        self, session: Session, user_id: int, values: dict[str, Decimal]
+        self, session: Session, user_id: int, values: dict[AchievementCode, Decimal]
     ) -> None:
         """Guarda o valor de cada conquista; quem já tinha um melhor o mantém."""
         if not values:
             return
         stmt = insert(AchievementProgress).values(
             [
-                {"user_id": user_id, "code": code, "best": best}
+                {"user_id": user_id, "code": code.value, "best": best}
                 for code, best in values.items()
             ]
         )
@@ -139,14 +149,14 @@ class AchievementsRepository:
         session: Session,
         simulation_id: int,
         player_id: int,
-        event_type: str | None,
+        event_type: EquityEventType | None,
     ) -> int:
         stmt = select(func.count()).where(
             EventEquity.simulation_id == simulation_id,
             EventEquity.player_id == player_id,
         )
         if event_type is not None:
-            stmt = stmt.where(EventEquity.event_type == event_type)
+            stmt = stmt.where(EventEquity.event_type == event_type.value)
         else:
             # Sem tipo, conta só negociação: empréstimo, transferência, fusão e desdobramento não são ordens
             stmt = stmt.where(
@@ -165,7 +175,7 @@ class AchievementsRepository:
                 select(func.count()).where(
                     EventFixedIncome.simulation_id == simulation_id,
                     EventFixedIncome.player_id == player_id,
-                    EventFixedIncome.event_type == "BUY",
+                    EventFixedIncome.event_type == FixedIncomeEventType.BUY.value,
                 )
             )
             or 0
@@ -173,7 +183,11 @@ class AchievementsRepository:
 
     @transactional
     def equity_order_dates(
-        self, session: Session, simulation_id: int, player_id: int, event_type: str
+        self,
+        session: Session,
+        simulation_id: int,
+        player_id: int,
+        event_type: EquityEventType,
     ) -> list[date]:
         """Dias das ordens de ações, do mais antigo ao mais novo."""
         return list(
@@ -182,7 +196,7 @@ class AchievementsRepository:
                 .where(
                     EventEquity.simulation_id == simulation_id,
                     EventEquity.player_id == player_id,
-                    EventEquity.event_type == event_type,
+                    EventEquity.event_type == event_type.value,
                 )
                 .order_by(EventEquity.event_date)
             )
@@ -194,7 +208,10 @@ class AchievementsRepository:
         stocks = session.scalars(_held_stock_ids(simulation_id, player_id)).all()
 
         signed_amount = case(
-            (EventFixedIncome.event_type == "BUY", EventFixedIncome.amount),
+            (
+                EventFixedIncome.event_type == FixedIncomeEventType.BUY.value,
+                EventFixedIncome.amount,
+            ),
             else_=-EventFixedIncome.amount,
         )
         titles = session.scalars(
@@ -226,8 +243,12 @@ class AchievementsRepository:
         self, session: Session, simulation_id: int, player_id: int
     ) -> int:
         """Quantos pares (ativo, dia) tiveram compra e venda; a cripto não tem day trade."""
-        bought = func.sum(case((EventEquity.event_type == "BUY", 1), else_=0))
-        sold = func.sum(case((EventEquity.event_type == "SELL", 1), else_=0))
+        bought = func.sum(
+            case((EventEquity.event_type == EquityEventType.BUY.value, 1), else_=0)
+        )
+        sold = func.sum(
+            case((EventEquity.event_type == EquityEventType.SELL.value, 1), else_=0)
+        )
         pairs = (
             select(EventEquity.stock_id)
             .join(Stock, Stock.id == EventEquity.stock_id)
@@ -274,8 +295,18 @@ class AchievementsRepository:
 def _signed_quantity():
     """Compra e desdobramento somam, venda e venda de fração subtraem, para o saldo de cada ativo."""
     return case(
-        (EventEquity.event_type.in_(("BUY", "SPLIT")), EventEquity.quantity),
-        (EventEquity.event_type.in_(("SELL", "FRACTION_SELL")), -EventEquity.quantity),
+        (
+            EventEquity.event_type.in_(
+                (EquityEventType.BUY.value, EquityEventType.SPLIT.value)
+            ),
+            EventEquity.quantity,
+        ),
+        (
+            EventEquity.event_type.in_(
+                (EquityEventType.SELL.value, EquityEventType.FRACTION_SELL.value)
+            ),
+            -EventEquity.quantity,
+        ),
         else_=0,
     )
 

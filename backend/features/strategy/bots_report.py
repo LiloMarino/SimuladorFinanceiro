@@ -24,7 +24,7 @@ def build_bots_report(simulation_ids: list[int]) -> list[BotReportDTO]:
             BotReportDTO(
                 simulation_id=simulation_id,
                 player_nickname=bot.nickname,
-                strategy_key=key,
+                strategy_key=key.value,
                 strategy_name=strategy.name,
                 params=[
                     BotParamDTO(

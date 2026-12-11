@@ -18,6 +18,7 @@ from backend.core.enum import (
     CreditEventType,
     FixedIncomeType,
     IndicatorSeries,
+    LifeEventKey,
     RateIndexType,
 )
 from backend.features.credit.credit_book import CreditBook
@@ -331,7 +332,7 @@ def test_the_auto_redeem_records_the_debit_it_covered(sent: Sent):
     [
         (lambda e: e.pay_expense(INVESTOR, Decimal(600)), "a despesa do mês"),
         (
-            lambda e: e.charge_unexpected(INVESTOR, Decimal(600), "key"),
+            lambda e: e.charge_unexpected(INVESTOR, Decimal(600), LifeEventKey.REPAIR),
             "o imprevisto",
         ),
         (lambda e: e.pay_income_tax(INVESTOR, Decimal(600)), "o imposto de renda"),

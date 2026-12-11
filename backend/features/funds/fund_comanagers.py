@@ -1,12 +1,12 @@
 from collections.abc import Callable, Iterable
 from datetime import date, timedelta
 from decimal import ROUND_DOWN, Decimal
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
 from backend.core import repository
 from backend.core.dto.fund import FundComanagerDTO, FundComanagerEventDTO
 from backend.core.dto.player import PlayerDTO
-from backend.core.enum import FundComanagerStatus, PlayerKind
+from backend.core.enum import FundComanagerEventKind, FundComanagerStatus, PlayerKind
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     NotFoundError,
@@ -124,7 +124,7 @@ class FundComanagers:
         self,
         fund: "Fund",
         player_id: int,
-        kind: Literal["joined", "left"],
+        kind: FundComanagerEventKind,
         day: date,
         share: Decimal | None = None,
     ) -> None:
@@ -186,7 +186,9 @@ class FundComanagers:
             }
         )
         self._put(fund, accepted)
-        self._record(fund, player.id, "joined", today, accepted.future_share)
+        self._record(
+            fund, player.id, FundComanagerEventKind.JOINED, today, accepted.future_share
+        )
         return accepted
 
     def change_share(
@@ -213,7 +215,7 @@ class FundComanagers:
         comanager = self._get(fund, player_id)
         self.drop(fund, player_id)
         if comanager.status is FundComanagerStatus.ACTIVE:
-            self._record(fund, player_id, "left", today)
+            self._record(fund, player_id, FundComanagerEventKind.LEFT, today)
         return comanager
 
     def leave(self, fund: "Fund", player: PlayerDTO, today: date) -> None:
@@ -261,7 +263,9 @@ class FundComanagers:
         A linha do herdeiro some e a parte dele se soma à do principal, porque a parte do
         principal é o que sobra das partes dos co-gestores. Os demais mantêm as partes.
         """
-        self._record(fund, fund.terms.manager_player_id, "left", today)
+        self._record(
+            fund, fund.terms.manager_player_id, FundComanagerEventKind.LEFT, today
+        )
         self.drop(fund, heir.player_id)
 
     def restore(
@@ -304,4 +308,4 @@ class FundComanagers:
                 since=today,
             ),
         )
-        self._record(fund, player_id, "joined", today, share)
+        self._record(fund, player_id, FundComanagerEventKind.JOINED, today, share)

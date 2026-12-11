@@ -17,6 +17,7 @@ from backend.core.enum import (
     OrderAction,
     PlayerKind,
     Profession,
+    StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
 )
@@ -449,7 +450,7 @@ def submit_bot_order(sim: Simulation, user_id: int, intent) -> list:
         player_id=ana.id,
         event_date=sim._current_date,
         kind=StrategyLogKind.ORDER,
-        strategy_key="teste",
+        strategy_key=StrategyKey.CDI_100,
         action=intent.action,
         ticker=intent.ticker,
         quantity=intent.quantity,

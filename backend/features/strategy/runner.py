@@ -34,9 +34,11 @@ from backend.core.enum import (
     IndicatorSeries,
     OrderAction,
     OrderStatus,
+    OrderType,
     PendingType,
     PrepaymentMode,
     StrategyAction,
+    StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
     StrategyView,
@@ -485,7 +487,7 @@ class StrategyRunner:
             self._push_mode(
                 account,
                 StrategyLogKind.PARAMS,
-                key,
+                cls.key,
                 resolved,
                 today,
                 reason=f"{account.subject} mudou os parâmetros de {cls.name}",
@@ -506,7 +508,7 @@ class StrategyRunner:
             self._push_mode(
                 account,
                 kind,
-                key,
+                cls.key,
                 resolved,
                 today,
                 reason=reason,
@@ -720,7 +722,10 @@ class StrategyRunner:
         book = self._engine.credit_book
         client_id = account.client_id
         today = self._engine.current_date
-        done: dict = {"order_type": "market", "status": StrategyOrderStatus.EXECUTED}
+        done: dict = {
+            "order_type": OrderType.MARKET,
+            "status": StrategyOrderStatus.EXECUTED,
+        }
 
         if intent.action is StrategyAction.TAKE_LOAN:
             amount = required(intent.value)
@@ -798,7 +803,9 @@ class StrategyRunner:
                 return row.model_copy(
                     update={
                         **_order_result(order),
-                        "order_type": "limit" if intent.limit is not None else "market",
+                        "order_type": OrderType.LIMIT
+                        if intent.limit is not None
+                        else OrderType.MARKET,
                     }
                 )
             case StrategyAction.CANCEL:
@@ -814,7 +821,7 @@ class StrategyRunner:
                         "ticker": resting.ticker,
                         "quantity": resting.size,
                         "price": to_decimal(resting.reserved_price),
-                        "order_type": resting.order_type.value,
+                        "order_type": resting.order_type,
                         "status": StrategyOrderStatus.CANCELED,
                     }
                 )
@@ -832,7 +839,7 @@ class StrategyRunner:
                         "asset_uuid": asset.asset_uuid,
                         # Nas aplicações, o preço é o valor aplicado
                         "price": intent.value,
-                        "order_type": "market",
+                        "order_type": OrderType.MARKET,
                         "status": StrategyOrderStatus.EXECUTED,
                     }
                 )
@@ -858,7 +865,7 @@ class StrategyRunner:
                         "asset_uuid": asset.asset_uuid,
                         # Nos resgates, o preço é o líquido que chegou ao caixa
                         "price": net,
-                        "order_type": "market",
+                        "order_type": OrderType.MARKET,
                         "status": StrategyOrderStatus.EXECUTED,
                     }
                 )
@@ -1112,7 +1119,7 @@ class StrategyRunner:
         self,
         account: StrategyAccount,
         kind: StrategyLogKind,
-        key: str | None,
+        key: StrategyKey | None,
         params: dict | None,
         today: date,
         *,
@@ -1289,7 +1296,7 @@ def mode_row(
     simulation_id: int,
     account: StrategyAccount,
     kind: StrategyLogKind,
-    key: str | None,
+    key: StrategyKey | None,
     params: dict | None,
     today: date,
     *,

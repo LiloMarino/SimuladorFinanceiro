@@ -17,6 +17,7 @@ from backend.core.enum import (
     IndicatorSeries,
     LifeEventEffect,
     LifeEventFamily,
+    LifeEventKey,
     LifeFrequency,
     Profession,
 )
@@ -51,7 +52,9 @@ YEARS = trading_days(START, 252 * 20)
 
 # Os três tipos clássicos: conserto, saúde e demissão
 CLASSIC = tuple(
-    e for e in DEFAULT_LIFE_EVENTS if e.key in ("REPAIR", "HEALTH", "LAYOFF")
+    e
+    for e in DEFAULT_LIFE_EVENTS
+    if e.key in (LifeEventKey.REPAIR, LifeEventKey.HEALTH, LifeEventKey.LAYOFF)
 )
 
 
@@ -84,7 +87,7 @@ def test_a_layoff_skips_the_salary_of_the_next_month():
         (day, event)
         for day in YEARS
         if (event := unexpected_on(3, day, 6, DEFAULT_LIFE_EVENTS))
-        and event.key == "LAYOFF"
+        and event.key is LifeEventKey.LAYOFF
     )
     day = layoff[0]
     next_month = date(day.year + day.month // 12, day.month % 12 + 1, 1)
@@ -133,7 +136,7 @@ def test_the_earlier_of_the_drawn_and_the_forced_layoff_wins():
         for day in YEARS
         if day.day > 5
         and (event := unexpected_on(3, day, 6, DEFAULT_LIFE_EVENTS))
-        and event.key == "LAYOFF"
+        and event.key is LifeEventKey.LAYOFF
     )
     month = drawn.replace(day=1)
     forced_before = drawn - timedelta(days=3)
@@ -164,7 +167,7 @@ def test_without_forced_days_the_month_keeps_the_drawn_layoff():
 
 
 FINE = LifeEventTypeDTO(
-    key="FINE",
+    key=LifeEventKey.TRAFFIC_FINE,
     label="Multa",
     effect=LifeEventEffect.CASH_OUT,
     family=LifeEventFamily.EXPENSES,
@@ -182,17 +185,25 @@ def test_a_new_event_type_is_drawn_without_touching_the_engine():
 
 
 def test_a_disabled_type_is_never_drawn():
-    types = [e.model_copy(update={"enabled": e.key != "HEALTH"}) for e in CLASSIC]
+    types = [
+        e.model_copy(update={"enabled": e.key is not LifeEventKey.HEALTH})
+        for e in CLASSIC
+    ]
 
     drawn = {e.key for e in draws(42, 12, types) if e is not None}
 
-    assert drawn == {"REPAIR", "LAYOFF"}
+    assert drawn == {LifeEventKey.REPAIR, LifeEventKey.LAYOFF}
 
 
 def test_a_custom_type_joins_the_draw_next_to_the_defaults():
     drawn = {e.key for e in draws(42, 12, (*CLASSIC, FINE)) if e is not None}
 
-    assert drawn == {"REPAIR", "HEALTH", "LAYOFF", "FINE"}
+    assert drawn == {
+        LifeEventKey.REPAIR,
+        LifeEventKey.HEALTH,
+        LifeEventKey.LAYOFF,
+        LifeEventKey.TRAFFIC_FINE,
+    }
 
 
 def test_without_enabled_types_nothing_is_drawn():
@@ -204,7 +215,8 @@ def test_without_enabled_types_nothing_is_drawn():
 def test_the_frequency_holds_when_a_type_is_disabled():
     """Desligar um tipo troca quem sai, não quantos imprevistos saem por ano."""
     types = [
-        e.model_copy(update={"enabled": e.key == "REPAIR"}) for e in DEFAULT_LIFE_EVENTS
+        e.model_copy(update={"enabled": e.key is LifeEventKey.REPAIR})
+        for e in DEFAULT_LIFE_EVENTS
     ]
 
     per_year = sum(e is not None for e in draws(42, 6, types)) / 20
@@ -353,10 +365,10 @@ def test_income_tax_above_the_reference_discounts_the_salary():
     assert net(reference - Decimal("0.05")) == Decimal(8400)
 
 
-def test_the_factory_types_may_be_edited_and_custom_ones_added():
+def test_the_factory_types_may_be_edited():
     repair = DEFAULT_LIFE_EVENTS[0].model_copy(update={"expense_multiple": Decimal(2)})
 
-    types = [repair, *DEFAULT_LIFE_EVENTS[1:], FINE]
+    types = [repair, *DEFAULT_LIFE_EVENTS[1:]]
 
     assert validate_life_events(types) == types
 
@@ -369,15 +381,11 @@ def test_the_factory_types_may_be_edited_and_custom_ones_added():
             *CLASSIC[:2],
             CLASSIC[2].model_copy(update={"effect": LifeEventEffect.CASH_OUT}),
         ],
-        [
-            *DEFAULT_LIFE_EVENTS,
-            *(FINE.model_copy(update={"key": f"X{n}"}) for n in range(40)),
-        ],
     ],
-    ids=["duplicate key", "factory effect changed", "too many"],
+    ids=["duplicate key", "factory effect changed"],
 )
 def test_invalid_type_lists_are_rejected(types: list[LifeEventTypeDTO]):
-    with pytest.raises(ValueError, match=r"única|removido|efeito|No máximo"):
+    with pytest.raises(ValueError, match=r"única|removido|efeito"):
         validate_life_events(types)
 
 
@@ -466,7 +474,7 @@ def test_a_list_without_any_of_the_three_classic_types_validates():
 
 
 def test_a_factory_type_with_another_effect_is_refused():
-    repair = next(e for e in DEFAULT_LIFE_EVENTS if e.key == "REPAIR")
+    repair = next(e for e in DEFAULT_LIFE_EVENTS if e.key is LifeEventKey.REPAIR)
     changed = repair.model_copy(update={"effect": LifeEventEffect.CASH_IN})
 
     with pytest.raises(

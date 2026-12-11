@@ -15,6 +15,7 @@ from backend.core.enum import (
     SignalLineStyle,
     SignalPane,
     StrategyGroup,
+    StrategyKey,
     StrategyParamKind,
     StrategyView,
 )
@@ -37,7 +38,7 @@ class MovingAverageCross(BaseStrategy):
     suficiente fica sem sinal.
     """
 
-    key = "moving_average_cross"
+    key = StrategyKey.MOVING_AVERAGE_CROSS
     name = "Cruzamento de médias 50/200"
     bot_names = ("O Grafista", "Cruza-Média", "Linha do Tempo")
     summary = "Compra quando a média curta passa a longa."

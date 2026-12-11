@@ -219,6 +219,7 @@ from backend.core.enum import (
     IndicatorSeries,
     LeveragedSide,
     LifeEventEffect,
+    LifeEventKey,
     LockedAssetKind,
     MeasureKind,
     OrderAction,
@@ -284,7 +285,6 @@ from backend.core.periods import MONTHS_PER_YEAR
 from backend.core.professions import (
     DOLLAR_WINDOW_DAYS,
     DRIVER_CURVES,
-    HEALTH_EVENT_KEY,
     PROFESSIONS,
     IncomeDriver,
     LifeLevers,
@@ -2626,7 +2626,7 @@ class Simulation:
         """Aplica ao jogador o imprevisto `key` como se tivesse sido sorteado; devolve o valor aplicado."""
         if self._life is None:
             raise ConflictError("Esta partida não tem imprevistos.")
-        event = next((e for e in self.settings.life_events if e.key == key), None)
+        event = next((e for e in self.settings.life_events if e.key.value == key), None)
         if event is None:
             raise NotFoundError(f"O imprevisto {key} não existe nesta partida.")
         budget = self._life_budget(self._life, player.id)
@@ -3745,7 +3745,7 @@ class Simulation:
         aviso vai a quem vive de renda por profissão. O sorteio do pregão e o console do
         modo debug passam por aqui; devolve o valor aplicado.
         """
-        health = budget.health_multiple if event.key == HEALTH_EVENT_KEY else 1
+        health = budget.health_multiple if event.key is LifeEventKey.HEALTH else 1
         amount = event.expense_multiple * budget.expense_on(self._current_date) * health
         if event.effect is LifeEventEffect.CASH_IN:
             self._engine.receive_unexpected(player.client_id, amount, event.key)
@@ -4321,7 +4321,7 @@ class Simulation:
             (
                 event
                 for event in self.settings.life_events
-                if event.key == HEALTH_EVENT_KEY and event.enabled
+                if event.key is LifeEventKey.HEALTH and event.enabled
             ),
             None,
         )
@@ -5464,7 +5464,7 @@ class Simulation:
         page = repository.statement.page(
             self.settings.id, player_id, chosen, offset, limit, as_of_id
         )
-        names = {event.key: event for event in self.settings.life_events}
+        names = {event.key.value: event for event in self.settings.life_events}
         profession = (
             self._profession_of(UserManager.get_player_id(client_id))
             if self.settings.uses_professions

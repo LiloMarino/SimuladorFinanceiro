@@ -11,6 +11,7 @@ from backend.core.dto.strategy import StrategyLogRowDTO
 from backend.core.enum import (
     OrderType,
     StrategyAction,
+    StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
 )
@@ -33,7 +34,7 @@ def event_dto(row: StrategyLog, ticker: str | None) -> StrategyEventDTO:
         event_date=row.event_date,
         created_at=row.created_at,
         kind=StrategyLogKind(row.kind),
-        strategy_key=row.strategy_key,
+        strategy_key=StrategyKey(row.strategy_key) if row.strategy_key else None,
         params=row.params,
         action=StrategyAction(row.action) if row.action else None,
         ticker=ticker,
@@ -41,7 +42,7 @@ def event_dto(row: StrategyLog, ticker: str | None) -> StrategyEventDTO:
         loan_id=row.loan_id,
         quantity=row.quantity,
         price=row.price,
-        order_type=row.order_type,
+        order_type=OrderType(row.order_type) if row.order_type else None,
         order_id=row.order_id,
         reason=row.reason,
         status=StrategyOrderStatus(row.status) if row.status else None,
@@ -71,7 +72,7 @@ def row_dto(
         id=row.id,
         event_date=row.event_date,
         kind=StrategyLogKind(row.kind),
-        strategy_key=row.strategy_key,
+        strategy_key=StrategyKey(row.strategy_key) if row.strategy_key else None,
         strategy_name=None,
         action=StrategyAction(row.action) if row.action else None,
         ticker=ticker,
@@ -101,7 +102,7 @@ def log_models(
             event_date=e.event_date,
             created_at=e.created_at,
             kind=e.kind.value,
-            strategy_key=e.strategy_key,
+            strategy_key=e.strategy_key.value if e.strategy_key else None,
             params=e.params,
             action=e.action.value if e.action else None,
             stock_id=stock_ids.get((e.simulation_id, e.ticker)) if e.ticker else None,
@@ -109,7 +110,7 @@ def log_models(
             loan_id=e.loan_id,
             quantity=e.quantity,
             price=e.price,
-            order_type=e.order_type,
+            order_type=e.order_type.value if e.order_type else None,
             order_id=e.order_id,
             reason=e.reason,
             status=e.status.value if e.status else None,
@@ -401,7 +402,7 @@ class StrategyRepository:
             .where(
                 StrategyLog.simulation_id == simulation_id,
                 StrategyLog.kind == ORDER,
-                StrategyLog.order_type == "limit",
+                StrategyLog.order_type == OrderType.LIMIT.value,
                 StrategyLog.status.in_(
                     [StrategyOrderStatus.OPEN.value, StrategyOrderStatus.PARTIAL.value]
                 ),

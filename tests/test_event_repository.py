@@ -18,6 +18,7 @@ from backend.core.enum import (
     CashflowEventType,
     EquityEventType,
     StrategyAction,
+    StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
 )
@@ -123,7 +124,7 @@ def order_line(
         player_id=player_id,
         event_date=DAY,
         kind=StrategyLogKind.ORDER,
-        strategy_key="moving_average_cross",
+        strategy_key=StrategyKey.MOVING_AVERAGE_CROSS,
         action=StrategyAction.BUY,
         ticker=ticker,
         quantity=Decimal(10),

@@ -17,6 +17,7 @@ from backend.core.enum import (
     RateIndexType,
     StrategyAction,
     StrategyGroup,
+    StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
     StrategyParamKind,
@@ -42,7 +43,7 @@ from tests.test_simulation_loader import (  # noqa: F401
 
 
 class Boom(BaseStrategy):
-    key = "boom"
+    key = StrategyKey.STATE_COMPANIES
     name = "Quebra sempre"
     summary = "Teste"
     description = "Teste"
@@ -55,7 +56,7 @@ class Boom(BaseStrategy):
 class BuyEverything(BaseStrategy):
     """Pede mais ações do que o caixa paga: o mercado recusa a ordem."""
 
-    key = "buy_everything"
+    key = StrategyKey.RSI
     name = "Compra tudo"
     summary = "Teste"
     description = "Teste"
@@ -66,7 +67,7 @@ class BuyEverything(BaseStrategy):
 
 
 class BuyOne(BaseStrategy):
-    key = "buy_one"
+    key = StrategyKey.VOLUME_BREAKOUT
     name = "Compra uma"
     summary = "Teste"
     description = "Teste"
@@ -79,7 +80,7 @@ class BuyOne(BaseStrategy):
 class InvestThenRedeem(BaseStrategy):
     """Aplica no CDB de liquidez diária e, no dia seguinte, resgata metade do que dá."""
 
-    key = "invest_then_redeem"
+    key = StrategyKey.MOMENTUM_12M
     name = "Aplica e resgata"
     summary = "Teste"
     description = "Teste"
@@ -104,7 +105,7 @@ class InvestThenRedeem(BaseStrategy):
 @pytest.fixture
 def match(started, monkeypatch: pytest.MonkeyPatch):  # noqa: F811
     """Partida retomada com Ana e Bia, Ana com ações; devolve a simulação e o jogador de cada uma."""
-    for strategy in (Boom, BuyEverything, BuyOne, InvestThenRedeem):
+    for strategy in (Boom, BuyEverything, BuyOne):
         monkeypatch.setitem(STRATEGIES, strategy.key, strategy)
     ana, bia = new_user("Ana"), new_user("Bia")
     UserManager.player_auth(ana.client_id)
@@ -130,7 +131,7 @@ def test_a_player_starts_in_manual_mode(match):
 
 def test_the_strategy_runs_only_for_the_player_who_turned_it_on(match):
     sim, ana, bia = match
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
     before_ana = sim.get_portfolio(ana.client_id).variable_income[0].size
 
     sim.next_tick()
@@ -150,12 +151,12 @@ def test_the_strategy_runs_only_for_the_player_who_turned_it_on(match):
 
 def test_turning_on_leaves_a_mode_row_with_the_chosen_strategy(match):
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
 
     mine = sim.get_my_strategy(ana)
 
     assert mine.active is not None
-    assert mine.active.key == "buy_one"
+    assert mine.active.key is StrategyKey.VOLUME_BREAKOUT
     [row] = log_of(sim, ana, "modes")
     assert row.kind is StrategyLogKind.ENABLED
     assert row.strategy_name == "Compra uma"
@@ -163,7 +164,7 @@ def test_turning_on_leaves_a_mode_row_with_the_chosen_strategy(match):
 
 def test_the_manual_ticket_is_locked_while_the_automatic_is_on(match):
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
 
     with pytest.raises(ConflictError, match="automático"):
         sim.create_order(
@@ -192,7 +193,7 @@ def test_going_back_to_manual_unlocks_the_ticket_and_cancels_open_orders(match):
     sim.create_order(limit)
     assert sim.get_my_strategy(ana).open_orders == 1
 
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
     assert sim.get_my_strategy(ana).open_orders == 0
 
     sim.set_my_strategy(ana, None, {})
@@ -212,15 +213,15 @@ def test_going_back_to_manual_unlocks_the_ticket_and_cancels_open_orders(match):
 
 def test_an_error_in_the_strategy_returns_the_player_to_manual_with_the_cause(match):
     sim, ana, bia = match
-    sim.set_my_strategy(ana, "boom", {})
-    sim.set_my_strategy(bia, "buy_one", {})
+    sim.set_my_strategy(ana, "state_companies", {})
+    sim.set_my_strategy(bia, "volume_breakout", {})
 
     sim.next_tick()
 
     mine = sim.get_my_strategy(ana)
     assert mine.active is None
     assert mine.error is not None
-    assert mine.error.strategy_key == "boom"
+    assert mine.error.strategy_key is StrategyKey.STATE_COMPANIES
     assert "falha de propósito" in (mine.error.traceback or "")
     assert not mine.error.seen
     # O erro de um jogador não para a estratégia do outro
@@ -240,7 +241,7 @@ def test_an_engine_error_surfaces_and_keeps_the_strategy_on(
     match, monkeypatch: pytest.MonkeyPatch
 ):
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
 
     def broken(*_args, **_kwargs):
         raise RuntimeError("falha do motor")
@@ -257,7 +258,7 @@ def test_an_engine_error_surfaces_and_keeps_the_strategy_on(
 
 def test_the_strategy_error_is_a_pending_until_the_player_turns_one_on_again(match):
     sim, ana, bia = match
-    sim.set_my_strategy(ana, "boom", {})
+    sim.set_my_strategy(ana, "state_companies", {})
     assert sim.get_pending(ana) == []
 
     sim.next_tick()
@@ -267,13 +268,13 @@ def test_the_strategy_error_is_a_pending_until_the_player_turns_one_on_again(mat
     assert "Voltou ao manual" in pending.detail
     assert sim.get_pending(bia) == []
 
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
     assert sim.get_pending(ana) == []
 
 
 def test_marking_the_error_as_seen_keeps_it_out_of_the_log(match):
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "boom", {})
+    sim.set_my_strategy(ana, "state_companies", {})
     sim.next_tick()
 
     sim.mark_strategy_error_seen(ana)
@@ -284,7 +285,7 @@ def test_marking_the_error_as_seen_keeps_it_out_of_the_log(match):
 
 def test_a_refused_order_is_logged_and_the_strategy_keeps_running(match):
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "buy_everything", {})
+    sim.set_my_strategy(ana, "rsi", {})
 
     sim.next_tick()
     sim.next_tick()
@@ -386,7 +387,7 @@ def test_the_signal_reports_errors_per_field_without_saving_anything(match):
 
 def test_the_strategy_comes_back_when_the_match_is_resumed(match):
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "buy_one", {})
+    sim.set_my_strategy(ana, "volume_breakout", {})
     sim.next_tick()
     last_day: date = sim.get_current_date()
     simulation_id = sim.settings.id
@@ -399,7 +400,7 @@ def test_the_strategy_comes_back_when_the_match_is_resumed(match):
 
     mine = resumed.get_my_strategy(ana)
     assert mine.active is not None
-    assert mine.active.key == "buy_one"
+    assert mine.active.key is StrategyKey.VOLUME_BREAKOUT
     assert mine.resumed
 
 
@@ -417,7 +418,7 @@ def test_a_strategy_saved_before_a_parameter_resumes_with_its_default(match):
             fund_id=None,
             event_date=sim.get_current_date(),
             kind=StrategyLogKind.PARAMS,
-            strategy_key="target_rebalance",
+            strategy_key=StrategyKey.TARGET_REBALANCE,
             params=older,
         )
     )
@@ -437,9 +438,12 @@ def test_a_strategy_saved_before_a_parameter_resumes_with_its_default(match):
     assert resumed.get_my_strategy(ana).active is not None
 
 
-def test_a_strategy_redeems_daily_liquidity_and_the_log_records_the_net(match):
+def test_a_strategy_redeems_daily_liquidity_and_the_log_records_the_net(
+    match, monkeypatch: pytest.MonkeyPatch
+):
     sim, ana, _ = match
-    sim.set_my_strategy(ana, "invest_then_redeem", {})
+    monkeypatch.setitem(STRATEGIES, InvestThenRedeem.key, InvestThenRedeem)
+    sim.set_my_strategy(ana, "momentum_12m", {})
 
     sim.next_tick()
     cash_after_invest = sim.get_cash(ana.client_id)
@@ -464,22 +468,22 @@ def test_the_registry_lists_the_references_first_and_then_the_tactics():
         for key in STRATEGIES
         if key
         in {
-            "buy_and_hold",
-            "cdi_100",
-            "target_rebalance",
-            "moving_average_cross",
-            "rsi",
-            "volume_breakout",
-            "momentum_12m",
+            StrategyKey.BUY_AND_HOLD,
+            StrategyKey.CDI_100,
+            StrategyKey.TARGET_REBALANCE,
+            StrategyKey.MOVING_AVERAGE_CROSS,
+            StrategyKey.RSI,
+            StrategyKey.VOLUME_BREAKOUT,
+            StrategyKey.MOMENTUM_12M,
         }
     ] == [
-        "buy_and_hold",
-        "cdi_100",
-        "target_rebalance",
-        "moving_average_cross",
-        "rsi",
-        "volume_breakout",
-        "momentum_12m",
+        StrategyKey.BUY_AND_HOLD,
+        StrategyKey.CDI_100,
+        StrategyKey.TARGET_REBALANCE,
+        StrategyKey.MOVING_AVERAGE_CROSS,
+        StrategyKey.RSI,
+        StrategyKey.VOLUME_BREAKOUT,
+        StrategyKey.MOMENTUM_12M,
     ]
 
 

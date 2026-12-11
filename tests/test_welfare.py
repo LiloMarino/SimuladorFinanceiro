@@ -18,6 +18,7 @@ from backend.core.dto.profession import (
 )
 from backend.core.dto.profession_page import WelfareMechanicDTO
 from backend.core.enum import (
+    LifeEventKey,
     LifeHistoryKind,
     LockedAssetKind,
     MechanicStatus,
@@ -140,7 +141,7 @@ def test_the_month_debits_the_paid_expense_from_the_cash(monkeypatch):
 def test_the_unexpected_is_charged_by_the_full_expense(monkeypatch):
     sim, ana = welfare(monkeypatch)
     budget = budget_of(sim, ana)
-    health = next(e for e in sim.settings.life_events if e.key == "HEALTH")
+    health = next(e for e in sim.settings.life_events if e.key is LifeEventKey.HEALTH)
 
     assert health.expense_multiple * budget.expense_on(START) == (
         health.expense_multiple * Decimal(5000)

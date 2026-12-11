@@ -11,17 +11,12 @@ imprevisto segue sendo, na média, um custo que pede reserva de emergência.
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from backend.core.enum import LifeEventEffect, LifeEventFamily, Profession
-
-# O imprevisto de cada profissão que ela vive na própria versão: o sorteio é um só
-# para a sala, o efeito e o tamanho são os mesmos para todos
-SETBACK_KEY = "SETBACK"
-BOOM_KEY = "BOOM"
+from backend.core.enum import LifeEventEffect, LifeEventFamily, LifeEventKey, Profession
 
 
 @dataclass(frozen=True)
 class LifeEventSpec:
-    key: str
+    key: LifeEventKey
     label: str
     family: LifeEventFamily
     effect: LifeEventEffect
@@ -34,7 +29,11 @@ class LifeEventSpec:
 
 
 def _out(
-    key: str, label: str, weight: int, multiple: str, **by_profession: str
+    key: LifeEventKey,
+    label: str,
+    weight: int,
+    multiple: str,
+    **by_profession: str,
 ) -> LifeEventSpec:
     return LifeEventSpec(
         key,
@@ -48,7 +47,11 @@ def _out(
 
 
 def _in(
-    key: str, label: str, weight: int, multiple: str, **by_profession: str
+    key: LifeEventKey,
+    label: str,
+    weight: int,
+    multiple: str,
+    **by_profession: str,
 ) -> LifeEventSpec:
     return LifeEventSpec(
         key,
@@ -67,21 +70,21 @@ def _texts(by_profession: dict[str, str]) -> dict[Profession, str]:
 
 LIFE_EVENT_CATALOG: tuple[LifeEventSpec, ...] = (
     # Despesas
-    _out("REPAIR", "Conserto do carro", 3, "1"),
-    _out("HEALTH", "Despesa de saúde", 2, "2"),
-    _out("HOME_REPAIR", "Conserto da casa", 2, "1.5"),
-    _out("APPLIANCE", "Eletrodoméstico queimado", 3, "0.75"),
-    _out("PHONE", "Celular quebrado", 3, "0.5"),
-    _out("TRAFFIC_FINE", "Multa de trânsito", 3, "0.25"),
-    _out("VET", "Veterinário", 2, "0.5"),
-    _out("DENTIST", "Dentista de urgência", 2, "0.75"),
-    _out("CARD_SCAM", "Golpe no cartão", 2, "1"),
-    _out("EMERGENCY_TRIP", "Viagem de emergência", 1, "1"),
-    _out("CONDO_FEE", "Rateio extra do condomínio", 3, "0.5"),
-    _out("RELATIVE_HELP", "Ajuda a um parente", 1, "1"),
+    _out(LifeEventKey.REPAIR, "Conserto do carro", 3, "1"),
+    _out(LifeEventKey.HEALTH, "Despesa de saúde", 2, "2"),
+    _out(LifeEventKey.HOME_REPAIR, "Conserto da casa", 2, "1.5"),
+    _out(LifeEventKey.APPLIANCE, "Eletrodoméstico queimado", 3, "0.75"),
+    _out(LifeEventKey.PHONE, "Celular quebrado", 3, "0.5"),
+    _out(LifeEventKey.TRAFFIC_FINE, "Multa de trânsito", 3, "0.25"),
+    _out(LifeEventKey.VET, "Veterinário", 2, "0.5"),
+    _out(LifeEventKey.DENTIST, "Dentista de urgência", 2, "0.75"),
+    _out(LifeEventKey.CARD_SCAM, "Golpe no cartão", 2, "1"),
+    _out(LifeEventKey.EMERGENCY_TRIP, "Viagem de emergência", 1, "1"),
+    _out(LifeEventKey.CONDO_FEE, "Rateio extra do condomínio", 3, "0.5"),
+    _out(LifeEventKey.RELATIVE_HELP, "Ajuda a um parente", 1, "1"),
     # Renda e emprego
     LifeEventSpec(
-        "LAYOFF",
+        LifeEventKey.LAYOFF,
         "Demissão",
         LifeEventFamily.INCOME,
         LifeEventEffect.SKIP_NEXT_SALARY,
@@ -89,7 +92,7 @@ LIFE_EVENT_CATALOG: tuple[LifeEventSpec, ...] = (
         Decimal(0),
     ),
     LifeEventSpec(
-        SETBACK_KEY,
+        LifeEventKey.SETBACK,
         "Revés da profissão",
         LifeEventFamily.INCOME,
         LifeEventEffect.CASH_OUT,
@@ -116,9 +119,9 @@ LIFE_EVENT_CATALOG: tuple[LifeEventSpec, ...] = (
         ),
     ),
     # Eventos bons
-    _in("TAX_REFUND", "Restituição do imposto de renda", 2, "1"),
+    _in(LifeEventKey.TAX_REFUND, "Restituição do imposto de renda", 2, "1"),
     _in(
-        "WORK_BONUS",
+        LifeEventKey.WORK_BONUS,
         "Bônus do trabalho",
         2,
         "1",
@@ -138,12 +141,12 @@ LIFE_EVENT_CATALOG: tuple[LifeEventSpec, ...] = (
         COMMISSIONED="Gratificação de função comissionada",
         OFFERS_BANKER="Bônus da oferta bem-sucedida",
     ),
-    _in("RAFFLE", "Prêmio de sorteio", 1, "0.5"),
-    _in("SMALL_INHERITANCE", "Herança pequena", 1, "3"),
-    _in("USED_SALE", "Venda de um bem usado", 2, "0.75"),
-    _in("FAMILY_GIFT", "Presente de família", 1, "0.5"),
+    _in(LifeEventKey.RAFFLE, "Prêmio de sorteio", 1, "0.5"),
+    _in(LifeEventKey.SMALL_INHERITANCE, "Herança pequena", 1, "3"),
+    _in(LifeEventKey.USED_SALE, "Venda de um bem usado", 2, "0.75"),
+    _in(LifeEventKey.FAMILY_GIFT, "Presente de família", 1, "0.5"),
     LifeEventSpec(
-        BOOM_KEY,
+        LifeEventKey.BOOM,
         "Boa fase da profissão",
         LifeEventFamily.GOOD,
         LifeEventEffect.CASH_IN,
@@ -171,12 +174,14 @@ LIFE_EVENT_CATALOG: tuple[LifeEventSpec, ...] = (
     ),
 )
 
-TEXTS_BY_KEY: dict[str, dict[Profession, str]] = {
+TEXTS_BY_KEY: dict[LifeEventKey, dict[Profession, str]] = {
     spec.key: spec.by_profession for spec in LIFE_EVENT_CATALOG if spec.by_profession
 }
 
 
-def life_event_label(key: str, label: str, profession: Profession | None) -> str:
+def life_event_label(
+    key: LifeEventKey, label: str, profession: Profession | None
+) -> str:
     """O nome do imprevisto para quem tem a profissão; sem profissão (ou sem texto dela), o nome genérico do tipo."""
     if profession is None:
         return label

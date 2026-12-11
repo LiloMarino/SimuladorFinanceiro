@@ -69,7 +69,7 @@ class ChartDrawingsRepository:
                     "simulation_id": simulation_id,
                     "player_id": player_id,
                     "stock_id": stock_id,
-                    "kind": drawing.kind,
+                    "kind": drawing.kind.value,
                     "points": drawing.to_json()["points"],
                     "text": drawing.text,
                 }

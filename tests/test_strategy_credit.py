@@ -10,7 +10,12 @@ import pytest
 from sqlalchemy import select, update
 
 from backend.core.decorators import transactional_method
-from backend.core.enum import StrategyAction, StrategyGroup, StrategyOrderStatus
+from backend.core.enum import (
+    StrategyAction,
+    StrategyGroup,
+    StrategyKey,
+    StrategyOrderStatus,
+)
 from backend.core.models.models import Loans, StrategyLog
 from backend.features.strategy.base_strategy import BaseStrategy
 from backend.features.strategy.context import StrategyContext
@@ -24,7 +29,7 @@ Step = Callable[[StrategyContext], None]
 class Scripted(BaseStrategy):
     """Executa, a cada dia, o próximo passo da fila `STEPS`; sem passo, não faz nada."""
 
-    key = "scripted"
+    key = StrategyKey.BUY_AND_HOLD
     name = "Roteiro"
     summary = "Teste"
     description = "Teste"
@@ -43,7 +48,7 @@ def credit_match(match, monkeypatch: pytest.MonkeyPatch):  # noqa: F811
     monkeypatch.setitem(STRATEGIES, Scripted.key, Scripted)
     STEPS.clear()
     sim, ana, bia = match
-    sim.set_my_strategy(ana, Scripted.key, {})
+    sim.set_my_strategy(ana, Scripted.key.value, {})
     yield sim, ana, bia
     STEPS.clear()
 

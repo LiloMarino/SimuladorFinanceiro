@@ -75,7 +75,11 @@ class PropertyBook:
         """O imóvel entra em venda, que conclui em `due`."""
         repository.real_estate.put_on_sale(property_id, due)
         self._replace(
-            player_id, property_id, status=PropertyStatus.SELLING, sale_due=due
+            player_id,
+            property_id,
+            status=PropertyStatus.SELLING,
+            sale_due=due,
+            vacant_since=None,
         )
 
     def remove(self, player_id: int, property_ids: list[int], day: date) -> None:

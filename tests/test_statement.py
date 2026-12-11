@@ -77,7 +77,7 @@ def match(database: object) -> Match:
             add(MONDAY, Kind.INITIAL_DEPOSIT, "1000"),
             add(MONDAY, Kind.STOCK_BUY, "100", "ABCD", "10"),
             add(TUESDAY, Kind.DIVIDEND, "5", "ABCD"),
-            add(TUESDAY, Kind.LEVERAGE_LOAN_CAPITALIZED, "30"),
+            add(TUESDAY, Kind.LEVERAGE_LOAN_CAPITALIZED, "30", "ABCD"),
             add(WEDNESDAY, Kind.STOCK_SELL, "50", "WXYZ", "4"),
             add(WEDNESDAY, Kind.CAPITAL_INCOME, "200"),
             add(THURSDAY, Kind.TAX, "10"),
@@ -153,11 +153,13 @@ def test_balance_after_does_not_change_with_the_filter(match: Match):
     filtered = _page(match, StatementFilter(tickers=["ABCD"]))
 
     assert [row.event_type for row in filtered.items] == [
+        Kind.LEVERAGE_LOAN_CAPITALIZED,
         Kind.DIVIDEND,
         Kind.STOCK_BUY,
     ]
     assert all(row.balance_after == everything[row.id] for row in filtered.items)
     assert [row.balance_after for row in filtered.items] == [
+        Decimal("905"),
         Decimal("905"),
         Decimal("900"),
     ]
@@ -235,8 +237,8 @@ def test_asset_filter_and_without_asset_add_up(match: Match):
     both = StatementFilter(tickers=["WXYZ"], without_asset=True)
 
     assert _types(match, only_wxyz) == [Kind.STOCK_SELL]
-    assert _page(match, without).total == 4
-    assert _page(match, both).total == 5
+    assert _page(match, without).total == 3
+    assert _page(match, both).total == 4
 
 
 def test_pages_split_the_rows_and_keep_the_total(match: Match):
@@ -277,8 +279,8 @@ def test_facets_count_each_type_and_asset(match: Match):
     facets = repository.statement.facets(simulation_id, mine)
 
     assert {f.event_type: f.count for f in facets.types}[Kind.STOCK_BUY] == 1
-    assert {a.ticker: a.count for a in facets.assets} == {"ABCD": 2, "WXYZ": 1}
-    assert facets.without_asset == 4
+    assert {a.ticker: a.count for a in facets.assets} == {"ABCD": 3, "WXYZ": 1}
+    assert facets.without_asset == 3
     assert (facets.first_date, facets.last_date) == (MONDAY, THURSDAY)
 
 

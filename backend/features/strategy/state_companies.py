@@ -3,7 +3,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from backend.core.dto.strategy import StrategyParamValue
-from backend.core.enum import StrategyGroup, StrategyParamKind
+from backend.core.enum import StrategyGroup, StrategyKey, StrategyParamKind
 from backend.core.money import to_decimal
 from backend.core.professions import Expansion
 from backend.core.utils import format_quantity
@@ -36,7 +36,7 @@ class StateCompanies(BaseStrategy):
     descobre pela cotação de cada dia.
     """
 
-    key = "state_companies"
+    key = StrategyKey.STATE_COMPANIES
     name = "Estatais"
     bot_names = ("Concursado", "Sócio do Governo", "Caçador de Estatais")
     summary = "Compra estatal fundada abaixo do valor justo e vende acima."

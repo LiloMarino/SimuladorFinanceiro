@@ -143,10 +143,10 @@ def test_a_bot_is_not_invited(started):  # noqa: F811
     seat = BotSeatDTO(
         client_id=uuid4(),
         nickname="Robô",
-        color="#222222",
+        color="chart-11",
         starting_cash=Decimal(0),
     )
-    repository.player.create(sim.settings.id, {ana.id: "#111111"}, bots=[seat])
+    repository.player.create(sim.settings.id, {ana.id: "chart-1"}, bots=[seat])
     fund_id = fund_with_cash(sim, ana)
 
     with pytest.raises(UnprocessableEntityError, match="jogador"):

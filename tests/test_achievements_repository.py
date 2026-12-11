@@ -8,7 +8,12 @@ import pytest
 from backend.core import repository
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.sector import StockSegmentDTO
-from backend.core.enum import AssetClass, DataOrigin, EquityEventType
+from backend.core.enum import (
+    AchievementCode,
+    AssetClass,
+    DataOrigin,
+    EquityEventType,
+)
 from backend.core.models.models import StockPriceHistory
 from backend.features.achievements import service
 from tests.fakes import client, open_players, simulation_settings
@@ -45,57 +50,76 @@ def test_unlock_is_idempotent_and_returns_only_the_new_ones(
     user_id, simulation_id, _ = match
 
     first = repository.achievements.unlock(
-        user_id, ["first_buy", "first_sale"], simulation_id, DAY
+        user_id,
+        [AchievementCode.FIRST_BUY, AchievementCode.FIRST_SALE],
+        simulation_id,
+        DAY,
     )
     again = repository.achievements.unlock(
-        user_id, ["first_buy", "hands_on"], simulation_id, DAY
+        user_id,
+        [AchievementCode.FIRST_BUY, AchievementCode.HANDS_ON],
+        simulation_id,
+        DAY,
     )
 
-    assert first == ["first_buy", "first_sale"]
-    assert again == ["hands_on"]
+    assert first == [AchievementCode.FIRST_BUY, AchievementCode.FIRST_SALE]
+    assert again == [AchievementCode.HANDS_ON]
     assert repository.achievements.unlocked_codes(user_id) == {
-        "first_buy",
-        "first_sale",
-        "hands_on",
+        AchievementCode.FIRST_BUY,
+        AchievementCode.FIRST_SALE,
+        AchievementCode.HANDS_ON,
     }
 
 
 def test_progress_keeps_the_best_value(match: tuple[int, int, int]):
     user_id, _, _ = match
 
-    repository.achievements.save_progress(user_id, {"networth_1m": Decimal(600)})
-    repository.achievements.save_progress(user_id, {"networth_1m": Decimal(200)})
-    repository.achievements.save_progress(user_id, {"networth_1m": Decimal(900)})
+    repository.achievements.save_progress(
+        user_id, {AchievementCode.NETWORTH_1M: Decimal(600)}
+    )
+    repository.achievements.save_progress(
+        user_id, {AchievementCode.NETWORTH_1M: Decimal(200)}
+    )
+    repository.achievements.save_progress(
+        user_id, {AchievementCode.NETWORTH_1M: Decimal(900)}
+    )
 
     assert repository.achievements.best_progress(user_id) == {
-        "networth_1m": Decimal(900)
+        AchievementCode.NETWORTH_1M: Decimal(900)
     }
 
 
 def test_new_flag_lasts_until_the_player_marks_them_seen(match: tuple[int, int, int]):
     user_id, simulation_id, _ = match
-    repository.achievements.unlock(user_id, ["first_buy"], simulation_id, DAY)
+    repository.achievements.unlock(
+        user_id, [AchievementCode.FIRST_BUY], simulation_id, DAY
+    )
 
     before = {a.code: a for a in service.list_achievements(user_id)}
     service.mark_seen(user_id)
     after = {a.code: a for a in service.list_achievements(user_id)}
 
-    unlock = before["first_buy"].unlock
+    unlock = before[AchievementCode.FIRST_BUY].unlock
     assert unlock is not None
     assert unlock.is_new
     assert (unlock.game_date, unlock.simulation_name) == (DAY, "Partida")
-    assert after["first_buy"].unlock is not None
-    assert not after["first_buy"].unlock.is_new
-    assert after["first_sale"].unlock is None
+    seen = after[AchievementCode.FIRST_BUY].unlock
+    assert seen is not None
+    assert not seen.is_new
+    assert after[AchievementCode.FIRST_SALE].unlock is None
 
 
 def test_deleting_the_match_keeps_its_achievements(match: tuple[int, int, int]):
     user_id, simulation_id, _ = match
-    repository.achievements.unlock(user_id, ["first_buy"], simulation_id, DAY)
+    repository.achievements.unlock(
+        user_id, [AchievementCode.FIRST_BUY], simulation_id, DAY
+    )
 
     repository.simulation.delete(simulation_id)
 
-    unlock = {a.code: a for a in service.list_achievements(user_id)}["first_buy"].unlock
+    unlock = {a.code: a for a in service.list_achievements(user_id)}[
+        AchievementCode.FIRST_BUY
+    ].unlock
     assert unlock is not None
     assert (unlock.simulation_id, unlock.simulation_name) == (None, None)
     assert unlock.game_date == DAY
@@ -104,11 +128,13 @@ def test_deleting_the_match_keeps_its_achievements(match: tuple[int, int, int]):
 def test_other_players_do_not_see_each_others_achievements(match: tuple[int, int, int]):
     user_id, simulation_id, _ = match
     other = repository.user.create_user(client("Bia"), "Bia")
-    repository.achievements.unlock(user_id, ["first_buy"], simulation_id, DAY)
+    repository.achievements.unlock(
+        user_id, [AchievementCode.FIRST_BUY], simulation_id, DAY
+    )
 
     listed = {a.code: a for a in service.list_achievements(other.id)}
 
-    assert listed["first_buy"].unlock is None
+    assert listed[AchievementCode.FIRST_BUY].unlock is None
 
 
 def test_event_measures_follow_the_orders(match: tuple[int, int, int]):
@@ -141,8 +167,8 @@ def test_event_measures_follow_the_orders(match: tuple[int, int, int]):
     stats = repository.achievements
 
     assert stats.equity_orders(simulation_id, player_id, None) == 3
-    assert stats.equity_orders(simulation_id, player_id, "SELL") == 1
-    assert stats.equity_order_dates(simulation_id, player_id, "BUY") == [
+    assert stats.equity_orders(simulation_id, player_id, EquityEventType.SELL) == 1
+    assert stats.equity_order_dates(simulation_id, player_id, EquityEventType.BUY) == [
         date(2020, 1, 2),
         date(2020, 1, 3),
     ]

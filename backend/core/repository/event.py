@@ -15,6 +15,9 @@ from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.real_estate import PropertyDetailDTO
 from backend.core.enum import (
+    CASHFLOW_TYPES_WITH_LIFE_EVENT,
+    CASHFLOW_TYPES_WITH_PROFESSION,
+    CASHFLOW_TYPES_WITH_PROFESSION_ACTION,
     PLAYER_KINDS_WITH_COLOR,
     AssetClass,
     CashflowEventType,
@@ -33,6 +36,11 @@ from backend.core.models.models import (
 )
 from backend.core.repository.stock_scope import stock_ids as resolve_stock_ids
 from backend.core.repository.strategy import log_models
+
+
+def _key_in(event: CashflowEventDTO, types: frozenset[CashflowEventType]) -> str | None:
+    """A chave do evento, só na coluna do tipo que a guarda."""
+    return event.life_event_key if event.event_type in types else None
 
 
 class EventRepository:
@@ -159,8 +167,14 @@ class EventRepository:
         """
         quantity = func.sum(
             Case(
-                (EventEquity.event_type == "BUY", EventEquity.quantity),
-                (EventEquity.event_type == "SELL", -EventEquity.quantity),
+                (
+                    EventEquity.event_type == EquityEventType.BUY.value,
+                    EventEquity.quantity,
+                ),
+                (
+                    EventEquity.event_type == EquityEventType.SELL.value,
+                    -EventEquity.quantity,
+                ),
                 else_=0,
             )
         )
@@ -231,7 +245,9 @@ class EventRepository:
                 amount=e.amount,
                 event_date=e.event_date,
                 created_at=e.created_at,
-                life_event_key=e.life_event_key,
+                life_event=_key_in(e, CASHFLOW_TYPES_WITH_LIFE_EVENT),
+                profession=_key_in(e, CASHFLOW_TYPES_WITH_PROFESSION),
+                profession_action=_key_in(e, CASHFLOW_TYPES_WITH_PROFESSION_ACTION),
                 stock_id=stock_ids[e.simulation_id, e.ticker] if e.ticker else None,
                 quantity=e.quantity,
                 covered_type=e.covered_type.value if e.covered_type else None,

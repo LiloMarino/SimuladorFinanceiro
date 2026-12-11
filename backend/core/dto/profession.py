@@ -15,7 +15,12 @@ from backend.core.clt import (
 )
 from backend.core.dates import add_months
 from backend.core.dto.base import BaseDTO
-from backend.core.enum import AcademicStep, LockedAssetKind, Profession
+from backend.core.enum import (
+    AcademicStep,
+    LockedAssetKind,
+    Profession,
+    ProfessionAction,
+)
 from backend.core.graduate import (
     HOME_DISCOUNT,
     has_stipend,
@@ -227,11 +232,11 @@ class BrokerState(MechanicState):
 
 
 # O nome de cada lançamento do Locador no histórico da vida
-PROPERTY_BOUGHT = "property_bought"
-PROPERTY_SOLD = "property_sold"
-PROPERTY_VACATED = "property_vacated"
-PROPERTY_RENTED = "property_rented"
-PROPERTY_READJUSTED = "property_readjusted"
+PROPERTY_BOUGHT = ProfessionAction.PROPERTY_BOUGHT.value
+PROPERTY_SOLD = ProfessionAction.PROPERTY_SOLD.value
+PROPERTY_VACATED = ProfessionAction.PROPERTY_VACATED.value
+PROPERTY_RENTED = ProfessionAction.PROPERTY_RENTED.value
+PROPERTY_READJUSTED = ProfessionAction.PROPERTY_READJUSTED.value
 
 
 class LandlordState(MechanicState):
@@ -287,10 +292,10 @@ class MechanicAction(BaseDTO):
 
 
 # O nome de cada lançamento da hora extra no histórico da vida
-OVERTIME_ON = "overtime_on"
-OVERTIME_OFF = "overtime_off"
-OVERTIME_ENDED = "overtime_ended"
-OVERTIME_AVAILABLE = "overtime_available"
+OVERTIME_ON = ProfessionAction.OVERTIME_ON.value
+OVERTIME_OFF = ProfessionAction.OVERTIME_OFF.value
+OVERTIME_ENDED = ProfessionAction.OVERTIME_ENDED.value
+OVERTIME_AVAILABLE = ProfessionAction.OVERTIME_AVAILABLE.value
 
 
 class SetOvertime(MechanicAction):
@@ -304,9 +309,9 @@ class SetOvertime(MechanicAction):
 
 
 # O nome de cada lançamento do Exportador no histórico da vida
-EXCHANGE_LOCK = "exchange_lock"
-EXPORT_MIX = "export_mix"
-EXCHANGE_LOCK_ENDED = "exchange_lock_ended"
+EXCHANGE_LOCK = ProfessionAction.EXCHANGE_LOCK.value
+EXPORT_MIX = ProfessionAction.EXPORT_MIX.value
+EXCHANGE_LOCK_ENDED = ProfessionAction.EXCHANGE_LOCK_ENDED.value
 
 
 class ExporterAction(MechanicAction):
@@ -330,7 +335,7 @@ class SetExportMix(ExporterAction):
 
 
 # O nome do lançamento do Autônomo no histórico da vida
-SET_PRICE = "set_price"
+SET_PRICE = ProfessionAction.SET_PRICE.value
 
 
 class FreelancerAction(MechanicAction):
@@ -346,8 +351,8 @@ class SetPrice(FreelancerAction):
 
 
 # O nome dos lançamentos do Empreendedor no histórico da vida
-SET_REINVEST_SHARE = "set_reinvest_share"
-SELL_CAPITAL = "sell_capital"
+SET_REINVEST_SHARE = ProfessionAction.SET_REINVEST_SHARE.value
+SELL_CAPITAL = ProfessionAction.SELL_CAPITAL.value
 
 
 class EntrepreneurAction(MechanicAction):
@@ -369,8 +374,8 @@ class SellCapital(EntrepreneurAction):
 
 
 # O nome dos lançamentos do Aposentado no histórico da vida
-CONVERT_PENSION = "convert_pension"
-REDEEM_PENSION = "redeem_pension"
+CONVERT_PENSION = ProfessionAction.CONVERT_PENSION.value
+REDEEM_PENSION = ProfessionAction.REDEEM_PENSION.value
 
 
 class RetireeAction(MechanicAction):
@@ -393,9 +398,9 @@ class RedeemPension(RetireeAction):
 
 
 # O nome dos lançamentos do Auxílio no histórico da vida
-ENROLL_COURSE = "enroll_course"
-SAVINGS_RELEASED = "savings_released"
-SAVINGS_POSTPONED = "savings_postponed"
+ENROLL_COURSE = ProfessionAction.ENROLL_COURSE.value
+SAVINGS_RELEASED = ProfessionAction.SAVINGS_RELEASED.value
+SAVINGS_POSTPONED = ProfessionAction.SAVINGS_POSTPONED.value
 
 
 class WelfareAction(MechanicAction):
@@ -493,7 +498,7 @@ class GraduateState(MechanicState):
 # O nome de cada lançamento do Recém-formado no histórico da vida
 ENROLL_PREFIX = "enroll_"
 CONCLUDE_PREFIX = "conclude_"
-LEAVE_HOME = "leave_home"
+LEAVE_HOME = ProfessionAction.LEAVE_HOME.value
 
 
 class GraduateAction(MechanicAction):
@@ -518,9 +523,9 @@ class LeaveHome(GraduateAction):
 
 # O nome de cada lançamento do Administrador no histórico da vida: a troca guarda o setor novo na chave
 SECTOR_PREFIX = "sector_"
-EXAM_ENROLLED = "exam_enrolled"
-EXAM_PASSED = "exam_passed"
-EXAM_FAILED = "exam_failed"
+EXAM_ENROLLED = ProfessionAction.EXAM_ENROLLED.value
+EXAM_PASSED = ProfessionAction.EXAM_PASSED.value
+EXAM_FAILED = ProfessionAction.EXAM_FAILED.value
 
 
 class AdministratorAction(MechanicAction):

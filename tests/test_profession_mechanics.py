@@ -24,13 +24,15 @@ from backend.core.dto.profession import (
 )
 from backend.core.enum import (
     CashflowEventType,
+    LifeEventKey,
     LifeHistoryCategory,
     LifeHistoryKind,
     Profession,
+    ProfessionAction,
 )
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.life_budget import LifeBudget
-from backend.core.life_events import BOOM_KEY, life_event_label
+from backend.core.life_events import life_event_label
 from backend.core.player_colors import PLAYER_COLORS, first_free_color
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.settings_manager import SettingsManager
@@ -78,7 +80,7 @@ class Bonus(MechanicState):
 
 
 class Bump(MechanicAction):
-    kind: str = "bump"
+    kind: str = ProfessionAction.SET_PRICE.value
 
 
 class Other(MechanicAction):
@@ -208,7 +210,7 @@ def test_the_action_service_validates_persists_and_records_the_event(
         for r in life_history(sim, ana.client_id)
         if r.kind is LifeHistoryKind.PROFESSION_ACTION
     ]
-    assert [r.life_event_key for r in rows] == ["bump"] * 3
+    assert [r.life_event_key for r in rows] == [ProfessionAction.SET_PRICE.value] * 3
     assert {r.category for r in rows} == {LifeHistoryCategory.PROFESSION}
     assert all(r.amount is None or r.amount == 0 for r in rows)
 
@@ -279,10 +281,12 @@ def test_the_policy_gets_the_state_the_day_the_macro_and_the_reserve_of_the_mont
     "turn_off",
     [
         lambda events: [
-            e.model_copy(update={"enabled": False}) if e.key == "HEALTH" else e
+            e.model_copy(update={"enabled": False})
+            if e.key == LifeEventKey.HEALTH
+            else e
             for e in events
         ],
-        lambda events: [e for e in events if e.key != "HEALTH"],
+        lambda events: [e for e in events if e.key != LifeEventKey.HEALTH],
     ],
     ids=["health disabled", "health absent"],
 )
@@ -432,10 +436,16 @@ def test_the_history_reads_the_profession_of_each_date():
     rows = build_history(
         [
             event(
-                date(2004, 3, 1), CashflowEventType.UNEXPECTED_INCOME, "8000", BOOM_KEY
+                date(2004, 3, 1),
+                CashflowEventType.UNEXPECTED_INCOME,
+                "8000",
+                LifeEventKey.BOOM.value,
             ),
             event(
-                date(2004, 9, 1), CashflowEventType.UNEXPECTED_INCOME, "8000", BOOM_KEY
+                date(2004, 9, 1),
+                CashflowEventType.UNEXPECTED_INCOME,
+                "8000",
+                LifeEventKey.BOOM.value,
             ),
         ],
         DEFAULT_LIFE_EVENTS,
@@ -443,8 +453,10 @@ def test_the_history_reads_the_profession_of_each_date():
     )
 
     assert [r.label for r in rows] == [
-        life_event_label(BOOM_KEY, "Boa fase da profissão", Profession.CLT),
-        life_event_label(BOOM_KEY, "Boa fase da profissão", Profession.ENTREPRENEUR),
+        life_event_label(LifeEventKey.BOOM, "Boa fase da profissão", Profession.CLT),
+        life_event_label(
+            LifeEventKey.BOOM, "Boa fase da profissão", Profession.ENTREPRENEUR
+        ),
     ]
 
 

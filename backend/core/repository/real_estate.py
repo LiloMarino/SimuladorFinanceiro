@@ -93,7 +93,11 @@ class RealEstateRepository:
         session.execute(
             update(RealEstateProperties)
             .where(RealEstateProperties.id == property_id)
-            .values(status=PropertyStatus.SELLING.value, sale_due=due)
+            .values(
+                status=PropertyStatus.SELLING.value,
+                sale_due=due,
+                vacant_since=None,
+            )
         )
 
     @transactional
@@ -102,7 +106,12 @@ class RealEstateRepository:
         session.execute(
             update(RealEstateProperties)
             .where(RealEstateProperties.id.in_(property_ids))
-            .values(status=PropertyStatus.SOLD.value, sold_on=day)
+            .values(
+                status=PropertyStatus.SOLD.value,
+                sold_on=day,
+                vacant_since=None,
+                sale_due=None,
+            )
         )
 
     @transactional
@@ -117,5 +126,10 @@ class RealEstateRepository:
                 RealEstateProperties.player_id == player_id,
                 RealEstateProperties.status != PropertyStatus.SOLD.value,
             )
-            .values(status=PropertyStatus.SOLD.value, sold_on=day)
+            .values(
+                status=PropertyStatus.SOLD.value,
+                sold_on=day,
+                vacant_since=None,
+                sale_due=None,
+            )
         )

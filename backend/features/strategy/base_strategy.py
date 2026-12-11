@@ -15,7 +15,12 @@ from backend.core.dto.strategy import (
     SignalMarkerDTO,
     StrategyParamValue,
 )
-from backend.core.enum import StrategyGroup, StrategyParamKind, StrategyView
+from backend.core.enum import (
+    StrategyGroup,
+    StrategyKey,
+    StrategyParamKind,
+    StrategyView,
+)
 from backend.core.professions import Expansion
 from backend.core.utils import format_money
 from backend.features.strategy.context import StrategyContext
@@ -108,7 +113,7 @@ class BaseStrategy:
     - Decidir o dia em `next` e desenhar o que olha em `signal` ou em `view`
     """
 
-    key: ClassVar[str]
+    key: ClassVar[StrategyKey]
     name: ClassVar[str]
     summary: ClassVar[str]
     description: ClassVar[str]

@@ -11,7 +11,7 @@ from backend.core.dto.achievements import (
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.snapshot import SnapshotDTO
-from backend.core.enum import GameType
+from backend.core.enum import AchievementCode, GameType
 from backend.core.runtime.event_manager import EventManager
 from backend.features.achievements.catalog import CATALOG, Achievement
 from backend.features.achievements.metrics import (
@@ -51,7 +51,7 @@ class AchievementEvaluator:
             ),
         )
         # Conquistas já desbloqueadas de cada jogador, lidas do banco uma vez por partida
-        self._unlocked: dict[int, set[str]] = {}
+        self._unlocked: dict[int, set[AchievementCode]] = {}
 
     def on_tick(
         self, snapshots: dict[int, SnapshotDTO], month_changed: bool
@@ -114,7 +114,7 @@ class AchievementEvaluator:
         unlocked.update(new_codes)
         return [a for a in reached if a.code in new_codes]
 
-    def _unlocked_by(self, user_id: int) -> set[str]:
+    def _unlocked_by(self, user_id: int) -> set[AchievementCode]:
         if user_id not in self._unlocked:
             self._unlocked[user_id] = repository.achievements.unlocked_codes(user_id)
         return self._unlocked[user_id]

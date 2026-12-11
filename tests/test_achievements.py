@@ -11,7 +11,9 @@ from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.enum import (
     AchievementCategory,
+    AchievementCode,
     AchievementIcon,
+    EquityEventType,
     GameType,
     IndicatorSeries,
     PlayerGrouping,
@@ -106,8 +108,8 @@ class FakeAchievements:
     """O repositório em memória: só o que o avaliador e a listagem usam."""
 
     def __init__(self):
-        self.unlocked: dict[str, int] = {}
-        self.progress: dict[str, Decimal] = {}
+        self.unlocked: dict[AchievementCode, int] = {}
+        self.progress: dict[AchievementCode, Decimal] = {}
         self.order_count = 0
 
     def unlocked_codes(self, user_id):
@@ -168,27 +170,28 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> FakeAchievements:
 def test_secret_locked_achievement_hides_name_and_description(fake: FakeAchievements):
     listed = {a.code: a for a in service.list_achievements(1)}
 
-    secret = listed["monk_patience"]
+    secret = listed[AchievementCode.MONK_PATIENCE]
     assert secret.name is None and secret.description is None
     assert secret.progress is None
-    assert secret.icon is BY_CODE["monk_patience"].icon
-    assert listed["first_buy"].name == "Primeira compra"
+    assert secret.icon is BY_CODE[AchievementCode.MONK_PATIENCE].icon
+    assert listed[AchievementCode.FIRST_BUY].name == "Primeira compra"
 
 
 def test_locked_goal_achievement_shows_best_progress_capped_at_the_goal(
     fake: FakeAchievements,
 ):
-    fake.progress["networth_1m"] = Decimal(642_000)
-    fake.progress["hands_on"] = Decimal(500)
+    fake.progress[AchievementCode.NETWORTH_1M] = Decimal(642_000)
+    fake.progress[AchievementCode.HANDS_ON] = Decimal(500)
 
     listed = {a.code: a for a in service.list_achievements(1)}
 
-    assert listed["networth_1m"].progress is not None
-    assert listed["networth_1m"].progress.current == Decimal(642_000)
-    assert listed["hands_on"].progress is not None
-    assert listed["hands_on"].progress.current == Decimal(100)
+    networth = listed[AchievementCode.NETWORTH_1M].progress
+    hands_on = listed[AchievementCode.HANDS_ON].progress
+    assert networth is not None and hands_on is not None
+    assert networth.current == Decimal(642_000)
+    assert hands_on.current == Decimal(100)
     # Sem meta numérica não há barra
-    assert listed["first_buy"].progress is None
+    assert listed[AchievementCode.FIRST_BUY].progress is None
 
 
 # --------------------------------------------------
@@ -203,7 +206,10 @@ def test_tick_unlocks_by_snapshot_metrics_and_only_once(fake: FakeAchievements):
     first = evaluator.on_tick(rich, month_changed=False)
     again = evaluator.on_tick(rich, month_changed=False)
 
-    assert {a.code for a in first[1]} == {"networth_100k", "doubled_capital"}
+    assert {a.code for a in first[1]} == {
+        AchievementCode.NETWORTH_100K,
+        AchievementCode.DOUBLED_CAPITAL,
+    }
     assert again == {}
 
 
@@ -218,7 +224,10 @@ def test_order_metrics_wait_for_the_player_to_have_new_events(
     busy = evaluator.on_tick({1: snapshot()}, month_changed=False)
 
     assert quiet == {}
-    assert {a.code for a in busy[1]} == {"first_buy", "first_sale"}
+    assert {a.code for a in busy[1]} == {
+        AchievementCode.FIRST_BUY,
+        AchievementCode.FIRST_SALE,
+    }
 
 
 def test_progress_is_saved_on_month_change_and_keeps_the_best(fake: FakeAchievements):
@@ -227,7 +236,7 @@ def test_progress_is_saved_on_month_change_and_keeps_the_best(fake: FakeAchievem
     evaluator.on_tick({1: snapshot("60000", cash="60000")}, month_changed=True)
     evaluator.on_tick({1: snapshot("20000", cash="20000")}, month_changed=True)
 
-    assert fake.progress["networth_1m"] == Decimal(60000)
+    assert fake.progress[AchievementCode.NETWORTH_1M] == Decimal(60000)
 
 
 def test_match_end_unlocks_the_ones_that_need_the_result(fake: FakeAchievements):
@@ -236,7 +245,11 @@ def test_match_end_unlocks_the_ones_that_need_the_result(fake: FakeAchievements)
 
     unlocked = evaluator.on_match_end({1: snapshot()}, result)
 
-    assert {"first_win", "full_room", "finished_match"} <= {a.code for a in unlocked[1]}
+    assert {
+        AchievementCode.FIRST_WIN,
+        AchievementCode.FULL_ROOM,
+        AchievementCode.FINISHED_MATCH,
+    } <= {a.code for a in unlocked[1]}
 
 
 def test_loser_does_not_win_anything_at_match_end(fake: FakeAchievements):
@@ -246,8 +259,11 @@ def test_loser_does_not_win_anything_at_match_end(fake: FakeAchievements):
     unlocked = evaluator.on_match_end({1: snapshot()}, result)
 
     codes = {a.code for a in unlocked.get(1, [])}
-    assert "first_win" not in codes and "full_room" not in codes
-    assert "finished_match" in codes
+    assert (
+        AchievementCode.FIRST_WIN not in codes
+        and AchievementCode.FULL_ROOM not in codes
+    )
+    assert AchievementCode.FINISHED_MATCH in codes
 
 
 # --------------------------------------------------
@@ -291,7 +307,10 @@ def test_fully_invested_needs_almost_no_cash():
 def test_days_without_selling_counts_from_the_last_sale(
     monkeypatch: pytest.MonkeyPatch,
 ):
-    dates = {"BUY": [date(2020, 1, 2)], "SELL": [date(2020, 2, 1)]}
+    dates = {
+        EquityEventType.BUY: [date(2020, 1, 2)],
+        EquityEventType.SELL: [date(2020, 2, 1)],
+    }
     monkeypatch.setattr(
         repository.achievements,
         "equity_order_dates",

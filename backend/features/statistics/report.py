@@ -166,7 +166,7 @@ def _layoff_keys(simulation_id: int) -> frozenset[str]:
     if summary is None:
         return frozenset()
     return frozenset(
-        kind.key
+        kind.key.value
         for kind in summary.life_events
         if kind.effect is LifeEventEffect.SKIP_NEXT_SALARY
     )

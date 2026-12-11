@@ -30,6 +30,7 @@ from backend.core.enum import (
     CashflowEventType,
     FixedIncomeType,
     IndicatorSeries,
+    LifeEventKey,
     LifeHistoryCategory,
     LifeHistoryKind,
     Profession,
@@ -84,7 +85,7 @@ pytestmark = pytest.mark.usefixtures("room")
 
 
 def layoff_event():
-    return next(e for e in DEFAULT_LIFE_EVENTS if e.key == "LAYOFF")
+    return next(e for e in DEFAULT_LIFE_EVENTS if e.key is LifeEventKey.LAYOFF)
 
 
 def turn_of_month(sim: Simulation) -> date:
@@ -647,7 +648,7 @@ def test_the_health_event_costs_double_with_the_overtime_on(monkeypatch):
     ana = person("Ana")
     sim = match(monkeypatch, starting_cash=RICH)
     with_growth(sim, monkeypatch, GROWING)
-    health = next(e for e in DEFAULT_LIFE_EVENTS if e.key == "HEALTH")
+    health = next(e for e in DEFAULT_LIFE_EVENTS if e.key is LifeEventKey.HEALTH)
     switch = {"on": False}
     monkeypatch.setattr(
         simulation_module,

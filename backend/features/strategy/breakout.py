@@ -15,6 +15,7 @@ from backend.core.enum import (
     SignalLineStyle,
     SignalPane,
     StrategyGroup,
+    StrategyKey,
     StrategyParamKind,
     StrategyView,
 )
@@ -37,7 +38,7 @@ class VolumeBreakout(BaseStrategy):
     fica abaixo da mínima dos pregões de saída. A ordem é a mercado.
     """
 
-    key = "volume_breakout"
+    key = StrategyKey.VOLUME_BREAKOUT
     name = "Rompimento com volume"
     bot_names = ("Rompedor", "Estouro", "Volume Alto")
     summary = "Compra quando o preço passa a máxima recente com volume."

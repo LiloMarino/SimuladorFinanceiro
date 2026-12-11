@@ -30,6 +30,7 @@ from backend.core.enum import (
     LockedAssetKind,
     MechanicStatus,
     Profession,
+    ProfessionAction,
     PropertySize,
     PropertyStatus,
 )
@@ -341,7 +342,9 @@ def new_landlord(monkeypatch):
 
 def fund(sim, user, amount: Decimal = FUNDS) -> None:
     """Soma `amount` ao caixa do jogador."""
-    sim._engine.record_profession_action(user.client_id, "test_funds", amount)
+    sim._engine.record_profession_action(
+        user.client_id, ProfessionAction.EXPORT_MIX.value, amount
+    )
 
 
 def page_of(sim, user) -> LandlordMechanicDTO:

@@ -302,9 +302,6 @@ PROFESSIONS: dict[Profession, ProfessionRule] = {
     ),
 }
 
-# O imprevisto cujo valor a saúde de cada profissão multiplica
-HEALTH_EVENT_KEY = "HEALTH"
-
 
 def driver_factor(curve: DriverCurve, value: Decimal) -> Decimal:
     """O quanto a variável move a renda: 1 no valor neutro, limitado pelo piso e pelo teto da curva."""

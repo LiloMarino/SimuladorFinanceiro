@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.fund import FundComanagerDTO, FundComanagerEventDTO
-from backend.core.enum import FundComanagerStatus
+from backend.core.enum import FundComanagerEventKind, FundComanagerStatus
 from backend.core.models.models import FundComanagerEvents, FundComanagers
 from backend.core.repository.fund import fund_simulation
 
@@ -71,7 +71,10 @@ class FundComanagerRepository:
             FundComanagerEvents(
                 simulation_id=fund_simulation(session, fund_id),
                 fund_id=fund_id,
-                **event.model_dump(),
+                player_id=event.player_id,
+                kind=event.kind.value,
+                day=event.day,
+                share=event.share,
             )
         )
 
@@ -86,7 +89,7 @@ class FundComanagerRepository:
         return [
             FundComanagerEventDTO(
                 player_id=row.player_id,
-                kind="joined" if row.kind == "joined" else "left",
+                kind=FundComanagerEventKind(row.kind),
                 day=row.day,
                 share=row.share,
             )

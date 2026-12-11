@@ -172,7 +172,7 @@ def delete_segment(ticker: str):
     "/stocks/{ticker}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Apagar um ativo",
-    description="Apaga o ativo com o histórico de preços, o perfil e a classificação. Ativo negociado em partida salva não pode ser apagado.",
+    description="Apaga o ativo com o histórico de preços, o perfil e a classificação. A exclusão só é bloqueada pelo ativo citado em uma partida salva, por ordem, desenho, recomendação ou manchete.",
 )
 def delete_stock(ticker: str):
     if repository.stock.get_by_ticker(ticker) is None:

@@ -11,6 +11,8 @@ from backend.core.dto.base import BaseDTO
 from backend.core.enum import (
     FundAssemblyAgenda,
     FundAssemblyStatus,
+    FundBuybackState,
+    FundComanagerEventKind,
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
 )
@@ -165,9 +167,6 @@ class FundIssuanceRightDTO(BaseDTO):
     player_id: int
     rights: Decimal
     bought: Decimal
-
-
-type FundBuybackState = Literal["open", "done", "canceled"]
 
 
 class FundBuybackDTO(BaseDTO):
@@ -719,7 +718,7 @@ class FundComanagerEventDTO(BaseDTO):
     """A entrada (`joined`) ou a saída (`left`) de um co-gestor, no dia em que aconteceu."""
 
     player_id: int
-    kind: Literal["joined", "left"]
+    kind: FundComanagerEventKind
     day: date
     share: Decimal | None
 

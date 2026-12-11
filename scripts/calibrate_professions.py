@@ -84,7 +84,13 @@ from backend.core.dto.profession import (
 )
 from backend.core.dto.real_estate import PropertyDraft, PropertyDTO
 from backend.core.entrepreneur import BOT_SELL_SHARE
-from backend.core.enum import AcademicStep, IndicatorSeries, Profession, PropertyStatus
+from backend.core.enum import (
+    AcademicStep,
+    IndicatorSeries,
+    LifeEventKey,
+    Profession,
+    PropertyStatus,
+)
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.exporter import (
     BOT_DOLLAR_AVERAGE_MONTHS,
@@ -105,7 +111,7 @@ from backend.core.life_budget import LifeBudget, no_mechanic_state
 from backend.core.locked_assets import LOCKED_EXITS
 from backend.core.money import round_cents
 from backend.core.pension import months_in_plan, real_rate, redeem_net
-from backend.core.professions import HEALTH_EVENT_KEY, inheritance_rate
+from backend.core.professions import inheritance_rate
 from backend.core.rates import STORED_RATE_STEP, from_percent
 from backend.core.real_estate import (
     SALE_MONTHS,
@@ -325,7 +331,7 @@ LINES = (
 )
 
 EVENTS = default_life_events()
-HEALTH = next(event for event in EVENTS if event.key == HEALTH_EVENT_KEY)
+HEALTH = next(event for event in EVENTS if event.key is LifeEventKey.HEALTH)
 
 
 class ScratchDatabaseSettings(BaseSettings):
