@@ -76,11 +76,10 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (27 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (28 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -110,6 +109,7 @@
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | ✅ |
+| [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | ✅ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
@@ -126,7 +126,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 3/11 concluídos
+> **Progresso:** 4/11 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -134,7 +134,7 @@
 | 2 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | — | ✅ Concluído |
 | 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | ✅ Concluído |
 | 4 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
-| 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | [F358](#f358), [F359](#f359) | ⏳ Pendente |
+| 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | — | ✅ Concluído |
 | 6 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
 | 7 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
 | 8 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ⏳ Pendente |
@@ -202,7 +202,7 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 4º | 2 | — | — | 🔍 |
-| [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 · 5º | 1 | Alto | Bom | ⏳ |
+| [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 · 6º | 0 | Médio | Bom | ⏳ |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 8º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 9º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 10º | 0 | Médio | Médio | ⏳ |
@@ -247,7 +247,6 @@
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 | [F358](#f358), [F359](#f359) | Alto | Alto | Alto | Bom |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
@@ -432,30 +431,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
-<a id="f360"></a>
-**F360 — Banco redesenhado para a 5.0, sem migration da 4.4.** Serve N40 e N10; segue a D24, a D25 e a D18. A 5.0 é maior: pela D18, a linha de migrations recomeça numa só, e as partidas e os ativos da 4.4 não passam (o banco antigo vai para o backup). Isso libera a modelagem do zero: tabelas, chaves e índices, onde mora cada cópia derivada e o que o backtest rápido pede.
-
-**Avaliação (09/12).** As 51 tabelas, pelo catálogo do Postgres e por contagem nos dados: o jogador da partida espalhado em quatro tabelas sem coluna de tipo, com o bot dentro de `users`; o registro da estratégia com duas famílias numa tabela; as ações criadas na partida no catálogo global; tabelas únicas por tipo sem o CHECK que as completa; ticker em texto, `loan_id` e `asset_uuid` sem alvo, versão do preço sem FK e referência entre duas coisas da mesma partida sem garantir que são da mesma partida; fatos em dois lugares (a perna de caixa repete ação e quantidade, e 143 das 1.987 compras já não batem pela quantidade; o nome da gestora; os totais do snapshot; o vendido da emissão; duas formas de vazio no JSON); uns 30 campos de tipo e situação em texto livre.
-
-**Modelo decidido (09/12):**
-- **Jogador da partida:** `simulation_players`, `portfolios` e `sovereign_funds` viram `players`, tabela única com `kind` (humano, bot, gestora, fundo soberano) e as colunas "só em" exigidas por CHECK pelo `kind`. A gestora é subtipo com tabela própria: `funds.id` com FK (`id`, `kind`) para `players`. O bot do lobby vive em memória e vira jogador quando a partida começa; `users` fica só com humanos. Toda referência a jogador é por chave composta (partida, jogador), e a tabela que liga duas coisas da partida ganha `simulation_id` para o banco recusar a linha que mistura partidas. Os ids de usuário no payload do governo passam a ids de jogador; o governo continua como sequência de eventos.
-- **Um fato num lugar só:** a perna de caixa da operação aponta para o evento da ação (`equity_event_id`) e perde ação e quantidade, que ficam só na reserva e na devolução de ordem; a ação criada na partida é linha de `stock` com `simulation_id`, uma por partida, e o nome mora só em `stock.name` (sai `funds.name`); saem `fund_issuances.sold` (é a soma das vendas da oferta) e `asset_name`; a tabela `loans` guarda os termos do empréstimo, e `event_credit` aponta para ela; o imóvel do Locador vira `property_id` mais `igpm_rate`; o JSON opcional tem um vazio só.
-- **Chaves e domínios:** `stock_id` no lugar do ticker em texto; `news_stocks` no lugar de `news.tickers[]`; o registro da estratégia em `strategy_config_events` e `strategy_orders`; a versão de preço, indicador e evento corporativo como `simulation_id` opcional com FK (vazio é comum, chave única `NULLS NOT DISTINCT`); enums nativos nos campos de tipo e situação (partido continua texto); CHECK por tipo em `event_cashflow`, `event_credit`, `players`, `fund_assemblies`, `fund_comanager_events`, `house_recommendations`, `state_companies` e `real_estate_properties`, montado de uma constante Python. Antes de cada CHECK, conferir que todo caminho de gravação do tipo preenche a coluna: o tipo coberto falta em 167 dos 259 resgates automáticos do banco de teste.
-- **Tipos e nomes:** quantidade de ativo com 8 casas; o snapshot em parcelas (6 classes, vendido a descoberto, garantia e empréstimo de margem), com `total_equity` e `total_networth` como colunas geradas; `created_at` só em `presets`, `users` e `simulations`; tabelas no plural, `event_government`, `cum_date`.
-
-**Cópias derivadas** (da varredura dos recálculos, [F358](#f358), gravadas na transação do fato, D24):
-- `player_daily_stats`, chave (partida, jogador, dia), gravada com o snapshot: os valores do dia (retorno, logaritmo do retorno, cota, queda desde o pico, CDI e IBOV acumulados, nota) e os acumuladores do passeio da nota (`_ScoreWalk`), que vira o cálculo único do motor e do reconstrutor. Risco, Geral, Histórico da nota, Retornos, Destaques e o resultado da partida leem dela.
-- O snapshot com o caixa do motor e o aporte acumulado num contador do motor, sem varrer todo o caixa da carteira.
-- `event_equity.impact_factor`, e o custo de impacto de Operações e das equipes vira uma soma.
-
-**O que o backtest pede** (da medição do dia do backtest, [F202](#f202)): o catálogo da partida em memória (ações, preços da versão em blocos de um ano, eventos corporativos, jogadores, ativos de renda fixa); a janela do impacto em memória, sem releitura; eventos, snapshots e série gravados em lote no backtest, a cada 20 pregões. A leitura pelo id fica na versão curta: o atalho da partida ativa continua para o motor e o backtest, e as rotas de partida salva passam o id.
-
-**Ordem:** medição de referência; a retrocompatibilidade sem schema ([F359](#f359)); a linha recomeçada numa migration inicial, como na 4.0; o resto da F359; jogador da partida; fatos; chaves e domínios; tipos e nomes; snapshot pelo motor; série diária; fator de impacto; catálogo em memória; gravação em lote; junção das migrations numa só, diagrama, página de desenvolvimento, medição do depois e a comparação do banco antes e depois no editor do diagrama. Fica de fora: as 40 colunas de `funds`, os contadores que não se derivam de outra tabela, os documentos JSON, `ticker_profile` sem FK, as ordens pendentes só em memória, o preço em `double`, a classificação gravada ([F361](#f361)) e o que o F202 pede do motor.
-
-**Saída:** a migration inicial única com o catálogo, o diagrama novo na docs (`diagrama-banco-dados.mdx`), uma página de desenvolvimento sobre o modelo e o commit com `!`.
-
-**Aceite:** a suíte passa sobre o banco novo; o backtest de 10 anos com a semente fixa dá o mesmo patrimônio final de cada bot, centavo por centavo; o `profile:match` e o dia do backtest não pioram; Risco, Geral, Histórico da nota, Retornos, Destaques e Operações caem na partida de referência (hoje de 1,5 a 4,7 s cada).
-
 <a id="f361"></a>
 **F361 — Classificação da partida gravada a cada pregão.** Serve N40; segue a D24. A lista de partidas salvas e a rota de uma partida descobrem o líder e a colocação de cada jogador montando o relatório Geral inteiro (`build_overview_report`, com todos os snapshots de todos os jogadores) só para tirar dele o ranking. A partida terminada grava esse resultado no fim. A ativa, rodando ou pausada, refaz a conta a cada chamada: ~6 s de servidor ocupado disputando com o motor. A tela de Estatísticas aberta no meio da partida pede a lista inteira em segundo plano só para saber se a partida é em equipes e se terminou (`statistics-report/shared.tsx` e `overview-tab.tsx`).
 
@@ -568,6 +543,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | --- | --- | --- | --- | --- | --- |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 |
+| **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 |
 
 <a id="f358"></a>
@@ -614,6 +590,30 @@ Fora do banco novo: a consulta do último fechamento da Composição passa a rod
 **Fica (mecanismo entre versões menores ou fora do banco):** o backup e a recriação do banco de revisão desconhecida (`core/migration.py`, é o que leva a 4.4 ao backup); o merge de preset e da última sala com o aviso "veio do padrão"; o valor padrão por campo de regra da partida, das preferências e de parâmetro de estratégia (`base_strategy.param_bool`, `catalog.with_defaults`, a retomada da estratégia no `runner`); o descarte do bot salvo de estratégia removida (`saved_bots.py`); a checagem do cluster do Postgres de versão anterior (`embedded_postgres.py`); a leitura defensiva do estado do tutorial no navegador (`tutorial-storage.ts`), porque o armazenamento do navegador sobrevive ao banco recriado; e o ajuste da primeira eleição à janela da partida (`settings_manager._fit_first_election`), que é regra de jogo.
 
 **Aceite:** os itens da lista "Sai" saíram, o check passa e o changelog da 5.0 lista o que deixou de valer para quem atualiza.
+
+<a id="f360"></a>
+**F360 — Banco redesenhado para a 5.0, sem migration da 4.4.** Serve N40 e N10; segue a D24, a D25 e a D18. A 5.0 é maior: pela D18, a linha de migrations recomeça numa só, e as partidas e os ativos da 4.4 não passam (o banco antigo vai para o backup). Isso libera a modelagem do zero: tabelas, chaves e índices, onde mora cada cópia derivada e o que o backtest rápido pede.
+
+**Avaliação (09/12).** As 51 tabelas, pelo catálogo do Postgres e por contagem nos dados: o jogador da partida espalhado em quatro tabelas sem coluna de tipo, com o bot dentro de `users`; o registro da estratégia com duas famílias numa tabela; as ações criadas na partida no catálogo global; tabelas únicas por tipo sem o CHECK que as completa; ticker em texto, `loan_id` e `asset_uuid` sem alvo, versão do preço sem FK e referência entre duas coisas da mesma partida sem garantir que são da mesma partida; fatos em dois lugares (a perna de caixa repete ação e quantidade, e 143 das 1.987 compras já não batem pela quantidade; o nome da gestora; os totais do snapshot; o vendido da emissão; duas formas de vazio no JSON); uns 30 campos de tipo e situação em texto livre.
+
+**Modelo decidido (09/12):**
+- **Jogador da partida:** `simulation_players`, `portfolios` e `sovereign_funds` viram `players`, tabela única com `kind` (humano, bot, gestora, fundo soberano) e as colunas "só em" exigidas por CHECK pelo `kind`. A gestora é subtipo com tabela própria: `funds.id` com FK (`id`, `kind`) para `players`. O bot do lobby vive em memória e vira jogador quando a partida começa; `users` fica só com humanos. Toda referência a jogador é por chave composta (partida, jogador), e a tabela que liga duas coisas da partida ganha `simulation_id` para o banco recusar a linha que mistura partidas. Os ids de usuário no payload do governo passam a ids de jogador; o governo continua como sequência de eventos.
+- **Um fato num lugar só:** a perna de caixa da operação fica com ação e quantidade, porque uma ordem pode gerar duas pernas com quantidades diferentes sob um evento de ação só (recompra mais compra) e a recompra de cotas da gestora não tem evento de ação; a ação criada na partida é linha de `stock` com `simulation_id`, uma por partida, e o nome mora só em `stock.name` (sai `funds.name`); saem `fund_issuances.sold` (é a soma das vendas da oferta) e `asset_name`; a tabela `loans` guarda os termos do empréstimo, e `event_credit` aponta para ela; o imóvel do Locador vira `property_id` mais `igpm_rate`; o JSON opcional tem um vazio só.
+- **Chaves e domínios:** `stock_id` no lugar do ticker em texto; `news_stocks` no lugar de `news.tickers[]`; o registro da estratégia numa tabela só, com CHECK pelo tipo da linha, porque o filtro "Tudo" da tela lê ordens e mudanças de modo juntas; a versão de preço, indicador e evento corporativo como `simulation_id` opcional com FK (vazio é comum, chave única `NULLS NOT DISTINCT`); enums nativos nos campos de tipo e situação (partido continua texto); CHECK por tipo em `event_cashflow`, `event_credit`, `players`, `fund_assemblies`, `fund_comanager_events`, `house_recommendations`, `state_companies`, `real_estate_properties` e `strategy_logs`, montado de uma constante Python. Antes de cada CHECK, conferir que todo caminho de gravação do tipo preenche a coluna: o tipo coberto falta em 167 dos 259 resgates automáticos do banco de teste.
+- **Tipos e nomes:** quantidade de ativo com 8 casas; o snapshot em parcelas (6 classes, vendido a descoberto, garantia e empréstimo de margem), com `total_equity` e `total_networth` como colunas geradas; `created_at` só em `presets`, `users` e `simulations`; tabelas no plural, `event_government`, `cum_date`.
+
+**Cópias derivadas** (da varredura dos recálculos, [F358](#f358), gravadas na transação do fato, D24):
+- `player_daily_stats`, chave (partida, jogador, dia), gravada com o snapshot: os valores do dia (retorno, logaritmo do retorno, cota, queda desde o pico, CDI e IBOV acumulados, nota) e os acumuladores do passeio da nota (`_ScoreWalk`), que vira o cálculo único do motor e do reconstrutor. Risco, Geral, Histórico da nota, Retornos, Destaques e o resultado da partida leem dela.
+- O snapshot com o caixa do motor e o aporte acumulado num contador do motor, sem varrer todo o caixa da carteira.
+- `event_equity.impact_factor`, e o custo de impacto de Operações e das equipes vira uma soma.
+
+**O que o backtest pede** (da medição do dia do backtest, [F202](#f202)): o catálogo da partida em memória (ações, preços da versão em blocos de um ano, eventos corporativos); a janela do impacto em memória, sem releitura. Os jogadores e os ativos de renda fixa ficam com uma consulta leve por pregão (menos de 0,4 ms cada), e a gravação dos eventos em lote no backtest ficou de fora: rendia de 3 a 4 s num backtest de 86 s e pedia refazer mais de 15 pontos que gravam e releem no mesmo pregão. A leitura pelo id fica na versão curta: o atalho da partida ativa continua para o motor e o backtest, e as rotas de partida salva passam o id.
+
+**Ordem:** medição de referência; a retrocompatibilidade sem schema ([F359](#f359)); a linha recomeçada numa migration inicial, como na 4.0; o resto da F359; jogador da partida; fatos; chaves e domínios; tipos e nomes; snapshot pelo motor; série diária; fator de impacto; catálogo em memória; junção das migrations numa só, diagrama, página de desenvolvimento, medição do depois e a comparação do banco antes e depois no editor do diagrama. Fica de fora: as 40 colunas de `funds`, os contadores que não se derivam de outra tabela, os documentos JSON, `ticker_profile` sem FK, as ordens pendentes só em memória, o preço em `double`, a classificação gravada ([F361](#f361)) e o que o F202 pede do motor.
+
+**Saída:** a migration inicial única com o catálogo, o diagrama novo na docs (`diagrama-banco-dados.mdx`), uma página de desenvolvimento sobre o modelo e o commit com `!`.
+
+**Aceite:** a suíte passa sobre o banco novo; o backtest de 10 anos com a semente fixa dá o mesmo patrimônio final de cada bot, centavo por centavo; o `profile:match` e o dia do backtest não pioram; Risco, Geral, Histórico da nota, Retornos, Destaques e Operações caem na partida de referência (hoje de 1,5 a 4,7 s cada).
 
 <a id="f365"></a>
 **F365 — Enxugar o código do governo.** Achado na auditoria do `backend/features/government`. Por dentro, sai código morto, parâmetro que nenhuma função lê e regra escrita duas vezes. Por fora, nada muda: as mesmas telas, os mesmos números e os mesmos eventos gravados. Estimativa: umas 55 linhas a menos, nenhuma dependência a menos.
