@@ -84,8 +84,10 @@ def test_impact_cost_from_the_recorded_factor_matches_the_rebuilt_one(
     flows = [
         DailyEquityFlowDTO(ticker="ITUB4", flow_date=monday, quantity=Decimal(300_000)),
         DailyEquityFlowDTO(
-            ticker="ITUB4", flow_date=tuesday, quantity=Decimal(-150_000)
+            ticker="ITUB4", flow_date=tuesday, quantity=Decimal(-149_900)
         ),
+        DailyEquityFlowDTO(ticker="ITUB4", flow_date=wednesday, quantity=Decimal(-200)),
+        DailyEquityFlowDTO(ticker="ITUB4", flow_date=thursday, quantity=Decimal(50)),
     ]
     monkeypatch.setattr(
         repository.event,
@@ -124,6 +126,10 @@ def test_impact_cost_from_the_recorded_factor_matches_the_rebuilt_one(
             for d, kind, quantity, price in executions
             if d == day
         ]
+        # A corretora grava cada execução na memória do impacto
+        for d, kind, quantity, _price in executions:
+            if d == day:
+                price_impact.record("ITUB4", d, Decimal(kind.quantity_sign * quantity))
 
     rebuilt = PriceImpact(1, enabled=True, k=0.02, decay_days=20).factors_on(
         "ITUB4", [monday, tuesday, wednesday, thursday]

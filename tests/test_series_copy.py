@@ -17,6 +17,8 @@ from backend.core.models.models import (
     StockCorporateEvent,
     StockPriceHistory,
 )
+from backend.features.variable_income.corporate_event_log import CorporateEventLog
+from backend.features.variable_income.price_catalog import PriceCatalog
 from tests.fakes import simulation_settings
 
 DAY = date(2020, 1, 2)
@@ -120,13 +122,12 @@ def test_a_match_reads_its_copy_and_the_common_series_but_not_another_copy(
             ]
         )
     for simulation_id, close in ((None, 10), (first, 11), (second, 12)):
-        [candle] = repository.stock.get_stocks_by_date(DAY, simulation_id=simulation_id)
+        [candle] = PriceCatalog(simulation_id).candles_on(DAY)
         assert candle.close == close
 
     after, until = date(2019, 12, 31), date(2020, 1, 31)
-    assert len(repository.corporate_event.get_between(after, until)) == 1
-    assert len(repository.corporate_event.get_between(after, until, first)) == 1
-    assert len(repository.corporate_event.get_between(after, until, second)) == 1
+    for simulation_id in (None, first, second):
+        assert len(CorporateEventLog(simulation_id).between(after, until)) == 1
 
 
 def test_a_match_without_a_copy_of_the_day_reads_the_common_row(
@@ -137,7 +138,7 @@ def test_a_match_without_a_copy_of_the_day_reads_the_common_row(
     with Session(database) as session, session.begin():
         session.add(_price(stock.id, 10, None))
 
-    [candle] = repository.stock.get_stocks_by_date(DAY, simulation_id=match)
+    [candle] = PriceCatalog(match).candles_on(DAY)
 
     assert candle.close == 10
 

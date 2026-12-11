@@ -91,7 +91,7 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
     )
     monkeypatch.setattr(repository.portfolio, "get_dividend_totals", lambda *_args: {})
     monkeypatch.setattr(repository.portfolio, "get_leverage_events", lambda *_args: [])
-    monkeypatch.setattr(repository.corporate_event, "get_between", lambda *_args: [])
+    monkeypatch.setattr(repository.corporate_event, "get_all", lambda *_args: [])
     monkeypatch.setattr(
         repository.stock,
         "get_stocks",
@@ -182,7 +182,7 @@ def test_portfolio_shows_dividends_received_and_yields(
     """Duas parcelas de R$ 0,60 em 12 meses: 10% sobre o preço de hoje (R$ 12) e 12% sobre o médio (R$ 10)."""
     monkeypatch.setattr(
         repository.corporate_event,
-        "get_between",
+        "get_all",
         lambda *_args: [
             CorporateEventDTO(
                 stock_id=1,

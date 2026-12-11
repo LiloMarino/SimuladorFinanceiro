@@ -14,6 +14,7 @@ from backend.core.enum import AssetClass
 from backend.core.utils import (
     business_days_between,
     next_business_day,
+    subtract_business_days,
 )
 from backend.features.variable_income.price_impact import (
     MIN_FACTOR,
@@ -87,7 +88,8 @@ def _candle(price_date: date = TUESDAY) -> CandleDTO:
 
 
 def _impact(enabled: bool = True) -> PriceImpact:
-    return PriceImpact(1, enabled, K, DECAY_DAYS)
+    """O impacto de uma partida retomada: lê do banco, uma vez, o que já estava gravado."""
+    return PriceImpact(1, enabled, K, DECAY_DAYS, resume_from=MONDAY)
 
 
 @pytest.fixture(autouse=True)
@@ -216,6 +218,7 @@ def test_stock_keeps_following_the_government_effect(market_effect):
     assert _impact().factors_on("ABCD", [TUESDAY])[TUESDAY] == 0.5
 
 
+@pytest.mark.usefixtures("flows")
 def test_asset_classes_are_read_once_while_the_tickers_exist(
     market_effect, monkeypatch: pytest.MonkeyPatch
 ):
@@ -403,7 +406,6 @@ def test_the_window_of_each_day_matches_the_full_recalculation(
 ):
     """Dia a dia, como o motor: o fator da janela é o mesmo de refazer tudo, e cada dia é lido do banco uma vez."""
     match = _match_flows(300)
-    price_impact = _impact()
     reads = 0
     stored_flows = repository.event.get_daily_equity_flow
 
@@ -412,14 +414,22 @@ def test_the_window_of_each_day_matches_the_full_recalculation(
         reads += ticker is not None
         return stored_flows(simulation_id, since, ticker)
 
-    monkeypatch.setattr(repository.event, "get_daily_equity_flow", _counted)
     # As janelas se sobrepõem: o recálculo completo de cada dia é feito uma vez só
     expected = cache(lambda on: _full_factor(match, on))
 
-    # Retomada no meio da partida: a primeira janela pega dias de antes do primeiro refresh
+    # Retomada no meio da partida: a memória nasce com a janela gravada até o último dia jogado
     played = [f.flow_date for f in match[:85]]
-    day = next_business_day(played[-1])
+    resume_day = played[-1]
+    flows[:] = [f for f in match if f.flow_date <= resume_day]
+    price_impact = PriceImpact(1, True, K, DECAY_DAYS, resume_from=resume_day)
+    monkeypatch.setattr(repository.event, "get_daily_equity_flow", _counted)
+    executed = {f.flow_date: f for f in match}
+    day = next_business_day(resume_day)
     while day <= match[-1].flow_date:
+        # O que foi executado no pregão anterior entra na memória pela corretora
+        previous = subtract_business_days(day, 1)
+        if previous > resume_day and previous in executed:
+            price_impact.record("ABCD", previous, executed[previous].quantity)
         flows[:] = [f for f in match if f.flow_date < day]
         price_impact.refresh(day)
         played.append(day)
@@ -431,6 +441,36 @@ def test_the_window_of_each_day_matches_the_full_recalculation(
         day = next_business_day(day)
 
     assert reads == 1
+
+
+def test_a_resumed_match_gives_the_same_factor_as_the_continuous_one(
+    flows: list[DailyEquityFlowDTO],
+):
+    """A memória carregada do banco numa retomada dá o fator do dia seguinte igual ao da partida contínua."""
+    match = _match_flows(120)
+    continuous = PriceImpact(1, True, K, DECAY_DAYS)
+    resume_day = match[100].flow_date
+    day = match[0].flow_date
+    while day <= resume_day:
+        for flow in match:
+            if flow.flow_date == subtract_business_days(day, 1):
+                continuous.record(flow.ticker, flow.flow_date, flow.quantity)
+        continuous.refresh(day)
+        day = next_business_day(day)
+    # O pregão de `resume_day` termina com sua execução gravada
+    for flow in match:
+        if flow.flow_date == resume_day:
+            continuous.record(flow.ticker, flow.flow_date, flow.quantity)
+    flows[:] = [f for f in match if f.flow_date <= resume_day]
+    resumed = PriceImpact(1, True, K, DECAY_DAYS, resume_from=resume_day)
+
+    next_day = next_business_day(resume_day)
+    continuous.refresh(next_day)
+    resumed.refresh(next_day)
+
+    assert resumed.factor("ABCD", next_day) == continuous.factor("ABCD", next_day)
+    assert resumed.factor("ABCD", next_day) != 1.0
+    assert resumed.apply(_candle(next_day)) == continuous.apply(_candle(next_day))
 
 
 def test_days_before_the_first_refresh_come_from_the_events(

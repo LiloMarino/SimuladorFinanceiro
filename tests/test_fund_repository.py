@@ -25,6 +25,7 @@ from backend.core.enum import (
     FundAssemblyAgenda,
     FundAssemblyStatus,
 )
+from backend.features.variable_income.price_catalog import PriceCatalog
 from tests.fakes import client, open_players, simulation_settings
 
 DAY = date(2020, 1, 6)
@@ -171,7 +172,7 @@ def test_quota_stays_out_of_the_imported_stock_lists(match: Match):
 
     assert TICKER not in {s.ticker for s in repository.stock.get_stocks()}
     assert TICKER not in {
-        c.ticker for c in repository.stock.get_stocks_by_date(DAY, match.simulation_id)
+        c.ticker for c in PriceCatalog(match.simulation_id).candles_on(DAY)
     }
 
 

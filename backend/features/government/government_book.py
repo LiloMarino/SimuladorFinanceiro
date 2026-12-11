@@ -297,6 +297,7 @@ class GovernmentBook:
             self._market_price,
             # O valor justo da fundada lê o PIB do último mês fechado antes de cada mês
             lambda day: self._macro.latest(day).growth - TREND,
+            engine.event_log,
         )
         self._linked.layer.use_state_companies(
             StateFactors(

@@ -11,14 +11,23 @@ from sqlalchemy import Engine, event
 from sqlalchemy.orm import Session
 
 from backend.core import repository
+from backend.core.dto.candle import CandleDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.models.models import Stock, StockPriceHistory
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.simulation.simulation_engine import SimulationEngine
+from backend.features.variable_income.price_catalog import PriceCatalog
 from backend.features.variable_income.price_impact import PriceImpact
 from tests.fakes import bare_simulation, simulation_settings
 
 TODAY = date(2020, 1, 8)
+# A carga do catálogo de preços: a última linha anterior e o bloco do ano
+CATALOG_LOAD = 2
+
+
+def _candles_on(day: date, simulation_id: int | None = None) -> list[CandleDTO]:
+    """A cotação do dia numa memória de preços recém-aberta: lê só o que a partida vê."""
+    return PriceCatalog(simulation_id).candles_on(day)
 
 
 def _price(stock_id: int, day: int, opening: float, close: float) -> StockPriceHistory:
@@ -88,9 +97,10 @@ def _selects(database: Engine) -> Generator[list[str]]:
 
 def test_quotes_use_last_known_price_without_looking_ahead(quotes: Engine) -> None:
     with _selects(quotes) as statements:
-        candles = repository.stock.get_stocks_by_date(TODAY)
+        candles = _candles_on(TODAY)
 
-    assert len(statements) == 1
+    # A última linha anterior ao ano e o bloco do ano
+    assert len(statements) == CATALOG_LOAD
     assert [c.ticker for c in candles] == ["ZETA3", "ALFA11", "ZERO11"]
     assert [c.close for c in candles] == [10.25, 20.5, 2]
     assert [c.price_date for c in candles] == [TODAY, date(2020, 1, 6), TODAY]
@@ -103,9 +113,9 @@ def test_quotes_use_last_known_price_without_looking_ahead(quotes: Engine) -> No
 
 
 def test_quotes_on_weekend_and_after_history_keep_last_price(quotes: Engine) -> None:
-    friday = repository.stock.get_stocks_by_date(date(2020, 1, 10))
-    weekend = repository.stock.get_stocks_by_date(date(2020, 1, 12))
-    later = repository.stock.get_stocks_by_date(date(2021, 1, 1))
+    friday = _candles_on(date(2020, 1, 10))
+    weekend = _candles_on(date(2020, 1, 12))
+    later = _candles_on(date(2021, 1, 1))
     assert friday == weekend == later
     assert [c.close for c in later] == [60, 20.5, 31, 2]
 
@@ -132,7 +142,7 @@ def test_recent_closes_limit_each_asset_and_keep_empty_series(
 
 def test_dates_before_history_return_no_quotes_or_closes(quotes: Engine) -> None:
     before = date(2019, 12, 31)
-    assert repository.stock.get_stocks_by_date(before) == []
+    assert _candles_on(before) == []
     assert repository.stock.get_recent_closes(before, 30) == {
         ticker: [] for ticker in ("ZETA3", "ALFA11", "FUTR3", "NONE3", "ZERO11")
     }
@@ -140,8 +150,8 @@ def test_dates_before_history_return_no_quotes_or_closes(quotes: Engine) -> None
 
 def test_empty_market_uses_one_query_for_each_read(database: Engine) -> None:
     with _selects(database) as statements:
-        assert repository.stock.get_stocks_by_date(TODAY) == []
-    assert len(statements) == 1
+        assert _candles_on(TODAY) == []
+    assert len(statements) == CATALOG_LOAD
     with _selects(database) as statements:
         assert repository.stock.get_recent_closes(TODAY, 30) == {}
     assert len(statements) == 1
@@ -168,8 +178,8 @@ def test_query_count_does_not_grow_with_the_market(
         session.commit()
 
     with _selects(database) as statements:
-        assert len(repository.stock.get_stocks_by_date(TODAY)) == count
-    assert len(statements) == 1
+        assert len(_candles_on(TODAY)) == count
+    assert len(statements) == CATALOG_LOAD
     with _selects(database) as statements:
         assert len(repository.stock.get_recent_closes(TODAY, 30)) == count
     assert len(statements) == 1
@@ -178,7 +188,7 @@ def test_query_count_does_not_grow_with_the_market(
 def test_detail_matches_quote_and_preserves_chronological_history(
     quotes: Engine,
 ) -> None:
-    candles = repository.stock.get_stocks_by_date(TODAY)
+    candles = _candles_on(TODAY)
     for candle in candles:
         details = repository.stock.get_stock_details(candle.ticker, TODAY)
         assert details is not None
@@ -247,10 +257,8 @@ def test_batch_reads_respect_match_copies_without_duplicate_dates(
     simulation_id = None if reader is None else matches[reader]
 
     with _selects(quotes) as statements:
-        candles = repository.stock.get_stocks_by_date(
-            TODAY, simulation_id=simulation_id
-        )
-    assert len(statements) == 1
+        candles = _candles_on(TODAY, simulation_id)
+    assert len(statements) == CATALOG_LOAD
     candle = next(c for c in candles if c.ticker == "ZETA3")
     assert candle.close == expected[-1]
     with _selects(quotes) as statements:
@@ -288,7 +296,7 @@ def test_batch_reads_use_active_match_copy_and_import_uses_only_real_common_pric
         session.add_all([copy, generated])
         session.commit()
     monkeypatch.setattr(SimulationManager, "find_active_simulation_id", lambda: match)
-    candles = repository.stock.get_stocks_by_date(TODAY)
+    candles = _candles_on(TODAY)
     assert next(c.close for c in candles if c.ticker == "ZETA3") == 99
     assert repository.stock.get_recent_closes(TODAY, 2)["ZETA3"] == [12, 99]
     last_imported = repository.stock.get_last_stock_price_history(stock.id)
@@ -308,9 +316,8 @@ def test_market_keeps_quote_and_sparkline_consistent_and_reuses_classification(
     sim._funds = None
     with _selects(quotes) as statements:
         market = sim.get_market()
-    assert (
-        len(statements) == 4
-    )  # cotações, fechamentos, classificação e classes dos ativos
+    # carga das cotações, fechamentos, classificação e classes dos ativos
+    assert len(statements) == CATALOG_LOAD + 3
     assert [q.ticker for q in market] == ["ZETA3", "ALFA11", "ZERO11"]
     assert market[0].sparkline == [9, 12, 10.25]
     assert all(q.sparkline[-1] == q.close for q in market)
@@ -318,4 +325,5 @@ def test_market_keeps_quote_and_sparkline_consistent_and_reuses_classification(
 
     with _selects(quotes) as statements:
         assert sim.get_market() == market
-    assert len(statements) == 2
+    # as cotações saem da memória: só os fechamentos vão ao banco
+    assert len(statements) == 1

@@ -62,6 +62,7 @@ from backend.features.statistics.sectors import effective_sectors
 from backend.features.tax_policy import DEFAULT_TAX_POLICY, PolicyOn, TaxPolicy
 from backend.features.variable_income.broker import Broker
 from backend.features.variable_income.corporate_actions import PlayerCorporateActions
+from backend.features.variable_income.corporate_event_log import CorporateEventLog
 from backend.features.variable_income.dividends import (
     TRAILING_MONTHS,
     dividend_yield,
@@ -93,6 +94,7 @@ from backend.features.variable_income.leverage import (
     LeveragePlan,
 )
 from backend.features.variable_income.matching_engine import MatchingEngine
+from backend.features.variable_income.price_catalog import PriceCatalog
 from backend.features.variable_income.quantity import affordable_quantity
 
 
@@ -192,6 +194,10 @@ class SimulationEngine:
         self.simulation_id = simulation_id
         # As cotas de gestora desta partida e o preço de ranking do dia de cada uma
         self.created_stocks: dict[str, StockDTO] = {}
+        # A série de preço e os eventos corporativos que a partida vê, lidos do banco uma vez
+        # e mantidos aqui: o que a partida grava entra na memória junto com a gravação
+        self.prices = PriceCatalog(simulation_id)
+        self.event_log = CorporateEventLog(simulation_id)
         self.ranking_prices: dict[str, Decimal] = {}
         # A taxa a pagar de cada gestora, por conta: dívida dela, somada à dos empréstimos
         self.fund_fee_payable: dict[UUID, Decimal] = {}
@@ -302,6 +308,26 @@ class SimulationEngine:
     def impact_factor_on(self, ticker: str, day: date) -> Decimal:
         source = self._impact_factor_source
         return Decimal(1) if source is None else Decimal(str(source(ticker, day)))
+
+    # Quem soma a quantidade líquida negociada de cada ativo por dia (o impacto no preço):
+    # recebe o ativo, o dia e a quantidade, positiva na compra e negativa na venda
+    _impact_flow_sink: Callable[[str, date, Decimal], None] | None = None
+
+    def use_impact_flow(self, sink: Callable[[str, date, Decimal], None]) -> None:
+        self._impact_flow_sink = sink
+
+    def record_impact_flow(
+        self, event_type: EquityEventType, ticker: str, quantity: Decimal
+    ) -> None:
+        """A compra soma e a venda subtrai da quantidade líquida do ativo no dia corrente."""
+        sink = self._impact_flow_sink
+        if sink is None or event_type not in (
+            EquityEventType.BUY,
+            EquityEventType.SELL,
+        ):
+            return
+        signed = quantity if event_type is EquityEventType.BUY else -quantity
+        sink(ticker, self.current_date, signed)
 
     # Se o jogador liberou a venda de Prefixado e IPCA+ na cobertura automática; sem a
     # fonte (testes, sem perfil) só os títulos sem perda de marcação são vendidos
@@ -1088,6 +1114,11 @@ class SimulationEngine:
         imported = {stock.ticker: stock for stock in repository.stock.get_stocks()}
         return {**imported, **self.created_stocks}
 
+    def save_candle(self, candle: CandleDTO) -> None:
+        """A vela do ativo da partida, gravada na série dela e no catálogo de preços em memória."""
+        repository.fund.save_candle(self.simulation_id, candle)
+        self.prices.add(candle)
+
     def add_created_stock(self, stock: StockDTO) -> None:
         """O ativo criado na partida, cota de gestora ou ação de estatal fundada, entra no catálogo dela."""
         self.created_stocks[stock.ticker] = stock
@@ -1393,9 +1424,7 @@ class SimulationEngine:
         if cached is not None and cached[0] == today:
             return cached[1]
         events = self.corporate_events(
-            repository.corporate_event.get_between(
-                add_months(today, -TRAILING_MONTHS), today, self.simulation_id
-            )
+            self.event_log.between(add_months(today, -TRAILING_MONTHS), today)
         )
         per_share = trailing_per_share(events, today)
         self._per_share_cache = (today, per_share)

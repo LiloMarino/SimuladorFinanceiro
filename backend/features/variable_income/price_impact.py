@@ -11,9 +11,10 @@ from backend.core.dto.daily_equity_flow import DailyEquityFlowDTO
 from backend.core.dto.stock_price_history import StockPriceHistoryDTO
 from backend.core.enum import AssetClass
 from backend.core.utils import business_days_between, subtract_business_days
-
-# Pregões usados na média de volume que serve de régua para o tamanho da ordem
-AVERAGE_VOLUME_WINDOW = 20
+from backend.features.variable_income.price_catalog import (
+    AVERAGE_VOLUME_WINDOW,
+    PriceCatalog,
+)
 
 # O preço nunca chega a zero, por maior que seja a venda acumulada
 MIN_FACTOR = 0.01
@@ -75,14 +76,33 @@ class PriceImpact:
     ordem afeta só os pregões seguintes ao dela, e o efeito volta ao histórico em T pregões.
 
     Os eventos de renda variável são a fonte da verdade: o impacto é sempre recalculado
-    a partir deles, então retomar uma simulação reconstrói os mesmos preços.
+    a partir deles. A quantidade líquida de cada dia dos últimos T pregões vive na memória,
+    abastecida a cada execução por `record`; uma simulação retomada a lê do banco uma vez,
+    na criação, e reconstrói os mesmos preços. O volume médio vem do catálogo de preços da
+    partida, quando ele cobre a janela.
     """
 
-    def __init__(self, simulation_id: int, enabled: bool, k: float, decay_days: int):
+    def __init__(
+        self,
+        simulation_id: int,
+        enabled: bool,
+        k: float,
+        decay_days: int,
+        *,
+        prices: PriceCatalog | None = None,
+        resume_from: date | None = None,
+    ):
         self.simulation_id = simulation_id
         self.enabled = enabled
         self.k = k
         self.decay_days = decay_days
+        self._prices = prices
+        # A quantidade líquida (compras - vendas) de cada ativo por dia, na janela de T pregões
+        self._flows: dict[str, dict[date, Decimal]] = {}
+        if enabled and resume_from is not None:
+            since = subtract_business_days(resume_from, decay_days)
+            for flow in repository.event.get_daily_equity_flow(simulation_id, since):
+                self._flows.setdefault(flow.ticker, {})[flow.flow_date] = flow.quantity
         self._factors: dict[str, float] = {}
         # O fator de um dia só depende das ordens dos dias anteriores, que o flush grava
         # antes do refresh: calculado uma vez, ele vale pelo resto da partida
@@ -92,16 +112,36 @@ class PriceImpact:
         # A classe de um ticker que existe não muda na partida
         self._asset_classes: dict[str, AssetClass] = {}
 
+    def record(self, ticker: str, day: date, quantity: Decimal) -> None:
+        """A execução de `day` entra na quantidade líquida do ativo: a compra soma e a venda subtrai."""
+        if not self.enabled or self._is_fund_quota(ticker):
+            return
+        days = self._flows.setdefault(ticker, {})
+        days[day] = days.get(day, Decimal(0)) + quantity
+
     def refresh(self, today: date) -> None:
-        """Recalcula o fator de cada ativo em `today` a partir dos eventos persistidos."""
+        """Recalcula o fator de cada ativo em `today` a partir da quantidade líquida dos últimos T pregões."""
         if not self.enabled:
             return
 
         since = subtract_business_days(today, self.decay_days)
-        flows_by_ticker: dict[str, list[DailyEquityFlowDTO]] = defaultdict(list)
-        for flow in repository.event.get_daily_equity_flow(self.simulation_id, since):
-            flows_by_ticker[flow.ticker].append(flow)
+        flows_by_ticker: dict[str, list[DailyEquityFlowDTO]] = {}
+        for ticker, days in list(self._flows.items()):
+            for day in [day for day in days if day < since]:
+                del days[day]
+            if not days:
+                del self._flows[ticker]
+                continue
+            flows = [
+                DailyEquityFlowDTO(ticker=ticker, flow_date=day, quantity=quantity)
+                for day, quantity in sorted(days.items())
+                if quantity != 0
+            ]
+            if flows:
+                flows_by_ticker[ticker] = flows
 
+        if flows_by_ticker and self._prices is not None:
+            self._prices.cover(today)
         self._factors = {
             ticker: self._factor_on(flows, today)
             for ticker, flows in flows_by_ticker.items()
@@ -197,11 +237,19 @@ class PriceImpact:
         return max(1 + total, MIN_FACTOR)
 
     def _load_average_volumes(self, flows: list[DailyEquityFlowDTO]) -> None:
-        """O volume médio do dia de cada fluxo ainda sem ele, uma consulta por ativo."""
+        """O volume médio do dia de cada fluxo ainda sem ele: o catálogo da partida, e o banco, uma consulta por ativo, onde a memória não cobre."""
         missing: dict[str, list[date]] = defaultdict(list)
         for flow in flows:
-            if (flow.ticker, flow.flow_date) not in self._average_volumes:
+            key = (flow.ticker, flow.flow_date)
+            if key in self._average_volumes:
+                continue
+            average = (
+                self._prices.average_volume(*key) if self._prices is not None else None
+            )
+            if average is None:
                 missing[flow.ticker].append(flow.flow_date)
+            else:
+                self._average_volumes[key] = average
         for ticker, days in missing.items():
             averages = repository.stock.get_average_volumes(
                 ticker, days, AVERAGE_VOLUME_WINDOW, simulation_id=self.simulation_id

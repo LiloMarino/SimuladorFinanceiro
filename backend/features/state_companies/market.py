@@ -175,7 +175,7 @@ class StateCompanyMarket:
                 idle_close=reference_price,
             )
             self._last_close[company.ticker] = candle.close
-            repository.fund.save_candle(self._simulation_id, candle)
+            self._engine.save_candle(candle)
             self._engine.update_market_data([candle])
             candles.append(candle)
         return candles

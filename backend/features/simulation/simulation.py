@@ -735,9 +735,13 @@ class Simulation:
             settings.price_impact_enabled,
             settings.price_impact_k,
             settings.price_impact_decay_days,
+            prices=self._engine.prices,
+            resume_from=resume_from,
         )
         # Cada evento de ação grava o fator de impacto do ativo no dia
         self._engine.use_impact_factor(self._price_impact.factor)
+        # A compra e a venda executadas abastecem a quantidade líquida do impacto
+        self._engine.use_impact_flow(self._price_impact.record)
 
         # As estratégias ligadas voltam antes do primeiro tick, que já as roda
         self._strategies = StrategyRunner(
@@ -3225,10 +3229,7 @@ class Simulation:
         self._advance_economy(self._current_date)
         self._close_months(self._current_date)
 
-        # O impacto é lido dos eventos no banco: o flush leva antes as ordens que
-        # chegaram por HTTP depois do último tick, ainda datadas do dia anterior
         with metrics.measure("engine", ENGINE_PRICES):
-            EventManager.flush()
             self._price_impact.refresh(self._current_date)
 
             # O matching pode executar ordens antigas durante a atualização do book.
@@ -3248,9 +3249,7 @@ class Simulation:
             # qualquer ordem do dia: a posição e as ordens já valem na unidade nova
             corporate_actions = self._engine.apply_corporate_events(
                 self._engine.corporate_events(
-                    repository.corporate_event.get_between(
-                        previous_date, self._current_date, self.settings.id
-                    )
+                    self._engine.event_log.between(previous_date, self._current_date)
                 ),
                 stocks,
                 [player.client_id for player in players]
@@ -5574,9 +5573,7 @@ class Simulation:
     def get_stocks(self) -> list[CandleDTO]:
         return [
             self._price_impact.apply(stock)
-            for stock in repository.stock.get_stocks_by_date(
-                self._current_date, self.settings.id
-            )
+            for stock in self._engine.prices.candles_on(self._current_date)
         ]
 
     @synchronized

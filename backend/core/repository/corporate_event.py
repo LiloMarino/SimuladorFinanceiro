@@ -75,23 +75,19 @@ class CorporateEventRepository:
         )
 
     @transactional
-    def get_between(
-        self,
-        session: Session,
-        after: date,
-        until: date,
-        simulation_id: int | None = None,
+    def get_all(
+        self, session: Session, simulation_id: int | None = None
     ) -> list[CorporateEventDTO]:
-        """Os eventos com data ex em (`after`, `until`], de todos os ativos, por data."""
+        """Todos os eventos da versão que a partida vê, de todos os ativos, por data ex, ativo e tipo."""
         rows = (
             session.execute(
                 select(StockCorporateEvent)
-                .where(
-                    StockCorporateEvent.ex_date > after,
-                    StockCorporateEvent.ex_date <= until,
-                    seen_by(StockCorporateEvent, reading_version(simulation_id)),
+                .where(seen_by(StockCorporateEvent, reading_version(simulation_id)))
+                .order_by(
+                    StockCorporateEvent.ex_date,
+                    StockCorporateEvent.stock_id,
+                    StockCorporateEvent.kind,
                 )
-                .order_by(StockCorporateEvent.ex_date, StockCorporateEvent.stock_id)
             )
             .scalars()
             .all()

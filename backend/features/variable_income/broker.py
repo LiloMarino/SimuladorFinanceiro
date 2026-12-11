@@ -304,6 +304,7 @@ class Broker:
                 ),
             )
         )
+        self._simulation_engine.record_impact_flow(event_type, ticker, quantity)
 
     def transfer_position(
         self, source: UUID, target: UUID, ticker: str, quantity: Decimal
@@ -1141,18 +1142,7 @@ class Broker:
             )
 
         engine.record_realized(client_id, "sales_gain", gain)
-        EventManager.push_event(
-            EquityEventDTO(
-                simulation_id=engine.simulation_id,
-                player_id=UserManager.get_player_id(client_id),
-                event_type=EquityEventType.SELL,
-                ticker=ticker,
-                quantity=size,
-                price=price,
-                event_date=engine.current_date,
-                impact_factor=engine.impact_factor_on(ticker, engine.current_date),
-            )
-        )
+        self._push_equity_event(client_id, EquityEventType.SELL, ticker, size, price)
         engine.record_settlement(client_id, EquityEventType.SELL, ticker, size, price)
 
     def force_close(

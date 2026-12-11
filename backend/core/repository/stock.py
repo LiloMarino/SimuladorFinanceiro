@@ -1,15 +1,18 @@
 from bisect import bisect_right
+from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
 
 import pandas as pd
 from sqlalchemy import bindparam, delete, func, or_, select, true, union, update
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.engine import Row
 from sqlalchemy.orm import Session, aliased, selectinload
 
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.generated_future import ReplacedGeneratedDTO
+from backend.core.dto.price_bar import PriceBar
 from backend.core.dto.sector import SectorDTO, StockSegmentDTO
 from backend.core.dto.series_coverage import OriginCoverageDTO
 from backend.core.dto.stock import StockDTO
@@ -47,6 +50,26 @@ from backend.core.repository.series_version import (
     seen_by,
 )
 from backend.core.repository.stock_scope import catalog_only, visible_in, visible_to
+
+
+def _price_bars(rows: Sequence[Row[Stock, StockPriceHistory]]) -> list[PriceBar]:
+    """As linhas de (ativo, preço) em barras, com um só `StockDTO` por ativo."""
+    stocks: dict[int, StockDTO] = {}
+    bars: list[PriceBar] = []
+    for stock, price in rows:
+        dto = stocks.setdefault(stock.id, StockDTO.from_model(stock))
+        bars.append(
+            PriceBar(
+                dto,
+                price.price_date,
+                price.open,
+                price.high,
+                price.low,
+                price.close,
+                price.volume,
+            )
+        )
+    return bars
 
 
 class StockRepository:
@@ -130,16 +153,42 @@ class StockRepository:
         return replaced
 
     @transactional
-    def get_stocks_by_date(
-        self, session: Session, current_date: date, simulation_id: int | None = None
-    ) -> list[CandleDTO]:
-        """Última cotação de cada ativo importado, em uma consulta com busca limitada pelo índice."""
+    def get_price_bars(
+        self,
+        session: Session,
+        simulation_id: int | None,
+        start: date,
+        end: date,
+    ) -> list[PriceBar]:
+        """
+        As linhas de preço dos ativos importados em [`start`, `end`], na versão que a partida
+        vê, por ativo e data. Cada linha leva o ativo ao lado.
+        """
+        rows = session.execute(
+            select(Stock, StockPriceHistory)
+            .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
+            .where(
+                Stock.asset_class != AssetClass.FUND.value,
+                visible_to(simulation_id),
+                StockPriceHistory.price_date >= start,
+                StockPriceHistory.price_date <= end,
+                seen_by(StockPriceHistory, reading_version(simulation_id)),
+            )
+            .order_by(Stock.id, StockPriceHistory.price_date)
+        ).all()
+        return _price_bars(rows)
+
+    @transactional
+    def get_price_carry(
+        self, session: Session, simulation_id: int | None, before: date
+    ) -> list[PriceBar]:
+        """A última linha de preço de cada ativo importado antes de `before`, em uma consulta com busca limitada pelo índice."""
         seen = seen_by(StockPriceHistory, reading_version(simulation_id))
         latest = (
             select(StockPriceHistory)
             .where(
                 StockPriceHistory.stock_id == Stock.id,
-                StockPriceHistory.price_date <= current_date,
+                StockPriceHistory.price_date < before,
                 seen,
             )
             .order_by(StockPriceHistory.price_date.desc())
@@ -156,7 +205,7 @@ class StockRepository:
             )
             .order_by(Stock.id)
         ).all()
-        return [CandleDTO.from_prices(stock, history) for stock, history in rows]
+        return _price_bars(rows)
 
     @transactional
     def get_recent_closes(

@@ -44,6 +44,7 @@ from backend.features.state_companies import (
     price,
 )
 from backend.features.state_companies.orders import StateOrder
+from backend.features.variable_income.corporate_event_log import CorporateEventLog
 
 logger = logging.getLogger(__name__)
 
@@ -142,17 +143,21 @@ class StateCompanyBook:
         companies: Iterable[StateCompanyDTO] = (),
         market_price: MarketPrice = lambda _ticker: None,
         growth_gap: GrowthGap = no_growth_gap,
+        event_log: CorporateEventLog | None = None,
     ):
         """
         `market_price` dá o preço do dia da ação importada, que é o da privatização dela.
         `growth_gap` dá o quanto o PIB cresce acima da tendência no último mês fechado
         antes do dia: o valor justo de cada mês da fundada usa o do mês anterior a ele.
+        `event_log` guarda os eventos corporativos que a partida vê: o dividendo da fundada
+        entra nele junto com a gravação.
         """
         self._simulation_id = simulation_id
         self._seed = random_seed
         self._history = history
         self._market_price = market_price
         self._growth_gap = growth_gap
+        self._event_log = event_log or CorporateEventLog(simulation_id)
         self._companies: dict[str, StateCompanyDTO] = {c.ticker: c for c in companies}
 
     # Empresas
@@ -587,11 +592,10 @@ class StateCompanyBook:
             )
             repository.state_company.save_month(row)
             if dividend > 0 and company.shares > 0:
-                repository.corporate_event.save_dividend(
+                self._event_log.save_dividend(
                     company.stock_id,
                     next_business_day(today),
                     float(dividend / company.shares),
-                    self._simulation_id,
                 )
             closed.append(row)
         return closed

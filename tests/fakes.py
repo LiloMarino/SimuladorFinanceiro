@@ -36,8 +36,10 @@ from backend.features.simulation.funds_feed import FundsFeed
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.statistics.score import day_stats, market_on
+from backend.features.variable_income.corporate_event_log import CorporateEventLog
 from backend.features.variable_income.entities.position import Position
 from backend.features.variable_income.leverage import LeverageDesk, LeveredBook
+from backend.features.variable_income.price_catalog import PriceCatalog
 
 USER_ID = 1
 # O jogador que o resolvedor devolve para todo cliente dos testes sem banco
@@ -237,6 +239,8 @@ class FakeSimulationEngine(SimulationEngine):
         self.cash: defaultdict[uuid.UUID, Decimal] = defaultdict(Decimal, cash or {})
         self.stocks = {}
         self.created_stocks = {}
+        self.prices = PriceCatalog(self.simulation_id)
+        self.event_log = CorporateEventLog(self.simulation_id)
         self.fund_fee_payable: dict[uuid.UUID, Decimal] = {}
         # Sem empréstimos: o livro de crédito em memória não deve dívida a ninguém
         self.credit_book: Any = SimpleNamespace(

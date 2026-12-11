@@ -36,6 +36,7 @@ from backend.features.state_companies.book import (
 from backend.features.state_companies.orders import StateOrder
 from backend.features.state_companies.panel import build_order_preview
 from backend.features.tax_policy import DEFAULT_TAX_POLICY
+from backend.features.variable_income.corporate_event_log import CorporateEventLog
 from tests.conftest import SetIndicator
 from tests.fakes import daily_series, monthly_series, simulation_settings
 
@@ -223,9 +224,7 @@ def test_a_founded_company_pays_the_month_dividend_to_every_shareholder(
 
     # A data ex é o pregão seguinte ao fechamento; o evento sai pela via dos eventos corporativos
     ex_date = date(2022, 6, 1)
-    events = repository.corporate_event.get_between(
-        date(2022, 5, 31), ex_date, book._simulation_id
-    )
+    events = CorporateEventLog(book._simulation_id).between(date(2022, 5, 31), ex_date)
     [event] = [e for e in events if e.stock_id == company.stock_id]
     assert event.kind is CorporateEventKind.DIVIDEND
     assert event.ex_date == ex_date
