@@ -33,9 +33,11 @@ from backend.core.enum import (
     AssetClass,
     CashflowEventType,
     CreditEventType,
+    EquityEventType,
     FundAssemblyAgenda,
     FundAssemblyStatus,
     FundComanagerEventKind,
+    FundComanagerStatus,
     HouseResult,
     LifeEventKey,
     LoanKind,
@@ -57,8 +59,10 @@ from backend.core.models.models import (
     Base,
     EventCashflow,
     EventCredit,
+    EventEquity,
     FundAssemblies,
     FundComanagerEvents,
+    FundComanagers,
     HouseRecommendations,
     Loans,
     Players,
@@ -269,6 +273,33 @@ def _comanager_event(c: Context, **columns: Any) -> dict[str, Any]:
         "kind": FundComanagerEventKind.JOINED.value,
         "share": Decimal("0.1"),
         "day": DAY,
+        **columns,
+    }
+
+
+def _equity(c: Context, **columns: Any) -> dict[str, Any]:
+    return {
+        "simulation_id": c.simulation_id,
+        "player_id": c.player_id,
+        "event_date": DAY,
+        "stock_id": c.stock_id,
+        "event_type": EquityEventType.SPLIT.value,
+        "quantity": Decimal(-5),
+        "price": Decimal(0),
+        "impact_factor": Decimal(1),
+        **columns,
+    }
+
+
+def _comanager(c: Context, **columns: Any) -> dict[str, Any]:
+    return {
+        "simulation_id": c.simulation_id,
+        "fund_id": c.fund_id,
+        "player_id": c.player_id,
+        "status": FundComanagerStatus.ACTIVE.value,
+        "share": Decimal("0.2"),
+        "invited_on": DAY,
+        "since": DAY,
         **columns,
     }
 
@@ -489,6 +520,17 @@ RULES: dict[str, Rule] = {
             ),
         ],
     ),
+    "event_equity_quantity_by_type_check": Rule(
+        EventEquity,
+        _equity,
+        [
+            lambda c: _equity(c, quantity=Decimal(0)),
+            lambda c: _equity(c, price=Decimal(10)),
+            lambda c: _equity(
+                c, event_type=EquityEventType.BUY.value, price=Decimal(10)
+            ),
+        ],
+    ),
     "event_credit_installment_by_type_check": Rule(
         EventCredit,
         lambda c: _credit(
@@ -659,6 +701,22 @@ RULES: dict[str, Rule] = {
         [
             lambda c: _comanager_event(c, share=None),
             lambda c: _comanager_event(c, kind=FundComanagerEventKind.LEFT.value),
+        ],
+    ),
+    "fund_assemblies_closed_by_status_check": Rule(
+        FundAssemblies,
+        lambda c: _assembly(c, status=FundAssemblyStatus.APPROVED.value, closed_on=DAY),
+        [
+            lambda c: _assembly(c, status=FundAssemblyStatus.APPROVED.value),
+            lambda c: _assembly(c, closed_on=DAY),
+        ],
+    ),
+    "fund_comanagers_since_by_status_check": Rule(
+        FundComanagers,
+        _comanager,
+        [
+            lambda c: _comanager(c, since=None),
+            lambda c: _comanager(c, status=FundComanagerStatus.INVITED.value),
         ],
     ),
     "state_companies_size_by_origin_check": Rule(

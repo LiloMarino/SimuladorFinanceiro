@@ -730,6 +730,7 @@ class EventCashflow(Base):
             name="event_cashflow_property_fkey",
         ),
         PrimaryKeyConstraint("id", name="event_cashflow_pkey"),
+        CheckConstraint("quantity > 0", name="event_cashflow_quantity_check"),
         CheckConstraint(
             f"(stock_id IS NOT NULL) = ({_in('event_type', CASHFLOW_TYPES_WITH_QUANTITY | CASHFLOW_TYPES_WITH_ASSET_ONLY)})",
             name="event_cashflow_stock_by_type_check",
@@ -859,6 +860,14 @@ class EventEquity(Base):
             name="event_equity_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="event_equity_pkey"),
+        # O desdobramento muda a quantidade nos dois sentidos (o grupamento a reduz) e
+        # não tem preço; os demais eventos movem quantidade positiva
+        CheckConstraint(
+            f"quantity > 0 OR (event_type = '{EquityEventType.SPLIT.value}'"
+            " AND quantity <> 0 AND price = 0)",
+            name="event_equity_quantity_by_type_check",
+        ),
+        CheckConstraint("impact_factor > 0", name="event_equity_impact_factor_check"),
         Index(
             "event_equity_simulation_player_idx",
             "simulation_id",
@@ -922,6 +931,7 @@ class EventFixedIncome(Base):
             name="event_fixed_income_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="event_fixed_income_pkey"),
+        CheckConstraint("amount > 0", name="event_fixed_income_amount_check"),
         Index(
             "event_fixed_income_simulation_player_idx",
             "simulation_id",
@@ -990,6 +1000,10 @@ class Loans(Base):
             name="loans_player_fkey",
         ),
         PrimaryKeyConstraint("id", name="loans_pkey"),
+        CheckConstraint(
+            "principal > 0 AND term_months > 0 AND annual_rate >= 0",
+            name="loans_terms_check",
+        ),
         # Alvo da chave composta dos eventos de crédito
         UniqueConstraint("simulation_id", "id", name="loans_simulation_id_id_key"),
         CheckConstraint(
@@ -1170,6 +1184,7 @@ class StrategyLog(Base):
             name="strategy_logs_stock_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="strategy_logs_pkey"),
+        CheckConstraint("quantity >= 0", name="strategy_logs_quantity_check"),
         # Ação e estado são da linha de ordem; os alvos da ordem seguem a ação
         CheckConstraint(
             f"(action IS NOT NULL) = (kind = '{StrategyLogKind.ORDER.value}')",
@@ -1716,6 +1731,9 @@ class HouseRecommendations(Base):
             name="house_recommendations_stock_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="house_recommendations_pkey"),
+        CheckConstraint(
+            "price > 0 AND target > 0", name="house_recommendations_prices_check"
+        ),
         # O desfecho vem inteiro ou não vem
         CheckConstraint(
             "num_nonnulls(result, result_price, resolved_on) IN (0, 3)",
@@ -1952,13 +1970,45 @@ class Funds(Base):
             name="funds_leave_manager_player_fkey",
         ),
         ForeignKeyConstraint(
-            ["merged_into_fund_id"],
-            ["funds.id"],
-            ondelete="SET NULL",
+            ["simulation_id", "merged_into_fund_id"],
+            ["funds.simulation_id", "funds.id"],
             onupdate="CASCADE",
-            name="funds_merged_into_fund_id_fkey",
+            name="funds_merged_into_fund_fkey",
         ),
         PrimaryKeyConstraint("id", name="funds_pkey"),
+        # Taxas e frações entre 0 e 1; o que anda em par é preenchido junto
+        CheckConstraint(
+            "management_fee BETWEEN 0 AND 1 AND performance_fee BETWEEN 0 AND 1"
+            " AND distribution_rate BETWEEN 0 AND 1"
+            " AND pending_management_fee BETWEEN 0 AND 1"
+            " AND pending_performance_fee BETWEEN 0 AND 1"
+            " AND pending_distribution_rate BETWEEN 0 AND 1"
+            " AND leave_heir_share BETWEEN 0 AND 1",
+            name="funds_rates_check",
+        ),
+        CheckConstraint(
+            "quotas >= 0 AND maker_quotas >= 0"
+            " AND management_fee_payable >= 0 AND performance_fee_payable >= 0",
+            name="funds_balances_check",
+        ),
+        CheckConstraint(
+            "(pending_from IS NULL) = (num_nonnulls(pending_management_fee,"
+            " pending_performance_fee, pending_distribution_rate) = 0)",
+            name="funds_pending_check",
+        ),
+        CheckConstraint(
+            "(high_water_mark IS NULL) = (high_water_mark_on IS NULL)",
+            name="funds_high_water_mark_check",
+        ),
+        CheckConstraint(
+            "(leave_manager_player_id IS NULL) = (leave_heir_share IS NULL)",
+            name="funds_leave_check",
+        ),
+        CheckConstraint(
+            "(merged_into_fund_id IS NULL) = (merged_on IS NULL)"
+            " AND merged_into_fund_id <> id",
+            name="funds_merge_check",
+        ),
         CheckConstraint(f"kind = '{PlayerKind.FUND.value}'", name="funds_kind_check"),
         UniqueConstraint(
             "simulation_id", "stock_id", name="funds_simulation_stock_key"
@@ -2074,6 +2124,7 @@ class FundDistributions(Base):
             name="fund_distributions_fund_id_fkey",
         ),
         PrimaryKeyConstraint("fund_id", "cum_date", name="fund_distributions_pkey"),
+        CheckConstraint("rate BETWEEN 0 AND 1", name="fund_distributions_rate_check"),
     )
 
     fund_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -2160,6 +2211,9 @@ class FundOfferSales(Base):
             name="fund_offer_sales_issuance_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_offer_sales_pkey"),
+        CheckConstraint(
+            "quotas > 0 AND price > 0", name="fund_offer_sales_values_check"
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -2199,6 +2253,7 @@ class FundIssuances(Base):
             name="fund_issuances_fund_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_issuances_pkey"),
+        CheckConstraint("quotas > 0 AND price > 0", name="fund_issuances_values_check"),
         # Alvo das chaves compostas dos direitos e das vendas da emissão
         UniqueConstraint(
             "simulation_id", "id", name="fund_issuances_simulation_id_id_key"
@@ -2278,6 +2333,9 @@ class FundBuybacks(Base):
             name="fund_buybacks_fund_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_buybacks_pkey"),
+        CheckConstraint(
+            "quantity > 0 AND max_price > 0", name="fund_buybacks_values_check"
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -2339,13 +2397,21 @@ class FundAssemblies(Base):
             name="fund_assemblies_previous_manager_player_fkey",
         ),
         ForeignKeyConstraint(
-            ["partner_fund_id"],
-            ["funds.id"],
-            ondelete="SET NULL",
+            ["simulation_id", "partner_fund_id"],
+            ["funds.simulation_id", "funds.id"],
             onupdate="CASCADE",
-            name="fund_assemblies_partner_fund_id_fkey",
+            name="fund_assemblies_partner_fund_fkey",
         ),
         PrimaryKeyConstraint("id", name="fund_assemblies_pkey"),
+        # A assembleia aberta é a que espera o convite ou a votação; o placar sai inteiro no fechamento
+        CheckConstraint(
+            f"(closed_on IS NULL) = ({_in('status', (FundAssemblyStatus.INVITED, FundAssemblyStatus.VOTING))})",
+            name="fund_assemblies_closed_by_status_check",
+        ),
+        CheckConstraint(
+            "num_nonnulls(in_favor_quotas, against_quotas, abstention_quotas) IN (0, 3)",
+            name="fund_assemblies_score_check",
+        ),
         # Cada pauta traz os campos dela e só eles
         CheckConstraint(
             f"(candidate_player_id IS NOT NULL) = (agenda = '{FundAssemblyAgenda.REPLACE_MANAGER.value}')",
@@ -2479,6 +2545,16 @@ class FundComanagers(Base):
             name="fund_comanagers_player_fkey",
         ),
         PrimaryKeyConstraint("fund_id", "player_id", name="fund_comanagers_pkey"),
+        # No convite a parte oferecida espera em `pending_share`, sem data; a data marcada pede a parte
+        CheckConstraint(
+            "share BETWEEN 0 AND 1 AND pending_share BETWEEN 0 AND 1"
+            " AND (pending_from IS NULL OR pending_share IS NOT NULL)",
+            name="fund_comanagers_share_check",
+        ),
+        CheckConstraint(
+            f"(since IS NULL) = (status = '{FundComanagerStatus.INVITED.value}')",
+            name="fund_comanagers_since_by_status_check",
+        ),
     )
 
     fund_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -2649,6 +2725,10 @@ class StateCompanies(Base):
             name="state_companies_stock_id_fkey",
         ),
         PrimaryKeyConstraint("id", name="state_companies_pkey"),
+        CheckConstraint(
+            "government_share BETWEEN 0 AND 1",
+            name="state_companies_government_share_check",
+        ),
         # O que só a fundada tem
         CheckConstraint(
             f"(size IS NOT NULL) = (origin = '{StateCompanyOrigin.FOUNDED.value}')",

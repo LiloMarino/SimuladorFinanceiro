@@ -459,7 +459,10 @@ def test_a_fund_leaving_manager_of_another_match_is_refused(
         pytest.raises(IntegrityError, match="funds_leave_manager_player_fkey"),
     ):
         connection.execute(
-            text("UPDATE funds SET leave_manager_player_id = :ana WHERE id = :fund"),
+            text(
+                "UPDATE funds SET leave_manager_player_id = :ana, leave_heir_share = 0.5"
+                " WHERE id = :fund"
+            ),
             {"ana": world.ana, "fund": world.fund_id},
         )
 

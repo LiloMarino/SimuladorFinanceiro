@@ -362,10 +362,12 @@ def test_days_of_portfolio_follow_the_fund_that_owns_the_portfolio(match: Match)
 def test_replaced_founders_come_with_the_first_removal_day(match: Match):
     for closed_on in (date(2020, 2, 3), date(2020, 1, 20)):
         assembly = repository.fund.create_assembly(
-            match.fund.id, _assembly(match, FundAssemblyStatus.REPLACED)
+            match.fund.id, _assembly(match, FundAssemblyStatus.VOTING)
         )
         repository.fund.save_assembly(
-            assembly.model_copy(update={"closed_on": closed_on})
+            assembly.model_copy(
+                update={"status": FundAssemblyStatus.REPLACED, "closed_on": closed_on}
+            )
         )
     # Uma assembleia que não afastou ninguém não conta
     repository.fund.create_assembly(
