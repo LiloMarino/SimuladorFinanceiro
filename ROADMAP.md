@@ -77,7 +77,6 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 | — | Médio | Ótimo | ⏳ |
@@ -89,7 +88,7 @@
 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (29 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (30 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -122,6 +121,7 @@
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | ✅ |
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | — | — | ✅ |
 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 | — | — | — | ✅ |
+| [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -137,7 +137,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 5/21 concluídos
+> **Progresso:** 6/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -146,7 +146,7 @@
 | 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | ✅ Concluído |
 | 4 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | — | ✅ Concluído |
 | 5 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | — | ✅ Concluído |
-| 6 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | — | ⏳ Pendente |
+| 6 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | — | ✅ Concluído |
 | 7 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | — | ⏳ Pendente |
 | 8 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | — | ⏳ Pendente |
 | 9 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | — | ⏳ Pendente |
@@ -223,7 +223,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 · 6º | 0 | Baixo | Bom | ⏳ |
 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 · 7º | 0 | Médio | Ótimo | ⏳ |
 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 · 8º | 0 | Baixo | Ótimo | ⏳ |
 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 · 9º | 0 | Médio | Bom | ⏳ |
@@ -278,7 +277,6 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
-| **F378** | Melhoria | Nome e ticker sorteados ao fundar uma estatal | N34, N15 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
 | **F381** | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | N40 | — | M25 · 5.0 | — | Médio | Baixo | Alto | Ótimo |
 | **F382** | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | N40, N10 | — | M25 · 5.0 | — | Baixo | Médio | Alto | Ótimo |
@@ -477,17 +475,6 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 **Como medir:** a lista com 40 partidas salvas e uma ativa pausada, e a rota de uma partida ativa, antes e depois; o dia do motor pelo `profile:match`, para a gravação da linha não pesar no pregão.
 
 **Aceite:** a rota de uma partida e a lista com a partida ativa respondem em menos de 50 ms no servidor; a classificação lida bate com a reconstruída até o mesmo dia; o dia do motor não fica mais lento além do ruído.
-
-<a id="f378"></a>
-**F378 — Nome e ticker sorteados ao fundar uma estatal.** Pedido no playtest de 11/12/2026: o diálogo "Fundar uma estatal" (`frontend/features/government/components/state-companies/found-state-company-dialog.tsx:80-83`) abre com nome e ticker vazios, e o presidente digita os dois a cada fundação. Os bots já ganham nome sorteado de uma lista da estratégia (`bot_names`, entregue pelo catálogo em `backend/features/strategy/catalog.py:58` e sorteado por `drawBotName`, `frontend/shared/lib/bot-names.ts`).
-
-Decidido em 11/12/2026:
-
-- **A lista mora com a alavanca:** cada alavanca (Combustíveis, Energia, Banco) tem uma lista de pares nome e ticker fictícios, no tom de estatal brasileira ("Combustíveis do Brasil" · CBRS3, "Centrais Elétricas do Norte" · ELNO3, "Banco Federal de Fomento" · BFFO3), com uns dez pares por alavanca. O backend entrega no `StateLeverRuleDTO` das regras do painel (`backend/core/dto/state_company.py:181-189`) só os pares ainda livres na partida: o nome e o ticker que nenhuma estatal e nenhum ativo da partida usam.
-- **O diálogo abre preenchido:** nome e ticker vêm sorteados da alavanca escolhida. Ao trocar a alavanca, um nome que ainda é o sorteado é trocado por um da nova alavanca; um nome digitado fica. Ao lado do nome, um botão de dado sorteia outro par. Os campos continuam editáveis, com a mesma validação de hoje.
-- **Lista esgotada:** sem par livre na alavanca, os campos abrem vazios, como hoje.
-
-**Testes:** o sorteio só devolve par livre na partida; trocar a alavanca troca o nome sorteado e mantém o digitado; o dado troca o par.
 
 <a id="f379"></a>
 **F379 — Ordem OCO: saída programada com alvo e proteção.** Serve N43. Quem tem uma posição programa de uma vez as duas saídas: um alvo (ordem limitada, para realizar o ganho) e uma proteção (ordem stop, para limitar a perda). Quando uma executa, a outra é cancelada. Na posição comprada as duas são vendas (alvo acima do preço, proteção abaixo); na posição vendida a descoberto são recompras (alvo abaixo, proteção acima). Exemplo: ações compradas a R$ 40, alvo em R$ 45 e proteção em R$ 38. O F336 deixou a OCO de fora de propósito; o uso mostrou que o par é mais útil que o stop avulso, porque o jogador deixa a posição inteira resolvida sem ficar olhando a tela. Hoje as ordens não têm ligação nenhuma entre si: cada uma tem id próprio e o cancelamento é por `order_id`.
@@ -700,6 +687,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 |
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 |
 | **F377** | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | N34, N15 | — | M25 · 5.0 |
+| **F378** | Melhoria | Nome e ticker sorteados ao fundar uma estatal | N34, N15 | — | M25 · 5.0 |
 
 <a id="f358"></a>
 **F358 — Varredura dos recálculos caros que podem virar cópia derivada.** Serve N40; segue a D24. A lista de partidas salvas mostrou dois recálculos que crescem com cada partida jogada: o ranking refeito pelo relatório Geral e o último dia de cada partida, achado varrendo ~775 mil eventos de caixa e ~922 mil snapshots (`resume_point`). A varredura procurou os outros: rotas e relatórios que refazem, a cada pedido, uma conta sobre o histórico, os eventos ou os snapshots, e cujo resultado muda pouco entre um pedido e outro.
@@ -802,6 +790,17 @@ Fica como está, porque as cadeiras do Congresso por região ([F176](#f176)) vã
 - **Fundo Soberano com a cor da gestora:** no menu "Operar com" o selo "FS" do Fundo Soberano é verde, a cor da expansão Gestoras, e não a da expansão Governo. O `FundMark` (`frontend/shared/components/fund-mark.tsx`) usa a cor de gestora quando `palette` fica de fora, e três lugares que mostram a conta ativa não passam a paleta: o menu (`frontend/layouts/partial/account-menu.tsx:46`, onde o item escolhido também usa a variante `fund`, com `bg-fund-soft`), o aviso de origem das boletas (`frontend/shared/components/account-origin-notice.tsx:13-14`, com `bg-fund-soft` no fundo) e o cabeçalho do Automático (`frontend/features/strategies/components/account-header.tsx:9`). A cor sai de `accountTone` (`frontend/shared/lib/active-account.ts:59-64`) nos três: o selo leva `palette="government"` e o fundo claro vira `bg-expansion-government-soft`; o `DropdownMenuItem` ganha a variante `government` no componente do design system, ao lado da `fund`.
 
 **Testes:** com o Fundo Soberano ativo, a boleta de uma cota de gestora deixa enviar a compra e a ordem passa no backend; o Máx do fundo numa ação com teto menor que o caixa devolve a quantidade do teto e a compra é aceita; a prévia de venda do fundo vem sem IR; o diálogo do acordo mostra a data do fim do mandato no Prazo.
+
+<a id="f378"></a>
+**F378 — Nome e ticker sorteados ao fundar uma estatal.** Pedido no playtest de 11/12/2026: o diálogo "Fundar uma estatal" (`frontend/features/government/components/state-companies/found-state-company-dialog.tsx:80-83`) abre com nome e ticker vazios, e o presidente digita os dois a cada fundação. Os bots já ganham nome sorteado de uma lista da estratégia (`bot_names`, entregue pelo catálogo em `backend/features/strategy/catalog.py:58` e sorteado por `drawBotName`, `frontend/shared/lib/bot-names.ts`).
+
+Decidido em 11/12/2026:
+
+- **A lista mora com a alavanca:** cada alavanca (Combustíveis, Energia, Banco) tem uma lista de pares nome e ticker fictícios, no tom de estatal brasileira ("Combustíveis do Brasil" · CBRS3, "Centrais Elétricas do Norte" · ELNO3, "Banco Federal de Fomento" · BFFO3), com uns dez pares por alavanca. O backend entrega no `StateLeverRuleDTO` das regras do painel (`backend/core/dto/state_company.py:181-189`) só os pares ainda livres na partida: o nome e o ticker que nenhuma estatal e nenhum ativo da partida usam.
+- **O diálogo abre preenchido:** nome e ticker vêm sorteados da alavanca escolhida. Ao trocar a alavanca, um nome que ainda é o sorteado é trocado por um da nova alavanca; um nome digitado fica. Ao lado do nome, um botão de dado sorteia outro par. Os campos continuam editáveis, com a mesma validação de hoje.
+- **Lista esgotada:** sem par livre na alavanca, os campos abrem vazios, como hoje.
+
+**Testes:** o sorteio só devolve par livre na partida; trocar a alavanca troca o nome sorteado e mantém o digitado; o dado troca o par.
 
 ---
 
