@@ -43,7 +43,7 @@
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F365](#f365), [F377](#f377), [F378](#f378) | — | — | — |
 | **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
-| **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F358](#f358), [F360](#f360), [F361](#f361), [F381](#f381), [F382](#f382), [F383](#f383), [F384](#f384), [F385](#f385), [F386](#f386), [F387](#f387) | — | — | — |
+| **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F358](#f358), [F360](#f360), [F361](#f361), [F381](#f381), [F382](#f382), [F383](#f383), [F384](#f384), [F385](#f385), [F387](#f387) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F379](#f379), [F380](#f380) | — | — | — |
@@ -84,11 +84,10 @@
 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (30 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -122,6 +121,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | — | — | ✅ |
 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 | — | — | — | ✅ |
 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 | — | — | — | ✅ |
+| [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | — | — | — | — | 🚫 |
 
 </details>
 
@@ -137,7 +137,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 6/21 concluídos
+> **Progresso:** 6/20 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -152,16 +152,15 @@
 | 9 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | — | ⏳ Pendente |
 | 10 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | — | ⏳ Pendente |
 | 11 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | — | ⏳ Pendente |
-| 12 | [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | — | ⏳ Pendente |
-| 13 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | — | 🔍 Em avaliação |
-| 14 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
-| 15 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
-| 16 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
-| 17 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | [F202](#f202) | ⏳ Pendente |
-| 18 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
-| 19 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
-| 20 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
-| 21 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ⏳ Pendente |
+| 12 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | — | 🔍 Em avaliação |
+| 13 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
+| 14 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
+| 15 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
+| 16 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | [F202](#f202) | ⏳ Pendente |
+| 17 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
+| 18 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
+| 19 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
+| 20 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ⏳ Pendente |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -228,14 +227,13 @@
 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 · 9º | 0 | Médio | Bom | ⏳ |
 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 · 10º | 0 | Baixo | Bom | ⏳ |
 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 · 11º | 0 | Médio | Bom | ⏳ |
-| [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | M25 · 5.0 · 12º | 0 | Baixo | Bom | ⏳ |
-| [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 · 13º | 0 | — | — | 🔍 |
-| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 14º | 3 | — | — | 🔍 |
-| [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 · 15º | 0 | Médio | Bom | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 18º | 0 | Alto | Bom | ⏳ |
-| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 19º | 0 | Médio | Médio | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 20º | 0 | Médio | Bom | ⏳ |
-| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 · 21º | 1 | Alto | Bom | ⏳ |
+| [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 · 12º | 0 | — | — | 🔍 |
+| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 13º | 3 | — | — | 🔍 |
+| [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 · 14º | 0 | Médio | Bom | ⏳ |
+| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 17º | 0 | Alto | Bom | ⏳ |
+| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 18º | 0 | Médio | Médio | ⏳ |
+| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 19º | 0 | Médio | Bom | ⏳ |
+| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 · 20º | 1 | Alto | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -283,7 +281,6 @@
 | **F383** | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | N40 | D24 | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 | **F384** | Performance | Participantes da partida guardados no motor | N40 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F385** | Performance | Indicadores das estratégias atualizados um dia por vez | N40, N10 | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
-| **F386** | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | N40 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -556,17 +553,6 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 
 **Aceite:** as mesmas ordens em todos os pregões e o mesmo patrimônio final de cada bot, centavo por centavo; a etapa "Bots e estratégias" do backtest cai pela metade.
 
-<a id="f386"></a>
-**F386 — Visão geral das Estatísticas sem um objeto validado por linha do histórico.** Serve N40. `StatisticsRepository.get_players_history` monta um `SimulationSummaryDTO` do pydantic para cada linha do histórico dos jogadores, com validação, sobre dado que acabou de sair do banco.
-
-**Medido em 11/12** (perfil das rotas, partida do playtest): 17.650 objetos, 0,6 s dos 1,5 s da rota.
-
-**Plano:** o relatório lido direto das linhas da consulta, ou montado com `model_construct`, que não valida; a validação fica na resposta da rota.
-
-**Como medir:** a rota `/api/statistics/overview` na partida do playtest, servidor sem o perfil das rotas, 5 rodadas antes e depois; a resposta comparada em JSON.
-
-**Aceite:** a rota leva menos da metade do tempo de hoje; a resposta sai idêntica.
-
 ---
 
 ## 🔍 Em avaliação
@@ -806,4 +792,9 @@ Decidido em 11/12/2026:
 
 ## 🚫 Descartado
 
-> Nenhum item neste status.
+| ID | Tipo | Resumo | Serve |
+| --- | --- | --- | --- |
+| **F386** | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | N40 |
+
+<a id="f386"></a>
+**F386 — Descartado.** 🚫 Medido em 12/12 na partida do playtest (35 mil linhas): model_construct custa o mesmo que validar no pydantic 2, sem ganho no relógio. A validação pesa ~160 ms dos ~750 ms da visão geral; o ganho restante pede trocar o tipo da linha do histórico em ~8 módulos e na API, e a rota da partida aberta já tem cache.
