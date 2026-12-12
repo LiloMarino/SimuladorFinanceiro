@@ -206,9 +206,9 @@ describe("leverEffect", () => {
     offer_sessions: 5,
     sizes: [],
     levers: [
-      { lever: "FUEL", ipca_weight: "0.05", credit_weight: "0" },
-      { lever: "ENERGY", ipca_weight: "0.04", credit_weight: "0" },
-      { lever: "BANK", ipca_weight: "0", credit_weight: "0.05" },
+      { lever: "FUEL", ipca_weight: "0.05", credit_weight: "0", free_names: [] },
+      { lever: "ENERGY", ipca_weight: "0.04", credit_weight: "0", free_names: [] },
+      { lever: "BANK", ipca_weight: "0", credit_weight: "0.05", free_names: [] },
     ],
   } as StateRules;
 

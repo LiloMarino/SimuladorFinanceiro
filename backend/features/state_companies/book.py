@@ -187,6 +187,33 @@ class StateCompanyBook:
             return False
         return not repository.state_company.letters_taken(self._simulation_id, ticker)
 
+    def free_names(
+        self, reserved: Callable[[str], bool]
+    ) -> dict[StateLever, list[levers.LeverName]]:
+        """
+        Os pares de nome e código de cada alavanca que a partida ainda não usa, numa consulta
+        ao banco só. Fica fora o par cujo código é de estatal da partida, cujas quatro letras
+        são de um ativo do catálogo ou da partida, ou que `reserved` aponta (fundação na
+        fila), e o par cujo nome já é de um ativo da partida.
+        """
+        pairs = [pair for group in levers.LEVER_NAMES.values() for pair in group]
+        letters, names = repository.state_company.taken_among(
+            self._simulation_id,
+            {pair.ticker[:TICKER_LETTERS] for pair in pairs},
+            {pair.name.casefold() for pair in pairs},
+        )
+        return {
+            lever: [
+                pair
+                for pair in group
+                if pair.ticker not in self._companies
+                and pair.ticker[:TICKER_LETTERS] not in letters
+                and pair.name.casefold() not in names
+                and not reserved(pair.ticker)
+            ]
+            for lever, group in levers.LEVER_NAMES.items()
+        }
+
     def found(
         self,
         *,

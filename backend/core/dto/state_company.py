@@ -170,12 +170,21 @@ class StateSizeRuleDTO(BaseDTO):
     government_debt: Decimal
 
 
+class StateLeverNameDTO(BaseDTO):
+    """Um nome e um código sugeridos para a estatal fundada nessa alavanca."""
+
+    name: str
+    ticker: str
+
+
 class StateLeverRuleDTO(BaseDTO):
     """O peso de uma alavanca: quanto do IPCA e do juro do crédito cada ponto percentual segurado move."""
 
     lever: StateLever
     ipca_weight: Decimal
     credit_weight: Decimal
+    # Os pares ainda livres na partida, só para o presidente; os outros leem a lista vazia
+    free_names: list[StateLeverNameDTO]
 
 
 class StateRulesDTO(BaseDTO):

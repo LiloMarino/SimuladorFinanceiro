@@ -22,6 +22,7 @@ from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.enum import (
     AssetClass,
+    MeasureKind,
     StateCompanySize,
     StateControl,
     StateLever,
@@ -30,6 +31,7 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.government import governance
 from backend.features.government.government_book import GovernmentBook
 from backend.features.simulation.simulation import Simulation
+from backend.features.state_companies import levers
 from backend.routes.dependencies import get_current_player, get_current_user
 from backend.routes.dependencies.auth import get_client_id
 from backend.routes.dependencies.simulation import (
@@ -120,7 +122,7 @@ def _row(panel: dict, ticker: str) -> dict:
 
 
 def test_the_president_reads_the_panel_and_can_command(
-    state_book: GovernmentBook, engine, market
+    state_book: GovernmentBook, engine, market, match
 ):
     govern(state_book, engine)
     order(state_book, FUEL, StateControl.P10)
@@ -152,7 +154,7 @@ def test_the_president_reads_the_panel_and_can_command(
 
 
 def test_the_panel_delivers_the_rules_the_screen_reads(
-    state_book: GovernmentBook, engine, market
+    state_book: GovernmentBook, engine, market, match
 ):
     govern(state_book, engine)
 
@@ -170,6 +172,106 @@ def test_the_panel_delivers_the_rules_the_screen_reads(
     assert Decimal(bank["credit_weight"]) == D("0.05")
 
 
+def _free_pairs(book: GovernmentBook, user: PlayerDTO, lever: str) -> list[dict]:
+    rules = _as(book, user).get(BASE).json()["rules"]
+    return next(row for row in rules["levers"] if row["lever"] == lever)["free_names"]
+
+
+@pytest.mark.parametrize("lever", list(StateLever))
+def test_the_president_gets_the_free_pairs_of_each_lever(
+    state_book: GovernmentBook, engine, market, match, lever: StateLever
+):
+    govern(state_book, engine)
+
+    free = _free_pairs(state_book, ALICE, lever.value)
+
+    assert [(pair["name"], pair["ticker"]) for pair in free] == [
+        (pair.name, pair.ticker) for pair in levers.LEVER_NAMES[lever]
+    ]
+
+
+def test_the_room_gets_no_pairs_to_draw(
+    state_book: GovernmentBook, engine, market, match
+):
+    govern(state_book, engine)
+
+    rules = _as(state_book, BOB).get(BASE).json()["rules"]
+
+    assert all(row["free_names"] == [] for row in rules["levers"])
+
+
+def test_a_founded_company_takes_its_pair_out_of_the_list(
+    state_book: GovernmentBook, engine, market, match
+):
+    govern(state_book, engine)
+    taken = levers.LEVER_NAMES[StateLever.FUEL][0]
+    state_book.state_companies().found(
+        ticker=taken.ticker,
+        name=taken.name,
+        size=StateCompanySize.SMALL,
+        lever=StateLever.FUEL,
+        real_interest=D("0.05"),
+        today=TERM_START,
+    )
+
+    free = _free_pairs(state_book, ALICE, "FUEL")
+
+    assert taken.ticker not in {pair["ticker"] for pair in free}
+    assert len(free) == len(levers.LEVER_NAMES[StateLever.FUEL]) - 1
+
+
+def test_an_asset_with_the_same_letters_takes_the_pair_out_of_the_list(
+    state_book: GovernmentBook, engine, market, match
+):
+    govern(state_book, engine)
+    taken = levers.LEVER_NAMES[StateLever.ENERGY][0]
+    repository.stock.add_stock(
+        f"{taken.ticker[:4]}11", "Outra Empresa", AssetClass.STOCK
+    )
+
+    free = _free_pairs(state_book, ALICE, "ENERGY")
+
+    assert taken.ticker not in {pair["ticker"] for pair in free}
+    assert len(free) == len(levers.LEVER_NAMES[StateLever.ENERGY]) - 1
+
+
+def test_an_asset_with_the_same_name_takes_the_pair_out_of_the_list(
+    state_book: GovernmentBook, engine, market, match
+):
+    govern(state_book, engine)
+    taken = levers.LEVER_NAMES[StateLever.BANK][0]
+    repository.stock.add_stock("ZZZZ3", taken.name.upper(), AssetClass.STOCK)
+
+    free = _free_pairs(state_book, ALICE, "BANK")
+
+    assert taken.ticker not in {pair["ticker"] for pair in free}
+    assert len(free) == len(levers.LEVER_NAMES[StateLever.BANK]) - 1
+
+
+def test_a_queued_foundation_takes_the_pair_out_of_the_list(
+    state_book: GovernmentBook, engine, market, match
+):
+    govern(state_book, engine)
+    taken = levers.LEVER_NAMES[StateLever.FUEL][1]
+    state_book.propose(
+        ALICE,
+        TERM_START,
+        MeasureKind.FOUND_STATE_COMPANY,
+        None,
+        None,
+        None,
+        "Outro Nome",
+        taken.ticker,
+        StateCompanySize.SMALL,
+        StateLever.FUEL,
+    )
+
+    free = _free_pairs(state_book, ALICE, "FUEL")
+
+    assert taken.ticker not in {pair["ticker"] for pair in free}
+    assert len(free) == len(levers.LEVER_NAMES[StateLever.FUEL]) - 1
+
+
 def test_the_room_reads_the_panel_but_does_not_command(
     state_book: GovernmentBook, engine, market
 ):
@@ -184,7 +286,7 @@ def test_the_room_reads_the_panel_but_does_not_command(
 
 
 def test_a_queued_privatization_takes_the_command_of_that_company(
-    state_book: GovernmentBook, engine, market
+    state_book: GovernmentBook, engine, market, match
 ):
     govern(state_book, engine)
     privatize(state_book, FUEL)

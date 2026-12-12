@@ -6,8 +6,10 @@ from decimal import Decimal
 
 import pytest
 
+from backend.core.dto.government import PROGRAM_NAME_MAX_LENGTH
 from backend.core.enum import DividendPolicy, StateControl, StateLever
 from backend.features.state_companies import fair_value, levers, payout
+from backend.features.state_companies.book import TICKER_LETTERS, TICKER_PATTERN
 
 D = Decimal
 
@@ -197,3 +199,28 @@ def test_fair_value_replays_the_same_for_the_same_seed() -> None:
 
     assert first == fair_value.fair_value(D("1000"), 3, D("0.05"), 30)
     assert first != fair_value.fair_value(D("1000"), 4, D("0.05"), 30)
+
+
+# Os pares de nome e código sorteados na fundação
+
+
+def _all_pairs() -> list[levers.LeverName]:
+    return [pair for group in levers.LEVER_NAMES.values() for pair in group]
+
+
+@pytest.mark.parametrize("lever", list(StateLever))
+def test_every_lever_has_pairs_to_draw(lever: StateLever) -> None:
+    assert len(levers.LEVER_NAMES[lever]) >= 10
+
+
+def test_every_pair_fits_the_ticker_pattern_and_the_name_limit() -> None:
+    for pair in _all_pairs():
+        assert TICKER_PATTERN.fullmatch(pair.ticker), pair
+        assert 0 < len(pair.name) <= PROGRAM_NAME_MAX_LENGTH, pair
+
+
+def test_no_pair_repeats_the_letters_or_the_name_of_another() -> None:
+    pairs = _all_pairs()
+
+    assert len({pair.ticker[:TICKER_LETTERS] for pair in pairs}) == len(pairs)
+    assert len({pair.name.casefold() for pair in pairs}) == len(pairs)

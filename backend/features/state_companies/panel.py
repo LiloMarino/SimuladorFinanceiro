@@ -1,6 +1,6 @@
 """O painel das estatais: a leitura da sala, as prévias de ordem e de fundação."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from decimal import Decimal
 
@@ -11,6 +11,7 @@ from backend.core.dto.state_company import (
     StateCompanyDTO,
     StateCompanyRowDTO,
     StateFoundingPreviewDTO,
+    StateLeverNameDTO,
     StateLeverRuleDTO,
     StateMovementDTO,
     StateOfferDTO,
@@ -74,7 +75,9 @@ def _treasury_12m(
     return sum((m.treasury_dividend for m in months), Decimal(0))
 
 
-def _rules() -> StateRulesDTO:
+def _rules(
+    free_names: Mapping[StateLever, Sequence[levers.LeverName]],
+) -> StateRulesDTO:
     """As constantes de regra que o painel entrega: o front lê daqui e não repete número."""
     return StateRulesDTO(
         founding_share=FOUNDING_GOVERNMENT_SHARE,
@@ -92,6 +95,10 @@ def _rules() -> StateRulesDTO:
                 lever=lever,
                 ipca_weight=levers.LEVER_WEIGHT[lever],
                 credit_weight=levers.CREDIT_WEIGHT[lever],
+                free_names=[
+                    StateLeverNameDTO(name=pair.name, ticker=pair.ticker)
+                    for pair in free_names.get(lever, ())
+                ],
             )
             for lever in StateLever
         ],
@@ -202,10 +209,12 @@ def build_panel(
     market_price: MarketPrice,
     player_id: int | None,
     cash_of: Callable[[int], Decimal],
+    free_names: Mapping[StateLever, Sequence[levers.LeverName]],
 ) -> StateCompaniesPanelDTO:
     """
     O painel da sala. `given` são as ordens já dadas, mesmo as que só valem no mês seguinte;
-    `privatizing` leva, por código, a medida de privatização na fila ou aprovada.
+    `privatizing` leva, por código, a medida de privatização na fila ou aprovada;
+    `free_names` leva, por alavanca, os pares de nome que o presidente pode sortear.
     """
     in_force = book.orders(today)
     rows: list[StateCompanyRowDTO] = []
@@ -261,7 +270,7 @@ def build_panel(
             offers.append(offer)
     return StateCompaniesPanelDTO(
         is_president=is_president,
-        rules=_rules(),
+        rules=_rules(free_names),
         summary=StateSummaryDTO(
             government_value=sum((r.government_value for r in rows), Decimal(0)),
             treasury_dividends_12m=sum(

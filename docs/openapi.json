@@ -50375,6 +50375,26 @@
         "title": "StateLever",
         "description": "O preço que o governo segura numa estatal: combustível, energia ou o crédito dos bancos."
       },
+      "StateLeverNameDTO": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "ticker"
+        ],
+        "title": "StateLeverNameDTO",
+        "description": "Um nome e um código sugeridos para a estatal fundada nessa alavanca."
+      },
       "StateLeverRuleDTO": {
         "properties": {
           "lever": {
@@ -50387,6 +50407,13 @@
           "credit_weight": {
             "type": "string",
             "title": "Credit Weight"
+          },
+          "free_names": {
+            "items": {
+              "$ref": "#/components/schemas/StateLeverNameDTO"
+            },
+            "type": "array",
+            "title": "Free Names"
           }
         },
         "additionalProperties": false,
@@ -50394,7 +50421,8 @@
         "required": [
           "lever",
           "ipca_weight",
-          "credit_weight"
+          "credit_weight",
+          "free_names"
         ],
         "title": "StateLeverRuleDTO",
         "description": "O peso de uma alavanca: quanto do IPCA e do juro do crédito cada ponto percentual segurado move."

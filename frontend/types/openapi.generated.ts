@@ -17024,6 +17024,16 @@ export interface components {
          */
         StateLever: "FUEL" | "ENERGY" | "BANK";
         /**
+         * StateLeverNameDTO
+         * @description Um nome e um código sugeridos para a estatal fundada nessa alavanca.
+         */
+        StateLeverNameDTO: {
+            /** Name */
+            name: string;
+            /** Ticker */
+            ticker: string;
+        };
+        /**
          * StateLeverRuleDTO
          * @description O peso de uma alavanca: quanto do IPCA e do juro do crédito cada ponto percentual segurado move.
          */
@@ -17033,6 +17043,8 @@ export interface components {
             ipca_weight: string;
             /** Credit Weight */
             credit_weight: string;
+            /** Free Names */
+            free_names: components["schemas"]["StateLeverNameDTO"][];
         };
         /**
          * StateMonthReason

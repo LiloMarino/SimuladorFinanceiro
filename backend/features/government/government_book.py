@@ -3854,10 +3854,11 @@ class GovernmentBook:
     ) -> StateCompaniesPanelDTO:
         """O painel das estatais, que a sala inteira lê; a conta de quem vê traz o pedido dele na oferta."""
         accounts = EngineOfferAccounts(self._engine, self._offer_client)
+        is_president = self.is_president(player)
         return state_panel.build_panel(
             self._state_companies,
             today=today,
-            is_president=self.is_president(player),
+            is_president=is_president,
             given=self.state.state_orders,
             privatizing={
                 m.ticker: m.id
@@ -3870,6 +3871,12 @@ class GovernmentBook:
             market_price=self._market_price,
             player_id=player_id,
             cash_of=accounts.cash,
+            # Só o presidente funda: a consulta dos pares livres roda para ele e para mais ninguém
+            free_names=(
+                self._state_companies.free_names(self.founding_reserves)
+                if is_president
+                else {}
+            ),
         )
 
     def state_detail(

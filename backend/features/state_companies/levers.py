@@ -22,6 +22,56 @@ CREDIT_WEIGHT: dict[StateLever, Decimal] = {
     StateLever.BANK: Decimal("0.05"),
 }
 
+
+@dataclass(frozen=True)
+class LeverName:
+    """Um par nome e código fictício, no tom de estatal brasileira, que o diálogo de fundação sorteia."""
+
+    name: str
+    ticker: str
+
+
+# Os pares de cada alavanca: o código tem quatro letras e um dígito, o nome cabe no limite do
+# nome de programa, e as quatro letras de cada código são únicas em todas as alavancas
+LEVER_NAMES: dict[StateLever, tuple[LeverName, ...]] = {
+    StateLever.FUEL: (
+        LeverName("Combustíveis do Brasil", "CBRS3"),
+        LeverName("Petróleo Nacional", "PNAC3"),
+        LeverName("Refinarias Unidas do Brasil", "RFUB3"),
+        LeverName("Gás e Combustíveis do Sul", "GCSU3"),
+        LeverName("Distribuidora Federal", "DIFE3"),
+        LeverName("Petroquímica Nacional", "PQNA3"),
+        LeverName("Biocombustíveis do Brasil", "BCBR3"),
+        LeverName("Gás Natural do Brasil", "GNBR3"),
+        LeverName("Terminais e Dutos do Brasil", "TDBR3"),
+        LeverName("Combustíveis do Planalto", "CBPL3"),
+    ),
+    StateLever.ENERGY: (
+        LeverName("Centrais Elétricas do Norte", "ELNO3"),
+        LeverName("Energia Federal do Brasil", "EFBR3"),
+        LeverName("Hidrelétricas do São Francisco", "HDSF3"),
+        LeverName("Transmissora Nacional", "TNEN3"),
+        LeverName("Usinas Nacionais", "USNA3"),
+        LeverName("Energia do Planalto", "ENPL3"),
+        LeverName("Centrais Elétricas do Sul", "ELSU3"),
+        LeverName("Energia Nuclear do Brasil", "ENUC3"),
+        LeverName("Companhia Energética Federal", "CEFE3"),
+        LeverName("Linhas de Transmissão do Sul", "LTSU3"),
+    ),
+    StateLever.BANK: (
+        LeverName("Banco Federal de Fomento", "BFFO3"),
+        LeverName("Banco Nacional do Povo", "BNPO3"),
+        LeverName("Caixa Econômica da União", "CEUN3"),
+        LeverName("Banco de Desenvolvimento", "BDES3"),
+        LeverName("Banco Popular do Brasil", "BPBR3"),
+        LeverName("Banco da Produção", "BAPR3"),
+        LeverName("Banco Federal da Habitação", "BFHA3"),
+        LeverName("Banco do Planalto", "BAPL3"),
+        LeverName("Banco Nacional de Crédito", "BNCR3"),
+        LeverName("Banco Agrícola Federal", "BAFE3"),
+    ),
+}
+
 # Soma máxima de pontos de IPCA que as ordens de todas as estatais seguram juntas
 IPCA_CAP_POINTS = Decimal("1.5")
 

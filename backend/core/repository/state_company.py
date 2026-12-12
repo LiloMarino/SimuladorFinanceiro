@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import cast, delete, func, insert, literal, select, update
+from sqlalchemy import cast, delete, func, insert, literal, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -31,7 +31,7 @@ from backend.core.models.models import (
     StateOwnedStocks,
     Stock,
 )
-from backend.core.repository.stock_scope import catalog_only
+from backend.core.repository.stock_scope import catalog_only, visible_in
 from backend.core.repository.ticker_claim import claim_stock, letters_taken
 
 
@@ -178,6 +178,30 @@ class StateCompanyRepository:
     def letters_taken(self, session: Session, simulation_id: int, ticker: str) -> bool:
         """A conferência de `claim_stock` sem gravar."""
         return letters_taken(session, ticker, AssetClass.STOCK, simulation_id)
+
+    @transactional
+    def taken_among(
+        self,
+        session: Session,
+        simulation_id: int,
+        letters: set[str],
+        names: set[str],
+    ) -> tuple[set[str], set[str]]:
+        """
+        Das quatro letras e dos nomes (em minúsculas) pedidos, os que já são de um ativo do
+        catálogo ou da partida: as letras são as mesmas de `letters_taken`.
+        """
+        prefix = func.substr(Stock.ticker, 1, 4)
+        rows = session.execute(
+            select(prefix, func.lower(Stock.name)).where(
+                visible_in(simulation_id),
+                or_(prefix.in_(letters), func.lower(Stock.name).in_(names)),
+            )
+        ).all()
+        return (
+            {row[0] for row in rows if row[0] in letters},
+            {row[1] for row in rows if row[1] in names},
+        )
 
     @transactional
     def insert_founded(

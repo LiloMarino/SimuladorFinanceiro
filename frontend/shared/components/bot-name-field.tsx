@@ -9,14 +9,27 @@ type BotNameFieldProps = {
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
-  /** Sorteia outro nome da lista da estratégia */
+  /** Sorteia outro nome da lista */
   onDraw: () => void;
+  /** Sem nome para sortear, o botão fica desligado */
+  canDraw?: boolean;
+  maxLength?: number;
   error?: { message?: string } | undefined;
   help?: string;
 };
 
 /** O nome do bot com o botão "Sortear". */
-export function BotNameField({ id, value, onChange, onBlur, onDraw, error, help }: BotNameFieldProps) {
+export function BotNameField({
+  id,
+  value,
+  onChange,
+  onBlur,
+  onDraw,
+  canDraw = true,
+  maxLength = NAME_MAX_LENGTH,
+  error,
+  help,
+}: BotNameFieldProps) {
   return (
     <Field data-invalid={!!error}>
       <FieldLabel htmlFor={id}>Nome</FieldLabel>
@@ -25,12 +38,12 @@ export function BotNameField({ id, value, onChange, onBlur, onDraw, error, help 
           id={id}
           value={value}
           autoComplete="off"
-          maxLength={NAME_MAX_LENGTH}
+          maxLength={maxLength}
           aria-invalid={!!error}
           onChange={(event) => onChange(event.target.value)}
           onBlur={onBlur}
         />
-        <Button type="button" variant="outline" className="shrink-0" onClick={onDraw}>
+        <Button type="button" variant="outline" className="shrink-0" disabled={!canDraw} onClick={onDraw}>
           <Dices className="size-[15px]" />
           Sortear
         </Button>
