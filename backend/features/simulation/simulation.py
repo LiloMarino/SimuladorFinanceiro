@@ -22,6 +22,7 @@ from backend.core.administrator import (
 )
 from backend.core.daily_stats import Balance, DailyStats
 from backend.core.dates import MONTHS_PER_QUARTER, add_months, short_date
+from backend.core.decorators.transactional_method import savepoint, unit_of_work
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.budget import BudgetDTO
 from backend.core.dto.campaign import (
@@ -3208,6 +3209,19 @@ class Simulation:
 
     @synchronized
     def next_tick(self):
+        # As operações feitas entre os pregões gravam antes, na transação delas
+        EventManager.flush()
+        # O pregão grava numa transação só, com os eventos do fim do dia dentro: uma
+        # falha no meio não deixa o dia pela metade, e a retomada o refaz inteiro
+        try:
+            with unit_of_work():
+                self._simulate_day()
+                EventManager.flush()
+        except Exception:
+            EventManager.discard()
+            raise
+
+    def _simulate_day(self) -> None:
         # O dia em que alguém chegou à meta foi processado inteiro; a partida acaba no seguinte
         if self._goal_reached:
             logger.info("Meta alcançada")
@@ -3489,11 +3503,12 @@ class Simulation:
             self._government.close_months(day)
 
     def _publish_newsroom(self, stocks: list[CandleDTO]) -> None:
-        """As manchetes do pregão; uma falha do noticiário não para a partida."""
+        """As manchetes do pregão; uma falha do noticiário desfaz só o que ele gravou e não para a partida."""
         if self._newsroom is None:
             return
         try:
-            self._newsroom.on_tick(self._current_date, stocks)
+            with savepoint():
+                self._newsroom.on_tick(self._current_date, stocks)
         except Exception:
             logger.exception("Erro ao montar o noticiário do pregão")
 
@@ -3606,10 +3621,12 @@ class Simulation:
     ) -> None:
         """
         Avalia (por id de usuário) e avisa cada jogador, uma vez, com tudo o que saiu agora (o toast é um
-        só). As conquistas são um extra: um erro ao avaliá-las não interrompe a partida.
+        só). As conquistas são um extra: um erro ao avaliá-las desfaz só o que a avaliação
+        gravou e não interrompe a partida.
         """
         try:
-            unlocked = evaluate()
+            with savepoint():
+                unlocked = evaluate()
         except Exception:
             logger.exception("Erro ao avaliar as conquistas")
             return
@@ -3625,11 +3642,12 @@ class Simulation:
 
     def _deliver_summaries(self, players: list[PlayerDTO]) -> None:
         """
-        A retrospectiva sai depois dos snapshots do dia. Ela é um extra:
-        um erro ao montá-la não interrompe a partida.
+        A retrospectiva sai depois dos snapshots do dia. Ela é um extra: um erro
+        ao montá-la desfaz só o que ela gravou e não interrompe a partida.
         """
         try:
-            self._summaries.on_year_turn(players, self._current_date)
+            with savepoint():
+                self._summaries.on_year_turn(players, self._current_date)
         except Exception:
             logger.exception("Erro ao montar a retrospectiva do ano")
 
@@ -5794,7 +5812,8 @@ class Simulation:
         # dela não disparam a varredura de novo
         self._sync_depth += 1
         try:
-            self._feed.refresh_previews()
+            with savepoint():
+                self._feed.refresh_previews()
         except Exception:
             logger.exception("Falha ao atualizar as prévias de ordem")
         finally:

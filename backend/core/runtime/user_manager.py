@@ -30,7 +30,7 @@ from backend.core.professions import (
     is_party_bound,
 )
 from backend.core.repository.settings import DEFAULT_COVER_WITH_TREASURY
-from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
+from backend.core.runtime.realtime import notify
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.teams import MIN_TEAMS, TEAM_COUNT, is_valid_team
@@ -1441,7 +1441,7 @@ class UserManager:
         if activities is None:
             activities = cls.room_activities()
         logger.info("Jogador entrou na partida: %s", user.nickname)
-        RealtimeBrokerManager.get_broker().notify(
+        notify(
             "player_join",
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
@@ -1459,7 +1459,7 @@ class UserManager:
         cls, user: RoomPlayerDTO, color: str, bot: RoomBotDTO | None = None
     ):
         logger.info("Jogador saiu da partida: %s", user.nickname)
-        RealtimeBrokerManager.get_broker().notify(
+        notify(
             "player_exit",
             PlayerPresenceEventDTO(
                 nickname=user.nickname, color=color, bot=bot
@@ -1469,7 +1469,7 @@ class UserManager:
     @classmethod
     def _emit_player_removed(cls, nickname: str, client_id: UUID):
         logger.info("Jogador removido da sala pelo host: %s", nickname)
-        RealtimeBrokerManager.get_broker().notify(
+        notify(
             "player_removed",
             PlayerRemovedEventDTO(nickname=nickname).to_json(),
             to=client_id,
@@ -1477,7 +1477,7 @@ class UserManager:
 
     @classmethod
     def _emit_player_color(cls, user: RoomPlayerDTO, color: str, team: int | None):
-        RealtimeBrokerManager.get_broker().notify(
+        notify(
             "player_color",
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
@@ -1495,7 +1495,7 @@ class UserManager:
         color = cls.get_color(user.client_id)
         if color is None:
             return
-        RealtimeBrokerManager.get_broker().notify(
+        notify(
             "player_team",
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
@@ -1513,7 +1513,7 @@ class UserManager:
         color = cls.get_color(user.client_id)
         if color is None:
             return
-        RealtimeBrokerManager.get_broker().notify(
+        notify(
             "player_profession",
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
@@ -1533,7 +1533,7 @@ class UserManager:
         color = cls.get_color(user.client_id)
         if color is None:
             return
-        RealtimeBrokerManager.get_broker().notify(
+        notify(
             "player_activity",
             PlayerPresenceEventDTO(
                 nickname=user.nickname,
@@ -1550,7 +1550,7 @@ class UserManager:
     def _emit_player_bot(
         cls, user: RoomPlayerDTO, color: str, *, previous_nickname: str
     ):
-        RealtimeBrokerManager.get_broker().notify(
+        notify(
             "player_bot",
             PlayerPresenceEventDTO(
                 nickname=user.nickname,

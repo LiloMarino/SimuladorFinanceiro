@@ -42,3 +42,9 @@ class EventManager:
                 return
             repository.event.insert_many(cls._events)
             cls._events.clear()
+
+    @classmethod
+    def discard(cls) -> None:
+        """Esquece os eventos à espera do flush: o pregão que os empurrou foi desfeito."""
+        with cls._lock:
+            cls._events.clear()

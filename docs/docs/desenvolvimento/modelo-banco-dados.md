@@ -68,6 +68,12 @@ O motor grava, junto da fonte, o que seria caro de recalcular (princípio em [Da
   Nenhum código grava `total_equity` nem `total_networth`: a soma se recalcula a cada escrita das parcelas.
 - **`event_equity.impact_factor`** guarda o fator de impacto do dia na linha do evento. O preço histórico de uma operação é `trade.price / trade.impact_factor` (`statistics/operations.py`).
 
+## O pregão grava numa transação só
+
+`Simulation.next_tick` roda o dia dentro de `unit_of_work` (`backend/core/decorators/transactional_method.py`). Ali, todo método `@transactional` grava na mesma sessão, e o commit sai no fim do dia, com os eventos dele. Os avisos de `notify` saem depois do commit, e a tela que relê ao recebê-los já encontra o dia gravado. Uma exceção no meio do dia desfaz tudo o que ele gravou, e a retomada parte do último dia inteiro (`test_tick_transaction`).
+
+O passo que tolera falha sem parar a partida (noticiário, conquistas, retrospectiva, publicação das telas e prévias de ordem) roda num `savepoint()`: o erro desfaz só o que ele gravou, e o dia segue. Fora desses passos, o erro de banco derruba o dia inteiro.
+
 ## Série comum e cópia da partida
 
 `stock_price_history`, `stock_corporate_events` e `economic_indicator_history` têm `simulation_id` anulável: vazio é a série comum, preenchido é a cópia congelada daquela partida. A unicidade usa `NULLS NOT DISTINCT`, para que a série comum (`simulation_id` nulo) tenha uma linha por dia:

@@ -219,6 +219,7 @@ def notify(event, payload, to=None) -> None
 * O core é síncrono
 * O core não deve depender de `await`
 * Notificação é efeito colateral, não fluxo principal
+* Dentro do pregão, o aviso espera o commit do dia: quem o recebe e relê o dado já o encontra gravado
 
 ---
 

@@ -9,6 +9,7 @@ from uuid import UUID
 
 from fastapi import HTTPException
 
+from backend.core.decorators.transactional_method import savepoint
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.runtime.realtime import notify, subscribed_clients
@@ -54,9 +55,10 @@ def publish_each(
 
 
 def guarded(step: Callable[[], None], label: str) -> None:
-    """Uma falha ao publicar uma tela não derruba o dia nem as demais telas."""
+    """Uma falha ao publicar uma tela não derruba o dia nem as demais telas, e o que ela gravou se desfaz."""
     try:
-        step()
+        with savepoint():
+            step()
     except Exception:
         logger.exception("Erro ao publicar %s", label)
 
