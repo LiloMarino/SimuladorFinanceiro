@@ -64,22 +64,21 @@ class GovernmentFeed:
             ),
             "a linha do tempo da eleição",
         )
-        with simulation._publishing():
-            for event, build in (
-                ("election_update", simulation.get_election),
-                ("map_update", simulation.get_map),
-                ("campaign_update", simulation.get_campaign),
-                ("campaign_history_update", simulation.get_campaign_history),
-                ("promises_update", simulation.get_promises),
-                ("balances_update", simulation.get_balances),
-                ("government_panel_update", simulation.get_governance),
-                ("government_status_update", simulation.get_government_status),
-                ("base_update", simulation.get_base),
-            ):
-                guarded(
-                    lambda event=event, build=build: self._each(event, build),
-                    f"o painel {event}",
-                )
+        for event, build in (
+            ("election_update", simulation.get_election),
+            ("map_update", simulation.get_map),
+            ("campaign_update", simulation.get_campaign),
+            ("campaign_history_update", simulation.get_campaign_history),
+            ("promises_update", simulation.get_promises),
+            ("balances_update", simulation.get_balances),
+            ("government_panel_update", simulation.get_governance),
+            ("government_status_update", simulation.get_government_status),
+            ("base_update", simulation.get_base),
+        ):
+            guarded(
+                lambda event=event, build=build: self._each(event, build),
+                f"o painel {event}",
+            )
 
     def _forget(self, event: str, listeners: set[UUID]) -> None:
         """Só quem ainda assina o evento tem o último envio guardado."""

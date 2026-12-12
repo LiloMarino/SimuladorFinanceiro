@@ -267,7 +267,15 @@ class UserManager:
             _rekey(cls._saved_teams, previous, client_id)
             _rekey(cls._saved_professions, previous, client_id)
             _rekey(cls._saved_parties, previous, client_id)
+        # O client_id do jogador na partida em andamento é o novo: a lista de participantes a refaz
+        cls.refresh_match_participants()
         return claimed
+
+    @classmethod
+    def refresh_match_participants(cls) -> None:
+        """A partida em andamento refaz a lista de participantes: uma conta dela trocou de client_id ou saiu."""
+        if SimulationManager.has_active_simulation():
+            SimulationManager.get_active_simulation().refresh_participants()
 
     @classmethod
     def remove_player(cls, nickname: str) -> None:

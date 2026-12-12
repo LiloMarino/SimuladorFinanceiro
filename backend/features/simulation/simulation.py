@@ -3,8 +3,7 @@ from __future__ import annotations
 import logging
 import re
 import threading
-from collections.abc import Callable, Generator
-from contextlib import contextmanager
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
@@ -648,8 +647,6 @@ class Simulation:
     # `synchronized` publica os painéis do país ao fechar a operação mais externa
     _sync_depth = 0
     _panels_stale = False
-    _publishing_round = False
-    _participants_snapshot: list[PlayerDTO] | None = None
 
     def __init__(
         self,
@@ -679,6 +676,10 @@ class Simulation:
         self._recent_days_loaded = resume_from is None
         self.settings = settings
         self._random_seed = random_seed
+        # Os jogadores da partida (pessoa e bot), lidos aqui e refeitos só em `refresh_participants`
+        self._participant_list: list[PlayerDTO] = []
+        self._participant_by_id: dict[int, PlayerDTO] = {}
+        self._load_participants()
         self._life = (
             LifeBudget.of(
                 settings,
@@ -753,7 +754,7 @@ class Simulation:
             settings.funds_enabled and backtest is None,
             settings.government_enabled and backtest is None,
         )
-        self._strategies.load(repository.player.participants(settings.id), resume_from)
+        self._strategies.load(self._participants(), resume_from)
         if backtest is not None:
             self._strategies.on_failure = self._backtest_failed
         self._strategies.on_pending_changed = self._pending_changed
@@ -1158,7 +1159,7 @@ class Simulation:
         return build_panel(
             book,
             self.settings,
-            repository.player.participants(self.settings.id),
+            self._participants(),
             player,
             self._current_date,
             networths,
@@ -1181,7 +1182,7 @@ class Simulation:
     def get_campaign(self, player: PlayerDTO) -> CampaignPanelDTO:
         return build_campaign(
             self._ensure_government(),
-            repository.player.participants(self.settings.id),
+            self._participants(),
             player,
             self._current_date,
         )
@@ -1190,7 +1191,7 @@ class Simulation:
     def get_campaign_history(self, player: PlayerDTO) -> CampaignHistoryDTO:
         return build_history(
             self._ensure_government(),
-            repository.player.participants(self.settings.id),
+            self._participants(),
             player,
             self._current_date,
         )
@@ -1205,7 +1206,7 @@ class Simulation:
         )
         return build_roll(
             book,
-            repository.player.participants(self.settings.id),
+            self._participants(),
             player,
             self._current_date,
             result,
@@ -1291,7 +1292,7 @@ class Simulation:
     def get_base(self, player: PlayerDTO) -> CongressBaseDTO:
         return build_base(
             self._ensure_government(),
-            repository.player.participants(self.settings.id),
+            self._participants(),
             player,
             self._current_date,
         )
@@ -1300,7 +1301,7 @@ class Simulation:
     def preview_deal(self, bloc_key: int) -> DealPreviewDTO:
         return build_deal_preview(
             self._ensure_government(),
-            repository.player.participants(self.settings.id),
+            self._participants(),
             self._current_date,
             bloc_key,
         )
@@ -1353,7 +1354,7 @@ class Simulation:
             founder,
             self._current_date,
             nickname,
-            repository.player.participants(self.settings.id),
+            self._participants(),
         )
 
     @synchronized
@@ -1362,7 +1363,7 @@ class Simulation:
             founder,
             self._current_date,
             candidate,
-            repository.player.participants(self.settings.id),
+            self._participants(),
         )
 
     @synchronized
@@ -1371,7 +1372,7 @@ class Simulation:
             founder,
             self._current_date,
             vice,
-            repository.player.participants(self.settings.id),
+            self._participants(),
         )
 
     @synchronized
@@ -1412,7 +1413,7 @@ class Simulation:
             name,
             candidate_party_id,
             candidate,
-            repository.player.participants(self.settings.id),
+            self._participants(),
         )
 
     @synchronized
@@ -1450,7 +1451,7 @@ class Simulation:
         return build_governance(
             self._ensure_government(),
             self._engine,
-            repository.player.participants(self.settings.id),
+            self._participants(),
             player,
             self._current_date,
             self._presidential_pay,
@@ -2374,36 +2375,32 @@ class Simulation:
                 self._publish_changed_screens()
 
     def _participants(self) -> list[PlayerDTO]:
-        """Os jogadores da partida; numa rodada de publicação, a lista lida uma vez."""
-        if not self._publishing_round:
-            return repository.player.participants(self.settings.id)
-        if self._participants_snapshot is None:
-            self._participants_snapshot = repository.player.participants(
-                self.settings.id
-            )
-        return self._participants_snapshot
+        """Os jogadores da partida, na ordem do id; a lista guardada vale até `refresh_participants`."""
+        return self._participant_list
 
-    @contextmanager
-    def _publishing(self) -> Generator[None]:
-        """Uma rodada de publicação monta o dado de vários assinantes sobre os mesmos jogadores."""
-        outermost = not self._publishing_round
-        self._publishing_round = True
-        try:
-            yield
-        finally:
-            if outermost:
-                self._publishing_round = False
-                self._participants_snapshot = None
+    def refresh_participants(self) -> None:
+        """
+        Refaz a lista guardada de participantes a partir do banco. Entrada em partida
+        rodando, claim de conta (o client_id muda) e exclusão de conta (a linha some)
+        são os pontos que mudam participante; cada um chama este método depois de gravar.
+        """
+        with self.lock:
+            self._load_participants()
+
+    def _load_participants(self) -> None:
+        # A lista é trocada inteira: quem a itera no momento segue sobre a anterior
+        participants = repository.player.participants(self.settings.id)
+        self._participant_list = participants
+        self._participant_by_id = {player.id: player for player in participants}
 
     def _publish_changed_screens(self) -> None:
         # A publicação roda dentro do lock, como uma operação sincronizada: as consultas
         # dela não disparam a publicação de novo
         self._sync_depth += 1
         try:
-            with self._publishing():
-                self._funds_feed.flush()
-                self._cash_feed.flush()
-                self._fund_preview_feed.flush()
+            self._funds_feed.flush()
+            self._cash_feed.flush()
+            self._fund_preview_feed.flush()
         finally:
             self._sync_depth -= 1
 
@@ -2473,10 +2470,8 @@ class Simulation:
         return government.term_end()
 
     def _nickname_of(self, player_id: int) -> str | None:
-        for player in repository.player.participants(self.settings.id):
-            if player.id == player_id:
-                return player.nickname
-        return None
+        player = self._participant_by_id.get(player_id)
+        return player.nickname if player is not None else None
 
     def _ensure_fees_within_ceiling(
         self, management_fee: Decimal, performance_fee: Decimal
@@ -3282,7 +3277,7 @@ class Simulation:
             stocks = self.get_stocks()
 
             # Só quem estava na sala ao iniciar participa: é quem tem depósito e cor
-            players = repository.player.participants(self.settings.id)
+            players = self._participants()
 
             # A chamada de margem de ontem corta antes de qualquer outro movimento do dia,
             # ainda ao fechamento que a mediu
@@ -3402,8 +3397,7 @@ class Simulation:
                 self._funds_feed.mark()
             self._fund_preview_feed.day_passed()
             self._cash_feed.day_passed()
-            with self._publishing():
-                self._day_feed.publish(month_changed=month_changed)
+            self._day_feed.publish(month_changed=month_changed)
             self._publish_government_panels()
             # A carteira é montada só para quem a assina
             watching = subscribed_clients("portfolio_update")
@@ -3508,10 +3502,10 @@ class Simulation:
 
     def _client_of_player(self, player_id: int) -> UUID:
         """O client_id do participante da partida."""
-        for player in repository.player.participants(self.settings.id):
-            if player.id == player_id:
-                return player.client_id
-        raise NotFoundError("Jogador fora da partida")
+        player = self._participant_by_id.get(player_id)
+        if player is None:
+            raise NotFoundError("Jogador fora da partida")
+        return player.client_id
 
     def _government_inflation(self, day: date) -> float:
         """Os pontos de IPCA que o governo soma à série no dia, pelas medidas e pelas ligações da economia; zero sem o governo."""
@@ -3625,7 +3619,7 @@ class Simulation:
         Conquistas que dependem do resultado: roda com a partida ainda ativa, depois
         do último flush.
         """
-        players = repository.player.participants(self.settings.id)
+        players = self._participants()
         humans = self._human_snapshots(players)
         self._unlock_achievements(
             players,
@@ -5228,7 +5222,7 @@ class Simulation:
         if self._life is None or not self.settings.uses_professions:
             return {}
         caps: dict[UUID, Decimal] = {}
-        for player in repository.player.participants(self.settings.id):
+        for player in self._participants():
             if self._profession_of(player.id) is not Profession.BANKER:
                 continue
             salary = self._life_budget(self._life, player.id).net_salary_on(day)
@@ -5373,7 +5367,7 @@ class Simulation:
             professions = repository.profession.current(self.settings.id)
             self._offer_bankers = [
                 player.client_id
-                for player in repository.player.participants(self.settings.id)
+                for player in self._participants()
                 if professions[player.id] is Profession.OFFERS_BANKER
             ]
         return self._offer_bankers
@@ -6064,9 +6058,10 @@ class Simulation:
         """
         Quem entra com a partida em andamento recebe o depósito inicial `cash` (o mesmo
         que a carteira dele guarda) no dia corrente e o snapshot desse dia; o aporte
-        mensal e os snapshots seguintes já o incluem porque `participants` lê a linha
-        dele em `players`.
+        mensal e os snapshots seguintes já o incluem porque a lista de participantes é
+        refeita com a linha dele em `players`.
         """
+        self._load_participants()
         self._offer_bankers = None
         self._profession_book.forget()
         self._property_book.forget()

@@ -589,15 +589,18 @@ def test_player_joining_mid_match_gets_the_starting_deposit_and_the_day_snapshot
     """Quem entra com a partida em andamento recebe o depósito inicial datado de hoje e o snapshot do dia."""
     sim = bare_simulation()
     sim._engine = _engine()
-    sim.settings = cast("SimulationDTO", SimpleNamespace(starting_cash=Decimal("500")))
+    sim.settings = cast(
+        "SimulationDTO", SimpleNamespace(id=1, starting_cash=Decimal("500"))
+    )
     sim.statistics = ReportCache()
     sim._life = None
+    user = PlayerDTO(id=USER_ID, user_id=USER_ID, client_id=PLAYER, nickname="Duda")
+    monkeypatch.setattr(repository.player, "participants", lambda _id: [user])
     snapshots = []
     monkeypatch.setattr(
         Simulation, "_snapshot_users", lambda _, users: snapshots.extend(users)
     )
     monkeypatch.setattr(EventManager, "flush", lambda: None)
-    user = PlayerDTO(id=USER_ID, user_id=USER_ID, client_id=PLAYER, nickname="Duda")
 
     sim.add_player(user, Decimal("500"))
 
@@ -606,6 +609,8 @@ def test_player_joining_mid_match_gets_the_starting_deposit_and_the_day_snapshot
     ]
     assert [e.event_date for e in captured_events] == [TODAY]
     assert snapshots == [user]
+    assert sim._participants() == [user]
+    assert sim._client_of_player(USER_ID) == PLAYER
 
 
 @pytest.fixture

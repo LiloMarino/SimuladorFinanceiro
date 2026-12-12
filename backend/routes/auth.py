@@ -151,6 +151,8 @@ def user_delete(client_id: ClientID):
 
     # Deleta usuário do banco de dados
     repository.user.delete_user(user.id)
+    # A linha do jogador some junto da conta: a partida em andamento refaz os participantes
+    UserManager.refresh_match_participants()
 
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
     response.delete_cookie(
