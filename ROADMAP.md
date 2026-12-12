@@ -82,12 +82,11 @@
 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 | — | Médio | Ótimo | ⏳ |
 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 | — | Baixo | Ótimo | ⏳ |
 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (32 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -121,6 +120,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | — | — | ✅ |
 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 | — | — | — | ✅ |
 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 | — | — | — | ✅ |
+| [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 | — | — | — | ✅ |
 | [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | — | — | — | — | 🚫 |
 
 </details>
@@ -137,7 +137,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 6/20 concluídos
+> **Progresso:** 7/20 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -150,7 +150,7 @@
 | 7 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | — | ⏳ Pendente |
 | 8 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | — | ⏳ Pendente |
 | 9 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | — | ⏳ Pendente |
-| 10 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | — | ⏳ Pendente |
+| 10 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | — | ✅ Concluído |
 | 11 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | — | ⏳ Pendente |
 | 12 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | — | 🔍 Em avaliação |
 | 13 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
@@ -225,7 +225,6 @@
 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 · 7º | 0 | Médio | Ótimo | ⏳ |
 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 · 8º | 0 | Baixo | Ótimo | ⏳ |
 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 · 9º | 0 | Médio | Bom | ⏳ |
-| [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 · 10º | 0 | Baixo | Bom | ⏳ |
 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 · 11º | 0 | Médio | Bom | ⏳ |
 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 · 12º | 0 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 13º | 3 | — | — | 🔍 |
@@ -279,7 +278,6 @@
 | **F381** | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | N40 | — | M25 · 5.0 | — | Médio | Baixo | Alto | Ótimo |
 | **F382** | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | N40, N10 | — | M25 · 5.0 | — | Baixo | Médio | Alto | Ótimo |
 | **F383** | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | N40 | D24 | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
-| **F384** | Performance | Participantes da partida guardados no motor | N40 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F385** | Performance | Indicadores das estratégias atualizados um dia por vez | N40, N10 | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
@@ -531,17 +529,6 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 
 **Aceite:** imposto devido e prejuízo acumulado iguais aos de hoje em todos os meses; o tempo da carteira no pregão não cresce com os meses da partida.
 
-<a id="f384"></a>
-**F384 — Participantes da partida guardados no motor.** Serve N40. `PlayerRepository.participants` consulta o banco a cada chamada; `Simulation._client_of_player` a chama para achar um id, e `FundBook.audience_of` a chama uma vez por operador de gestora a cada aviso. `_participants` só usa a lista guardada dentro da rodada de publicação.
-
-**Medido em 11/12** (perfil do motor, 43 pregões): 705 consultas, 5% do pregão.
-
-**Plano:** a lista mora no `Simulation`, refeita nos pontos que mudam participante (entrada, saída, remoção e troca de apelido); `_client_of_player` vira consulta a um dicionário.
-
-**Como medir:** consultas por pregão no modo debug e `profile:match` de 200 pregões, antes e depois.
-
-**Aceite:** nenhuma consulta de participantes num pregão sem entrada ou saída de jogador; os avisos chegam aos mesmos destinatários (testes do websocket).
-
 <a id="f385"></a>
 **F385 — Indicadores das estratégias atualizados um dia por vez.** Serve N40 e N10. As estratégias de médias móveis, IFR e rompimento por volume montam séries do pandas com a janela inteira a cada pregão (`_crossings` em `moving_average.py` e `rsi.py`, `rsi` em `technical_analysis/indicators.py`).
 
@@ -674,6 +661,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 |
 | **F377** | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | N34, N15 | — | M25 · 5.0 |
 | **F378** | Melhoria | Nome e ticker sorteados ao fundar uma estatal | N34, N15 | — | M25 · 5.0 |
+| **F384** | Performance | Participantes da partida guardados no motor | N40 | — | M25 · 5.0 |
 
 <a id="f358"></a>
 **F358 — Varredura dos recálculos caros que podem virar cópia derivada.** Serve N40; segue a D24. A lista de partidas salvas mostrou dois recálculos que crescem com cada partida jogada: o ranking refeito pelo relatório Geral e o último dia de cada partida, achado varrendo ~775 mil eventos de caixa e ~922 mil snapshots (`resume_point`). A varredura procurou os outros: rotas e relatórios que refazem, a cada pedido, uma conta sobre o histórico, os eventos ou os snapshots, e cujo resultado muda pouco entre um pedido e outro.
@@ -787,6 +775,17 @@ Decidido em 11/12/2026:
 - **Lista esgotada:** sem par livre na alavanca, os campos abrem vazios, como hoje.
 
 **Testes:** o sorteio só devolve par livre na partida; trocar a alavanca troca o nome sorteado e mantém o digitado; o dado troca o par.
+
+<a id="f384"></a>
+**F384 — Participantes da partida guardados no motor.** Serve N40. `PlayerRepository.participants` consulta o banco a cada chamada; `Simulation._client_of_player` a chama para achar um id, e `FundBook.audience_of` a chama uma vez por operador de gestora a cada aviso. `_participants` só usa a lista guardada dentro da rodada de publicação.
+
+**Medido em 11/12** (perfil do motor, 43 pregões): 705 consultas, 5% do pregão.
+
+**Plano:** a lista mora no `Simulation`, refeita nos pontos que mudam participante (entrada, saída, remoção e troca de apelido); `_client_of_player` vira consulta a um dicionário.
+
+**Como medir:** consultas por pregão no modo debug e `profile:match` de 200 pregões, antes e depois.
+
+**Aceite:** nenhuma consulta de participantes num pregão sem entrada ou saída de jogador; os avisos chegam aos mesmos destinatários (testes do websocket).
 
 ---
 
