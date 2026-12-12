@@ -29,7 +29,13 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.ext.hybrid import hybrid_property
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    MappedColumn,
+    mapped_column,
+    relationship,
+)
 
 from backend.core.enum import (
     CASHFLOW_TYPES_WITH_ASSET_ONLY,
@@ -110,6 +116,11 @@ def _native_enum(members: Iterable[PyEnum], name: str) -> Enum:
     return Enum(*(member.value for member in members), name=name)
 
 
+def _identity_key(type_: type[Integer]) -> MappedColumn[int]:
+    """A chave substituta que o banco numera sozinho (`GENERATED ALWAYS AS IDENTITY`)."""
+    return mapped_column(type_, Identity(always=True), primary_key=True)
+
+
 def _in(column: str, members: Iterable[PyEnum]) -> str:
     """O trecho SQL `coluna IN (...)` dos membros dados, em ordem de valor."""
     values = ", ".join(
@@ -147,19 +158,7 @@ class FixedIncomeAsset(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     asset_uuid: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)
@@ -319,7 +318,7 @@ class Preset(Base):
         Index("presets_name_lower_key", text("lower(name)"), unique=True),
     )
 
-    id: Mapped[int] = mapped_column(Integer, Identity(always=True), primary_key=True)
+    id: Mapped[int] = _identity_key(Integer)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     built_in: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
@@ -338,19 +337,7 @@ class Sectors(Base):
         UniqueConstraint("name", name="sectors_name_key"),
     )
 
-    id: Mapped[int] = mapped_column(
-        Integer,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=2147483647,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(Integer)
     name: Mapped[str] = mapped_column(Text, nullable=False)
 
     segments: Mapped[list["Segments"]] = relationship(
@@ -372,19 +359,7 @@ class Segments(Base):
         UniqueConstraint("sector_id", "name", name="segments_sector_id_name_key"),
     )
 
-    id: Mapped[int] = mapped_column(
-        Integer,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=2147483647,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(Integer)
     sector_id: Mapped[int] = mapped_column(Integer, nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)
 
@@ -421,19 +396,7 @@ class Stock(Base):
         UniqueConstraint("simulation_id", "id", name="stocks_simulation_id_id_key"),
     )
 
-    id: Mapped[int] = mapped_column(
-        Integer,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=2147483647,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(Integer)
     ticker: Mapped[str] = mapped_column(Text, nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     asset_class: Mapped[str] = mapped_column(
@@ -481,19 +444,7 @@ class Simulations(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     # Os imprevistos saem dela: fica no servidor, fora das regras
     random_seed: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -539,19 +490,7 @@ class Users(Base):
         UniqueConstraint("nickname", name="users_nickname_key"),
     )
 
-    id: Mapped[int] = mapped_column(
-        Integer,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=2147483647,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(Integer)
     client_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
     nickname: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime.datetime] = mapped_column(
@@ -626,19 +565,7 @@ class Players(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     kind: Mapped[str] = mapped_column(
         _native_enum(PlayerKind, "player_kind"),
@@ -739,19 +666,7 @@ class EventCashflow(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     event_type: Mapped[str] = mapped_column(
@@ -845,19 +760,7 @@ class EventEquity(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -909,19 +812,7 @@ class EventFixedIncome(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     asset_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -1039,19 +930,7 @@ class EventCredit(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     loan_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
@@ -1084,19 +963,7 @@ class GovernmentEvent(Base):
         Index("event_government_simulation_id_idx", "simulation_id", "id"),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     event_type: Mapped[str] = mapped_column(
         _native_enum(GovernmentEventType, "government_event_type"), nullable=False
@@ -1203,19 +1070,7 @@ class StrategyLog(Base):
         Index("strategy_logs_order_idx", "simulation_id", "order_id"),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # Quem agiu: o jogador, ou o gestor da gestora nas linhas dela
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -1531,19 +1386,7 @@ class Summaries(Base):
         Index("summaries_simulation_player_idx", "simulation_id", "player_id"),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int | None] = mapped_column(BigInteger)
     game_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
@@ -1586,19 +1429,7 @@ class ChartDrawings(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -1627,19 +1458,7 @@ class News(Base):
         Index("news_simulation_date_idx", "simulation_id", "news_date"),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     news_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     news_type: Mapped[str] = mapped_column(
@@ -1713,19 +1532,7 @@ class HouseRecommendations(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     # O dia 1 do mês do relatório
     report_month: Mapped[datetime.date] = mapped_column(Date, nullable=False)
@@ -2183,19 +1990,7 @@ class FundOfferSales(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     day: Mapped[datetime.date] = mapped_column(Date, nullable=False)
@@ -2227,19 +2022,7 @@ class FundIssuances(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     announced_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
@@ -2305,19 +2088,7 @@ class FundBuybacks(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     announced_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     quantity: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
@@ -2403,19 +2174,7 @@ class FundAssemblies(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     convener_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -2566,19 +2325,7 @@ class FundComanagerEvents(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -2614,19 +2361,7 @@ class FundDirectedIssuances(Base):
         PrimaryKeyConstraint("id", name="fund_directed_issuances_pkey"),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     buyer_player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -2723,19 +2458,7 @@ class StateCompanies(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     stock_id: Mapped[int] = mapped_column(Integer, nullable=False)
     origin: Mapped[str] = mapped_column(
@@ -2852,19 +2575,7 @@ class SovereignFundFlows(Base):
         CheckConstraint("amount > 0", name="sovereign_fund_flows_amount_check"),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     day: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     kind: Mapped[str] = mapped_column(
@@ -2959,19 +2670,7 @@ class RealEstateProperties(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(
-        BigInteger,
-        Identity(
-            always=True,
-            start=1,
-            increment=1,
-            minvalue=1,
-            maxvalue=9223372036854775807,
-            cycle=False,
-            cache=1,
-        ),
-        primary_key=True,
-    )
+    id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     player_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     size: Mapped[str] = mapped_column(
