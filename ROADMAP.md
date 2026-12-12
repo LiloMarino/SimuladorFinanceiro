@@ -157,7 +157,7 @@
 | 14 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
 | 15 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
 | 16 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
-| 17 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ⏳ Pendente |
+| 17 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | [F202](#f202) | ⏳ Pendente |
 | 18 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
 | 19 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
 | 20 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
@@ -232,9 +232,8 @@
 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 · 11º | 0 | Médio | Bom | ⏳ |
 | [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | M25 · 5.0 · 12º | 0 | Baixo | Bom | ⏳ |
 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 · 13º | 0 | — | — | 🔍 |
-| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 14º | 2 | — | — | 🔍 |
+| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 14º | 3 | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 · 15º | 0 | Médio | Bom | ⏳ |
-| [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 17º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 18º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 19º | 0 | Médio | Médio | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 20º | 0 | Médio | Bom | ⏳ |
@@ -263,7 +262,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.1 | [F5](#f5) | Médio | Médio | Alto | Bom |
 | **F14** | Feature | Janela desktop nativa | — | — | M27 · 5.1 | — | Baixo | Baixo | Baixo | Bom |
-| **F28** | Feature | Muitos futuros (Monte Carlo) | N10 | D7 | M25 · 5.0 | — | Alto | Alto | Alto | Bom |
+| **F28** | Feature | Muitos futuros (Monte Carlo) | N10 | D7 | M25 · 5.0 | [F202](#f202) | Alto | Alto | Alto | Bom |
 | **F37** | Feature | Tema escuro | N15 | — | M28 · 5.2 | — | Médio | Baixo | Médio | Médio |
 | **F56** | Feature | Novidades no app | N14 | — | M27 · 5.1 | — | Baixo | Baixo | Médio | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.1 | — | Baixo | Baixo | Baixo | Bom |
