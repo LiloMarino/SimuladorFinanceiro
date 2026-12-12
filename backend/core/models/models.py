@@ -1067,8 +1067,9 @@ class StrategyLog(Base):
             name="strategy_logs_params_not_json_null_check",
         ),
         Index("strategy_logs_player_idx", "simulation_id", "player_id", "event_date"),
-        # A ordem que sai do book acha a linha dela pelo id da ordem
-        Index("strategy_logs_order_idx", "simulation_id", "order_id"),
+        # A ordem vive no book em memória e tem uma linha só no registro, que ela
+        # acha pelo próprio id quando sai do book
+        Index("strategy_logs_order_key", "simulation_id", "order_id", unique=True),
     )
 
     id: Mapped[int] = _identity_key(BigInteger)
@@ -1100,7 +1101,7 @@ class StrategyLog(Base):
     order_type: Mapped[str | None] = mapped_column(
         _native_enum(OrderType, "order_type")
     )
-    order_id: Mapped[str | None] = mapped_column(Text)
+    order_id: Mapped[str | None] = mapped_column(Uuid(as_uuid=False))
     reason: Mapped[str | None] = mapped_column(Text)
     # Só a linha de ordem muda depois de gravada
     status: Mapped[str | None] = mapped_column(
