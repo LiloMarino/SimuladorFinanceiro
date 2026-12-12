@@ -3574,8 +3574,29 @@ SOVEREIGN_PREVIEW = {
         "stake_after": "0.0412",
         "ceiling": "0.10",
         "room": "10000",
+        "max_limit": "cash",
         "allied": False,
         "refusal": None,
+    },
+}
+
+# A prévia de 5 cotas da gestora para o Fundo Soberano: o teto de 20% das cotas limita o Máx
+SOVEREIGN_QUOTA_PREVIEW = SOVEREIGN_PREVIEW | {
+    "price": "100.00",
+    "quantity": "5",
+    "total": "500.00",
+    "cash_after": "2139500.00",
+    "max_quantity": "4",
+    "held_after": "5",
+    "sovereign": SOVEREIGN_PREVIEW["sovereign"]
+    | {
+        "issuer": "Aurora Gestão",
+        "is_fund": True,
+        "stake_before": "0.0",
+        "stake_after": "0.2",
+        "ceiling": "0.20",
+        "room": "4",
+        "max_limit": "ceiling",
     },
 }
 
@@ -3624,6 +3645,37 @@ def account_ticket_sovereign(page: Page) -> None:
     page.get_by_role("menuitem", name=re.compile("Fundo Soberano")).click()
     expect(page.get_by_text("Operando pelo")).to_be_visible()
     account_stock(page, "100")
+
+
+def account_ticket_sovereign_quota(page: Page) -> None:
+    """
+    Dado forjado: o host é presidente e opera pelo Fundo Soberano na boleta da cota de uma gestora
+    listada: o botão de compra liberado, a fatia na gestora e o Máx pelo teto.
+    """
+    fund_match(page, stage="offer-closed")
+
+    def accounts(body: dict | list) -> None:
+        assert isinstance(body, list)
+        body.append(SOVEREIGN_ACCOUNT)
+
+    def preview(route: Route) -> None:
+        route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=json.dumps(SOVEREIGN_QUOTA_PREVIEW),
+        )
+
+    patch_get(page, ACCOUNTS_GLOB, accounts)
+    page.route(f"**/api/variable-income/{FUND_TICKER}/order-preview", preview)
+    page.goto(f"/variable-income/{FUND_TICKER}")
+    page.get_by_role("heading", name=re.compile(FUND_TICKER)).first.wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+    cash_button(page).click()
+    page.get_by_role("menuitem", name=re.compile("Fundo Soberano")).click()
+    expect(page.get_by_text("Operando pelo")).to_be_visible()
+    page.locator("#order-size").fill("5")
+    page.wait_for_load_state("networkidle")
 
 
 def account_ticket_sovereign_empty(page: Page) -> None:
@@ -4689,5 +4741,6 @@ STATES: dict[str, Callable[[Page], None]] = {
     "conta/pessoal-boleta": account_ticket_personal,
     "conta/gestora-boleta": account_ticket_fund,
     "conta/soberano-boleta": account_ticket_sovereign,
+    "conta/soberano-cota": account_ticket_sovereign_quota,
     "boleta/fundo-sem-caixa": account_ticket_sovereign_empty,
 }
