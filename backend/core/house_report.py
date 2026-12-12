@@ -157,6 +157,10 @@ def recommend(
         side = OrderAction.SELL if right_side is OrderAction.BUY else OrderAction.BUY
         wrong_reach = min(reach_up, reach_down)
         distance = max(distance, wrong_reach * MISS_MARGIN + MISS_EXTRA)
+    if side is OrderAction.SELL:
+        # O alvo de venda fica acima de zero: no máximo a metade da mínima do período,
+        # que segue abaixo dela
+        distance = min(distance, (1 + reach_down) / 2)
     sign = 1 if side is OrderAction.BUY else -1
     target = cents(price * (1 + sign * Decimal(str(round(distance, 6)))))
     return Draft(stock_id, ticker, side, price, target, deadline)

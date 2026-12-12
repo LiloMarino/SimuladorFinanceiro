@@ -39,6 +39,7 @@ from backend.core.house_report import (
     next_report_on,
     previous_month_start,
     reached,
+    recommend,
     report_day,
 )
 from backend.core.life_budget import LifeBudget
@@ -392,6 +393,29 @@ def test_the_target_sits_on_the_recommended_side_of_todays_price():
             assert draft.target > draft.price
         else:
             assert draft.target < draft.price
+
+
+def test_a_wrong_sell_on_a_stock_that_more_than_doubles_keeps_a_positive_target_below_the_low():
+    """Venda contra uma alta de 150%: o alvo fica entre zero e a mínima do período."""
+    sells = [
+        draft
+        for seed in range(200)
+        if (
+            draft := recommend(
+                random.Random(seed),
+                1,
+                "ALTA3",
+                Decimal(100),
+                reach_up=1.5,
+                reach_down=0.2,
+                deadline=END,
+            )
+        )
+        and draft.side is OrderAction.SELL
+    ]
+
+    assert sells
+    assert all(Decimal(0) < draft.target < Decimal(80) for draft in sells)
 
 
 # --- O placar
