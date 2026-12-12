@@ -45,7 +45,7 @@ Cada enum do domínio é um tipo `ENUM` do Postgres (`player_kind`, `cashflow_ev
 | Mudança | Migration |
 | --- | --- |
 | Valor novo | `ALTER TYPE <nome> ADD VALUE '<valor>'`, à mão ([ciclo com o banco](./ciclo-banco-dados.md#o-que-o-autogenerate-não-cobre)) |
-| Valor novo num conjunto de CHECK | `drop_constraint` e `create_constraint` à mão, com o texto novo do CHECK |
+| Valor novo num conjunto de CHECK | `drop_constraint` e `create_constraint` à mão, com o texto novo do CHECK; o `test_constraints_and_indexes_match_models` acusa o CHECK que a migration deixou velho |
 | Tipo novo | `sa.Enum(...).create(...)` antes da coluna que o usa; o `downgrade` o dropa com `sa.Enum(name=...).drop(op.get_bind())` |
 
 ## Eventos do governo

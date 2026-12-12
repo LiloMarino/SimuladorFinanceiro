@@ -13,6 +13,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
 
 from backend.core.migration import (
+    VERSION_TABLE,
     alembic_config,
     backups_to_drop,
     current_revision,
@@ -24,6 +25,7 @@ from backend.core.migration import (
 from backend.core.migration import (
     migrate as migrate_database,
 )
+from backend.core.models.models import Base
 
 
 def test_schema_matches_models(migrated_template: URL) -> None:
@@ -35,6 +37,55 @@ def test_schema_matches_models(migrated_template: URL) -> None:
         assert current_revision(engine) == head_revision()
     finally:
         engine.dispose()
+
+
+# Cada constraint, índice e default como o próprio Postgres os escreve: a mesma fonte
+# nos dois lados torna a formatação igual, e o texto inteiro entra na comparação
+# (expressão do CHECK, predicado do índice parcial, NULLS NOT DISTINCT, ON DELETE).
+_CATALOG = """
+SELECT 'constraint', conrelid::regclass::text, conname, pg_get_constraintdef(oid)
+FROM pg_constraint
+WHERE connamespace = 'public'::regnamespace AND conrelid <> 0
+UNION ALL
+SELECT 'index', tablename, indexname, indexdef
+FROM pg_indexes
+WHERE schemaname = 'public'
+UNION ALL
+SELECT 'default', adrelid::regclass::text, attname, pg_get_expr(adbin, adrelid)
+FROM pg_attrdef JOIN pg_attribute ON attrelid = adrelid AND attnum = adnum
+WHERE adrelid::regclass::text <> 'alembic_version'
+"""
+
+
+def _catalog(url: URL) -> set[tuple[str, ...]]:
+    engine = create_engine(url, poolclass=NullPool)
+    try:
+        with engine.connect() as connection:
+            return {
+                tuple(row)
+                for row in connection.execute(text(_CATALOG))
+                if row[1] != VERSION_TABLE
+            }
+    finally:
+        engine.dispose()
+
+
+def test_constraints_and_indexes_match_models(
+    migrated_template: URL, scratch_url: URL
+) -> None:
+    """O banco das migrations tem as mesmas constraints, índices e defaults que o
+    `create_all` dos models: o `schema_diff` compara colunas e tipos, e o texto dos
+    CHECKs e dos índices se confere aqui."""
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    try:
+        Base.metadata.create_all(engine)
+    finally:
+        engine.dispose()
+
+    migrated, declared = _catalog(migrated_template), _catalog(scratch_url)
+
+    assert sorted(migrated - declared) == []
+    assert sorted(declared - migrated) == []
 
 
 def test_only_the_latest_backups_are_kept() -> None:
