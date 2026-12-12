@@ -25,7 +25,7 @@
 | **N7** | — | Que o simulador cobre os custos de operar do mercado real | — | — | — | — | — |
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279), [F347](#f347) | — | — | — |
 | **N9** | — | Saber num número só quem jogou melhor, pesando retorno e risco — e entender de onde vem esse número | — | — | — | — | — |
-| **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F28](#f28), [F202](#f202), [F360](#f360) | — | — | — |
+| **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F28](#f28), [F202](#f202), [F360](#f360), [F382](#f382), [F385](#f385) | — | — | — |
 | **N11** | — | Que o cenário econômico simulado seja o histórico real | — | — | — | — | — |
 | **N12** | — | Continuar jogando depois do último dia com dado real | — | — | — | — | — |
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
@@ -37,16 +37,16 @@
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F90](#f90), [F123](#f123), [F159](#f159) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F93](#f93) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F365](#f365), [F377](#f377), [F378](#f378) | — | — | — |
 | **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
-| **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F358](#f358), [F360](#f360), [F361](#f361) | — | — | — |
+| **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F358](#f358), [F360](#f360), [F361](#f361), [F381](#f381), [F382](#f382), [F383](#f383), [F384](#f384), [F385](#f385), [F386](#f386), [F387](#f387) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | — | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F379](#f379), [F380](#f380) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 | — | Baixo | Bom | ⏳ |
@@ -79,6 +79,15 @@
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 | — | Baixo | Bom | ⏳ |
+| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
+| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
+| [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 | — | Médio | Ótimo | ⏳ |
+| [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 | — | Baixo | Ótimo | ⏳ |
+| [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 | — | Baixo | Bom | ⏳ |
+| [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | M25 · 5.0 | — | Baixo | Bom | ⏳ |
+| [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 | — | — | — | 🔍 |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (28 itens — clique pra expandir)</strong></summary>
@@ -107,7 +116,7 @@
 | **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F132](#f132), [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F227](#f227) | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
-| **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | [F358](#f358), [F360](#f360), [F361](#f361) | — | — | ✅ |
+| **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | [F358](#f358), [F360](#f360), [F361](#f361), [F383](#f383) | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | ✅ |
@@ -128,23 +137,31 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 4/13 concluídos
+> **Progresso:** 4/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | — | ✅ Concluído |
 | 2 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | — | ✅ Concluído |
 | 3 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | — | ✅ Concluído |
-| 4 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
-| 5 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | — | ✅ Concluído |
-| 6 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | — | ⏳ Pendente |
-| 7 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | — | ⏳ Pendente |
-| 8 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
-| 9 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
-| 10 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ⏳ Pendente |
-| 11 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
-| 12 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
-| 13 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
+| 4 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | — | ✅ Concluído |
+| 5 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | — | ⏳ Pendente |
+| 6 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | — | ⏳ Pendente |
+| 7 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | — | ⏳ Pendente |
+| 8 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | — | ⏳ Pendente |
+| 9 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | — | ⏳ Pendente |
+| 10 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | — | ⏳ Pendente |
+| 11 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | — | ⏳ Pendente |
+| 12 | [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | — | ⏳ Pendente |
+| 13 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | — | 🔍 Em avaliação |
+| 14 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
+| 15 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | [F360](#f360) | ⏳ Pendente |
+| 16 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
+| 17 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ⏳ Pendente |
+| 18 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
+| 19 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
+| 20 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
+| 21 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ⏳ Pendente |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -169,7 +186,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 0/13 concluídos
+> **Progresso:** 0/14 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -186,6 +203,7 @@
 | 11 | [**F37**](#f37) | Feature | Tema escuro | — | ⏳ Pendente |
 | 12 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
 | 13 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
+| 14 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F133](#f133), [F379](#f379) | 🔍 Em avaliação |
 
 ### Sem versão
 
@@ -205,21 +223,29 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 4º | 2 | — | — | 🔍 |
-| [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 · 6º | 0 | Baixo | Bom | ⏳ |
-| [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 · 7º | 0 | Baixo | Bom | ⏳ |
-| [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 · 8º | 0 | Médio | Bom | ⏳ |
-| [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 10º | 0 | Alto | Bom | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 11º | 0 | Alto | Bom | ⏳ |
-| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 12º | 0 | Médio | Médio | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 13º | 0 | Médio | Bom | ⏳ |
+| [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 · 5º | 0 | Baixo | Bom | ⏳ |
+| [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 · 6º | 0 | Baixo | Bom | ⏳ |
+| [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 · 7º | 0 | Médio | Ótimo | ⏳ |
+| [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 · 8º | 0 | Baixo | Ótimo | ⏳ |
+| [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 · 9º | 0 | Médio | Bom | ⏳ |
+| [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 · 10º | 0 | Baixo | Bom | ⏳ |
+| [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 · 11º | 0 | Médio | Bom | ⏳ |
+| [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | M25 · 5.0 · 12º | 0 | Baixo | Bom | ⏳ |
+| [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 · 13º | 0 | — | — | 🔍 |
+| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 14º | 2 | — | — | 🔍 |
+| [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 · 15º | 0 | Médio | Bom | ⏳ |
+| [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 17º | 0 | Alto | Bom | ⏳ |
+| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 18º | 0 | Alto | Bom | ⏳ |
+| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 19º | 0 | Médio | Médio | ⏳ |
+| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 20º | 0 | Médio | Bom | ⏳ |
+| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 · 21º | 1 | Alto | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.1 · 6º | 0 | Baixo | Bom | ⏳ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.2 · 1º | 1 | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.2 · 2º | 0 | Médio | Bom | ⏳ |
-| [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.2 · 3º | 0 | Baixo | Bom | ⏳ |
+| [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.2 · 3º | 1 | Baixo | Bom | ⏳ |
 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.2 · 4º | 0 | — | — | 🔍 |
 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.2 · 6º | 1 | — | — | 🔍 |
 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.2 · 8º | 0 | Alto | Médio | ⏳ |
@@ -256,6 +282,13 @@
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F377** | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | N34, N15 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F378** | Melhoria | Nome e ticker sorteados ao fundar uma estatal | N34, N15 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
+| **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
+| **F381** | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | N40 | — | M25 · 5.0 | — | Médio | Baixo | Alto | Ótimo |
+| **F382** | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | N40, N10 | — | M25 · 5.0 | — | Baixo | Médio | Alto | Ótimo |
+| **F383** | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | N40 | D24 | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
+| **F384** | Performance | Participantes da partida guardados no motor | N40 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
+| **F385** | Performance | Indicadores das estratégias atualizados um dia por vez | N40, N10 | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
+| **F386** | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | N40 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -470,6 +503,97 @@ Decidido em 11/12/2026:
 
 **Testes:** o sorteio só devolve par livre na partida; trocar a alavanca troca o nome sorteado e mantém o digitado; o dado troca o par.
 
+<a id="f379"></a>
+**F379 — Ordem OCO: saída programada com alvo e proteção.** Serve N43. Quem tem uma posição programa de uma vez as duas saídas: um alvo (ordem limitada, para realizar o ganho) e uma proteção (ordem stop, para limitar a perda). Quando uma executa, a outra é cancelada. Na posição comprada as duas são vendas (alvo acima do preço, proteção abaixo); na posição vendida a descoberto são recompras (alvo abaixo, proteção acima). Exemplo: ações compradas a R$ 40, alvo em R$ 45 e proteção em R$ 38. O F336 deixou a OCO de fora de propósito; o uso mostrou que o par é mais útil que o stop avulso, porque o jogador deixa a posição inteira resolvida sem ficar olhando a tela. Hoje as ordens não têm ligação nenhuma entre si: cada uma tem id próprio e o cancelamento é por `order_id`.
+
+**Desenho primeiro.** A boleta já tem muito campo, e a OCO só entra se couber sem pesar a ordem do dia a dia. Antes de implementar, a boleta com a OCO é desenhada em duas variantes, nas resoluções de referência. O critério é que quem só compra e vende a mercado não ganhe nenhum campo novo: a OCO aparece quando há posição a proteger. O texto da tela fala do que o jogador decide ("vende a R$ 45; se cair a R$ 38, vende a mercado; quando uma sai, a outra cancela") e traz uma dica ⓘ com o exemplo.
+
+**Mecanismo.**
+
+1. **Ligação.** `Order` (`backend/features/variable_income/entities/order.py`) ganha o `group_id` das duas pernas, e o `OrderDTO` (`backend/core/dto/order.py`) o devolve. A perna do alvo é um `LimitOrder` e a da proteção, um `StopOrder` (a mercado, ou limitada se o jogador informar o preço limite depois do gatilho).
+2. **Reserva única.** As duas pernas protegem as mesmas ações, e reservar nas duas passaria da posição (`position.reserve`, `broker.py:449-453`). O par reserva uma vez, na primeira perna, e a segunda entra no livro com a reserva da primeira; `release_limit_order` (`broker.py:523-550`) devolve a reserva quando a última perna fecha. Na posição vendida, o par reserva a recompra pelo caminho da garantia (`_reserve_leveraged`, `broker.py:488-521`). Esta é a parte de maior risco do card.
+3. **Execução de uma perna cancela a outra.** O gancho é o fechamento da ordem no `matching_engine.py` (`_closed`, 533-535, e `cancel`, 181-202): ao fechar uma perna com `group_id`, a irmã é cancelada e a reserva sobrante volta. Execução parcial do alvo encolhe a proteção na mesma quantidade, porque ela só protege o que sobrou.
+4. **Pregão em que o candle toca os dois.** Com candle diário não se sabe qual preço veio primeiro. O contrato é que a proteção vence: se a mínima do dia toca o gatilho, a proteção dispara e o alvo é cancelado, mesmo que a máxima também tenha tocado o alvo. `_fire_triggered_stops` (`matching_engine.py:264-268`) roda antes da execução do alvo nesse par, e um comentário no código afirma essa ordem. A docs diz o mesmo em uma frase.
+5. **Envio e cancelamento.** `SubmitOrderRequest` (`backend/routes/operation.py:65-91`) ganha o preço do alvo; `_build_order` (224-274) monta as duas pernas e `submit_order` (277-336) as envia como uma operação só, recusando o par inteiro se uma perna for inválida. Cancelar uma perna cancela o par (DELETE em 339-359). A validação exige alvo e gatilho em lados opostos do preço atual, e a OCO só existe para quem tem posição (a conta pessoal na posição vendida, como a venda a descoberto de hoje, `simulation.py:952-966`).
+6. **Sem banco.** Ordem aberta não é persistida (`simulation_loop.py:180-182`): o fim da partida cancela tudo e devolve as reservas. O par nasce e morre no livro, sem migration. `cancel_ticker` (desdobramento) e `cancel_all` já cancelam as duas pernas, porque as duas estão no livro.
+7. **Avisos em tempo real.** `order_added`, `order_updated` e `order_canceled` já existem e passam a carregar o `group_id`; o front aplica no cache com `setQueryData` (`usePendingOrders.ts:23-32`), como hoje. Rota ou DTO novos pedem `pnpm openapi`.
+
+**Frontend.** A boleta ganha o modo OCO (`order-ticket.tsx`, `order-ticket-fields.tsx`, `lib/order-ticket-state.ts`), com o selo **OCO** na leitura da ordem (`order-ticket-reading.ts:20`) e em `shared/lib/order-kind.ts`. A faixa "Suas ordens" (`my-orders-strip.tsx`) mostra as duas pernas juntas, com um "Cancelar par". Qualquer estilo novo nasce como variante do componente do design system, nunca como `className` por cima.
+
+**Docs.** `renda-variavel.md` ganha a OCO ao lado do stop, com o exemplo numérico e a regra do pregão que toca os dois; o tópico de conceitos do Como jogar a explica.
+
+**Testes.** `tests/test_oco_orders.py`, no molde de `tests/test_stop_orders.py`: executar o alvo cancela a proteção e devolve a reserva; a proteção disparada cancela o alvo; o alvo parcial encolhe a proteção; o candle que toca os dois dispara só a proteção; cancelar uma perna cancela o par; a reserva do jogador volta ao valor anterior ao fim, na posição comprada e na vendida; o par recusado inteiro quando uma perna é inválida. No front, um teste do selo e do agrupamento das pernas, ao lado de `order-ticket-reading.test.ts`.
+
+**Fora deste card:** a ordem de entrada com as saídas já anexadas (comprar e, ao executar, armar o par). Ela reaproveita o par e a reserva única deste card e pode vir depois como melhoria.
+
+**Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
+
+<a id="f381"></a>
+**F381 — Projeção do orçamento do governo sem refazer as estatais desde a fundação.** Serve N40. `StateCompanyBook.fair_value_after` (`backend/features/state_companies/book.py`) anda mês a mês desde a fundação da estatal a cada chamada, e a projeção do orçamento (`BudgetCourse.project`, em `backend/features/government/budget.py`) a chama por mês projetado e por estatal: ~300 mil `add_months` numa prévia. Passam por ela a prévia de medida, o orçamento, a prévia e a proposta de acordo, a SELIC, o aporte do Fundo Soberano e a fundação de estatal; no motor, a abertura e o fechamento do pregão das estatais (6% do pregão).
+
+**Medido em 11/12** (partida do playtest em 2032, perfil das rotas ligado, que infla os tempos em ~2,2 vezes): de 1 a 5 s por chamada, todas sob o lock da partida. A janela de nova medida (`new-measure-dialog.tsx`) pede uma prévia por tecla, sem esperar o jogador parar de digitar: 25 prévias seguidas formaram uma fila de 38 s que travou o pregão e todas as telas, com a partida pausada.
+
+**Plano:** (1) o caminho do valor justo de cada estatal guardado por mês fechado, já que o mês fechado depende só dos campos fixos da empresa, do PIB e do histórico de ordens das estatais, gravado na virada do mês; cada chamada estende o caminho guardado em vez de refazê-lo, e o caminho de uma estatal é refeito quando o histórico de ordens dela muda. (2) A prévia de medida espera ~300 ms sem digitação antes de pedir ao servidor. (3) A mesma memória em `_policy_price_factor`, que anda desde a primeira ordem da estatal importada.
+
+**Como medir:** prévia de medida, orçamento e prévia de acordo na partida do playtest, servidor sem o perfil das rotas, 5 rodadas cada; o pregão pelo `profile:match`. Para conferir que nada mudou: orçamento projetado e valor justo de cada estatal iguais antes e depois.
+
+**Aceite:** cada uma dessas rotas responde em menos de 100 ms no servidor; digitar um valor na medida dispara uma prévia só; orçamento e preço das estatais iguais centavo por centavo.
+
+<a id="f382"></a>
+**F382 — Fator de impacto guardado por dia na janela de preços das estratégias.** Serve N40 e N10. `PriceHistory.window` (`backend/features/strategy/price_history.py`) passa a janela inteira para `PriceImpact.factors_on`, que recalcula `_market` (o impacto do book, o fator da economia e o efeito setorial do governo, `sector_boost_on`) para cada dia da janela, a cada chamada, sem guardar nada.
+
+**Medido em 11/12** (perfil do motor, 43 pregões, 12 jogadores e 11 bots): 1.773 janelas fizeram 301 mil cálculos de `_market`, 19% do pregão. O fator de um dia passado só depende de fluxos anteriores a ele (`_factor_on` corta com `bisect_left`), e o fim de um acordo não muda o histórico de preços.
+
+**Plano:** o fator guardado por (ação, dia) na `PriceImpact`, preenchido uma vez; o dia corrente segue calculado a cada pregão. Antes, confirmar por teste que nenhum evento (acordo, medida, estatal fundada) reescreve o fator de um dia passado. O backtest roda o mesmo motor e ganha o mesmo.
+
+**Como medir:** `profile:match` de 200 pregões, 3 rodadas, e o perfil do motor antes e depois; o backtest de 10 anos com 5 bots e semente fixa.
+
+**Aceite:** `_market` roda no máximo uma vez por ação e dia; a etapa "Bots e estratégias" cai pelo menos 30% no `profile:match`; o patrimônio final de cada bot sai igual centavo por centavo.
+
+<a id="f383"></a>
+**F383 — Imposto da carteira sem reler o histórico inteiro a cada pregão.** Serve N40; segue a D24. `SimulationEngine.get_portfolio` roda `assess_income_tax`, que lê todos os eventos de patrimônio do jogador desde o começo da partida (`PortfolioRepository.get_equity_events`, sem limite de data) e refaz o day trade e o prejuízo a compensar mês a mês. O pregão publica a carteira de cada jogador com a tela aberta e o painel do governo monta a do presidente, então a conta cresce com a duração da partida.
+
+**Medido em 11/12** (perfil do motor, 43 pregões): 86 carteiras custaram 16% do pregão.
+
+**Plano:** pela D24, o resultado de cada mês fechado (prejuízo a compensar, day trade apurado, imposto devido) vira cópia derivada guardada no motor, refeita dos eventos na retomada, como já são as posições; a avaliação lê só os eventos do mês corrente. A prévia de venda usa o mesmo caminho.
+
+**Como medir:** `profile:match` de 200 pregões no começo e no fim de uma partida de 5 anos, para ver que o custo não cresce; o imposto de todos os meses da partida de teste comparado antes e depois.
+
+**Aceite:** imposto devido e prejuízo acumulado iguais aos de hoje em todos os meses; o tempo da carteira no pregão não cresce com os meses da partida.
+
+<a id="f384"></a>
+**F384 — Participantes da partida guardados no motor.** Serve N40. `PlayerRepository.participants` consulta o banco a cada chamada; `Simulation._client_of_player` a chama para achar um id, e `FundBook.audience_of` a chama uma vez por operador de gestora a cada aviso. `_participants` só usa a lista guardada dentro da rodada de publicação.
+
+**Medido em 11/12** (perfil do motor, 43 pregões): 705 consultas, 5% do pregão.
+
+**Plano:** a lista mora no `Simulation`, refeita nos pontos que mudam participante (entrada, saída, remoção e troca de apelido); `_client_of_player` vira consulta a um dicionário.
+
+**Como medir:** consultas por pregão no modo debug e `profile:match` de 200 pregões, antes e depois.
+
+**Aceite:** nenhuma consulta de participantes num pregão sem entrada ou saída de jogador; os avisos chegam aos mesmos destinatários (testes do websocket).
+
+<a id="f385"></a>
+**F385 — Indicadores das estratégias atualizados um dia por vez.** Serve N40 e N10. As estratégias de médias móveis, IFR e rompimento por volume montam séries do pandas com a janela inteira a cada pregão (`_crossings` em `moving_average.py` e `rsi.py`, `rsi` em `technical_analysis/indicators.py`).
+
+**Medido:** ~13% do pregão da partida em 11/12 (perfil do motor, 11 bots) e 37% do dia do backtest em 09/12 (~93 séries por pregão).
+
+**Plano:** estado por (bot, ativo) atualizado com o candle do dia: soma deslizante para as médias e as médias de Wilder para o IFR; a série inteira só na primeira chamada e na retomada. O risco é o arredondamento: uma diferença na casa decimal pode inverter um cruzamento, então a conta incremental reproduz a ordem das operações da série do pandas.
+
+**Como medir:** o backtest de 10 anos com 5 bots e semente fixa, 3 rodadas, com as ordens de cada pregão comparadas; `profile:match` de 200 pregões.
+
+**Aceite:** as mesmas ordens em todos os pregões e o mesmo patrimônio final de cada bot, centavo por centavo; a etapa "Bots e estratégias" do backtest cai pela metade.
+
+<a id="f386"></a>
+**F386 — Visão geral das Estatísticas sem um objeto validado por linha do histórico.** Serve N40. `StatisticsRepository.get_players_history` monta um `SimulationSummaryDTO` do pydantic para cada linha do histórico dos jogadores, com validação, sobre dado que acabou de sair do banco.
+
+**Medido em 11/12** (perfil das rotas, partida do playtest): 17.650 objetos, 0,6 s dos 1,5 s da rota.
+
+**Plano:** o relatório lido direto das linhas da consulta, ou montado com `model_construct`, que não valida; a validação fica na resposta da rota.
+
+**Como medir:** a rota `/api/statistics/overview` na partida do playtest, servidor sem o perfil das rotas, 5 rodadas antes e depois; a resposta comparada em JSON.
+
+**Aceite:** a rota leva menos da metade do tempo de hoje; a resposta sai idêntica.
+
 ---
 
 ## 🔍 Em avaliação
@@ -482,10 +606,12 @@ Decidido em 11/12/2026:
 | **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.2 | — | O visual numa rodada no canvas dedicada: animações atuais contra as primeiras, número do passo fora da cena, cursor e destaque, e o palco em tamanho real mostrando só o trecho do passo |
 | **F159** | Feature | Rodada de novas conquistas e revisão das existentes | N22 | D1 | M28 · 5.2 | [F123](#f123) | Quais conquistas novas entram e o que muda nas existentes; decidido com o usuário numa rodada de ideias |
 | **F193** | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | N25, N19 | D21 | M28 · 5.2 | [F158](#f158) | O molde do tópico em fases, quais indicadores entram primeiro e onde o 'i' abre o tópico sem cobrir a tela (F183). |
-| **F202** | Performance | Backtest que corre mais rápido que a partida comum | N10 | D8 | M25 · 5.0 | — | Escolher por onde atacar o motor: o impacto de preço calculado para todas as ações, as séries do pandas montadas pelas estratégias a cada pregão, o imposto e o caixa do dia |
+| **F202** | Performance | Backtest que corre mais rápido que a partida comum | N10 | D8 | M25 · 5.0 | — | Medir de novo depois dos cards do impacto da janela, dos indicadores e do imposto, e escolher a ordem dos passos que só o backtest faz pelo que sobrar no perfil: o preço de todas as ações vetorizado com NumPy, a tela e a gravação de cada pregão desligadas, Cython no trecho quente e backtests em paralelo |
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202) | Medir as estratégias e os presets em várias bases e sorteios, fixar o limite de cada nível e escolher as estratégias novas |
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
+| **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.2 | [F133](#f133), [F379](#f379) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
+| **F387** | Performance | Extrato que responde sem esperar o banco | N40 | — | M25 · 5.0 | — | Medir sem o perfil das rotas, com o pregão parado e rodando, se a consulta do extrato é lenta sozinha (aí falta índice ou a consulta lê a partida inteira) ou se só esperava a gravação do pregão (aí o caminho é a leitura não esperar a escrita) |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -508,7 +634,9 @@ Decidido em 11/12/2026:
 <a id="f202"></a>
 **F202 — Backtest que corre mais rápido que a partida comum.** Serve N10; segue a D8. O backtest de 10 anos com 5 bots (2.606 pregões) leva 92 s, 35 ms por pregão, e o dia cresce 1,28 vez do primeiro ao último ano. A partida comum de 2.500 dias com os mesmos 5 bots fica no mesmo ritmo: o dia vai de 30 a 42 ms. Um backtest não tem ninguém olhando cada pregão, então tudo o que o dia faz para a tela e para retomar a partida no meio é custo sem retorno.
 
-**Segundo motivo: o bot treinado por neuroevolução (F347).** A evolução dá nota a cada rede com um backtest inteiro, então uma rodada de treino pede milhares deles: 100 redes por 50 gerações são 5.000 backtests, e a 92 s cada isso são 5 dias de máquina. Por isso o alvo é o backtest mais rápido que o motor permitir, e não só a metade do tempo do aceite: a 10 s por backtest de 10 anos, as mesmas 5.000 notas levam 14 horas; a 2 s, menos de 3. O ganho vem de otimizar o próprio motor, pela D8, e de rodar vários backtests ao mesmo tempo, um por núcleo, já que a evolução avalia a população inteira de uma vez.
+**Segundo motivo: o bot treinado por neuroevolução (F347).** A evolução dá nota a cada rede com um backtest inteiro, então uma rodada de treino pede milhares deles: 100 redes por 50 gerações são 5.000 backtests, e a 92 s cada isso são 5 dias de máquina. Por isso o alvo é o backtest mais rápido que o motor permitir, e não só a metade do tempo do aceite: a 10 s por backtest de 10 anos, as mesmas 5.000 notas levam 14 horas; a 2 s, menos de 3.
+
+**A regra do backtest: vale tudo que deixa o resultado idêntico.** A partida comum otimiza em Python, sem mudar resultado nem o que a tela mostra. O backtest vai tão longe quanto der: tudo em memória, conta vetorizada com NumPy, trecho quente compilado (Cython), a tela e a gravação de cada pregão desligadas, vários backtests ao mesmo tempo, um por núcleo. O limite é um só: com a mesma semente, o mesmo patrimônio final de cada bot. Pela D8 continua um motor só, com as mesmas estratégias e as mesmas regras do dia; o que muda é onde o dado mora e o que o dia deixa de fazer.
 
 **Medido em 09/12** (banco de teste, semente fixa, medida por etapa do modo debug e perfil do motor de 200 pregões):
 
@@ -521,11 +649,9 @@ Decidido em 11/12/2026:
 | Aporte e crédito | 2,8% | — |
 | Renda fixa | 1,5% | — |
 
-O banco fica com 17% do total: 9 consultas por pregão (3 gravações), 4,5 ms. As leituras do dia são os eventos corporativos, a lista de ações, o fluxo de ordens do impacto e os jogadores; as gravações, o caixa, a renda fixa e o log das estratégias, um pregão por vez. Esperar o banco é ~10% do perfil; o resto é conta do motor.
+O perfil da partida do playtest de 11/12 apontou os mesmos gargalos no motor que a partida e o backtest dividem, e eles viraram cards próprios na 5.0, que o backtest herda pela D8: o fator de impacto da janela de preços ([F382](#f382)), os indicadores das estratégias ([F385](#f385)) e o imposto da carteira ([F383](#f383)). Este card fica com o que só o backtest faz: o preço das ~1.400 ações calculado de uma vez por pregão com NumPy, a publicação para a tela e a gravação de cada pregão desligadas (o resultado vai para o banco no fim ou em lote), o trecho que sobrar quente depois disso compilado com Cython, e vários backtests em paralelo, cada um na sua partida e com toda leitura pelo id dela.
 
-**O que o backtest pede do banco novo ([F360](#f360)):** o catálogo de ações e preços em memória; os eventos do dia acumulados e gravados em lote, como os snapshots já são; nenhuma releitura do que o motor acabou de gravar; e toda leitura pelo id da partida, sem cair na "partida ativa" (`get_stocks_by_date`, `economic.get_history` sem id), o que deixa vários backtests correrem ao mesmo tempo, cada um gravando na sua partida. Pela D8 o executor rápido é o mesmo motor com as mesmas estratégias e as mesmas regras do dia: muda só onde o dado mora enquanto o backtest corre e quando ele vai para o banco.
-
-**Como medir:** o tempo total do backtest de 10 anos com 5 bots, três rodadas no banco de teste, junto da medida por etapa do dia do modo debug e de um perfil do motor (yappi) de 200 pregões, antes e depois. Para conferir que o resultado não mudou, o mesmo backtest com a mesma semente dá o mesmo patrimônio final de cada bot, centavo por centavo.
+**Como medir:** o tempo total do backtest de 10 anos com 5 bots, três rodadas no banco de teste, junto da medida por etapa do dia do modo debug e de um perfil do motor (yappi) de 200 pregões, antes e depois de cada passo. Para conferir que o resultado não mudou, o mesmo backtest com a mesma semente dá o mesmo patrimônio final de cada bot, centavo por centavo.
 
 **Aceite:** o backtest de 10 anos com 5 bots leva no máximo metade do tempo de 2.500 dias de partida comum com os mesmos bots, e o patrimônio final de cada bot sai igual ao de antes da mudança com a mesma semente.
 
@@ -553,6 +679,18 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
+
+<a id="f380"></a>
+**F380 — Reavaliar o stop avulso depois do Como jogar.** Serve N43 e N25. O stop está na boleta para o jogador aprender como funciona uma ordem de gatilho, mas no uso ele confundiu: a ordem dorme até o preço tocar o gatilho, e a boleta não diz para que isso serve (a limitada de venda abaixo do preço executa na hora, e o stop é o que espera a queda). A decisão é manter o stop até o Como jogar da versão de ensino estar pronto, e só então julgar se ele ensinou.
+
+**O que falta definir para sair deste estado:**
+
+1. **O tópico do Como jogar.** Os tópicos de conceitos precisam ensinar o stop e a OCO: o que o gatilho faz, a diferença para a limitada, o exemplo de proteger uma posição. Conferir se o tópico de conceitos já cobre isso ou se o stop entra como tópico novo.
+2. **O critério de "resolveu".** Como se julga que o tópico explicou o stop: o jogador entende para que serve ao ler a boleta, sem abrir a docs. É julgamento do usuário numa sessão de jogo, depois do tópico no ar.
+3. **O que sai se não resolver.** O stop continua no motor, porque a proteção da OCO é uma ordem stop. O que pode sair é o controle avulso "Esperar um gatilho (stop)" da boleta: nesse caso o stop passa a existir só dentro da OCO, e a docs e o Como jogar deixam de falar de stop avulso.
+
+<a id="f387"></a>
+**F387 — Extrato que responde sem esperar o banco.** Serve N40. Em 11/12, com o perfil das rotas ligado, `StatementRepository.page` passou 1,6 s parado em 8 esperas do Postgres, e quase nada em Python, enquanto o pregão gravava.
 
 ---
 
