@@ -16717,6 +16717,8 @@ export interface components {
             /** Positions */
             positions: components["schemas"]["SovereignPositionDTO"][];
         };
+        /** @enum {string} */
+        SovereignMaxLimit: "cash" | "ceiling";
         /**
          * SovereignOrderPreviewDTO
          * @description O que a compra pelo Fundo Soberano muda na fatia da empresa ou da gestora, para a boleta do fundo.
@@ -16734,6 +16736,7 @@ export interface components {
             ceiling: string;
             /** Room */
             room: string | null;
+            max_limit: components["schemas"]["SovereignMaxLimit"];
             /** Allied */
             allied: boolean;
             /** Refusal */

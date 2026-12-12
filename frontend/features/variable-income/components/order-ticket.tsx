@@ -89,8 +89,8 @@ export function OrderTicket({
   const sovereign = isSovereignAccount(fund);
   const tone = accountTone(fund);
   const cashLabel = sovereign ? "Caixa do fundo" : fund ? "Caixa da gestora" : "Caixa";
-  const quotaOnFundAccount = quotaFund !== undefined && fund !== null;
-  const managedFundBuysQuota = quotaOnFundAccount && isManagedFundAccount(fund);
+  // A cota de gestora se negocia na carteira pessoal e no Fundo Soberano, e não na conta de outra gestora
+  const managedFundBuysQuota = quotaFund !== undefined && fund !== null && isManagedFundAccount(fund);
 
   const {
     selling,
@@ -119,7 +119,6 @@ export function OrderTicket({
     previewFailed,
     locked,
     sovereign,
-    quotaOnFundAccount,
     managedFundBuysQuota,
     todayPrice,
   });
@@ -147,10 +146,8 @@ export function OrderTicket({
   const pane = compact;
   const gap = compact ? "gap-3" : "gap-4";
 
-  const quotaNotice = !locked && quotaOnFundAccount && (
-    <PersonalAccountNotice>
-      {managedFundBuysQuota ? `${MANAGED_FUND_QUOTA_REFUSAL} ${PERSONAL_QUOTA_NOTICE}` : PERSONAL_QUOTA_NOTICE}
-    </PersonalAccountNotice>
+  const quotaNotice = !locked && managedFundBuysQuota && (
+    <PersonalAccountNotice>{`${MANAGED_FUND_QUOTA_REFUSAL} ${PERSONAL_QUOTA_NOTICE}`}</PersonalAccountNotice>
   );
 
   const fields = (
@@ -268,8 +265,8 @@ export function OrderTicket({
     <>
       {sovereignStake && <SovereignStake data={sovereignStake} />}
 
-      {/* Cota da gestora */}
-      {quotaFund && !quotaOnFundAccount && (
+      {/* Cota da gestora na carteira pessoal */}
+      {quotaFund && fund === null && (
         <FundQuotaBlock
           fund={quotaFund}
           action={action}

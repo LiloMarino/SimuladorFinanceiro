@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -35,6 +36,10 @@ class OrderPreviewRequest(BaseModel):
         return self
 
 
+# O que limita o Máx da compra do Fundo Soberano: o caixa ou o teto de fatia
+type SovereignMaxLimit = Literal["cash", "ceiling"]
+
+
 class SovereignOrderPreviewDTO(BaseDTO):
     """O que a compra pelo Fundo Soberano muda na fatia da empresa ou da gestora, para a boleta do fundo."""
 
@@ -48,6 +53,8 @@ class SovereignOrderPreviewDTO(BaseDTO):
     ceiling: Decimal
     # Quantos papéis ainda cabem sob o teto, antes desta ordem
     room: Decimal | None
+    # Qual dos dois limites define o Máx da compra: o caixa ou o teto
+    max_limit: SovereignMaxLimit
     # Cota de gestora cujo gestor é do partido que governa ou da base: a compra vira favorecimento
     allied: bool
     # Por que o fundo não compra este ativo; nulo quando pode

@@ -6,6 +6,7 @@ import {
   blocStatus,
   campaignEquivalentSentence,
   daysLeftLabel,
+  dealTermLabel,
   groupsLabel,
   majorityMargin,
   outsideLabel,
@@ -120,5 +121,16 @@ describe("pendingLabel", () => {
     const deal = { abbr: "PRL", leader: "Lilo", answer_by: "2023-03-29" } as BaseDeal;
     expect(pendingLabel(deal)).toContain("aguardando Lilo");
     expect(pendingLabel({ ...deal, answer_by: null, leader: null })).toBe("PRL responde no próximo pregão");
+  });
+});
+
+describe("dealTermLabel", () => {
+  it("o prazo do acordo é a data do fim do mandato, em mês e ano", () => {
+    expect(dealTermLabel("2027-03-14")).toBe("mar/2027");
+  });
+
+  it("sem a data do fim do mandato o prazo diz só o fim do mandato", () => {
+    expect(dealTermLabel(null)).toBe("fim do mandato");
+    expect(dealTermLabel(undefined)).toBe("fim do mandato");
   });
 });

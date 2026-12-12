@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { FundMark } from "@/shared/components/fund-mark";
 import { DropdownMenuItem } from "@/shared/components/ui/dropdown-menu";
 import { apiFetch } from "@/shared/lib/api/apiFetch";
 import { selectFund } from "@/shared/lib/active-account";
@@ -106,5 +107,14 @@ describe("menu Operar com", () => {
 
     expect(onSelect).toHaveBeenCalledWith(0);
     expect(await sentHeaders()).toMatchObject({ "X-Account": "0" });
+  });
+
+  it("o Fundo Soberano leva a cor do governo no selo e no item escolhido, e a gestora a dela", () => {
+    const tree = AccountMenu({ accounts: [personal, aurora, sovereign], active: sovereign, onSelect: vi.fn() });
+    const items = findElements(tree, (element) => element.type === DropdownMenuItem);
+    const marks = findElements(tree, (element) => element.type === FundMark);
+
+    expect(items.map((element) => element.props["variant"])).toEqual(["default", "default", "government"]);
+    expect(marks.map((element) => element.props["palette"])).toEqual(["fund", "government"]);
   });
 });

@@ -108,6 +108,7 @@ from backend.core.dto.order import OrderDTO
 from backend.core.dto.order_preview import (
     OrderPreviewDTO,
     OrderPreviewRequest,
+    SovereignMaxLimit,
     SovereignOrderPreviewDTO,
 )
 from backend.core.dto.patrimonial_history import (
@@ -825,6 +826,7 @@ class Simulation:
             )
         # O caixa da gestora chega, pelo tempo real, ao gestor que a gere; o do Fundo Soberano, ao presidente
         self._engine.use_account_route(self._account_route)
+        self._engine.use_sovereign_room(self._sovereign_room)
         self._engine.on_cash_moved = self._cash_moved
         # A casa emite o CDB de cada Bancário com o teto que a renda dele no mês pede
         self._engine.fixed_income_market.use_house_cdb(self._house_cdb_caps)
@@ -1676,10 +1678,29 @@ class Simulation:
         )
         return (position.size if position is not None else Decimal(0)) + resting
 
+    def _is_sovereign_account(self, client_id: UUID) -> bool:
+        """Se `client_id` é a conta do Fundo Soberano."""
+        government = self._government
+        return (
+            government is not None
+            and client_id == government.sovereign_fund().client_id
+        )
+
+    def _sovereign_room(self, client_id: UUID, ticker: str) -> Decimal | None:
+        """Quantos papéis inteiros ainda cabem sob o teto na compra do Fundo Soberano; nulo fora da conta do fundo ou sem o número de papéis em circulação."""
+        government = self._government
+        if government is None or client_id != government.sovereign_fund().client_id:
+            return None
+        _, issued, _ = government.issued_of(ticker)
+        if not issued:
+            return None
+        held = self._fund_holding(client_id, ticker)
+        return fund_rules.room(held, issued).to_integral_value(ROUND_FLOOR)
+
     def _sovereign_preview(
-        self, client_id: UUID, ticker: str, quantity: Decimal
+        self, client_id: UUID, ticker: str, quantity: Decimal, max_quantity: Decimal
     ) -> SovereignOrderPreviewDTO | None:
-        """A fatia do fundo no ativo antes e depois da compra, o que cabe sob o teto e o que impede a compra; nulo fora da conta do fundo."""
+        """A fatia do fundo no ativo antes e depois da compra, o que cabe sob o teto, o que limita o Máx e o que impede a compra; nulo fora da conta do fundo."""
         government = self._government
         if government is None or client_id != government.sovereign_fund().client_id:
             return None
@@ -1693,13 +1714,21 @@ class Simulation:
                 "Sem o número de ações em circulação, o fundo não compra esta empresa."
             )
         held = self._fund_holding(client_id, ticker)
+        room = fund_rules.room(held, issued) if issued else None
+        # O Máx é o menor entre o caixa e o teto; o teto limita quando o Máx chega nele
+        max_limit: SovereignMaxLimit = (
+            "ceiling"
+            if room is not None and max_quantity >= room.to_integral_value(ROUND_FLOOR)
+            else "cash"
+        )
         return SovereignOrderPreviewDTO(
             issuer=name,
             is_fund=is_fund,
             stake_before=fund_rules.stake(held, issued) if issued else None,
             stake_after=fund_rules.stake(held + quantity, issued) if issued else None,
             ceiling=fund_rules.CEILING,
-            room=fund_rules.room(held, issued) if issued else None,
+            room=room,
+            max_limit=max_limit,
             allied=government.is_allied_manager(ticker, self._current_date),
             refusal=refusal,
         )
@@ -5773,11 +5802,20 @@ class Simulation:
             leveraged,
         )
         if action is not OrderAction.BUY:
+            # O Fundo Soberano é do governo: a venda dele não paga IR e a prévia vem sem o bloco
+            if self._is_sovereign_account(client_id):
+                return preview.model_copy(
+                    update={
+                        "tax": None,
+                        "month_sales_after": None,
+                        "tax_due_date": None,
+                    }
+                )
             return preview
         return preview.model_copy(
             update={
                 "sovereign": self._sovereign_preview(
-                    client_id, ticker, preview.quantity
+                    client_id, ticker, preview.quantity, preview.max_quantity
                 )
             }
         )

@@ -1,5 +1,5 @@
 import { quantityOfShare } from "@/shared/lib/quantity-shortcuts";
-import { displayMoney, displayQuantity, toCentsString } from "@/shared/lib/utils/display";
+import { displayMoney, displayPercent, displayQuantity, toCentsString } from "@/shared/lib/utils/display";
 import { formatMoney } from "@/shared/lib/utils/format";
 import type { ClosePosition } from "@/shared/lib/close-position";
 import type { OrderAction, OrderPreview } from "@/types";
@@ -67,8 +67,7 @@ type ReadingContext = {
   locked: boolean;
   /** O Fundo Soberano é a conta ativa */
   sovereign: boolean;
-  /** A cota entra e sai da carteira pessoal: com qualquer conta de fundo ativa a ordem fica bloqueada */
-  quotaOnFundAccount: boolean;
+  /** A cota de gestora não entra na conta de gestora: com ela ativa a ordem de cota fica bloqueada */
   managedFundBuysQuota: boolean;
   /** Último fechamento: o preço que o gatilho da ordem stop é comparado */
   todayPrice: number;
@@ -85,7 +84,6 @@ export function readOrderTicket({
   previewFailed,
   locked,
   sovereign,
-  quotaOnFundAccount,
   managedFundBuysQuota,
   todayPrice,
 }: ReadingContext) {
@@ -110,6 +108,9 @@ export function readOrderTicket({
   const sovereignStake = !selling ? (ordered?.sovereign ?? null) : null;
   const sovereignRefusal = sovereignStake?.refusal ?? null;
   const maxQuantity = ordered?.max_quantity ?? "0";
+  // Na compra do fundo o Máx é o menor entre o caixa e o teto de fatia; o teto limita quando a prévia diz
+  const maxByCeiling = sovereignStake?.max_limit === "ceiling";
+  const ceilingLabel = sovereignStake === null ? "" : displayPercent(Number(sovereignStake.ceiling), 0);
   const cash = Number(preview?.cash_before ?? 0);
   // No Máx o valor é o caixa inteiro e a quantidade, a estimada pela prévia
   const amountNumber = maxChosen ? cash : Number(ticket.amount);
@@ -122,7 +123,12 @@ export function readOrderTicket({
       : maxChosen
         ? ""
         : ticket.quantityText;
-  const amountShown = maxChosen ? (preview ? formatMoney(toCentsString(preview.cash_before)) : "") : ticket.amountText;
+  // No Máx por valor o campo mostra o caixa inteiro, ou o total da compra que cabe quando o teto limita
+  const amountShown = maxChosen
+    ? preview
+      ? formatMoney(toCentsString(maxByCeiling && ordered ? ordered.total : preview.cash_before))
+      : ""
+    : ticket.amountText;
   // A operação alavancada da conta pessoal: a venda passa do que se tem, a compra passa do caixa até onde a margem alcança
   const leverage = ordered?.leverage ?? null;
   const leverageRefusal = leverage?.refusal ?? null;
@@ -147,7 +153,7 @@ export function readOrderTicket({
   const hasSize = maxChosen || (byAmount ? amountNumber > 0 : quantityNumber > 0);
   const canSubmit =
     !locked &&
-    !quotaOnFundAccount &&
+    !managedFundBuysQuota &&
     requestMatches &&
     !previewFailed &&
     hasSize &&
@@ -161,7 +167,12 @@ export function readOrderTicket({
 
   // O que prende parte da posição fora do Máx da venda: ordens abertas e ações emprestadas
   const lockedNote = ordered ? lockedSharesNote(ordered) : null;
-  const maxHint = `${selling ? "Máx: tudo o que está livre" : byAmount ? "Máx: o caixa inteiro" : "Máx: tudo o que o caixa paga"}. A quantidade final é contada no envio.`;
+  const buyMaxLabel = maxByCeiling
+    ? `Máx: o que cabe no teto de ${ceilingLabel}`
+    : byAmount
+      ? "Máx: o caixa inteiro"
+      : "Máx: tudo o que o caixa paga";
+  const maxHint = `${selling ? "Máx: tudo o que está livre" : buyMaxLabel}. A quantidade final é contada no envio.`;
   // A venda a descoberto que a boleta oferece: até onde a garantia de hoje alcança
   const shortCapacity = leveraged ? shortCapacityNote(ordered?.max_short_quantity ?? null) : "";
   // Quem está vendido recompra ao comprar; comprar mais que a vendida recompra tudo e abre comprada com o resto
@@ -185,9 +196,11 @@ export function readOrderTicket({
           ? `Com a margem, paga até ${displayQuantity(maxQuantity)}.`
           : shortSize > 0
             ? `Você está vendido em ${displayQuantity(String(shortSize))}: comprar até essa quantidade recompra. Comprar mais recompra tudo e abre comprada com o resto.`
-            : buyingAtMarket
-              ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
-              : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
+            : maxByCeiling
+              ? `Máx = ${displayQuantity(maxQuantity)}: o que cabe no teto de ${ceilingLabel}.`
+              : buyingAtMarket
+                ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
+                : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
   const amountHint = maxChosen
     ? maxHint
     : amountNumber === 0 || previewFailed
@@ -199,7 +212,9 @@ export function readOrderTicket({
     ? `Você tem ${displayQuantity(maxQuantity)} disponíveis${lockedNote !== null ? ` (${lockedNote})` : ""}.`
     : margin
       ? `A margem paga até ${displayQuantity(maxQuantity)}.`
-      : `O caixa paga até ${displayQuantity(maxQuantity)}.`;
+      : maxByCeiling
+        ? `O teto de ${ceilingLabel} deixa comprar até ${displayQuantity(maxQuantity)}.`
+        : `O caixa paga até ${displayQuantity(maxQuantity)}.`;
   const minimumUnit = fractional ? "0,00000001" : "1";
   const amountError = overCash
     ? `O caixa tem ${displayMoney(cash)}.`
@@ -208,33 +223,31 @@ export function readOrderTicket({
   // O motivo do botão apagado: o primeiro que impede a ordem
   const blockedReason = managedFundBuysQuota
     ? MANAGED_FUND_QUOTA_REFUSAL
-    : quotaOnFundAccount
-      ? "Volte para a carteira pessoal para negociar a cota."
-      : previewFailed
-        ? "Atualize a prévia antes de enviar."
-        : !requestMatches || !preview
-          ? "Conferindo a ordem…"
-          : !hasSize
-            ? byAmount
-              ? "Digite o valor da ordem."
-              : "Digite a quantidade."
-            : triggerMissing
-              ? "Digite o preço do gatilho."
-              : triggerEqualsPrice
-                ? `O gatilho precisa ficar acima ou abaixo do preço atual, ${displayMoney(todayPrice)}.`
-                : limitMissing
-                  ? "Digite o preço limite."
-                  : invalidSize
-                    ? byAmount
-                      ? amountError
-                      : quantityError
-                    : sovereignRefusal !== null
-                      ? sovereignRefusal
-                      : leverageRefusal !== null
-                        ? leverageRefusal
-                        : !preview.price
-                          ? "Não há preço de mercado agora."
-                          : null;
+    : previewFailed
+      ? "Atualize a prévia antes de enviar."
+      : !requestMatches || !preview
+        ? "Conferindo a ordem…"
+        : !hasSize
+          ? byAmount
+            ? "Digite o valor da ordem."
+            : "Digite a quantidade."
+          : triggerMissing
+            ? "Digite o preço do gatilho."
+            : triggerEqualsPrice
+              ? `O gatilho precisa ficar acima ou abaixo do preço atual, ${displayMoney(todayPrice)}.`
+              : limitMissing
+                ? "Digite o preço limite."
+                : invalidSize
+                  ? byAmount
+                    ? amountError
+                    : quantityError
+                  : sovereignRefusal !== null
+                    ? sovereignRefusal
+                    : leverageRefusal !== null
+                      ? leverageRefusal
+                      : !preview.price
+                        ? "Não há preço de mercado agora."
+                        : null;
 
   // O texto do botão da conta pessoal; as contas de fundo dizem a conta
   const sellVerb = leverage?.side === "short" ? "Vender a descoberto" : "Vender";

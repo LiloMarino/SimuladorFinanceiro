@@ -16,7 +16,14 @@ import { useGovernment } from "@/features/government/hooks/queries/useGovernment
 import { displayDayMonth } from "@/shared/lib/utils/display";
 import { useAnswerDeal } from "../hooks/mutations/useAnswerDeal";
 import { useBase } from "../hooks/queries/useBase";
-import { baseOutlook, campaignEquivalentSentence, groupsLabel, monthlyLabel, yearShare } from "../lib/base";
+import {
+  baseOutlook,
+  campaignEquivalentSentence,
+  dealTermLabel,
+  groupsLabel,
+  monthlyLabel,
+  yearShare,
+} from "../lib/base";
 import { CAMPAIGN_EQUIVALENT, SECTOR_BOOST } from "../lib/government-metrics";
 import { addressOf, amendmentSentence, NO_SECTOR, WHOLE_SECTOR } from "../lib/sector-address";
 import { SectorSegmentSelect } from "./sector-segment-select";
@@ -59,25 +66,28 @@ export function DealProposalDialog({ open, onOpenChange }: DealProposalDialogPro
             <div className="grid gap-2.5 sm:grid-cols-3">
               <Kpi
                 label="Emenda"
+                size="sm"
                 value={
-                  <span className="text-lg">
+                  <>
                     {monthlyLabel(proposal.monthly)}{" "}
                     <span className="text-xs font-normal text-muted-foreground">/mês</span>
-                  </span>
+                  </>
                 }
                 note={`${yearShare(proposal.ratio)} do PIB por ano`}
               />
               <Kpi
                 label="Prazo"
-                value={<span className="text-lg">até o fim do mandato</span>}
-                note="a partir da sua resposta"
+                size="sm"
+                value={dealTermLabel(panel?.term_end)}
+                note={panel?.term_end ? "fim do mandato, a partir da sua resposta" : "a partir da sua resposta"}
               />
               <Kpi
                 label="Base do governo"
+                size="sm"
                 value={
-                  <span className="text-lg">
+                  <>
                     {base.seats} → <span className="text-success">{proposal.base_after}</span>
-                  </span>
+                  </>
                 }
                 note={baseOutlook(proposal.base_after, base.majority, base.impeachment_votes)}
               />

@@ -59,6 +59,7 @@ const sovereignPreview = (overrides: Partial<NonNullable<OrderPreview["sovereign
   stake_after: "0.01",
   ceiling: "0.2",
   room: "1000",
+  max_limit: "cash" as const,
   allied: false,
   refusal: null,
   note: null,
@@ -68,7 +69,7 @@ const sovereignPreview = (overrides: Partial<NonNullable<OrderPreview["sovereign
 const read = (
   ticket: OrderTicketDraft,
   order: OrderPreview | undefined,
-  flags: { previewFailed?: boolean; todayPrice?: number; sovereign?: boolean } = {},
+  flags: { previewFailed?: boolean; todayPrice?: number; sovereign?: boolean; managedFundBuysQuota?: boolean } = {},
 ) =>
   readOrderTicket({
     ticket,
@@ -77,8 +78,7 @@ const read = (
     previewFailed: flags.previewFailed ?? false,
     locked: false,
     sovereign: flags.sovereign ?? false,
-    quotaOnFundAccount: false,
-    managedFundBuysQuota: false,
+    managedFundBuysQuota: flags.managedFundBuysQuota ?? false,
     todayPrice: flags.todayPrice ?? 10,
   });
 
@@ -386,6 +386,58 @@ describe("leitura da boleta", () => {
     );
     expect(reading.sovereignNote).toContain("compra —");
     expect(reading.sovereignNote).not.toContain("999");
+  });
+});
+
+describe("conta que compra cota de gestora", () => {
+  const quota = sovereignPreview({ issuer: "Aurora Gestão", is_fund: true });
+
+  it("com o Fundo Soberano ativo a cota se compra como uma ação", () => {
+    const reading = read(draft([{ type: "typeQuantity", text: "5" }]), preview({ sovereign: quota }), {
+      sovereign: true,
+    });
+    expect(reading).toMatchObject({ canSubmit: true, blockedReason: null });
+  });
+
+  it("com a conta de uma gestora ativa a cota fica bloqueada e diz o porquê", () => {
+    const reading = read(draft([{ type: "typeQuantity", text: "5" }]), preview(), { managedFundBuysQuota: true });
+    expect(reading).toMatchObject({
+      canSubmit: false,
+      blockedReason: "A gestora não compra cota de gestora.",
+    });
+  });
+});
+
+describe("Máx do Fundo Soberano", () => {
+  const byCeiling = preview({
+    quantity: "200000",
+    total: "2000000.00",
+    cash_before: "500000000.00",
+    max_quantity: "200000",
+    sovereign: sovereignPreview({ max_limit: "ceiling", room: "200000" }),
+  });
+
+  it("quando o teto limita, a dica do Máx diz que cabe no teto de 20%", () => {
+    const reading = read(draft([{ type: "chooseMax" }]), byCeiling, { sovereign: true });
+    expect(reading.amountHint).toBe("Máx: o que cabe no teto de 20%. A quantidade final é contada no envio.");
+  });
+
+  it("quando o teto limita, o campo do valor mostra o total da compra e não o caixa inteiro", () => {
+    const reading = read(draft([{ type: "chooseMax" }]), byCeiling, { sovereign: true });
+    expect(reading.amountShown.replace(/\s/g, " ")).toBe("R$ 2.000.000,00");
+  });
+
+  it("quando o caixa limita, a dica e o campo seguem os de hoje", () => {
+    const byCash = preview({ quantity: "40", sovereign: sovereignPreview({ max_limit: "cash" }) });
+    const reading = read(draft([{ type: "chooseMax" }]), byCash, { sovereign: true });
+    expect(reading.amountHint).toBe("Máx: o caixa inteiro. A quantidade final é contada no envio.");
+    expect(reading.amountShown.replace(/\s/g, " ")).toBe("R$ 1.000,00");
+  });
+
+  it("a quantidade acima do teto trava e diz até quanto cabe", () => {
+    const reading = read(draft([{ type: "typeQuantity", text: "300000" }]), byCeiling, { sovereign: true });
+    expect(reading).toMatchObject({ invalidSize: true, canSubmit: false });
+    expect(reading.blockedReason).toBe("O teto de 20% deixa comprar até 200.000.");
   });
 });
 

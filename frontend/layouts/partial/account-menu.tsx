@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
 } from "@/shared/components/ui/dropdown-menu";
 import { useAuth } from "@/shared/hooks/useAuth";
-import { isSovereignAccount } from "@/shared/lib/active-account";
+import { accountTone, isSovereignAccount } from "@/shared/lib/active-account";
 import { displayIsoDate, displayMoney } from "@/shared/lib/utils/display";
 import type { FundAccount } from "@/types";
 import { FrozenLock } from "./frozen-lock";
@@ -31,6 +31,7 @@ export function AccountMenu({ accounts, active, onSelect }: AccountMenuProps) {
       {/* Contas */}
       {accounts.map((account) => {
         const isFund = account.fund_id !== null;
+        const tone = accountTone(account);
         const sovereign = isSovereignAccount(account);
         const selected = account.fund_id === active.fund_id;
 
@@ -38,12 +39,12 @@ export function AccountMenu({ accounts, active, onSelect }: AccountMenuProps) {
           <DropdownMenuItem
             key={account.fund_id ?? "personal"}
             size="rich"
-            variant={selected ? (isFund ? "fund" : "selected") : "default"}
+            variant={selected ? (tone === "personal" ? "selected" : tone) : "default"}
             className="items-center"
             onClick={() => onSelect(account.fund_id)}
           >
             {isFund ? (
-              <FundMark name={account.name} />
+              <FundMark name={account.name} palette={sovereign ? "government" : "fund"} />
             ) : (
               <PlayerAvatar nickname={user?.nickname ?? account.name} size="sm" />
             )}

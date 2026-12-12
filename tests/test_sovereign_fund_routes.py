@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.core import repository
+from backend.core.dto.order_preview import OrderPreviewDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.position import PositionDTO
 from backend.core.dto.simulation import SimulationDTO
@@ -348,7 +349,7 @@ def test_a_stock_with_no_source_for_the_number_is_refused(
     assert book.issued_of("VALE3")[1] is None
     with pytest.raises(ConflictError, match="Sem o número de ações em circulação"):
         simulation._ensure_sovereign_order(_order(fund, 1, "VALE3"))
-    preview = simulation._sovereign_preview(fund, "VALE3", D(1))
+    preview = simulation._sovereign_preview(fund, "VALE3", D(1), D(1))
     assert preview is not None
     assert preview.refusal == (
         "Sem o número de ações em circulação, o fundo não compra esta empresa."
@@ -504,7 +505,7 @@ def test_the_order_preview_shows_the_stake_before_and_after_the_purchase(
     held = {"PETR4": SimpleNamespace(size=D(100))}
     simulation = _simulation(book, engine, positions=held)
 
-    preview = simulation._sovereign_preview(fund, "PETR4", D(50))
+    preview = simulation._sovereign_preview(fund, "PETR4", D(50), D(50))
 
     assert preview is not None
     assert (preview.stake_before, preview.stake_after) == (D("0.1"), D("0.15"))
@@ -520,7 +521,7 @@ def test_the_order_preview_says_why_the_fund_does_not_buy(
     _issued(monkeypatch, book, None)
     fund = book.sovereign_fund().client_id
 
-    preview = _simulation(book, engine)._sovereign_preview(fund, "PETR4", D(1))
+    preview = _simulation(book, engine)._sovereign_preview(fund, "PETR4", D(1), D(1))
 
     assert preview is not None
     assert preview.stake_after is None
@@ -537,7 +538,7 @@ def test_the_order_preview_marks_an_allied_manager(
     monkeypatch.setattr(book, "is_allied_manager", lambda _ticker, _day: True)
 
     preview = _simulation(book, engine, asset_class=AssetClass.FUND)._sovereign_preview(
-        fund, "AURA11", D(10)
+        fund, "AURA11", D(10), D(10)
     )
 
     assert preview is not None
@@ -551,6 +552,109 @@ def test_other_accounts_get_no_fund_preview(
     _issued(monkeypatch, book)
 
     assert (
-        _simulation(book, engine)._sovereign_preview(ALICE.client_id, "PETR4", D(1))
+        _simulation(book, engine)._sovereign_preview(
+            ALICE.client_id, "PETR4", D(1), D(1)
+        )
         is None
     )
+
+
+# O Máx e a prévia da conta do fundo
+
+
+def _preview(max_quantity: int, *, tax: str | None = None) -> OrderPreviewDTO:
+    return OrderPreviewDTO(
+        price=D(10),
+        quantity=D(max_quantity),
+        total=D(10 * max_quantity),
+        cash_before=D(1000),
+        cash_after=D(0),
+        max_quantity=D(max_quantity),
+        max_short_quantity=None,
+        held=D(5),
+        reserved=D(0),
+        lent=D(0),
+        held_after=D(0),
+        networth_share_after=D(0),
+        profit=D(20) if tax else None,
+        tax=None if tax is None else D(tax),
+        month_sales_after=D(300) if tax else None,
+        exemption_limit=D(20000),
+        tax_due_date=date(2026, 2, 1) if tax else None,
+    )
+
+
+def test_the_room_of_the_fund_is_the_whole_shares_under_the_ceiling(
+    book: GovernmentBook, engine, market, match, monkeypatch
+):
+    govern(book, engine)
+    _issued(monkeypatch, book, D("1001"))
+    fund = book.sovereign_fund().client_id
+    simulation = _simulation(
+        book, engine, positions={"PETR4": SimpleNamespace(size=D(100))}
+    )
+
+    assert simulation._sovereign_room(fund, "PETR4") == D(100)
+    assert simulation._sovereign_room(ALICE.client_id, "PETR4") is None
+
+
+def test_the_fund_buys_a_manager_quota_up_to_the_ceiling(
+    book: GovernmentBook, engine, market, match, monkeypatch
+):
+    govern(book, engine)
+    monkeypatch.setattr(book, "issued_of", lambda _ticker: ("Aura", ISSUED, True))
+    fund = book.sovereign_fund().client_id
+    simulation = _simulation(book, engine, asset_class=AssetClass.FUND)
+
+    assert simulation._sovereign_room(fund, "AURA11") == D(200)
+    simulation._ensure_sovereign_order(_order(fund, 200, "AURA11"))
+    preview = simulation._sovereign_preview(fund, "AURA11", D(200), D(200))
+    assert preview is not None
+    assert preview.is_fund
+    assert preview.refusal is None
+
+
+def test_the_preview_says_which_limit_sets_the_max(
+    book: GovernmentBook, engine, market, match, monkeypatch
+):
+    govern(book, engine)
+    _issued(monkeypatch, book)
+    fund = book.sovereign_fund().client_id
+    simulation = _simulation(book, engine)
+
+    by_ceiling = simulation._sovereign_preview(fund, "PETR4", D(200), D(200))
+    by_cash = simulation._sovereign_preview(fund, "PETR4", D(50), D(50))
+
+    assert by_ceiling is not None
+    assert by_cash is not None
+    assert by_ceiling.max_limit == "ceiling"
+    assert by_cash.max_limit == "cash"
+
+
+def test_the_sale_preview_of_the_fund_comes_without_the_income_tax(
+    book: GovernmentBook, engine, market, match
+):
+    govern(book, engine)
+    fund = book.sovereign_fund().client_id
+    simulation = _simulation(book, engine)
+    cast(Any, simulation._engine).preview_order = lambda *_args: _preview(5, tax="12")
+
+    sale = simulation.preview_order(fund, "PETR4", OrderAction.SELL, D(5), None)
+
+    assert sale.tax is None
+    assert sale.month_sales_after is None
+    assert sale.tax_due_date is None
+
+
+def test_the_sale_preview_of_a_player_keeps_the_income_tax(
+    book: GovernmentBook, engine, market, match
+):
+    govern(book, engine)
+    simulation = _simulation(book, engine)
+    cast(Any, simulation._engine).preview_order = lambda *_args: _preview(5, tax="12")
+
+    sale = simulation.preview_order(
+        ALICE.client_id, "PETR4", OrderAction.SELL, D(5), None
+    )
+
+    assert sale.tax == D(12)

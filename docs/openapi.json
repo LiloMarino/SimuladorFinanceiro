@@ -49397,6 +49397,13 @@
         "title": "SovereignFundPanelDTO",
         "description": "O Fundo Soberano como a sala vê: caixa, carteira e o que já foi e voltou do Tesouro."
       },
+      "SovereignMaxLimit": {
+        "type": "string",
+        "enum": [
+          "cash",
+          "ceiling"
+        ]
+      },
       "SovereignOrderPreviewDTO": {
         "properties": {
           "issuer": {
@@ -49444,6 +49451,9 @@
             ],
             "title": "Room"
           },
+          "max_limit": {
+            "$ref": "#/components/schemas/SovereignMaxLimit"
+          },
           "allied": {
             "type": "boolean",
             "title": "Allied"
@@ -49469,6 +49479,7 @@
           "stake_after",
           "ceiling",
           "room",
+          "max_limit",
           "allied",
           "refusal"
         ],

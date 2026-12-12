@@ -345,6 +345,17 @@ class SimulationEngine:
     ) -> None:
         self._account_route = source
 
+    # O teto de fatia do Fundo Soberano: a fonte devolve quantos papéis ainda cabem na compra do
+    # ativo pela conta `client_id` e nulo para as demais contas, que não têm teto
+    _sovereign_room: Callable[[UUID, str], Decimal | None] | None = None
+
+    def use_sovereign_room(self, source: Callable[[UUID, str], Decimal | None]) -> None:
+        self._sovereign_room = source
+
+    def buy_room(self, client_id: UUID, ticker: str) -> Decimal | None:
+        """Quantos papéis o teto da conta ainda deixa comprar do ativo; nulo na conta sem teto."""
+        return self._sovereign_room(client_id, ticker) if self._sovereign_room else None
+
     def audience(self, client_id: UUID) -> tuple[tuple[UUID, ...], int | None]:
         """Quem recebe o tempo real da conta `client_id`, e a gestora que o evento carrega (nula na pessoal)."""
         route = self._account_route(client_id) if self._account_route else None
@@ -836,6 +847,12 @@ class SimulationEngine:
         )
         if order.size <= 0:
             raise UnprocessableEntityError("O caixa não paga uma unidade")
+        # A conta com teto de fatia compra no máximo o que cabe sob ele
+        room = self.buy_room(order.client_id, order.ticker)
+        if room is not None:
+            if room <= 0:
+                raise UnprocessableEntityError("O fundo já está no teto de fatia")
+            order.size = order.remaining = min(order.size, room)
         # A compra a mercado gasta no máximo o que o Máx pagou, como a compra por valor
         if isinstance(order, MarketOrder):
             if order.leveraged:
@@ -952,6 +969,9 @@ class SimulationEngine:
             max_quantity = desk.max_buy(
                 client_id, ticker, cash, price, leveraged=leveraged, counted=counted
             )
+            room = self.buy_room(client_id, ticker)
+            if room is not None:
+                max_quantity = min(max_quantity, room)
         else:
             max_quantity = free
         # Quantas ações o caixa e a renda fixa bloqueável sustentam vendidas a descoberto

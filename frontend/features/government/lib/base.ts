@@ -1,5 +1,10 @@
 import type { BaseBloc, BaseDeal, CongressBase, VoterGroup } from "@/types";
-import { displayDayMonth, displayMoneyLarge, displayMoneyWhole } from "@/shared/lib/utils/display";
+import {
+  displayDayMonth,
+  displayMoneyLarge,
+  displayMoneyWhole,
+  displayMonthSlashYear,
+} from "@/shared/lib/utils/display";
 import { pad, type HemicycleSeat } from "./house";
 import { GROUP_INFO } from "./voters";
 import { partyColor } from "@/shared/lib/party-colors";
@@ -11,6 +16,10 @@ export const monthlyLabel = (amount: string | number) => displayMoneyLarge(amoun
 export function campaignEquivalentSentence(amount: string | number): string {
   return `o mesmo que ${displayMoneyWhole(amount)} por mês de verba de campanha`;
 }
+
+/** O prazo do acordo da base: a data do fim do mandato ("mar/2027"); sem a data ainda, o texto "fim do mandato". */
+export const dealTermLabel = (termEnd: string | null | undefined) =>
+  termEnd ? displayMonthSlashYear(termEnd) : "fim do mandato";
 
 /** A emenda em % do PIB por ano: "0,11%". */
 export function yearShare(ratio: string | number): string {
