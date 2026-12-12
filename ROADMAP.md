@@ -544,11 +544,11 @@ Decidido em 11/12/2026:
 
 **Medido em 11/12** (perfil do motor, 43 pregões, 12 jogadores e 11 bots): 1.773 janelas fizeram 301 mil cálculos de `_market`, 19% do pregão. O fator de um dia passado só depende de fluxos anteriores a ele (`_factor_on` corta com `bisect_left`), e o fim de um acordo não muda o histórico de preços.
 
-**Plano:** o fator guardado por (ação, dia) na `PriceImpact`, preenchido uma vez; o dia corrente segue calculado a cada pregão. Antes, confirmar por teste que nenhum evento (acordo, medida, estatal fundada) reescreve o fator de um dia passado. O backtest roda o mesmo motor e ganha o mesmo.
+**Plano:** (1) primeiro, o `profile:match` passa a conferir que o resultado não mudou, e as otimizações seguintes do motor usam a mesma conferência: `--seed` fixa a semente do rascunho, e ao fim ele imprime o patrimônio de cada participante e uma impressão digital (hash) das ordens de cada pregão. Assim, o código antigo e o novo rodam lado a lado com a mesma semente e comparam a saída. (2) O fator guardado por (ação, dia) na `PriceImpact`, preenchido uma vez; o dia corrente segue calculado a cada pregão. Antes, confirmar por teste que nenhum evento (acordo, medida, estatal fundada) reescreve o fator de um dia passado. O backtest roda o mesmo motor e ganha o mesmo.
 
-**Como medir:** `profile:match` de 200 pregões, 3 rodadas, e o perfil do motor antes e depois; o backtest de 10 anos com 5 bots e semente fixa.
+**Como medir:** `profile:match --days 1000 --seed` fixa, 3 rodadas sem o perfil para o tempo e uma com `--profile` para a proporção, no código antigo e no novo; o backtest de 10 anos com 5 bots e semente fixa.
 
-**Aceite:** `_market` roda no máximo uma vez por ação e dia; a etapa "Bots e estratégias" cai pelo menos 30% no `profile:match`; o patrimônio final de cada bot sai igual centavo por centavo.
+**Aceite:** `_market` roda no máximo uma vez por ação e dia; a etapa "Bots e estratégias" cai pelo menos 30% no `profile:match`; com a mesma semente, o patrimônio de cada participante e a impressão digital das ordens saem iguais aos do código antigo, no `profile:match` e no backtest.
 
 <a id="f383"></a>
 **F383 — Imposto da carteira sem reler o histórico inteiro a cada pregão.** Serve N40; segue a D24. `SimulationEngine.get_portfolio` roda `assess_income_tax`, que lê todos os eventos de patrimônio do jogador desde o começo da partida (`PortfolioRepository.get_equity_events`, sem limite de data) e refaz o day trade e o prejuízo a compensar mês a mês. O pregão publica a carteira de cada jogador com a tela aberta e o painel do governo monta a do presidente, então a conta cresce com a duração da partida.
