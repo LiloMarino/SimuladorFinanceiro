@@ -3827,6 +3827,58 @@ def stock_state_company_detail(page: Page) -> None:
     dismiss_topic(page)
 
 
+STATE_COMPANIES_GLOB = "**/api/government/state-companies"
+
+# Os pares que o painel entrega ao presidente como livres: o host da receita não governa, e o
+# servidor devolve a lista vazia a quem não é presidente
+STATE_FREE_NAMES = {
+    "FUEL": [
+        {"name": "Combustíveis do Brasil", "ticker": "CBRS3"},
+        {"name": "Petróleo Nacional", "ticker": "PNAC3"},
+        {"name": "Refinarias Unidas do Brasil", "ticker": "RFUB3"},
+    ],
+    "ENERGY": [
+        {"name": "Centrais Elétricas do Norte", "ticker": "ELNO3"},
+        {"name": "Energia Federal do Brasil", "ticker": "EFBR3"},
+    ],
+    "BANK": [
+        {"name": "Banco Federal de Fomento", "ticker": "BFFO3"},
+        {"name": "Banco Nacional do Povo", "ticker": "BNPO3"},
+    ],
+}
+
+
+def found_state_company_dialog(
+    page: Page, free_names: dict[str, list[dict[str, str]]]
+) -> None:
+    """A aba Estatais do host como presidente (dado forjado), com o diálogo de fundar aberto e os pares livres de `free_names`."""
+    fund_match(page, funds=False, government=True)
+
+    def panel(body: dict | list) -> None:
+        assert isinstance(body, dict)
+        body["is_president"] = True
+        for rule in body["rules"]["levers"]:
+            rule["free_names"] = free_names.get(rule["lever"], [])
+
+    patch_get(page, STATE_COMPANIES_GLOB, panel)
+    page.goto("/government")
+    page.get_by_role("tab", name="Estatais").click()
+    page.get_by_role("button", name="Fundar estatal").first.click()
+    page.get_by_role("heading", name="Fundar uma estatal").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def found_state_company_drawn(page: Page) -> None:
+    """O diálogo de fundar uma estatal abre com o nome e o ticker de um par sorteado da alavanca."""
+    found_state_company_dialog(page, STATE_FREE_NAMES)
+
+
+def found_state_company_exhausted(page: Page) -> None:
+    """Sem par livre na alavanca, o diálogo de fundar abre com nome e ticker vazios."""
+    found_state_company_dialog(page, {})
+
+
 def offers_page(page: Page) -> None:
     """A página Ofertas públicas com a oferta inicial da gestora do host aberta."""
     fund_match(page, stage="offer-open")
@@ -4735,6 +4787,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestoras/sem-gestora-lista": funds_room_list,
     "renda-variavel/estatal": stock_state_owned,
     "estatal/detalhe": stock_state_company_detail,
+    "estatal/fundar-sorteada": found_state_company_drawn,
+    "estatal/fundar-esgotada": found_state_company_exhausted,
     "ofertas/pagina": offers_page,
     "ofertas/vazia": offers_empty,
     "ofertas/janela": offers_window,
