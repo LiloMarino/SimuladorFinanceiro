@@ -2,6 +2,8 @@ from decimal import Decimal
 from enum import Enum
 
 
+# Nos dois tipos do título, o banco guarda o nome do membro e a API devolve o valor,
+# que é o rótulo de tela
 class FixedIncomeType(Enum):
     CDB = "CDB"
     LCI = "LCI"
@@ -9,55 +11,13 @@ class FixedIncomeType(Enum):
     TESOURO_DIRETO = "Tesouro Direto"
     DOLLAR_ACCOUNT = "Conta em dólar"
 
-    @property
-    def db_value(self) -> str:
-        return {
-            FixedIncomeType.CDB: "CDB",
-            FixedIncomeType.LCI: "LCI",
-            FixedIncomeType.LCA: "LCA",
-            FixedIncomeType.TESOURO_DIRETO: "TESOURO_DIRETO",
-            FixedIncomeType.DOLLAR_ACCOUNT: "DOLLAR_ACCOUNT",
-        }[self]
-
-    @classmethod
-    def from_db(cls, value: str) -> "FixedIncomeType":
-        mapping = {
-            "CDB": cls.CDB,
-            "LCI": cls.LCI,
-            "LCA": cls.LCA,
-            "TESOURO_DIRETO": cls.TESOURO_DIRETO,
-            "DOLLAR_ACCOUNT": cls.DOLLAR_ACCOUNT,
-        }
-        return mapping[value]
-
 
 class RateIndexType(Enum):
-    CDI = "CDI"
-    IPCA = "IPCA"
     SELIC = "SELIC"
+    IPCA = "IPCA"
+    CDI = "CDI"
     PREFIXADO = "Prefixado"
     FED_FUNDS = "Fed Funds"
-
-    @property
-    def db_value(self) -> str:
-        return {
-            RateIndexType.CDI: "CDI",
-            RateIndexType.IPCA: "IPCA",
-            RateIndexType.SELIC: "SELIC",
-            RateIndexType.PREFIXADO: "PREFIXADO",
-            RateIndexType.FED_FUNDS: "FED_FUNDS",
-        }[self]
-
-    @classmethod
-    def from_db(cls, value: str) -> "RateIndexType":
-        mapping = {
-            "CDI": cls.CDI,
-            "IPCA": cls.IPCA,
-            "SELIC": cls.SELIC,
-            "PREFIXADO": cls.PREFIXADO,
-            "FED_FUNDS": cls.FED_FUNDS,
-        }
-        return mapping[value]
 
 
 class CashflowEventType(Enum):

@@ -45353,9 +45353,9 @@
       "RateIndexType": {
         "type": "string",
         "enum": [
-          "CDI",
-          "IPCA",
           "SELIC",
+          "IPCA",
+          "CDI",
           "Prefixado",
           "Fed Funds"
         ],

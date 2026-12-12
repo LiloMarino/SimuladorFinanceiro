@@ -54,6 +54,11 @@ UNION ALL
 SELECT 'default', adrelid::regclass::text, attname, pg_get_expr(adbin, adrelid)
 FROM pg_attrdef JOIN pg_attribute ON attrelid = adrelid AND attnum = adnum
 WHERE adrelid::regclass::text <> 'alembic_version'
+UNION ALL
+SELECT 'enum', typname, '', string_agg(enumlabel, ',' ORDER BY enumsortorder)
+FROM pg_type JOIN pg_enum ON enumtypid = pg_type.oid
+WHERE typnamespace = 'public'::regnamespace
+GROUP BY typname
 """
 
 
@@ -73,9 +78,9 @@ def _catalog(url: URL) -> set[tuple[str, ...]]:
 def test_constraints_and_indexes_match_models(
     migrated_template: URL, scratch_url: URL
 ) -> None:
-    """O banco das migrations tem as mesmas constraints, índices e defaults que o
-    `create_all` dos models: o `schema_diff` compara colunas e tipos, e o texto dos
-    CHECKs e dos índices se confere aqui."""
+    """O banco das migrations tem as mesmas constraints, índices, defaults e rótulos de
+    enum que o `create_all` dos models: o `schema_diff` compara colunas e tipos, e o texto
+    dos CHECKs e dos índices e a ordem dos rótulos se conferem aqui."""
     engine = create_engine(scratch_url, poolclass=NullPool)
     try:
         Base.metadata.create_all(engine)

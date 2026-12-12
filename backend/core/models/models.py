@@ -55,11 +55,17 @@ from backend.core.enum import (
     STRATEGY_KINDS_WITHOUT_KEY,
     AchievementCode,
     AssetClass,
+    AssetOrigin,
     CashflowEventType,
+    CorporateEventKind,
     CreditEventType,
+    CreditGrade,
+    Currency,
+    DataOrigin,
     DrawingKind,
     EquityEventType,
     FixedIncomeEventType,
+    FixedIncomeType,
     FundAssemblyAgenda,
     FundAssemblyStatus,
     FundBuybackState,
@@ -68,16 +74,19 @@ from backend.core.enum import (
     FundDirectedIssuanceStatus,
     GovernmentEventType,
     HouseResult,
+    IndicatorSeries,
     LifeEventKey,
     LoanKind,
     NewsType,
     OrderAction,
     OrderType,
     PlayerKind,
+    PrepaymentMode,
     Profession,
     ProfessionAction,
     PropertySize,
     PropertyStatus,
+    RateIndexType,
     SovereignFlowKind,
     StateCompanyOrigin,
     StateCompanySize,
@@ -87,6 +96,7 @@ from backend.core.enum import (
     StrategyKey,
     StrategyLogKind,
     StrategyOrderStatus,
+    SummaryKind,
 )
 from backend.core.player_colors import PLAYER_COLORS
 
@@ -155,18 +165,11 @@ class FixedIncomeAsset(Base):
     name: Mapped[str] = mapped_column(Text, nullable=False)
     issuer: Mapped[str] = mapped_column(Text, nullable=False)
     investment_type: Mapped[str] = mapped_column(
-        Enum(
-            "CDB",
-            "LCI",
-            "LCA",
-            "TESOURO_DIRETO",
-            "DOLLAR_ACCOUNT",
-            name="investment_type",
-        ),
+        Enum(*(member.name for member in FixedIncomeType), name="investment_type"),
         nullable=False,
     )
     rate_type: Mapped[str] = mapped_column(
-        Enum("SELIC", "IPCA", "CDI", "PREFIXADO", "FED_FUNDS", name="rate_type"),
+        Enum(*(member.name for member in RateIndexType), name="rate_type"),
         nullable=False,
     )
     maturity_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
@@ -216,29 +219,12 @@ class EconomicIndicatorHistory(Base):
     }
 
     series: Mapped[str] = mapped_column(
-        Enum(
-            "CDI",
-            "SELIC",
-            "IPCA",
-            "IBOV",
-            "GDP_GROWTH",
-            "UNEMPLOYMENT",
-            "PTAX",
-            "FOCUS_SELIC",
-            "FOCUS_IPCA",
-            "FOCUS_GDP",
-            "FOCUS_FX",
-            "FED_FUNDS",
-            "IVG_R",
-            "IGP_M",
-            "TR",
-            name="indicator_series",
-        ),
+        _native_enum(IndicatorSeries, "indicator_series"),
     )
     ref_date: Mapped[datetime.date] = mapped_column(Date)
     value: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     origin: Mapped[str] = mapped_column(
-        Enum("REAL", "GENERATED", name="data_origin"), nullable=False
+        _native_enum(DataOrigin, "data_origin"), nullable=False
     )
     # Vazio é a série comum; preenchido é a cópia congelada daquela partida
     simulation_id: Mapped[int | None] = mapped_column(BigInteger)
@@ -249,24 +235,7 @@ class FetchLog(Base):
     __table_args__ = (PrimaryKeyConstraint("series", name="fetch_logs_pkey"),)
 
     series: Mapped[str] = mapped_column(
-        Enum(
-            "CDI",
-            "SELIC",
-            "IPCA",
-            "IBOV",
-            "GDP_GROWTH",
-            "UNEMPLOYMENT",
-            "PTAX",
-            "FOCUS_SELIC",
-            "FOCUS_IPCA",
-            "FOCUS_GDP",
-            "FOCUS_FX",
-            "FED_FUNDS",
-            "IVG_R",
-            "IGP_M",
-            "TR",
-            name="indicator_series",
-        ),
+        _native_enum(IndicatorSeries, "indicator_series"),
         primary_key=True,
     )
     attempted_at: Mapped[datetime.datetime] = mapped_column(
@@ -468,17 +437,17 @@ class Stock(Base):
     ticker: Mapped[str] = mapped_column(Text, nullable=False)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     asset_class: Mapped[str] = mapped_column(
-        Enum("STOCK", "FII", "ETF", "BDR", "CRYPTO", "FUND", name="asset_class"),
+        _native_enum(AssetClass, "asset_class"),
         nullable=False,
     )
     # Moeda em que a fonte cota o ativo; o preço guardado é sempre em real
     currency: Mapped[str] = mapped_column(
-        Enum("BRL", "USD", name="currency"),
+        _native_enum(Currency, "currency"),
         nullable=False,
     )
     # Nacional ou internacional: nasce pela moeda e pela classe, e a Central de dados troca
     origin: Mapped[str] = mapped_column(
-        Enum("DOMESTIC", "FOREIGN", name="asset_origin"),
+        _native_enum(AssetOrigin, "asset_origin"),
         nullable=False,
     )
     segment_id: Mapped[int | None] = mapped_column(Integer)
@@ -1024,9 +993,7 @@ class Loans(Base):
     annual_rate: Mapped[decimal.Decimal] = mapped_column(Numeric(10, 6), nullable=False)
     term_months: Mapped[int] = mapped_column(Integer, nullable=False)
     # A nota da assinatura; só o crédito comum tem
-    grade: Mapped[str | None] = mapped_column(
-        Enum("AAA", "AA", "A", "BBB", "BB", "B", "CCC", "D", name="credit_grade")
-    )
+    grade: Mapped[str | None] = mapped_column(_native_enum(CreditGrade, "credit_grade"))
     contracted_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     principal: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
 
@@ -1096,7 +1063,7 @@ class EventCredit(Base):
     installment_number: Mapped[int | None] = mapped_column(Integer)
     # Só na amortização
     prepayment_mode: Mapped[str | None] = mapped_column(
-        Enum("SHORTEN_TERM", "REDUCE_INSTALLMENT", name="credit_prepayment_mode")
+        _native_enum(PrepaymentMode, "credit_prepayment_mode")
     )
     event_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
 
@@ -1581,7 +1548,7 @@ class Summaries(Base):
     player_id: Mapped[int | None] = mapped_column(BigInteger)
     game_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     kind: Mapped[str] = mapped_column(
-        Enum("YEAR_REVIEW", name="summary_kind"),
+        _native_enum(SummaryKind, "summary_kind"),
         nullable=False,
     )
     # O formato do conteúdo mora em `YearReviewDTO`
@@ -1825,7 +1792,7 @@ class StockPriceHistory(Base):
     close: Mapped[float] = mapped_column(Double(53), nullable=False)
     volume: Mapped[int] = mapped_column(BigInteger, nullable=False)
     origin: Mapped[str] = mapped_column(
-        Enum("REAL", "GENERATED", name="data_origin"),
+        _native_enum(DataOrigin, "data_origin"),
         nullable=False,
         server_default=text("'REAL'"),
     )
@@ -1882,12 +1849,12 @@ class StockCorporateEvent(Base):
     stock_id: Mapped[int] = mapped_column(Integer)
     ex_date: Mapped[datetime.date] = mapped_column(Date)
     kind: Mapped[str] = mapped_column(
-        Enum("SPLIT", "DIVIDEND", name="corporate_event_kind")
+        _native_enum(CorporateEventKind, "corporate_event_kind")
     )
     # Razão do desdobramento (2 é 2:1; 0,1 é grupamento 10:1) ou dividendo por cota, bruto
     value: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     origin: Mapped[str] = mapped_column(
-        Enum("REAL", "GENERATED", name="data_origin"),
+        _native_enum(DataOrigin, "data_origin"),
         nullable=False,
         server_default=text("'REAL'"),
     )

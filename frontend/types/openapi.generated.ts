@@ -15165,7 +15165,7 @@ export interface components {
          * RateIndexType
          * @enum {string}
          */
-        RateIndexType: "CDI" | "IPCA" | "SELIC" | "Prefixado" | "Fed Funds";
+        RateIndexType: "SELIC" | "IPCA" | "CDI" | "Prefixado" | "Fed Funds";
         /** RatingDTO */
         RatingDTO: {
             grade: components["schemas"]["CreditGrade"];
