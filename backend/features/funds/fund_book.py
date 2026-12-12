@@ -312,6 +312,14 @@ class Fund:
     def listed(self) -> bool:
         return self.terms.listed_on is not None
 
+    @property
+    def offer_issuance_id(self) -> int:
+        """A oferta das vendas de agora: a emissão aberta ou, sem ela, a de abertura."""
+        offer_id = self.issuance.id if self.issuance else self.terms.offer_id
+        if offer_id is None:
+            raise ValueError("A gestora vende cotas só com uma oferta aberta")
+        return offer_id
+
     def issuance_phase(self, today: date) -> FundIssuancePhase | None:
         """A fase da emissão aberta em `today`; nula sem emissão aberta."""
         if self.issuance is None:
@@ -680,11 +688,20 @@ class FundBook:
         account.subscribe_maker(stake, nav)
         self._engine.credit_fund_subscription(account.client_id, stake * nav)
         fund.nav = nav
+        price = Decimal(str(round(float(nav), 2)))
+        offer_id = repository.fund.open_offer(
+            fund.terms.id,
+            listed_on=today,
+            quotas=size,
+            price=price,
+            ends_on=offer_ends_on(today),
+        )
         fund.terms = fund.terms.model_copy(
             update={
+                "offer_id": offer_id,
                 "listed_on": today,
                 "offer_quotas": size,
-                "offer_price": Decimal(str(round(float(nav), 2))),
+                "offer_price": price,
                 "high_water_mark": nav,
                 "high_water_mark_on": today,
             }
@@ -822,10 +839,10 @@ class FundBook:
                     buyer_player_id=None,
                     quotas=left,
                     price=price,
-                    issuance_id=None,
+                    issuance_id=fund.offer_issuance_id,
                 ),
             )
-            fund.terms = fund.terms.model_copy(update={"offer_closed_on": today})
+            self._mark_offer_closed(fund, today)
         else:
             self._cancel_takeover_order(fund.ticker)
             left = self._takeover_excess(fund, cap)
@@ -2690,6 +2707,15 @@ class FundBook:
                 )
             },
         )
+        # Na sobra da emissão aberta, o saldo à venda é o que as vendas dela não levaram
+        if issuance is not None and fund.issuance_phase(self._engine.current_date) == (
+            "leftover"
+        ):
+            left = issuance.quotas - issuance.sold
+            account.offer_remaining = left if left > 0 else None
+            fund.terms = terms.model_copy(
+                update={"offer_remaining": account.offer_remaining}
+            )
         self._funds[terms.ticker] = fund
         self._publish_fee_payable(fund)
         self._accounts[terms.ticker] = account
@@ -2866,8 +2892,14 @@ class FundBook:
     def _close_offer(self, fund: Fund, day: date) -> None:
         """Fecha a oferta e grava o dia em que fechou."""
         self._offer.close(fund.ticker)
-        fund.terms = fund.terms.model_copy(update={"offer_closed_on": day})
+        self._mark_offer_closed(fund, day)
         self._save(fund)
+
+    def _mark_offer_closed(self, fund: Fund, day: date) -> None:
+        """Grava o dia em que a oferta de abertura fechou."""
+        fund.terms = fund.terms.model_copy(update={"offer_closed_on": day})
+        if fund.terms.offer_id is not None:
+            repository.fund.close_offer(fund.terms.offer_id, day)
 
     def _record_offer_sale(
         self,
@@ -2888,14 +2920,14 @@ class FundBook:
                 buyer_player_id=buyer_player_id,
                 quotas=quotas,
                 price=price,
-                issuance_id=issuance.id if issuance else None,
+                issuance_id=fund.offer_issuance_id,
             ),
         )
         if issuance is not None:
             # A venda da sobra soma na emissão; quem a encerra é o fim do pregão
             self._add_issuance_sold(fund, quotas)
         elif fund.account.offer_remaining is None:
-            fund.terms = fund.terms.model_copy(update={"offer_closed_on": today})
+            self._mark_offer_closed(fund, today)
         self._save(fund)
 
     def _publish_fee_payable(self, fund: Fund) -> None:

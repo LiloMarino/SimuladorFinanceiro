@@ -1872,6 +1872,13 @@ class FundBuybackState(Enum):
     CANCELED = "canceled"
 
 
+class FundIssuanceKind(Enum):
+    """A oferta pública de abertura, que lista a gestora, ou uma emissão de cotas novas depois dela."""
+
+    OPENING = "opening"
+    FOLLOW_ON = "follow_on"
+
+
 class FundComanagerEventKind(Enum):
     """A entrada ou a saída de um co-gestor da gestora."""
 

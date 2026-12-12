@@ -238,6 +238,7 @@ ROWS: dict[str, tuple[Row, str]] = {
             buyer_player_id=w.ana,
             quotas=Decimal(1),
             price=Decimal(10),
+            issuance_id=w.issuance_id,
         ),
         "fund_offer_sales_buyer_player_fkey",
     ),

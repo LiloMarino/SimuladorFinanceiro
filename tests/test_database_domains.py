@@ -38,6 +38,7 @@ from backend.core.enum import (
     FundAssemblyStatus,
     FundComanagerEventKind,
     FundComanagerStatus,
+    FundIssuanceKind,
     HouseResult,
     LifeEventKey,
     LoanKind,
@@ -63,6 +64,7 @@ from backend.core.models.models import (
     FundAssemblies,
     FundComanagerEvents,
     FundComanagers,
+    FundIssuances,
     HouseRecommendations,
     Loans,
     Players,
@@ -263,6 +265,33 @@ def _assembly(c: Context, **columns: Any) -> dict[str, Any]:
         "ends_on": DAY,
         **columns,
     }
+
+
+def _issuance(c: Context, **columns: Any) -> dict[str, Any]:
+    return {
+        "simulation_id": c.simulation_id,
+        "fund_id": c.fund_id,
+        "kind": FundIssuanceKind.FOLLOW_ON.value,
+        "announced_on": DAY,
+        "quotas": Decimal(10),
+        "price": Decimal(100),
+        "preference_ends_on": DAY,
+        "ends_on": DAY,
+        "book_price": Decimal(110),
+        **columns,
+    }
+
+
+def _opening(c: Context, **columns: Any) -> dict[str, Any]:
+    return _issuance(
+        c,
+        **{
+            "kind": FundIssuanceKind.OPENING.value,
+            "preference_ends_on": None,
+            "book_price": None,
+            **columns,
+        },
+    )
 
 
 def _comanager_event(c: Context, **columns: Any) -> dict[str, Any]:
@@ -639,6 +668,16 @@ RULES: dict[str, Rule] = {
         [
             lambda c: _recommendation(c, result=HouseResult.HIT.value),
             lambda c: _recommendation(c, result_price=Decimal(11), resolved_on=DAY),
+        ],
+    ),
+    "fund_issuances_preference_by_kind_check": Rule(
+        FundIssuances,
+        _opening,
+        [
+            lambda c: _opening(c, preference_ends_on=DAY),
+            lambda c: _opening(c, book_price=Decimal(110)),
+            lambda c: _issuance(c, preference_ends_on=None),
+            lambda c: _issuance(c, preference_ends_on=None, book_price=None),
         ],
     ),
     "fund_assemblies_candidate_by_agenda_check": Rule(

@@ -73,6 +73,8 @@ class FundDTO(FundTermsDTO):
     stock_id: int
     # A conta da gestora no motor, a do jogador dela
     client_id: uuid.UUID
+    # A oferta de abertura em `fund_issuances`, de onde vêm `listed_on` e os `offer_*`; nula antes de listar
+    offer_id: int | None = None
     maker_cash: Decimal
     # A parte nas taxas que o herdeiro tinha como co-gestor antes de virar principal; volta com
     # o gestor em licença. Nula sem gestor em licença
@@ -124,8 +126,8 @@ class FundOfferSaleDTO(BaseDTO):
     buyer_player_id: int | None
     quotas: Decimal
     price: Decimal
-    # A emissão a que a venda pertence; nulo na oferta pública de abertura
-    issuance_id: int | None = None
+    # A oferta a que a venda pertence: a de abertura ou uma emissão
+    issuance_id: int
 
 
 class FundIssuanceDTO(BaseDTO):

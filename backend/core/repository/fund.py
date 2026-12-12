@@ -1,8 +1,9 @@
 import uuid
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import ColumnElement, Subquery, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -29,6 +30,7 @@ from backend.core.enum import (
     FundAssemblyAgenda,
     FundAssemblyStatus,
     FundBuybackState,
+    FundIssuanceKind,
     PlayerKind,
 )
 from backend.core.models.models import (
@@ -60,11 +62,6 @@ _MUTABLE = (
     "quotas",
     "maker_quotas",
     "maker_cash",
-    "offer_remaining",
-    "listed_on",
-    "offer_quotas",
-    "offer_price",
-    "offer_closed_on",
     "takeover_offer_on",
     "management_fee",
     "performance_fee",
@@ -87,13 +84,56 @@ _MUTABLE = (
 )
 
 
-def _to_dto(fund: Funds, stock: StockDTO | Stock, client_id: uuid.UUID) -> FundDTO:
-    """A gestora com o ticker e o nome da cota dela: o nome mora na linha de `stock`."""
+def _to_dto(
+    fund: Funds,
+    stock: StockDTO | Stock,
+    client_id: uuid.UUID,
+    offer: FundIssuances | None = None,
+    offer_sold: Decimal = Decimal(0),
+) -> FundDTO:
+    """A gestora com o ticker e o nome da cota dela (o nome mora na linha de `stock`) e os termos
+    da oferta de abertura, que mora em `fund_issuances`."""
     return FundDTO(
         ticker=stock.ticker,
         name=stock.name,
         client_id=client_id,
         **{k: getattr(fund, k) for k in _columns()},
+        **_offer_terms(offer, offer_sold),
+    )
+
+
+def _offer_terms(offer: FundIssuances | None, sold: Decimal) -> dict[str, Any]:
+    """Os termos da oferta de abertura; o saldo à venda é o que as vendas não levaram enquanto ela está aberta."""
+    if offer is None:
+        return {
+            "offer_id": None,
+            "listed_on": None,
+            "offer_quotas": None,
+            "offer_price": None,
+            "offer_closed_on": None,
+            "offer_remaining": None,
+        }
+    left = offer.quotas - sold
+    return {
+        "offer_id": offer.id,
+        "listed_on": offer.announced_on,
+        "offer_quotas": offer.quotas,
+        "offer_price": offer.price,
+        "offer_closed_on": offer.closed_on,
+        "offer_remaining": left if offer.closed_on is None and left > 0 else None,
+    }
+
+
+def _sold(*where: ColumnElement[bool]) -> Subquery:
+    """As cotas vendidas por oferta: não são coluna, são a soma das vendas dela."""
+    return (
+        select(
+            FundOfferSales.issuance_id.label("issuance_id"),
+            func.sum(FundOfferSales.quotas).label("sold"),
+        )
+        .where(*where)
+        .group_by(FundOfferSales.issuance_id)
+        .subquery()
     )
 
 
@@ -146,6 +186,10 @@ def _equity_event(event: EventEquity, ticker: str) -> EquityEventDTO:
 
 def _issuance_dto(row: FundIssuances, sold: Decimal) -> FundIssuanceDTO:
     """A emissão com as cotas vendidas, que vêm da soma das vendas e não da linha."""
+    if row.preference_ends_on is None:
+        raise ValueError(
+            "A oferta de abertura chega nos termos da gestora, sem preferência"
+        )
     return FundIssuanceDTO(
         id=row.id,
         announced_on=row.announced_on,
@@ -223,15 +267,31 @@ class FundRepository:
 
     @transactional
     def of_simulation(self, session: Session, simulation_id: int) -> list[FundDTO]:
-        """As gestoras da partida, em ordem de criação."""
+        """As gestoras da partida, em ordem de criação, com a oferta de abertura de cada uma."""
+        sold = _sold(FundOfferSales.simulation_id == simulation_id)
         rows = session.execute(
-            select(Funds, Stock, Players.client_id)
+            select(
+                Funds,
+                Stock,
+                Players.client_id,
+                FundIssuances,
+                func.coalesce(sold.c.sold, 0),
+            )
             .join(Stock, Stock.id == Funds.stock_id)
             .join(Players, Players.id == Funds.id)
+            .outerjoin(
+                FundIssuances,
+                (FundIssuances.fund_id == Funds.id)
+                & (FundIssuances.kind == FundIssuanceKind.OPENING.value),
+            )
+            .outerjoin(sold, sold.c.issuance_id == FundIssuances.id)
             .where(Funds.simulation_id == simulation_id)
             .order_by(Funds.id)
         ).all()
-        return [_to_dto(fund, stock, client_id) for fund, stock, client_id in rows]
+        return [
+            _to_dto(fund, stock, client_id, offer, Decimal(offer_sold))
+            for fund, stock, client_id, offer, offer_sold in rows
+        ]
 
     @transactional
     def team_names(self, session: Session, simulation_id: int) -> dict[int, str]:
@@ -255,7 +315,7 @@ class FundRepository:
 
     @transactional
     def save(self, session: Session, fund: FundDTO) -> None:
-        """Grava as colunas que mudam: cotas, formador, oferta, taxas, rendimento e marca d'água."""
+        """Grava as colunas que mudam: cotas, formador, taxas, rendimento e marca d'água."""
         session.execute(
             update(Funds)
             .where(Funds.id == fund.id)
@@ -384,13 +444,48 @@ class FundRepository:
         )
 
     @transactional
+    def open_offer(
+        self,
+        session: Session,
+        fund_id: int,
+        *,
+        listed_on: date,
+        quotas: Decimal,
+        price: Decimal,
+        ends_on: date,
+    ) -> int:
+        """Grava a oferta pública de abertura, que lista a gestora; devolve o id dela."""
+        row = FundIssuances(
+            simulation_id=fund_simulation(session, fund_id),
+            fund_id=fund_id,
+            kind=FundIssuanceKind.OPENING.value,
+            announced_on=listed_on,
+            quotas=quotas,
+            price=price,
+            ends_on=ends_on,
+        )
+        session.add(row)
+        session.flush()
+        return row.id
+
+    @transactional
+    def close_offer(self, session: Session, offer_id: int, day: date) -> None:
+        """Grava o dia em que a oferta de abertura fechou."""
+        session.execute(
+            update(FundIssuances)
+            .where(FundIssuances.id == offer_id)
+            .values(closed_on=day)
+        )
+
+    @transactional
     def offer_sales(self, session: Session, fund_id: int) -> list[FundOfferSaleDTO]:
         """As vendas da oferta pública de abertura, na ordem em que aconteceram."""
         rows = session.execute(
             select(FundOfferSales)
+            .join(FundIssuances, FundIssuances.id == FundOfferSales.issuance_id)
             .where(
                 FundOfferSales.fund_id == fund_id,
-                FundOfferSales.issuance_id.is_(None),
+                FundIssuances.kind == FundIssuanceKind.OPENING.value,
             )
             .order_by(FundOfferSales.id)
         ).scalars()
@@ -422,6 +517,7 @@ class FundRepository:
         row = FundIssuances(
             simulation_id=fund_simulation(session, fund_id),
             fund_id=fund_id,
+            kind=FundIssuanceKind.FOLLOW_ON.value,
             **values,
         )
         session.add(row)
@@ -464,23 +560,15 @@ class FundRepository:
 
     @transactional
     def issuances(self, session: Session, fund_id: int) -> list[FundIssuanceDTO]:
-        """As emissões da gestora, da mais antiga à mais nova; as cotas vendidas são a soma das vendas da emissão."""
-        sold = (
-            select(
-                FundOfferSales.issuance_id.label("issuance_id"),
-                func.sum(FundOfferSales.quotas).label("sold"),
-            )
-            .where(
-                FundOfferSales.fund_id == fund_id,
-                FundOfferSales.issuance_id.is_not(None),
-            )
-            .group_by(FundOfferSales.issuance_id)
-            .subquery()
-        )
+        """As emissões da gestora depois da abertura, da mais antiga à mais nova."""
+        sold = _sold(FundOfferSales.fund_id == fund_id)
         rows = session.execute(
             select(FundIssuances, func.coalesce(sold.c.sold, 0))
             .outerjoin(sold, sold.c.issuance_id == FundIssuances.id)
-            .where(FundIssuances.fund_id == fund_id)
+            .where(
+                FundIssuances.fund_id == fund_id,
+                FundIssuances.kind == FundIssuanceKind.FOLLOW_ON.value,
+            )
             .order_by(FundIssuances.id)
         ).all()
         return [_issuance_dto(row, Decimal(total)) for row, total in rows]

@@ -102,8 +102,6 @@ def test_save_keeps_every_mutable_column(match: Match):
             "quotas": Decimal(1200),
             "maker_quotas": Decimal(120),
             "maker_cash": Decimal(-12000),
-            "offer_remaining": Decimal(80),
-            "listed_on": DAY,
             "pending_management_fee": Decimal("0.01"),
             "pending_performance_fee": Decimal("0.10"),
             "pending_from": date(2020, 2, 3),
@@ -342,6 +340,43 @@ def test_issuance_sold_is_the_sum_of_its_sales_and_save_keeps_the_closing_and_th
         match.player_id: Decimal(50),
         other: Decimal(20),
     }
+
+
+def test_opening_offer_lists_the_fund_and_its_balance_is_what_the_sales_left(
+    match: Match,
+):
+    offer_id = repository.fund.open_offer(
+        match.fund.id,
+        listed_on=DAY,
+        quotas=Decimal(100),
+        price=Decimal(10),
+        ends_on=DAY + timedelta(days=4),
+    )
+    repository.fund.record_offer_sale(
+        match.fund.id,
+        FundOfferSaleDTO(
+            day=DAY,
+            buyer_player_id=match.player_id,
+            quotas=Decimal(30),
+            price=Decimal(10),
+            issuance_id=offer_id,
+        ),
+    )
+
+    [fund] = repository.fund.of_simulation(match.simulation_id)
+    assert (fund.offer_id, fund.listed_on, fund.offer_remaining) == (
+        offer_id,
+        DAY,
+        Decimal(70),
+    )
+    assert [s.quotas for s in repository.fund.offer_sales(match.fund.id)] == [30]
+    # A abertura fica fora das emissões
+    assert repository.fund.issuances(match.fund.id) == []
+
+    repository.fund.close_offer(offer_id, DAY)
+
+    [fund] = repository.fund.of_simulation(match.simulation_id)
+    assert (fund.offer_closed_on, fund.offer_remaining) == (DAY, None)
 
 
 def test_days_of_portfolio_follow_the_fund_that_owns_the_portfolio(match: Match):

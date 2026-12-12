@@ -132,6 +132,7 @@ class MemoryFunds:
         default_factory=dict
     )
     ban_lifted: dict[int, date] = field(default_factory=dict)
+    openings: dict[int, int] = field(default_factory=dict)
     next_id: int = 1
 
     @property
@@ -206,9 +207,28 @@ class MemoryFunds:
     def record_offer_sale(self, fund_id: int, sale: FundOfferSaleDTO) -> None:
         self.offer_sales_saved.setdefault(fund_id, []).append(sale)
 
+    def open_offer(
+        self,
+        fund_id: int,
+        *,
+        listed_on: date,
+        quotas: Decimal,
+        price: Decimal,
+        ends_on: date,
+    ) -> int:
+        self.openings[fund_id] = self.next_id
+        self.next_id += 1
+        return self.openings[fund_id]
+
+    def close_offer(self, offer_id: int, day: date) -> None:
+        pass
+
     def offer_sales(self, fund_id: int) -> list[FundOfferSaleDTO]:
+        opening = self.openings.get(fund_id)
         return [
-            s for s in self.offer_sales_saved.get(fund_id, []) if s.issuance_id is None
+            s
+            for s in self.offer_sales_saved.get(fund_id, [])
+            if s.issuance_id == opening
         ]
 
     def issuance_sales(self, issuance_id: int) -> list[FundOfferSaleDTO]:

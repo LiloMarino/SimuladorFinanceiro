@@ -78,6 +78,7 @@ from backend.core.enum import (
     FundComanagerEventKind,
     FundComanagerStatus,
     FundDirectedIssuanceStatus,
+    FundIssuanceKind,
     GovernmentEventType,
     HouseResult,
     IndicatorSeries,
@@ -1815,15 +1816,6 @@ class Funds(Base):
     maker_cash: Mapped[decimal.Decimal] = mapped_column(
         Numeric(20, 6), nullable=False, server_default=text("0")
     )
-    # Cotas da oferta pública ainda à venda; nulo sem oferta aberta
-    offer_remaining: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 8))
-    # Dia da oferta pública; nulo antes dela
-    listed_on: Mapped[datetime.date | None] = mapped_column(Date)
-    # Cotas postas à venda na oferta e o preço delas, fixados na abertura; nulos sem oferta
-    offer_quotas: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 8))
-    offer_price: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
-    # Dia em que a oferta fechou; nulo com a oferta aberta ou sem oferta
-    offer_closed_on: Mapped[datetime.date | None] = mapped_column(Date)
     # Dia em que a oferta automática do modo aquisição hostil abriu; nulo sem ela
     takeover_offer_on: Mapped[datetime.date | None] = mapped_column(Date)
     management_fee: Mapped[decimal.Decimal] = mapped_column(
@@ -1998,12 +1990,13 @@ class FundOfferSales(Base):
     buyer_player_id: Mapped[int | None] = mapped_column(BigInteger)
     quotas: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
-    # A emissão a que a venda pertence; nulo na oferta pública de abertura
-    issuance_id: Mapped[int | None] = mapped_column(BigInteger)
+    # A oferta a que a venda pertence: a de abertura ou uma emissão
+    issuance_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
 
 class FundIssuances(Base):
-    """Uma emissão de cotas novas: preço fixado no anúncio, preferência dos cotistas e depois a sobra aberta."""
+    """Uma oferta de cotas novas a preço fixo: a de abertura, que lista a gestora, ou uma emissão
+    depois dela, com a preferência dos cotistas antes da sobra aberta."""
 
     __tablename__ = "fund_issuances"
     __table_args__ = (
@@ -2016,6 +2009,20 @@ class FundIssuances(Base):
         ),
         PrimaryKeyConstraint("id", name="fund_issuances_pkey"),
         CheckConstraint("quotas > 0 AND price > 0", name="fund_issuances_values_check"),
+        # A oferta de abertura vende a todos desde o primeiro pregão, ao PL do dia:
+        # sem preferência dos cotistas e sem book
+        CheckConstraint(
+            f"((kind = '{FundIssuanceKind.OPENING.value}') = (preference_ends_on IS NULL))"
+            f" AND (kind <> '{FundIssuanceKind.OPENING.value}' OR book_price IS NULL)",
+            name="fund_issuances_preference_by_kind_check",
+        ),
+        # A gestora lista uma vez só
+        Index(
+            "fund_issuances_opening_key",
+            "fund_id",
+            unique=True,
+            postgresql_where=text(f"kind = '{FundIssuanceKind.OPENING.value}'"),
+        ),
         # Alvo das chaves compostas dos direitos e das vendas da emissão
         UniqueConstraint(
             "simulation_id", "id", name="fund_issuances_simulation_id_id_key"
@@ -2025,12 +2032,16 @@ class FundIssuances(Base):
     id: Mapped[int] = _identity_key(BigInteger)
     simulation_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
     fund_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    kind: Mapped[str] = mapped_column(
+        _native_enum(FundIssuanceKind, "fund_issuance_kind"), nullable=False
+    )
+    # O dia do anúncio; na abertura, o dia em que a gestora listou
     announced_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # As cotas postas à venda e o preço (o PL por cota do dia do anúncio), fixos até o fim
     quotas: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 8), nullable=False)
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
-    # Último dia da preferência e último dia da sobra aberta
-    preference_ends_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    # Último dia da preferência (nulo na abertura, que não tem) e último dia da oferta
+    preference_ends_on: Mapped[datetime.date | None] = mapped_column(Date)
     ends_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # O dia em que a emissão fechou; nulo com ela aberta
     closed_on: Mapped[datetime.date | None] = mapped_column(Date)

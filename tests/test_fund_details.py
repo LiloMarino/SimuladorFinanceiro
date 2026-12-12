@@ -241,6 +241,7 @@ def sale(buyer: int | None, quotas: str) -> FundOfferSaleDTO:
         buyer_player_id=buyer,
         quotas=Decimal(quotas),
         price=Decimal(100),
+        issuance_id=1,
     )
 
 
