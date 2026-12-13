@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from datetime import date
 from decimal import Decimal
 from functools import cache
@@ -377,6 +378,83 @@ def test_the_history_carries_the_government_effect_of_each_day(market_effect):
     [scaled] = _impact(enabled=False).apply_history("ABCD", [row])
 
     assert scaled.close == round(10.5 * 0.95, 2)
+
+
+class CountingMarket(Market):
+    """O efeito do governo com a conta de quantas vezes cada (ativo, dia) foi calculado."""
+
+    def __init__(self, factor: float):
+        super().__init__(factor)
+        self.calls: Counter[tuple[str, date]] = Counter()
+
+    def stock_factor(self, ticker: str, day: date) -> float:
+        self.calls[(ticker, day)] += 1
+        return super().stock_factor(ticker, day)
+
+
+@pytest.fixture
+def counting_market(monkeypatch: pytest.MonkeyPatch) -> CountingMarket:
+    market = CountingMarket(0.9)
+    monkeypatch.setattr(repository.economic, "_adjustments", {1: market})
+    return market
+
+
+def test_the_government_effect_of_a_past_day_is_computed_once(
+    counting_market: CountingMarket,
+):
+    price_impact = _impact(enabled=False)
+    price_impact.refresh(FRIDAY)
+
+    for _ in range(3):
+        assert price_impact.factors_on("ABCD", [MONDAY, TUESDAY]) == {
+            MONDAY: 0.9,
+            TUESDAY: 0.9,
+        }
+
+    assert counting_market.calls == {("ABCD", MONDAY): 1, ("ABCD", TUESDAY): 1}
+
+
+def test_the_government_effect_of_the_current_day_is_read_on_every_call(
+    counting_market: CountingMarket,
+):
+    price_impact = _impact(enabled=False)
+    price_impact.refresh(FRIDAY)
+
+    for _ in range(3):
+        price_impact.apply(_candle(FRIDAY))
+
+    assert counting_market.calls == {("ABCD", FRIDAY): 3}
+
+
+def test_a_day_enters_the_cache_when_the_session_moves_past_it(
+    counting_market: CountingMarket,
+):
+    price_impact = _impact(enabled=False)
+    price_impact.refresh(FRIDAY)
+    price_impact.factors_on("ABCD", [FRIDAY])
+    price_impact.factors_on("ABCD", [FRIDAY])
+    assert counting_market.calls[("ABCD", FRIDAY)] == 2
+
+    price_impact.refresh(NEXT_MONDAY)
+    price_impact.factors_on("ABCD", [FRIDAY])
+    price_impact.factors_on("ABCD", [FRIDAY])
+
+    assert counting_market.calls[("ABCD", FRIDAY)] == 3
+
+
+def test_a_ticker_priced_by_the_book_is_checked_on_every_call_of_a_cached_day(
+    counting_market: CountingMarket, monkeypatch: pytest.MonkeyPatch
+):
+    price_impact = _impact(enabled=False)
+    price_impact.refresh(FRIDAY)
+    assert price_impact.factors_on("ABCD", [MONDAY]) == {MONDAY: 0.9}
+
+    monkeypatch.setattr(
+        repository.economic, "is_founded", lambda simulation_id, ticker: True
+    )
+
+    assert price_impact.factors_on("ABCD", [MONDAY]) == {MONDAY: 1.0}
+    assert counting_market.calls == {("ABCD", MONDAY): 1}
 
 
 def _full_factor(flows: list[DailyEquityFlowDTO], on: date) -> float:

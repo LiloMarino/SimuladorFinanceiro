@@ -109,6 +109,9 @@ class PriceImpact:
         self._factors_by_day: dict[date, dict[str, float]] = {}
         self._earlier_days: dict[str, dict[date, float]] = {}
         self._average_volumes: dict[tuple[str, date], float] = {}
+        # O pregão corrente: os dias antes dele têm o efeito do governo guardado
+        self._today: date | None = None
+        self._market_by_day: dict[str, dict[date, float]] = {}
         # A classe de um ticker que existe não muda na partida
         self._asset_classes: dict[str, AssetClass] = {}
 
@@ -121,6 +124,7 @@ class PriceImpact:
 
     def refresh(self, today: date) -> None:
         """Recalcula o fator de cada ativo em `today` a partir da quantidade líquida dos últimos T pregões."""
+        self._today = today
         if not self.enabled:
             return
 
@@ -166,8 +170,10 @@ class PriceImpact:
 
     def factors_on(self, ticker: str, days: list[date]) -> dict[date, float]:
         """Fator do ativo em cada um dos `days`, reconstruído dos eventos persistidos."""
+        if self._priced_by_book(ticker):
+            return dict.fromkeys(days, 1.0)
         orders = self._orders_factors(ticker, days)
-        return {day: orders[day] * self._market(ticker, day) for day in days}
+        return {day: orders[day] * self._government_effect(ticker, day) for day in days}
 
     def _orders_factors(self, ticker: str, days: list[date]) -> dict[date, float]:
         """Só o efeito das ordens: os dias sem refresh saem dos eventos, uma vez cada."""
@@ -210,7 +216,18 @@ class PriceImpact:
         """O efeito das medidas do governo na bolsa vale com o impacto das ordens ligado ou não."""
         if self._priced_by_book(ticker):
             return 1.0
-        return repository.economic.stock_factor(self.simulation_id, ticker, day)
+        return self._government_effect(ticker, day)
+
+    def _government_effect(self, ticker: str, day: date) -> float:
+        """O efeito de um dia que já passou depende só de fluxos anteriores a ele: sai uma vez por (ativo, dia), e o dia corrente é lido a cada chamada."""
+        if self._today is None or day >= self._today:
+            return repository.economic.stock_factor(self.simulation_id, ticker, day)
+        past = self._market_by_day.setdefault(ticker, {})
+        if day not in past:
+            past[day] = repository.economic.stock_factor(
+                self.simulation_id, ticker, day
+            )
+        return past[day]
 
     def _factor_on(self, flows: list[DailyEquityFlowDTO], on: date) -> float:
         # Os fluxos vêm em ordem de data: os ativos em `on` são os T pregões logo antes
