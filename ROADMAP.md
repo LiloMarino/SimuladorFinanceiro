@@ -79,11 +79,10 @@
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 | — | Médio | Ótimo | ⏳ |
 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (35 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -117,6 +116,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | — | — | ✅ |
 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 | — | — | — | ✅ |
 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 | — | — | — | ✅ |
+| [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 | — | — | — | ✅ |
 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 | — | — | — | ✅ |
 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 | — | — | — | ✅ |
 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 | — | — | — | ✅ |
@@ -137,7 +137,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 10/20 concluídos
+> **Progresso:** 11/20 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -147,7 +147,7 @@
 | 4 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | — | ✅ Concluído |
 | 5 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | — | ✅ Concluído |
 | 6 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | — | ✅ Concluído |
-| 7 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | — | ⏳ Pendente |
+| 7 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | — | ✅ Concluído |
 | 8 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | — | ✅ Concluído |
 | 9 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | — | ✅ Concluído |
 | 10 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | — | ✅ Concluído |
@@ -222,7 +222,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 · 7º | 0 | Médio | Ótimo | ⏳ |
 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 · 12º | 0 | — | — | 🔍 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 13º | 3 | — | — | 🔍 |
 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | M25 · 5.0 · 14º | 0 | Médio | Bom | ⏳ |
@@ -272,7 +271,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
-| **F381** | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | N40 | — | M25 · 5.0 | — | Médio | Baixo | Alto | Ótimo |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -490,17 +488,6 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
 
-<a id="f381"></a>
-**F381 — Projeção do orçamento do governo sem refazer as estatais desde a fundação.** Serve N40. `StateCompanyBook.fair_value_after` (`backend/features/state_companies/book.py`) anda mês a mês desde a fundação da estatal a cada chamada, e a projeção do orçamento (`BudgetCourse.project`, em `backend/features/government/budget.py`) a chama por mês projetado e por estatal: ~300 mil `add_months` numa prévia. Passam por ela a prévia de medida, o orçamento, a prévia e a proposta de acordo, a SELIC, o aporte do Fundo Soberano e a fundação de estatal; no motor, a abertura e o fechamento do pregão das estatais (6% do pregão).
-
-**Medido em 11/12** (partida do playtest em 2032, perfil das rotas ligado, que infla os tempos em ~2,2 vezes): de 1 a 5 s por chamada, todas sob o lock da partida. A janela de nova medida (`new-measure-dialog.tsx`) pede uma prévia por tecla, sem esperar o jogador parar de digitar: 25 prévias seguidas formaram uma fila de 38 s que travou o pregão e todas as telas, com a partida pausada.
-
-**Plano:** (1) o caminho do valor justo de cada estatal guardado por mês fechado, já que o mês fechado depende só dos campos fixos da empresa, do PIB e do histórico de ordens das estatais, gravado na virada do mês; cada chamada estende o caminho guardado em vez de refazê-lo, e o caminho de uma estatal é refeito quando o histórico de ordens dela muda. (2) A prévia de medida espera ~300 ms sem digitação antes de pedir ao servidor. (3) A mesma memória em `_policy_price_factor`, que anda desde a primeira ordem da estatal importada.
-
-**Como medir:** prévia de medida, orçamento e prévia de acordo na partida do playtest, servidor sem o perfil das rotas, 5 rodadas cada; o pregão pelo `profile:match`. Para conferir que nada mudou: orçamento projetado e valor justo de cada estatal iguais antes e depois.
-
-**Aceite:** cada uma dessas rotas responde em menos de 100 ms no servidor; digitar um valor na medida dispara uma prévia só; orçamento e preço das estatais iguais centavo por centavo.
-
 ---
 
 ## 🔍 Em avaliação
@@ -622,6 +609,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 |
 | **F377** | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | N34, N15 | — | M25 · 5.0 |
 | **F378** | Melhoria | Nome e ticker sorteados ao fundar uma estatal | N34, N15 | — | M25 · 5.0 |
+| **F381** | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | N40 | — | M25 · 5.0 |
 | **F382** | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | N40, N10 | — | M25 · 5.0 |
 | **F383** | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | N40 | D24 | M25 · 5.0 |
 | **F384** | Performance | Participantes da partida guardados no motor | N40 | — | M25 · 5.0 |
@@ -739,6 +727,17 @@ Decidido em 11/12/2026:
 - **Lista esgotada:** sem par livre na alavanca, os campos abrem vazios, como hoje.
 
 **Testes:** o sorteio só devolve par livre na partida; trocar a alavanca troca o nome sorteado e mantém o digitado; o dado troca o par.
+
+<a id="f381"></a>
+**F381 — Projeção do orçamento do governo sem refazer as estatais desde a fundação.** Serve N40. `StateCompanyBook.fair_value_after` (`backend/features/state_companies/book.py`) anda mês a mês desde a fundação da estatal a cada chamada, e a projeção do orçamento (`BudgetCourse.project`, em `backend/features/government/budget.py`) a chama por mês projetado e por estatal: ~300 mil `add_months` numa prévia. Passam por ela a prévia de medida, o orçamento, a prévia e a proposta de acordo, a SELIC, o aporte do Fundo Soberano e a fundação de estatal; no motor, a abertura e o fechamento do pregão das estatais (6% do pregão).
+
+**Medido em 11/12** (partida do playtest em 2032, perfil das rotas ligado, que infla os tempos em ~2,2 vezes): de 1 a 5 s por chamada, todas sob o lock da partida. A janela de nova medida (`new-measure-dialog.tsx`) pede uma prévia por tecla, sem esperar o jogador parar de digitar: 25 prévias seguidas formaram uma fila de 38 s que travou o pregão e todas as telas, com a partida pausada.
+
+**Plano:** (1) o caminho do valor justo de cada estatal guardado por mês fechado, já que o mês fechado depende só dos campos fixos da empresa, do PIB e do histórico de ordens das estatais, gravado na virada do mês; cada chamada estende o caminho guardado em vez de refazê-lo, e o caminho de uma estatal é refeito quando o histórico de ordens dela muda. (2) A prévia de medida espera ~300 ms sem digitação antes de pedir ao servidor. (3) A mesma memória em `_policy_price_factor`, que anda desde a primeira ordem da estatal importada.
+
+**Como medir:** prévia de medida, orçamento e prévia de acordo na partida do playtest, servidor sem o perfil das rotas, 5 rodadas cada; o pregão pelo `profile:match`. Para conferir que nada mudou: orçamento projetado e valor justo de cada estatal iguais antes e depois.
+
+**Aceite:** cada uma dessas rotas responde em menos de 100 ms no servidor; digitar um valor na medida dispara uma prévia só; orçamento e preço das estatais iguais centavo por centavo.
 
 <a id="f382"></a>
 **F382 — Fator de impacto guardado por dia na janela de preços das estratégias.** Serve N40 e N10. `PriceHistory.window` (`backend/features/strategy/price_history.py`) passa a janela inteira para `PriceImpact.factors_on`, que recalcula `_market` (o impacto do book, o fator da economia e o efeito setorial do governo, `sector_boost_on`) para cada dia da janela, a cada chamada, sem guardar nada.
