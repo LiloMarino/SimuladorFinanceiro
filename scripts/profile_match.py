@@ -13,18 +13,25 @@ A saída tem a mediana e o p95 (o tempo que 95% dos dias não passam) de cada et
 primeiros e nos últimos dias, e a razão entre as duas: perto de 1,0 o dia não cresce com
 a partida. `--profile` grava o perfil do yappi em `profiles/`; nele as proporções valem e
 os milissegundos não, porque ele mesmo custa tempo.
+
+Com `--seed`, a partida de rascunho nasce com essa semente e duas rodadas do mesmo código
+saem iguais. Ao fim o script imprime o patrimônio de cada participante e uma impressão
+digital (hash) das ordens de cada pregão, que se comparam entre o código antes e depois de
+uma mudança: o resultado do motor é o mesmo quando as duas linhas batem. `--order-hashes`
+lista o hash de cada pregão, para achar o primeiro em que duas rodadas divergem.
 """
 
 import argparse
+import hashlib
 import logging
 import statistics
 import sys
 import time
 from collections import defaultdict
-from collections.abc import Generator, Iterable
+from collections.abc import Callable, Generator, Iterable, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
@@ -35,26 +42,37 @@ from backend import config
 from backend.config.env_settings import ENV_PATH
 from backend.core import repository
 from backend.core.dto.backtest import BacktestConfigDTO, BacktestParticipantDTO
-from backend.core.dto.player import BotSeatDTO, RoomPlayerDTO
+from backend.core.dto.events.equity import EquityEventDTO
+from backend.core.dto.player import BotSeatDTO, PlayerDTO, RoomPlayerDTO
 from backend.core.dto.simulation import SimulationDTO, SimulationSettingsDTO
 from backend.core.enum import BacktestPriceImpact, PlayerKind, Profession
 from backend.core.metrics import ENGINE_DAY, metrics
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.profiling import engine_day, profiler
+from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime_broker import RealtimeBroker
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.backtest import config as backtest_config
+from backend.features.backtest import service as backtest_service
 from backend.features.simulation.simulation import Simulation
 from backend.features.strategy.registry import STRATEGIES
 from backend.features.strategy.state import derive_state
+from backend.features.variable_income.entities.order import (
+    LimitOrder,
+    MarketOrder,
+    Order,
+    StopOrder,
+)
+from backend.features.variable_income.matching_engine import MatchingEngine
 from backend.types import SID, ClientID, Event, JSONValue
 
 DATABASE_CHOICES = ("test", "current")
 SCRATCH_PREFIX = "perfil-"
 DEFAULT_DAYS = 1000
 DEFAULT_BOTS = 5
+DEFAULT_YEARS = 10
 # Dias das pontas da comparação (primeiros e últimos) e intervalo da curva de crescimento
 DEFAULT_WINDOW = 50
 DEFAULT_CHECKPOINT = 100
@@ -79,6 +97,22 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--checkpoint", type=int, default=DEFAULT_CHECKPOINT)
     parser.add_argument("--database", choices=DATABASE_CHOICES, default="test")
     parser.add_argument("--profile", action="store_true")
+    parser.add_argument(
+        "--seed",
+        type=int,
+        help="semente do rascunho; sem ela, sai uma nova a cada rodada",
+    )
+    parser.add_argument(
+        "--backtest",
+        action="store_true",
+        help="roda um backtest pelo serviço, de `--years` anos, com os `--bots` bots",
+    )
+    parser.add_argument("--years", type=int, default=DEFAULT_YEARS)
+    parser.add_argument(
+        "--order-hashes",
+        action="store_true",
+        help="lista o hash das ordens de cada pregão",
+    )
     return parser.parse_args(argv)
 
 
@@ -146,6 +180,91 @@ class SilentBroker(RealtimeBroker):
         pass
 
 
+class OrderFingerprint:
+    """
+    A impressão digital das ordens de cada pregão: as ordens enviadas ao livro e os negócios
+    executados, descritos pelo conteúdo (dia, jogador pelo apelido, ticker, lado, quantidade,
+    preço). Os ids de ordem e de banco mudam a cada rodada e ficam de fora.
+    """
+
+    def __init__(self, nicknames: dict[int, str]) -> None:
+        self._nicknames = nicknames
+        self._lines: dict[date, list[str]] = defaultdict(list)
+
+    def use_nicknames(self, nicknames: dict[int, str]) -> None:
+        self._nicknames = nicknames
+
+    def install(self) -> None:
+        submit = MatchingEngine.submit
+        push_event = EventManager.push_event.__func__
+        fingerprint = self
+
+        def watched_submit(engine: MatchingEngine, order: Order) -> None:
+            fingerprint.add_order(order)
+            submit(engine, order)
+
+        def watched_push(cls: type[EventManager], event: object) -> None:
+            if isinstance(event, EquityEventDTO):
+                fingerprint.add_trade(event)
+            push_event(cls, event)
+
+        MatchingEngine.submit = watched_submit  # pyright: ignore[reportAttributeAccessIssue]
+        EventManager.push_event = classmethod(watched_push)  # pyright: ignore[reportAttributeAccessIssue]
+
+    def add_order(self, order: Order) -> None:
+        limit = order.price if isinstance(order, LimitOrder | StopOrder) else None
+        trigger = order.trigger_price if isinstance(order, StopOrder) else None
+        extra = None
+        if isinstance(order, MarketOrder):
+            extra = (order.budget, order.price_cap)
+        self._lines[order.placed_on].append(
+            f"order|{order.to_dto().player_nickname}|{order.ticker}|{order.action.value}"
+            f"|{type(order).__name__}|{order.size}|{limit!r}|{trigger!r}|{extra!r}"
+        )
+
+    def add_trade(self, event: EquityEventDTO) -> None:
+        nickname = self._nicknames.get(event.player_id, "outro")
+        self._lines[event.event_date].append(
+            f"trade|{nickname}|{event.ticker}|{event.event_type.value}"
+            f"|{event.quantity}|{event.price}|{event.impact_factor}"
+        )
+
+    def by_day(self) -> dict[date, str]:
+        return {
+            day: hashlib.sha256("\n".join(lines).encode()).hexdigest()[:12]
+            for day, lines in sorted(self._lines.items())
+        }
+
+    def count(self) -> int:
+        return sum(len(lines) for lines in self._lines.values())
+
+
+def networth_of(
+    sim: Simulation, participants: Sequence[PlayerDTO | RoomPlayerDTO]
+) -> dict[str, Decimal]:
+    return {
+        p.nickname: sim.get_portfolio(p.client_id).total_networth for p in participants
+    }
+
+
+def print_fingerprint(
+    networths: dict[str, Decimal], fingerprint: OrderFingerprint, show_days: bool
+) -> None:
+    """O patrimônio de cada participante no fim e o hash das ordens: o que se compara entre duas rodadas."""
+    print("\nPatrimônio no fim")
+    for nickname, networth in sorted(networths.items()):
+        print(f"  {nickname:<18}{networth:>30}")
+    hashes = fingerprint.by_day()
+    if show_days:
+        for day, digest in hashes.items():
+            print(f"  {day:%Y-%m-%d}  {digest}")
+    overall = hashlib.sha256("".join(hashes.values()).encode()).hexdigest()[:16]
+    print(
+        f"Ordens: {fingerprint.count()} registros em {len(hashes)} pregões, "
+        f"hash {overall}"
+    )
+
+
 def main(argv: list[str]) -> None:
     args = parse_args(argv)
     # A saída redirecionada para arquivo vai em UTF-8, também no Windows
@@ -154,6 +273,9 @@ def main(argv: list[str]) -> None:
     logging.disable(logging.WARNING - 1)
 
     RealtimeBrokerManager.set_broker(SilentBroker())
+    if args.backtest:
+        run_backtest(args)
+        return
     draft = copy_of(args.source) if args.source else recipe(args.days, args.bots)
     settings = draft.settings
     scratch_id = repository.simulation.create_simulation(settings)
@@ -200,9 +322,17 @@ def main(argv: list[str]) -> None:
         SimulationManager.set_simulation_id(
             scratch_id, bots={p.client_id: p for p in participants}
         )
+        seed = (
+            args.seed
+            if args.seed is not None
+            else repository.simulation.get_random_seed(scratch_id)
+        )
+        print(f"Semente: {seed}")
+        fingerprint = OrderFingerprint({p.id: p.nickname for p in participants})
+        fingerprint.install()
         sim = Simulation(
             SimulationDTO(id=scratch_id, **settings.model_dump()),
-            random_seed=repository.simulation.get_random_seed(scratch_id),
+            random_seed=seed,
         )
         SimulationManager.register_simulation(sim)
         for bot, player in zip(participants, players, strict=True):
@@ -212,10 +342,60 @@ def main(argv: list[str]) -> None:
 
         with profile_for(args.profile):
             run_days(sim, args.days, durations, ENGINE_DAY, args.checkpoint)
+        print_fingerprint(networth_of(sim, room), fingerprint, args.order_hashes)
     finally:
         SimulationManager.clear_simulation()
         repository.simulation.delete(scratch_id)
 
+    report(durations, ENGINE_DAY, args.window)
+
+
+def run_backtest(args: argparse.Namespace) -> None:
+    """
+    Roda um backtest de `--years` anos pelo serviço, do jeito que o app o inicia, e
+    imprime o tempo, o patrimônio de cada bot e o hash das ordens. A semente de `--seed`
+    vale no lugar da gravada com a partida.
+    """
+    config = recipe_config(
+        args.bots, lambda start: start + timedelta(days=round(365.25 * args.years))
+    )
+    print(f"Backtest: {args.bots} bots, {config.start_date} a {config.end_date}")
+    if args.seed is not None:
+        repository.simulation.get_random_seed = lambda _simulation_id: args.seed  # pyright: ignore[reportAttributeAccessIssue]
+        print(f"Semente: {args.seed}")
+
+    durations: dict[str, list[float]] = defaultdict(list)
+    metrics.enabled = True
+    metrics.record = lambda kind, name, ms: record(durations, kind, name, ms)  # pyright: ignore[reportAttributeAccessIssue]
+    fingerprint = OrderFingerprint({})
+    fingerprint.install()
+    networths: dict[str, Decimal] = {}
+    flush_backtest = Simulation.flush_backtest
+
+    def flush_after_reading_networths(sim: Simulation) -> None:
+        # O patrimônio se lê no fechamento, com a partida ainda ativa e as ordens abertas já canceladas
+        participants = [
+            p
+            for p in repository.player.participants(sim.settings.id)
+            if p.kind is PlayerKind.BOT
+        ]
+        fingerprint.use_nicknames({p.id: p.nickname for p in participants})
+        networths.update(networth_of(sim, participants))
+        flush_backtest(sim)
+
+    Simulation.flush_backtest = flush_after_reading_networths  # pyright: ignore[reportAttributeAccessIssue]
+    started = time.perf_counter()
+    backtest_service.start(config)
+    simulation_id = SimulationManager.get_active_simulation_id()
+    try:
+        # O loop do backtest corre numa thread própria e libera a partida ao acabar
+        while SimulationManager.has_running_simulation():
+            time.sleep(0.5)
+        elapsed = time.perf_counter() - started
+        print(f"{len(durations[ENGINE_DAY])} dias em {elapsed:.1f} s")
+        print_fingerprint(networths, fingerprint, args.order_hashes)
+    finally:
+        repository.simulation.delete(simulation_id)
     report(durations, ENGINE_DAY, args.window)
 
 
@@ -265,25 +445,9 @@ def copy_of(reference: str) -> Draft:
 def recipe(days: int, bots: int) -> Draft:
     """Uma partida clássica de `days` pregões, com `bots` bots de estratégias diferentes."""
 
-    start = backtest_config.coverage().first_date
-    if start is None:
-        sys.exit("Não há dados de mercado para montar a partida.")
-    keys = [key.value for key in STRATEGIES]
-    config = BacktestConfigDTO(
-        name=scratch_name(),
-        start_date=start,
-        end_date=start + timedelta(days=int(days * CALENDAR_PER_TRADING_DAY) + 30),
-        starting_cash=STARTING_CASH,
-        monthly_contribution=MONTHLY_CONTRIBUTION,
-        price_impact=BacktestPriceImpact.REALISTIC,
-        participants=[
-            BacktestParticipantDTO(
-                nickname=f"Bot {n}",
-                color=PLAYER_COLORS[n],
-                strategy_key=keys[n % len(keys)],
-            )
-            for n in range(bots)
-        ],
+    config = recipe_config(
+        bots,
+        lambda start: start + timedelta(days=int(days * CALENDAR_PER_TRADING_DAY) + 30),
     )
     resolved = backtest_config.resolve(config)
     players = [
@@ -296,8 +460,33 @@ def recipe(days: int, bots: int) -> Draft:
         )
         for participant, bot in resolved
     ]
-    print(f"Partida de rascunho: {bots} bots a partir de {start:%d/%m/%Y}")
+    print(f"Partida de rascunho: {bots} bots a partir de {config.start_date:%d/%m/%Y}")
     return Draft(backtest_config.settings_of(config), players)
+
+
+def recipe_config(bots: int, end_of: Callable[[date], date]) -> BacktestConfigDTO:
+    """A configuração clássica: `bots` bots de estratégias diferentes, do primeiro dia com mercado até `end_of(início)`."""
+
+    start = backtest_config.coverage().first_date
+    if start is None:
+        sys.exit("Não há dados de mercado para montar a partida.")
+    keys = [key.value for key in STRATEGIES]
+    return BacktestConfigDTO(
+        name=scratch_name(),
+        start_date=start,
+        end_date=end_of(start),
+        starting_cash=STARTING_CASH,
+        monthly_contribution=MONTHLY_CONTRIBUTION,
+        price_impact=BacktestPriceImpact.REALISTIC,
+        participants=[
+            BacktestParticipantDTO(
+                nickname=f"Bot {n}",
+                color=PLAYER_COLORS[n],
+                strategy_key=keys[n % len(keys)],
+            )
+            for n in range(bots)
+        ],
+    )
 
 
 def scratch_name() -> str:
