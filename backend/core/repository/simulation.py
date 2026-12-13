@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -14,7 +15,7 @@ from backend.core.dto.simulation import (
     SimulationSummaryDTO,
 )
 from backend.core.exceptions.http_exceptions import ConflictError
-from backend.core.models.models import Simulations
+from backend.core.models.models import SimulationResults, Simulations
 
 _DEFAULT_NAME_PREFIX = "Simulação #"
 _DEFAULT_NAME_PATTERN = re.compile(r"^Simulação #(\d+)$")
@@ -77,18 +78,34 @@ class SimulationRepository:
         return [self._to_summary(s) for s in simulations]
 
     @transactional
-    def get_result(
-        self, session: Session, simulation_id: int
-    ) -> tuple[date | None, SimulationResultDTO] | None:
-        """O ranking guardado e o último dia gravado que ele cobre; None se nunca foi calculado."""
-        row = session.execute(
-            select(Simulations.result_as_of, Simulations.result).where(
-                Simulations.id == simulation_id
+    def get_results(
+        self, session: Session, simulation_ids: list[int]
+    ) -> dict[int, tuple[date | None, SimulationResultDTO]]:
+        """A classificação guardada e o último dia gravado que ela cobre, por partida; a partida sem linha fica de fora."""
+        rows = session.scalars(
+            select(SimulationResults).where(
+                SimulationResults.simulation_id.in_(simulation_ids)
             )
-        ).one_or_none()
-        if row is None or row.result is None:
-            return None
-        return row.result_as_of, SimulationResultDTO.model_validate(row.result)
+        ).all()
+        return {
+            row.simulation_id: (
+                row.as_of,
+                SimulationResultDTO(
+                    leader_reached_goal=row.leader_reached_goal,
+                    players_count=row.players_count,
+                    leader_name=row.leader_name,
+                    positions=row.positions,
+                    last_standing=row.last_standing,
+                ),
+            )
+            for row in rows
+        }
+
+    def get_result(
+        self, simulation_id: int
+    ) -> tuple[date | None, SimulationResultDTO] | None:
+        """A classificação guardada da partida e o último dia gravado que ela cobre; None numa partida sem linha."""
+        return self.get_results([simulation_id]).get(simulation_id)
 
     @transactional
     def save_result(
@@ -98,10 +115,21 @@ class SimulationRepository:
         as_of: date | None,
         result: SimulationResultDTO,
     ) -> None:
+        """Grava a classificação da partida, no lugar da que havia; roda na transação aberta, junto dos snapshots do dia."""
+        values = {
+            "as_of": as_of,
+            "leader_reached_goal": result.leader_reached_goal,
+            "players_count": result.players_count,
+            "leader_name": result.leader_name,
+            "positions": result.positions,
+            "last_standing": result.last_standing,
+        }
         session.execute(
-            update(Simulations)
-            .where(Simulations.id == simulation_id)
-            .values(result=result.to_json(), result_as_of=as_of)
+            insert(SimulationResults)
+            .values(simulation_id=simulation_id, **values)
+            .on_conflict_do_update(
+                index_elements=[SimulationResults.simulation_id], set_=values
+            )
         )
 
     @transactional

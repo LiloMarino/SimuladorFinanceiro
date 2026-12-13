@@ -22,10 +22,10 @@ import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { useTableSort } from "@/shared/hooks/useTableSort";
 import { sortNumber, sortTableRows, type SortColumns } from "@/shared/lib/table-sort";
 import type ApiError from "@/shared/lib/models/ApiError";
-import { useSimulationList } from "@/shared/hooks/queries/useSimulationList";
 import type { MetricInfo } from "@/shared/lib/metric-info";
 import type { PlayerRef, TeamNaming } from "@/types";
 import { displayMetric } from "../../lib/metrics";
+import { useSavedSimulation } from "../../hooks/queries/useSavedSimulation";
 import { playerKey, playerLabel } from "../../lib/player-label";
 import { BotIdentity } from "./bot-identity";
 
@@ -51,9 +51,8 @@ export function TabStatus({
   /** Com a partida em equipes, o esqueleto tem o formato equipe → membros */
   simulationIds?: number[];
 }) {
-  const { data: simulations } = useSimulationList();
-  const inTeams =
-    simulationIds?.length === 1 && simulations?.find((s) => s.id === simulationIds[0])?.player_grouping === "TEAMS";
+  const { data: simulation } = useSavedSimulation(simulationIds?.length === 1 ? simulationIds[0] : undefined);
+  const inTeams = simulation?.player_grouping === "TEAMS";
 
   if (loading && inTeams) return <TeamsSkeleton />;
   if (loading) {

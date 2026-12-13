@@ -7,12 +7,11 @@ from backend.core.dto.simulation import (
     SimulationResultDTO,
     SimulationSummaryDTO,
 )
-from backend.core.dto.statistics_report import OverviewReportDTO
-from backend.core.enum import GameType, SimulationStatus
+from backend.core.enum import SimulationStatus
 from backend.core.runtime.simulation_manager import SimulationManager
-from backend.core.teams import team_name
 from backend.core.utils import next_business_day
 from backend.features.statistics.report import build_overview_report
+from backend.features.statistics.standing import result_of
 
 
 def resume_point(simulation_id: int) -> date | None:
@@ -36,72 +35,27 @@ def is_finished(end_date: date, resume_from: date | None) -> bool:
     return resume_from is not None and next_business_day(resume_from) > end_date
 
 
-def leader_reached_goal(overview: OverviewReportDTO) -> bool:
-    """Fora da Clássica, o valor do líder é a fração da meta: 1 é ter chegado."""
-    if not overview.game_type.has_goal:
-        return False
-    leaders = overview.teams or overview.players
-    value = leaders[0].criterion_value if leaders else None
-    return value is not None and value >= 1
-
-
 def compute_result(simulation_id: int) -> SimulationResultDTO:
-    """Refaz o ranking da simulação pelos snapshots gravados."""
-    overview = build_overview_report([simulation_id])
-    players = overview.players
-    if overview.game_type is GameType.POLITICAL:
-        return _political_result(overview)
-    if overview.teams:
-        first = overview.teams[0]
-        leader = first.name or team_name(first.team, overview.team_naming)
-        team_position = {t.team: t.position for t in overview.teams}
-        positions = {
-            p.player_nickname: team_position[p.team]
-            for p in players
-            if p.team in team_position
-        }
-    else:
-        leader = players[0].player_nickname if players else None
-        positions = {p.player_nickname: p.position for p in players}
-    survivor = overview.survivor_nickname
-    return SimulationResultDTO(
-        leader_reached_goal=leader_reached_goal(overview),
-        players_count=len(players),
-        leader_name=survivor or leader,
-        positions=positions,
-        last_standing=survivor is not None,
-    )
+    """O reconstrutor: refaz o ranking da simulação pelos snapshots gravados."""
+    return result_of(build_overview_report([simulation_id]))
 
 
-def _political_result(overview: OverviewReportDTO) -> SimulationResultDTO:
-    """Vence o partido com mais capital político; quem está fora de partido fica sem colocação."""
-    parties = overview.parties
-    return SimulationResultDTO(
-        leader_reached_goal=False,
-        players_count=len(overview.players),
-        leader_name=parties[0].name if parties else None,
-        positions={
-            member: party.position for party in parties for member in party.members
-        },
-    )
-
-
-def saved_result(simulation_id: int, resume_from: date | None) -> SimulationResultDTO:
+def saved_result(simulation_id: int) -> tuple[date | None, SimulationResultDTO]:
     """
-    O ranking até `resume_from`. O guardado vale enquanto a simulação não grava um
-    dia novo; a que está rodando agora muda a cada pregão e não é guardada.
+    O último dia gravado e a classificação nele. A linha é gravada no pregão, junto dos
+    snapshots do dia, e o dia dela é o ponto de retomada; a partida sem linha (criada
+    antes da tabela) a ganha do reconstrutor.
     """
-    return _stored_result(simulation_id, resume_from) or _compute_and_store(
-        simulation_id, resume_from
-    )
+    stored = repository.simulation.get_result(simulation_id)
+    if stored is not None:
+        return stored
+    resume_from = resume_point(simulation_id)
+    return resume_from, _compute_and_store(simulation_id, resume_from)
 
 
 def store_result(simulation_id: int) -> None:
-    """
-    Grava o ranking no ponto em que a simulação parou, para a lista abrir sem
-    recalcular. A simulação já saiu de `SimulationManager`: a ativa não é guardada.
-    """
-    _compute_and_store(simulation_id, resume_point(simulation_id))
+    """Garante a linha da partida que acabou de sair do ar: a que ela gravou no pregão, ou a do reconstrutor."""
+    saved_result(simulation_id)
 
 
 def _stored_result(
@@ -162,13 +116,15 @@ def _compute_and_store(
 
 
 def describe(
-    summary: SimulationSummaryDTO, nickname: str | None, room_overflow: list[str]
+    summary: SimulationSummaryDTO,
+    nickname: str | None,
+    room_overflow: list[str],
+    stored: tuple[date | None, SimulationResultDTO] | None = None,
 ) -> SavedSimulationDTO:
     """Simulação salva como a lista mostra: onde parou, quantos jogaram, quem venceu,
-    em que colocação `nickname` ficou e quem da sala não cabe nela. Em equipes, vence e
+    em que colocação `nickname` ficou e quem da sala não cabe nela. `stored` é a linha já lida (a lista lê todas de uma vez). Em equipes, vence e
     ranqueia a equipe: o vencedor é o nome dela e a colocação é a da equipe de `nickname`."""
-    resume_from = resume_point(summary.id)
-    result = saved_result(summary.id, resume_from)
+    resume_from, result = stored or saved_result(summary.id)
     finished = (
         is_finished(summary.end_date, resume_from)
         or result.leader_reached_goal

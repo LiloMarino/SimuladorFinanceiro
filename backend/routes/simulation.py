@@ -551,9 +551,11 @@ def list_simulations(client_id: ClientID, search: str | None = None):
     user = UserManager.get_user(client_id)
     nickname = user.nickname if user else None
     simulations = repository.simulation.list_simulations(search)
-    colors = repository.player.colors_by_simulation([s.id for s in simulations])
+    ids = [s.id for s in simulations]
+    colors = repository.player.colors_by_simulation(ids)
+    stored = repository.simulation.get_results(ids)
     return [
-        describe(s, nickname, UserManager.room_overflow(colors[s.id]))
+        describe(s, nickname, UserManager.room_overflow(colors[s.id]), stored.get(s.id))
         for s in simulations
     ]
 

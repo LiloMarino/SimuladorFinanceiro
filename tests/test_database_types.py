@@ -7,13 +7,11 @@ from decimal import Decimal
 
 import pytest
 from sqlalchemy import Engine, text
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
 from backend.core import repository
 from backend.core.dto.events.cashflow import CashflowEventDTO
 from backend.core.enum import AssetClass, CashflowEventType
-from backend.core.models.models import SNAPSHOT_EQUITY_COLUMNS, Simulations
+from backend.core.models.models import SNAPSHOT_EQUITY_COLUMNS
 from backend.core.runtime.simulation_manager import SimulationManager
 from tests.fakes import (
     client,
@@ -128,24 +126,3 @@ def test_snapshot_totals_are_generated_by_the_database(database: Engine):
         assert column in expressions["total_networth"]
     for column in [*parts, "margin_loan"]:
         assert column in expressions["total_equity"]
-
-
-def test_optional_json_columns_refuse_the_json_null(database: Engine):
-    simulation_id = repository.simulation.create_simulation(simulation_settings())
-    with Session(database) as session:
-        simulation = session.get(Simulations, simulation_id)
-        assert simulation is not None
-        simulation.result = None
-        session.commit()
-        # O vazio é o NULL do SQL: o SQL escrito à mão com o `null` do JSON é recusado
-        with pytest.raises(IntegrityError, match="simulations_result_not_json_null"):
-            session.execute(
-                text("UPDATE simulations SET result = 'null'::jsonb WHERE id = :id"),
-                {"id": simulation_id},
-            )
-        session.rollback()
-        stored = session.execute(
-            text("SELECT result IS NULL FROM simulations WHERE id = :id"),
-            {"id": simulation_id},
-        ).scalar_one()
-    assert stored is True

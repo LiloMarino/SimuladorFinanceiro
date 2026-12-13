@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import cast
 from uuid import UUID
 
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import and_, func, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -54,6 +54,24 @@ class StatisticsRepository:
     def get_players_history(
         self, session: Session, simulation_ids: list[int]
     ) -> list[PlayerHistoryDTO]:
+        return self._players_history(session, simulation_ids)
+
+    @transactional
+    def get_players_last(
+        self, session: Session, simulation_id: int, until: dict[int, date]
+    ) -> list[PlayerHistoryDTO]:
+        """
+        Cada jogador da partida com um ponto só: o último snapshot (ou, para quem está em
+        `until` por id, o último até o dia dele) e o estado diário desse dia.
+        """
+        return self._players_history(session, [simulation_id], until=until)
+
+    def _players_history(
+        self,
+        session: Session,
+        simulation_ids: list[int],
+        until: dict[int, date] | None = None,
+    ) -> list[PlayerHistoryDTO]:
         # As leituras em massa passam pela conexão: as linhas chegam sem o ORM
         connection = session.connection()
         # O capital inicial de cada jogador vem da carteira dele (nunca do formulário),
@@ -74,24 +92,44 @@ class StatisticsRepository:
             .join(Simulations, Simulations.id == Players.simulation_id)
             .where(HAS_NICKNAME, Players.simulation_id.in_(simulation_ids))
         ).all()
-        snapshots = connection.execute(
-            select(
-                Snapshots.simulation_id,
-                Snapshots.player_id,
-                Snapshots.snapshot_date,
-                Snapshots.total_equity,
-                Snapshots.total_fixed,
-                Snapshots.total_cash,
-                Snapshots.total_networth,
-                Snapshots.total_contribution,
-                Snapshots.total_debt,
-                Snapshots.total_locked,
-            )
-            .where(Snapshots.simulation_id.in_(simulation_ids))
-            .order_by(
+        snapshot_query = select(
+            Snapshots.simulation_id,
+            Snapshots.player_id,
+            Snapshots.snapshot_date,
+            Snapshots.total_equity,
+            Snapshots.total_fixed,
+            Snapshots.total_cash,
+            Snapshots.total_networth,
+            Snapshots.total_contribution,
+            Snapshots.total_debt,
+            Snapshots.total_locked,
+        ).where(Snapshots.simulation_id.in_(simulation_ids))
+        if until is None:
+            snapshot_query = snapshot_query.order_by(
                 Snapshots.simulation_id, Snapshots.player_id, Snapshots.snapshot_date
             )
-        ).all()
+        else:
+            snapshot_query = (
+                snapshot_query.where(
+                    or_(
+                        Snapshots.player_id.not_in(list(until)),
+                        *(
+                            and_(
+                                Snapshots.player_id == player_id,
+                                Snapshots.snapshot_date <= day,
+                            )
+                            for player_id, day in until.items()
+                        ),
+                    )
+                )
+                .ext(distinct_on(Snapshots.simulation_id, Snapshots.player_id))
+                .order_by(
+                    Snapshots.simulation_id,
+                    Snapshots.player_id,
+                    Snapshots.snapshot_date.desc(),
+                )
+            )
+        snapshots = connection.execute(snapshot_query).all()
 
         # Agrupa os snapshots por jogador em cada simulação, preservando a ordem de data
         grouped: dict[tuple[int, int], list[PatrimonialHistoryDTO]] = defaultdict(list)

@@ -13,8 +13,8 @@ import { teamNameLookup } from "@/shared/lib/teams";
 import { cn } from "@/shared/lib/utils";
 import { displayNumber, displaySignedMoney, displaySignedPercent } from "@/shared/lib/utils/display";
 import type { OverviewReport, Player, PlayerRef } from "@/types";
-import { useSimulationList } from "@/shared/hooks/queries/useSimulationList";
 import { useStatisticsReport } from "@/shared/hooks/queries/useStatisticsReport";
+import { useSavedSimulation } from "../../hooks/queries/useSavedSimulation";
 import {
   criterionLabel,
   playerRankingDescription,
@@ -39,10 +39,9 @@ import { TeamScore } from "./team-score";
 export function OverviewTab({ simulationIds, currentPlayerName = "", onlyPlayer }: ReportProps) {
   const { data, isLoading, error, refetch } = useStatisticsReport("overview", simulationIds, onlyPlayer);
   const [botLog, setBotLog] = useState<PlayerRef | null>(null);
-  const { data: simulations } = useSimulationList();
+  const { data: simulation } = useSavedSimulation(simulationIds.length === 1 ? simulationIds[0] : undefined);
   // Partida encerrada: o topo fala do que ficou, não do que falta
-  const finished =
-    simulationIds.length === 1 && simulations?.find((s) => s.id === simulationIds[0])?.status === "FINISHED";
+  const finished = simulation?.status === "FINISHED";
   if (!data)
     return (
       <TabStatus

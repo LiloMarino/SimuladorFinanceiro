@@ -190,6 +190,7 @@ from backend.core.dto.statement import (
     StatementRowDTO,
     StatementSummaryDTO,
 )
+from backend.core.dto.statistics_report import PartyRankingDTO
 from backend.core.dto.stock_details import StockDetailsDTO
 from backend.core.dto.strategy import (
     MyStrategyDTO,
@@ -398,6 +399,7 @@ from backend.features.government.promise_panel import (
     build_promises_panel,
 )
 from backend.features.government.spending import BASE_SPENDING
+from backend.features.government.standings import party_standings
 from backend.features.newsroom.newsroom import Newsroom
 from backend.features.notifications import news, registry
 from backend.features.profession.administrator import (
@@ -547,6 +549,7 @@ from backend.features.sovereign_fund.book import FundQuotas
 from backend.features.statistics.cache import ReportCache
 from backend.features.statistics.goal import goal_on, goal_reached
 from backend.features.statistics.score import day_stats, market_on
+from backend.features.statistics.standing import MatchStanding
 from backend.features.strategy.runner import (
     CreditActions,
     StrategyAccount,
@@ -675,6 +678,10 @@ class Simulation:
         self._recent_days: dict[int, list[tuple[DailyStats, Balance]]] = {}
         self._recent_days_loaded = resume_from is None
         self.settings = settings
+        # A classificação do último dia gravado, escrita no pregão junto dos snapshots
+        self._standing = MatchStanding(
+            settings, resumed=resume_from is not None, parties=self._party_standings
+        )
         self._random_seed = random_seed
         # Os jogadores da partida (pessoa e bot), lidos aqui e refeitos só em `refresh_participants`
         self._participant_list: list[PlayerDTO] = []
@@ -6017,9 +6024,9 @@ class Simulation:
     ) -> list[StatisticsSnapshotEntryDTO]:
         """Grava o snapshot do dia de `players` de uma vez, avisa a carteira de cada um e devolve as linhas das Estatísticas."""
         snapshots = [self._balance_snapshot(player) for player in players]
-        repository.snapshot.upsert_many(
-            self.settings.id, snapshots, self._daily_stats(snapshots)
-        )
+        stats = self._daily_stats(snapshots)
+        repository.snapshot.upsert_many(self.settings.id, snapshots, stats)
+        self._record_standing(players, snapshots, stats)
 
         entries = []
         for player, snapshot in zip(players, snapshots, strict=True):
@@ -6043,6 +6050,34 @@ class Simulation:
                 )
             )
         return entries
+
+    def _record_standing(
+        self,
+        players: list[PlayerDTO],
+        snapshots: list[SnapshotDTO],
+        stats: list[DailyStats],
+    ) -> None:
+        """Grava a classificação do dia na transação dos snapshots, a partir da última linha de cada jogador."""
+        today = [
+            (player, snapshot, row, self._recent_days[player.id][-1][1])
+            for player, snapshot, row in zip(players, snapshots, stats, strict=True)
+        ]
+        result = self._standing.record(
+            self._participants(),
+            today,
+            self._funds.eliminated if self._funds is not None else {},
+            self._portfolio_starting_cash,
+        )
+        repository.simulation.save_result(self.settings.id, self._current_date, result)
+
+    def _party_standings(self) -> list[PartyRankingDTO]:
+        """Os partidos no estado vivo do governo, pelo capital político."""
+        if self._government is None:
+            return []
+        return party_standings(
+            self._government.state,
+            {player.id: player.nickname for player in self._participants()},
+        )
 
     @synchronized
     def starting_cash_for(self, profession: Profession | None) -> Decimal:

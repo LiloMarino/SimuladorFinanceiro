@@ -438,11 +438,6 @@ class Simulations(Base):
     __table_args__ = (
         PrimaryKeyConstraint("id", name="simulations_pkey"),
         UniqueConstraint("name", name="simulations_name_key"),
-        # O vazio do ranking é o NULL do banco
-        CheckConstraint(
-            "jsonb_typeof(result) <> 'null'",
-            name="simulations_result_not_json_null_check",
-        ),
     )
 
     id: Mapped[int] = _identity_key(BigInteger)
@@ -458,10 +453,6 @@ class Simulations(Base):
     # contra o DTO e recusa chave desconhecida: regra nova é um campo do DTO com
     # valor padrão; regra removida pede uma migration `rules - 'chave'`.
     rules: Mapped[dict] = mapped_column(JSONB, nullable=False)
-    # Ranking calculado até o último dia gravado (`result_as_of`); serve a lista de
-    # salvas enquanto a simulação não avança
-    result: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
-    result_as_of: Mapped[datetime.date | None] = mapped_column(Date)
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(True), nullable=False
     )
@@ -1149,6 +1140,37 @@ _SNAPSHOT_EQUITY_TOTAL = (
 _SNAPSHOT_NETWORTH_TOTAL = (
     f"total_cash + {_SNAPSHOT_EQUITY_TOTAL} + total_fixed + total_locked - total_debt"
 )
+
+
+class SimulationResults(Base):
+    """
+    A classificação da partida no último dia gravado (`as_of`): uma linha por partida,
+    escrita no pregão junto dos snapshots do dia. A lista de salvas e a rota de uma
+    partida leem daqui o líder, a colocação de cada jogador e se a partida terminou.
+    """
+
+    __tablename__ = "simulation_results"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="simulation_results_simulation_id_fkey",
+        ),
+        PrimaryKeyConstraint("simulation_id", name="simulation_results_pkey"),
+    )
+
+    simulation_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    # O último dia gravado que a classificação cobre; nulo numa partida sem dia gravado
+    as_of: Mapped[datetime.date | None] = mapped_column(Date)
+    leader_reached_goal: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    players_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    # Apelido do líder; em equipes, o nome da equipe líder
+    leader_name: Mapped[str | None] = mapped_column(Text)
+    # Colocação de cada jogador por apelido (a da equipe dele, em equipes)
+    positions: Mapped[dict[str, int]] = mapped_column(JSONB, nullable=False)
+    last_standing: Mapped[bool] = mapped_column(Boolean, nullable=False)
 
 
 class Snapshots(Base):

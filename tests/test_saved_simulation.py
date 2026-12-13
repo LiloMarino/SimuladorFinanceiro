@@ -163,6 +163,9 @@ def test_delete_of_a_missing_match_is_not_found(
         delete_simulation(404, None)
 
 
+DAY = date(2023, 3, 14)
+
+
 class _StoredResults:
     """O repositório de resultados guardados, em memória, contando os recálculos."""
 
@@ -179,6 +182,7 @@ class _StoredResults:
             ),
         )
         monkeypatch.setattr(saved_simulation, "compute_result", self._compute)
+        monkeypatch.setattr(saved_simulation, "resume_point", lambda _id: DAY)
         monkeypatch.setattr(SimulationManager, "_simulation_id", None)
 
     def _compute(self, _simulation_id: int) -> SimulationResultDTO:
@@ -191,38 +195,42 @@ class _StoredResults:
         )
 
 
-def test_saved_result_is_computed_once_while_the_simulation_does_not_advance(
+def test_the_row_of_the_match_is_read_without_recalculating(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     stored = _StoredResults(monkeypatch)
-    day = date(2023, 3, 14)
+    row = stored._compute(3)
+    stored.computed = 0
+    stored.rows[3] = (date(2023, 3, 20), row)
 
-    saved_simulation.saved_result(3, day)
-    result = saved_simulation.saved_result(3, day)
+    as_of, result = saved_simulation.saved_result(3)
+
+    assert as_of == date(2023, 3, 20)
+    assert result == row
+    assert stored.computed == 0
+
+
+def test_a_match_without_a_row_is_computed_once_and_stored(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stored = _StoredResults(monkeypatch)
+
+    saved_simulation.saved_result(3)
+    as_of, result = saved_simulation.saved_result(3)
 
     assert stored.computed == 1
+    assert as_of == DAY
+    assert stored.rows[3][0] == DAY
     assert result.positions == {"ana": 1, "bia": 2}
 
 
-def test_saved_result_is_recomputed_when_the_simulation_advances(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    stored = _StoredResults(monkeypatch)
-
-    saved_simulation.saved_result(3, date(2023, 3, 14))
-    saved_simulation.saved_result(3, date(2023, 3, 15))
-
-    assert stored.computed == 2
-    assert stored.rows[3][0] == date(2023, 3, 15)
-
-
-def test_saved_result_of_the_running_simulation_is_not_stored(
+def test_the_reconstructor_does_not_write_the_running_match(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     stored = _StoredResults(monkeypatch)
     monkeypatch.setattr(SimulationManager, "_simulation_id", 3)
 
-    saved_simulation.saved_result(3, date(2023, 3, 14))
+    saved_simulation.saved_result(3)
 
     assert stored.rows == {}
 
@@ -241,11 +249,14 @@ def test_simultaneous_calls_share_one_recalculation(
         return original(simulation_id)
 
     monkeypatch.setattr(saved_simulation, "compute_result", slow_compute)
-    day = date(2023, 3, 14)
+    # Sem linha gravada, as leituras simultâneas chegam juntas ao reconstrutor
+    monkeypatch.setattr(
+        saved_simulation.repository.simulation, "get_result", lambda _id: None
+    )
     results: list[SimulationResultDTO] = []
     threads = [
         threading.Thread(
-            target=lambda: results.append(saved_simulation.saved_result(3, day))
+            target=lambda: results.append(saved_simulation.saved_result(3)[1])
         )
         for _ in range(4)
     ]
@@ -277,27 +288,24 @@ def test_failed_recalculation_does_not_block_the_next_one(
         return original(simulation_id)
 
     monkeypatch.setattr(saved_simulation, "compute_result", flaky_compute)
-    day = date(2023, 3, 14)
 
     with pytest.raises(RuntimeError):
-        saved_simulation.saved_result(3, day)
-    result = saved_simulation.saved_result(3, day)
+        saved_simulation.saved_result(3)
+    _, result = saved_simulation.saved_result(3)
 
     assert result.leader_name == "ana"
-    assert stored.rows[3][0] == day
+    assert stored.rows[3][0] == DAY
 
 
-def test_store_result_saves_the_result_at_the_stop_point(
+def test_store_result_ensures_the_row_at_the_stop_point(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     stored = _StoredResults(monkeypatch)
-    day = date(2023, 3, 14)
-    monkeypatch.setattr(saved_simulation, "resume_point", lambda _id: day)
 
     saved_simulation.store_result(3)
 
     assert stored.computed == 1
-    assert stored.rows[3][0] == day
-    # A lista seguinte lê o guardado, sem recalcular
-    saved_simulation.saved_result(3, day)
+    assert stored.rows[3][0] == DAY
+    # A lista seguinte lê a linha, sem recalcular
+    saved_simulation.saved_result(3)
     assert stored.computed == 1

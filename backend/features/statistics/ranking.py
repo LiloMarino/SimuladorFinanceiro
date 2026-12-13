@@ -37,6 +37,7 @@ def build_overview(
     eliminated: Mapping[tuple[int, str], date] | None = None,
     unexpected: dict[tuple[int, str], int] | None = None,
     parties: list[PartyRankingDTO] | None = None,
+    detailed: bool = True,
 ) -> OverviewReportDTO:
     """
     Ranqueia os jogadores pelo critério de vitória; quem ainda não tem o valor
@@ -60,12 +61,16 @@ def build_overview(
     equipe com a melhor média vence; o patrimônio médio desempata. Na meta, a
     média das frações é o patrimônio médio ÷ meta. A equipe eliminada (todos os
     membros em `eliminated`) fica abaixo das que seguem de pé.
+
+    Sem `detailed`, a nota de cada jogador traz só o total que o estado do dia já guarda,
+    sem os eixos: a classificação sai a mesma, e quem só precisa das posições não paga o
+    cálculo do detalhe.
     """
     eliminated = eliminated or {}
     measure = _measure(criterion, game_type)
     performances = _standing_first(
         sorted(
-            (_performance(player) for player in players),
+            (_performance(player, detailed) for player in players),
             key=lambda p: _ranking_key(measure, p),
             reverse=True,
         ),
@@ -383,12 +388,16 @@ def _ranking_key(measure: Measure, performance: Performance):
     return (value is not None, value or Decimal(0), performance[1])
 
 
-def _performance(player: PlayerHistoryDTO) -> Performance:
+def _performance(player: PlayerHistoryDTO, detailed: bool) -> Performance:
     last = player.history[-1]
     capital = capital_provided(player)
     return_value = last.total_networth - capital
     return_percent = return_value / capital if capital > 0 else Decimal(0)
     stats = player.stats
     sharpe = risk.sharpe_ratio(stats)
-    score = score_dto(stats)
+    score = (
+        score_dto(stats)
+        if detailed or stats.score is None
+        else ScoreDTO(total=stats.score, axes=[])
+    )
     return player, return_percent, last.total_networth, return_value, score, sharpe

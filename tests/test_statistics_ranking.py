@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -224,3 +224,51 @@ def test_two_active_humans_left_means_no_survivor_yet():
     )
 
     assert report.survivor_nickname is None
+
+
+def long_player(nickname: str, growth: str, wobble: str) -> PlayerHistoryDTO:
+    """Cem pregões de patrimônio que sobe `growth` ao dia e oscila `wobble` em ciclos de três."""
+    history = [
+        PatrimonialHistoryDTO(
+            snapshot_date=date(2020, 1, 1) + timedelta(days=offset),
+            total_networth=networth,
+            total_equity=Decimal(0),
+            total_fixed=Decimal(0),
+            total_cash=networth,
+            total_contribution=Decimal(0),
+        )
+        for offset in range(100)
+        for networth in [
+            Decimal(10000)
+            * (1 + Decimal(growth)) ** offset
+            * (1 + Decimal(wobble) * (offset % 3))
+        ]
+    ]
+    return PlayerHistoryDTO(
+        player_nickname=nickname,
+        color="chart-1",
+        simulation_id=1,
+        simulation_name="Simulação #1",
+        starting_cash=Decimal("10000"),
+        goal_net_worth=Decimal("100000"),
+        history=history,
+        stats=rebuild(history)[-1],
+    )
+
+
+def test_the_standing_without_the_score_detail_is_the_same_as_with_it():
+    """Passados os 63 pregões a nota ordena o ranking: o total guardado no dia dá a mesma classificação que o detalhe."""
+    players = [
+        long_player("Ana", "0.001", "0.002"),
+        long_player("Bia", "0.003", "0.010"),
+        long_player("Caio", "0.002", "0.001"),
+    ]
+
+    full = build_overview(players)
+    light = build_overview(players, detailed=False)
+
+    assert full.players[0].score is not None
+    assert [
+        (p.player_nickname, p.position, p.criterion_value) for p in light.players
+    ] == [(p.player_nickname, p.position, p.criterion_value) for p in full.players]
+    assert all(p.score is not None and p.score.axes == [] for p in light.players)

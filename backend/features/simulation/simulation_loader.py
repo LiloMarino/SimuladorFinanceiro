@@ -29,14 +29,11 @@ from backend.features.candle_challenge.game import candle_game
 from backend.features.government import preparation
 from backend.features.government.room_preparation import RoomPreparation
 from backend.features.simulation.room_fund_preparation import RoomFundPreparation
-from backend.features.simulation.saved_simulation import (
-    is_finished,
-    leader_reached_goal,
-    resume_point,
-)
+from backend.features.simulation.saved_simulation import is_finished, resume_point
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loop import simulation_controller
 from backend.features.statistics.report import build_overview_report
+from backend.features.statistics.standing import leader_reached_goal
 from backend.features.strategy.bots import validate_room_bots
 
 
