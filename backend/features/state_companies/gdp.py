@@ -24,16 +24,21 @@ def founding_installment(invested: Decimal) -> Decimal:
     return invested / FOUNDING_MONTHS
 
 
+def next_size(multiplier: Decimal, policy: DividendPolicy) -> Decimal:
+    """O porte efetivo sobre o original ao fim de um mês, a partir do porte do mês anterior e da política dele."""
+    if policy is DividendPolicy.REINVEST:
+        multiplier += SIZE_STEP
+    elif policy is DividendPolicy.SQUEEZE:
+        multiplier -= SIZE_STEP
+    return max(MIN_SIZE_MULTIPLIER, min(MAX_SIZE_MULTIPLIER, multiplier))
+
+
 def size_path(policies: Iterable[DividendPolicy]) -> list[Decimal]:
     """O porte efetivo sobre o original ao fim de cada mês, uma política por mês, do primeiro ao último."""
     multiplier = Decimal(1)
     path: list[Decimal] = []
     for policy in policies:
-        if policy is DividendPolicy.REINVEST:
-            multiplier += SIZE_STEP
-        elif policy is DividendPolicy.SQUEEZE:
-            multiplier -= SIZE_STEP
-        multiplier = max(MIN_SIZE_MULTIPLIER, min(MAX_SIZE_MULTIPLIER, multiplier))
+        multiplier = next_size(multiplier, policy)
         path.append(multiplier)
     return path
 

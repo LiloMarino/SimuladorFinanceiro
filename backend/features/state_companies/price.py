@@ -31,10 +31,13 @@ def policy_price_factor(size_path: Iterable[Decimal]) -> float:
     """
     factor = 1.0
     for size in size_path:
-        factor *= (1 + POLICY_REFERENCE_GROWTH * float(size - 1)) ** (
-            1 / MONTHS_PER_YEAR
-        )
+        factor *= month_price_factor(size)
     return factor
+
+
+def month_price_factor(size: Decimal) -> float:
+    """O fator de um mês no preço, pelo porte efetivo dele."""
+    return (1 + POLICY_REFERENCE_GROWTH * float(size - 1)) ** (1 / MONTHS_PER_YEAR)
 
 
 def sustained_policy_factor(

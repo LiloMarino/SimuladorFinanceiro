@@ -44,6 +44,7 @@ from backend.features.state_companies import (
     price,
 )
 from backend.features.state_companies.orders import StateOrder
+from backend.features.state_companies.policy_path import PolicyPath, PolicyStamp
 from backend.features.variable_income.corporate_event_log import CorporateEventLog
 
 logger = logging.getLogger(__name__)
@@ -72,6 +73,9 @@ type MarketPrice = Callable[[str], Decimal | None]
 
 # O crescimento do PIB do último mês fechado antes do dia menos a tendência, em fração ao ano
 type GrowthGap = Callable[[date], Decimal]
+
+# Os campos fixos da fundada de que o valor justo depende: capital, semente, média e fundação
+type FairPathKey = tuple[Decimal, int | None, Decimal | None, date | None]
 
 
 def no_growth_gap(_day: date) -> Decimal:
@@ -118,6 +122,11 @@ def _month_start(day: date) -> date:
     return day.replace(day=1)
 
 
+def _growth_day(founded_month: date, month: int) -> date:
+    """O dia em que o crescimento do mês de ordem `month` se mede: o último do mês anterior a ele."""
+    return add_months(founded_month, month) - timedelta(days=1)
+
+
 def _effect_month(day: date) -> date:
     """O primeiro dia do mês do orçamento em que o fato do dia entra: o do dia, ou o seguinte se o dia é o último."""
     return _month_start(day + timedelta(days=1))
@@ -159,6 +168,12 @@ class StateCompanyBook:
         self._growth_gap = growth_gap
         self._event_log = event_log or CorporateEventLog(simulation_id)
         self._companies: dict[str, StateCompanyDTO] = {c.ticker: c for c in companies}
+        # O caminho de cada fundada (valor justo mês a mês) e o da política de cada importada
+        # (fator no preço) nascem sob demanda e crescem mês a mês; o crescimento do PIB de
+        # cada mês, uma vez lido, vale para sempre
+        self._fair_paths: dict[str, tuple[FairPathKey, PolicyPath[Decimal]]] = {}
+        self._price_paths: dict[str, tuple[date, PolicyPath[float]]] = {}
+        self._growth: dict[date, Decimal] = {}
 
     # Empresas
 
@@ -377,25 +392,102 @@ class StateCompanyBook:
             or company.mean_return is None
         ):
             return Decimal(0)
-        policies: list[DividendPolicy] = []
-        growth_path: list[Decimal] = []
-        if company.founded_on is not None:
-            founded_month = _month_start(company.founded_on)
-            first = next_month_start(founded_month)
-            policies = self._policies(
-                company.ticker, first, add_months(first, months - 1), through
+        founded_on = company.founded_on
+        if founded_on is None:
+            return fair_value.fair_value(
+                company.invested, company.seed, company.mean_return, months
             )
-            growth_path = [
-                self._growth_gap(add_months(founded_month, month) - timedelta(days=1))
-                for month in range(months)
-            ]
-        return fair_value.fair_value(
-            company.invested,
-            company.seed,
-            company.mean_return,
-            months,
-            gdp.size_path(policies),
-            growth_path,
+        founded_month = _month_start(founded_on)
+        first = next_month_start(founded_month)
+        path = self._fair_path(company, founded_month, first)
+        # Os meses até `through` vêm do caminho guardado; os depois dele seguem a ordem em
+        # vigor nesse dia, a partir do ponto em que o caminho guardado parou
+        stored = months
+        if through is not None:
+            stored = min(months, max(months_between(first, through) + 1, 0))
+        self._extend_fair_path(path, company, founded_month, first, stored)
+        value, size = path.series[stored], path.sizes[stored]
+        if stored < months and through is not None:
+            policy = self.orders(through).get(company.ticker, StateOrder())
+            for month in range(stored, months):
+                size = gdp.next_size(size, policy.dividend_policy)
+                value = fair_value.month_value(
+                    value,
+                    company.seed,
+                    company.mean_return,
+                    month,
+                    size,
+                    self._growth_on(_growth_day(founded_month, month)),
+                )
+        return value
+
+    def _growth_on(self, day: date) -> Decimal:
+        """O crescimento do PIB acima da tendência no último mês fechado antes do dia; o primeiro valor lido fica."""
+        if day not in self._growth:
+            self._growth[day] = self._growth_gap(day)
+        return self._growth[day]
+
+    def _policy_stamp(self, ticker: str) -> PolicyStamp:
+        """Os meses de início em que a política de dividendos da estatal muda no histórico de ordens."""
+        history = self._history()
+        current = StateOrder().dividend_policy
+        runs: list[tuple[date, DividendPolicy]] = []
+        for start in sorted(history):
+            policy = history[start].get(ticker, StateOrder()).dividend_policy
+            if policy is not current:
+                runs.append((start, policy))
+                current = policy
+        return tuple(runs)
+
+    def _fair_path(
+        self, company: StateCompanyDTO, founded_month: date, first: date
+    ) -> PolicyPath[Decimal]:
+        """
+        O caminho guardado da fundada: vale enquanto os campos fixos dela e a política de
+        cada mês guardado são os mesmos; a política mudada descarta os meses a partir dela.
+        """
+        ticker = company.ticker
+        key = (company.invested, company.seed, company.mean_return, company.founded_on)
+        held = self._fair_paths.get(ticker)
+        if held is None or held[0] != key:
+            held = (key, PolicyPath(company.invested))
+            self._fair_paths[ticker] = held
+        path = held[1]
+        path.sync(
+            self._policy_stamp(ticker),
+            lambda count: self._policies(ticker, first, add_months(first, count - 1)),
+        )
+        return path
+
+    def _extend_fair_path(
+        self,
+        path: PolicyPath[Decimal],
+        company: StateCompanyDTO,
+        founded_month: date,
+        first: date,
+        months: int,
+    ) -> None:
+        """Soma ao caminho os meses que faltam até `months`, pela mesma conta do valor justo."""
+        # O crescimento de cada mês entra antes dos passos: ler o PIB pode avançar a economia
+        for month in range(path.months, months):
+            self._growth_on(_growth_day(founded_month, month))
+        if months <= path.months:
+            return
+        seed, mean = required(company.seed), required(company.mean_return)
+        path.extend(
+            self._policies(
+                company.ticker,
+                add_months(first, path.months),
+                add_months(first, months - 1),
+            ),
+            lambda value, month, size: fair_value.month_value(
+                value,
+                seed,
+                mean,
+                month,
+                size,
+                self._growth_on(_growth_day(founded_month, month)),
+            ),
         )
 
     def fair_value_on(self, company: StateCompanyDTO, day: date) -> Decimal:
@@ -653,11 +745,30 @@ class StateCompanyBook:
         history = self._history()
         if not history:
             return 1.0
-        this_month = _month_start(day)
-        path = gdp.size_path(self._policies(ticker, min(history), this_month))
-        closed = price.policy_price_factor(path[:-1])
-        current = price.policy_price_factor(path[-1:])
-        return closed * current ** _month_fraction(day)
+        first = min(history)
+        months = months_between(first, _month_start(day)) + 1
+        if months <= 0:
+            return 1.0
+        held = self._price_paths.get(ticker)
+        if held is None or held[0] != first:
+            held = (first, PolicyPath(1.0))
+            self._price_paths[ticker] = held
+        path = held[1]
+        path.sync(
+            self._policy_stamp(ticker),
+            lambda count: self._policies(ticker, first, add_months(first, count - 1)),
+        )
+        if months > path.months:
+            path.extend(
+                self._policies(
+                    ticker,
+                    add_months(first, path.months),
+                    add_months(first, months - 1),
+                ),
+                lambda factor, _month, size: factor * price.month_price_factor(size),
+            )
+        current = price.month_price_factor(path.sizes[months])
+        return path.series[months - 1] * current ** _month_fraction(day)
 
     def price_factor(self, ticker: str, day: date) -> float:
         """O fator das ordens sobre o preço histórico da estatal importada: o controle e o histórico da política; 1 sem ordem."""

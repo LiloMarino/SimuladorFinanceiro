@@ -55,14 +55,21 @@ def fair_value(
     """
     value = invested
     for month in range(months):
-        rate = annual_return(seed, month // 12, mean)
         size = size_path[month] if month < len(size_path) else Decimal(1)
-        rate += float(mean) * float(size - 1)
-        if month < len(growth_path):
-            rate += GDP_GAIN * float(growth_path[month])
-        rate = max(rate, MIN_MONTH_RATE)
-        value *= Decimal(str((1 + rate) ** (1 / 12)))
+        growth = growth_path[month] if month < len(growth_path) else Decimal(0)
+        value = month_value(value, seed, mean, month, size, growth)
     return value
+
+
+def month_value(
+    value: Decimal, seed: int, mean: Decimal, month: int, size: Decimal, growth: Decimal
+) -> Decimal:
+    """O valor justo ao fim do mês de ordem `month` (o primeiro é 0), a partir do valor do mês anterior, do porte efetivo e do crescimento do PIB acima da tendência dele."""
+    rate = annual_return(seed, month // 12, mean)
+    rate += float(mean) * float(size - 1)
+    rate += GDP_GAIN * float(growth)
+    rate = max(rate, MIN_MONTH_RATE)
+    return value * Decimal(str((1 + rate) ** (1 / 12)))
 
 
 def expected_monthly_profit(value: Decimal, mean: Decimal) -> Decimal:

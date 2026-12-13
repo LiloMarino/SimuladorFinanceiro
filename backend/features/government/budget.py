@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import Decimal
+from functools import lru_cache
 
 from backend.core.enum import IndicatorSeries, InitialAccount
 from backend.core.indicators import (
@@ -47,6 +48,8 @@ class Tax:
     reference: Decimal
     elasticity: Decimal
 
+    # A receita é função só do imposto e da alíquota, que a projeção repete mês a mês
+    @lru_cache(maxsize=4096)  # noqa: B019
     def revenue(self, rate: Decimal) -> Decimal:
         if rate <= 0:
             return ZERO
