@@ -80,13 +80,12 @@
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 | — | Médio | Ótimo | ⏳ |
-| [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 | — | Baixo | Ótimo | ⏳ |
 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (32 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (33 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -120,6 +119,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | — | — | ✅ |
 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 | — | — | — | ✅ |
 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 | — | — | — | ✅ |
+| [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 | — | — | — | ✅ |
 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 | — | — | — | ✅ |
 | [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | — | — | — | — | 🚫 |
 
@@ -137,7 +137,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 7/20 concluídos
+> **Progresso:** 8/20 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -148,7 +148,7 @@
 | 5 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | — | ✅ Concluído |
 | 6 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | — | ✅ Concluído |
 | 7 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | — | ⏳ Pendente |
-| 8 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | — | ⏳ Pendente |
+| 8 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | — | ✅ Concluído |
 | 9 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | — | ⏳ Pendente |
 | 10 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | — | ✅ Concluído |
 | 11 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | — | ⏳ Pendente |
@@ -223,7 +223,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 · 7º | 0 | Médio | Ótimo | ⏳ |
-| [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 · 8º | 0 | Baixo | Ótimo | ⏳ |
 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 · 9º | 0 | Médio | Bom | ⏳ |
 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 · 11º | 0 | Médio | Bom | ⏳ |
 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 · 12º | 0 | — | — | 🔍 |
@@ -276,7 +275,6 @@
 | **F361** | Performance | Classificação da partida gravada a cada pregão | N40 | D24 | M25 · 5.0 | [F360](#f360) | Médio | Baixo | Alto | Bom |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
 | **F381** | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | N40 | — | M25 · 5.0 | — | Médio | Baixo | Alto | Ótimo |
-| **F382** | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | N40, N10 | — | M25 · 5.0 | — | Baixo | Médio | Alto | Ótimo |
 | **F383** | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | N40 | D24 | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 | **F385** | Performance | Indicadores das estratégias atualizados um dia por vez | N40, N10 | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 
@@ -507,17 +505,6 @@ A classificação de um dia só precisa do último valor de cada jogador. Pela D
 
 **Aceite:** cada uma dessas rotas responde em menos de 100 ms no servidor; digitar um valor na medida dispara uma prévia só; orçamento e preço das estatais iguais centavo por centavo.
 
-<a id="f382"></a>
-**F382 — Fator de impacto guardado por dia na janela de preços das estratégias.** Serve N40 e N10. `PriceHistory.window` (`backend/features/strategy/price_history.py`) passa a janela inteira para `PriceImpact.factors_on`, que recalcula `_market` (o impacto do book, o fator da economia e o efeito setorial do governo, `sector_boost_on`) para cada dia da janela, a cada chamada, sem guardar nada.
-
-**Medido em 11/12** (perfil do motor, 43 pregões, 12 jogadores e 11 bots): 1.773 janelas fizeram 301 mil cálculos de `_market`, 19% do pregão. O fator de um dia passado só depende de fluxos anteriores a ele (`_factor_on` corta com `bisect_left`), e o fim de um acordo não muda o histórico de preços.
-
-**Plano:** (1) primeiro, o `profile:match` passa a conferir que o resultado não mudou, e as otimizações seguintes do motor usam a mesma conferência: `--seed` fixa a semente do rascunho, e ao fim ele imprime o patrimônio de cada participante e uma impressão digital (hash) das ordens de cada pregão. Assim, o código antigo e o novo rodam lado a lado com a mesma semente e comparam a saída. (2) O fator guardado por (ação, dia) na `PriceImpact`, preenchido uma vez; o dia corrente segue calculado a cada pregão. Antes, confirmar por teste que nenhum evento (acordo, medida, estatal fundada) reescreve o fator de um dia passado. O backtest roda o mesmo motor e ganha o mesmo.
-
-**Como medir:** `profile:match --days 1000 --seed` fixa, 3 rodadas sem o perfil para o tempo e uma com `--profile` para a proporção, no código antigo e no novo; o backtest de 10 anos com 5 bots e semente fixa.
-
-**Aceite:** `_market` roda no máximo uma vez por ação e dia; a etapa "Bots e estratégias" cai pelo menos 30% no `profile:match`; com a mesma semente, o patrimônio de cada participante e a impressão digital das ordens saem iguais aos do código antigo, no `profile:match` e no backtest.
-
 <a id="f383"></a>
 **F383 — Imposto da carteira sem reler o histórico inteiro a cada pregão.** Serve N40; segue a D24. `SimulationEngine.get_portfolio` roda `assess_income_tax`, que lê todos os eventos de patrimônio do jogador desde o começo da partida (`PortfolioRepository.get_equity_events`, sem limite de data) e refaz o day trade e o prejuízo a compensar mês a mês. O pregão publica a carteira de cada jogador com a tela aberta e o painel do governo monta a do presidente, então a conta cresce com a duração da partida.
 
@@ -661,6 +648,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 |
 | **F377** | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | N34, N15 | — | M25 · 5.0 |
 | **F378** | Melhoria | Nome e ticker sorteados ao fundar uma estatal | N34, N15 | — | M25 · 5.0 |
+| **F382** | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | N40, N10 | — | M25 · 5.0 |
 | **F384** | Performance | Participantes da partida guardados no motor | N40 | — | M25 · 5.0 |
 
 <a id="f358"></a>
@@ -775,6 +763,17 @@ Decidido em 11/12/2026:
 - **Lista esgotada:** sem par livre na alavanca, os campos abrem vazios, como hoje.
 
 **Testes:** o sorteio só devolve par livre na partida; trocar a alavanca troca o nome sorteado e mantém o digitado; o dado troca o par.
+
+<a id="f382"></a>
+**F382 — Fator de impacto guardado por dia na janela de preços das estratégias.** Serve N40 e N10. `PriceHistory.window` (`backend/features/strategy/price_history.py`) passa a janela inteira para `PriceImpact.factors_on`, que recalcula `_market` (o impacto do book, o fator da economia e o efeito setorial do governo, `sector_boost_on`) para cada dia da janela, a cada chamada, sem guardar nada.
+
+**Medido em 11/12** (perfil do motor, 43 pregões, 12 jogadores e 11 bots): 1.773 janelas fizeram 301 mil cálculos de `_market`, 19% do pregão. O fator de um dia passado só depende de fluxos anteriores a ele (`_factor_on` corta com `bisect_left`), e o fim de um acordo não muda o histórico de preços.
+
+**Plano:** (1) primeiro, o `profile:match` passa a conferir que o resultado não mudou, e as otimizações seguintes do motor usam a mesma conferência: `--seed` fixa a semente do rascunho, e ao fim ele imprime o patrimônio de cada participante e uma impressão digital (hash) das ordens de cada pregão. Assim, o código antigo e o novo rodam lado a lado com a mesma semente e comparam a saída. (2) O fator guardado por (ação, dia) na `PriceImpact`, preenchido uma vez; o dia corrente segue calculado a cada pregão. Antes, confirmar por teste que nenhum evento (acordo, medida, estatal fundada) reescreve o fator de um dia passado. O backtest roda o mesmo motor e ganha o mesmo.
+
+**Como medir:** `profile:match --days 1000 --seed` fixa, 3 rodadas sem o perfil para o tempo e uma com `--profile` para a proporção, no código antigo e no novo; o backtest de 10 anos com 5 bots e semente fixa.
+
+**Aceite:** `_market` roda no máximo uma vez por ação e dia; a etapa "Bots e estratégias" cai pelo menos 30% no `profile:match`; com a mesma semente, o patrimônio de cada participante e a impressão digital das ordens saem iguais aos do código antigo, no `profile:match` e no backtest.
 
 <a id="f384"></a>
 **F384 — Participantes da partida guardados no motor.** Serve N40. `PlayerRepository.participants` consulta o banco a cada chamada; `Simulation._client_of_player` a chama para achar um id, e `FundBook.audience_of` a chama uma vez por operador de gestora a cada aviso. `_participants` só usa a lista guardada dentro da rodada de publicação.
