@@ -84,7 +84,9 @@ from backend.features.variable_income.entities.position import (
 )
 from backend.features.variable_income.income_tax import (
     MonthlyTax,
+    TaxLedger,
     assess,
+    close_months,
     darf_due_date,
 )
 from backend.features.variable_income.leverage import (
@@ -223,6 +225,8 @@ class SimulationEngine:
         ) = None
         # (pregão, provento por ação dos últimos 12 meses): o rendimento da Carteira lê daqui
         self._per_share_cache: tuple[date, dict[int, Decimal]] | None = None
+        # Os meses fechados da apuração do IR de cada jogador, refeitos dos eventos na retomada
+        self._tax_ledgers: dict[int, TaxLedger] = {}
 
         # Configura os alias
         self.get_positions = self.broker.get_positions
@@ -233,6 +237,7 @@ class SimulationEngine:
 
     def use_tax_policy(self, source: PolicyOn) -> None:
         self._tax_policy_source = source
+        self._tax_ledgers.clear()
 
     def tax_policy_on(self, day: date) -> TaxPolicy:
         source = self._tax_policy_source
@@ -751,17 +756,55 @@ class SimulationEngine:
         self._move_cash(client_id, -amount, event_type)
 
     def assess_income_tax(self, player_id: int) -> list[MonthlyTax]:
-        return self._assess(
-            repository.portfolio.get_equity_events(self.simulation_id, player_id),
-            self.current_date,
+        ledger, events = self._tax_books(player_id)
+        return self._assess(events, self.current_date, ledger)
+
+    def _tax_books(
+        self, player_id: int
+    ) -> tuple[TaxLedger | None, list[EquityEventDTO]]:
+        """Os meses fechados do jogador e os eventos do mês corrente, que a apuração soma a eles.
+        O mês fecha na primeira leitura do mês seguinte, com todos os eventos dele já gravados."""
+        today = self.current_date
+        current_month = (today.year, today.month)
+        ledger = self._tax_ledgers.get(player_id)
+        if ledger and ledger.next_month > current_month:
+            ledger = None
+        since = date(*ledger.next_month, 1) if ledger else None
+        events = repository.portfolio.get_equity_events(
+            self.simulation_id, player_id, since
         )
+        if ledger is None or ledger.next_month < current_month:
+            ledger = close_months(
+                events,
+                self._tax_asset_classes(),
+                today,
+                self.tax_policy_on,
+                self.classification,
+                ledger,
+            )
+            if ledger:
+                self._tax_ledgers[player_id] = ledger
+            else:
+                self._tax_ledgers.pop(player_id, None)
+        month_start = today.replace(day=1)
+        return ledger, [e for e in events if e.event_date >= month_start]
+
+    def _tax_asset_classes(self) -> dict[str, AssetClass]:
+        return {ticker: s.asset_class for ticker, s in self.stocks.items()}
 
     def _assess(
-        self, events: Sequence[EquityEventDTO], today: date
+        self,
+        events: Sequence[EquityEventDTO],
+        today: date,
+        ledger: TaxLedger | None,
     ) -> list[MonthlyTax]:
-        asset_classes = {ticker: s.asset_class for ticker, s in self.stocks.items()}
         return assess(
-            events, asset_classes, today, self.tax_policy_on, self.classification
+            events,
+            self._tax_asset_classes(),
+            today,
+            self.tax_policy_on,
+            self.classification,
+            ledger,
         )
 
     def asset_class(self, ticker: str) -> AssetClass | None:
@@ -1073,7 +1116,7 @@ class SimulationEngine:
 
         # IR da venda: o imposto do mês com a venda hipotética menos o imposto sem ela
         player_id = UserManager.get_player_id(client_id)
-        events = repository.portfolio.get_equity_events(self.simulation_id, player_id)
+        ledger, events = self._tax_books(player_id)
         sale = EquityEventDTO(
             simulation_id=self.simulation_id,
             player_id=player_id,
@@ -1085,8 +1128,8 @@ class SimulationEngine:
             impact_factor=self.impact_factor_on(ticker, self.current_date),
         )
         today = self.current_date
-        without = _month(self._assess(events, today), today)
-        with_sale = _month(self._assess([*events, sale], today), today)
+        without = _month(self._assess(events, today, ledger), today)
+        with_sale = _month(self._assess([*events, sale], today, ledger), today)
         return preview.model_copy(
             update={
                 "profit": (price - position.avg_price) * quantity,

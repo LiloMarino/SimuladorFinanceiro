@@ -189,10 +189,14 @@ class PortfolioRepository:
 
     @transactional
     def get_equity_events(
-        self, session: Session, simulation_id: int, player_id: int
+        self,
+        session: Session,
+        simulation_id: int,
+        player_id: int,
+        since: date | None = None,
     ) -> list[EquityEventDTO]:
-        """Eventos de renda variável da carteira, em ordem cronológica."""
-        rows = session.execute(
+        """Eventos de renda variável da carteira, em ordem cronológica; com `since`, os datados dele em diante."""
+        query = (
             select(EventEquity, Stock.ticker)
             .join(Stock, Stock.id == EventEquity.stock_id)
             .where(
@@ -200,7 +204,10 @@ class PortfolioRepository:
                 EventEquity.simulation_id == simulation_id,
             )
             .order_by(EventEquity.event_date, EventEquity.id)
-        ).all()
+        )
+        if since is not None:
+            query = query.where(EventEquity.event_date >= since)
+        rows = session.execute(query).all()
 
         return [
             EquityEventDTO(

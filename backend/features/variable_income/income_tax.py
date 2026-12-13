@@ -25,7 +25,7 @@ import calendar
 from collections import defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from collections.abc import Set as AbstractSet
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -150,15 +150,16 @@ def settle_day_trades(
 
 def _sales_results(
     settled: Iterable[EquityEventDTO],
+    positions: dict[str, Position],
 ) -> Iterator[tuple[EquityEventDTO, Decimal, Decimal]]:
     """Cada realização assentada com o resultado dela e o volume de venda que ela
     leva ao mês, sobre o preço médio fiscal que só as sobras do day trade movem.
+    `positions` é o preço médio fiscal de partida e termina no de chegada.
 
     A venda de posição comprada realiza no dia da venda, com o valor vendido como
     volume. A venda a descoberto realiza na recompra, no dia
     dela, com o preço médio da venda menos o preço pago como resultado e o valor
     vendido daquela parte como volume."""
-    positions: dict[str, Position] = {}
     for event in settled:
         position = positions.setdefault(event.ticker, Position(event.ticker))
         match event.event_type:
@@ -199,8 +200,8 @@ def _pool(asset_class: AssetClass, day_trade: bool) -> LossPool:
     return LossPool.COMMON
 
 
-def _months(first: date, last: date) -> Iterator[tuple[int, int]]:
-    year, month = first.year, first.month
+def _months(first: tuple[int, int], last: date) -> Iterator[tuple[int, int]]:
+    year, month = first
     while (year, month) <= (last.year, last.month):
         yield year, month
         year, month = (year + 1, 1) if month == 12 else (year, month + 1)
@@ -229,22 +230,94 @@ def _surcharge(members: Sequence[_Category], taxable: Decimal, net: Decimal) -> 
     )
 
 
+@dataclass(frozen=True, slots=True)
+class TaxLedger:
+    """Os meses fechados de uma carteira e o que o mês seguinte herda deles: o preço
+    médio fiscal, o prejuízo de cada conjunto de compensação e o saldo abaixo do mínimo
+    do DARF. A regra de um mês fechado não muda, então a apuração segue dele em diante."""
+
+    next_month: tuple[int, int]
+    months: tuple[MonthlyTax, ...]
+    positions: Mapping[str, Position]
+    losses: Mapping[LossPool, Decimal]
+    carried: Decimal
+
+
 def assess(
     events: Sequence[EquityEventDTO],
     asset_classes: Mapping[str, AssetClass],
     today: date,
     policy_on: PolicyOn = default_policy_on,
     classification: Mapping[str, StockSegmentDTO] | None = None,
+    opening: TaxLedger | None = None,
 ) -> list[MonthlyTax]:
     """Todos os meses da primeira operação até o mês de `today`, com o prejuízo e o
     saldo abaixo do mínimo atravessando de um mês para o outro. `events` vem em
     ordem cronológica, como `get_equity_events` devolve.
 
+    Com `opening`, `events` são os do mês em aberto em diante e o resultado traz os
+    meses fechados do `opening` antes dos apurados aqui.
+
     As alíquotas e o teto de isenção de cada mês são os vigentes no último dia dele (ou
     em `today`, no mês corrente); a regra de setor vale pelo dia de cada venda."""
-    if not events:
-        return []
+    months, _ = _run(events, asset_classes, today, policy_on, classification, opening)
+    return [*opening.months, *months] if opening else months
 
+
+def close_months(
+    events: Sequence[EquityEventDTO],
+    asset_classes: Mapping[str, AssetClass],
+    today: date,
+    policy_on: PolicyOn = default_policy_on,
+    classification: Mapping[str, StockSegmentDTO] | None = None,
+    opening: TaxLedger | None = None,
+) -> TaxLedger | None:
+    """Fecha todos os meses anteriores ao de `today`. `events` são os dos meses a
+    fechar, ou deles em diante (os do mês corrente não entram na conta). Sem nenhum
+    mês a fechar devolve `opening`."""
+    last_closed = date(today.year, today.month, 1) - timedelta(days=1)
+    closing = [event for event in events if event.event_date <= last_closed]
+    if opening is None and not closing:
+        return None
+    if opening and opening.next_month > (last_closed.year, last_closed.month):
+        return opening
+    months, state = _run(
+        closing, asset_classes, last_closed, policy_on, classification, opening
+    )
+    positions, losses, carried = state
+    return TaxLedger(
+        next_month=(today.year, today.month),
+        months=(*opening.months, *months) if opening else tuple(months),
+        positions=positions,
+        losses=losses,
+        carried=carried,
+    )
+
+
+def _run(
+    events: Sequence[EquityEventDTO],
+    asset_classes: Mapping[str, AssetClass],
+    today: date,
+    policy_on: PolicyOn,
+    classification: Mapping[str, StockSegmentDTO] | None,
+    opening: TaxLedger | None,
+) -> tuple[
+    list[MonthlyTax], tuple[dict[str, Position], dict[LossPool, Decimal], Decimal]
+]:
+    """Apura os meses do primeiro (o seguinte ao `opening`, ou o da primeira operação)
+    ao de `today` e devolve também o estado que o mês depois do último herda."""
+    positions = {t: replace(p) for t, p in opening.positions.items()} if opening else {}
+    losses: dict[LossPool, Decimal] = (
+        dict(opening.losses) if opening else dict.fromkeys(LossPool, ZERO)
+    )
+    carried = opening.carried if opening else ZERO
+    if opening is None and not events:
+        return [], (positions, losses, carried)
+    first = (
+        opening.next_month
+        if opening
+        else (events[0].event_date.year, events[0].event_date.month)
+    )
     # Resultado de cada (mês, classe, day trade ou não)
     by_month: defaultdict[tuple[int, int], dict[tuple[AssetClass, bool], _Category]]
     by_month = defaultdict(dict)
@@ -270,18 +343,16 @@ def assess(
 
     without_day_trade = {t for t, cls in asset_classes.items() if cls.fractional}
     settled, day_trades = settle_day_trades(events, without_day_trade)
-    for sale, result, volume in _sales_results(settled):
+    for sale, result, volume in _sales_results(settled, positions):
         item = category(sale.event_date, sale.ticker, day_trade=False)
         add(item, sale.ticker, sale.event_date, result, volume)
     for trade in day_trades:
         item = category(trade.trade_date, trade.ticker, day_trade=True)
         add(item, trade.ticker, trade.trade_date, trade.result, trade.proceeds)
 
-    losses: dict[LossPool, Decimal] = dict.fromkeys(LossPool, ZERO)
-    carried = ZERO
     months: list[MonthlyTax] = []
 
-    for year, month in _months(events[0].event_date, today):
+    for year, month in _months(first, today):
         raw = by_month.get((year, month), {})
         month_end = date(year, month, calendar.monthrange(year, month)[1])
         policy = policy_on(min(month_end, today))
@@ -351,4 +422,4 @@ def assess(
         )
         carried = ZERO if emits else due
 
-    return months
+    return months, (positions, losses, carried)

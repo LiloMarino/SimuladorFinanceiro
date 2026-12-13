@@ -256,6 +256,7 @@ class FakeSimulationEngine(SimulationEngine):
         self.cash: defaultdict[uuid.UUID, Decimal] = defaultdict(Decimal, cash or {})
         self.stocks = {}
         self.created_stocks = {}
+        self._tax_ledgers = {}
         self.prices = PriceCatalog(self.simulation_id)
         self.event_log = CorporateEventLog(self.simulation_id)
         self.fund_fee_payable: dict[uuid.UUID, Decimal] = {}

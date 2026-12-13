@@ -107,7 +107,7 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
     monkeypatch.setattr(
         repository.portfolio,
         "get_equity_events",
-        lambda _simulation_id, _user_id: [
+        lambda _simulation_id, _user_id, _since=None: [
             EquityEventDTO(
                 simulation_id=1,
                 player_id=PLAYER_ID,
@@ -123,7 +123,7 @@ def player_book(monkeypatch: pytest.MonkeyPatch, captured_events: list[BaseEvent
     monkeypatch.setattr(
         repository.fixed_income,
         "get_events",
-        lambda _simulation_id, _user_id: [
+        lambda _simulation_id, _user_id, _since=None: [
             (
                 FIXED_ASSET,
                 FixedIncomeEventDTO(
@@ -233,7 +233,7 @@ def test_balance_sheet_splits_equity_by_asset_class(
     monkeypatch.setattr(
         repository.portfolio,
         "get_equity_events",
-        lambda _simulation_id, _user_id: [
+        lambda _simulation_id, _user_id, _since=None: [
             EquityEventDTO(
                 simulation_id=1,
                 player_id=PLAYER_ID,
@@ -552,6 +552,21 @@ def test_preview_max_short_quantity_is_absent_for_an_asset_that_cannot_be_sold_s
     assert preview.max_short_quantity is None
 
 
+def _equity_event(
+    event_type: EquityEventType, day: date, quantity: int, price: str
+) -> EquityEventDTO:
+    return EquityEventDTO(
+        simulation_id=1,
+        player_id=PLAYER_ID,
+        event_date=day,
+        ticker="ABCD",
+        event_type=event_type,
+        quantity=Decimal(quantity),
+        price=Decimal(price),
+        impact_factor=Decimal(1),
+    )
+
+
 def _next_day_engine() -> SimulationEngine:
     """Um pregão depois da compra: a venda não é day trade."""
     return SimulationEngine(
@@ -581,6 +596,31 @@ def test_preview_sell_above_exemption_pays_fifteen_percent(player_book):
     assert preview.profit == Decimal("24900.0")
     assert preview.tax == Decimal("3735.00")
     assert preview.tax_due_date is not None
+
+
+def test_preview_sell_takes_the_closed_months_loss_from_the_ledger(
+    player_book, monkeypatch: pytest.MonkeyPatch
+):
+    """O prejuízo de dezembro, fechado na cópia, abate o ganho da venda de janeiro: 15% de (24.900 - 50) = 3.727,50."""
+
+    def history(_simulation_id, _user_id, since=None):
+        events = [
+            _equity_event(EquityEventType.BUY, date(2019, 11, 4), 20, "10"),
+            _equity_event(EquityEventType.SELL, date(2019, 12, 3), 10, "5"),
+        ]
+        return [e for e in events if since is None or e.event_date >= since]
+
+    monkeypatch.setattr(repository.portfolio, "get_equity_events", history)
+    engine = _next_day_engine()
+
+    preview = engine.preview_order(
+        PLAYER, "ABCD", OrderAction.SELL, Decimal(10), 2500.0
+    )
+
+    assert engine._tax_ledgers[PLAYER_ID].next_month == (2020, 1)
+    assert preview.profit == Decimal("24900.0")
+    assert preview.tax == Decimal("3727.50")
+    assert preview.month_sales_after == Decimal("25000.0")
 
 
 def test_player_joining_mid_match_gets_the_starting_deposit_and_the_day_snapshot(
