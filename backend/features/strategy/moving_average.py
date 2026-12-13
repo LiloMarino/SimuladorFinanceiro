@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import cast
+from typing import Any, cast
 
 import pandas as pd
 
@@ -29,6 +29,7 @@ from backend.features.strategy.base_strategy import (
 )
 from backend.features.strategy.context import StrategyContext
 from backend.features.technical_analysis import indicators
+from backend.features.technical_analysis.streaming import Bar, Window
 
 
 class MovingAverageCross(BaseStrategy):
@@ -137,13 +138,15 @@ class MovingAverageCross(BaseStrategy):
         # Cada compra parte do caixa que sobrou das anteriores do dia
         cash = ctx.cash
         for ticker in tickers:
-            frame = ctx.history(ticker, long_ + 1)
+            tracked = ctx.track(ticker, AverageGap, short, long_)
             quote = ctx.quotes.get(ticker)
-            if len(frame) < long_ + 1 or quote is None:
+            if tracked is None or quote is None:
                 continue
 
-            _, _, up, down = _crossings(_close(frame), short, long_)
-            if up.iloc[-1]:
+            gap, bar = tracked
+            before, now = gap.before(), gap.with_close(bar.close)
+            up, down = _crossed_up(before, now), _crossed_down(before, now)
+            if up:
                 price = Decimal(str(quote.close))
                 quantity = ctx.affordable(ticker, cash * percent / 100)
                 if quantity > 0:
@@ -153,7 +156,7 @@ class MovingAverageCross(BaseStrategy):
                         f"A média de {short} dias cruzou a de {long_} para cima",
                     )
                     cash -= price * quantity
-            elif down.iloc[-1]:
+            elif down:
                 holding = ctx.holdings.get(ticker)
                 free = holding.free if holding else 0
                 if free > 0:
@@ -216,6 +219,35 @@ def _windows(params: dict[str, StrategyParamValue]) -> tuple[int, int]:
     return param_int(params, "short_window"), param_int(params, "long_window")
 
 
+class AverageGap:
+    """A distância entre a média curta e a longa dos fechamentos, que avança um pregão por vez."""
+
+    def __init__(self, short: int, long_: int) -> None:
+        self._short = Window(short)
+        self._long = Window(long_)
+
+    def push(self, bar: Bar) -> None:
+        self._short.push(bar.close)
+        self._long.push(bar.close)
+
+    def before(self) -> float:
+        """A distância no último pregão que entrou."""
+        return self._short.mean() - self._long.mean()
+
+    def with_close(self, close: float) -> float:
+        """A distância de um pregão que fecha em `close` depois do último que entrou."""
+        return self._short.mean_with(close) - self._long.mean_with(close)
+
+
+# O cruzamento vale para a série inteira e para o valor de um dia: sem média ainda (NaN), não há cruzamento
+def _crossed_up(before: Any, gap: Any) -> Any:
+    return (before <= 0) & (gap > 0)
+
+
+def _crossed_down(before: Any, gap: Any) -> Any:
+    return (before >= 0) & (gap < 0)
+
+
 def _crossings(
     close: pd.Series, short: int, long_: int
 ) -> tuple[pd.Series, pd.Series, pd.Series, pd.Series]:
@@ -224,6 +256,4 @@ def _crossings(
     long_avg = indicators.sma(close, long_)
     gap = cast(pd.Series, short_avg - long_avg)
     before = gap.shift(1)
-    up = cast(pd.Series, (before <= 0) & (gap > 0))
-    down = cast(pd.Series, (before >= 0) & (gap < 0))
-    return short_avg, long_avg, up, down
+    return short_avg, long_avg, _crossed_up(before, gap), _crossed_down(before, gap)

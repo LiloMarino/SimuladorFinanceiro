@@ -5,6 +5,7 @@ from datetime import date
 from decimal import Decimal
 from functools import cache
 
+import pandas as pd
 import pytest
 
 from backend.core import repository
@@ -17,6 +18,8 @@ from backend.core.utils import (
     next_business_day,
     subtract_business_days,
 )
+from backend.features.strategy.price_history import PriceHistory
+from backend.features.technical_analysis.streaming import Bar
 from backend.features.variable_income.price_impact import (
     MIN_FACTOR,
     PREVIEW_AVERAGE_VOLUME,
@@ -455,6 +458,50 @@ def test_a_ticker_priced_by_the_book_is_checked_on_every_call_of_a_cached_day(
 
     assert price_impact.factors_on("ABCD", [MONDAY]) == {MONDAY: 1.0}
     assert counting_market.calls == {("ABCD", MONDAY): 1}
+
+
+class _Closes:
+    def __init__(self) -> None:
+        self.closes: list[float] = []
+
+    def push(self, bar: Bar) -> None:
+        self.closes.append(bar.close)
+
+
+def test_a_tracked_indicator_restarts_from_the_whole_series_when_a_state_company_is_founded(
+    counting_market: CountingMarket, monkeypatch: pytest.MonkeyPatch
+):
+    """A fundação põe o fator 1 em todos os dias que passaram: o indicador acompanhado refaz a série."""
+    index = pd.bdate_range(MONDAY, NEXT_MONDAY)
+    prices = pd.DataFrame(
+        {
+            "open": 10.0,
+            "high": 11.0,
+            "low": 9.0,
+            "close": [10.0, 20.0, 30.0, 40.0, 50.0, 60.0],
+            "volume": 100,
+        },
+        index=index,
+    )
+    monkeypatch.setattr(
+        repository.stock, "get_price_frame", lambda tickers, end, sim: {"ABCD": prices}
+    )
+    price_impact = _impact(enabled=False)
+    price_impact.refresh(FRIDAY)
+    history = PriceHistory(1, NEXT_MONDAY, price_impact)
+
+    scaled = history.track("ABCD", _Closes, today=FRIDAY)
+    assert scaled is not None
+    assert scaled[0].closes == [9.0, 18.0, 27.0, 36.0]
+
+    monkeypatch.setattr(
+        repository.economic, "is_founded", lambda simulation_id, ticker: True
+    )
+    founded = history.track("ABCD", _Closes, today=NEXT_MONDAY)
+
+    assert founded is not None
+    assert founded[0].closes == [10.0, 20.0, 30.0, 40.0, 50.0]
+    assert founded[1].close == 60.0
 
 
 def _full_factor(flows: list[DailyEquityFlowDTO], on: date) -> float:

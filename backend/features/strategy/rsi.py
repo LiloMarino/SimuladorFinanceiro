@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import cast
+from typing import Any, cast
 
 import pandas as pd
 
@@ -30,6 +30,7 @@ from backend.features.strategy.base_strategy import (
 )
 from backend.features.strategy.context import StrategyContext
 from backend.features.technical_analysis import indicators
+from backend.features.technical_analysis.streaming import WilderRsi
 
 
 class RelativeStrength(BaseStrategy):
@@ -147,26 +148,26 @@ class RelativeStrength(BaseStrategy):
         period = param_int(params, "period")
         buy_below, sell_above = _levels(params)
         percent = Decimal(param_int(params, "cash_pct"))
-        needed = self.needed_days(params)
 
         # Cada compra parte do caixa que sobrou das anteriores do dia
         cash = ctx.cash
         for ticker in param_tickers(params, "tickers"):
-            frame = ctx.history(ticker, needed + CHART_DAYS)
+            tracked = ctx.track(ticker, WilderRsi, period)
             quote = ctx.quotes.get(ticker)
-            if len(frame) < needed or quote is None:
+            if tracked is None or quote is None:
                 continue
 
-            _, dipped, rallied = _crossings(
-                _close(frame), period, buy_below, sell_above
-            )
-            if dipped.iloc[-1]:
+            index, bar = tracked
+            before, now = index.value(), index.value_with(bar.close)
+            dipped = _dipped(before, now, buy_below)
+            rallied = _rallied(before, now, sell_above)
+            if dipped:
                 price = Decimal(str(quote.close))
                 quantity = ctx.affordable(ticker, cash * percent / 100)
                 if quantity > 0:
                     ctx.buy(ticker, quantity, f"O IFR caiu abaixo de {buy_below}")
                     cash -= price * quantity
-            elif rallied.iloc[-1]:
+            elif rallied:
                 holding = ctx.holdings.get(ticker)
                 free = holding.free if holding else 0
                 if free > 0:
@@ -237,12 +238,19 @@ def _levels(params: dict[str, StrategyParamValue]) -> tuple[int, int]:
     return param_int(params, "buy_below"), param_int(params, "sell_above")
 
 
+# O cruzamento vale para a série inteira e para o valor de um dia: sem IFR ainda (NaN), não há cruzamento
+def _dipped(before: Any, rsi: Any, buy_below: int) -> Any:
+    return (before >= buy_below) & (rsi < buy_below)
+
+
+def _rallied(before: Any, rsi: Any, sell_above: int) -> Any:
+    return (before <= sell_above) & (rsi > sell_above)
+
+
 def _crossings(
     close: pd.Series, period: int, buy_below: int, sell_above: int
 ) -> tuple[pd.Series, pd.Series, pd.Series]:
     """O IFR e os dias em que ele cruzou o nível de compra para baixo e o de venda para cima."""
     rsi = indicators.rsi(close, period)
     before = rsi.shift(1)
-    dipped = cast(pd.Series, (before >= buy_below) & (rsi < buy_below))
-    rallied = cast(pd.Series, (before <= sell_above) & (rsi > sell_above))
-    return rsi, dipped, rallied
+    return rsi, _dipped(before, rsi, buy_below), _rallied(before, rsi, sell_above)

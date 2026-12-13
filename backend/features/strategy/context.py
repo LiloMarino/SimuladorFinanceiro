@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from functools import cached_property
+from typing import Any, Protocol
 from uuid import UUID
 
 import pandas as pd
@@ -15,6 +16,7 @@ from backend.core.enum import CreditGrade, OrderAction, PrepaymentMode
 from backend.core.fund_reference import FundReference
 from backend.features.strategy import intents
 from backend.features.strategy.intents import Intent
+from backend.features.technical_analysis.streaming import Bar, Streaming
 from backend.features.variable_income.quantity import affordable_quantity
 
 # O caixa da estratégia já desconta as parcelas de empréstimo que vencem nestes dias
@@ -91,6 +93,14 @@ class Indicators:
     ipca: Decimal
 
 
+class StreamSource(Protocol):
+    """Entrega o indicador que avança do ativo, com o candle de hoje."""
+
+    def __call__[S: Streaming](
+        self, ticker: str, kind: Callable[..., S], *params: Any
+    ) -> tuple[S, Bar] | None: ...
+
+
 @dataclass(frozen=True)
 class StrategyContext:
     """
@@ -118,6 +128,7 @@ class StrategyContext:
     # O id do jogador: a semente das escolhas sorteadas, para o mesmo dia repetir o resultado
     seed: int
     history_source: Callable[[str, int], pd.DataFrame]
+    stream_source: StreamSource
     # Saldo devedor total (empréstimos com multa e mora, mais a taxa a pagar da gestora)
     debt: Decimal = Decimal(0)
     # A nota de crédito de hoje
@@ -142,6 +153,12 @@ class StrategyContext:
     def history(self, ticker: str, days: int) -> pd.DataFrame:
         """Os últimos `days` pregões do ativo até hoje (OHLCV), do mais antigo ao mais novo."""
         return self.history_source(ticker, days)
+
+    def track[S: Streaming](
+        self, ticker: str, kind: Callable[..., S], *params: Any
+    ) -> tuple[S, Bar] | None:
+        """O indicador `kind(*params)` do ativo com os pregões anteriores a hoje dentro, e o candle de hoje; nulo sem pregão."""
+        return self.stream_source(ticker, kind, *params)
 
     def affordable(self, ticker: str, money: Decimal) -> Decimal:
         """O que o dinheiro paga do ativo ao preço de compra de hoje: inteiro, ou até oito casas na cripto."""

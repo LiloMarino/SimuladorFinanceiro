@@ -6,6 +6,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
+from functools import partial
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -1087,6 +1088,7 @@ class StrategyRunner:
             history_source=lambda ticker, days: self._history.window(
                 ticker, today, days
             ),
+            stream_source=partial(self._history.track, today=today),
             debt=debt,
             grade=book.score(client_id, today).grade,
             loans=[loan_dto(loan, today) for loan in book.loans(client_id)],

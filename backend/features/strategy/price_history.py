@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
 
 from backend.core import repository
+from backend.features.technical_analysis.streaming import Bar, Streaming
 from backend.features.variable_income.price_impact import PriceImpact
 
 PRICE_COLUMNS = ["open", "high", "low", "close"]
@@ -32,6 +35,15 @@ class _Series:
         )
 
 
+@dataclass
+class _Tracked:
+    """Um indicador que avança, com quantos pregões já entraram nele e como o ativo era precificado."""
+
+    state: Streaming
+    pushed: int
+    priced_by_book: bool
+
+
 class PriceHistory:
     """
     Histórico de preços que a estratégia lê, igual ao que o jogador vê nos gráficos.
@@ -39,6 +51,12 @@ class PriceHistory:
     Cada ativo é carregado do banco uma vez por partida; a janela devolvida termina
     no dia pedido (o banco guarda o futuro gerado) e leva o impacto das ordens dos
     jogadores nos preços, como as cotações do dia.
+
+    Os indicadores acompanhados (`track`) avançam um pregão por vez e são compartilhados
+    por todo jogador que pede o mesmo indicador do mesmo ativo. Um pregão que passou
+    mantém o preço da janela: só o ativo precificado pelo livro de ofertas (estatal
+    fundada, cota de gestora) reescreve o passado, e a troca de regime recomeça o
+    indicador da série inteira, como a volta a um dia anterior.
     """
 
     def __init__(
@@ -48,20 +66,65 @@ class PriceHistory:
         self._end_date = end_date
         self._price_impact = price_impact
         self._series: dict[str, _Series] = {}
+        self._tracked: dict[tuple[str, Callable[..., Streaming], tuple], _Tracked] = {}
 
     def window(self, ticker: str, today: date, days: int) -> pd.DataFrame:
         """Os últimos `days` pregões do ativo até `today`, do mais antigo ao mais novo."""
         series = self._load(ticker)
-        end = int(series.index.searchsorted(np.datetime64(today, "ns"), side="right"))
+        end = self._end_of(series, today)
         start = max(0, end - days)
+        prices, volume = self._scaled(ticker, series, start, end)
+        columns = {name: prices[:, i] for i, name in enumerate(PRICE_COLUMNS)}
+        columns["volume"] = volume
+        return pd.DataFrame(columns, index=series.index[start:end])
+
+    def track[S: Streaming](
+        self, ticker: str, kind: Callable[..., S], *params: Any, today: date
+    ) -> tuple[S, Bar] | None:
+        """
+        O indicador `kind(*params)` do ativo, com os pregões anteriores a `today` já dentro, e
+        o candle de `today`; nulo antes do primeiro pregão. O primeiro pedido percorre a série inteira.
+        """
+        series = self._load(ticker)
+        end = self._end_of(series, today)
+        if end == 0:
+            return None
+        by_book = self._price_impact.priced_by_book(ticker)
+        key = (ticker, kind, params)
+        tracked = self._tracked.get(key)
+        if (
+            tracked is None
+            or tracked.priced_by_book != by_book
+            or tracked.pushed > end - 1
+        ):
+            tracked = self._tracked[key] = _Tracked(kind(*params), 0, by_book)
+        prices, volume = self._scaled(ticker, series, tracked.pushed, end)
+        bars = [
+            Bar(open_, high, low, close, vol)
+            for (open_, high, low, close), vol in zip(
+                prices.tolist(), volume.tolist(), strict=True
+            )
+        ]
+        for bar in bars[:-1]:
+            tracked.state.push(bar)
+        tracked.pushed = end - 1
+        return cast(S, tracked.state), bars[-1]
+
+    @staticmethod
+    def _end_of(series: _Series, today: date) -> int:
+        """Quantos pregões da série ocorrem até `today`."""
+        return int(series.index.searchsorted(np.datetime64(today, "ns"), side="right"))
+
+    def _scaled(
+        self, ticker: str, series: _Series, start: int, end: int
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Os preços de `start` a `end` com o fator de cada dia, e o volume."""
         factors = self._price_impact.factors_on(ticker, series.days[start:end].tolist())
-        scaled = (
+        prices = (
             series.prices[start:end]
             * np.fromiter(factors.values(), dtype=float, count=end - start)[:, None]
         ).round(2)
-        columns = {name: scaled[:, i] for i, name in enumerate(PRICE_COLUMNS)}
-        columns["volume"] = series.volume[start:end]
-        return pd.DataFrame(columns, index=series.index[start:end])
+        return prices, series.volume[start:end]
 
     def _load(self, ticker: str) -> _Series:
         if ticker not in self._series:

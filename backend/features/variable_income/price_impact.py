@@ -149,7 +149,7 @@ class PriceImpact:
         self._factors = {
             ticker: self._factor_on(flows, today)
             for ticker, flows in flows_by_ticker.items()
-            if not self._priced_by_book(ticker)
+            if not self.priced_by_book(ticker)
         }
         self._factors_by_day[today] = self._factors
 
@@ -170,14 +170,14 @@ class PriceImpact:
 
     def factors_on(self, ticker: str, days: list[date]) -> dict[date, float]:
         """Fator do ativo em cada um dos `days`, reconstruído dos eventos persistidos."""
-        if self._priced_by_book(ticker):
+        if self.priced_by_book(ticker):
             return dict.fromkeys(days, 1.0)
         orders = self._orders_factors(ticker, days)
         return {day: orders[day] * self._government_effect(ticker, day) for day in days}
 
     def _orders_factors(self, ticker: str, days: list[date]) -> dict[date, float]:
         """Só o efeito das ordens: os dias sem refresh saem dos eventos, uma vez cada."""
-        if not self.enabled or self._priced_by_book(ticker):
+        if not self.enabled or self.priced_by_book(ticker):
             return dict.fromkeys(days, 1.0)
 
         earlier = self._earlier_days.setdefault(ticker, {})
@@ -200,7 +200,7 @@ class PriceImpact:
             for day in days
         }
 
-    def _priced_by_book(self, ticker: str) -> bool:
+    def priced_by_book(self, ticker: str) -> bool:
         """O preço nasce do livro de ofertas (estatal fundada e cota de gestora): o fator das ordens e o do governo valem 1."""
         return repository.economic.is_founded(
             self.simulation_id, ticker
@@ -214,7 +214,7 @@ class PriceImpact:
 
     def _market(self, ticker: str, day: date) -> float:
         """O efeito das medidas do governo na bolsa vale com o impacto das ordens ligado ou não."""
-        if self._priced_by_book(ticker):
+        if self.priced_by_book(ticker):
             return 1.0
         return self._government_effect(ticker, day)
 

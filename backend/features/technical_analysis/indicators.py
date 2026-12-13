@@ -13,6 +13,7 @@ from typing import cast
 
 import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike
 
 
 @dataclass(frozen=True)
@@ -59,17 +60,32 @@ def macd(close: pd.Series, fast: int = 12, slow: int = 26, signal: int = 9) -> M
     )
 
 
+def wilder_alpha(period: int) -> float:
+    """O peso de cada novo valor na média de Wilder."""
+    return 1 / period
+
+
+def strength_index(avg_gain: ArrayLike, avg_loss: ArrayLike) -> np.ndarray:
+    """O IFR das médias de ganho e de perda: 100 - 100 / (1 + ganho / perda)."""
+    gain = np.asarray(avg_gain, dtype=float)
+    loss = np.asarray(avg_loss, dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        value = 100 - 100 / (1 + gain / loss)
+    # Sem nenhuma variação o preço não tem força para nenhum lado
+    return np.where((gain == 0) & (loss == 0), 50.0, value)
+
+
 def rsi(close: pd.Series, period: int = 14) -> pd.Series:
     """IFR de Wilder: média exponencial dos ganhos e das perdas com peso 1/período."""
     change = close.diff()
-    alpha = 1 / period
+    alpha = wilder_alpha(period)
     gain = cast(pd.Series, change.clip(lower=0))
     loss = cast(pd.Series, -change.clip(upper=0))
     avg_gain = gain.ewm(alpha=alpha, adjust=False, min_periods=period).mean()
     avg_loss = loss.ewm(alpha=alpha, adjust=False, min_periods=period).mean()
-    value = cast(pd.Series, 100 - 100 / (1 + avg_gain / avg_loss))
-    # Sem nenhuma variação o preço não tem força para nenhum lado
-    return value.where(~((avg_gain == 0) & (avg_loss == 0)), 50.0)
+    return pd.Series(
+        strength_index(avg_gain.to_numpy(), avg_loss.to_numpy()), index=close.index
+    )
 
 
 def bollinger(close: pd.Series, period: int = 20, deviations: float = 2) -> Bands:

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import math
 from decimal import Decimal
-from typing import cast
+from typing import Any, cast
 
 import pandas as pd
 
@@ -29,6 +30,7 @@ from backend.features.strategy.base_strategy import (
 )
 from backend.features.strategy.context import StrategyContext
 from backend.features.technical_analysis import indicators
+from backend.features.technical_analysis.streaming import Bar, Window
 
 
 class VolumeBreakout(BaseStrategy):
@@ -134,21 +136,29 @@ class VolumeBreakout(BaseStrategy):
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
         high_window, exit_window, volume_pct = _settings(params)
         percent = Decimal(param_int(params, "cash_pct"))
-        needed = self.needed_days(params)
 
         # Cada compra parte do caixa que sobrou das anteriores do dia
         cash = ctx.cash
         for ticker in param_tickers(params, "tickers"):
-            frame = ctx.history(ticker, needed)
+            tracked = ctx.track(ticker, Channel, high_window, exit_window)
             quote = ctx.quotes.get(ticker)
-            if len(frame) < needed or quote is None:
+            if tracked is None or quote is None:
                 continue
 
-            _, _, broke_out, broke_down = _channel(
-                frame, high_window, exit_window, volume_pct
+            channel, bar = tracked
+            # Sem os pregões de cada janela o canal não existe e o ativo fica sem sinal
+            if math.isnan(channel.upper() + channel.lower()):
+                continue
+            broke_out = _broke_out(
+                bar.close,
+                bar.volume,
+                channel.upper(),
+                channel.average_volume(),
+                volume_pct,
             )
+            broke_down = _broke_down(bar.close, channel.lower())
             holding = ctx.holdings.get(ticker)
-            if broke_out.iloc[-1] and not holding:
+            if broke_out and not holding:
                 price = Decimal(str(quote.close))
                 quantity = ctx.affordable(ticker, cash * percent / 100)
                 if quantity > 0:
@@ -159,7 +169,7 @@ class VolumeBreakout(BaseStrategy):
                         f"acima de {volume_pct}% da média",
                     )
                     cash -= price * quantity
-            elif broke_down.iloc[-1] and holding:
+            elif broke_down and holding:
                 free = holding.free
                 if free > 0:
                     ctx.sell(
@@ -242,6 +252,40 @@ def _first_days(condition: pd.Series) -> pd.Series:
     return condition & ~condition.shift(1, fill_value=False).astype(bool)
 
 
+class Channel:
+    """A máxima e a mínima dos pregões anteriores e o volume médio deles, que avançam um pregão por vez."""
+
+    def __init__(self, high_window: int, exit_window: int) -> None:
+        self._highs = Window(high_window)
+        self._lows = Window(exit_window)
+        self._volumes = Window(high_window)
+
+    def push(self, bar: Bar) -> None:
+        self._highs.push(bar.high)
+        self._lows.push(bar.low)
+        self._volumes.push(bar.volume)
+
+    def upper(self) -> float:
+        return self._highs.max()
+
+    def lower(self) -> float:
+        return self._lows.min()
+
+    def average_volume(self) -> float:
+        return self._volumes.mean()
+
+
+# O rompimento vale para a série inteira e para o valor de um dia: sem canal ainda (NaN), não há rompimento
+def _broke_out(
+    close: Any, volume: Any, upper: Any, average_volume: Any, volume_pct: int
+) -> Any:
+    return (close > upper) & (volume * 100 > average_volume * volume_pct)
+
+
+def _broke_down(close: Any, lower: Any) -> Any:
+    return close < lower
+
+
 def _channel(
     frame: pd.DataFrame, high_window: int, exit_window: int, volume_pct: int
 ) -> tuple[pd.Series, pd.Series, pd.Series, pd.Series]:
@@ -254,6 +298,9 @@ def _channel(
     lower = cast(pd.Series, _col(frame, "low").rolling(exit_window).min().shift(1))
     volume = _col(frame, "volume")
     average_volume = indicators.sma(volume, high_window).shift(1)
-    broke_out = (close > upper) & (volume * 100 > average_volume * volume_pct)
-    broke_down = close < lower
-    return upper, lower, broke_out, broke_down
+    return (
+        upper,
+        lower,
+        _broke_out(close, volume, upper, average_volume, volume_pct),
+        _broke_down(close, lower),
+    )

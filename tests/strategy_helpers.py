@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
 from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
@@ -19,8 +20,10 @@ from backend.features.strategy.context import (
     Quote,
     StrategyContext,
 )
+from backend.features.technical_analysis.streaming import Bar, Streaming
 
 TODAY = date(2004, 6, 1)
+BAR_COLUMNS = ["open", "high", "low", "close", "volume"]
 
 
 def closes(
@@ -128,6 +131,19 @@ def loan(
     )
 
 
+def replay[S: Streaming](
+    frame: pd.DataFrame, kind: Callable[..., S], *params: Any
+) -> tuple[S, Bar] | None:
+    """O indicador com todos os pregões do histórico menos o último dentro, e o candle do último."""
+    if frame.empty:
+        return None
+    state = kind(*params)
+    bars = [Bar(*row) for row in frame[BAR_COLUMNS].itertuples(index=False, name=None)]
+    for bar in bars[:-1]:
+        state.push(bar)
+    return state, bars[-1]
+
+
 def context(
     *,
     cash: str = "10000",
@@ -171,6 +187,9 @@ def context(
         open_orders=[],
         seed=1,
         history_source=lambda ticker, days: frames[ticker].iloc[-days:],
+        stream_source=lambda ticker, kind, *params: replay(
+            frames[ticker], kind, *params
+        ),
         debt=Decimal(debt),
         grade=grade,
         loans=loans or [],
