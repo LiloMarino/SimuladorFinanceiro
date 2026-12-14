@@ -43,6 +43,7 @@ from backend.core.money import RealizedKind, cents, to_decimal
 from backend.core.networth import assets_value as assets_of
 from backend.core.networth import networth as networth_of
 from backend.core.repository.portfolio import DividendTotal
+from backend.core.runtime.equity_event_log import EquityEventLog
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
@@ -200,6 +201,10 @@ class SimulationEngine:
         # e mantidos aqui: o que a partida grava entra na memória junto com a gravação
         self.prices = PriceCatalog(simulation_id)
         self.event_log = CorporateEventLog(simulation_id)
+        # Os eventos de renda variável de cada jogador, lidos do banco uma vez; o flush
+        # do `EventManager` os mantém junto com a gravação
+        self.equity_log = EquityEventLog(simulation_id)
+        EventManager.track(self.equity_log)
         self.ranking_prices: dict[str, Decimal] = {}
         # A taxa a pagar de cada gestora, por conta: dívida dela, somada à dos empréstimos
         self.fund_fee_payable: dict[UUID, Decimal] = {}
@@ -770,9 +775,7 @@ class SimulationEngine:
         if ledger and ledger.next_month > current_month:
             ledger = None
         since = date(*ledger.next_month, 1) if ledger else None
-        events = repository.portfolio.get_equity_events(
-            self.simulation_id, player_id, since
-        )
+        events = self.equity_log.read(player_id, since)
         if ledger is None or ledger.next_month < current_month:
             ledger = close_months(
                 events,

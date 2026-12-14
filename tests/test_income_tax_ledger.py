@@ -15,6 +15,7 @@ from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.stock import StockDTO
 from backend.core.enum import EquityEventType, MeasureKind, MeasureStatus
+from backend.core.runtime.equity_event_log import EquityEventLog
 from backend.features.government.measures import PolicyTimeline
 from backend.features.government.state import VIGENCE_DAYS
 from backend.features.tax_policy import LossPool, PolicyOn, default_policy_on
@@ -246,16 +247,17 @@ def test_closing_without_a_month_to_close_keeps_the_ledger():
     assert close_months([], CLASSES, date(2024, 3, 28)) is None
 
 
-class _Reads:
+class _Reads(EquityEventLog):
     """Os eventos gravados até o dia do motor: o que o banco devolve a cada leitura, com o `since` de cada uma."""
 
     def __init__(self, engine: FakeSimulationEngine, events: list[EquityEventDTO]):
+        super().__init__(engine.simulation_id)
         self.engine = engine
         self.events = events
         self.since: list[date | None] = []
         self.sizes: list[int] = []
 
-    def __call__(self, _simulation_id, _player_id, since=None):
+    def read(self, player_id, since=None):
         read = [
             e
             for e in _until(self.events, self.engine.current_date)
@@ -278,12 +280,12 @@ def tax_engine(monkeypatch: pytest.MonkeyPatch) -> FakeSimulationEngine:
 
 
 def test_the_engine_assesses_the_same_months_as_the_whole_series_every_day(
-    tax_engine: FakeSimulationEngine, monkeypatch: pytest.MonkeyPatch
+    tax_engine: FakeSimulationEngine,
 ):
     """O motor lê só do mês em aberto em diante e entrega os mesmos meses que a série inteira apura."""
     events = _history()
     reads = _Reads(tax_engine, events)
-    monkeypatch.setattr(repository.portfolio, "get_equity_events", reads)
+    tax_engine.equity_log = reads
 
     for day in _every_day(date(2023, 10, 10), date(2024, 6, 30)):
         tax_engine.current_date = day
@@ -298,33 +300,25 @@ def test_the_engine_assesses_the_same_months_as_the_whole_series_every_day(
 
 
 def test_a_resumed_engine_rebuilds_the_ledger_and_agrees_with_the_running_one(
-    tax_engine: FakeSimulationEngine, monkeypatch: pytest.MonkeyPatch
+    tax_engine: FakeSimulationEngine,
 ):
     events = _history()
-    monkeypatch.setattr(
-        repository.portfolio, "get_equity_events", _Reads(tax_engine, events)
-    )
+    tax_engine.equity_log = _Reads(tax_engine, events)
     running: list[MonthlyTax] = []
     for day in _every_day(date(2023, 10, 10), date(2024, 6, 14)):
         tax_engine.current_date = day
         running = tax_engine.assess_income_tax(1)
     resumed = FakeSimulationEngine(current_date=date(2024, 6, 14))
     resumed.stocks = tax_engine.stocks
-    monkeypatch.setattr(
-        repository.portfolio, "get_equity_events", _Reads(resumed, events)
-    )
+    resumed.equity_log = _Reads(resumed, events)
 
     assert resumed.assess_income_tax(1) == running
     assert resumed._tax_ledgers[1] == tax_engine._tax_ledgers[1]
 
 
-def test_a_date_that_goes_back_drops_the_ledger(
-    tax_engine: FakeSimulationEngine, monkeypatch: pytest.MonkeyPatch
-):
+def test_a_date_that_goes_back_drops_the_ledger(tax_engine: FakeSimulationEngine):
     events = _history()
-    monkeypatch.setattr(
-        repository.portfolio, "get_equity_events", _Reads(tax_engine, events)
-    )
+    tax_engine.equity_log = _Reads(tax_engine, events)
     tax_engine.current_date = date(2024, 6, 14)
     tax_engine.assess_income_tax(1)
 
@@ -339,12 +333,8 @@ def test_a_date_that_goes_back_drops_the_ledger(
     )
 
 
-def test_a_new_tax_policy_drops_the_ledgers(
-    tax_engine: FakeSimulationEngine, monkeypatch: pytest.MonkeyPatch
-):
-    monkeypatch.setattr(
-        repository.portfolio, "get_equity_events", _Reads(tax_engine, _history())
-    )
+def test_a_new_tax_policy_drops_the_ledgers(tax_engine: FakeSimulationEngine):
+    tax_engine.equity_log = _Reads(tax_engine, _history())
     tax_engine.current_date = date(2024, 6, 14)
     tax_engine.assess_income_tax(1)
 

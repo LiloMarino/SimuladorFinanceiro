@@ -24,6 +24,7 @@ from backend.core.enum import (
 )
 from backend.core.networth import networth
 from backend.core.player_colors import PLAYER_COLORS
+from backend.core.runtime.equity_event_log import EquityEventLog
 from backend.core.utils import is_business_day, next_business_day
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.economy.growth import MacroMonth, aim_from
@@ -259,6 +260,7 @@ class FakeSimulationEngine(SimulationEngine):
         self._tax_ledgers = {}
         self.prices = PriceCatalog(self.simulation_id)
         self.event_log = CorporateEventLog(self.simulation_id)
+        self.equity_log = EquityEventLog(self.simulation_id)
         self.fund_fee_payable: dict[uuid.UUID, Decimal] = {}
         # Sem empréstimos: o livro de crédito em memória não deve dívida a ninguém
         self.credit_book: Any = SimpleNamespace(
