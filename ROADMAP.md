@@ -78,10 +78,9 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | M25 · 5.0 | — | Baixo | Ótimo | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (37 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -122,6 +121,7 @@
 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | M25 · 5.0 | — | — | — | ✅ |
 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 | — | — | — | ✅ |
 | [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | — | — | — | — | 🚫 |
+| [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -137,7 +137,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 12/20 concluídos
+> **Progresso:** 13/20 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@
 | 9 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | — | ✅ Concluído |
 | 10 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | — | ✅ Concluído |
 | 11 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | — | ✅ Concluído |
-| 12 | [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | — | ⏳ Pendente |
+| 12 | [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | — | ✅ Concluído |
 | 13 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
 | 14 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | — | ✅ Concluído |
 | 15 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
@@ -222,7 +222,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | M25 · 5.0 · 12º | 0 | Baixo | Ótimo | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 13º | 3 | — | — | 🔍 |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 17º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 18º | 0 | Médio | Médio | ⏳ |
@@ -269,7 +268,6 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
-| **F387** | Performance | Extrato que abre rápido em carteira grande | N40 | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Ótimo |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -478,15 +476,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
 
-<a id="f387"></a>
-**F387 — Extrato que abre rápido em carteira grande.** Serve N40. A página do extrato calcula o saldo de cada linha juntando as linhas agrupadas com o extrato inteiro pela chave do grupo (`_rows` em `backend/core/repository/statement.py`). O Postgres estima 46 linhas de cada lado e escolhe o laço aninhado, que compara cada linha com todas as outras: o custo cresce com o quadrado do número de lançamentos. O total do rodapé paga o mesmo join, sem precisar do saldo.
-
-**Medido em 13/12** no banco de teste, tempo de execução no Postgres (EXPLAIN ANALYZE), na maior carteira (15.896 lançamentos): a primeira página leva 15 s, com 252 milhões de comparações descartadas, e o total mais 14 s. Com o filtro "entradas", a página leva 9,5 s. As duas leituras do extrato que o join junta custam de 20 a 40 ms cada.
-
-**A reescrita:** o total conta as linhas sem o saldo; sem filtro, o saldo sai na mesma passada das linhas, como soma corrida; com filtro, a página corta as 50 linhas antes de juntar o saldo do extrato inteiro. Testada à mão, a saída bateu linha a linha com a de hoje (primeira página, página 10, filtro "entradas" e total), com 56 ms a página sem filtro, 115 ms com filtro e 24 ms o total.
-
-**Aceite:** na maior carteira do banco de teste, a página de 50 linhas mais o total abaixo de 500 ms no Postgres, sem filtro, com o filtro "entradas" e na página 10, com as linhas iguais às da consulta de hoje.
-
 ---
 
 ## 🔍 Em avaliação
@@ -610,6 +599,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F383** | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | N40 | D24 | M25 · 5.0 |
 | **F384** | Performance | Participantes da partida guardados no motor | N40 | — | M25 · 5.0 |
 | **F385** | Performance | Indicadores das estratégias atualizados um dia por vez | N40, N10 | — | M25 · 5.0 |
+| **F387** | Performance | Extrato que abre rápido em carteira grande | N40 | — | M25 · 5.0 |
 
 <a id="f358"></a>
 **F358 — Varredura dos recálculos caros que podem virar cópia derivada.** Serve N40; segue a D24. A lista de partidas salvas mostrou dois recálculos que crescem com cada partida jogada: o ranking refeito pelo relatório Geral e o último dia de cada partida, achado varrendo ~775 mil eventos de caixa e ~922 mil snapshots (`resume_point`). A varredura procurou os outros: rotas e relatórios que refazem, a cada pedido, uma conta sobre o histórico, os eventos ou os snapshots, e cujo resultado muda pouco entre um pedido e outro.
@@ -787,6 +777,15 @@ Decidido em 11/12/2026:
 **Como medir:** o backtest de 10 anos com 5 bots e semente fixa, 3 rodadas, com as ordens de cada pregão comparadas; `profile:match` de 200 pregões.
 
 **Aceite:** as mesmas ordens em todos os pregões e o mesmo patrimônio final de cada bot, centavo por centavo; a etapa "Bots e estratégias" do backtest cai pela metade.
+
+<a id="f387"></a>
+**F387 — Extrato que abre rápido em carteira grande.** Serve N40. A página do extrato calcula o saldo de cada linha juntando as linhas agrupadas com o extrato inteiro pela chave do grupo (`_rows` em `backend/core/repository/statement.py`). O Postgres estima 46 linhas de cada lado e escolhe o laço aninhado, que compara cada linha com todas as outras: o custo cresce com o quadrado do número de lançamentos. O total do rodapé paga o mesmo join, sem precisar do saldo.
+
+**Medido em 13/12** no banco de teste, tempo de execução no Postgres (EXPLAIN ANALYZE), na maior carteira (15.896 lançamentos): a primeira página leva 15 s, com 252 milhões de comparações descartadas, e o total mais 14 s. Com o filtro "entradas", a página leva 9,5 s. As duas leituras do extrato que o join junta custam de 20 a 40 ms cada.
+
+**A reescrita:** o total conta as linhas sem o saldo; sem filtro, o saldo sai na mesma passada das linhas, como soma corrida; com filtro, a página corta as 50 linhas antes de juntar o saldo do extrato inteiro. Testada à mão, a saída bateu linha a linha com a de hoje (primeira página, página 10, filtro "entradas" e total), com 56 ms a página sem filtro, 115 ms com filtro e 24 ms o total.
+
+**Aceite:** na maior carteira do banco de teste, a página de 50 linhas mais o total abaixo de 500 ms no Postgres, sem filtro, com o filtro "entradas" e na página 10, com as linhas iguais às da consulta de hoje.
 
 ---
 
