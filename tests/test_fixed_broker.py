@@ -7,6 +7,7 @@ from decimal import Decimal
 import pytest
 
 from backend.core import repository
+from backend.core.decorators.transactional_method import unit_of_work
 from backend.core.dto.events.base_event import BaseEventDTO
 from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO
@@ -94,6 +95,53 @@ def test_buy_without_cash_is_rejected(fixed_income_db, captured_events):
     assert engine.cash[INVESTOR] == Decimal("50")
     assert broker.get_fixed_positions(INVESTOR) == {}
     assert captured_events == []
+
+
+def test_second_buy_of_the_same_asset_reuses_the_id_without_querying(
+    fixed_income_db, captured_events, monkeypatch: pytest.MonkeyPatch
+):
+    """O id do título vem do banco na primeira compra; as seguintes usam o que o broker guardou."""
+    lookups: list[FixedIncomeAssetDTO] = []
+
+    def get_or_create_asset(_simulation_id: int, asset: FixedIncomeAssetDTO) -> int:
+        lookups.append(asset)
+        return ASSET_ID
+
+    monkeypatch.setattr(
+        repository.fixed_income, "get_or_create_asset", get_or_create_asset
+    )
+    broker, _ = _broker()
+    asset = _asset()
+
+    broker.buy(INVESTOR, asset, Decimal("300"))
+    broker.buy(INVESTOR, asset, Decimal("200"))
+
+    assert len(lookups) == 1
+    assert [e.asset_id for e in _fixed_events(captured_events)] == [ASSET_ID] * 2
+
+
+def test_an_asset_id_from_a_rolled_back_purchase_is_looked_up_again(
+    database, fixed_income_db, captured_events, monkeypatch: pytest.MonkeyPatch
+):
+    """O id só fica guardado com a transação confirmada: a linha criada num rollback some."""
+    lookups: list[FixedIncomeAssetDTO] = []
+
+    def get_or_create_asset(_simulation_id: int, asset: FixedIncomeAssetDTO) -> int:
+        lookups.append(asset)
+        return ASSET_ID
+
+    monkeypatch.setattr(
+        repository.fixed_income, "get_or_create_asset", get_or_create_asset
+    )
+    broker, _ = _broker()
+    asset = _asset()
+
+    with pytest.raises(RuntimeError), unit_of_work():
+        broker.buy(INVESTOR, asset, Decimal("300"))
+        raise RuntimeError
+    broker.buy(INVESTOR, asset, Decimal("200"))
+
+    assert len(lookups) == 2
 
 
 def test_second_buy_adds_to_same_position(fixed_income_db, captured_events):

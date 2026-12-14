@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from backend.core import repository
+from backend.core.decorators.transactional_method import after_commit
 from backend.core.dto.events.fixed_income import (
     FixedIncomeEventDTO,
 )
@@ -147,10 +148,28 @@ class FixedBroker:
                 simulation_engine.current_date,
             )
         )
+        # O id da linha do título vale enquanto a partida existe: o uuid leva o id da partida
+        self._asset_ids: dict[UUID, int] = {}
 
     # Quanto da renda fixa de liquidez diária a conta tem bloqueado como garantia de operação
     # alavancada: o bloqueio é um valor da conta, e o resgate só alcança o que passa dele
     blocked_source: Callable[[UUID], Decimal] | None = None
+
+    def _asset_id(self, asset: FixedIncomeAssetDTO) -> int:
+        """O id da linha do título; o banco só é consultado na primeira vez que o título aparece."""
+        asset_id = self._asset_ids.get(asset.asset_uuid)
+        if asset_id is None:
+            created_id = repository.fixed_income.get_or_create_asset(
+                self._simulation_engine.simulation_id, asset
+            )
+
+            # A memória guarda o id com a linha já confirmada: o rollback desfaz a linha nova
+            def remember() -> None:
+                self._asset_ids.setdefault(asset.asset_uuid, created_id)
+
+            after_commit(remember)
+            asset_id = created_id
+        return asset_id
 
     def get_fixed_positions(self, client_id: UUID) -> dict[UUID, FixedIncomePosition]:
         with self._lock:
@@ -241,9 +260,7 @@ class FixedBroker:
                 )
             marked_by_dollar = positions[asset.asset_uuid].marked_by_dollar
 
-        asset_id = repository.fixed_income.get_or_create_asset(
-            self._simulation_engine.simulation_id, asset
-        )
+        asset_id = self._asset_id(asset)
         EventManager.push_event(
             FixedIncomeEventDTO(
                 simulation_id=self._simulation_engine.simulation_id,
@@ -322,9 +339,7 @@ class FixedBroker:
             )
             self._record_interest(client_id, breakdown)
 
-        asset_id = repository.fixed_income.get_or_create_asset(
-            self._simulation_engine.simulation_id, asset
-        )
+        asset_id = self._asset_id(asset)
         EventManager.push_event(
             FixedIncomeEventDTO(
                 simulation_id=self._simulation_engine.simulation_id,
@@ -394,9 +409,7 @@ class FixedBroker:
             )
             self._record_interest(client_id, breakdown)
 
-        asset_id = repository.fixed_income.get_or_create_asset(
-            self._simulation_engine.simulation_id, asset
-        )
+        asset_id = self._asset_id(asset)
         EventManager.push_event(
             FixedIncomeEventDTO(
                 simulation_id=self._simulation_engine.simulation_id,
@@ -544,9 +557,7 @@ class FixedBroker:
                     target_positions[asset_uuid] = FixedIncomePosition.open(
                         position.asset, reais, today, quotes, DEFAULT_TAX_POLICY
                     )
-                asset_id = repository.fixed_income.get_or_create_asset(
-                    self._simulation_engine.simulation_id, position.asset
-                )
+                asset_id = self._asset_id(position.asset)
                 for client_id, event_type, amount in (
                     (
                         source,
@@ -605,9 +616,7 @@ class FixedBroker:
             client_id, breakdown.net, CashflowEventType.FIXED_INCOME_MATURITY
         )
         self._record_interest(client_id, breakdown)
-        asset_id = repository.fixed_income.get_or_create_asset(
-            self._simulation_engine.simulation_id, position.asset
-        )
+        asset_id = self._asset_id(position.asset)
         simulation_id = self._simulation_engine.simulation_id
         EventManager.push_event(
             FixedIncomeEventDTO(
