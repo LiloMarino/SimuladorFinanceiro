@@ -26,6 +26,7 @@ import hashlib
 import logging
 import statistics
 import sys
+import threading
 import time
 from collections import defaultdict
 from collections.abc import Callable, Generator, Iterable, Sequence
@@ -33,6 +34,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from typing import Literal
 from uuid import uuid4
 
 from pydantic import Field
@@ -57,6 +59,7 @@ from backend.core.runtime.user_manager import UserManager
 from backend.features.backtest import config as backtest_config
 from backend.features.backtest import service as backtest_service
 from backend.features.simulation.simulation import Simulation
+from backend.features.simulation.simulation_loop import SimulationLoopController
 from backend.features.strategy.registry import STRATEGIES
 from backend.features.strategy.state import derive_state
 from backend.features.variable_income.entities.order import (
@@ -184,12 +187,14 @@ class OrderFingerprint:
     """
     A impressão digital das ordens de cada pregão: as ordens enviadas ao livro e os negócios
     executados, descritos pelo conteúdo (dia, jogador pelo apelido, ticker, lado, quantidade,
-    preço). Os ids de ordem e de banco mudam a cada rodada e ficam de fora.
+    preço). Os ids de ordem e de banco mudam a cada rodada e ficam de fora. O negócio guarda
+    o id do jogador e o apelido entra ao montar o hash, com os participantes já conhecidos.
     """
 
     def __init__(self, nicknames: dict[int, str]) -> None:
         self._nicknames = nicknames
-        self._lines: dict[date, list[str]] = defaultdict(list)
+        # Cada linha leva o id do jogador do negócio, ou vazio quando a linha já é completa
+        self._lines: dict[date, list[tuple[int | None, str]]] = defaultdict(list)
 
     def use_nicknames(self, nicknames: dict[int, str]) -> None:
         self._nicknames = nicknames
@@ -218,20 +223,32 @@ class OrderFingerprint:
         if isinstance(order, MarketOrder):
             extra = (order.budget, order.price_cap)
         self._lines[order.placed_on].append(
-            f"order|{order.to_dto().player_nickname}|{order.ticker}|{order.action.value}"
-            f"|{type(order).__name__}|{order.size}|{limit!r}|{trigger!r}|{extra!r}"
+            (
+                None,
+                f"order|{order.to_dto().player_nickname}|{order.ticker}|{order.action.value}"
+                f"|{type(order).__name__}|{order.size}|{limit!r}|{trigger!r}|{extra!r}",
+            )
         )
 
     def add_trade(self, event: EquityEventDTO) -> None:
-        nickname = self._nicknames.get(event.player_id, "outro")
         self._lines[event.event_date].append(
-            f"trade|{nickname}|{event.ticker}|{event.event_type.value}"
-            f"|{event.quantity}|{event.price}|{event.impact_factor}"
+            (
+                event.player_id,
+                f"{event.ticker}|{event.event_type.value}"
+                f"|{event.quantity}|{event.price}|{event.impact_factor}",
+            )
         )
+
+    def _line(self, player_id: int | None, text: str) -> str:
+        if player_id is None:
+            return text
+        return f"trade|{self._nicknames.get(player_id, 'outro')}|{text}"
 
     def by_day(self) -> dict[date, str]:
         return {
-            day: hashlib.sha256("\n".join(lines).encode()).hexdigest()[:12]
+            day: hashlib.sha256(
+                "\n".join(self._line(*line) for line in lines).encode()
+            ).hexdigest()[:12]
             for day, lines in sorted(self._lines.items())
         }
 
@@ -350,11 +367,24 @@ def main(argv: list[str]) -> None:
     report(durations, ENGINE_DAY, args.window)
 
 
-def run_backtest(args: argparse.Namespace) -> None:
+@dataclass
+class BacktestRun:
+    """O que um backtest mede: o patrimônio de cada bot no fechamento e os tempos em segundos."""
+
+    networths: dict[str, Decimal]
+    fingerprint: OrderFingerprint
+    durations: dict[str, list[float]]
+    # Do início até o último pregão, e até o ranking gravado
+    loop_s: float = 0.0
+    total_s: float = 0.0
+
+
+def run_backtest(args: argparse.Namespace) -> BacktestRun:
     """
     Roda um backtest de `--years` anos pelo serviço, do jeito que o app o inicia, e
     imprime o tempo, o patrimônio de cada bot e o hash das ordens. A semente de `--seed`
-    vale no lugar da gravada com a partida.
+    vale no lugar da gravada com a partida. O tempo vai do início até o ranking gravado,
+    que é o último passo do fechamento da partida.
     """
     config = recipe_config(
         args.bots, lambda start: start + timedelta(days=round(365.25 * args.years))
@@ -369,34 +399,62 @@ def run_backtest(args: argparse.Namespace) -> None:
     metrics.record = lambda kind, name, ms: record(durations, kind, name, ms)  # pyright: ignore[reportAttributeAccessIssue]
     fingerprint = OrderFingerprint({})
     fingerprint.install()
-    networths: dict[str, Decimal] = {}
+    run = BacktestRun({}, fingerprint, durations)
     flush_backtest = Simulation.flush_backtest
+    release = SimulationLoopController._release
+    closing = threading.Event()
+    closed = threading.Event()
+    started = time.perf_counter()
 
-    def flush_after_reading_networths(sim: Simulation) -> None:
-        # O patrimônio se lê no fechamento, com a partida ainda ativa e as ordens abertas já canceladas
-        participants = [
-            p
-            for p in repository.player.participants(sim.settings.id)
-            if p.kind is PlayerKind.BOT
-        ]
-        fingerprint.use_nicknames({p.id: p.nickname for p in participants})
-        networths.update(networth_of(sim, participants))
+    def flush_reading_networths(sim: Simulation) -> None:
+        # O patrimônio se lê uma vez, no fechamento: com a partida ainda ativa e as
+        # ordens abertas já canceladas. Os lotes do meio do backtest só gravam.
+        if closing.is_set():
+            run.loop_s = time.perf_counter() - started
+            participants = [
+                p
+                for p in repository.player.participants(sim.settings.id)
+                if p.kind is PlayerKind.BOT
+            ]
+            fingerprint.use_nicknames({p.id: p.nickname for p in participants})
+            run.networths.update(networth_of(sim, participants))
         flush_backtest(sim)
 
-    Simulation.flush_backtest = flush_after_reading_networths  # pyright: ignore[reportAttributeAccessIssue]
-    started = time.perf_counter()
-    backtest_service.start(config)
-    simulation_id = SimulationManager.get_active_simulation_id()
+    def release_timed(
+        controller: SimulationLoopController,
+        simulation: Simulation,
+        reason: Literal["completed", "error"] | None,
+        backtest: bool = False,
+    ) -> None:
+        # O fechamento termina com o ranking gravado: é aí que o backtest está pronto
+        closing.set()
+        try:
+            release(controller, simulation, reason, backtest)
+        finally:
+            run.total_s = time.perf_counter() - started
+            closed.set()
+
+    Simulation.flush_backtest = flush_reading_networths  # pyright: ignore[reportAttributeAccessIssue]
+    SimulationLoopController._release = release_timed  # pyright: ignore[reportAttributeAccessIssue]
+    simulation_id: int | None = None
     try:
         # O loop do backtest corre numa thread própria e libera a partida ao acabar
-        while SimulationManager.has_running_simulation():
-            time.sleep(0.5)
-        elapsed = time.perf_counter() - started
-        print(f"{len(durations[ENGINE_DAY])} dias em {elapsed:.1f} s")
-        print_fingerprint(networths, fingerprint, args.order_hashes)
+        with profile_for(args.profile):
+            backtest_service.start(config)
+            simulation_id = SimulationManager.get_active_simulation_id()
+            closed.wait()
+        print(
+            f"{len(durations[ENGINE_DAY])} dias em {run.total_s:.1f} s "
+            f"(pregões até {run.loop_s:.1f} s)"
+        )
+        print_fingerprint(run.networths, fingerprint, args.order_hashes)
     finally:
-        repository.simulation.delete(simulation_id)
+        Simulation.flush_backtest = flush_backtest
+        SimulationLoopController._release = release
+        if simulation_id is not None:
+            repository.simulation.delete(simulation_id)
     report(durations, ENGINE_DAY, args.window)
+    return run
 
 
 def copy_of(reference: str) -> Draft:
