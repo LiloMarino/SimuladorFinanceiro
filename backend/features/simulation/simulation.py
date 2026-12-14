@@ -3594,6 +3594,7 @@ class Simulation:
         repository.snapshot.create_many(
             self.settings.id, self._pending_snapshots, self._pending_stats
         )
+        self._engine.credit_book.record_snapshots(self._pending_snapshots)
         self._pending_snapshots = []
         self._pending_stats = []
 
@@ -6026,6 +6027,7 @@ class Simulation:
         snapshots = [self._balance_snapshot(player) for player in players]
         stats = self._daily_stats(snapshots)
         repository.snapshot.upsert_many(self.settings.id, snapshots, stats)
+        self._engine.credit_book.record_snapshots(snapshots)
         self._record_standing(players, snapshots, stats)
 
         entries = []

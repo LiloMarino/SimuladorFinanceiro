@@ -14,6 +14,7 @@ from backend.core.dto.base import BaseDTO
 from backend.core.dto.events.credit import CreditEventDTO, CreditHistoryDTO, LoanDTO
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.pending import PendingDTO
+from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.enum import (
     CashflowEventType,
     CreditEventType,
@@ -65,6 +66,7 @@ from backend.features.credit.rules import (
     payroll_first_collection,
     tier_of,
 )
+from backend.features.credit.stored_history import StoredHistory
 from backend.features.fixed_income.accrual import offer as fixed_income_offer
 from backend.features.funds.patrimonial_history import fund_patrimonial_history
 from backend.features.notifications import registry
@@ -373,6 +375,7 @@ class CreditBook:
         self._engine = engine
         self._lock = lock
         self._history = history or self._stored_history
+        self._stored = StoredHistory(self._load_history)
         self._clients: LazyDict[UUID, ClientCredit] = LazyDict(self._load)
         # Chamado com a conta cujo crédito mudou: o dono do livro leva o panorama novo à tela
         self.on_changed: Callable[[UUID], None] | None = None
@@ -384,9 +387,16 @@ class CreditBook:
         player_id = UserManager.get_player_id(client_id)
         if SimulationManager.find_fund_player(client_id) is not None:
             return fund_patrimonial_history(player_id, before, last)
+        return self._stored.read(player_id, before, last)
+
+    def _load_history(self, player_id: int) -> list[PatrimonialHistoryDTO]:
         return repository.portfolio.get_patrimonial_history(
-            self._engine.simulation_id, player_id, before, last
+            self._engine.simulation_id, player_id
         )
+
+    def record_snapshots(self, snapshots: list[SnapshotDTO]) -> None:
+        """A memória do histórico recebe os snapshots no instante em que o motor os grava."""
+        self._stored.record(snapshots)
 
     def _changed(self, client_id: UUID) -> None:
         if self.on_changed is not None:

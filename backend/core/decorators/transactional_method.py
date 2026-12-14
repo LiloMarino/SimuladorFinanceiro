@@ -19,6 +19,9 @@ _session: ContextVar[Session | None] = ContextVar("unit_of_work_session", defaul
 _after_commit: ContextVar[list[Callable[[], None]] | None] = ContextVar(
     "unit_of_work_after_commit", default=None
 )
+_on_rollback: ContextVar[list[Callable[[], None]] | None] = ContextVar(
+    "unit_of_work_on_rollback", default=None
+)
 
 
 def current_session() -> Session | None:
@@ -38,6 +41,17 @@ def after_commit(callback: Callable[[], None]) -> None:
         pending.append(callback)
 
 
+def on_rollback(callback: Callable[[], None]) -> None:
+    """
+    Roda o callback se a unidade de trabalho for desfeita: quem guarda em memória o
+    que gravou dentro dela o esquece aqui. Fora de uma unidade de trabalho cada
+    chamada transacional é a própria transação e não há o que desfazer depois dela.
+    """
+    pending = _on_rollback.get()
+    if pending is not None:
+        pending.append(callback)
+
+
 class unit_of_work:  # noqa: N801 - usado como bloco `with`, igual a um contextmanager
     """
     As chamadas transacionais dentro do bloco gravam numa transação só, confirmada
@@ -50,9 +64,11 @@ class unit_of_work:  # noqa: N801 - usado como bloco `with`, igual a um contextm
         if not self._owner:
             return
         self._pending: list[Callable[[], None]] = []
+        self._undo: list[Callable[[], None]] = []
         self._session = get_session_factory()()
         self._session_token = _session.set(self._session)
         self._pending_token = _after_commit.set(self._pending)
+        self._undo_token = _on_rollback.set(self._undo)
 
     def __exit__(
         self,
@@ -62,16 +78,22 @@ class unit_of_work:  # noqa: N801 - usado como bloco `with`, igual a um contextm
     ) -> None:
         if not self._owner:
             return
+        committed = False
         try:
             if exc_type is None:
                 self._session.commit()
+                committed = True
             else:
                 self._session.rollback()
         finally:
             _session.reset(self._session_token)
             _after_commit.reset(self._pending_token)
+            _on_rollback.reset(self._undo_token)
             self._session.close()
-        if exc_type is None:
+            if not committed:
+                for undo in self._undo:
+                    undo()
+        if committed:
             for callback in self._pending:
                 callback()
 

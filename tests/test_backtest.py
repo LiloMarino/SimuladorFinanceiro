@@ -40,6 +40,7 @@ from backend.features.backtest.reference import (
     ReferenceWallet,
     references_from_contributions,
 )
+from backend.features.credit.stored_history import StoredHistory
 from backend.features.simulation.saved_simulation import describe
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.simulation.simulation_loop import simulation_controller
@@ -529,15 +530,15 @@ def test_every_participant_strategy_acts_on_the_first_session(events, monkeypatc
 def test_credit_closing_reads_every_session_before_the_month(events, monkeypatch):
     """Na virada do mês a nota de crédito enxerga os snapshots até o pregão anterior, ainda fora do lote de 20 pregões."""
     reads: list[tuple[date, date | None]] = []
-    original = repository.portfolio.get_patrimonial_history
+    original = StoredHistory.read
 
-    def spy(simulation_id, player_id, before=None, last=None):
-        rows = original(simulation_id, player_id, before, last)
+    def spy(self, player_id, before, last):
+        rows = original(self, player_id, before, last)
         if before is not None:
             reads.append((before, rows[-1].snapshot_date if rows else None))
         return rows
 
-    monkeypatch.setattr(repository.portfolio, "get_patrimonial_history", spy)
+    monkeypatch.setattr(StoredHistory, "read", spy)
 
     run_to_the_end(events)
 
