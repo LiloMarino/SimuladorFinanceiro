@@ -16,7 +16,7 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.fund_reference import MAX_PREMIUM
 from backend.core.money import to_decimal
-from backend.core.runtime.realtime import notify
+from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.utils import format_money
 from backend.features.realtime.schemas import (
     OrderBookSnapshotEventDTO,
@@ -171,8 +171,12 @@ class MatchingEngine:
         # O gatilho confere a vela e o disparo executa contra a liquidez deste pregão
         self._fire_triggered_stops(candle)
 
+        # O livro vira payload só quando alguém o assina
+        event = f"order_book_snapshot:{candle.ticker}"
+        if not subscribed_clients(event):
+            return
         notify(
-            event=f"order_book_snapshot:{candle.ticker}",
+            event=event,
             payload=OrderBookSnapshotEventDTO(
                 orders=[o.to_dto() for o in self.order_book.get_orders(candle.ticker)]
             ).to_json(),

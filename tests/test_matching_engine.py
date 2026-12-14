@@ -12,6 +12,7 @@ from backend.core.exceptions import InsufficentCashError, InsufficentPositionErr
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.runtime import user_manager
 from backend.features.variable_income.broker import Broker
+from backend.features.variable_income.entities.candle import Candle
 from backend.features.variable_income.entities.order import (
     MARKET_CLIENT_ID,
     LimitOrder,
@@ -888,3 +889,50 @@ def test_without_owner_resolver_every_account_trades():
     engine.submit(_limit(client_id="ana", price=10, size=5, action=OrderAction.BUY))
 
     assert len(broker.calls) == 1
+
+
+def _tick_engine(monkeypatch: pytest.MonkeyPatch, subscribers: set[uuid.UUID]):
+    """Um motor com a vela do dia; devolve o motor e os avisos que `on_tick` entregou."""
+    sent: list[dict] = []
+    monkeypatch.setattr(me, "notify", lambda **kwargs: sent.append(kwargs))
+    monkeypatch.setattr(me, "subscribed_clients", lambda _event: subscribers)
+    broker = FakeBroker()
+    broker.maker_accounts = {}
+    engine = MatchingEngine(broker)
+    engine.market_data.add_candle(
+        Candle("ABCD", date(2020, 1, 2), 10.0, 11.0, 9.0, 10.0, 1000)
+    )
+    engine.submit(_limit(client_id="s", price=50, size=5, action=OrderAction.SELL))
+    return engine, sent
+
+
+def test_the_order_book_is_not_built_or_notified_without_a_subscriber(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    engine, sent = _tick_engine(monkeypatch, set())
+    sent.clear()
+    reads: list[str] = []
+    get_orders = engine.order_book.get_orders
+    monkeypatch.setattr(
+        engine.order_book,
+        "get_orders",
+        lambda ticker: reads.append(ticker) or get_orders(ticker),
+    )
+
+    engine.on_tick("ABCD")
+
+    assert reads == []
+    assert sent == []
+
+
+def test_the_order_book_is_notified_when_someone_subscribes(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    engine, sent = _tick_engine(monkeypatch, {uuid.uuid4()})
+    sent.clear()
+
+    engine.on_tick("ABCD")
+
+    assert [notice["event"] for notice in sent] == ["order_book_snapshot:ABCD"]
+    orders = sent[0]["payload"]["orders"]
+    assert any(order["limit_price"] == 50 for order in orders)
