@@ -78,7 +78,7 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 | — | — | — | 🔍 |
+| [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | M25 · 5.0 | — | Baixo | Ótimo | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (37 itens — clique pra expandir)</strong></summary>
@@ -152,7 +152,7 @@
 | 9 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | — | ✅ Concluído |
 | 10 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | — | ✅ Concluído |
 | 11 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | — | ✅ Concluído |
-| 12 | [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | — | 🔍 Em avaliação |
+| 12 | [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | — | ⏳ Pendente |
 | 13 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | 🔍 Em avaliação |
 | 14 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | — | ✅ Concluído |
 | 15 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
@@ -222,7 +222,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F387**](#f387) | Performance | Extrato que responde sem esperar o banco | M25 · 5.0 · 12º | 0 | — | — | 🔍 |
+| [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | M25 · 5.0 · 12º | 0 | Baixo | Ótimo | ⏳ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 13º | 3 | — | — | 🔍 |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 17º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 18º | 0 | Médio | Médio | ⏳ |
@@ -269,6 +269,7 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
+| **F387** | Performance | Extrato que abre rápido em carteira grande | N40 | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Ótimo |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -477,6 +478,15 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
 
+<a id="f387"></a>
+**F387 — Extrato que abre rápido em carteira grande.** Serve N40. A página do extrato calcula o saldo de cada linha juntando as linhas agrupadas com o extrato inteiro pela chave do grupo (`_rows` em `backend/core/repository/statement.py`). O Postgres estima 46 linhas de cada lado e escolhe o laço aninhado, que compara cada linha com todas as outras: o custo cresce com o quadrado do número de lançamentos. O total do rodapé paga o mesmo join, sem precisar do saldo.
+
+**Medido em 13/12** no banco de teste, tempo de execução no Postgres (EXPLAIN ANALYZE), na maior carteira (15.896 lançamentos): a primeira página leva 15 s, com 252 milhões de comparações descartadas, e o total mais 14 s. Com o filtro "entradas", a página leva 9,5 s. As duas leituras do extrato que o join junta custam de 20 a 40 ms cada.
+
+**A reescrita:** o total conta as linhas sem o saldo; sem filtro, o saldo sai na mesma passada das linhas, como soma corrida; com filtro, a página corta as 50 linhas antes de juntar o saldo do extrato inteiro. Testada à mão, a saída bateu linha a linha com a de hoje (primeira página, página 10, filtro "entradas" e total), com 56 ms a página sem filtro, 115 ms com filtro e 24 ms o total.
+
+**Aceite:** na maior carteira do banco de teste, a página de 50 linhas mais o total abaixo de 500 ms no Postgres, sem filtro, com o filtro "entradas" e na página 10, com as linhas iguais às da consulta de hoje.
+
 ---
 
 ## 🔍 Em avaliação
@@ -494,7 +504,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.2 | [F133](#f133), [F379](#f379) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
-| **F387** | Performance | Extrato que responde sem esperar o banco | N40 | — | M25 · 5.0 | — | Medir sem o perfil das rotas, com o pregão parado e rodando, se a consulta do extrato é lenta sozinha (aí falta índice ou a consulta lê a partida inteira) ou se só esperava a gravação do pregão (aí o caminho é a leitura não esperar a escrita) |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -571,9 +580,6 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 1. **O tópico do Como jogar.** Os tópicos de conceitos precisam ensinar o stop e a OCO: o que o gatilho faz, a diferença para a limitada, o exemplo de proteger uma posição. Conferir se o tópico de conceitos já cobre isso ou se o stop entra como tópico novo.
 2. **O critério de "resolveu".** Como se julga que o tópico explicou o stop: o jogador entende para que serve ao ler a boleta, sem abrir a docs. É julgamento do usuário numa sessão de jogo, depois do tópico no ar.
 3. **O que sai se não resolver.** O stop continua no motor, porque a proteção da OCO é uma ordem stop. O que pode sair é o controle avulso "Esperar um gatilho (stop)" da boleta: nesse caso o stop passa a existir só dentro da OCO, e a docs e o Como jogar deixam de falar de stop avulso.
-
-<a id="f387"></a>
-**F387 — Extrato que responde sem esperar o banco.** Serve N40. Em 11/12, com o perfil das rotas ligado, `StatementRepository.page` passou 1,6 s parado em 8 esperas do Postgres, e quase nada em Python, enquanto o pregão gravava.
 
 ---
 
