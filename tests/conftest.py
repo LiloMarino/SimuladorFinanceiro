@@ -259,10 +259,12 @@ class WorkingCopy:
             }
         )
         if rewritten:
-            # Sem CASCADE: a lista já fecha as chaves estrangeiras, e o Postgres recusa
-            # o TRUNCATE se faltar alguma tabela que aponta para outra da lista.
-            quoted = ", ".join(f'"{table}"' for table in rewritten)
-            connection.execute(text(f"TRUNCATE {quoted}"))
+            # A lista já fecha as chaves estrangeiras e esvazia dos filhos para os pais.
+            # O DELETE mantém os arquivos da tabela; o TRUNCATE cria arquivos novos a
+            # cada teste, e o checkpoint que o DROP DATABASE força espera o fsync de
+            # cada um deles, milhares por rodada.
+            for table in reversed(rewritten):
+                connection.execute(text(f'DELETE FROM "{table}"'))  # noqa: S608
             # As linhas voltam na ordem das chaves estrangeiras e com os ids
             # originais, inclusive nas colunas de identidade.
             for table in rewritten:
@@ -292,7 +294,7 @@ class WorkingCopy:
                 {"sequence": f'"{sequence}"', "value": last_value, "called": is_called},
             )
         # O próprio reset dispara os gatilhos; a anotação zera por último.
-        connection.execute(text("TRUNCATE _seed.dirty"))
+        connection.execute(text("DELETE FROM _seed.dirty"))
 
 
 def _working_copy_of(template: URL, server: URL) -> Iterator[WorkingCopy]:
