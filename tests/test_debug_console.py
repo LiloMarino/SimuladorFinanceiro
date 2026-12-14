@@ -62,9 +62,7 @@ def cashflows(
 ) -> list[tuple[CashflowEventType, Decimal]]:
     """O extrato do jogador: o tipo e o valor de cada lançamento, na ordem."""
     EventManager.flush()
-    rows = repository.event.get_cashflow_events(
-        sim.settings.id, SimulationManager.get_player_id(user.id)
-    )
+    rows = repository.event.get_cashflow_events(sim.settings.id, user.id)
     return [(row.event_type, row.amount) for row in rows]
 
 
@@ -337,9 +335,7 @@ def test_give_event_applies_the_cash_effect_with_the_game_value(table):
     assert cash_of(sim, ana) > after_loss
     keys = [
         row.life_event_key
-        for row in repository.event.get_cashflow_events(
-            sim.settings.id, SimulationManager.get_player_id(ana.id)
-        )
+        for row in repository.event.get_cashflow_events(sim.settings.id, ana.id)
     ]
     assert keys[-2:] == ["REPAIR", "RAFFLE"]
 
