@@ -7,7 +7,8 @@ toda partida, para que a nota compare partidas diferentes.
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, getcontext
+from functools import lru_cache
 from typing import get_args
 
 from backend.core.daily_stats import Balance, DailyStats, MonthClose
@@ -260,6 +261,25 @@ def rebuild(
     return rows
 
 
+# O CDI e o Ibovespa do dia são os mesmos para todo jogador: o acumulado do mercado
+# anualiza uma vez por dia. A chave guarda o texto exato do acumulado, com a escala dele, e a
+# precisão e o arredondamento do contexto, que decidem o resultado da potência.
+@lru_cache(maxsize=8)
+def _annualized_market(
+    exact: str,
+    periods: int,
+    precision: int,
+    rounding: str,
+) -> Decimal:
+    return risk.annualize_growth(Decimal(exact), periods)
+
+
+def annualize_market(cumulative: Decimal, periods: int) -> Decimal:
+    """`risk.annualize_growth` de um acumulado de mercado, calculado uma vez por valor."""
+    context = getcontext()
+    return _annualized_market(str(cumulative), periods, context.prec, context.rounding)
+
+
 def score_values(stats: DailyStats) -> dict[ScoreMetric, Decimal | None] | None:
     """As dez métricas da nota sobre o estado do dia; None com menos de 63 retornos."""
     n = stats.returns
@@ -267,9 +287,9 @@ def score_values(stats: DailyStats) -> dict[ScoreMetric, Decimal | None] | None:
         return None
 
     annual = risk.annual_return(stats)
-    cdi = risk.annualize_growth(stats.cdi_growth - 1, stats.periods)
+    cdi = annualize_market(stats.cdi_growth - 1, stats.periods)
     ibov = (
-        risk.annualize_growth(
+        annualize_market(
             stats.ibov_level / stats.ibov_base - 1 if stats.ibov_level else Decimal(0),
             stats.periods,
         )

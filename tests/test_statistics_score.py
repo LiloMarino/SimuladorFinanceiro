@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import pytest
 
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
+from backend.features.statistics import risk
 from backend.features.statistics.ranking import build_overview
 from backend.features.statistics.score import (
     BANDS,
     MIN_SCORE_DAYS,
+    annualize_market,
     build_score,
     player_score,
     rebuild,
@@ -205,3 +207,39 @@ def test_ranking_puts_players_without_score_last(indicators: SetIndicator):
     assert [p.player_nickname for p in report.players] == ["Ana", "Lilo"]
     assert report.players[1].score is None
     assert report.min_score_days == MIN_SCORE_DAYS
+
+
+@pytest.mark.parametrize(
+    ("cumulative", "periods"),
+    [("0.1234567890123", 63), ("-0.25", 120), ("0.10", 252), ("-1", 63), ("0", 70)],
+)
+def test_the_market_annualization_equals_the_direct_computation(cumulative, periods):
+    value = Decimal(cumulative)
+    direct = risk.annualize_growth(value, periods)
+
+    for _ in range(2):
+        cached = annualize_market(value, periods)
+        assert cached == direct
+        assert str(cached) == str(direct)
+
+
+def test_the_market_annualization_follows_the_precision_of_the_context():
+    value = Decimal("0.1234567890123")
+    default = annualize_market(value, 63)
+
+    with localcontext() as context:
+        context.prec = 10
+        short = annualize_market(value, 63)
+        assert short == risk.annualize_growth(value, 63)
+
+    assert short != default
+    assert annualize_market(value, 63) == default
+
+
+def test_equal_values_with_different_scales_keep_their_own_result():
+    assert str(annualize_market(Decimal("0.10"), 252)) == str(
+        risk.annualize_growth(Decimal("0.10"), 252)
+    )
+    assert str(annualize_market(Decimal("0.1"), 252)) == str(
+        risk.annualize_growth(Decimal("0.1"), 252)
+    )
