@@ -431,6 +431,9 @@
 - **Dividendos:** compra as ações que mais pagaram proventos nos últimos 12 meses e reinveste o que recebe.
 - **Renda fixa** no lugar da 100% CDI: parâmetros de indexador (CDI, IPCA+, prefixado) e de prazo. O comportamento de hoje fica como o preset "100% CDI", que continua sendo a régua da medição.
 - **Rebalanceamento por meta ampliado:** a meta passa a aceitar renda fixa por indexador e a conta em dólar, e a carteira permanente (ações, prefixado longo, CDI e dólar, rebalanceada uma vez por ano) vira um preset dele.
+- **Termômetro do mercado:** combina vários indicadores de uma vez. Cada um dá um voto de −1 (vende) a +1 (compra): RSI, preço contra a média de 200 dias, Bollinger, MACD. A soma é a nota do humor do mercado, e a estratégia compra ou vende quando a nota passa dos limites, que são parâmetros medidos como os outros.
+
+**Treino e teste:** o preset de melhor média se escolhe num conjunto de sementes de futuro (por exemplo, 1 a 50), e o nível de todos os presets se mede em outro conjunto, que a busca nunca viu (por exemplo, 1001 a 1100). Assim o nível mede a estratégia, e não o quanto a busca decorou os futuros de treino. A busca dos parâmetros é guiada (o otimizador sugere lotes de candidatos perto dos que foram bem), e não uma grade com todas as combinações, que só para o RSI passaria de 900.
 
 <a id="f284"></a>
 **F284 — Ministério para o partido da base.** Serve N34.
