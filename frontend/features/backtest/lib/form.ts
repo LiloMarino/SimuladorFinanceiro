@@ -8,11 +8,21 @@ import { dateFieldError, isIsoDate, toIso } from "@/shared/lib/utils/date-field"
 import { displayIsoDate, parseLocalDate } from "@/shared/lib/utils/display";
 import { moneyToBody, moneyToField } from "@/shared/lib/utils/money-field";
 import { draftErrors, fromDraft, type ParamDraft } from "@/shared/lib/strategy-params";
-import type { BacktestConfigRequest, BacktestCoverage, BacktestSetup, StrategyInfo } from "@/types";
+import type {
+  BacktestConfigRequest,
+  BacktestCoverage,
+  BacktestSetup,
+  MonteCarloConfigRequest,
+  MonteCarloSetup,
+  StrategyInfo,
+} from "@/types";
 import { MIN_TRADING_DAYS, weekdaysBetween } from "./period";
 
-/** O teto é o das vagas da sala. */
+/** O teto do backtest por período é o das vagas da sala; a rodada de futuros guarda uma para o 100% CDI. */
 export const MAX_PARTICIPANTS = MAX_PLAYERS;
+
+/** Os dois jeitos de rodar: um período do mercado, ou o mesmo prazo em muitos futuros sorteados. */
+export type BacktestMode = "period" | "futures";
 
 /** Os valores do formulário, como o `backtestSchema` os descreve. */
 export type BacktestFormValues = z.infer<ReturnType<typeof backtestSchema>>;
@@ -20,6 +30,8 @@ export type BacktestFormValues = z.infer<ReturnType<typeof backtestSchema>>;
 const DEFAULT_STARTING_CASH = "100000.00";
 const DEFAULT_CONTRIBUTION = "1000.00";
 const DEFAULT_YEARS = 10;
+const DEFAULT_FUTURE_YEARS = 5;
+const DEFAULT_FUTURE_COUNT = 50;
 
 /** Dez anos até onde o mercado é real, sem passar do primeiro dado. */
 function defaultPeriod(coverage: BacktestCoverage) {
@@ -35,13 +47,30 @@ export function setupStartDate(setup: BacktestSetup) {
   return setup.config?.start_date ?? defaultPeriod(setup.coverage).startDate;
 }
 
+/** O que o modo "muitos futuros" mostra quando o formulário abre. */
+function futuresDefaults(futures: MonteCarloSetup) {
+  return {
+    years: String(Math.min(DEFAULT_FUTURE_YEARS, futures.max_years)),
+    futureCount: String(DEFAULT_FUTURE_COUNT),
+    newFutures: false,
+  };
+}
+
 /** O formulário como abre: a configuração do backtest de partida ou, sem ela, o padrão com o nome livre. */
-export function formValues(setup: BacktestSetup, strategies: StrategyInfo[]): BacktestFormValues {
+export function formValues(
+  setup: BacktestSetup,
+  strategies: StrategyInfo[],
+  futures: MonteCarloSetup,
+  mode: BacktestMode,
+): BacktestFormValues {
   const { config } = setup;
+  const name = mode === "futures" ? futures.suggested_name : (config?.name ?? setup.suggested_name);
   if (!config) {
     return {
-      name: setup.suggested_name,
+      mode,
+      name,
       ...defaultPeriod(setup.coverage),
+      ...futuresDefaults(futures),
       startingCash: moneyToField(DEFAULT_STARTING_CASH),
       monthlyContribution: moneyToField(DEFAULT_CONTRIBUTION),
       priceImpact: "REALISTIC",
@@ -49,9 +78,11 @@ export function formValues(setup: BacktestSetup, strategies: StrategyInfo[]): Ba
     };
   }
   return {
-    name: config.name,
+    mode,
+    name,
     startDate: config.start_date,
     endDate: config.end_date,
+    ...futuresDefaults(futures),
     startingCash: moneyToField(config.starting_cash),
     monthlyContribution: moneyToField(config.monthly_contribution),
     priceImpact: config.price_impact,
@@ -75,22 +106,17 @@ function earliestEnd(start: string) {
   return toIso(day);
 }
 
-const dateField = (emptyMessage: string) =>
-  z
-    .string()
-    .min(1, emptyMessage)
-    .superRefine((value, ctx) => {
-      const message = dateFieldError(value);
-      if (message) ctx.addIssue({ code: "custom", message });
-    });
-
-/** As regras do formulário: o período dentro do mercado, o dinheiro e as estratégias sem nome ou cor repetidos. */
-export function backtestSchema(coverage: BacktestCoverage, strategies: StrategyInfo[]) {
+/** As regras do formulário: o período (ou os anos e a quantidade de futuros), o dinheiro e as estratégias sem nome ou cor repetidos. */
+export function backtestSchema(coverage: BacktestCoverage, strategies: StrategyInfo[], futures: MonteCarloSetup) {
   return z
     .object({
-      name: z.string().trim().min(1, "Dê um nome ao backtest.").max(NAME_MAX_LENGTH, NAME_TOO_LONG),
-      startDate: dateField("Escolha a data de início"),
-      endDate: dateField("Escolha a data de fim"),
+      mode: z.enum(["period", "futures"]),
+      name: z.string().trim().min(1, "Dê um nome.").max(NAME_MAX_LENGTH, NAME_TOO_LONG),
+      startDate: z.string(),
+      endDate: z.string(),
+      years: z.string(),
+      futureCount: z.string(),
+      newFutures: z.boolean(),
       startingCash: z
         .string()
         .refine((value) => Number(normalizeNumberString(value)) > 0, "O saldo inicial tem que ser maior que zero"),
@@ -112,27 +138,63 @@ export function backtestSchema(coverage: BacktestCoverage, strategies: StrategyI
         .max(MAX_PARTICIPANTS, `No máximo ${MAX_PARTICIPANTS} estratégias`),
     })
     .superRefine((data, ctx) => {
-      const { first_date: first, generated_end: last } = coverage;
-      if (isIsoDate(data.startDate) && first && data.startDate < first)
-        ctx.addIssue({
-          code: "custom",
-          path: ["startDate"],
-          message: `O primeiro dado é de ${displayIsoDate(first)}. Comece nesse dia ou depois.`,
-        });
-      if (isIsoDate(data.endDate) && last && data.endDate > last)
-        ctx.addIssue({ code: "custom", path: ["endDate"], message: `O mercado vai até ${displayIsoDate(last)}.` });
-      if (isIsoDate(data.startDate) && isIsoDate(data.endDate)) {
-        if (data.endDate < data.startDate)
-          ctx.addIssue({ code: "custom", path: ["endDate"], message: "O fim vem antes do início." });
-        else {
-          const days = weekdaysBetween(data.startDate, data.endDate);
-          if (days < MIN_TRADING_DAYS)
-            ctx.addIssue({
-              code: "custom",
-              path: ["endDate"],
-              message: `Curto demais: este período tem ${days} pregões e a nota precisa de ${MIN_TRADING_DAYS} (uns 3 meses). Termine em ${displayIsoDate(earliestEnd(data.startDate))} ou depois.`,
-            });
+      if (data.mode === "period") {
+        for (const [path, label] of [
+          ["startDate", "Escolha a data de início"],
+          ["endDate", "Escolha a data de fim"],
+        ] as const) {
+          const message = data[path] ? dateFieldError(data[path]) : label;
+          if (message) ctx.addIssue({ code: "custom", path: [path], message });
         }
+        const { first_date: first, generated_end: last } = coverage;
+        if (isIsoDate(data.startDate) && first && data.startDate < first)
+          ctx.addIssue({
+            code: "custom",
+            path: ["startDate"],
+            message: `O primeiro dado é de ${displayIsoDate(first)}. Comece nesse dia ou depois.`,
+          });
+        if (isIsoDate(data.endDate) && last && data.endDate > last)
+          ctx.addIssue({ code: "custom", path: ["endDate"], message: `O mercado vai até ${displayIsoDate(last)}.` });
+        if (isIsoDate(data.startDate) && isIsoDate(data.endDate)) {
+          if (data.endDate < data.startDate)
+            ctx.addIssue({ code: "custom", path: ["endDate"], message: "O fim vem antes do início." });
+          else {
+            const days = weekdaysBetween(data.startDate, data.endDate);
+            if (days < MIN_TRADING_DAYS)
+              ctx.addIssue({
+                code: "custom",
+                path: ["endDate"],
+                message: `Curto demais: este período tem ${days} pregões e a nota precisa de ${MIN_TRADING_DAYS} (uns 3 meses). Termine em ${displayIsoDate(earliestEnd(data.startDate))} ou depois.`,
+              });
+          }
+        }
+      } else {
+        const years = Number(data.years);
+        if (!Number.isInteger(years) || years < 1 || years > futures.max_years)
+          ctx.addIssue({
+            code: "custom",
+            path: ["years"],
+            message: `Use de 1 a ${futures.max_years} anos: é até onde o gerador cobre.`,
+          });
+        const count = Number(data.futureCount);
+        if (!Number.isInteger(count) || count < futures.min_futures || count > futures.max_futures)
+          ctx.addIssue({
+            code: "custom",
+            path: ["futureCount"],
+            message: `Use de ${futures.min_futures} a ${futures.max_futures} futuros.`,
+          });
+        if (data.priceImpact === "STRONG")
+          ctx.addIssue({
+            code: "custom",
+            path: ["priceImpact"],
+            message: "A rodada de futuros usa o impacto de preço desligado ou o realista.",
+          });
+        if (data.participants.length > futures.max_participants)
+          ctx.addIssue({
+            code: "custom",
+            path: ["participants"],
+            message: `No máximo ${futures.max_participants} estratégias: o 100% CDI ocupa a última vaga.`,
+          });
       }
 
       data.participants.forEach((participant, index) => {
@@ -172,8 +234,8 @@ export function backtestSchema(coverage: BacktestCoverage, strategies: StrategyI
     });
 }
 
-/** O pedido ao servidor; nulo enquanto algum parâmetro não está pronto. */
-export function toRequest(values: BacktestFormValues, strategies: StrategyInfo[]): BacktestConfigRequest | null {
+/** As estratégias do formulário como o servidor as recebe; nulo enquanto algum parâmetro não está pronto. */
+function toParticipants(values: BacktestFormValues, strategies: StrategyInfo[]) {
   const participants: BacktestConfigRequest["participants"] = [];
   for (const participant of values.participants) {
     const strategy = strategies.find((s) => s.key === participant.strategyKey);
@@ -186,13 +248,32 @@ export function toRequest(values: BacktestFormValues, strategies: StrategyInfo[]
       params,
     });
   }
-  return {
+  return participants;
+}
+
+/** O pedido ao servidor, do modo em que o formulário está; nulo enquanto algum parâmetro não está pronto. */
+export function toRequest(
+  values: BacktestFormValues,
+  strategies: StrategyInfo[],
+): { mode: "period"; body: BacktestConfigRequest } | { mode: "futures"; body: MonteCarloConfigRequest } | null {
+  const participants = toParticipants(values, strategies);
+  if (!participants) return null;
+  const common = {
     name: values.name.trim(),
-    start_date: values.startDate,
-    end_date: values.endDate,
     starting_cash: moneyToBody(values.startingCash),
     monthly_contribution: moneyToBody(values.monthlyContribution || "0"),
     price_impact: values.priceImpact,
     participants,
   };
+  if (values.mode === "futures")
+    return {
+      mode: "futures",
+      body: {
+        ...common,
+        years: Number(values.years),
+        future_count: Number(values.futureCount),
+        new_futures: values.newFutures,
+      },
+    };
+  return { mode: "period", body: { ...common, start_date: values.startDate, end_date: values.endDate } };
 }

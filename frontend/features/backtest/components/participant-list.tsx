@@ -5,7 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { paramPills, fromDraft } from "@/shared/lib/strategy-params";
 import type { BotTicker, StrategyInfo } from "@/types";
-import { MAX_PARTICIPANTS, type BacktestFormValues } from "../lib/form";
+import type { BacktestFormValues } from "../lib/form";
 import { ParticipantEditor } from "./participant-editor";
 
 type ParticipantListProps = {
@@ -13,6 +13,8 @@ type ParticipantListProps = {
   strategies: StrategyInfo[];
   tickerOptions: BotTicker[];
   selected: number;
+  /** Quantas estratégias cabem */
+  max: number;
   onSelect: (index: number) => void;
   onAdd: () => void;
   onDuplicate: (index: number) => void;
@@ -25,13 +27,14 @@ export function ParticipantList({
   strategies,
   tickerOptions,
   selected,
+  max,
   onSelect,
   onAdd,
   onDuplicate,
   onRemove,
 }: ParticipantListProps) {
   const participants = useWatch({ control: form.control, name: "participants" });
-  const full = participants.length >= MAX_PARTICIPANTS;
+  const full = participants.length >= max;
   const invalid = form.formState.errors.participants;
 
   return (
@@ -98,7 +101,7 @@ export function ParticipantList({
         </button>
         <p className="mt-1 text-xs text-muted-foreground">
           {full
-            ? `Cheio: remova uma para pôr outra. O limite é o das ${MAX_PARTICIPANTS} vagas da sala.`
+            ? `Cheio: remova uma para pôr outra. O limite é de ${max} estratégias.`
             : "Para comparar parâmetros, Duplicar e mude um número: “O Grafista” (50/200) contra “Grafista Ligeiro”."}
         </p>
       </div>

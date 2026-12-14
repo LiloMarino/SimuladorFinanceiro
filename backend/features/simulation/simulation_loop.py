@@ -56,6 +56,11 @@ class SimulationLoopController:
         # de velocidade chega aqui segurando o lock da partida.
         self._lock = threading.Lock()
         self._state = SimulationState.STOPPED
+        # Fica aberto enquanto o loop corre; fecha com o motivo do fim já gravado em `last_reason`
+        self.closed = threading.Event()
+        self.closed.set()
+        # Sem motivo, o loop foi parado por `stop`
+        self.last_reason: Literal["completed", "error"] | None = None
 
     def start(self) -> None:
         """Inicia uma nova simulação criando uma thread dedicada."""
@@ -73,6 +78,8 @@ class SimulationLoopController:
 
             self._stop_event.clear()
             self._pause_event.clear()
+            self.closed.clear()
+            self.last_reason = None
             self._thread = threading.Thread(
                 target=self._run,
                 daemon=True,
@@ -199,6 +206,13 @@ class SimulationLoopController:
                 self._state = SimulationState.STOPPED
                 self._thread = None
 
+        # O rascunho da rodada de muitos futuros não guarda classificação e a tela
+        # não o vê como backtest: a rodada lê como ele acabou em `closed` e `last_reason`.
+        if backtest and simulation.backtest and not simulation.backtest.announces:
+            self.last_reason = reason
+            self.closed.set()
+            return
+
         # O ranking é gravado com a partida já fora do SimulationManager (que não guarda
         # a ativa) e antes do aviso: quem o recebe lê o resultado pronto.
         if reason == "completed":
@@ -206,6 +220,8 @@ class SimulationLoopController:
 
         # O loop já está parado quando o aviso sai: quem o recebe pode carregar outra
         # partida, e o start() a aceita.
+        self.last_reason = reason
+        self.closed.set()
         if reason is not None:
             if backtest:
                 notify(

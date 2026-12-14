@@ -1,22 +1,17 @@
-import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 import { Info, TriangleAlert } from "lucide-react";
 import { CoverageBar } from "@/shared/components/coverage-bar";
 import { PeriodPicker } from "@/shared/components/period-picker";
-import { InfoHint } from "@/shared/components/info-hint";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
-import { NAME_MAX_LENGTH } from "@/shared/lib/name-limit";
+import { FieldDescription } from "@/shared/components/ui/field";
 import { cn } from "@/shared/lib/utils";
 import { isIsoDate } from "@/shared/lib/utils/date-field";
 import { displayMonthSlashYear } from "@/shared/lib/utils/display";
-import { formatMoney } from "@/shared/lib/utils/format";
-import { PRICE_IMPACT_MODE_LABELS } from "@/shared/lib/price-impact";
 import type { BacktestCoverage, BacktestPriceImpact } from "@/types";
 import { displaySpan } from "../lib/period";
 import type { BacktestFormValues } from "../lib/form";
+import { ImpactField, MoneyFields, NameField } from "./form-fields";
 import { ReferenceLegend } from "./reference-legend";
 
 const IMPACT_LEVELS: BacktestPriceImpact[] = ["OFF", "REALISTIC", "STRONG"];
@@ -38,85 +33,6 @@ export function PeriodCard({ form, coverage, layout }: PeriodCardProps) {
   const generated = bothDates && !!realEnd && endDate > realEnd;
   // O mercado gerado começa no mês seguinte ao último dado real, ou no início escolhido se ele já for depois
   const futureStart = realEnd ? (startDate > realEnd ? startDate : nextMonth(realEnd)) : null;
-
-  const name = (
-    <Controller
-      control={form.control}
-      name="name"
-      render={({ field, fieldState }) => (
-        <Field data-invalid={fieldState.invalid} className="min-w-0">
-          <FieldLabel htmlFor="backtest-name">Nome</FieldLabel>
-          <Input
-            {...field}
-            id="backtest-name"
-            maxLength={NAME_MAX_LENGTH}
-            autoComplete="off"
-            aria-invalid={fieldState.invalid}
-          />
-          <FieldError errors={[fieldState.error]} />
-        </Field>
-      )}
-    />
-  );
-
-  const money = (
-    [
-      ["startingCash", "Saldo inicial"],
-      ["monthlyContribution", "Aporte mensal"],
-    ] as const
-  ).map(([fieldName, label]) => (
-    <Controller
-      key={fieldName}
-      control={form.control}
-      name={fieldName}
-      render={({ field, fieldState }) => (
-        <Field data-invalid={fieldState.invalid} className="min-w-0">
-          <FieldLabel htmlFor={`backtest-${fieldName}`}>{label}</FieldLabel>
-          <Input
-            {...field}
-            id={`backtest-${fieldName}`}
-            inputMode="decimal"
-            numeric
-            aria-invalid={fieldState.invalid}
-            onChange={(event) => field.onChange(formatMoney(event.target.value))}
-          />
-          <FieldError errors={[fieldState.error]} />
-        </Field>
-      )}
-    />
-  ));
-
-  const impact = (
-    <Controller
-      control={form.control}
-      name="priceImpact"
-      render={({ field }) => (
-        <Field>
-          <div className="flex items-center gap-1.5">
-            <FieldLabel>Impacto de preço</FieldLabel>
-            <InfoHint label="O que é o impacto de preço">
-              Ordem grande move o preço contra quem compra: comprar muito de uma vez paga mais caro, e o efeito some aos
-              poucos. Realista e Forte são os mesmos ajustes prontos das regras da partida.
-            </InfoHint>
-          </div>
-          <ToggleGroup
-            variant="segmented"
-            aria-label="Impacto de preço"
-            value={[field.value]}
-            onValueChange={(values) => values[0] && field.onChange(values[0])}
-            className="w-full"
-          >
-            {IMPACT_LEVELS.map((level) => (
-              <ToggleGroupItem key={level} value={level} className="flex-1">
-                {PRICE_IMPACT_MODE_LABELS[level]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          {!wide && <FieldDescription>Ordem grande move o preço contra quem compra.</FieldDescription>}
-        </Field>
-      )}
-    />
-  );
 
   const period = <PeriodPicker form={form} readOnly={false} startUncovered={false} />;
 
@@ -147,9 +63,9 @@ export function PeriodCard({ form, coverage, layout }: PeriodCardProps) {
           {wide ? (
             <>
               <div className="grid grid-cols-[1.4fr_170px_170px_auto] items-start gap-3">
-                {name}
-                {money}
-                {impact}
+                <NameField form={form} />
+                <MoneyFields form={form} />
+                <ImpactField form={form} levels={IMPACT_LEVELS} showDescription={false} />
               </div>
               {period}
               <div className="grid grid-cols-[minmax(0,1fr)_380px] items-center gap-5">
@@ -162,12 +78,14 @@ export function PeriodCard({ form, coverage, layout }: PeriodCardProps) {
             </>
           ) : (
             <>
-              {name}
+              <NameField form={form} />
               {period}
               <CoverageBar coverage={coverage} window={window} />
               {futureNote}
-              <div className="grid grid-cols-2 gap-2.5">{money}</div>
-              {impact}
+              <div className="grid grid-cols-2 gap-2.5">
+                <MoneyFields form={form} />
+              </div>
+              <ImpactField form={form} levels={IMPACT_LEVELS} showDescription />
               {rulesNote}
               <ReferenceLegend />
             </>

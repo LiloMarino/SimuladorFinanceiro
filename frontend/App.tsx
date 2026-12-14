@@ -49,6 +49,9 @@ import { JoinMatchPage } from "./features/join/pages/join-match";
 import { LobbyPage } from "./features/lobby/pages/lobby";
 import BacktestNewPage from "./features/backtest/pages/backtest-new";
 import BacktestRunningPage from "./features/backtest/pages/backtest-running";
+import FuturesRunPage from "./features/backtest/pages/futures-run";
+import FuturesRunningPage from "./features/backtest/pages/futures-running";
+import FuturesRunsPage from "./features/backtest/pages/futures-runs";
 import ImportAssetsPage from "./features/import-assets/pages/import-assets";
 import { RealtimeProvider } from "@/shared/context/realtime";
 import { PageLabelProvider } from "@/shared/context/page-label";
@@ -202,6 +205,9 @@ export default function App() {
                           <Route element={<PlainLayout />}>
                             <Route path="/backtest/new" element={<BacktestNewPage />} />
                             <Route path="/backtest/running" element={<BacktestRunningPage />} />
+                            <Route path="/backtest/futures" element={<FuturesRunsPage />} />
+                            <Route path="/backtest/futures/running" element={<FuturesRunningPage />} />
+                            <Route path="/backtest/futures/:runId" element={<FuturesRunPage />} />
                             <Route path="/import-assets" element={<ImportAssetsPage />} />
                             <Route path="/compare-simulations" element={<CompareSimulationsPage />} />
                             <Route path="/match-result/:simulationId" element={<MatchResultPage />} />

@@ -5224,6 +5224,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/monte-carlo/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preparar a tela de muitos futuros
+         * @description Até quantos anos cada futuro pode durar, o nome sugerido e os limites de futuros e de participantes. Apenas o host pode executar.
+         */
+        get: operations["get_setup_api_monte_carlo_setup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/monte-carlo/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Andamento da rodada de futuros
+         * @description O andamento da rodada em curso, ou vazio quando não há rodada. A tela lê isto ao abrir e quando a conexão volta; entre uma leitura e outra, vive dos avisos. Apenas o host pode executar.
+         */
+        get: operations["get_status_api_monte_carlo_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/monte-carlo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Iniciar uma rodada de muitos futuros
+         * @description Roda as estratégias escolhidas, uma partida por futuro, ao lado do 100% CDI. Recusa com 409 se já há partida, backtest ou rodada, e com 422 se os anos, os participantes ou os parâmetros não valem. Apenas o host pode executar.
+         */
+        post: operations["start_round_api_monte_carlo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/monte-carlo/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar a rodada de futuros
+         * @description Para a rodada em andamento sem salvar nada e apaga a partida em curso. Apenas o host pode executar.
+         */
+        post: operations["cancel_round_api_monte_carlo_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/monte-carlo/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar as rodadas salvas
+         * @description As rodadas de muitos futuros concluídas, da mais recente para a mais antiga. Apenas o host pode executar.
+         */
+        get: operations["list_runs_api_monte_carlo_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/monte-carlo/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Abrir uma rodada salva
+         * @description A configuração e o consolidado de uma rodada salva. Apenas o host pode executar.
+         */
+        get: operations["get_run_api_monte_carlo_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Apagar uma rodada salva
+         * @description Remove a rodada da lista. Apenas o host pode executar.
+         */
+        delete: operations["delete_run_api_monte_carlo_runs__run_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/presets": {
         parameters: {
             query?: never;
@@ -13056,6 +13180,137 @@ export interface components {
             /** Credibility Premium */
             credibility_premium: string;
         };
+        /**
+         * MonteCarloConfigDTO
+         * @description O que o host escolhe para uma rodada: as estratégias, o prazo de cada futuro e quantos futuros.
+         */
+        MonteCarloConfigDTO: {
+            /** Name */
+            name: string;
+            /** Years */
+            years: number;
+            /** Future Count */
+            future_count: number;
+            /** New Futures */
+            new_futures: boolean;
+            /** Starting Cash */
+            starting_cash: number | string;
+            /** Monthly Contribution */
+            monthly_contribution: number | string;
+            price_impact: components["schemas"]["BacktestPriceImpact"];
+            /** Participants */
+            participants: components["schemas"]["BacktestParticipantDTO-Input"][];
+        };
+        /** MonteCarloEndedEventDTO */
+        MonteCarloEndedEventDTO: {
+            /** Reason */
+            reason: string;
+            /** Run Id */
+            run_id: number | null;
+            /** Message */
+            message: string | null;
+        };
+        /**
+         * MonteCarloOutcomeDTO
+         * @description O resultado de um participante em um dos futuros: o patrimônio final e quanto rendeu sobre o aportado.
+         */
+        MonteCarloOutcomeDTO: {
+            /** Net Worth */
+            net_worth: string;
+            /** Return On Contributed */
+            return_on_contributed: number;
+        };
+        /** MonteCarloProgressDTO */
+        MonteCarloProgressDTO: {
+            /** Name */
+            name: string;
+            /** Years */
+            years: number;
+            /** Future Count */
+            future_count: number;
+            /** New Futures */
+            new_futures: boolean;
+            /** Done Futures */
+            done_futures: number;
+            /** Elapsed Seconds */
+            elapsed_seconds: number;
+            /** Seconds Left */
+            seconds_left: number | null;
+            /** Cancelling */
+            cancelling: boolean;
+        };
+        /**
+         * MonteCarloRunDTO
+         * @description Uma rodada salva: a configuração e o consolidado por participante.
+         */
+        MonteCarloRunDTO: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Years */
+            years: number;
+            price_impact: components["schemas"]["BacktestPriceImpact"];
+            /** Starting Cash */
+            starting_cash: string;
+            /** Monthly Contribution */
+            monthly_contribution: string;
+            /** Seed Start */
+            seed_start: number;
+            /** Future Count */
+            future_count: number;
+            /** New Futures */
+            new_futures: boolean;
+            /** Participants */
+            participants: components["schemas"]["BacktestParticipantDTO-Output"][];
+            /** Summary */
+            summary: components["schemas"]["MonteCarloSummaryDTO"][];
+        };
+        /** MonteCarloSetupDTO */
+        MonteCarloSetupDTO: {
+            /** Max Years */
+            max_years: number;
+            /** Suggested Name */
+            suggested_name: string;
+            /** Min Futures */
+            min_futures: number;
+            /** Max Futures */
+            max_futures: number;
+            /** Max Participants */
+            max_participants: number;
+        };
+        /** MonteCarloStatusDTO */
+        MonteCarloStatusDTO: {
+            progress: components["schemas"]["MonteCarloProgressDTO"] | null;
+            /** Participants */
+            participants: components["schemas"]["BacktestParticipantDTO-Output"][];
+        };
+        /**
+         * MonteCarloSummaryDTO
+         * @description O consolidado de um participante nos N futuros.
+         */
+        MonteCarloSummaryDTO: {
+            /** Nickname */
+            nickname: string;
+            /** Color */
+            color: string;
+            /** Is Reference */
+            is_reference: boolean;
+            /** Wins */
+            wins: number | null;
+            /** Futures */
+            futures: number;
+            /** Median Ratio */
+            median_ratio: number | null;
+            worst: components["schemas"]["MonteCarloOutcomeDTO"];
+            median: components["schemas"]["MonteCarloOutcomeDTO"];
+            best: components["schemas"]["MonteCarloOutcomeDTO"];
+        };
         /** MonthPaymentsDTO */
         MonthPaymentsDTO: {
             /**
@@ -15236,6 +15491,9 @@ export interface components {
             backtest_started: components["schemas"]["BacktestStatusDTO"];
             backtest_progress: components["schemas"]["BacktestProgressEventDTO"];
             backtest_ended: components["schemas"]["BacktestEndedEventDTO"];
+            monte_carlo_started: components["schemas"]["MonteCarloStatusDTO"];
+            monte_carlo_progress: components["schemas"]["MonteCarloProgressDTO"];
+            monte_carlo_ended: components["schemas"]["MonteCarloEndedEventDTO"];
             simulation_update: components["schemas"]["SimulationTickUpdateEventDTO"];
             speed_update: components["schemas"]["SpeedUpdateEventDTO"];
             cash_update: components["schemas"]["CashUpdateEventDTO"];
@@ -30373,6 +30631,276 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BacktestResultDTO"];
                 };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_setup_api_monte_carlo_setup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonteCarloSetupDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_status_api_monte_carlo_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonteCarloStatusDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_round_api_monte_carlo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonteCarloConfigDTO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonteCarloStatusDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_round_api_monte_carlo_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_runs_api_monte_carlo_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonteCarloRunDTO"][];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_run_api_monte_carlo_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonteCarloRunDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_run_api_monte_carlo_runs__run_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unprocessable Content */
             422: {

@@ -56,6 +56,11 @@ from backend.core.dto.government import (
     PromisesPanelDTO,
 )
 from backend.core.dto.life import LifeEventDTO, LifeStatusDTO
+from backend.core.dto.monte_carlo import (
+    MonteCarloEndedEventDTO,
+    MonteCarloProgressDTO,
+    MonteCarloStatusDTO,
+)
 from backend.core.dto.news import NewsDTO
 from backend.core.dto.order import OrderDTO
 from backend.core.dto.order_preview import OrderPreviewDTO, OrderPreviewRequest
@@ -664,6 +669,9 @@ class RealtimeEventCatalog(BaseDTO):
     backtest_started: BacktestStatusDTO
     backtest_progress: BacktestProgressEventDTO
     backtest_ended: BacktestEndedEventDTO
+    monte_carlo_started: MonteCarloStatusDTO
+    monte_carlo_progress: MonteCarloProgressDTO
+    monte_carlo_ended: MonteCarloEndedEventDTO
     simulation_update: SimulationTickUpdateEventDTO
     speed_update: SpeedUpdateEventDTO
     cash_update: CashUpdateEventDTO

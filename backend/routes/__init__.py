@@ -25,6 +25,7 @@ from backend.routes.frontend import register_frontend_routes
 from backend.routes.funds import funds_router
 from backend.routes.government import government_router
 from backend.routes.importer import import_router
+from backend.routes.monte_carlo import monte_carlo_router
 from backend.routes.news import asset_news_router, news_router
 from backend.routes.operation import operation_router
 from backend.routes.pending import pending_router
@@ -74,6 +75,7 @@ def register_routes(app: FastAPI):
     app.include_router(simulation_router, responses=ERROR_RESPONSES)
     app.include_router(candle_challenge_router, responses=ERROR_RESPONSES)
     app.include_router(backtest_router, responses=ERROR_RESPONSES)
+    app.include_router(monte_carlo_router, responses=ERROR_RESPONSES)
     app.include_router(presets_router, responses=ERROR_RESPONSES)
     app.include_router(tunnel_router, responses=ERROR_RESPONSES)
     app.include_router(version_router, responses=ERROR_RESPONSES)

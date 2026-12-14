@@ -179,6 +179,58 @@ class GeneratedFutureRepository:
             tuple(map(tuple, events)),
         )
 
+    @staticmethod
+    def _insert_series(
+        session: Session,
+        series: list[GeneratedRows],
+        simulation_id: int | None,
+        on_progress: Callable[[str, int, int], None],
+    ) -> None:
+        """Grava as séries geradas na versão dada: a comum (sem partida) ou a cópia de uma partida."""
+        stock_ids = dict(
+            session.execute(select(Stock.ticker, Stock.id).where(catalog_only())).all()
+        )
+        for done, generated in enumerate(series, start=1):
+            on_progress(generated.key, done, len(series))
+            if not generated.rows:
+                continue
+            if generated.kind is SeriesKind.STOCK:
+                model, key = StockPriceHistory, {"stock_id": stock_ids[generated.key]}
+            else:
+                model, key = EconomicIndicatorHistory, {"series": generated.key}
+            session.execute(
+                insert(model),
+                [
+                    {
+                        **row,
+                        **key,
+                        "origin": DataOrigin.GENERATED.value,
+                        "simulation_id": simulation_id,
+                    }
+                    for row in generated.rows
+                ],
+            )
+            if generated.events:
+                session.execute(
+                    insert(StockCorporateEvent),
+                    [
+                        {
+                            **event,
+                            **key,
+                            "origin": DataOrigin.GENERATED.value,
+                            "simulation_id": simulation_id,
+                        }
+                        for event in generated.events
+                    ],
+                )
+
+    @transactional
+    def write_version(
+        self, session: Session, simulation_id: int, series: list[GeneratedRows]
+    ) -> None:
+        """Grava o futuro como a cópia da partida: a série comum e o futuro registrado ficam como estão."""
+        self._insert_series(session, series, simulation_id, lambda *_: None)
+
     @transactional
     def replace(
         self,
@@ -198,42 +250,7 @@ class GeneratedFutureRepository:
             freeze_generated(session, model, [])
             drop_generated(session, model, [])
 
-        stock_ids = dict(
-            session.execute(select(Stock.ticker, Stock.id).where(catalog_only())).all()
-        )
-        for done, generated in enumerate(series, start=1):
-            on_progress(generated.key, done, len(series))
-            if not generated.rows:
-                continue
-            if generated.kind is SeriesKind.STOCK:
-                model, key = StockPriceHistory, {"stock_id": stock_ids[generated.key]}
-            else:
-                model, key = EconomicIndicatorHistory, {"series": generated.key}
-            session.execute(
-                insert(model),
-                [
-                    {
-                        **row,
-                        **key,
-                        "origin": DataOrigin.GENERATED.value,
-                        "simulation_id": None,
-                    }
-                    for row in generated.rows
-                ],
-            )
-            if generated.events:
-                session.execute(
-                    insert(StockCorporateEvent),
-                    [
-                        {
-                            **event,
-                            **key,
-                            "origin": DataOrigin.GENERATED.value,
-                            "simulation_id": None,
-                        }
-                        for event in generated.events
-                    ],
-                )
+        self._insert_series(session, series, None, on_progress)
 
         values = {
             "seed": params.seed,

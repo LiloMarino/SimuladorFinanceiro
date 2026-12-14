@@ -4618,6 +4618,43 @@ def profession_administrator_switching(page: Page) -> None:
     expect(page.get_by_text("Sem edital").first).to_be_visible()
 
 
+def futures_login(page: Page) -> None:
+    """Entra como host, a conta de `CANVAS_NICKNAME`, e fica no lobby, de onde a configuração de backtest abre."""
+    nickname = os.environ.get("CANVAS_NICKNAME")
+    if not nickname:
+        raise RuntimeError(
+            "As receitas de muitos futuros pedem CANVAS_NICKNAME: o nickname do host."
+        )
+    page.goto("/login")
+    page.get_by_label("Seu nickname").fill(nickname)
+    page.get_by_role("button", name="Entrar").click()
+    returning = page.get_by_role("button", name="Sou eu, entrar")
+    lobby = page.get_by_role("heading", name=re.compile("Lobby|Simulador", re.I))
+    returning.or_(lobby).first.wait_for()
+    if returning.is_visible():
+        returning.click()
+    page.wait_for_load_state("networkidle")
+
+
+def backtest_futures_form(page: Page) -> None:
+    """Backtest: a configuração no modo "Muitos futuros", com os valores padrão."""
+    futures_login(page)
+    page.goto("/backtest/new?modo=futuros")
+    page.get_by_role("button", name="Rodar muitos futuros").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def backtest_futures_summary(page: Page) -> None:
+    """Rodada salva de muitos futuros: o consolidado por estratégia contra o 100% CDI."""
+    futures_login(page)
+    page.goto("/backtest/futures")
+    page.get_by_role("button", name="Ver o consolidado").first.click()
+    page.get_by_role("columnheader", name=re.compile("Ganhou do 100% CDI")).wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
@@ -4795,6 +4832,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "conta/pessoal-boleta": account_ticket_personal,
     "conta/gestora-boleta": account_ticket_fund,
     "conta/soberano-boleta": account_ticket_sovereign,
+    "backtest/muitos-futuros-formulario": backtest_futures_form,
+    "backtest/muitos-futuros-consolidado": backtest_futures_summary,
     "conta/soberano-cota": account_ticket_sovereign_quota,
     "boleta/fundo-sem-caixa": account_ticket_sovereign_empty,
 }

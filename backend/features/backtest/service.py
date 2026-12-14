@@ -16,7 +16,7 @@ from backend.core.dto.backtest import (
     BacktestStatusDTO,
 )
 from backend.core.dto.player import BotSeatDTO, PlayerDTO
-from backend.core.dto.simulation import SimulationDTO
+from backend.core.dto.simulation import SimulationDTO, SimulationSettingsDTO
 from backend.core.enum import PlayerKind, Profession, StrategyLogKind
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.indicators import ensure_indicator_coverage
@@ -43,15 +43,34 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
     sem as partes da sala: os participantes são bots criados só para ele, e a sala,
     as cores dela e as últimas regras ficam como estão.
     """
-    if SimulationManager.has_running_simulation():
+    if SimulationManager.engine_busy():
         raise ConflictError(
-            "Já há uma partida ou um backtest em andamento: espere ele acabar."
+            "Já há uma partida, um backtest ou uma rodada de futuros em andamento: espere ela acabar."
         )
     participants = backtest_config.resolve(config)
     settings = backtest_config.settings_of(config)
     ensure_indicator_coverage(settings.start_date)
 
     simulation_id = repository.simulation.create_simulation(settings, is_backtest=True)
+    progress = prepare(simulation_id, settings, participants)
+    status = progress.status()
+    simulation_controller.start()
+    notify("backtest_started", status.to_json())
+    return status
+
+
+def prepare(
+    simulation_id: int,
+    settings: SimulationSettingsDTO,
+    participants: list[tuple[BacktestParticipantDTO, BotConfig]],
+    *,
+    announces: bool = True,
+) -> BacktestProgress:
+    """
+    Põe a partida gravada pronta para o loop: bots, profissão, estratégias ligadas e a
+    partida registrada no motor. O loop começa em `simulation_controller.start()`; a
+    falha aqui apaga a partida gravada.
+    """
     try:
         # Os participantes são bots que só existem na partida do backtest: jogador sem conta
         seats = [
@@ -97,6 +116,7 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
             ),
             participants=[p for p, _ in participants],
             player_ids=[bot.id for bot in bots],
+            announces=announces,
         )
         # Cada participante joga a estratégia dele desde o primeiro pregão que corre:
         # a linha de modo está gravada antes do construtor, que a retoma e já roda o primeiro pregão
@@ -115,11 +135,7 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
         EventManager.drop_deferred(simulation_id)
         repository.simulation.delete(simulation_id)
         raise
-
-    status = progress.status()
-    simulation_controller.start()
-    notify("backtest_started", status.to_json())
-    return status
+    return progress
 
 
 def _enable_strategies(
@@ -147,13 +163,13 @@ def _enable_strategies(
 
 
 def status() -> BacktestStatusDTO:
-    """O andamento do backtest que roda; sem ele, o andamento vem vazio."""
+    """O andamento do backtest que roda; sem ele, o andamento vem vazio. A partida de rascunho de uma rodada de futuros tem tela própria e não aparece aqui."""
     backtest = (
         SimulationManager.get_active_simulation().backtest
         if SimulationManager.has_backtest()
         else None
     )
-    if backtest is None:
+    if backtest is None or not backtest.announces:
         return BacktestStatusDTO(progress=None, participants=[], points=[], failures=[])
     return backtest.status()
 

@@ -62,6 +62,7 @@ from backend.core.migration import MigrationError, migrate
 from backend.core.profiling import profile_routes
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.version import get_version
+from backend.features.backtest.monte_carlo import delete_leftover_drafts
 from backend.features.import_data.indicators import refresh_indicators
 from backend.features.realtime.ws_broker import SocketBroker
 from backend.features.realtime.ws_handlers import register_ws_handlers
@@ -118,6 +119,11 @@ async def lifespan(app: FastAPI):
             logger.debug("Event loop vinculado ao SocketBroker.")
     except Exception as e:  # noqa: BLE001
         logger.warning("Não foi possível vincular o event loop ao SocketBroker: %s", e)
+
+    # --------------------------------------------------
+    # Partidas de rascunho de uma rodada interrompida
+    # --------------------------------------------------
+    delete_leftover_drafts()
 
     # --------------------------------------------------
     # Indicadores econômicos: o boot segue sem esperar a rede

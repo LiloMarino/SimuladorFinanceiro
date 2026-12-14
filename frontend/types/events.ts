@@ -97,6 +97,9 @@ export type SimulationEvents = {
   backtest_started: RealtimeEventCatalog["backtest_started"];
   backtest_progress: RealtimeEventCatalog["backtest_progress"];
   backtest_ended: RealtimeEventCatalog["backtest_ended"];
+  monte_carlo_started: RealtimeEventCatalog["monte_carlo_started"];
+  monte_carlo_progress: RealtimeEventCatalog["monte_carlo_progress"];
+  monte_carlo_ended: RealtimeEventCatalog["monte_carlo_ended"];
 } & {
   [K in `stock_update:${string}`]: RealtimeEventCatalog["stock_update"];
 } & {

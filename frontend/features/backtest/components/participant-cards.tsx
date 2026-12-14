@@ -11,11 +11,12 @@ import {
 import { defaultValues, fromDraft } from "@/shared/lib/strategy-params";
 import type { BotFormValues } from "@/shared/lib/bot-form";
 import type { StrategyInfo } from "@/types";
-import { MAX_PARTICIPANTS } from "../lib/form";
 
 type ParticipantCardsProps = {
   participants: BotFormValues[];
   strategies: StrategyInfo[];
+  /** Quantas estratégias cabem */
+  max: number;
   onAdd: () => void;
   onEdit: (index: number) => void;
   onDuplicate: (index: number) => void;
@@ -26,12 +27,13 @@ type ParticipantCardsProps = {
 export function ParticipantCards({
   participants,
   strategies,
+  max,
   onAdd,
   onEdit,
   onDuplicate,
   onRemove,
 }: ParticipantCardsProps) {
-  const full = participants.length >= MAX_PARTICIPANTS;
+  const full = participants.length >= max;
 
   return (
     <div className="grid grid-cols-3 gap-3">
@@ -96,7 +98,7 @@ export function ParticipantCards({
         <Plus className="size-[18px]" />
         Adicionar estratégia
         <span className="text-xs font-normal text-muted-foreground">
-          {full ? "cheio" : `ainda cabem ${MAX_PARTICIPANTS - participants.length}`}
+          {full ? "cheio" : `ainda cabem ${max - participants.length}`}
         </span>
       </button>
     </div>

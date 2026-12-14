@@ -16192,6 +16192,355 @@
         }
       }
     },
+    "/api/monte-carlo/setup": {
+      "get": {
+        "tags": [
+          "Muitos futuros"
+        ],
+        "summary": "Preparar a tela de muitos futuros",
+        "description": "Até quantos anos cada futuro pode durar, o nome sugerido e os limites de futuros e de participantes. Apenas o host pode executar.",
+        "operationId": "get_setup_api_monte_carlo_setup_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonteCarloSetupDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/monte-carlo/status": {
+      "get": {
+        "tags": [
+          "Muitos futuros"
+        ],
+        "summary": "Andamento da rodada de futuros",
+        "description": "O andamento da rodada em curso, ou vazio quando não há rodada. A tela lê isto ao abrir e quando a conexão volta; entre uma leitura e outra, vive dos avisos. Apenas o host pode executar.",
+        "operationId": "get_status_api_monte_carlo_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonteCarloStatusDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/monte-carlo": {
+      "post": {
+        "tags": [
+          "Muitos futuros"
+        ],
+        "summary": "Iniciar uma rodada de muitos futuros",
+        "description": "Roda as estratégias escolhidas, uma partida por futuro, ao lado do 100% CDI. Recusa com 409 se já há partida, backtest ou rodada, e com 422 se os anos, os participantes ou os parâmetros não valem. Apenas o host pode executar.",
+        "operationId": "start_round_api_monte_carlo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonteCarloConfigDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonteCarloStatusDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/monte-carlo/cancel": {
+      "post": {
+        "tags": [
+          "Muitos futuros"
+        ],
+        "summary": "Cancelar a rodada de futuros",
+        "description": "Para a rodada em andamento sem salvar nada e apaga a partida em curso. Apenas o host pode executar.",
+        "operationId": "cancel_round_api_monte_carlo_cancel_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/monte-carlo/runs": {
+      "get": {
+        "tags": [
+          "Muitos futuros"
+        ],
+        "summary": "Listar as rodadas salvas",
+        "description": "As rodadas de muitos futuros concluídas, da mais recente para a mais antiga. Apenas o host pode executar.",
+        "operationId": "list_runs_api_monte_carlo_runs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MonteCarloRunDTO"
+                  },
+                  "type": "array",
+                  "title": "Response List Runs Api Monte Carlo Runs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/monte-carlo/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "Muitos futuros"
+        ],
+        "summary": "Abrir uma rodada salva",
+        "description": "A configuração e o consolidado de uma rodada salva. Apenas o host pode executar.",
+        "operationId": "get_run_api_monte_carlo_runs__run_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonteCarloRunDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Muitos futuros"
+        ],
+        "summary": "Apagar uma rodada salva",
+        "description": "Remove a rodada da lista. Apenas o host pode executar.",
+        "operationId": "delete_run_api_monte_carlo_runs__run_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/presets": {
       "get": {
         "tags": [
@@ -39085,6 +39434,399 @@
         "title": "MonetaryDTO",
         "description": "A SELIC nas mãos do governo: a taxa de hoje, a próxima reunião do Copom e a credibilidade."
       },
+      "MonteCarloConfigDTO": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "years": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Years"
+          },
+          "future_count": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 10.0,
+            "title": "Future Count"
+          },
+          "new_futures": {
+            "type": "boolean",
+            "title": "New Futures"
+          },
+          "starting_cash": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Starting Cash"
+          },
+          "monthly_contribution": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Monthly Contribution"
+          },
+          "price_impact": {
+            "$ref": "#/components/schemas/BacktestPriceImpact"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/BacktestParticipantDTO-Input"
+            },
+            "type": "array",
+            "maxItems": 11,
+            "minItems": 1,
+            "title": "Participants"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "years",
+          "future_count",
+          "new_futures",
+          "starting_cash",
+          "monthly_contribution",
+          "price_impact",
+          "participants"
+        ],
+        "title": "MonteCarloConfigDTO",
+        "description": "O que o host escolhe para uma rodada: as estratégias, o prazo de cada futuro e quantos futuros."
+      },
+      "MonteCarloEndedEventDTO": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "run_id",
+          "message"
+        ],
+        "title": "MonteCarloEndedEventDTO"
+      },
+      "MonteCarloOutcomeDTO": {
+        "properties": {
+          "net_worth": {
+            "type": "string",
+            "title": "Net Worth"
+          },
+          "return_on_contributed": {
+            "type": "number",
+            "title": "Return On Contributed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "net_worth",
+          "return_on_contributed"
+        ],
+        "title": "MonteCarloOutcomeDTO",
+        "description": "O resultado de um participante em um dos futuros: o patrimônio final e quanto rendeu sobre o aportado."
+      },
+      "MonteCarloProgressDTO": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "years": {
+            "type": "integer",
+            "title": "Years"
+          },
+          "future_count": {
+            "type": "integer",
+            "title": "Future Count"
+          },
+          "new_futures": {
+            "type": "boolean",
+            "title": "New Futures"
+          },
+          "done_futures": {
+            "type": "integer",
+            "title": "Done Futures"
+          },
+          "elapsed_seconds": {
+            "type": "number",
+            "title": "Elapsed Seconds"
+          },
+          "seconds_left": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds Left"
+          },
+          "cancelling": {
+            "type": "boolean",
+            "title": "Cancelling"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "years",
+          "future_count",
+          "new_futures",
+          "done_futures",
+          "elapsed_seconds",
+          "seconds_left",
+          "cancelling"
+        ],
+        "title": "MonteCarloProgressDTO"
+      },
+      "MonteCarloRunDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "years": {
+            "type": "integer",
+            "title": "Years"
+          },
+          "price_impact": {
+            "$ref": "#/components/schemas/BacktestPriceImpact"
+          },
+          "starting_cash": {
+            "type": "string",
+            "title": "Starting Cash"
+          },
+          "monthly_contribution": {
+            "type": "string",
+            "title": "Monthly Contribution"
+          },
+          "seed_start": {
+            "type": "integer",
+            "title": "Seed Start"
+          },
+          "future_count": {
+            "type": "integer",
+            "title": "Future Count"
+          },
+          "new_futures": {
+            "type": "boolean",
+            "title": "New Futures"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/BacktestParticipantDTO-Output"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "summary": {
+            "items": {
+              "$ref": "#/components/schemas/MonteCarloSummaryDTO"
+            },
+            "type": "array",
+            "title": "Summary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "years",
+          "price_impact",
+          "starting_cash",
+          "monthly_contribution",
+          "seed_start",
+          "future_count",
+          "new_futures",
+          "participants",
+          "summary"
+        ],
+        "title": "MonteCarloRunDTO",
+        "description": "Uma rodada salva: a configuração e o consolidado por participante."
+      },
+      "MonteCarloSetupDTO": {
+        "properties": {
+          "max_years": {
+            "type": "integer",
+            "title": "Max Years"
+          },
+          "suggested_name": {
+            "type": "string",
+            "title": "Suggested Name"
+          },
+          "min_futures": {
+            "type": "integer",
+            "title": "Min Futures"
+          },
+          "max_futures": {
+            "type": "integer",
+            "title": "Max Futures"
+          },
+          "max_participants": {
+            "type": "integer",
+            "title": "Max Participants"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_years",
+          "suggested_name",
+          "min_futures",
+          "max_futures",
+          "max_participants"
+        ],
+        "title": "MonteCarloSetupDTO"
+      },
+      "MonteCarloStatusDTO": {
+        "properties": {
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonteCarloProgressDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/BacktestParticipantDTO-Output"
+            },
+            "type": "array",
+            "title": "Participants"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "progress",
+          "participants"
+        ],
+        "title": "MonteCarloStatusDTO"
+      },
+      "MonteCarloSummaryDTO": {
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "title": "Nickname"
+          },
+          "color": {
+            "type": "string",
+            "title": "Color"
+          },
+          "is_reference": {
+            "type": "boolean",
+            "title": "Is Reference"
+          },
+          "wins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wins"
+          },
+          "futures": {
+            "type": "integer",
+            "title": "Futures"
+          },
+          "median_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Ratio"
+          },
+          "worst": {
+            "$ref": "#/components/schemas/MonteCarloOutcomeDTO"
+          },
+          "median": {
+            "$ref": "#/components/schemas/MonteCarloOutcomeDTO"
+          },
+          "best": {
+            "$ref": "#/components/schemas/MonteCarloOutcomeDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nickname",
+          "color",
+          "is_reference",
+          "wins",
+          "futures",
+          "median_ratio",
+          "worst",
+          "median",
+          "best"
+        ],
+        "title": "MonteCarloSummaryDTO",
+        "description": "O consolidado de um participante nos N futuros."
+      },
       "MonthPaymentsDTO": {
         "properties": {
           "month": {
@@ -45571,6 +46313,15 @@
           "backtest_ended": {
             "$ref": "#/components/schemas/BacktestEndedEventDTO"
           },
+          "monte_carlo_started": {
+            "$ref": "#/components/schemas/MonteCarloStatusDTO"
+          },
+          "monte_carlo_progress": {
+            "$ref": "#/components/schemas/MonteCarloProgressDTO"
+          },
+          "monte_carlo_ended": {
+            "$ref": "#/components/schemas/MonteCarloEndedEventDTO"
+          },
           "simulation_update": {
             "$ref": "#/components/schemas/SimulationTickUpdateEventDTO"
           },
@@ -45863,6 +46614,9 @@
           "backtest_started",
           "backtest_progress",
           "backtest_ended",
+          "monte_carlo_started",
+          "monte_carlo_progress",
+          "monte_carlo_ended",
           "simulation_update",
           "speed_update",
           "cash_update",

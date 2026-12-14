@@ -150,6 +150,24 @@ class EconomicRepository:
         self._histories = {}
         self._adjusted = {}
 
+    def forget_version(self, simulation_id: int) -> None:
+        """Descarta o que a partida apagada deixou em memória: históricos, ajustados e ajuste."""
+        self._histories = {
+            key: value
+            for key, value in self._histories.items()
+            if key[1] != simulation_id
+        }
+        self._adjusted = {
+            key: value
+            for key, value in self._adjusted.items()
+            if key[1] != simulation_id
+        }
+        self._adjustments = {
+            key: value
+            for key, value in self._adjustments.items()
+            if key != simulation_id
+        }
+
     @transactional
     def _load_history(
         self, session: Session, series: IndicatorSeries, simulation_id: int | None

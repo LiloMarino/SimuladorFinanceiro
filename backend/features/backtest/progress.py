@@ -46,7 +46,11 @@ class BacktestProgress:
         total_days: int,
         participants: list[BacktestParticipantDTO],
         player_ids: list[int],
+        announces: bool = True,
     ) -> None:
+        # O backtest da sala avisa o andamento; o rascunho da rodada de muitos futuros
+        # corre calado e a rodada tem os próprios avisos
+        self.announces = announces
         self._lock = threading.Lock()
         self._simulation_id = simulation_id
         self._name = name
@@ -104,6 +108,8 @@ class BacktestProgress:
 
     def publish(self) -> None:
         """Avisa a sala do andamento, com os pontos e as falhas desde o último aviso."""
+        if not self.announces:
+            return
         with self._lock:
             event = BacktestProgressEventDTO(
                 progress=self._progress(),
@@ -113,6 +119,14 @@ class BacktestProgress:
             self._sent_points = len(self._points)
             self._sent_failures = len(self._failures)
         notify("backtest_progress", event.to_json())
+
+    def final_standing(self) -> tuple[Decimal, list[Decimal]] | None:
+        """O aportado e o patrimônio de cada participante no último pregão; nulo se o período não chegou ao fim."""
+        with self._lock:
+            if self._done_days < self._total_days or not self._points:
+                return None
+            last = self._points[-1]
+            return last.contributed, list(last.equity)
 
     def status(self) -> BacktestStatusDTO:
         with self._lock:

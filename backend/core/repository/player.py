@@ -242,6 +242,17 @@ class PlayerRepository:
         """Os jogadores com usuário da partida: user_id -> player_id."""
         return player_ids(session, simulation_id)
 
+    def forget_simulation(self, simulation_id: int) -> None:
+        """Descarta as cores da partida apagada, por `client_id` e por `player_id`."""
+        self._colors = {
+            key: value for key, value in self._colors.items() if key != simulation_id
+        }
+        self._player_colors = {
+            key: value
+            for key, value in self._player_colors.items()
+            if key != simulation_id
+        }
+
     def forget_colors(self) -> None:
         """Descarta as cores lidas: a conta de um jogador mudou de dono e a chave delas é a conta."""
         self._colors = {}

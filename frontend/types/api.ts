@@ -455,6 +455,14 @@ export type BacktestFailure = components["schemas"]["BacktestFailureDTO"];
 export type BacktestResult = components["schemas"]["BacktestResultDTO"];
 export type BacktestStopped = components["schemas"]["BacktestStoppedDTO"];
 
+// Muitos futuros
+export type MonteCarloConfigRequest = components["schemas"]["MonteCarloConfigDTO"];
+export type MonteCarloSetup = components["schemas"]["MonteCarloSetupDTO"];
+export type MonteCarloStatus = components["schemas"]["MonteCarloStatusDTO"];
+export type MonteCarloProgress = components["schemas"]["MonteCarloProgressDTO"];
+export type MonteCarloRun = components["schemas"]["MonteCarloRunDTO"];
+export type MonteCarloSummary = MonteCarloRun["summary"][number];
+
 // Estratégias
 export type StrategyInfo = components["schemas"]["StrategyInfoDTO"];
 export type StrategyParam = StrategyInfo["params"][number];

@@ -23,12 +23,17 @@ class SimulationManager:
     O backtest roda no mesmo motor, e por isso é a simulação registrada; para a sala
     ele não é partida: `has_active_simulation` responde só pela partida de jogadores,
     e `has_running_simulation` pelo motor ocupado, com partida ou backtest.
+
+    A rodada de muitos futuros reserva o motor do início ao fim: entre um futuro e o
+    seguinte nenhuma partida ou backtest começa, e `engine_busy` junta a reserva ao
+    motor ocupado.
     """
 
     _lock = Lock()
     _active_simulation: Simulation | None = None
     _simulation_id: int | None = None
     _backtest = False
+    _reserved = False
     # user_id -> player_id das pessoas da partida em `_simulation_id`
     _players: ClassVar[dict[int, int]] = {}
     # client_id do bot -> jogador dele: o bot não tem usuário
@@ -70,6 +75,30 @@ class SimulationManager:
     def has_running_simulation(cls) -> bool:
         """O motor está ocupado, com partida ou com backtest."""
         return cls._active_simulation is not None
+
+    @classmethod
+    def engine_busy(cls) -> bool:
+        """O motor tem partida ou backtest, ou está reservado pela rodada de muitos futuros."""
+        return cls._active_simulation is not None or cls._reserved
+
+    @classmethod
+    def is_engine_reserved(cls) -> bool:
+        """A rodada de muitos futuros tem o motor, mesmo entre um futuro e o seguinte."""
+        return cls._reserved
+
+    @classmethod
+    def reserve_engine(cls) -> bool:
+        """Reserva o motor para a rodada; falso se ele já está ocupado ou reservado."""
+        with cls._lock:
+            if cls._active_simulation is not None or cls._reserved:
+                return False
+            cls._reserved = True
+            return True
+
+    @classmethod
+    def release_engine(cls) -> None:
+        with cls._lock:
+            cls._reserved = False
 
     @classmethod
     def find_active_simulation_id(cls) -> int | None:

@@ -51,7 +51,7 @@ def _date_column(model: SeriesModel) -> InstrumentedAttribute[date]:
 
 
 def played_periods(session: Session) -> list[tuple[int, date, date]]:
-    """Cada partida salva com o que ela jogou: do início ao último dia gravado."""
+    """Cada partida salva com o que ela jogou: do início ao último dia gravado; o rascunho da rodada de muitos futuros não conta."""
     recorded = union_all(
         *(
             select(model.simulation_id, model.event_date.label("day"))
@@ -65,9 +65,9 @@ def played_periods(session: Session) -> list[tuple[int, date, date]]:
         .subquery()
     )
     rows = session.execute(
-        select(
-            Simulations.id, Simulations.name, Simulations.rules, last_day.c.day
-        ).join(last_day, last_day.c.simulation_id == Simulations.id)
+        select(Simulations.id, Simulations.name, Simulations.rules, last_day.c.day)
+        .join(last_day, last_day.c.simulation_id == Simulations.id)
+        .where(Simulations.is_draft.is_(False))
     ).all()
     periods = [
         (sim_id, decode_settings(name, rules).start_date, end)

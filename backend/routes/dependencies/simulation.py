@@ -10,5 +10,7 @@ def get_active_simulation():
 
 def require_no_active_simulation() -> None:
     """A rota só responde com o motor parado: ele lê as séries a cada tick."""
-    if SimulationManager.has_running_simulation():
-        raise ConflictError("A Central de dados só abre fora da partida e do backtest.")
+    if SimulationManager.engine_busy():
+        raise ConflictError(
+            "A Central de dados só abre fora da partida, do backtest e da rodada de futuros."
+        )

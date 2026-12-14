@@ -67,6 +67,13 @@ IPCA_WINDOW_MONTHS = 12
 # do Ibovespa; o seletor de ano do gerador usa o mesmo limite
 MAX_FUTURE_YEARS = 30
 
+# Os controles de cada futuro da rodada de muitos futuros: a rodada escolhe só o
+# prazo e a semente, e dois futuros de mesma semente são o mesmo futuro.
+ROUND_TEMPERATURE = 1.0
+ROUND_INFLATION_LEVEL = 0.0
+ROUND_SURGE_FREQUENCY = 0.0
+ROUND_SURGE_INTENSITY = 6.0
+
 _generator_lock = Lock()
 _generator: tuple[tuple, SeriesGenerator] | None = None
 
@@ -138,6 +145,45 @@ def get_generator() -> SeriesGenerator:
                 ) from error
             _generator = (fingerprint, built)
         return _generator[1]
+
+
+def round_params(until: date, seed: int) -> FutureParamsDTO:
+    """Os controles do futuro de uma semente da rodada de muitos futuros."""
+    return FutureParamsDTO(
+        until=until,
+        seed=seed,
+        temperature=ROUND_TEMPERATURE,
+        inflation_level=ROUND_INFLATION_LEVEL,
+        surge_frequency=ROUND_SURGE_FREQUENCY,
+        surge_intensity=ROUND_SURGE_INTENSITY,
+    )
+
+
+def round_start(generator: SeriesGenerator) -> date:
+    """O primeiro pregão de todo futuro da rodada: o seguinte ao último dia real do Ibovespa."""
+    return next_business_day(generator.calendar_days[-1])
+
+
+def round_end(start: date, years: int) -> date:
+    """O último dia de um futuro da rodada de `years` anos."""
+    return add_months(start, 12 * years)
+
+
+def max_round_years(generator: SeriesGenerator) -> int:
+    """O maior prazo de futuro que o gerador cobre: até o fim do horizonte de `MAX_FUTURE_YEARS`."""
+    start = round_start(generator)
+    last_year = generator.calendar_days[-1].year + MAX_FUTURE_YEARS
+    years = 0
+    while years < MAX_FUTURE_YEARS and round_end(start, years + 1).year <= last_year:
+        years += 1
+    return years
+
+
+def round_rows(
+    generator: SeriesGenerator, seed: int, until: date
+) -> list[GeneratedRows]:
+    """O futuro da semente nas colunas das tabelas, com os controles da rodada."""
+    return _rows(_generate(generator, round_params(until, seed), None))
 
 
 def _generate(

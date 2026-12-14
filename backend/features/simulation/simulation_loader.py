@@ -40,8 +40,8 @@ from backend.features.strategy.bots import validate_room_bots
 class SimulationLoader:
     @staticmethod
     def _ensure_no_backtest() -> None:
-        if SimulationManager.has_backtest():
-            raise ConflictError("Há um backtest em andamento.")
+        if SimulationManager.has_backtest() or SimulationManager.is_engine_reserved():
+            raise ConflictError("Há um backtest ou uma rodada de futuros em andamento.")
 
     @staticmethod
     def _starting_cash[K](

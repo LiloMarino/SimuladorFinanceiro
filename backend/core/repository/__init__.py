@@ -18,6 +18,7 @@ from backend.core.repository.import_settings import ImportSettingsRepository
 from backend.core.repository.last_simulation_settings import (
     LastSimulationSettingsRepository,
 )
+from backend.core.repository.monte_carlo import MonteCarloRepository
 from backend.core.repository.news import NewsRepository
 from backend.core.repository.player import PlayerRepository
 from backend.core.repository.portfolio import PortfolioRepository
@@ -69,3 +70,4 @@ house_report = HouseReportRepository()
 sovereign_fund = SovereignFundRepository()
 state_company = StateCompanyRepository()
 real_estate = RealEstateRepository()
+monte_carlo = MonteCarloRepository()

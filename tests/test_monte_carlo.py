@@ -1,0 +1,442 @@
+"""Rodada de muitos futuros: um backtest por futuro sorteado, ao lado do 100% CDI, apagado ao fim."""
+
+from __future__ import annotations
+
+import threading
+import time
+import uuid
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+from pydantic import ValidationError
+from sqlalchemy import Engine, func, select
+from sqlalchemy.orm import Session
+
+from backend.core import repository
+from backend.core.dto.backtest import BacktestParticipantDTO
+from backend.core.dto.generated_future import FutureParamsDTO
+from backend.core.dto.monte_carlo import (
+    MAX_ROUND_PARTICIPANTS,
+    NEW_SEED_FLOOR,
+    MonteCarloConfigDTO,
+)
+from backend.core.enum import BacktestPriceImpact, DataOrigin
+from backend.core.exceptions.http_exceptions import (
+    ConflictError,
+    NotFoundError,
+    UnprocessableEntityError,
+)
+from backend.core.models.models import (
+    EconomicIndicatorHistory,
+    Simulations,
+    Snapshots,
+    StockCorporateEvent,
+    StockPriceHistory,
+)
+from backend.core.player_colors import PLAYER_COLORS
+from backend.core.repository import series_version
+from backend.core.repository.generated_swap import played_periods
+from backend.core.repository.series_version import seen_by
+from backend.core.runtime.simulation_manager import SimulationManager
+from backend.features.backtest import monte_carlo
+from backend.features.backtest import monte_carlo_service as service
+from backend.features.import_data import future
+from tests.fakes import open_players, simulation_settings
+from tests.test_backtest import (  # noqa: F401
+    Events,
+    events,
+    names,
+    participant,
+    wait_released,
+)
+from tests.test_simulation_loader import started  # noqa: F401
+
+TIMEOUT = 120
+COMMON_UNTIL = date(2005, 6, 30)
+SERIES = (StockPriceHistory, EconomicIndicatorHistory, StockCorporateEvent)
+
+
+def two_participants() -> list[BacktestParticipantDTO]:
+    return [
+        participant("Comprar e segurar", "chart-1"),
+        participant("Grafista", "chart-2", "moving_average_cross"),
+    ]
+
+
+def plan_of(
+    seed_start: int = 1,
+    count: int = 1,
+    participants: list[BacktestParticipantDTO] | None = None,
+    **changes: object,
+) -> monte_carlo.RoundPlan:
+    options = {
+        "years": 1,
+        "price_impact": BacktestPriceImpact.OFF,
+        "starting_cash": Decimal(10000),
+        "monthly_contribution": Decimal(500),
+        **changes,
+    }
+    return monte_carlo.build_plan(
+        participants or two_participants(),
+        seed_start=seed_start,
+        future_count=count,
+        **options,
+    )
+
+
+def count_rows(engine: Engine, *, own: bool | None = None) -> list[int]:
+    """Quantas linhas há em cada tabela de série: todas, ou só as de partida (`own`), ou só as comuns."""
+    counts = []
+    with Session(engine) as session:
+        for model in SERIES:
+            query = select(func.count()).select_from(model)
+            if own is True:
+                query = query.where(model.simulation_id.is_not(None))
+            if own is False:
+                query = query.where(model.simulation_id.is_(None))
+            counts.append(session.scalar(query) or 0)
+    return counts
+
+
+def count_simulations(engine: Engine) -> int:
+    with Session(engine) as session:
+        return session.scalar(select(func.count()).select_from(Simulations)) or 0
+
+
+@pytest.fixture(autouse=True)
+def fresh_draft_marks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cada teste tem o próprio banco, com os ids recomeçando: a marca de rascunho por versão também recomeça."""
+    monkeypatch.setattr(series_version, "_own_future", {})
+
+
+@pytest.fixture
+def no_vacuum(monkeypatch: pytest.MonkeyPatch) -> None:
+    """O VACUUM roda no banco do `.env`, não no de teste; o teste mede a rodada, não ele."""
+    monkeypatch.setattr(service, "vacuum_series", lambda: 0.0)
+
+
+def test_the_same_seed_with_the_same_setup_gives_the_same_result(events):  # noqa: F811
+    first = monte_carlo.run(plan_of(seed_start=7), threading.Event())
+    second = monte_carlo.run(plan_of(seed_start=7), threading.Event())
+    other = monte_carlo.run(plan_of(seed_start=8), threading.Event())
+
+    assert first == second
+    assert first != other
+
+
+def test_the_round_leaves_no_draft_series_or_match_and_the_common_data_intact(
+    events,  # noqa: F811
+    market: Engine,
+):
+    saved = repository.simulation.create_simulation(
+        simulation_settings().model_copy(update={"name": "Partida salva"})
+    )
+    common_before = count_rows(market, own=False)
+    matches_before = count_simulations(market)
+
+    monte_carlo.run(plan_of(count=2), threading.Event())
+
+    assert count_rows(market, own=True) == [0, 0, 0]
+    assert count_rows(market, own=False) == common_before
+    assert count_simulations(market) == matches_before
+    saved_match = repository.simulation.get_simulation(saved)
+    assert saved_match is not None and saved_match.name == "Partida salva"
+    assert [s.name for s in repository.simulation.list_simulations()] == [
+        "Partida salva"
+    ]
+    assert not SimulationManager.has_backtest()
+
+
+def test_the_draft_sees_the_real_common_data_and_never_the_common_generated_future(
+    events,  # noqa: F811
+    market: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(future, "notify", lambda _event, _payload: None)
+    future.record(
+        FutureParamsDTO(
+            until=COMMON_UNTIL,
+            seed=3,
+            temperature=1,
+            inflation_level=0,
+            surge_frequency=0,
+            surge_intensity=6,
+        )
+    )
+    draft = repository.simulation.create_simulation(
+        simulation_settings().model_copy(update={"name": "rf-rascunho"}),
+        is_backtest=True,
+        is_draft=True,
+    )
+    common = repository.simulation.create_simulation(
+        simulation_settings().model_copy(update={"name": "Comum"}), is_backtest=True
+    )
+
+    with Session(market) as session:
+        for model in (StockPriceHistory, EconomicIndicatorHistory):
+            generated = session.scalar(
+                select(func.count())
+                .select_from(model)
+                .where(
+                    model.simulation_id.is_(None),
+                    model.origin == DataOrigin.GENERATED.value,
+                )
+            )
+            real = session.scalar(
+                select(func.count())
+                .select_from(model)
+                .where(
+                    model.simulation_id.is_(None),
+                    model.origin == DataOrigin.REAL.value,
+                )
+            )
+            seen_by_draft = session.scalar(
+                select(func.count()).select_from(model).where(seen_by(model, draft))
+            )
+            seen_by_common = session.scalar(
+                select(func.count()).select_from(model).where(seen_by(model, common))
+            )
+            assert generated is not None and real is not None
+            assert seen_by_draft == real
+            assert seen_by_common == real + generated
+
+
+def test_the_cdi_enters_alone_and_takes_a_seat(market: Engine):
+    eleven = [participant(f"P{i}", PLAYER_COLORS[i]) for i in range(11)]
+
+    plan = plan_of(participants=eleven)
+
+    assert len(plan.groups) == 1
+    assert len(plan.groups[0]) == MAX_ROUND_PARTICIPANTS + 1
+    last, bot = plan.groups[0][-1]
+    assert last.nickname == "100% CDI"
+    assert bot.strategy_key == "cdi_100"
+    assert [p.nickname for p, _ in plan.groups[0][:-1]] == [p.nickname for p in eleven]
+
+    twelve = [participant(f"P{i}", PLAYER_COLORS[i]) for i in range(12)]
+    with pytest.raises(UnprocessableEntityError):
+        plan_of(participants=twelve, group_size=12)
+    with pytest.raises(ValidationError):
+        MonteCarloConfigDTO(
+            name="Rodada",
+            years=1,
+            future_count=10,
+            new_futures=False,
+            starting_cash=Decimal(1000),
+            monthly_contribution=Decimal(0),
+            price_impact=BacktestPriceImpact.OFF,
+            participants=twelve,
+        )
+
+
+def test_more_participants_than_a_group_split_into_matches_of_the_same_future(
+    market: Engine,
+):
+    many = [participant(f"P{i}", "") for i in range(14)]
+
+    plan = plan_of(participants=many)
+
+    assert [len(group) for group in plan.groups] == [12, 4]
+    assert all(group[-1][0].nickname == "100% CDI" for group in plan.groups)
+
+
+def test_the_consolidation_matches_a_hand_calculation():
+    grouped = SimpleNamespace(
+        groups=[
+            [
+                (participant("A", "chart-1"), None),
+                (participant("B", "chart-2"), None),
+                (participant("100% CDI", "chart-3", "cdi_100"), None),
+            ]
+        ]
+    )
+    # Patrimônio final de A, B e do CDI em quatro futuros
+    table = [
+        (Decimal(120), Decimal(90), Decimal(100)),
+        (Decimal(80), Decimal(110), Decimal(100)),
+        (Decimal(150), Decimal(100), Decimal(100)),
+        (Decimal(110), Decimal(50), Decimal(100)),
+    ]
+    outcomes = [
+        monte_carlo.FutureOutcome(
+            seed=index + 1,
+            groups=[monte_carlo.GroupOutcome(Decimal(100), list(row))],
+        )
+        for index, row in enumerate(table)
+    ]
+
+    a, b, cdi = monte_carlo.consolidate(grouped, outcomes)  # type: ignore[arg-type]
+
+    # A: razões 1,2 0,8 1,5 1,1 -> ganhou 3 de 4; mediana (1,1 + 1,2) / 2
+    assert (a.nickname, a.wins, a.futures) == ("A", 3, 4)
+    assert a.median_ratio == pytest.approx(1.15)
+    assert (a.worst.net_worth, a.median.net_worth, a.best.net_worth) == (
+        Decimal(80),
+        Decimal(115),
+        Decimal(150),
+    )
+    # Retorno sobre o aportado: 80 sobre 100 aportados é -20%
+    assert a.worst.return_on_contributed == pytest.approx(-0.2)
+    assert a.best.return_on_contributed == pytest.approx(0.5)
+    # B: razões 0,9 1,1 1,0 0,5 -> 1,0 não é vitória
+    assert (b.wins, b.median_ratio) == (1, pytest.approx(0.95))
+    assert (b.worst.net_worth, b.best.net_worth) == (Decimal(50), Decimal(110))
+    # O 100% CDI é a régua e vem por último
+    assert cdi.is_reference
+    assert cdi.wins is None
+    assert cdi.median_ratio is None
+    assert cdi.median.net_worth == Decimal(100)
+
+
+def test_new_futures_use_a_block_of_seeds_no_saved_round_used():
+    taken = [(NEW_SEED_FLOOR, 50), (NEW_SEED_FLOOR + 50, 20)]
+
+    for _ in range(20):
+        start = monte_carlo.pick_seed_start(30, taken)
+        assert start >= NEW_SEED_FLOOR
+        assert all(start + 30 <= used or used + count <= start for used, count in taken)
+    assert monte_carlo.seed_start_of(False, 50) == 1
+
+
+def test_a_draft_match_is_not_a_played_period(market: Engine):
+    def with_snapshot(name: str, *, draft: bool) -> int:
+        simulation_id = repository.simulation.create_simulation(
+            simulation_settings().model_copy(
+                update={"name": name, "start_date": date(2020, 1, 1)}
+            ),
+            is_draft=draft,
+        )
+        user = repository.user.create_user(uuid.uuid4(), f"J{uuid.uuid4().hex[:6]}")
+        player_id = open_players(simulation_id, [user.id])[user.id]
+        with Session(market) as session:
+            session.add(
+                Snapshots(
+                    simulation_id=simulation_id,
+                    player_id=player_id,
+                    snapshot_date=date(2020, 2, 3),
+                    total_fixed=Decimal(0),
+                    total_cash=Decimal(0),
+                    total_contribution=Decimal(0),
+                    total_debt=Decimal(0),
+                )
+            )
+            session.commit()
+        return simulation_id
+
+    kept = with_snapshot("Salva", draft=False)
+    with_snapshot("rf-rascunho", draft=True)
+
+    with Session(market) as session:
+        assert [period[0] for period in played_periods(session)] == [kept]
+    assert [s.name for s in repository.simulation.list_simulations()] == ["Salva"]
+
+
+def test_the_years_follow_the_generator_horizon_not_the_common_coverage(
+    market: Engine,
+):
+    limit = monte_carlo.max_years()
+
+    # Sem futuro comum gravado, qualquer prazo até o horizonte do gerador vale
+    assert limit >= 1
+    assert repository.generated_future.get() is None
+    assert plan_of(years=limit).end_date > plan_of(years=1).end_date
+    with pytest.raises(UnprocessableEntityError):
+        plan_of(years=limit + 1)
+    with pytest.raises(UnprocessableEntityError):
+        plan_of(years=0)
+    assert plan_of().start_date == future.round_start(future.get_generator())
+
+
+def round_config(**changes: object) -> MonteCarloConfigDTO:
+    base = {
+        "name": "Rodada de teste",
+        "years": 1,
+        "future_count": 10,
+        "new_futures": False,
+        "starting_cash": Decimal(10000),
+        "monthly_contribution": Decimal(500),
+        "price_impact": BacktestPriceImpact.OFF,
+        "participants": two_participants(),
+    }
+    return MonteCarloConfigDTO.model_validate({**base, **changes})
+
+
+def wait_round_ended(events: Events) -> dict:  # noqa: F811
+    deadline = time.monotonic() + TIMEOUT
+    while "monte_carlo_ended" not in names(events):
+        assert time.monotonic() < deadline, "a rodada não avisou o fim"
+        time.sleep(0.05)
+    return next(payload for event, payload in events if event == "monte_carlo_ended")
+
+
+def test_a_cancelled_round_saves_nothing_and_leaves_no_draft(
+    events,  # noqa: F811
+    market: Engine,
+    no_vacuum,
+):
+    matches_before = count_simulations(market)
+
+    service.start(round_config())
+    deadline = time.monotonic() + TIMEOUT
+    while count_simulations(market) == matches_before:
+        assert time.monotonic() < deadline, "o futuro não começou"
+        time.sleep(0.05)
+    service.cancel()
+    ended = wait_round_ended(events)
+
+    assert ended["reason"] == "cancelled"
+    assert repository.monte_carlo.list_runs() == []
+    assert count_simulations(market) == matches_before
+    assert count_rows(market, own=True) == [0, 0, 0]
+    assert service.status().progress is None
+    assert not SimulationManager.is_engine_reserved()
+
+
+def test_a_finished_round_is_saved_and_can_be_deleted(
+    events,  # noqa: F811
+    market: Engine,
+    no_vacuum,
+):
+    # Dois futuros bastam; o mínimo de 10 vale na entrada da rota, não na rodada
+    config = round_config().model_copy(update={"future_count": 2})
+    plan = monte_carlo.build_plan(
+        config.participants,
+        years=config.years,
+        seed_start=1,
+        future_count=2,
+        price_impact=config.price_impact,
+        starting_cash=config.starting_cash,
+        monthly_contribution=config.monthly_contribution,
+    )
+    outcomes = monte_carlo.run(plan, threading.Event())
+    summary = monte_carlo.consolidate(plan, outcomes)
+
+    saved = repository.monte_carlo.save(
+        config, plan.seed_start, summary, datetime.now(UTC)
+    )
+
+    assert [row.nickname for row in saved.summary] == [
+        "Comprar e segurar",
+        "Grafista",
+        "100% CDI",
+    ]
+    assert saved.future_count == 2
+    assert saved.new_futures is False
+    assert repository.monte_carlo.get(saved.id) == saved
+    assert [row.id for row in repository.monte_carlo.list_runs()] == [saved.id]
+    service.delete_run(saved.id)
+    assert repository.monte_carlo.list_runs() == []
+    with pytest.raises(NotFoundError):
+        service.delete_run(saved.id)
+
+
+def test_a_round_does_not_start_beside_a_match_in_progress(
+    events,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(SimulationManager, "reserve_engine", lambda: False)
+
+    with pytest.raises(ConflictError):
+        service.start(round_config())

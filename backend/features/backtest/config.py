@@ -91,10 +91,17 @@ def resolve(
             f"O período precisa ter ao menos {MIN_SCORE_DAYS} pregões para a nota fazer sentido."
         )
 
+    return resolve_participants(config.participants, config.start_date)
+
+
+def resolve_participants(
+    participants: list[BacktestParticipantDTO], start_date: date
+) -> list[tuple[BacktestParticipantDTO, BotConfig]]:
+    """Confere apelido e cor de cada participante e completa os parâmetros da estratégia dele."""
     resolved: list[tuple[BacktestParticipantDTO, BotConfig]] = []
     names: set[str] = set()
     colors: set[str] = set()
-    for participant in config.participants:
+    for participant in participants:
         nickname = UserManager.bot_nickname(participant.nickname)
         if nickname.casefold() in names:
             raise UnprocessableEntityError(f"Dois participantes se chamam {nickname}.")
@@ -108,7 +115,7 @@ def resolve(
         bot = resolve_bot(
             participant.strategy_key,
             participant.params,
-            config.start_date,
+            start_date,
             funds_enabled=False,
             government_enabled=False,
         )

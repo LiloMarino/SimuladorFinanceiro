@@ -448,6 +448,11 @@ class Simulations(Base):
     is_backtest: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
     )
+    # Rascunho da rodada de muitos futuros: lê só a série real da comum e a própria
+    # série gerada, e nunca aparece entre as partidas salvas
+    is_draft: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
     # As regras da partida: `SimulationSettingsDTO.model_dump(mode="json")` sem o
     # nome, o mesmo formato de `Preset.config`. A leitura valida o JSON inteiro
     # contra o DTO e recusa chave desconhecida: regra nova é um campo do DTO com
@@ -1140,6 +1145,38 @@ _SNAPSHOT_EQUITY_TOTAL = (
 _SNAPSHOT_NETWORTH_TOTAL = (
     f"total_cash + {_SNAPSHOT_EQUITY_TOTAL} + total_fixed + total_locked - total_debt"
 )
+
+
+class MonteCarloRuns(Base):
+    """
+    Uma rodada concluída de muitos futuros: a configuração e o resultado consolidado
+    por participante (`summary`). O resultado de cada futuro não é guardado.
+    """
+
+    __tablename__ = "monte_carlo_runs"
+    __table_args__ = (PrimaryKeyConstraint("id", name="monte_carlo_runs_pkey"),)
+
+    id: Mapped[int] = _identity_key(BigInteger)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(True), nullable=False
+    )
+    years: Mapped[int] = mapped_column(Integer, nullable=False)
+    # `PriceImpactMode` da partida de cada futuro
+    price_impact: Mapped[str] = mapped_column(Text, nullable=False)
+    starting_cash: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(18, 2), nullable=False
+    )
+    monthly_contribution: Mapped[decimal.Decimal] = mapped_column(
+        Numeric(18, 2), nullable=False
+    )
+    # Primeira semente e quantos futuros: as sementes são `seed_start` até `seed_start + future_count - 1`
+    seed_start: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    future_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    # `MonteCarloParticipantDTO` de cada participante, sem o 100% CDI
+    participants: Mapped[list] = mapped_column(JSONB, nullable=False)
+    # `MonteCarloParticipantSummaryDTO` de cada participante e do 100% CDI
+    summary: Mapped[list] = mapped_column(JSONB, nullable=False)
 
 
 class SimulationResults(Base):

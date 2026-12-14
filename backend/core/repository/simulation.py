@@ -39,13 +39,20 @@ class SimulationRepository:
         settings: SimulationSettingsDTO,
         *,
         is_backtest: bool = False,
+        is_draft: bool = False,
+        random_seed: int | None = None,
     ) -> int:
         now = datetime.now(UTC)
         simulation = Simulations(
             name=settings.name,
             rules=encode_rules(settings),
-            random_seed=random.SystemRandom().randrange(2**31),
+            random_seed=(
+                random.SystemRandom().randrange(2**31)
+                if random_seed is None
+                else random_seed
+            ),
             is_backtest=is_backtest,
+            is_draft=is_draft,
             created_at=now,
             last_simulated_at=now,
         )
@@ -71,7 +78,11 @@ class SimulationRepository:
     def list_simulations(
         self, session: Session, search: str | None = None
     ) -> list[SimulationSummaryDTO]:
-        stmt = select(Simulations).order_by(Simulations.last_simulated_at.desc())
+        stmt = (
+            select(Simulations)
+            .where(Simulations.is_draft.is_(False))
+            .order_by(Simulations.last_simulated_at.desc())
+        )
         if search:
             stmt = stmt.where(Simulations.name.ilike(f"%{search}%"))
         simulations = session.scalars(stmt).all()
@@ -188,6 +199,17 @@ class SimulationRepository:
             .returning(Simulations.id)
         )
         return deleted_id is not None
+
+    @transactional
+    def delete_drafts(self, session: Session) -> list[int]:
+        """Apaga os rascunhos que um processo encerrado deixou, com a série da cópia deles; devolve os ids."""
+        return list(
+            session.scalars(
+                delete(Simulations)
+                .where(Simulations.is_draft.is_(True))
+                .returning(Simulations.id)
+            )
+        )
 
     @staticmethod
     def _to_summary(simulation: Simulations) -> SimulationSummaryDTO:

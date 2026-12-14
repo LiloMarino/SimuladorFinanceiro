@@ -11,7 +11,8 @@ export function PlainLayout() {
   const hasOwnBackButton =
     hasTopbar ||
     matchPath("/match-result/:simulationId", pathname) !== null ||
-    matchPath("/backtest/running", pathname) !== null;
+    matchPath("/backtest/running", pathname) !== null ||
+    matchPath("/backtest/futures/running", pathname) !== null;
 
   return (
     <div className="min-h-screen">

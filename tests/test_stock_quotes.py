@@ -14,6 +14,7 @@ from backend.core import repository
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.models.models import Stock, StockPriceHistory
+from backend.core.repository.series_version import has_own_future
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.simulation.simulation_engine import SimulationEngine
 from backend.features.variable_income.price_catalog import PriceCatalog
@@ -255,6 +256,9 @@ def test_batch_reads_respect_match_copies_without_duplicate_dates(
             session.add(price)
         session.commit()
     simulation_id = None if reader is None else matches[reader]
+    # Saber se a partida é rascunho custa uma consulta por partida; a contagem mede só a leitura em lote
+    if simulation_id is not None:
+        has_own_future(simulation_id)
 
     with _selects(quotes) as statements:
         candles = _candles_on(TODAY, simulation_id)

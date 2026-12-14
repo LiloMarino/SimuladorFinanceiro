@@ -492,6 +492,13 @@ def isolated_economy_adjustments(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def isolated_economy_histories(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cada teste começa sem séries em memória: o banco de teste reaproveita os ids de partida, e a série lida com o id de um teste não vale para o de outro."""
+    monkeypatch.setattr(repository.economic, "_histories", {})
+    monkeypatch.setattr(repository.economic, "_adjusted", {})
+
+
+@pytest.fixture(autouse=True)
 def isolated_player_colors(monkeypatch: pytest.MonkeyPatch) -> None:
     """Cada teste começa sem cores de partida em memória: o banco de teste reaproveita os ids."""
     monkeypatch.setattr(repository.player, "_colors", {})
