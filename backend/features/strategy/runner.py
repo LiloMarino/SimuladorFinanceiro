@@ -963,22 +963,28 @@ class StrategyRunner:
             if order.status is OrderStatus.CANCELED
             else StrategyOrderStatus.EXECUTED
         )
-        # A linha precisa estar gravada para a situação mudar
+        # A linha precisa estar na fila ou gravada para a situação mudar
         EventManager.flush()
         simulation_id = self._engine.simulation_id
-        repository.strategy.set_order_status(simulation_id, order.id, status)
-        found = repository.strategy.log_row_by_order(simulation_id, order.id)
-        if found is None:
-            return
-        row, player_id, fund_id = found
+        queued = EventManager.close_queued_order(simulation_id, order.id, status)
+        if queued is not None:
+            # O backtest guarda a linha na fila e não tem quem assine o registro dele
+            row, player_id, fund_id = None, queued.player_id, queued.fund_id
+        else:
+            repository.strategy.set_order_status(simulation_id, order.id, status)
+            found = repository.strategy.log_row_by_order(simulation_id, order.id)
+            if found is None:
+                return
+            row, player_id, fund_id = found
         if status is StrategyOrderStatus.EXECUTED:
             # O painel do automático conta a ordem que acabou de executar
             self._touch(StrategyAccount(player_id, order.client_id, fund_id))
         # As linhas novas saem antes da alterada: a tela só troca pelo id uma linha que já conhece
         self.publish()
-        self._send_log(
-            self._engine.audience(order.client_id)[0], player_id, fund_id, [row]
-        )
+        if row is not None:
+            self._send_log(
+                self._engine.audience(order.client_id)[0], player_id, fund_id, [row]
+            )
 
     # =========================
     # Contexto

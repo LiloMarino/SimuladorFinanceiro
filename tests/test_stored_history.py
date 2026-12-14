@@ -173,3 +173,20 @@ def test_a_player_not_read_yet_comes_from_the_database_with_what_was_written(
 
     assert [p.snapshot_date for p in history.read(player_id, None, None)] == DAYS[:3]
     assert loads.count == 1
+
+
+def test_a_player_loaded_ahead_is_not_read_again_by_the_first_read(
+    match: tuple[int, int],
+):
+    simulation_id, player_id = match
+    loads = Loads(simulation_id)
+    history = StoredHistory(loads)
+
+    history.load([player_id])
+    history.load([player_id])
+    snapshots = _snapshots(player_id)
+    history.record(snapshots)
+
+    assert loads.count == 1
+    assert len(history.read(player_id, None, None)) == len(snapshots)
+    assert loads.count == 1

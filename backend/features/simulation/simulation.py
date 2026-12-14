@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, timedelta
 from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
-from functools import wraps
+from functools import partial, wraps
 from typing import TYPE_CHECKING, Any, Concatenate, ParamSpec, TypeVar
 from uuid import UUID
 
@@ -21,7 +21,11 @@ from backend.core.administrator import (
 )
 from backend.core.daily_stats import Balance, DailyStats
 from backend.core.dates import MONTHS_PER_QUARTER, add_months, short_date
-from backend.core.decorators.transactional_method import savepoint, unit_of_work
+from backend.core.decorators.transactional_method import (
+    on_rollback,
+    savepoint,
+    unit_of_work,
+)
 from backend.core.dto.base import BaseDTO
 from backend.core.dto.budget import BudgetDTO
 from backend.core.dto.campaign import (
@@ -894,8 +898,22 @@ class Simulation:
         # Configura os alias
         self.get_cash = self._engine.get_cash
 
+        if backtest is not None:
+            self._defer_backtest_writes()
+
         # Roda o primeiro tick para a inicialização
         self.next_tick()
+
+    def _defer_backtest_writes(self) -> None:
+        """
+        O backtest grava os eventos e os snapshots uma vez só, no fim (`flush_backtest`):
+        a partida nasce sem nada gravado, e as memórias que leem o banco já começam
+        completas, porque dali em diante ele só recebe.
+        """
+        EventManager.defer(self.settings.id)
+        player_ids = [player.id for player in self._participants()]
+        self._engine.equity_log.load(player_ids)
+        self._engine.credit_book.load_history(player_ids)
 
     @property
     def lock(self) -> threading.RLock:
@@ -3546,20 +3564,26 @@ class Simulation:
         self, players: list[PlayerDTO], month_changed: bool
     ) -> None:
         """
-        O snapshot do dia sai do balanço do motor e espera o lote: a cada passo do
-        gráfico o lote é gravado e a sala é avisada, nessa ordem, para quem abrir o
-        resultado já encontrar os dados.
+        O snapshot do dia sai do balanço do motor e espera o fim do backtest para ser
+        gravado; a memória do crédito o recebe no mesmo dia, e a sala é avisada a cada
+        passo do gráfico.
         """
         backtest = required(self.backtest)
         contribution = (
             self.settings.monthly_contribution if month_changed else Decimal(0)
         )
         today = [self._balance_snapshot(player) for player in players]
+        # O dia desfeito leva consigo os snapshots que pôs
+        on_rollback(partial(self._drop_pending, len(self._pending_snapshots)))
         self._pending_snapshots.extend(today)
         self._pending_stats.extend(self._daily_stats(today))
+        self._engine.credit_book.record_snapshots(today)
         if backtest.record_day(self._current_date, today, contribution):
-            self.flush_backtest()
             backtest.publish()
+
+    def _drop_pending(self, kept: int) -> None:
+        del self._pending_snapshots[kept:]
+        del self._pending_stats[kept:]
 
     def _balance_snapshot(self, player: PlayerDTO) -> SnapshotDTO:
         """A linha do dia do jogador, a única da partida e do backtest: o caixa e o aporte são do motor."""
@@ -3590,11 +3614,12 @@ class Simulation:
         required(self.backtest).fail(nickname, day, message)
 
     def flush_backtest(self) -> None:
-        """Grava os snapshots pendentes do backtest com o estado diário de cada um."""
-        repository.snapshot.create_many(
-            self.settings.id, self._pending_snapshots, self._pending_stats
-        )
-        self._engine.credit_book.record_snapshots(self._pending_snapshots)
+        """Grava de uma vez, numa transação só, os eventos do backtest e os snapshots com o estado diário de cada um."""
+        with unit_of_work():
+            EventManager.write_deferred(self.settings.id)
+            repository.snapshot.create_many(
+                self.settings.id, self._pending_snapshots, self._pending_stats
+            )
         self._pending_snapshots = []
         self._pending_stats = []
 
@@ -5915,10 +5940,7 @@ class Simulation:
         if self._funds is not None:
             client_ids += self._funds.client_ids
         if month_changed:
-            # A nota lê o histórico gravado: no backtest o lote pendente entra antes,
-            # e a leitura enxerga todos os pregões até o anterior
-            if self.backtest is not None:
-                self.flush_backtest()
+            # A nota lê o histórico da memória do crédito, que tem os snapshots de todos os pregões até o anterior
             credit.close_month(client_ids, self._current_date)
         credit.process_due(client_ids, self._current_date, self._speed)
         credit.monthly_summary(client_ids, self._current_date, self._speed)

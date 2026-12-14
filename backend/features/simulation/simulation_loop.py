@@ -184,7 +184,7 @@ class SimulationLoopController:
             # Operações feitas depois do último tick (ex.: com o jogo pausado) só viram
             # evento persistido no flush; a retomada parte do que estiver no banco.
             EventManager.flush()
-            # O lote de snapshots pendente é gravado antes de a partida ser liberada
+            # Os eventos e os snapshots que o backtest guardou são gravados antes de a partida ser liberada
             if backtest:
                 simulation.flush_backtest()
             # O fechamento lê a partida inteira: roda depois do último flush

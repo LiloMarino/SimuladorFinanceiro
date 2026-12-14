@@ -69,6 +69,12 @@ class StoredHistory:
         self._load = load
         self._players: dict[int, list[PatrimonialHistoryDTO]] = {}
 
+    def load(self, player_ids: list[int]) -> None:
+        """Lê já os jogadores: quem grava só no fim (o backtest) tem na memória todos os snapshots da partida."""
+        for player_id in player_ids:
+            if player_id not in self._players:
+                self._players[player_id] = self._load(player_id)
+
     def read(
         self, player_id: int, before: date | None, last: int | None
     ) -> list[PatrimonialHistoryDTO]:

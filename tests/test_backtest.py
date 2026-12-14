@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
-from sqlalchemy import Engine, select
+from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from backend.core import repository
@@ -26,8 +26,9 @@ from backend.core.enum import (
     IndicatorSeries,
     SimulationStatus,
 )
-from backend.core.models.models import Snapshots
+from backend.core.models.models import EventCashflow, Snapshots
 from backend.core.player_colors import MAX_PLAYERS
+from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
@@ -42,6 +43,7 @@ from backend.features.backtest.reference import (
 )
 from backend.features.credit.stored_history import StoredHistory
 from backend.features.simulation.saved_simulation import describe
+from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.simulation.simulation_loop import simulation_controller
 from backend.features.strategy.bots import resolve_bot
@@ -553,3 +555,74 @@ def test_credit_closing_reads_every_session_before_the_month(events, monkeypatch
     closings = [(before, seen) for before, seen in reads if seen is not None]
     assert {before for before, _ in closings} == {date(2004, 4, 1), date(2004, 5, 1)}
     assert all(seen == last_session_before(before) for before, seen in closings)
+
+
+def stored_rows(market: Engine, simulation_id: int) -> tuple[int, int, date | None]:
+    """Quantas linhas de snapshot e de fluxo de caixa a partida tem no banco, e o último dia do fluxo."""
+    with Session(market) as session:
+        snapshots = session.scalar(
+            select(func.count())
+            .select_from(Snapshots)
+            .where(Snapshots.simulation_id == simulation_id)
+        )
+        cashflow = session.execute(
+            select(func.count(), func.max(EventCashflow.event_date)).where(
+                EventCashflow.simulation_id == simulation_id
+            )
+        ).one()
+    return snapshots or 0, cashflow[0], cashflow[1]
+
+
+def test_nothing_reaches_the_database_until_the_end_and_then_every_row_is_there(
+    events, market: Engine, monkeypatch
+):
+    (reached,) = hold_after_first_step(monkeypatch)
+    simulation_id = service.start(config()).progress.simulation_id  # type: ignore[union-attr]
+    assert reached.wait(TIMEOUT)
+
+    # Vinte pregões depois, o banco só tem o caixa inicial de cada participante: o resto espera na memória
+    assert stored_rows(market, simulation_id) == (0, 3, START)
+
+    service.stop()
+
+    snapshots, cashflow, last_day = stored_rows(market, simulation_id)
+    assert snapshots == SAMPLE_EVERY * 3
+    assert cashflow > 3
+    assert last_day is not None
+    assert last_day <= nth_day(SAMPLE_EVERY)
+    # A fila entregou tudo ao banco e foi encerrada
+    assert simulation_id not in EventManager._deferred
+
+
+def test_a_day_that_fails_leaves_the_previous_days_saved_and_itself_out(
+    events, market: Engine, monkeypatch
+):
+    failing_day = date(2004, 4, 1)
+    marked = threading.Event()
+    record = Simulation._record_backtest_day
+    flush = EventManager.flush.__func__
+
+    def record_then_mark(self, players, month_changed):
+        record(self, players, month_changed)
+        if self._current_date == failing_day:
+            marked.set()
+
+    def flush_then_fail(cls):
+        flush(cls)
+        if marked.is_set():
+            marked.clear()
+            raise RuntimeError("o pregão falhou depois de gravar")
+
+    monkeypatch.setattr(Simulation, "_record_backtest_day", record_then_mark)
+    monkeypatch.setattr(EventManager, "flush", classmethod(flush_then_fail))
+
+    simulation_id = service.start(config()).progress.simulation_id  # type: ignore[union-attr]
+    wait_ended(events)
+
+    assert events[-1][1] == {"reason": "error", "simulation_id": simulation_id}
+    days_before = sum(1 for n in range(1, total_days() + 1) if nth_day(n) < failing_day)
+    snapshots, cashflow, last_day = stored_rows(market, simulation_id)
+    assert snapshots == days_before * 3
+    assert cashflow > 3
+    assert last_day is not None
+    assert last_day < failing_day

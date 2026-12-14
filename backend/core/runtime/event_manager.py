@@ -1,11 +1,15 @@
 from collections import defaultdict
+from functools import partial
 from threading import Lock
 from typing import ClassVar
 from weakref import WeakValueDictionary
 
 from backend.core import repository
+from backend.core.decorators.transactional_method import on_rollback
 from backend.core.dto.events.base_event import BaseEventDTO, PortfolioEventDTO
 from backend.core.dto.events.equity import EquityEventDTO
+from backend.core.dto.events.strategy import StrategyEventDTO
+from backend.core.enum import StrategyOrderStatus
 from backend.core.runtime.equity_event_log import EquityEventLog
 
 
@@ -27,6 +31,10 @@ class EventManager:
     _equity_logs: ClassVar[WeakValueDictionary[int, EquityEventLog]] = (
         WeakValueDictionary()
     )
+    # A fila de cada partida que grava os eventos uma vez só, no fim (o backtest), na
+    # ordem do flush: o flush entrega a ela os eventos da partida, e `write_deferred` os
+    # grava. Uma unidade de trabalho desfeita tira da fila o que pôs.
+    _deferred: ClassVar[dict[int, list[BaseEventDTO]]] = {}
     _lock = Lock()
 
     @classmethod
@@ -50,13 +58,91 @@ class EventManager:
             return touched
 
     @classmethod
+    def defer(cls, simulation_id: int) -> None:
+        """Os eventos de `simulation_id` esperam na fila até `write_deferred`."""
+        with cls._lock:
+            cls._deferred[simulation_id] = []
+
+    @classmethod
+    def write_deferred(cls, simulation_id: int) -> None:
+        """Grava de uma vez a fila de `simulation_id`, na ordem em que os eventos foram para ela, e encerra a fila."""
+        with cls._lock:
+            queue = cls._deferred.pop(simulation_id, [])
+        repository.event.insert_many(queue)
+
+    @classmethod
+    def drop_deferred(cls, simulation_id: int) -> None:
+        """A partida de `simulation_id` foi descartada: a fila dela sai sem gravar."""
+        with cls._lock:
+            cls._deferred.pop(simulation_id, None)
+
+    @classmethod
     def flush(cls) -> None:
         with cls._lock:
             if not cls._events:
                 return
-            repository.event.insert_many(cls._events)
+            direct = cls._enqueue_deferred() if cls._deferred else cls._events
+            if direct:
+                repository.event.insert_many(direct)
             cls._record_equities()
             cls._events.clear()
+
+    @classmethod
+    def _enqueue_deferred(cls) -> list[BaseEventDTO]:
+        """Os eventos das partidas com fila vão para ela; devolve os das demais, que seguem para o banco."""
+        direct: list[BaseEventDTO] = []
+        marks: dict[int, int] = {}
+        for event in cls._events:
+            queue = cls._deferred.get(event.simulation_id)
+            if queue is None:
+                direct.append(event)
+                continue
+            marks.setdefault(event.simulation_id, len(queue))
+            queue.append(event)
+        for simulation_id, mark in marks.items():
+            on_rollback(partial(cls._truncate, simulation_id, mark))
+        return direct
+
+    @classmethod
+    def _truncate(cls, simulation_id: int, kept: int) -> None:
+        with cls._lock:
+            queue = cls._deferred.get(simulation_id)
+            if queue is not None:
+                del queue[kept:]
+
+    @classmethod
+    def close_queued_order(
+        cls, simulation_id: int, order_id: str, status: StrategyOrderStatus
+    ) -> StrategyEventDTO | None:
+        """
+        A linha da ordem que espera na fila ganha a situação nova (a única mudança numa
+        linha gravada) e volta; sem a linha na fila, devolve None.
+        """
+        with cls._lock:
+            queue = cls._deferred.get(simulation_id)
+            if queue is None:
+                return None
+            for at in range(len(queue) - 1, -1, -1):
+                event = queue[at]
+                if isinstance(event, StrategyEventDTO) and event.order_id == order_id:
+                    closed = event.model_copy(update={"status": status})
+                    queue[at] = closed
+                    on_rollback(partial(cls._reopen, simulation_id, at, closed, event))
+                    return closed
+        return None
+
+    @classmethod
+    def _reopen(
+        cls,
+        simulation_id: int,
+        at: int,
+        closed: StrategyEventDTO,
+        before: StrategyEventDTO,
+    ) -> None:
+        with cls._lock:
+            queue = cls._deferred.get(simulation_id)
+            if queue is not None and at < len(queue) and queue[at] is closed:
+                queue[at] = before
 
     @classmethod
     def _record_equities(cls) -> None:

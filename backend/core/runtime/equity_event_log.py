@@ -54,6 +54,13 @@ class EquityEventLog:
     def _load_from_database(self, player_id: int) -> list[EquityEventDTO]:
         return repository.portfolio.get_equity_events(self.simulation_id, player_id)
 
+    def load(self, player_ids: list[int]) -> None:
+        """Lê já os jogadores: quem grava só no fim (o backtest) tem na memória tudo o que a partida produz."""
+        with self._lock:
+            for player_id in player_ids:
+                if player_id not in self._players:
+                    self._players[player_id] = self._load(player_id)
+
     def read(self, player_id: int, since: date | None = None) -> list[EquityEventDTO]:
         """Os eventos do jogador em ordem cronológica; com `since`, os datados dele em diante."""
         with self._lock:

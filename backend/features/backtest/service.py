@@ -112,6 +112,7 @@ def start(config: BacktestConfigDTO) -> BacktestStatusDTO:
             "Falha ao preparar o backtest; a partida gravada é descartada."
         )
         SimulationManager.clear_simulation()
+        EventManager.drop_deferred(simulation_id)
         repository.simulation.delete(simulation_id)
         raise
 

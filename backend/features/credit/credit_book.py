@@ -394,6 +394,10 @@ class CreditBook:
             self._engine.simulation_id, player_id
         )
 
+    def load_history(self, player_ids: list[int]) -> None:
+        """O histórico gravado destes jogadores entra na memória antes do primeiro snapshot novo."""
+        self._stored.load(player_ids)
+
     def record_snapshots(self, snapshots: list[SnapshotDTO]) -> None:
         """A memória do histórico recebe os snapshots no instante em que o motor os grava."""
         self._stored.record(snapshots)

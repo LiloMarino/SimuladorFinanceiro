@@ -176,3 +176,21 @@ def test_the_event_manager_lets_go_of_the_log_when_the_simulation_ends(
     gc.collect()
 
     assert simulation_id not in EventManager._equity_logs
+
+
+def test_a_player_loaded_ahead_is_not_read_again_by_the_first_read(
+    match: tuple[int, int],
+):
+    simulation_id, player_id = match
+    loads = Loads(simulation_id)
+    log = EquityEventLog(simulation_id, loads)
+    EventManager.track(log)
+
+    log.load([player_id])
+    log.load([player_id])
+    _push(_events(match))
+    EventManager.flush()
+
+    assert loads.count == 1
+    assert len(log.read(player_id)) == 5
+    assert loads.count == 1
