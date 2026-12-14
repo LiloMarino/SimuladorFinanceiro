@@ -69,7 +69,6 @@
 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 5.2 | — | — | — | 🔍 |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | — | Médio | Médio | 💤 |
 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.2 | — | Alto | Médio | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 | — | — | — | 🔍 |
@@ -80,7 +79,7 @@
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -108,6 +107,7 @@
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | [F358](#f358), [F360](#f360), [F361](#f361), [F383](#f383) | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
+| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 | — | — | — | ✅ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | ✅ |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | ✅ |
@@ -137,7 +137,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 13/20 concluídos
+> **Progresso:** 14/20 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -153,7 +153,7 @@
 | 10 | [**F384**](#f384) | Performance | Participantes da partida guardados no motor | — | ✅ Concluído |
 | 11 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | — | ✅ Concluído |
 | 12 | [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | — | ✅ Concluído |
-| 13 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | ⏳ Pendente |
+| 13 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | ✅ Concluído |
 | 14 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | — | ✅ Concluído |
 | 15 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202) | 🔍 Em avaliação |
 | 16 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | [F202](#f202) | ⏳ Pendente |
@@ -222,7 +222,8 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 · 13º | 3 | Alto | Bom | ⏳ |
+| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 15º | 0 | — | — | 🔍 |
+| [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 · 16º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 17º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 18º | 0 | Médio | Médio | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 19º | 0 | Médio | Bom | ⏳ |
@@ -242,6 +243,7 @@
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.2 · 12º | 1 | Médio | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | 0 | — | — | 🔍 |
+| [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
 
 ---
 
@@ -264,7 +266,6 @@
 | **F139** | Docs | Demonstração regravada com o jogo de hoje | N25 | — | M28 · 5.2 | — | Médio | Baixo | Alto | Bom |
 | **F140** | Docs | Docs reorganizada por tipo de leitor | N25 | D21 | M28 · 5.2 | — | Alto | Baixo | Alto | Bom |
 | **F141** | Docs | README com as features de hoje | N25 | — | M28 · 5.2 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
-| **F202** | Performance | Backtest que corre mais rápido que a partida comum | N10 | D8 | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
@@ -387,38 +388,6 @@
 
 <a id="f141"></a>
 **F141 — README com as features de hoje.** Serve N25; retrabalho da F48. O README lista o que o jogo fazia em 2026-10-21 e termina em "Estratégias automáticas: em breve", que já existe. Plano: (1) "O que ele faz" ganha modo automático com estratégias e bots, crédito, governo e eleição, cripto e análise técnica, cada um com uma frase e a imagem da demonstração regravada (F139); as seções com GIF ficam nas quatro ou cinco mais fortes, e o resto vai para "E também", que deixa de ter item "em breve". (2) O parágrafo de abertura e os tipos de partida conferidos contra o lobby de hoje (presets, período). (3) Os links para os docs apontam para as páginas da reorganização (F140) quando ela tiver mudado os caminhos. (4) A intro dos docs repete a mesma lista, e as duas mudam juntas. Gatilho: F139 publicada.
-
-<a id="f202"></a>
-**F202 — Backtest que corre mais rápido que a partida comum.** Serve N10; segue a D8. Um backtest não tem ninguém olhando cada pregão, então tudo o que o dia faz para a tela e para retomar a partida no meio é custo sem retorno.
-
-**Segundo motivo: o bot treinado por neuroevolução (F347).** A evolução dá nota a cada rede com um backtest inteiro, então uma rodada de treino pede milhares deles: 100 redes por 50 gerações são 5.000 backtests, e a 30 s cada isso são 42 horas de máquina. Por isso o alvo é o backtest mais rápido que o motor permitir, e não só a metade do tempo do aceite: a 10 s por backtest de 10 anos, as mesmas 5.000 notas levam 14 horas; a 2 s, menos de 3.
-
-**A regra do backtest: vale tudo que deixa o resultado idêntico.** A partida comum otimiza em Python, sem mudar resultado nem o que a tela mostra. O backtest vai tão longe quanto der: tudo em memória, conta vetorizada com NumPy, trecho quente compilado (Cython), a tela e a gravação de cada pregão desligadas. O limite é um só: com a mesma semente, o mesmo patrimônio final de cada bot, centavo por centavo, e as mesmas ordens. Pela D8 continua um motor só, com as mesmas estratégias e as mesmas regras do dia; o que muda é onde o dado mora e o que o dia deixa de fazer. O ganho é de um backtest só, numa thread: rodar vários ao mesmo tempo fica fora, porque dá a aparência de velocidade sem deixar cada backtest mais rápido.
-
-**Medido em 14/12, no i9** (banco de teste, semente 42, 10 anos com 5 bots, 2.609 pregões, três rodadas até o ranking gravado): **29,9 s**, 11,5 ms por pregão, com ruído de ~1,3 s entre rodadas. A partida comum de 2.500 dias com os mesmos 5 bots leva 39,2 s, 15,7 ms por pregão; o aceite pede o backtest em até ~20 s. O banco leva ~60% do tempo: ~18.000 consultas em 10 anos, das quais 8.500 gravações.
-
-| O que pesa (perfil amostral, py-spy) | Por pregão | Causa |
-|---|---|---|
-| Gravação dos snapshots e das notas diárias | 3,0 ms | INSERT de várias linhas montado e compilado a cada lote |
-| Gravação dos eventos do dia | 1,9 ms | uma transação por pregão pelo ORM |
-| Casamento de ordens e liquidez | 1,8 ms | metade é o livro de ofertas montado para a tela a cada pregão, mesmo sem ninguém assinando |
-| Bots e estratégias | 1,7 ms | a renda fixa relê o id do título no banco a cada compra e resgate; os indicadores pesam só ~0,35 ms |
-| Nota diária dos jogadores | 1,0 ms | — |
-| Leituras do que o próprio motor gravou | ~2 ms | histórico de patrimônio do crédito, eventos de ação do imposto, totais da carteira |
-
-Os indicadores calculados de uma vez para o período inteiro ficam para depois: pesam ~3% do tempo.
-
-**Passos, em degraus, cada um num commit medido e com a paridade conferida:**
-1. A medição do `profile_match` lê o patrimônio só no fechamento e espera o ranking gravado.
-2. Gravar do jeito rápido: snapshots, notas diárias e eventos em lote, sem mudar quem lê.
-3. O livro de ofertas montado só quando alguém assina o aviso dele; vale também para a partida comum.
-4. Cada leitor que relê o que o motor gravou passa a ler da memória, um por vez: o id do título de renda fixa, o histórico do crédito, os eventos do imposto e os totais da carteira.
-5. Gravar só no fim do backtest.
-6. Pelo perfil que sobrar: liquidez sintética, nota diária, indicadores em lote, Cython.
-
-**Como medir:** o tempo do backtest de 10 anos com 5 bots até o ranking gravado, três rodadas no banco de teste, junto de um perfil amostral (py-spy) e da contagem de consultas por pregão, antes e depois de cada passo. Para conferir que o resultado não mudou, o mesmo backtest com a mesma semente dá o mesmo patrimônio final de cada bot e o mesmo hash das ordens.
-
-**Aceite:** o backtest de 10 anos com 5 bots leva no máximo metade do tempo de 2.500 dias de partida comum com os mesmos bots, e o patrimônio final de cada bot sai igual ao de antes da mudança com a mesma semente.
 
 <a id="f225"></a>
 **F225 — Conceitos de economia real na docs e nomeados na tela.** Serve N41 e N25; condicionado por D21. **Para quem:** quem joga e quer entender por que a economia da partida reagiu como reagiu, e quem lê a docs sem jogar. **O que cobre:** uma página por conceito na categoria de explicação que a reorganização da docs cria: juro real e juro real neutro, curva IS, lei de Okun, curva de Phillips, princípio de Taylor e a reação do Banco Central, defasagem da política monetária, meta de inflação e tolerância, credibilidade e expectativas, prêmio de risco, dinâmica da dívida (r − g) e espiral da dívida, primário que estabiliza a dívida e dominância fiscal. Cada página diz o que o conceito mede, um exemplo numérico, o que é valor bom e ruim, a fonte (relatório do Banco Central, artigo ou livro-texto) e como o jogo o implementa, com a fórmula e os coeficientes: é o lugar único dos números do modelo (D21), e a seção de economia interligada de `docs/docs/como-usar/governo.md` passa a apontar para as páginas. Cada página fecha com o que o jogo simplifica em relação à economia real, e uma página própria reúne as simplificações do modelo inteiro: as defasagens comprimidas, os coeficientes fixos em todas as épocas, o Banco Central que reage só à inflação (e não ao hiato do PIB) e o câmbio representado pelo prêmio de risco enquanto o dólar não entra na partida. O conteúdo parte dos conceitos e das explicações do [EconomicStatistics](https://github.com/LiloMarino/EconomicStatistics) (`frontend/shared/concepts/concepts.tsx` e `frontend/features/explainers/`), adaptado ao que o jogo faz, e as fórmulas entram com KaTeX no Docusaurus (`remark-math` e `rehype-katex`). **Na tela:** onde um texto do jogo cita um conceito ("segue o princípio de Taylor"), o nome dele vem com o sublinhado pontilhado do app e o cursor de interrogação, o mesmo `HoverCardTrigger term` de `frontend/shared/components/ui/hover-card.tsx` que o nome do padrão de candle usa no desafio. Passar o mouse ou focar abre um cartão no molde de `pattern-hint.tsx`, com três blocos. Primeiro, o nome e uma frase do que o conceito é, sem fórmula. Depois, "Na partida agora": o conceito aplicado ao estado da partida, como "IPCA 6,2% contra meta de 3,0%: o Copom tende a subir a SELIC na próxima reunião". Por fim, o "Saiba mais" para a página da docs. Os dois primeiros funcionam sem rede, e só o link depende dela. **Mecanismo:** um componente `ConceptTerm` em `frontend/shared/components/` e um catálogo dos conceitos em `frontend/shared/lib/` (chave, nome, frase e caminho da página da docs). Cada tela que cita o conceito passa o trecho da partida que o cartão lê, já resolvido pela tela, e o "Na partida agora" é montado a partir desse trecho. No mesmo bloco de texto, só a primeira menção ao conceito leva o sublinhado. Um teste confere que o caminho de cada conceito do catálogo existe em `docs/docs/`. Os pontos de partida são o painel da Economia (cada parcela leva o nome do conceito), a decisão do Copom, o prêmio de risco do Tesouro e o card da dívida. **Onde mora:** `docs/docs/`, na categoria de explicação. **Gatilho:** depois da reorganização da docs.
@@ -595,6 +564,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F202** | Performance | Backtest que corre mais rápido que a partida comum | N10 | D8 | M25 · 5.0 |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 |
@@ -608,6 +578,38 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F384** | Performance | Participantes da partida guardados no motor | N40 | — | M25 · 5.0 |
 | **F385** | Performance | Indicadores das estratégias atualizados um dia por vez | N40, N10 | — | M25 · 5.0 |
 | **F387** | Performance | Extrato que abre rápido em carteira grande | N40 | — | M25 · 5.0 |
+
+<a id="f202"></a>
+**F202 — Backtest que corre mais rápido que a partida comum.** Serve N10; segue a D8. Um backtest não tem ninguém olhando cada pregão, então tudo o que o dia faz para a tela e para retomar a partida no meio é custo sem retorno.
+
+**Segundo motivo: o bot treinado por neuroevolução (F347).** A evolução dá nota a cada rede com um backtest inteiro, então uma rodada de treino pede milhares deles: 100 redes por 50 gerações são 5.000 backtests, e a 30 s cada isso são 42 horas de máquina. Por isso o alvo é o backtest mais rápido que o motor permitir, e não só a metade do tempo do aceite: a 10 s por backtest de 10 anos, as mesmas 5.000 notas levam 14 horas; a 2 s, menos de 3.
+
+**A regra do backtest: vale tudo que deixa o resultado idêntico.** A partida comum otimiza em Python, sem mudar resultado nem o que a tela mostra. O backtest vai tão longe quanto der: tudo em memória, conta vetorizada com NumPy, trecho quente compilado (Cython), a tela e a gravação de cada pregão desligadas. O limite é um só: com a mesma semente, o mesmo patrimônio final de cada bot, centavo por centavo, e as mesmas ordens. Pela D8 continua um motor só, com as mesmas estratégias e as mesmas regras do dia; o que muda é onde o dado mora e o que o dia deixa de fazer. O ganho é de um backtest só, numa thread: rodar vários ao mesmo tempo fica fora, porque dá a aparência de velocidade sem deixar cada backtest mais rápido.
+
+**Medido em 14/12, no i9** (banco de teste, semente 42, 10 anos com 5 bots, 2.609 pregões, três rodadas até o ranking gravado): **29,9 s**, 11,5 ms por pregão, com ruído de ~1,3 s entre rodadas. A partida comum de 2.500 dias com os mesmos 5 bots leva 39,2 s, 15,7 ms por pregão; o aceite pede o backtest em até ~20 s. O banco leva ~60% do tempo: ~18.000 consultas em 10 anos, das quais 8.500 gravações.
+
+| O que pesa (perfil amostral, py-spy) | Por pregão | Causa |
+|---|---|---|
+| Gravação dos snapshots e das notas diárias | 3,0 ms | INSERT de várias linhas montado e compilado a cada lote |
+| Gravação dos eventos do dia | 1,9 ms | uma transação por pregão pelo ORM |
+| Casamento de ordens e liquidez | 1,8 ms | metade é o livro de ofertas montado para a tela a cada pregão, mesmo sem ninguém assinando |
+| Bots e estratégias | 1,7 ms | a renda fixa relê o id do título no banco a cada compra e resgate; os indicadores pesam só ~0,35 ms |
+| Nota diária dos jogadores | 1,0 ms | — |
+| Leituras do que o próprio motor gravou | ~2 ms | histórico de patrimônio do crédito, eventos de ação do imposto, totais da carteira |
+
+Os indicadores calculados de uma vez para o período inteiro ficam para depois: pesam ~3% do tempo.
+
+**Passos, em degraus, cada um num commit medido e com a paridade conferida:**
+1. A medição do `profile_match` lê o patrimônio só no fechamento e espera o ranking gravado.
+2. Gravar do jeito rápido: snapshots, notas diárias e eventos em lote, sem mudar quem lê.
+3. O livro de ofertas montado só quando alguém assina o aviso dele; vale também para a partida comum.
+4. Cada leitor que relê o que o motor gravou passa a ler da memória, um por vez: o id do título de renda fixa, o histórico do crédito, os eventos do imposto e os totais da carteira.
+5. Gravar só no fim do backtest.
+6. Pelo perfil que sobrar: liquidez sintética, nota diária, indicadores em lote, Cython.
+
+**Como medir:** o tempo do backtest de 10 anos com 5 bots até o ranking gravado, três rodadas no banco de teste, junto de um perfil amostral (py-spy) e da contagem de consultas por pregão, antes e depois de cada passo. Para conferir que o resultado não mudou, o mesmo backtest com a mesma semente dá o mesmo patrimônio final de cada bot e o mesmo hash das ordens.
+
+**Aceite:** o backtest de 10 anos com 5 bots leva no máximo metade do tempo de 2.500 dias de partida comum com os mesmos bots, e o patrimônio final de cada bot sai igual ao de antes da mudança com a mesma semente.
 
 <a id="f358"></a>
 **F358 — Varredura dos recálculos caros que podem virar cópia derivada.** Serve N40; segue a D24. A lista de partidas salvas mostrou dois recálculos que crescem com cada partida jogada: o ranking refeito pelo relatório Geral e o último dia de cada partida, achado varrendo ~775 mil eventos de caixa e ~922 mil snapshots (`resume_point`). A varredura procurou os outros: rotas e relatórios que refazem, a cada pedido, uma conta sobre o histórico, os eventos ou os snapshots, e cujo resultado muda pouco entre um pedido e outro.
