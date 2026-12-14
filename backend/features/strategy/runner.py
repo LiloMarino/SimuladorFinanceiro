@@ -65,6 +65,7 @@ from backend.core.utils import required
 from backend.features.credit.overview import loan_dto, offer_dto
 from backend.features.fixed_income.accrual import offer
 from backend.features.fixed_income.liquidity import redeemable_today
+from backend.features.fixed_income.quotes import NO_QUOTES
 from backend.features.notifications import registry
 from backend.features.realtime.schemas import (
     StrategyLogEventDTO,
@@ -1052,6 +1053,9 @@ class StrategyRunner:
         # As parcelas dos próximos dias saem do caixa antes de qualquer estratégia contar com ele
         reserve = book.installments_due(client_id, today, INSTALLMENT_RESERVE_DAYS)
         gross_cash = engine.get_cash(client_id)
+        fixed_positions = engine.fixed_broker.get_fixed_positions(client_id).values()
+        # As cotações do dia valem para todas as posições da conta
+        fixed_quotes = engine.fixed_quotes() if fixed_positions else NO_QUOTES
         return StrategyContext(
             date=today,
             cash=max(gross_cash - reserve, Decimal(0)),
@@ -1066,16 +1070,16 @@ class StrategyRunner:
                 FixedHolding(
                     p.asset.asset_uuid,
                     p.asset.name,
-                    p.market_value(today, engine.fixed_quotes()),
+                    p.market_value(today, fixed_quotes),
                     p.asset.daily_liquidity,
                     # O robô resgata só liquidez diária; o Tesouro fica até o vencimento
                     redeemable_today(
-                        p, today, engine.tax_policy_on(today), engine.fixed_quotes()
+                        p, today, engine.tax_policy_on(today), fixed_quotes
                     )
                     if p.asset.daily_liquidity
                     else None,
                 )
-                for p in engine.fixed_broker.get_fixed_positions(client_id).values()
+                for p in fixed_positions
             ],
             fixed_offers=market.offers,
             quotes=market.quotes,
