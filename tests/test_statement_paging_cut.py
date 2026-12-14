@@ -184,3 +184,48 @@ def test_the_cut_and_the_filter_work_together(player: Player):
     assert all(
         row.event_type in (Kind.SALARY, Kind.INITIAL_DEPOSIT) for row in second.items
     )
+
+
+def _every_page(player: Player, chosen: StatementFilter) -> list[StatementPageDTO]:
+    """As páginas do filtro, da primeira até a que fecha a lista."""
+    simulation_id, player_id = player
+    pages: list[StatementPageDTO] = []
+    shown = 0
+    while True:
+        page = repository.statement.page(
+            simulation_id, player_id, chosen, shown, PAGE_SIZE
+        )
+        pages.append(page)
+        shown += len(page.items)
+        if not page.items or shown >= page.total:
+            return pages
+
+
+def test_a_filtered_page_after_the_first_keeps_the_balance_of_the_whole_statement(
+    player: Player,
+):
+    """Cada linha da segunda página filtrada traz o saldo que a mesma linha tem no extrato sem filtro."""
+    simulation_id, player_id = player
+    everything = repository.statement.page(
+        simulation_id, player_id, StatementFilter(), 0, 50
+    )
+    balance_by_id = {row.id: row.balance_after for row in everything.items}
+
+    pages = _every_page(player, StatementFilter(direction=StatementDirection.IN))
+
+    assert len(pages) >= 2
+    assert pages[1].items
+    for page in pages:
+        for row in page.items:
+            assert row.balance_after == balance_by_id[row.id]
+
+
+def test_the_filtered_total_matches_the_rows_the_pages_return(player: Player):
+    """O total do filtro é o número de linhas que a paginação devolve até o fim."""
+    chosen = StatementFilter(direction=StatementDirection.IN)
+
+    pages = _every_page(player, chosen)
+
+    ids = [row.id for page in pages for row in page.items]
+    assert len(ids) == len(set(ids))
+    assert {page.total for page in pages} == {len(ids)} == {4}

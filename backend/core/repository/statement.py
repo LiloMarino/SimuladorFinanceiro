@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from sqlalchemy import (
     ColumnElement,
+    Select,
     String,
     Subquery,
     and_,
@@ -197,38 +198,58 @@ def _grouped(
     return select(*inner.c).where(inner.c.position == 1).subquery()
 
 
-def _rows(
+def _balance_after(rows: Subquery) -> Subquery:
+    """As linhas com o saldo depois de cada uma: a soma corrida dos `delta` em ordem (data, id)."""
+    return select(
+        *rows.c,
+        func.sum(rows.c.delta)
+        .over(order_by=(rows.c.event_date, rows.c.id))
+        .label("balance_after"),
+    ).subquery()
+
+
+def _page_with_balance(
     simulation_id: int,
     player_id: int,
     chosen: StatementFilter,
-    *,
-    with_balance: bool,
-    as_of_id: int | None = None,
-) -> Subquery:
+    offset: int,
+    limit: int,
+    as_of_id: int | None,
+) -> Select:
     """
-    As linhas do extrato (ver `_grouped`) e, se pedido, o saldo depois de cada uma.
+    Uma página das linhas do extrato (ver `_grouped`), da mais nova à mais antiga, com o saldo.
 
     O saldo é a soma corrida dos `delta` das linhas agrupadas em ordem (data, id), antes de
     qualquer filtro: cada saldo é o anterior mais o valor da linha, no fim de cada mês e na linha
     do topo ele é o caixa real, e com filtro ligado a linha traz o saldo do grupo dela no extrato
     inteiro.
     """
-    rows = _grouped(simulation_id, player_id, chosen, as_of_id)
-    if not with_balance:
-        return rows
-    everything = rows
-    if chosen != StatementFilter():
-        everything = _grouped(simulation_id, player_id, StatementFilter(), as_of_id)
-    running = select(
-        everything.c.key,
-        func.sum(everything.c.delta)
-        .over(order_by=(everything.c.event_date, everything.c.id))
-        .label("balance_after"),
-    ).subquery()
-    return (
-        select(*rows.c, running.c.balance_after)
-        .select_from(rows.join(running, running.c.key == rows.c.key))
+    if chosen == StatementFilter():
+        rows = _balance_after(_grouped(simulation_id, player_id, chosen, as_of_id))
+        return (
+            select(rows)
+            .order_by(rows.c.event_date.desc(), rows.c.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+    # A página é cortada sobre as linhas filtradas e só essas linhas buscam o saldo do extrato
+    # inteiro pela chave: o join pela chave entre listas inteiras vira laço aninhado quadrático
+    filtered = _grouped(simulation_id, player_id, chosen, as_of_id)
+    cut = (
+        select(filtered)
+        .order_by(filtered.c.event_date.desc(), filtered.c.id.desc())
+        .offset(offset)
+        .limit(limit)
         .subquery()
+    )
+    everything = _balance_after(
+        _grouped(simulation_id, player_id, StatementFilter(), as_of_id)
+    )
+    running = select(everything.c.key, everything.c.balance_after).subquery()
+    return (
+        select(*cut.c, running.c.balance_after)
+        .select_from(cut.join(running, running.c.key == cut.c.key))
+        .order_by(cut.c.event_date.desc(), cut.c.id.desc())
     )
 
 
@@ -253,7 +274,7 @@ class StatementRepository:
         lançamento devolve nulo.
 
         O saldo de cada linha soma as linhas do extrato inteiro em ordem (data, id), antes de o
-        filtro tirar qualquer uma (ver `_rows`). Os encargos diários do mês vêm somados.
+        filtro tirar qualquer uma (ver `_page_with_balance`). Os encargos diários do mês vêm somados.
         """
         if as_of_id is None:
             as_of_id = session.execute(
@@ -262,15 +283,12 @@ class StatementRepository:
                     EventCashflow.player_id == player_id,
                 )
             ).scalar_one()
-        rows = _rows(
-            simulation_id, player_id, chosen, with_balance=True, as_of_id=as_of_id
-        )
         page = session.execute(
-            select(rows)
-            .order_by(rows.c.event_date.desc(), rows.c.id.desc())
-            .offset(offset)
-            .limit(limit)
+            _page_with_balance(
+                simulation_id, player_id, chosen, offset, limit, as_of_id
+            )
         ).all()
+        rows = _grouped(simulation_id, player_id, chosen, as_of_id)
         total = session.execute(select(func.count()).select_from(rows)).scalar_one()
         return StatementPageDTO(
             items=[
@@ -304,7 +322,7 @@ class StatementRepository:
         chosen: StatementFilter,
     ) -> StatementSummaryDTO:
         """Quanto as linhas filtradas puseram e tiraram do caixa, e quantas são."""
-        rows = _rows(simulation_id, player_id, chosen, with_balance=False)
+        rows = _grouped(simulation_id, player_id, chosen)
         delta = rows.c.delta
         inflow, outflow, count = session.execute(
             select(
@@ -313,9 +331,7 @@ class StatementRepository:
                 func.count(),
             ).select_from(rows)
         ).one()
-        everything = _rows(
-            simulation_id, player_id, StatementFilter(), with_balance=False
-        )
+        everything = _grouped(simulation_id, player_id, StatementFilter())
         total_count = session.execute(
             select(func.count()).select_from(everything)
         ).scalar_one()
@@ -334,7 +350,7 @@ class StatementRepository:
         self, session: Session, simulation_id: int, player_id: int
     ) -> StatementFacetsDTO:
         """Quantas linhas cada tipo e cada ativo têm no extrato da carteira, sem filtro."""
-        rows = _rows(simulation_id, player_id, StatementFilter(), with_balance=False)
+        rows = _grouped(simulation_id, player_id, StatementFilter())
         by_type = session.execute(
             select(rows.c.event_type, func.count()).group_by(rows.c.event_type)
         ).all()
