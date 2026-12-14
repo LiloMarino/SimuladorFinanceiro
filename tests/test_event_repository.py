@@ -22,7 +22,7 @@ from backend.core.enum import (
     StrategyLogKind,
     StrategyOrderStatus,
 )
-from backend.core.models.models import StrategyLog
+from backend.core.models.models import EventCashflow, EventEquity, StrategyLog
 from tests.fakes import client, open_players, simulation_settings
 
 DAY = date(2020, 1, 6)
@@ -191,3 +191,68 @@ def test_a_refused_line_with_an_unknown_ticker_keeps_the_reason_without_the_stoc
 def _strategy_rows(database: Engine) -> list[StrategyLog]:
     with Session(database) as session:
         return list(session.scalars(select(StrategyLog).order_by(StrategyLog.id)))
+
+
+def test_a_batch_is_stored_in_the_given_order_with_the_columns_rounded(
+    database: Engine, match: tuple[int, int]
+):
+    player_id, simulation_id = match
+    days = [date(2020, 1, 6 + n) for n in range(3)]
+    cashflows = [
+        CashflowEventDTO(
+            simulation_id=simulation_id,
+            player_id=player_id,
+            event_date=day,
+            event_type=CashflowEventType.CAPITAL_INCOME,
+            amount=Decimal("100.1234565"),
+        )
+        for day in days
+    ]
+    equities = [
+        EquityEventDTO(
+            simulation_id=simulation_id,
+            player_id=player_id,
+            event_date=day,
+            ticker="ABCD",
+            event_type=EquityEventType.BUY,
+            quantity=Decimal("1.123456785"),
+            price=Decimal("10.1234565"),
+            impact_factor=Decimal("1.000000000000000001"),
+        )
+        for day in days
+    ]
+    params = {"fast": 9, "slow": 21, "bands": [1.5, 2]}
+    mode = StrategyEventDTO(
+        simulation_id=simulation_id,
+        player_id=player_id,
+        event_date=DAY,
+        kind=StrategyLogKind.ENABLED,
+        strategy_key=StrategyKey.MOVING_AVERAGE_CROSS,
+        params=params,
+        quantity=Decimal(0),
+    )
+
+    repository.event.insert_many([*reversed(cashflows), *equities, mode])
+
+    with Session(database) as session:
+        stored_cashflows = list(
+            session.scalars(select(EventCashflow).order_by(EventCashflow.id))
+        )
+        stored_equities = list(
+            session.scalars(select(EventEquity).order_by(EventEquity.id))
+        )
+    # O id segue a ordem do lote, e os nulos ficam nulos
+    assert [row.event_date for row in stored_cashflows] == list(reversed(days))
+    assert [row.event_date for row in stored_equities] == days
+    assert {row.amount for row in stored_cashflows} == {Decimal("100.123457")}
+    assert {row.stock_id for row in stored_cashflows} == {None}
+    assert {row.quantity for row in stored_cashflows} == {None}
+    # As colunas Numeric arredondam na gravação, como no INSERT
+    assert {row.quantity for row in stored_equities} == {Decimal("1.12345679")}
+    assert {row.price for row in stored_equities} == {Decimal("10.123457")}
+    assert {row.impact_factor for row in stored_equities} == {
+        Decimal("1.000000000000000001")
+    }
+    (log,) = _strategy_rows(database)
+    assert log.params == params
+    assert log.stock_id is None

@@ -33,9 +33,11 @@ from backend.core.models.models import (
     Players,
     RealEstateProperties,
     Stock,
+    StrategyLog,
 )
+from backend.core.repository.copy_rows import copy_rows
 from backend.core.repository.stock_scope import stock_ids as resolve_stock_ids
-from backend.core.repository.strategy import log_models
+from backend.core.repository.strategy import log_rows
 
 
 def _key_in(event: CashflowEventDTO, types: frozenset[CashflowEventType]) -> str | None:
@@ -236,26 +238,37 @@ class EventRepository:
         cashflow_events: list[CashflowEventDTO],
         stock_ids: dict[tuple[int, str], int],
     ) -> None:
-        cashflow_models = [
-            EventCashflow(
-                simulation_id=e.simulation_id,
-                player_id=e.player_id,
-                event_type=e.event_type.value,
-                amount=e.amount,
-                event_date=e.event_date,
-                life_event=_key_in(e, CASHFLOW_TYPES_WITH_LIFE_EVENT),
-                profession=_key_in(e, CASHFLOW_TYPES_WITH_PROFESSION),
-                profession_action=_key_in(e, CASHFLOW_TYPES_WITH_PROFESSION_ACTION),
-                stock_id=stock_ids[e.simulation_id, e.ticker] if e.ticker else None,
-                quantity=e.quantity,
-                covered_type=e.covered_type.value if e.covered_type else None,
-                property_id=e.property_detail.id if e.property_detail else None,
-                property_rent=e.property_detail.rent if e.property_detail else None,
-                igpm_rate=e.property_detail.igpm_rate if e.property_detail else None,
-            )
-            for e in cashflow_events
-        ]
-        session.add_all(cashflow_models)
+        copy_rows(
+            session,
+            EventCashflow,
+            [
+                {
+                    "simulation_id": e.simulation_id,
+                    "player_id": e.player_id,
+                    "event_type": e.event_type.value,
+                    "amount": e.amount,
+                    "event_date": e.event_date,
+                    "life_event": _key_in(e, CASHFLOW_TYPES_WITH_LIFE_EVENT),
+                    "profession": _key_in(e, CASHFLOW_TYPES_WITH_PROFESSION),
+                    "profession_action": _key_in(
+                        e, CASHFLOW_TYPES_WITH_PROFESSION_ACTION
+                    ),
+                    "stock_id": stock_ids[e.simulation_id, e.ticker]
+                    if e.ticker
+                    else None,
+                    "quantity": e.quantity,
+                    "covered_type": e.covered_type.value if e.covered_type else None,
+                    "property_id": e.property_detail.id if e.property_detail else None,
+                    "property_rent": e.property_detail.rent
+                    if e.property_detail
+                    else None,
+                    "igpm_rate": e.property_detail.igpm_rate
+                    if e.property_detail
+                    else None,
+                }
+                for e in cashflow_events
+            ],
+        )
 
     def _insert_equities(
         self,
@@ -263,38 +276,44 @@ class EventRepository:
         equity_events: list[EquityEventDTO],
         stock_ids: dict[tuple[int, str], int],
     ) -> None:
-        equity_models = [
-            EventEquity(
-                simulation_id=e.simulation_id,
-                player_id=e.player_id,
-                stock_id=stock_ids[e.simulation_id, e.ticker],
-                event_type=e.event_type.value,
-                quantity=e.quantity,
-                price=e.price,
-                event_date=e.event_date,
-                impact_factor=e.impact_factor,
-            )
-            for e in equity_events
-        ]
-        session.add_all(equity_models)
+        copy_rows(
+            session,
+            EventEquity,
+            [
+                {
+                    "simulation_id": e.simulation_id,
+                    "player_id": e.player_id,
+                    "stock_id": stock_ids[e.simulation_id, e.ticker],
+                    "event_type": e.event_type.value,
+                    "quantity": e.quantity,
+                    "price": e.price,
+                    "event_date": e.event_date,
+                    "impact_factor": e.impact_factor,
+                }
+                for e in equity_events
+            ],
+        )
 
     def _insert_fixed_income(
         self, session: Session, fixed_income_events: list[FixedIncomeEventDTO]
     ) -> None:
-        fixed_income_models = [
-            EventFixedIncome(
-                simulation_id=e.simulation_id,
-                player_id=e.player_id,
-                asset_id=e.asset_id,
-                event_type=e.event_type.value,
-                amount=e.amount,
-                tax_withheld=e.tax_withheld,
-                fx_rate=e.fx_rate,
-                event_date=e.event_date,
-            )
-            for e in fixed_income_events
-        ]
-        session.add_all(fixed_income_models)
+        copy_rows(
+            session,
+            EventFixedIncome,
+            [
+                {
+                    "simulation_id": e.simulation_id,
+                    "player_id": e.player_id,
+                    "asset_id": e.asset_id,
+                    "event_type": e.event_type.value,
+                    "amount": e.amount,
+                    "tax_withheld": e.tax_withheld,
+                    "fx_rate": e.fx_rate,
+                    "event_date": e.event_date,
+                }
+                for e in fixed_income_events
+            ],
+        )
 
     def _insert_strategy(
         self,
@@ -302,38 +321,47 @@ class EventRepository:
         strategy_events: list[StrategyEventDTO],
         stock_ids: dict[tuple[int, str], int],
     ) -> None:
-        session.add_all(log_models(strategy_events, stock_ids))
+        copy_rows(session, StrategyLog, log_rows(strategy_events, stock_ids))
 
     def _insert_loans(self, session: Session, loans: list[LoanDTO]) -> None:
-        session.add_all(
-            Loans(
-                id=e.loan_id,
-                simulation_id=e.simulation_id,
-                player_id=e.player_id,
-                kind=e.kind.value,
-                annual_rate=e.annual_rate,
-                term_months=e.term_months,
-                grade=e.grade.value if e.grade else None,
-                contracted_on=e.event_date,
-                principal=e.principal,
-            )
-            for e in loans
+        copy_rows(
+            session,
+            Loans,
+            [
+                {
+                    "id": e.loan_id,
+                    "simulation_id": e.simulation_id,
+                    "player_id": e.player_id,
+                    "kind": e.kind.value,
+                    "annual_rate": e.annual_rate,
+                    "term_months": e.term_months,
+                    "grade": e.grade.value if e.grade else None,
+                    "contracted_on": e.event_date,
+                    "principal": e.principal,
+                }
+                for e in loans
+            ],
         )
-        session.flush()
 
     def _insert_credit(
         self, session: Session, credit_events: list[CreditEventDTO]
     ) -> None:
-        session.add_all(
-            EventCredit(
-                simulation_id=e.simulation_id,
-                player_id=e.player_id,
-                loan_id=e.loan_id,
-                event_type=e.event_type.value,
-                amount=e.amount,
-                installment_number=e.installment_number,
-                prepayment_mode=e.prepayment_mode.value if e.prepayment_mode else None,
-                event_date=e.event_date,
-            )
-            for e in credit_events
+        copy_rows(
+            session,
+            EventCredit,
+            [
+                {
+                    "simulation_id": e.simulation_id,
+                    "player_id": e.player_id,
+                    "loan_id": e.loan_id,
+                    "event_type": e.event_type.value,
+                    "amount": e.amount,
+                    "installment_number": e.installment_number,
+                    "prepayment_mode": e.prepayment_mode.value
+                    if e.prepayment_mode
+                    else None,
+                    "event_date": e.event_date,
+                }
+                for e in credit_events
+            ],
         )

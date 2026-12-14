@@ -2,7 +2,7 @@ from dataclasses import fields
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import and_, func, insert, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.orm import Session
 
@@ -14,9 +14,8 @@ from backend.core.models.models import (
     PlayerDailyStats,
     Snapshots,
 )
+from backend.core.repository.copy_rows import copy_rows
 
-# Linhas por comando: o Postgres aceita até 65535 parâmetros por consulta
-_STATS_CHUNK = 2000
 _STATS_KEYS = ("simulation_id", "player_id", "day")
 
 
@@ -107,24 +106,16 @@ class SnapshotRepository:
         """Grava os snapshots já calculados e o estado diário deles numa transação só (o backtest grava em lote)."""
         if not snapshots:
             return
-        session.execute(
-            insert(Snapshots).values(
-                [
-                    {
-                        "simulation_id": simulation_id,
-                        **_row(snapshot),
-                    }
-                    for snapshot in snapshots
-                ]
-            )
+        snapshot_rows = [
+            {"simulation_id": simulation_id, **_row(snapshot)} for snapshot in snapshots
+        ]
+        # O snapshot entra antes da nota diária, que o referencia por chave estrangeira
+        copy_rows(session, Snapshots, snapshot_rows)
+        copy_rows(
+            session,
+            PlayerDailyStats,
+            _stats_rows(simulation_id, snapshots, stats),
         )
-        stats_rows = _stats_rows(simulation_id, snapshots, stats)
-        for start in range(0, len(stats_rows), _STATS_CHUNK):
-            session.execute(
-                insert(PlayerDailyStats).values(
-                    stats_rows[start : start + _STATS_CHUNK]
-                )
-            )
 
     @transactional
     def last_days(

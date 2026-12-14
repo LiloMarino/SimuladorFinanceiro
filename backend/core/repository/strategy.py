@@ -89,31 +89,33 @@ def row_dto(
     )
 
 
-def log_models(
+def log_rows(
     events: list[StrategyEventDTO], stock_ids: dict[tuple[int, str], int]
-) -> list[StrategyLog]:
+) -> list[dict[str, object]]:
     """As linhas a gravar; a linha que cita um código que não é ativo grava sem o ativo."""
     return [
-        StrategyLog(
-            simulation_id=e.simulation_id,
-            player_id=e.player_id,
-            fund_id=e.fund_id,
-            event_date=e.event_date,
-            kind=e.kind.value,
-            strategy_key=e.strategy_key.value if e.strategy_key else None,
-            params=e.params,
-            action=e.action.value if e.action else None,
-            stock_id=stock_ids.get((e.simulation_id, e.ticker)) if e.ticker else None,
-            asset_uuid=e.asset_uuid,
-            loan_id=e.loan_id,
-            quantity=e.quantity,
-            price=e.price,
-            order_type=e.order_type.value if e.order_type else None,
-            order_id=e.order_id,
-            reason=e.reason,
-            status=e.status.value if e.status else None,
-            detail=e.detail,
-        )
+        {
+            "simulation_id": e.simulation_id,
+            "player_id": e.player_id,
+            "fund_id": e.fund_id,
+            "event_date": e.event_date,
+            "kind": e.kind.value,
+            "strategy_key": e.strategy_key.value if e.strategy_key else None,
+            "params": e.params,
+            "action": e.action.value if e.action else None,
+            "stock_id": stock_ids.get((e.simulation_id, e.ticker))
+            if e.ticker
+            else None,
+            "asset_uuid": e.asset_uuid,
+            "loan_id": e.loan_id,
+            "quantity": e.quantity,
+            "price": e.price,
+            "order_type": e.order_type.value if e.order_type else None,
+            "order_id": e.order_id,
+            "reason": e.reason,
+            "status": e.status.value if e.status else None,
+            "detail": e.detail,
+        }
         for e in events
     ]
 
