@@ -25,7 +25,7 @@
 | **N7** | — | Que o simulador cobre os custos de operar do mercado real | — | — | — | — | — |
 | **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279), [F347](#f347) | — | — | — |
 | **N9** | — | Saber num número só quem jogou melhor, pesando retorno e risco — e entender de onde vem esse número | — | — | — | — | — |
-| **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F28](#f28), [F202](#f202), [F360](#f360), [F382](#f382), [F385](#f385) | — | — | — |
+| **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F28](#f28), [F202](#f202), [F360](#f360), [F382](#f382), [F385](#f385), [F388](#f388) | — | — | — |
 | **N11** | — | Que o cenário econômico simulado seja o histórico real | — | — | — | — | — |
 | **N12** | — | Continuar jogando depois do último dia com dado real | — | — | — | — | — |
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
@@ -76,6 +76,7 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
+| [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | M25 · 5.0 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (40 itens — clique pra expandir)</strong></summary>
@@ -87,8 +88,8 @@
 | **D3** | — | Dinheiro e quantidade trafegam como Decimal serializado em string | — | — | — | — | ✅ |
 | **D4** | — | Banco de dados embarcado no executável | — | — | — | — | ✅ |
 | **D6** | — | A retomada continua no dia seguinte ao último evento | — | — | — | — | ✅ |
-| **D7** | — | O simulador lê as séries sem saber a origem | — | [F28](#f28) | — | — | ✅ |
-| **D8** | — | Bot, modo automático e backtest são o mesmo mecanismo | — | [F110](#f110), [F202](#f202), [F347](#f347) | — | — | ✅ |
+| **D7** | — | O simulador lê as séries sem saber a origem | — | [F28](#f28), [F388](#f388) | — | — | ✅ |
+| **D8** | — | Bot, modo automático e backtest são o mesmo mecanismo | — | [F110](#f110), [F202](#f202), [F347](#f347), [F388](#f388) | — | — | ✅ |
 | **D9** | — | De onde nasce uma mudança de schema | — | — | — | — | ✅ |
 | **D10** | — | Como a nota geral é calculada | — | — | — | — | ✅ |
 | **D11** | — | Sobre qual base o shadcn monta os componentes: Radix ou Base UI | — | — | — | — | ✅ |
@@ -137,7 +138,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 15/20 concluídos
+> **Progresso:** 15/21 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -156,11 +157,12 @@
 | 13 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | ✅ Concluído |
 | 14 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | — | ✅ Concluído |
 | 15 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ✅ Concluído |
-| 16 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28) | ⏳ Pendente |
-| 17 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
-| 18 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
-| 19 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
-| 20 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ⏳ Pendente |
+| 16 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | [F28](#f28) | ⏳ Pendente |
+| 17 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28) | ⏳ Pendente |
+| 18 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
+| 19 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
+| 20 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
+| 21 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ⏳ Pendente |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -222,11 +224,12 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 16º | 0 | Alto | Bom | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 17º | 0 | Alto | Bom | ⏳ |
-| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 18º | 0 | Médio | Médio | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 19º | 0 | Médio | Bom | ⏳ |
-| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 · 20º | 1 | Alto | Bom | ⏳ |
+| [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | M25 · 5.0 · 16º | 0 | Médio | Bom | ⏳ |
+| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 17º | 0 | Alto | Bom | ⏳ |
+| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 18º | 0 | Alto | Bom | ⏳ |
+| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 19º | 0 | Médio | Médio | ⏳ |
+| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 20º | 0 | Médio | Bom | ⏳ |
+| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 · 21º | 1 | Alto | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -269,6 +272,7 @@
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
+| **F388** | Performance | Rodada de muitos futuros mais rápida, na tela e no script | N10 | D7, D8 | M25 · 5.0 | [F28](#f28) | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -487,6 +491,39 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Fora deste card:** a ordem de entrada com as saídas já anexadas (comprar e, ao executar, armar o par). Ela reaproveita o par e a reserva única deste card e pode vir depois como melhoria.
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
+
+<a id="f388"></a>
+**F388 — Rodada de muitos futuros mais rápida, na tela e no script.** Serve N10; segue a D7 e a D8. A rodada de muitos futuros reaproveita o backtest comum, feito para uma partida que se acompanha dia a dia, e nunca teve otimização própria. A busca dos presets e a medição dos níveis das estratégias rodam milhares de futuros, por isso este card entra antes delas.
+
+**Medida de hoje (15/12, i9, banco de teste).** Um futuro de 5 anos, com 10 presets padrão e a régua, leva cerca de 24 s com um processo:
+
+| Etapa | Por futuro | Parte |
+| --- | --- | --- |
+| Gerar o futuro | 0,5 s | 2% |
+| Gravar as ~50 mil linhas no banco | 1,6 s | 6% |
+| Preparar a partida (relê as séries do banco) | 1,4 s | 5% |
+| Jogar os 5 anos (1.304 pregões) | 24,2 s | 86% |
+| Apagar a partida | 0,3 s | 1% |
+
+(28 s no total, medidos com outra busca rodando no mesmo banco.) Dentro do jogo, o perfil do yappi divide assim:
+- **45%** nos bots: a lógica das estratégias ocupa 16%. Os outros 29% vão no retrato que cada bot recebe a cada pregão: as ordens abertas, achadas percorrendo o livro inteiro (`OrderBook.orders_of`), e o valor de mercado dos títulos, recalculado bot a bot (`mark_factor`, `_fixed_holding`);
+- **28%** no livro de ofertas artificial (`MarketLiquidity.refresh`): cerca de 800 mil ordens inventadas em 5 anos, cada uma com um `uuid4`;
+- **18%** no registro diário do backtest (`_record_backtest_day`: balanço e estatística de cada bot), que a rodada não lê, porque só usa o patrimônio do último dia.
+
+**Frentes (decididas em 15/12):**
+1. **Retrato do bot por dia.** O que é igual para todos os bots no pregão (o valor de cada título, os preços) é calculado uma vez, e as ordens abertas ficam indexadas por dono.
+2. **Pular o registro diário na rodada.** A partida de rascunho da rodada guarda só o que `final_standing` lê.
+3. **Livro artificial mais barato e séries na memória.**
+   - O livro gera as mesmas ordens, com o mesmo preço para o bot, com menos custo por ordem: id sem `uuid4`, geração em lote.
+   - O futuro gerado passa direto para a partida, sem gravar e reler as linhas no banco. É o simulador lendo as séries sem saber a origem (D7).
+4. **Tela com vários processos.** A rodada da tela reparte os futuros entre processos, como o script de busca já faz (143 s → 33 s num lote de 6 futuros, com 6 processos). O controlador global da partida hoje limita a uma rodada por processo.
+
+**Como medir.** Seguir a skill `performance-tuning`.
+- Cenário: o futuro acima, 3 rodadas de 5 futuros com as sementes 1 a 5, banco de teste e nada mais rodando.
+- O tempo por etapa vem do script de cronometragem; a divisão do jogo, do yappi.
+- O patrimônio final de cada participante nas sementes 1 a 5 é igual, centavo por centavo, antes e depois de cada frente.
+
+**Aceite:** um futuro de 5 anos com 11 participantes e a régua em até 12 s com um processo, com o mesmo patrimônio final; e a rodada de 30 futuros pela tela pelo menos 3× mais rápida que hoje.
 
 ---
 
