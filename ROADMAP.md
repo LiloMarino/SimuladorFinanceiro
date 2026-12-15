@@ -79,7 +79,7 @@
 | [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (44 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (45 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -107,6 +107,7 @@
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | [F358](#f358), [F360](#f360), [F361](#f361), [F383](#f383) | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
+| **D26** | — | O gerador sempre gera um futuro plausível | — | [F391](#f391) | — | — | ✅ |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 | — | — | — | ✅ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 | — | — | — | ✅ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
@@ -623,7 +624,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F388** | Performance | Rodada de muitos futuros mais rápida, na tela e no script | N10 | D7, D8 | M25 · 5.0 |
 | **F389** | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | N12 | — | M25 · 5.0 |
 | **F390** | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | N10 | D7, D8 | M25 · 5.0 |
-| **F391** | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | N4, N8 | — | M25 · 5.0 |
+| **F391** | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | N4, N8 | D26 | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.

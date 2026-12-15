@@ -413,3 +413,12 @@ Entre duas maiores tudo segue compatível. O que só fica limpo quebrando vira c
 - A otimização agressiva do backtest e a materialização dos recálculos caros (D24) rendem muito mais com o banco livre para mudar.
 
 **Consequências:** a 4.4 é a última versão compatível da série 4. O marco que era a 4.5 vira a 5.0 e recebe o banco redesenhado, a varredura dos recálculos caros, a classificação gravada a cada pregão e a remoção da retrocompatibilidade; as versões seguintes passam a 5.1 e 5.2. O changelog da 5.0 diz o que deixou de valer para quem atualiza.
+
+### D26 — O gerador sempre gera um futuro plausível
+**Status:** ✅ Decidida
+
+**Decisão:** complementa a D14, que diz como o futuro é gerado. Dentro dos parâmetros que o jogador escolhe (temperatura, nível da inflação, surtos), o futuro gerado é algo que o mercado real poderia ter feito. Toda mudança no gerador mostra o antes e o depois nas medidas da D14 (dias bruscos, memória da agitação, setores andando juntos, queda máxima anual, indicadores reagindo uns aos outros) e no retorno e na oscilação de cada ativo, e entra só se não deixar nenhuma delas mais longe do real. Futuro extremo é escolha explícita do jogador pelos parâmetros, e nunca efeito colateral de uma mudança.
+
+**Por quê:** o jogador decide em cima do futuro gerado, e os bots são calibrados nele (F279). Um futuro implausível ensina a estratégia errada aos dois: a busca de presets da F279, rodada no gerador que repetia a vantagem inteira de cada ação, achou como melhor regra quase sempre a que comprava a NVDA, porque o futuro repetia para sempre os 35% ao ano dela.
+
+**Consequências:** a primeira mudança medida por esta regra é a da F391, a metade da vantagem de cada ação sobre as outras ações da mesma moeda, medida em 20 futuros de 5 anos. A oscilação de cada ativo ficou igual (diferença de 0,00%), a correlação não muda (o desconto é constante por ativo) e a média das ações da mesma moeda fica igual, porque as vantagens somam zero. O retorno anual gerado foi de 37,2% para 26,5% na NVDA (histórico 35,5%, as outras ações 14,1%), de 28,9% para 22,2% na AAPL e de 8,8% para 12,0% na KO. Quem foi melhor que os pares continua melhor, com metade da folga.
