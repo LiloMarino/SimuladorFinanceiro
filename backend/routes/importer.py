@@ -6,6 +6,7 @@ from pydantic import AfterValidator, BaseModel, Field
 
 from backend.core import repository
 from backend.core.dto.generated_future import (
+    BatchImportItemDTO,
     FutureParamsDTO,
     FuturePreviewDTO,
     FuturePreviewRequest,
@@ -37,6 +38,7 @@ from backend.features.import_data.importer_service import (
     bare_ticker,
     correct_stored_prices,
     fetch_profile,
+    no_session_message,
     refresh_profile,
     search_tickers,
     suggest_stock,
@@ -218,9 +220,7 @@ def imported_series(ticker: str) -> SeriesCoverageDTO:
     """A série como ficou na base depois da importação; sem pregão nenhum, a fonte não tinha dado."""
     series = next((s for s in get_series_coverage() if s.key == ticker), None)
     if series is None or series.start is None:
-        raise NotFoundError(
-            f"Nenhum pregão de {ticker} veio da fonte: confira o código."
-        )
+        raise NotFoundError(no_session_message(ticker))
     return series
 
 
@@ -249,12 +249,49 @@ class ImportYFinanceBatchRequest(BaseModel):
 
 @import_router.post(
     "/yfinance/batch",
-    status_code=status.HTTP_204_NO_CONTENT,
+    response_model=list[BatchImportItemDTO],
     summary="Importar dados de múltiplos ativos via yfinance",
-    description="Baixa dados de vários ativos em uma única chamada ao yfinance.",
+    description="Baixa dados de vários ativos em uma única chamada ao yfinance e devolve o resultado de cada código: importado (com a série como ficou na base), não encontrado ou com falha.",
 )
 def import_assets_batch(request: ImportYFinanceBatchRequest):
-    update_from_yfinance_batch(request.tickers, request.overwrite)
+    results = update_from_yfinance_batch(request.tickers, request.overwrite)
+    # A cobertura dos importados vem de uma leitura só, indexada pelo código
+    coverage = (
+        {s.key: s for s in get_series_coverage()}
+        if any(r.outcome == "imported" for r in results)
+        else {}
+    )
+    items: list[BatchImportItemDTO] = []
+    for result in results:
+        series = coverage.get(result.ticker)
+        if result.outcome != "imported":
+            items.append(
+                BatchImportItemDTO(
+                    ticker=result.ticker,
+                    outcome=result.outcome,
+                    reason=result.reason,
+                    imported=None,
+                )
+            )
+        elif series is None or series.start is None:
+            items.append(
+                BatchImportItemDTO(
+                    ticker=result.ticker,
+                    outcome="not_found",
+                    reason=no_session_message(result.ticker),
+                    imported=None,
+                )
+            )
+        else:
+            items.append(
+                BatchImportItemDTO(
+                    ticker=result.ticker,
+                    outcome="imported",
+                    reason=None,
+                    imported=ImportResultDTO(coverage=series, replaced=result.replaced),
+                )
+            )
+    return items
 
 
 @import_router.post(

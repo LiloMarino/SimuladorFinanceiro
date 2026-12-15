@@ -991,7 +991,7 @@ export interface paths {
         put?: never;
         /**
          * Importar dados de múltiplos ativos via yfinance
-         * @description Baixa dados de vários ativos em uma única chamada ao yfinance.
+         * @description Baixa dados de vários ativos em uma única chamada ao yfinance e devolve o resultado de cada código: importado (com a série como ficou na base), não encontrado ou com falha.
          */
         post: operations["import_assets_batch_api_import_assets_yfinance_batch_post"];
         delete?: never;
@@ -6519,6 +6519,22 @@ export interface components {
             day: string;
             /** Defected */
             defected: number;
+        };
+        /**
+         * BatchImportItemDTO
+         * @description O resultado de um código do lote; `imported` só vem quando o código entrou na base.
+         */
+        BatchImportItemDTO: {
+            /** Ticker */
+            ticker: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "imported" | "not_found" | "failed";
+            /** Reason */
+            reason: string | null;
+            imported: components["schemas"]["ImportResultDTO"] | null;
         };
         /** BenchmarkDTO */
         BenchmarkDTO: {
@@ -21565,11 +21581,13 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["BatchImportItemDTO"][];
+                };
             };
             /** @description Unprocessable Content */
             422: {

@@ -177,7 +177,7 @@ O simulador pode buscar dados diretamente do **Yahoo Finance** usando a bibliote
 
 1. Acesse a **Central de dados** (botão no lobby)
 2. No painel **Adicionar ativo**, deixe a fonte em **yFinance**
-3. Informe o **Código do ativo** (ex: `PETR4`, `VALE3`, `BTC-USD`)
+3. Informe o **Código do ativo** (ex: `PETR4`, `VALE3`, `BTC-USD`), ou vários separados por vírgula (`BBDC4, WEGE3, VALE3`)
 4. (Opcional) Marque **Substituir o que já existe**
 5. Clique em **Importar**
 
@@ -185,6 +185,8 @@ O simulador pode buscar dados diretamente do **Yahoo Finance** usando a bibliote
 - Ações: `VALE3`, `PETR4`, `BBAS3`, `ITUB4`
 - FIIs: `XPML11`, `HGLG11`, `MXRF11`
 - ETFs: `BOVA11` (Ibovespa), `SMAL11` (Small Caps)
+
+Com vários códigos, o simulador baixa tudo numa chamada só ao Yahoo Finance e mostra a lista do resultado no próprio painel: as ações que entraram, cada uma com o período de dado real e o setor sugerido (o link **Conferir classificação →** abre a linha para ajustar o setor), e as que ficaram de fora, com o código e o motivo (código que o Yahoo Finance não conhece, ativo cotado em outra moeda, falha ao gravar). Uma ação que falha não impede as seguintes. O botão **Tentar de novo com estes** devolve os códigos que ficaram de fora ao campo, para você corrigir e importar de novo. A lista de sugestões do campo aparece só enquanto há um código.
 
 O campo sugere os códigos da B3 enquanto você digita. O simulador guarda o código da B3 sem o sufixo `.SA` do Yahoo Finance e o acrescenta sozinho ao buscar; se você digitar `PETR4.SA`, ele vira `PETR4`. Cripto e ativos de outras bolsas (`BTC-USD`, `AAPL`) seguem o código do Yahoo Finance; uma criptomoeda entra com a classe **Cripto**, a única negociada em fração de unidade.
 

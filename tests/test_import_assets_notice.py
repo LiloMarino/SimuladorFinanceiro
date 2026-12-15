@@ -232,6 +232,11 @@ def stub_batch(monkeypatch: pytest.MonkeyPatch, failing: set[str]) -> list[str]:
     )
     monkeypatch.setattr(importer_service, "fetch_currency", lambda _t: Currency.BRL)
     monkeypatch.setattr(importer_service, "upsert_dataframe", upsert)
+    monkeypatch.setattr(
+        importer,
+        "get_series_coverage",
+        lambda: [coverage(ticker) for ticker in ("AAA3", "BBB3", "CCC3")],
+    )
     return saved
 
 
@@ -244,7 +249,7 @@ def test_a_batch_refresh_notifies_once_when_everything_arrives(
         f"{BASE}/yfinance/batch", json={"tickers": ["AAA3", "BBB3", "CCC3"]}
     )
 
-    assert response.status_code == 204
+    assert response.status_code == 200
     assert saved == ["AAA3", "BBB3", "CCC3"]
     assert sent == [NOTICE]
 
@@ -258,8 +263,13 @@ def test_a_batch_refresh_notifies_even_when_one_asset_fails(
         f"{BASE}/yfinance/batch", json={"tickers": ["AAA3", "BBB3", "CCC3"]}
     )
 
-    assert response.status_code == 500
-    assert saved == ["AAA3"]
+    assert response.status_code == 200
+    assert [(i["ticker"], i["outcome"]) for i in response.json()] == [
+        ("AAA3", "imported"),
+        ("BBB3", "failed"),
+        ("CCC3", "imported"),
+    ]
+    assert saved == ["AAA3", "CCC3"]
     assert sent == [NOTICE]
 
 

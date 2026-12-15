@@ -3435,7 +3435,7 @@
           "Import Assets"
         ],
         "summary": "Importar dados de múltiplos ativos via yfinance",
-        "description": "Baixa dados de vários ativos em uma única chamada ao yfinance.",
+        "description": "Baixa dados de vários ativos em uma única chamada ao yfinance e devolve o resultado de cada código: importado (com a série como ficou na base), não encontrado ou com falha.",
         "operationId": "import_assets_batch_api_import_assets_yfinance_batch_post",
         "requestBody": {
           "content": {
@@ -3448,8 +3448,19 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BatchImportItemDTO"
+                  },
+                  "type": "array",
+                  "title": "Response Import Assets Batch Api Import Assets Yfinance Batch Post"
+                }
+              }
+            }
           },
           "422": {
             "description": "Unprocessable Content",
@@ -19785,6 +19796,54 @@
         ],
         "title": "BaseVoteDTO",
         "description": "A última votação de medida do governo e quantos deputados da base votaram contra a orientação."
+      },
+      "BatchImportItemDTO": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "imported",
+              "not_found",
+              "failed"
+            ],
+            "title": "Outcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "imported": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportResultDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "outcome",
+          "reason",
+          "imported"
+        ],
+        "title": "BatchImportItemDTO",
+        "description": "O resultado de um código do lote; `imported` só vem quando o código entrou na base."
       },
       "BenchmarkDTO": {
         "properties": {

@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import Field
 
@@ -109,3 +110,16 @@ class ReplacedGeneratedDTO(BaseDTO):
 class ImportResultDTO(BaseDTO):
     coverage: SeriesCoverageDTO
     replaced: ReplacedGeneratedDTO | None
+
+
+# Como cada código do lote terminou: gravado, sem dado na fonte ou com erro
+BatchImportOutcome = Literal["imported", "not_found", "failed"]
+
+
+class BatchImportItemDTO(BaseDTO):
+    """O resultado de um código do lote; `imported` só vem quando o código entrou na base."""
+
+    ticker: str
+    outcome: BatchImportOutcome
+    reason: str | None
+    imported: ImportResultDTO | None

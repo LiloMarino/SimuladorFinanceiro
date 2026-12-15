@@ -20,7 +20,10 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { displayIsoDate } from "@/shared/lib/utils/display";
 import { useImportAsset, type ImportRequest, type Source } from "../hooks/mutations/useImportAsset";
+import { useImportAssetBatch } from "../hooks/mutations/useImportAssetBatch";
 import { tickerFromFileName, type CsvInspection } from "../lib/csv-file";
+import { parseTickers } from "../lib/parse-tickers";
+import { BatchImportResult } from "./batch-import-result";
 import { CorrectOnImportSwitch } from "./correct-on-import-switch";
 import { CsvDropzone } from "./csv-dropzone";
 import { TickerCombobox } from "./ticker-combobox";
@@ -28,7 +31,7 @@ import { TickerCombobox } from "./ticker-combobox";
 export const ADD_ASSET_INPUT_ID = "add-asset-ticker";
 const ADD_ASSET_FILE_ID = "add-asset-file";
 
-/** Importar uma ação: progresso, sucesso e erro aparecem aqui mesmo, sem toast. */
+/** Importar uma ou várias ações: progresso, resultado e erro aparecem aqui mesmo, sem toast. */
 export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => void }) {
   const [source, setSource] = useState<Source>("YFINANCE");
   const [ticker, setTicker] = useState("");
@@ -39,15 +42,33 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
   const [confirming, setConfirming] = useState(false);
 
   const importAsset = useImportAsset();
+  const importBatch = useImportAssetBatch();
 
   const file = picked && !picked.problem ? picked.file : null;
-  const request: ImportRequest = { source, ticker: ticker.trim().toUpperCase(), overwrite, file };
+  // Vários códigos no yFinance vão numa chamada só; um código, ou o CSV, importa um ativo
+  const codes = parseTickers(ticker);
+  const isBatch = source === "YFINANCE" && codes.length > 1;
+  const request: ImportRequest = {
+    source,
+    ticker: source === "CSV" ? ticker.trim().toUpperCase() : (codes[0] ?? ""),
+    overwrite,
+    file,
+  };
   const ready = !!request.ticker && (source === "YFINANCE" || !!file);
+  const pending = importAsset.isPending || importBatch.isPending;
+
+  const runImport = () => {
+    importAsset.reset();
+    importBatch.reset();
+    if (isBatch) importBatch.mutate({ tickers: codes, overwrite });
+    else importAsset.mutate(request);
+  };
 
   // Só confirma quando a importação vai trocar dado que já está na base
-  const submit = () => (overwrite ? setConfirming(true) : importAsset.mutate(request));
+  const submit = () => (overwrite ? setConfirming(true) : runImport());
   const startOver = () => {
     importAsset.reset();
+    importBatch.reset();
     setTicker("");
     setPicked(null);
     setTickerFromFile(false);
@@ -63,10 +84,14 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
   };
 
   const imported = importAsset.data?.coverage;
-  const failedTicker = importAsset.variables?.ticker;
+  const batchItems = importBatch.data;
+  const error = importAsset.error ?? importBatch.error;
+  const failedTitle = importBatch.isError
+    ? `Não deu pra importar as ${importBatch.variables.tickers.length} ações`
+    : `Não deu pra importar ${importAsset.variables?.ticker}`;
 
   // O motivo do botão apagado: o que falta para importar
-  const blockedReason = importAsset.isPending
+  const blockedReason = pending
     ? null
     : source === "CSV" && !file
       ? "Escolha o arquivo CSV."
@@ -81,7 +106,21 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
       </CardHeader>
       <CardContent>
         <div className="grid gap-4">
-          {imported ? (
+          {batchItems ? (
+            <>
+              <BatchImportResult
+                items={batchItems}
+                onClassify={onClassify}
+                onRetry={(tickers) => {
+                  importBatch.reset();
+                  setTicker(tickers.join(", "));
+                }}
+              />
+              <Button variant="outline" onClick={startOver}>
+                Importar outro
+              </Button>
+            </>
+          ) : imported ? (
             <>
               <Alert variant="success">
                 <CircleCheck />
@@ -115,12 +154,7 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
               {source === "CSV" && (
                 <Field>
                   <FieldLabel htmlFor={ADD_ASSET_FILE_ID}>Arquivo</FieldLabel>
-                  <CsvDropzone
-                    id={ADD_ASSET_FILE_ID}
-                    picked={picked}
-                    disabled={importAsset.isPending}
-                    onPick={pickFile}
-                  />
+                  <CsvDropzone id={ADD_ASSET_FILE_ID} picked={picked} disabled={pending} onPick={pickFile} />
                   <FieldDescription>
                     Colunas do Investing.com: <span className="font-mono">Data</span>,{" "}
                     <span className="font-mono">Último</span>, <span className="font-mono">Abertura</span>,{" "}
@@ -139,10 +173,10 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
                     setTicker(value);
                     setTickerFromFile(false);
                   }}
-                  suggest={source === "YFINANCE"}
+                  suggest={source === "YFINANCE" && !ticker.includes(",")}
                   placeholder={source === "CSV" ? "Ex.: ITSA4" : "PETR4, VALE3, BTC-USD"}
-                  invalid={importAsset.isError}
-                  disabled={importAsset.isPending}
+                  invalid={!!error}
+                  disabled={pending}
                 />
                 {source === "CSV" && tickerFromFile && (
                   <FieldDescription>Tirado do nome do arquivo; confira.</FieldDescription>
@@ -154,7 +188,7 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
                   id="add-asset-overwrite"
                   checked={overwrite}
                   onCheckedChange={(checked) => setOverwrite(checked)}
-                  disabled={importAsset.isPending}
+                  disabled={pending}
                 />
                 <FieldContent>
                   <FieldLabel htmlFor="add-asset-overwrite">Substituir o que já existe</FieldLabel>
@@ -165,10 +199,12 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
               <CorrectOnImportSwitch />
 
               {/* Importando: progresso no próprio painel */}
-              {importAsset.isPending && (
+              {pending && (
                 <div className="grid gap-1.5">
                   <span className="text-xs text-muted-foreground">
-                    Baixando {request.ticker} {source === "CSV" ? "do arquivo" : "do yFinance"}…
+                    {isBatch
+                      ? `Baixando ${codes.length} ações do yFinance…`
+                      : `Baixando ${request.ticker} ${source === "CSV" ? "do arquivo" : "do yFinance"}…`}
                   </span>
                   <span className="h-1.5 overflow-hidden rounded-full bg-muted">
                     <span className="block h-full w-2/5 animate-pulse rounded-full bg-primary" />
@@ -176,25 +212,25 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
                 </div>
               )}
 
-              {importAsset.isError && (
+              {error && (
                 <Alert variant="destructive">
                   <CircleX />
-                  <AlertTitle>Não deu pra importar {failedTicker}</AlertTitle>
+                  <AlertTitle>{failedTitle}</AlertTitle>
                   <AlertDescription>
-                    {source === "YFINANCE"
-                      ? "O yFinance não devolveu dados para esse código. Confira se está certo (na B3, o código é o mesmo da bolsa, ex.: PETR4)."
-                      : "O arquivo não pôde ser lido. Confira as colunas e o formato das datas."}
-                    <span className="mt-1 block font-mono text-xs">
-                      Resposta do servidor: {importAsset.error.message}
-                    </span>
+                    {importBatch.isError
+                      ? "O yFinance não respondeu ao pedido. Tente de novo em instantes."
+                      : source === "YFINANCE"
+                        ? "O yFinance não devolveu dados para esse código. Confira se está certo (na B3, o código é o mesmo da bolsa, ex.: PETR4)."
+                        : "O arquivo não pôde ser lido. Confira as colunas e o formato das datas."}
+                    <span className="mt-1 block font-mono text-xs">Resposta do servidor: {error.message}</span>
                   </AlertDescription>
                 </Alert>
               )}
 
               <DisabledHint reason={blockedReason}>
-                <Button disabled={!ready || importAsset.isPending} onClick={submit}>
-                  {importAsset.isPending && <Spinner />}
-                  {importAsset.isPending ? "Importando…" : importAsset.isError ? "Tentar de novo" : "Importar"}
+                <Button disabled={!ready || pending} onClick={submit}>
+                  {pending && <Spinner />}
+                  {pending ? "Importando…" : error ? "Tentar de novo" : "Importar"}
                 </Button>
               </DisabledHint>
             </>
@@ -205,7 +241,9 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Substituir os dados de {request.ticker}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {isBatch ? `Substituir os dados de ${codes.join(", ")}?` : `Substituir os dados de ${request.ticker}?`}
+            </AlertDialogTitle>
             <AlertDialogDescription>
               Os preços que já estão na base serão trocados pelos que vierem{" "}
               {source === "CSV" ? "do arquivo" : "do yFinance"}. Isso não pode ser desfeito.
@@ -216,7 +254,7 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
             <AlertDialogAction
               onClick={() => {
                 setConfirming(false);
-                importAsset.mutate(request);
+                runImport();
               }}
             >
               Substituir

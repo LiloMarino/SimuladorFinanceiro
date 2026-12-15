@@ -2,16 +2,20 @@ from __future__ import annotations
 
 import logging
 import re
+from dataclasses import dataclass
 from datetime import datetime
 from http import HTTPStatus
 
 import pandas as pd
 import yfinance as yf
-from fastapi import UploadFile
+from fastapi import HTTPException, UploadFile
 from yfinance.exceptions import YFException
 
 from backend.core import repository
-from backend.core.dto.generated_future import ReplacedGeneratedDTO
+from backend.core.dto.generated_future import (
+    BatchImportOutcome,
+    ReplacedGeneratedDTO,
+)
 from backend.core.dto.price_correction import PriceCorrectionResultDTO
 from backend.core.dto.sector import StockSegmentDTO, StockSuggestionDTO
 from backend.core.dto.stock import StockDTO
@@ -586,26 +590,70 @@ def from_yfinance_batch(tickers: list[str]) -> dict[str, pd.DataFrame]:
     return result
 
 
-def update_from_yfinance_batch(tickers: list[str], overwrite: bool = False):
+def no_session_message(ticker: str) -> str:
+    return f"Nenhum pregão de {ticker} veio da fonte: confira o código."
+
+
+@dataclass(frozen=True)
+class BatchTickerResult:
+    """O que aconteceu com um código do lote; a cobertura do importado a rota acrescenta."""
+
+    ticker: str
+    outcome: BatchImportOutcome
+    reason: str | None = None
+    replaced: ReplacedGeneratedDTO | None = None
+
+
+def update_from_yfinance_batch(
+    tickers: list[str], overwrite: bool = False
+) -> list[BatchTickerResult]:
+    """Importa os códigos numa chamada só à fonte; cada código termina com o seu resultado."""
+    unique = list(dict.fromkeys(tickers))
     try:
-        batch = from_yfinance_batch(tickers)
-        ptax = None
-        for ticker, df in batch.items():
-            try:
-                currency = fetch_currency(ticker)
-            except UnprocessableEntityError as e:
-                logger.warning("'%s' fora do lote: %s", ticker, e.detail)
-                continue
-            if currency is not Currency.BRL:
-                ptax = ptax if ptax is not None else ptax_by_day()
-                df = to_brl(df, currency, ptax)  # noqa: PLW2901
-            upsert_dataframe(df, ticker, overwrite=overwrite, currency=currency)
+        try:
+            batch = from_yfinance_batch(unique)
+        except NotFoundError:
+            # Um código só: a fonte sem dado dele levanta em vez de omitir
+            return [
+                BatchTickerResult(t, "not_found", no_session_message(t)) for t in unique
+            ]
+        return _import_batch_tickers(unique, batch, overwrite)
     except Exception:
         logger.exception("Erro ao baixar dados em lote do YFinance")
         raise
     finally:
         # Ativo que já entrou fica na base mesmo quando outro do lote falha
         announce_import_change()
+
+
+def _import_batch_tickers(
+    tickers: list[str], batch: dict[str, pd.DataFrame], overwrite: bool
+) -> list[BatchTickerResult]:
+    """Grava cada código do lote no seu próprio try: a falha de um não para os seguintes."""
+    results: list[BatchTickerResult] = []
+    ptax = None
+    for ticker in tickers:
+        df = batch.get(ticker)
+        if df is None:
+            results.append(
+                BatchTickerResult(ticker, "not_found", no_session_message(ticker))
+            )
+            continue
+        try:
+            currency = fetch_currency(ticker)
+            if currency is not Currency.BRL:
+                ptax = ptax if ptax is not None else ptax_by_day()
+                df = to_brl(df, currency, ptax)
+            replaced = upsert_dataframe(
+                df, ticker, overwrite=overwrite, currency=currency
+            )
+        except Exception as e:
+            logger.exception("Erro ao importar '%s' no lote do YFinance", ticker)
+            reason = e.detail if isinstance(e, HTTPException) else str(e)
+            results.append(BatchTickerResult(ticker, "failed", reason))
+        else:
+            results.append(BatchTickerResult(ticker, "imported", replaced=replaced))
+    return results
 
 
 def update_from_yfinance(

@@ -131,14 +131,19 @@ def test_single_update_converts_usd_and_keeps_brl(
     ]
 
 
-def test_batch_skips_the_ticker_in_another_currency(
+def test_batch_fails_the_ticker_in_another_currency(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     saved = _stub_pipeline(monkeypatch, {"AAPL": Currency.USD})
     batch: dict[str, Any] = {"AAPL": _frame(DAYS[:1]), "VOD.L": _frame(DAYS[:1])}
     monkeypatch.setattr(importer_service, "from_yfinance_batch", lambda _t: batch)
-    importer_service.update_from_yfinance_batch(["AAPL", "VOD.L"])
+    results = importer_service.update_from_yfinance_batch(["AAPL", "VOD.L"])
     assert saved == [("AAPL", 494.9, Currency.USD)]
+    assert [(r.ticker, r.outcome) for r in results] == [
+        ("AAPL", "imported"),
+        ("VOD.L", "failed"),
+    ]
+    assert results[1].reason is not None
 
 
 def test_reimport_with_another_currency_rewrites_the_whole_history(
