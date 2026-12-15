@@ -76,10 +76,9 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (45 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (46 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -128,6 +127,7 @@
 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | M25 · 5.0 | — | — | — | ✅ |
 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | M25 · 5.0 | — | — | — | ✅ |
 | [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | M25 · 5.0 | — | — | — | ✅ |
+| [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -143,7 +143,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 19/25 concluídos
+> **Progresso:** 20/25 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -167,7 +167,7 @@
 | 18 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | — | ✅ Concluído |
 | 19 | [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | — | ✅ Concluído |
 | 20 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28), [F391](#f391) | ⏳ Pendente |
-| 21 | [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | — | ⏳ Pendente |
+| 21 | [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | — | ✅ Concluído |
 | 22 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
 | 23 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
 | 24 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
@@ -234,7 +234,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
-| [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | M25 · 5.0 · 21º | 0 | Baixo | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 22º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 23º | 0 | Médio | Médio | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 24º | 0 | Médio | Bom | ⏳ |
@@ -281,7 +280,6 @@
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
-| **F392** | Melhoria | Importar várias ações de uma vez pela Central de dados | N8 | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -516,18 +514,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
 
-<a id="f392"></a>
-**F392 — Importar várias ações de uma vez pela Central de dados.** Serve N8. Hoje o campo do ticker importa uma ação por vez, e cada uma é uma chamada ao yfinance. Importar 30 ações para dar variedade aos futuros pede 30 idas.
-
-**Plano.**
-- O campo do ticker (`add-asset-panel.tsx`) aceita vários tickers separados por vírgula. Com mais de um, a importação vai pela rota de lote (`/api/import-assets/yfinance/batch`), que já baixa tudo numa chamada só ao yfinance (`update_from_yfinance_batch`).
-- A rota de lote passa a devolver o resultado de cada ticker em vez de 204: importado (com a cobertura), não encontrado ou falhou (com o motivo), e a sugestão de setor e segmento de cada um importado.
-- A tela mostra a lista do resultado: os importados ganham a linha de classificar (`classify-row.tsx`) com a sugestão já preenchida; os não encontrados aparecem com o ticker, para corrigir e tentar de novo.
-- O aviso de mudança da base sai uma vez, no fim do lote.
-- `pnpm openapi` depois da rota.
-
-**Aceite:** importar "BBDC4, WEGE3, XXXX9" traz as duas primeiras com setor sugerido e diz que a XXXX9 não foi encontrada, numa chamada só ao yfinance.
-
 ---
 
 ## 🔍 Em avaliação
@@ -625,6 +611,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F389** | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | N12 | — | M25 · 5.0 |
 | **F390** | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | N10 | D7, D8 | M25 · 5.0 |
 | **F391** | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | N4, N8 | D26 | M25 · 5.0 |
+| **F392** | Melhoria | Importar várias ações de uma vez pela Central de dados | N8 | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -987,6 +974,18 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 **Medida.** Medido em 20 futuros de 5 anos (log anual): NVDA tem 0,355 de histórico e 0,141 de pares, e passou de 0,372 para 0,265 gerado; AAPL de 0,289 para 0,222; MSFT de 0,146 para 0,163; a oscilação diária de cada ação ficou idêntica. Um script mede, em 20 futuros de 5 anos, o retorno anual médio gerado de cada ação antes e depois, ao lado do histórico e da média dos pares. O esperado é cada ação ficar no meio do caminho entre o próprio histórico e o dos pares.
 
 **Aceite:** a tabela antes e depois, com NVDA, AAPL e MSFT no meio do caminho, e a oscilação diária (desvio-padrão do retorno) de cada ação igual à de antes, com diferença abaixo de 1%.
+
+<a id="f392"></a>
+**F392 — Importar várias ações de uma vez pela Central de dados.** Serve N8. Hoje o campo do ticker importa uma ação por vez, e cada uma é uma chamada ao yfinance. Importar 30 ações para dar variedade aos futuros pede 30 idas.
+
+**Plano.**
+- O campo do ticker (`add-asset-panel.tsx`) aceita vários tickers separados por vírgula. Com mais de um, a importação vai pela rota de lote (`/api/import-assets/yfinance/batch`), que já baixa tudo numa chamada só ao yfinance (`update_from_yfinance_batch`).
+- A rota de lote passa a devolver o resultado de cada ticker em vez de 204: importado (com a cobertura), não encontrado ou falhou (com o motivo), e a sugestão de setor e segmento de cada um importado.
+- A tela mostra a lista do resultado: os importados ganham a linha de classificar (`classify-row.tsx`) com a sugestão já preenchida; os não encontrados aparecem com o ticker, para corrigir e tentar de novo.
+- O aviso de mudança da base sai uma vez, no fim do lote.
+- `pnpm openapi` depois da rota.
+
+**Aceite:** importar "BBDC4, WEGE3, XXXX9" traz as duas primeiras com setor sugerido e diz que a XXXX9 não foi encontrada, numa chamada só ao yfinance.
 
 ---
 
