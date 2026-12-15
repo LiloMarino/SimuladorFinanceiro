@@ -34,8 +34,8 @@ from backend.config.env_settings import ENV_PATH
 from backend.core.dto.backtest import BacktestParticipantDTO
 from backend.core.enum import BacktestPriceImpact
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
+from backend.core.runtime.silent_broker import SilentBroker
 from backend.features.backtest import monte_carlo
-from scripts.profile_match import SilentBroker
 
 DATABASE_CHOICES = ("test", "current")
 IMPACTS = {

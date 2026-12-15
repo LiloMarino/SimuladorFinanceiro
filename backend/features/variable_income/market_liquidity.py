@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import itertools
 from collections import defaultdict
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from backend.core.enum import OrderAction
@@ -14,6 +16,26 @@ from backend.features.variable_income.liquidity.liquidity_distribution import (
     LiquidityDistribution,
 )
 from backend.features.variable_income.order_book import OrderBook
+
+# A liquidez sintética renasce todo pregão, com milhares de ordens: a id é um número de
+# sequência do processo, única em qualquer book
+_MARKET_ORDER_IDS = itertools.count(1)
+
+
+def _market_order_id() -> str:
+    return f"market-{next(_MARKET_ORDER_IDS)}"
+
+
+# O heap do book desempata preço igual pelo `created_at`, então o relógio das ordens
+# sintéticas é estritamente crescente: a ordem de geração é a prioridade de tempo
+_ONE_MICROSECOND = timedelta(microseconds=1)
+_last_stamp = datetime.min.replace(tzinfo=UTC)
+
+
+def _market_stamp() -> datetime:
+    global _last_stamp
+    _last_stamp = max(datetime.now(UTC), _last_stamp + _ONE_MICROSECOND)
+    return _last_stamp
 
 
 class MarketLiquidity:
@@ -96,6 +118,8 @@ class MarketLiquidity:
 
             orders.append(
                 LimitOrder(
+                    id=_market_order_id(),
+                    created_at=_market_stamp(),
                     placed_on=candle.price_date,
                     client_id=MARKET_CLIENT_ID,
                     ticker=candle.ticker,
@@ -122,6 +146,8 @@ class MarketLiquidity:
 
         return [
             LimitOrder(
+                id=_market_order_id(),
+                created_at=_market_stamp(),
                 placed_on=candle.price_date,
                 client_id=MARKET_CLIENT_ID,
                 ticker=candle.ticker,
@@ -130,6 +156,8 @@ class MarketLiquidity:
                 action=OrderAction.BUY,
             ),
             LimitOrder(
+                id=_market_order_id(),
+                created_at=_market_stamp(),
                 placed_on=candle.price_date,
                 client_id=MARKET_CLIENT_ID,
                 ticker=candle.ticker,

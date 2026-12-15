@@ -2,6 +2,7 @@ import heapq
 from collections import defaultdict
 from collections.abc import Callable
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from backend.core.enum import OrderAction
@@ -22,6 +23,7 @@ class OrderBook:
     - Implementar lazy deletion de ordens canceladas nos heaps
     - Fornecer best buy/sell e listar ordens pendentes por ticker
     - Guardar as ordens stop armadas fora dos heaps: elas não casam até o gatilho disparar
+    - Indexar as ordens abertas por dono, para listar as de um cliente sem varrer o book
     """
 
     def __init__(self):
@@ -33,6 +35,9 @@ class OrderBook:
         )  # min-heap (preço mais baixo primeiro)
         self._orders_by_id: dict[str, LimitOrder] = {}
         self._stops: dict[str, StopOrder] = {}
+        # Índice por dono, na mesma ordem de chegada de `_orders_by_id` e `_stops`
+        self._limits_by_client: dict[UUID, dict[str, LimitOrder]] = {}
+        self._stops_by_client: dict[UUID, dict[str, StopOrder]] = {}
 
     def add(self, order: LimitOrder):
         """Adiciona ordem ao book
@@ -48,10 +53,12 @@ class OrderBook:
             )
 
         self._orders_by_id[order.id] = order  # O(1)
+        self._limits_by_client.setdefault(order.client_id, {})[order.id] = order
 
     def add_stop(self, order: StopOrder) -> None:
         """Arma a ordem stop; ela só entra nos heaps se virar limitada."""
         self._stops[order.id] = order
+        self._stops_by_client.setdefault(order.client_id, {})[order.id] = order
 
     def stops_of_ticker(self, ticker: str) -> list[StopOrder]:
         """As ordens stop armadas do ativo, na ordem em que chegaram."""
@@ -69,8 +76,20 @@ class OrderBook:
         Usamos lazy delete: apenas removemos do dict, o heap será limpo no pop.
         Custo: O(1)
         """
-        self._orders_by_id.pop(order.id, None)
-        self._stops.pop(order.id, None)
+        limit = self._orders_by_id.pop(order.id, None)
+        if limit is not None:
+            self._forget(self._limits_by_client, limit)
+        stop = self._stops.pop(order.id, None)
+        if stop is not None:
+            self._forget(self._stops_by_client, stop)
+
+    @staticmethod
+    def _forget(index: dict[UUID, dict[str, Any]], order: Order) -> None:
+        """Tira a ordem do índice do dono e solta a entrada do cliente que ficou sem ordens."""
+        owned = index[order.client_id]
+        del owned[order.id]
+        if not owned:
+            del index[order.client_id]
 
     def best_buy(
         self, ticker: str, skip: Callable[[LimitOrder], bool] | None = None
@@ -122,7 +141,10 @@ class OrderBook:
 
     def orders_of(self, client_id: UUID) -> list[Order]:
         """Ordens válidas de um cliente, de qualquer ticker, com as stop armadas."""
-        return [o for o in self.all_open() if o.client_id == client_id]
+        return [
+            *self._limits_by_client.get(client_id, {}).values(),
+            *self._stops_by_client.get(client_id, {}).values(),
+        ]
 
     def get_orders(self, ticker: str) -> list[Order]:
         """Ordens válidas do ticker na ordem de prioridade do casamento.

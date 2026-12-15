@@ -70,6 +70,11 @@ class BacktestProgress:
         self._sent_points = 0
         self._sent_failures = 0
 
+    @property
+    def draft(self) -> bool:
+        """O rascunho da rodada guarda só o que `final_standing` lê: nada dele vai para o banco nem para a sala."""
+        return not self.announces
+
     def record_day(
         self, day: date, snapshots: list[SnapshotDTO], contribution: Decimal
     ) -> bool:

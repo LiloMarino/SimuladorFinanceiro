@@ -29,7 +29,7 @@ import sys
 import threading
 import time
 from collections import defaultdict
-from collections.abc import Callable, Generator, Iterable, Sequence
+from collections.abc import Callable, Generator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
@@ -52,8 +52,8 @@ from backend.core.metrics import ENGINE_DAY, metrics
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.profiling import engine_day, profiler
 from backend.core.runtime.event_manager import EventManager
-from backend.core.runtime.realtime_broker import RealtimeBroker
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
+from backend.core.runtime.silent_broker import SilentBroker
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.backtest import config as backtest_config
@@ -69,7 +69,6 @@ from backend.features.variable_income.entities.order import (
     StopOrder,
 )
 from backend.features.variable_income.matching_engine import MatchingEngine
-from backend.types import SID, ClientID, Event, JSONValue
 
 DATABASE_CHOICES = ("test", "current")
 SCRATCH_PREFIX = "perfil-"
@@ -158,29 +157,6 @@ class Player:
 class Draft:
     settings: SimulationSettingsDTO
     players: list[Player]
-
-
-class SilentBroker(RealtimeBroker):
-    """Ninguém escuta: o dia monta cada evento e o descarta."""
-
-    def update_subscription(self, sid: SID, events: Iterable[Event]) -> None:
-        pass
-
-    def subscribed_clients(self, event: Event) -> set[ClientID]:
-        return set()
-
-    def remember_request(
-        self, event: Event, client_id: ClientID, request: object
-    ) -> None:
-        pass
-
-    def requests(self, event: Event) -> dict[ClientID, object]:
-        return {}
-
-    def notify(
-        self, event: Event, payload: JSONValue, to: ClientID | None = None
-    ) -> None:
-        pass
 
 
 class OrderFingerprint:

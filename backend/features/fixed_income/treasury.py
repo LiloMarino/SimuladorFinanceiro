@@ -139,26 +139,49 @@ def rate_on(
 # ---------------------------------------------------------------- preço a mercado
 
 
-def mark_factor(asset: FixedIncomeAssetDTO, today: date, premium: Decimal) -> Decimal:
+def mark_curve(
+    asset: FixedIncomeAssetDTO, today: date, premium: Decimal
+) -> tuple[int, Decimal] | None:
     """
-    Quanto o preço de mercado vale da curva: ((1 + r_compra) / (1 + r_hoje)) ^ (du / 252).
-
-    No Prefixado r é a taxa cheia e no IPCA+ só o spread real. A Selic e tudo o que não
-    é do Tesouro valem o que acumularam: fator 1.
+    O que a marcação a mercado pega do mercado de hoje: os dias úteis até o resgate e a taxa
+    que o título paga hoje. É igual para todo título do mesmo indexador e vencimento, seja
+    qual for a taxa da compra; None onde o título vale a curva (fator 1).
     """
     if (
         asset.investment_type is not FixedIncomeType.TESOURO_DIRETO
         or asset.rate_index is RateIndexType.SELIC
     ):
-        return Decimal(1)
+        return None
 
     business_days_left = business_days_between(
         today, redemption_date(asset.maturity_date)
     )
     if business_days_left <= 0:
+        return None
+
+    return business_days_left, rate_on(
+        asset.rate_index, asset.maturity_date, today, premium
+    )
+
+
+def mark_factor(
+    asset: FixedIncomeAssetDTO,
+    today: date,
+    premium: Decimal,
+    curve: tuple[int, Decimal] | None = None,
+) -> Decimal:
+    """
+    Quanto o preço de mercado vale da curva: ((1 + r_compra) / (1 + r_hoje)) ^ (du / 252).
+
+    No Prefixado r é a taxa cheia e no IPCA+ só o spread real. A Selic e tudo o que não
+    é do Tesouro valem o que acumularam: fator 1. `curve` é o `mark_curve` do dia, quando
+    quem chama já o tem.
+    """
+    curve = curve or mark_curve(asset, today, premium)
+    if curve is None:
         return Decimal(1)
 
-    today_rate = rate_on(asset.rate_index, asset.maturity_date, today, premium)
+    business_days_left, today_rate = curve
     return ((1 + asset.interest_rate) / (1 + today_rate)) ** (
         Decimal(business_days_left) / BUSINESS_DAYS_PER_YEAR
     )

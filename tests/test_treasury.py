@@ -1125,3 +1125,68 @@ def test_sale_quote_leaves_the_values_empty_for_an_amount_that_cannot_be_sold(
         quote.maturity_net_amount,
     ):
         assert empty is None
+
+
+def test_the_mark_cache_gives_the_same_factor_and_calculates_once(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Com a memória aberta, o mesmo título no mesmo dia calcula o fator uma vez e devolve o mesmo valor."""
+    asset = issued(PREFIXED)
+    today = date(2030, 10, 24)
+    calls: list[date] = []
+    original = treasury.mark_factor
+
+    def counting(
+        asset_: FixedIncomeAssetDTO,
+        day: date,
+        premium: Decimal,
+        curve: tuple[int, Decimal] | None = None,
+    ) -> Decimal:
+        calls.append(day)
+        return original(asset_, day, premium, curve)
+
+    monkeypatch.setattr("backend.features.fixed_income.quotes.mark_factor", counting)
+    cached = QUOTES.with_mark_cache()
+
+    first = cached.mark_factor(asset, today)
+    second = cached.mark_factor(asset, today)
+    next_day = cached.mark_factor(asset, date(2030, 10, 25))
+
+    assert first == second == original(asset, today, PREMIUM)
+    assert next_day == original(asset, date(2030, 10, 25), PREMIUM)
+    assert calls == [today, date(2030, 10, 25)]
+
+
+def test_quotes_without_the_mark_cache_calculate_every_time():
+    """A cotação sem memória (a do módulo e a de quem não a abriu) não guarda fator."""
+    asset = issued(PREFIXED)
+
+    QUOTES.mark_factor(asset, date(2030, 10, 24))
+
+    assert QUOTES.marks is None
+
+
+def test_titles_of_the_same_index_and_maturity_share_the_market_curve(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Duas compras do mesmo título, a taxas diferentes, leem o mercado uma vez e cada uma tem o seu fator."""
+    cheap = issued(PREFIXED)
+    dear = cheap.model_copy(update={"interest_rate": cheap.interest_rate + CENT})
+    today = date(2030, 10, 24)
+    reads: list[date] = []
+    original = treasury.rate_on
+
+    def counting(*args: object) -> Decimal:
+        reads.append(today)
+        return original(*args)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(treasury, "rate_on", counting)
+    cached = QUOTES.with_mark_cache()
+
+    assert cached.mark_factor(cheap, today) == treasury.mark_factor(
+        cheap, today, PREMIUM
+    )
+    assert cached.mark_factor(dear, today) == treasury.mark_factor(dear, today, PREMIUM)
+    assert cached.mark_factor(dear, today) != cached.mark_factor(cheap, today)
+    # Duas leituras fora da memória (a conferência) e uma só na memória
+    assert len(reads) == 3

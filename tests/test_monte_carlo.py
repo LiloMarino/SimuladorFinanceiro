@@ -43,6 +43,7 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.backtest import monte_carlo
 from backend.features.backtest import monte_carlo_service as service
 from backend.features.import_data import future
+from backend.features.simulation.simulation import Simulation
 from tests.fakes import open_players, simulation_settings
 from tests.test_backtest import (  # noqa: F401
     Events,
@@ -112,9 +113,11 @@ def fresh_draft_marks(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def no_vacuum(monkeypatch: pytest.MonkeyPatch) -> None:
-    """O VACUUM roda no banco do `.env`, não no de teste; o teste mede a rodada, não ele."""
+def local_round(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A rodada pelo serviço corre neste processo e sem o VACUUM, que roda no banco do `.env`, não no de teste."""
     monkeypatch.setattr(service, "vacuum_series", lambda: 0.0)
+    # Os processos da rodada têm teste próprio, com o banco de teste passado a eles
+    monkeypatch.setattr(monte_carlo, "round_processes", lambda _count: 1)
 
 
 def test_the_same_seed_with_the_same_setup_gives_the_same_result(events):  # noqa: F811
@@ -124,6 +127,97 @@ def test_the_same_seed_with_the_same_setup_gives_the_same_result(events):  # noq
 
     assert first == second
     assert first != other
+
+
+def test_the_draft_round_records_no_daily_state_and_writes_no_snapshot_rows(
+    events,  # noqa: F811
+    market: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    stored: list[int] = []
+    daily_stats = Simulation._daily_stats
+    monkeypatch.setattr(
+        Simulation,
+        "_daily_stats",
+        lambda self, snapshots: (
+            stored.append(len(snapshots)) or daily_stats(self, snapshots)
+        ),
+    )
+
+    outcomes = monte_carlo.run(plan_of(), threading.Event())
+
+    assert outcomes[0].groups[0].net_worths
+    assert stored == []
+    with Session(market) as session:
+        assert session.scalar(select(func.count()).select_from(Snapshots)) == 0
+
+
+@pytest.mark.parametrize(
+    ("cores", "futures", "expected"),
+    [(24, 30, 6), (24, 3, 3), (6, 30, 4), (3, 30, 1), (2, 30, 1), (None, 30, 1)],
+)
+def test_the_round_processes_leave_two_cores_free_and_never_exceed_the_futures(
+    monkeypatch: pytest.MonkeyPatch, cores: int | None, futures: int, expected: int
+):
+    monkeypatch.setattr(monte_carlo.os, "cpu_count", lambda: cores)
+
+    assert monte_carlo.round_processes(futures) == expected
+
+
+@pytest.fixture
+def worker_database(market: Engine, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Os processos da rodada abrem o banco de teste, o mesmo que o pai usa."""
+    url = market.url.render_as_string(hide_password=False)
+    monkeypatch.setattr(monte_carlo, "resolve_database_url", lambda: url)
+
+
+def test_the_processes_give_the_same_outcomes_as_one_process_and_report_each_future(
+    events,  # noqa: F811
+    market: Engine,
+    worker_database,
+):
+    plan = plan_of(seed_start=3, count=3)
+    reported: list[tuple[int, int]] = []
+
+    alone = monte_carlo.run(plan, threading.Event())
+    together = monte_carlo.run(
+        plan,
+        threading.Event(),
+        lambda done, outcome: reported.append((done, outcome.seed)),
+        processes=2,
+    )
+
+    assert together == alone
+    assert [done for done, _ in reported] == [1, 2, 3]
+    assert sorted(seed for _, seed in reported) == [3, 4, 5]
+    assert monte_carlo.consolidate(plan, together) == monte_carlo.consolidate(
+        plan, alone
+    )
+    assert count_simulations(market) == 0
+    assert count_rows(market, own=True) == [0, 0, 0]
+
+
+def test_cancelling_a_round_in_processes_leaves_no_draft_behind(
+    events,  # noqa: F811
+    market: Engine,
+    worker_database,
+):
+    cancel = threading.Event()
+
+    def cancel_when_a_draft_exists() -> None:
+        deadline = time.monotonic() + TIMEOUT
+        while count_simulations(market) == 0 and time.monotonic() < deadline:
+            time.sleep(0.05)
+        cancel.set()
+
+    watcher = threading.Thread(target=cancel_when_a_draft_exists)
+    watcher.start()
+    with pytest.raises(monte_carlo.RoundCancelledError):
+        monte_carlo.run(plan_of(count=4), cancel, processes=2)
+    watcher.join()
+
+    assert count_simulations(market) == 0
+    assert count_rows(market, own=True) == [0, 0, 0]
 
 
 def test_the_round_leaves_no_draft_series_or_match_and_the_common_data_intact(
@@ -374,7 +468,7 @@ def wait_round_ended(events: Events) -> dict:  # noqa: F811
 def test_a_cancelled_round_saves_nothing_and_leaves_no_draft(
     events,  # noqa: F811
     market: Engine,
-    no_vacuum,
+    local_round,
 ):
     matches_before = count_simulations(market)
 
@@ -397,7 +491,7 @@ def test_a_cancelled_round_saves_nothing_and_leaves_no_draft(
 def test_a_finished_round_is_saved_and_can_be_deleted(
     events,  # noqa: F811
     market: Engine,
-    no_vacuum,
+    local_round,
 ):
     # Dois futuros bastam; o mínimo de 10 vale na entrada da rota, não na rodada
     config = round_config().model_copy(update={"future_count": 2})

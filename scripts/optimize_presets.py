@@ -62,6 +62,7 @@ from backend.core.dto.monte_carlo import MAX_ROUND_PARTICIPANTS
 from backend.core.dto.strategy import AssetTargetDTO, StrategyParamValue
 from backend.core.enum import AssetRule, BacktestPriceImpact, TargetKind
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
+from backend.core.runtime.silent_broker import SilentBroker
 from backend.features.backtest import monte_carlo
 from backend.features.strategy import catalog
 from backend.features.strategy.asset_ranking import AssetRanking
@@ -78,7 +79,6 @@ from scripts.monte_carlo import (
     select_database,
 )
 from scripts.preset_search import sample_params, searchable
-from scripts.profile_match import SilentBroker
 
 DEFAULT_TRIALS = 44
 DEFAULT_FUTURES = 30
@@ -208,7 +208,7 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         "--batch-size",
         type=int,
         default=MAX_ROUND_PARTICIPANTS,
-        help="candidatos por lote (cabem até 11 ao lado do 100% CDI)",
+        help="candidatos por lote (cabem até 11 ao lado do 100%% CDI)",
     )
     parser.add_argument("--futures", type=int, default=DEFAULT_FUTURES)
     parser.add_argument("--seed-start", type=int, default=DEFAULT_SEED_START)

@@ -26,6 +26,7 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.core.money import cents
+from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds.fund_assembly import block_message
 from backend.features.funds.fund_book import Fund
 from backend.features.funds.fund_merge import (
@@ -98,7 +99,7 @@ def _two_funds(
     PARKED.clear()
     original = setup.engine.balance_sheet
 
-    def balance_sheet(client_id: UUID):
+    def balance_sheet(client_id: UUID, quotes: FixedIncomeQuotes | None = None):
         # O balanço real soma ao patrimônio as ações da carteira, ao preço de mercado
         held = sum(
             (
@@ -107,7 +108,7 @@ def _two_funds(
             ),
             Decimal(0),
         )
-        return original(client_id)._replace(
+        return original(client_id, quotes)._replace(
             total_equity=PARKED.get(client_id, Decimal(0)) + held
         )
 

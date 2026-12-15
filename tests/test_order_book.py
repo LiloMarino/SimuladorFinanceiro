@@ -13,6 +13,7 @@ from backend.features.variable_income.entities.order import (
     MARKET_CLIENT_ID,
     MARKET_MAKER_CLIENT_ID,
     LimitOrder,
+    StopOrder,
 )
 from backend.features.variable_income.order_book import OrderBook
 
@@ -285,3 +286,56 @@ def test_skip_is_not_consulted_when_the_side_is_empty():
         raise AssertionError("skip consultado em lado vazio")
 
     assert book.best_sell("ABCD", never_called) is None
+
+
+def _stop(client_id: uuid.UUID) -> StopOrder:
+    return StopOrder(
+        placed_on=date(2020, 1, 2),
+        client_id=client_id,
+        ticker="ABCD",
+        size=Decimal(1),
+        action=OrderAction.SELL,
+        trigger_price=9,
+    )
+
+
+def test_orders_of_lists_only_the_owners_orders_limits_first_then_stops():
+    """As ordens de um cliente saem na ordem de chegada, as limitadas antes das stop, sem as dos outros."""
+    book = OrderBook()
+    owner = uuid.uuid4()
+    first = _limit(10, OrderAction.BUY)
+    second = _limit(11, OrderAction.SELL)
+    first.client_id = second.client_id = owner
+    stop = _stop(owner)
+    book.add_stop(stop)
+    book.add(first)
+    book.add(_limit(12, OrderAction.BUY))
+    book.add(second)
+
+    assert book.orders_of(owner) == [first, second, stop]
+    assert book.orders_of(uuid.uuid4()) == []
+
+
+def test_orders_of_follows_removals_and_the_stop_that_becomes_limit():
+    """Remover a ordem tira do índice do dono; a stop que dispara vira limitada com a mesma id."""
+    book = OrderBook()
+    owner = uuid.uuid4()
+    resting = _limit(10, OrderAction.BUY)
+    resting.client_id = owner
+    stop = _stop(owner)
+    book.add(resting)
+    book.add_stop(stop)
+
+    book.remove(stop)
+    triggered = _limit(9, OrderAction.SELL)
+    triggered.client_id = owner
+    triggered.id = stop.id
+    book.add(triggered)
+
+    assert book.orders_of(owner) == [resting, triggered]
+
+    book.remove(resting)
+    book.remove(triggered)
+
+    assert book.orders_of(owner) == []
+    assert book.all_open() == []

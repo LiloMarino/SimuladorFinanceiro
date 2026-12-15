@@ -1259,14 +1259,21 @@ class SimulationEngine:
         """As posições de renda variável abertas da conta, a preço de agora."""
         return self._holdings(client_id)[0]
 
-    def fixed_market_value(self, positions: Iterable[FixedIncomePosition]) -> Decimal:
-        """O que a renda fixa vale vendida hoje: o Tesouro entra pelo preço de mercado."""
-        quotes = self.fixed_quotes()
+    def fixed_market_value(
+        self,
+        positions: Iterable[FixedIncomePosition],
+        quotes: FixedIncomeQuotes | None = None,
+    ) -> Decimal:
+        """O que a renda fixa vale vendida hoje: o Tesouro entra pelo preço de mercado; `quotes` é a cotação do dia que quem varre várias contas divide."""
+        if quotes is None:
+            quotes = self.fixed_quotes()
         return sum(
             (p.market_value(self.current_date, quotes) for p in positions), Decimal(0)
         )
 
-    def balance_sheet(self, client_id: UUID) -> BalanceSheet:
+    def balance_sheet(
+        self, client_id: UUID, quotes: FixedIncomeQuotes | None = None
+    ) -> BalanceSheet:
         """Ações, renda fixa, caixa e dívida do dia: o que o snapshot guarda, sem montar o portfólio da tela."""
         equity, fixed, cash = self._holdings(client_id)
         equity_by_class: dict[AssetClass, Decimal] = {}
@@ -1281,7 +1288,7 @@ class SimulationEngine:
             )
         return BalanceSheet(
             total_equity=self._equity_term(client_id, equity),
-            total_fixed=self.fixed_market_value(fixed),
+            total_fixed=self.fixed_market_value(fixed, quotes),
             total_cash=cash,
             total_debt=self.credit_book.debt(client_id, self.current_date),
             equity_by_class=equity_by_class,

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from datetime import date
+from decimal import Decimal
 
 import pytest
 
 from backend.core.enum import OrderAction
+from backend.features.variable_income import market_liquidity
 from backend.features.variable_income.entities.candle import Candle
 from backend.features.variable_income.entities.order import MARKET_CLIENT_ID, LimitOrder
 from backend.features.variable_income.liquidity.beta_distribution import (
@@ -114,3 +116,36 @@ def test_beta_distribution_needs_two_levels():
     """Distribuição com menos de dois níveis de preço é inválida."""
     with pytest.raises(ValueError, match="levels must be >= 2"):
         BetaLiquidityDistribution(levels=1)
+
+
+def test_synthetic_orders_have_unique_ids_and_a_strictly_increasing_clock():
+    """A fila do book desempata por tempo de chegada: duas ordens sintéticas nunca têm o mesmo carimbo nem o mesmo id."""
+    flat = [*_refresh(_candle(high=10, low=10, close=10, volume=101))[1]]
+    spread = [*_refresh(_candle())[1], *_refresh(_candle(high=20.6, low=19.7))[1]]
+    orders = [*flat, *spread]
+
+    assert len({o.id for o in orders}) == len(orders)
+    stamps = [o.created_at for o in orders]
+    assert stamps == sorted(set(stamps))
+
+
+def test_orders_of_the_same_price_leave_the_book_in_the_order_they_arrived():
+    """O desempate de preço igual é a prioridade de tempo, sem comparar as ordens entre si."""
+    book = OrderBook()
+    arrived = [
+        LimitOrder(
+            id=market_liquidity._market_order_id(),
+            created_at=market_liquidity._market_stamp(),
+            placed_on=date(2020, 1, 6),
+            client_id=MARKET_CLIENT_ID,
+            ticker="ABCD",
+            price=10.0,
+            size=Decimal(100),
+            action=OrderAction.BUY,
+        )
+        for _ in range(3)
+    ]
+    for order in reversed(arrived):
+        book.add(order)
+
+    assert book.best_buy("ABCD") is arrived[0]

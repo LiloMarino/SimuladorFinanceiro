@@ -44,6 +44,7 @@ from backend.core.exceptions.http_exceptions import (
 from backend.core.fund_reference import FundReference
 from backend.core.maker_account import DayTrades
 from backend.core.runtime.simulation_manager import SimulationManager
+from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds import fund_book as fund_book_module
 from backend.features.funds.distribution import drained_since, holder_payment
 from backend.features.funds.fund_book import (
@@ -91,7 +92,9 @@ class FundEngine(FakeSimulationEngine):
         self.fund_references: dict[str, FundReference] = {}
         self.created_stocks: dict[str, StockDTO] = {}
 
-    def balance_sheet(self, client_id: UUID) -> BalanceSheet:
+    def balance_sheet(
+        self, client_id: UUID, quotes: FixedIncomeQuotes | None = None
+    ) -> BalanceSheet:
         # A taxa a pagar é dívida da conta, como no motor real
         return BalanceSheet(
             Decimal(0),

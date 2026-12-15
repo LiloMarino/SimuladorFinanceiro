@@ -10,15 +10,20 @@ saem do banco.
 
 import contextlib
 import logging
+import multiprocessing
+import os
 import random
 import statistics
 from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from multiprocessing.synchronize import Event as ProcessEvent
 from threading import Event
 from uuid import uuid4
 
+from backend import config
 from backend.core import repository
 from backend.core.dto.backtest import BacktestConfigDTO, BacktestParticipantDTO
 from backend.core.dto.monte_carlo import (
@@ -30,6 +35,7 @@ from backend.core.dto.monte_carlo import (
     MonteCarloOutcomeDTO,
     MonteCarloSummaryDTO,
 )
+from backend.core.embedded_postgres import resolve_database_url
 from backend.core.enum import BacktestPriceImpact, StrategyKey
 from backend.core.exceptions.http_exceptions import (
     ServiceUnavailableError,
@@ -39,7 +45,10 @@ from backend.core.indicators import ensure_indicator_coverage
 from backend.core.player_colors import MAX_PLAYERS, first_free_color
 from backend.core.repository.series_version import forget_own_future
 from backend.core.runtime.event_manager import EventManager
+from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
+from backend.core.runtime.silent_broker import SilentBroker
 from backend.core.runtime.user_manager import BotConfig
+from backend.core.utils import required
 from backend.features.backtest import config as backtest_config
 from backend.features.backtest import service as backtest_service
 from backend.features.import_data import future
@@ -51,6 +60,12 @@ logger = logging.getLogger(__name__)
 # Segundos entre as conferências do cancelamento enquanto um futuro corre
 CANCEL_POLL_SECONDS = 0.25
 CENT = Decimal("0.01")
+
+# Os futuros da tela correm em até seis processos: a partir daí o banco e a memória
+# passam a limitar mais que os núcleos. Dois núcleos ficam livres para o backend e o
+# sistema, e nunca há mais processos que futuros.
+MAX_ROUND_PROCESSES = 6
+SPARE_CORES = 2
 
 type Seat = tuple[BacktestParticipantDTO, BotConfig]
 
@@ -184,28 +199,107 @@ def _seats_of(
     return backtest_config.resolve_participants([*colored, reference], start_date)
 
 
+def round_processes(future_count: int) -> int:
+    """Quantos processos jogam os futuros da tela: seis no máximo, dois núcleos de folga e um por futuro."""
+    cores = os.cpu_count() or 1
+    return max(1, min(MAX_ROUND_PROCESSES, cores - SPARE_CORES, future_count))
+
+
 def run(
     plan: RoundPlan,
     cancel: Event,
     on_future: Callable[[int, FutureOutcome], None] | None = None,
+    processes: int = 1,
 ) -> list[FutureOutcome]:
     """
-    Joga os futuros da rodada em fila, um de cada vez. O motor é da rodada do
-    primeiro ao último futuro (`SimulationManager.reserve_engine` é de quem chama).
+    Joga os futuros da rodada, na ordem das sementes. Com um processo, um de cada vez
+    neste mesmo (o motor é da rodada do primeiro ao último futuro:
+    `SimulationManager.reserve_engine` é de quem chama); com mais, cada processo joga
+    um futuro por vez. `on_future(k, outcome)` avisa a cada futuro que acaba, com `k`
+    futuros prontos até ali.
     """
-    generator = future.get_generator()
+    if processes > 1 and plan.future_count > 1:
+        return _run_in_processes(plan, cancel, on_future, processes)
     outcomes: list[FutureOutcome] = []
     for index in range(plan.future_count):
-        if cancel.is_set():
-            raise RoundCancelledError
-        seed = plan.seed_start + index
-        rows = future.round_rows(generator, seed, plan.end_date)
-        groups = [_play(plan, group, rows, seed, cancel) for group in plan.groups]
-        outcome = FutureOutcome(seed, groups)
+        outcome = _play_future(plan, index, cancel)
         outcomes.append(outcome)
         if on_future is not None:
             on_future(index + 1, outcome)
     return outcomes
+
+
+def _play_future(
+    plan: RoundPlan, index: int, cancel: Event | ProcessEvent
+) -> FutureOutcome:
+    """O futuro de índice `index` da rodada, jogado por todos os grupos."""
+    if cancel.is_set():
+        raise RoundCancelledError
+    seed = plan.seed_start + index
+    rows = future.round_rows(future.get_generator(), seed, plan.end_date)
+    groups = [_play(plan, group, rows, seed, cancel) for group in plan.groups]
+    return FutureOutcome(seed, groups)
+
+
+# O cancelamento que o processo da rodada compartilha com o pai; nasce no initializer
+_process_cancel: ProcessEvent | None = None
+
+
+def init_round_process(database_url: str, cancel: ProcessEvent) -> None:
+    """Cada processo da rodada usa o banco do pai e fica sem aviso de tela nem log."""
+    global _process_cancel
+    config.env.postgres_url = database_url
+    logging.disable(logging.CRITICAL)
+    RealtimeBrokerManager.set_broker(SilentBroker())
+    _process_cancel = cancel
+
+
+def play_in_process(plan: RoundPlan, index: int) -> FutureOutcome:
+    """O ponto de entrada de cada tarefa nos processos da rodada."""
+    return _play_future(plan, index, required(_process_cancel))
+
+
+def _run_in_processes(
+    plan: RoundPlan,
+    cancel: Event,
+    on_future: Callable[[int, FutureOutcome], None] | None,
+    processes: int,
+) -> list[FutureOutcome]:
+    """
+    Reparte os futuros entre os processos. O cancelamento do pai chega aos processos
+    por um evento compartilhado, e cada um para e apaga o rascunho que tem em andamento;
+    o resultado sai ordenado pelas sementes, igual ao de um processo só.
+    """
+    context = multiprocessing.get_context("spawn")
+    stop = context.Event()
+    # O banco que o pai usa (inclusive o embarcado) é o dos processos
+    database_url = resolve_database_url()
+    outcomes: dict[int, FutureOutcome] = {}
+    pool = ProcessPoolExecutor(
+        max_workers=min(processes, plan.future_count),
+        mp_context=context,
+        initializer=init_round_process,
+        initargs=(database_url, stop),
+    )
+    try:
+        pending: dict[Future[FutureOutcome], int] = {
+            pool.submit(play_in_process, plan, index): index
+            for index in range(plan.future_count)
+        }
+        while pending:
+            done, _ = wait(
+                pending, timeout=CANCEL_POLL_SECONDS, return_when=FIRST_COMPLETED
+            )
+            if cancel.is_set():
+                raise RoundCancelledError
+            for finished in done:
+                outcomes[pending.pop(finished)] = outcome = finished.result()
+                if on_future is not None:
+                    on_future(len(outcomes), outcome)
+    finally:
+        stop.set()
+        pool.shutdown(wait=True, cancel_futures=True)
+    return [outcomes[index] for index in sorted(outcomes)]
 
 
 def _play(
@@ -213,7 +307,7 @@ def _play(
     group: list[Seat],
     rows: list,
     seed: int,
-    cancel: Event,
+    cancel: Event | ProcessEvent,
 ) -> GroupOutcome:
     """Um futuro para um grupo: grava a partida de rascunho, joga até o fim, lê o patrimônio e apaga tudo."""
     config = BacktestConfigDTO(

@@ -13,7 +13,6 @@ from backend.features.fixed_income.accrual import (
     sale_breakdown,
 )
 from backend.features.fixed_income.quotes import NO_QUOTES, FixedIncomeQuotes
-from backend.features.fixed_income.treasury import mark_factor
 from backend.features.tax_policy import DEFAULT_TAX_POLICY, TaxPolicy
 
 
@@ -140,7 +139,7 @@ class FixedIncomePosition:
         ajustado ao mercado. Só o Tesouro com marcação (Prefixado e IPCA+) sai da curva,
         pelo prêmio de risco do país; a conta em dólar vale o saldo ao dólar de hoje.
         """
-        return self.reais_value(quotes) * mark_factor(self.asset, today, quotes.premium)
+        return self.reais_value(quotes) * quotes.mark_factor(self.asset, today)
 
     def mark(self, today: date, quotes: FixedIncomeQuotes = NO_QUOTES) -> Decimal:
         """Marcação a mercado: quanto o preço de hoje está acima (ou abaixo) da curva."""

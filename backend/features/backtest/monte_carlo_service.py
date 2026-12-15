@@ -145,7 +145,12 @@ def _work(current: _Round, plan: monte_carlo.RoundPlan) -> None:
     global _current
     ended = MonteCarloEndedEventDTO(reason="error", run_id=None, message=None)
     try:
-        outcomes = monte_carlo.run(plan, current.cancel, current.finished)
+        outcomes = monte_carlo.run(
+            plan,
+            current.cancel,
+            current.finished,
+            monte_carlo.round_processes(plan.future_count),
+        )
         saved = repository.monte_carlo.save(
             current.config,
             plan.seed_start,

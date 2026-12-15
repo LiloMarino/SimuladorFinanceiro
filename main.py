@@ -17,6 +17,7 @@ junto com este programa. Caso não, veja <https://www.gnu.org/licenses/>.
 """
 
 import argparse
+import multiprocessing
 
 from backend import config
 from backend.config.paths import app_files_dir
@@ -25,6 +26,9 @@ from backend.core.version import get_version
 
 # O modo debug se decide no boot: `--debug` força o que o config.toml deixou desligado
 if __name__ == "__main__":
+    # No executável, o processo filho de uma rodada de futuros nasce daqui e segue como
+    # filho em vez de subir um segundo app
+    multiprocessing.freeze_support()
     _parser = argparse.ArgumentParser(description="Simulador Financeiro")
     _parser.add_argument(
         "--debug",
@@ -34,13 +38,16 @@ if __name__ == "__main__":
     if _parser.parse_args().debug:
         config.toml.debug.enabled = True
 
-setup_logging(
-    version=get_version(),
-    debug=config.toml.debug.enabled,
-    sql=config.toml.debug.sql,
-    logs_path=app_files_dir() / config.toml.logging.logs_path,
-)
-# flake8: noqa: E402 - Setup de logging deve ser o primeiro para capturar logs de importação
+# Os processos de uma rodada de futuros reimportam este módulo, e os arquivos de log
+# são do processo do app
+if multiprocessing.current_process().name == "MainProcess":
+    setup_logging(
+        version=get_version(),
+        debug=config.toml.debug.enabled,
+        sql=config.toml.debug.sql,
+        logs_path=app_files_dir() / config.toml.logging.logs_path,
+    )
+# O setup de logging vem antes dos imports para capturar os logs de importação
 
 import asyncio
 import logging

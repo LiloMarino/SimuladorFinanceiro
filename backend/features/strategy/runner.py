@@ -1021,6 +1021,7 @@ class StrategyRunner:
             },
             offers=market.offers,
             indicators=market.indicators,
+            fixed_quotes=market.fixed_quotes,
         )
 
     def _market(self, today: date, account: StrategyAccount | None = None) -> _Market:
@@ -1058,6 +1059,7 @@ class StrategyRunner:
                 selic=annual_index_rate(IndicatorSeries.SELIC, today),
                 ipca=annual_index_rate(IndicatorSeries.IPCA, today),
             ),
+            fixed_quotes=engine.fixed_quotes().with_mark_cache(),
         )
         return market if account is None else self._account_market(market, account)
 
@@ -1097,7 +1099,7 @@ class StrategyRunner:
         gross_cash = engine.get_cash(client_id)
         fixed_positions = engine.fixed_broker.get_fixed_positions(client_id).values()
         # As cotações do dia valem para todas as posições da conta
-        fixed_quotes = engine.fixed_quotes() if fixed_positions else NO_QUOTES
+        fixed_quotes = market.fixed_quotes if fixed_positions else NO_QUOTES
         return StrategyContext(
             date=today,
             cash=max(gross_cash - reserve, Decimal(0)),
@@ -1278,6 +1280,8 @@ class _Market:
     quotes: dict[str, Quote]
     offers: list[FixedIncomeOfferDTO]
     indicators: Indicators
+    # As cotações da renda fixa do dia, com a memória dos fatores de marcação que as contas dividem
+    fixed_quotes: FixedIncomeQuotes
 
 
 def _named(row: StrategyLogRowDTO) -> StrategyLogRowDTO:

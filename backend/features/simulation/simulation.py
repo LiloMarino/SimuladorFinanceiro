@@ -370,6 +370,7 @@ from backend.features.fixed_income.entities.fixed_income_position import (
     FixedIncomePosition,
 )
 from backend.features.fixed_income.liquidity import total_redeemable
+from backend.features.fixed_income.quotes import FixedIncomeQuotes
 from backend.features.funds.fund_book import Fund, FundBook
 from backend.features.funds.fund_details import FundDetailsBuilder
 from backend.features.funds.fund_estimate import IssuanceEstimator
@@ -3572,11 +3573,16 @@ class Simulation:
         contribution = (
             self.settings.monthly_contribution if month_changed else Decimal(0)
         )
-        today = [self._balance_snapshot(player) for player in players]
-        # O dia desfeito leva consigo os snapshots que pôs
-        on_rollback(partial(self._drop_pending, len(self._pending_snapshots)))
-        self._pending_snapshots.extend(today)
-        self._pending_stats.extend(self._daily_stats(today))
+        # Os jogadores do dia dividem as cotações da renda fixa e os fatores de marcação
+        quotes = self._engine.fixed_quotes().with_mark_cache()
+        today = [self._balance_snapshot(player, quotes) for player in players]
+        # O histórico do crédito lê o patrimônio do dia, no rascunho também; as linhas
+        # gravadas e o estado diário são só da partida que fica
+        if not backtest.draft:
+            # O dia desfeito leva consigo os snapshots que pôs
+            on_rollback(partial(self._drop_pending, len(self._pending_snapshots)))
+            self._pending_snapshots.extend(today)
+            self._pending_stats.extend(self._daily_stats(today))
         self._engine.credit_book.record_snapshots(today)
         if backtest.record_day(self._current_date, today, contribution):
             backtest.publish()
@@ -3585,9 +3591,11 @@ class Simulation:
         del self._pending_snapshots[kept:]
         del self._pending_stats[kept:]
 
-    def _balance_snapshot(self, player: PlayerDTO) -> SnapshotDTO:
+    def _balance_snapshot(
+        self, player: PlayerDTO, quotes: FixedIncomeQuotes | None = None
+    ) -> SnapshotDTO:
         """A linha do dia do jogador, a única da partida e do backtest: o caixa e o aporte são do motor."""
-        balance = self._engine.balance_sheet(player.client_id)
+        balance = self._engine.balance_sheet(player.client_id, quotes)
         return SnapshotDTO(
             player_id=player.id,
             snapshot_date=self._current_date,
@@ -3614,7 +3622,9 @@ class Simulation:
         required(self.backtest).fail(nickname, day, message)
 
     def flush_backtest(self) -> None:
-        """Grava de uma vez, numa transação só, os eventos do backtest e os snapshots com o estado diário de cada um."""
+        """Grava de uma vez, numa transação só, os eventos do backtest e os snapshots com o estado diário de cada um; o rascunho da rodada não grava nada."""
+        if required(self.backtest).draft:
+            return
         with unit_of_work():
             EventManager.write_deferred(self.settings.id)
             repository.snapshot.create_many(
