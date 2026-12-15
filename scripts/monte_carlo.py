@@ -20,7 +20,6 @@ o CDI. A mesma semente com a mesma configuração dá o mesmo resultado.
 import argparse
 import json
 import logging
-import statistics
 import sys
 import threading
 import time
@@ -123,16 +122,14 @@ def main(argv: list[str]) -> None:
             net_worths = [
                 o.groups[group_index].net_worths[seat_index] for o in outcomes
             ]
-            ratios = [
-                value / cdi for value, cdi in zip(net_worths, reference, strict=True)
-            ]
+            ratios = monte_carlo.ratios_of(net_worths, reference)
             report.append(
                 {
                     "nickname": participant.nickname,
                     "strategy_key": participant.strategy_key,
                     "wins": sum(1 for ratio in ratios if ratio > 1),
                     "futures": len(ratios),
-                    "median_ratio": round(float(statistics.median(ratios)), 6),
+                    "median_ratio": round(monte_carlo.median_ratio_of(ratios), 6),
                     "per_future": [
                         {
                             "seed": o.seed,

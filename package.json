@@ -35,6 +35,7 @@
     "profile:view": "uv run snakeviz",
     "profile:match": "uv run python -m scripts.profile_match",
     "monte-carlo": "uv run python -m scripts.monte_carlo",
+    "optimize-presets": "uv run python -m scripts.optimize_presets",
     "calibrate:professions": "uv run python -m scripts.calibrate_professions",
     "clean": "uv run python -c \"from pathlib import Path; [f.unlink() for pattern in ['*.prof', 'cc.json', 'mi.json', 'hal.json'] for f in Path('.').glob(pattern)]\"",
     "clean:build": "uv run python -c \"import shutil; [shutil.rmtree(d, ignore_errors=True) for d in ['backend/static', 'build', 'dist']]\""

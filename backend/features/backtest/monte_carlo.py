@@ -275,6 +275,20 @@ def _outcome(net_worth: Decimal, contributed: Decimal) -> MonteCarloOutcomeDTO:
     )
 
 
+def ratios_of(
+    net_worths: list[Decimal], reference_net_worths: list[Decimal]
+) -> list[Decimal]:
+    """A razão contra o 100% CDI em cada futuro: 1,20 é terminar com 20% a mais que ele. `net_worths[i]` e `reference_net_worths[i]` são do futuro i."""
+    return [
+        value / cdi for value, cdi in zip(net_worths, reference_net_worths, strict=True)
+    ]
+
+
+def median_ratio_of(ratios: list[Decimal]) -> float:
+    """A razão do futuro do meio: metade dos futuros terminou acima dela."""
+    return float(statistics.median(ratios))
+
+
 def summarize(
     participant: BacktestParticipantDTO,
     *,
@@ -288,16 +302,14 @@ def summarize(
     maior que 1), a mediana da razão e o patrimônio final no pior, no do meio e no
     melhor futuro dele. `net_worths[i]` e `reference_net_worths[i]` são do futuro i.
     """
-    ratios = [
-        value / cdi for value, cdi in zip(net_worths, reference_net_worths, strict=True)
-    ]
+    ratios = ratios_of(net_worths, reference_net_worths)
     return MonteCarloSummaryDTO(
         nickname=participant.nickname,
         color=participant.color,
         is_reference=is_reference,
         wins=None if is_reference else sum(1 for ratio in ratios if ratio > 1),
         futures=len(net_worths),
-        median_ratio=None if is_reference else float(statistics.median(ratios)),
+        median_ratio=None if is_reference else median_ratio_of(ratios),
         worst=_outcome(min(net_worths), contributed),
         median=_outcome(statistics.median(net_worths), contributed),
         best=_outcome(max(net_worths), contributed),

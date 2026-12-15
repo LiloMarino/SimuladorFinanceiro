@@ -939,6 +939,14 @@ class TargetKind(StrEnum):
     RULE_STOCKS = "rule_stocks"
 
 
+class StrategyPresetLevel(Enum):
+    """A dificuldade de um preset de estratégia: o quanto ele rende contra o 100% CDI nos futuros de teste."""
+
+    EASY = "easy"
+    MEDIUM = "medium"
+    HARD = "hard"
+
+
 class StrategyView(Enum):
     """O bloco que a página mostra no detalhe da estratégia."""
 
