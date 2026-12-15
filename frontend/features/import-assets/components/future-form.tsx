@@ -241,7 +241,8 @@ export function FutureForm({ future, coverage, redrawSeed, onClose, onRecordingC
           <DialogTitle>Gerar dados futuros</DialogTitle>
         </div>
         <DialogDescription className="max-w-3xl">
-          Um futuro plausível montado com trechos reais da bolsa desde 2000. Fica gravado como dado gerado, e as
+          Um futuro plausível montado com trechos reais da bolsa desde 2000. Cada ação repete o próprio jeito de
+          oscilar, e a vantagem que teve sobre as outras ações chega pela metade. Fica gravado como dado gerado, e as
           partidas o leem como leem o histórico.{" "}
           <a
             href={FUTURE_DOCS_URL}

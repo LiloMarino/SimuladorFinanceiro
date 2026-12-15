@@ -50,6 +50,16 @@ Na estatística, isso é o **bootstrap do vizinho mais próximo** (Lall e Sharma
 
 ---
 
+## A tendência de cada ativo chega pela metade
+
+Copiar os dias da própria ação traz junto o que ela rendeu no passado: quem subiu muito desde 2000, como a NVDA, subiria muito em todo futuro. O gerador repete o **jeito de cada ação oscilar** (os dias bruscos, a agitação, o quanto anda junto com as outras), mas devolve **metade da vantagem** que ela teve sobre os pares.
+
+Os **pares** de uma ação são as outras ações da mesma origem: ação da B3 com ação da B3, ação americana com ação americana. A vantagem é quanto ela rendeu por dia a mais que a média dos pares, nos pregões em que ela negociou. Num exemplo: uma ação que rendeu 10 pontos por ano acima dos pares passa a render 5 acima nos futuros, e uma que rendeu 4 abaixo passa a render 2 abaixo. ETF, FII, BDR e cripto repetem o próprio histórico, sem desconto.
+
+A oscilação, os tombos, as crises e o andar junto dos ativos não mudam: só a tendência de longo prazo da ação encolhe em direção aos pares.
+
+---
+
 ## Os controles da geração
 
 Os controles ficam no diálogo "Gerar dados futuros" da [Central de dados](./importacao-ativos.md#gerar-dados-futuros), à esquerda; a prévia fica à direita.

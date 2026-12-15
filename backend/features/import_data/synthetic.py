@@ -50,7 +50,7 @@ import pandas as pd
 
 from backend.core.copom import SELIC_STEP, meeting_days
 from backend.core.dates import add_months
-from backend.core.enum import CorporateEventKind, IndicatorSeries
+from backend.core.enum import AssetClass, CorporateEventKind, Currency, IndicatorSeries
 from backend.core.periods import BUSINESS_DAYS_PER_YEAR, MONTHS_PER_YEAR
 from backend.core.utils import (
     business_days_between,
@@ -74,6 +74,11 @@ MAX_DAILY_UP, MAX_DAILY_DOWN = np.log(2.0), np.log(0.5)
 
 # Pregões em comum para estimar o beta de um ativo contra a referência
 MIN_FIT_DAYS = 60
+# Parte da vantagem da ação sobre as outras ações da mesma moeda (retorno médio diário dela
+# menos o delas nos mesmos pregões) que o futuro gerado devolve: a tendência encolhe nessa
+# fração em direção aos pares, e a oscilação e a correlação seguem as do histórico.
+# Só ação tem pares; os demais tipos de ativo repetem o próprio histórico.
+PEER_ADVANTAGE_DISCOUNT = 0.5
 
 # Largura do encaixe de nível, em desvios-padrão do estado dos trechos
 MATCH_BANDWIDTH = 0.5
@@ -141,6 +146,9 @@ class AssetHistory:
     bars: pd.DataFrame
     segment: str | None = None
     sector: str | None = None
+    # Só a ação (`AssetClass.STOCK`) tem pares: as outras ações da mesma moeda de origem
+    asset_class: AssetClass | None = None
+    currency: Currency | None = None
     # Razão do desdobramento (2 é 2:1) e dividendo bruto por cota, por data ex; os
     # preços de `bars` são os negociados na época
     splits: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
@@ -317,6 +325,7 @@ class SeriesGenerator:
         self._returns: dict[str, np.ndarray] = {}
         self._profiles: dict[str, _DividendProfile] = {}
         self._group_means: dict[tuple[str, str], np.ndarray] = {}
+        self._advantages: dict[str, float] = {}
 
     def _prepare_economy(self) -> None:
         """SELIC anual e IPCA de 12 meses em cada pregão, e o estado de cada trecho."""
@@ -644,14 +653,45 @@ class SeriesGenerator:
             return None
         cache_key = (ticker, group)
         if cache_key not in self._group_means:
-            stack = np.vstack([self._asset_returns(t) for t in peers])
-            with np.errstate(all="ignore"):
-                counts = (~np.isnan(stack)).sum(axis=0)
-                sums = np.nansum(stack, axis=0)
-                self._group_means[cache_key] = np.where(
-                    counts > 0, sums / counts, np.nan
-                )
+            self._group_means[cache_key] = self._average_returns(peers)
         return self._group_means[cache_key]
+
+    def _average_returns(self, tickers: list[str]) -> np.ndarray:
+        """Retorno médio dos ativos em cada pregão em que algum negociou; sem nenhum, NaN."""
+        stack = np.vstack([self._asset_returns(t) for t in tickers])
+        with np.errstate(all="ignore"):
+            counts = (~np.isnan(stack)).sum(axis=0)
+            sums = np.nansum(stack, axis=0)
+            return np.where(counts > 0, sums / counts, np.nan)
+
+    def _advantage(self, ticker: str) -> float:
+        """
+        Retorno médio diário da ação menos o das outras ações da mesma moeda, nos
+        pregões em que as duas pontas negociaram; zero para o ativo que não é ação ou
+        não tem par.
+        """
+        if ticker not in self._advantages:
+            asset = self.history.assets[ticker]
+            peers = (
+                [
+                    t
+                    for t, other in self.history.assets.items()
+                    if t != ticker
+                    and other.asset_class is AssetClass.STOCK
+                    and other.currency == asset.currency
+                ]
+                if asset.asset_class is AssetClass.STOCK and asset.currency is not None
+                else []
+            )
+            advantage = 0.0
+            if peers:
+                returns = self._asset_returns(ticker)
+                peer_returns = self._average_returns(peers)
+                common = ~np.isnan(returns) & ~np.isnan(peer_returns)
+                if common.any():
+                    advantage = float(np.mean(returns[common] - peer_returns[common]))
+            self._advantages[ticker] = advantage
+        return self._advantages[ticker]
 
     def _generate_asset(
         self, draw: "_Draw", ticker: str, until: date
@@ -713,6 +753,9 @@ class SeriesGenerator:
                 generated[j] = (
                     beta * ref[source] + residuals[rng.integers(len(residuals))]
                 )
+
+        # O futuro devolve aos pares a parte `PEER_ADVANTAGE_DISCOUNT` da vantagem do ativo
+        generated -= PEER_ADVANTAGE_DISCOUNT * self._advantage(ticker)
 
         # A reação à SELIC chega ao ativo pelo beta dele contra o Ibovespa; o repasse
         # da inflação, inteiro

@@ -106,6 +106,8 @@ def load_market_history() -> MarketHistory:
             frame,
             segment=segment.segment if segment else None,
             sector=segment.sector if segment else None,
+            asset_class=stock.asset_class if stock else None,
+            currency=repository.stock.get_currency(ticker),
             splits=pd.Series(splits[ticker], dtype=float),
             dividends=pd.Series(dividends[ticker], dtype=float),
             pays_dividends=stock is None or stock.asset_class is not AssetClass.CRYPTO,
