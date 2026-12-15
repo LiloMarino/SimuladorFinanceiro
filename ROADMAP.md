@@ -76,10 +76,9 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | M25 · 5.0 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (42 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (43 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -125,6 +124,7 @@
 | [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | M25 · 5.0 | — | — | — | ✅ |
 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | M25 · 5.0 | — | — | — | ✅ |
 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | M25 · 5.0 | — | — | — | ✅ |
+| [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -140,7 +140,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 17/23 concluídos
+> **Progresso:** 18/23 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -161,7 +161,7 @@
 | 15 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ✅ Concluído |
 | 16 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | — | ✅ Concluído |
 | 17 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | — | ✅ Concluído |
-| 18 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | — | ⏳ Pendente |
+| 18 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | — | ✅ Concluído |
 | 19 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28) | ⏳ Pendente |
 | 20 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
 | 21 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
@@ -228,7 +228,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | M25 · 5.0 · 18º | 0 | Médio | Bom | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 19º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 21º | 0 | Médio | Médio | ⏳ |
@@ -276,7 +275,6 @@
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
-| **F390** | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | N10 | D7, D8 | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -504,26 +502,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
 
-<a id="f390"></a>
-**F390 — Futuro da rodada lido da memória e os gargalos que sobraram.** Serve N10; segue a D7 e a D8. Continua a rodada de muitos futuros mais rápida: depois dela, um futuro de 5 anos com 11 participantes e a régua leva 17,3 s com um processo. Entra antes das buscas completas dos presets, que rodam cerca de 1.800 futuros (decidido em 15/12).
-
-**Frentes:**
-1. **Séries na memória.** Hoje cada futuro grava as ~50 mil linhas numa versão do banco (1,6 s) e a partida as relê na preparação (1,4 s). Isso soma cerca de 3 s por futuro e ~50 MB escritos no disco (14,5 MB no diário do Postgres e 38 MB nas páginas).
-   - O futuro gerado passa direto para a partida da rodada. É o simulador lendo as séries sem saber a origem (D7).
-   - **Trava no funil (decidido em 15/12).** Todo filtro de versão passa pelo `seen_by` (15 chamadas em 5 repositórios). As linhas do futuro ficam num registro em memória do processo, por versão. Os carregadores que a partida da rodada usa leem o real comum do banco e juntam as linhas do registro. O `seen_by` recusa, com erro, a versão que mora na memória. Assim, uma leitura nova que esqueça o registro quebra na primeira rodada, em vez de ler vazio calada.
-   - A partida comum, o backtest comum e o futuro gravado da Central continuam lendo do banco.
-2. **Valor dos títulos.** A potência em `Decimal` de `mark_factor` ocupa cerca de 11% do jogo, com perto de 69 mil potências distintas por futuro.
-3. **Livro de ofertas artificial.** O agrupamento em `MarketLiquidity.refresh`, a cada pregão.
-4. **Retrato dos bots.** `track` e `_context` no `runner.py`, montados bot a bot a cada pregão.
-5. **Preparação da partida.** `prepare` e `Simulation.__init__`, além da releitura das séries que a frente 1 tira.
-
-**Como medir.** Seguir a skill `performance-tuning`, no mesmo cenário da rodada mais rápida.
-- Cenário: um futuro de 5 anos com 11 presets padrão e a régua; 3 rodadas de 5 futuros com as sementes 1 a 5; banco de teste e nada mais rodando.
-- O tempo por etapa vem do script de cronometragem e a divisão do jogo, do yappi. A escrita no disco vem do diário do Postgres (`pg_current_wal_lsn`) e de `pg_stat_io`, antes e depois.
-- O patrimônio final de cada participante nas sementes 1 a 5 é igual, centavo por centavo, antes e depois de cada frente.
-
-**Aceite:** com o mesmo patrimônio final, um futuro com um processo mais rápido que os 17,3 s de hoje, medido e registrado aqui por frente, e a rodada sem gravar as séries do futuro no banco.
-
 ---
 
 ## 🔍 Em avaliação
@@ -619,6 +597,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F387** | Performance | Extrato que abre rápido em carteira grande | N40 | — | M25 · 5.0 |
 | **F388** | Performance | Rodada de muitos futuros mais rápida, na tela e no script | N10 | D7, D8 | M25 · 5.0 |
 | **F389** | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | N12 | — | M25 · 5.0 |
+| **F390** | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | N10 | D7, D8 | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -931,6 +910,41 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - Os testes do Tesouro com números fixos são recalculados à mão.
 
 **Aceite:** nos 30 futuros de treino (sementes 1 a 30, 5 anos), a razão do IPCA+ 20 anos sobre o 100% CDI fica com o pior e o melhor futuro dentro de 0,7 a 2,0, e a taxa real do IPCA+ 20 anos dentro de 2% a 9% em pelo menos 95% dos meses.
+
+<a id="f390"></a>
+**F390 — Futuro da rodada lido da memória e os gargalos que sobraram.** Serve N10; segue a D7 e a D8. Continua a rodada de muitos futuros mais rápida: depois dela, um futuro de 5 anos com 11 participantes e a régua leva 17,3 s com um processo. Entra antes das buscas completas dos presets, que rodam cerca de 1.800 futuros (decidido em 15/12).
+
+**Frentes:**
+1. **Séries na memória.** Hoje cada futuro grava as ~50 mil linhas numa versão do banco (1,6 s) e a partida as relê na preparação (1,4 s). Isso soma cerca de 3 s por futuro e ~50 MB escritos no disco (14,5 MB no diário do Postgres e 38 MB nas páginas).
+   - O futuro gerado passa direto para a partida da rodada. É o simulador lendo as séries sem saber a origem (D7).
+   - **Trava no funil (decidido em 15/12).** Todo filtro de versão passa pelo `seen_by` (15 chamadas em 5 repositórios). As linhas do futuro ficam num registro em memória do processo, por versão. Os carregadores que a partida da rodada usa leem o real comum do banco e juntam as linhas do registro. O `seen_by` recusa, com erro, a versão que mora na memória. Assim, uma leitura nova que esqueça o registro quebra na primeira rodada, em vez de ler vazio calada.
+   - A partida comum, o backtest comum e o futuro gravado da Central continuam lendo do banco.
+2. **Valor dos títulos.** A potência em `Decimal` de `mark_factor` ocupa cerca de 11% do jogo, com perto de 69 mil potências distintas por futuro.
+3. **Livro de ofertas artificial.** O agrupamento em `MarketLiquidity.refresh`, a cada pregão.
+4. **Retrato dos bots.** `track` e `_context` no `runner.py`, montados bot a bot a cada pregão.
+5. **Preparação da partida.** `prepare` e `Simulation.__init__`, além da releitura das séries que a frente 1 tira.
+
+**Como medir.** Seguir a skill `performance-tuning`, no mesmo cenário da rodada mais rápida.
+- Cenário: um futuro de 5 anos com 11 presets padrão e a régua; 3 rodadas de 5 futuros com as sementes 1 a 5; banco de teste e nada mais rodando.
+- O tempo por etapa vem do script de cronometragem e a divisão do jogo, do yappi. A escrita no disco vem do diário do Postgres (`pg_current_wal_lsn`) e de `pg_stat_io`, antes e depois.
+- O patrimônio final de cada participante nas sementes 1 a 5 é igual, centavo por centavo, antes e depois de cada frente.
+
+**Aceite:** com o mesmo patrimônio final, um futuro com um processo mais rápido que os 17,3 s de hoje, medido e registrado aqui por frente, e a rodada sem gravar as séries do futuro no banco.
+
+**Resultado (15/12, i9, banco de teste).** Sementes 1 a 5, 11 presets e a régua, 5 anos, impacto desligado e 1 processo. Cada linha é a mediana de 3 rodadas, e cada frente foi medida em cima da anterior. O patrimônio final dos 55 participantes (5 futuros × 11) bateu centavo por centavo com a linha de base depois de cada frente.
+
+| Passo | s/futuro | Ganho |
+| --- | --- | --- |
+| Linha de base | 17,40 | — |
+| Séries na memória | 15,33 | −2,07 |
+| Marcação dos títulos compartilhada no dia | 14,26 | −1,07 |
+| Ordens do livro artificial em lote | 13,20 | −1,06 |
+| Entrada e saída do livro em lote | 12,78 | −0,42 |
+| Fim da série da estratégia guardado no dia | **12,29** | −0,49 |
+
+- **Disco:** a escrita por futuro caiu de 14,4 MB no diário do Postgres e 28,1 MB nas páginas para 0,2 MB e 0,3 MB. A rodada não grava mais as séries do futuro, e o VACUUM das séries no fim da rodada saiu.
+- **Ficou de fora, abaixo do ruído de 0,05 s:** o valor de mercado montado bot a bot (~0,06 s estimado) e o `is_founded` repetido no impacto de preço.
+- **Preparação da partida (~1,3 s):** fica como está. O tempo é o primeiro pregão, em que cada estratégia percorre o histórico inteiro, mais ~0,3 a 0,4 s lendo o histórico real do banco. Cortar isso pediria guardar o histórico real entre futuros.
 
 ---
 
