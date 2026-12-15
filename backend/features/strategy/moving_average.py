@@ -19,13 +19,13 @@ from backend.core.enum import (
     StrategyParamKind,
     StrategyView,
 )
+from backend.features.strategy.asset_rule import asset_list, list_params, sell_leaving
 from backend.features.strategy.base_strategy import (
     CHART_DAYS,
     BaseStrategy,
     ParamSpec,
     Signal,
     param_int,
-    param_tickers,
 )
 from backend.features.strategy.context import StrategyContext
 from backend.features.technical_analysis import indicators
@@ -97,15 +97,11 @@ class MovingAverageCross(BaseStrategy):
                 "cada compra gasta até R$ 2.000."
             ),
         ),
-        ParamSpec(
-            key="tickers",
-            label="Ações que ela opera",
-            kind=StrategyParamKind.TICKERS,
-            hint=(
-                "A estratégia só compra e vende estas ações. O padrão são as 10 mais "
-                "negociadas da partida: as de maior volume financeiro médio nos "
-                "últimos 60 pregões, calculado ao ligar."
-            ),
+        *list_params(
+            "Ações da lista própria",
+            "A estratégia só compra e vende estas ações. A lista já vem com as 10 "
+            "mais negociadas da partida (maior volume financeiro médio nos últimos "
+            "60 pregões, calculado ao ligar), e você a edita à vontade.",
         ),
     )
 
@@ -133,11 +129,12 @@ class MovingAverageCross(BaseStrategy):
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
         short, long_ = _windows(params)
         percent = Decimal(param_int(params, "cash_pct"))
-        tickers = param_tickers(params, "tickers")
+        assets = asset_list(ctx, params)
+        sell_leaving(ctx, assets.leaving)
 
         # Cada compra parte do caixa que sobrou das anteriores do dia
         cash = ctx.cash
-        for ticker in tickers:
+        for ticker in assets.tickers:
             tracked = ctx.track(ticker, AverageGap, short, long_)
             quote = ctx.quotes.get(ticker)
             if tracked is None or quote is None:

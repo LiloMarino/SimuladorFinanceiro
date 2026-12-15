@@ -1,0 +1,513 @@
+"""A regra que escolhe as ações do automático: a lista de cada regra, a troca do mês e a Lista própria."""
+
+from __future__ import annotations
+
+from bisect import bisect_right
+from dataclasses import replace
+from datetime import date, timedelta
+from decimal import Decimal
+from types import SimpleNamespace
+from typing import Any, cast
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from backend.core.dates import add_months
+from backend.core.dto.corporate_event import CorporateEventDTO
+from backend.core.dto.strategy import StrategyParamValue
+from backend.core.enum import AssetClass, AssetRule, CorporateEventKind, StrategyAction
+from backend.features.strategy import catalog
+from backend.features.strategy.asset_ranking import AssetRanking
+from backend.features.strategy.asset_rule import asset_list, sell_leaving
+from backend.features.strategy.buy_and_hold import BuyAndHold
+from backend.features.strategy.context import Holding
+from backend.features.strategy.momentum import TwelveMonthMomentum
+from backend.features.strategy.moving_average import MovingAverageCross
+from backend.features.strategy.rsi import RelativeStrength
+from backend.features.variable_income.dividends import month_start
+from tests.strategy_helpers import TODAY, closes, context
+
+CUTOFF = date(2004, 5, 31)
+SESSIONS = 300
+# O primeiro dia do mês da lista: os pregões dele em diante ficam de fora
+JUNE = date(2004, 6, 1)
+
+
+def path(sessions: int, total_return: float, wiggle: float) -> np.ndarray:
+    """Fechamentos que terminam perto de 100 e rendem `total_return` a cada 252 pregões, com vaivém de `wiggle` nos dias ímpares."""
+    index = np.arange(sessions)
+    trend = 100 * (1 + total_return) ** ((index - (sessions - 1)) / 252)
+    return trend * np.where(index % 2 == 1, 1 + wiggle, 1.0)
+
+
+# ticker: classe, setor, pregões, retorno em 12 meses, vaivém diário, volume
+UNIVERSE: dict[str, tuple[AssetClass, str, int, float, float, int]] = {
+    "AAA": (AssetClass.STOCK, "Bancos", SESSIONS, 0.10, 0.03, 900),
+    "BBB": (AssetClass.STOCK, "Bancos", SESSIONS, 0.60, 0.005, 500),
+    "CCC": (AssetClass.STOCK, "Energia", SESSIONS, -0.20, 0.01, 700),
+    # Menos de um ano de histórico
+    "DDD": (AssetClass.STOCK, "Varejo", 100, 2.00, 0.001, 300),
+    "EEE": (AssetClass.STOCK, "Varejo", SESSIONS, 0.50, 0.02, 100),
+    "FFF": (AssetClass.STOCK, "Energia", SESSIONS, 0.0, 0.025, 90),
+    # Cópia da EEE: empata em todo critério
+    "GGG": (AssetClass.STOCK, "Varejo", SESSIONS, 0.50, 0.02, 100),
+    # Maiores em tudo, mas cripto e cota de gestora nunca entram
+    "CRY": (AssetClass.CRYPTO, "Cripto", SESSIONS, 5.0, 0.0001, 10_000),
+    "FND": (AssetClass.FUND, "Fundos", SESSIONS, 5.0, 0.0001, 10_000),
+    # Fundo imobiliário, ETF e BDR também ficam de fora das regras
+    "FII": (AssetClass.FII, "Fundos", SESSIONS, 3.0, 0.0001, 10_000),
+    "ETF": (AssetClass.ETF, "Fundos", SESSIONS, 3.0, 0.0001, 10_000),
+    "BDR": (AssetClass.BDR, "Fundos", SESSIONS, 3.0, 0.0001, 10_000),
+}
+# Provento por ação nos últimos 12 meses
+PAID = {
+    "AAA": 5.0,
+    "CCC": 3.0,
+    "DDD": 10.0,
+    "EEE": 4.0,
+    "GGG": 4.0,
+    "CRY": 50.0,
+    # Rendimento de 30%: o maior de todos, e mesmo assim fica fora
+    "FII": 30.0,
+}
+
+
+class FakeHistory:
+    """O histórico do mês: cada ativo termina em 31/05 e ganha pregões de junho que nenhuma lista pode ler."""
+
+    def __init__(self, leaked: str | None = None) -> None:
+        self.series: dict[str, tuple[list[date], np.ndarray, np.ndarray]] = {}
+        for ticker, (_, _, sessions, ret, wiggle, volume) in UNIVERSE.items():
+            days = [
+                d.date()
+                for d in pd.bdate_range(end=pd.Timestamp(CUTOFF), periods=sessions)
+            ]
+            close, vol = path(sessions, ret, wiggle), np.full(sessions, float(volume))
+            if ticker == leaked:
+                # Pregões de junho que valeriam tudo, se a lista os lesse
+                days = [
+                    *days,
+                    *(
+                        d.date()
+                        for d in pd.bdate_range(start=pd.Timestamp(JUNE), periods=5)
+                    ),
+                ]
+                close = np.append(close, np.full(5, 1_000_000.0))
+                vol = np.append(vol, np.full(5, 1e9))
+            self.series[ticker] = (days, close, vol)
+
+    def tape(self, ticker: str, today: date, days: int):
+        dates, close, volume = self.series[ticker]
+        end = bisect_right(dates, today)
+        start = max(0, end - days)
+        return close[start:end], volume[start:end]
+
+
+def fake_engine() -> Any:
+    ids = {ticker: n for n, ticker in enumerate(UNIVERSE, start=1)}
+    events = [
+        CorporateEventDTO(
+            stock_id=ids[ticker],
+            ex_date=CUTOFF - timedelta(days=60),
+            kind=CorporateEventKind.DIVIDEND,
+            value=value,
+        )
+        for ticker, value in PAID.items()
+    ]
+    return SimpleNamespace(
+        stocks={
+            ticker: SimpleNamespace(asset_class=spec[0], id=ids[ticker])
+            for ticker, spec in UNIVERSE.items()
+        },
+        classification={
+            ticker: SimpleNamespace(sector=spec[1]) for ticker, spec in UNIVERSE.items()
+        },
+        event_log=SimpleNamespace(
+            between=lambda after, until: [
+                e for e in events if after < e.ex_date <= until
+            ]
+        ),
+        corporate_events=lambda found: found,
+    )
+
+
+@pytest.fixture
+def ranking() -> AssetRanking:
+    return AssetRanking(fake_engine(), cast(Any, FakeHistory()))
+
+
+def test_most_traded_orders_by_financial_volume_and_breaks_ties_by_ticker(ranking):
+    # Volume financeiro: AAA 90.000, CCC 70.000, BBB 50.000, DDD 30.000, EEE = GGG, FFF
+    assert ranking.ranked(AssetRule.MOST_TRADED, JUNE) == [
+        "AAA",
+        "CCC",
+        "BBB",
+        "DDD",
+        "EEE",
+        "GGG",
+        "FFF",
+    ]
+
+
+def test_top_return_leaves_out_what_has_less_than_a_year_of_history(ranking):
+    # DDD sobe 200% mas só tem 100 pregões; EEE e GGG empatam em +50%
+    assert ranking.ranked(AssetRule.TOP_RETURN, JUNE) == [
+        "BBB",
+        "EEE",
+        "GGG",
+        "AAA",
+        "FFF",
+        "CCC",
+    ]
+
+
+def test_low_volatility_puts_the_calmest_first_and_skips_the_short_history(ranking):
+    # Oscilação diária: BBB 0,5%, CCC 1%, EEE e GGG 2%, FFF 2,5%, AAA 3%
+    assert ranking.ranked(AssetRule.LOW_VOLATILITY, JUNE) == [
+        "BBB",
+        "CCC",
+        "EEE",
+        "GGG",
+        "FFF",
+        "AAA",
+    ]
+
+
+def test_top_dividends_orders_by_yield_and_skips_what_paid_nothing(ranking):
+    # DDD 10%, AAA 5%, EEE e GGG 4%, CCC 3%; BBB e FFF não pagaram
+    assert ranking.ranked(AssetRule.TOP_DIVIDENDS, JUNE) == [
+        "DDD",
+        "AAA",
+        "EEE",
+        "GGG",
+        "CCC",
+    ]
+
+
+def test_one_per_sector_takes_the_most_traded_of_each_sector(ranking):
+    # Bancos: AAA; Energia: CCC; Varejo: DDD, na ordem do volume
+    assert ranking.ranked(AssetRule.ONE_PER_SECTOR, JUNE) == ["AAA", "CCC", "DDD"]
+
+
+@pytest.mark.parametrize("rule", [r for r in AssetRule if r is not AssetRule.CUSTOM])
+def test_only_stocks_enter_a_list(ranking, rule):
+    listed = ranking.ranked(rule, JUNE)
+    assert listed
+    assert not {"CRY", "FND", "FII", "ETF", "BDR"} & set(listed)
+
+
+def test_top_dividends_skips_a_real_estate_fund_with_a_high_yield(ranking):
+    # O FII paga 30% e o maior rendimento entre as ações é 10%
+    assert ranking.ranked(AssetRule.TOP_DIVIDENDS, JUNE)[0] == "DDD"
+    assert "FII" not in ranking.ranked(AssetRule.TOP_DIVIDENDS, JUNE)
+
+
+def test_the_month_list_does_not_read_the_pregões_of_the_month():
+    history = FakeHistory(leaked="BBB")
+    ranking = AssetRanking(fake_engine(), cast(Any, history))
+
+    # BBB tem pregões de junho com preço e volume gigantes: nenhuma regra os vê
+    assert ranking.ranked(AssetRule.MOST_TRADED, JUNE)[0] == "AAA"
+    assert ranking.ranked(AssetRule.TOP_RETURN, JUNE)[0] == "BBB"
+    assert ranking.ranked(AssetRule.TOP_RETURN, date(2004, 6, 15)) == (
+        ranking.ranked(AssetRule.TOP_RETURN, JUNE)
+    )
+    june = history.tape("BBB", date(2004, 6, 5), 5)
+    assert june[0][-1] == 1_000_000.0
+
+
+class FakeRanking:
+    """As listas por mês, no formato que o contexto consulta."""
+
+    def __init__(self, months: dict[date, list[str]]) -> None:
+        self.months = months
+
+    def ranked(self, rule: AssetRule, day: date) -> list[str]:
+        return self.months.get(month_start(day), [])
+
+    def first_ranked(self, rule: AssetRule, since: date, day: date) -> str | None:
+        month = month_start(since)
+        while month <= day:
+            if self.months.get(month):
+                return self.months[month][0]
+            month = add_months(month, 1)
+        return None
+
+
+MAY, JUN = date(2004, 5, 1), date(2004, 6, 1)
+RULE_PARAMS: dict[str, StrategyParamValue] = {
+    "asset_rule": "most_traded",
+    "asset_count": 3,
+    "tickers": ["ZZZ"],
+}
+
+
+def test_the_quantity_cuts_the_list():
+    source = FakeRanking({JUN: ["AAA", "BBB", "CCC", "DDD", "EEE"]})
+    ctx = context(ranking=source)
+
+    assert asset_list(ctx, RULE_PARAMS).tickers == ["AAA", "BBB", "CCC"]
+    assert asset_list(ctx, {**RULE_PARAMS, "asset_count": 4}).tickers == [
+        "AAA",
+        "BBB",
+        "CCC",
+        "DDD",
+    ]
+
+
+def test_a_rule_with_fewer_stocks_than_the_quantity_keeps_the_ones_it_found():
+    ctx = context(ranking=FakeRanking({JUN: ["AAA", "BBB"]}))
+    assert asset_list(ctx, RULE_PARAMS).tickers == ["AAA", "BBB"]
+
+
+def test_the_stocks_that_left_the_list_are_the_ones_of_last_month_missing_today():
+    source = FakeRanking(
+        {MAY: ["AAA", "BBB", "CCC", "DDD"], JUN: ["BBB", "CCC", "EEE"]}
+    )
+
+    assets = asset_list(context(ranking=source), RULE_PARAMS)
+
+    assert assets.tickers == ["BBB", "CCC", "EEE"]
+    # DDD estava na lista de maio mas ficou além da quantidade em junho; AAA saiu
+    assert assets.leaving == ["AAA"]
+
+
+def test_the_own_list_is_the_tickers_field_with_no_reevaluation():
+    source = FakeRanking({MAY: ["AAA"], JUN: ["BBB"]})
+    params = {**RULE_PARAMS, "asset_rule": "custom", "tickers": ["CRY", "AAA"]}
+
+    assets = asset_list(context(ranking=source), params)
+
+    assert (assets.tickers, assets.leaving) == (["CRY", "AAA"], [])
+
+
+def test_params_saved_with_only_tickers_are_the_own_list():
+    assets = asset_list(context(), {"tickers": ["AAA", "BBB"]})
+    assert (assets.tickers, assets.leaving) == (["AAA", "BBB"], [])
+
+
+def test_sell_leaving_sells_the_free_part_at_the_day_price():
+    ctx = context(
+        history={"AAA": closes([10.0, 11.0])},
+        holdings={"AAA": Holding("AAA", Decimal(100), Decimal(30), Decimal(10))},
+    )
+
+    sell_leaving(ctx, ["AAA", "BBB"])
+
+    [intent] = ctx.intents
+    assert (intent.action, intent.ticker, intent.quantity) == (
+        StrategyAction.SELL,
+        "AAA",
+        70,
+    )
+
+
+def test_at_the_month_turn_the_leaving_stock_is_sold_and_the_entering_one_is_traded():
+    history = {
+        t: closes([100.0 + i * 0.1 for i in range(253)]) for t in ["AAA", "BBB", "CCC"]
+    }
+    source = FakeRanking({MAY: ["AAA", "BBB"], JUN: ["BBB", "CCC"]})
+    params: dict[str, StrategyParamValue] = {
+        "top": 2,
+        "asset_rule": "most_traded",
+        "asset_count": 3,
+        "tickers": [],
+    }
+    ctx = context(
+        cash="10000",
+        history=history,
+        ranking=source,
+        holdings={"AAA": Holding("AAA", Decimal(10), Decimal(0), Decimal(100))},
+    )
+
+    TwelveMonthMomentum().next(ctx, params)
+
+    actions = [(i.action, i.ticker) for i in ctx.intents]
+    assert (StrategyAction.SELL, "AAA") in actions
+    assert (StrategyAction.BUY, "CCC") in actions
+    assert all(ticker != "AAA" for action, ticker in actions if action.name == "BUY")
+
+
+def test_the_list_strategies_sell_what_left_the_list():
+    history = {"AAA": closes([100.0] * 300), "BBB": closes([100.0] * 300)}
+    source = FakeRanking({MAY: ["AAA"], JUN: ["BBB"]})
+    holdings = {"AAA": Holding("AAA", Decimal(5), Decimal(0), Decimal(100))}
+    average: dict[str, StrategyParamValue] = {
+        "short_window": 50,
+        "long_window": 200,
+        "cash_pct": 20,
+        "asset_rule": "most_traded",
+        "asset_count": 3,
+        "tickers": [],
+    }
+    rsi: dict[str, StrategyParamValue] = {
+        "period": 14,
+        "buy_below": 30,
+        "sell_above": 70,
+        "cash_pct": 20,
+        "asset_rule": "most_traded",
+        "asset_count": 3,
+        "tickers": [],
+    }
+    for strategy, params in (
+        (MovingAverageCross(), average),
+        (RelativeStrength(), rsi),
+    ):
+        ctx = context(history=history, ranking=source, holdings=holdings)
+        strategy.next(ctx, params)
+        assert [(i.action, i.ticker) for i in ctx.intents] == [
+            (StrategyAction.SELL, "AAA")
+        ]
+
+
+# ---------------------------------------------------------------- comprar e segurar
+
+BUY_AND_HOLD: dict[str, StrategyParamValue] = {
+    "asset_rule": "most_traded",
+    "asset": "ZZZ",
+}
+
+
+def test_buy_and_hold_buys_the_first_choice_of_the_rule():
+    ctx = context(
+        history={"AAA": closes([10.0]), "BBB": closes([20.0])},
+        ranking=FakeRanking({JUN: ["BBB", "AAA"]}),
+        started_on=JUN,
+    )
+
+    BuyAndHold().next(ctx, BUY_AND_HOLD)
+
+    [intent] = ctx.intents
+    assert intent.ticker == "BBB"
+
+
+def test_buy_and_hold_keeps_its_first_choice_in_the_later_months():
+    history = {"AAA": closes([10.0]), "BBB": closes([20.0])}
+    months = {JUN: ["AAA", "BBB"], date(2004, 7, 1): ["BBB", "AAA"]}
+    july = replace(
+        context(history=history, ranking=FakeRanking(months), started_on=JUN),
+        date=date(2004, 7, 1),
+    )
+
+    BuyAndHold().next(july, BUY_AND_HOLD)
+
+    [intent] = july.intents
+    assert intent.ticker == "AAA"
+
+
+def test_buy_and_hold_waits_for_the_first_month_with_a_list():
+    history = {"AAA": closes([10.0])}
+    months = {date(2004, 7, 1): ["AAA"]}
+    ctx = context(history=history, ranking=FakeRanking(months), started_on=JUN)
+    BuyAndHold().next(ctx, BUY_AND_HOLD)
+    assert ctx.intents == []
+
+    july = replace(ctx, date=date(2004, 7, 1))
+    BuyAndHold().next(july, BUY_AND_HOLD)
+    assert [i.ticker for i in july.intents] == ["AAA"]
+
+
+def test_buy_and_hold_with_the_own_list_buys_the_chosen_asset():
+    ctx = context(history={"AAA": closes([10.0])}, ranking=FakeRanking({}))
+    BuyAndHold().next(ctx, {"asset_rule": "custom", "asset": "AAA"})
+    assert [i.ticker for i in ctx.intents] == ["AAA"]
+
+
+# ---------------------------------------------------------------- compatibilidade
+
+KNOWN = {"AAA", "BBB", "CCC", "DDD"}
+
+
+def test_params_saved_with_a_ticker_list_open_as_the_own_list():
+    saved: dict[str, StrategyParamValue] = {
+        "short_window": 50,
+        "long_window": 200,
+        "cash_pct": 20,
+        "tickers": ["AAA", "BBB"],
+    }
+
+    resolved = catalog.with_defaults(MovingAverageCross, saved, TODAY, None, KNOWN)
+
+    assert resolved["asset_rule"] == "custom"
+    assert resolved["tickers"] == ["AAA", "BBB"]
+    assert MovingAverageCross.validate(resolved, KNOWN) == {}
+
+
+def test_params_saved_with_a_single_ticker_open_as_the_own_list():
+    resolved = catalog.with_defaults(BuyAndHold, {"asset": "BBB"}, TODAY, None, KNOWN)
+
+    assert resolved["asset_rule"] == "custom"
+    assert resolved["asset"] == "BBB"
+
+
+def test_the_saved_params_give_the_same_orders_as_before():
+    saved: dict[str, StrategyParamValue] = {
+        "top": 2,
+        "tickers": ["AAA", "BBB", "CCC"],
+        "leverage": False,
+        "target_debt": 20,
+    }
+    history = {
+        "AAA": closes([100.0 + i for i in range(253)]),
+        "BBB": closes([100.0 + 2 * i for i in range(253)]),
+        "CCC": closes([300.0 - i for i in range(253)]),
+    }
+    holdings = {"CCC": Holding("CCC", Decimal(10), Decimal(0), Decimal(100))}
+
+    resolved = catalog.with_defaults(TwelveMonthMomentum, saved, TODAY, None, KNOWN)
+    before = context(history=history, holdings=holdings)
+    after = context(history=history, holdings=holdings, ranking=FakeRanking({}))
+    TwelveMonthMomentum().next(before, saved)
+    TwelveMonthMomentum().next(after, resolved)
+
+    assert before.intents
+    assert [(i.action, i.ticker, i.quantity) for i in after.intents] == [
+        (i.action, i.ticker, i.quantity) for i in before.intents
+    ]
+
+
+# ---------------------------------------------------------------- validação
+
+
+def resolved(**changes: StrategyParamValue) -> dict[str, StrategyParamValue]:
+    base: dict[str, StrategyParamValue] = {
+        "short_window": 50,
+        "long_window": 200,
+        "cash_pct": 20,
+        "asset_rule": "most_traded",
+        "asset_count": 10,
+        "tickers": ["AAA"],
+        "leverage": False,
+        "target_debt": 20,
+    }
+    return {**base, **changes}
+
+
+def test_the_quantity_must_be_between_3_and_15():
+    assert MovingAverageCross.validate(resolved(), KNOWN) == {}
+    for quantity in (2, 16):
+        errors = MovingAverageCross.validate(resolved(asset_count=quantity), KNOWN)
+        assert errors == {
+            "asset_count": "Tamanho da lista precisa ser de 3 a 15 ações."
+        }
+
+
+def test_an_unknown_rule_is_rejected():
+    errors = MovingAverageCross.validate(resolved(asset_rule="melhores"), KNOWN)
+    assert errors == {
+        "asset_rule": "Escolha uma opção válida em como escolher as ações."
+    }
+
+
+def test_the_own_list_ignores_the_quantity_and_the_rules_ignore_the_list():
+    assert (
+        MovingAverageCross.validate(
+            resolved(asset_rule="custom", asset_count=99), KNOWN
+        )
+        == {}
+    )
+    assert MovingAverageCross.validate(resolved(tickers=["ZZZ"]), KNOWN) == {}
+    assert MovingAverageCross.validate(
+        resolved(asset_rule="custom", tickers=["ZZZ"]), KNOWN
+    )["tickers"]

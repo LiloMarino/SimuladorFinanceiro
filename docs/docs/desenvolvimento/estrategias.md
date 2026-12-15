@@ -49,11 +49,27 @@ Cada parâmetro é um `ParamSpec` com `key`, `label`, `kind`, `hint` (a dica da 
 | `INT` | Número inteiro dentro de `min` e `max`; a `unit` aparece no campo (`R$` vira prefixo e os textos escrevem o número como dinheiro) | Média curta: 50 dias; aplicar o caixa quando passar de R$ 1.000 |
 | `PERCENT` | Inteiro dentro de `min` e `max`, mostrado com `%` | Parte do caixa por compra: 20% |
 | `BOOLEAN` | Ligado ou desligado, mostrado como interruptor | Alavancar |
+| `CHOICE` | Uma entre `options` (valor, nome, resumo e dica de cada uma), mostrada como lista de opções; `enabled_by` e `enabled_when` ligam outros parâmetros a opções dela | Como escolher as ações |
 | `TICKER` | Uma ação da partida | Ativo que recebe o caixa |
 | `TICKERS` | Lista de ações (até 30) | Ações que a estratégia opera |
 | `TARGETS` | Lista de `{ticker, target_pct}`: cada ação com a meta em % inteira (dentro de `min` e `max`, sem repetir ação e com a soma até 100) | Alvos do rebalanceamento por meta |
 
 `TICKER`, `TICKERS` e `TARGETS` não têm padrão fixo: o catálogo ([catalog.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/catalog.py)) calcula o padrão para a partida ao ligar. Em `TICKERS` são as 10 ações de maior volume financeiro dos últimos 60 pregões; em `TICKER`, o `default` é o ativo preferido e cede à ação mais negociada quando a partida não o tem; em `TARGETS`, cada ação preferida que a partida não tem cede, com a meta dela, à ação mais negociada que a lista ainda não usa.
+
+#### Regra que escolhe as ações
+
+Média móvel, IFR, rompimento por volume e momentum não guardam uma lista fixa: a chave `asset_rule` (um `CHOICE`) diz como a lista nasce e `asset_count` (3 a 15 ações, padrão 10) diz o tamanho. As regras olham só ações; fundos imobiliários, ETFs, BDRs, cripto e cotas de gestora entram apenas pela Lista própria:
+
+| `asset_rule` | O que escolhe |
+| --- | --- |
+| `most_traded` (padrão) | Maior volume financeiro médio (fechamento vezes quantidade) dos últimos 60 pregões |
+| `top_return` | Maior alta nos últimos 252 pregões; ação com menos de um ano de histórico fica fora |
+| `low_volatility` | Menor oscilação diária (desvio-padrão dos retornos) nos últimos 252 pregões; menos de um ano de histórico fica fora |
+| `top_dividends` | Maior provento dos últimos 12 meses sobre o preço de hoje; quem não pagou fica fora, e a lista pode ter menos ações que o tamanho |
+| `one_per_sector` | A mais negociada de cada setor |
+| `custom` | A lista do parâmetro `tickers`, sem reavaliação, aceitando qualquer ativo |
+
+Empates saem pelo código da ação. A lista é refeita no primeiro pregão de cada mês só com dados até o pregão anterior, e a ação que sai da lista é vendida pela via normal das ordens do bot (com taxas e imposto). O ranking de cada regra é calculado uma vez por mês por partida (`AssetRanking`) e compartilhado por todos os automáticos. Comprar e segurar usa as mesmas regras com uma ação só, escolhida uma vez no primeiro pregão; nele a opção `custom` é o parâmetro `asset`. Parâmetros gravados sem `asset_rule` mas com `tickers` (ou `asset`) abrem como `custom`, com as mesmas ações.
 
 Os parâmetros com que o jogador liga uma estratégia ficam salvos no perfil (`strategy_params`, gravado também por `PUT /api/settings/strategy-params/{key}`) e abrem o formulário dela nas próximas partidas; o padrão completa o que não foi salvo, e as ações salvas que a partida não tem saem da lista com um aviso. Uma estratégia gravada antes de um parâmetro existir retoma a partida, e abre na tela, com o padrão dele (`StrategyRunner._resume` e `mine` completam pelo `catalog.with_defaults`).
 

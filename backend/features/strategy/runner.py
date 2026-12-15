@@ -73,6 +73,7 @@ from backend.features.realtime.schemas import (
     StrategyUpdateEventDTO,
 )
 from backend.features.strategy import catalog, leverage
+from backend.features.strategy.asset_ranking import AssetRanking
 from backend.features.strategy.base_strategy import (
     CHART_DAYS,
     LEVERAGE_KEY,
@@ -201,6 +202,8 @@ class StrategyRunner:
         self._funds_enabled = funds_enabled
         self._government_enabled = government_enabled
         self._history = PriceHistory(engine.simulation_id, end_date, price_impact)
+        # As listas das regras de escolha de ações, calculadas uma vez por mês para todos os automáticos da partida
+        self._ranking = AssetRanking(engine, self._history)
         self._active: dict[UUID, ActiveStrategy] = {}
         # Chamado com o apelido do jogador, o dia e a mensagem quando a estratégia pessoal dele dá erro
         self.on_failure: Callable[[str, date, str], None] | None = None
@@ -568,7 +571,7 @@ class StrategyRunner:
         lines: list[StrategyOrderLineDTO] = []
         # A política de crédito opera primeiro: a estratégia lê o caixa e a dívida já atualizados
         if _leverages(active):
-            credit_ctx = self._context(account, account_market, today)
+            credit_ctx = self._context(account, account_market, today, active.since)
             if not self._call_strategy(
                 active,
                 today,
@@ -579,7 +582,7 @@ class StrategyRunner:
                 self._execute(account, active, intent, today)
                 for intent in credit_ctx.intents
             ]
-        ctx = self._context(account, account_market, today)
+        ctx = self._context(account, account_market, today, active.since)
         if not self._call_strategy(
             active, today, lambda: active.cls().next(ctx, active.params)
         ):
@@ -1044,7 +1047,11 @@ class StrategyRunner:
         return market if account is None else self._account_market(market, account)
 
     def _context(
-        self, account: StrategyAccount, market: _Market, today: date
+        self,
+        account: StrategyAccount,
+        market: _Market,
+        today: date,
+        started_on: date | None = None,
     ) -> StrategyContext:
         engine = self._engine
         client_id = account.client_id
@@ -1104,6 +1111,8 @@ class StrategyRunner:
             loans=[loan_dto(loan, today) for loan in book.loans(client_id)],
             offer_source=lambda: offer_dto(book.offer(client_id, today)),
             networth_source=lambda: engine.networth(client_id, debt),
+            ranking=self._ranking,
+            started_on=started_on,
         )
 
     # =========================

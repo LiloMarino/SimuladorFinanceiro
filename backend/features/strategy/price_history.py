@@ -78,6 +78,15 @@ class PriceHistory:
         columns["volume"] = volume
         return pd.DataFrame(columns, index=series.index[start:end])
 
+    def tape(
+        self, ticker: str, today: date, days: int
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """O fechamento e o volume dos últimos `days` pregões até `today`, em arrays, como `window` os entrega."""
+        series = self._load(ticker)
+        end = self._end_of(series, today)
+        prices, volume = self._scaled(ticker, series, max(0, end - days), end)
+        return prices[:, PRICE_COLUMNS.index("close")], volume
+
     def track[S: Streaming](
         self, ticker: str, kind: Callable[..., S], *params: Any, today: date
     ) -> tuple[S, Bar] | None:

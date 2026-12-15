@@ -33,6 +33,17 @@ class AssetTargetDTO(TypedDict):
 type StrategyParamValue = bool | int | str | list[str] | list[AssetTargetDTO]
 
 
+class StrategyParamOptionDTO(BaseDTO):
+    """Uma opção de um parâmetro de escolha: o valor guardado e o que o jogador lê."""
+
+    value: str
+    label: str
+    # A descrição curta ao lado da opção
+    summary: str
+    # O critério em português claro, com um exemplo numérico
+    hint: str
+
+
 class StrategyParamDTO(BaseDTO):
     key: str
     label: str
@@ -43,8 +54,12 @@ class StrategyParamDTO(BaseDTO):
     unit: str | None = None
     # Como o parâmetro muda o que a estratégia faz
     hint: str
-    # A chave (boolean) que precisa estar ligada para este parâmetro valer; nulo vale sempre
+    # A chave (boolean ou escolha) que libera este parâmetro; nulo vale sempre
     enabled_by: str | None = None
+    # Com `enabled_by` numa escolha, os valores dela em que este parâmetro vale
+    enabled_when: list[str] | None = None
+    # Em `choice`, as opções que o jogador escolhe
+    options: list[StrategyParamOptionDTO] | None = None
 
 
 class BotTickerDTO(BaseDTO):

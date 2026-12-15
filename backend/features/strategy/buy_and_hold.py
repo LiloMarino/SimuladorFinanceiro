@@ -11,12 +11,12 @@ from backend.core.enum import (
     StrategyParamKind,
     StrategyView,
 )
+from backend.features.strategy.asset_rule import chosen_asset, single_params
 from backend.features.strategy.base_strategy import (
     CHART_DAYS,
     BaseStrategy,
     ParamSpec,
     Signal,
-    param_ticker,
 )
 from backend.features.strategy.context import StrategyContext
 
@@ -46,7 +46,7 @@ class BuyAndHold(BaseStrategy):
         "ETF é um fundo que reproduz um índice e é negociado como uma ação. O BOVA11 "
         "copia o Ibovespa: se o índice sobe 10%, a cota sobe cerca de 10%."
     )
-    params = (
+    params = single_params(
         ParamSpec(
             key="asset",
             label="Ativo",
@@ -56,13 +56,13 @@ class BuyAndHold(BaseStrategy):
                 "A ação ou o ETF que recebe todo o caixa. O padrão é o BOVA11; se a "
                 "partida não tem o BOVA11, o padrão é a ação mais negociada dela."
             ),
-        ),
+        )
     )
 
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
-        ticker = param_ticker(params, "asset")
-        quote = ctx.quotes.get(ticker)
-        if quote is None:
+        ticker = chosen_asset(ctx, params)
+        quote = ctx.quotes.get(ticker) if ticker else None
+        if ticker is None or quote is None:
             return
 
         quantity = ctx.affordable(ticker, ctx.cash)

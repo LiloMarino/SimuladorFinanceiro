@@ -53264,6 +53264,34 @@
               }
             ],
             "title": "Enabled By"
+          },
+          "enabled_when": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled When"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StrategyParamOptionDTO"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
           }
         },
         "additionalProperties": false,
@@ -53277,7 +53305,9 @@
           "max",
           "unit",
           "hint",
-          "enabled_by"
+          "enabled_by",
+          "enabled_when",
+          "options"
         ],
         "title": "StrategyParamDTO"
       },
@@ -53289,9 +53319,40 @@
           "ticker",
           "tickers",
           "targets",
-          "boolean"
+          "boolean",
+          "choice"
         ],
         "title": "StrategyParamKind"
+      },
+      "StrategyParamOptionDTO": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "label",
+          "summary",
+          "hint"
+        ],
+        "title": "StrategyParamOptionDTO",
+        "description": "Uma opção de um parâmetro de escolha: o valor guardado e o que o jogador lê."
       },
       "StrategyParamValue": {
         "anyOf": [

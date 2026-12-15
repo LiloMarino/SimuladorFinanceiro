@@ -3,8 +3,17 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { InfoHint } from "@/shared/components/info-hint";
 import { OptionSelect } from "@/shared/components/option-select";
-import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldSet,
+  FieldTitle,
+} from "@/shared/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/components/ui/input-group";
+import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Switch } from "@/shared/components/ui/switch";
 import { cashShare } from "@/shared/lib/strategy-orders";
 import { displayMoney } from "@/shared/lib/utils/display";
@@ -13,6 +22,7 @@ import {
   boundText,
   draftTargets,
   draftTickers,
+  hiddenByChoice,
   MONEY_UNIT,
   rangeHint,
   paramText,
@@ -72,6 +82,7 @@ export function StrategyParamsForm({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {strategy.params.map((param) => {
+          if (hiddenByChoice(param, draft)) return null;
           switch (param.kind) {
             case "tickers":
               return (
@@ -105,6 +116,15 @@ export function StrategyParamsForm({
                   error={errors[param.key]}
                   options={tickerOptions}
                   onChange={(ticker) => onChange({ ...draft, [param.key]: ticker })}
+                />
+              );
+            case "choice":
+              return (
+                <ChoiceField
+                  key={param.key}
+                  param={param}
+                  value={paramText(draft[param.key])}
+                  onChange={(value) => onChange({ ...draft, [param.key]: value })}
                 />
               );
             case "boolean":
@@ -223,6 +243,37 @@ function BooleanField({ param, checked, onChange }: BooleanFieldProps) {
         </div>
       </FieldContent>
     </Field>
+  );
+}
+
+type ChoiceFieldProps = {
+  param: StrategyParam;
+  value: string;
+  onChange: (value: string) => void;
+};
+
+function ChoiceField({ param, value, onChange }: ChoiceFieldProps) {
+  return (
+    <FieldSet className="sm:col-span-2">
+      <FieldTitle>{param.label}</FieldTitle>
+      <RadioGroup value={value} onValueChange={onChange} dense>
+        {(param.options ?? []).map((option) => {
+          const id = `strategy-param-${param.key}-${option.value}`;
+          return (
+            <Field key={option.value} orientation="horizontal" className="items-start">
+              <RadioGroupItem value={option.value} id={id} className="mt-0.5" />
+              <FieldContent>
+                <div className="flex items-center gap-1.5">
+                  <FieldLabel htmlFor={id}>{option.label}</FieldLabel>
+                  <InfoHint label={`Como a regra ${option.label} escolhe`}>{option.hint}</InfoHint>
+                </div>
+                <FieldDescription>{option.summary}</FieldDescription>
+              </FieldContent>
+            </Field>
+          );
+        })}
+      </RadioGroup>
+    </FieldSet>
   );
 }
 

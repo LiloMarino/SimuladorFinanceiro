@@ -4,6 +4,7 @@ import {
   draftErrors,
   rangeHint,
   fromDraft,
+  hiddenByChoice,
   inOptionOrder,
   paramPills,
   profileValues,
@@ -198,5 +199,88 @@ describe("parâmetro em reais", () => {
   it("escreve o valor como dinheiro na etiqueta", () => {
     const info = { key: "target_rebalance", params: [threshold] } as unknown as StrategyInfo;
     expect(money(paramPills(info, { cash_threshold: 2500 })[0]?.value ?? "")).toBe("R$ 2.500");
+  });
+});
+
+describe("regra de escolha das ações", () => {
+  const withRule = {
+    key: "moving_average",
+    params: [
+      {
+        key: "asset_rule",
+        label: "Como escolher as ações",
+        kind: "choice",
+        default: "most_traded",
+        hint: "",
+        enabled_by: null,
+        enabled_when: null,
+        options: [
+          { value: "most_traded", label: "Mais negociadas", summary: "", hint: "" },
+          { value: "custom", label: "Lista própria", summary: "", hint: "" },
+        ],
+      },
+      {
+        key: "asset_count",
+        label: "Tamanho da lista",
+        kind: "int",
+        default: 10,
+        min: 3,
+        max: 15,
+        unit: "ações",
+        hint: "",
+        enabled_by: "asset_rule",
+        enabled_when: ["most_traded"],
+        options: null,
+      },
+      {
+        key: "tickers",
+        label: "Ações da lista própria",
+        kind: "tickers",
+        default: ["PETR4", "VALE3"],
+        hint: "",
+        enabled_by: "asset_rule",
+        enabled_when: ["custom"],
+        options: null,
+      },
+    ],
+  } as unknown as StrategyInfo;
+  const [rule, count, tickers] = withRule.params as [
+    StrategyInfo["params"][number],
+    StrategyInfo["params"][number],
+    StrategyInfo["params"][number],
+  ];
+
+  it("esconde o que a regra escolhida não usa", () => {
+    expect(hiddenByChoice(count, { asset_rule: "most_traded" })).toBe(false);
+    expect(hiddenByChoice(tickers, { asset_rule: "most_traded" })).toBe(true);
+    expect(hiddenByChoice(count, { asset_rule: "custom" })).toBe(true);
+    expect(hiddenByChoice(rule, { asset_rule: "custom" })).toBe(false);
+  });
+
+  it("ignora o erro de um campo escondido", () => {
+    const draft: ParamDraft = { asset_rule: "custom", asset_count: "99", tickers: ["PETR4"] };
+    expect(draftErrors(withRule.params, draft)).toEqual({});
+    expect(draftErrors(withRule.params, { ...draft, asset_rule: "most_traded", asset_count: "99" })).toEqual({
+      asset_count: "Use de 3 a 15.",
+    });
+  });
+
+  it("escreve a regra pelo nome na etiqueta e some com o campo escondido", () => {
+    const pills = paramPills(withRule, { asset_rule: "most_traded", asset_count: 10, tickers: ["PETR4"] });
+    expect(pills.map((pill) => [pill.label, pill.value])).toEqual([
+      ["Como escolher as ações", "Mais negociadas"],
+      ["Tamanho da lista", "10 ações"],
+    ]);
+  });
+
+  it("abre como Lista própria quando o perfil guardou só a lista de ações", () => {
+    const { values } = profileValues(withRule, { tickers: ["VALE3"] }, options("PETR4", "VALE3"));
+    expect(values).toMatchObject({ asset_rule: "custom", tickers: ["VALE3"] });
+  });
+
+  it("mantém a regra salva e leva a escolha ao servidor", () => {
+    const { values } = profileValues(withRule, { asset_rule: "most_traded", asset_count: 5 }, options("PETR4"));
+    expect(values).toMatchObject({ asset_rule: "most_traded", asset_count: 5 });
+    expect(fromDraft(withRule.params, toDraft(values))).toMatchObject({ asset_rule: "most_traded", asset_count: 5 });
   });
 });

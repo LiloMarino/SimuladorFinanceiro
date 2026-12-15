@@ -17969,12 +17969,30 @@ export interface components {
             hint: string;
             /** Enabled By */
             enabled_by: string | null;
+            /** Enabled When */
+            enabled_when: string[] | null;
+            /** Options */
+            options: components["schemas"]["StrategyParamOptionDTO"][] | null;
         };
         /**
          * StrategyParamKind
          * @enum {string}
          */
-        StrategyParamKind: "int" | "percent" | "ticker" | "tickers" | "targets" | "boolean";
+        StrategyParamKind: "int" | "percent" | "ticker" | "tickers" | "targets" | "boolean" | "choice";
+        /**
+         * StrategyParamOptionDTO
+         * @description Uma opção de um parâmetro de escolha: o valor guardado e o que o jogador lê.
+         */
+        StrategyParamOptionDTO: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
+            /** Summary */
+            summary: string;
+            /** Hint */
+            hint: string;
+        };
         StrategyParamValue: boolean | number | string | string[] | components["schemas"]["AssetTargetDTO"][];
         /**
          * StrategyUpdateEventDTO

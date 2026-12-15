@@ -16,7 +16,7 @@ from backend.core.dto.strategy import (
     StrategyParamDTO,
     StrategyParamValue,
 )
-from backend.core.enum import StrategyParamKind
+from backend.core.enum import AssetRule, StrategyParamKind
 from backend.features.strategy.base_strategy import (
     LEVERAGE_KEY,
     MAX_TICKERS,
@@ -89,6 +89,8 @@ def with_defaults(
     for spec in cls.params:
         if spec.key in params:
             resolved[spec.key] = params[spec.key]
+        elif spec.kind is StrategyParamKind.CHOICE:
+            resolved[spec.key] = _choice_default(cls, spec, params)
         elif spec.kind is StrategyParamKind.TICKERS:
             resolved[spec.key] = default_tickers(today, simulation_id)
         elif spec.kind is StrategyParamKind.TICKER:
@@ -98,6 +100,22 @@ def with_defaults(
         elif spec.default is not None:
             resolved[spec.key] = spec.default
     return resolved
+
+
+def _choice_default(
+    cls: type[BaseStrategy],
+    spec: ParamSpec,
+    params: dict[str, StrategyParamValue],
+) -> StrategyParamValue:
+    """A escolha ausente: os parâmetros gravados com a lista de ações (ou o ativo) e sem a regra abrem na Lista própria; os demais, no padrão."""
+    custom = AssetRule.CUSTOM.value
+    saved_list = any(
+        other.enabled_by == spec.key
+        and other.enabled_when == (custom,)
+        and other.key in params
+        for other in cls.params
+    )
+    return custom if saved_list else spec.default or custom
 
 
 def for_account(
@@ -170,6 +188,8 @@ def param_dto(
                 )
     elif spec.kind is StrategyParamKind.BOOLEAN:
         default = bool(spec.default)
+    elif spec.kind is StrategyParamKind.CHOICE:
+        default = spec.default if isinstance(spec.default, str) else ""
     else:
         default = spec.default or 0
     return StrategyParamDTO(
@@ -182,4 +202,6 @@ def param_dto(
         unit=spec.unit,
         hint=hint,
         enabled_by=spec.enabled_by,
+        enabled_when=None if spec.enabled_when is None else list(spec.enabled_when),
+        options=None if spec.options is None else list(spec.options),
     )

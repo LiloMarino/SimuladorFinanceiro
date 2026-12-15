@@ -18,6 +18,7 @@ from backend.features.strategy.context import (
     Holding,
     Indicators,
     Quote,
+    RankingSource,
     StrategyContext,
 )
 from backend.features.technical_analysis.streaming import Bar, Streaming
@@ -159,6 +160,8 @@ def context(
     loans: list[LoanDTO] | None = None,
     credit_offer: CreditOfferDTO | None = None,
     networth: str | None = None,
+    ranking: RankingSource | None = None,
+    started_on: date | None = None,
 ) -> StrategyContext:
     frames = history or {}
     return StrategyContext(
@@ -195,6 +198,8 @@ def context(
         loans=loans or [],
         offer_source=None if credit_offer is None else (lambda: credit_offer),
         networth_source=None if networth is None else (lambda: Decimal(networth)),
+        ranking=ranking,
+        started_on=started_on,
     )
 
 

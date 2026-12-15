@@ -55,6 +55,16 @@ export const draftTargets = (entry: ParamDraft[string] | undefined): TargetDraft
 export const targetsTotal = (rows: readonly TargetDraft[]) =>
   rows.reduce((sum, row) => sum + (/^\d+$/.test(row.target_pct.trim()) ? Number(row.target_pct) : 0), 0);
 
+/** A opção de regra que deixa a lista de ações por conta do jogador: os parâmetros dela só valem nesta opção. */
+const OWN_LIST_RULE = "custom";
+
+/** O parâmetro depende de uma escolha (`choice`) e a escolha atual não o libera: ele some do formulário. */
+export function hiddenByChoice(param: StrategyParam, entries: Record<string, unknown>) {
+  if (param.enabled_by == null || param.enabled_when == null) return false;
+  const choice = entries[param.enabled_by];
+  return typeof choice !== "string" || !param.enabled_when.includes(choice);
+}
+
 export function defaultValues(strategy: StrategyInfo): ParamValues {
   return Object.fromEntries(strategy.params.map((param) => [param.key, param.default]));
 }
@@ -86,6 +96,14 @@ export function profileValues(strategy: StrategyInfo, saved: ParamValues | undef
     } else {
       values[param.key] = value;
     }
+  }
+  // Parâmetros salvos só com a lista de ações (sem regra) abrem como Lista própria, com as mesmas ações
+  for (const choice of strategy.params.filter((param) => param.kind === "choice")) {
+    const ownParams = strategy.params.filter(
+      (param) => param.enabled_by === choice.key && param.enabled_when?.join() === OWN_LIST_RULE,
+    );
+    if (saved?.[choice.key] === undefined && ownParams.some((param) => saved?.[param.key] !== undefined))
+      values[choice.key] = OWN_LIST_RULE;
   }
   return { values, missing };
 }
@@ -123,6 +141,11 @@ export function fromDraft(params: StrategyParam[], draft: ParamDraft): ParamValu
     }
     if (param.kind === "boolean") {
       values[param.key] = entry === true;
+      continue;
+    }
+    if (param.kind === "choice") {
+      if (typeof entry !== "string" || entry === "") return null;
+      values[param.key] = entry;
       continue;
     }
     if (typeof entry !== "string" || !/^\d+$/.test(entry.trim())) return null;
@@ -167,7 +190,8 @@ function unitText(unit: StrategyParam["unit"], value: number) {
 
 /** Texto de apoio sob o campo: o padrão e a faixa que vale ("Padrão 50 · de 5 a 100"). */
 export function rangeHint(param: StrategyParam) {
-  if (param.kind === "tickers" || param.kind === "targets" || param.kind === "boolean") return null;
+  if (param.kind === "tickers" || param.kind === "targets" || param.kind === "boolean" || param.kind === "choice")
+    return null;
   if (param.kind === "ticker") return `Padrão ${paramText(param.default)}`;
   const bound = (value: StrategyParamValue | null) =>
     typeof value === "number" ? boundText(param.unit, value) : paramText(value ?? undefined);
@@ -178,6 +202,7 @@ export function rangeHint(param: StrategyParam) {
 export function draftErrors(params: StrategyParam[], draft: ParamDraft) {
   const errors: Record<string, string> = {};
   for (const param of params) {
+    if (hiddenByChoice(param, draft)) continue;
     const entry = draft[param.key];
     if (param.kind === "tickers" && Array.isArray(entry) && entry.length === 0)
       errors[param.key] = "Escolha ao menos uma ação.";
@@ -233,19 +258,24 @@ export const targetsSummary = (targets: readonly AssetTarget[]) =>
 
 /** Um resumo curto de cada parâmetro ("Média curta 20 dias"), marcando o que saiu do padrão. */
 export function paramPills(strategy: StrategyInfo, values: ParamValues): ParamPill[] {
-  return strategy.params.map((param) => {
-    const value = values[param.key] ?? param.default;
-    const text = Array.isArray(value)
-      ? param.kind === "targets"
-        ? targetsSummary(targetList(value))
-        : `${value.length} ${value.length === 1 ? "ação" : "ações"}`
-      : typeof value === "number"
-        ? unitText(param.unit, value)
-        : typeof value === "boolean"
-          ? value
-            ? "ligado"
-            : "desligado"
-          : value;
-    return { key: param.key, label: param.label, value: text, changed: valueChanged(value, param.default) };
-  });
+  return strategy.params
+    .filter((param) => !hiddenByChoice(param, values))
+    .map((param) => {
+      const value = values[param.key] ?? param.default;
+      const text =
+        param.kind === "choice"
+          ? (param.options?.find((option) => option.value === value)?.label ?? paramText(value))
+          : Array.isArray(value)
+            ? param.kind === "targets"
+              ? targetsSummary(targetList(value))
+              : `${value.length} ${value.length === 1 ? "ação" : "ações"}`
+            : typeof value === "number"
+              ? unitText(param.unit, value)
+              : typeof value === "boolean"
+                ? value
+                  ? "ligado"
+                  : "desligado"
+                : value;
+      return { key: param.key, label: param.label, value: text, changed: valueChanged(value, param.default) };
+    });
 }

@@ -18,11 +18,11 @@ from backend.core.enum import (
     StrategyParamKind,
     StrategyView,
 )
+from backend.features.strategy.asset_rule import asset_list, list_params
 from backend.features.strategy.base_strategy import (
     BaseStrategy,
     ParamSpec,
     param_int,
-    param_tickers,
 )
 from backend.features.strategy.context import StrategyContext
 
@@ -71,15 +71,11 @@ class TwelveMonthMomentum(BaseStrategy):
                 "subiram no ano, a parte das que faltam fica em caixa."
             ),
         ),
-        ParamSpec(
-            key="tickers",
-            label="Ações que ela compara",
-            kind=StrategyParamKind.TICKERS,
-            hint=(
-                "O universo do ranking: ela só compra e vende estas ações. O padrão "
-                "são as 10 mais negociadas da partida: as de maior volume financeiro "
-                "médio nos últimos 60 pregões, calculado ao ligar."
-            ),
+        *list_params(
+            "Ações da lista própria",
+            "O universo do ranking: ela só compra e vende estas ações. A lista já vem "
+            "com as 10 mais negociadas da partida (maior volume financeiro médio nos "
+            "últimos 60 pregões, calculado ao ligar), e você a edita à vontade.",
         ),
     )
 
@@ -89,16 +85,18 @@ class TwelveMonthMomentum(BaseStrategy):
         return LOOKBACK_DAYS + 1
 
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
-        tickers = param_tickers(params, "tickers")
+        assets = asset_list(ctx, params)
+        # As que saíram da lista do mês são vendidas junto com as que saem do ranking
+        universe = [*assets.tickers, *assets.leaving]
         top = param_int(params, "top")
-        if not _first_session_of_month(ctx, tickers):
+        if not _first_session_of_month(ctx, universe):
             return
 
-        chosen = _chosen(_returns(ctx, tickers), top)
+        chosen = _chosen(_returns(ctx, assets.tickers), top)
 
         # O dinheiro das vendas entra no caixa antes das compras
         cash = ctx.cash
-        for ticker in tickers:
+        for ticker in universe:
             holding = ctx.holdings.get(ticker)
             quote = ctx.quotes.get(ticker)
             if ticker in chosen or holding is None or quote is None:
@@ -110,7 +108,7 @@ class TwelveMonthMomentum(BaseStrategy):
 
         # Partes iguais do caixa mais o que já está nas ações da lista
         invested = Decimal(0)
-        for ticker in tickers:
+        for ticker in universe:
             holding = ctx.holdings.get(ticker)
             quote = ctx.quotes.get(ticker)
             if holding and quote:
@@ -135,8 +133,7 @@ class TwelveMonthMomentum(BaseStrategy):
     def view(
         self, ctx: StrategyContext, params: dict[str, StrategyParamValue]
     ) -> RankingViewDTO | AllocationViewDTO | None:
-        tickers = param_tickers(params, "tickers")
-        returns = _returns(ctx, tickers)
+        returns = _returns(ctx, asset_list(ctx, params).tickers)
         chosen = set(_chosen(returns, param_int(params, "top")))
         # Quem tem retorno vem na frente, do maior ao menor
         ranked = sorted(

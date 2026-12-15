@@ -13,9 +13,11 @@ from backend.core.dto.strategy import (
     SignalLevelDTO,
     SignalLineDTO,
     SignalMarkerDTO,
+    StrategyParamOptionDTO,
     StrategyParamValue,
 )
 from backend.core.enum import (
+    AssetRule,
     StrategyGroup,
     StrategyKey,
     StrategyParamKind,
@@ -50,8 +52,12 @@ class ParamSpec:
     min: int | None = None
     max: int | None = None
     unit: str | None = None
-    # A chave (boolean) que precisa estar ligada para este parâmetro valer
+    # A chave (boolean ou escolha) que libera este parâmetro: o boolean precisa
+    # estar ligado e a escolha, num dos valores de `enabled_when`
     enabled_by: str | None = None
+    enabled_when: tuple[str, ...] | None = None
+    # Em `choice`, as opções que o jogador escolhe; `default` é o valor de uma delas
+    options: tuple[StrategyParamOptionDTO, ...] | None = None
 
 
 # Os dois parâmetros que toda estratégia com `supports_leverage` recebe da base
@@ -157,8 +163,12 @@ class BaseStrategy:
         """Erros por campo; vazio quando os parâmetros valem."""
         errors: dict[str, str] = {}
         for spec in cls.params:
+            if not released(spec, params):
+                continue
             value = params.get(spec.key)
-            if spec.kind is StrategyParamKind.TICKERS:
+            if spec.kind is StrategyParamKind.CHOICE:
+                message = _choice_error(spec, value)
+            elif spec.kind is StrategyParamKind.TICKERS:
                 message = _tickers_error(spec, value, known_tickers)
             elif spec.kind is StrategyParamKind.TICKER:
                 message = _ticker_error(spec, value, known_tickers)
@@ -231,6 +241,23 @@ def param_targets(
     if not isinstance(value, list) or not all(isinstance(t, dict) for t in value):
         raise TypeError(f"O parâmetro {key} precisa ser lista de alvos")
     return value  # type: ignore[return-value]
+
+
+def released(spec: ParamSpec, params: dict[str, StrategyParamValue]) -> bool:
+    """Se o parâmetro vale: o que nenhuma escolha libera vale sempre; o que uma escolha libera, só nos valores dela. Parâmetros gravados sem a escolha valem como Lista própria."""
+    if spec.enabled_when is None or spec.enabled_by is None:
+        return True
+    return params.get(spec.enabled_by, AssetRule.CUSTOM.value) in spec.enabled_when
+
+
+def _choice_error(spec: ParamSpec, value: StrategyParamValue | None) -> str | None:
+    """A escolha ausente vale como a Lista própria; a presente, só se for uma das opções."""
+    if value is None:
+        return None
+    values = {option.value for option in spec.options or ()}
+    if not isinstance(value, str) or value not in values:
+        return f"Escolha uma opção válida em {spec.label.lower()}."
+    return None
 
 
 def _boolean_error(spec: ParamSpec, value: StrategyParamValue | None) -> str | None:

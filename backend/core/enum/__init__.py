@@ -914,6 +914,18 @@ class StrategyParamKind(Enum):
     TICKERS = "tickers"
     TARGETS = "targets"
     BOOLEAN = "boolean"
+    CHOICE = "choice"
+
+
+class AssetRule(Enum):
+    """A regra com que o automático escolhe as ações que opera."""
+
+    MOST_TRADED = "most_traded"
+    TOP_RETURN = "top_return"
+    LOW_VOLATILITY = "low_volatility"
+    TOP_DIVIDENDS = "top_dividends"
+    ONE_PER_SECTOR = "one_per_sector"
+    CUSTOM = "custom"
 
 
 class StrategyView(Enum):

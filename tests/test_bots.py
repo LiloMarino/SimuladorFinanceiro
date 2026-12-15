@@ -706,6 +706,7 @@ def test_the_bot_log_opens_only_when_the_match_ends(room):
     assert not during.log_open
     assert during.strategy_name == "Comprar e segurar"
     assert [p.label for p in during.params] == [
+        "Como escolher o ativo",
         "Ativo",
         "Alavancar",
         "Dívida-alvo",

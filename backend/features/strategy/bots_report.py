@@ -1,9 +1,10 @@
 from backend import config
 from backend.core import repository
 from backend.core.dto.bot import BotParamDTO, BotReportDTO
-from backend.core.dto.strategy import StrategyLogPageDTO
+from backend.core.dto.strategy import StrategyLogPageDTO, StrategyParamValue
 from backend.core.exceptions.http_exceptions import ForbiddenError, NotFoundError
 from backend.core.runtime.simulation_manager import SimulationManager
+from backend.features.strategy.base_strategy import ParamSpec, released
 from backend.features.strategy.registry import STRATEGIES
 from backend.features.strategy.state import derive_state
 
@@ -28,16 +29,26 @@ def build_bots_report(simulation_ids: list[int]) -> list[BotReportDTO]:
                 strategy_name=strategy.name,
                 params=[
                     BotParamDTO(
-                        label=spec.label, value=values[spec.key], unit=spec.unit
+                        label=spec.label,
+                        value=_shown(spec, values[spec.key]),
+                        unit=spec.unit,
                     )
                     for spec in strategy.params
-                    if spec.key in values
+                    if spec.key in values and released(spec, values)
                 ],
                 added_by=config.toml.host.nickname,
                 log_open=not _is_running(simulation_id),
             )
         )
     return reports
+
+
+def _shown(spec: ParamSpec, value: StrategyParamValue) -> StrategyParamValue:
+    """O valor como o ranking o lê: a escolha vira o nome da opção."""
+    for option in spec.options or ():
+        if option.value == value:
+            return option.label
+    return value
 
 
 def bot_orders(

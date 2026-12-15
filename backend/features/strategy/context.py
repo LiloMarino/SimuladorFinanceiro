@@ -12,7 +12,7 @@ import pandas as pd
 
 from backend.core.dto.credit import CreditOfferDTO, LoanDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
-from backend.core.enum import CreditGrade, OrderAction, PrepaymentMode
+from backend.core.enum import AssetRule, CreditGrade, OrderAction, PrepaymentMode
 from backend.core.fund_reference import FundReference
 from backend.features.strategy import intents
 from backend.features.strategy.intents import Intent
@@ -101,6 +101,18 @@ class StreamSource(Protocol):
     ) -> tuple[S, Bar] | None: ...
 
 
+class RankingSource(Protocol):
+    """Entrega as ações que cada regra de escolha lista no mês."""
+
+    def ranked(self, rule: AssetRule, day: date) -> list[str]:
+        """A lista inteira da regra no mês de `day`, da primeira escolha à última."""
+        ...
+
+    def first_ranked(self, rule: AssetRule, since: date, day: date) -> str | None:
+        """A primeira escolha da regra no primeiro mês, de `since` a `day`, em que ela tem lista."""
+        ...
+
+
 @dataclass(frozen=True)
 class StrategyContext:
     """
@@ -139,6 +151,10 @@ class StrategyContext:
     offer_source: Callable[[], CreditOfferDTO] | None = None
     networth_source: Callable[[], Decimal] | None = None
     intents: list[Intent] = field(default_factory=list)
+    # As listas das regras de escolha de ações; nulo, sem regra a consultar
+    ranking: RankingSource | None = None
+    # O dia em que a estratégia foi ligada; nulo quando a leitura não pertence a uma estratégia ligada
+    started_on: date | None = None
 
     @cached_property
     def offer(self) -> CreditOfferDTO | None:
