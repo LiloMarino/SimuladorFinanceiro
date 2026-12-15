@@ -121,8 +121,8 @@ class RankingSource(Protocol):
         """A lista inteira da regra no mês de `day`, da primeira escolha à última."""
         ...
 
-    def first_ranked(self, rule: AssetRule, since: date, day: date) -> str | None:
-        """A primeira escolha da regra no primeiro mês, de `since` a `day`, em que ela tem lista."""
+    def first_ranked(self, rule: AssetRule, since: date, day: date) -> list[str]:
+        """A lista inteira da regra no primeiro mês, de `since` a `day`, em que ela tem lista; vazia sem nenhum."""
         ...
 
 

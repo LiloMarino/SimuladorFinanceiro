@@ -25,8 +25,8 @@ class FakeRanking:
         assert rule is AssetRule.TOP_DIVIDENDS
         return self.lists.get((day.year, day.month), [])
 
-    def first_ranked(self, rule: AssetRule, since: date, day: date) -> str | None:
-        return None
+    def first_ranked(self, rule: AssetRule, since: date, day: date) -> list[str]:
+        return []
 
 
 def run(

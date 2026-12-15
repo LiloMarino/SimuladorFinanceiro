@@ -226,13 +226,13 @@ class FakeRanking:
     def ranked(self, rule: AssetRule, day: date) -> list[str]:
         return self.months.get(month_start(day), [])
 
-    def first_ranked(self, rule: AssetRule, since: date, day: date) -> str | None:
+    def first_ranked(self, rule: AssetRule, since: date, day: date) -> list[str]:
         month = month_start(since)
         while month <= day:
             if self.months.get(month):
-                return self.months[month][0]
+                return self.months[month]
             month = add_months(month, 1)
-        return None
+        return []
 
 
 MAY, JUN = date(2004, 5, 1), date(2004, 6, 1)
@@ -365,6 +365,7 @@ def test_the_list_strategies_sell_what_left_the_list():
 
 BUY_AND_HOLD: dict[str, StrategyParamValue] = {
     "asset_rule": "most_traded",
+    "asset_count": 1,
     "asset": "ZZZ",
 }
 
@@ -412,6 +413,104 @@ def test_buy_and_hold_with_the_own_list_buys_the_chosen_asset():
     ctx = context(history={"AAA": closes([10.0])}, ranking=FakeRanking({}))
     BuyAndHold().next(ctx, {"asset_rule": "custom", "asset": "AAA"})
     assert [i.ticker for i in ctx.intents] == ["AAA"]
+
+
+def test_buy_and_hold_with_one_stock_buys_what_the_whole_cash_pays():
+    history = {"AAA": closes([30.0]), "BBB": closes([20.0])}
+    ranking = FakeRanking({JUN: ["BBB", "AAA"]})
+    holdings = {"BBB": Holding("BBB", Decimal(7), Decimal(0), Decimal(20))}
+    ruled = context(
+        cash="1050",
+        history=history,
+        holdings=holdings,
+        ranking=ranking,
+        started_on=JUN,
+    )
+    own = context(cash="1050", history=history, holdings=holdings)
+
+    BuyAndHold().next(ruled, BUY_AND_HOLD)
+    BuyAndHold().next(own, {"asset_rule": "custom", "asset": "BBB"})
+
+    # R$ 1.050 a R$ 20: 52 cotas, com ou sem a regra
+    assert [(i.ticker, i.quantity) for i in ruled.intents] == [("BBB", 52)]
+    assert [(i.ticker, i.quantity) for i in own.intents] == [("BBB", 52)]
+
+
+def test_buy_and_hold_splits_the_cash_in_equal_parts_between_the_chosen_stocks():
+    history = {
+        "AAA": closes([10.0]),
+        "BBB": closes([20.0]),
+        "CCC": closes([30.0]),
+        "DDD": closes([5.0]),
+    }
+    ctx = context(
+        cash="3000",
+        history=history,
+        ranking=FakeRanking({JUN: ["AAA", "BBB", "CCC", "DDD"]}),
+        started_on=JUN,
+    )
+
+    BuyAndHold().next(ctx, {**BUY_AND_HOLD, "asset_count": 3})
+
+    # R$ 1.000 em cada uma das três primeiras: a quarta fica de fora
+    assert [(i.ticker, i.quantity) for i in ctx.intents] == [
+        ("AAA", 100),
+        ("BBB", 50),
+        ("CCC", 33),
+    ]
+
+
+def test_buy_and_hold_sends_the_new_cash_to_the_stock_that_is_behind():
+    history = {"AAA": closes([10.0]), "BBB": closes([20.0])}
+    holdings = {"AAA": Holding("AAA", Decimal(100), Decimal(0), Decimal(10))}
+    ctx = context(
+        cash="500",
+        history=history,
+        holdings=holdings,
+        ranking=FakeRanking({JUN: ["AAA", "BBB"]}),
+        started_on=JUN,
+    )
+
+    BuyAndHold().next(ctx, {**BUY_AND_HOLD, "asset_count": 2})
+
+    # R$ 1.500 no total: R$ 750 cada; a AAA já tem R$ 1.000 e a BBB recebe os R$ 500
+    assert [(i.ticker, i.quantity) for i in ctx.intents] == [("BBB", 25)]
+
+
+def test_buy_and_hold_keeps_the_stocks_the_rule_found_when_there_are_fewer():
+    ctx = context(
+        cash="1000",
+        history={"AAA": closes([10.0]), "BBB": closes([10.0])},
+        ranking=FakeRanking({JUN: ["AAA", "BBB"]}),
+        started_on=JUN,
+    )
+
+    BuyAndHold().next(ctx, {**BUY_AND_HOLD, "asset_count": 5})
+
+    assert [(i.ticker, i.quantity) for i in ctx.intents] == [("AAA", 50), ("BBB", 50)]
+
+
+def test_buy_and_hold_quantity_goes_from_1_to_15():
+    own = {"asset_rule": "custom", "asset": "AAA", "leverage": False}
+    leverage: dict[str, StrategyParamValue] = {"leverage": False, "target_debt": 20}
+    for quantity in (1, 15):
+        params = {**BUY_AND_HOLD, **leverage, "asset_count": quantity}
+        assert BuyAndHold.validate(params, KNOWN) == {}
+    for quantity in (0, 16):
+        params = {**BUY_AND_HOLD, **leverage, "asset_count": quantity}
+        assert BuyAndHold.validate(params, KNOWN) == {
+            "asset_count": "Quantidade de ações precisa ser de 1 a 15 ações."
+        }
+    assert BuyAndHold.validate({**own, **leverage, "asset_count": 99}, KNOWN) == {}
+
+
+def test_buy_and_hold_saved_without_the_quantity_opens_with_one_stock():
+    saved: dict[str, StrategyParamValue] = {"asset_rule": "most_traded", "asset": "AAA"}
+
+    resolved_params = catalog.with_defaults(BuyAndHold, saved, TODAY, None, KNOWN)
+
+    assert resolved_params["asset_count"] == 1
+    assert BuyAndHold.validate(resolved_params, KNOWN) == {}
 
 
 # ---------------------------------------------------------------- compatibilidade

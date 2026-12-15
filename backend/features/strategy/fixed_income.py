@@ -38,6 +38,9 @@ INDEXERS = {
     PREFIXED: RateIndexType.PREFIXADO,
 }
 
+# Os indexadores sem oferta de liquidez diária, com o nome que o erro usa
+NO_DAILY_LIQUIDITY = {IPCA: "O IPCA+", PREFIXED: "O prefixado"}
+
 
 def _term_options() -> tuple[StrategyParamOptionDTO, ...]:
     years = tuple(
@@ -165,6 +168,24 @@ class FixedIncome(BaseStrategy):
             ),
         ),
     )
+
+    @classmethod
+    def validate(
+        cls, params: dict[str, StrategyParamValue], known_tickers: set[str]
+    ) -> dict[str, str]:
+        errors = super().validate(params, known_tickers)
+        # Liquidez diária só existe no CDI: IPCA+ e prefixado ficam sem oferta todo dia
+        indexer = params.get(INDEXER_KEY)
+        if (
+            TERM_KEY not in errors
+            and params.get(TERM_KEY) == DAILY_TERM
+            and indexer in NO_DAILY_LIQUIDITY
+        ):
+            errors[TERM_KEY] = (
+                f"{NO_DAILY_LIQUIDITY[str(indexer)]} não tem título de liquidez "
+                "diária: escolha um vencimento ou o CDI."
+            )
+        return errors
 
     def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
         value = ctx.cash.quantize(CENT, ROUND_DOWN)

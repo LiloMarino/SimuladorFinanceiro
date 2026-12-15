@@ -6,13 +6,15 @@ o parâmetro no Optuna, sem uma lista escrita à mão por estratégia.
   cobre três ordens de grandeza, como o caixa que o rebalanceamento aplica);
 - escolha e liga/desliga: uma das opções (a escolha das ações sai sem a Lista própria);
 - parâmetro liberado por outro só é sorteado com o outro ligado;
+- um parâmetro pode ter teto próprio na busca (o caixa mínimo do rebalanceamento só vai
+  até o caixa da rodada), sem mudar a faixa que o jogador vê;
 - ticker e lista de tickers ficam de fora: o catálogo os calcula para a partida;
 - os alvos do rebalanceamento saem de um peso por tipo de alvo.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from typing import Protocol, overload
 
@@ -54,13 +56,20 @@ def searchable() -> list[type[BaseStrategy]]:
 
 
 def sample_params(
-    strategy: type[BaseStrategy], trial: Trial
+    strategy: type[BaseStrategy],
+    trial: Trial,
+    ceilings: Mapping[str, int] | None = None,
 ) -> dict[str, StrategyParamValue]:
-    """Os parâmetros de um candidato: cada parâmetro liberado é sorteado, na ordem em que a estratégia os declara."""
+    """
+    Os parâmetros de um candidato: cada parâmetro liberado é sorteado, na ordem em que a
+    estratégia os declara. `ceilings` baixa o máximo sorteado de um parâmetro (por chave),
+    com a escala e o mínimo da faixa dele.
+    """
+    ceilings = ceilings or {}
     params: dict[str, StrategyParamValue] = {}
     for spec in strategy.params:
         if _enabled(spec, params):
-            value = _sample(spec, trial)
+            value = _sample(spec, trial, ceilings.get(spec.key))
             if value is not None:
                 params[spec.key] = value
         elif released(spec, params) and spec.default is not None:
@@ -79,9 +88,11 @@ def _enabled(spec: ParamSpec, params: dict[str, StrategyParamValue]) -> bool:
     return chosen in spec.enabled_when
 
 
-def _sample(spec: ParamSpec, trial: Trial) -> StrategyParamValue | None:
+def _sample(
+    spec: ParamSpec, trial: Trial, ceiling: int | None
+) -> StrategyParamValue | None:
     if spec.kind in (StrategyParamKind.INT, StrategyParamKind.PERCENT):
-        return _sample_number(spec, trial)
+        return _sample_number(spec, trial, ceiling=ceiling)
     if spec.kind is StrategyParamKind.BOOLEAN:
         return trial.suggest_categorical(spec.key, [False, True])
     if spec.kind is StrategyParamKind.CHOICE:
@@ -91,11 +102,17 @@ def _sample(spec: ParamSpec, trial: Trial) -> StrategyParamValue | None:
     return None
 
 
-def _sample_number(spec: ParamSpec, trial: Trial, name: str | None = None) -> int:
+def _sample_number(
+    spec: ParamSpec,
+    trial: Trial,
+    name: str | None = None,
+    ceiling: int | None = None,
+) -> int:
     if spec.min is None or spec.max is None:
         raise ValueError(f"O parâmetro {spec.key} não tem faixa para a busca.")
     wide = spec.min >= 1 and spec.max >= LOG_SCALE_RATIO * spec.min
-    return trial.suggest_int(name or spec.key, spec.min, spec.max, log=wide)
+    high = spec.max if ceiling is None else max(spec.min, min(spec.max, ceiling))
+    return trial.suggest_int(name or spec.key, spec.min, high, log=wide)
 
 
 def _choices(spec: ParamSpec) -> list[str]:

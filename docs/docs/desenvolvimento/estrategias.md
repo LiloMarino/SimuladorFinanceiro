@@ -69,7 +69,7 @@ Média móvel, IFR, Bandas de Bollinger, Termômetro do mercado, rompimento por 
 | `one_per_sector` | A mais negociada de cada setor |
 | `custom` | A lista do parâmetro `tickers`, sem reavaliação, aceitando qualquer ativo |
 
-Empates saem pelo código da ação. A lista é refeita no primeiro pregão de cada mês só com dados até o pregão anterior, e a ação que sai da lista é vendida pela via normal das ordens do bot (com taxas e imposto). O ranking de cada regra é calculado uma vez por mês por partida (`AssetRanking`) e compartilhado por todos os automáticos. Comprar e segurar usa as mesmas regras com uma ação só, escolhida uma vez no primeiro pregão; nele a opção `custom` é o parâmetro `asset`. Parâmetros gravados sem `asset_rule` mas com `tickers` (ou `asset`) abrem como `custom`, com as mesmas ações.
+Empates saem pelo código da ação. A lista é refeita no primeiro pregão de cada mês só com dados até o pregão anterior, e a ação que sai da lista é vendida pela via normal das ordens do bot (com taxas e imposto). O ranking de cada regra é calculado uma vez por mês por partida (`AssetRanking`) e compartilhado por todos os automáticos. Comprar e segurar usa as mesmas regras com `asset_count` de 1 a 15 ações (padrão 1, que é a escolhida uma vez no primeiro pregão): as N primeiras da lista do primeiro mês comprando em partes iguais, a cada pregão pondo o caixa na que está abaixo da parte, até o fim; nele a opção `custom` é o parâmetro `asset`. Parâmetros gravados sem `asset_count` abrem com 1 ação. Parâmetros gravados sem `asset_rule` mas com `tickers` (ou `asset`) abrem como `custom`, com as mesmas ações.
 
 Os parâmetros com que o jogador liga uma estratégia ficam salvos no perfil (`strategy_params`, gravado também por `PUT /api/settings/strategy-params/{key}`) e abrem o formulário dela nas próximas partidas; o padrão completa o que não foi salvo, e as ações salvas que a partida não tem saem da lista com um aviso. Uma estratégia gravada antes de um parâmetro existir retoma a partida, e abre na tela, com o padrão dele (`StrategyRunner._resume` e `mine` completam pelo `catalog.with_defaults`).
 
@@ -322,6 +322,8 @@ A Renda fixa ([fixed_income.py](https://github.com/LiloMarino/SimuladorFinanceir
 | --- | --- | --- |
 | `indexer` | `cdi` (padrão), `ipca`, `prefixed` | O indexador da oferta |
 | `term` | `any` (padrão), `daily`, `1`, `2`, `3`, `5`, `10`, `20` | `any`: a maior taxa depois do IR (empate: uuid); `daily`: só `daily_liquidity`, a maior taxa; N anos: o vencimento mais perto de hoje mais N anos (empate: vencimento, depois a maior taxa depois do IR, depois uuid) |
+
+Só o CDI tem título de liquidez diária; `ipca` e `prefixed` com `daily` não têm oferta nenhuma, e a validação recusa a combinação no campo `term`. Qualquer vencimento em anos tem sempre oferta do mesmo indexador (a de vencimento mais perto).
 
 Com os padrões o resultado é o de aplicar 100% do CDI, e parâmetros `{}` abrem nos padrões. Sem oferta que sirva, o caixa fica parado; título que vence devolve o dinheiro ao caixa e o bot reaplica no pregão seguinte. `chosen_offer` é a função que a escolhe.
 

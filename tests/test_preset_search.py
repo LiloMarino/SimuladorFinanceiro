@@ -9,10 +9,31 @@ import optuna
 import pytest
 
 from backend.core.dto.strategy import AssetTargetDTO, StrategyParamValue
-from backend.core.enum import AssetRule, BacktestPriceImpact, StrategyKey, TargetKind
-from backend.features.strategy.base_strategy import MAX_TARGETS_SUM
+from backend.core.enum import (
+    AssetRule,
+    BacktestPriceImpact,
+    StrategyKey,
+    StrategyParamKind,
+    TargetKind,
+)
+from backend.features.strategy.base_strategy import (
+    MAX_TARGETS_SUM,
+    BaseStrategy,
+    ParamSpec,
+)
+from backend.features.strategy.rebalance import TargetRebalance
 from backend.features.strategy.registry import STRATEGIES
-from scripts.optimize_presets import SliceTask, play_slice, split_seeds
+from scripts.optimize_presets import (
+    MAX_REPEATED_IN_A_ROW,
+    Attempt,
+    SliceTask,
+    ask_batch,
+    params_key,
+    picks_of,
+    play_slice,
+    split_seeds,
+    trial_json,
+)
 from scripts.preset_search import sample_params, searchable
 from tests.test_backtest import events  # noqa: F401
 from tests.test_monte_carlo import fresh_draft_marks  # noqa: F401
@@ -22,8 +43,8 @@ optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 KNOWN_TICKERS = {"BOVA11", "PETR4", "VALE3"}
 SAMPLES = 200
-# Só estes campos dependem de outro parâmetro: a janela longa e a venda do IFR
-CROSS_FIELDS = {"long_window", "sell_above"}
+# Só estes campos dependem de outro parâmetro: a janela longa, a venda do IFR e o vencimento da renda fixa
+CROSS_FIELDS = {"long_window", "sell_above", "term"}
 
 
 def targets_of(params: dict[str, StrategyParamValue]) -> list[AssetTargetDTO]:
@@ -175,5 +196,160 @@ def test_the_cdi_candidate_ends_equal_to_the_reference(events):  # noqa: F811
         )
     )
 
-    [result] = results
+    [result] = results.futures
     assert result.net_worths == [result.reference]
+
+
+def test_a_ceiling_lowers_the_drawn_maximum_keeping_the_declared_scale():
+    for seed in range(SAMPLES):
+        study = optuna.create_study(sampler=optuna.samplers.RandomSampler(seed=seed))
+        trial = study.ask()
+        params = sample_params(TargetRebalance, trial, {"cash_threshold": 100_000})
+        assert 1 <= cast(int, params["cash_threshold"]) <= 100_000
+
+
+def test_without_a_ceiling_the_declared_range_is_drawn():
+    drawn = [
+        cast(int, draw(TargetRebalance, seed)["cash_threshold"])
+        for seed in range(SAMPLES)
+    ]
+
+    assert max(drawn) > 100_000
+
+
+def test_a_ceiling_below_the_minimum_keeps_the_minimum():
+    params = sample_params(
+        TargetRebalance,
+        optuna.trial.FixedTrial(
+            {**rebalance_weights(daily_cdi=100), "cash_threshold": 1}
+        ),
+        {"cash_threshold": 0},
+    )
+
+    assert params["cash_threshold"] == 1
+
+
+# ---------------------------------------------------------------- repetidos
+
+
+class OneSwitch(BaseStrategy):
+    """Uma estratégia de um único liga/desliga: o espaço de candidatos tem dois pontos."""
+
+    params = (
+        ParamSpec(
+            key="on",
+            label="Ligado",
+            kind=StrategyParamKind.BOOLEAN,
+            default=False,
+            hint="Liga ou desliga.",
+        ),
+    )
+
+
+def attempt(number: int, params: dict) -> Attempt:
+    return Attempt(number, params, [Decimal("1.5")], 1.5)
+
+
+def test_a_candidate_already_evaluated_does_not_take_a_slot_of_the_batch():
+    study = optuna.create_study(sampler=optuna.samplers.RandomSampler(seed=1))
+    evaluated = {params_key({"on": True}): attempt(0, {"on": True})}
+
+    asked = ask_batch(study, OneSwitch, 1, set(), evaluated, {})
+
+    assert [params for _, params in asked.batch] == [{"on": False}]
+    assert all(r.params == {"on": True} for r in asked.repeats)
+    assert not asked.exhausted
+
+
+def test_the_search_is_exhausted_after_enough_repeated_candidates_in_a_row():
+    study = optuna.create_study(sampler=optuna.samplers.RandomSampler(seed=1))
+    evaluated = {
+        params_key({"on": flag}): attempt(index, {"on": flag})
+        for index, flag in enumerate((False, True))
+    }
+
+    asked = ask_batch(study, OneSwitch, 5, set(), evaluated, {})
+
+    assert asked.exhausted
+    assert asked.batch == []
+    assert len(asked.repeats) == MAX_REPEATED_IN_A_ROW
+
+
+def test_a_twin_inside_the_same_batch_is_a_repeat_and_the_batch_fills_with_new_ones():
+    study = optuna.create_study(sampler=optuna.samplers.RandomSampler(seed=3))
+
+    asked = ask_batch(study, OneSwitch, 2, set(), {}, {})
+
+    assert sorted(cast(bool, params["on"]) for _, params in asked.batch) == [
+        False,
+        True,
+    ]
+    assert not asked.exhausted
+
+
+def test_the_report_marks_the_repeated_attempt_with_the_one_it_copies():
+    original = attempt(0, {"on": True})
+    copy = Attempt(1, {"on": True}, original.ratios, original.median_ratio, 0)
+
+    assert "repeated_of" not in trial_json(original, [1], {})
+    assert trial_json(copy, [1], {})["repeated_of"] == 0
+
+
+# ---------------------------------------------------------------- ações do primeiro pregão
+
+FIRST_LISTS = {"most_traded": ["AAA", "BBB", "CCC", "DDD"], "top_dividends": ["ZZZ"]}
+
+
+def test_the_picks_cut_the_first_session_list_by_the_quantity_of_the_candidate():
+    params = {"asset_rule": "most_traded", "asset_count": 3}
+
+    assert picks_of(params, FIRST_LISTS) == [
+        {"rule": "most_traded", "count": 3, "tickers": ["AAA", "BBB", "CCC"]}
+    ]
+
+
+def test_the_picks_of_the_rebalance_come_from_the_rule_stocks_target():
+    targets = [
+        {"kind": TargetKind.DAILY_CDI, "target_pct": 50},
+        {
+            "kind": TargetKind.RULE_STOCKS,
+            "target_pct": 50,
+            "rule": "top_dividends",
+            "count": 5,
+        },
+    ]
+    params = cast(dict[str, StrategyParamValue], {"targets": targets})
+
+    assert picks_of(params, FIRST_LISTS) == [
+        {"rule": "top_dividends", "count": 5, "tickers": ["ZZZ"]}
+    ]
+
+
+def test_the_own_list_and_the_strategies_without_a_rule_have_no_picks():
+    assert picks_of({"asset_rule": "custom", "asset": "AAA"}, FIRST_LISTS) == []
+    assert picks_of({}, FIRST_LISTS) == []
+
+
+def test_the_first_lists_come_from_the_ranking_the_strategies_read(events):  # noqa: F811
+    result = play_slice(
+        SliceTask(
+            strategy_key=StrategyKey.BUY_AND_HOLD.value,
+            candidates=[
+                {
+                    "asset_rule": "most_traded",
+                    "asset_count": 2,
+                    "leverage": False,
+                    "target_debt": 20,
+                }
+            ],
+            seed_start=1,
+            future_count=1,
+            years=1,
+            impact=BacktestPriceImpact.OFF,
+            cash=Decimal(10000),
+            contribution=Decimal(500),
+        )
+    )
+
+    assert set(result.first_lists) == {"most_traded"}
+    assert result.first_lists["most_traded"]

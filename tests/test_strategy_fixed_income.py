@@ -187,3 +187,35 @@ def test_ignores_offers_with_a_per_player_cap():
 
     [intent] = ctx.intents
     assert intent.asset_uuid == plain.asset_uuid
+
+
+@pytest.mark.parametrize(
+    ("indexer", "message"),
+    [
+        (
+            "ipca",
+            "O IPCA+ não tem título de liquidez diária: escolha um vencimento ou o CDI.",
+        ),
+        (
+            "prefixed",
+            "O prefixado não tem título de liquidez diária: escolha um vencimento ou o CDI.",
+        ),
+    ],
+)
+def test_daily_liquidity_is_refused_where_no_offer_has_it(indexer, message):
+    params = {"indexer": indexer, "term": "daily"}
+
+    assert FixedIncome.validate(params, set()) == {"term": message}
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"indexer": "cdi", "term": "daily"},
+        {"indexer": "ipca", "term": "20"},
+        {"indexer": "prefixed", "term": "any"},
+        {},
+    ],
+)
+def test_the_other_combinations_of_indexer_and_term_are_valid(params):
+    assert FixedIncome.validate(params, set()) == {}

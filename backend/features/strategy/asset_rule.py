@@ -26,6 +26,9 @@ COUNT_KEY = "asset_count"
 # O padrão da regra de um automático novo
 DEFAULT_RULE = AssetRule.MOST_TRADED
 DEFAULT_COUNT = 10
+# O comprar e segurar abre com uma ação só; a lista dos automáticos mensais vai de MIN_COUNT a MAX_COUNT
+MIN_SINGLE_COUNT = 1
+DEFAULT_SINGLE_COUNT = 1
 
 # O texto de cada regra: o nome, a frase ao lado dela e o critério com um exemplo
 _OPTIONS: dict[AssetRule, tuple[str, str, str]] = {
@@ -77,7 +80,7 @@ _MONTHLY = (
     "anterior; a ação que sai da lista é vendida (com as taxas e o imposto de sempre)."
 )
 _ONCE = (
-    " A escolha é feita uma vez, no primeiro pregão, e a ação fica até o fim "
+    " A escolha é feita uma vez, no primeiro pregão, e as ações ficam até o fim "
     "(sem vender)."
 )
 _CUSTOM_OPTION = (
@@ -105,6 +108,22 @@ def _options(*, monthly: bool) -> tuple[StrategyParamOptionDTO, ...]:
     return (*ranked, custom)
 
 
+def _count_spec(*, label: str, minimum: int, default: int, hint: str) -> ParamSpec:
+    """A quantidade de ações que a regra entrega: a faixa vai de `minimum` até o teto de `MAX_COUNT`, e só vale nas regras (a Lista própria tem as ações dela)."""
+    return ParamSpec(
+        key=COUNT_KEY,
+        label=label,
+        kind=StrategyParamKind.INT,
+        default=default,
+        min=minimum,
+        max=MAX_COUNT,
+        unit="ações",
+        enabled_by=RULE_KEY,
+        enabled_when=_RULES_WITH_COUNT,
+        hint=hint,
+    )
+
+
 def list_params(tickers_label: str, tickers_hint: str) -> tuple[ParamSpec, ...]:
     """Os parâmetros da estratégia que opera uma lista de ações: a regra, a quantidade e a lista própria."""
     return (
@@ -120,16 +139,10 @@ def list_params(tickers_label: str, tickers_hint: str) -> tuple[ParamSpec, ...]:
                 "própria aceita qualquer ativo."
             ),
         ),
-        ParamSpec(
-            key=COUNT_KEY,
+        _count_spec(
             label="Tamanho da lista",
-            kind=StrategyParamKind.INT,
+            minimum=MIN_COUNT,
             default=DEFAULT_COUNT,
-            min=MIN_COUNT,
-            max=MAX_COUNT,
-            unit="ações",
-            enabled_by=RULE_KEY,
-            enabled_when=_RULES_WITH_COUNT,
             hint=(
                 "Quantas ações a regra coloca na lista. Com 10, entram as 10 primeiras "
                 "do critério; uma regra que não encontra tantas (como a de proventos) "
@@ -148,7 +161,7 @@ def list_params(tickers_label: str, tickers_hint: str) -> tuple[ParamSpec, ...]:
 
 
 def single_params(asset: ParamSpec) -> tuple[ParamSpec, ...]:
-    """Os parâmetros do comprar e segurar: a regra que escolhe o ativo e o ativo da Lista própria."""
+    """Os parâmetros do comprar e segurar: a regra, a quantidade de ações e o ativo da Lista própria."""
     return (
         ParamSpec(
             key=RULE_KEY,
@@ -157,9 +170,21 @@ def single_params(asset: ParamSpec) -> tuple[ParamSpec, ...]:
             default=AssetRule.CUSTOM.value,
             options=_options(monthly=False),
             hint=(
-                "A regra que escolhe o ativo que recebe o caixa, uma vez, no primeiro "
-                "pregão. Com a regra, vale a primeira ação da lista dela; a Lista "
-                "própria usa o ativo que você marcar."
+                "A regra que escolhe o que recebe o caixa, uma vez, no primeiro "
+                "pregão. Com a regra, valem as primeiras ações da lista dela, na "
+                "quantidade que você marcar; a Lista própria usa o ativo que você "
+                "marcar."
+            ),
+        ),
+        _count_spec(
+            label="Quantidade de ações",
+            minimum=MIN_SINGLE_COUNT,
+            default=DEFAULT_SINGLE_COUNT,
+            hint=(
+                "Quantas ações a regra escolhe no primeiro pregão. O caixa se divide em "
+                "partes iguais entre elas, e nenhuma é vendida. Com 3, entram as 3 "
+                "primeiras do critério; uma regra que não encontra tantas (como a de "
+                "proventos) fica com as que achou."
             ),
         ),
         ParamSpec(
@@ -237,16 +262,17 @@ def asset_list(
     return AssetList(current, [t for t in previous if t not in current])
 
 
-def chosen_asset(
+def chosen_assets(
     ctx: StrategyContext, params: dict[str, StrategyParamValue]
-) -> str | None:
-    """O ativo do comprar e segurar: o do jogador, ou a primeira escolha da regra no primeiro mês da estratégia."""
+) -> list[str]:
+    """Os ativos do comprar e segurar: o do jogador, ou as primeiras escolhas da regra no primeiro mês da estratégia."""
     rule = rule_of(params)
     if rule is AssetRule.CUSTOM:
-        return param_ticker(params, "asset")
+        return [param_ticker(params, "asset")]
     if ctx.ranking is None:
-        return None
-    return ctx.ranking.first_ranked(rule, ctx.started_on or ctx.date, ctx.date)
+        return []
+    first = ctx.ranking.first_ranked(rule, ctx.started_on or ctx.date, ctx.date)
+    return first[: param_int(params, COUNT_KEY)]
 
 
 def sell_leaving(ctx: StrategyContext, leaving: list[str]) -> None:

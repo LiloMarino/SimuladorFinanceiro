@@ -16,9 +16,16 @@ cada um joga o lote inteiro numa fatia das sementes. Como grava partidas de rasc
 padrão é o banco de teste (`POSTGRES_TEST_DATABASE_URL` do `.env`); `--database current`
 usa o que o ambiente aponta.
 
+O caixa mínimo do rebalanceamento só é sorteado até o caixa da rodada (`--cash`): acima
+dele o rebalanceamento nunca dispara. Candidato com os mesmos parâmetros de um já avaliado
+não roda de novo: recebe o resultado guardado, marcado como repetido no JSON, e a vaga do
+lote vai para outro candidato novo. Quando o sorteio só devolve repetidos (o espaço de
+candidatos esgotou), a estratégia termina antes do orçamento e a linha do lote diz isso.
+
 A saída é um JSON por estratégia em `logs/optimize/<estratégia>.json`, com cada tentativa
-(parâmetros, razão por semente e mediana), os parâmetros do melhor e o tempo total. O
-arquivo é regravado a cada lote.
+(parâmetros, razão por semente, mediana e as ações que a regra de escolha entrega no
+primeiro pregão), os parâmetros do melhor e o tempo total. O arquivo é regravado a cada
+lote.
 """
 
 import argparse
@@ -27,23 +34,31 @@ import logging
 import sys
 import threading
 import time
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from typing import cast
+from unittest import mock
 
 import optuna
 
 from backend.core.dto.backtest import BacktestParticipantDTO
 from backend.core.dto.monte_carlo import MAX_ROUND_PARTICIPANTS
-from backend.core.dto.strategy import StrategyParamValue
-from backend.core.enum import BacktestPriceImpact
+from backend.core.dto.strategy import AssetTargetDTO, StrategyParamValue
+from backend.core.enum import AssetRule, BacktestPriceImpact, TargetKind
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.features.backtest import monte_carlo
 from backend.features.strategy import catalog
-from backend.features.strategy.base_strategy import BaseStrategy
+from backend.features.strategy.asset_ranking import AssetRanking
+from backend.features.strategy.asset_rule import COUNT_KEY, RULE_KEY
+from backend.features.strategy.base_strategy import MAX_COUNT, BaseStrategy
+from backend.features.strategy.rebalance import CASH_THRESHOLD_KEY, TARGETS_KEY
 from backend.features.strategy.registry import STRATEGIES
+from backend.features.variable_income.dividends import month_start
 from scripts.monte_carlo import (
     DATABASE_CHOICES,
     IMPACTS,
@@ -65,6 +80,8 @@ OUT_DIR = Path("logs/optimize")
 TEST_SEEDS = range(1001, 1101)
 # Candidatos recusados seguidos pela validação antes de a busca desistir do lote
 MAX_REFUSED_IN_A_ROW = 500
+# Candidatos repetidos seguidos antes de a busca dar o espaço por esgotado
+MAX_REPEATED_IN_A_ROW = 100
 
 
 @dataclass(frozen=True)
@@ -91,13 +108,47 @@ class FutureResult:
 
 
 @dataclass(frozen=True)
+class SliceResult:
+    """O que uma fatia devolve: os futuros e, por regra, a lista do primeiro pregão."""
+
+    futures: list[FutureResult]
+    first_lists: dict[str, list[str]]
+
+
+@dataclass(frozen=True)
 class Attempt:
-    """Um candidato avaliado: os parâmetros, a razão em cada semente e a mediana."""
+    """
+    Um candidato avaliado: os parâmetros, a razão em cada semente e a mediana. Um repetido
+    traz o resultado do candidato `repeated_of`, que já tinha esses mesmos parâmetros.
+    """
 
     number: int
     params: dict[str, StrategyParamValue]
     ratios: list[Decimal]
     median_ratio: float
+    repeated_of: int | None = None
+
+
+@dataclass(frozen=True)
+class Repeat:
+    """Um candidato sorteado com os parâmetros de outro: a chave dele e a tentativa do Optuna que fica sem rodar."""
+
+    trial: optuna.Trial
+    params: dict[str, StrategyParamValue]
+    key: str
+
+
+@dataclass
+class Asked:
+    """O que o sorteio de um lote devolveu."""
+
+    batch: list[tuple[optuna.Trial, dict[str, StrategyParamValue]]] = field(
+        default_factory=list
+    )
+    repeats: list[Repeat] = field(default_factory=list)
+    refused: int = 0
+    # O sorteio só devolveu candidatos repetidos: não há mais candidato novo
+    exhausted: bool = False
 
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
@@ -167,7 +218,31 @@ def init_worker(database: str) -> None:
     RealtimeBrokerManager.set_broker(SilentBroker())
 
 
-def play_slice(task: SliceTask) -> list[FutureResult]:
+@contextmanager
+def recording_first_lists() -> Generator[dict[str, list[str]]]:
+    """
+    Anota, por regra de escolha, a lista que `AssetRanking.ranked` entrega no mês mais
+    antigo em que ela existe: o primeiro pregão da rodada, igual em todos os futuros.
+    A lista é a que as estratégias leem, sem uma segunda definição da regra.
+    """
+    first: dict[str, tuple[date, list[str]]] = {}
+    original = AssetRanking.ranked
+
+    def ranked(self: AssetRanking, rule: AssetRule, day: date) -> list[str]:
+        picked = original(self, rule, day)
+        month = month_start(day)
+        known = first.get(rule.value)
+        if picked and (known is None or month < known[0]):
+            first[rule.value] = (month, picked[:MAX_COUNT])
+        return picked
+
+    lists: dict[str, list[str]] = {}
+    with mock.patch.object(AssetRanking, "ranked", ranked):
+        yield lists
+    lists.update({rule: tickers for rule, (_, tickers) in first.items()})
+
+
+def play_slice(task: SliceTask) -> SliceResult:
     """Joga os futuros da fatia: uma partida por semente com o lote inteiro e o 100% CDI na última cadeira."""
     participants = [
         BacktestParticipantDTO(
@@ -187,8 +262,9 @@ def play_slice(task: SliceTask) -> list[FutureResult]:
         starting_cash=task.cash,
         monthly_contribution=task.contribution,
     )
-    outcomes = monte_carlo.run(plan, threading.Event())
-    return [
+    with recording_first_lists() as first_lists:
+        outcomes = monte_carlo.run(plan, threading.Event())
+    futures = [
         FutureResult(
             outcome.seed,
             outcome.groups[0].net_worths[:-1],
@@ -196,6 +272,7 @@ def play_slice(task: SliceTask) -> list[FutureResult]:
         )
         for outcome in outcomes
     ]
+    return SliceResult(futures, first_lists)
 
 
 def split_seeds(first: int, count: int, parts: int) -> list[tuple[int, int]]:
@@ -216,8 +293,8 @@ def evaluate(
     strategy: type[BaseStrategy],
     candidates: list[dict[str, StrategyParamValue]],
     args: argparse.Namespace,
-) -> list[list[Decimal]]:
-    """A razão de cada candidato contra o 100% CDI em cada semente, na ordem das sementes."""
+) -> tuple[list[list[Decimal]], dict[str, list[str]]]:
+    """A razão de cada candidato contra o 100% CDI em cada semente, na ordem das sementes, e a lista de cada regra no primeiro pregão."""
     tasks = [
         SliceTask(
             strategy_key=strategy.key.value,
@@ -232,14 +309,25 @@ def evaluate(
         for first, count in split_seeds(args.seed_start, args.futures, args.processes)
     ]
     futures = [pool.submit(play_slice, task) for task in tasks]
-    results = [result for future in futures for result in future.result()]
-    return [
+    slices = [future.result() for future in futures]
+    results = [result for part in slices for result in part.futures]
+    first_lists: dict[str, list[str]] = {}
+    for part in slices:
+        for rule, tickers in part.first_lists.items():
+            first_lists.setdefault(rule, tickers)
+    ratios = [
         monte_carlo.ratios_of(
             [result.net_worths[index] for result in results],
             [result.reference for result in results],
         )
         for index in range(len(candidates))
     ]
+    return ratios, first_lists
+
+
+def params_key(params: dict[str, StrategyParamValue]) -> str:
+    """A identidade de um candidato: os mesmos parâmetros dão a mesma chave."""
+    return json.dumps(params, sort_keys=True, default=str)
 
 
 def ask_batch(
@@ -247,31 +335,71 @@ def ask_batch(
     strategy: type[BaseStrategy],
     size: int,
     known: set[str],
-) -> tuple[list[tuple[optuna.Trial, dict[str, StrategyParamValue]]], int]:
+    evaluated: dict[str, Attempt],
+    ceilings: dict[str, int],
+) -> Asked:
     """
-    Os candidatos do lote. O que a validação da estratégia recusa vira tentativa falha
-    no Optuna e é trocado por outro, sem rodar; devolve também quantos foram recusados.
+    Os candidatos novos do lote, até `size`. O que a validação da estratégia recusa vira
+    tentativa falha no Optuna; o que repete os parâmetros de um candidato já avaliado (ou
+    já no lote) fica de lado para receber o resultado dele. Os dois são trocados por outro
+    sorteio, e ficam sem rodar. Com `MAX_REPEATED_IN_A_ROW` repetidos seguidos, o espaço
+    de candidatos esgotou.
     """
-    batch: list[tuple[optuna.Trial, dict[str, StrategyParamValue]]] = []
-    refused = 0
-    in_a_row = 0
-    while len(batch) < size:
+    asked = Asked()
+    in_batch: set[str] = set()
+    refused_in_a_row = 0
+    repeated_in_a_row = 0
+    while len(asked.batch) < size:
         trial = study.ask()
-        params = sample_params(strategy, trial)
+        params = sample_params(strategy, trial, ceilings)
         if strategy.validate(params, known):
             study.tell(trial, state=optuna.trial.TrialState.FAIL)
-            refused += 1
-            in_a_row += 1
-            if in_a_row > MAX_REFUSED_IN_A_ROW:
+            asked.refused += 1
+            refused_in_a_row += 1
+            if refused_in_a_row > MAX_REFUSED_IN_A_ROW:
                 sys.exit(f"{strategy.name}: a validação recusou todos os candidatos.")
             continue
-        in_a_row = 0
-        batch.append((trial, params))
-    return batch, refused
+        key = params_key(params)
+        if key in evaluated or key in in_batch:
+            asked.repeats.append(Repeat(trial, params, key))
+            repeated_in_a_row += 1
+            if repeated_in_a_row >= MAX_REPEATED_IN_A_ROW:
+                asked.exhausted = True
+                break
+            continue
+        refused_in_a_row = repeated_in_a_row = 0
+        in_batch.add(key)
+        asked.batch.append((trial, params))
+    return asked
 
 
-def trial_json(trial: Attempt, seeds: list[int]) -> dict[str, object]:
-    return {
+def picks_of(
+    params: dict[str, StrategyParamValue], first_lists: dict[str, list[str]]
+) -> list[dict[str, object]]:
+    """As ações que o candidato escolhe no primeiro pregão: uma entrada por regra que ele usa (a da estratégia e a do alvo de ações da regra)."""
+    uses: list[tuple[str, int]] = []
+    rule = params.get(RULE_KEY)
+    count = params.get(COUNT_KEY)
+    if isinstance(rule, str) and rule != AssetRule.CUSTOM.value:
+        uses.append((rule, count if isinstance(count, int) else MAX_COUNT))
+    targets = params.get(TARGETS_KEY)
+    uses.extend(
+        (str(target.get("rule")), int(target.get("count", MAX_COUNT)))
+        for target in cast(
+            list[AssetTargetDTO], targets if isinstance(targets, list) else []
+        )
+        if target.get("kind") == TargetKind.RULE_STOCKS
+    )
+    return [
+        {"rule": rule, "count": count, "tickers": first_lists.get(rule, [])[:count]}
+        for rule, count in uses
+    ]
+
+
+def trial_json(
+    trial: Attempt, seeds: list[int], first_lists: dict[str, list[str]]
+) -> dict[str, object]:
+    entry: dict[str, object] = {
         "number": trial.number,
         "median_ratio": round(trial.median_ratio, 6),
         "params": trial.params,
@@ -280,6 +408,19 @@ def trial_json(trial: Attempt, seeds: list[int]) -> dict[str, object]:
             for seed, ratio in zip(seeds, trial.ratios, strict=True)
         },
     }
+    if trial.repeated_of is not None:
+        entry["repeated_of"] = trial.repeated_of
+    if picks := picks_of(trial.params, first_lists):
+        entry["picks"] = picks
+    return entry
+
+
+def best_of(trials: list[Attempt]) -> Attempt:
+    """O melhor candidato avaliado: o repetido só copia a nota de outro."""
+    return max(
+        (trial for trial in trials if trial.repeated_of is None),
+        key=lambda trial: trial.median_ratio,
+    )
 
 
 def write_report(
@@ -288,10 +429,11 @@ def write_report(
     args: argparse.Namespace,
     trials: list[Attempt],
     refused: int,
+    exhausted: bool,
+    first_lists: dict[str, list[str]],
     elapsed: float,
 ) -> None:
     seeds = list(range(args.seed_start, args.seed_start + args.futures))
-    best = max(trials, key=lambda trial: trial.median_ratio)
     report = {
         "strategy_key": strategy.key.value,
         "config": {
@@ -306,9 +448,12 @@ def write_report(
             "search_seed": args.search_seed,
         },
         "refused_candidates": refused,
+        "repeated_candidates": sum(t.repeated_of is not None for t in trials),
+        "space_exhausted": exhausted,
         "elapsed_seconds": round(elapsed, 1),
-        "best": trial_json(best, seeds),
-        "trials": [trial_json(trial, seeds) for trial in trials],
+        "first_session_lists": first_lists,
+        "best": trial_json(best_of(trials), seeds, first_lists),
+        "trials": [trial_json(trial, seeds, first_lists) for trial in trials],
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -330,31 +475,66 @@ def optimize(
     )
     path = args.out_dir / f"{strategy.key.value}.json"
     batch_count = -(-args.trials // args.batch_size)
+    ceilings = {CASH_THRESHOLD_KEY: int(args.cash)}
     trials: list[Attempt] = []
+    evaluated: dict[str, Attempt] = {}
+    first_lists: dict[str, list[str]] = {}
     refused = 0
+    exhausted = False
     started = time.monotonic()
     for batch_index in range(batch_count):
         lot_started = time.monotonic()
-        size = min(args.batch_size, args.trials - len(trials))
-        batch, batch_refused = ask_batch(study, strategy, size, known)
-        refused += batch_refused
-        ratios = evaluate(pool, strategy, [params for _, params in batch], args)
+        # As vagas do orçamento são de candidatos novos: o repetido não gasta nenhuma
+        size = min(args.batch_size, args.trials - len(evaluated))
+        asked = ask_batch(study, strategy, size, known, evaluated, ceilings)
+        refused += asked.refused
+        exhausted = asked.exhausted
         medians: list[float] = []
-        for (trial, params), trial_ratios in zip(batch, ratios, strict=True):
-            median = monte_carlo.median_ratio_of(trial_ratios)
-            study.tell(trial, median)
-            medians.append(median)
-            trials.append(Attempt(len(trials), params, trial_ratios, median))
+        if asked.batch:
+            ratios, lists = evaluate(
+                pool, strategy, [params for _, params in asked.batch], args
+            )
+            first_lists.update(lists)
+            for (trial, params), trial_ratios in zip(asked.batch, ratios, strict=True):
+                median = monte_carlo.median_ratio_of(trial_ratios)
+                study.tell(trial, median)
+                medians.append(median)
+                attempt = Attempt(len(trials), params, trial_ratios, median)
+                trials.append(attempt)
+                evaluated[params_key(params)] = attempt
+        for repeat in asked.repeats:
+            original = evaluated[repeat.key]
+            study.tell(repeat.trial, original.median_ratio)
+            trials.append(
+                Attempt(
+                    len(trials),
+                    repeat.params,
+                    original.ratios,
+                    original.median_ratio,
+                    repeated_of=original.number,
+                )
+            )
         elapsed = time.monotonic() - started
-        write_report(path, strategy, args, trials, refused, elapsed)
-        best = max(trial.median_ratio for trial in trials)
+        write_report(
+            path, strategy, args, trials, refused, exhausted, first_lists, elapsed
+        )
+        best = best_of(trials).median_ratio
+        in_batch = f"melhor do lote {max(medians):.4f}, " if medians else ""
         print(
             f"{strategy.key.value} lote {batch_index + 1}/{batch_count}: "
-            f"melhor do lote {max(medians):.4f}, melhor até aqui {best:.4f} "
-            f"({refused} recusados, {time.monotonic() - lot_started:.0f} s)",
+            f"{in_batch}melhor até aqui {best:.4f} "
+            f"({refused} recusados, {len(asked.repeats)} repetidos no lote, "
+            f"{time.monotonic() - lot_started:.0f} s)",
             flush=True,
         )
-    return max(trials, key=lambda trial: trial.median_ratio), time.monotonic() - started
+        if exhausted:
+            print(
+                f"{strategy.key.value} encerrada antes do orçamento: o espaço de "
+                f"candidatos esgotou, {len(evaluated)} de {args.trials} avaliados.",
+                flush=True,
+            )
+            break
+    return best_of(trials), time.monotonic() - started
 
 
 def main(argv: list[str]) -> None:

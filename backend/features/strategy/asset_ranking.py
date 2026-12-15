@@ -60,7 +60,7 @@ class AssetRanking:
         self._history = history
         self._months: dict[date, dict[str, _Stats]] = {}
         self._lists: dict[tuple[AssetRule, date], list[str]] = {}
-        self._first: dict[tuple[AssetRule, date], str] = {}
+        self._first: dict[tuple[AssetRule, date], list[str]] = {}
 
     def ranked(self, rule: AssetRule, day: date) -> list[str]:
         """A lista inteira da regra no mês de `day`, da primeira escolha à última."""
@@ -71,8 +71,8 @@ class AssetRanking:
             cached = self._lists[key] = self._rank(rule, self._stats(month))
         return cached
 
-    def first_ranked(self, rule: AssetRule, since: date, day: date) -> str | None:
-        """A primeira escolha da regra no primeiro mês, de `since` a `day`, em que ela tem lista."""
+    def first_ranked(self, rule: AssetRule, since: date, day: date) -> list[str]:
+        """A lista inteira da regra no primeiro mês, de `since` a `day`, em que ela tem lista; vazia sem nenhum."""
         key = (rule, month_start(since))
         known = self._first.get(key)
         if known is not None:
@@ -81,10 +81,10 @@ class AssetRanking:
         while month <= day:
             picked = self.ranked(rule, month)
             if picked:
-                self._first[key] = picked[0]
-                return picked[0]
+                self._first[key] = picked
+                return picked
             month = add_months(month, 1)
-        return None
+        return []
 
     def _rank(self, rule: AssetRule, stats: dict[str, _Stats]) -> list[str]:
         if rule is AssetRule.MOST_TRADED:
