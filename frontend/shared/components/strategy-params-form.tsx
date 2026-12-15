@@ -23,6 +23,7 @@ import {
   draftTargets,
   draftTickers,
   hiddenByChoice,
+  integerDraft,
   MONEY_UNIT,
   rangeHint,
   paramText,
@@ -198,11 +199,11 @@ function NumberField({ param, disabled, text, saved, compareToDefault, error, on
         <InputGroupInput
           id={id}
           numeric
-          inputMode="numeric"
+          inputMode={(param.min ?? 0) < 0 ? "text" : "numeric"}
           value={text}
           disabled={disabled}
           aria-invalid={!!error}
-          onChange={(event) => onChange(event.target.value.replace(/\D/g, ""))}
+          onChange={(event) => onChange(integerDraft(event.target.value, param))}
         />
         {param.unit && (
           <InputGroupAddon align={param.unit === MONEY_UNIT ? "inline-start" : "inline-end"}>

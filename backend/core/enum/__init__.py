@@ -934,6 +934,7 @@ class StrategyView(Enum):
     SIGNAL = "signal"
     RANKING = "ranking"
     ALLOCATION = "allocation"
+    THERMOMETER = "thermometer"
     NONE = "none"
 
 
@@ -1826,6 +1827,9 @@ class StrategyKey(Enum):
     MOMENTUM_12M = "momentum_12m"
     FUND_QUOTAS = "fund_quotas"
     STATE_COMPANIES = "state_companies"
+    BOLLINGER = "bollinger"
+    MARKET_THERMOMETER = "market_thermometer"
+    DIVIDENDS = "dividends"
 
 
 class AchievementCode(Enum):

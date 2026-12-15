@@ -15,6 +15,7 @@ from backend.core.dto.strategy import (
     SignalMarkerDTO,
     StrategyParamOptionDTO,
     StrategyParamValue,
+    ThermometerViewDTO,
 )
 from backend.core.enum import (
     AssetRule,
@@ -198,8 +199,8 @@ class BaseStrategy:
 
     def view(
         self, ctx: StrategyContext, params: dict[str, StrategyParamValue]
-    ) -> RankingViewDTO | AllocationViewDTO | None:
-        """O ranking ou a alocação do jogador hoje."""
+    ) -> RankingViewDTO | AllocationViewDTO | ThermometerViewDTO | None:
+        """O ranking, a alocação ou o termômetro do jogador hoje."""
         return None
 
 

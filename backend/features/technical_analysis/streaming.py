@@ -61,6 +61,15 @@ class Window:
         kept = islice(self._values, 1, None) if self._full else self._values
         return self._mean_of(chain(kept, (value,)))
 
+    def std(self) -> float:
+        """O desvio-padrão populacional da janela (`rolling(...).std(ddof=0)`); NaN com a janela incompleta."""
+        return self._std_of(list(self._values))
+
+    def std_with(self, value: float) -> float:
+        """O desvio-padrão da janela depois de `value` entrar, sem que ele entre."""
+        kept = islice(self._values, 1, None) if self._full else self._values
+        return self._std_of([*kept, value])
+
     def max(self) -> float:
         return max(self._values) if self._full else math.nan
 
@@ -70,6 +79,12 @@ class Window:
     @property
     def _full(self) -> bool:
         return len(self._values) == self.size
+
+    def _std_of(self, items: list[float]) -> float:
+        if len(items) != self.size:
+            return math.nan
+        mean = math.fsum(items) / self.size
+        return math.sqrt(math.fsum((item - mean) ** 2 for item in items) / self.size)
 
     def _mean_of(self, values: chain[float] | deque[float]) -> float:
         items = list(values)
@@ -123,3 +138,101 @@ class WilderRsi:
         if observations < self._period:
             return math.nan
         return float(strength_index(gain, loss))
+
+
+class SeededEma:
+    """
+    A média exponencial de `indicators.ema`: nasce no `period`-ésimo valor com a média simples
+    dos `period` primeiros e daí segue com o peso 2/(período+1). Valor NaN não entra.
+    """
+
+    def __init__(self, period: int) -> None:
+        self._period = period
+        self._alpha = 2 / (period + 1)
+        self._seed: list[float] = []
+        self._average = math.nan
+
+    def push(self, value: float) -> None:
+        self._average = self.value_with(value)
+        if math.isnan(value):
+            return
+        if len(self._seed) < self._period:
+            self._seed.append(value)
+
+    def value(self) -> float:
+        """A média do último valor que entrou; NaN antes de `period` valores."""
+        return self._average
+
+    def value_with(self, value: float) -> float:
+        """A média depois de `value` entrar, sem que ele entre."""
+        if math.isnan(value):
+            return self._average
+        if len(self._seed) < self._period:
+            if len(self._seed) + 1 < self._period:
+                return math.nan
+            return math.fsum([*self._seed, value]) / self._period
+        return (1 - self._alpha) * self._average + self._alpha * value
+
+
+class StreamingMacd:
+    """
+    O MACD de `indicators.macd`: a linha é a média exponencial curta menos a longa e o sinal
+    é a média exponencial da linha. A leitura "with" dá o pregão de hoje sem alterar o estado.
+    """
+
+    def __init__(self, fast: int = 12, slow: int = 26, signal: int = 9) -> None:
+        self._fast = SeededEma(fast)
+        self._slow = SeededEma(slow)
+        self._signal = SeededEma(signal)
+
+    def push(self, bar: Bar) -> None:
+        self._fast.push(bar.close)
+        self._slow.push(bar.close)
+        self._signal.push(self.line())
+
+    def line(self) -> float:
+        return self._fast.value() - self._slow.value()
+
+    def signal(self) -> float:
+        return self._signal.value()
+
+    def line_with(self, close: float) -> float:
+        return self._fast.value_with(close) - self._slow.value_with(close)
+
+    def signal_with(self, close: float) -> float:
+        return self._signal.value_with(self.line_with(close))
+
+
+class BandLevels(NamedTuple):
+    """A faixa de um pregão: a banda de baixo, a média e a banda de cima."""
+
+    lower: float
+    middle: float
+    upper: float
+
+
+class BollingerBands:
+    """As bandas de `indicators.bollinger`: a média dos últimos `period` fechamentos mais e menos `deviations` desvios."""
+
+    def __init__(self, period: int) -> None:
+        self._window = Window(period)
+        self.last_close = math.nan
+
+    def push(self, bar: Bar) -> None:
+        self._window.push(bar.close)
+        self.last_close = bar.close
+
+    def bands(self, deviations: float) -> BandLevels:
+        """As bandas do último pregão que entrou; NaN antes de `period` pregões."""
+        return _levels(self._window.mean(), self._window.std(), deviations)
+
+    def bands_with(self, close: float, deviations: float) -> BandLevels:
+        """As bandas de um pregão que fecha em `close` depois do último que entrou."""
+        return _levels(
+            self._window.mean_with(close), self._window.std_with(close), deviations
+        )
+
+
+def _levels(middle: float, std: float, deviations: float) -> BandLevels:
+    spread = std * deviations
+    return BandLevels(lower=middle - spread, middle=middle, upper=middle + spread)

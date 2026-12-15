@@ -6,6 +6,7 @@ import {
   fromDraft,
   hiddenByChoice,
   inOptionOrder,
+  integerDraft,
   paramPills,
   profileValues,
   sameTickerSet,
@@ -199,6 +200,36 @@ describe("parâmetro em reais", () => {
   it("escreve o valor como dinheiro na etiqueta", () => {
     const info = { key: "target_rebalance", params: [threshold] } as unknown as StrategyInfo;
     expect(money(paramPills(info, { cash_threshold: 2500 })[0]?.value ?? "")).toBe("R$ 2.500");
+  });
+});
+
+describe("parâmetro que aceita valor negativo", () => {
+  const limit = {
+    key: "sell_limit",
+    label: "Vender com nota abaixo de",
+    kind: "int",
+    default: -30,
+    min: -100,
+    max: 0,
+    unit: "centésimos",
+    hint: "",
+  } as StrategyInfo["params"][number];
+  const info = { key: "market_thermometer", params: [limit] } as unknown as StrategyInfo;
+
+  it("lê o número negativo digitado", () => {
+    expect(fromDraft(info.params, { sell_limit: "-30" })).toEqual({ sell_limit: -30 });
+    expect(draftErrors(info.params, { sell_limit: "-30" }).sell_limit).toBeUndefined();
+  });
+
+  it("recusa o que passa da faixa e o menos solto", () => {
+    expect(draftErrors(info.params, { sell_limit: "-101" }).sell_limit).toBe("Use de -100 a 0.");
+    expect(draftErrors(info.params, { sell_limit: "-" }).sell_limit).toBe("Digite um número inteiro.");
+  });
+
+  it("deixa o menos só no começo e só onde a faixa vai abaixo de zero", () => {
+    expect(integerDraft("-3a0", limit)).toBe("-30");
+    expect(integerDraft("3-0", limit)).toBe("30");
+    expect(integerDraft("-30", { min: 1 })).toBe("30");
   });
 });
 

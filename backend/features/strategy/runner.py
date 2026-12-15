@@ -30,6 +30,7 @@ from backend.core.dto.strategy import (
     StrategyOrderLineDTO,
     StrategyParamValue,
     StrategyViewDTO,
+    ThermometerViewDTO,
 )
 from backend.core.enum import (
     IndicatorSeries,
@@ -421,6 +422,7 @@ class StrategyRunner:
         if errors or cls.view_kind not in (
             StrategyView.RANKING,
             StrategyView.ALLOCATION,
+            StrategyView.THERMOMETER,
         ):
             return StrategyViewDTO(errors=errors, ranking=None, allocation=None)
 
@@ -430,6 +432,7 @@ class StrategyRunner:
             errors={},
             ranking=result if isinstance(result, RankingViewDTO) else None,
             allocation=result if isinstance(result, AllocationViewDTO) else None,
+            thermometer=result if isinstance(result, ThermometerViewDTO) else None,
         )
 
     # =========================

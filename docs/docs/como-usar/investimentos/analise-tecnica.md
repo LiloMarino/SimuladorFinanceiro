@@ -171,3 +171,9 @@ As dicas de análise técnica (padrões, desafio, avisos, legendas e o cartão d
 ## Os mesmos números das estratégias
 
 As estratégias automáticas usam as mesmas contas do gráfico. A estratégia de IFR, por exemplo, decide pelo mesmo IFR que aparece no painel.
+
+A estratégia de **Bandas de Bollinger** compra quando o preço fecha abaixo da banda de baixo e vende tudo quando fecha acima da banda de cima. Ex.: com média de R$ 20, desvio de R$ 1 e largura de 2,0 desvios, a faixa vai de R$ 18 a R$ 22. Você escolhe a janela da média (de 10 a 60 pregões) e a largura da faixa (de 1,0 a 3,0 desvios).
+
+O **Termômetro do mercado** junta quatro indicadores do gráfico (IFR, média de 200 dias, Bollinger e MACD). Cada um dá um voto de -1 (vender) a +1 (comprar) e a média dos quatro é a nota da ação. Ex.: votos +1, +0,5, 0 e -0,5 dão nota +0,25. Ele compra quando a nota passa do limite de compra (padrão +0,30) e vende tudo quando cai abaixo do limite de venda (padrão -0,30). Ação com menos de 200 pregões de histórico não recebe nota e não é negociada.
+
+A estratégia de **Dividendos** compra, em partes iguais, as ações que mais pagaram proventos nos últimos 12 meses em relação ao preço (de 3 a 10 ações, padrão 5). A lista é refeita a cada semestre ou ano, contado do dia em que a estratégia foi ligada, e entre as revisões o dinheiro dos proventos compra a ação de menor peso da carteira.

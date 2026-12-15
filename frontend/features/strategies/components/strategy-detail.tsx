@@ -76,7 +76,10 @@ export function StrategyDetail({
 
   // O gráfico olha uma ação: a escolhida na lista, ou o ativo único da estratégia
   const hasChart = strategy.view === "signal";
-  const dataKind = strategy.view === "ranking" || strategy.view === "allocation" ? strategy.view : null;
+  const dataKind =
+    strategy.view === "ranking" || strategy.view === "allocation" || strategy.view === "thermometer"
+      ? strategy.view
+      : null;
   const tickersParam = strategy.params.find((param) => param.kind === "tickers");
   const assetParam = strategy.params.find((param) => param.kind === "ticker");
   const tickersEntry = tickersParam ? draft[tickersParam.key] : undefined;

@@ -2,10 +2,13 @@ from backend.core.enum import StrategyKey
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.professions import Expansion
 from backend.features.strategy.base_strategy import BaseStrategy
+from backend.features.strategy.bollinger import Bollinger
 from backend.features.strategy.breakout import VolumeBreakout
 from backend.features.strategy.buy_and_hold import BuyAndHold
 from backend.features.strategy.cdi import CdiReference
+from backend.features.strategy.dividends import Dividends
 from backend.features.strategy.fund_quotas import FundQuotas
+from backend.features.strategy.market_thermometer import MarketThermometer
 from backend.features.strategy.momentum import TwelveMonthMomentum
 from backend.features.strategy.moving_average import MovingAverageCross
 from backend.features.strategy.rebalance import TargetRebalance
@@ -21,8 +24,11 @@ STRATEGIES: dict[StrategyKey, type[BaseStrategy]] = {
         TargetRebalance,
         MovingAverageCross,
         RelativeStrength,
+        Bollinger,
+        MarketThermometer,
         VolumeBreakout,
         TwelveMonthMomentum,
+        Dividends,
         FundQuotas,
         StateCompanies,
     )

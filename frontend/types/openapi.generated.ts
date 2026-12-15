@@ -17803,7 +17803,7 @@ export interface components {
          * @description A chave de cada estratégia do app, gravada no registro; a estratégia nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta a chave dela ao tipo do banco.
          * @enum {string}
          */
-        StrategyKey: "buy_and_hold" | "cdi_100" | "target_rebalance" | "moving_average_cross" | "rsi" | "volume_breakout" | "momentum_12m" | "fund_quotas" | "state_companies";
+        StrategyKey: "buy_and_hold" | "cdi_100" | "target_rebalance" | "moving_average_cross" | "rsi" | "volume_breakout" | "momentum_12m" | "fund_quotas" | "state_companies" | "bollinger" | "market_thermometer" | "dividends";
         /** StrategyLastOrderDTO */
         StrategyLastOrderDTO: {
             action: components["schemas"]["StrategyAction"];
@@ -18008,7 +18008,7 @@ export interface components {
          * @description O bloco que a página mostra no detalhe da estratégia.
          * @enum {string}
          */
-        StrategyView: "signal" | "ranking" | "allocation" | "none";
+        StrategyView: "signal" | "ranking" | "allocation" | "thermometer" | "none";
         /**
          * StrategyViewDTO
          * @description O bloco do detalhe que depende da carteira do jogador.
@@ -18020,6 +18020,7 @@ export interface components {
             };
             ranking: components["schemas"]["RankingViewDTO"] | null;
             allocation: components["schemas"]["AllocationViewDTO"] | null;
+            thermometer: components["schemas"]["ThermometerViewDTO"] | null;
         };
         /** StrategyViewRequestDTO */
         StrategyViewRequestDTO: {
@@ -18378,6 +18379,48 @@ export interface components {
             last_vote: string | null;
             /** Projection */
             projection: components["schemas"]["PromiseEffectDTO"][];
+        };
+        /** ThermometerRowDTO */
+        ThermometerRowDTO: {
+            /** Ticker */
+            ticker: string;
+            /** Name */
+            name: string;
+            /** Score */
+            score: number | null;
+            votes: components["schemas"]["ThermometerVotesDTO"] | null;
+            /** Verdict */
+            verdict: ("buy" | "hold" | "sell") | null;
+            /** Held */
+            held: boolean;
+        };
+        /**
+         * ThermometerViewDTO
+         * @description As ações da lista da maior para a menor nota do termômetro.
+         */
+        ThermometerViewDTO: {
+            /** Rows */
+            rows: components["schemas"]["ThermometerRowDTO"][];
+            /** Buy Limit */
+            buy_limit: number;
+            /** Sell Limit */
+            sell_limit: number;
+            /** Needed Days */
+            needed_days: number;
+        };
+        /**
+         * ThermometerVotesDTO
+         * @description O voto de cada indicador, de -1 (vender) a +1 (comprar).
+         */
+        ThermometerVotesDTO: {
+            /** Rsi */
+            rsi: number;
+            /** Trend */
+            trend: number;
+            /** Bollinger */
+            bollinger: number;
+            /** Macd */
+            macd: number;
         };
         /** TickerSuggestionDTO */
         TickerSuggestionDTO: {

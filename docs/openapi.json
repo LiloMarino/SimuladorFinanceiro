@@ -52582,7 +52582,10 @@
           "volume_breakout",
           "momentum_12m",
           "fund_quotas",
-          "state_companies"
+          "state_companies",
+          "bollinger",
+          "market_thermometer",
+          "dividends"
         ],
         "title": "StrategyKey",
         "description": "A chave de cada estratégia do app, gravada no registro; a estratégia nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta a chave dela ao tipo do banco."
@@ -53411,6 +53414,7 @@
           "signal",
           "ranking",
           "allocation",
+          "thermometer",
           "none"
         ],
         "title": "StrategyView",
@@ -53444,6 +53448,16 @@
                 "type": "null"
               }
             ]
+          },
+          "thermometer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThermometerViewDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -53451,7 +53465,8 @@
         "required": [
           "errors",
           "ranking",
-          "allocation"
+          "allocation",
+          "thermometer"
         ],
         "title": "StrategyViewDTO",
         "description": "O bloco do detalhe que depende da carteira do jogador."
@@ -54721,6 +54736,133 @@
         ],
         "title": "TermPromisesDTO",
         "description": "As promessas da chapa que governa, no cartão do Governo."
+      },
+      "ThermometerRowDTO": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "votes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThermometerVotesDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "buy",
+                  "hold",
+                  "sell"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "held": {
+            "type": "boolean",
+            "title": "Held"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticker",
+          "name",
+          "score",
+          "votes",
+          "verdict",
+          "held"
+        ],
+        "title": "ThermometerRowDTO"
+      },
+      "ThermometerViewDTO": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ThermometerRowDTO"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "buy_limit": {
+            "type": "number",
+            "title": "Buy Limit"
+          },
+          "sell_limit": {
+            "type": "number",
+            "title": "Sell Limit"
+          },
+          "needed_days": {
+            "type": "integer",
+            "title": "Needed Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows",
+          "buy_limit",
+          "sell_limit",
+          "needed_days"
+        ],
+        "title": "ThermometerViewDTO",
+        "description": "As ações da lista da maior para a menor nota do termômetro."
+      },
+      "ThermometerVotesDTO": {
+        "properties": {
+          "rsi": {
+            "type": "number",
+            "title": "Rsi"
+          },
+          "trend": {
+            "type": "number",
+            "title": "Trend"
+          },
+          "bollinger": {
+            "type": "number",
+            "title": "Bollinger"
+          },
+          "macd": {
+            "type": "number",
+            "title": "Macd"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rsi",
+          "trend",
+          "bollinger",
+          "macd"
+        ],
+        "title": "ThermometerVotesDTO",
+        "description": "O voto de cada indicador, de -1 (vender) a +1 (comprar)."
       },
       "TickerSuggestionDTO": {
         "properties": {

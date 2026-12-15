@@ -26,6 +26,9 @@ SUPPORTING = {
     StrategyKey.MOMENTUM_12M,
     StrategyKey.STATE_COMPANIES,
     StrategyKey.FUND_QUOTAS,
+    StrategyKey.BOLLINGER,
+    StrategyKey.MARKET_THERMOMETER,
+    StrategyKey.DIVIDENDS,
 }
 
 

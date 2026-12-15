@@ -217,6 +217,39 @@ class RankingViewDTO(BaseDTO):
     needed_days: int
 
 
+class ThermometerVotesDTO(BaseDTO):
+    """O voto de cada indicador, de -1 (vender) a +1 (comprar)."""
+
+    rsi: float
+    # Preço contra a média de 200 dias
+    trend: float
+    bollinger: float
+    macd: float
+
+
+class ThermometerRowDTO(BaseDTO):
+    ticker: str
+    name: str
+    # Média dos quatro votos; nulo na ação sem os 200 pregões da média longa, que não vota
+    score: float | None
+    votes: ThermometerVotesDTO | None
+    # O que a nota pede hoje diante dos limites: comprar, vender ou esperar; nulo sem nota
+    verdict: Literal["buy", "hold", "sell"] | None
+    # A ação já está na carteira
+    held: bool
+
+
+class ThermometerViewDTO(BaseDTO):
+    """As ações da lista da maior para a menor nota do termômetro."""
+
+    rows: list[ThermometerRowDTO]
+    # Nota a partir da qual compra e abaixo da qual vende (0.3 = +0,30)
+    buy_limit: float
+    sell_limit: float
+    # Pregões de histórico que o cálculo pede
+    needed_days: int
+
+
 class AllocationItemDTO(BaseDTO):
     label: str
     value: Decimal
@@ -249,6 +282,7 @@ class StrategyViewDTO(BaseDTO):
     errors: dict[str, str]
     ranking: RankingViewDTO | None
     allocation: AllocationViewDTO | None
+    thermometer: ThermometerViewDTO | None = None
 
 
 class StrategyLogRowDTO(BaseDTO):

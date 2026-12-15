@@ -160,6 +160,15 @@ export function displayNumber(value: Numeric, digits = 2) {
   }).format(value as Intl.StringNumericLiteral | number);
 }
 
+/** Número com sinal explícito e casas fixas (0.3 → "+0,30"), para notas e votos. */
+export function displaySignedNumber(value: Numeric, digits = 2) {
+  return new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    signDisplay: "exceptZero",
+  }).format(value as Intl.StringNumericLiteral | number);
+}
+
 const QUANTITY_FORMAT = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 8 });
 
 /** Quantidade de ativo lida da string decimal, sem zeros à direita ("0.50000000" → "0,5", "10.00000000" → "10"). */

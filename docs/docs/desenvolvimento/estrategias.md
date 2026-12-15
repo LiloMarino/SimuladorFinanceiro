@@ -36,7 +36,7 @@ Toda estratégia herda de `BaseStrategy` ([base_strategy.py](https://github.com/
 | `description` | Explicação da regra para o detalhe da estratégia. |
 | `group` | `StrategyGroup.REFERENCE` (régua para comparar, como "comprar e segurar") ou `StrategyGroup.TACTIC` (regra que tenta ganhar do mercado). |
 | `params` | Tupla de `ParamSpec`: os parâmetros que o jogador ajusta na tela. |
-| `view_kind` | O bloco do detalhe: `SIGNAL` (gráfico de um ativo), `RANKING`, `ALLOCATION` ou `NONE`. |
+| `view_kind` | O bloco do detalhe: `SIGNAL` (gráfico de um ativo), `RANKING`, `ALLOCATION`, `THERMOMETER` ou `NONE`. |
 | `term_hint` | Explicação, em português claro e com um exemplo numérico, do termo técnico que a regra usa. |
 | `bot_names` | Nomes sugeridos para um bot que joga esta estratégia. |
 
@@ -58,7 +58,7 @@ Cada parâmetro é um `ParamSpec` com `key`, `label`, `kind`, `hint` (a dica da 
 
 #### Regra que escolhe as ações
 
-Média móvel, IFR, rompimento por volume e momentum não guardam uma lista fixa: a chave `asset_rule` (um `CHOICE`) diz como a lista nasce e `asset_count` (3 a 15 ações, padrão 10) diz o tamanho. As regras olham só ações; fundos imobiliários, ETFs, BDRs, cripto e cotas de gestora entram apenas pela Lista própria:
+Média móvel, IFR, Bandas de Bollinger, Termômetro do mercado, rompimento por volume e momentum não guardam uma lista fixa: a chave `asset_rule` (um `CHOICE`) diz como a lista nasce e `asset_count` (3 a 15 ações, padrão 10) diz o tamanho. As regras olham só ações; fundos imobiliários, ETFs, BDRs, cripto e cotas de gestora entram apenas pela Lista própria:
 
 | `asset_rule` | O que escolhe |
 | --- | --- |
@@ -81,7 +81,7 @@ Os parâmetros com que o jogador liga uma estratégia ficam salvos no perfil (`s
 | `needed_days(params)` | Quantos pregões de histórico a estratégia pede para ter sinal. |
 | `next(ctx, params)` | Decide o dia: lê o contexto e enfileira intenções. É onde a estratégia opera. |
 | `signal(history, params)` | Desenha, para um ativo, as linhas e os marcadores de compra e venda do gráfico do detalhe. Nulo quando o histórico não basta. |
-| `view(ctx, params)` | Monta o ranking ou a alocação do jogador hoje (para `RANKING` e `ALLOCATION`). |
+| `view(ctx, params)` | Monta o ranking, a alocação ou o termômetro do jogador hoje (para `RANKING`, `ALLOCATION` e `THERMOMETER`). |
 
 Para ler os parâmetros dentro de `next`, use `param_int`, `param_ticker` e `param_tickers`: elas devolvem o valor já com o tipo certo.
 
@@ -129,7 +129,7 @@ As operações de crédito passam pelas mesmas regras da tela de Crédito (nota,
 
 ## Alavancagem
 
-Uma estratégia declara `supports_leverage = True` quando a regra dela continua valendo com dinheiro emprestado: comprar e segurar, rebalanceamento, cruzamento de médias, RSI, rompimento de volume, momentum de 12 meses, estatais e cotas de fundos. Ela recebe da base dois parâmetros: **Alavancar** (`leverage`, tipo `BOOLEAN`, desligado por padrão) e **Dívida-alvo** (`target_debt`, em % do patrimônio, de 5 a 50, padrão 20, habilitado só com Alavancar ligado). O catálogo expõe `supports_leverage`, e a gestora não alavanca.
+Uma estratégia declara `supports_leverage = True` quando a regra dela continua valendo com dinheiro emprestado: comprar e segurar, rebalanceamento, cruzamento de médias, RSI, Bandas de Bollinger, Termômetro do mercado, rompimento de volume, momentum de 12 meses, dividendos, estatais e cotas de fundos. Ela recebe da base dois parâmetros: **Alavancar** (`leverage`, tipo `BOOLEAN`, desligado por padrão) e **Dívida-alvo** (`target_debt`, em % do patrimônio, de 5 a 50, padrão 20, habilitado só com Alavancar ligado). O catálogo expõe `supports_leverage`, e a gestora não alavanca.
 
 Com Alavancar ligado, o motor roda a política comum de [leverage.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/leverage.py) antes de montar o contexto que a estratégia lê. A estratégia já vê o caixa e a dívida atualizados e não precisa conhecer a política:
 
@@ -297,6 +297,20 @@ Passo a passo:
 ### A menor estratégia possível
 
 Para começar do mínimo, [buy_and_hold.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/buy_and_hold.py) ("Comprar e segurar") tem um parâmetro, um `next` curto e um `signal` que só desenha o preço.
+
+---
+
+## Bandas de Bollinger, Termômetro e Dividendos
+
+Três estratégias do catálogo que servem de molde para as que combinam indicadores ou revisam uma lista:
+
+| Estratégia | Chave | Regra | Parâmetros |
+| --- | --- | --- | --- |
+| Bandas de Bollinger ([bollinger.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/bollinger.py)) | `bollinger` | Compra no dia em que o fechamento cruza para baixo da banda inferior; vende toda a posição livre no dia em que cruza para cima da superior | `window` (10 a 60 pregões, padrão 20), `width` (10 a 30 décimos de desvio, padrão 20, ou seja, 2,0), `cash_pct`, regra de escolha das ações |
+| Termômetro do mercado ([market_thermometer.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/market_thermometer.py)) | `market_thermometer` | Quatro votos contínuos de -1 a +1 (IFR 14, preço contra a média de 200 dias, Bollinger 20/2 e MACD 12/26/9) e a nota é a média. Compra no dia em que a nota passa do limite de compra e vende tudo no dia em que cai abaixo do de venda; ação com menos de 200 pregões não vota | `buy_limit` (0 a 100 centésimos, padrão 30), `sell_limit` (-100 a 0, padrão -30), `cash_pct`, regra de escolha das ações |
+| Dividendos ([dividends.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/dividends.py)) | `dividends` | Mantém, em partes iguais, as `count` ações da lista `top_dividends` do mês da revisão; entre revisões o caixa dos proventos compra a de menor peso | `count` (3 a 10, padrão 5), `review` (`semiannual` ou `annual`, padrão `annual`, contada de `ctx.started_on`) |
+
+O Termômetro é o único com `view_kind = THERMOMETER`: `view` devolve um `ThermometerViewDTO` (a nota, os quatro votos, o veredito e se a posição está aberta, por ação) e o front mostra a tabela. O limite de venda é o único parâmetro inteiro que aceita valor negativo. Os indicadores em fluxo (`BollingerBands`, `StreamingMacd`, `SeededEma`) ficam em [streaming.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/technical_analysis/streaming.py), com teste que compara cada um, dia a dia, ao cálculo em lote de `indicators.py`.
 
 ---
 

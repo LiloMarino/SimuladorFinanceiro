@@ -148,10 +148,19 @@ export function fromDraft(params: StrategyParam[], draft: ParamDraft): ParamValu
       values[param.key] = entry;
       continue;
     }
-    if (typeof entry !== "string" || !/^\d+$/.test(entry.trim())) return null;
+    if (typeof entry !== "string" || !INTEGER_TEXT.test(entry.trim())) return null;
     values[param.key] = Number(entry);
   }
   return values;
+}
+
+/** Número inteiro digitado, com o sinal de menos para os parâmetros que aceitam valor negativo. */
+const INTEGER_TEXT = /^-?\d+$/;
+
+/** O texto do campo inteiro só com dígitos; o menos entra só no começo e só quando a faixa do parâmetro vai abaixo de zero. */
+export function integerDraft(text: string, param: Pick<StrategyParam, "min">) {
+  const digits = text.replace(/\D/g, "");
+  return (param.min ?? 0) < 0 && text.trimStart().startsWith("-") ? `-${digits}` : digits;
 }
 
 /** Duas listas de parâmetro são iguais na ordem e no conteúdo, seja de ações ou de alvos. */
@@ -212,7 +221,7 @@ export function draftErrors(params: StrategyParam[], draft: ParamDraft) {
       if (message) errors[param.key] = message;
     }
     if ((param.kind === "int" || param.kind === "percent") && typeof entry === "string") {
-      if (!/^\d+$/.test(entry.trim())) errors[param.key] = "Digite um número inteiro.";
+      if (!INTEGER_TEXT.test(entry.trim())) errors[param.key] = "Digite um número inteiro.";
       else if (param.min != null && param.max != null && (Number(entry) < param.min || Number(entry) > param.max)) {
         errors[param.key] = `Use de ${boundText(param.unit, param.min)} a ${boundText(param.unit, param.max)}.`;
       }

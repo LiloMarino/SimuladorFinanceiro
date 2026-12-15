@@ -483,6 +483,7 @@ export type StrategyViewKind = components["schemas"]["StrategyView"];
 export type StrategyViewData = components["schemas"]["StrategyViewDTO"];
 export type StrategyRanking = NonNullable<StrategyViewData["ranking"]>;
 export type StrategyAllocation = NonNullable<StrategyViewData["allocation"]>;
+export type StrategyThermometer = NonNullable<StrategyViewData["thermometer"]>;
 export type StrategyLogPage = components["schemas"]["StrategyLogPageDTO"];
 export type StrategyLogRow = StrategyLogPage["items"][number];
 export type StrategyLogKind = components["schemas"]["StrategyLogKind"];
