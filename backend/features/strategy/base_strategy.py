@@ -75,10 +75,11 @@ LEVERAGE_PARAMS = (
         kind=StrategyParamKind.BOOLEAN,
         default=False,
         hint=(
-            "Liga o crédito: com o Ibovespa acima da média dos últimos 200 pregões, o "
-            "automático toma empréstimo até a dívida-alvo e investe esse dinheiro; "
-            "quando o Ibovespa cai abaixo da média, vende ações, quita a dívida e volta "
-            "a investir só o patrimônio. Alavancar amplia ganhos e perdas, e o juro do "
+            "Liga o crédito: o automático toma empréstimo até a dívida-alvo e investe "
+            "esse dinheiro quando o Ibovespa sobe 2% acima da média dos últimos 200 "
+            "pregões; quando ele cai 2% abaixo da média, vende ações, quita a dívida e "
+            "volta a investir só o patrimônio. Entre os dois, fica como estava. "
+            "Alavancar amplia ganhos e perdas, e o juro do "
             "empréstimo entra na conta: com patrimônio de R$ 100.000 e dívida de "
             "R$ 20.000, uma queda de 10% na carteira (R$ 120.000) tira R$ 12.000, e o "
             "patrimônio cai 12%, para R$ 88.000."

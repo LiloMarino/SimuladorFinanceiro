@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 import uuid
 from decimal import Decimal
 
@@ -112,6 +113,69 @@ def test_the_trend_needs_200_sessions_and_a_level_above_their_average():
     assert leverage.is_uptrend(rising)
     assert not leverage.is_uptrend(falling)
     assert not leverage.is_uptrend(rising[-199:])
+    assert not leverage.is_uptrend([])
+
+
+AVERAGE = Decimal(100_000)
+# O Ibovespa uma média inteira de pregões em 100.000, depois um dia em alta (110.000) ou em queda (90.000)
+FLAT = [AVERAGE] * leverage.MA_DAYS
+AFTER_A_RISE = [*FLAT, Decimal(110_000)]
+AFTER_A_DROP = [*FLAT, Decimal(90_000)]
+
+
+def close_at(offset: str) -> list[Decimal]:
+    """
+    Os 200 níveis finais com média exata de 100.000 e o último `offset` acima da média (negativo
+    abaixo): o penúltimo compensa o último, e o resto fica na média.
+    """
+    last = AVERAGE * (1 + Decimal(offset))
+    return [*([AVERAGE] * 198), 2 * AVERAGE - last, last]
+
+
+def test_a_close_2_percent_above_the_average_enters_the_uptrend():
+    assert leverage.is_uptrend(AFTER_A_DROP + close_at("0.02"))
+    assert not leverage.is_uptrend(AFTER_A_DROP + close_at("0.0199"))
+
+
+def test_between_the_average_and_2_percent_above_it_the_previous_regime_stays():
+    assert not leverage.is_uptrend(AFTER_A_DROP + close_at("0.01"))
+    assert leverage.is_uptrend(AFTER_A_RISE + close_at("0.01"))
+
+
+def test_between_2_percent_below_and_the_average_the_previous_regime_stays():
+    assert leverage.is_uptrend(AFTER_A_RISE + close_at("-0.01"))
+    assert not leverage.is_uptrend(AFTER_A_DROP + close_at("-0.01"))
+
+
+def test_a_close_2_percent_below_the_average_leaves_the_uptrend():
+    assert not leverage.is_uptrend(AFTER_A_RISE + close_at("-0.02"))
+    assert leverage.is_uptrend(AFTER_A_RISE + close_at("-0.0199"))
+
+
+def test_with_no_close_outside_the_band_there_is_no_uptrend():
+    assert not leverage.is_uptrend(FLAT * 2)
+    assert not leverage.is_uptrend(FLAT + close_at("0.01"))
+
+
+def test_the_regime_equals_the_one_a_day_by_day_walk_carries():
+    rng = random.Random(7)
+    levels = [Decimal(100_000)]
+    for _ in range(449):
+        levels.append(levels[-1] * Decimal(str(round(1 + rng.gauss(0, 0.01), 4))))
+
+    # A caminhada dia a dia guarda o regime: só um fechamento fora da faixa o troca
+    regime = False
+    walked: dict[int, bool] = {}
+    for size in range(leverage.MA_DAYS, len(levels) + 1):
+        average = sum(levels[size - leverage.MA_DAYS : size], Decimal(0)) / 200
+        if levels[size - 1] >= average * (1 + leverage.MARGIN):
+            regime = True
+        elif levels[size - 1] <= average * (1 - leverage.MARGIN):
+            regime = False
+        walked[size] = regime
+
+    assert any(walked.values()) and not all(walked.values())
+    assert {size: leverage.is_uptrend(levels[:size]) for size in walked} == walked
 
 
 # ---------------------------------------------------------------- política
@@ -124,7 +188,7 @@ def test_it_borrows_up_to_the_target_debt_when_the_index_is_above_its_average():
     assert take.action is StrategyAction.TAKE_LOAN
     # 20% de R$ 100.000, no prazo fixo mais longo
     assert (take.value, take.term_months) == (Decimal("20000.00"), 60)
-    assert "Ibovespa acima da média" in take.reason
+    assert "Ibovespa 2% acima da média" in take.reason
 
 
 def test_it_does_not_borrow_when_the_index_is_below_its_average():
@@ -186,7 +250,7 @@ def test_it_sells_in_proportion_and_pays_off_when_the_index_falls():
     # Cobre a dívida com a margem e vende o mesmo tanto de cada ação
     assert {s.ticker: s.quantity for s in sells} == {"AAA": 101, "BBB": 101}
     assert ctx.intents[-1] is payoff
-    assert "abaixo da média" in payoff.reason
+    assert "Ibovespa fora da alta" in payoff.reason
 
 
 def test_selling_everything_that_covers_the_balance_pays_the_loan_off():

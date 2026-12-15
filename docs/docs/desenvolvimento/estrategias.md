@@ -133,11 +133,13 @@ Uma estratégia declara `supports_leverage = True` quando a regra dela continua 
 
 Com Alavancar ligado, o motor roda a política comum de [leverage.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/leverage.py) antes de montar o contexto que a estratégia lê. A estratégia já vê o caixa e a dívida atualizados e não precisa conhecer a política:
 
-- **Toma** quando o Ibovespa está acima da média dos últimos 200 pregões, até a dívida-alvo, limitada pelo teto da nota e pela oferta, em 60 parcelas. Uma banda de 20% da meta e um valor mínimo evitam tomar e devolver por diferenças pequenas.
-- **Sai** quando o Ibovespa cai abaixo da média: vende ações na mesma fração de cada uma até cobrir a dívida e quita os empréstimos.
+- **Toma** quando o Ibovespa fecha 2% acima da média dos últimos 200 pregões, até a dívida-alvo, limitada pelo teto da nota e pela oferta, em 60 parcelas. Uma banda de 20% da meta e um valor mínimo evitam tomar e devolver por diferenças pequenas.
+- **Sai** quando o Ibovespa fecha 2% abaixo da média: vende ações na mesma fração de cada uma até cobrir a dívida e quita os empréstimos.
 - **Amortiza** com o caixa parado, do empréstimo de maior taxa ao de menor, e quita quando o caixa cobre o saldo.
 - **Paga o atraso** quando há caixa.
 - **Cobre as parcelas** quando o saldo da conta não alcança as parcelas dos próximos 30 dias mais o atraso em aberto: vende ações na mesma fração de cada uma, só pela diferença. O atraso se paga na rodada seguinte, com o caixa que a venda deixa.
+
+Entre os 2% acima e os 2% abaixo da média vale o regime do último pregão que fechou fora dessa faixa, comparado com a média daquele pregão. O regime sai só do histórico do Ibovespa (`is_uptrend` olha até 250 pregões além da média), sem estado gravado na partida: salvar e reabrir dá o mesmo resultado. Sem nenhum fechamento fora da faixa nesse prazo, não há alta.
 
 Uma estratégia que divide a carteira entre risco e renda fixa trata a dívida como dinheiro da parte de risco: `risk_budget` calcula a parte de risco como a meta sobre o patrimônio próprio mais toda a dívida. Com patrimônio de 100, dívida de 20 e meta de 60% em ações, são 80 em ações e 40 em renda fixa.
 

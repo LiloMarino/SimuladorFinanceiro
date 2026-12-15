@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import zlib
 from decimal import Decimal
+from pathlib import Path
 from typing import cast
 
 import optuna
@@ -23,12 +26,15 @@ from backend.features.strategy.base_strategy import (
 )
 from backend.features.strategy.rebalance import TargetRebalance
 from backend.features.strategy.registry import STRATEGIES
+from scripts import optimize_presets
 from scripts.optimize_presets import (
     MAX_REPEATED_IN_A_ROW,
     Attempt,
     SliceTask,
     ask_batch,
+    optimize,
     params_key,
+    parse_args,
     picks_of,
     play_slice,
     split_seeds,
@@ -353,3 +359,111 @@ def test_the_first_lists_come_from_the_ranking_the_strategies_read(events):  # n
 
     assert set(result.first_lists) == {"most_traded"}
     assert result.first_lists["most_traded"]
+
+
+# ---------------------------------------------------------------- estudo salvo
+
+RSI = STRATEGIES[StrategyKey.RSI]
+
+
+class FakeRound:
+    """A rodada da partida trocada por uma nota de cada candidato calculada dos parâmetros dele; guarda cada candidato jogado."""
+
+    def __init__(self) -> None:
+        self.played: list[str] = []
+        self.interrupt_on_call: int | None = None
+        self.calls = 0
+
+    def __call__(self, pool, strategy, candidates, args):
+        self.calls += 1
+        if self.calls == self.interrupt_on_call:
+            raise KeyboardInterrupt
+        self.played += [params_key(params) for params in candidates]
+        ratios = [
+            [Decimal(zlib.crc32(params_key(params).encode()) % 1000) / 500]
+            * args.futures
+            for params in candidates
+        ]
+        return ratios, {"most_traded": ["AAA", "BBB"]}
+
+
+@pytest.fixture
+def fake_round(monkeypatch):
+    fake = FakeRound()
+    monkeypatch.setattr(optimize_presets, "evaluate", fake)
+    return fake
+
+
+def run_search(out_dir: Path, *options: str) -> dict:
+    args = parse_args(["rsi", "--out-dir", str(out_dir), "--batch-size", "4", *options])
+    optimize(None, RSI, args, KNOWN_TICKERS)  # pyright: ignore[reportArgumentType]
+    return json.loads((out_dir / "rsi.json").read_text(encoding="utf-8"))
+
+
+def test_a_second_run_plays_only_the_candidates_the_saved_study_lacks(
+    tmp_path, fake_round
+):
+    run_search(tmp_path, "--trials", "4")
+    report = run_search(tmp_path, "--trials", "8")
+
+    assert len(fake_round.played) == 8
+    assert len(set(fake_round.played)) == 8
+    # O JSON regravado mostra o estudo inteiro, as duas execuções
+    played = [t for t in report["trials"] if "repeated_of" not in t]
+    assert [t["number"] for t in report["trials"]] == list(range(len(report["trials"])))
+    assert len(played) == 8
+    assert report["first_session_lists"] == {"most_traded": ["AAA", "BBB"]}
+
+
+def test_a_run_with_the_total_already_reached_plays_nothing(tmp_path, fake_round):
+    run_search(tmp_path, "--trials", "4")
+    run_search(tmp_path, "--trials", "4")
+
+    assert len(fake_round.played) == 4
+
+
+@pytest.mark.parametrize(
+    ("option", "value", "label"),
+    [
+        ("--futures", "3", "futuros"),
+        ("--years", "3", "anos"),
+        ("--seed-start", "5", "primeira semente"),
+        ("--impact", "realistic", "impacto"),
+        ("--cash", "20000", "caixa inicial"),
+        ("--contribution", "999", "aporte mensal"),
+        ("--batch-size", "3", "tamanho do lote"),
+    ],
+)
+def test_a_run_with_another_configuration_is_refused_saying_what_differs(
+    tmp_path, fake_round, option, value, label
+):
+    run_search(tmp_path, "--trials", "4")
+
+    with pytest.raises(SystemExit) as refused:
+        run_search(tmp_path, "--trials", "8", option, value)
+
+    assert label in str(refused.value)
+    assert len(fake_round.played) == 4
+
+
+def test_fresh_erases_the_saved_study_and_starts_over(tmp_path, fake_round):
+    run_search(tmp_path, "--trials", "4")
+    report = run_search(tmp_path, "--trials", "4", "--fresh")
+
+    assert len(fake_round.played) == 8
+    assert len(report["trials"]) == 4
+
+
+def test_the_batch_open_when_a_run_stopped_leaves_the_budget_and_is_asked_again(
+    tmp_path, fake_round
+):
+    fake_round.interrupt_on_call = 2
+    with pytest.raises(KeyboardInterrupt):
+        run_search(tmp_path, "--trials", "8")
+    assert len(fake_round.played) == 4
+
+    report = run_search(tmp_path, "--trials", "8")
+
+    assert len(fake_round.played) == 8
+    assert len(set(fake_round.played)) == 8
+    assert len([t for t in report["trials"] if "repeated_of" not in t]) == 8

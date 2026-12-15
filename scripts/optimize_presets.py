@@ -1,10 +1,20 @@
 """
 Busca os melhores parâmetros de cada estratégia nos futuros de treino, sem tela e sem
 salvar: o Optuna (sampler TPE, semente fixa) propõe candidatos, e cada lote joga de uma
-vez na mesma partida de cada futuro, ao lado do 100% CDI.
+vez na mesma partida de cada futuro, ao lado do 100% CDI. Os candidatos do lote já
+pedidos e ainda sem nota contam como resultado ruim provisório para o sorteio dos
+seguintes, e por isso o lote se espalha em vez de cair perto de um ponto só.
 
 Uso: `pnpm optimize-presets rsi bollinger --trials 44 --futures 30 --processes 6`.
 Sem estratégias na linha de comando, busca todas as que a busca cobre.
+
+Cada estratégia tem um estudo salvo em `--out-dir` (`studies.db`, SQLite): `--trials` é o
+total de candidatos avaliados no estudo, e uma nova execução joga só os que faltam. Com 44
+avaliados, `--trials 132` joga os outros 88. A configuração que muda a nota (sementes,
+futuros, anos, impacto, caixa, aporte e tamanho do lote) tem de ser a do estudo salvo, e
+`--fresh` apaga o estudo da estratégia e recomeça. O Optuna grava cada resultado na hora:
+uma execução interrompida retoma dos lotes fechados, e o lote que estava em jogo sai do
+orçamento e é sorteado de novo.
 
 A nota de um candidato é a mediana, nos futuros de treino, da razão entre o patrimônio
 final dele e o do 100% CDI no mesmo futuro: 1,20 é terminar com 20% a mais que o 100%
@@ -24,8 +34,8 @@ candidatos esgotou), a estratégia termina antes do orçamento e a linha do lote
 
 A saída é um JSON por estratégia em `logs/optimize/<estratégia>.json`, com cada tentativa
 (parâmetros, razão por semente, mediana e as ações que a regra de escolha entrega no
-primeiro pregão), os parâmetros do melhor e o tempo total. O arquivo é regravado a cada
-lote.
+primeiro pregão), os parâmetros do melhor e o tempo total de todas as execuções. O arquivo
+é regravado a cada lote e mostra o estudo inteiro.
 """
 
 import argparse
@@ -34,6 +44,7 @@ import logging
 import sys
 import threading
 import time
+import warnings
 from collections.abc import Generator, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
@@ -82,6 +93,25 @@ TEST_SEEDS = range(1001, 1101)
 MAX_REFUSED_IN_A_ROW = 500
 # Candidatos repetidos seguidos antes de a busca dar o espaço por esgotado
 MAX_REPEATED_IN_A_ROW = 100
+# O arquivo SQLite dos estudos salvos, dentro de `--out-dir`; cada estratégia tem o seu estudo
+STUDY_FILE = "studies.db"
+# Onde o estudo guarda o que a retomada reconstrói: a configuração, o tempo, a lista do
+# primeiro pregão; e em cada tentativa, o candidato avaliado ou a recusa da validação
+CONFIG_KEY = "config"
+ELAPSED_KEY = "elapsed_seconds"
+FIRST_LISTS_KEY = "first_lists"
+ATTEMPT_KEY = "attempt"
+REFUSED_KEY = "refused"
+# A configuração que muda a nota de um candidato, com o nome que a mensagem de divergência usa
+CONFIG_LABELS = {
+    "seed_start": "primeira semente",
+    "futures": "futuros",
+    "years": "anos",
+    "impact": "impacto",
+    "cash": "caixa inicial",
+    "contribution": "aporte mensal",
+    "batch_size": "tamanho do lote",
+}
 
 
 @dataclass(frozen=True)
@@ -139,6 +169,16 @@ class Repeat:
 
 
 @dataclass
+class Saved:
+    """O que o estudo salvo devolve à execução: as tentativas, os avaliados por chave, as listas do primeiro pregão e os recusados."""
+
+    trials: list[Attempt] = field(default_factory=list)
+    evaluated: dict[str, Attempt] = field(default_factory=dict)
+    first_lists: dict[str, list[str]] = field(default_factory=dict)
+    refused: int = 0
+
+
+@dataclass
 class Asked:
     """O que o sorteio de um lote devolveu."""
 
@@ -158,7 +198,12 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         nargs="*",
         help="chaves das estratégias; sem elas, todas as buscáveis",
     )
-    parser.add_argument("--trials", type=int, default=DEFAULT_TRIALS)
+    parser.add_argument(
+        "--trials",
+        type=int,
+        default=DEFAULT_TRIALS,
+        help="total de candidatos avaliados no estudo salvo; a execução joga os que faltam",
+    )
     parser.add_argument(
         "--batch-size",
         type=int,
@@ -180,6 +225,11 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     )
     parser.add_argument("--database", choices=DATABASE_CHOICES, default="test")
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    parser.add_argument(
+        "--fresh",
+        action="store_true",
+        help="apaga o estudo salvo da estratégia e recomeça a busca",
+    )
     return parser.parse_args(argv)
 
 
@@ -353,6 +403,7 @@ def ask_batch(
         trial = study.ask()
         params = sample_params(strategy, trial, ceilings)
         if strategy.validate(params, known):
+            trial.set_user_attr(REFUSED_KEY, True)
             study.tell(trial, state=optuna.trial.TrialState.FAIL)
             asked.refused += 1
             refused_in_a_row += 1
@@ -462,25 +513,153 @@ def write_report(
     )
 
 
+def new_sampler(search_seed: int) -> optuna.samplers.TPESampler:
+    """O sorteio TPE de semente fixa; o candidato já pedido e sem nota conta como resultado ruim provisório para os seguintes do lote."""
+    return optuna.samplers.TPESampler(seed=search_seed, constant_liar=True)
+
+
+def search_config(args: argparse.Namespace) -> dict[str, str | int]:
+    """A configuração que muda a nota de um candidato: as notas de um estudo só se comparam dentro dela."""
+    return {
+        "seed_start": args.seed_start,
+        "futures": args.futures,
+        "years": args.years,
+        "impact": args.impact,
+        "cash": str(args.cash),
+        "contribution": str(args.contribution),
+        "batch_size": args.batch_size,
+    }
+
+
+def open_study(
+    strategy: type[BaseStrategy],
+    args: argparse.Namespace,
+    storage: optuna.storages.RDBStorage,
+) -> optuna.Study:
+    """O estudo salvo da estratégia (ou um novo); recusa a execução cuja configuração diverge da do estudo."""
+    name = strategy.key.value
+    if args.fresh and any(
+        saved.study_name == name for saved in optuna.get_all_study_summaries(storage)
+    ):
+        optuna.delete_study(study_name=name, storage=storage)
+    study = optuna.create_study(
+        study_name=name,
+        storage=storage,
+        direction="maximize",
+        sampler=new_sampler(args.search_seed),
+        load_if_exists=True,
+    )
+    config = search_config(args)
+    saved = study.user_attrs.get(CONFIG_KEY)
+    if saved is None:
+        study.set_user_attr(CONFIG_KEY, config)
+        return study
+    diverged = [
+        f"{label}: salvo {saved.get(key)}, pedido {config[key]}"
+        for key, label in CONFIG_LABELS.items()
+        if saved.get(key) != config[key]
+    ]
+    if diverged:
+        sys.exit(
+            f"{strategy.name}: o estudo salvo em {args.out_dir / STUDY_FILE} foi feito com "
+            f"outra configuração ({'; '.join(diverged)}). Use a mesma configuração ou "
+            "`--fresh` para recomeçar."
+        )
+    return study
+
+
+def attempt_attr(attempt: Attempt) -> dict[str, object]:
+    """A tentativa como o estudo a guarda: JSON puro, com a razão em texto para não perder casas."""
+    return {
+        "number": attempt.number,
+        "params": json.loads(json.dumps(attempt.params, default=str)),
+        "ratios": [str(ratio) for ratio in attempt.ratios],
+        "median_ratio": attempt.median_ratio,
+        "repeated_of": attempt.repeated_of,
+    }
+
+
+def attempt_of(attr: dict[str, object]) -> Attempt:
+    return Attempt(
+        number=cast(int, attr["number"]),
+        params=cast(dict[str, StrategyParamValue], attr["params"]),
+        ratios=[Decimal(ratio) for ratio in cast(list[str], attr["ratios"])],
+        median_ratio=cast(float, attr["median_ratio"]),
+        repeated_of=cast(int | None, attr["repeated_of"]),
+    )
+
+
+def tell_attempt(study: optuna.Study, trial: optuna.Trial, attempt: Attempt) -> None:
+    """Grava a tentativa no estudo junto com a nota: o resultado fechado fica salvo na hora."""
+    trial.set_user_attr(ATTEMPT_KEY, attempt_attr(attempt))
+    study.tell(trial, attempt.median_ratio)
+
+
+def restore(study: optuna.Study) -> Saved:
+    """
+    Reconstrói do estudo salvo o que a execução precisa: as tentativas na ordem em que
+    foram gravadas, os candidatos avaliados por chave (a deduplicação), as listas do
+    primeiro pregão e a contagem de recusados. O lote que estava em jogo quando a execução
+    parou (pedido e sem resposta) vira tentativa falha: não conta no orçamento nem entra na
+    nota dos sorteios seguintes.
+    """
+    saved = Saved(first_lists=dict(study.user_attrs.get(FIRST_LISTS_KEY, {})))
+    for trial in study.get_trials(deepcopy=False):
+        if trial.state == optuna.trial.TrialState.RUNNING:
+            study.tell(trial.number, state=optuna.trial.TrialState.FAIL)
+        elif trial.state == optuna.trial.TrialState.COMPLETE:
+            saved.trials.append(attempt_of(trial.user_attrs[ATTEMPT_KEY]))
+        elif trial.user_attrs.get(REFUSED_KEY):
+            saved.refused += 1
+    saved.trials.sort(key=lambda attempt: attempt.number)
+    saved.evaluated = {
+        params_key(attempt.params): attempt
+        for attempt in saved.trials
+        if attempt.repeated_of is None
+    }
+    return saved
+
+
 def optimize(
     pool: ProcessPoolExecutor,
     strategy: type[BaseStrategy],
     args: argparse.Namespace,
     known: set[str],
 ) -> tuple[Attempt, float]:
-    """Busca a estratégia lote a lote, regravando o JSON a cada um; devolve o melhor candidato e o tempo."""
-    study = optuna.create_study(
-        direction="maximize",
-        sampler=optuna.samplers.TPESampler(seed=args.search_seed),
+    """Busca a estratégia lote a lote até o total pedido, regravando o JSON a cada um; devolve o melhor candidato do estudo e o tempo desta execução."""
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    storage = optuna.storages.RDBStorage(
+        f"sqlite:///{(args.out_dir / STUDY_FILE).as_posix()}"
     )
+    try:
+        return search(pool, strategy, args, known, storage)
+    finally:
+        storage.engine.dispose()
+
+
+def search(
+    pool: ProcessPoolExecutor,
+    strategy: type[BaseStrategy],
+    args: argparse.Namespace,
+    known: set[str],
+    storage: optuna.storages.RDBStorage,
+) -> tuple[Attempt, float]:
+    study = open_study(strategy, args, storage)
+    saved = restore(study)
+    trials, evaluated, first_lists = saved.trials, saved.evaluated, saved.first_lists
+    refused = saved.refused
     path = args.out_dir / f"{strategy.key.value}.json"
-    batch_count = -(-args.trials // args.batch_size)
+    remaining = max(args.trials - len(evaluated), 0)
+    batch_count = -(-remaining // args.batch_size)
     ceilings = {CASH_THRESHOLD_KEY: int(args.cash)}
-    trials: list[Attempt] = []
-    evaluated: dict[str, Attempt] = {}
-    first_lists: dict[str, list[str]] = {}
-    refused = 0
+    previous_elapsed = float(study.user_attrs.get(ELAPSED_KEY, 0.0))
     exhausted = False
+    if trials:
+        print(
+            f"{strategy.key.value} retomada: {len(evaluated)} candidatos já avaliados "
+            f"no estudo salvo, faltam {remaining} dos {args.trials} pedidos.",
+            flush=True,
+        )
     started = time.monotonic()
     for batch_index in range(batch_count):
         lot_started = time.monotonic()
@@ -495,28 +674,29 @@ def optimize(
                 pool, strategy, [params for _, params in asked.batch], args
             )
             first_lists.update(lists)
+            study.set_user_attr(FIRST_LISTS_KEY, first_lists)
             for (trial, params), trial_ratios in zip(asked.batch, ratios, strict=True):
                 median = monte_carlo.median_ratio_of(trial_ratios)
-                study.tell(trial, median)
                 medians.append(median)
                 attempt = Attempt(len(trials), params, trial_ratios, median)
+                tell_attempt(study, trial, attempt)
                 trials.append(attempt)
                 evaluated[params_key(params)] = attempt
         for repeat in asked.repeats:
             original = evaluated[repeat.key]
-            study.tell(repeat.trial, original.median_ratio)
-            trials.append(
-                Attempt(
-                    len(trials),
-                    repeat.params,
-                    original.ratios,
-                    original.median_ratio,
-                    repeated_of=original.number,
-                )
+            copy = Attempt(
+                len(trials),
+                repeat.params,
+                original.ratios,
+                original.median_ratio,
+                repeated_of=original.number,
             )
-        elapsed = time.monotonic() - started
+            tell_attempt(study, repeat.trial, copy)
+            trials.append(copy)
+        total_elapsed = previous_elapsed + time.monotonic() - started
+        study.set_user_attr(ELAPSED_KEY, total_elapsed)
         write_report(
-            path, strategy, args, trials, refused, exhausted, first_lists, elapsed
+            path, strategy, args, trials, refused, exhausted, first_lists, total_elapsed
         )
         best = best_of(trials).median_ratio
         in_batch = f"melhor do lote {max(medians):.4f}, " if medians else ""
@@ -549,6 +729,7 @@ def main(argv: list[str]) -> None:
     select_database(args.database)
     logging.disable(logging.CRITICAL)
     optuna.logging.set_verbosity(optuna.logging.WARNING)
+    warnings.filterwarnings("ignore", category=optuna.exceptions.ExperimentalWarning)
     known = catalog.known_tickers()
 
     started = time.monotonic()

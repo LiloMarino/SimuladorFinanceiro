@@ -65,7 +65,7 @@ Em **Seus empréstimos**, **Amortizar** paga uma parte e **Quitar** paga tudo. C
 
 ## Crédito automático das estratégias
 
-Estratégias e bots que suportam alavancagem têm o parâmetro **Alavancar**. Ligado, a conta toma empréstimo sozinha enquanto o Ibovespa está acima da média dos últimos 200 pregões, até a **Dívida-alvo** (por padrão 20% do patrimônio, de 5% a 50%), respeitando o teto da sua nota. Quando o Ibovespa cai abaixo da média, vende ações e quita a dívida; o caixa parado amortiza o empréstimo mais caro e o atraso é pago assim que há caixa.
+Estratégias e bots que suportam alavancagem têm o parâmetro **Alavancar**. Ligado, a conta toma empréstimo sozinha quando o Ibovespa sobe 2% acima da média dos últimos 200 pregões, até a **Dívida-alvo** (por padrão 20% do patrimônio, de 5% a 50%), respeitando o teto da sua nota. Quando o Ibovespa cai 2% abaixo da média, vende ações e quita a dívida; entre os dois, a conta fica como estava, sem entrar nem sair por uma oscilação perto da média; o caixa parado amortiza o empréstimo mais caro e o atraso é pago assim que há caixa.
 
 Cada contratação, amortização, quitação e pagamento de atraso vira uma linha no registro da estratégia, com o motivo. As parcelas cobradas todo mês não entram. Para a estratégia, o caixa já vem sem as parcelas dos próximos 30 dias, em toda conta que tem empréstimo, alavancada ou não.
 

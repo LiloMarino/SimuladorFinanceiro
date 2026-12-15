@@ -2,8 +2,8 @@
 A política de alavancagem que toda estratégia com o parâmetro "Alavancar" ligado recebe.
 
 Ela roda antes da estratégia, sobre o contexto da conta, e enfileira as operações de
-crédito: toma empréstimo com o Ibovespa acima da média de 200 pregões, até a dívida-alvo,
-e sai da dívida quando ele cai abaixo da média. A estratégia roda depois, vendo o caixa e a
+crédito: toma empréstimo com o Ibovespa 2% acima da média de 200 pregões, até a dívida-alvo,
+e sai da dívida quando ele cai 2% abaixo da média. A estratégia roda depois, vendo o caixa e a
 dívida já atualizados.
 """
 
@@ -14,7 +14,12 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from backend.core.dto.credit import LoanDTO
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.money import CENT, round_cents
-from backend.core.utils import format_money, format_percent_one_decimal, format_quantity
+from backend.core.utils import (
+    format_money,
+    format_percent_compact,
+    format_percent_one_decimal,
+    format_quantity,
+)
 from backend.features.strategy.allocation import whole_shares
 from backend.features.strategy.base_strategy import (
     LEVERAGE_KEY,
@@ -27,6 +32,20 @@ from backend.features.strategy.liquidity import ZERO
 
 # O Ibovespa acima da média deste número de pregões é a alta que sustenta a dívida
 MA_DAYS = 200
+# A folga em torno da média: a alta começa com o fechamento esta fração acima dela e termina
+# com o fechamento esta fração abaixo; entre os dois o regime anterior continua
+MARGIN = Decimal("0.02")
+# Quantos pregões o regime olha para trás, além da média, atrás do último fechamento fora da
+# faixa; sem nenhum nesse prazo não há alta
+REGIME_LOOKBACK_DAYS = 250
+# Quantos níveis do Ibovespa `is_uptrend` lê: o da média mais o recuo do regime
+HISTORY_DAYS = MA_DAYS + REGIME_LOOKBACK_DAYS
+_ENTRY = 1 + MARGIN
+_EXIT = 1 - MARGIN
+# As causas que as mensagens das ordens citam: a saída vale em todo regime sem alta, perto ou longe da média
+_MARGIN_TEXT = format_percent_compact(MARGIN)
+_IN_UPTREND = f"Ibovespa {_MARGIN_TEXT} acima da média de {MA_DAYS} pregões"
+_OUT_OF_UPTREND = f"Ibovespa fora da alta (a alta pede {_MARGIN_TEXT} acima da média de {MA_DAYS} pregões)"
 # Prazo fixo de todo empréstimo da política: o maior, para a parcela pesar pouco no caixa
 TERM_MONTHS = 60
 # A dívida só sobe quando falta mais que esta fração da dívida-alvo
@@ -40,10 +59,26 @@ SALE_MARGIN = Decimal("1.01")
 
 
 def is_uptrend(levels: list[Decimal]) -> bool:
-    """O último nível do Ibovespa acima da média dos últimos `MA_DAYS`; sem histórico suficiente não há alta."""
+    """
+    O regime do Ibovespa no último nível de `levels`: o do último pregão que fechou fora da
+    faixa de `MARGIN` em torno da média dos `MA_DAYS` pregões até ele. Com a média em 100.000, o
+    fechamento de 102.000 ou mais é alta e o de 98.000 ou menos tira da alta; entre os dois vale
+    o regime do pregão anterior. Sem fechamento fora da faixa no histórico não há alta.
+    """
     if len(levels) < MA_DAYS:
         return False
-    return levels[-1] > sum(levels[-MA_DAYS:], ZERO) / MA_DAYS
+    # A soma da janela de cada pregão anda para trás tirando o nível que entra e pondo o que sai
+    total = sum(levels[-MA_DAYS:], ZERO)
+    for end in range(len(levels), MA_DAYS - 1, -1):
+        level = levels[end - 1]
+        average = total / MA_DAYS
+        if level >= average * _ENTRY:
+            return True
+        if level <= average * _EXIT:
+            return False
+        if end > MA_DAYS:
+            total += levels[end - 1 - MA_DAYS] - level
+    return False
 
 
 def financed_debt(
@@ -142,7 +177,7 @@ def _take(ctx: StrategyContext, cash: Decimal, target: Decimal) -> bool:
     ctx.take_loan(
         amount,
         TERM_MONTHS,
-        f"Ibovespa acima da média de {MA_DAYS} pregões: tomou {format_money(amount)} "
+        f"{_IN_UPTREND}: tomou {format_money(amount)} "
         f"em {TERM_MONTHS}x a {format_percent_one_decimal(offer.annual_rate)} a.a. para chegar à dívida-alvo "
         f"de {format_percent_one_decimal(target)} do patrimônio",
     )
@@ -178,7 +213,7 @@ def _amortize(ctx: StrategyContext, cash: Decimal) -> None:
 
 
 def _exit(ctx: StrategyContext, cash: Decimal) -> None:
-    """Com o Ibovespa abaixo da média, vende ações na proporção até cobrir a dívida e quita os empréstimos."""
+    """Com o Ibovespa fora da alta, vende ações na proporção até cobrir a dívida e quita os empréstimos."""
     loans = _by_rate(ctx.loans)
     owed = sum((_payoff_of(loan) for loan in loans), ZERO)
     if owed <= 0:
@@ -192,7 +227,7 @@ def _exit(ctx: StrategyContext, cash: Decimal) -> None:
         proceeds = _sell_for(
             ctx,
             short,
-            f"Ibovespa abaixo da média de {MA_DAYS} pregões",
+            _OUT_OF_UPTREND,
             "para quitar a dívida",
         )
         budget += proceeds
@@ -203,7 +238,7 @@ def _exit(ctx: StrategyContext, cash: Decimal) -> None:
         if budget >= payoff:
             ctx.payoff_loan(
                 loan.id,
-                f"Ibovespa abaixo da média de {MA_DAYS} pregões: quitou o empréstimo nº {loan.number}",
+                f"{_OUT_OF_UPTREND}: quitou o empréstimo nº {loan.number}",
             )
             budget -= payoff
             safe -= payoff
@@ -214,7 +249,7 @@ def _exit(ctx: StrategyContext, cash: Decimal) -> None:
             if safe >= late:
                 ctx.pay_overdue(
                     loan.id,
-                    f"Ibovespa abaixo da média de {MA_DAYS} pregões: pagou o atraso de "
+                    f"{_OUT_OF_UPTREND}: pagou o atraso de "
                     f"{format_money(late)} do empréstimo nº {loan.number}",
                 )
             return
@@ -223,7 +258,7 @@ def _exit(ctx: StrategyContext, cash: Decimal) -> None:
             ctx.prepay_loan(
                 loan.id,
                 amount,
-                f"Ibovespa abaixo da média de {MA_DAYS} pregões: amortizou "
+                f"{_OUT_OF_UPTREND}: amortizou "
                 f"{format_money(amount)} do empréstimo nº {loan.number}",
             )
         return

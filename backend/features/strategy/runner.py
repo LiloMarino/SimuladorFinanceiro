@@ -561,7 +561,7 @@ class StrategyRunner:
         # A alta do Ibovespa é a mesma para todas as contas do dia
         levels = (
             repository.economic.get_history(IndicatorSeries.IBOV).values_until(
-                today, leverage.MA_DAYS
+                today, leverage.HISTORY_DAYS
             )
             if any(_leverages(a) for a in running)
             else []
