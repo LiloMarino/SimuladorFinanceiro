@@ -4655,6 +4655,23 @@ def backtest_futures_summary(page: Page) -> None:
     dismiss_topic(page)
 
 
+def import_assets_batch(page: Page) -> None:
+    """Central de dados: três códigos no campo do yFinance, importados de uma vez; o resultado lista os que entraram e o que não foi encontrado (yfinance real, pela rede)."""
+    host_login(page)
+    page.goto("/import-assets")
+    # O painel de adicionar mora na aba Ativos depois que as séries carregam
+    page.get_by_role("tab", name="Ativos").click()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+    page.get_by_label("Código do ativo").fill("BBDC4, WEGE3, XXXX9")
+    page.get_by_role("button", name="Importar", exact=True).click()
+    # O lote termina com a lista do que não entrou e o botão de tentar de novo
+    page.get_by_role("button", name="Tentar de novo com estes").wait_for(
+        timeout=120_000
+    )
+    page.wait_for_load_state("networkidle")
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
@@ -4836,4 +4853,5 @@ STATES: dict[str, Callable[[Page], None]] = {
     "backtest/muitos-futuros-consolidado": backtest_futures_summary,
     "conta/soberano-cota": account_ticket_sovereign_quota,
     "boleta/fundo-sem-caixa": account_ticket_sovereign_empty,
+    "central-dados/importar-lote": import_assets_batch,
 }
