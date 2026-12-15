@@ -7,7 +7,8 @@ Uso: `pnpm monte-carlo participantes.json --seed-start 1 --count 20 --years 5`.
 O arquivo de entrada é uma lista JSON de participantes, cada um com `strategy_key`,
 `params` (opcional) e `nickname` (opcional). Sem limite de participantes: acima de 11 eles
 se dividem em grupos de 11, e cada grupo joga o mesmo futuro numa partida própria, com o
-seu 100% CDI. `--impact` escolhe o impacto dos preços (`off` ou `realistic`).
+seu 100% CDI. Os futuros se repartem entre processos, como na rodada da tela. `--impact`
+escolhe o impacto dos preços (`off` ou `realistic`).
 
 Como grava partidas de rascunho, o padrão é o banco de teste
 (`POSTGRES_TEST_DATABASE_URL` do `.env`); `--database current` usa o que o ambiente aponta.
@@ -112,7 +113,11 @@ def main(argv: list[str]) -> None:
         monthly_contribution=args.contribution,
     )
     started = time.monotonic()
-    outcomes = monte_carlo.run(plan, threading.Event())
+    outcomes = monte_carlo.run(
+        plan,
+        threading.Event(),
+        processes=monte_carlo.round_processes(plan.future_count),
+    )
     elapsed = time.monotonic() - started
 
     report = []
