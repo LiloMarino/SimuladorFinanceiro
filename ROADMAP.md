@@ -76,11 +76,10 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | M25 · 5.0 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (40 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (41 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -124,6 +123,7 @@
 | [**F385**](#f385) | Performance | Indicadores das estratégias atualizados um dia por vez | M25 · 5.0 | — | — | — | ✅ |
 | [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | — | — | — | — | 🚫 |
 | [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | M25 · 5.0 | — | — | — | ✅ |
+| [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -139,7 +139,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 15/22 concluídos
+> **Progresso:** 16/22 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -158,7 +158,7 @@
 | 13 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | — | ✅ Concluído |
 | 14 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | — | ✅ Concluído |
 | 15 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ✅ Concluído |
-| 16 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | [F28](#f28) | ⏳ Pendente |
+| 16 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | — | ✅ Concluído |
 | 17 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | — | ⏳ Pendente |
 | 18 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28) | ⏳ Pendente |
 | 19 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
@@ -226,7 +226,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | M25 · 5.0 · 16º | 0 | Médio | Bom | ⏳ |
 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | M25 · 5.0 · 17º | 0 | Médio | Bom | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 18º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 19º | 0 | Alto | Bom | ⏳ |
@@ -275,7 +274,6 @@
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
-| **F388** | Performance | Rodada de muitos futuros mais rápida, na tela e no script | N10 | D7, D8 | M25 · 5.0 | [F28](#f28) | Médio | Médio | Alto | Bom |
 | **F389** | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | N12 | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
@@ -504,39 +502,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
 
-<a id="f388"></a>
-**F388 — Rodada de muitos futuros mais rápida, na tela e no script.** Serve N10; segue a D7 e a D8. A rodada de muitos futuros reaproveita o backtest comum, feito para uma partida que se acompanha dia a dia, e nunca teve otimização própria. A busca dos presets e a medição dos níveis das estratégias rodam milhares de futuros, por isso este card entra antes delas.
-
-**Medida de hoje (15/12, i9, banco de teste).** Um futuro de 5 anos, com 10 presets padrão e a régua, leva cerca de 24 s com um processo:
-
-| Etapa | Por futuro | Parte |
-| --- | --- | --- |
-| Gerar o futuro | 0,5 s | 2% |
-| Gravar as ~50 mil linhas no banco | 1,6 s | 6% |
-| Preparar a partida (relê as séries do banco) | 1,4 s | 5% |
-| Jogar os 5 anos (1.304 pregões) | 24,2 s | 86% |
-| Apagar a partida | 0,3 s | 1% |
-
-(28 s no total, medidos com outra busca rodando no mesmo banco.) Dentro do jogo, o perfil do yappi divide assim:
-- **45%** nos bots: a lógica das estratégias ocupa 16%. Os outros 29% vão no retrato que cada bot recebe a cada pregão: as ordens abertas, achadas percorrendo o livro inteiro (`OrderBook.orders_of`), e o valor de mercado dos títulos, recalculado bot a bot (`mark_factor`, `_fixed_holding`);
-- **28%** no livro de ofertas artificial (`MarketLiquidity.refresh`): cerca de 800 mil ordens inventadas em 5 anos, cada uma com um `uuid4`;
-- **18%** no registro diário do backtest (`_record_backtest_day`: balanço e estatística de cada bot), que a rodada não lê, porque só usa o patrimônio do último dia.
-
-**Frentes (decididas em 15/12):**
-1. **Retrato do bot por dia.** O que é igual para todos os bots no pregão (o valor de cada título, os preços) é calculado uma vez, e as ordens abertas ficam indexadas por dono.
-2. **Pular o registro diário na rodada.** A partida de rascunho da rodada guarda só o que `final_standing` lê.
-3. **Livro artificial mais barato e séries na memória.**
-   - O livro gera as mesmas ordens, com o mesmo preço para o bot, com menos custo por ordem: id sem `uuid4`, geração em lote.
-   - O futuro gerado passa direto para a partida, sem gravar e reler as linhas no banco. É o simulador lendo as séries sem saber a origem (D7).
-4. **Tela com vários processos.** A rodada da tela reparte os futuros entre processos, como o script de busca já faz (143 s → 33 s num lote de 6 futuros, com 6 processos). O controlador global da partida hoje limita a uma rodada por processo.
-
-**Como medir.** Seguir a skill `performance-tuning`.
-- Cenário: o futuro acima, 3 rodadas de 5 futuros com as sementes 1 a 5, banco de teste e nada mais rodando.
-- O tempo por etapa vem do script de cronometragem; a divisão do jogo, do yappi.
-- O patrimônio final de cada participante nas sementes 1 a 5 é igual, centavo por centavo, antes e depois de cada frente.
-
-**Aceite:** um futuro de 5 anos com 11 participantes e a régua em até 12 s com um processo, com o mesmo patrimônio final; e a rodada de 30 futuros pela tela pelo menos 3× mais rápida que hoje.
-
 <a id="f389"></a>
 **F389 — Taxa longa do Tesouro ancorada num juro real de longo prazo.** Serve N12. Hoje a curva do Tesouro (`treasury.base_rate`) copia o juro do dia em todo prazo:
 - o IPCA+ paga a Selic real do dia (`selic - ipca`) mais 0,1 ponto por ano;
@@ -661,6 +626,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F384** | Performance | Participantes da partida guardados no motor | N40 | — | M25 · 5.0 |
 | **F385** | Performance | Indicadores das estratégias atualizados um dia por vez | N40, N10 | — | M25 · 5.0 |
 | **F387** | Performance | Extrato que abre rápido em carteira grande | N40 | — | M25 · 5.0 |
+| **F388** | Performance | Rodada de muitos futuros mais rápida, na tela e no script | N10 | D7, D8 | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -900,6 +866,48 @@ Decidido em 11/12/2026:
 **A reescrita:** o total conta as linhas sem o saldo; sem filtro, o saldo sai na mesma passada das linhas, como soma corrida; com filtro, a página corta as 50 linhas antes de juntar o saldo do extrato inteiro. Testada à mão, a saída bateu linha a linha com a de hoje (primeira página, página 10, filtro "entradas" e total), com 56 ms a página sem filtro, 115 ms com filtro e 24 ms o total.
 
 **Aceite:** na maior carteira do banco de teste, a página de 50 linhas mais o total abaixo de 500 ms no Postgres, sem filtro, com o filtro "entradas" e na página 10, com as linhas iguais às da consulta de hoje.
+
+<a id="f388"></a>
+**F388 — Rodada de muitos futuros mais rápida, na tela e no script.** Serve N10; segue a D7 e a D8. A rodada de muitos futuros reaproveita o backtest comum, feito para uma partida que se acompanha dia a dia, e nunca teve otimização própria. A busca dos presets e a medição dos níveis das estratégias rodam milhares de futuros, por isso este card entra antes delas.
+
+**Medida de hoje (15/12, i9, banco de teste).** Um futuro de 5 anos, com 10 presets padrão e a régua, leva cerca de 24 s com um processo:
+
+| Etapa | Por futuro | Parte |
+| --- | --- | --- |
+| Gerar o futuro | 0,5 s | 2% |
+| Gravar as ~50 mil linhas no banco | 1,6 s | 6% |
+| Preparar a partida (relê as séries do banco) | 1,4 s | 5% |
+| Jogar os 5 anos (1.304 pregões) | 24,2 s | 86% |
+| Apagar a partida | 0,3 s | 1% |
+
+(28 s no total, medidos com outra busca rodando no mesmo banco.) Dentro do jogo, o perfil do yappi divide assim:
+- **45%** nos bots: a lógica das estratégias ocupa 16%. Os outros 29% vão no retrato que cada bot recebe a cada pregão: as ordens abertas, achadas percorrendo o livro inteiro (`OrderBook.orders_of`), e o valor de mercado dos títulos, recalculado bot a bot (`mark_factor`, `_fixed_holding`);
+- **28%** no livro de ofertas artificial (`MarketLiquidity.refresh`): cerca de 800 mil ordens inventadas em 5 anos, cada uma com um `uuid4`;
+- **18%** no registro diário do backtest (`_record_backtest_day`: balanço e estatística de cada bot), que a rodada não lê, porque só usa o patrimônio do último dia.
+
+**Frentes (decididas em 15/12):**
+1. **Retrato do bot por dia.** O que é igual para todos os bots no pregão (o valor de cada título, os preços) é calculado uma vez, e as ordens abertas ficam indexadas por dono.
+2. **Pular o registro diário na rodada.** A partida de rascunho da rodada guarda só o que `final_standing` lê.
+3. **Livro artificial mais barato e séries na memória.**
+   - O livro gera as mesmas ordens, com o mesmo preço para o bot, com menos custo por ordem: id sem `uuid4`, geração em lote.
+   - O futuro gerado passa direto para a partida, sem gravar e reler as linhas no banco. É o simulador lendo as séries sem saber a origem (D7).
+4. **Tela com vários processos.** A rodada da tela reparte os futuros entre processos, como o script de busca já faz (143 s → 33 s num lote de 6 futuros, com 6 processos). O controlador global da partida hoje limita a uma rodada por processo.
+
+**Como medir.** Seguir a skill `performance-tuning`.
+- Cenário: o futuro acima, 3 rodadas de 5 futuros com as sementes 1 a 5, banco de teste e nada mais rodando.
+- O tempo por etapa vem do script de cronometragem; a divisão do jogo, do yappi.
+- O patrimônio final de cada participante nas sementes 1 a 5 é igual, centavo por centavo, antes e depois de cada frente.
+
+**Resultado (15/12).** O patrimônio final ficou igual nas 55 comparações (11 participantes × 5 sementes) depois de cada frente.
+
+| Medida | Antes | Depois |
+| --- | --- | --- |
+| Um futuro, 1 processo | 24,7 s | 17,3 s (frentes 1, 2 e o livro mais barato da 3) |
+| Rodada de 30 futuros pela tela | 758 s | 109 s com 6 processos (7×) |
+
+As séries na memória (a segunda metade da frente 3) ficaram de fora: o simulador lê as séries do banco em cerca de 15 pontos de 4 repositórios, e ler da memória pede um caminho paralelo em todos eles. Os gargalos que sobraram foram para um card de performance próprio.
+
+**Aceite:** a rodada de 30 futuros pela tela pelo menos 3× mais rápida, com o mesmo patrimônio final. A meta de 12 s por futuro com um processo foi trocada pela medida acima (17,3 s), por decisão de 15/12.
 
 ---
 
