@@ -510,7 +510,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Frentes:**
 1. **Séries na memória.** Hoje cada futuro grava as ~50 mil linhas numa versão do banco (1,6 s) e a partida as relê na preparação (1,4 s). Isso soma cerca de 3 s por futuro e ~50 MB escritos no disco (14,5 MB no diário do Postgres e 38 MB nas páginas).
    - O futuro gerado passa direto para a partida da rodada. É o simulador lendo as séries sem saber a origem (D7).
-   - Pede uma fonte de séries que os cerca de 15 pontos de leitura, em 4 repositórios, consultam no lugar do banco, com o mesmo resultado.
+   - **Trava no funil (decidido em 15/12).** Todo filtro de versão passa pelo `seen_by` (15 chamadas em 5 repositórios). As linhas do futuro ficam num registro em memória do processo, por versão. Os carregadores que a partida da rodada usa leem o real comum do banco e juntam as linhas do registro. O `seen_by` recusa, com erro, a versão que mora na memória. Assim, uma leitura nova que esqueça o registro quebra na primeira rodada, em vez de ler vazio calada.
    - A partida comum, o backtest comum e o futuro gravado da Central continuam lendo do banco.
 2. **Valor dos títulos.** A potência em `Decimal` de `mark_factor` ocupa cerca de 11% do jogo, com perto de 69 mil potências distintas por futuro.
 3. **Livro de ofertas artificial.** O agrupamento em `MarketLiquidity.refresh`, a cada pregão.
