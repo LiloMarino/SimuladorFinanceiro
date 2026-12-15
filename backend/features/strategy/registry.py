@@ -5,8 +5,8 @@ from backend.features.strategy.base_strategy import BaseStrategy
 from backend.features.strategy.bollinger import Bollinger
 from backend.features.strategy.breakout import VolumeBreakout
 from backend.features.strategy.buy_and_hold import BuyAndHold
-from backend.features.strategy.cdi import CdiReference
 from backend.features.strategy.dividends import Dividends
+from backend.features.strategy.fixed_income import FixedIncome
 from backend.features.strategy.fund_quotas import FundQuotas
 from backend.features.strategy.market_thermometer import MarketThermometer
 from backend.features.strategy.momentum import TwelveMonthMomentum
@@ -20,7 +20,7 @@ STRATEGIES: dict[StrategyKey, type[BaseStrategy]] = {
     strategy.key: strategy
     for strategy in (
         BuyAndHold,
-        CdiReference,
+        FixedIncome,
         TargetRebalance,
         MovingAverageCross,
         RelativeStrength,

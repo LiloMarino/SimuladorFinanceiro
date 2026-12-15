@@ -6129,13 +6129,18 @@ export interface components {
         };
         /**
          * AssetTargetDTO
-         * @description Um alvo da carteira: a ação e a meta dela em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava.
+         * @description Um alvo da carteira: o instrumento e a meta dele em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava; sem `kind`, o alvo é uma ação.
          */
         AssetTargetDTO: {
-            /** Ticker */
-            ticker: string;
             /** Target Pct */
             target_pct: number;
+            kind?: components["schemas"]["TargetKind"];
+            /** Ticker */
+            ticker?: string;
+            /** Rule */
+            rule?: string;
+            /** Count */
+            count?: number;
         };
         /**
          * AutoRedeemEventDTO
@@ -17803,7 +17808,7 @@ export interface components {
          * @description A chave de cada estratégia do app, gravada no registro; a estratégia nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta a chave dela ao tipo do banco.
          * @enum {string}
          */
-        StrategyKey: "buy_and_hold" | "cdi_100" | "target_rebalance" | "moving_average_cross" | "rsi" | "volume_breakout" | "momentum_12m" | "fund_quotas" | "state_companies" | "bollinger" | "market_thermometer" | "dividends";
+        StrategyKey: "buy_and_hold" | "fixed_income" | "target_rebalance" | "moving_average_cross" | "rsi" | "volume_breakout" | "momentum_12m" | "fund_quotas" | "state_companies" | "bollinger" | "market_thermometer" | "dividends";
         /** StrategyLastOrderDTO */
         StrategyLastOrderDTO: {
             action: components["schemas"]["StrategyAction"];
@@ -17973,6 +17978,8 @@ export interface components {
             enabled_when: string[] | null;
             /** Options */
             options: components["schemas"]["StrategyParamOptionDTO"][] | null;
+            rule_param: components["schemas"]["StrategyParamDTO"] | null;
+            count_param: components["schemas"]["StrategyParamDTO"] | null;
         };
         /**
          * StrategyParamKind
@@ -18100,6 +18107,12 @@ export interface components {
         SwitchSectorRequest: {
             sector: components["schemas"]["Profession"];
         };
+        /**
+         * TargetKind
+         * @description O instrumento de um alvo do rebalanceamento por meta; o alvo gravado sem tipo é uma ação. O alvo viaja como JSON puro, então o tipo é texto.
+         * @enum {string}
+         */
+        TargetKind: "stock" | "daily_cdi" | "treasury_prefixed" | "treasury_ipca" | "dollar_account" | "rule_stocks";
         /**
          * TaxBase
          * @description O imposto cujo desvio contra a lei aumenta ou corta a renda líquida.

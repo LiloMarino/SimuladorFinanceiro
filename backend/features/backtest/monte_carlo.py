@@ -178,7 +178,7 @@ def _seats_of(
     reference = BacktestParticipantDTO(
         nickname=REFERENCE_NICKNAME,
         color=first_free_color(taken),
-        strategy_key=StrategyKey.CDI_100.value,
+        strategy_key=StrategyKey.FIXED_INCOME.value,
         params={},
     )
     return backtest_config.resolve_participants([*colored, reference], start_date)

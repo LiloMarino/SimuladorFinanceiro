@@ -450,7 +450,7 @@ def submit_bot_order(sim: Simulation, user_id: int, intent) -> list:
         player_id=ana.id,
         event_date=sim._current_date,
         kind=StrategyLogKind.ORDER,
-        strategy_key=StrategyKey.CDI_100,
+        strategy_key=StrategyKey.FIXED_INCOME,
         action=intent.action,
         ticker=intent.ticker,
         quantity=intent.quantity,

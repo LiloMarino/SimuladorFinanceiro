@@ -23,6 +23,7 @@ from backend.core.enum import (
     StrategyKey,
     StrategyParamKind,
     StrategyView,
+    TargetKind,
 )
 from backend.core.professions import Expansion
 from backend.core.utils import format_money
@@ -30,6 +31,9 @@ from backend.features.strategy.context import StrategyContext
 
 # Ações que uma estratégia pode operar de uma vez
 MAX_TICKERS = 30
+# O tamanho da lista que uma regra de escolha de ações aceita
+MIN_COUNT = 3
+MAX_COUNT = 15
 # As metas de uma lista de alvos somam, no máximo, a carteira inteira
 MAX_TARGETS_SUM = 100
 # Pregões desenhados no gráfico do sinal (cerca de um ano)
@@ -315,35 +319,89 @@ def _tickers_error(
 def _targets_error(
     spec: ParamSpec, value: StrategyParamValue | None, known: set[str]
 ) -> str | None:
-    """A lista de alvos vale com ações da partida sem repetir, a meta de cada uma na faixa e a soma dentro da carteira."""
+    """A lista de alvos vale com cada instrumento no máximo uma vez (as ações, só as da partida), a meta na faixa e a soma dentro da carteira."""
     if not isinstance(value, list) or not all(_is_target(t) for t in value):
-        return f"{spec.label} precisa ser uma lista de ações com a meta de cada uma."
+        return f"{spec.label} precisa ser uma lista de alvos com a meta de cada um."
     targets: list[AssetTargetDTO] = value  # type: ignore[assignment]
     if not targets:
-        return f"Adicione ao menos uma ação em {spec.label.lower()}."
+        return f"Adicione ao menos um alvo em {spec.label.lower()}."
     if len(targets) > MAX_TICKERS:
-        return f"{spec.label} aceita até {MAX_TICKERS} ações."
-    tickers = [t["ticker"] for t in targets]
+        return f"{spec.label} aceita até {MAX_TICKERS} alvos."
+    for target in targets:
+        message = _target_shape_error(spec, target)
+        if message:
+            return message
+    tickers = [t.get("ticker", "") for t in targets if _kind_of(t) is TargetKind.STOCK]
     unknown = sorted(set(tickers) - known)
     if unknown:
         return f"Ação desconhecida em {spec.label.lower()}: {', '.join(unknown)}."
     repeated = sorted({t for t in tickers if tickers.count(t) > 1})
     if repeated:
         return f"Cada ação aparece uma só vez em {spec.label.lower()}: {', '.join(repeated)} repetida."
-    low, high = spec.min or 0, spec.max or MAX_TARGETS_SUM
-    for target in targets:
-        if not low <= target["target_pct"] <= high:
-            return f"A meta de {target['ticker']} precisa ser de {low}% a {high}%."
+    kinds = [_kind_of(t) for t in targets if _kind_of(t) is not TargetKind.STOCK]
+    twice = [k for k in dict.fromkeys(kinds) if kinds.count(k) > 1]
+    if twice:
+        return f"{KIND_NAMES[twice[0]]} aparece uma só vez em {spec.label.lower()}."
     total = sum(t["target_pct"] for t in targets)
     if total > MAX_TARGETS_SUM:
         return f"As metas somam {total}%, e a carteira tem {MAX_TARGETS_SUM}%: reduza alguma meta."
     return None
 
 
+# O nome de cada tipo de alvo nas mensagens de erro
+KIND_NAMES = {
+    TargetKind.STOCK: "Ação",
+    TargetKind.DAILY_CDI: "CDI de liquidez diária",
+    TargetKind.TREASURY_PREFIXED: "Tesouro prefixado",
+    TargetKind.TREASURY_IPCA: "Tesouro IPCA+",
+    TargetKind.DOLLAR_ACCOUNT: "Conta em dólar",
+    TargetKind.RULE_STOCKS: "Ações pela regra",
+}
+
+
+def _kind_of(target: AssetTargetDTO) -> TargetKind:
+    """O tipo do alvo; o gravado sem tipo é uma ação."""
+    return TargetKind(target.get("kind", TargetKind.STOCK))
+
+
+def _target_shape_error(spec: ParamSpec, target: AssetTargetDTO) -> str | None:
+    """Os campos que o tipo do alvo aceita e a meta dentro da faixa."""
+    kind = _kind_of(target)
+    name = KIND_NAMES[kind]
+    if kind is TargetKind.STOCK:
+        if not isinstance(target.get("ticker"), str):
+            return f"Escolha a ação de cada alvo de ação em {spec.label.lower()}."
+        label = target.get("ticker", "")
+    else:
+        if "ticker" in target:
+            return f"{name} não tem ação: tire o código da ação desse alvo."
+        label = name
+    if kind is TargetKind.RULE_STOCKS:
+        rule = target.get("rule")
+        valid = {r.value for r in AssetRule if r is not AssetRule.CUSTOM}
+        if rule not in valid:
+            return f"Escolha uma regra válida para as {name.lower()}."
+        count = target.get("count")
+        if (
+            not isinstance(count, int)
+            or isinstance(count, bool)
+            or not MIN_COUNT <= count <= MAX_COUNT
+        ):
+            return f"O tamanho da lista das {name.lower()} precisa ser de {MIN_COUNT} a {MAX_COUNT} ações."
+    elif "rule" in target or "count" in target:
+        return f"Só as ações pela regra têm regra e tamanho da lista: tire-os do alvo {name}."
+    low, high = spec.min or 0, spec.max or MAX_TARGETS_SUM
+    if not low <= target["target_pct"] <= high:
+        return f"A meta de {label} precisa ser de {low}% a {high}%."
+    return None
+
+
 def _is_target(value: object) -> bool:
-    return (
+    if not (
         isinstance(value, dict)
-        and isinstance(value.get("ticker"), str)
         and isinstance(value.get("target_pct"), int)
         and not isinstance(value.get("target_pct"), bool)
-    )
+    ):
+        return False
+    kind = value.get("kind", TargetKind.STOCK.value)
+    return isinstance(kind, str) and kind in {k.value for k in TargetKind}

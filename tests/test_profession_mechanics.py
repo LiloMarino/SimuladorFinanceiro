@@ -233,7 +233,7 @@ def test_the_policy_acts_only_for_bots_and_only_on_the_month_turn(
 ):
     ana = person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.CLT)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.CLT)
     )
     monkeypatch.setitem(
         POLICIES, Profession.CLT, lambda state, day, macro, reserve: Bump()
@@ -258,7 +258,9 @@ def test_the_policy_gets_the_state_the_day_the_macro_and_the_reserve_of_the_mont
     bonus_for_clt, monkeypatch
 ):
     person("Ana")
-    UserManager.add_bot("Robô", resolve_bot("cdi_100", {}, profession=Profession.CLT))
+    UserManager.add_bot(
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.CLT)
+    )
     seen: list[tuple[MechanicState, date, object, Reserve]] = []
 
     def record(state, day, macro, reserve):
@@ -294,7 +296,9 @@ def test_the_bot_reserves_nothing_for_health_when_the_event_cannot_happen(
     bonus_for_clt, monkeypatch, turn_off
 ):
     person("Ana")
-    UserManager.add_bot("Robô", resolve_bot("cdi_100", {}, profession=Profession.CLT))
+    UserManager.add_bot(
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.CLT)
+    )
     seen: list[Reserve] = []
 
     def record(state, day, macro, reserve):

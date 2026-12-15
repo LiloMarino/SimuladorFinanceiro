@@ -388,7 +388,7 @@ def test_the_bot_follows_the_mix_policy_and_does_not_lock_without_twelve_samples
 ):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.EXPORTER)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.EXPORTER)
     )
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, GROWING)
@@ -408,7 +408,7 @@ def test_the_bot_leans_to_the_dollar_when_only_the_dollar_is_above_the_neutral(
 ):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.EXPORTER)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.EXPORTER)
     )
     sim = match(monkeypatch)
     with_growth(sim, monkeypatch, STAGNANT)
@@ -425,7 +425,7 @@ def test_the_bot_locks_fifty_percent_for_twelve_months_with_the_dollar_above_the
 ):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.EXPORTER)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.EXPORTER)
     )
     sim = match(monkeypatch)
     with_exchange_market(sim, monkeypatch)

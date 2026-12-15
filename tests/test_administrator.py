@@ -633,7 +633,7 @@ def test_the_exam_policy_enrolls_when_the_servant_pays_more_and_the_notice_is_op
 def test_the_bot_switches_to_the_better_sector_when_it_is_senior(monkeypatch):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.ADMINISTRATOR)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.ADMINISTRATOR)
     )
     sim = match(monkeypatch)
     state = state_of(sim, bot)
@@ -658,7 +658,7 @@ def test_the_bot_switches_to_the_better_sector_when_it_is_senior(monkeypatch):
 def test_the_bot_enrolls_in_the_open_notice_when_the_servant_pays_more(monkeypatch):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.ADMINISTRATOR)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.ADMINISTRATOR)
     )
     sim = match(monkeypatch)
     at(sim, date(2004, 4, 5))

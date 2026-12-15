@@ -24,6 +24,25 @@ const rebalance = {
       max: 100,
       unit: "%",
       hint: "",
+      options: [
+        { value: "stock", label: "Ação", summary: "Uma ação que você escolhe.", hint: "" },
+        { value: "rule_stocks", label: "Ações pela regra", summary: "As ações que uma regra escolhe.", hint: "" },
+        {
+          value: "treasury_prefixed",
+          label: "Tesouro prefixado",
+          summary: "Título de taxa travada.",
+          hint: "A taxa fica travada na compra.",
+        },
+      ],
+      rule_param: {
+        key: "rule",
+        label: "Regra",
+        kind: "choice",
+        default: "most_traded",
+        hint: "",
+        options: [{ value: "most_traded", label: "Mais negociadas", summary: "As de maior volume.", hint: "" }],
+      },
+      count_param: { key: "count", label: "Quantas", kind: "int", default: 10, min: 3, max: 15, hint: "" },
     },
     {
       key: "cash_threshold",
@@ -84,5 +103,24 @@ describe("StrategyParamsForm do rebalanceamento por meta", () => {
     expect(html).toContain("Padrão R$ 1.000 · de R$ 1 a R$ 1.000.000");
     // O "R$" é o complemento do começo do campo, antes do número
     expect(html).toMatch(/data-align="inline-start"[^>]*>R\$<\/div>/);
+  });
+
+  it("mostra a ação, a regra com a quantidade e o título de cada alvo", () => {
+    const html = flat(
+      render({
+        targets: [
+          { ticker: "PETR4", target_pct: 30 },
+          { kind: "rule_stocks", rule: "most_traded", count: 10, target_pct: 30 },
+          { kind: "treasury_prefixed", target_pct: 20 },
+        ],
+        cash_threshold: 1000,
+      }),
+    );
+    expect(html).toContain("PETR4");
+    expect(html).toContain("Mais negociadas");
+    expect(html).toContain('value="10"');
+    expect(html).toContain("Tesouro prefixado");
+    expect(html).toContain("Título de taxa travada.");
+    expect(html).toMatch(/Metas somam <b[^>]*>80%<\/b> · Renda fixa fica com <b[^>]*>20%<\/b>/);
   });
 });

@@ -11,6 +11,8 @@ from datetime import timedelta
 from backend.core.dto.strategy import StrategyParamOptionDTO, StrategyParamValue
 from backend.core.enum import AssetRule, StrategyParamKind
 from backend.features.strategy.base_strategy import (
+    MAX_COUNT,
+    MIN_COUNT,
     ParamSpec,
     param_int,
     param_ticker,
@@ -24,8 +26,6 @@ COUNT_KEY = "asset_count"
 # O padrão da regra de um automático novo
 DEFAULT_RULE = AssetRule.MOST_TRADED
 DEFAULT_COUNT = 10
-MIN_COUNT = 3
-MAX_COUNT = 15
 
 # O texto de cada regra: o nome, a frase ao lado dela e o critério com um exemplo
 _OPTIONS: dict[AssetRule, tuple[str, str, str]] = {
@@ -170,6 +170,39 @@ def single_params(asset: ParamSpec) -> tuple[ParamSpec, ...]:
             hint=asset.hint,
             enabled_by=RULE_KEY,
             enabled_when=_CUSTOM,
+        ),
+    )
+
+
+def rule_label(rule: str) -> str:
+    """O nome da regra como a tela mostra ("Mais negociadas")."""
+    return _OPTIONS[AssetRule(rule)][0]
+
+
+def target_params() -> tuple[ParamSpec, ParamSpec]:
+    """A regra e o tamanho da lista que um alvo de "ações pela regra" escolhe; a Lista própria fica de fora."""
+    rule, count, _ = list_params("", "")
+    ranked = tuple(
+        o for o in _options(monthly=True) if o.value != AssetRule.CUSTOM.value
+    )
+    return (
+        ParamSpec(
+            key="rule",
+            label="Regra",
+            kind=rule.kind,
+            default=DEFAULT_RULE.value,
+            options=ranked,
+            hint=rule.hint,
+        ),
+        ParamSpec(
+            key="count",
+            label=count.label,
+            kind=count.kind,
+            default=DEFAULT_COUNT,
+            min=count.min,
+            max=count.max,
+            unit=count.unit,
+            hint=count.hint,
         ),
     )
 

@@ -325,7 +325,7 @@ def test_the_bot_adjusts_the_price_once_a_year_within_the_range(monkeypatch):
     monkeypatch.setattr(SettingsManager, "_settings", professions_rules(**changes))
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.FREELANCER)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.FREELANCER)
     )
     sim = match(monkeypatch, **changes)
     monkeypatch.setattr(

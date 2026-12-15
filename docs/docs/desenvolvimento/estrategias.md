@@ -52,7 +52,7 @@ Cada parâmetro é um `ParamSpec` com `key`, `label`, `kind`, `hint` (a dica da 
 | `CHOICE` | Uma entre `options` (valor, nome, resumo e dica de cada uma), mostrada como lista de opções; `enabled_by` e `enabled_when` ligam outros parâmetros a opções dela | Como escolher as ações |
 | `TICKER` | Uma ação da partida | Ativo que recebe o caixa |
 | `TICKERS` | Lista de ações (até 30) | Ações que a estratégia opera |
-| `TARGETS` | Lista de `{ticker, target_pct}`: cada ação com a meta em % inteira (dentro de `min` e `max`, sem repetir ação e com a soma até 100) | Alvos do rebalanceamento por meta |
+| `TARGETS` | Lista de alvos `{target_pct, kind?, ticker?, rule?, count?}`: cada alvo com a meta em % inteira (dentro de `min` e `max`, a soma até 100). Sem `kind` o alvo é uma ação e leva `ticker`; os tipos estão em [Rebalanceamento por meta](#rebalanceamento-por-meta-os-alvos) | Alvos do rebalanceamento por meta |
 
 `TICKER`, `TICKERS` e `TARGETS` não têm padrão fixo: o catálogo ([catalog.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/catalog.py)) calcula o padrão para a partida ao ligar. Em `TICKERS` são as 10 ações de maior volume financeiro dos últimos 60 pregões; em `TICKER`, o `default` é o ativo preferido e cede à ação mais negociada quando a partida não o tem; em `TARGETS`, cada ação preferida que a partida não tem cede, com a meta dela, à ação mais negociada que a lista ainda não usa.
 
@@ -314,6 +314,41 @@ O Termômetro é o único com `view_kind = THERMOMETER`: `view` devolve um `Ther
 
 ---
 
+## Renda fixa
+
+A Renda fixa ([fixed_income.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/fixed_income.py), chave `fixed_income`) é do grupo Referência e é a régua das rodadas de muitos futuros. Todo pregão com caixa parado acima de `MIN_INVESTMENT`, aplica o caixa inteiro numa oferta sem teto por jogador (`player_cap is None`) do indexador escolhido:
+
+| Parâmetro | Valores | Escolhe |
+| --- | --- | --- |
+| `indexer` | `cdi` (padrão), `ipca`, `prefixed` | O indexador da oferta |
+| `term` | `any` (padrão), `daily`, `1`, `2`, `3`, `5`, `10`, `20` | `any`: a maior taxa depois do IR (empate: uuid); `daily`: só `daily_liquidity`, a maior taxa; N anos: o vencimento mais perto de hoje mais N anos (empate: vencimento, depois a maior taxa depois do IR, depois uuid) |
+
+Com os padrões o resultado é o de aplicar 100% do CDI, e parâmetros `{}` abrem nos padrões. Sem oferta que sirva, o caixa fica parado; título que vence devolve o dinheiro ao caixa e o bot reaplica no pregão seguinte. `chosen_offer` é a função que a escolhe.
+
+---
+
+## Rebalanceamento por meta: os alvos
+
+O rebalanceamento por meta ([rebalance.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/rebalance.py), chave `target_rebalance`) mantém uma meta para cada alvo da lista, e a renda fixa de liquidez diária fica com o que sobra até 100%. O `kind` de cada alvo (`TargetKind`) escolhe o instrumento; o alvo gravado sem `kind` é uma ação, e o `extra="forbid"` do `AssetTargetDTO` recusa campo fora do tipo.
+
+| `kind` | Campos | Compra e vende |
+| --- | --- | --- |
+| `stock` (ou ausente) | `ticker` | A ação |
+| `rule_stocks` | `rule`, `count` (3 a 15; a Lista própria fica de fora) | Em partes iguais, as ações da lista do mês da regra (`ctx.ranking`); a que sai da lista é vendida na reavaliação. No máximo um alvo desse tipo |
+| `daily_cdi` | só a meta | O CDB de liquidez diária; soma a meta à renda fixa que sobra |
+| `treasury_prefixed`, `treasury_ipca` | só a meta | Compra o título do indexador de vencimento mais longo do dia; a posição soma todos os títulos do indexador e a venda sai dos de vencimento mais curto primeiro |
+| `dollar_account` | só a meta | A oferta `FED_FUNDS`; a compra aplica `meta / (1 - fx_iof_rate)` para o IOF do câmbio não tirar a posição da meta |
+
+Regras que valem para todos os tipos:
+
+- Instrumento ausente (sem Tesouro à venda, sem conta em dólar, regra sem lista no primeiro mês): a meta dele fica na renda fixa de liquidez diária até o instrumento aparecer.
+- `max_deviation`, `max_imbalance` e `cash_threshold` contam todas as posições. O piso de cada posição é o que está preso: ações em ordem aberta ou emprestadas e títulos que só saem no vencimento.
+- Com Alavancar ligado, a dívida financia só a renda variável (ação e ações pela regra); o Tesouro, a conta em dólar e a renda fixa ficam na meta sobre o patrimônio próprio.
+- A validação recusa, com mensagem em português, tipo desconhecido, ticker em alvo que não é de ação, `rule`/`count` fora das ações pela regra, mais de um alvo do mesmo tipo (as ações podem se repetir como alvos diferentes, cada ticker uma vez) e soma acima de 100%.
+- O parâmetro `targets` expõe ao front os tipos em `options` (nome, resumo e dica de cada um), e `rule_param` e `count_param` descrevem a regra e o tamanho da lista dos alvos de ações pela regra.
+
+---
+
 ## Registrar a estratégia
 
 Importe a classe e acrescente-a à tupla de `STRATEGIES` em [registry.py](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/backend/features/strategy/registry.py):
@@ -323,7 +358,7 @@ STRATEGIES: dict[str, type[BaseStrategy]] = {
     strategy.key: strategy
     for strategy in (
         BuyAndHold,
-        CdiReference,
+        FixedIncome,
         TargetRebalance,
         MovingAverageCross,   # a ordem da tupla é a ordem da lista
         # ...
@@ -332,7 +367,7 @@ STRATEGIES: dict[str, type[BaseStrategy]] = {
 }
 ```
 
-É só isso. A página de Estratégias, a escolha de bots no lobby e o backtest leem o mesmo `STRATEGIES`, e o frontend não tem lista própria. Não há migração de banco: a partida salva só a `key` e os parâmetros de cada jogador.
+É só isso. A página de Estratégias, a escolha de bots no lobby e o backtest leem o mesmo `STRATEGIES`, e o frontend não tem lista própria. A partida salva a `key` e os parâmetros de cada jogador: estratégia nova só acrescenta valor ao enum `strategy_key` (uma migração que dá `ALTER TYPE ... ADD VALUE`), e trocar o nome de uma chave pede migração que a renomeie no enum e nos JSON que a guardam (as rodadas de muitos futuros). `StrategyKey._missing_` lê a chave antiga de arquivo exportado.
 
 ---
 

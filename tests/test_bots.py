@@ -106,14 +106,14 @@ def test_the_catalog_marks_leverage_only_on_the_strategies_that_support_it(room)
         keys = {param.key for param in info.params}
         has_params = {"leverage", "target_debt"} <= keys
         assert info.supports_leverage == has_params
-        assert info.supports_leverage == (info.key != "cdi_100")
+        assert info.supports_leverage == (info.key != "fixed_income")
         if info.supports_leverage:
             leverage, target = (
                 p for p in info.params if p.key in {"leverage", "target_debt"}
             )
             assert (leverage.default, target.default) == (False, 20)
             assert target.enabled_by == "leverage"
-    assert {i.key for i in infos if not i.supports_leverage} == {"cdi_100"}
+    assert {i.key for i in infos if not i.supports_leverage} == {"fixed_income"}
 
 
 def test_the_fund_catalog_has_no_leverage(room):
@@ -244,7 +244,7 @@ def test_configuring_a_bot_changes_name_strategy_and_color(room):
     UserManager.update_bot(
         "Tio Patinhas",
         "Rentista",
-        resolve_bot("cdi_100", {}),
+        resolve_bot("fixed_income", {}),
         color="chart-5",
         team=None,
     )
@@ -253,7 +253,7 @@ def test_configuring_a_bot_changes_name_strategy_and_color(room):
     assert UserManager.room_colors()[bot.client_id] == "chart-5"
     info = UserManager.room_bot(bot)
     assert info is not None
-    assert info.strategy_key == "cdi_100"
+    assert info.strategy_key == "fixed_income"
     assert bot.nickname == "Rentista"
 
 
@@ -287,13 +287,13 @@ def test_a_player_beyond_the_room_limit_is_refused(room):
 
 def test_a_repeated_name_is_refused_for_people_and_bots(room):
     person("Ana")
-    UserManager.add_bot("Rentista", resolve_bot("cdi_100", {}))
+    UserManager.add_bot("Rentista", resolve_bot("fixed_income", {}))
 
     assert "Já tem um jogador com esse nome" in refusal(
-        lambda: UserManager.add_bot("rentista", resolve_bot("cdi_100", {}))
+        lambda: UserManager.add_bot("rentista", resolve_bot("fixed_income", {}))
     )
     assert "Já tem um jogador com esse nome" in refusal(
-        lambda: UserManager.add_bot("Ana", resolve_bot("cdi_100", {}))
+        lambda: UserManager.add_bot("Ana", resolve_bot("fixed_income", {}))
     )
 
 
@@ -302,24 +302,28 @@ def test_a_bot_name_with_hash_or_slash_is_refused_and_a_numbered_one_is_accepted
 
     for name in ("Bot #2", "Bot/2"):
         assert "sem # nem /" in refusal(
-            lambda name=name: UserManager.add_bot(name, resolve_bot("cdi_100", {})),
+            lambda name=name: UserManager.add_bot(
+                name, resolve_bot("fixed_income", {})
+            ),
             status=422,
         )
 
-    UserManager.add_bot("Rentista 2", resolve_bot("cdi_100", {}))
+    UserManager.add_bot("Rentista 2", resolve_bot("fixed_income", {}))
     assert bot_named("Rentista 2")
 
 
 def test_a_taken_color_is_refused(room):
-    UserManager.add_bot("Um", resolve_bot("cdi_100", {}), color="chart-2")
+    UserManager.add_bot("Um", resolve_bot("fixed_income", {}), color="chart-2")
 
     assert "Um pegou essa cor antes" in refusal(
-        lambda: UserManager.add_bot("Dois", resolve_bot("cdi_100", {}), color="chart-2")
+        lambda: UserManager.add_bot(
+            "Dois", resolve_bot("fixed_income", {}), color="chart-2"
+        )
     )
 
 
 def batch(*names: str) -> list[tuple[str, BotConfig]]:
-    return [(name, resolve_bot("cdi_100", {})) for name in names]
+    return [(name, resolve_bot("fixed_income", {})) for name in names]
 
 
 def test_adding_several_bots_gives_each_one_its_own_color(room):
@@ -368,7 +372,7 @@ def test_the_batch_route_adds_all_and_only_for_the_host(room):
     http = TestClient(app)
     body = {
         "bots": [
-            {"nickname": "Um", "strategy_key": "cdi_100"},
+            {"nickname": "Um", "strategy_key": "fixed_income"},
             {"nickname": "Dois", "strategy_key": "buy_and_hold"},
         ]
     }
@@ -395,17 +399,17 @@ def test_bots_are_spread_over_teams_in_a_team_room(room, monkeypatch):
     monkeypatch.setattr(
         SettingsManager, "_settings", rules(player_grouping=PlayerGrouping.TEAMS)
     )
-    UserManager.add_bot("Um", resolve_bot("cdi_100", {}), team=3)
+    UserManager.add_bot("Um", resolve_bot("fixed_income", {}), team=3)
 
     assert UserManager.room_teams()[bot_named("Um").client_id] == 3
     refusal(
-        lambda: UserManager.add_bot("Dois", resolve_bot("cdi_100", {}), team=99),
+        lambda: UserManager.add_bot("Dois", resolve_bot("fixed_income", {}), team=99),
         status=422,
     )
 
 
 def test_a_nickname_is_not_owned_by_a_bot(room):
-    UserManager.add_bot("Rentista", resolve_bot("cdi_100", {}))
+    UserManager.add_bot("Rentista", resolve_bot("fixed_income", {}))
 
     # Bot repete nome de uma partida para outra; a pessoa com esse apelido é só a pessoa
     human = repository.user.create_user(uuid.uuid4(), "Rentista")
@@ -424,7 +428,7 @@ def test_only_the_host_manages_bots(room):
     http = TestClient(app)
 
     answer = http.post(
-        "/api/simulation/bots", json={"nickname": "X", "strategy_key": "cdi_100"}
+        "/api/simulation/bots", json={"nickname": "X", "strategy_key": "fixed_income"}
     )
 
     assert answer.status_code == 403
@@ -439,7 +443,7 @@ def test_the_bot_routes_add_configure_and_remove(room):
 
     strategies = http.get("/api/simulation/bots/strategies")
     assert strategies.status_code == 200
-    assert {s["key"] for s in strategies.json()} >= {"buy_and_hold", "cdi_100"}
+    assert {s["key"] for s in strategies.json()} >= {"buy_and_hold", "fixed_income"}
 
     tickers = http.get("/api/simulation/bots/tickers")
     assert tickers.status_code == 200
@@ -461,7 +465,7 @@ def test_the_bot_routes_add_configure_and_remove(room):
     assert (
         http.put(
             "/api/simulation/bots/O Grafista",
-            json={"nickname": "Rentista", "strategy_key": "cdi_100"},
+            json={"nickname": "Rentista", "strategy_key": "fixed_income"},
         ).status_code
         == 204
     )
@@ -735,7 +739,9 @@ def test_a_saved_match_brings_its_bots_locked_and_parks_the_new_ones(room):
     UserManager._colors.clear()
     UserManager._bots.clear()
     UserManager.player_auth(ana.client_id)
-    novo = UserManager.add_bot("Novato", resolve_bot("cdi_100", {}), color="chart-7")
+    novo = UserManager.add_bot(
+        "Novato", resolve_bot("fixed_income", {}), color="chart-7"
+    )
 
     UserManager.apply_saved_colors(
         repository.player.colors(simulation_id),
@@ -751,9 +757,11 @@ def test_a_saved_match_brings_its_bots_locked_and_parks_the_new_ones(room):
     assert info.locked
     refusal(lambda: UserManager.remove_bot("O Grafista"))
     refusal(
-        lambda: UserManager.update_bot("O Grafista", "X", resolve_bot("cdi_100", {}))
+        lambda: UserManager.update_bot(
+            "O Grafista", "X", resolve_bot("fixed_income", {})
+        )
     )
-    refusal(lambda: UserManager.add_bot("Outro", resolve_bot("cdi_100", {})))
+    refusal(lambda: UserManager.add_bot("Outro", resolve_bot("fixed_income", {})))
 
     UserManager.release_saved_colors()
 
@@ -861,7 +869,7 @@ def test_a_bot_with_a_fixed_profession_keeps_it(room, monkeypatch):
 
     bot = UserManager.add_bot(
         "Herdeiro",
-        resolve_bot("cdi_100", {}, profession=Profession.HEIR),
+        resolve_bot("fixed_income", {}, profession=Profession.HEIR),
     )
 
     assert UserManager.get_profession(bot.client_id) is Profession.HEIR
@@ -875,7 +883,7 @@ def test_a_bot_without_a_profession_draws_one_the_room_allows(room, monkeypatch)
 
     drawn = {
         UserManager.get_profession(
-            UserManager.add_bot(f"Bot {i}", resolve_bot("cdi_100", {})).client_id
+            UserManager.add_bot(f"Bot {i}", resolve_bot("fixed_income", {})).client_id
         )
         for i in range(8)
     }
@@ -890,7 +898,7 @@ def test_a_fixed_profession_the_room_does_not_offer_is_refused(room, monkeypatch
     )
 
     assert "profissão" in refusal(
-        lambda: resolve_bot("cdi_100", {}, profession=Profession.FREELANCER), 422
+        lambda: resolve_bot("fixed_income", {}, profession=Profession.FREELANCER), 422
     )
 
 
@@ -931,7 +939,7 @@ def test_the_goal_must_pass_the_capital_of_a_heir_bot(room, monkeypatch):
     ana = person("Ana")
     UserManager.set_profession(ana.client_id, Profession.CLT)
     UserManager.add_bot(
-        "Herdeiro", resolve_bot("cdi_100", {}, profession=Profession.HEIR)
+        "Herdeiro", resolve_bot("fixed_income", {}, profession=Profession.HEIR)
     )
     capital = heir_capital(settings)
     assert capital > LifeBudget.of(settings).goal_on(settings.start_date)
@@ -988,3 +996,27 @@ def test_without_a_heir_the_floor_is_the_room_cash(room, monkeypatch):
     SimulationLoader.create(settings)
 
     assert SimulationManager.has_active_simulation()
+
+
+def test_the_catalog_exposes_the_target_kinds_and_the_rule_choices(room):
+    infos = catalog.infos(
+        START,
+        None,
+        catalog.known_tickers(),
+        funds_enabled=True,
+        government_enabled=True,
+    )
+
+    rebalance = next(i for i in infos if i.key == "target_rebalance")
+    targets = next(p for p in rebalance.params if p.key == "targets")
+
+    assert {o.value for o in targets.options or []} == {
+        "stock",
+        "rule_stocks",
+        "daily_cdi",
+        "treasury_prefixed",
+        "treasury_ipca",
+        "dollar_account",
+    }
+    assert targets.rule_param is not None
+    assert targets.count_param is not None

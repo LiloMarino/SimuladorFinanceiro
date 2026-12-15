@@ -208,3 +208,81 @@ def test_the_last_migration_goes_back_and_forth(scratch_url: URL) -> None:
         assert schema_diff(engine) == []
     finally:
         engine.dispose()
+
+
+def test_the_cdi_strategy_key_is_renamed_in_the_enum_and_in_the_stored_json(
+    scratch_url: URL,
+) -> None:
+    """A chave antiga vira Renda fixa no tipo do banco, nas rodadas de muitos futuros e nos parâmetros salvos; a volta desfaz."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "b7e3d1a9c452")
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO monte_carlo_runs
+                        (name, created_at, years, price_impact, starting_cash,
+                         monthly_contribution, seed_start, future_count,
+                         participants, summary)
+                    VALUES ('Rodada', now(), 5, 'off', 1000, 100, 1, 10,
+                            '[{"strategy_key": "cdi_100"}, {"strategy_key": "rsi"}]',
+                            '[]')
+                    """
+                )
+            )
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO users (client_id, nickname, created_at, settings)
+                    VALUES (:client, 'Jogador', now(),
+                            '{"strategy_params": {"cdi_100": {}, "rsi": {"period": 14}}}')
+                    """
+                ),
+                {"client": uuid.uuid4()},
+            )
+
+        command.upgrade(config, "c5a8e2f7b361")
+
+        with engine.connect() as connection:
+            assert "fixed_income" in _enum_labels(connection)
+            assert "cdi_100" not in _enum_labels(connection)
+            participants = connection.execute(
+                text("SELECT participants FROM monte_carlo_runs")
+            ).scalar_one()
+            saved = connection.execute(
+                text("SELECT settings -> 'strategy_params' FROM users")
+            ).scalar_one()
+        assert participants == [
+            {"strategy_key": "fixed_income"},
+            {"strategy_key": "rsi"},
+        ]
+        assert saved == {"fixed_income": {}, "rsi": {"period": 14}}
+
+        command.downgrade(config, "b7e3d1a9c452")
+
+        with engine.connect() as connection:
+            assert "cdi_100" in _enum_labels(connection)
+            participants = connection.execute(
+                text("SELECT participants FROM monte_carlo_runs")
+            ).scalar_one()
+            saved = connection.execute(
+                text("SELECT settings -> 'strategy_params' FROM users")
+            ).scalar_one()
+        assert participants == [{"strategy_key": "cdi_100"}, {"strategy_key": "rsi"}]
+        assert saved == {"cdi_100": {}, "rsi": {"period": 14}}
+    finally:
+        engine.dispose()
+
+
+def _enum_labels(connection) -> list[str]:
+    return list(
+        connection.execute(
+            text(
+                "SELECT enumlabel FROM pg_enum "
+                "WHERE enumtypid = 'strategy_key'::regtype"
+            )
+        ).scalars()
+    )

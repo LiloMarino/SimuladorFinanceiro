@@ -18735,23 +18735,33 @@
       },
       "AssetTargetDTO": {
         "properties": {
+          "target_pct": {
+            "type": "integer",
+            "title": "Target Pct"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TargetKind"
+          },
           "ticker": {
             "type": "string",
             "title": "Ticker"
           },
-          "target_pct": {
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "count": {
             "type": "integer",
-            "title": "Target Pct"
+            "title": "Count"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "ticker",
           "target_pct"
         ],
         "title": "AssetTargetDTO",
-        "description": "Um alvo da carteira: a ação e a meta dela em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava."
+        "description": "Um alvo da carteira: o instrumento e a meta dele em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava; sem `kind`, o alvo é uma ação."
       },
       "AutoRedeemEventDTO": {
         "properties": {
@@ -52575,7 +52585,7 @@
         "type": "string",
         "enum": [
           "buy_and_hold",
-          "cdi_100",
+          "fixed_income",
           "target_rebalance",
           "moving_average_cross",
           "rsi",
@@ -53295,6 +53305,26 @@
               }
             ],
             "title": "Options"
+          },
+          "rule_param": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StrategyParamDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count_param": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StrategyParamDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -53310,7 +53340,9 @@
           "hint",
           "enabled_by",
           "enabled_when",
-          "options"
+          "options",
+          "rule_param",
+          "count_param"
         ],
         "title": "StrategyParamDTO"
       },
@@ -53731,6 +53763,19 @@
           "sector"
         ],
         "title": "SwitchSectorRequest"
+      },
+      "TargetKind": {
+        "type": "string",
+        "enum": [
+          "stock",
+          "daily_cdi",
+          "treasury_prefixed",
+          "treasury_ipca",
+          "dollar_account",
+          "rule_stocks"
+        ],
+        "title": "TargetKind",
+        "description": "O instrumento de um alvo do rebalanceamento por meta; o alvo gravado sem tipo é uma ação. O alvo viaja como JSON puro, então o tipo é texto."
       },
       "TaxBase": {
         "type": "string",

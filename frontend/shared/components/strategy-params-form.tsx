@@ -24,6 +24,7 @@ import {
   draftTickers,
   hiddenByChoice,
   integerDraft,
+  kindOf,
   MONEY_UNIT,
   rangeHint,
   paramText,
@@ -33,6 +34,7 @@ import {
   type ParamDraft,
   type ParamValues,
   type TargetDraft,
+  type TargetKind,
 } from "@/shared/lib/strategy-params";
 import { TickerPicker } from "@/shared/components/ticker-picker";
 
@@ -364,13 +366,24 @@ function TargetsField({ param, rows, error, options, onChange }: TargetsFieldPro
   const total = targetsTotal(rows);
   const used = new Set(rows.map((row) => row.ticker));
   const free = options.filter((option) => !used.has(option.ticker));
+  const kinds = param.options ?? [];
+  const usedKinds = new Set<string>(rows.map(kindOf));
+  const nextKind = kinds.find((option) => (option.value === "stock" ? free.length > 0 : !usedKinds.has(option.value)));
+  const nameOf = (row: TargetDraft) =>
+    row.ticker || kinds.find((option) => option.value === kindOf(row))?.label || "o alvo";
 
   const update = (index: number, patch: Partial<TargetDraft>) =>
     onChange(rows.map((row, position) => (position === index ? { ...row, ...patch } : row)));
+  const changeKind = (index: number, kind: string) =>
+    onChange(
+      rows.map((row, position) =>
+        position === index ? newRow(param, kind, free[0]?.ticker ?? "", row.target_pct) : row,
+      ),
+    );
   const add = () => {
-    const [next] = free;
-    if (!next) return;
-    onChange([...rows, { ticker: next.ticker, target_pct: String(Math.max(1, Math.min(10, 100 - total))) }]);
+    if (!nextKind) return;
+    const target_pct = String(Math.max(1, Math.min(10, 100 - total)));
+    onChange([...rows, newRow(param, nextKind.value, free[0]?.ticker ?? "", target_pct)]);
   };
 
   return (
@@ -380,47 +393,106 @@ function TargetsField({ param, rows, error, options, onChange }: TargetsFieldPro
         <InfoHint label={`Como ${param.label} muda a estratégia`}>{param.hint}</InfoHint>
       </div>
       <div className="grid gap-2">
-        {rows.map((row, index) => (
-          <div key={index} className="grid grid-cols-[minmax(0,1fr)_7.5rem_auto] items-center gap-2">
-            <OptionSelect
-              id={`${id}-${index}`}
-              options={options
-                .filter((option) => option.ticker === row.ticker || !used.has(option.ticker))
-                .map(tickerOption)}
-              value={row.ticker === "" ? null : row.ticker}
-              onChange={(ticker) => update(index, { ticker })}
-              placeholder="Escolha uma ação"
-              searchPlaceholder="Buscar ação por código ou nome"
-              emptyText="Nenhuma ação encontrada."
-              invalid={!!error}
-              className="w-full"
-            />
-            <InputGroup size="lg">
-              <InputGroupInput
-                numeric
-                inputMode="numeric"
-                value={row.target_pct}
-                aria-label={`Meta de ${row.ticker || "a ação"}`}
-                aria-invalid={!!error}
-                onChange={(event) => update(index, { target_pct: event.target.value.replace(/\D/g, "") })}
-              />
-              <InputGroupAddon align="inline-end">%</InputGroupAddon>
-            </InputGroup>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Remover ${row.ticker || "a ação"}`}
-              disabled={rows.length === 1}
-              onClick={() => onChange(rows.filter((_, position) => position !== index))}
-            >
-              <Trash2 />
-            </Button>
-          </div>
-        ))}
-        <Button type="button" variant="outline" size="sm" disabled={free.length === 0} onClick={add}>
+        {rows.map((row, index) => {
+          const kind = kindOf(row);
+          const current = kinds.find((option) => option.value === kind);
+          return (
+            <div key={index} className="flex flex-wrap items-center gap-2">
+              <div className="flex w-56 max-w-full items-center gap-1">
+                <OptionSelect
+                  id={`${id}-${index}`}
+                  options={kinds.map((option) => ({
+                    value: option.value,
+                    label: option.label,
+                    description: option.summary,
+                    disabled:
+                      option.value === "stock"
+                        ? free.length === 0 && kind !== "stock"
+                        : usedKinds.has(option.value) && option.value !== kind,
+                    reason: option.value === "stock" ? "Todas as ações já estão nas metas." : "Já está nas metas.",
+                  }))}
+                  value={kind}
+                  onChange={(value) => changeKind(index, value)}
+                  search={false}
+                  invalid={!!error}
+                  aria-label={`Tipo do alvo ${index + 1}`}
+                  className="w-full"
+                />
+                {current && <InfoHint label={`Como funciona ${current.label}`}>{current.hint}</InfoHint>}
+              </div>
+              {kind === "stock" && (
+                <OptionSelect
+                  options={options
+                    .filter((option) => option.ticker === row.ticker || !used.has(option.ticker))
+                    .map(tickerOption)}
+                  value={row.ticker || null}
+                  onChange={(ticker) => update(index, { ticker })}
+                  placeholder="Escolha uma ação"
+                  searchPlaceholder="Buscar ação por código ou nome"
+                  emptyText="Nenhuma ação encontrada."
+                  aria-label={`Ação do alvo ${index + 1}`}
+                  invalid={!!error}
+                  className="min-w-48 flex-1"
+                />
+              )}
+              {kind === "rule_stocks" && (
+                <>
+                  <OptionSelect
+                    options={(param.rule_param?.options ?? []).map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                      description: option.summary,
+                    }))}
+                    value={row.rule ?? null}
+                    onChange={(rule) => update(index, { rule })}
+                    search={false}
+                    aria-label={`Regra do alvo ${index + 1}`}
+                    invalid={!!error}
+                    className="min-w-48 flex-1"
+                  />
+                  <InputGroup size="lg" className="w-28">
+                    <InputGroupInput
+                      numeric
+                      inputMode="numeric"
+                      value={row.count ?? ""}
+                      aria-label={`Quantas ações pela regra no alvo ${index + 1}`}
+                      aria-invalid={!!error}
+                      onChange={(event) => update(index, { count: event.target.value.replace(/\D/g, "") })}
+                    />
+                    <InputGroupAddon align="inline-end">ações</InputGroupAddon>
+                  </InputGroup>
+                </>
+              )}
+              {kind !== "stock" && kind !== "rule_stocks" && (
+                <span className="min-w-48 flex-1 text-xs text-muted-foreground">{current?.summary}</span>
+              )}
+              <InputGroup size="lg" className="w-30">
+                <InputGroupInput
+                  numeric
+                  inputMode="numeric"
+                  value={row.target_pct}
+                  aria-label={`Meta de ${nameOf(row)}`}
+                  aria-invalid={!!error}
+                  onChange={(event) => update(index, { target_pct: event.target.value.replace(/\D/g, "") })}
+                />
+                <InputGroupAddon align="inline-end">%</InputGroupAddon>
+              </InputGroup>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Remover ${nameOf(row)}`}
+                disabled={rows.length === 1}
+                onClick={() => onChange(rows.filter((_, position) => position !== index))}
+              >
+                <Trash2 />
+              </Button>
+            </div>
+          );
+        })}
+        <Button type="button" variant="outline" size="sm" disabled={!nextKind} onClick={add}>
           <Plus />
-          Adicionar ação
+          Adicionar alvo
         </Button>
       </div>
       {error && <FieldError>{error}</FieldError>}
@@ -430,4 +502,17 @@ function TargetsField({ param, rows, error, options, onChange }: TargetsFieldPro
       </FieldDescription>
     </Field>
   );
+}
+
+/** Uma linha nova do tipo escolhido; a ação nasce com a primeira livre e a regra com o padrão da API. */
+function newRow(param: StrategyParam, kind: string, ticker: string, target_pct: string): TargetDraft {
+  if (kind === "stock") return { ticker, target_pct };
+  if (kind === "rule_stocks")
+    return {
+      kind,
+      rule: paramText(param.rule_param?.default),
+      count: paramText(param.count_param?.default),
+      target_pct,
+    };
+  return { kind: kind as TargetKind, target_pct };
 }

@@ -17,6 +17,7 @@ from backend.core.dto.strategy import (
     StrategyParamValue,
 )
 from backend.core.enum import AssetRule, StrategyParamKind
+from backend.features.strategy.asset_rule import target_params
 from backend.features.strategy.base_strategy import (
     LEVERAGE_KEY,
     MAX_TICKERS,
@@ -148,14 +149,17 @@ def default_targets(
 ) -> list[AssetTargetDTO]:
     """Os alvos preferidos do parâmetro; cada ação que a partida não tem cede à mais negociada que ainda não é alvo."""
     preferred = spec.default if isinstance(spec.default, list) else []
-    taken = {t["ticker"] for t in preferred if t["ticker"] in known}
+    taken = {t.get("ticker", "") for t in preferred if t.get("ticker") in known}
     fallback = (t for t in default_tickers(today, simulation_id) if t not in taken)
     targets: list[AssetTargetDTO] = []
     for target in preferred:
-        ticker = target["ticker"]
-        if ticker not in known:
+        # Só o alvo de ação carrega um código que a partida pode não ter
+        ticker = target.get("ticker")
+        if ticker is not None and ticker not in known:
             ticker = next(fallback, ticker)
-        targets.append({"ticker": ticker, "target_pct": target["target_pct"]})
+            targets.append({**target, "ticker": ticker})
+        else:
+            targets.append(dict(target))  # type: ignore[arg-type]
     return targets
 
 
@@ -169,6 +173,8 @@ def param_dto(
     hint = spec.hint
     max_value = spec.max
     default: StrategyParamValue
+    rule_param: StrategyParamDTO | None = None
+    count_param: StrategyParamDTO | None = None
     if spec.kind is StrategyParamKind.TICKERS:
         default = tickers
         # O teto de ações vem do mesmo limite que a validação aplica
@@ -179,12 +185,15 @@ def param_dto(
             hint += f" Esta partida não tem o {spec.default}: o padrão é {default}."
     elif spec.kind is StrategyParamKind.TARGETS:
         default = default_targets(spec, today, simulation_id, known)
+        rule_spec, count_spec = target_params()
+        rule_param = param_dto(rule_spec, tickers, today, simulation_id, known)
+        count_param = param_dto(count_spec, tickers, today, simulation_id, known)
         preferred = spec.default if isinstance(spec.default, list) else []
         for standard, chosen in zip(preferred, default, strict=True):
-            if chosen["ticker"] != standard["ticker"]:
+            if chosen.get("ticker") != standard.get("ticker"):
                 hint += (
-                    f" Esta partida não tem o {standard['ticker']}: "
-                    f"o padrão é {chosen['ticker']}."
+                    f" Esta partida não tem o {standard.get('ticker')}: "
+                    f"o padrão é {chosen.get('ticker')}."
                 )
     elif spec.kind is StrategyParamKind.BOOLEAN:
         default = bool(spec.default)
@@ -204,4 +213,6 @@ def param_dto(
         enabled_by=spec.enabled_by,
         enabled_when=None if spec.enabled_when is None else list(spec.enabled_when),
         options=None if spec.options is None else list(spec.options),
+        rule_param=rule_param,
+        count_param=count_param,
     )

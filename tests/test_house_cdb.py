@@ -28,7 +28,7 @@ from backend.features.profession.reserve import Reserve
 from backend.features.simulation import simulation as simulation_module
 from backend.features.simulation.simulation import Simulation
 from backend.features.strategy.bots import resolve_bot
-from backend.features.strategy.cdi import CdiReference
+from backend.features.strategy.fixed_income import FixedIncome
 from backend.routes.dependencies import get_client_id
 from backend.routes.operation import operation_router
 from tests.conftest import SetIndicator
@@ -460,7 +460,7 @@ def test_the_routes_give_the_same_not_found_to_the_other_player(monkeypatch):
 @pytest.fixture
 def idle_strategy(monkeypatch: pytest.MonkeyPatch) -> None:
     """A estratégia de CDI deixa o caixa parado: o que o bot aplica sai direto do caixa."""
-    monkeypatch.setattr(CdiReference, "next", lambda self, ctx, params: None)
+    monkeypatch.setattr(FixedIncome, "next", lambda self, ctx, params: None)
 
 
 def with_average(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
@@ -476,7 +476,9 @@ def banker_bot_match(
     monkeypatch: pytest.MonkeyPatch, profession: Profession = Profession.BANKER
 ):
     person("Ana")
-    bot = UserManager.add_bot("Robô", resolve_bot("cdi_100", {}, profession=profession))
+    bot = UserManager.add_bot(
+        "Robô", resolve_bot("fixed_income", {}, profession=profession)
+    )
     return match(monkeypatch, starting_cash=RICH), bot
 
 
@@ -524,7 +526,7 @@ def test_the_bot_does_not_apply_with_the_selic_below_the_average(
 def test_the_bot_respects_the_reserve(idle_strategy, monkeypatch):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.BANKER)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.BANKER)
     )
     sim = match(monkeypatch, starting_cash=Decimal(1))
     with_average(monkeypatch, "0")

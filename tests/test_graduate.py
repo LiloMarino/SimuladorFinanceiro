@@ -637,7 +637,7 @@ def graduate_bot_after_a_month(monkeypatch, years: int) -> GraduateState:
     monkeypatch.setattr(SettingsManager, "_settings", settings)
     person("Ana")
     bot = UserManager.add_bot(
-        "Rentista", resolve_bot("cdi_100", {}, profession=Profession.NEW_GRADUATE)
+        "Rentista", resolve_bot("fixed_income", {}, profession=Profession.NEW_GRADUATE)
     )
     SimulationLoader.create(settings)
     sim = SimulationManager.get_active_simulation()

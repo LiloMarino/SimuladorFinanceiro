@@ -72,7 +72,7 @@ def table(
 ) -> tuple[Simulation, PlayerDTO, PlayerDTO, PlayerDTO]:
     """A partida com a Ana, a Bia e o bot Robo na sala."""
     ana, bia = person("Ana"), person("Bia")
-    bot = UserManager.add_bot("Robo", resolve_bot("cdi_100", {}))
+    bot = UserManager.add_bot("Robo", resolve_bot("fixed_income", {}))
     sim = match(monkeypatch)
     return sim, in_match(ana), in_match(bia), in_match(bot)
 

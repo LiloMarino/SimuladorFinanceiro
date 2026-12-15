@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from decimal import ROUND_DOWN, Decimal
 
 from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
 from backend.core.enum import RateIndexType
 from backend.core.money import CENT
 from backend.core.utils import format_money, required
-from backend.features.strategy.context import StrategyContext
+from backend.features.strategy.context import FixedHolding, StrategyContext
 
 ZERO = Decimal(0)
 # Abaixo disto o dinheiro parado não vale uma ordem
@@ -27,11 +28,20 @@ def liquid_offer(ctx: StrategyContext) -> FixedIncomeOfferDTO | None:
     return min(offers, key=lambda o: (-o.interest_rate, str(o.asset_uuid)))
 
 
-def redeem_liquid(ctx: StrategyContext, need: Decimal, why: str) -> Decimal:
-    """Resgata `need` dos títulos de liquidez diária, os maiores primeiro; devolve o resgatado."""
+def redeem_liquid(
+    ctx: StrategyContext,
+    need: Decimal,
+    why: str,
+    holdings: Sequence[FixedHolding] | None = None,
+) -> Decimal:
+    """Resgata `need` dos títulos de liquidez diária de `holdings` (a renda fixa toda por padrão), os maiores primeiro; devolve o resgatado."""
     redeemed = ZERO
     liquid = sorted(
-        (h for h in ctx.fixed_holdings if h.redeemable),
+        (
+            h
+            for h in (ctx.fixed_holdings if holdings is None else holdings)
+            if h.redeemable
+        ),
         key=lambda h: (-(h.redeemable or ZERO), str(h.asset_uuid)),
     )
     for holding in liquid:

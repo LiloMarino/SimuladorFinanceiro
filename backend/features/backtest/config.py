@@ -122,7 +122,11 @@ def resolve_participants(
         resolved.append(
             (
                 participant.model_copy(
-                    update={"nickname": nickname, "params": bot.params}
+                    update={
+                        "nickname": nickname,
+                        "strategy_key": bot.strategy_key,
+                        "params": bot.params,
+                    }
                 ),
                 bot,
             )

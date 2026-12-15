@@ -840,7 +840,7 @@ def landlord_bot(monkeypatch, cdi: str):
     settings = professions_rules(unexpected_per_year=0)
     monkeypatch.setattr(SettingsManager, "_settings", settings)
     bot = UserManager.add_bot(
-        "Rentista", resolve_bot("cdi_100", {}, profession=Profession.LANDLORD)
+        "Rentista", resolve_bot("fixed_income", {}, profession=Profession.LANDLORD)
     )
     SimulationLoader.create(settings)
     sim = SimulationManager.get_active_simulation()

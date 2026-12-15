@@ -1,6 +1,6 @@
 from datetime import date
 from decimal import Decimal
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 from uuid import UUID
 
 from pydantic import ConfigDict, Field
@@ -17,16 +17,22 @@ from backend.core.enum import (
     StrategyOrderStatus,
     StrategyParamKind,
     StrategyView,
+    TargetKind,
 )
 
 
 class AssetTargetDTO(TypedDict):
-    """Um alvo da carteira: a ação e a meta dela em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava."""
+    """Um alvo da carteira: o instrumento e a meta dele em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava; sem `kind`, o alvo é uma ação."""
 
     __pydantic_config__ = ConfigDict(extra="forbid")  # type: ignore[misc]
 
-    ticker: str
     target_pct: int
+    kind: NotRequired[TargetKind]
+    # Só no alvo de ação
+    ticker: NotRequired[str]
+    # Só no alvo de ações pela regra: a regra (um valor de `AssetRule`, a Lista própria fora) e o tamanho da lista
+    rule: NotRequired[str]
+    count: NotRequired[int]
 
 
 # Valor de um parâmetro: chave liga/desliga, número (dias, percentual), um ticker, uma lista de tickers ou uma lista de alvos
@@ -60,6 +66,9 @@ class StrategyParamDTO(BaseDTO):
     enabled_when: list[str] | None = None
     # Em `choice`, as opções que o jogador escolhe
     options: list[StrategyParamOptionDTO] | None = None
+    # Em `targets`, a regra e o tamanho da lista do alvo "ações pela regra"
+    rule_param: "StrategyParamDTO | None" = None
+    count_param: "StrategyParamDTO | None" = None
 
 
 class BotTickerDTO(BaseDTO):

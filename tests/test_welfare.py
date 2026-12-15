@@ -541,7 +541,7 @@ def test_the_bot_enrolls_in_the_first_month_of_a_long_match(monkeypatch):
     monkeypatch.setattr(SettingsManager, "_settings", professions_rules(end_date=end))
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.WELFARE)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.WELFARE)
     )
     sim = match(monkeypatch, end_date=end)
 
@@ -556,7 +556,7 @@ def test_the_bot_does_not_enroll_in_a_short_match(monkeypatch):
     monkeypatch.setattr(SettingsManager, "_settings", professions_rules(end_date=end))
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.WELFARE)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.WELFARE)
     )
     sim = match(monkeypatch, end_date=end)
 

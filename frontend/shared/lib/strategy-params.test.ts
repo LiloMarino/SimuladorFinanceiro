@@ -154,9 +154,47 @@ describe("lista de alvos", () => {
     expect(draftErrors(params, draftOf([row("PETR4", "30"), row("PETR4", "30")])).targets).toBe(
       "Cada ação aparece uma vez só.",
     );
-    expect(draftErrors(params, draftOf([])).targets).toBe("Escolha ao menos uma ação.");
+    expect(draftErrors(params, draftOf([])).targets).toBe("Escolha ao menos um alvo.");
     expect(draftErrors(params, draftOf([row("PETR4", "0")])).targets).toBe("Use metas de 1% a 100%.");
     expect(draftErrors(params, draftOf([row("PETR4", "60"), row("VALE3", "40")])).targets).toBeUndefined();
+  });
+
+  it("leva o tipo, a regra e a quantidade do alvo ao rascunho e de volta", () => {
+    const mixed = [
+      { ticker: "PETR4", target_pct: 30 },
+      { kind: "rule_stocks" as const, rule: "most_traded", count: 10, target_pct: 30 },
+      { kind: "treasury_prefixed" as const, target_pct: 20 },
+    ];
+    const draft = toDraft({ targets: mixed });
+    expect(draft.targets).toEqual([
+      { ticker: "PETR4", target_pct: "30" },
+      { kind: "rule_stocks", rule: "most_traded", count: "10", target_pct: "30" },
+      { kind: "treasury_prefixed", target_pct: "20" },
+    ]);
+    expect(fromDraft(params, draft)).toEqual({ targets: mixed });
+  });
+
+  it("não tira do perfil o alvo que não é ação nem o conta como ação faltando", () => {
+    const saved = { targets: [{ kind: "dollar_account" as const, target_pct: 25 }, ...three] };
+    const { values, missing } = profileValues(rebalance, saved, tickers);
+    expect(values.targets).toEqual(saved.targets);
+    expect(missing).toEqual([]);
+  });
+
+  it("recusa tipo repetido (menos ação) e regra sem quantidade", () => {
+    const kind = (kind: string, target_pct = "10") => ({ kind, target_pct }) as never;
+    expect(draftErrors(params, { targets: [kind("treasury_ipca"), kind("treasury_ipca")] }).targets).toBe(
+      "Cada tipo de alvo aparece uma vez só, menos as ações.",
+    );
+    expect(fromDraft(params, { targets: [{ kind: "rule_stocks", rule: "most_traded", target_pct: "10" }] })).toBeNull();
+  });
+
+  it("escreve o nome do tipo na etiqueta dos alvos que não são ação", () => {
+    const targets = [
+      { ticker: "PETR4", target_pct: 40 },
+      { kind: "treasury_prefixed" as const, target_pct: 20 },
+    ];
+    expect(paramPills(rebalance, { targets })[0]?.value).toBe("PETR4 40%, Tesouro prefixado 20%");
   });
 
   it("escreve as metas na etiqueta e conta as ações quando são muitas", () => {
@@ -262,6 +300,8 @@ describe("regra de escolha das ações", () => {
         enabled_by: "asset_rule",
         enabled_when: ["most_traded"],
         options: null,
+        rule_param: null,
+        count_param: null,
       },
       {
         key: "tickers",
@@ -272,6 +312,8 @@ describe("regra de escolha das ações", () => {
         enabled_by: "asset_rule",
         enabled_when: ["custom"],
         options: null,
+        rule_param: null,
+        count_param: null,
       },
     ],
   } as unknown as StrategyInfo;

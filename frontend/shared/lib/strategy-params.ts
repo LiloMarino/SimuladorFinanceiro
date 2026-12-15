@@ -26,8 +26,24 @@ export function sameTickerSet(a: readonly string[], b: readonly string[]) {
   const right = new Set(b);
   return a.length === right.size && a.every((ticker) => right.has(ticker));
 }
-/** Uma linha da lista de alvos enquanto o jogador digita: a meta é texto até virar número. */
-export type TargetDraft = Omit<AssetTarget, "target_pct"> & { target_pct: string };
+/** O tipo de um alvo: ação, ações pela regra, Tesouro, conta em dólar ou CDI de liquidez diária. */
+export type TargetKind = NonNullable<AssetTarget["kind"]>;
+
+/** Como cada tipo de alvo aparece nas etiquetas. */
+const TARGET_KIND_LABELS: Record<TargetKind, string> = {
+  stock: "Ação",
+  daily_cdi: "CDI de liquidez diária",
+  treasury_prefixed: "Tesouro prefixado",
+  treasury_ipca: "Tesouro IPCA+",
+  dollar_account: "Conta em dólar",
+  rule_stocks: "Ações pela regra",
+};
+
+/** O tipo da linha; alvo gravado sem tipo é uma ação. */
+export const kindOf = (target: Pick<AssetTarget, "kind">): TargetKind => target.kind ?? "stock";
+
+/** Uma linha da lista de alvos enquanto o jogador digita: meta e quantidade são texto até virarem número. */
+export type TargetDraft = Omit<AssetTarget, "target_pct" | "count"> & { target_pct: string; count?: string };
 
 /** Um item de lista de parâmetros: a ação sozinha (lista de ações) ou a ação com a meta (alvos). */
 const isAssetTarget = (item: string | AssetTarget): item is AssetTarget => typeof item !== "string";
@@ -82,8 +98,9 @@ export function profileValues(strategy: StrategyInfo, saved: ParamValues | undef
     if (value === undefined) continue;
     if (param.kind === "targets") {
       const targets = targetList(value);
-      const kept = targets.filter((target) => known.has(target.ticker));
-      missing.push(...targets.filter((target) => !known.has(target.ticker)).map((target) => target.ticker));
+      const absent = (target: AssetTarget) => kindOf(target) === "stock" && !known.has(target.ticker ?? "");
+      const kept = targets.filter((target) => !absent(target));
+      missing.push(...targets.filter(absent).map((target) => target.ticker ?? ""));
       if (kept.length > 0) values[param.key] = kept;
     } else if (Array.isArray(value)) {
       const tickers = tickerList(value);
@@ -108,15 +125,32 @@ export function profileValues(strategy: StrategyInfo, saved: ParamValues | undef
   return { values, missing };
 }
 
+function toTargetDraft({ target_pct, count, ...rest }: AssetTarget): TargetDraft {
+  return count === undefined
+    ? { ...rest, target_pct: String(target_pct) }
+    : { ...rest, target_pct: String(target_pct), count: String(count) };
+}
+
 export function toDraft(values: ParamValues): ParamDraft {
   return Object.fromEntries(
     Object.entries(values).map(([key, value]): [string, ParamDraft[string]] => {
       if (typeof value === "number") return [key, String(value)];
-      if (Array.isArray(value) && value.some(isAssetTarget))
-        return [key, targetList(value).map((target) => ({ ...target, target_pct: String(target.target_pct) }))];
+      if (Array.isArray(value) && value.some(isAssetTarget)) return [key, targetList(value).map(toTargetDraft)];
       return [key, Array.isArray(value) ? tickerList(value) : value];
     }),
   );
+}
+
+/** O alvo pronto para o servidor; nulo enquanto falta a ação, a regra, a quantidade ou a meta não é inteira. */
+function targetValue(row: TargetDraft): AssetTarget | null {
+  if (!/^\d+$/.test(row.target_pct.trim())) return null;
+  const target_pct = Number(row.target_pct);
+  const kind = kindOf(row);
+  if (kind === "stock") return row.ticker ? { ticker: row.ticker, target_pct } : null;
+  if (kind !== "rule_stocks") return { kind, target_pct };
+  const count = row.count?.trim() ?? "";
+  if (!row.rule || !/^\d+$/.test(count)) return null;
+  return { kind, rule: row.rule, count: Number(count), target_pct };
 }
 
 /** Valores prontos para o servidor; nulo enquanto algum campo numérico não é um inteiro ou falta o ativo. */
@@ -130,8 +164,9 @@ export function fromDraft(params: StrategyParam[], draft: ParamDraft): ParamValu
     }
     if (param.kind === "targets") {
       const rows = draftTargets(entry);
-      if (rows.some((row) => row.ticker === "" || !/^\d+$/.test(row.target_pct.trim()))) return null;
-      values[param.key] = rows.map((row) => ({ ticker: row.ticker, target_pct: Number(row.target_pct) }));
+      const targets = rows.map(targetValue);
+      if (targets.some((target) => target === null)) return null;
+      values[param.key] = targets.filter((target) => target !== null);
       continue;
     }
     if (param.kind === "ticker") {
@@ -230,17 +265,27 @@ export function draftErrors(params: StrategyParam[], draft: ParamDraft) {
   return errors;
 }
 
-/** O primeiro problema da lista de alvos digitada: vazia, ação repetida, meta fora da faixa ou soma acima de 100%. */
+/** O primeiro problema da lista de alvos digitada: vazia, repetida, meta ou quantidade fora da faixa, soma acima de 100%. */
 function targetsError(param: StrategyParam, rows: readonly TargetDraft[]) {
   const min = param.min ?? 1;
   const max = param.max ?? 100;
-  if (rows.length === 0) return "Escolha ao menos uma ação.";
-  if (new Set(rows.map((row) => row.ticker)).size !== rows.length) return "Cada ação aparece uma vez só.";
+  if (rows.length === 0) return "Escolha ao menos um alvo.";
+  const stocks = rows.filter((row) => kindOf(row) === "stock").map((row) => row.ticker);
+  if (new Set(stocks).size !== stocks.length) return "Cada ação aparece uma vez só.";
+  const others = rows.map(kindOf).filter((kind) => kind !== "stock");
+  if (new Set(others).size !== others.length) return "Cada tipo de alvo aparece uma vez só, menos as ações.";
   const invalid = rows.some((row) => {
     const text = row.target_pct.trim();
     return !/^\d+$/.test(text) || Number(text) < min || Number(text) > max;
   });
   if (invalid) return `Use metas de ${min}% a ${max}%.`;
+  const count = param.count_param;
+  const badCount = rows.some((row) => {
+    if (kindOf(row) !== "rule_stocks" || !count) return false;
+    const text = row.count?.trim() ?? "";
+    return !/^\d+$/.test(text) || Number(text) < (count.min ?? 1) || Number(text) > (count.max ?? 100);
+  });
+  if (badCount) return `Use de ${count?.min} a ${count?.max} ações na regra.`;
   if (targetsTotal(rows) > max) return `As metas somam ${targetsTotal(rows)}%: o máximo é ${max}%.`;
   return null;
 }
@@ -259,11 +304,16 @@ const valueChanged = (value: StrategyParamValue | undefined, standard: StrategyP
 /** Quantos alvos aparecem por extenso na etiqueta antes de virar "N ações". */
 const VISIBLE_TARGETS = 3;
 
-/** Os alvos como a etiqueta os lê: "BOVA11 40%, IVVB11 20%", ou só a contagem quando são muitos. */
+/** Os alvos como a etiqueta os lê: "BOVA11 40%, Tesouro prefixado 20%", ou só a contagem quando são muitos. */
 export const targetsSummary = (targets: readonly AssetTarget[]) =>
   targets.length <= VISIBLE_TARGETS
-    ? targets.map((target) => `${target.ticker} ${target.target_pct}%`).join(", ")
-    : `${targets.length} ações`;
+    ? targets
+        .map(
+          (target) =>
+            `${kindOf(target) === "stock" ? target.ticker : TARGET_KIND_LABELS[kindOf(target)]} ${target.target_pct}%`,
+        )
+        .join(", ")
+    : `${targets.length} ${targets.every((target) => kindOf(target) === "stock") ? "ações" : "alvos"}`;
 
 /** Um resumo curto de cada parâmetro ("Média curta 20 dias"), marcando o que saiu do padrão. */
 export function paramPills(strategy: StrategyInfo, values: ParamValues): ParamPill[] {

@@ -419,7 +419,7 @@ def test_the_bot_reinvests_in_the_growth_and_sells_a_quarter_once_per_recession(
     monkeypatch.setattr(SettingsManager, "_settings", professions_rules(**changes))
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.ENTREPRENEUR)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.ENTREPRENEUR)
     )
     sim = match(monkeypatch, **changes)
     with_growth(sim, monkeypatch, GROWING)

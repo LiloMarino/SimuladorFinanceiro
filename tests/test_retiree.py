@@ -539,7 +539,7 @@ def test_the_bot_converts_half_in_the_first_good_month_and_never_again(monkeypat
     )
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.RETIREE)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.RETIREE)
     )
     sim = match(monkeypatch, end_date=date(2006, 12, 31))
     with_rates(sim, monkeypatch, real=Decimal("0.03"))
@@ -567,7 +567,7 @@ def test_the_bot_redeems_the_whole_balance_after_ten_years_in_the_plan(monkeypat
     )
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.RETIREE)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.RETIREE)
     )
     sim = match(monkeypatch, end_date=date(2006, 12, 31))
     with_rates(sim, monkeypatch, real=Decimal("0.03"))

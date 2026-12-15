@@ -12,7 +12,14 @@ import pandas as pd
 
 from backend.core.dto.credit import CreditOfferDTO, LoanDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeOfferDTO
-from backend.core.enum import AssetRule, CreditGrade, OrderAction, PrepaymentMode
+from backend.core.enum import (
+    AssetRule,
+    CreditGrade,
+    FixedIncomeType,
+    OrderAction,
+    PrepaymentMode,
+    RateIndexType,
+)
 from backend.core.fund_reference import FundReference
 from backend.features.strategy import intents
 from backend.features.strategy.intents import Intent
@@ -72,6 +79,12 @@ class FixedHolding:
     daily_liquidity: bool
     # Líquido que o resgate de hoje manda ao caixa; nulo sem liquidez diária
     redeemable: Decimal | None
+    investment_type: FixedIncomeType | None = None
+    rate_index: RateIndexType | None = None
+    maturity_date: date | None = None
+    # Líquido que a venda da posição inteira manda ao caixa hoje: o do Tesouro vendido a mercado
+    # e o da liquidez diária; nulo no título que só sai no vencimento
+    sale_net: Decimal | None = None
 
 
 @dataclass(frozen=True)

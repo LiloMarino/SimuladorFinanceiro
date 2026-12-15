@@ -33,7 +33,7 @@ from tests.test_fund_flow import book_of, governing, player
 from tests.test_fund_simulation import TICKER
 from tests.test_simulation_loader import started  # noqa: F401
 
-KEY = StrategyKey.CDI_100
+KEY = StrategyKey.FIXED_INCOME
 TERM_END = date(2004, 12, 31)
 
 

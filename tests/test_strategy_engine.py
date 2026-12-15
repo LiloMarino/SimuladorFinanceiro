@@ -12,6 +12,7 @@ from backend.core import repository
 from backend.core.dto.events.strategy import StrategyEventDTO
 from backend.core.dto.strategy import StrategyParamValue
 from backend.core.enum import (
+    FixedIncomeType,
     OrderAction,
     PendingType,
     RateIndexType,
@@ -100,6 +101,29 @@ class InvestThenRedeem(BaseStrategy):
             and o.rate_index is RateIndexType.CDI
         ]
         ctx.invest(cdb.asset_uuid, Decimal(1000), "Aplicou 1.000")
+
+
+class InvestTreasuryThenRedeem(BaseStrategy):
+    """Aplica no Tesouro e, no dia seguinte, vende metade do valor de mercado."""
+
+    key = StrategyKey.MOMENTUM_12M
+    name = "Aplica no Tesouro e vende"
+    summary = "Teste"
+    description = "Teste"
+    group = StrategyGroup.TACTIC
+
+    def next(self, ctx: StrategyContext, params: dict[str, StrategyParamValue]) -> None:
+        held = [h for h in ctx.fixed_holdings if not h.daily_liquidity]
+        if held:
+            ctx.redeem(held[0].asset_uuid, held[0].current_value / 2, "Vendeu metade")
+            return
+        bond = next(
+            o
+            for o in ctx.fixed_offers
+            if o.investment_type is FixedIncomeType.TESOURO_DIRETO
+            and o.player_cap is None
+        )
+        ctx.invest(bond.asset_uuid, Decimal(1000), "Aplicou 1.000")
 
 
 @pytest.fixture
@@ -462,6 +486,27 @@ def test_a_strategy_redeems_daily_liquidity_and_the_log_records_the_net(
     assert position.asset.name
 
 
+def test_a_strategy_sells_the_treasury_at_market_and_the_log_records_the_net(
+    match, monkeypatch: pytest.MonkeyPatch
+):
+    sim, ana, _ = match
+    monkeypatch.setitem(
+        STRATEGIES, InvestTreasuryThenRedeem.key, InvestTreasuryThenRedeem
+    )
+    sim.set_my_strategy(ana, "momentum_12m", {})
+
+    sim.next_tick()
+    cash_after_invest = sim.get_cash(ana.client_id)
+    sim.next_tick()
+
+    orders = [r for r in log_of(sim, ana) if r.kind is StrategyLogKind.ORDER]
+    [sale] = [o for o in orders if o.action is StrategyAction.REDEEM]
+    assert sale.status is StrategyOrderStatus.EXECUTED
+    assert sale.price is not None
+    # O registro guarda o líquido que chegou ao caixa
+    assert sim.get_cash(ana.client_id) - cash_after_invest == sale.price
+
+
 def test_the_registry_lists_the_references_first_and_then_the_tactics():
     assert [
         key
@@ -469,7 +514,7 @@ def test_the_registry_lists_the_references_first_and_then_the_tactics():
         if key
         in {
             StrategyKey.BUY_AND_HOLD,
-            StrategyKey.CDI_100,
+            StrategyKey.FIXED_INCOME,
             StrategyKey.TARGET_REBALANCE,
             StrategyKey.MOVING_AVERAGE_CROSS,
             StrategyKey.RSI,
@@ -478,7 +523,7 @@ def test_the_registry_lists_the_references_first_and_then_the_tactics():
         }
     ] == [
         StrategyKey.BUY_AND_HOLD,
-        StrategyKey.CDI_100,
+        StrategyKey.FIXED_INCOME,
         StrategyKey.TARGET_REBALANCE,
         StrategyKey.MOVING_AVERAGE_CROSS,
         StrategyKey.RSI,
@@ -491,8 +536,8 @@ def test_each_strategy_info_carries_its_view_and_its_term_hint(match):
     sim, _, _ = match
     infos = {info.key: info for info in sim.get_strategies()}
 
-    assert infos["cdi_100"].view is StrategyView.NONE
-    assert infos["cdi_100"].term_hint
+    assert infos["fixed_income"].view is StrategyView.NONE
+    assert infos["fixed_income"].term_hint
     assert infos["moving_average_cross"].view is StrategyView.SIGNAL
     assert infos["momentum_12m"].view is StrategyView.RANKING
     assert infos["target_rebalance"].view is StrategyView.ALLOCATION
@@ -569,7 +614,7 @@ def test_the_view_reports_the_parameter_errors_per_field(match):
 def test_a_strategy_without_a_view_block_returns_an_empty_view(match):
     sim, ana, _ = match
 
-    view = sim.get_strategy_view(ana, "cdi_100", {})
+    view = sim.get_strategy_view(ana, "fixed_income", {})
 
     assert (view.errors, view.ranking, view.allocation) == ({}, None, None)
 

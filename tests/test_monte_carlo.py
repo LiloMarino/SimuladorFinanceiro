@@ -212,7 +212,7 @@ def test_the_cdi_enters_alone_and_takes_a_seat(market: Engine):
     assert len(plan.groups[0]) == MAX_ROUND_PARTICIPANTS + 1
     last, bot = plan.groups[0][-1]
     assert last.nickname == "100% CDI"
-    assert bot.strategy_key == "cdi_100"
+    assert bot.strategy_key == "fixed_income"
     assert [p.nickname for p, _ in plan.groups[0][:-1]] == [p.nickname for p in eleven]
 
     twelve = [participant(f"P{i}", PLAYER_COLORS[i]) for i in range(12)]
@@ -248,7 +248,7 @@ def test_the_consolidation_matches_a_hand_calculation():
             [
                 (participant("A", "chart-1"), None),
                 (participant("B", "chart-2"), None),
-                (participant("100% CDI", "chart-3", "cdi_100"), None),
+                (participant("100% CDI", "chart-3", "fixed_income"), None),
             ]
         ]
     )

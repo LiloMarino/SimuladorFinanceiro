@@ -47,7 +47,7 @@ def resolve_bot(
     errors = strategy.validate(resolved, known)
     if errors:
         raise UnprocessableEntityError(" ".join(errors.values()))
-    return BotConfig(strategy_key, strategy.name, resolved, profession=profession)
+    return BotConfig(strategy.key.value, strategy.name, resolved, profession=profession)
 
 
 def validate_room_bots(start_date: date) -> None:

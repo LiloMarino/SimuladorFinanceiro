@@ -56,7 +56,7 @@ from backend.features.simulation import simulation as simulation_module
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.strategy.bots import resolve_bot
-from backend.features.strategy.cdi import CdiReference
+from backend.features.strategy.fixed_income import FixedIncome
 from backend.routes.dependencies import get_client_id
 from backend.routes.simulation import simulation_router
 from tests.fakes import macro_month, simulation_settings
@@ -675,7 +675,7 @@ def test_the_health_event_costs_double_with_the_overtime_on(monkeypatch):
 @pytest.fixture
 def idle_strategy(monkeypatch: pytest.MonkeyPatch) -> None:
     """A estratégia de CDI deixa o caixa parado: a reserva do bot é o caixa de partida."""
-    monkeypatch.setattr(CdiReference, "next", lambda self, ctx, params: None)
+    monkeypatch.setattr(FixedIncome, "next", lambda self, ctx, params: None)
 
 
 def test_the_bot_turns_the_overtime_on_by_the_policy_and_the_human_does_not(
@@ -683,7 +683,7 @@ def test_the_bot_turns_the_overtime_on_by_the_policy_and_the_human_does_not(
 ):
     ana = person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.CLT)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.CLT)
     )
     sim = match(monkeypatch, starting_cash=RICH)
     with_growth(sim, monkeypatch, GROWING)
@@ -698,7 +698,7 @@ def test_the_bot_counts_the_fixed_income_the_auto_cover_reaches_as_reserve(
 ):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.CLT)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.CLT)
     )
     sim = match(monkeypatch, starting_cash=RICH)
     # O caixa inteiro vai para um CDB de liquidez diária: o bot fica sem caixa
@@ -724,7 +724,7 @@ def test_the_bot_turns_the_overtime_off_when_the_economy_stops_growing(
 ):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.CLT)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.CLT)
     )
     sim = match(monkeypatch, starting_cash=RICH)
     with_growth(sim, monkeypatch, GROWING)

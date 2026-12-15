@@ -1,5 +1,5 @@
 from decimal import Decimal
-from enum import Enum
+from enum import Enum, StrEnum
 
 
 # Nos dois tipos do título, o banco guarda o nome do membro e a API devolve o valor,
@@ -928,6 +928,17 @@ class AssetRule(Enum):
     CUSTOM = "custom"
 
 
+class TargetKind(StrEnum):
+    """O instrumento de um alvo do rebalanceamento por meta; o alvo gravado sem tipo é uma ação. O alvo viaja como JSON puro, então o tipo é texto."""
+
+    STOCK = "stock"
+    DAILY_CDI = "daily_cdi"
+    TREASURY_PREFIXED = "treasury_prefixed"
+    TREASURY_IPCA = "treasury_ipca"
+    DOLLAR_ACCOUNT = "dollar_account"
+    RULE_STOCKS = "rule_stocks"
+
+
 class StrategyView(Enum):
     """O bloco que a página mostra no detalhe da estratégia."""
 
@@ -1819,7 +1830,7 @@ class StrategyKey(Enum):
     """A chave de cada estratégia do app, gravada no registro; a estratégia nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta a chave dela ao tipo do banco."""
 
     BUY_AND_HOLD = "buy_and_hold"
-    CDI_100 = "cdi_100"
+    FIXED_INCOME = "fixed_income"
     TARGET_REBALANCE = "target_rebalance"
     MOVING_AVERAGE_CROSS = "moving_average_cross"
     RSI = "rsi"
@@ -1830,6 +1841,13 @@ class StrategyKey(Enum):
     BOLLINGER = "bollinger"
     MARKET_THERMOMETER = "market_thermometer"
     DIVIDENDS = "dividends"
+
+    @classmethod
+    def _missing_(cls, value: object) -> "StrategyKey | None":
+        """A chave `cdi_100` dos arquivos exportados lê como a Renda fixa, que com os padrões aplica 100% do CDI."""
+        if value == "cdi_100":
+            return cls.FIXED_INCOME
+        return None
 
 
 class AchievementCode(Enum):

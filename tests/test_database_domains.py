@@ -417,7 +417,7 @@ def _order(c: Context, **columns: Any) -> dict[str, Any]:
         c,
         **{
             "kind": StrategyLogKind.ORDER.value,
-            "strategy_key": StrategyKey.CDI_100.value,
+            "strategy_key": StrategyKey.FIXED_INCOME.value,
             "action": StrategyAction.BUY.value,
             "status": StrategyOrderStatus.EXECUTED.value,
             "stock_id": c.stock_id,
@@ -432,7 +432,7 @@ def _enabled(c: Context, **columns: Any) -> dict[str, Any]:
         c,
         **{
             "kind": StrategyLogKind.ENABLED.value,
-            "strategy_key": StrategyKey.CDI_100.value,
+            "strategy_key": StrategyKey.FIXED_INCOME.value,
             "params": {},
             **columns,
         },
@@ -625,7 +625,7 @@ RULES: dict[str, Rule] = {
         _enabled,
         [
             lambda c: _enabled(c, strategy_key=None),
-            lambda c: _log(c, strategy_key=StrategyKey.CDI_100.value),
+            lambda c: _log(c, strategy_key=StrategyKey.FIXED_INCOME.value),
         ],
     ),
     "strategy_logs_error_by_kind_check": Rule(

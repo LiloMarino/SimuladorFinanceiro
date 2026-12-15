@@ -26,7 +26,7 @@ def backtest_body(name: str) -> dict[str, object]:
         "monthly_contribution": 0,
         "price_impact": "OFF",
         "participants": [
-            {"nickname": "Bot", "color": "#ff0000", "strategy_key": "cdi_100"}
+            {"nickname": "Bot", "color": "#ff0000", "strategy_key": "fixed_income"}
         ],
     }
 
@@ -42,9 +42,9 @@ def test_register_nickname_accepts_the_limit_and_rejects_one_more() -> None:
 
 
 def test_bot_nickname_accepts_the_limit_and_rejects_one_more() -> None:
-    RoomBotRequest(nickname=FITS, strategy_key="cdi_100")
+    RoomBotRequest(nickname=FITS, strategy_key="fixed_income")
     with pytest.raises(ValidationError):
-        RoomBotRequest(nickname=TOO_LONG, strategy_key="cdi_100")
+        RoomBotRequest(nickname=TOO_LONG, strategy_key="fixed_income")
 
 
 def test_match_name_accepts_the_limit_and_rejects_one_more() -> None:

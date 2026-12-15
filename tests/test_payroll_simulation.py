@@ -27,7 +27,7 @@ from backend.features.simulation import simulation as simulation_module
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.strategy.bots import resolve_bot
-from backend.features.strategy.cdi import CdiReference
+from backend.features.strategy.fixed_income import FixedIncome
 from backend.routes.credit import credit_router
 from backend.routes.dependencies import get_client_id
 from tests.test_bots import (  # noqa: F401
@@ -408,7 +408,7 @@ def test_the_routes_refuse_outside_the_servant_and_over_the_margin(monkeypatch):
 @pytest.fixture
 def idle_strategy(monkeypatch: pytest.MonkeyPatch) -> None:
     """A estratégia de CDI deixa o caixa parado: o dinheiro do consignado fica no caixa."""
-    monkeypatch.setattr(CdiReference, "next", lambda self, ctx, params: None)
+    monkeypatch.setattr(FixedIncome, "next", lambda self, ctx, params: None)
 
 
 def with_drawdown(monkeypatch: pytest.MonkeyPatch, value: str | None) -> None:
@@ -423,7 +423,7 @@ def with_drawdown(monkeypatch: pytest.MonkeyPatch, value: str | None) -> None:
 def servant_bot_match(monkeypatch: pytest.MonkeyPatch):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.PUBLIC_SERVANT)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.PUBLIC_SERVANT)
     )
     return match(monkeypatch, starting_cash=RICH), bot
 
@@ -564,7 +564,7 @@ def test_the_bot_without_the_index_series_does_nothing(idle_strategy, monkeypatc
 def test_a_bot_of_another_profession_never_takes_it(idle_strategy, monkeypatch):
     person("Ana")
     bot = UserManager.add_bot(
-        "Robô", resolve_bot("cdi_100", {}, profession=Profession.CLT)
+        "Robô", resolve_bot("fixed_income", {}, profession=Profession.CLT)
     )
     sim = match(monkeypatch, starting_cash=RICH)
     with_drawdown(monkeypatch, "0.30")

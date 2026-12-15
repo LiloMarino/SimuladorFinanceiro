@@ -86,6 +86,8 @@ describe("fromDraft", () => {
       enabled_by: null,
       enabled_when: null,
       options: null,
+      rule_param: null,
+      count_param: null,
     },
     {
       key: "tickers",
@@ -99,6 +101,8 @@ describe("fromDraft", () => {
       enabled_by: null,
       enabled_when: null,
       options: null,
+      rule_param: null,
+      count_param: null,
     },
   ];
 
@@ -128,6 +132,8 @@ describe("fromDraft", () => {
         enabled_by: null,
         enabled_when: null,
         options: null,
+        rule_param: null,
+        count_param: null,
       },
       ...params,
     ];
@@ -161,6 +167,8 @@ describe("rangeHint", () => {
       enabled_by: null,
       enabled_when: null,
       options: null,
+      rule_param: null,
+      count_param: null,
     });
     expect(hint).toBe("Padrão BOVA11");
   });
@@ -178,6 +186,8 @@ describe("rangeHint", () => {
       enabled_by: null,
       enabled_when: null,
       options: null,
+      rule_param: null,
+      count_param: null,
     });
     expect(hint).toBe("Padrão 20% · de 5% a 100%");
   });
@@ -225,6 +235,8 @@ describe("parâmetro booleano", () => {
     enabled_by: null,
     enabled_when: null,
     options: null,
+    rule_param: null,
+    count_param: null,
   };
 
   it("o rascunho ligado ou desligado vira o valor, sem texto numérico", () => {

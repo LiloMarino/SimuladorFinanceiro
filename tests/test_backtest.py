@@ -21,12 +21,14 @@ from backend.core.dto.backtest import (
     BacktestParticipantDTO,
     BacktestProgressEventDTO,
 )
+from backend.core.dto.strategy import StrategyParamValue
 from backend.core.enum import (
     BacktestPriceImpact,
     IndicatorSeries,
     SimulationStatus,
+    StrategyLogKind,
 )
-from backend.core.models.models import EventCashflow, Snapshots
+from backend.core.models.models import EventCashflow, Snapshots, StrategyLog
 from backend.core.player_colors import MAX_PLAYERS
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
@@ -73,7 +75,7 @@ def config(**changes: object) -> BacktestConfigDTO:
         "price_impact": BacktestPriceImpact.OFF,
         "participants": [
             participant("Tio Patinhas", "chart-1"),
-            participant("Rentista", "chart-2", "cdi_100"),
+            participant("Rentista", "chart-2", "fixed_income"),
             participant("Grafista", "chart-3", "moving_average_cross"),
         ],
     }
@@ -435,6 +437,101 @@ def test_the_result_has_the_reference_series_over_the_recorded_days(events):
     assert result.references[0].contributed == Decimal(10500)
     assert result.references[-1].contributed == Decimal(10000) + 3 * Decimal(500)
     assert result.failures == []
+
+
+def test_fixed_income_without_parameters_acts_like_the_explicit_defaults(
+    events, market: Engine
+):
+    """Parâmetros vazios abrem nos padrões (CDI, qualquer vencimento): o patrimônio é o mesmo, ao centavo."""
+    defaults: dict[str, StrategyParamValue] = {"indexer": "cdi", "term": "any"}
+    simulation_id = run_to_the_end(
+        events,
+        participants=[
+            participant("Sem parâmetros", "chart-1", "fixed_income"),
+            BacktestParticipantDTO(
+                nickname="Padrões",
+                color="chart-2",
+                strategy_key="fixed_income",
+                params=defaults,
+            ),
+        ],
+    )
+    bots = repository.player.participants(simulation_id)
+
+    with Session(market) as session:
+        networth = {
+            bot.nickname: session.scalar(
+                select(Snapshots.total_networth).where(
+                    Snapshots.simulation_id == simulation_id,
+                    Snapshots.player_id == bot.id,
+                    Snapshots.snapshot_date == nth_day(total_days()),
+                )
+            )
+            for bot in bots
+        }
+
+    final = networth["Padrões"]
+    assert final is not None
+    assert networth["Sem parâmetros"] == final > Decimal(10000)
+
+
+def test_the_permanent_portfolio_target_runs_a_whole_match_and_rebalances(
+    events, market: Engine
+):
+    """Um quarto em ações da regra, Tesouro prefixado, CDI de liquidez diária e conta em dólar: a meta roda do primeiro ao último pregão."""
+    permanent = {
+        "targets": [
+            {
+                "kind": "rule_stocks",
+                "rule": "most_traded",
+                "count": 5,
+                "target_pct": 25,
+            },
+            {"kind": "treasury_prefixed", "target_pct": 25},
+            {"kind": "daily_cdi", "target_pct": 25},
+            {"kind": "dollar_account", "target_pct": 25},
+        ],
+        "max_deviation": 3,
+        "max_imbalance": 3,
+        "cash_threshold": 1000,
+        "leverage": False,
+        "target_debt": 20,
+    }
+    simulation_id = run_to_the_end(
+        events,
+        participants=[
+            BacktestParticipantDTO(
+                nickname="Permanente",
+                color="chart-1",
+                strategy_key="target_rebalance",
+                params=permanent,
+            )
+        ],
+    )
+
+    with Session(market) as session:
+        rows = session.execute(
+            select(StrategyLog.action, StrategyLog.status, StrategyLog.reason).where(
+                StrategyLog.simulation_id == simulation_id,
+                StrategyLog.kind == StrategyLogKind.ORDER.value,
+            )
+        ).all()
+        errors = session.scalar(
+            select(func.count())
+            .select_from(StrategyLog)
+            .where(
+                StrategyLog.simulation_id == simulation_id,
+                StrategyLog.kind == StrategyLogKind.ERROR.value,
+            )
+        )
+    assert errors == 0
+    reasons = " ".join(reason or "" for _, _, reason in rows)
+    executed = {action for action, status, _ in rows if status == "executed"}
+    assert executed >= {"buy", "invest", "redeem"}
+    assert "Tesouro Prefixado" in reasons
+    assert "Conta em dólar" in reasons
+    # Com limites estreitos a carteira volta às metas ao menos uma vez durante a partida
+    assert "desbalanceada" in reasons or "a meta é" in reasons
 
 
 def test_reference_wallet_matches_a_hand_calculation_with_monthly_deposits(

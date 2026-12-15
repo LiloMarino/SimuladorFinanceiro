@@ -33,6 +33,7 @@ from backend.core.dto.strategy import (
     ThermometerViewDTO,
 )
 from backend.core.enum import (
+    FixedIncomeType,
     IndicatorSeries,
     OrderAction,
     OrderStatus,
@@ -65,8 +66,11 @@ from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.utils import required
 from backend.features.credit.overview import loan_dto, offer_dto
 from backend.features.fixed_income.accrual import offer
+from backend.features.fixed_income.entities.fixed_income_position import (
+    FixedIncomePosition,
+)
 from backend.features.fixed_income.liquidity import redeemable_today
-from backend.features.fixed_income.quotes import NO_QUOTES
+from backend.features.fixed_income.quotes import NO_QUOTES, FixedIncomeQuotes
 from backend.features.notifications import registry
 from backend.features.realtime.schemas import (
     StrategyLogEventDTO,
@@ -866,8 +870,16 @@ class StrategyRunner:
                 )
                 if asset is None:
                     raise ConflictError("O título não está mais disponível")
-                net = round_cents(intent.value, ROUND_HALF_EVEN)
-                engine.fixed_broker.redeem(account.client_id, asset, net)
+                # No Tesouro o valor da intenção é o bruto vendido a mercado e o preço do
+                # registro é o líquido que chegou ao caixa; na liquidez diária o valor já é o líquido
+                amount = round_cents(intent.value, ROUND_HALF_EVEN)
+                if asset.investment_type is FixedIncomeType.TESOURO_DIRETO:
+                    net = engine.fixed_broker.sell_treasury(
+                        account.client_id, asset, amount
+                    )
+                else:
+                    net = amount
+                    engine.fixed_broker.redeem(account.client_id, asset, net)
                 return row.model_copy(
                     update={
                         "asset_uuid": asset.asset_uuid,
@@ -1049,6 +1061,26 @@ class StrategyRunner:
         )
         return market if account is None else self._account_market(market, account)
 
+    def _fixed_holding(
+        self, position: FixedIncomePosition, today: date, quotes: FixedIncomeQuotes
+    ) -> FixedHolding:
+        """A posição de renda fixa como a estratégia a vê; `redeemable` é da liquidez diária e `sale_net` vale também para o Tesouro."""
+        asset = position.asset
+        sale_net = redeemable_today(
+            position, today, self._engine.tax_policy_on(today), quotes
+        )
+        return FixedHolding(
+            asset.asset_uuid,
+            asset.name,
+            position.market_value(today, quotes),
+            asset.daily_liquidity,
+            sale_net if asset.daily_liquidity else None,
+            asset.investment_type,
+            asset.rate_index,
+            asset.maturity_date,
+            sale_net,
+        )
+
     def _context(
         self,
         account: StrategyAccount,
@@ -1077,19 +1109,7 @@ class StrategyRunner:
                 if p.size > 0
             },
             fixed_holdings=[
-                FixedHolding(
-                    p.asset.asset_uuid,
-                    p.asset.name,
-                    p.market_value(today, fixed_quotes),
-                    p.asset.daily_liquidity,
-                    # O robô resgata só liquidez diária; o Tesouro fica até o vencimento
-                    redeemable_today(
-                        p, today, engine.tax_policy_on(today), fixed_quotes
-                    )
-                    if p.asset.daily_liquidity
-                    else None,
-                )
-                for p in fixed_positions
+                self._fixed_holding(p, today, fixed_quotes) for p in fixed_positions
             ],
             fixed_offers=market.offers,
             quotes=market.quotes,

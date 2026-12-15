@@ -189,11 +189,11 @@ def test_strategy_params_keep_the_last_saved_of_each_strategy(
     assert client.get("/api/settings/strategy-params").json() == {}
 
     client.put("/api/settings/strategy-params/moving_average_cross", json=CROSS)
-    client.put("/api/settings/strategy-params/cdi_100", json={})
+    client.put("/api/settings/strategy-params/fixed_income", json={})
 
     assert client.get("/api/settings/strategy-params").json() == {
         "moving_average_cross": CROSS,
-        "cdi_100": {},
+        "fixed_income": {},
     }
 
 
