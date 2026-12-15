@@ -184,6 +184,7 @@ export const createSimulationFormSchema = (heir: RoomHeir | null) =>
         (value) => value === "EASY" || value === "NORMAL" || value === "HARD",
       ),
       pollMargin: z.boolean(),
+      rumorsEnabled: z.boolean(),
       initialAccount: z.custom<InitialAccount>((value) => value === "PLAYABLE" || value === "REALISTIC"),
       selicControl: z.custom<SelicControl>((value) => value === "AUTONOMOUS" || value === "GOVERNMENT"),
     })
@@ -264,6 +265,7 @@ export function toFormValues(settings: SimulationSettingsData): SimulationFormVa
     priceImpactEnabled: settings.price_impact_enabled,
     priceImpactK: displayDecimal(settings.price_impact_k),
     priceImpactDecayDays: String(settings.price_impact_decay_days),
+    rumorsEnabled: settings.rumors_enabled,
     victoryCriterion: settings.victory_criterion,
     gameType: settings.game_type,
     goalNetWorth: moneyToField(settings.goal_net_worth),
@@ -319,6 +321,7 @@ export function toSettingsBody(values: SimulationFormValues): CreateSimulationRe
     price_impact_enabled: values.priceImpactEnabled,
     price_impact_k: Number(normalizeNumberString(values.priceImpactK)),
     price_impact_decay_days: Number(values.priceImpactDecayDays),
+    rumors_enabled: values.rumorsEnabled,
     victory_criterion: values.victoryCriterion,
     game_type: values.gameType,
     goal_net_worth: moneyToBody(values.goalNetWorth),

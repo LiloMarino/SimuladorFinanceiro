@@ -25,7 +25,7 @@ const RULE_GROUP_LABELS: Record<PresetRuleGroup, string> = {
   GOAL: "Meta",
   LIFE: "Vida real",
   ASSISTANCES: "Assistências",
-  PRICE_IMPACT: "Mercado",
+  MARKET: "Mercado",
   LEVERAGE: "Alavancagem",
   EXPANSIONS: "Expansões",
 };
@@ -152,7 +152,12 @@ export function presetIncludes(values: SimulationFormValues): { label: string; v
     },
     {
       label: "Mercado",
-      value: impact === "OFF" ? "Impacto de preço desligado" : `Impacto de preço · ${PRICE_IMPACT_MODE_LABELS[impact]}`,
+      value: [
+        impact === "OFF" ? "Impacto de preço desligado" : `Impacto de preço · ${PRICE_IMPACT_MODE_LABELS[impact]}`,
+        values.rumorsEnabled && "Rumores ligados",
+      ]
+        .filter(Boolean)
+        .join(" · "),
     },
     {
       label: RULE_GROUP_LABELS.LEVERAGE,

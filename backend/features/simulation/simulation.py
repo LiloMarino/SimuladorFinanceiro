@@ -238,6 +238,7 @@ from backend.core.enum import (
     Profession,
     PropertySize,
     PropertyStatus,
+    SelicControl,
     VoterValue,
 )
 from backend.core.exceptions import InsufficentCashError
@@ -860,6 +861,9 @@ class Simulation:
                 lambda: self._engine.classification,
                 lambda day, headline: news.publish(settings.id, day, headline),
                 self._government_inflation,
+                random_seed=random_seed,
+                rumors_enabled=settings.rumors_enabled,
+                selic_by_government=settings.selic_control is SelicControl.GOVERNMENT,
             )
             if backtest is None
             else None

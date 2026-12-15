@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.core import repository
+from backend.core.dto.preset import RULE_GROUP_FIELDS
 from backend.core.enum import GameType, PlayerGrouping, PresetRuleGroup
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.user_manager import UserManager
@@ -72,6 +73,20 @@ def test_save_rename_and_delete_a_host_preset(api: TestClient) -> None:
 
     assert api.delete(f"/api/presets/{preset['id']}").status_code == 204
     assert all(p["id"] != preset["id"] for p in api.get("/api/presets").json())
+
+
+def test_a_preset_stores_the_rumors_option_in_the_market_group(api: TestClient) -> None:
+    saved = api.post(
+        "/api/presets",
+        json={"name": "Com rumores", "rules": rules(rumors_enabled=True)},
+    ).json()
+
+    assert saved["config"]["rumors_enabled"] is True
+    assert "rumors_enabled" in RULE_GROUP_FIELDS[PresetRuleGroup.MARKET]
+
+    loaded = api.post(f"/api/presets/{saved['id']}/load").json()
+    assert loaded["settings"]["rumors_enabled"] is True
+    assert by_name(api, "Clássico")["config"].get("rumors_enabled", False) is False
 
 
 def test_names_are_unique_ignoring_case_and_up_to_sixty_letters(

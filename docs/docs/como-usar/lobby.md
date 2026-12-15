@@ -171,6 +171,10 @@ Os campos aparecem no modo **Personalizado**:
 
 O cálculo está detalhado em [Impacto de preço](/como-usar/investimentos/renda-variavel#impacto-de-preço).
 
+#### Rumores
+
+Logo abaixo do impacto de preço fica a opção **Rumores**, desligada por padrão. Ligada, o [Jornal](/como-usar/jornal#rumores) avisa de 3 a 10 pregões antes de um movimento forte de uma ação ou de uma decisão do Copom fora do esperado. O rumor não é uma promessa: pode se cumprir, ser alarme falso ou virar para o outro lado. A opção vale para a sala inteira, fica gravada na partida e independe das assistências e do Modo Especialista.
+
 ---
 
 ### Alavancagem
@@ -382,7 +386,7 @@ Um preset guarda as regras da partida com um nome, para carregar de novo com um 
 * **Modificado:** mexeu em alguma regra depois de carregar? O seletor mostra **modificado** e a lista do que mudou. Num preset seu, **Salvar alterações** grava por cima; **Salvar como novo** cria outro. Nos prontos, só **Salvar como novo**
 * **Renomear ou apagar meus presets…** fica no fim da lista do seletor. Apagar um preset não muda nenhuma partida já criada
 
-**O que entra no preset:** período (as datas, não a duração), saldo e aporte, modo de jogo (inclusive o modo em equipes), tipo de partida e suas regras, quem vence, assistências e impacto de preço. **Não entram** o nome da partida (gerado a cada uma), quem está em cada equipe e o futuro gerado, que continua na Central de dados.
+**O que entra no preset:** período (as datas, não a duração), saldo e aporte, modo de jogo (inclusive o modo em equipes), tipo de partida e suas regras, quem vence, assistências, impacto de preço e rumores. **Não entram** o nome da partida (gerado a cada uma), quem está em cada equipe e o futuro gerado, que continua na Central de dados.
 
 Com uma partida salva selecionada, o seletor fica desabilitado (as regras dela não mudam), mas **Salvar como preset** continua disponível.
 

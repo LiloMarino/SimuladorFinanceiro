@@ -23273,6 +23273,11 @@
             "minimum": 1.0,
             "title": "Price Impact Decay Days"
           },
+          "rumors_enabled": {
+            "type": "boolean",
+            "title": "Rumors Enabled",
+            "default": false
+          },
           "victory_criterion": {
             "$ref": "#/components/schemas/VictoryCriterion",
             "default": "SCORE"
@@ -40329,7 +40334,8 @@
           "ECONOMY",
           "COMPANIES",
           "POLITICS",
-          "HISTORY"
+          "HISTORY",
+          "RUMORS"
         ],
         "title": "NewsSection",
         "description": "A seção do jornal da partida; a ordem é a da importância numa rajada."
@@ -40401,7 +40407,8 @@
           "SOVEREIGN_FUND_FUNDED",
           "SOVEREIGN_FUND_BOUGHT",
           "SOVEREIGN_FUND_SOLD",
-          "SOVEREIGN_FUND_FAVORITISM"
+          "SOVEREIGN_FUND_FAVORITISM",
+          "RUMOR"
         ],
         "title": "NewsType",
         "description": "Um tipo de manchete do jornal; cada um tem seção, texto e nível padrão no registro."
@@ -44889,7 +44896,7 @@
           "GOAL",
           "LIFE",
           "ASSISTANCES",
-          "PRICE_IMPACT",
+          "MARKET",
           "LEVERAGE",
           "EXPANSIONS"
         ],
@@ -47781,6 +47788,11 @@
             "minimum": 1.0,
             "title": "Price Impact Decay Days"
           },
+          "rumors_enabled": {
+            "type": "boolean",
+            "title": "Rumors Enabled",
+            "default": false
+          },
           "victory_criterion": {
             "$ref": "#/components/schemas/VictoryCriterion"
           },
@@ -48015,6 +48027,7 @@
           "price_impact_enabled",
           "price_impact_k",
           "price_impact_decay_days",
+          "rumors_enabled",
           "victory_criterion",
           "game_type",
           "goal_net_worth",
@@ -49062,6 +49075,11 @@
             "minimum": 1.0,
             "title": "Price Impact Decay Days"
           },
+          "rumors_enabled": {
+            "type": "boolean",
+            "title": "Rumors Enabled",
+            "default": false
+          },
           "victory_criterion": {
             "$ref": "#/components/schemas/VictoryCriterion"
           },
@@ -49223,6 +49241,7 @@
           "price_impact_enabled",
           "price_impact_k",
           "price_impact_decay_days",
+          "rumors_enabled",
           "victory_criterion",
           "game_type",
           "goal_net_worth",
@@ -49352,6 +49371,11 @@
             "type": "integer",
             "minimum": 1.0,
             "title": "Price Impact Decay Days"
+          },
+          "rumors_enabled": {
+            "type": "boolean",
+            "title": "Rumors Enabled",
+            "default": false
           },
           "victory_criterion": {
             "$ref": "#/components/schemas/VictoryCriterion",
@@ -49664,6 +49688,11 @@
             "minimum": 1.0,
             "title": "Price Impact Decay Days"
           },
+          "rumors_enabled": {
+            "type": "boolean",
+            "title": "Rumors Enabled",
+            "default": false
+          },
           "victory_criterion": {
             "$ref": "#/components/schemas/VictoryCriterion"
           },
@@ -49821,6 +49850,7 @@
           "price_impact_enabled",
           "price_impact_k",
           "price_impact_decay_days",
+          "rumors_enabled",
           "victory_criterion",
           "game_type",
           "goal_net_worth",
@@ -56160,6 +56190,11 @@
             "type": "integer",
             "minimum": 1.0,
             "title": "Price Impact Decay Days"
+          },
+          "rumors_enabled": {
+            "type": "boolean",
+            "title": "Rumors Enabled",
+            "default": false
           },
           "victory_criterion": {
             "$ref": "#/components/schemas/VictoryCriterion",

@@ -37,7 +37,7 @@ import { GameTypeFields } from "./game-type-fields";
 import { GoalFields } from "./goal-fields";
 import { GroupingFields } from "./grouping-fields";
 import { LeverageFields } from "./leverage-fields";
-import { PriceImpactFields } from "./price-impact-fields";
+import { MarketFields } from "./market-fields";
 import { SaveStatus, type RulesSaveStatus } from "./save-status";
 import { TakeoverFields } from "./takeover-fields";
 import { VictoryFields } from "./victory-fields";
@@ -287,8 +287,8 @@ export function RulesSheet({
               lockNote={locked ? "Regras da partida salva não mudam" : isHost ? null : "Só o host muda as regras"}
             />
 
-            {/* Impacto de preço */}
-            <PriceImpactFields
+            {/* Mercado */}
+            <MarketFields
               form={form}
               readOnly={readOnly}
               mode={impactMode}

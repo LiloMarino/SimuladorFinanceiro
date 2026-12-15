@@ -22,19 +22,28 @@ IPCA_WINDOW_MONTHS = 12
 MIN_GOVERNMENT_GAP = Decimal("0.05")
 
 
-def copom_decision(market: MarketDay) -> list[Headline]:
-    """O Copom mexeu na SELIC: o nível anual de hoje contra o do pregão anterior."""
+def copom_change(market: MarketDay) -> tuple[Decimal, Decimal] | None:
+    """O nível anual da SELIC antes e depois, quando o Copom a mexeu; o nível de hoje contra o do pregão anterior."""
     today = market.selic.last_known(market.day)
     before = market.selic.last_known(market.previous)
     if today is None or before is None:
-        return []
+        return None
     level, previous_level = (
         annualize_daily(Percent(today)),
         annualize_daily(Percent(before)),
     )
-    step = level - previous_level
-    if abs(step) < MIN_COPOM_STEP:
+    if abs(level - previous_level) < MIN_COPOM_STEP:
+        return None
+    return previous_level, level
+
+
+def copom_decision(market: MarketDay) -> list[Headline]:
+    """O Copom mexeu na SELIC: o nível anual de hoje contra o do pregão anterior."""
+    change = copom_change(market)
+    if change is None:
         return []
+    previous_level, level = change
+    step = level - previous_level
 
     points = abs(step) * 100
     unit = "ponto" if points < 2 else "pontos"

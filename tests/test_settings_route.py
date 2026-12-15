@@ -261,6 +261,7 @@ def test_notification_types_list_the_registry_in_importance_order(
         "COMPANIES",
         "POLITICS",
         "HISTORY",
+        "RUMORS",
     ]
     assert catalog["default_position"] == "BOTTOM_LEFT"
 

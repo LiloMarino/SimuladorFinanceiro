@@ -62,7 +62,7 @@ describe("resumo do preset", () => {
 describe("grupos de regras", () => {
   it("lista o que mudou com a inicial maiúscula e as ajudas em minúsculas", () => {
     expect(changedGroups(["STARTING_CASH", "VICTORY"])).toBe("Saldo inicial e Quem vence");
-    expect(lowercaseGroups(["ASSISTANCES", "PRICE_IMPACT"])).toBe("assistências e mercado");
+    expect(lowercaseGroups(["ASSISTANCES", "MARKET"])).toBe("assistências e mercado");
   });
 
   it("o grupo das taxas de venda a descoberto e margem se chama alavancagem", () => {

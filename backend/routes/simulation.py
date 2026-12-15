@@ -114,6 +114,7 @@ class SimulationRulesRequest(BaseModel):
     price_impact_enabled: bool = False
     price_impact_k: float = Field(ge=0)
     price_impact_decay_days: int = Field(ge=1)
+    rumors_enabled: bool = False
     victory_criterion: VictoryCriterion = VictoryCriterion.SCORE
     game_type: GameType = GameType.CLASSIC
     goal_net_worth: Decimal = Field(gt=0)

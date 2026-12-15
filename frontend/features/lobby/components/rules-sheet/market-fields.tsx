@@ -1,8 +1,18 @@
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
-import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/shared/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
+import { Switch } from "@/shared/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import {
   isPriceImpactKHigh,
@@ -19,7 +29,7 @@ import { formatPositiveInteger } from "@/shared/lib/utils/format";
 import type { SimulationFormValues } from "../../lib/simulation-form";
 import { PriceImpactExample } from "../price-impact-example";
 
-type PriceImpactFieldsProps = {
+type MarketFieldsProps = {
   form: UseFormReturn<SimulationFormValues>;
   readOnly: boolean;
   mode: PriceImpactMode;
@@ -31,8 +41,8 @@ type PriceImpactFieldsProps = {
   onSelectMode: (mode: PriceImpactMode) => void;
 };
 
-/** O modo do impacto de preço das ordens e, no personalizado, os dois parâmetros. */
-export function PriceImpactFields({
+/** O mercado da partida: o modo do impacto de preço das ordens (e, no personalizado, os dois parâmetros) e os rumores. */
+export function MarketFields({
   form,
   readOnly,
   mode,
@@ -41,24 +51,27 @@ export function PriceImpactFields({
   decayDays,
   exampleTicker,
   onSelectMode,
-}: PriceImpactFieldsProps) {
+}: MarketFieldsProps) {
   return (
     <FieldSet disabled={readOnly}>
-      <FieldLegend variant="caption">Mercado · impacto de preço das ordens</FieldLegend>
-      <ToggleGroup
-        variant="segmented"
-        aria-label="Impacto de preço"
-        value={[mode]}
-        onValueChange={(values) => values[0] && onSelectMode(values[0] as PriceImpactMode)}
-        disabled={readOnly}
-        className="w-full"
-      >
-        {(Object.keys(PRICE_IMPACT_MODE_LABELS) as PriceImpactMode[]).map((option) => (
-          <ToggleGroupItem key={option} value={option} className="flex-1">
-            {PRICE_IMPACT_MODE_LABELS[option]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      <FieldLegend variant="caption">Mercado</FieldLegend>
+      <Field>
+        <FieldLabel>Impacto de preço das ordens</FieldLabel>
+        <ToggleGroup
+          variant="segmented"
+          aria-label="Impacto de preço"
+          value={[mode]}
+          onValueChange={(values) => values[0] && onSelectMode(values[0] as PriceImpactMode)}
+          disabled={readOnly}
+          className="w-full"
+        >
+          {(Object.keys(PRICE_IMPACT_MODE_LABELS) as PriceImpactMode[]).map((option) => (
+            <ToggleGroupItem key={option} value={option} className="flex-1">
+              {PRICE_IMPACT_MODE_LABELS[option]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </Field>
 
       {mode === "CUSTOM" && (
         <div className="grid grid-cols-2 gap-3">
@@ -111,6 +124,26 @@ export function PriceImpactFields({
       )}
 
       {enabled && <PriceImpactExample k={k} decayDays={decayDays} ticker={exampleTicker} />}
+
+      {/* Rumores */}
+      <Controller
+        control={form.control}
+        name="rumorsEnabled"
+        render={({ field }) => (
+          <FieldLabel htmlFor="rules-rumors">
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldTitle>Rumores</FieldTitle>
+                <FieldDescription>
+                  O jornal avisa de 3 a 10 pregões antes de um fato. Nem todo rumor se cumpre: pode ser alarme falso ou
+                  o mercado virar para o outro lado.
+                </FieldDescription>
+              </FieldContent>
+              <Switch id="rules-rumors" checked={field.value} onCheckedChange={field.onChange} disabled={readOnly} />
+            </Field>
+          </FieldLabel>
+        )}
+      />
     </FieldSet>
   );
 }

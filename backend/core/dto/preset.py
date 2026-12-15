@@ -30,10 +30,11 @@ RULE_GROUP_FIELDS: dict[PresetRuleGroup, tuple[str, ...]] = {
         "show_maturity_projection",
         "show_chart_hints",
     ),
-    PresetRuleGroup.PRICE_IMPACT: (
+    PresetRuleGroup.MARKET: (
         "price_impact_enabled",
         "price_impact_k",
         "price_impact_decay_days",
+        "rumors_enabled",
     ),
     PresetRuleGroup.LEVERAGE: (
         "short_rental_rate",

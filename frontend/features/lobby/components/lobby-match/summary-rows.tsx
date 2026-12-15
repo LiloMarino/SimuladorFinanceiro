@@ -178,6 +178,7 @@ export function summaryRows(rules: SimulationFormValues, preset: SimulationSetti
         </span>
       ),
     },
+    ...(rules.rumorsEnabled ? [{ label: "Rumores", value: <Badge variant="info">Ligados</Badge> }] : []),
     {
       label: "Assistências",
       value: (

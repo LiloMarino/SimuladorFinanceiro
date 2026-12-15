@@ -22,6 +22,7 @@ from backend.features.newsroom.macro import (
     monthly_inflation,
 )
 from backend.features.newsroom.market import MarketDay, Quote, no_government
+from backend.features.newsroom.rumors import Rumors
 from backend.features.notifications.news import Headline
 
 type Rule = Callable[[MarketDay], list[Headline]]
@@ -39,6 +40,10 @@ class Newsroom:
         classification: Callable[[], dict[str, StockSegmentDTO]],
         publish: Callable[[date, Headline], None],
         government_inflation: Callable[[date], float] = no_government,
+        *,
+        random_seed: int = 0,
+        rumors_enabled: bool = False,
+        selic_by_government: bool = False,
     ) -> None:
         self._simulation_id = simulation_id
         self._classification = classification
@@ -54,6 +59,24 @@ class Newsroom:
             historical_milestones,
         )
         self._closes: dict[str, list[float]] | None = None
+        # Os rumores olham os fechamentos guardados do futuro; só existem com a opção ligada
+        self._rumors = (
+            Rumors(
+                random_seed,
+                simulation_id,
+                self._read_closes,
+                copom=not selic_by_government,
+            )
+            if rumors_enabled
+            else None
+        )
+
+    def _read_closes(
+        self, tickers: list[str], start: date, end: date
+    ) -> dict[str, dict[date, float]]:
+        return repository.stock.get_closes_between(
+            tickers, start, end, self._simulation_id
+        )
 
     def on_tick(self, day: date, candles: Sequence[CandleDTO]) -> None:
         """O pregão de `day`: roda as regras e só depois soma os fechamentos de hoje à janela."""
@@ -63,6 +86,13 @@ class Newsroom:
         for rule in self._rules:
             for headline in rule(market):
                 self._publish(day, headline)
+        if self._rumors is not None:
+            # A SELIC guardada, sem o ajuste do governo: é a que o Copom do futuro segue
+            stored_selic = repository.economic.get_history(
+                IndicatorSeries.SELIC, self._simulation_id, stored=True
+            )
+            for rumor in self._rumors.on_day(market, stored_selic):
+                self._publish(day, rumor.headline)
         self._append(day, candles)
 
     def _market(

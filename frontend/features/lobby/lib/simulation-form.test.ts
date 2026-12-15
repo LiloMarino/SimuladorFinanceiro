@@ -15,6 +15,7 @@ const settings: SimulationSettingsData = {
   price_impact_enabled: true,
   price_impact_k: 0.02,
   price_impact_decay_days: 20,
+  rumors_enabled: false,
   victory_criterion: "SHARPE",
   game_type: "FINANCIAL_INDEPENDENCE",
   goal_net_worth: "100000.00",
@@ -89,6 +90,12 @@ describe("regras da partida ↔ formulário do lobby", () => {
     const body = toSettingsBody(toFormValues(settings));
     expect(body).toEqual(settings);
     expect(Object.keys(body)).toEqual(Object.keys(settings));
+  });
+
+  it("os rumores ligados voltam como rumors_enabled", () => {
+    const values = { ...toFormValues(settings), rumorsEnabled: true };
+    expect(toSettingsBody(values).rumors_enabled).toBe(true);
+    expect(toFormValues({ ...settings, rumors_enabled: true }).rumorsEnabled).toBe(true);
   });
 
   it("o valor do imprevisto aparece em despesas mensais com vírgula", () => {

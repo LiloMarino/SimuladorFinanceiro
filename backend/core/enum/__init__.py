@@ -488,7 +488,7 @@ class PresetRuleGroup(Enum):
     GOAL = "GOAL"
     LIFE = "LIFE"
     ASSISTANCES = "ASSISTANCES"
-    PRICE_IMPACT = "PRICE_IMPACT"
+    MARKET = "MARKET"
     LEVERAGE = "LEVERAGE"
     EXPANSIONS = "EXPANSIONS"
 
@@ -1601,6 +1601,7 @@ class NewsSection(Enum):
     COMPANIES = "COMPANIES"
     POLITICS = "POLITICS"
     HISTORY = "HISTORY"
+    RUMORS = "RUMORS"
 
 
 class NewsType(Enum):
@@ -1645,6 +1646,8 @@ class NewsType(Enum):
     SOVEREIGN_FUND_BOUGHT = "SOVEREIGN_FUND_BOUGHT"
     SOVEREIGN_FUND_SOLD = "SOVEREIGN_FUND_SOLD"
     SOVEREIGN_FUND_FAVORITISM = "SOVEREIGN_FUND_FAVORITISM"
+    # Aviso antecipado de um fato que pode ou não acontecer
+    RUMOR = "RUMOR"
 
 
 class NewsLevel(Enum):

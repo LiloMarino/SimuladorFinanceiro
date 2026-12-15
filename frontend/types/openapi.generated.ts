@@ -7657,6 +7657,11 @@ export interface components {
             price_impact_k: number;
             /** Price Impact Decay Days */
             price_impact_decay_days: number;
+            /**
+             * Rumors Enabled
+             * @default false
+             */
+            rumors_enabled: boolean;
             /** @default SCORE */
             victory_criterion: components["schemas"]["VictoryCriterion"];
             /** @default CLASSIC */
@@ -13485,7 +13490,7 @@ export interface components {
          * @description A seção do jornal da partida; a ordem é a da importância numa rajada.
          * @enum {string}
          */
-        NewsSection: "ECONOMY" | "COMPANIES" | "POLITICS" | "HISTORY";
+        NewsSection: "ECONOMY" | "COMPANIES" | "POLITICS" | "HISTORY" | "RUMORS";
         /** NewsSectionInfo */
         NewsSectionInfo: {
             section: components["schemas"]["NewsSection"];
@@ -13499,7 +13504,7 @@ export interface components {
          * @description Um tipo de manchete do jornal; cada um tem seção, texto e nível padrão no registro.
          * @enum {string}
          */
-        NewsType: "ELECTION_CALENDAR" | "CAMPAIGN_OPENED" | "ELECTION_RESULT" | "CAMPAIGN_ACTION" | "NAMED_PROGRAM" | "PARTY_RUPTURE" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_VOTED" | "PARTY_LIFE" | "CAMPAIGN" | "COPOM_DECISION" | "MONTHLY_INFLATION" | "IBOVESPA_EXTREME" | "STRONG_MOVE" | "WEEK_HIGH" | "HISTORICAL_MILESTONE" | "FUND_FEE_CHANGED" | "FUND_OFFER_OPENED" | "FUND_ISSUANCE_OPENED" | "FUND_ISSUANCE_CLOSED" | "FUND_BUYBACK_OPENED" | "FUND_ASSEMBLY_CALLED" | "FUND_ASSEMBLY_REPLACED" | "FUND_ASSEMBLY_KEPT" | "FUND_MERGED" | "STATE_COMPANY_FOUNDED" | "STATE_PRIVATIZATION_OPENED" | "STATE_PRIVATIZATION_CLOSED" | "STATE_CONTROL_IN_FORCE" | "STATE_CONTROL_RELEASED" | "STATE_DIVIDEND_POLICY_CHANGED" | "SOVEREIGN_FUND_FUNDED" | "SOVEREIGN_FUND_BOUGHT" | "SOVEREIGN_FUND_SOLD" | "SOVEREIGN_FUND_FAVORITISM";
+        NewsType: "ELECTION_CALENDAR" | "CAMPAIGN_OPENED" | "ELECTION_RESULT" | "CAMPAIGN_ACTION" | "NAMED_PROGRAM" | "PARTY_RUPTURE" | "TERM_STARTED" | "MEASURE_PROPOSED" | "MEASURE_VOTED" | "PARTY_LIFE" | "CAMPAIGN" | "COPOM_DECISION" | "MONTHLY_INFLATION" | "IBOVESPA_EXTREME" | "STRONG_MOVE" | "WEEK_HIGH" | "HISTORICAL_MILESTONE" | "FUND_FEE_CHANGED" | "FUND_OFFER_OPENED" | "FUND_ISSUANCE_OPENED" | "FUND_ISSUANCE_CLOSED" | "FUND_BUYBACK_OPENED" | "FUND_ASSEMBLY_CALLED" | "FUND_ASSEMBLY_REPLACED" | "FUND_ASSEMBLY_KEPT" | "FUND_MERGED" | "STATE_COMPANY_FOUNDED" | "STATE_PRIVATIZATION_OPENED" | "STATE_PRIVATIZATION_CLOSED" | "STATE_CONTROL_IN_FORCE" | "STATE_CONTROL_RELEASED" | "STATE_DIVIDEND_POLICY_CHANGED" | "SOVEREIGN_FUND_FUNDED" | "SOVEREIGN_FUND_BOUGHT" | "SOVEREIGN_FUND_SOLD" | "SOVEREIGN_FUND_FAVORITISM" | "RUMOR";
         /** NewsTypeInfo */
         NewsTypeInfo: {
             type: components["schemas"]["NewsType"];
@@ -14997,7 +15002,7 @@ export interface components {
          * @description As regras de um preset agrupadas como o painel as mostra.
          * @enum {string}
          */
-        PresetRuleGroup: "PERIOD" | "STARTING_CASH" | "MONTHLY_CONTRIBUTION" | "GROUPING" | "GAME_TYPE" | "VICTORY" | "GOAL" | "LIFE" | "ASSISTANCES" | "PRICE_IMPACT" | "LEVERAGE" | "EXPANSIONS";
+        PresetRuleGroup: "PERIOD" | "STARTING_CASH" | "MONTHLY_CONTRIBUTION" | "GROUPING" | "GAME_TYPE" | "VICTORY" | "GOAL" | "LIFE" | "ASSISTANCES" | "MARKET" | "LEVERAGE" | "EXPANSIONS";
         /**
          * PresidencyDTO
          * @description O que o cargo paga ao presidente: o salário mensal e o legado que a aprovação acumula no mandato.
@@ -15969,6 +15974,11 @@ export interface components {
             price_impact_k: number;
             /** Price Impact Decay Days */
             price_impact_decay_days: number;
+            /**
+             * Rumors Enabled
+             * @default false
+             */
+            rumors_enabled: boolean;
             victory_criterion: components["schemas"]["VictoryCriterion"];
             game_type: components["schemas"]["GameType"];
             /** Goal Net Worth */
@@ -16472,6 +16482,11 @@ export interface components {
             price_impact_k: number;
             /** Price Impact Decay Days */
             price_impact_decay_days: number;
+            /**
+             * Rumors Enabled
+             * @default false
+             */
+            rumors_enabled: boolean;
             victory_criterion: components["schemas"]["VictoryCriterion"];
             game_type: components["schemas"]["GameType"];
             /** Goal Net Worth */
@@ -16616,6 +16631,11 @@ export interface components {
             price_impact_k: number;
             /** Price Impact Decay Days */
             price_impact_decay_days: number;
+            /**
+             * Rumors Enabled
+             * @default false
+             */
+            rumors_enabled: boolean;
             /** @default SCORE */
             victory_criterion: components["schemas"]["VictoryCriterion"];
             /** @default CLASSIC */
@@ -16759,6 +16779,11 @@ export interface components {
             price_impact_k: number;
             /** Price Impact Decay Days */
             price_impact_decay_days: number;
+            /**
+             * Rumors Enabled
+             * @default false
+             */
+            rumors_enabled: boolean;
             victory_criterion: components["schemas"]["VictoryCriterion"];
             game_type: components["schemas"]["GameType"];
             /** Goal Net Worth */
@@ -18888,6 +18913,11 @@ export interface components {
             price_impact_k: number;
             /** Price Impact Decay Days */
             price_impact_decay_days: number;
+            /**
+             * Rumors Enabled
+             * @default false
+             */
+            rumors_enabled: boolean;
             /** @default SCORE */
             victory_criterion: components["schemas"]["VictoryCriterion"];
             /** @default CLASSIC */

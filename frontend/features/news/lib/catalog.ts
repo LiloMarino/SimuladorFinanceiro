@@ -6,6 +6,7 @@ export const SECTION_TONE: Record<NewsSection, string> = {
   COMPANIES: "text-success",
   POLITICS: "text-secret",
   HISTORY: "text-warning",
+  RUMORS: "text-muted-foreground",
 };
 
 /** A seção de um tipo de manchete, pelo registro. */

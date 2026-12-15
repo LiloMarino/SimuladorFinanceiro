@@ -40,6 +40,30 @@ Uma ação só vira manchete quando se mexe **muito mais do que ela costuma se m
 
 A manchete só sai no **rompimento**: o preço fecha acima da máxima do último ano **e** essa máxima tem pelo menos 63 pregões (cerca de três meses). Uma ação que sobe todo dia renova a máxima todo dia, mas a máxima de ontem tem idade zero e não conta; assim o mesmo ativo gera no máximo 4 manchetes por ano.
 
+## Rumores
+
+Com a opção **Rumores** ligada no [lobby](/como-usar/lobby#rumores), o Jornal avisa antes de alguns fatos, com **3 a 10 pregões de antecedência**. O rumor sai na seção **Rumores** do Jornal e chega à sala inteira ao mesmo tempo. Cada rumor diz **onde** ou diz **para onde**, nunca os dois:
+
+- **Um setor, com direção:** "analistas veem espaço para alta no setor". Se cumpre quando uma ação do setor tem um movimento forte nessa direção.
+- **Uma empresa, sem direção:** "mercado comenta possível anúncio da empresa". Se cumpre quando a ação tem um movimento forte.
+- **O Copom, sem direção:** "operadores veem surpresa do Copom no horizonte". Se cumpre quando o Copom muda a SELIC.
+
+Um rumor tem três finais possíveis. De cada 100 rumores, em média:
+
+| Final | Em 100 rumores | O que acontece |
+| --- | --- | --- |
+| **Confirmado** | 60 | O fato anunciado vem, no prazo de 3 a 10 pregões. |
+| **Alarme falso** | 25 | Nada de grande acontece com aquele alvo nos 10 pregões seguintes. |
+| **Contrário** | 15 | Vem um movimento forte, mas no sentido oposto ao do rumor. Só acontece nos rumores de setor, que têm direção. |
+
+Ou seja: de cada 4 rumores que anunciam um fato real, 3 se confirmam e 1 vem ao contrário. Só uma parte dos movimentos fortes ganha rumor (cerca de metade), então a ausência de rumor não garante calmaria. Com a SELIC decidida pelo governo dos jogadores, não há rumor do Copom: os rumores ficam nos formatos de setor e de empresa. O jornal não volta ao assunto depois: a manchete do fato não cita o rumor.
+
+O sorteio nasce da semente da partida: o mesmo fato, na mesma partida, dá sempre o mesmo rumor; partidas com sementes diferentes têm alarmes falsos diferentes. Os rumores olham o futuro guardado da partida; sem dado à frente, não há fato e não há rumor.
+
+:::warning Com Governo & Política ligado, o rumor acerta menos
+O rumor lê o futuro **guardado**, e o governo muda o preço da partida em relação a ele (o impacto de preço das ordens também): o preço que você vê se afasta da série guardada, e um movimento que existia lá pode não acontecer aqui. Nessa combinação a taxa de rumores confirmados fica abaixo de 60%.
+:::
+
 ## O Fundo Soberano no jornal
 
 Quatro tipos de manchete contam o fundo do governo: o **aporte** que chegou ao caixa dele, cada **compra**, cada **venda** (que devolve o dinheiro ao Tesouro) e o **favorecimento**, quando o fundo compra uma gestora de aliado do governo. Cada uma leva a sigla do partido do presidente. As compras e vendas de um mesmo ativo no dia viram uma manchete só, no fim do pregão. Veja [O Fundo Soberano](governo.md#o-fundo-soberano).

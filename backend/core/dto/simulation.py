@@ -148,6 +148,8 @@ class SimulationSettingsDTO(BaseDTO):
     price_impact_enabled: bool
     price_impact_k: float = Field(ge=0)
     price_impact_decay_days: int = Field(ge=1)
+    # O jornal publica rumores de 3 a 10 pregões antes de um fato; independe das ajudas de tela
+    rumors_enabled: bool = False
     # Só decide a partida na Clássica; nos outros tipos vence quem chega à meta
     victory_criterion: VictoryCriterion
     game_type: GameType

@@ -65,6 +65,7 @@ SECTIONS: tuple[SectionSpec, ...] = (
     SectionSpec(NewsSection.COMPANIES, "Empresas", None),
     SectionSpec(NewsSection.POLITICS, "Política", "só com Governo & Política ligado"),
     SectionSpec(NewsSection.HISTORY, "História", "só em período real"),
+    SectionSpec(NewsSection.RUMORS, "Rumores", "só com Rumores ligado"),
 )
 
 # A ordem é a da importância numa rajada: as seções na ordem de SECTIONS e, dentro delas, o mais grave antes
@@ -325,6 +326,13 @@ NEWS: tuple[NewsSpec, ...] = (
         "Marcos históricos",
         "“Joesley Day: Ibovespa cai 8,8% e o pregão para”",
         NewsLevel.WINDOW,
+    ),
+    NewsSpec(
+        NewsType.RUMOR,
+        NewsSection.RUMORS,
+        "Rumor de um fato à frente",
+        "“Analistas veem risco no varejo”; pode se confirmar, ser alarme falso ou virar para o outro lado",
+        NewsLevel.JOURNAL,
     ),
 )
 

@@ -1,6 +1,7 @@
 """As manchetes das empresas: movimento forte para o ativo e rompimento da máxima de 52 semanas."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from itertools import pairwise
 
 from backend.core.enum import AssetClass, NewsType
@@ -59,9 +60,18 @@ def _normal_move(closes: Sequence[float]) -> float:
     return sum(changes) / len(changes) if changes else 0.0
 
 
-def strong_moves(market: MarketDay) -> list[Headline]:
-    """Os ativos que mexeram ao menos K vezes a própria oscilação normal contra o fechamento anterior, com a causa."""
-    moves: list[tuple[float, float, Quote]] = []
+@dataclass(frozen=True)
+class Move:
+    """Um ativo que mexeu o bastante no dia para ser movimento forte."""
+
+    quote: Quote
+    # Variação do dia contra o fechamento anterior, em fração, com sinal
+    change: float
+
+
+def find_strong_moves(market: MarketDay) -> list[Move]:
+    """Todos os ativos que mexeram ao menos K vezes a própria oscilação normal contra o fechamento anterior, do mais para o menos fora do normal."""
+    moves: list[tuple[float, Move]] = []
     for quote in market.quotes:
         closes = _before(market, quote)
         if quote.asset_class not in MOVER_CLASSES or not closes or closes[-1] <= 0:
@@ -71,11 +81,21 @@ def strong_moves(market: MarketDay) -> list[Headline]:
         if abs(change) >= max(MOVE_FLOOR, MOVE_MULTIPLE * normal):
             # A ordem do pregão é por quantas vezes a oscilação normal o ativo mexeu
             times = abs(change) / normal if normal > 0 else float("inf")
-            moves.append((times, change, quote))
+            moves.append((times, Move(quote, change)))
     moves.sort(key=lambda move: move[0], reverse=True)
+    return [move for _, move in moves]
 
+
+def reported_moves(moves: list[Move]) -> list[Move]:
+    """Os movimentos fortes que o jornal publica no pregão: os mais fora do normal, até o limite por pregão."""
+    return moves[:MAX_PER_DAY]
+
+
+def strong_moves(market: MarketDay) -> list[Headline]:
+    """Os ativos que mexeram ao menos K vezes a própria oscilação normal contra o fechamento anterior, com a causa."""
     headlines = []
-    for _, change, quote in moves[:MAX_PER_DAY]:
+    for move in reported_moves(find_strong_moves(market)):
+        quote, change = move.quote, move.change
         rising = change > 0
         seed = (market.simulation_id, market.day, quote.ticker)
         name = short_name(quote.name, quote.ticker)

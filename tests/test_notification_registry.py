@@ -1,6 +1,6 @@
 """O registro dos tipos de notificação: completo, ordenado pela importância e com padrões coerentes."""
 
-from backend.core.enum import NewsLevel, NewsType, ToastType
+from backend.core.enum import NewsLevel, NewsSection, NewsType, ToastType
 from backend.features.notifications import registry
 
 
@@ -19,6 +19,15 @@ def test_news_follow_the_section_order() -> None:
     positions = [order.index(spec.section) for spec in registry.NEWS]
 
     assert positions == sorted(positions)
+
+
+def test_the_rumor_has_its_own_section_and_goes_to_the_journal() -> None:
+    spec = registry.NEWS_BY_TYPE[NewsType.RUMOR]
+
+    assert spec.section is NewsSection.RUMORS
+    assert spec.default_level is NewsLevel.JOURNAL
+    assert not spec.fixed
+    assert NewsSection.RUMORS in [s.section for s in registry.SECTIONS]
 
 
 def test_fixed_types_open_the_window() -> None:
