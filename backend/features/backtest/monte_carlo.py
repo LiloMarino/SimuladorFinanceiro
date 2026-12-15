@@ -10,6 +10,7 @@ ao fim do futuro a partida sai do banco e o futuro sai da memória.
 
 import contextlib
 import logging
+import math
 import multiprocessing
 import os
 import random
@@ -53,6 +54,7 @@ from backend.core.utils import required
 from backend.features.backtest import config as backtest_config
 from backend.features.backtest import service as backtest_service
 from backend.features.import_data import future
+from backend.features.import_data.synthetic import MAX_TEMPERATURE, MIN_TEMPERATURE
 from backend.features.simulation.simulation_loop import simulation_controller
 from backend.features.statistics.score import MIN_SCORE_DAYS
 
@@ -61,6 +63,9 @@ logger = logging.getLogger(__name__)
 # Segundos entre as conferências do cancelamento enquanto um futuro corre
 CANCEL_POLL_SECONDS = 0.25
 CENT = Decimal("0.01")
+# O piso da razão na média geométrica: quem perdeu quase tudo (ou ficou com patrimônio
+# negativo, na alavancagem) conta como 0,01, para o logaritmo existir
+RATIO_FLOOR = 0.01
 
 # Os futuros da tela correm em até seis processos: a partir daí o banco e a memória
 # passam a limitar mais que os núcleos. Dois núcleos ficam livres para o backend e o
@@ -88,6 +93,8 @@ class RoundPlan:
     start_date: date
     end_date: date
     groups: list[list[Seat]]
+    # O humor do gerador em todos os futuros da rodada: abaixo de 1 sorteia trechos mais calmos do passado, acima de 1 mais agitados
+    temperature: float = future.ROUND_TEMPERATURE
 
 
 @dataclass(frozen=True)
@@ -137,12 +144,17 @@ def build_plan(
     starting_cash: Decimal,
     monthly_contribution: Decimal,
     group_size: int = MAX_ROUND_PARTICIPANTS,
+    temperature: float = future.ROUND_TEMPERATURE,
 ) -> RoundPlan:
     """
-    Confere o prazo contra o que o gerador cobre e divide as estratégias em grupos de
-    até `group_size`, cada um com o 100% CDI. Participante sem cor recebe a primeira
-    livre do grupo; qualquer problema sai como 422, antes de gravar algo.
+    Confere o prazo e a temperatura contra o que o gerador cobre e divide as estratégias
+    em grupos de até `group_size`, cada um com o 100% CDI. Participante sem cor recebe a
+    primeira livre do grupo; qualquer problema sai como 422, antes de gravar algo.
     """
+    if not MIN_TEMPERATURE <= temperature <= MAX_TEMPERATURE:
+        raise UnprocessableEntityError(
+            f"A temperatura do futuro vai de {MIN_TEMPERATURE:g} a {MAX_TEMPERATURE:g}."
+        )
     generator = future.get_generator()
     limit = future.max_round_years(generator)
     if not 1 <= years <= limit:
@@ -174,6 +186,7 @@ def build_plan(
         start_date=start_date,
         end_date=end_date,
         groups=groups,
+        temperature=temperature,
     )
 
 
@@ -237,7 +250,9 @@ def _play_future(
     if cancel.is_set():
         raise RoundCancelledError
     seed = plan.seed_start + index
-    rows = future.round_rows(future.get_generator(), seed, plan.end_date)
+    rows = future.round_rows(
+        future.get_generator(), seed, plan.end_date, plan.temperature
+    )
     in_memory = repository.generated_future.in_memory(rows)
     groups = [_play(plan, group, in_memory, seed, cancel) for group in plan.groups]
     return FutureOutcome(seed, groups)
@@ -383,6 +398,16 @@ def ratios_of(
 def median_ratio_of(ratios: list[Decimal]) -> float:
     """A razão do futuro do meio: metade dos futuros terminou acima dela."""
     return float(statistics.median(ratios))
+
+
+def geometric_mean_ratio_of(ratios: list[Decimal]) -> float:
+    """
+    A razão média que compõe os futuros: exp(média de ln(razão)), com cada razão no
+    mínimo `RATIO_FLOOR`. Razões 4,0 e 0,25 dão 1,0 (a média simples daria 2,1): quatro
+    vezes o CDI num futuro e um quarto dele em outro se anulam.
+    """
+    logs = [math.log(max(float(ratio), RATIO_FLOOR)) for ratio in ratios]
+    return math.exp(math.fsum(logs) / len(logs))
 
 
 def summarize(

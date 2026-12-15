@@ -136,6 +136,68 @@ def test_the_same_seed_with_the_same_setup_gives_the_same_result(events):  # noq
     assert first != other
 
 
+def test_the_temperature_of_the_plan_reaches_the_generator(events):  # noqa: F811
+    generator = future.get_generator()
+    until = plan_of().end_date
+
+    calm = future.round_rows(generator, 3, until, 0.5)
+    hot = future.round_rows(generator, 3, until, 1.5)
+
+    assert calm != hot
+    assert future.round_rows(generator, 3, until) == future.round_rows(
+        generator, 3, until, 1.0
+    )
+    assert plan_of().temperature == future.ROUND_TEMPERATURE
+    assert plan_of(temperature=0.5).temperature == 0.5
+
+
+def test_each_future_of_the_round_is_generated_with_the_temperature_of_the_plan(
+    events,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    asked: list[tuple[int, float]] = []
+
+    def record(_generator, seed, _until, temperature=future.ROUND_TEMPERATURE):
+        asked.append((seed, temperature))
+        raise monte_carlo.RoundCancelledError
+
+    monkeypatch.setattr(future, "round_rows", record)
+
+    for plan in (plan_of(seed_start=5, temperature=1.5), plan_of(seed_start=6)):
+        with pytest.raises(monte_carlo.RoundCancelledError):
+            monte_carlo.run(plan, threading.Event())
+
+    assert asked == [(5, 1.5), (6, future.ROUND_TEMPERATURE)]
+
+
+@pytest.mark.parametrize("temperature", [-0.1, 3.1])
+def test_a_temperature_outside_the_generator_range_is_refused(
+    events,  # noqa: F811
+    temperature: float,
+):
+    with pytest.raises(UnprocessableEntityError):
+        plan_of(temperature=temperature)
+
+
+def test_the_geometric_mean_of_the_ratios_compounds_the_futures():
+    ratios = [Decimal("4.0"), Decimal("0.25")]
+
+    assert monte_carlo.geometric_mean_ratio_of(ratios) == pytest.approx(1.0)
+    assert monte_carlo.median_ratio_of(ratios) == pytest.approx(2.125)
+
+
+def test_a_ratio_below_the_floor_counts_as_the_floor_in_the_geometric_mean():
+    floor = monte_carlo.RATIO_FLOOR
+
+    assert monte_carlo.geometric_mean_ratio_of(
+        [Decimal(0), Decimal(1)]
+    ) == pytest.approx(floor**0.5)
+    # Patrimônio negativo (alavancagem) entra como o piso, e não como erro do logaritmo
+    assert monte_carlo.geometric_mean_ratio_of([Decimal("-3"), Decimal("-3")]) == (
+        pytest.approx(floor)
+    )
+
+
 def test_the_draft_round_records_no_daily_state_and_writes_no_snapshot_rows(
     events,  # noqa: F811
     market: Engine,

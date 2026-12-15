@@ -8,12 +8,14 @@ O arquivo de entrada é uma lista JSON de participantes, cada um com `strategy_k
 `params` (opcional) e `nickname` (opcional). Sem limite de participantes: acima de 11 eles
 se dividem em grupos de 11, e cada grupo joga o mesmo futuro numa partida própria, com o
 seu 100% CDI. Os futuros se repartem entre processos, como na rodada da tela. `--impact`
-escolhe o impacto dos preços (`off` ou `realistic`).
+escolhe o impacto dos preços (`off` ou `realistic`), e `--temperature` (0 a 3, padrão 1) o
+humor do gerador de futuros: abaixo de 1 escolhe mais trechos calmos do passado, acima de 1
+mais agitados.
 
 Como grava partidas de rascunho, o padrão é o banco de teste
 (`POSTGRES_TEST_DATABASE_URL` do `.env`); `--database current` usa o que o ambiente aponta.
 
-A saída é um JSON com o patrimônio final e a razão contra o 100% CDI de cada participante
+A saída é um JSON com a temperatura usada, o patrimônio final e a razão contra o 100% CDI de cada participante
 em cada futuro, e, por participante, a razão mediana e em quantos dos futuros ele passou
 o CDI. A mesma semente com a mesma configuração dá o mesmo resultado.
 """
@@ -37,6 +39,7 @@ from backend.core.enum import BacktestPriceImpact
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.silent_broker import SilentBroker
 from backend.features.backtest import monte_carlo
+from backend.features.import_data import future
 
 DATABASE_CHOICES = ("test", "current")
 IMPACTS = {
@@ -60,6 +63,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--count", type=int, default=20)
     parser.add_argument("--years", type=int, default=5)
     parser.add_argument("--impact", choices=sorted(IMPACTS), default="off")
+    parser.add_argument(
+        "--temperature",
+        type=float,
+        default=future.ROUND_TEMPERATURE,
+        help="o humor do gerador de futuros, de 0 a 3 (padrão 1)",
+    )
     parser.add_argument("--cash", type=Decimal, default=STARTING_CASH)
     parser.add_argument("--contribution", type=Decimal, default=MONTHLY_CONTRIBUTION)
     parser.add_argument("--database", choices=DATABASE_CHOICES, default="test")
@@ -111,6 +120,7 @@ def main(argv: list[str]) -> None:
         price_impact=IMPACTS[args.impact],
         starting_cash=args.cash,
         monthly_contribution=args.contribution,
+        temperature=args.temperature,
     )
     started = time.monotonic()
     outcomes = monte_carlo.run(
@@ -148,7 +158,11 @@ def main(argv: list[str]) -> None:
                     ],
                 }
             )
-    text = json.dumps({"participants": report}, ensure_ascii=False, indent=2)
+    text = json.dumps(
+        {"temperature": args.temperature, "participants": report},
+        ensure_ascii=False,
+        indent=2,
+    )
     if args.out:
         args.out.write_text(text, encoding="utf-8")
     else:

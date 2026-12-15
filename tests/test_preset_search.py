@@ -24,6 +24,7 @@ from backend.features.strategy.base_strategy import (
     BaseStrategy,
     ParamSpec,
 )
+from backend.features.strategy.presets import presets_of
 from backend.features.strategy.rebalance import TargetRebalance
 from backend.features.strategy.registry import STRATEGIES
 from scripts import optimize_presets
@@ -32,6 +33,7 @@ from scripts.optimize_presets import (
     Attempt,
     SliceTask,
     ask_batch,
+    best_of,
     optimize,
     params_key,
     parse_args,
@@ -40,13 +42,19 @@ from scripts.optimize_presets import (
     split_seeds,
     trial_json,
 )
-from scripts.preset_search import sample_params, searchable
+from scripts.preset_search import (
+    OutsideSpaceError,
+    fit_to_space,
+    sample_params,
+    searchable,
+)
 from tests.test_backtest import events  # noqa: F401
 from tests.test_monte_carlo import fresh_draft_marks  # noqa: F401
 from tests.test_simulation_loader import started  # noqa: F401
 
 optuna.logging.set_verbosity(optuna.logging.WARNING)
 
+RSI = STRATEGIES[StrategyKey.RSI]
 KNOWN_TICKERS = {"BOVA11", "PETR4", "VALE3"}
 SAMPLES = 200
 # Só estes campos dependem de outro parâmetro: a janela longa, a venda do IFR e o vencimento da renda fixa
@@ -188,6 +196,36 @@ def test_the_seeds_are_split_in_contiguous_slices_with_the_extra_ones_first():
     assert split_seeds(10, 2, 6) == [(10, 1), (11, 1)]
 
 
+def test_the_temperature_of_the_slice_reaches_the_plan_of_the_futures(
+    events,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    planned = []
+
+    def stop(plan, _cancel):
+        planned.append(plan.temperature)
+        return []
+
+    monkeypatch.setattr(optimize_presets.monte_carlo, "run", stop)
+
+    for temperature in (0.5, 1.5):
+        play_slice(
+            SliceTask(
+                strategy_key=StrategyKey.FIXED_INCOME.value,
+                candidates=[{}],
+                seed_start=1,
+                future_count=1,
+                years=1,
+                impact=BacktestPriceImpact.OFF,
+                cash=Decimal(10000),
+                contribution=Decimal(500),
+                temperature=temperature,
+            )
+        )
+
+    assert planned == [0.5, 1.5]
+
+
 def test_the_cdi_candidate_ends_equal_to_the_reference(events):  # noqa: F811
     results = play_slice(
         SliceTask(
@@ -199,6 +237,7 @@ def test_the_cdi_candidate_ends_equal_to_the_reference(events):  # noqa: F811
             impact=BacktestPriceImpact.OFF,
             cash=Decimal(10000),
             contribution=Decimal(500),
+            temperature=1.0,
         )
     )
 
@@ -253,7 +292,7 @@ class OneSwitch(BaseStrategy):
 
 
 def attempt(number: int, params: dict) -> Attempt:
-    return Attempt(number, params, [Decimal("1.5")], 1.5)
+    return Attempt(number, params, [Decimal("1.5")], 1.4, 1.5)
 
 
 def test_a_candidate_already_evaluated_does_not_take_a_slot_of_the_batch():
@@ -295,10 +334,27 @@ def test_a_twin_inside_the_same_batch_is_a_repeat_and_the_batch_fills_with_new_o
 
 def test_the_report_marks_the_repeated_attempt_with_the_one_it_copies():
     original = attempt(0, {"on": True})
-    copy = Attempt(1, {"on": True}, original.ratios, original.median_ratio, 0)
+    copy = Attempt(
+        1,
+        {"on": True},
+        original.ratios,
+        original.geometric_mean_ratio,
+        original.median_ratio,
+        0,
+    )
 
     assert "repeated_of" not in trial_json(original, [1], {})
     assert trial_json(copy, [1], {})["repeated_of"] == 0
+
+
+def test_the_best_attempt_is_the_one_with_the_highest_geometric_mean():
+    steady = Attempt(0, {"on": False}, [Decimal(1)], 1.3, 1.1)
+    lucky = Attempt(1, {"on": True}, [Decimal(1)], 1.0, 2.0)
+
+    assert best_of([steady, lucky]) is steady
+    entry = trial_json(steady, [1], {})
+    assert entry["geometric_mean_ratio"] == 1.3
+    assert entry["median_ratio"] == 1.1
 
 
 # ---------------------------------------------------------------- ações do primeiro pregão
@@ -354,6 +410,7 @@ def test_the_first_lists_come_from_the_ranking_the_strategies_read(events):  # n
             impact=BacktestPriceImpact.OFF,
             cash=Decimal(10000),
             contribution=Decimal(500),
+            temperature=1.0,
         )
     )
 
@@ -361,9 +418,118 @@ def test_the_first_lists_come_from_the_ranking_the_strategies_read(events):  # n
     assert result.first_lists["most_traded"]
 
 
-# ---------------------------------------------------------------- estudo salvo
+# ---------------------------------------------------------------- candidato no espaço de busca
 
-RSI = STRATEGIES[StrategyKey.RSI]
+REBALANCE = STRATEGIES[StrategyKey.TARGET_REBALANCE]
+REBALANCE_BASE: dict[str, StrategyParamValue] = {
+    "max_deviation": 2,
+    "max_imbalance": 28,
+    "cash_threshold": 8,
+    "leverage": False,
+    "target_debt": 20,
+}
+
+
+def rule_target(pct: int) -> AssetTargetDTO:
+    return {
+        "kind": TargetKind.RULE_STOCKS,
+        "rule": "most_traded",
+        "count": 3,
+        "target_pct": pct,
+    }
+
+
+def kind_target(kind: TargetKind, pct: int) -> AssetTargetDTO:
+    return {"kind": kind, "target_pct": pct}
+
+
+def test_a_drawn_candidate_fits_the_space_and_returns_the_values_of_the_draw():
+    params = draw(RSI, 5)
+
+    values, sampled = fit_to_space(RSI, params)
+
+    assert sampled == params
+    assert fixed(RSI, values) == params
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        ({"period": 9999}, "period"),
+        ({"asset_rule": "custom"}, "asset_rule"),
+        ({"retired_param": 3}, "retired_param"),
+    ],
+)
+def test_a_candidate_outside_the_space_is_refused_saying_which_parameter(
+    change, reason
+):
+    params = {**draw(RSI, 5), **change}
+
+    with pytest.raises(OutsideSpaceError, match=reason):
+        fit_to_space(RSI, params)
+
+
+def test_a_candidate_lacking_a_parameter_the_space_draws_is_refused():
+    params = draw(RSI, 5)
+    del params["period"]
+
+    with pytest.raises(OutsideSpaceError, match="period"):
+        fit_to_space(RSI, params)
+
+
+def test_the_ceiling_of_the_search_limits_the_candidate_too():
+    params = {**REBALANCE_BASE, "targets": [kind_target(TargetKind.DAILY_CDI, 100)]}
+    params["cash_threshold"] = 5000
+
+    with pytest.raises(OutsideSpaceError, match="cash_threshold"):
+        fit_to_space(REBALANCE, params, {"cash_threshold": 1000})
+    values, _ = fit_to_space(REBALANCE, params, {"cash_threshold": 5000})
+    assert values["cash_threshold"] == 5000
+
+
+def test_the_permanent_portfolio_fits_whatever_the_order_of_its_targets():
+    permanent = next(
+        p for p in presets_of(StrategyKey.TARGET_REBALANCE) if "permanent" in p.key
+    )
+
+    values, sampled = fit_to_space(REBALANCE, permanent.params)
+
+    assert values["weight_rule_stocks"] == 25
+    assert values["target_count"] == 10
+    assert sorted(t["target_pct"] for t in targets_of(sampled)) == [25] * 4
+
+
+def test_targets_that_the_weights_only_reach_with_a_bigger_sum_still_fit():
+    targets = [
+        rule_target(52),
+        kind_target(TargetKind.DAILY_CDI, 7),
+        kind_target(TargetKind.TREASURY_IPCA, 34),
+        kind_target(TargetKind.DOLLAR_ACCOUNT, 7),
+    ]
+
+    values, sampled = fit_to_space(REBALANCE, {**REBALANCE_BASE, "targets": targets})
+
+    assert all(cast(int, values[k]) % 5 == 0 for k in values if k.startswith("weight_"))
+    assert {t.get("kind"): t["target_pct"] for t in targets_of(sampled)} == {
+        t.get("kind"): t["target_pct"] for t in targets
+    }
+
+
+def test_targets_no_weights_of_the_space_reproduce_are_refused():
+    targets = [rule_target(97), kind_target(TargetKind.DAILY_CDI, 3)]
+
+    with pytest.raises(OutsideSpaceError, match="percentuais"):
+        fit_to_space(REBALANCE, {**REBALANCE_BASE, "targets": targets})
+
+
+def test_a_target_of_a_single_stock_is_outside_the_space():
+    targets: list[AssetTargetDTO] = [{"ticker": "BOVA11", "target_pct": 60}]
+
+    with pytest.raises(OutsideSpaceError, match="ticker"):
+        fit_to_space(REBALANCE, {**REBALANCE_BASE, "targets": targets})
+
+
+# ---------------------------------------------------------------- estudo salvo
 
 
 class FakeRound:
@@ -432,6 +598,7 @@ def test_a_run_with_the_total_already_reached_plays_nothing(tmp_path, fake_round
         ("--cash", "20000", "caixa inicial"),
         ("--contribution", "999", "aporte mensal"),
         ("--batch-size", "3", "tamanho do lote"),
+        ("--temperature", "0.5", "temperatura"),
     ],
 )
 def test_a_run_with_another_configuration_is_refused_saying_what_differs(
@@ -467,3 +634,107 @@ def test_the_batch_open_when_a_run_stopped_leaves_the_budget_and_is_asked_again(
     assert len(fake_round.played) == 8
     assert len(set(fake_round.played)) == 8
     assert len([t for t in report["trials"] if "repeated_of" not in t]) == 8
+
+
+def test_a_study_saved_with_another_score_is_refused_pointing_to_the_recalibration(
+    tmp_path, fake_round
+):
+    run_search(tmp_path, "--trials", "4")
+    study = optuna.load_study(
+        study_name="rsi", storage=f"sqlite:///{(tmp_path / 'studies.db').as_posix()}"
+    )
+    old = dict(study.user_attrs["config"])
+    del old["objective"]
+    study.set_user_attr("config", old)
+
+    with pytest.raises(SystemExit) as refused:
+        run_search(tmp_path, "--trials", "8")
+
+    assert "nota" in str(refused.value)
+    assert "--recalibrate" in str(refused.value)
+    assert len(fake_round.played) == 4
+
+
+def write_saved_best(out_dir: Path, params: dict) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "rsi.json").write_text(
+        json.dumps({"best": {"params": params}}), encoding="utf-8"
+    )
+
+
+def rsi_default() -> dict:
+    return next(iter(presets_of(StrategyKey.RSI))).params
+
+
+def test_the_recalibration_plays_first_the_catalog_presets_and_the_saved_best(
+    tmp_path, fake_round
+):
+    saved_best = {**rsi_default(), "period": 17}
+    write_saved_best(tmp_path, saved_best)
+
+    report = run_search(tmp_path, "--trials", "4", "--recalibrate")
+
+    assert fake_round.played[:2] == [
+        params_key(rsi_default()),
+        params_key(saved_best),
+    ]
+    assert len(set(fake_round.played)) == 4
+    assert [t["params"] for t in report["trials"][:2]] == [rsi_default(), saved_best]
+
+
+def test_the_recalibration_erases_the_saved_study_even_with_another_configuration(
+    tmp_path, fake_round
+):
+    run_search(tmp_path, "--trials", "4", "--futures", "3")
+
+    report = run_search(tmp_path, "--trials", "4", "--recalibrate")
+
+    assert len(report["trials"]) == 4
+    assert report["config"]["seeds"] == list(range(1, 31))
+
+
+def test_the_recalibration_queues_a_candidate_repeated_between_the_sources_once(
+    tmp_path, fake_round, capsys
+):
+    write_saved_best(tmp_path, rsi_default())
+
+    run_search(tmp_path, "--trials", "4", "--recalibrate")
+
+    assert fake_round.played.count(params_key(rsi_default())) == 1
+    assert "repete" in capsys.readouterr().out
+
+
+def test_the_recalibration_skips_the_saved_best_that_left_the_space_saying_why(
+    tmp_path, fake_round, capsys
+):
+    write_saved_best(tmp_path, {**rsi_default(), "period": 9999, "retired_param": 1})
+
+    run_search(tmp_path, "--trials", "4", "--recalibrate")
+
+    out = capsys.readouterr().out
+    assert "melhor do relatório salvo pulado" in out
+    assert "period" in out
+    assert fake_round.played[0] == params_key(rsi_default())
+    assert len(fake_round.played) == 4
+
+
+def test_the_recalibration_without_a_saved_report_queues_only_the_presets(
+    tmp_path, fake_round
+):
+    run_search(tmp_path / "other", "--trials", "4")
+    (tmp_path / "other" / "rsi.json").unlink()
+
+    run_search(tmp_path / "other", "--trials", "4", "--recalibrate")
+
+    assert fake_round.played[4] == params_key(rsi_default())
+
+
+def test_the_candidates_queued_survive_an_interrupted_first_run(tmp_path, fake_round):
+    write_saved_best(tmp_path, {**rsi_default(), "period": 17})
+    fake_round.interrupt_on_call = 1
+    with pytest.raises(KeyboardInterrupt):
+        run_search(tmp_path, "--trials", "4", "--recalibrate")
+
+    run_search(tmp_path, "--trials", "4")
+
+    assert fake_round.played[0] == params_key(rsi_default())

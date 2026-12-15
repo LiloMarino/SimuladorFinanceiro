@@ -67,8 +67,9 @@ IPCA_WINDOW_MONTHS = 12
 # do Ibovespa; o seletor de ano do gerador usa o mesmo limite
 MAX_FUTURE_YEARS = 30
 
-# Os controles de cada futuro da rodada de muitos futuros: a rodada escolhe só o
-# prazo e a semente, e dois futuros de mesma semente são o mesmo futuro.
+# Os controles de cada futuro da rodada de muitos futuros: a rodada escolhe o prazo, a
+# semente e, nos scripts, a temperatura; dois futuros de mesma semente e temperatura são
+# o mesmo futuro. A tela e a rota ficam sempre na temperatura padrão.
 ROUND_TEMPERATURE = 1.0
 ROUND_INFLATION_LEVEL = 0.0
 ROUND_SURGE_FREQUENCY = 0.0
@@ -149,12 +150,14 @@ def get_generator() -> SeriesGenerator:
         return _generator[1]
 
 
-def round_params(until: date, seed: int) -> FutureParamsDTO:
+def round_params(
+    until: date, seed: int, temperature: float = ROUND_TEMPERATURE
+) -> FutureParamsDTO:
     """Os controles do futuro de uma semente da rodada de muitos futuros."""
     return FutureParamsDTO(
         until=until,
         seed=seed,
-        temperature=ROUND_TEMPERATURE,
+        temperature=temperature,
         inflation_level=ROUND_INFLATION_LEVEL,
         surge_frequency=ROUND_SURGE_FREQUENCY,
         surge_intensity=ROUND_SURGE_INTENSITY,
@@ -182,10 +185,13 @@ def max_round_years(generator: SeriesGenerator) -> int:
 
 
 def round_rows(
-    generator: SeriesGenerator, seed: int, until: date
+    generator: SeriesGenerator,
+    seed: int,
+    until: date,
+    temperature: float = ROUND_TEMPERATURE,
 ) -> list[GeneratedRows]:
     """O futuro da semente nas colunas das tabelas, com os controles da rodada."""
-    return _rows(_generate(generator, round_params(until, seed), None))
+    return _rows(_generate(generator, round_params(until, seed, temperature), None))
 
 
 def _generate(
