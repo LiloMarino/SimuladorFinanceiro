@@ -76,11 +76,10 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | — | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (43 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (44 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -127,6 +126,7 @@
 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | M25 · 5.0 | — | — | — | ✅ |
 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | M25 · 5.0 | — | — | — | ✅ |
 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | M25 · 5.0 | — | — | — | ✅ |
+| [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -142,7 +142,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 18/24 concluídos
+> **Progresso:** 19/24 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -164,7 +164,7 @@
 | 16 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | — | ✅ Concluído |
 | 17 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | — | ✅ Concluído |
 | 18 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | — | ✅ Concluído |
-| 19 | [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | — | ⏳ Pendente |
+| 19 | [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | — | ✅ Concluído |
 | 20 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28), [F391](#f391) | ⏳ Pendente |
 | 21 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
 | 22 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
@@ -232,7 +232,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | M25 · 5.0 · 19º | 1 | Médio | Bom | ⏳ |
+| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 21º | 0 | Alto | Bom | ⏳ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 22º | 0 | Médio | Médio | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 23º | 0 | Médio | Bom | ⏳ |
@@ -280,7 +280,6 @@
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
-| **F391** | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | N4, N8 | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 | **F392** | Melhoria | Importar várias ações de uma vez pela Central de dados | N8 | — | — | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
@@ -516,21 +515,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
 
-<a id="f391"></a>
-**F391 — Futuro gerado com metade da vantagem de cada ativo sobre os pares.** Serve N4 e N8. O gerador monta cada dia do futuro copiando o retorno do próprio ativo num dia sorteado do passado, então quem subiu muito na história (NVDA, de 1999 a 2026) sobe muito em todo futuro. Na primeira busca de presets da F279, todas as estratégias de ações acharam o melhor na regra "mais negociadas" com poucas ações, porque ela pega NVDA, AAPL e MSFT. Isso mede quem apostou no vencedor do passado, e não a estratégia.
-
-**Plano.**
-- A vantagem de cada ativo é α = a média do retorno diário dele menos a média dos pares nos mesmos pregões. Os pares são os ativos da mesma classe e da mesma moeda de origem: ação da B3 com ação da B3, ação americana com ação americana (em reais, então a alta do dólar fica nos dois lados), cripto com cripto, FII com FII. Ativo sem par tem α = 0.
-- Cada dia gerado do ativo perde k × α, com k = 0,5 fixo. A oscilação, os tombos, as bolhas e a correlação entre os ativos ficam como estão: só a tendência de longo prazo encolhe pela metade em direção aos pares.
-- O `AssetHistory` ganha a classe e a moeda do ativo, que o `load_market_history` lê do cadastro.
-- O desconto entra em `_generate_asset` (`backend/features/import_data/synthetic.py`), depois do laço que monta `generated` e antes do choque da SELIC e do repasse da inflação.
-- Muda o futuro de todo mundo, inclusive o comum da Central de dados e o das partidas novas; partidas salvas não mudam.
-- Docs e o Como jogar, no trecho de como o futuro é gerado, ganham uma frase: o futuro repete o jeito de cada ativo oscilar, e a vantagem que ele teve sobre os pares chega pela metade.
-
-**Medida.** Um script mede, em 20 futuros de 5 anos, o retorno anual médio gerado de cada ação antes e depois, ao lado do histórico e da média dos pares. O esperado é cada ação ficar no meio do caminho entre o próprio histórico e o dos pares.
-
-**Aceite:** a tabela antes e depois, com NVDA, AAPL e MSFT no meio do caminho, e a oscilação diária (desvio-padrão do retorno) de cada ação igual à de antes, com diferença abaixo de 1%.
-
 <a id="f392"></a>
 **F392 — Importar várias ações de uma vez pela Central de dados.** Serve N8. Hoje o campo do ticker importa uma ação por vez, e cada uma é uma chamada ao yfinance. Importar 30 ações para dar variedade aos futuros pede 30 idas.
 
@@ -639,6 +623,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F388** | Performance | Rodada de muitos futuros mais rápida, na tela e no script | N10 | D7, D8 | M25 · 5.0 |
 | **F389** | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | N12 | — | M25 · 5.0 |
 | **F390** | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | N10 | D7, D8 | M25 · 5.0 |
+| **F391** | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | N4, N8 | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -986,6 +971,21 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - **Disco:** a escrita por futuro caiu de 14,4 MB no diário do Postgres e 28,1 MB nas páginas para 0,2 MB e 0,3 MB. A rodada não grava mais as séries do futuro, e o VACUUM das séries no fim da rodada saiu.
 - **Ficou de fora, abaixo do ruído de 0,05 s:** o valor de mercado montado bot a bot (~0,06 s estimado) e o `is_founded` repetido no impacto de preço.
 - **Preparação da partida (~1,3 s):** fica como está. O tempo é o primeiro pregão, em que cada estratégia percorre o histórico inteiro, mais ~0,3 a 0,4 s lendo o histórico real do banco. Cortar isso pediria guardar o histórico real entre futuros.
+
+<a id="f391"></a>
+**F391 — Futuro gerado com metade da vantagem de cada ativo sobre os pares.** Serve N4 e N8. O gerador monta cada dia do futuro copiando o retorno do próprio ativo num dia sorteado do passado, então quem subiu muito na história (NVDA, de 1999 a 2026) sobe muito em todo futuro. Na primeira busca de presets da F279, todas as estratégias de ações acharam o melhor na regra "mais negociadas" com poucas ações, porque ela pega NVDA, AAPL e MSFT. Isso mede quem apostou no vencedor do passado, e não a estratégia.
+
+**Plano.**
+- A vantagem de cada ação é α = a média do retorno diário dela menos a média das outras ações da mesma moeda de origem nos mesmos pregões: ação da B3 com ação da B3, ação americana com ação americana (em reais, então a alta do dólar fica nos dois lados). Só ação tem pares (decidido em 15/12, na revisão): ETF, FII, BDR e cripto repetem o próprio histórico, porque seguem índices diferentes entre si e as regras de escolha do ativo só escolhem ações.
+- Cada dia gerado do ativo perde k × α, com k = 0,5 fixo. A oscilação, os tombos, as bolhas e a correlação entre os ativos ficam como estão: só a tendência de longo prazo encolhe pela metade em direção aos pares.
+- O `AssetHistory` ganha a classe e a moeda do ativo, que o `load_market_history` lê do cadastro.
+- O desconto entra em `_generate_asset` (`backend/features/import_data/synthetic.py`), depois do laço que monta `generated` e antes do choque da SELIC e do repasse da inflação.
+- Muda o futuro de todo mundo, inclusive o comum da Central de dados e o das partidas novas; partidas salvas não mudam.
+- Docs e o Como jogar, no trecho de como o futuro é gerado, ganham uma frase: o futuro repete o jeito de cada ativo oscilar, e a vantagem que ele teve sobre os pares chega pela metade.
+
+**Medida.** Medido em 20 futuros de 5 anos (log anual): NVDA tem 0,355 de histórico e 0,141 de pares, e passou de 0,372 para 0,265 gerado; AAPL de 0,289 para 0,222; MSFT de 0,146 para 0,163; a oscilação diária de cada ação ficou idêntica. Um script mede, em 20 futuros de 5 anos, o retorno anual médio gerado de cada ação antes e depois, ao lado do histórico e da média dos pares. O esperado é cada ação ficar no meio do caminho entre o próprio histórico e o dos pares.
+
+**Aceite:** a tabela antes e depois, com NVDA, AAPL e MSFT no meio do caminho, e a oscilação diária (desvio-padrão do retorno) de cada ação igual à de antes, com diferença abaixo de 1%.
 
 ---
 
