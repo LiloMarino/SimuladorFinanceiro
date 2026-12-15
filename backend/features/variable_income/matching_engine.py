@@ -166,7 +166,7 @@ class MatchingEngine:
 
         # Um papel de preço sintético tem a liquidez do formador de mercado dele, não a da vela
         if ticker not in self.broker.maker_accounts:
-            self.market_liquidity.refresh(candle, self._process_market_order)
+            self.market_liquidity.refresh(candle, self._process_market_orders)
 
         # O gatilho confere a vela e o disparo executa contra a liquidez deste pregão
         self._fire_triggered_stops(candle)
@@ -353,22 +353,51 @@ class MatchingEngine:
             return f"O stop disparou, mas ninguém vendia até {ceiling}, o gatilho"
         return "O stop disparou, mas nenhuma compra aceitou executar"
 
-    def _process_market_order(self, mo: LimitOrder) -> bool:
-        """Callback usado por MarketLiquidity.refresh.
+    def _process_market_orders(self, orders: list[LimitOrder]) -> list[LimitOrder]:
+        """Callback usado por MarketLiquidity.refresh: as ordens que sobraram no book, na ordem de entrada.
 
-        Retorna True se a ordem foi adicionada ao book (resting), False caso
-        contrário. Evita criar listas auxiliares no caller.
+        A liquidez do mercado nasce com as compras abaixo e as vendas acima do preço
+        típico, então só cruza ordens de outros donos que já estavam no book. A melhor
+        venda e a melhor compra são lidas uma vez e acompanham as entradas; a ordem que
+        alcança uma delas passa pelo consumo do book, e depois dele as duas são relidas.
         """
-        if mo.remaining <= 0:
-            return False
+        if not orders:
+            return []
+        book = self.order_book
+        ticker = orders[0].ticker
+        resting: list[LimitOrder] = []
+        # As que não alcançam o book esperam aqui e entram juntas, antes de qualquer consumo
+        entering: list[LimitOrder] = []
+        lowest_ask = highest_bid = None
+        for mo in orders:
+            if mo.remaining <= 0:
+                continue
+            if lowest_ask is None or highest_bid is None:
+                best_sell = book.best_sell(ticker)
+                best_buy = book.best_buy(ticker)
+                lowest_ask = best_sell.price if best_sell else float("inf")
+                highest_bid = best_buy.price if best_buy else float("-inf")
 
-        self._consume_book(mo)
+            is_buy = mo.action == OrderAction.BUY
+            reaches = mo.price >= lowest_ask if is_buy else mo.price <= highest_bid
+            if reaches:
+                book.add_all(entering)
+                entering = []
+                self._consume_book(mo)
+                lowest_ask = highest_bid = None
+                if mo.remaining > 0:
+                    book.add(mo)
+                    resting.append(mo)
+                continue
 
-        if mo.remaining > 0:
-            self.order_book.add(mo)
-            return True
-
-        return False
+            entering.append(mo)
+            resting.append(mo)
+            if is_buy:
+                highest_bid = max(highest_bid, mo.price)
+            else:
+                lowest_ask = min(lowest_ask, mo.price)
+        book.add_all(entering)
+        return resting
 
     # =========================
     # Core matching

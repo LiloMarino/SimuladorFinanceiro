@@ -1,7 +1,9 @@
 from bisect import bisect_right
+from collections import defaultdict
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
+from operator import itemgetter
 
 import pandas as pd
 from sqlalchemy import bindparam, delete, func, or_, select, true, union, update
@@ -45,10 +47,8 @@ from backend.core.repository.generated_swap import (
     mark_real_advanced,
     swap_generated_for_real,
 )
-from backend.core.repository.series_version import (
-    reading_version,
-    seen_by,
-)
+from backend.core.repository.memory_future import MemoryFuture
+from backend.core.repository.series_version import series_view
 from backend.core.repository.stock_scope import catalog_only, visible_in, visible_to
 
 
@@ -70,6 +70,24 @@ def _price_bars(rows: Sequence[Row[Stock, StockPriceHistory]]) -> list[PriceBar]
             )
         )
     return bars
+
+
+def _by_stock_and_day(bar: PriceBar) -> tuple[int, date]:
+    return bar.stock.id, bar.price_date
+
+
+def _memory_stocks(
+    session: Session, memory: MemoryFuture, simulation_id: int | None
+) -> dict[str, StockDTO]:
+    """Os ativos importados que o futuro da memória cobre, por ticker."""
+    stocks = session.scalars(
+        select(Stock).where(
+            Stock.id.in_(list(memory.stock_ids.values())),
+            Stock.asset_class != AssetClass.FUND.value,
+            visible_to(simulation_id),
+        )
+    )
+    return {stock.ticker: StockDTO.from_model(stock) for stock in stocks}
 
 
 class StockRepository:
@@ -164,6 +182,7 @@ class StockRepository:
         As linhas de preço dos ativos importados em [`start`, `end`], na versão que a partida
         vê, por ativo e data. Cada linha leva o ativo ao lado.
         """
+        seen, memory = series_view(StockPriceHistory, simulation_id)
         rows = session.execute(
             select(Stock, StockPriceHistory)
             .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
@@ -172,18 +191,26 @@ class StockRepository:
                 visible_to(simulation_id),
                 StockPriceHistory.price_date >= start,
                 StockPriceHistory.price_date <= end,
-                seen_by(StockPriceHistory, reading_version(simulation_id)),
+                seen,
             )
             .order_by(Stock.id, StockPriceHistory.price_date)
         ).all()
-        return _price_bars(rows)
+        bars = _price_bars(rows)
+        if memory is None:
+            return bars
+        bars.extend(
+            PriceBar(stock, *bar)
+            for ticker, stock in _memory_stocks(session, memory, simulation_id).items()
+            for bar in memory.bars_between(ticker, start, end)
+        )
+        return sorted(bars, key=_by_stock_and_day)
 
     @transactional
     def get_price_carry(
         self, session: Session, simulation_id: int | None, before: date
     ) -> list[PriceBar]:
         """A última linha de preço de cada ativo importado antes de `before`, em uma consulta com busca limitada pelo índice."""
-        seen = seen_by(StockPriceHistory, reading_version(simulation_id))
+        seen, memory = series_view(StockPriceHistory, simulation_id)
         latest = (
             select(StockPriceHistory)
             .where(
@@ -205,7 +232,18 @@ class StockRepository:
             )
             .order_by(Stock.id)
         ).all()
-        return _price_bars(rows)
+        bars = _price_bars(rows)
+        if memory is None:
+            return bars
+        carry = {bar.stock.id: bar for bar in bars}
+        for ticker, stock in _memory_stocks(session, memory, simulation_id).items():
+            newest = memory.latest_before(ticker, before)
+            known = carry.get(stock.id)
+            if newest is not None and (
+                known is None or known.price_date < newest.price_date
+            ):
+                carry[stock.id] = PriceBar(stock, *newest)
+        return [carry[stock_id] for stock_id in sorted(carry)]
 
     @transactional
     def get_recent_closes(
@@ -216,7 +254,7 @@ class StockRepository:
         simulation_id: int | None = None,
     ) -> dict[str, list[float]]:
         """Os últimos `days` fechamentos de cada ação até `current_date`, em ordem cronológica."""
-        seen = seen_by(StockPriceHistory, reading_version(simulation_id))
+        seen, memory = series_view(StockPriceHistory, simulation_id)
         # O prefixo (stock_id, price_date) do índice busca a janela por ativo,
         # sem percorrer todo o histórico para numerar as linhas de cada série.
         recent = (
@@ -231,18 +269,29 @@ class StockRepository:
             .lateral()
         )
         rows = session.execute(
-            select(Stock.ticker, recent.c.close)
+            select(Stock.ticker, recent.c.price_date, recent.c.close)
             .select_from(Stock)
             .outerjoin(recent, true())
             .where(visible_to(simulation_id))
             .order_by(Stock.id, recent.c.price_date)
         ).all()
-        closes: dict[str, list[float]] = {}
-        for ticker, close in rows:
+        closes: dict[str, list[tuple[date, float]]] = {}
+        for ticker, price_date, close in rows:
             values = closes.setdefault(ticker, [])
             if close is not None:
-                values.append(close)
-        return closes
+                values.append((price_date, close))
+        if memory is not None:
+            # O futuro entra na janela de cada ativo; vale o que há de mais recente
+            for ticker, values in closes.items():
+                values.extend(
+                    (bar.price_date, bar.close)
+                    for bar in memory.last_up_to(ticker, current_date, days)
+                )
+                values.sort(key=itemgetter(0))
+                del values[: max(len(values) - days, 0)]
+        return {
+            ticker: [close for _, close in values] for ticker, values in closes.items()
+        }
 
     @transactional
     def get_price_frame(
@@ -257,6 +306,7 @@ class StockRepository:
 
         O banco guarda o futuro gerado da partida: quem lê corta no dia corrente.
         """
+        seen, memory = series_view(StockPriceHistory, simulation_id)
         rows = session.execute(
             select(
                 Stock.ticker,
@@ -272,18 +322,21 @@ class StockRepository:
                 Stock.ticker.in_(tickers),
                 visible_to(simulation_id),
                 StockPriceHistory.price_date <= until,
-                seen_by(StockPriceHistory, reading_version(simulation_id)),
+                seen,
             )
             .order_by(Stock.ticker, StockPriceHistory.price_date)
         ).all()
         columns = ["open", "high", "low", "close", "volume"]
         frames: dict[str, pd.DataFrame] = {}
         for ticker in tickers:
-            own = [r for r in rows if r[0] == ticker]
+            own = [tuple(r[1:]) for r in rows if r[0] == ticker]
+            if memory is not None:
+                own.extend(memory.bars_until(ticker, until))
+                own.sort(key=itemgetter(0))
             frames[ticker] = pd.DataFrame(
-                [r[2:] for r in own],
+                [r[1:] for r in own],
                 columns=columns,
-                index=pd.DatetimeIndex([r[1] for r in own]),
+                index=pd.DatetimeIndex([r[0] for r in own]),
             )
         return frames
 
@@ -300,17 +353,26 @@ class StockRepository:
         Os `limit` tickers de maior volume financeiro médio (fechamento x volume)
         nos últimos `sessions` pregões até `until`.
         """
+        seen, memory = series_view(StockPriceHistory, simulation_id)
         recent = (
-            select(StockPriceHistory.close, StockPriceHistory.volume)
+            select(
+                StockPriceHistory.price_date,
+                StockPriceHistory.close,
+                StockPriceHistory.volume,
+            )
             .where(
                 StockPriceHistory.stock_id == Stock.id,
                 StockPriceHistory.price_date <= until,
-                seen_by(StockPriceHistory, reading_version(simulation_id)),
+                seen,
             )
             .order_by(StockPriceHistory.price_date.desc())
             .limit(sessions)
             .lateral()
         )
+        if memory is not None:
+            return self._most_traded_in_memory(
+                session, memory, recent, until, sessions, limit, simulation_id
+            )
         traded = func.avg(recent.c.close * recent.c.volume).label("traded")
         return list(
             session.scalars(
@@ -323,6 +385,43 @@ class StockRepository:
                 .limit(limit)
             )
         )
+
+    @staticmethod
+    def _most_traded_in_memory(
+        session: Session,
+        memory: MemoryFuture,
+        recent,
+        until: date,
+        sessions: int,
+        limit: int,
+        simulation_id: int | None,
+    ) -> list[str]:
+        """O `get_most_traded` com o futuro da memória: a janela de cada ativo junta o banco e a memória."""
+        rows = session.execute(
+            select(Stock.ticker, recent.c.price_date, recent.c.close, recent.c.volume)
+            .select_from(Stock)
+            .join(recent, true())
+            .where(visible_to(simulation_id))
+        ).all()
+        windows: dict[str, list[tuple[date, float, int]]] = defaultdict(list)
+        for ticker, price_date, close, volume in rows:
+            windows[ticker].append((price_date, close, volume))
+        for ticker in memory.bars:
+            windows[ticker].extend(
+                (bar.price_date, bar.close, bar.volume)
+                for bar in memory.last_up_to(ticker, until, sessions)
+            )
+        traded: dict[str, float] = {}
+        for ticker, window in windows.items():
+            window.sort(key=itemgetter(0), reverse=True)
+            latest = window[:sessions]
+            if not latest:
+                continue
+            traded[ticker] = sum(close * volume for _, close, volume in latest) / len(
+                latest
+            )
+        ranked = sorted(traded, key=lambda ticker: (-traded[ticker], ticker))
+        return ranked[:limit]
 
     @transactional
     def get_stock_details(
@@ -339,19 +438,25 @@ class StockRepository:
             return None
 
         # Histórico até a data atual
-        history: list[StockPriceHistory] = list(
-            session.execute(
+        seen, memory = series_view(StockPriceHistory, simulation_id)
+        history = [
+            StockPriceHistoryDTO.from_model(row)
+            for row in session.execute(
                 select(StockPriceHistory)
                 .where(
                     StockPriceHistory.stock_id == stock.id,
                     StockPriceHistory.price_date <= current_date,
-                    seen_by(StockPriceHistory, reading_version(simulation_id)),
+                    seen,
                 )
                 .order_by(StockPriceHistory.price_date)
+            ).scalars()
+        ]
+        if memory is not None and memory.stock_ids.get(ticker) == stock.id:
+            history.extend(
+                StockPriceHistoryDTO(**bar._asdict())
+                for bar in memory.bars_until(ticker, current_date)
             )
-            .scalars()
-            .all()
-        )
+            history.sort(key=lambda row: row.price_date)
 
         # Último preço do dia atual
         ph_today = (
@@ -365,7 +470,7 @@ class StockRepository:
 
         return StockDetailsDTO(
             **candle.model_dump(),
-            history=[StockPriceHistoryDTO.from_model(h) for h in history],
+            history=history,
             fund_id=None,
         )
 
@@ -379,19 +484,35 @@ class StockRepository:
         simulation_id: int | None = None,
     ) -> float:
         """Média do volume dos últimos `window` pregões até `until` (inclusive)."""
+        seen, memory = series_view(StockPriceHistory, simulation_id)
         recent = (
-            select(StockPriceHistory.volume)
+            select(StockPriceHistory.price_date, StockPriceHistory.volume)
             .join(Stock, Stock.id == StockPriceHistory.stock_id)
             .where(
                 Stock.ticker == ticker,
                 visible_to(simulation_id),
                 StockPriceHistory.price_date <= until,
-                seen_by(StockPriceHistory, reading_version(simulation_id)),
+                seen,
             )
             .order_by(StockPriceHistory.price_date.desc())
             .limit(window)
             .subquery()
         )
+        if memory is not None:
+            stored = session.execute(select(recent.c.price_date, recent.c.volume)).all()
+            volumes = sorted(
+                [
+                    *stored,
+                    *(
+                        (bar.price_date, bar.volume)
+                        for bar in memory.bars_until(ticker, until)
+                    ),
+                ],
+                key=itemgetter(0),
+            )[-window:]
+            return (
+                sum(volume for _, volume in volumes) / len(volumes) if volumes else 0.0
+            )
         average = session.execute(select(func.avg(recent.c.volume))).scalar_one()
         return float(average) if average is not None else 0.0
 
@@ -405,11 +526,8 @@ class StockRepository:
         simulation_id: int | None = None,
     ) -> dict[date, float]:
         """A `get_average_volume` de cada um dos `days`, lendo o histórico uma vez."""
-        series = (
-            Stock.ticker == ticker,
-            visible_to(simulation_id),
-            seen_by(StockPriceHistory, reading_version(simulation_id)),
-        )
+        seen, memory = series_view(StockPriceHistory, simulation_id)
+        series = (Stock.ticker == ticker, visible_to(simulation_id), seen)
         # O pregão mais antigo que entra na média do primeiro dia
         floor = (
             select(StockPriceHistory.price_date)
@@ -430,6 +548,17 @@ class StockRepository:
             )
             .order_by(StockPriceHistory.price_date)
         ).all()
+        if memory is not None:
+            rows = sorted(
+                [
+                    *rows,
+                    *(
+                        (bar.price_date, bar.volume)
+                        for bar in memory.bars_until(ticker, max(days))
+                    ),
+                ],
+                key=itemgetter(0),
+            )
         dates = [price_date for price_date, _ in rows]
         averages: dict[date, float] = {}
         for day in days:
@@ -782,6 +911,7 @@ class StockRepository:
         simulation_id: int | None = None,
     ) -> dict[str, dict[date, float]]:
         """Fechamentos de cada ticker em [start, end], por dia de pregão."""
+        seen, memory = series_view(StockPriceHistory, simulation_id)
         rows = session.execute(
             select(Stock.ticker, StockPriceHistory.price_date, StockPriceHistory.close)
             .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
@@ -789,12 +919,16 @@ class StockRepository:
                 Stock.ticker.in_(tickers),
                 visible_to(simulation_id),
                 StockPriceHistory.price_date.between(start, end),
-                seen_by(StockPriceHistory, reading_version(simulation_id)),
+                seen,
             )
         ).all()
         closes: dict[str, dict[date, float]] = {ticker: {} for ticker in tickers}
         for ticker, price_date, close in rows:
             closes[ticker][price_date] = close
+        if memory is not None:
+            for ticker in tickers:
+                for bar in memory.bars_between(ticker, start, end):
+                    closes[ticker][bar.price_date] = bar.close
         return closes
 
     @transactional
@@ -807,6 +941,7 @@ class StockRepository:
         simulation_id: int | None = None,
     ) -> dict[str, list[tuple[date, Decimal, Decimal]]]:
         """A máxima e a mínima de cada ticker em [start, end], por dia de pregão, em ordem cronológica; lê o futuro guardado da partida."""
+        seen, memory = series_view(StockPriceHistory, simulation_id)
         rows = session.execute(
             select(
                 Stock.ticker,
@@ -819,7 +954,7 @@ class StockRepository:
                 Stock.ticker.in_(tickers),
                 visible_to(simulation_id),
                 StockPriceHistory.price_date.between(start, end),
-                seen_by(StockPriceHistory, reading_version(simulation_id)),
+                seen,
             )
             .order_by(Stock.ticker, StockPriceHistory.price_date)
         ).all()
@@ -828,6 +963,13 @@ class StockRepository:
         }
         for ticker, price_date, high, low in rows:
             ranges[ticker].append((price_date, Decimal(str(high)), Decimal(str(low))))
+        if memory is not None:
+            for ticker in tickers:
+                ranges[ticker].extend(
+                    (bar.price_date, Decimal(str(bar.high)), Decimal(str(bar.low)))
+                    for bar in memory.bars_between(ticker, start, end)
+                )
+                ranges[ticker].sort(key=itemgetter(0))
         return ranges
 
     @transactional
@@ -835,7 +977,7 @@ class StockRepository:
         self, session: Session, on: date, simulation_id: int | None = None
     ) -> dict[str, float]:
         """Último fechamento histórico de cada ação até `on` (inclusive)."""
-        seen = seen_by(StockPriceHistory, reading_version(simulation_id))
+        seen, memory = series_view(StockPriceHistory, simulation_id)
         last = (
             select(
                 StockPriceHistory.stock_id,
@@ -846,7 +988,7 @@ class StockRepository:
             .subquery()
         )
         rows = session.execute(
-            select(Stock.ticker, StockPriceHistory.close)
+            select(Stock.ticker, StockPriceHistory.price_date, StockPriceHistory.close)
             .join(StockPriceHistory, StockPriceHistory.stock_id == Stock.id)
             .join(
                 last,
@@ -855,4 +997,11 @@ class StockRepository:
             )
             .where(seen, visible_to(simulation_id))
         ).all()
-        return {ticker: close for ticker, close in rows}
+        closes = {ticker: (price_date, close) for ticker, price_date, close in rows}
+        if memory is not None:
+            for ticker in memory.bars:
+                for bar in memory.last_up_to(ticker, on, 1):
+                    known = closes.get(ticker)
+                    if known is None or known[0] < bar.price_date:
+                        closes[ticker] = (bar.price_date, bar.close)
+        return {ticker: close for ticker, (_, close) in closes.items()}

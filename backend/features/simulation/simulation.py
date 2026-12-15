@@ -3574,7 +3574,7 @@ class Simulation:
             self.settings.monthly_contribution if month_changed else Decimal(0)
         )
         # Os jogadores do dia dividem as cotações da renda fixa e os fatores de marcação
-        quotes = self._engine.fixed_quotes().with_mark_cache()
+        quotes = self._engine.fixed_quotes_with_marks()
         today = [self._balance_snapshot(player, quotes) for player in players]
         # O histórico do crédito lê o patrimônio do dia, no rascunho também; as linhas
         # gravadas e o estado diário são só da partida que fica

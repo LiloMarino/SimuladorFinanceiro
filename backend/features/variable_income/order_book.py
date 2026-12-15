@@ -55,6 +55,46 @@ class OrderBook:
         self._orders_by_id[order.id] = order  # O(1)
         self._limits_by_client.setdefault(order.client_id, {})[order.id] = order
 
+    def add_all(self, orders: list[LimitOrder]) -> None:
+        """Adiciona o lote na ordem dada, como `add` uma a uma; o índice do dono é aberto uma vez por dono seguido."""
+        owner: UUID | None = None
+        owned: dict[str, LimitOrder] = {}
+        for order in orders:
+            if order.action == OrderAction.BUY:
+                heapq.heappush(
+                    self._buy_heap[order.ticker],
+                    (-order.price, order.created_at, order),
+                )
+            else:
+                heapq.heappush(
+                    self._sell_heap[order.ticker],
+                    (order.price, order.created_at, order),
+                )
+            self._orders_by_id[order.id] = order
+            if order.client_id is not owner:
+                owner = order.client_id
+                owned = self._limits_by_client.setdefault(owner, {})
+            owned[order.id] = order
+
+    def discard_all(self, order_ids: list[str]) -> None:
+        """Tira do book as ordens limitadas que ainda estão nele; as ids que já saíram são ignoradas."""
+        owner: UUID | None = None
+        owned: dict[str, LimitOrder] = {}
+        owners: list[UUID] = []
+        for order_id in order_ids:
+            limit = self._orders_by_id.pop(order_id, None)
+            if limit is None:
+                continue
+            if limit.client_id is not owner:
+                owner = limit.client_id
+                owned = self._limits_by_client[owner]
+                owners.append(owner)
+            del owned[order_id]
+        # O dono que ficou sem ordens sai do índice, como em `remove`
+        for owner in owners:
+            if not self._limits_by_client.get(owner, True):
+                del self._limits_by_client[owner]
+
     def add_stop(self, order: StopOrder) -> None:
         """Arma a ordem stop; ela só entra nos heaps se virar limitada."""
         self._stops[order.id] = order

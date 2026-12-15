@@ -821,6 +821,8 @@ class FundRepository:
             )
         )
 
+    # A cota nasce com a partida e só existe nas linhas dela: a leitura filtra
+    # `simulation_id` direto, sem passar pelo futuro gerado (banco ou memória)
     @transactional
     def last_close(
         self, session: Session, simulation_id: int, stock_id: int, until: date

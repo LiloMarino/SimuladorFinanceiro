@@ -66,12 +66,13 @@ class PriceHistory:
         self._end_date = end_date
         self._price_impact = price_impact
         self._series: dict[str, _Series] = {}
+        self._ends: dict[str, tuple[date, int]] = {}
         self._tracked: dict[tuple[str, Callable[..., Streaming], tuple], _Tracked] = {}
 
     def window(self, ticker: str, today: date, days: int) -> pd.DataFrame:
         """Os últimos `days` pregões do ativo até `today`, do mais antigo ao mais novo."""
         series = self._load(ticker)
-        end = self._end_of(series, today)
+        end = self._end_of(ticker, series, today)
         start = max(0, end - days)
         prices, volume = self._scaled(ticker, series, start, end)
         columns = {name: prices[:, i] for i, name in enumerate(PRICE_COLUMNS)}
@@ -83,7 +84,7 @@ class PriceHistory:
     ) -> tuple[np.ndarray, np.ndarray]:
         """O fechamento e o volume dos últimos `days` pregões até `today`, em arrays, como `window` os entrega."""
         series = self._load(ticker)
-        end = self._end_of(series, today)
+        end = self._end_of(ticker, series, today)
         prices, volume = self._scaled(ticker, series, max(0, end - days), end)
         return prices[:, PRICE_COLUMNS.index("close")], volume
 
@@ -95,7 +96,7 @@ class PriceHistory:
         o candle de `today`; nulo antes do primeiro pregão. O primeiro pedido percorre a série inteira.
         """
         series = self._load(ticker)
-        end = self._end_of(series, today)
+        end = self._end_of(ticker, series, today)
         if end == 0:
             return None
         by_book = self._price_impact.priced_by_book(ticker)
@@ -119,10 +120,14 @@ class PriceHistory:
         tracked.pushed = end - 1
         return cast(S, tracked.state), bars[-1]
 
-    @staticmethod
-    def _end_of(series: _Series, today: date) -> int:
-        """Quantos pregões da série ocorrem até `today`."""
-        return int(series.index.searchsorted(np.datetime64(today, "ns"), side="right"))
+    def _end_of(self, ticker: str, series: _Series, today: date) -> int:
+        """Quantos pregões da série ocorrem até `today`; o dia corrente é pedido por todo jogador e sai da busca uma vez."""
+        cached = self._ends.get(ticker)
+        if cached is not None and cached[0] == today:
+            return cached[1]
+        end = int(series.index.searchsorted(np.datetime64(today, "ns"), side="right"))
+        self._ends[ticker] = (today, end)
+        return end
 
     def _scaled(
         self, ticker: str, series: _Series, start: int, end: int

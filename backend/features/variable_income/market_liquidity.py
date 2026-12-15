@@ -38,6 +38,14 @@ def _market_stamp() -> datetime:
     return _last_stamp
 
 
+def _market_stamps(count: int) -> datetime:
+    """O primeiro carimbo de um lote de `count` ordens; cada ordem seguinte vale um microssegundo a mais."""
+    global _last_stamp
+    first = max(datetime.now(UTC), _last_stamp + _ONE_MICROSECOND)
+    _last_stamp = first + _ONE_MICROSECOND * (count - 1)
+    return first
+
+
 class MarketLiquidity:
     """
     Injetor de liquidez sintética no OrderBook a partir de candles OHLCV.
@@ -69,23 +77,22 @@ class MarketLiquidity:
     # =========================
 
     def refresh(
-        self, candle: Candle, process_order: Callable[[LimitOrder], bool]
+        self,
+        candle: Candle,
+        process_orders: Callable[[list[LimitOrder]], list[LimitOrder]],
     ) -> None:
         """
         - Remove liquidez antiga
         - Gera nova liquidez baseada no candle
-        - Injeta no OrderBook
+        - Injeta no OrderBook: `process_orders` recebe o lote na ordem de geração e
+          devolve as ordens que ficaram no book
         """
         self._remove_old_orders(candle.ticker)
 
         orders = self._generate_orders(candle)
-
-        for order in orders:
-            added = process_order(order)
-            if added:
-                self._market_orders[candle.ticker].append(order.id)
-
-        return None
+        self._market_orders[candle.ticker] = [
+            order.id for order in process_orders(orders)
+        ]
 
     # =========================
     # Geração de liquidez
@@ -103,6 +110,9 @@ class MarketLiquidity:
         levels = self.distribution.generate(candle)
 
         orders: list[LimitOrder] = []
+        stamp = _market_stamps(len(levels))
+        ticker = candle.ticker
+        placed_on = candle.price_date
 
         for level in levels:
             if level.volume <= 0:
@@ -119,15 +129,16 @@ class MarketLiquidity:
             orders.append(
                 LimitOrder(
                     id=_market_order_id(),
-                    created_at=_market_stamp(),
-                    placed_on=candle.price_date,
+                    created_at=stamp,
+                    placed_on=placed_on,
                     client_id=MARKET_CLIENT_ID,
-                    ticker=candle.ticker,
+                    ticker=ticker,
                     price=level.price,
                     size=Decimal(level.volume),
                     action=action,
                 )
             )
+            stamp += _ONE_MICROSECOND
 
         return orders
 
@@ -185,10 +196,5 @@ class MarketLiquidity:
     # =========================
 
     def _remove_old_orders(self, ticker: str) -> None:
-        ids = self._market_orders.get(ticker, [])
-        for order_id in ids:
-            order = self.order_book.find(order_id)
-            if order:
-                self.order_book.remove(order)
-
+        self.order_book.discard_all(self._market_orders.get(ticker, []))
         self._market_orders[ticker] = []

@@ -936,3 +936,70 @@ def test_the_order_book_is_notified_when_someone_subscribes(
     assert [notice["event"] for notice in sent] == ["order_book_snapshot:ABCD"]
     orders = sent[0]["payload"]["orders"]
     assert any(order["limit_price"] == 50 for order in orders)
+
+
+def _liquid_engine(monkeypatch: pytest.MonkeyPatch, player_orders: list[LimitOrder]):
+    """Um motor com a vela do dia (faixa 9 a 11) e as ordens do jogador já no book."""
+    monkeypatch.setattr(me, "subscribed_clients", lambda _event: set())
+    broker = FakeBroker()
+    broker.maker_accounts = {}
+    engine = MatchingEngine(broker)
+    engine.market_data.add_candle(
+        Candle("ABCD", date(2020, 1, 2), 10.0, 11.0, 9.0, 10.0, 1000)
+    )
+    for order in player_orders:
+        engine.order_book.add(order)
+    return engine, broker
+
+
+def test_market_liquidity_that_reaches_no_order_rests_whole_beside_the_players(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """A liquidez do pregão fora do alcance das ordens do jogador entra inteira no book, e as dele ficam."""
+    player_sell = _limit(client_id="s", price=50, size=5, action=OrderAction.SELL)
+    player_buy = _limit(client_id="b", price=1, size=5, action=OrderAction.BUY)
+    engine, broker = _liquid_engine(monkeypatch, [player_sell, player_buy])
+
+    engine.on_tick("ABCD")
+
+    book = engine.order_book.get_orders("ABCD")
+    market = [order for order in book if order.client_id == MARKET_CLIENT_ID]
+    assert broker.calls == []
+    assert player_sell in book and player_buy in book
+    assert len(market) == len(book) - 2 > 0
+    assert sorted(engine.market_liquidity._market_orders["ABCD"]) == sorted(
+        order.id for order in market
+    )
+
+
+def test_market_liquidity_trades_with_the_player_order_it_reaches_and_rests_the_rest(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """A venda do jogador dentro da faixa executa contra as compras do mercado; as vendas dele acima ficam no book."""
+    player_sell = _limit(client_id="s", price=9.5, size=10**9, action=OrderAction.SELL)
+    engine, broker = _liquid_engine(monkeypatch, [player_sell])
+
+    engine.on_tick("ABCD")
+
+    assert broker.calls
+    assert all(call["maker_order"] is player_sell for call in broker.calls)
+    assert all(
+        call["taker_order"].client_id == MARKET_CLIENT_ID for call in broker.calls
+    )
+    assert all(call["price"] == 9.5 for call in broker.calls)
+    book = [
+        order
+        for order in engine.order_book.get_orders("ABCD")
+        if isinstance(order, LimitOrder)
+    ]
+    assert player_sell in book
+    resting_ids = set(engine.market_liquidity._market_orders["ABCD"])
+    assert resting_ids == {
+        order.id for order in book if order.client_id == MARKET_CLIENT_ID
+    }
+    # As compras do mercado que alcançavam a venda do jogador executaram; só as de baixo ficaram
+    assert all(
+        order.price < 9.5
+        for order in book
+        if order.client_id == MARKET_CLIENT_ID and order.action == OrderAction.BUY
+    )

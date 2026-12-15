@@ -43,8 +43,12 @@ class FixedIncomeQuotes:
         if factor is None:
             if curve_key not in marks:
                 marks[curve_key] = mark_curve(asset, today, self.premium)
-            factor = marks[factor_key] = mark_factor(
-                asset, today, self.premium, marks[curve_key]
+            curve = marks[curve_key]
+            # Sem curva do dia (tudo o que não é Tesouro de taxa) o título vale o acumulado: fator 1
+            factor = marks[factor_key] = (
+                Decimal(1)
+                if curve is None
+                else mark_factor(asset, today, self.premium, curve)
             )
         return factor
 

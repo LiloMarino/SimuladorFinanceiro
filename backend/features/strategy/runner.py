@@ -1059,7 +1059,7 @@ class StrategyRunner:
                 selic=annual_index_rate(IndicatorSeries.SELIC, today),
                 ipca=annual_index_rate(IndicatorSeries.IPCA, today),
             ),
-            fixed_quotes=engine.fixed_quotes().with_mark_cache(),
+            fixed_quotes=engine.fixed_quotes_with_marks(),
         )
         return market if account is None else self._account_market(market, account)
 

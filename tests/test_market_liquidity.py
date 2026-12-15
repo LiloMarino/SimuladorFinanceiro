@@ -39,10 +39,11 @@ def _refresh(candle: Candle) -> tuple[OrderBook, list[LimitOrder]]:
     book = OrderBook()
     generated: list[LimitOrder] = []
 
-    def _rest(order: LimitOrder) -> bool:
-        generated.append(order)
-        book.add(order)
-        return True
+    def _rest(orders: list[LimitOrder]) -> list[LimitOrder]:
+        for order in orders:
+            book.add(order)
+        generated.extend(orders)
+        return orders
 
     MarketLiquidity(order_book=book).refresh(candle, _rest)
     return book, generated
@@ -88,9 +89,10 @@ def test_refresh_replaces_previous_liquidity():
     book = OrderBook()
     liquidity = MarketLiquidity(order_book=book)
 
-    def _rest(order: LimitOrder) -> bool:
-        book.add(order)
-        return True
+    def _rest(orders: list[LimitOrder]) -> list[LimitOrder]:
+        for order in orders:
+            book.add(order)
+        return orders
 
     liquidity.refresh(_candle(), _rest)
     first = book.get_orders("ABCD")

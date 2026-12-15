@@ -373,7 +373,7 @@ class Maker:
         book = self.engine.order_book
         for order in orders:
             if self.params.execution == Execution.CURRENT:
-                if self.engine._process_market_order(order):
+                if self.engine._process_market_orders([order]):
                     placed.append(order)
                 continue
             opposite = (

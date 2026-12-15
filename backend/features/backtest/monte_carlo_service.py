@@ -6,7 +6,6 @@ import time
 from datetime import UTC, datetime
 
 from backend.core import repository
-from backend.core.database import get_engine
 from backend.core.dto.monte_carlo import (
     MAX_FUTURES,
     MAX_ROUND_PARTICIPANTS,
@@ -19,11 +18,6 @@ from backend.core.dto.monte_carlo import (
     MonteCarloStatusDTO,
 )
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
-from backend.core.models.models import (
-    EconomicIndicatorHistory,
-    StockCorporateEvent,
-    StockPriceHistory,
-)
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.backtest import monte_carlo
@@ -32,22 +26,6 @@ from backend.features.backtest.monte_carlo import FutureOutcome, RoundCancelledE
 logger = logging.getLogger(__name__)
 
 DEFAULT_NAME = "Muitos futuros"
-
-
-def vacuum_series() -> float:
-    """
-    Devolve ao Postgres o espaço que a cópia das séries dos rascunhos ocupou e
-    reatualiza as estatísticas das três tabelas; devolve os segundos gastos.
-    """
-    started = time.monotonic()
-    with (
-        get_engine()
-        .connect()
-        .execution_options(isolation_level="AUTOCOMMIT") as connection
-    ):
-        for model in (StockPriceHistory, EconomicIndicatorHistory, StockCorporateEvent):
-            connection.exec_driver_sql(f"VACUUM (ANALYZE) {model.__tablename__}")
-    return time.monotonic() - started
 
 
 class _Round:
@@ -166,10 +144,6 @@ def _work(current: _Round, plan: monte_carlo.RoundPlan) -> None:
         logger.exception("Falha na rodada de muitos futuros.")
         ended = MonteCarloEndedEventDTO(reason="error", run_id=None, message=str(error))
     finally:
-        try:
-            logger.info("VACUUM das séries: %.1f s.", vacuum_series())
-        except Exception:
-            logger.exception("Falha no VACUUM das séries.")
         with _lock:
             _current = None
         SimulationManager.release_engine()

@@ -267,6 +267,20 @@ class SimulationEngine:
         """As cotações de hoje que marcam a renda fixa: o prêmio do Tesouro e o dólar da conta em dólar."""
         return FixedIncomeQuotes(self.treasury_premium(), self.dollar_today())
 
+    # Os fatores de marcação valem para o dia e o prêmio em que foram calculados: todos
+    # os jogadores e as estratégias do dia dividem a mesma memória, e ela recomeça quando
+    # o dia ou o prêmio mudam
+    _day_marks: tuple[date, Decimal, dict[tuple, object]] | None = None
+
+    def fixed_quotes_with_marks(self) -> FixedIncomeQuotes:
+        """As cotações de hoje com a memória de marcação do dia."""
+        quotes = self.fixed_quotes()
+        scope = self._day_marks
+        if scope is None or scope[:2] != (self.current_date, quotes.premium):
+            scope = (self.current_date, quotes.premium, {})
+            self._day_marks = scope
+        return FixedIncomeQuotes(quotes.premium, quotes.dollar, scope[2])
+
     # O dólar da partida em cada dia é o da história (a PTAX, ou a paridade onde ela não
     # cobre) vezes o fator do governo; sem a expansão o fator é 1 e o dólar é a história
     _dollar_history_source: Callable[[date], Decimal] | None = None

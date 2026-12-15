@@ -25,7 +25,7 @@ from backend.core.models.models import (
     Stock,
     StockPriceHistory,
 )
-from backend.core.repository.series_version import seen_by
+from backend.core.repository.series_version import series_view
 
 
 @dataclass(frozen=True)
@@ -284,10 +284,11 @@ class AchievementsRepository:
     @transactional
     def real_market_end(self, session: Session, simulation_id: int) -> date | None:
         """O último pregão com dado real que a partida enxerga; None sem mercado real."""
+        # As linhas do futuro gerado na memória não são reais: o real vem todo do banco
+        seen, _ = series_view(StockPriceHistory, simulation_id)
         return session.scalar(
             select(func.max(StockPriceHistory.price_date)).where(
-                StockPriceHistory.origin == DataOrigin.REAL.value,
-                seen_by(StockPriceHistory, simulation_id),
+                StockPriceHistory.origin == DataOrigin.REAL.value, seen
             )
         )
 

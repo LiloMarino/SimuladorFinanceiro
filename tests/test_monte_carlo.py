@@ -5,10 +5,12 @@ from __future__ import annotations
 import threading
 import time
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
+from typing import Any
 
+import pandas as pd
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import Engine, func, select
@@ -22,7 +24,7 @@ from backend.core.dto.monte_carlo import (
     NEW_SEED_FLOOR,
     MonteCarloConfigDTO,
 )
-from backend.core.enum import BacktestPriceImpact, DataOrigin
+from backend.core.enum import BacktestPriceImpact, DataOrigin, IndicatorSeries
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     NotFoundError,
@@ -38,7 +40,13 @@ from backend.core.models.models import (
 from backend.core.player_colors import PLAYER_COLORS
 from backend.core.repository import series_version
 from backend.core.repository.generated_swap import played_periods
-from backend.core.repository.series_version import seen_by
+from backend.core.repository.memory_future import stored_value
+from backend.core.repository.series_version import (
+    forget_in_memory,
+    keep_in_memory,
+    seen_by,
+    series_view,
+)
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.backtest import monte_carlo
 from backend.features.backtest import monte_carlo_service as service
@@ -108,14 +116,13 @@ def count_simulations(engine: Engine) -> int:
 
 @pytest.fixture(autouse=True)
 def fresh_draft_marks(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Cada teste tem o próprio banco, com os ids recomeçando: a marca de rascunho por versão também recomeça."""
-    monkeypatch.setattr(series_version, "_own_future", {})
+    """Cada teste tem o próprio banco, com os ids recomeçando: o futuro em memória por versão também recomeça."""
+    monkeypatch.setattr(series_version, "_in_memory", {})
 
 
 @pytest.fixture
 def local_round(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A rodada pelo serviço corre neste processo e sem o VACUUM, que roda no banco do `.env`, não no de teste."""
-    monkeypatch.setattr(service, "vacuum_series", lambda: 0.0)
+    """A rodada pelo serviço corre neste processo."""
     # Os processos da rodada têm teste próprio, com o banco de teste passado a eles
     monkeypatch.setattr(monte_carlo, "round_processes", lambda _count: 1)
 
@@ -243,22 +250,22 @@ def test_the_round_leaves_no_draft_series_or_match_and_the_common_data_intact(
     assert not SimulationManager.has_backtest()
 
 
-def test_the_draft_sees_the_real_common_data_and_never_the_common_generated_future(
-    events,  # noqa: F811
-    market: Engine,
-    monkeypatch: pytest.MonkeyPatch,
-):
+@pytest.fixture
+def draft_in_memory(market: Engine, monkeypatch: pytest.MonkeyPatch):
+    """
+    O futuro da semente 3 gravado na série comum e o mesmo futuro na memória de um rascunho:
+    devolve o rascunho e uma partida comum que lê o futuro do banco.
+    """
     monkeypatch.setattr(future, "notify", lambda _event, _payload: None)
-    future.record(
-        FutureParamsDTO(
-            until=COMMON_UNTIL,
-            seed=3,
-            temperature=1,
-            inflation_level=0,
-            surge_frequency=0,
-            surge_intensity=6,
-        )
+    params = FutureParamsDTO(
+        until=COMMON_UNTIL,
+        seed=3,
+        temperature=1,
+        inflation_level=0,
+        surge_frequency=0,
+        surge_intensity=6,
     )
+    future.record(params)
     draft = repository.simulation.create_simulation(
         simulation_settings().model_copy(update={"name": "rf-rascunho"}),
         is_backtest=True,
@@ -267,6 +274,18 @@ def test_the_draft_sees_the_real_common_data_and_never_the_common_generated_futu
     common = repository.simulation.create_simulation(
         simulation_settings().model_copy(update={"name": "Comum"}), is_backtest=True
     )
+    rows = future.round_rows(future.get_generator(), params.seed, params.until)
+    keep_in_memory(draft, repository.generated_future.in_memory(rows))
+    yield draft, common
+    forget_in_memory(draft)
+
+
+def test_the_draft_sees_the_real_common_data_and_never_the_common_generated_future(
+    events,  # noqa: F811
+    market: Engine,
+    draft_in_memory: tuple[int, int],
+):
+    draft, common = draft_in_memory
 
     with Session(market) as session:
         for model in (StockPriceHistory, EconomicIndicatorHistory):
@@ -286,15 +305,93 @@ def test_the_draft_sees_the_real_common_data_and_never_the_common_generated_futu
                     model.origin == DataOrigin.REAL.value,
                 )
             )
-            seen_by_draft = session.scalar(
-                select(func.count()).select_from(model).where(seen_by(model, draft))
-            )
+            stored_by_draft, _ = series_view(model, draft)
             seen_by_common = session.scalar(
                 select(func.count()).select_from(model).where(seen_by(model, common))
             )
             assert generated is not None and real is not None
-            assert seen_by_draft == real
+            assert (
+                session.scalar(
+                    select(func.count()).select_from(model).where(stored_by_draft)
+                )
+                == real
+            )
             assert seen_by_common == real + generated
+
+
+def test_a_draft_future_in_memory_refuses_the_database_filter(
+    events,  # noqa: F811
+    draft_in_memory: tuple[int, int],
+):
+    draft, _ = draft_in_memory
+
+    with pytest.raises(ValueError, match="StockPriceHistory"):
+        seen_by(StockPriceHistory, draft)
+
+
+def test_the_draft_reads_the_future_from_memory_as_the_common_series_reads_it_from_the_database(
+    events,  # noqa: F811
+    draft_in_memory: tuple[int, int],
+):
+    draft, common = draft_in_memory
+    real_end = repository.achievements.real_market_end(common)
+    assert real_end is not None
+    start, today = real_end - timedelta(days=10), real_end + timedelta(days=90)
+    tickers = [
+        bar.stock.ticker for bar in repository.stock.get_price_carry(common, today)
+    ][:8]
+    days = [real_end + timedelta(days=offset) for offset in (3, 20, 60, 90)]
+    ticker = tickers[0]
+    stock = repository.stock.get_by_ticker(ticker)
+    assert stock is not None
+
+    def read(sim: int) -> list[Any]:
+        stock_repo = repository.stock
+        return [
+            stock_repo.get_price_bars(sim, start, COMMON_UNTIL),
+            stock_repo.get_price_carry(sim, today),
+            stock_repo.get_price_carry(sim, real_end + timedelta(days=1)),
+            stock_repo.get_recent_closes(today, 20, simulation_id=sim),
+            stock_repo.get_recent_closes(real_end, 20, simulation_id=sim),
+            stock_repo.get_price_frame(tickers, today, sim),
+            stock_repo.get_most_traded(today, 10, 5, sim),
+            stock_repo.get_closes_between(tickers, start, today, sim),
+            stock_repo.get_highs_lows_between(tickers, start, today, sim),
+            stock_repo.get_closes_on(today, sim),
+            stock_repo.get_closes_on(real_end, sim),
+            stock_repo.get_average_volume(ticker, today, 10, sim),
+            stock_repo.get_average_volumes(ticker, days, 10, sim),
+            stock_repo.get_stock_details(ticker, today, sim),
+            repository.corporate_event.get_all(sim),
+            repository.corporate_event.get_for_stock(stock.id, today, sim),
+            repository.achievements.real_market_end(sim),
+            *(
+                repository.economic._load_history(series, sim)
+                for series in IndicatorSeries
+            ),
+        ]
+
+    from_memory, from_database = read(draft), read(common)
+
+    # O futuro está na leitura: o carry de `today` traz pregões depois do último real
+    assert tickers
+    assert any(bar.price_date > real_end for bar in from_memory[1])
+
+    for memory_result, database_result in zip(from_memory, from_database, strict=True):
+        if isinstance(memory_result, dict) and all(
+            isinstance(value, pd.DataFrame) for value in memory_result.values()
+        ):
+            assert memory_result.keys() == database_result.keys()
+            for name, frame in memory_result.items():
+                pd.testing.assert_frame_equal(frame, database_result[name])
+        else:
+            assert memory_result == database_result
+
+
+def test_the_indicator_and_the_event_in_memory_keep_the_eight_places_of_the_column():
+    assert stored_value(Decimal("0.123456785")) == Decimal("0.12345679")
+    assert stored_value(Decimal("-0.123456785")) == Decimal("-0.12345679")
+    assert stored_value(Decimal("0.123456784")) == Decimal("0.12345678")
 
 
 def test_the_cdi_enters_alone_and_takes_a_seat(market: Engine):

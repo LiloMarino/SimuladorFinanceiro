@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 from itertools import batched
+from operator import itemgetter
 from typing import Protocol
 
 from sqlalchemy import func, select
@@ -16,10 +17,7 @@ from backend.core.dto.series_coverage import OriginCoverageDTO
 from backend.core.enum import DataOrigin, IndicatorSeries
 from backend.core.models.models import EconomicIndicatorHistory, FetchLog
 from backend.core.repository.generated_swap import swap_generated_for_real
-from backend.core.repository.series_version import (
-    reading_version,
-    seen_by,
-)
+from backend.core.repository.series_version import reading_version, series_view
 
 # Linhas por INSERT: 4 parâmetros por linha ficam abaixo do limite de 65535 do Postgres
 UPSERT_CHUNK = 5000
@@ -172,14 +170,16 @@ class EconomicRepository:
     def _load_history(
         self, session: Session, series: IndicatorSeries, simulation_id: int | None
     ) -> IndicatorHistory:
+        seen, memory = series_view(EconomicIndicatorHistory, simulation_id)
         rows = session.execute(
             select(EconomicIndicatorHistory.ref_date, EconomicIndicatorHistory.value)
-            .where(
-                EconomicIndicatorHistory.series == series.value,
-                seen_by(EconomicIndicatorHistory, simulation_id),
-            )
+            .where(EconomicIndicatorHistory.series == series.value, seen)
             .order_by(EconomicIndicatorHistory.ref_date)
         ).all()
+        if memory is not None:
+            rows = sorted(
+                [*rows, *memory.indicators.get(series.value, ())], key=itemgetter(0)
+            )
         return IndicatorHistory(
             dates=[ref_date for ref_date, _ in rows],
             values={ref_date: value for ref_date, value in rows},

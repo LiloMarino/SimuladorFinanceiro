@@ -24,6 +24,7 @@ from backend.core.repository.generated_swap import (
     freeze_generated,
     played_periods,
 )
+from backend.core.repository.memory_future import MemoryFuture
 from backend.core.repository.stock_scope import catalog_only
 
 type PriceRow = tuple[str, date, float, float, float, float, int]
@@ -187,9 +188,7 @@ class GeneratedFutureRepository:
         on_progress: Callable[[str, int, int], None],
     ) -> None:
         """Grava as séries geradas na versão dada: a comum (sem partida) ou a cópia de uma partida."""
-        stock_ids = dict(
-            session.execute(select(Stock.ticker, Stock.id).where(catalog_only())).all()
-        )
+        stock_ids = GeneratedFutureRepository._catalog_ids(session)
         for done, generated in enumerate(series, start=1):
             on_progress(generated.key, done, len(series))
             if not generated.rows:
@@ -224,12 +223,16 @@ class GeneratedFutureRepository:
                     ],
                 )
 
+    @staticmethod
+    def _catalog_ids(session: Session) -> dict[str, int]:
+        return dict(
+            session.execute(select(Stock.ticker, Stock.id).where(catalog_only())).all()
+        )
+
     @transactional
-    def write_version(
-        self, session: Session, simulation_id: int, series: list[GeneratedRows]
-    ) -> None:
-        """Grava o futuro como a cópia da partida: a série comum e o futuro registrado ficam como estão."""
-        self._insert_series(session, series, simulation_id, lambda *_: None)
+    def in_memory(self, session: Session, series: list[GeneratedRows]) -> MemoryFuture:
+        """O futuro no formato que a partida lê da memória, com as casas que as colunas do banco guardam."""
+        return MemoryFuture.of(series, self._catalog_ids(session))
 
     @transactional
     def replace(

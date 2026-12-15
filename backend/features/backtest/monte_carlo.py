@@ -3,9 +3,9 @@ A rodada de muitos futuros: o mesmo grupo de estratégias joga cada futuro gerad
 um por semente, e o patrimônio final de cada uma é comparado ao do 100% CDI do
 mesmo futuro.
 
-Cada futuro roda numa partida de rascunho. O futuro mora na cópia da série dessa
-partida, que lê só o real da série comum; ao fim do futuro a partida e a cópia
-saem do banco.
+Cada futuro roda numa partida de rascunho. O futuro mora na memória do processo, no
+nome dessa partida, que lê do banco só o real da série comum e o que ela mesma grava;
+ao fim do futuro a partida sai do banco e o futuro sai da memória.
 """
 
 import contextlib
@@ -43,7 +43,8 @@ from backend.core.exceptions.http_exceptions import (
 )
 from backend.core.indicators import ensure_indicator_coverage
 from backend.core.player_colors import MAX_PLAYERS, first_free_color
-from backend.core.repository.series_version import forget_own_future
+from backend.core.repository.memory_future import MemoryFuture
+from backend.core.repository.series_version import forget_in_memory, keep_in_memory
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.silent_broker import SilentBroker
@@ -237,7 +238,8 @@ def _play_future(
         raise RoundCancelledError
     seed = plan.seed_start + index
     rows = future.round_rows(future.get_generator(), seed, plan.end_date)
-    groups = [_play(plan, group, rows, seed, cancel) for group in plan.groups]
+    in_memory = repository.generated_future.in_memory(rows)
+    groups = [_play(plan, group, in_memory, seed, cancel) for group in plan.groups]
     return FutureOutcome(seed, groups)
 
 
@@ -305,11 +307,11 @@ def _run_in_processes(
 def _play(
     plan: RoundPlan,
     group: list[Seat],
-    rows: list,
+    in_memory: MemoryFuture,
     seed: int,
     cancel: Event | ProcessEvent,
 ) -> GroupOutcome:
-    """Um futuro para um grupo: grava a partida de rascunho, joga até o fim, lê o patrimônio e apaga tudo."""
+    """Um futuro para um grupo: cria a partida de rascunho, joga até o fim, lê o patrimônio e apaga tudo."""
     config = BacktestConfigDTO(
         name=f"rf-{uuid4().hex[:16]}",
         start_date=plan.start_date,
@@ -325,7 +327,7 @@ def _play(
         simulation_id = repository.simulation.create_simulation(
             settings, is_backtest=True, is_draft=True, random_seed=seed
         )
-        repository.generated_future.write_version(simulation_id, rows)
+        keep_in_memory(simulation_id, in_memory)
         progress = backtest_service.prepare(
             simulation_id, settings, group, announces=False
         )
@@ -347,12 +349,12 @@ def _play(
 
 
 def _drop(simulation_id: int) -> None:
-    """Apaga a partida de rascunho, com a cópia da série dela, e esquece o que ela deixou em memória."""
+    """Apaga a partida de rascunho e esquece o que ela deixou em memória, o futuro inclusive."""
     EventManager.drop_deferred(simulation_id)
     repository.simulation.delete(simulation_id)
     repository.economic.forget_version(simulation_id)
     repository.player.forget_simulation(simulation_id)
-    forget_own_future(simulation_id)
+    forget_in_memory(simulation_id)
 
 
 def delete_leftover_drafts() -> None:

@@ -339,3 +339,44 @@ def test_orders_of_follows_removals_and_the_stop_that_becomes_limit():
 
     assert book.orders_of(owner) == []
     assert book.all_open() == []
+
+
+def test_add_all_leaves_the_book_as_adding_one_by_one():
+    """O lote entra com o mesmo book e o mesmo índice de dono que `add` ordem a ordem, de donos alternados."""
+    one_by_one, batched = OrderBook(), OrderBook()
+    owners = [uuid.uuid4(), uuid.uuid4()]
+    orders = [
+        _limit(10 + i % 3, OrderAction.BUY if i % 2 else OrderAction.SELL, seconds=i)
+        for i in range(8)
+    ]
+    for i, order in enumerate(orders):
+        order.client_id = owners[i % 2]
+    for order in orders:
+        one_by_one.add(order)
+    batched.add_all(orders)
+
+    assert batched.get_orders("ABCD") == one_by_one.get_orders("ABCD")
+    for owner in owners:
+        assert batched.orders_of(owner) == one_by_one.orders_of(owner)
+    assert batched.best_buy("ABCD") is one_by_one.best_buy("ABCD")
+    assert batched.best_sell("ABCD") is one_by_one.best_sell("ABCD")
+
+
+def test_discard_all_removes_the_resting_orders_and_ignores_the_gone():
+    """O lote sai do book e do índice do dono; ordem que já saiu não atrapalha, e o dono sem ordens deixa o índice."""
+    book = OrderBook()
+    owner = uuid.uuid4()
+    mine = [_limit(10 + i, OrderAction.BUY, seconds=i) for i in range(3)]
+    other = _limit(20, OrderAction.SELL)
+    for order in mine:
+        order.client_id = owner
+    book.add_all(mine)
+    book.add(other)
+    book.remove(mine[1])
+
+    book.discard_all([order.id for order in mine])
+
+    assert book.get_orders("ABCD") == [other]
+    assert book.orders_of(owner) == []
+    assert owner not in book._limits_by_client
+    assert book.best_buy("ABCD") is None

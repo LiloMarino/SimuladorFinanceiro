@@ -41,7 +41,7 @@ class BetaLiquidityDistribution(LiquidityDistribution):
             return []
 
         prices = self._price_levels(candle.low, candle.high)
-        pdf = [self._beta_pdf(p, candle.low, candle.high) for p in prices]
+        pdf = self._beta_pdf(prices, candle.low, candle.high)
 
         total_density = sum(pdf)
         if total_density == 0:
@@ -77,19 +77,21 @@ class BetaLiquidityDistribution(LiquidityDistribution):
 
     def _price_levels(self, low: float, high: float) -> list[float]:
         span = high - low
-        raw = [low + span * i / (self.levels - 1) for i in range(self.levels)]
-        return [self._round_tick(p) for p in raw]
+        steps = self.levels - 1
+        tick = self.tick_size
+        return [
+            round((low + span * i / steps) / tick) * tick for i in range(self.levels)
+        ]
 
-    def _beta_pdf(self, price: float, low: float, high: float) -> float:
-        x = (price - low) / (high - low)
-        if x <= 0 or x >= 1:
-            return 0.0
-
-        a, b = self.alpha, self.beta
-        return (x ** (a - 1)) * ((1 - x) ** (b - 1))
-
-    def _round_tick(self, price: float) -> float:
-        return round(price / self.tick_size) * self.tick_size
+    def _beta_pdf(self, prices: list[float], low: float, high: float) -> list[float]:
+        """A densidade Beta de cada preço dentro da faixa; nas pontas, onde a densidade é nula, vale 0."""
+        width = high - low
+        a, b = self.alpha - 1, self.beta - 1
+        density: list[float] = []
+        for price in prices:
+            x = (price - low) / width
+            density.append(0.0 if x <= 0 or x >= 1 else (x**a) * ((1 - x) ** b))
+        return density
 
     def _center_index(self) -> int:
         """
