@@ -76,11 +76,10 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | M25 · 5.0 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (41 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (42 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -125,6 +124,7 @@
 | [**F386**](#f386) | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | — | — | — | — | 🚫 |
 | [**F387**](#f387) | Performance | Extrato que abre rápido em carteira grande | M25 · 5.0 | — | — | — | ✅ |
 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | M25 · 5.0 | — | — | — | ✅ |
+| [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -140,7 +140,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 16/23 concluídos
+> **Progresso:** 17/23 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -160,7 +160,7 @@
 | 14 | [**F361**](#f361) | Performance | Classificação da partida gravada a cada pregão | — | ✅ Concluído |
 | 15 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | — | ✅ Concluído |
 | 16 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | — | ✅ Concluído |
-| 17 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | — | ⏳ Pendente |
+| 17 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | — | ✅ Concluído |
 | 18 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | — | ⏳ Pendente |
 | 19 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28) | ⏳ Pendente |
 | 20 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
@@ -228,7 +228,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | M25 · 5.0 · 17º | 0 | Médio | Bom | ⏳ |
 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | M25 · 5.0 · 18º | 0 | Médio | Bom | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 19º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
@@ -277,7 +276,6 @@
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
-| **F389** | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | N12 | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 | **F390** | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | N10 | D7, D8 | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 
 <a id="f6"></a>
@@ -506,37 +504,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
 
-<a id="f389"></a>
-**F389 — Taxa longa do Tesouro ancorada num juro real de longo prazo.** Serve N12. Hoje a curva do Tesouro (`treasury.base_rate`) copia o juro do dia em todo prazo:
-- o IPCA+ paga a Selic real do dia (`selic - ipca`) mais 0,1 ponto por ano;
-- o prefixado paga a Selic do dia menos 1 ponto, mais 0,15 ponto por ano.
-
-Com a Selic do gerador andando de 7 a 13 pontos em 5 anos, o título longo vira loteria pela marcação a mercado.
-- Na semente 12, o IPCA+ 2047 comprado a 10,7% acima da inflação passa a valer 5× quando o juro real cai para −1%.
-- Na semente 8, ele perde 36% quando o juro sobe.
-- Contra o 100% CDI, a razão vai de 0,64 a 6,3. Sem a marcação, ficaria entre 0,98 e 1,28.
-
-No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da inflação nos últimos 15 anos, enquanto a Selic real ia de negativa a mais de 8%. O mesmo efeito vale na partida comum: o título longo é aposta de juro, e não investimento.
-
-**Plano.**
-1. **O prazo pesa entre o juro do dia e uma âncora de longo prazo.** A taxa base do IPCA+ passa a ser `w(anos) × (selic - ipca) + (1 - w(anos)) × LONG_REAL_RATE + IPCA_SLOPE × anos`.
-   - O peso do dia cai com o prazo, por exemplo `w = MEIA_VIDA / (MEIA_VIDA + anos)`.
-   - O título curto continua seguindo a Selic; o de 20 anos quase não sai da âncora.
-2. **O prefixado segue a mesma forma**, com a âncora nominal (`LONG_REAL_RATE` mais o IPCA do dia, pesado igual).
-   - O CDB da casa usa `treasury.base_rate`, então acompanha sozinho.
-3. **Constantes de calibração** (`LONG_REAL_RATE` e `MEIA_VIDA`), medidas nos futuros de treino:
-   - em 100 futuros de 5 anos, a taxa real do IPCA+ 20 anos fica quase sempre na faixa histórica (3% a 8%);
-   - a do IPCA+ de 5 anos continua acompanhando a Selic real.
-4. **Conferir as ofertas de banco** indexadas ao IPCA e prefixadas (`abstract_factory._generate_*`). Se a marcação a mercado as atinge do mesmo jeito, a mesma âncora entra nelas. Se não atinge, ficam como estão.
-5. **O período real segue a mesma curva**: o efeito também aparece com a Selic histórica.
-
-**Testes.**
-- Curva com Selic alta e baixa: o curto acompanha e o longo fica perto da âncora.
-- O preço do título antigo continua saindo de `mark_factor` sem mudança na fórmula.
-- Os testes do Tesouro com números fixos são recalculados à mão.
-
-**Aceite:** nos 30 futuros de treino (sementes 1 a 30, 5 anos), a razão do IPCA+ 20 anos sobre o 100% CDI fica com o pior e o melhor futuro dentro de 0,7 a 2,0, e a taxa real do IPCA+ 20 anos dentro de 2% a 9% em pelo menos 95% dos meses.
-
 <a id="f390"></a>
 **F390 — Futuro da rodada lido da memória e os gargalos que sobraram.** Serve N10; segue a D7 e a D8. Continua a rodada de muitos futuros mais rápida: depois dela, um futuro de 5 anos com 11 participantes e a régua leva 17,3 s com um processo. Entra antes das buscas completas dos presets, que rodam cerca de 1.800 futuros (decidido em 15/12).
 
@@ -651,6 +618,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F385** | Performance | Indicadores das estratégias atualizados um dia por vez | N40, N10 | — | M25 · 5.0 |
 | **F387** | Performance | Extrato que abre rápido em carteira grande | N40 | — | M25 · 5.0 |
 | **F388** | Performance | Rodada de muitos futuros mais rápida, na tela e no script | N10 | D7, D8 | M25 · 5.0 |
+| **F389** | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | N12 | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -932,6 +900,37 @@ Decidido em 11/12/2026:
 As séries na memória (a segunda metade da frente 3) ficaram de fora: o simulador lê as séries do banco em cerca de 15 pontos de 4 repositórios, e ler da memória pede um caminho paralelo em todos eles. Os gargalos que sobraram foram para um card de performance próprio.
 
 **Aceite:** a rodada de 30 futuros pela tela pelo menos 3× mais rápida, com o mesmo patrimônio final. A meta de 12 s por futuro com um processo foi trocada pela medida acima (17,3 s), por decisão de 15/12.
+
+<a id="f389"></a>
+**F389 — Taxa longa do Tesouro ancorada num juro real de longo prazo.** Serve N12. Hoje a curva do Tesouro (`treasury.base_rate`) copia o juro do dia em todo prazo:
+- o IPCA+ paga a Selic real do dia (`selic - ipca`) mais 0,1 ponto por ano;
+- o prefixado paga a Selic do dia menos 1 ponto, mais 0,15 ponto por ano.
+
+Com a Selic do gerador andando de 7 a 13 pontos em 5 anos, o título longo vira loteria pela marcação a mercado.
+- Na semente 12, o IPCA+ 2047 comprado a 10,7% acima da inflação passa a valer 5× quando o juro real cai para −1%.
+- Na semente 8, ele perde 36% quando o juro sobe.
+- Contra o 100% CDI, a razão vai de 0,64 a 6,3. Sem a marcação, ficaria entre 0,98 e 1,28.
+
+No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da inflação nos últimos 15 anos, enquanto a Selic real ia de negativa a mais de 8%. O mesmo efeito vale na partida comum: o título longo é aposta de juro, e não investimento.
+
+**Plano.**
+1. **O prazo pesa entre o juro do dia e uma âncora de longo prazo.** A taxa base do IPCA+ passa a ser `w(anos) × (selic - ipca) + (1 - w(anos)) × LONG_REAL_RATE + IPCA_SLOPE × anos`.
+   - O peso do dia cai com o prazo, por exemplo `w = MEIA_VIDA / (MEIA_VIDA + anos)`.
+   - O título curto continua seguindo a Selic; o de 20 anos quase não sai da âncora.
+2. **O prefixado segue a mesma forma**, com a âncora nominal (`LONG_REAL_RATE` mais o IPCA do dia, pesado igual).
+   - O CDB da casa usa `treasury.base_rate`, então acompanha sozinho.
+3. **Constantes de calibração** (`LONG_REAL_RATE` e `MEIA_VIDA`), medidas nos futuros de treino:
+   - em 100 futuros de 5 anos, a taxa real do IPCA+ 20 anos fica quase sempre na faixa histórica (3% a 8%);
+   - a do IPCA+ de 5 anos continua acompanhando a Selic real.
+4. **Conferir as ofertas de banco** indexadas ao IPCA e prefixadas (`abstract_factory._generate_*`). Se a marcação a mercado as atinge do mesmo jeito, a mesma âncora entra nelas. Se não atinge, ficam como estão.
+5. **O período real segue a mesma curva**: o efeito também aparece com a Selic histórica.
+
+**Testes.**
+- Curva com Selic alta e baixa: o curto acompanha e o longo fica perto da âncora.
+- O preço do título antigo continua saindo de `mark_factor` sem mudança na fórmula.
+- Os testes do Tesouro com números fixos são recalculados à mão.
+
+**Aceite:** nos 30 futuros de treino (sementes 1 a 30, 5 anos), a razão do IPCA+ 20 anos sobre o 100% CDI fica com o pior e o melhor futuro dentro de 0,7 a 2,0, e a taxa real do IPCA+ 20 anos dentro de 2% a 9% em pelo menos 95% dos meses.
 
 ---
 
