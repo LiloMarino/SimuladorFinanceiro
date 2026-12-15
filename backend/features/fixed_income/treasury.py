@@ -31,6 +31,11 @@ SELIC_SPREAD = Decimal("0.001")
 PREFIXED_DISCOUNT = Decimal("0.01")
 PREFIXED_SLOPE = Decimal("0.0015")
 IPCA_SLOPE = Decimal("0.001")
+# O juro real de longo prazo (acima do IPCA) em que o título longo se ancora
+LONG_REAL_RATE = Decimal("0.045")
+# O prazo, em anos, em que o juro do dia e a âncora pesam igual: o título curto segue o
+# juro do dia, o longo se aproxima da âncora
+HALF_LIFE = Decimal("2.5")
 
 # Faixas do risco do país pela dívida ÷ PIB: o limite superior de cada uma
 DEBT_BAND_LIMITS = (Decimal("0.5"), Decimal("0.8"), Decimal("1"))
@@ -80,20 +85,36 @@ def month_start(day: date) -> date:
 # ---------------------------------------------------------------- curva de taxas
 
 
+def day_weight(years: Decimal) -> Decimal:
+    """O peso do juro do dia na taxa do prazo `years`: 1 no prazo 0, 1/2 em `HALF_LIFE`, tendendo a 0."""
+    return HALF_LIFE / (HALF_LIFE + years)
+
+
 def base_rate(
     rate_index: RateIndexType, years: Decimal, selic: Decimal, ipca: Decimal
 ) -> Decimal:
     """
     A taxa base do título, antes do prêmio, na forma que `interest_rate` guarda:
-    spread sobre a SELIC, taxa prefixada ou spread real sobre o IPCA.
+    spread sobre a SELIC, taxa prefixada ou spread real sobre o IPCA. Prefixado e IPCA+
+    pesam o juro do dia contra a âncora de longo prazo (real no IPCA+, nominal no
+    prefixado) pelo prazo.
     """
+    weight = day_weight(years)
     match rate_index:
         case RateIndexType.SELIC:
             return SELIC_SPREAD
         case RateIndexType.PREFIXADO:
-            return selic - PREFIXED_DISCOUNT + PREFIXED_SLOPE * years
+            return (
+                weight * (selic - PREFIXED_DISCOUNT)
+                + (1 - weight) * (LONG_REAL_RATE + ipca)
+                + PREFIXED_SLOPE * years
+            )
         case RateIndexType.IPCA:
-            return selic - ipca + IPCA_SLOPE * years
+            return (
+                weight * (selic - ipca)
+                + (1 - weight) * LONG_REAL_RATE
+                + IPCA_SLOPE * years
+            )
         case _:
             raise ValueError(f"{rate_index} não existe no Tesouro")
 

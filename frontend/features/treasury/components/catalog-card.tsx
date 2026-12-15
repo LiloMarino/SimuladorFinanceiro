@@ -28,12 +28,12 @@ const GROUPS: { rateIndex: RateIndex; label: string; hint: string }[] = [
   {
     rateIndex: "Prefixado",
     label: "Prefixado",
-    hint: "Taxa fechada na compra: você sabe quanto recebe no vencimento.",
+    hint: "Taxa fechada na compra: você sabe quanto recebe no vencimento. O título curto acompanha a Selic; o longo paga perto de um juro de longo prazo estável.",
   },
   {
     rateIndex: "IPCA",
     label: "IPCA+",
-    hint: "A inflação mais uma taxa fixa. Protege do IPCA no prazo longo.",
+    hint: "A inflação mais uma taxa fixa. Protege do IPCA no prazo longo. O título curto acompanha o juro real de hoje; o longo paga perto de um juro real de longo prazo estável.",
   },
 ];
 

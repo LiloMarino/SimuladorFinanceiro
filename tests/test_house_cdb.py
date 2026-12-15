@@ -18,7 +18,7 @@ from backend.core.enum import (
 )
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.indicators import annualize_daily, monthly_average_rate
-from backend.core.rates import Percent
+from backend.core.rates import STORED_RATE_STEP, Percent
 from backend.core.runtime.user_manager import UserManager
 from backend.core.utils import next_month_turn
 from backend.features.fixed_income import house_cdb, treasury
@@ -60,12 +60,18 @@ HOUSE_NAMES = {"CDB da casa 1 ano", "CDB da casa 2 anos", "CDB da casa 3 anos"}
 
 
 def test_the_rate_is_the_treasury_prefixed_of_the_same_term_plus_one_point():
-    assert house_cdb.house_rate(3, SELIC, IPCA) == Decimal("0.1245")
+    """
+    Em 3 anos o peso do dia é 2,5 / 5,5 = 5/11: 5/11 x (12% - 1 ponto) + 6/11 x (4,5% + 4%)
+    + 0,15 ponto x 3 = 5% + 4,6364% + 0,45% = 10,0864%; mais 1 ponto, 11,0864%.
+    """
+    assert house_cdb.house_rate(3, SELIC, IPCA) == Decimal("0.110864")
     for years in house_cdb.HOUSE_CDB_YEARS:
         tesouro = treasury.base_rate(
             RateIndexType.PREFIXADO, Decimal(years), SELIC, IPCA
         )
-        assert house_cdb.house_rate(years, SELIC, IPCA) == tesouro + Decimal("0.01")
+        assert house_cdb.house_rate(years, SELIC, IPCA) == (
+            tesouro + Decimal("0.01")
+        ).quantize(STORED_RATE_STEP)
 
 
 def test_the_issue_has_three_prefixed_cdbs_without_daily_liquidity(

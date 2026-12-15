@@ -141,22 +141,86 @@ def position(
 # ---------------------------------------------------------------- curva de taxas
 
 
-def test_prefixed_base_rate_follows_the_curve_of_the_term():
-    """Prefixado = SELIC - 1 ponto + 0,15 ponto por ano de prazo: com 6,25 anos e SELIC 11,24%, 11,18%."""
+def test_day_weight_is_one_at_term_zero_and_half_at_the_half_life():
+    assert treasury.day_weight(Decimal(0)) == 1
+    assert treasury.day_weight(treasury.HALF_LIFE) == Decimal("0.5")
+    assert treasury.day_weight(Decimal(1000)) < Decimal("0.003")
+
+
+def test_prefixed_base_rate_weighs_the_day_against_the_nominal_anchor():
+    """
+    No prazo de 2,5 anos o peso do dia é 0,5: 0,5 x (11,24% - 1 ponto) + 0,5 x (4,5% + 4,59%)
+    + 0,15 ponto x 2,5 = 5,12% + 4,545% + 0,375% = 10,04%.
+    """
     rate = treasury.base_rate(
-        PREFIXED, Decimal("6.25"), Decimal("0.1124"), Decimal("0.0459")
+        PREFIXED, Decimal("2.5"), Decimal("0.1124"), Decimal("0.0459")
     )
 
-    assert rate == Decimal("0.111775")
+    assert rate == Decimal("0.1004")
 
 
-def test_ipca_base_rate_is_the_real_spread_over_inflation():
-    """IPCA+ = SELIC - IPCA + 0,10 ponto por ano: com 4,62 anos, SELIC 11,24% e IPCA 4,59%, 7,11%."""
-    rate = treasury.base_rate(
-        IPCA, Decimal("4.62"), Decimal("0.1124"), Decimal("0.0459")
+def test_ipca_base_rate_weighs_the_real_selic_against_the_real_anchor():
+    """
+    No prazo de 2,5 anos o peso do dia é 0,5: 0,5 x (11,24% - 4,59%) + 0,5 x 4,5% + 0,10 ponto x 2,5
+    = 3,325% + 2,25% + 0,25% = 5,825%. Em 7,5 anos o peso cai a 0,25: 0,25 x 6,65% + 0,75 x 4,5%
+    + 0,10 ponto x 7,5 = 1,6625% + 3,375% + 0,75% = 5,7875%.
+    """
+    selic, ipca = Decimal("0.1124"), Decimal("0.0459")
+
+    assert treasury.base_rate(IPCA, Decimal("2.5"), selic, ipca) == Decimal("0.05825")
+    assert treasury.base_rate(IPCA, Decimal("7.5"), selic, ipca) == Decimal("0.057875")
+
+
+def test_at_term_zero_the_base_rate_is_the_rate_of_the_day():
+    selic, ipca = Decimal("0.1124"), Decimal("0.0459")
+
+    assert treasury.base_rate(IPCA, Decimal(0), selic, ipca) == selic - ipca
+    assert treasury.base_rate(PREFIXED, Decimal(0), selic, ipca) == (
+        selic - treasury.PREFIXED_DISCOUNT
     )
 
-    assert rate == Decimal("0.07112")
+
+@pytest.mark.parametrize("rate_index", [IPCA, PREFIXED])
+@pytest.mark.parametrize(("years", "weight"), [("0.5", "0.8333"), ("20", "0.1111")])
+def test_the_day_moves_the_rate_by_its_weight(
+    rate_index: RateIndexType, years: str, weight: str
+):
+    """
+    Entre uma Selic de 15% e uma de 7%, com o IPCA parado, a taxa mexe o peso do prazo vezes os
+    8 pontos: 0,8333 x 8 = 6,67 pontos aos 6 meses e 0,1111 x 8 = 0,89 ponto aos 20 anos.
+    """
+    ipca = Decimal("0.04")
+    high = treasury.base_rate(rate_index, Decimal(years), Decimal("0.15"), ipca)
+    low = treasury.base_rate(rate_index, Decimal(years), Decimal("0.07"), ipca)
+
+    assert (high - low).quantize(Decimal("0.0001")) == (
+        Decimal(weight) * Decimal("0.08")
+    ).quantize(Decimal("0.0001"))
+
+
+def test_the_twenty_year_ipca_stays_near_the_anchor_with_a_high_or_low_selic():
+    """
+    Com a Selic real de -1% ou de 9%, o IPCA+ de 20 anos paga 5,89% ou 7%: o dia pesa 1/9 e a
+    âncora 8/9, mais 0,10 ponto x 20 = 2 pontos de inclinação (1/9 x -1% + 8/9 x 4,5% + 2%, e 1/9 x 9% + 8/9 x 4,5% + 2% com 9%).
+    """
+    ipca = Decimal("0.04")
+    real_negative = treasury.base_rate(IPCA, Decimal(20), Decimal("0.03"), ipca)
+    real_high = treasury.base_rate(IPCA, Decimal(20), Decimal("0.13"), ipca)
+
+    assert real_negative.quantize(Decimal("0.0001")) == Decimal("0.0589")
+    assert real_high.quantize(Decimal("0.0001")) == Decimal("0.07")
+
+
+def test_the_twenty_year_prefixed_stays_near_the_nominal_anchor():
+    """
+    Com IPCA de 4%, a âncora nominal é 8,5%. O prefixado de 20 anos paga 11,22% com Selic de 7% e
+    12,11% com Selic de 15% (o dia pesa 1/9 e a inclinação soma 3 pontos); o do dia pagaria 6% e 14%.
+    """
+    low = treasury.base_rate(PREFIXED, Decimal(20), Decimal("0.07"), Decimal("0.04"))
+    high = treasury.base_rate(PREFIXED, Decimal(20), Decimal("0.15"), Decimal("0.04"))
+
+    assert low.quantize(Decimal("0.0001")) == Decimal("0.1122")
+    assert high.quantize(Decimal("0.0001")) == Decimal("0.1211")
 
 
 @pytest.mark.parametrize("years", ["0.5", "3", "20"])
