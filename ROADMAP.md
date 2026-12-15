@@ -21,9 +21,9 @@
 | **N1** | — | Baixar o executável e jogar, sem instalar nem configurar nada ⭐ | — | — | — | — | — |
 | **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | [F5](#f5), [F6](#f6) | — | — | — |
 | **N3** | — | Confiar que os números do simulador são exatos e reprodutíveis | — | — | — | — | — |
-| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F279](#f279), [F347](#f347) | — | — | — |
+| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F279](#f279), [F347](#f347), [F391](#f391) | — | — | — |
 | **N7** | — | Que o simulador cobre os custos de operar do mercado real | — | — | — | — | — |
-| **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279), [F347](#f347) | — | — | — |
+| **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279), [F347](#f347), [F391](#f391), [F392](#f392) | — | — | — |
 | **N9** | — | Saber num número só quem jogou melhor, pesando retorno e risco — e entender de onde vem esse número | — | — | — | — | — |
 | **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F28](#f28), [F202](#f202), [F360](#f360), [F382](#f382), [F385](#f385), [F388](#f388), [F390](#f390) | — | — | — |
 | **N11** | — | Que o cenário econômico simulado seja o histórico real | — | — | — | — | — |
@@ -76,6 +76,8 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
+| [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | — | — | Baixo | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (43 itens — clique pra expandir)</strong></summary>
@@ -140,7 +142,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 18/23 concluídos
+> **Progresso:** 18/24 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -162,11 +164,12 @@
 | 16 | [**F388**](#f388) | Performance | Rodada de muitos futuros mais rápida, na tela e no script | — | ✅ Concluído |
 | 17 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | — | ✅ Concluído |
 | 18 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | — | ✅ Concluído |
-| 19 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28) | ⏳ Pendente |
-| 20 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
-| 21 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
-| 22 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
-| 23 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ⏳ Pendente |
+| 19 | [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | — | ⏳ Pendente |
+| 20 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28), [F391](#f391) | ⏳ Pendente |
+| 21 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
+| 22 | [**F93**](#f93) | Feature | Rumores antecipados | — | ⏳ Pendente |
+| 23 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
+| 24 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ⏳ Pendente |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -219,6 +222,7 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | N34 | — | 0 | ⏳ Pendente |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | 0 | 🔍 Em avaliação |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | [F202](#f202) | 0 | 🔍 Em avaliação |
+| [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | N8 | — | 0 | ⏳ Pendente |
 
 ---
 
@@ -228,11 +232,11 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 19º | 0 | Alto | Bom | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
-| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 21º | 0 | Médio | Médio | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 22º | 0 | Médio | Bom | ⏳ |
-| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 · 23º | 1 | Alto | Bom | ⏳ |
+| [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | M25 · 5.0 · 19º | 1 | Médio | Bom | ⏳ |
+| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 21º | 0 | Alto | Bom | ⏳ |
+| [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 · 22º | 0 | Médio | Médio | ⏳ |
+| [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 23º | 0 | Médio | Bom | ⏳ |
+| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 · 24º | 1 | Alto | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -249,6 +253,7 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
+| [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | — | 0 | Baixo | Bom | ⏳ |
 
 ---
 
@@ -272,9 +277,11 @@
 | **F141** | Docs | README com as features de hoje | N25 | — | M28 · 5.2 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
-| **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28) | Alto | Médio | Alto | Bom |
+| **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
+| **F391** | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | N4, N8 | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
+| **F392** | Melhoria | Importar várias ações de uma vez pela Central de dados | N8 | — | — | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -421,7 +428,7 @@
 - **Reavaliação da regra do ativo:** todo mês, no primeiro pregão, igual para todas as estratégias e fora da busca. A ação que sai da lista é vendida na reavaliação, porque a lista é a carteira permitida; o custo desse giro entra na medição.
 - **Prazo da Renda fixa:** é o vencimento-alvo do título, em anos (0 = liquidez diária). O bot compra a oferta do indexador escolhido com vencimento mais perto do alvo e reinveste quando vence.
 - **Dividendos:** a quantidade de ações (3 a 10) e a revisão da lista (semestral ou anual) são parâmetros medidos, com padrão de 5 ações e revisão anual.
-- **Busca:** pelo Optuna (busca guiada, em lotes de 11 candidatos que jogam juntos a mesma partida de cada futuro, ao lado do 100% CDI). A nota que a busca maximiza é a mediana da razão contra o CDI, a mesma régua do nível, e não a média, que um futuro sortudo puxa. Orçamento: 44 tentativas por estratégia (4 lotes) em 30 futuros de treino; a medição dos níveis fica nos 100 futuros de teste.
+- **Busca:** pelo Optuna (busca guiada, em lotes de 11 candidatos que jogam juntos a mesma partida de cada futuro, ao lado do 100% CDI). A nota que a busca maximiza é a média geométrica da razão contra o CDI (decidido depois da primeira busca, abaixo). Orçamento: 44 tentativas por estratégia (4 lotes) em 30 futuros de treino; a medição dos níveis fica nos 100 futuros de teste.
 - **Paralelismo:** o script reparte os futuros de cada lote entre 6 processos no mesmo banco de teste, e junta as notas. O primeiro passo mede o ganho com 1, 3 e 6 processos, e fica o que render.
 - **Regra do ativo, detalhes:** a quantidade de ações que a regra escolhe é parâmetro medido, de 3 a 15, com padrão 10. "Uma por setor" pega a mais negociada de cada setor. A lista digitada vira a regra "Lista própria", e os parâmetros salvos com lista de tickers abrem nela, sem mudar o resultado. O Comprar e segurar ganha a regra, mas ela escolhe uma vez só, no primeiro pregão, e o bot segura até o fim. Todas as regras escolhem só entre ações, e a cripto entra no bot só pela "Lista própria". "Mais proventos" é o rendimento sobre o preço: a soma dos proventos por ação nos últimos 12 meses dividida pelo preço de hoje (a ação de R$ 10 que pagou R$ 1 rende 10%), e vale também para a estratégia Dividendos.
 - **Etapa das estratégias, decidido:** o prazo da Renda fixa tem também a opção "qualquer vencimento: a melhor taxa depois do IR", e o preset "100% CDI" usa ela, então a régua fica idêntica à de hoje. O termômetro do mercado soma os votos com pesos iguais, e só os limites de compra e de venda são medidos. O rebalanceamento continua agindo pelos limites, sem parâmetro de calendário. A meta ganha o alvo "ações pela regra": uma cesta escolhida pela regra do ativo, em partes iguais e reavaliada todo mês; os alvos por ticker continuam. Os alvos de renda fixa da meta compram só o que se vende em qualquer pregão (Tesouro, para prefixado e IPCA+, e o CDI de liquidez diária), porque o CDB com vencimento não se vende antes e o rebalanceamento precisa vender.
@@ -440,6 +447,13 @@
   - a busca de cada estratégia fica salva, para retomar somando tentativas (o rebalanceamento ganha 2 a 3× mais);
   - o TPE usa a "mentira constante" (`constant_liar`), para os candidatos do mesmo lote se espalharem.
 - **Antes das buscas completas** vêm a rodada de muitos futuros mais rápida (F388) e a taxa longa do Tesouro ancorada (F389): o IPCA+ de 20 anos dava de 0,64 a 6,3× o 100% CDI por causa da curva.
+
+**Decidido em 15/12, depois das buscas completas:**
+- **Nota da busca:** a média geométrica das razões nos futuros de treino, no lugar da mediana. Ela pesa o futuro ruim tanto quanto o bom: razões 4,0 e 0,25 dão média simples 2,1 e geométrica 1,0. A mediana ignorava o quanto o preset perde nos futuros ruins. O nível continua pela mediana nos futuros de teste.
+- **Temperatura:** a busca treina na temperatura 1; a medição dos níveis roda nos futuros de teste nas temperaturas 0,5, 1 e 1,5, e a tabela mostra a razão de cada preset nas três, para ver se ele aguenta um mercado mais calmo ou mais agitado.
+- **Recalibrar:** o `optimize_presets.py` aceita só algumas estratégias e um modo de recalibração, que abre uma busca nova com o preset do catálogo como primeira tentativa (`enqueue_trial`) e segue o TPE a partir dele. A busca salva vale até o código das estratégias ou do gerador mudar; depois disso se recalibra.
+- **Mais ações:** 30 ações entraram na base (25 da B3 e 5 americanas: KO, JPM, XOM, WMT, PG), todas com setor e segmento, para a regra do ativo ter mais por onde escolher.
+- **Futuro com metade da vantagem de cada ativo (F391):** vem antes das buscas finais, porque a primeira busca premiou quem pegava NVDA, AAPL e MSFT pela regra "mais negociadas".
 
 <a id="f284"></a>
 **F284 — Ministério para o partido da base.** Serve N34.
@@ -501,6 +515,33 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Fora deste card:** a ordem de entrada com as saídas já anexadas (comprar e, ao executar, armar o par). Ela reaproveita o par e a reserva única deste card e pode vir depois como melhoria.
 
 **Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
+
+<a id="f391"></a>
+**F391 — Futuro gerado com metade da vantagem de cada ativo sobre os pares.** Serve N4 e N8. O gerador monta cada dia do futuro copiando o retorno do próprio ativo num dia sorteado do passado, então quem subiu muito na história (NVDA, de 1999 a 2026) sobe muito em todo futuro. Na primeira busca de presets da F279, todas as estratégias de ações acharam o melhor na regra "mais negociadas" com poucas ações, porque ela pega NVDA, AAPL e MSFT. Isso mede quem apostou no vencedor do passado, e não a estratégia.
+
+**Plano.**
+- A vantagem de cada ativo é α = a média do retorno diário dele menos a média dos pares nos mesmos pregões. Os pares são os ativos da mesma classe e da mesma moeda de origem: ação da B3 com ação da B3, ação americana com ação americana (em reais, então a alta do dólar fica nos dois lados), cripto com cripto, FII com FII. Ativo sem par tem α = 0.
+- Cada dia gerado do ativo perde k × α, com k = 0,5 fixo. A oscilação, os tombos, as bolhas e a correlação entre os ativos ficam como estão: só a tendência de longo prazo encolhe pela metade em direção aos pares.
+- O `AssetHistory` ganha a classe e a moeda do ativo, que o `load_market_history` lê do cadastro.
+- O desconto entra em `_generate_asset` (`backend/features/import_data/synthetic.py`), depois do laço que monta `generated` e antes do choque da SELIC e do repasse da inflação.
+- Muda o futuro de todo mundo, inclusive o comum da Central de dados e o das partidas novas; partidas salvas não mudam.
+- Docs e o Como jogar, no trecho de como o futuro é gerado, ganham uma frase: o futuro repete o jeito de cada ativo oscilar, e a vantagem que ele teve sobre os pares chega pela metade.
+
+**Medida.** Um script mede, em 20 futuros de 5 anos, o retorno anual médio gerado de cada ação antes e depois, ao lado do histórico e da média dos pares. O esperado é cada ação ficar no meio do caminho entre o próprio histórico e o dos pares.
+
+**Aceite:** a tabela antes e depois, com NVDA, AAPL e MSFT no meio do caminho, e a oscilação diária (desvio-padrão do retorno) de cada ação igual à de antes, com diferença abaixo de 1%.
+
+<a id="f392"></a>
+**F392 — Importar várias ações de uma vez pela Central de dados.** Serve N8. Hoje o campo do ticker importa uma ação por vez, e cada uma é uma chamada ao yfinance. Importar 30 ações para dar variedade aos futuros pede 30 idas.
+
+**Plano.**
+- O campo do ticker (`add-asset-panel.tsx`) aceita vários tickers separados por vírgula. Com mais de um, a importação vai pela rota de lote (`/api/import-assets/yfinance/batch`), que já baixa tudo numa chamada só ao yfinance (`update_from_yfinance_batch`).
+- A rota de lote passa a devolver o resultado de cada ticker em vez de 204: importado (com a cobertura), não encontrado ou falhou (com o motivo), e a sugestão de setor e segmento de cada um importado.
+- A tela mostra a lista do resultado: os importados ganham a linha de classificar (`classify-row.tsx`) com a sugestão já preenchida; os não encontrados aparecem com o ticker, para corrigir e tentar de novo.
+- O aviso de mudança da base sai uma vez, no fim do lote.
+- `pnpm openapi` depois da rota.
+
+**Aceite:** importar "BBDC4, WEGE3, XXXX9" traz as duas primeiras com setor sugerido e diz que a XXXX9 não foi encontrada, numa chamada só ao yfinance.
 
 ---
 
