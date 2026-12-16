@@ -12,6 +12,7 @@ from backend.core import repository
 from backend.core.dto.events.credit import CreditHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
 from backend.core.dto.return_flows import ReturnFlowsDTO
+from backend.core.dto.scenario import ScenarioDTO
 from backend.core.dto.statistics_report import (
     BenchmarkDTO,
     BenchmarkSeries,
@@ -76,6 +77,7 @@ def build_overview_report(simulation_ids: list[int]) -> OverviewReportDTO:
     )
     goals = {p.goal_net_worth for p in players}
     standings = _credit_standings(simulation_ids, players)
+    scenario = _scenario(simulation_ids)
     return build_overview(
         players,
         criterion,
@@ -89,7 +91,19 @@ def build_overview_report(simulation_ids: list[int]) -> OverviewReportDTO:
         eliminated=eliminated,
         unexpected=_unexpected_counts(simulation_ids),
         parties=_party_ranking(simulation_ids),
+        scenario_name=scenario.name if scenario else None,
+        medals=scenario.medals if scenario else None,
     )
+
+
+def _scenario(simulation_ids: list[int]) -> ScenarioDTO | None:
+    """O cenário de uma partida jogada num; nenhum entre partidas ou fora de cenário."""
+    if len(simulation_ids) != 1:
+        return None
+    summary = repository.simulation.get_simulation(simulation_ids[0])
+    if summary is None or summary.scenario_id is None:
+        return None
+    return repository.scenario.get(summary.scenario_id)
 
 
 def _eliminations(simulation_ids: list[int]) -> dict[tuple[int, str], date]:

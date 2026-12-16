@@ -392,6 +392,31 @@ Com uma partida salva selecionada, o seletor fica desabilitado (as regras dela n
 
 ---
 
+### Cenários históricos
+
+**O que é:**
+Um cenário é uma partida montada sobre um momento real do mercado brasileiro, com texto de abertura, regras fixas e medalhas de bronze, prata e ouro. Fica logo abaixo do seletor de presets em **Editar regras**, no seletor **Cenário**. Todos os cenários estão liberados e aparecem do mais fácil para o mais difícil, cada um com a melhor medalha que você já conquistou nele. Não há campanha.
+
+**Os cenários:**
+
+* **Crise de 2008:** de setembro de 2008 a dezembro de 2010, com R$ 100 mil
+* **Pandemia:** de janeiro de 2020 a dezembro de 2021, com R$ 100 mil
+* **Juros nas alturas:** de 2015 a 2016, com a SELIC a 14,25% ao ano e R$ 50 mil
+
+Nos três não há aporte mensal, a partida é **Clássica** pelo maior patrimônio e ficam desligados o impacto de preço, os rumores e as expansões.
+
+**Regras fixas:** ao escolher um cenário, só o nome da partida e as **Assistências** continuam editáveis; o resto aparece desabilitado e o servidor recusa outra combinação. O número de jogadores e de bots é livre. **Sair do cenário** destrava as regras, que ficam como estavam; carregar um preset também sai do cenário.
+
+**Medalhas:** são um desafio de cada jogador, por cima da partida, que continua vencida pelo ranking. Cada degrau pede uma ou mais condições, todas cumpridas no fim:
+
+* **Patrimônio acima de um valor**
+* **Bater o CDI:** o retorno da sua cota acima do CDI acumulado no período
+* **Queda máxima de até um percentual:** a maior queda do patrimônio desde o pico. Ela nunca vem sozinha, porque ficar parado no caixa a cumpriria: o degrau que a usa pede também uma condição de ganho
+
+A partida abre com o texto do cenário e as medalhas à vista. No fim, a medalha de cada jogador aparece ao lado da posição no ranking, e a melhor de cada um fica guardada (uma medalha menor nunca apaga uma maior). Os bots não ganham medalha.
+
+---
+
 ### Minha preparação
 
 O botão **Minha preparação**, no topo do lobby, abre o que você deixa pronto antes de a partida começar. Ele mostra a sua profissão e o seu partido e conta os convites de vice sem resposta. Tudo é salvo sozinho, um instante depois de você mexer: o rodapé diz **Salvando…** e depois **Salvo automaticamente**, e se algo falhar aparece **Tentar de novo**. Não há botão Salvar.

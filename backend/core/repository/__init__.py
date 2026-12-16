@@ -25,6 +25,7 @@ from backend.core.repository.portfolio import PortfolioRepository
 from backend.core.repository.preset import PresetRepository
 from backend.core.repository.profession import ProfessionRepository
 from backend.core.repository.real_estate import RealEstateRepository
+from backend.core.repository.scenario import ScenarioRepository
 from backend.core.repository.settings import SettingsRepository
 from backend.core.repository.simulation import SimulationRepository
 from backend.core.repository.snapshot import SnapshotRepository
@@ -59,6 +60,7 @@ generated_future = GeneratedFutureRepository()
 import_settings = ImportSettingsRepository()
 last_simulation_settings = LastSimulationSettingsRepository()
 preset = PresetRepository()
+scenario = ScenarioRepository()
 profession = ProfessionRepository()
 achievements = AchievementsRepository()
 chart_drawings = ChartDrawingsRepository()

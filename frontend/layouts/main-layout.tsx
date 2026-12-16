@@ -10,6 +10,7 @@ import { NewsPresenterProvider } from "@/features/news/context/NewsPresenterProv
 import { NewsOverlay } from "@/features/news/components/news-overlay";
 import { PausedRoundResult } from "@/features/government/components/paused-round-result";
 import { useSimulation } from "@/shared/hooks/useSimulation";
+import { ScenarioOpening } from "@/features/scenarios/components/scenario-opening";
 
 interface LayoutProps {
   navItems: NavItem[];
@@ -36,6 +37,13 @@ export default function MainLayout({ navItems }: LayoutProps) {
         <EdgeTab />
         <NewsOverlay />
         {simulation?.simulation?.government_enabled && <PausedRoundResult />}
+        {simulation?.simulation?.scenario_id != null && (
+          <ScenarioOpening
+            key={simulation.simulation.id}
+            simulationId={simulation.simulation.id}
+            scenarioId={simulation.simulation.scenario_id}
+          />
+        )}
       </SidebarProvider>
     </NewsPresenterProvider>
   );

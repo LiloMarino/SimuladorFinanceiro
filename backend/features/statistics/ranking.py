@@ -5,6 +5,7 @@ from datetime import date
 from decimal import Decimal
 
 from backend.core.dto.player_history import PlayerHistoryDTO
+from backend.core.dto.scenario import MedalTierDTO
 from backend.core.dto.statistics_report import (
     OverviewReportDTO,
     PartyRankingDTO,
@@ -19,6 +20,7 @@ from backend.core.dto.statistics_report import (
 )
 from backend.core.enum import GameType, PlayerGrouping, TeamNaming, VictoryCriterion
 from backend.features.statistics import risk
+from backend.features.statistics.medals import best_medal
 from backend.features.statistics.score import MIN_SCORE_DAYS, score_dto
 from backend.features.statistics.teams import mean
 
@@ -38,6 +40,8 @@ def build_overview(
     unexpected: dict[tuple[int, str], int] | None = None,
     parties: list[PartyRankingDTO] | None = None,
     detailed: bool = True,
+    scenario_name: str | None = None,
+    medals: list[MedalTierDTO] | None = None,
 ) -> OverviewReportDTO:
     """
     Ranqueia os jogadores pelo critério de vitória; quem ainda não tem o valor
@@ -61,6 +65,9 @@ def build_overview(
     equipe com a melhor média vence; o patrimônio médio desempata. Na meta, a
     média das frações é o patrimônio médio ÷ meta. A equipe eliminada (todos os
     membros em `eliminated`) fica abaixo das que seguem de pé.
+
+    Numa partida em cenário, `medals` traz os degraus do cenário, e cada jogador que não é
+    bot ganha o maior degrau que cumpre no último dia do histórico.
 
     Sem `detailed`, a nota de cada jogador traz só o total que o estado do dia já guarda,
     sem os eixos: a classificação sai a mesma, e quem só precisa das posições não paga o
@@ -118,6 +125,11 @@ def build_overview(
             unexpected_count=(unexpected or {}).get(
                 (player.simulation_id, player.player_nickname), 0
             ),
+            medal=(
+                best_medal(medals, networth, player.stats)
+                if medals and not player.is_bot
+                else None
+            ),
         )
         for position, performance in enumerate(performances, start=1)
         for (
@@ -148,6 +160,7 @@ def build_overview(
         goal_net_worth=goal_net_worth,
         goal_steps=goal_steps or [],
         survivor_nickname=_survivor(ranked),
+        scenario_name=scenario_name,
     )
 
 

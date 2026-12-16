@@ -11,6 +11,8 @@ import { CoverageAlerts } from "../coverage-alerts";
 type BasicsFieldsProps = {
   form: UseFormReturn<SimulationFormValues>;
   readOnly: boolean;
+  /** Cenário em jogo: o nome segue livre, período e dinheiro ficam fixos */
+  rulesLocked?: boolean;
   coverageCheck: CoverageCheck;
   startDate: SimulationFormValues["startDate"];
   gameType: SimulationFormValues["gameType"];
@@ -23,6 +25,7 @@ type BasicsFieldsProps = {
 export function BasicsFields({
   form,
   readOnly,
+  rulesLocked = false,
   coverageCheck,
   startDate,
   gameType,
@@ -45,7 +48,7 @@ export function BasicsFields({
       />
       <PeriodPicker
         form={form}
-        readOnly={readOnly}
+        readOnly={readOnly || rulesLocked}
         startUncovered={coverageCheck.missingAtStart.length > 0}
         onPeriodChange={onPeriodChange}
       />
@@ -72,6 +75,7 @@ export function BasicsFields({
                     id={`rules-${name}`}
                     inputMode="decimal"
                     numeric
+                    disabled={rulesLocked}
                     aria-invalid={fieldState.invalid}
                     onChange={(e) => field.onChange(formatMoney(e.target.value))}
                   />

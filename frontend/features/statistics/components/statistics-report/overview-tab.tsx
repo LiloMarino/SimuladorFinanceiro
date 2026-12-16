@@ -1,3 +1,4 @@
+import { MedalIcon } from "@/shared/components/medal-icon";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { useTableSort } from "@/shared/hooks/useTableSort";
 import { sortNumber } from "@/shared/lib/table-sort";
@@ -509,13 +510,16 @@ function Ranking({
             return (
               <TableRow key={playerKey(p)} variant={isYou ? "current" : "default"}>
                 <TableCell>
-                  <span
-                    className={cn(
-                      "grid size-7 place-content-center rounded-md font-mono text-xs font-semibold",
-                      position === 1 ? "bg-foreground text-primary-foreground" : "bg-muted",
-                    )}
-                  >
-                    {position}
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      className={cn(
+                        "grid size-7 place-content-center rounded-md font-mono text-xs font-semibold",
+                        position === 1 ? "bg-foreground text-primary-foreground" : "bg-muted",
+                      )}
+                    >
+                      {position}
+                    </span>
+                    {p.medal && <MedalIcon tier={p.medal} />}
                   </span>
                 </TableCell>
                 <TableCell>

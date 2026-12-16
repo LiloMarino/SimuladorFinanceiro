@@ -32,6 +32,7 @@ import { AssistanceFields } from "../assistance-fields";
 import { ExpansionFields } from "../expansion-fields";
 import { LifeFields } from "../life-fields";
 import { PresetBar } from "../preset-bar";
+import { ScenarioBar } from "../scenario-bar";
 import { BasicsFields } from "./basics-fields";
 import { GameTypeFields } from "./game-type-fields";
 import { GoalFields } from "./goal-fields";
@@ -106,6 +107,7 @@ export function RulesSheet({
     governmentEnabled,
     fundsEnabled,
     firstElection,
+    scenarioId,
   ] = useWatch({
     control: form.control,
     name: [
@@ -120,6 +122,7 @@ export function RulesSheet({
       "governmentEnabled",
       "fundsEnabled",
       "firstElection",
+      "scenarioId",
     ],
   });
   const [tab, setTab] = useState<RulesTab>("rules");
@@ -128,6 +131,9 @@ export function RulesSheet({
   const derivedMode = priceImpactModeOf(impactEnabled, impactK, impactT);
   const impactMode: PriceImpactMode = customOpen && impactEnabled ? "CUSTOM" : derivedMode;
   const readOnly = !isHost || locked;
+  // No cenário, as regras vêm fixas: só o nome e as ajudas de tela seguem editáveis
+  const inScenario = scenarioId != null;
+  const rulesReadOnly = readOnly || inScenario;
   // A eleição que a mudança de período levou para dentro da partida; o aviso vale enquanto o campo guarda essa data
   const [electionMove, setElectionMove] = useState<ElectionMove | null>(null);
   const electionNotice =
@@ -202,6 +208,7 @@ export function RulesSheet({
 
         {/* Preset */}
         <PresetBar form={form} isHost={isHost} locked={locked} applied={appliedPreset} onApplyLoaded={onPresetLoaded} />
+        <ScenarioBar form={form} isHost={isHost} locked={locked} onApplyLoaded={onPresetLoaded} />
 
         {/* Regras e expansões */}
         <div className="px-6">
@@ -226,6 +233,7 @@ export function RulesSheet({
             <BasicsFields
               form={form}
               readOnly={readOnly}
+              rulesLocked={inScenario}
               coverageCheck={coverageCheck}
               startDate={startDate}
               gameType={gameType}
@@ -234,12 +242,12 @@ export function RulesSheet({
             />
 
             {/* Modo de jogo */}
-            <GroupingFields form={form} readOnly={readOnly} grouping={grouping} gameType={gameType} />
+            <GroupingFields form={form} readOnly={rulesReadOnly} grouping={grouping} gameType={gameType} />
 
             {/* Tipo de partida */}
             <GameTypeFields
               form={form}
-              readOnly={readOnly}
+              readOnly={rulesReadOnly}
               expansions={{ government: governmentEnabled, funds: fundsEnabled }}
               grouping={grouping}
               onSelect={selectGameType}
@@ -249,17 +257,17 @@ export function RulesSheet({
             {gameType === "GOAL_RACE" && (
               <GoalFields
                 form={form}
-                readOnly={readOnly}
+                readOnly={rulesReadOnly}
                 startingCashAmount={startingCashAmount}
                 goalAmount={goalAmount}
               />
             )}
 
             {/* Aquisição hostil */}
-            {gameType === "FUND_TAKEOVER" && <TakeoverFields form={form} readOnly={readOnly} />}
+            {gameType === "FUND_TAKEOVER" && <TakeoverFields form={form} readOnly={rulesReadOnly} />}
 
             {/* Vida real */}
-            {gameType === "FINANCIAL_INDEPENDENCE" && <LifeFields form={form} readOnly={readOnly} />}
+            {gameType === "FINANCIAL_INDEPENDENCE" && <LifeFields form={form} readOnly={rulesReadOnly} />}
 
             {/* Vitória política */}
             {gameType === "POLITICAL" && (
@@ -275,7 +283,7 @@ export function RulesSheet({
             )}
 
             {/* Quem vence */}
-            {gameType === "CLASSIC" && <VictoryFields form={form} readOnly={readOnly} grouping={grouping} />}
+            {gameType === "CLASSIC" && <VictoryFields form={form} readOnly={rulesReadOnly} grouping={grouping} />}
 
             {/* Assistências */}
             <AssistanceFields
@@ -290,7 +298,7 @@ export function RulesSheet({
             {/* Mercado */}
             <MarketFields
               form={form}
-              readOnly={readOnly}
+              readOnly={rulesReadOnly}
               mode={impactMode}
               enabled={impactEnabled}
               k={impactK}
@@ -300,7 +308,7 @@ export function RulesSheet({
             />
 
             {/* Alavancagem */}
-            <LeverageFields form={form} readOnly={readOnly} />
+            <LeverageFields form={form} readOnly={rulesReadOnly} />
           </form>
         )}
 
@@ -309,7 +317,7 @@ export function RulesSheet({
           <div className="flex-1 overflow-y-auto px-6 py-5">
             <ExpansionFields
               form={form}
-              readOnly={readOnly}
+              readOnly={rulesReadOnly}
               locked={locked}
               electionNotice={electionNotice}
               onExpansionOff={selectGameTypeWithoutExpansion}

@@ -554,6 +554,7 @@ from backend.features.sovereign_fund import rules as fund_rules
 from backend.features.sovereign_fund.book import FundQuotas
 from backend.features.statistics.cache import ReportCache
 from backend.features.statistics.goal import goal_on, goal_reached
+from backend.features.statistics.report import build_overview_report
 from backend.features.statistics.score import day_stats, market_on
 from backend.features.statistics.standing import MatchStanding
 from backend.features.strategy.runner import (
@@ -3696,6 +3697,28 @@ class Simulation:
                 humans, match_result(self.settings.id, players, self._goal_reached)
             ),
         )
+        self._record_medals(players)
+
+    def _record_medals(self, players: list[PlayerDTO]) -> None:
+        """
+        Numa partida em cenário, grava a medalha de cada pessoa como o ranking final a
+        mostra; a gravação só troca o degrau por um maior. A medalha é um extra: um erro
+        desfaz só o que ela gravou e não interrompe o fechamento.
+        """
+        scenario_id = self.settings.scenario_id
+        if scenario_id is None:
+            return
+        users = {p.nickname: p.user_id for p in players if p.user_id is not None}
+        try:
+            with savepoint():
+                for ranked in build_overview_report([self.settings.id]).players:
+                    user_id = users.get(ranked.player_nickname)
+                    if ranked.medal is not None and user_id is not None:
+                        repository.scenario.save_medal(
+                            user_id, scenario_id, ranked.medal, self.settings.id
+                        )
+        except Exception:
+            logger.exception("Erro ao gravar as medalhas do cenário")
 
     def _human_snapshots(self, players: list[PlayerDTO]) -> dict[int, SnapshotDTO]:
         """Conquista é de pessoa e vive na conta: os snapshots dos bots não chegam ao avaliador, e os demais chegam pelo id do usuário."""

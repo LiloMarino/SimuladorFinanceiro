@@ -83,6 +83,7 @@ const settings: SimulationSettingsData = {
   poll_margin: false,
   initial_account: "REALISTIC",
   selic_control: "AUTONOMOUS",
+  scenario_id: null,
 };
 
 describe("regras da partida ↔ formulário do lobby", () => {

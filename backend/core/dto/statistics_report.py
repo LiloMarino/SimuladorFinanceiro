@@ -14,6 +14,7 @@ from backend.core.dto.sector import SectorAllocationDTO
 from backend.core.enum import (
     CreditGrade,
     GameType,
+    MedalTier,
     PlayerGrouping,
     TeamNaming,
     VictoryCriterion,
@@ -108,6 +109,8 @@ class PlayerRankingDTO(PlayerRefDTO):
     eliminated: bool = False
     # Imprevistos de vida sorteados na partida (a demissão não entra); 0 fora do viver de renda
     unexpected_count: int
+    # A medalha do cenário cumprida até o último dia; nula fora de cenário, sem medalha e nos bots
+    medal: MedalTier | None = None
 
 
 class TeamPullerDTO(BaseDTO):
@@ -181,6 +184,8 @@ class OverviewReportDTO(TeamReportDTO):
     # Apelido do único jogador que resta no modo aquisição hostil: vence por ser o último ativo,
     # mesmo que o ranking por patrimônio dê outra ordem
     survivor_nickname: str | None = None
+    # O cenário histórico da partida; nulo fora de cenário e entre partidas
+    scenario_name: str | None = None
 
 
 # Rentabilidade

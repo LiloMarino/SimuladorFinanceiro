@@ -84,6 +84,7 @@ from backend.core.enum import (
     IndicatorSeries,
     LifeEventKey,
     LoanKind,
+    MedalTier,
     NewsType,
     OrderAction,
     OrderType,
@@ -329,6 +330,66 @@ class Preset(Base):
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(True), nullable=False, server_default=text("now()")
     )
+
+
+class Scenario(Base):
+    """Partida histórica montada com intenção: regras fixas, texto de abertura e medalhas."""
+
+    __tablename__ = "scenarios"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="scenarios_pkey"),
+        UniqueConstraint("name", name="scenarios_name_key"),
+        UniqueConstraint("difficulty", name="scenarios_difficulty_key"),
+    )
+
+    id: Mapped[int] = _identity_key(Integer)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    # Posição na lista, da mais fácil para a mais difícil
+    difficulty: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    opening: Mapped[str] = mapped_column(Text, nullable=False)
+    # Regras no formato do `config` do preset; o que faltar vem do padrão
+    config: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    # Os três degraus, cada um com a lista de condições
+    medals: Mapped[list] = mapped_column(JSONB, nullable=False)
+
+
+class ScenarioMedal(Base):
+    """A melhor medalha de cada jogador em cada cenário."""
+
+    __tablename__ = "scenario_medals"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["user_id"],
+            ["users.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="scenario_medals_user_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["scenario_id"],
+            ["scenarios.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="scenario_medals_scenario_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="SET NULL",
+            onupdate="CASCADE",
+            name="scenario_medals_simulation_id_fkey",
+        ),
+        PrimaryKeyConstraint("user_id", "scenario_id", name="scenario_medals_pkey"),
+    )
+
+    user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    scenario_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    tier: Mapped[str] = mapped_column(
+        _native_enum(MedalTier, "medal_tier"), nullable=False
+    )
+    # Nulo quando a partida em que saiu foi excluída: a medalha é do jogador
+    simulation_id: Mapped[int | None] = mapped_column(BigInteger)
+    earned_at: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
 
 
 class Sectors(Base):

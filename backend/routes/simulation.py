@@ -88,6 +88,7 @@ from backend.features.realtime.schemas import (
     SimulationEndedEventDTO,
     SimulationSelectedEventDTO,
 )
+from backend.features.scenarios.rules import ensure_scenario_rules
 from backend.features.simulation.life_history import history_page
 from backend.features.simulation.room_fund_preparation import RoomFundPreparation
 from backend.features.simulation.saved_bots import saved_bot_infos, saved_bots
@@ -162,6 +163,7 @@ class SimulationRulesRequest(BaseModel):
     poll_margin: bool = True
     initial_account: InitialAccount = InitialAccount.PLAYABLE
     selic_control: SelicControl = SelicControl.AUTONOMOUS
+    scenario_id: int | None = None
 
     @model_validator(mode="after")
     def validate_government_rules(self):
@@ -407,13 +409,14 @@ def simulation_status():
     status_code=201,
     response_model=SimulationStatusResponse,
     summary="Criar nova simulação",
-    description="Cria e inicia uma nova simulação com os parâmetros fornecidos (datas, capital inicial, contribuição mensal).",
+    description="Cria e inicia uma nova simulação com os parâmetros fornecidos (datas, capital inicial, contribuição mensal). Em cenário, recusa com 400 as regras que mudam algo além do nome da partida e das ajudas de tela.",
 )
 def create_simulation(payload: CreateSimulationRequest, _: HostVerified):
     """
     Cria uma nova simulação financeira.
     """
     settings = SimulationSettingsDTO(**payload.model_dump())
+    ensure_scenario_rules(settings)
     sim_dto = SimulationLoader.create(settings)
     return SimulationStatusResponse(active=True, simulation=sim_dto)
 
@@ -1632,7 +1635,7 @@ def get_simulation_settings(client_id: ClientID):
     "/settings",
     response_model=SimulationSettingsDTO,
     summary="Atualizar configurações da simulação",
-    description="Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Apenas o host pode executar.",
+    description="Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Em cenário, recusa com 400 as regras que mudam algo além do nome da partida e das ajudas de tela. Apenas o host pode executar.",
 )
 def update_simulation_settings(payload: UpdateSettingsRequest, _: HostVerified):
     """
@@ -1644,7 +1647,9 @@ def update_simulation_settings(payload: UpdateSettingsRequest, _: HostVerified):
             "As regras de uma partida salva não mudam. Remova a seleção para editar as de uma nova partida."
         )
     regrouped = SettingsManager.get().player_grouping != payload.player_grouping
-    settings = SettingsManager.update(SimulationSettingsDTO(**payload.model_dump()))
+    proposed = SimulationSettingsDTO(**payload.model_dump())
+    ensure_scenario_rules(proposed)
+    settings = SettingsManager.update(proposed)
     if regrouped:
         UserManager.reset_teams()
 

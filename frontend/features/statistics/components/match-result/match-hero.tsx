@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Flag } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import { MEDAL_LABEL } from "@/shared/lib/medals";
 import { teamName, teamShortName } from "@/shared/lib/teams";
 import {
   displayDate,
@@ -457,6 +458,19 @@ export function MatchHero({ report, simulation, currentPlayerName }: MatchHeroPr
                 .
               </>
             ))}
+          {report.scenario_name && you && (
+            <>
+              {" "}
+              {you.medal ? (
+                <>
+                  No cenário {report.scenario_name}, você levou a medalha de{" "}
+                  <b className="text-white">{MEDAL_LABEL[you.medal]}</b>.
+                </>
+              ) : (
+                <>No cenário {report.scenario_name}, você ficou sem medalha.</>
+              )}
+            </>
+          )}
         </p>
         <div className="flex flex-wrap gap-[18px] font-mono text-xs text-sidebar-muted">
           <span>

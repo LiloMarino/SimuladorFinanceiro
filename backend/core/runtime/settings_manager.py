@@ -124,6 +124,10 @@ class SettingsManager:
                 "Ignorando a última configuração da simulação: dados inválidos."
             )
             return defaults, None
+        # O cenário escolhido não é regra de preset, mas volta junto das regras
+        scenario_id = stored.get("scenario_id")
+        if isinstance(scenario_id, int):
+            merged = merged.model_copy(update={"scenario_id": scenario_id})
         return merged, repository.last_simulation_settings.get_applied_preset_id()
 
     @classmethod
@@ -175,6 +179,26 @@ class SettingsManager:
             cls._settings = settings
             cls._applied_preset_id = preset_id
             return settings, defaulted
+
+    @classmethod
+    def rules_of(cls, config: dict[str, Any], name: str) -> SimulationSettingsDTO:
+        """
+        As regras guardadas num preset ou num cenário sobre os padrões de fábrica.
+        Levanta ValidationError quando o resultado não vale.
+        """
+        return cls._merge(cls._factory_defaults(name), config)[0]
+
+    @classmethod
+    def apply_scenario(cls, settings: SimulationSettingsDTO) -> SimulationSettingsDTO:
+        """Troca as regras da nova partida pelas de um cenário; o cenário não é preset, e o aplicado é esquecido."""
+        with cls._lock:
+            repository.last_simulation_settings.save(
+                settings.model_dump(mode="json", exclude={"name"})
+            )
+            repository.last_simulation_settings.forget_preset()
+            cls._settings = settings
+            cls._applied_preset_id = None
+            return settings
 
     @classmethod
     def mark_preset(cls, preset_id: int | None) -> None:

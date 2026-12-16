@@ -8,7 +8,8 @@ from pydantic import ValidationError
 
 from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.dto.player_history import PlayerHistoryDTO
-from backend.core.enum import GameType, VictoryCriterion
+from backend.core.dto.scenario import MedalConditionDTO, MedalTierDTO
+from backend.core.enum import GameType, MedalConditionKind, MedalTier, VictoryCriterion
 from backend.features.statistics.ranking import build_overview
 from backend.features.statistics.score import rebuild
 from backend.routes.auth import UserRegisterRequest
@@ -272,3 +273,32 @@ def test_the_standing_without_the_score_detail_is_the_same_as_with_it():
         (p.player_nickname, p.position, p.criterion_value) for p in light.players
     ] == [(p.player_nickname, p.position, p.criterion_value) for p in full.players]
     assert all(p.score is not None and p.score.axes == [] for p in light.players)
+
+
+def test_in_a_scenario_each_human_gets_the_medal_and_bots_do_not():
+    """Numa partida em cenário, a medalha cumprida sai ao lado da posição; bot não ganha medalha."""
+
+    def above(value: str) -> list[MedalConditionDTO]:
+        return [
+            MedalConditionDTO(
+                kind=MedalConditionKind.NETWORTH_ABOVE, value=Decimal(value)
+            )
+        ]
+
+    medals = [
+        MedalTierDTO(tier=MedalTier.BRONZE, conditions=above("10000")),
+        MedalTierDTO(tier=MedalTier.SILVER, conditions=above("12000")),
+        MedalTierDTO(tier=MedalTier.GOLD, conditions=above("15000")),
+    ]
+    bot = player("Robô", networth="20000").model_copy(update={"is_bot": True})
+
+    report = build_overview(
+        [player("Ana", networth="13000"), player("Caio", networth="9000"), bot],
+        scenario_name="Crise de 2008",
+        medals=medals,
+    )
+
+    medal_of = {p.player_nickname: p.medal for p in report.players}
+    assert medal_of == {"Robô": None, "Ana": MedalTier.SILVER, "Caio": None}
+    assert report.scenario_name == "Crise de 2008"
+    assert build_overview([player("Ana", networth="13000")]).players[0].medal is None

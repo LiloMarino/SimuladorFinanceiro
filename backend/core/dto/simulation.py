@@ -216,6 +216,8 @@ class SimulationSettingsDTO(BaseDTO):
     initial_account: InitialAccount = InitialAccount.PLAYABLE
     # Quem decide a SELIC: o Banco Central autônomo ou o presidente, nas reuniões do Copom
     selic_control: SelicControl = SelicControl.AUTONOMOUS
+    # O cenário histórico escolhido no lobby: as regras dele ficam fixas; nulo fora de cenário
+    scenario_id: int | None = None
 
     @property
     def is_fund_takeover(self) -> bool:

@@ -187,6 +187,8 @@ export const createSimulationFormSchema = (heir: RoomHeir | null) =>
       rumorsEnabled: z.boolean(),
       initialAccount: z.custom<InitialAccount>((value) => value === "PLAYABLE" || value === "REALISTIC"),
       selicControl: z.custom<SelicControl>((value) => value === "AUTONOMOUS" || value === "GOVERNMENT"),
+      // O cenário histórico em jogo: com ele, só o nome e as ajudas de tela mudam
+      scenarioId: z.number().nullable(),
     })
     .refine((data) => !isIsoDate(data.startDate) || !isIsoDate(data.endDate) || data.endDate > data.startDate, {
       message: "O fim precisa ser depois do início.",
@@ -304,6 +306,7 @@ export function toFormValues(settings: SimulationSettingsData): SimulationFormVa
     pollMargin: settings.poll_margin,
     initialAccount: settings.initial_account,
     selicControl: settings.selic_control,
+    scenarioId: settings.scenario_id ?? null,
   };
 }
 
@@ -362,5 +365,6 @@ export function toSettingsBody(values: SimulationFormValues): CreateSimulationRe
     initial_account: values.initialAccount,
     // A SELIC do governo depende da expansão; desligada, a partida volta ao Banco Central autônomo
     selic_control: values.governmentEnabled ? values.selicControl : "AUTONOMOUS",
+    scenario_id: values.scenarioId,
   };
 }

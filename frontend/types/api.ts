@@ -254,6 +254,12 @@ export type AppliedPreset = components["schemas"]["AppliedPresetDTO"];
 export type PresetLoadResponse = components["schemas"]["PresetLoadResponse"];
 export type PresetRuleGroup = components["schemas"]["PresetRuleGroup"];
 export type SavePresetRequest = components["schemas"]["SavePresetRequest"];
+// Cenários históricos e suas medalhas
+export type ScenarioSummary = components["schemas"]["ScenarioSummaryDTO"];
+export type ScenarioLoadResponse = components["schemas"]["ScenarioLoadResponse"];
+export type MedalTier = components["schemas"]["MedalTier"];
+export type MedalStep = components["schemas"]["MedalTierDTO"];
+export type MedalCondition = components["schemas"]["MedalConditionDTO"];
 export type PriceImpactPreview = components["schemas"]["PriceImpactPreviewDTO"];
 export type VictoryCriterion = components["schemas"]["VictoryCriterion"];
 export type GameType = components["schemas"]["GameType"];

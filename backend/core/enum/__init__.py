@@ -493,6 +493,25 @@ class PresetRuleGroup(Enum):
     EXPANSIONS = "EXPANSIONS"
 
 
+class MedalTier(Enum):
+    """Os degraus de medalha de um cenário, do menor ao maior."""
+
+    BRONZE = "BRONZE"
+    SILVER = "SILVER"
+    GOLD = "GOLD"
+
+
+class MedalConditionKind(Enum):
+    """O que uma condição de medalha mede no fim da partida."""
+
+    # Patrimônio final acima de um valor
+    NETWORTH_ABOVE = "NETWORTH_ABOVE"
+    # Retorno da cota acima do CDI acumulado no período
+    BEATS_CDI = "BEATS_CDI"
+    # A maior queda do patrimônio desde o pico até uma fração
+    MAX_DRAWDOWN_BELOW = "MAX_DRAWDOWN_BELOW"
+
+
 class AchievementCategory(Enum):
     FIRST_STEPS = "FIRST_STEPS"
     WEALTH = "WEALTH"

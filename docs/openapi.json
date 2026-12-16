@@ -12570,7 +12570,7 @@
           "Simulation"
         ],
         "summary": "Criar nova simulação",
-        "description": "Cria e inicia uma nova simulação com os parâmetros fornecidos (datas, capital inicial, contribuição mensal).",
+        "description": "Cria e inicia uma nova simulação com os parâmetros fornecidos (datas, capital inicial, contribuição mensal). Em cenário, recusa com 400 as regras que mudam algo além do nome da partida e das ajudas de tela.",
         "operationId": "create_simulation_api_simulation_create_post",
         "requestBody": {
           "content": {
@@ -12807,7 +12807,7 @@
           "Simulation"
         ],
         "summary": "Atualizar configurações da simulação",
-        "description": "Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Apenas o host pode executar.",
+        "description": "Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Em cenário, recusa com 400 as regras que mudam algo além do nome da partida e das ajudas de tela. Apenas o host pode executar.",
         "operationId": "update_simulation_settings_api_simulation_settings_put",
         "requestBody": {
           "content": {
@@ -16874,6 +16874,173 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PresetLoadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/scenarios": {
+      "get": {
+        "tags": [
+          "Scenarios"
+        ],
+        "summary": "Listar os cenários",
+        "description": "Os cenários históricos que vêm com o app, do mais fácil ao mais difícil, cada um com a melhor medalha que quem pede já conquistou nele.",
+        "operationId": "list_scenarios_api_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioSummaryDTO"
+                  },
+                  "type": "array",
+                  "title": "Response List Scenarios Api Scenarios Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/scenarios/{scenario_id}": {
+      "get": {
+        "tags": [
+          "Scenarios"
+        ],
+        "summary": "Obter um cenário",
+        "description": "O texto de abertura, as regras e as medalhas de um cenário.",
+        "operationId": "get_scenario_api_scenarios__scenario_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioDTO"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/scenarios/{scenario_id}/load": {
+      "post": {
+        "tags": [
+          "Scenarios"
+        ],
+        "summary": "Escolher um cenário",
+        "description": "Troca as regras da nova partida pelas do cenário, que ficam fixas; o nome da partida e as ajudas de tela continuam como estão. O preset aplicado é esquecido. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.",
+        "operationId": "load_scenario_api_scenarios__scenario_id__load_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioLoadResponse"
                 }
               }
             }
@@ -23516,6 +23683,17 @@
           "selic_control": {
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
           }
         },
         "type": "object",
@@ -39301,6 +39479,74 @@
         "title": "MechanicStatus",
         "description": "Em que pé está o bloco da mecânica da profissão: a escolha livre, em uso ou travada por um motivo."
       },
+      "MedalConditionDTO": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/MedalConditionKind"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "MedalConditionDTO"
+      },
+      "MedalConditionKind": {
+        "type": "string",
+        "enum": [
+          "NETWORTH_ABOVE",
+          "BEATS_CDI",
+          "MAX_DRAWDOWN_BELOW"
+        ],
+        "title": "MedalConditionKind",
+        "description": "O que uma condição de medalha mede no fim da partida."
+      },
+      "MedalTier": {
+        "type": "string",
+        "enum": [
+          "BRONZE",
+          "SILVER",
+          "GOLD"
+        ],
+        "title": "MedalTier",
+        "description": "Os degraus de medalha de um cenário, do menor ao maior."
+      },
+      "MedalTierDTO": {
+        "properties": {
+          "tier": {
+            "$ref": "#/components/schemas/MedalTier"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/MedalConditionDTO"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Conditions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tier",
+          "conditions"
+        ],
+        "title": "MedalTierDTO",
+        "description": "Um degrau de medalha: o jogador precisa cumprir todas as condições dele."
+      },
       "MetricItem": {
         "properties": {
           "kind": {
@@ -41443,6 +41689,17 @@
               }
             ],
             "title": "Survivor Nickname"
+          },
+          "scenario_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Name"
           }
         },
         "additionalProperties": false,
@@ -41459,7 +41716,8 @@
           "parties",
           "goal_net_worth",
           "goal_steps",
-          "survivor_nickname"
+          "survivor_nickname",
+          "scenario_name"
         ],
         "title": "OverviewReportDTO"
       },
@@ -43172,6 +43430,16 @@
           "unexpected_count": {
             "type": "integer",
             "title": "Unexpected Count"
+          },
+          "medal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MedalTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -43197,7 +43465,8 @@
           "team_contribution",
           "delinquent",
           "eliminated",
-          "unexpected_count"
+          "unexpected_count",
+          "medal"
         ],
         "title": "PlayerRankingDTO"
       },
@@ -47950,6 +48219,17 @@
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
           },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -48070,6 +48350,7 @@
           "poll_margin",
           "initial_account",
           "selic_control",
+          "scenario_id",
           "id",
           "is_backtest",
           "created_at",
@@ -48083,6 +48364,120 @@
           "room_overflow"
         ],
         "title": "SavedSimulationDTO"
+      },
+      "ScenarioDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "difficulty": {
+            "type": "integer",
+            "title": "Difficulty"
+          },
+          "opening": {
+            "type": "string",
+            "title": "Opening"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config"
+          },
+          "medals": {
+            "items": {
+              "$ref": "#/components/schemas/MedalTierDTO"
+            },
+            "type": "array",
+            "title": "Medals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "difficulty",
+          "opening",
+          "config",
+          "medals"
+        ],
+        "title": "ScenarioDTO"
+      },
+      "ScenarioLoadResponse": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/SimulationSettingsDTO"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "settings",
+          "scenario"
+        ],
+        "title": "ScenarioLoadResponse"
+      },
+      "ScenarioSummaryDTO": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "difficulty": {
+            "type": "integer",
+            "title": "Difficulty"
+          },
+          "opening": {
+            "type": "string",
+            "title": "Opening"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config"
+          },
+          "medals": {
+            "items": {
+              "$ref": "#/components/schemas/MedalTierDTO"
+            },
+            "type": "array",
+            "title": "Medals"
+          },
+          "best_medal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MedalTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "difficulty",
+          "opening",
+          "config",
+          "medals",
+          "best_medal"
+        ],
+        "title": "ScenarioSummaryDTO"
       },
       "ScoreAxis": {
         "type": "string",
@@ -49237,6 +49632,17 @@
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
           },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -49284,6 +49690,7 @@
           "poll_margin",
           "initial_account",
           "selic_control",
+          "scenario_id",
           "id"
         ],
         "title": "SimulationDTO"
@@ -49627,6 +50034,17 @@
           "selic_control": {
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
           }
         },
         "type": "object",
@@ -49849,6 +50267,17 @@
           "selic_control": {
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
           }
         },
         "additionalProperties": false,
@@ -49892,7 +50321,8 @@
           "computer_difficulty",
           "poll_margin",
           "initial_account",
-          "selic_control"
+          "selic_control",
+          "scenario_id"
         ],
         "title": "SimulationSettingsDTO"
       },
@@ -56458,6 +56888,17 @@
           "selic_control": {
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
           }
         },
         "type": "object",

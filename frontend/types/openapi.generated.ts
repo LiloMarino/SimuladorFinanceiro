@@ -3951,7 +3951,7 @@ export interface paths {
         put?: never;
         /**
          * Criar nova simulação
-         * @description Cria e inicia uma nova simulação com os parâmetros fornecidos (datas, capital inicial, contribuição mensal).
+         * @description Cria e inicia uma nova simulação com os parâmetros fornecidos (datas, capital inicial, contribuição mensal). Em cenário, recusa com 400 as regras que mudam algo além do nome da partida e das ajudas de tela.
          */
         post: operations["create_simulation_api_simulation_create_post"];
         delete?: never;
@@ -4018,7 +4018,7 @@ export interface paths {
         get: operations["get_simulation_settings_api_simulation_settings_get"];
         /**
          * Atualizar configurações da simulação
-         * @description Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Apenas o host pode executar.
+         * @description Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Em cenário, recusa com 400 as regras que mudam algo além do nome da partida e das ajudas de tela. Apenas o host pode executar.
          */
         put: operations["update_simulation_settings_api_simulation_settings_put"];
         post?: never;
@@ -5430,6 +5430,66 @@ export interface paths {
          * @description Troca as regras da nova partida pelas do preset, mantendo o nome da partida; o que o preset não traz vem do padrão. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.
          */
         post: operations["load_preset_api_presets__preset_id__load_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar os cenários
+         * @description Os cenários históricos que vêm com o app, do mais fácil ao mais difícil, cada um com a melhor medalha que quem pede já conquistou nele.
+         */
+        get: operations["list_scenarios_api_scenarios_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenarios/{scenario_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obter um cenário
+         * @description O texto de abertura, as regras e as medalhas de um cenário.
+         */
+        get: operations["get_scenario_api_scenarios__scenario_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenarios/{scenario_id}/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Escolher um cenário
+         * @description Troca as regras da nova partida pelas do cenário, que ficam fixas; o nome da partida e as ajudas de tela continuam como estão. O preset aplicado é esquecido. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.
+         */
+        post: operations["load_scenario_api_scenarios__scenario_id__load_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7775,6 +7835,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** Scenario Id */
+            scenario_id?: number | null;
         };
         /**
          * CreditCostDTO
@@ -13123,6 +13185,33 @@ export interface components {
          * @enum {string}
          */
         MechanicStatus: "AVAILABLE" | "ACTIVE" | "LOCKED";
+        /** MedalConditionDTO */
+        MedalConditionDTO: {
+            kind: components["schemas"]["MedalConditionKind"];
+            /** Value */
+            value: string | null;
+        };
+        /**
+         * MedalConditionKind
+         * @description O que uma condição de medalha mede no fim da partida.
+         * @enum {string}
+         */
+        MedalConditionKind: "NETWORTH_ABOVE" | "BEATS_CDI" | "MAX_DRAWDOWN_BELOW";
+        /**
+         * MedalTier
+         * @description Os degraus de medalha de um cenário, do menor ao maior.
+         * @enum {string}
+         */
+        MedalTier: "BRONZE" | "SILVER" | "GOLD";
+        /**
+         * MedalTierDTO
+         * @description Um degrau de medalha: o jogador precisa cumprir todas as condições dele.
+         */
+        MedalTierDTO: {
+            tier: components["schemas"]["MedalTier"];
+            /** Conditions */
+            conditions: components["schemas"]["MedalConditionDTO"][];
+        };
         /** MetricItem */
         MetricItem: {
             /**
@@ -13866,6 +13955,8 @@ export interface components {
             goal_steps: components["schemas"]["SeriesPointDTO"][];
             /** Survivor Nickname */
             survivor_nickname: string | null;
+            /** Scenario Name */
+            scenario_name: string | null;
         };
         /**
          * PartyCandidateDTO
@@ -14435,6 +14526,7 @@ export interface components {
             eliminated: boolean;
             /** Unexpected Count */
             unexpected_count: number;
+            medal: components["schemas"]["MedalTier"] | null;
         };
         /**
          * PlayerRemovedEventDTO
@@ -16077,6 +16169,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** Scenario Id */
+            scenario_id: number | null;
             /** Id */
             id: number;
             /** Is Backtest */
@@ -16104,6 +16198,46 @@ export interface components {
             my_position: number | null;
             /** Room Overflow */
             room_overflow: string[];
+        };
+        /** ScenarioDTO */
+        ScenarioDTO: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Difficulty */
+            difficulty: number;
+            /** Opening */
+            opening: string;
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Medals */
+            medals: components["schemas"]["MedalTierDTO"][];
+        };
+        /** ScenarioLoadResponse */
+        ScenarioLoadResponse: {
+            settings: components["schemas"]["SimulationSettingsDTO"];
+            scenario: components["schemas"]["ScenarioDTO"];
+        };
+        /** ScenarioSummaryDTO */
+        ScenarioSummaryDTO: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Difficulty */
+            difficulty: number;
+            /** Opening */
+            opening: string;
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Medals */
+            medals: components["schemas"]["MedalTierDTO"][];
+            best_medal: components["schemas"]["MedalTier"] | null;
         };
         /** @enum {string} */
         ScoreAxis: "return" | "risk" | "consistency" | "efficiency";
@@ -16585,6 +16719,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** Scenario Id */
+            scenario_id: number | null;
             /** Id */
             id: number;
         };
@@ -16751,6 +16887,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** Scenario Id */
+            scenario_id?: number | null;
         };
         /** SimulationSelectedEventDTO */
         SimulationSelectedEventDTO: {
@@ -16882,6 +17020,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** Scenario Id */
+            scenario_id: number | null;
         };
         /** SimulationSettingsResponse */
         SimulationSettingsResponse: {
@@ -19035,6 +19175,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** Scenario Id */
+            scenario_id?: number | null;
         };
         /** UserClaimRequest */
         UserClaimRequest: {
@@ -31272,6 +31414,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PresetLoadResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_scenarios_api_scenarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSummaryDTO"][];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_scenario_api_scenarios__scenario_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioDTO"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    load_scenario_api_scenarios__scenario_id__load_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioLoadResponse"];
                 };
             };
             /** @description Unprocessable Content */

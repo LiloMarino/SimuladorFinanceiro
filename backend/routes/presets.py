@@ -49,7 +49,8 @@ class UpdatePresetRulesRequest(BaseModel):
 
 
 def _config_of(rules: SimulationRulesRequest) -> dict[str, Any]:
-    return rules.model_dump(mode="json", exclude={"name"})
+    # O cenário não é regra: o preset salvo de uma partida em cenário guarda só as regras
+    return rules.model_dump(mode="json", exclude={"name", "scenario_id"})
 
 
 def _editable_preset(preset_id: int) -> PresetDTO:
