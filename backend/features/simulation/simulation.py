@@ -769,8 +769,8 @@ class Simulation:
             self._engine,
             self._price_impact,
             settings.end_date,
-            settings.funds_enabled and backtest is None,
-            settings.government_enabled and backtest is None,
+            settings.funds_enabled,
+            settings.government_enabled,
         )
         self._strategies.load(self._participants(), resume_from)
         if backtest is not None:
@@ -807,7 +807,7 @@ class Simulation:
                 repository.sovereign_fund.flows(settings.id),
                 on_leave_office=self._leave_office,
             )
-            if settings.government_enabled and backtest is None
+            if settings.government_enabled
             else None
         )
 
@@ -834,7 +834,7 @@ class Simulation:
                 if settings.is_takeover_teams
                 else None,
             )
-            if settings.funds_enabled and backtest is None
+            if settings.funds_enabled
             else None
         )
         # A estratégia de cada gestora volta com a carteira dela, antes do primeiro tick

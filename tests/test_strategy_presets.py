@@ -33,13 +33,10 @@ def test_every_preset_passes_the_validation_of_its_strategy(preset):
     assert strategy.validate(preset.params, KNOWN_TICKERS) == {}
 
 
-def test_every_strategy_of_any_match_has_a_default_preset():
-    for key, strategy in STRATEGIES.items():
+def test_every_strategy_has_a_default_preset_the_ones_of_an_expansion_included():
+    for key in STRATEGIES:
         defaults = [p for p in presets_of(key) if p.key == f"{key.value}.default"]
-        if strategy.requires_expansion is None:
-            assert len(defaults) == 1, key
-        else:
-            assert presets_of(key) == [], key
+        assert len(defaults) == 1, key
 
 
 def test_the_fixed_income_default_is_the_100_percent_cdi():

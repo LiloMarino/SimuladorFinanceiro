@@ -36,6 +36,7 @@ from backend.core.dto.monte_carlo import (
     MonteCarloOutcomeDTO,
     MonteCarloSummaryDTO,
 )
+from backend.core.dto.simulation import GOVERNMENT_MIN_YEARS
 from backend.core.embedded_postgres import resolve_database_url
 from backend.core.enum import BacktestPriceImpact, StrategyKey
 from backend.core.exceptions.http_exceptions import (
@@ -53,6 +54,7 @@ from backend.core.runtime.user_manager import BotConfig
 from backend.core.utils import required
 from backend.features.backtest import config as backtest_config
 from backend.features.backtest import service as backtest_service
+from backend.features.backtest.fund_managers import FUND_MANAGERS
 from backend.features.import_data import future
 from backend.features.import_data.synthetic import MAX_TEMPERATURE, MIN_TEMPERATURE
 from backend.features.simulation.simulation_loop import simulation_controller
@@ -95,6 +97,8 @@ class RoundPlan:
     groups: list[list[Seat]]
     # O humor do gerador em todos os futuros da rodada: abaixo de 1 sorteia trechos mais calmos do passado, acima de 1 mais agitados
     temperature: float = future.ROUND_TEMPERATURE
+    # Governo & Política e Gestoras ligados em cada futuro, com os gestores bots em cada grupo
+    expansions: bool = False
 
 
 @dataclass(frozen=True)
@@ -143,14 +147,24 @@ def build_plan(
     price_impact: BacktestPriceImpact,
     starting_cash: Decimal,
     monthly_contribution: Decimal,
-    group_size: int = MAX_ROUND_PARTICIPANTS,
+    group_size: int | None = None,
     temperature: float = future.ROUND_TEMPERATURE,
+    expansions: bool = False,
 ) -> RoundPlan:
     """
     Confere o prazo e a temperatura contra o que o gerador cobre e divide as estratégias
     em grupos de até `group_size`, cada um com o 100% CDI. Participante sem cor recebe a
     primeira livre do grupo; qualquer problema sai como 422, antes de gravar algo.
+
+    Com `expansions`, cada futuro liga Governo & Política (que exige o prazo mínimo dele)
+    e Gestoras, e cada grupo tem as cadeiras dos gestores bots além das dos participantes.
     """
+    if group_size is None:
+        group_size = max_group_size(expansions)
+    if group_size > max_group_size(expansions):
+        raise UnprocessableEntityError(
+            f"Cada grupo tem no máximo {max_group_size(expansions)} participantes."
+        )
     if not MIN_TEMPERATURE <= temperature <= MAX_TEMPERATURE:
         raise UnprocessableEntityError(
             f"A temperatura do futuro vai de {MIN_TEMPERATURE:g} a {MAX_TEMPERATURE:g}."
@@ -160,6 +174,10 @@ def build_plan(
     if not 1 <= years <= limit:
         raise UnprocessableEntityError(
             f"O prazo de cada futuro vai de 1 a {limit} anos."
+        )
+    if expansions and years < GOVERNMENT_MIN_YEARS:
+        raise UnprocessableEntityError(
+            f"Com as expansões ligadas o futuro tem {GOVERNMENT_MIN_YEARS} anos ou mais."
         )
     start_date = future.round_start(generator)
     end_date = future.round_end(start_date, years)
@@ -173,6 +191,7 @@ def build_plan(
         _seats_of(
             participants[first : first + group_size],
             start_date,
+            expansions=expansions,
         )
         for first in range(0, len(participants), group_size)
     ]
@@ -187,16 +206,27 @@ def build_plan(
         end_date=end_date,
         groups=groups,
         temperature=temperature,
+        expansions=expansions,
     )
 
 
+def max_group_size(expansions: bool) -> int:
+    """Os participantes de um grupo: as cadeiras da partida menos a do 100% CDI e, com expansões, as dos gestores bots."""
+    managers = len(FUND_MANAGERS) if expansions else 0
+    return MAX_ROUND_PARTICIPANTS - managers
+
+
 def _seats_of(
-    participants: list[BacktestParticipantDTO], start_date: date
+    participants: list[BacktestParticipantDTO],
+    start_date: date,
+    *,
+    expansions: bool = False,
 ) -> list[Seat]:
     """As cadeiras de um grupo: as estratégias e, na última, o 100% CDI com a primeira cor livre."""
-    if len(participants) + 1 > MAX_PLAYERS:
+    if len(participants) > max_group_size(expansions):
         raise UnprocessableEntityError(
-            f"Cada partida tem {MAX_PLAYERS} cadeiras, e uma é do 100% CDI."
+            f"Cada partida tem {MAX_PLAYERS} cadeiras, e uma é do 100% CDI"
+            + (" e três dos gestores bots." if expansions else ".")
         )
     taken = {p.color for p in participants if p.color}
     colored = []
@@ -210,7 +240,9 @@ def _seats_of(
         strategy_key=StrategyKey.FIXED_INCOME.value,
         params={},
     )
-    return backtest_config.resolve_participants([*colored, reference], start_date)
+    return backtest_config.resolve_participants(
+        [*colored, reference], start_date, expansions=expansions
+    )
 
 
 def round_processes(future_count: int) -> int:
@@ -336,7 +368,7 @@ def _play(
         price_impact=plan.price_impact,
         participants=[seat for seat, _ in group],
     )
-    settings = backtest_config.settings_of(config)
+    settings = backtest_config.settings_of(config, expansions=plan.expansions)
     simulation_id: int | None = None
     try:
         simulation_id = repository.simulation.create_simulation(

@@ -24,6 +24,7 @@ from backend.core.dto.monte_carlo import (
     NEW_SEED_FLOOR,
     MonteCarloConfigDTO,
 )
+from backend.core.dto.simulation import GOVERNMENT_MIN_YEARS
 from backend.core.enum import BacktestPriceImpact, DataOrigin, IndicatorSeries
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
@@ -50,6 +51,7 @@ from backend.core.repository.series_version import (
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.backtest import monte_carlo
 from backend.features.backtest import monte_carlo_service as service
+from backend.features.backtest.fund_managers import FUND_MANAGERS, preset_of
 from backend.features.import_data import future
 from backend.features.simulation.simulation import Simulation
 from tests.fakes import open_players, simulation_settings
@@ -693,3 +695,139 @@ def test_a_round_does_not_start_beside_a_match_in_progress(
 
     with pytest.raises(ConflictError):
         service.start(round_config())
+
+
+@pytest.fixture
+def seen_at_drop(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """O que a partida de rascunho tinha quando a rodada a apagou: uma entrada por partida jogada."""
+    held: list[Simulation] = []
+    seen: list[dict[str, Any]] = []
+    register = SimulationManager.register_simulation.__func__
+
+    def remember(cls, sim, *args, **kwargs):
+        held.append(sim)
+        return register(cls, sim, *args, **kwargs)
+
+    drop = monte_carlo._drop
+
+    def look_then_drop(simulation_id: int) -> None:
+        sim = held[-1]
+        funds = sim._funds.funds() if sim._funds is not None else []
+        by_client = {f.account.client_id: f for f in funds}
+        seen.append(
+            {
+                "settings": sim.settings,
+                "has_government": sim._government is not None,
+                "funds": [f.ticker for f in funds],
+                "fund_strategies": {
+                    by_client[a.account.client_id].ticker: a.cls.key
+                    for a in sim._strategies._active.values()
+                    if a.account.client_id in by_client
+                },
+                "quotas_held": {
+                    p.nickname: {
+                        ticker
+                        for ticker, position in sim._engine.broker.get_positions(
+                            p.client_id
+                        ).items()
+                        if position.size != 0 and ticker in {f.ticker for f in funds}
+                    }
+                    for p in sim._participants()
+                },
+            }
+        )
+        drop(simulation_id)
+
+    monkeypatch.setattr(SimulationManager, "register_simulation", classmethod(remember))
+    monkeypatch.setattr(monte_carlo, "_drop", look_then_drop)
+    return seen
+
+
+def expansion_participants() -> list[BacktestParticipantDTO]:
+    return [
+        participant("Cotas", "chart-1", "fund_quotas"),
+        participant("Comprar e segurar", "chart-2"),
+    ]
+
+
+def test_the_round_keeps_the_expansions_off_unless_asked(
+    events,  # noqa: F811
+    seen_at_drop: list[dict[str, Any]],
+):
+    plan = plan_of()
+
+    outcomes = monte_carlo.run(plan, threading.Event())
+
+    assert plan.expansions is False
+    assert seen_at_drop[0]["settings"].government_enabled is False
+    assert seen_at_drop[0]["settings"].funds_enabled is False
+    assert seen_at_drop[0]["has_government"] is False
+    assert seen_at_drop[0]["funds"] == []
+    assert len(outcomes[0].groups[0].net_worths) == len(two_participants()) + 1
+
+
+def test_a_round_with_expansions_opens_the_government_and_the_three_manager_funds(
+    events,  # noqa: F811
+    seen_at_drop: list[dict[str, Any]],
+):
+    plan = plan_of(
+        participants=expansion_participants(),
+        years=GOVERNMENT_MIN_YEARS,
+        expansions=True,
+    )
+
+    outcomes = monte_carlo.run(plan, threading.Event())
+
+    seen = seen_at_drop[0]
+    assert seen["settings"].government_enabled and seen["settings"].funds_enabled
+    assert seen["has_government"]
+    assert seen["funds"] == [manager.ticker for manager in FUND_MANAGERS]
+    assert seen["fund_strategies"] == {
+        manager.ticker: preset_of(manager).strategy_key for manager in FUND_MANAGERS
+    }
+    # Os gestores jogam mas não entram no resultado: os participantes mais o 100% CDI
+    assert len(outcomes[0].groups[0].net_worths) == len(expansion_participants()) + 1
+
+
+def test_the_fund_quotas_bot_ends_holding_quotas_of_the_manager_funds(
+    events,  # noqa: F811
+    seen_at_drop: list[dict[str, Any]],
+):
+    plan = plan_of(
+        participants=expansion_participants(),
+        years=GOVERNMENT_MIN_YEARS,
+        expansions=True,
+    )
+
+    monte_carlo.run(plan, threading.Event())
+
+    held = seen_at_drop[0]["quotas_held"]
+    assert held["Cotas"]
+    assert held["Cotas"] <= {manager.ticker for manager in FUND_MANAGERS}
+    assert held["Comprar e segurar"] == set()
+
+
+def test_a_round_with_expansions_needs_the_years_of_the_government(
+    events,  # noqa: F811
+):
+    with pytest.raises(UnprocessableEntityError):
+        plan_of(years=GOVERNMENT_MIN_YEARS - 1, expansions=True)
+
+    assert plan_of(years=GOVERNMENT_MIN_YEARS, expansions=True).expansions is True
+
+
+def test_a_group_with_expansions_leaves_three_seats_to_the_managers(market: Engine):
+    limit = monte_carlo.max_group_size(True)
+    many = [participant(f"P{i}", "") for i in range(limit + 1)]
+
+    plan = plan_of(participants=many, years=GOVERNMENT_MIN_YEARS, expansions=True)
+
+    assert limit == MAX_ROUND_PARTICIPANTS - len(FUND_MANAGERS)
+    assert [len(group) for group in plan.groups] == [limit + 1, 2]
+    with pytest.raises(UnprocessableEntityError):
+        plan_of(
+            participants=many,
+            years=GOVERNMENT_MIN_YEARS,
+            expansions=True,
+            group_size=limit + 1,
+        )

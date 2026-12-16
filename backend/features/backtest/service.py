@@ -20,12 +20,14 @@ from backend.core.dto.simulation import SimulationDTO, SimulationSettingsDTO
 from backend.core.enum import PlayerKind, Profession, StrategyLogKind
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.indicators import ensure_indicator_coverage
+from backend.core.player_colors import first_free_color
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import BotConfig
 from backend.core.utils import next_business_day
 from backend.features.backtest import config as backtest_config
+from backend.features.backtest.fund_managers import FUND_MANAGERS, open_funds
 from backend.features.backtest.progress import BacktestProgress
 from backend.features.backtest.reference import references_from_contributions
 from backend.features.simulation.saved_simulation import is_finished, resume_point
@@ -70,6 +72,10 @@ def prepare(
     Põe a partida gravada pronta para o loop: bots, profissão, estratégias ligadas e a
     partida registrada no motor. O loop começa em `simulation_controller.start()`; a
     falha aqui apaga a partida gravada.
+
+    Com Gestoras ligadas (a rodada de medição com expansões), os gestores bots sentam
+    depois dos participantes, fundam as gestoras no primeiro pregão e ficam fora do
+    resultado.
     """
     try:
         # Os participantes são bots que só existem na partida do backtest: jogador sem conta
@@ -82,6 +88,19 @@ def prepare(
             )
             for participant, _ in participants
         ]
+        if settings.funds_enabled:
+            taken = {seat.color for seat in seats}
+            for manager in FUND_MANAGERS:
+                color = first_free_color(taken)
+                taken.add(color)
+                seats.append(
+                    BotSeatDTO(
+                        client_id=uuid4(),
+                        nickname=manager.nickname,
+                        color=color,
+                        starting_cash=settings.starting_cash,
+                    )
+                )
         repository.player.open(
             simulation_id,
             {},
@@ -94,6 +113,9 @@ def prepare(
             for p in repository.player.participants(simulation_id)
             if p.kind is PlayerKind.BOT
         ]
+        # As cadeiras dos participantes vêm primeiro; as dos gestores, se há, ficam por último
+        seated = bots[: len(participants)]
+        managers = bots[len(participants) :]
         repository.profession.open(
             simulation_id,
             {bot.id: Profession.CLT for bot in bots},
@@ -115,18 +137,20 @@ def prepare(
                 settings.start_date, settings.end_date
             ),
             participants=[p for p, _ in participants],
-            player_ids=[bot.id for bot in bots],
+            player_ids=[bot.id for bot in seated],
             announces=announces,
         )
         # Cada participante joga a estratégia dele desde o primeiro pregão que corre:
         # a linha de modo está gravada antes do construtor, que a retoma e já roda o primeiro pregão
-        _enable_strategies(simulation_id, settings.start_date, bots, participants)
+        _enable_strategies(simulation_id, settings.start_date, seated, participants)
         sim = Simulation(
             SimulationDTO(id=simulation_id, **settings.model_dump()),
             random_seed=repository.simulation.get_random_seed(simulation_id),
             backtest=progress,
         )
         SimulationManager.register_simulation(sim, backtest=True)
+        if settings.funds_enabled:
+            open_funds(sim, managers)
     except Exception:
         logger.exception(
             "Falha ao preparar o backtest; a partida gravada é descartada."

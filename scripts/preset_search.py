@@ -148,7 +148,7 @@ def _canonical(value: StrategyParamValue) -> object:
 
 
 def searchable() -> list[type[BaseStrategy]]:
-    """As estratégias que a busca cobre: as de toda sala, sem as que exigem uma expansão."""
+    """As estratégias que a busca cobre: as de toda sala. A busca joga sem expansões, e as que exigem uma só jogam na rodada de `scripts/monte_carlo.py --expansions`."""
     return [s for s in STRATEGIES.values() if s.requires_expansion is None]
 
 

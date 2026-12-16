@@ -92,8 +92,12 @@ class BacktestProgress:
             )
             if due:
                 equity = [Decimal(0)] * len(self._participants)
+                # Os gestores da rodada com expansões jogam, mas não são participantes
                 for snapshot in snapshots:
-                    equity[self._index_of[snapshot.player_id]] = snapshot.total_networth
+                    if snapshot.player_id in self._index_of:
+                        equity[self._index_of[snapshot.player_id]] = (
+                            snapshot.total_networth
+                        )
                 self._points.append(
                     BacktestPointDTO(
                         day=day,

@@ -95,9 +95,15 @@ def resolve(
 
 
 def resolve_participants(
-    participants: list[BacktestParticipantDTO], start_date: date
+    participants: list[BacktestParticipantDTO],
+    start_date: date,
+    *,
+    expansions: bool = False,
 ) -> list[tuple[BacktestParticipantDTO, BotConfig]]:
-    """Confere apelido e cor de cada participante e completa os parâmetros da estratégia dele."""
+    """
+    Confere apelido e cor de cada participante e completa os parâmetros da estratégia
+    dele. Com `expansions`, as estratégias que exigem Gestoras ou Governo valem.
+    """
     resolved: list[tuple[BacktestParticipantDTO, BotConfig]] = []
     names: set[str] = set()
     colors: set[str] = set()
@@ -111,13 +117,13 @@ def resolve_participants(
             raise UnprocessableEntityError("Dois participantes usam a mesma cor.")
         names.add(nickname.casefold())
         colors.add(participant.color)
-        # O backtest não tem gestoras nem governo
+        # O backtest do jogador não tem gestoras nem governo; a rodada de medição os liga
         bot = resolve_bot(
             participant.strategy_key,
             participant.params,
             start_date,
-            funds_enabled=False,
-            government_enabled=False,
+            funds_enabled=expansions,
+            government_enabled=expansions,
         )
         resolved.append(
             (
@@ -134,12 +140,35 @@ def resolve_participants(
     return resolved
 
 
-def settings_of(config: BacktestConfigDTO) -> SimulationSettingsDTO:
-    """As regras da partida do backtest: só saldo, aporte e impacto de preço valem."""
+def default_first_election(start: date, end: date) -> date:
+    """A primeira eleição de uma partida com governo: 7 de outubro do ano seguinte ao início, ou o fim da partida se ele vier antes."""
+    return min(date(start.year + 1, 10, 7), end)
+
+
+def settings_of(
+    config: BacktestConfigDTO, *, expansions: bool = False
+) -> SimulationSettingsDTO:
+    """
+    As regras da partida do backtest: saldo, aporte e impacto de preço valem. Com
+    `expansions` (a rodada de medição), Governo & Política e Gestoras ligam com as
+    regras padrão de uma partida com governo.
+    """
     enabled = config.price_impact is not BacktestPriceImpact.OFF
     k, decay = PRICE_IMPACT_LEVELS.get(config.price_impact, (0.0, 1))
+    expansion_rules = (
+        {
+            "government_enabled": True,
+            "funds_enabled": True,
+            "first_election": default_first_election(
+                config.start_date, config.end_date
+            ),
+        }
+        if expansions
+        else {}
+    )
     return SimulationSettingsDTO.model_validate(
         {
+            **expansion_rules,
             "name": config.name,
             "start_date": config.start_date,
             "end_date": config.end_date,

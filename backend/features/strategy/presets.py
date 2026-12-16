@@ -103,11 +103,6 @@ def _permanent_portfolio() -> StrategyPreset:
     )
 
 
-def _playable() -> Iterator[type[BaseStrategy]]:
-    """As estratégias de toda sala; as que exigem uma expansão têm o catálogo delas à parte."""
-    return (s for s in STRATEGIES.values() if s.requires_expansion is None)
-
-
 # Os melhores da busca nos futuros de treino: o geral e o melhor fora das ações mais
 # negociadas, para o catálogo ter bots diferentes entre si. Cada linha é a estratégia, o
 # sufixo da chave, o nome de tela e o conjunto completo de parâmetros.
@@ -356,7 +351,8 @@ def _tuned_presets() -> Iterator[StrategyPreset]:
 
 
 PRESETS: tuple[StrategyPreset, ...] = (
-    *(_default_preset(strategy) for strategy in _playable()),
+    # Toda estratégia tem o preset padrão, a que exige uma expansão inclusa: a partida sem ela esconde a estratégia
+    *(_default_preset(strategy) for strategy in STRATEGIES.values()),
     _permanent_portfolio(),
     *_tuned_presets(),
 )

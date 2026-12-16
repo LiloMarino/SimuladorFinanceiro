@@ -12,6 +12,11 @@ escolhe o impacto dos preços (`off` ou `realistic`), e `--temperature` (0 a 3, 
 humor do gerador de futuros: abaixo de 1 escolhe mais trechos calmos do passado, acima de 1
 mais agitados.
 
+`--expansions` liga Governo & Política e Gestoras em cada futuro (o futuro tem 5 anos ou
+mais), o que libera as estratégias Cotas de fundos e Empresas estatais. Cada grupo ganha
+três gestores bots, que fundam gestoras com um preset do catálogo e ficam fora do
+resultado; por isso o grupo tem até 8 participantes, e acima disso eles se dividem em grupos de 8.
+
 Como grava partidas de rascunho, o padrão é o banco de teste
 (`POSTGRES_TEST_DATABASE_URL` do `.env`); `--database current` usa o que o ambiente aponta.
 
@@ -69,6 +74,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         default=future.ROUND_TEMPERATURE,
         help="o humor do gerador de futuros, de 0 a 3 (padrão 1)",
     )
+    parser.add_argument(
+        "--expansions",
+        action="store_true",
+        help="liga Governo & Política e Gestoras nos futuros (5 anos ou mais; grupos de até 8)",
+    )
     parser.add_argument("--cash", type=Decimal, default=STARTING_CASH)
     parser.add_argument("--contribution", type=Decimal, default=MONTHLY_CONTRIBUTION)
     parser.add_argument("--database", choices=DATABASE_CHOICES, default="test")
@@ -121,6 +131,7 @@ def main(argv: list[str]) -> None:
         starting_cash=args.cash,
         monthly_contribution=args.contribution,
         temperature=args.temperature,
+        expansions=args.expansions,
     )
     started = time.monotonic()
     outcomes = monte_carlo.run(
