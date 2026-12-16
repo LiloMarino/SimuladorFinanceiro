@@ -528,6 +528,81 @@ def stop_order_pending(page: Page) -> None:
     page.wait_for_load_state("networkidle")
 
 
+def ticket_sell_with_position(page: Page) -> None:
+    """
+    Detalhe da PETR4 com 100 ações compradas a mercado e a boleta passada para Vender: o card da
+    posição mostra as 100 e a boleta tem a venda das 100 digitada, o lado que protege a posição.
+    """
+    stock_detail(page)
+    page.locator("#order-size").fill("100")
+    page.get_by_role("button", name=re.compile(r"^Comprar 100 PETR4")).click()
+    expect(page.locator("#order-size")).to_have_value("")
+    page.get_by_label("Comprar ou vender").get_by_text("Vender", exact=True).click()
+    page.locator("#order-size").fill("100")
+    expect(
+        page.get_by_role("button", name=re.compile(r"^Vender 100 PETR4"))
+    ).to_be_enabled()
+    expect(page.get_by_text("Conferindo a ordem…")).to_be_hidden()
+    page.wait_for_load_state("networkidle")
+
+
+def ticket_oco(page: Page) -> None:
+    """
+    Detalhe da PETR4 com 100 ações compradas e a boleta em Vender, no tipo Alvo e proteção: a
+    quantidade abre com as 100 livres, o alvo está 10% acima de hoje e a proteção 7% abaixo, e o
+    resumo mostra os dois desfechos.
+    """
+    stock_detail(page)
+    page.locator("#order-size").fill("100")
+    page.get_by_role("button", name=re.compile(r"^Comprar 100 PETR4")).click()
+    expect(page.locator("#order-size")).to_have_value("")
+    page.get_by_label("Comprar ou vender").get_by_text("Vender", exact=True).click()
+    page.get_by_label("Tipo de ordem").get_by_text(
+        "Alvo e proteção", exact=True
+    ).click()
+    expect(page.locator("#order-size")).to_have_value("100")
+    today_text = page.get_by_text(re.compile(r"^Hoje R\$")).inner_text()
+    today_match = re.search(r"([\d.]+,\d+)", today_text)
+    assert today_match, f"o preço de hoje não veio na escada: {today_text!r}"
+    today = float(today_match.group(1).replace(".", "").replace(",", "."))
+    page.locator("#order-target").fill(f"{today * 1.10:.2f}".replace(".", ","))
+    page.locator("#order-protection").fill(f"{today * 0.93:.2f}".replace(".", ","))
+    expect(
+        page.get_by_role("button", name=re.compile(r"^Programar saída de 100 PETR4"))
+    ).to_be_enabled()
+    expect(page.get_by_text("Se o alvo executar")).to_be_visible()
+    expect(page.get_by_text("Compra executada")).to_be_hidden(timeout=20000)
+    page.wait_for_load_state("networkidle")
+
+
+def oco_pending(page: Page) -> None:
+    """A saída em par enviada: o livro mostra o par como uma entrada só em Suas ordens."""
+    ticket_oco(page)
+    page.get_by_role(
+        "button", name=re.compile(r"^Programar saída de 100 PETR4")
+    ).click()
+    cancel = page.get_by_role("button", name="Cancelar par")
+    expect(cancel).to_be_visible()
+    cancel.scroll_into_view_if_needed()
+    expect(
+        page.get_by_text(re.compile(r"executada|programada|enviada", re.I)).first
+    ).to_be_hidden(timeout=20000)
+    page.wait_for_load_state("networkidle")
+
+
+def purchase_strip(page: Page) -> None:
+    """A compra de 100 PETR4 executada: a faixa de sucesso no topo da boleta oferece Programar saída."""
+    stock_detail(page)
+    page.locator("#order-size").fill("100")
+    page.get_by_role("button", name=re.compile(r"^Comprar 100 PETR4")).click()
+    expect(page.get_by_text(re.compile(r"Comprou"))).to_be_visible()
+    expect(page.get_by_role("button", name="Programar saída")).to_be_visible()
+    page.evaluate(
+        "document.querySelectorAll('[data-sonner-toaster]').forEach(e => e.style.display = 'none')"
+    )
+    page.wait_for_load_state("networkidle")
+
+
 def ticket_margin_quantity(page: Page) -> None:
     """Liga a margem na boleta da PETR4 e digita 90% do que ela paga, lido da dica sob a quantidade."""
     stock_detail(page)
@@ -4713,6 +4788,10 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/livro-com-ordem": stock_detail_with_order,
     "renda-variavel/boleta-stop": ticket_stop,
     "renda-variavel/ordem-stop-pendente": stop_order_pending,
+    "renda-variavel/boleta-venda-com-posicao": ticket_sell_with_position,
+    "renda-variavel/boleta-oco": ticket_oco,
+    "renda-variavel/ordem-oco-pendente": oco_pending,
+    "renda-variavel/boleta-compra-faixa-saida": purchase_strip,
     "renda-variavel/lista": stocks_list,
     "renda-variavel/lista-filtrada": stocks_list_filtered,
     "renda-variavel/boleta-venda-a-descoberto": ticket_short_sale,
