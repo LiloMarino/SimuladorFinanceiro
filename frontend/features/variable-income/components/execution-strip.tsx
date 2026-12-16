@@ -2,27 +2,27 @@ import { CircleCheck } from "lucide-react";
 import { Alert, AlertAction, AlertDescription } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
-import type { OrderPurchase } from "../lib/order-ticket-state";
+import type { OrderFill } from "../lib/order-ticket-state";
 
-type PurchaseStripProps = {
-  purchase: OrderPurchase;
+type ExecutionStripProps = {
+  fill: OrderFill;
   ticker: string;
-  /** A saída em par só se oferece quando há ações livres para protegê-la */
+  /** A saída em par só se oferece quando há ações livres (compra) ou vendido sem recompra (venda) para protegê-la */
   canProgramExit: boolean;
   onProgramExit: () => void;
 };
 
-/** O aviso da compra que acabou de executar, com o atalho para armar a saída dela. */
-export function PurchaseStrip({ purchase, ticker, canProgramExit, onProgramExit }: PurchaseStripProps) {
+/** O aviso da compra ou da venda que acabou de executar, com o atalho para armar a saída dela. */
+export function ExecutionStrip({ fill, ticker, canProgramExit, onProgramExit }: ExecutionStripProps) {
   return (
     <Alert variant="success" size="sm">
       <CircleCheck />
       <AlertDescription>
-        Comprou{" "}
+        {fill.action === "buy" ? "Comprou" : "Vendeu"}{" "}
         <b className="text-foreground">
-          {displayQuantity(purchase.quantity)} {ticker}
+          {displayQuantity(fill.quantity)} {ticker}
         </b>{" "}
-        a <b className="font-mono text-foreground">{displayMoney(purchase.price)}</b>
+        a <b className="font-mono text-foreground">{displayMoney(fill.price)}</b>
       </AlertDescription>
       {canProgramExit && (
         <AlertAction>

@@ -1,13 +1,18 @@
 import * as React from "react";
 import { cn } from "@/shared/lib/utils";
 
-/** Escada de preços: uma trilha vertical que liga os degraus do mais alto (verde) ao mais baixo (vermelho). */
-function PriceLadder({ className, ...props }: React.ComponentProps<"div">) {
+/** Escada de preços: uma trilha vertical que liga os degraus do mais alto ao mais baixo; na ordem padrão o verde fica no alto e o vermelho embaixo, na invertida o contrário. */
+function PriceLadder({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"div"> & { variant?: "default" | "inverted" }) {
   return (
     <div
       data-slot="price-ladder"
+      data-variant={variant}
       className={cn(
-        "relative grid gap-3 pl-6 before:absolute before:top-3 before:bottom-3 before:left-[5px] before:w-0.5 before:rounded-full before:bg-linear-to-b before:from-success before:via-border before:to-destructive",
+        "relative grid gap-3 pl-6 before:absolute before:top-3 before:bottom-3 before:left-[5px] before:w-0.5 before:rounded-full before:bg-linear-to-b before:from-success before:via-border before:to-destructive data-[variant=inverted]:before:from-destructive data-[variant=inverted]:before:to-success",
         className,
       )}
       {...props}

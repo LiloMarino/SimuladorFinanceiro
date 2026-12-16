@@ -106,6 +106,8 @@ function MyPair({
   protection: Order;
 }) {
   const targetPartial = target.status === "partial";
+  // O par de venda protege ações; o de compra recompra o vendido: a proteção dispara do lado oposto
+  const selling = target.action === "sell";
   // A proteção encolhe junto com o alvo que executa: o tamanho original é o do alvo
   const protectionShrunk = Number(protection.remaining) < Number(target.size);
 
@@ -116,7 +118,7 @@ function MyPair({
         <span className="text-[13px] font-medium">
           {target.player_nickname} <span className="font-normal text-muted-foreground">(você)</span>
         </span>
-        <Badge variant="destructive">Venda</Badge>
+        <Badge variant={selling ? "destructive" : "success"}>{selling ? "Venda" : "Compra"}</Badge>
         <Badge variant="info">{OCO_LABEL}</Badge>
         <span className="font-mono text-[13px]">
           {displayQuantity(target.remaining)} {ticker}
@@ -159,7 +161,8 @@ function MyPair({
         <li className="flex flex-wrap items-center gap-x-2">
           <b className="text-destructive">Proteção</b>
           <span className="font-mono">
-            {displayQuantity(protection.remaining)} se cair a {displayMoney(protection.trigger_price ?? 0)}
+            {displayQuantity(protection.remaining)} {selling ? "se cair a" : "se subir a"}{" "}
+            {displayMoney(protection.trigger_price ?? 0)}
           </span>
           <span className="text-muted-foreground">stop a mercado</span>
           {protectionShrunk && (

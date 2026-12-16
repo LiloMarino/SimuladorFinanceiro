@@ -431,7 +431,7 @@ describe("chave do gatilho", () => {
 });
 
 describe("saída em par (alvo e proteção)", () => {
-  const oco = (from?: OrderTicketState) => run([{ type: "selectOco", quantity: "300" }], from);
+  const oco = (from?: OrderTicketState) => run([{ type: "selectOco", action: "sell", quantity: "300" }], from);
 
   it("abre com as ações livres, a mercado, sem gatilho nem margem", () => {
     const withTrigger = run([
@@ -507,13 +507,44 @@ describe("saída em par (alvo e proteção)", () => {
   });
 });
 
-describe("faixa da compra executada", () => {
-  const purchase = { quantity: "300", price: 12.35 };
+describe("faixa da ordem executada", () => {
+  const purchase = { action: "buy", quantity: "300", price: 12.35 } as const;
+  const sale = { action: "sell", quantity: "100", price: 40 } as const;
 
   it("a compra executada guarda a faixa até o jogador mexer na boleta", () => {
-    const state = run([{ type: "purchased", purchase }]);
-    expect(state.purchase).toEqual(purchase);
-    expect(run([{ type: "typeQuantity", text: "5" }], state).purchase).toBeNull();
-    expect(run([{ type: "selectAction", action: "sell" }], state).purchase).toBeNull();
+    const state = run([{ type: "filled", fill: purchase }]);
+    expect(state.fill).toEqual(purchase);
+    expect(run([{ type: "typeQuantity", text: "5" }], state).fill).toBeNull();
+    expect(run([{ type: "selectAction", action: "sell" }], state).fill).toBeNull();
+  });
+
+  it("a venda executada guarda a faixa do mesmo jeito", () => {
+    const state = run([{ type: "filled", fill: sale }]);
+    expect(state.fill).toEqual(sale);
+    expect(run([{ type: "selectOco", action: "buy", quantity: "100" }], state).fill).toBeNull();
+  });
+});
+
+describe("saída em par da recompra", () => {
+  it("abre na compra, com a quantidade do vendido, a mercado e sem margem", () => {
+    const state = run([{ type: "selectOco", action: "buy", quantity: "100" }]);
+    expect(state).toMatchObject({ action: "buy", oco: true, quantityText: "100", triggered: false, margin: false });
+    expect(orderTicketSizeOf(state, "STOCK").byAmount).toBe(false);
+  });
+
+  it("leva a compra: o alvo é o limite e a proteção, o gatilho", () => {
+    const state = run([
+      { type: "selectOco", action: "buy", quantity: "100" },
+      { type: "typeTarget", text: "35,00" },
+      { type: "typeProtection", text: "44,00" },
+    ]);
+    expect(orderBodyOf({ ...state, ...orderTicketSizeOf(state, "STOCK") })).toMatchObject({
+      action: "buy",
+      type: "stop",
+      quantity: "100",
+      trigger_price: 44,
+      target_price: 35,
+      leveraged: false,
+    });
   });
 });

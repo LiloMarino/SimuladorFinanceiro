@@ -27,10 +27,11 @@ export type OrderPrefill = {
     }
 );
 
-/** A compra que acabou de executar pela boleta: a faixa "Programar saída" nasce dela. */
-export type OrderPurchase = {
+/** A compra ou a venda a descoberto que acabou de executar pela boleta: a faixa "Programar saída" nasce dela. */
+export type OrderFill = {
+  action: OrderAction;
   quantity: string;
-  /** O preço médio da compra */
+  /** O preço médio da execução */
   price: number;
 };
 
@@ -46,14 +47,14 @@ export type OrderTicketState = {
   limitText: string;
   /** O preço que arma a ordem stop */
   triggerText: string;
-  /** A venda em par: alvo e proteção armados juntos sobre as ações livres */
+  /** A saída em par: alvo e proteção armados juntos, vendendo as ações livres ou recomprando o vendido */
   oco: boolean;
-  /** O preço do alvo, acima de hoje */
+  /** O preço do alvo: acima de hoje na venda, abaixo na recompra */
   targetText: string;
-  /** O preço da proteção, abaixo de hoje */
+  /** O preço da proteção: abaixo de hoje na venda, acima na recompra */
   protectionText: string;
-  /** A compra recém-executada; qualquer outro gesto na boleta a tira */
-  purchase: OrderPurchase | null;
+  /** A execução recém-feita que abre posição; qualquer outro gesto na boleta a tira */
+  fill: OrderFill | null;
   /** O Máx vai ao servidor como intenção: a quantidade final é contada na hora em que a ordem chega */
   maxChosen: boolean;
   /** A compra pede margem: a parte que o caixa não paga vira empréstimo */
@@ -67,7 +68,7 @@ export type OrderTicketState = {
 export type OrderTicketEvent =
   | { type: "selectAction"; action: OrderAction }
   | { type: "selectExecution"; execution: OrderExecution }
-  | { type: "selectOco"; quantity: string }
+  | { type: "selectOco"; action: OrderAction; quantity: string }
   | { type: "toggleTrigger"; triggered: boolean }
   | { type: "selectMode"; mode: SizeMode }
   | { type: "typeQuantity"; text: string }
@@ -82,7 +83,7 @@ export type OrderTicketEvent =
   | { type: "fillAmount"; text: string }
   | { type: "fillClose"; quantity: string }
   | { type: "sent" }
-  | { type: "purchased"; purchase: OrderPurchase }
+  | { type: "filled"; fill: OrderFill }
   | { type: "prefill"; prefill: OrderPrefill };
 
 export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketState {
@@ -98,7 +99,7 @@ export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketStat
     oco: false,
     targetText: "",
     protectionText: "",
-    purchase: null,
+    fill: null,
     maxChosen: false,
     margin: false,
     appliedPrefill: undefined,
@@ -108,23 +109,24 @@ export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketStat
   return prefill ? orderTicketReducer(blank, { type: "prefill", prefill }) : blank;
 }
 
-/** Compra a mercado: o único caso em que a ordem pode ser medida em reais. */
+/** Compra a mercado: o único caso em que a ordem pode ser medida em reais; a saída em par pede a quantidade. */
 const isBuyingAtMarket = ({
   action,
   execution,
   triggered,
-}: Pick<OrderTicketState, "action" | "execution" | "triggered">) =>
-  action === "buy" && execution === "market" && !triggered;
+  oco,
+}: Pick<OrderTicketState, "action" | "execution" | "triggered" | "oco">) =>
+  action === "buy" && execution === "market" && !triggered && !oco;
 
-/** A boleta como o jogador a deixou depois de cada gesto; só a compra executada mantém a faixa de saída. */
+/** A boleta como o jogador a deixou depois de cada gesto; só a execução que abre posição mantém a faixa de saída. */
 export function orderTicketReducer(state: OrderTicketState, event: OrderTicketEvent): OrderTicketState {
-  if (event.type === "purchased") return { ...state, purchase: event.purchase };
-  return { ...applyTicketEvent(state, event), purchase: null };
+  if (event.type === "filled") return { ...state, fill: event.fill };
+  return { ...applyTicketEvent(state, event), fill: null };
 }
 
 function applyTicketEvent(
   state: OrderTicketState,
-  event: Exclude<OrderTicketEvent, { type: "purchased" }>,
+  event: Exclude<OrderTicketEvent, { type: "filled" }>,
 ): OrderTicketState {
   switch (event.type) {
     case "selectAction":
@@ -132,10 +134,10 @@ function applyTicketEvent(
     case "selectExecution":
       return { ...state, execution: event.execution, oco: false, pickSource: null };
     case "selectOco":
-      // A saída em par é uma venda das ações livres, sem gatilho próprio nem margem
+      // A saída em par vende as ações livres ou recompra o vendido, sem gatilho próprio nem margem
       return {
         ...state,
-        action: "sell",
+        action: event.action,
         execution: "market",
         triggered: false,
         oco: true,

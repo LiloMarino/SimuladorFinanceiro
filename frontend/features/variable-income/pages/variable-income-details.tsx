@@ -156,6 +156,7 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
                   ticker={stock.ticker}
                   assetClass={stock.asset_class}
                   todayPrice={stock.close}
+                  orders={orders}
                   fund={fund ?? undefined}
                 />
               }
@@ -201,6 +202,7 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
             assetClass={stock.asset_class}
             todayPrice={stock.close}
             prefill={prefill}
+            orders={orders}
             fund={fund ?? undefined}
           />
           <PositionCard ticker={stock.ticker} position={position ?? null} onClose={closePosition} />
