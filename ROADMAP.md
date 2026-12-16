@@ -476,9 +476,17 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Decidido em 15/12/2026.** A proteção fica do lado de cá do preço de chamada: no vendido, abaixo da chamada; na compra com margem, acima dela. Do outro lado, o encerramento forçado chega antes e a proteção nunca dispara, então o campo acusa o erro e o servidor recusa o par. Depois de abrir uma venda a descoberto, a boleta mostra "Vendeu N … a R$ …" com o botão "Programar saída", que abre a recompra já em Alvo e proteção com a quantidade vendida que ainda não tem recompra aberta.
 
 <a id="f394"></a>
-**F394 — Ordens pendentes desenhadas no gráfico.** O gráfico do ativo desenha o preço de cada ordem pendente do jogador como uma linha tracejada com rótulo: a limitada, o disparo do stop e as duas pernas da OCO (alvo e proteção). A linha some quando a ordem executa ou é cancelada. A forma da linha e do rótulo passa por desenho antes.
+**F394 — Ordens pendentes desenhadas no gráfico.** O gráfico do ativo desenha o preço de cada ordem pendente do jogador como uma linha tracejada com rótulo: a limitada, o disparo do stop e as duas pernas da OCO (alvo e proteção). A linha some quando a ordem executa ou é cancelada.
 
-**Decidido em 15/12/2026.** Junto das ordens, uma linha neutra do preço médio da posição, quando há posição, e a do preço de chamada da operação alavancada (venda a descoberto ou compra com margem), o preço em que a posição é encerrada à força. As linhas são só de leitura: cancelar e mudar continuam em "Suas ordens". Um interruptor nas configurações do gráfico esconde todas essas linhas.
+**Decidido em 15/12/2026.** Junto das ordens, uma linha neutra do preço médio da posição, quando há posição, e a do preço de chamada da operação alavancada (venda a descoberto ou compra com margem), o preço em que a posição é encerrada à força. As linhas são só de leitura: cancelar e mudar continuam em "Suas ordens".
+
+**Desenho decidido em 15/12/2026**, pela impeccable (variante "Faixas e resultado"; HTML local em `.claude/trabalho/desenho-linhas-grafico/index.html`, modo foto `index.html?v=2&foto=1&estado=comprado`, com os estados `vendido`, `margem`, `varias`, `fora` e `oculto`; notas em `entrega.md` na mesma pasta):
+
+- Uma camada nova "Ordens e posição" entra na fileira de "Padrões de vela" e "Indicadores", com o mesmo gatilho de camada (ícone, nome, contagem de linhas e seta). O popover tem o interruptor "Mostrar no gráfico", a lista das linhas (cor, nome, preço e distância em % do preço de hoje) e o rodapé dizendo que cancelar e mudar ficam em "Suas ordens".
+- Cada linha tem a etiqueta do preço no eixo, na cor dela: alvo em verde tracejado, proteção em vermelho tracejado, limitada e stop avulsos em cinza tracejado, preço médio em cinza contínuo e chamada de margem em âmbar pontilhado.
+- À esquerda, cada linha ganha uma etiqueta com o nome, o que a ordem faz e o resultado em R$ se ela executar ("Alvo · vende 300 · +R$ 345,00", "Proteção · recompra 200 · −R$ 120,00"); o preço médio mostra a quantidade e a chamada diz "encerra a posição à força". Etiquetas que se sobrepõem empilham, com um conector até a linha delas.
+- Com posição e OCO, uma faixa verde clara vai do preço médio ao alvo e uma vermelha clara do preço médio à proteção. Além da chamada de margem, a área fica hachurada em âmbar.
+- A escala cobre o preço e as linhas até 15% do preço de hoje. Uma linha mais distante fica presa na borda de cima ou de baixo, com ▲/▼, o preço e a distância em %, sem esticar a escala.
 
 ---
 
