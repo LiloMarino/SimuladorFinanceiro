@@ -74,10 +74,9 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | — | M | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (49 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (50 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -130,6 +129,7 @@
 | [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | M25 · 5.0 | — | — | — | ✅ |
 | [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | M25 · 5.0 | — | — | — | ✅ |
 | [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | M25 · 5.0 | — | — | — | ✅ |
+| [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -145,7 +145,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 23/26 concluídos
+> **Progresso:** 24/27 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -175,6 +175,7 @@
 | 24 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
 | 25 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ✅ Concluído |
 | 26 | [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | ✅ Concluído |
+| 27 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | ✅ Concluído |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -227,7 +228,6 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | N34 | — | 0 | ⏳ Pendente |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | 0 | 🔍 Em avaliação |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | [F202](#f202) | 0 | 🔍 Em avaliação |
-| [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | [F379](#f379) | 0 | ⏳ Pendente |
 
 ---
 
@@ -256,7 +256,6 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
-| [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | 0 | M | Médio | ⏳ |
 
 ---
 
@@ -281,7 +280,6 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F394** | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | — | — | [F379](#f379) | M | Baixo | Médio | Médio |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -468,19 +466,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
-<a id="f394"></a>
-**F394 — Ordens pendentes desenhadas no gráfico.** O gráfico do ativo desenha o preço de cada ordem pendente do jogador como uma linha tracejada com rótulo: a limitada, o disparo do stop e as duas pernas da OCO (alvo e proteção). A linha some quando a ordem executa ou é cancelada.
-
-**Decidido em 15/12/2026.** Junto das ordens, uma linha neutra do preço médio da posição, quando há posição, e a do preço de chamada da operação alavancada (venda a descoberto ou compra com margem), o preço em que a posição é encerrada à força. As linhas são só de leitura: cancelar e mudar continuam em "Suas ordens".
-
-**Desenho decidido em 15/12/2026**, pela impeccable (variante "Faixas e resultado"; HTML local em `.claude/trabalho/desenho-linhas-grafico/index.html`, modo foto `index.html?v=2&foto=1&estado=comprado`, com os estados `vendido`, `margem`, `varias`, `fora` e `oculto`; notas em `entrega.md` na mesma pasta):
-
-- Uma camada nova "Ordens e posição" entra na fileira de "Padrões de vela" e "Indicadores", com o mesmo gatilho de camada (ícone, nome, contagem de linhas e seta). O popover tem o interruptor "Mostrar no gráfico", a lista das linhas (cor, nome, preço e distância em % do preço de hoje) e o rodapé dizendo que cancelar e mudar ficam em "Suas ordens".
-- Cada linha tem a etiqueta do preço no eixo, na cor dela: alvo em verde tracejado, proteção em vermelho tracejado, limitada e stop avulsos em cinza tracejado, preço médio em cinza contínuo e chamada de margem em âmbar pontilhado.
-- À esquerda, cada linha ganha uma etiqueta com o nome, o que a ordem faz e o resultado em R$ se ela executar ("Alvo · vende 300 · +R$ 345,00", "Proteção · recompra 200 · −R$ 120,00"); o preço médio mostra a quantidade e a chamada diz "encerra a posição à força". Etiquetas que se sobrepõem empilham, com um conector até a linha delas.
-- Com posição e OCO, uma faixa verde clara vai do preço médio ao alvo e uma vermelha clara do preço médio à proteção. Além da chamada de margem, a área fica hachurada em âmbar.
-- A escala cobre o preço e as linhas até 15% do preço de hoje. Uma linha mais distante fica presa na borda de cima ou de baixo, com ▲/▼, o preço e a distância em %, sem esticar a escala.
-
 ---
 
 ## 🔍 Em avaliação
@@ -582,6 +567,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F391** | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | N4, N8 | D26 | M25 · 5.0 |
 | **F392** | Melhoria | Importar várias ações de uma vez pela Central de dados | N8 | — | M25 · 5.0 |
 | **F393** | Feature | Ordem OCO para recomprar a venda a descoberto | N43 | — | M25 · 5.0 |
+| **F394** | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1009,6 +995,19 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 **F393 — Ordem OCO na recompra da venda a descoberto.** A boleta oferece "Alvo e proteção" também para quem está vendido a descoberto, com os lados invertidos: o alvo recompra mais barato, se o preço cair até ele, e a proteção recompra a mercado, se o preço subir até ela. O backend já aceita o par na recompra; falta a tela: a opção no tipo da ordem com a quantidade vendida, a escada com o alvo embaixo e a proteção em cima, os desfechos sobre o preço da venda e a entrada do par em "Suas ordens".
 
 **Decidido em 15/12/2026.** A proteção fica do lado de cá do preço de chamada: no vendido, abaixo da chamada; na compra com margem, acima dela. Do outro lado, o encerramento forçado chega antes e a proteção nunca dispara, então o campo acusa o erro e o servidor recusa o par. Depois de abrir uma venda a descoberto, a boleta mostra "Vendeu N … a R$ …" com o botão "Programar saída", que abre a recompra já em Alvo e proteção com a quantidade vendida que ainda não tem recompra aberta.
+
+<a id="f394"></a>
+**F394 — Ordens pendentes desenhadas no gráfico.** O gráfico do ativo desenha o preço de cada ordem pendente do jogador como uma linha tracejada com rótulo: a limitada, o disparo do stop e as duas pernas da OCO (alvo e proteção). A linha some quando a ordem executa ou é cancelada.
+
+**Decidido em 15/12/2026.** Junto das ordens, uma linha neutra do preço médio da posição, quando há posição, e a do preço de chamada da operação alavancada (venda a descoberto ou compra com margem), o preço em que a posição é encerrada à força. As linhas são só de leitura: cancelar e mudar continuam em "Suas ordens".
+
+**Desenho decidido em 15/12/2026**, pela impeccable (variante "Faixas e resultado"; HTML local em `.claude/trabalho/desenho-linhas-grafico/index.html`, modo foto `index.html?v=2&foto=1&estado=comprado`, com os estados `vendido`, `margem`, `varias`, `fora` e `oculto`; notas em `entrega.md` na mesma pasta):
+
+- Uma camada nova "Ordens e posição" entra na fileira de "Padrões de vela" e "Indicadores", com o mesmo gatilho de camada (ícone, nome, contagem de linhas e seta). O popover tem o interruptor "Mostrar no gráfico", a lista das linhas (cor, nome, preço e distância em % do preço de hoje) e o rodapé dizendo que cancelar e mudar ficam em "Suas ordens".
+- Cada linha tem a etiqueta do preço no eixo, na cor dela: alvo em verde tracejado, proteção em vermelho tracejado, limitada e stop avulsos em cinza tracejado, preço médio em cinza contínuo e chamada de margem em âmbar pontilhado.
+- À esquerda, cada linha ganha uma etiqueta com o nome, o que a ordem faz e o resultado em R$ se ela executar ("Alvo · vende 300 · +R$ 345,00", "Proteção · recompra 200 · −R$ 120,00"); o preço médio mostra a quantidade e a chamada diz "encerra a posição à força". Etiquetas que se sobrepõem empilham, com um conector até a linha delas.
+- Com posição e OCO, uma faixa verde clara vai do preço médio ao alvo e uma vermelha clara do preço médio à proteção. Além da chamada de margem, a área fica hachurada em âmbar.
+- A escala cobre o preço e as linhas até 15% do preço de hoje. Uma linha mais distante fica presa na borda de cima ou de baixo, com ▲/▼, o preço e a distância em %, sem esticar a escala.
 
 ---
 
