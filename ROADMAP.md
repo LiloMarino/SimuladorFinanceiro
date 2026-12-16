@@ -54,7 +54,6 @@
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 5.1 | — | Baixo | Médio | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.2 | — | — | — | 🔍 |
 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.2 | — | — | — | 🔍 |
@@ -78,7 +77,7 @@
 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | — | M | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (49 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -108,6 +107,7 @@
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | [F391](#f391) | — | — | ✅ |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 | — | — | — | ✅ |
+| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 | — | — | — | ✅ |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 | — | — | — | ✅ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 | — | — | — | ✅ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
@@ -145,7 +145,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 22/25 concluídos
+> **Progresso:** 23/25 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -170,7 +170,7 @@
 | 19 | [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | — | ✅ Concluído |
 | 20 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28), [F391](#f391) | ⏳ Pendente |
 | 21 | [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | — | ✅ Concluído |
-| 22 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
+| 22 | [**F90**](#f90) | Feature | Cenários | — | ✅ Concluído |
 | 23 | [**F93**](#f93) | Feature | Rumores antecipados | — | ✅ Concluído |
 | 24 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
 | 25 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ✅ Concluído |
@@ -238,7 +238,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 22º | 0 | Alto | Bom | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 24º | 0 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
@@ -271,7 +270,6 @@
 | **F56** | Feature | Novidades no app | N14 | — | M27 · 5.1 | — | Baixo | Baixo | Médio | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.1 | — | Baixo | Baixo | Baixo | Bom |
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.1 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
-| **F90** | Feature | Cenários | N22 | D18 | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
 | **F110** | Feature | Combinar estratégias | N4 | D8 | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
 | **F132** | Feature | Tópicos de "como se joga" do Como jogar | N25 | D21 | M28 · 5.2 | — | Médio | Baixo | Alto | Bom |
 | **F133** | Feature | Tópicos de conceitos do Como jogar | N25 | D21 | M28 · 5.2 | — | Baixo | Baixo | Médio | Bom |
@@ -312,30 +310,6 @@
 
 <a id="f81"></a>
 **F81 — CORS restrito à mesma origem.** O backend libera CORS para qualquer origem com credenciais (`allow_origins=["*"]` e `allow_credentials=True` no FastAPI, `cors_allowed_origins="*"` no Socket.IO). Não é necessário: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Hoje o que protege o jogador de um site malicioso aberto durante a partida é o cookie `client_id` com `SameSite=Lax`, que o navegador não manda em requisição de outro site; o CORS liberado só deixa outro site ler as rotas que não pedem identidade. (1) Sai o `CORSMiddleware` de `main.py`. (2) O Socket.IO fica com `cors_allowed_origins` na mesma origem, mais `http://localhost:5173` quando o modo debug estiver ligado: o proxy do Vite troca o `Host` (`changeOrigin: true`) mas mantém o `Origin` do Vite, e o Socket.IO recusaria a conexão em dev sem essa exceção. (3) Teste manual antes de fechar: jogo pelo `localhost`, por outro computador da LAN pelo IP e pelo `pnpm dev`. Gatilho: junto com o link de convite pela internet, quando o servidor passa a ficar exposto fora da LAN.
-
-<a id="f90"></a>
-**F90 — Cenários.** Serve N22; condicionado por D18.
-
-**O que o jogador passa a poder fazer.** Escolher, na criação da sala, um cenário histórico: uma partida montada com intenção, com texto de abertura, regras fixas e medalhas de bronze, prata e ouro. A partida continua vencida pelo modo de jogo e pelo ranking; as medalhas são um desafio por cima, que cada jogador cumpre ou não, individualmente. Todos os cenários ficam liberados, listados em ordem sugerida de dificuldade, cada um mostrando a melhor medalha que o jogador já conquistou. Não há campanha.
-
-**O que existe.** O preset guarda só regras (`RULE_GROUP_FIELDS` em `backend/core/dto/preset.py`), sem texto de abertura, objetivo nem medalha, e os prontos nascem na migration inicial (`BUILT_IN_PRESETS`). A meta da corrida é avaliada em `backend/features/statistics/goal.py` e o ranking em `ranking.py` (`build_overview`); a queda máxima, a cota e o CDI do dia já saem de `risk.py`. As conquistas são gravadas por jogador na tabela `achievements`.
-
-**Plano.**
-
-1. **Medalhas.** Cada cenário tem três degraus, e cada degrau é uma lista de condições que o jogador precisa cumprir todas. O catálogo é pequeno e combinável: patrimônio final acima de um valor, retorno da cota acima do CDI acumulado no período e perda máxima (a maior queda do patrimônio desde o pico, `max_drawdown`). A perda máxima nunca vem sozinha, porque ficar parado no caixa a cumpriria: o degrau que a usa exige também uma condição de ganho, e a validação do cenário recusa o degrau que não a tem. Exemplo, Crise de 2008 com R$ 100 mil: bronze, terminar acima de R$ 100 mil; prata, terminar acima do CDI; ouro, terminar acima do CDI sem nunca cair mais de 20%. A avaliação é uma função pura, num módulo novo de `backend/features/statistics/`, que recebe o histórico do jogador e as medalhas do cenário e devolve o maior degrau cumprido. Os bots entram no ranking como sempre e não gravam medalha.
-2. **Dado do cenário.** Tabela `scenario` por migration (D18), no molde do `preset`: nome, ordem de dificuldade, regras no mesmo formato do `config` do preset, texto de abertura e medalhas em JSON. As três linhas da primeira entrega entram na própria migration, como `BUILT_IN_PRESETS`, e por isso existem em instalação nova. Só há cenários que vêm com o app, sem editor.
-3. **Trava.** O cenário escolhido grava `scenario_id` na partida (campo novo de `SimulationSettingsDTO`, nulo por padrão, no JSON de regras e sem migration, por D18). Ao criar a sala, o servidor confere que as regras enviadas são as do cenário: período, caixa inicial, aporte, modo de jogo, vida e imprevistos, impacto de preço, expansões e rumores (F93, sempre desligados) vêm fixos. Ficam livres o nome da sala e as ajudas de tela (modo Especialista); o número de jogadores e de bots não é travado. O lobby mostra os campos fixos desabilitados, com o seletor de cenário junto dos presets.
-4. **Abertura.** A partida abre com o texto de abertura e as medalhas à vista.
-5. **Fim da partida.** O relatório do ranking (`build_overview`) ganha, por jogador, a medalha obtida, mostrada ao lado da posição. A melhor medalha de cada jogador em cada cenário fica gravada na tabela nova `scenario_medal` (jogador, cenário, degrau, partida e data; chave jogador mais cenário), no molde de `achievements`; a gravação só troca o degrau por um maior.
-6. **Lista de cenários.** Uma rota nova devolve os cenários na ordem de dificuldade com a melhor medalha do jogador, e o seletor do lobby a mostra.
-7. **Primeira entrega.** Três cenários históricos, só com dados reais: Crise de 2008 (set/2008 a dez/2010, R$ 100 mil), Pandemia (jan/2020 a dez/2021) e Juros nas alturas (2015 a 2016, SELIC a 14,25% ao ano). Os valores das medalhas são calibrados na implementação, simulando em cada período três carteiras simples (100% CDI, 100% Ibovespa e meio a meio): o bronze é alcançável por quem não errou feio, e o ouro pede decisão boa. O caixa inicial, o aporte e o modo de jogo da Pandemia e dos Juros nas alturas saem junto da calibragem.
-8. Mudou DTO e rota: `pnpm openapi`; tabelas novas: `pnpm db:revision`. `docs/docs/como-usar/lobby.md` descreve os cenários e as medalhas.
-
-**Testes.** `tests/test_presets.py` ou um `tests/test_scenarios.py` novo: cada condição do catálogo; degrau com perda máxima sem condição de ganho recusado; histórico parado no caixa sem ouro nos três cenários; criação de sala recusada quando uma regra fixa difere do cenário e aceita com outro nome e outras ajudas; medalha gravada que só sobe de degrau; os três cenários presentes em banco novo.
-
-**Fora deste card, como ideias futuras:** cenários criados pelo usuário; "Década perdida", que depende de o preset carregar um futuro gerado com choque (hoje não existe); e "Plano Real", que depende de haver dados de 1994.
-
-**Aceite:** escolher um cenário trava as regras e mostra a abertura e as medalhas; ao fim da partida cada jogador vê a medalha obtida ao lado do ranking; a medalha fica gravada e aparece na lista de cenários; os três cenários existem em instalação nova; ficar 100% no caixa não dá ouro em nenhum deles.
 
 <a id="f110"></a>
 **F110 — Combinar estratégias.** Serve N4; segue a D8. O jogador liga mais de uma estratégia ao mesmo tempo, cada uma com uma fatia do patrimônio (ex.: 30% em 100% no CDI e 70% no cruzamento de médias). O motor guarda, por jogador, a lista de estratégias com a fatia de cada uma e a origem de cada posição; cada estratégia recebe um contexto restrito à fatia dela (caixa e posições que ela comprou) e só opera dentro dele. A página de Estratégias passa de um interruptor para uma lista de fatias que somam 100%, e o log de ordens ganha o filtro por estratégia. Gatilho: F8 concluída e o uso pedir mais de uma estratégia.
@@ -555,6 +529,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
 | **F28** | Feature | Muitos futuros (Monte Carlo) | N10 | D7 | M25 · 5.0 |
+| **F90** | Feature | Cenários | N22 | D18 | M25 · 5.0 |
 | **F93** | Feature | Rumores antecipados | N31 | D18 | M25 · 5.0 |
 | **F202** | Performance | Backtest que corre mais rápido que a partida comum | N10 | D8 | M25 · 5.0 |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 |
@@ -597,6 +572,20 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 **Tempo da rodada (medido em 14/12).** O backtest já tinha ficado mais rápido na F202, então a rodada não otimiza nada. Num futuro de 5 anos com 5 estratégias e o 100% CDI, a rodada leva cerca de 15 s: gerar o futuro leva 0,45 s, gravar as cerca de 36 mil linhas leva 1,2 s, e o resto é a partida. Cada estratégia a mais soma cerca de 0,7 s por futuro. Com isso, 20 futuros levam cerca de 5 min, 50 levam 12 min e 100 levam 25 min. A rodada corre em segundo plano, com barra de progresso e o tempo que falta, e a limpeza do espaço morto (`VACUUM`) roda no fim, em menos de meio segundo.
 
 **Aceite:** a mesma semente reproduz o mesmo resultado; ao fim da rodada não sobra linha das versões descartáveis nem partida de rascunho; a série comum (versão 0) e as partidas salvas ficam intactas; o resultado sai como distribuição, com o tamanho da amostra; o tempo de cada quantidade de futuros oferecida fica medido e registrado no card.
+
+<a id="f90"></a>
+**F90 — Cenários.** Serve N22; condicionado por D18.
+
+**O que o jogador passa a poder fazer.** Escolher, na criação da sala, um dos três cenários históricos (Crise de 2008, Pandemia e Juros nas alturas), com texto de abertura, regras fixas e medalhas de bronze, prata e ouro. A partida continua vencida pelo modo de jogo e pelo ranking; a medalha é um desafio individual por cima. Os cenários aparecem em ordem de dificuldade, cada um com a melhor medalha que o jogador já conquistou.
+
+**O que foi feito.**
+
+1. **Medalhas.** Catálogo em `backend/core/dto/scenario.py` (patrimônio acima de um valor, bater o CDI pela cota, queda máxima até um percentual); o degrau com queda máxima sem condição de ganho é recusado na validação. A avaliação é pura, em `backend/features/statistics/medals.py`, e devolve o maior degrau cumprido.
+2. **Dado do cenário.** Tabelas `scenarios` e `scenario_medals` numa migration, com os três cenários inseridos nela. Todos sem aporte, Clássica pelo patrimônio, sem impacto de preço, rumores nem expansões; Pandemia com R$ 100 mil e Juros nas alturas com R$ 50 mil. Os valores das medalhas foram calibrados com o CDI e o Ibovespa anuais públicos de cada período, sem rodar as carteiras no app.
+3. **Trava.** `scenario_id` no `SimulationSettingsDTO`. Criar a sala e mudar as regras recusam com 400 tudo que difere do cenário, menos o nome e as ajudas de tela; jogadores e bots ficam livres. `POST /api/scenarios/{id}/load` aplica o cenário no lobby e tira o preset; mandar `scenario_id` nulo sai do cenário.
+4. **Lobby e abertura.** Seletor de cenário logo abaixo do de presets, com os campos fixos desabilitados e "Sair do cenário". A partida abre com o texto e as medalhas, uma vez por partida em cada navegador.
+5. **Fim da partida.** O ranking ganha a medalha de cada jogador humano, mostrada ao lado da posição e no resumo do resultado; a melhor medalha por jogador e cenário fica gravada e só sobe de degrau.
+6. **Testes.** `tests/test_scenarios.py` e `tests/test_statistics_ranking.py` cobrem o catálogo, a recusa do degrau sem ganho, o caixa parado sem medalha nos três cenários, a trava na criação e nas regras, a medalha que só sobe e os três cenários em banco novo; `shared/lib/medals.test.ts` cobre os textos.
 
 <a id="f93"></a>
 **F93 — Rumores antecipados.** Serve N31; condicionado por D18.
