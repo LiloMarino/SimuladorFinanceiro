@@ -73,11 +73,10 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (47 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -116,6 +115,7 @@
 | [**F365**](#f365) | Manutenção | Enxugar o código do governo | M25 · 5.0 | — | — | — | ✅ |
 | [**F377**](#f377) | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | M25 · 5.0 | — | — | — | ✅ |
 | [**F378**](#f378) | Melhoria | Nome e ticker sorteados ao fundar uma estatal | M25 · 5.0 | — | — | — | ✅ |
+| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 | — | — | — | ✅ |
 | [**F381**](#f381) | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | M25 · 5.0 | — | — | — | ✅ |
 | [**F382**](#f382) | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | M25 · 5.0 | — | — | — | ✅ |
 | [**F383**](#f383) | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | M25 · 5.0 | — | — | — | ✅ |
@@ -143,7 +143,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 21/25 concluídos
+> **Progresso:** 22/25 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -171,7 +171,7 @@
 | 22 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
 | 23 | [**F93**](#f93) | Feature | Rumores antecipados | — | ✅ Concluído |
 | 24 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
-| 25 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ⏳ Pendente |
+| 25 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ✅ Concluído |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -236,7 +236,6 @@
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M25 · 5.0 · 22º | 0 | Alto | Bom | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | M25 · 5.0 · 24º | 0 | Médio | Bom | ⏳ |
-| [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | M25 · 5.0 · 25º | 1 | Alto | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -277,7 +276,6 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 | — | Alto | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -464,31 +462,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
-<a id="f379"></a>
-**F379 — Ordem OCO: saída programada com alvo e proteção.** Serve N43. Quem tem uma posição programa de uma vez as duas saídas: um alvo (ordem limitada, para realizar o ganho) e uma proteção (ordem stop, para limitar a perda). Quando uma executa, a outra é cancelada. Na posição comprada as duas são vendas (alvo acima do preço, proteção abaixo); na posição vendida a descoberto são recompras (alvo abaixo, proteção acima). Exemplo: ações compradas a R$ 40, alvo em R$ 45 e proteção em R$ 38. O F336 deixou a OCO de fora de propósito; o uso mostrou que o par é mais útil que o stop avulso, porque o jogador deixa a posição inteira resolvida sem ficar olhando a tela. Hoje as ordens não têm ligação nenhuma entre si: cada uma tem id próprio e o cancelamento é por `order_id`.
-
-**Decidido em 15/12/2026 (desenho).** Das duas variantes desenhadas, ficou a OCO como terceiro tipo da ordem de venda. Na venda de quem tem ações livres, o controle de tipo passa a ser A mercado · Limitada · Alvo e proteção; quem só compra, ou vende sem posição, não vê nada novo. No modo OCO, o campo de preço vira uma escada vertical: o alvo em cima ("vende a"), uma linha com o preço de hoje no meio e a proteção embaixo ("se cair a, vende a mercado"), cada um com a distância de hoje em %. A quantidade abre com todas as ações livres e é editável, e o switch do stop some nesse modo. Abaixo dos preços aparece a frase da regra ("Vende a R$ 13,50; se cair a R$ 11,40, vende a mercado. Quando uma sai, a outra cancela."), com uma dica ⓘ e o exemplo. O resumo mostra dois cenários lado a lado: o verde com o total e o lucro sobre o preço médio se o alvo executar, o vermelho com o total aproximado e o prejuízo se a proteção disparar. O botão diz "Programar saída de N PETR4". Na proteção acima do preço de hoje, o campo fica com erro ("A proteção vende quando o preço cai: ela fica abaixo de hoje (R$ 12,20)") e o botão desabilita. Logo depois de uma compra, uma faixa verde no topo da boleta oferece "Comprou 300 PETR4 a R$ 12,35 · Programar saída", que abre a boleta em Vender e OCO com as ações livres. Em "Suas ordens", o par vira uma linha com os selos Venda e OCO e um "Cancelar par", e as duas pernas aparecem embaixo; no parcial, o alvo mostra "executou 120 de 300" e a proteção diz que encolheu. Com o par armado, o gráfico mostra as duas linhas tracejadas de alvo e proteção. Regras: a proteção que executa só em parte encolhe o alvo, que fica no livro. No design system nascem uma variante de sucesso compacta, com ação, do `Alert` (a faixa da compra) e a escada de preços da boleta.
-
-**Mecanismo.**
-
-1. **Ligação.** `Order` (`backend/features/variable_income/entities/order.py`) ganha o `group_id` das duas pernas, e o `OrderDTO` (`backend/core/dto/order.py`) o devolve. A perna do alvo é um `LimitOrder` e a da proteção, um `StopOrder` (a mercado, ou limitada se o jogador informar o preço limite depois do gatilho).
-2. **Reserva única.** As duas pernas protegem as mesmas ações, e reservar nas duas passaria da posição (`position.reserve`, `broker.py:449-453`). O par reserva uma vez, na primeira perna, e a segunda entra no livro com a reserva da primeira; `release_limit_order` (`broker.py:523-550`) devolve a reserva quando a última perna fecha. Na posição vendida, o par reserva a recompra pelo caminho da garantia (`_reserve_leveraged`, `broker.py:488-521`). Esta é a parte de maior risco do card.
-3. **Execução de uma perna cancela a outra.** O gancho é o fechamento da ordem no `matching_engine.py` (`_closed`, 533-535, e `cancel`, 181-202): ao fechar uma perna com `group_id`, a irmã é cancelada e a reserva sobrante volta. Execução parcial do alvo encolhe a proteção na mesma quantidade, porque ela só protege o que sobrou.
-4. **Pregão em que o candle toca os dois.** Com candle diário não se sabe qual preço veio primeiro. O contrato é que a proteção vence: se a mínima do dia toca o gatilho, a proteção dispara e o alvo é cancelado, mesmo que a máxima também tenha tocado o alvo. `_fire_triggered_stops` (`matching_engine.py:264-268`) roda antes da execução do alvo nesse par, e um comentário no código afirma essa ordem. A docs diz o mesmo em uma frase.
-5. **Envio e cancelamento.** `SubmitOrderRequest` (`backend/routes/operation.py:65-91`) ganha o preço do alvo; `_build_order` (224-274) monta as duas pernas e `submit_order` (277-336) as envia como uma operação só, recusando o par inteiro se uma perna for inválida. Cancelar uma perna cancela o par (DELETE em 339-359). A validação exige alvo e gatilho em lados opostos do preço atual, e a OCO só existe para quem tem posição (a conta pessoal na posição vendida, como a venda a descoberto de hoje, `simulation.py:952-966`).
-6. **Sem banco.** Ordem aberta não é persistida (`simulation_loop.py:180-182`): o fim da partida cancela tudo e devolve as reservas. O par nasce e morre no livro, sem migration. `cancel_ticker` (desdobramento) e `cancel_all` já cancelam as duas pernas, porque as duas estão no livro.
-7. **Avisos em tempo real.** `order_added`, `order_updated` e `order_canceled` já existem e passam a carregar o `group_id`; o front aplica no cache com `setQueryData` (`usePendingOrders.ts:23-32`), como hoje. Rota ou DTO novos pedem `pnpm openapi`.
-
-**Frontend.** A boleta ganha o modo OCO (`order-ticket.tsx`, `order-ticket-fields.tsx`, `lib/order-ticket-state.ts`), com o selo **OCO** na leitura da ordem (`order-ticket-reading.ts:20`) e em `shared/lib/order-kind.ts`. A faixa "Suas ordens" (`my-orders-strip.tsx`) mostra as duas pernas juntas, com um "Cancelar par". Qualquer estilo novo nasce como variante do componente do design system, nunca como `className` por cima.
-
-**Docs.** `renda-variavel.md` ganha a OCO ao lado do stop, com o exemplo numérico e a regra do pregão que toca os dois; o tópico de conceitos do Como jogar a explica.
-
-**Testes.** `tests/test_oco_orders.py`, no molde de `tests/test_stop_orders.py`: executar o alvo cancela a proteção e devolve a reserva; a proteção disparada cancela o alvo; o alvo parcial encolhe a proteção; o candle que toca os dois dispara só a proteção; cancelar uma perna cancela o par; a reserva do jogador volta ao valor anterior ao fim, na posição comprada e na vendida; o par recusado inteiro quando uma perna é inválida. No front, um teste do selo e do agrupamento das pernas, ao lado de `order-ticket-reading.test.ts`.
-
-**Fora deste card:** a ordem de entrada com as saídas já anexadas (comprar e, ao executar, armar o par). Ela reaproveita o par e a reserva única deste card e pode vir depois como melhoria.
-
-**Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
-
 ---
 
 ## 🔍 Em avaliação
@@ -577,6 +550,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F365** | Manutenção | Enxugar o código do governo | N34 | — | M25 · 5.0 |
 | **F377** | Correção | Correções do playtest de 11/12: diálogo do acordo da base, boleta e cor do Fundo Soberano | N34, N15 | — | M25 · 5.0 |
 | **F378** | Melhoria | Nome e ticker sorteados ao fundar uma estatal | N34, N15 | — | M25 · 5.0 |
+| **F379** | Feature | Ordem OCO: saída programada com alvo e proteção | N43 | — | M25 · 5.0 |
 | **F381** | Performance | Projeção do orçamento do governo sem refazer as estatais desde a fundação | N40 | — | M25 · 5.0 |
 | **F382** | Performance | Fator de impacto guardado por dia na janela de preços das estratégias | N40, N10 | — | M25 · 5.0 |
 | **F383** | Performance | Imposto da carteira sem reler o histórico inteiro a cada pregão | N40 | D24 | M25 · 5.0 |
@@ -786,6 +760,31 @@ Decidido em 11/12/2026:
 - **Lista esgotada:** sem par livre na alavanca, os campos abrem vazios, como hoje.
 
 **Testes:** o sorteio só devolve par livre na partida; trocar a alavanca troca o nome sorteado e mantém o digitado; o dado troca o par.
+
+<a id="f379"></a>
+**F379 — Ordem OCO: saída programada com alvo e proteção.** Serve N43. Quem tem uma posição programa de uma vez as duas saídas: um alvo (ordem limitada, para realizar o ganho) e uma proteção (ordem stop, para limitar a perda). Quando uma executa, a outra é cancelada. Na posição comprada as duas são vendas (alvo acima do preço, proteção abaixo); na posição vendida a descoberto são recompras (alvo abaixo, proteção acima). Exemplo: ações compradas a R$ 40, alvo em R$ 45 e proteção em R$ 38. O F336 deixou a OCO de fora de propósito; o uso mostrou que o par é mais útil que o stop avulso, porque o jogador deixa a posição inteira resolvida sem ficar olhando a tela. Hoje as ordens não têm ligação nenhuma entre si: cada uma tem id próprio e o cancelamento é por `order_id`.
+
+**Decidido em 15/12/2026 (desenho).** Das duas variantes desenhadas, ficou a OCO como terceiro tipo da ordem de venda. Na venda de quem tem ações livres, o controle de tipo passa a ser A mercado · Limitada · Alvo e proteção; quem só compra, ou vende sem posição, não vê nada novo. No modo OCO, o campo de preço vira uma escada vertical: o alvo em cima ("vende a"), uma linha com o preço de hoje no meio e a proteção embaixo ("se cair a, vende a mercado"), cada um com a distância de hoje em %. A quantidade abre com todas as ações livres e é editável, e o switch do stop some nesse modo. Abaixo dos preços aparece a frase da regra ("Vende a R$ 13,50; se cair a R$ 11,40, vende a mercado. Quando uma sai, a outra cancela."), com uma dica ⓘ e o exemplo. O resumo mostra dois cenários lado a lado: o verde com o total e o lucro sobre o preço médio se o alvo executar, o vermelho com o total aproximado e o prejuízo se a proteção disparar. O botão diz "Programar saída de N PETR4". Na proteção acima do preço de hoje, o campo fica com erro ("A proteção vende quando o preço cai: ela fica abaixo de hoje (R$ 12,20)") e o botão desabilita. Logo depois de uma compra, uma faixa verde no topo da boleta oferece "Comprou 300 PETR4 a R$ 12,35 · Programar saída", que abre a boleta em Vender e OCO com as ações livres. Em "Suas ordens", o par vira uma linha com os selos Venda e OCO e um "Cancelar par", e as duas pernas aparecem embaixo; no parcial, o alvo mostra "executou 120 de 300" e a proteção diz que encolheu. Com o par armado, o gráfico mostra as duas linhas tracejadas de alvo e proteção. Regras: a proteção que executa só em parte encolhe o alvo, que fica no livro. No design system nascem uma variante de sucesso compacta, com ação, do `Alert` (a faixa da compra) e a escada de preços da boleta.
+
+**Mecanismo.**
+
+1. **Ligação.** `Order` (`backend/features/variable_income/entities/order.py`) ganha o `group_id` das duas pernas, e o `OrderDTO` (`backend/core/dto/order.py`) o devolve. A perna do alvo é um `LimitOrder` e a da proteção, um `StopOrder` (a mercado, ou limitada se o jogador informar o preço limite depois do gatilho).
+2. **Reserva única.** As duas pernas protegem as mesmas ações, e reservar nas duas passaria da posição (`position.reserve`, `broker.py:449-453`). O par reserva uma vez, na primeira perna, e a segunda entra no livro com a reserva da primeira; `release_limit_order` (`broker.py:523-550`) devolve a reserva quando a última perna fecha. Na posição vendida, o par reserva a recompra pelo caminho da garantia (`_reserve_leveraged`, `broker.py:488-521`). Esta é a parte de maior risco do card.
+3. **Execução de uma perna cancela a outra.** O gancho é o fechamento da ordem no `matching_engine.py` (`_closed`, 533-535, e `cancel`, 181-202): ao fechar uma perna com `group_id`, a irmã é cancelada e a reserva sobrante volta. Execução parcial do alvo encolhe a proteção na mesma quantidade, porque ela só protege o que sobrou.
+4. **Pregão em que o candle toca os dois.** Com candle diário não se sabe qual preço veio primeiro. O contrato é que a proteção vence: se a mínima do dia toca o gatilho, a proteção dispara e o alvo é cancelado, mesmo que a máxima também tenha tocado o alvo. `_fire_triggered_stops` (`matching_engine.py:264-268`) roda antes da execução do alvo nesse par, e um comentário no código afirma essa ordem. A docs diz o mesmo em uma frase.
+5. **Envio e cancelamento.** `SubmitOrderRequest` (`backend/routes/operation.py:65-91`) ganha o preço do alvo; `_build_order` (224-274) monta as duas pernas e `submit_order` (277-336) as envia como uma operação só, recusando o par inteiro se uma perna for inválida. Cancelar uma perna cancela o par (DELETE em 339-359). A validação exige alvo e gatilho em lados opostos do preço atual, e a OCO só existe para quem tem posição (a conta pessoal na posição vendida, como a venda a descoberto de hoje, `simulation.py:952-966`).
+6. **Sem banco.** Ordem aberta não é persistida (`simulation_loop.py:180-182`): o fim da partida cancela tudo e devolve as reservas. O par nasce e morre no livro, sem migration. `cancel_ticker` (desdobramento) e `cancel_all` já cancelam as duas pernas, porque as duas estão no livro.
+7. **Avisos em tempo real.** `order_added`, `order_updated` e `order_canceled` já existem e passam a carregar o `group_id`; o front aplica no cache com `setQueryData` (`usePendingOrders.ts:23-32`), como hoje. Rota ou DTO novos pedem `pnpm openapi`.
+
+**Frontend.** A boleta ganha o modo OCO (`order-ticket.tsx`, `order-ticket-fields.tsx`, `lib/order-ticket-state.ts`), com o selo **OCO** na leitura da ordem (`order-ticket-reading.ts:20`) e em `shared/lib/order-kind.ts`. A faixa "Suas ordens" (`my-orders-strip.tsx`) mostra as duas pernas juntas, com um "Cancelar par". Qualquer estilo novo nasce como variante do componente do design system, nunca como `className` por cima.
+
+**Docs.** `renda-variavel.md` ganha a OCO ao lado do stop, com o exemplo numérico e a regra do pregão que toca os dois; o tópico de conceitos do Como jogar a explica.
+
+**Testes.** `tests/test_oco_orders.py`, no molde de `tests/test_stop_orders.py`: executar o alvo cancela a proteção e devolve a reserva; a proteção disparada cancela o alvo; o alvo parcial encolhe a proteção; o candle que toca os dois dispara só a proteção; cancelar uma perna cancela o par; a reserva do jogador volta ao valor anterior ao fim, na posição comprada e na vendida; o par recusado inteiro quando uma perna é inválida. No front, um teste do selo e do agrupamento das pernas, ao lado de `order-ticket-reading.test.ts`.
+
+**Fora deste card:** a ordem de entrada com as saídas já anexadas (comprar e, ao executar, armar o par). Ela reaproveita o par e a reserva única deste card e pode vir depois como melhoria.
+
+**Gatilho:** livre; não depende de outra feature. Entra depois do desenho da boleta.
 
 <a id="f381"></a>
 **F381 — Projeção do orçamento do governo sem refazer as estatais desde a fundação.** Serve N40. `StateCompanyBook.fair_value_after` (`backend/features/state_companies/book.py`) anda mês a mês desde a fundação da estatal a cada chamada, e a projeção do orçamento (`BudgetCourse.project`, em `backend/features/government/budget.py`) a chama por mês projetado e por estatal: ~300 mil `add_months` numa prévia. Passam por ela a prévia de medida, o orçamento, a prévia e a proposta de acordo, a SELIC, o aporte do Fundo Soberano e a fundação de estatal; no motor, a abertura e o fechamento do pregão das estatais (6% do pregão).
