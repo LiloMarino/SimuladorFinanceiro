@@ -46,7 +46,7 @@
 | **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F358](#f358), [F360](#f360), [F361](#f361), [F381](#f381), [F382](#f382), [F383](#f383), [F384](#f384), [F385](#f385), [F387](#f387) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F379](#f379), [F380](#f380) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F379](#f379), [F380](#f380), [F393](#f393), [F394](#f394) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 | — | Baixo | Bom | ⏳ |
@@ -74,6 +74,8 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
+| [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | — | P | Alto | ⏳ |
+| [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | — | M | Médio | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
@@ -224,6 +226,8 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | N34 | — | 0 | ⏳ Pendente |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | 0 | 🔍 Em avaliação |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | [F202](#f202) | 0 | 🔍 Em avaliação |
+| [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | N43 | [F379](#f379) | 0 | ⏳ Pendente |
+| [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | [F379](#f379) | 0 | ⏳ Pendente |
 
 ---
 
@@ -252,6 +256,8 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
+| [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | 0 | P | Alto | ⏳ |
+| [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | 0 | M | Médio | ⏳ |
 
 ---
 
@@ -276,6 +282,8 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
+| **F393** | Feature | Ordem OCO para recomprar a venda a descoberto | N43 | — | — | [F379](#f379) | P | Baixo | Médio | Alto |
+| **F394** | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | — | — | [F379](#f379) | M | Baixo | Médio | Médio |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -461,6 +469,12 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
+
+<a id="f393"></a>
+**F393 — Ordem OCO na recompra da venda a descoberto.** A boleta oferece "Alvo e proteção" também para quem está vendido a descoberto, com os lados invertidos: o alvo recompra mais barato, se o preço cair até ele, e a proteção recompra a mercado, se o preço subir até ela. O backend já aceita o par na recompra; falta a tela: a opção no tipo da ordem com a quantidade vendida, a escada com o alvo embaixo e a proteção em cima, os desfechos sobre o preço da venda e a entrada do par em "Suas ordens".
+
+<a id="f394"></a>
+**F394 — Ordens pendentes desenhadas no gráfico.** O gráfico do ativo desenha o preço de cada ordem pendente do jogador como uma linha tracejada com rótulo: a limitada, o disparo do stop e as duas pernas da OCO (alvo e proteção). A linha some quando a ordem executa ou é cancelada. A forma da linha e do rótulo passa por desenho antes.
 
 ---
 
