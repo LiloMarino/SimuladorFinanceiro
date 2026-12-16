@@ -74,11 +74,10 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
-| [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | — | P | Alto | ⏳ |
 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | — | M | Médio | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (48 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (49 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -130,6 +129,7 @@
 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | M25 · 5.0 | — | — | — | ✅ |
 | [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | M25 · 5.0 | — | — | — | ✅ |
 | [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | M25 · 5.0 | — | — | — | ✅ |
+| [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -145,7 +145,7 @@
 >
 > **Serve:** N10, N12, N22, N31, N40
 >
-> **Progresso:** 22/25 concluídos
+> **Progresso:** 23/26 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -174,6 +174,7 @@
 | 23 | [**F93**](#f93) | Feature | Rumores antecipados | — | ✅ Concluído |
 | 24 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
 | 25 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ✅ Concluído |
+| 26 | [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | ✅ Concluído |
 
 ### 5.1 — Jogo pela internet e servidor (M27)
 
@@ -226,7 +227,6 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | N34 | — | 0 | ⏳ Pendente |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | 0 | 🔍 Em avaliação |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | [F202](#f202) | 0 | 🔍 Em avaliação |
-| [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | N43 | [F379](#f379) | 0 | ⏳ Pendente |
 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | [F379](#f379) | 0 | ⏳ Pendente |
 
 ---
@@ -256,7 +256,6 @@
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
-| [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | 0 | P | Alto | ⏳ |
 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | 0 | M | Médio | ⏳ |
 
 ---
@@ -282,7 +281,6 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
-| **F393** | Feature | Ordem OCO para recomprar a venda a descoberto | N43 | — | — | [F379](#f379) | P | Baixo | Médio | Alto |
 | **F394** | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | — | — | [F379](#f379) | M | Baixo | Médio | Médio |
 
 <a id="f6"></a>
@@ -470,11 +468,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
 
-<a id="f393"></a>
-**F393 — Ordem OCO na recompra da venda a descoberto.** A boleta oferece "Alvo e proteção" também para quem está vendido a descoberto, com os lados invertidos: o alvo recompra mais barato, se o preço cair até ele, e a proteção recompra a mercado, se o preço subir até ela. O backend já aceita o par na recompra; falta a tela: a opção no tipo da ordem com a quantidade vendida, a escada com o alvo embaixo e a proteção em cima, os desfechos sobre o preço da venda e a entrada do par em "Suas ordens".
-
-**Decidido em 15/12/2026.** A proteção fica do lado de cá do preço de chamada: no vendido, abaixo da chamada; na compra com margem, acima dela. Do outro lado, o encerramento forçado chega antes e a proteção nunca dispara, então o campo acusa o erro e o servidor recusa o par. Depois de abrir uma venda a descoberto, a boleta mostra "Vendeu N … a R$ …" com o botão "Programar saída", que abre a recompra já em Alvo e proteção com a quantidade vendida que ainda não tem recompra aberta.
-
 <a id="f394"></a>
 **F394 — Ordens pendentes desenhadas no gráfico.** O gráfico do ativo desenha o preço de cada ordem pendente do jogador como uma linha tracejada com rótulo: a limitada, o disparo do stop e as duas pernas da OCO (alvo e proteção). A linha some quando a ordem executa ou é cancelada.
 
@@ -588,6 +581,7 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 | **F390** | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | N10 | D7, D8 | M25 · 5.0 |
 | **F391** | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | N4, N8 | D26 | M25 · 5.0 |
 | **F392** | Melhoria | Importar várias ações de uma vez pela Central de dados | N8 | — | M25 · 5.0 |
+| **F393** | Feature | Ordem OCO para recomprar a venda a descoberto | N43 | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1010,6 +1004,11 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - `pnpm openapi` depois da rota.
 
 **Aceite:** importar "BBDC4, WEGE3, XXXX9" traz as duas primeiras com setor sugerido e diz que a XXXX9 não foi encontrada, numa chamada só ao yfinance.
+
+<a id="f393"></a>
+**F393 — Ordem OCO na recompra da venda a descoberto.** A boleta oferece "Alvo e proteção" também para quem está vendido a descoberto, com os lados invertidos: o alvo recompra mais barato, se o preço cair até ele, e a proteção recompra a mercado, se o preço subir até ela. O backend já aceita o par na recompra; falta a tela: a opção no tipo da ordem com a quantidade vendida, a escada com o alvo embaixo e a proteção em cima, os desfechos sobre o preço da venda e a entrada do par em "Suas ordens".
+
+**Decidido em 15/12/2026.** A proteção fica do lado de cá do preço de chamada: no vendido, abaixo da chamada; na compra com margem, acima dela. Do outro lado, o encerramento forçado chega antes e a proteção nunca dispara, então o campo acusa o erro e o servidor recusa o par. Depois de abrir uma venda a descoberto, a boleta mostra "Vendeu N … a R$ …" com o botão "Programar saída", que abre a recompra já em Alvo e proteção com a quantidade vendida que ainda não tem recompra aberta.
 
 ---
 
