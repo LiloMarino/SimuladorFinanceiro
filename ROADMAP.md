@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-16):** Tema escuro descartado; README e docs revisados no fim do jogo pela internet.
+> **Última mudança (2026-12-16):** Descartados combinar estratégias, a janela desktop e o modo daltonismo; entram o bot que opera vendido e a calibração no tamanho da partida.
 
 ## Glossário
 
@@ -21,18 +21,18 @@
 | **N1** | — | Baixar o executável e jogar, sem instalar nem configurar nada ⭐ | — | — | — | — | — |
 | **N2** | — | Jogar com amigos pela internet sem que cada um instale uma VPN | — | [F5](#f5), [F6](#f6) | — | — | — |
 | **N3** | — | Confiar que os números do simulador são exatos e reprodutíveis | — | — | — | — | — |
-| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F110](#f110), [F279](#f279), [F347](#f347), [F391](#f391) | — | — | — |
+| **N4** | — | Testar uma estratégia de investimento automática e ver como ela se sai | — | [F279](#f279), [F347](#f347), [F391](#f391) | — | — | — |
 | **N7** | — | Que o simulador cobre os custos de operar do mercado real | — | — | — | — | — |
-| **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279), [F347](#f347), [F391](#f391), [F392](#f392) | — | — | — |
+| **N8** | — | Jogar contra oponentes controlados pelo computador | — | [F279](#f279), [F347](#f347), [F391](#f391), [F392](#f392), [F396](#f396), [F397](#f397) | — | — | — |
 | **N9** | — | Saber num número só quem jogou melhor, pesando retorno e risco — e entender de onde vem esse número | — | — | — | — | — |
-| **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F28](#f28), [F202](#f202), [F360](#f360), [F382](#f382), [F385](#f385), [F388](#f388), [F390](#f390) | — | — | — |
+| **N10** | — | Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo | — | [F28](#f28), [F202](#f202), [F360](#f360), [F382](#f382), [F385](#f385), [F388](#f388), [F390](#f390), [F397](#f397) | — | — | — |
 | **N11** | — | Que o cenário econômico simulado seja o histórico real | — | — | — | — | — |
 | **N12** | — | Continuar jogando depois do último dia com dado real | — | [F389](#f389) | — | — | — |
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F123](#f123), [F377](#f377), [F378](#f378) | — | — | — |
 | **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F131](#f131), [F193](#f193) | — | — | — |
-| **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | [F285](#f285) | — | — | — |
+| **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | — | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F123](#f123), [F159](#f159) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
@@ -46,14 +46,12 @@
 | **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | [F358](#f358), [F360](#f360), [F361](#f361), [F381](#f381), [F382](#f382), [F383](#f383), [F384](#f384), [F385](#f385), [F387](#f387) | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F379](#f379), [F380](#f380), [F393](#f393), [F394](#f394) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F379](#f379), [F380](#f380), [F393](#f393), [F394](#f394), [F396](#f396) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.2 | — | Médio | Bom | ⏳ |
-| [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 5.2 | — | Baixo | Médio | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | — | — | Médio | Bom | ⏳ |
 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.1 | — | — | — | 🔍 |
 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.1 | — | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.1 | — | Médio | Bom | ⏳ |
@@ -69,13 +67,14 @@
 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 | — | Alto | Médio | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
-| [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 | — | — | — | 🔍 |
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 | — | Baixo | Bom | ⏳ |
+| [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
+| [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (55 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -85,7 +84,7 @@
 | **D4** | — | Banco de dados embarcado no executável | — | — | — | — | ✅ |
 | **D6** | — | A retomada continua no dia seguinte ao último evento | — | — | — | — | ✅ |
 | **D7** | — | O simulador lê as séries sem saber a origem | — | [F28](#f28), [F388](#f388), [F390](#f390) | — | — | ✅ |
-| **D8** | — | Bot, modo automático e backtest são o mesmo mecanismo | — | [F110](#f110), [F202](#f202), [F347](#f347), [F388](#f388), [F390](#f390) | — | — | ✅ |
+| **D8** | — | Bot, modo automático e backtest são o mesmo mecanismo | — | [F202](#f202), [F347](#f347), [F388](#f388), [F390](#f390) | — | — | ✅ |
 | **D9** | — | De onde nasce uma mudança de schema | — | — | — | — | ✅ |
 | **D10** | — | Como a nota geral é calculada | — | — | — | — | ✅ |
 | **D11** | — | Sobre qual base o shadcn monta os componentes: Radix ou Base UI | — | — | — | — | ✅ |
@@ -104,11 +103,14 @@
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | [F358](#f358), [F360](#f360), [F361](#f361), [F383](#f383) | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | [F391](#f391) | — | — | ✅ |
+| [**F14**](#f14) | Feature | Janela desktop nativa | — | — | — | — | 🚫 |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 | — | — | — | ✅ |
 | [**F37**](#f37) | Feature | Tema escuro | — | — | — | — | 🚫 |
 | [**F90**](#f90) | Feature | Cenários | — | — | — | — | 🚫 |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 | — | — | — | ✅ |
+| [**F110**](#f110) | Feature | Combinar estratégias | — | — | — | — | 🚫 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 | — | — | — | ✅ |
+| [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🚫 |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | ✅ |
 | [**F360**](#f360) | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | M25 · 5.0 | — | — | — | ✅ |
@@ -202,11 +204,11 @@
 
 ### 5.2 — Jogo pela internet e servidor (M27)
 
-> **Objetivo:** Amigos de longe entram na sala por um link de convite, o servidor roda sem tela e com CORS certo, o jogo abre numa janela própria e o app conta o que há de novo.
+> **Objetivo:** Amigos de longe entram na sala por um link de convite, o servidor roda sem tela e com CORS certo, o app conta o que há de novo, e o README e a docs mostram o jogo pela internet.
 >
 > **Serve:** N2, N14
 >
-> **Progresso:** 0/7 concluídos
+> **Progresso:** 0/6 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -214,9 +216,8 @@
 | 2 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | [F5](#f5) | ⏳ Pendente |
 | 3 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | [F6](#f6) | ⏳ Pendente |
 | 4 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | — | ⏳ Pendente |
-| 5 | [**F14**](#f14) | Feature | Janela desktop nativa | — | ⏳ Pendente |
-| 6 | [**F56**](#f56) | Feature | Novidades no app | — | ⏳ Pendente |
-| 7 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ⏳ Pendente |
+| 5 | [**F56**](#f56) | Feature | Novidades no app | — | ⏳ Pendente |
+| 6 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ⏳ Pendente |
 
 ### Sem versão
 
@@ -224,10 +225,10 @@
 
 | ID | Tipo | Resumo | Serve | Depende de | Destrava | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [**F110**](#f110) | Feature | Combinar estratégias | N4 | — | 0 | ⏳ Pendente |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | N34 | — | 0 | ⏳ Pendente |
-| [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | 0 | 🔍 Em avaliação |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | [F202](#f202) | 0 | 🔍 Em avaliação |
+| [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | N8, N43 | [F279](#f279) | 0 | 🔍 Em avaliação |
+| [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | 0 | 🔍 Em avaliação |
 
 ---
 
@@ -237,7 +238,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
+| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 20º | 1 | Alto | Bom | ⏳ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 · 1º | 1 | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.1 · 2º | 0 | Médio | Bom | ⏳ |
 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 · 3º | 1 | Baixo | Bom | ⏳ |
@@ -248,13 +249,11 @@
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 11º | 1 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
-| [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
-| [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 6º | 0 | Baixo | Bom | ⏳ |
-| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 · 7º | 0 | Baixo | Bom | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | — | 0 | Médio | Bom | ⏳ |
+| [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
+| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 · 6º | 0 | Baixo | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
-| [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
+| [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | 0 | — | — | 🔍 |
 
 ---
 
@@ -263,11 +262,9 @@
 | ID | Tipo | Resumo | Serve | D# | Marco | Depende de | Esforço | Risco | Valor | Custo-benefício |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.2 | [F5](#f5) | Médio | Médio | Alto | Bom |
-| **F14** | Feature | Janela desktop nativa | — | — | M27 · 5.2 | — | Baixo | Baixo | Baixo | Bom |
 | **F56** | Feature | Novidades no app | N14 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.2 | — | Baixo | Baixo | Baixo | Bom |
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.2 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
-| **F110** | Feature | Combinar estratégias | N4 | D8 | — | — | Médio | Médio | Médio | Bom |
 | **F132** | Feature | Tópicos de "como se joga" do Como jogar | N25 | D21 | M28 · 5.1 | — | Médio | Baixo | Alto | Bom |
 | **F133** | Feature | Tópicos de conceitos do Como jogar | N25 | D21 | M28 · 5.1 | — | Baixo | Baixo | Médio | Bom |
 | **F139** | Docs | Demonstração regravada com o jogo de hoje | N25 | — | M28 · 5.1 | — | Médio | Baixo | Alto | Bom |
@@ -283,9 +280,6 @@
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
 **Aceite:** um amigo fora da rede local entra na partida só abrindo o link, sem instalar nada; com o host desconectado, nenhum outro jogador consegue virar host.
 
-<a id="f14"></a>
-**F14 — Janela desktop nativa.** Troca o `webbrowser.open` de `main.py` por uma janela própria via `pywebview`, que usa o WebView do sistema operacional (WebView2 no Windows 10/11, já instalado) e é Python puro — entra no mesmo executável do PyInstaller sem toolchain nova. O uvicorn sobe numa thread e a janela aponta para `localhost`; se o WebView do sistema faltar, cai para o navegador como hoje. Flag no TOML para escolher. Não serve nenhuma necessidade listada (o jogo já funciona no navegador); o ganho é parecer um app desktop. Os convidados do multiplayer continuam entrando pelo navegador.
-
 <a id="f56"></a>
 **F56 — Novidades no app.** Serve N14. Como as notas de patch de um jogo: o `CHANGELOG.md` da F51 vai junto no executável, o backend o serve com a versão, e o lobby mostra as novidades da versão atual. Na primeira abertura depois de atualizar, o card ou o selo de novidades fica em destaque até ser aberto (o navegador guarda a última versão vista); aberto, mostra "O que há de novo na versão X" e dá acesso ao histórico inteiro. O lugar exato no lobby, que já está cheio, sai de uma iteração no Claude Design antes de implementar.
 
@@ -294,9 +288,6 @@
 
 <a id="f81"></a>
 **F81 — CORS restrito à mesma origem.** O backend libera CORS para qualquer origem com credenciais (`allow_origins=["*"]` e `allow_credentials=True` no FastAPI, `cors_allowed_origins="*"` no Socket.IO). Não é necessário: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Hoje o que protege o jogador de um site malicioso aberto durante a partida é o cookie `client_id` com `SameSite=Lax`, que o navegador não manda em requisição de outro site; o CORS liberado só deixa outro site ler as rotas que não pedem identidade. (1) Sai o `CORSMiddleware` de `main.py`. (2) O Socket.IO fica com `cors_allowed_origins` na mesma origem, mais `http://localhost:5173` quando o modo debug estiver ligado: o proxy do Vite troca o `Host` (`changeOrigin: true`) mas mantém o `Origin` do Vite, e o Socket.IO recusaria a conexão em dev sem essa exceção. (3) Teste manual antes de fechar: jogo pelo `localhost`, por outro computador da LAN pelo IP e pelo `pnpm dev`. Gatilho: junto com o link de convite pela internet, quando o servidor passa a ficar exposto fora da LAN.
-
-<a id="f110"></a>
-**F110 — Combinar estratégias.** Serve N4; segue a D8. O jogador liga mais de uma estratégia ao mesmo tempo, cada uma com uma fatia do patrimônio (ex.: 30% em 100% no CDI e 70% no cruzamento de médias). O motor guarda, por jogador, a lista de estratégias com a fatia de cada uma e a origem de cada posição; cada estratégia recebe um contexto restrito à fatia dela (caixa e posições que ela comprou) e só opera dentro dele. A página de Estratégias passa de um interruptor para uma lista de fatias que somam 100%, e o log de ordens ganha o filtro por estratégia. Gatilho: F8 concluída e o uso pedir mais de uma estratégia.
 
 <a id="f132"></a>
 **F132 — Tópicos de "como se joga" do Como jogar.** Serve N25. Completa o grupo de passo a passo da janela (F126) com os tópicos que faltam: entrar na sala, avançar o tempo, aplicar em renda fixa, ler as estatísticas e pegar crédito. Cada um é animado como "Comprar uma ação": componentes reais do app no palco, com contextos e dados de exemplo, e cursor e destaque que medem o DOM; entra no registro `features/tutorial/lib/topics.ts` com a cena em `features/tutorial/topics/`. Cada tópico pede um roteiro no canvas antes do código (quais passos, quanto dura, o que o cursor toca), e quem precisar de um dado novo no palco o acrescenta em `stage-data.ts`. Cada tela declara o tópico dela para o aviso pelo contexto.
@@ -443,9 +434,10 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.1 | — | O visual numa rodada no canvas dedicada: animações atuais contra as primeiras, número do passo fora da cena, cursor e destaque, e o palco em tamanho real mostrando só o trecho do passo |
 | **F159** | Feature | Rodada de novas conquistas e revisão das existentes | N22 | D1 | M28 · 5.1 | [F123](#f123) | Quais conquistas novas entram e o que muda nas existentes; decidido com o usuário numa rodada de ideias |
 | **F193** | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | N25, N19 | D21 | M28 · 5.1 | [F158](#f158) | O molde do tópico em fases, quais indicadores entram primeiro e onde o 'i' abre o tópico sem cobrir a tela (F183). |
-| **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.1 | [F133](#f133), [F379](#f379) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
+| **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | [F279](#f279) | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
+| **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -465,21 +457,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f193"></a>
 **F193 — Indicadores técnicos e padrões de vela explicados no Como jogar.** Serve N25 e N19. Hoje cada indicador técnico diz Compra, Venda ou Neutro, com um "i" de texto curto que não ensina a ler, e o "i" dos padrões de vela nem abre. A ideia do playtest de 31/out: um tópico por indicador no Como jogar, em fases: o que é e como se calcula; por que ele aponta compra ou venda; um caso em que acerta; as ressalvas, quando ele engana. O "i" do indicador abre o tópico na aba dele. O mesmo molde serve aos padrões de vela, junto do catálogo (F131). As ordens a mercado e limitada já têm o tópico "Ordem a mercado e limitada" (`tutorial/topics/order-types.tsx`), que mostra a limitada esperando o preço chegar ao limite, e ficam como estão.
 
-<a id="f285"></a>
-**F285 — Modo daltonismo: limitar as cores às que um daltônico distingue.** Serve N20.
-
-**O que o jogador passa a poder fazer.** Ligar uma opção "modo daltonismo", como os jogos têm, e ver jogadores e partidos só em cores que ele distingue. Com o modo desligado, as cores seguem escolhidas só pelo contraste e pela distância ΔE normal, sem a restrição de daltonismo.
-
-**O que existe.** As 12 cores dos jogadores e as 20 dos partidos foram escolhidas para visão normal: contraste de 3 para 1 contra o fundo e ΔE (CIEDE2000, o quanto duas cores parecem diferentes; perto de 10 dá para distinguir lado a lado) de pelo menos 12. Simulando daltonismo (modelo de Machado, 2009: protanopia é a falta dos cones do vermelho, deuteranopia a dos cones do verde e tritanopia a dos cones do azul), vários pares colapsam. Na paleta de 16 cores medida, 19 pares ficam abaixo de ΔE 12 na protanopia, 25 na deuteranopia e 20 na tritanopia. Os piores: Caramelo e MNV (0,8 na protanopia), Vermelho e Caramelo (2,8 na deuteranopia) e Verde-água e o cinza do partido sem cor (2,4 na deuteranopia). Mesma ordem de grandeza da paleta das tintas do Minecraft, que a avaliação comparou.
-
-**Falta decidir o mecanismo.**
-
-1. Filtrar o seletor: com o modo ligado, o seletor oferece só um subconjunto de cores distinguíveis nas três simulações. É o mais simples, mas só vale para a cor que a pessoa escolhe; as cores que os outros escolheram ficam como estão e duas delas ainda podem se confundir.
-2. Recolorir na tela de quem liga: o navegador troca a cor mostrada de cada jogador e de cada partido por uma de um conjunto distinguível, sem mexer no que o servidor guarda (a cor é só de exibição). Cobre as cores dos outros. O preço: a tela de quem liga o modo não bate com a dos demais.
-3. Reforço além da cor: sigla, listra ou forma junto da cor, no mapa e nos gráficos. Vale para qualquer tipo de daltonismo, mas cada gráfico precisa de desenho próprio.
-
-Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no servidor, e deixar o 3 para onde só a cor carrega a informação (o mapa). O tamanho do conjunto distinguível sai de medir o ΔE sob as três simulações.
-
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
 
@@ -491,6 +468,24 @@ Recomendação: começar pelo 2, porque cobre as cores dos outros sem tocar no s
 1. **O tópico do Como jogar.** Os tópicos de conceitos precisam ensinar o stop e a OCO: o que o gatilho faz, a diferença para a limitada, o exemplo de proteger uma posição. Conferir se o tópico de conceitos já cobre isso ou se o stop entra como tópico novo.
 2. **O critério de "resolveu".** Como se julga que o tópico explicou o stop: o jogador entende para que serve ao ler a boleta, sem abrir a docs. É julgamento do usuário numa sessão de jogo, depois do tópico no ar.
 3. **O que sai se não resolver.** O stop continua no motor, porque a proteção da OCO é uma ordem stop. O que pode sair é o controle avulso "Esperar um gatilho (stop)" da boleta: nesse caso o stop passa a existir só dentro da OCO, e a docs e o Como jogar deixam de falar de stop avulso.
+
+<a id="f396"></a>
+**F396 — Bot que opera vendido e com saída programada.** Serve N8 e N43. Hoje nenhum bot usa a venda a descoberto, o stop ou a OCO, e a ordem limitada só aparece no bot das cotas de gestora; o bot alavancado usa só o empréstimo. A interface de pedidos da estratégia (`backend/features/strategy/intents.py` e o `context.py`) só tem compra e venda, com limite opcional, cancelamento, renda fixa e empréstimo.
+
+**O que o bot faz (decidido em 16/12/2026).** Num sinal de alta, compra; num sinal de baixa, vende a descoberto. A entrada é uma ordem limitada, então o bot aparece no livro de ofertas e as linhas dele aparecem no gráfico. Toda entrada sai com uma OCO: alvo e proteção acima e abaixo na compra, recompra no alvo e na proteção na venda a descoberto. Não compra com margem. Os bots atuais continuam como estão, sem recalibrar.
+
+**O que muda no motor.** A estratégia ganha os pedidos de venda a descoberto, de recompra e de OCO, que passam pelo mesmo `Broker` das ordens do jogador, com a mesma garantia e os mesmos limites.
+
+**Calibração.** Só este bot, pelo `optimize_presets <chave> --recalibrate`; as distâncias do alvo e da proteção entram na busca.
+
+**Em aberto:** qual sinal decide a alta e a baixa (um dos indicadores que o app já calcula, ou a combinação de dois), e quanto do patrimônio cada entrada arrisca.
+
+<a id="f397"></a>
+**F397 — Calibração dos bots no tamanho da partida.** Serve N8 e N10. Os presets dos bots são buscados e medidos em 30 futuros de 5 anos, cerca de 4 h para todas as estratégias. A busca escolhe os parâmetros que vão melhor em 5 anos, então uma partida mais longa põe o bot num horizonte que ninguém mediu: mais quedas no caminho e mais tempo para os juros compostos pesarem a favor de quem segura. O script já aceita `--years`.
+
+**O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
+
+**Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
 
 ---
 
@@ -980,15 +975,27 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 
 | ID | Tipo | Resumo | Serve |
 | --- | --- | --- | --- |
+| **F14** | Feature | Janela desktop nativa | — |
 | **F37** | Feature | Tema escuro | N15 |
 | **F90** | Feature | Cenários | N22 |
+| **F110** | Feature | Combinar estratégias | N4 |
+| **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 |
 | **F386** | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | N40 |
+
+<a id="f14"></a>
+**F14 — Descartado.** 🚫 Descartado em 16/12/2026: não atende necessidade nenhuma; o ganho seria só parecer app, e os convidados continuam entrando pelo navegador.
 
 <a id="f37"></a>
 **F37 — Descartado.** 🚫 Medido em 16/12/2026: são 293 tokens no index.css para redesenhar, 71 classes de cor fixa em 20 arquivos, 47 cores escritas no código (gráfico, notícias, avisos) e as 32 cores de jogador e partido validadas só contra o fundo claro. O contraste no escuro não se garante só pelo CSS: pediria conferir tela por tela, e o jogo é jogado no tema claro.
 
 <a id="f90"></a>
 **F90 — Descartado.** 🚫 Com o período real fixo, a segunda partida do mesmo cenário vira decoreba: o jogador já sabe quais ações se recuperaram, e o jogo não esconde nome nem data. A medalha, que existia para dar motivo de jogar de novo, deixa de medir decisão. Decidido em 16/12/2026.
+
+<a id="f110"></a>
+**F110 — Descartado.** 🚫 Descartado em 16/12/2026: dividir caixa e posições por estratégia mexe no motor inteiro, e o uso nunca pediu mais de uma estratégia ao mesmo tempo.
+
+<a id="f285"></a>
+**F285 — Descartado.** 🚫 Descartado em 16/12/2026: ninguém do grupo que joga precisa do modo daltonismo.
 
 <a id="f386"></a>
 **F386 — Descartado.** 🚫 Medido em 12/12 na partida do playtest (35 mil linhas): model_construct custa o mesmo que validar no pydantic 2, sem ganho no relógio. A validação pesa ~160 ms dos ~750 ms da visão geral; o ganho restante pede trocar o tipo da linha do histórico em ~8 módulos e na API, e a rota da partida aberta já tem cache.
