@@ -4618,20 +4618,15 @@ class GovernmentBook:
         ) - annual_index_rate(IndicatorSeries.IPCA, day, stored=True)
 
     def _found_state_company(self, measure: Measure, day: date) -> None:
-        """
-        O juro real do dia da fundação, o da SELIC e do IPCA da história, dá o retorno médio
-        do valor justo. Cada fundação tenta uma vez só: as letras que outra partida tomou
-        no meio do caminho falham com manchete e registro, sem nova tentativa.
-        """
-        real_interest = self._history_real_interest(day)
+        """Cada fundação aprovada tenta uma vez só: as letras que outra partida tomou no meio do caminho falham com manchete e registro, sem nova tentativa."""
         ticker = required(measure.ticker)
-        company = self._state_companies.found(
+        name = required(measure.name)
+        company = self.found_state_company(
             ticker=ticker,
-            name=required(measure.name),
+            name=name,
             size=required(measure.size),
             lever=measure.lever,
-            real_interest=real_interest,
-            today=day,
+            day=day,
         )
         if company is None:
             self._emit(
@@ -4640,21 +4635,50 @@ class GovernmentBook:
                 measure_id=measure.id,
             )
             logger.warning("Fundação de %s sem ticker livre", ticker)
-            self._on_news(
-                day, state_headlines.not_founded(required(measure.name), ticker)
-            )
-            return
+            self._on_news(day, state_headlines.not_founded(name, ticker))
+
+    def found_state_company(
+        self,
+        *,
+        ticker: str,
+        name: str,
+        size: StateCompanySize,
+        lever: StateLever | None,
+        day: date,
+    ) -> StateCompanyDTO | None:
+        """
+        Funda a estatal no dia: o juro real da SELIC e do IPCA da história dá o retorno
+        médio do valor justo, a ação entra no mercado e a manchete sai. Devolve None quando
+        as letras do código já são de outro ativo.
+        """
+        company = self._state_companies.found(
+            ticker=ticker,
+            name=name,
+            size=size,
+            lever=lever,
+            real_interest=self._history_real_interest(day),
+            today=day,
+        )
+        if company is None:
+            return None
         self._state_market.register(company)
         self._on_news(
             day,
             state_headlines.founded(
-                required(measure.name),
+                name,
                 ticker,
                 required(company.size),
                 company.government_share,
                 self._governing_party_abbr(),
             ),
         )
+        return company
+
+    def free_state_company_names(
+        self,
+    ) -> dict[StateLever, list[state_levers.LeverName]]:
+        """Os pares de nome e código que cada alavanca ainda tem livres para fundar uma estatal."""
+        return self._state_companies.free_names(self.founding_reserves)
 
     # Calendário: contribuição, apuração e posse
 

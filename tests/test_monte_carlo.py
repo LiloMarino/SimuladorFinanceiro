@@ -25,7 +25,12 @@ from backend.core.dto.monte_carlo import (
     MonteCarloConfigDTO,
 )
 from backend.core.dto.simulation import GOVERNMENT_MIN_YEARS
-from backend.core.enum import BacktestPriceImpact, DataOrigin, IndicatorSeries
+from backend.core.enum import (
+    BacktestPriceImpact,
+    DataOrigin,
+    IndicatorSeries,
+    StateCompanySize,
+)
 from backend.core.exceptions.http_exceptions import (
     ConflictError,
     NotFoundError,
@@ -52,6 +57,7 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.backtest import monte_carlo
 from backend.features.backtest import monte_carlo_service as service
 from backend.features.backtest.fund_managers import FUND_MANAGERS, preset_of
+from backend.features.backtest.state_companies import FOUNDED_LEVERS
 from backend.features.import_data import future
 from backend.features.simulation.simulation import Simulation
 from tests.fakes import open_players, simulation_settings
@@ -718,6 +724,12 @@ def seen_at_drop(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
             {
                 "settings": sim.settings,
                 "has_government": sim._government is not None,
+                "state_companies": (
+                    sim._government.state_companies().companies()
+                    if sim._government is not None
+                    else []
+                ),
+                "maker_tickers": set(sim._engine.broker.maker_accounts),
                 "funds": [f.ticker for f in funds],
                 "fund_strategies": {
                     by_client[a.account.client_id].ticker: a.cls.key
@@ -763,6 +775,7 @@ def test_the_round_keeps_the_expansions_off_unless_asked(
     assert seen_at_drop[0]["settings"].funds_enabled is False
     assert seen_at_drop[0]["has_government"] is False
     assert seen_at_drop[0]["funds"] == []
+    assert seen_at_drop[0]["state_companies"] == []
     assert len(outcomes[0].groups[0].net_worths) == len(two_participants()) + 1
 
 
@@ -787,6 +800,45 @@ def test_a_round_with_expansions_opens_the_government_and_the_three_manager_fund
     }
     # Os gestores jogam mas não entram no resultado: os participantes mais o 100% CDI
     assert len(outcomes[0].groups[0].net_worths) == len(expansion_participants()) + 1
+
+
+def test_a_round_with_expansions_founds_two_state_companies_on_the_first_session(
+    events,  # noqa: F811
+    seen_at_drop: list[dict[str, Any]],
+):
+    plan = plan_of(
+        participants=expansion_participants(),
+        years=GOVERNMENT_MIN_YEARS,
+        expansions=True,
+    )
+
+    monte_carlo.run(plan, threading.Event())
+
+    founded = seen_at_drop[0]["state_companies"]
+    assert [(c.lever, c.size) for c in founded] == [
+        (lever, StateCompanySize.MEDIUM) for lever in FOUNDED_LEVERS
+    ]
+    assert [c.founded_on for c in founded] == [plan.start_date] * len(founded)
+    assert {c.ticker for c in founded} <= seen_at_drop[0]["maker_tickers"]
+
+
+def test_the_same_seed_founds_the_same_state_companies(
+    events,  # noqa: F811
+    seen_at_drop: list[dict[str, Any]],
+):
+    plan = plan_of(
+        participants=expansion_participants(),
+        years=GOVERNMENT_MIN_YEARS,
+        expansions=True,
+    )
+
+    monte_carlo.run(plan, threading.Event())
+    monte_carlo.run(plan, threading.Event())
+
+    first, second = (
+        [(c.ticker, c.lever) for c in seen["state_companies"]] for seen in seen_at_drop
+    )
+    assert first == second
 
 
 def test_the_fund_quotas_bot_ends_holding_quotas_of_the_manager_funds(

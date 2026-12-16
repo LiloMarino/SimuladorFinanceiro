@@ -183,6 +183,7 @@ from backend.core.dto.state_company import (
     FoundStateCompanyRequest,
     StateCompaniesPanelDTO,
     StateCompanyDetailDTO,
+    StateCompanyDTO,
     StateFoundingPreviewDTO,
     StateOrderPreviewDTO,
     StateOrderRequest,
@@ -239,6 +240,8 @@ from backend.core.enum import (
     PropertySize,
     PropertyStatus,
     SelicControl,
+    StateCompanySize,
+    StateLever,
     VoterValue,
 )
 from backend.core.exceptions import InsufficentCashError
@@ -578,6 +581,7 @@ from backend.features.variable_income.price_impact import PriceImpact
 
 if TYPE_CHECKING:
     from backend.features.backtest.progress import BacktestProgress
+    from backend.features.state_companies.levers import LeverName
 
 # Pregões no mini gráfico da lista de mercado
 SPARKLINE_DAYS = 30
@@ -1599,6 +1603,27 @@ class Simulation:
             request.size,
             request.lever,
         )
+
+    @synchronized
+    def free_state_company_names(self) -> dict[StateLever, list[LeverName]]:
+        """Os pares de nome e código que cada alavanca ainda tem livres para fundar uma estatal."""
+        return self._ensure_government().free_state_company_names()
+
+    @synchronized
+    def found_state_company(
+        self, pair: LeverName, size: StateCompanySize, lever: StateLever
+    ) -> StateCompanyDTO:
+        """Funda a estatal hoje, pelo mesmo caminho da medida aprovada, e a põe no mercado."""
+        company = self._ensure_government().found_state_company(
+            ticker=pair.ticker,
+            name=pair.name,
+            size=size,
+            lever=lever,
+            day=self._current_date,
+        )
+        if company is None:
+            raise ConflictError("Esse código já é de outro ativo.")
+        return company
 
     @synchronized
     def get_sovereign_fund(self, player: PlayerDTO) -> SovereignFundPanelDTO:

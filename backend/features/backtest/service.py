@@ -30,6 +30,7 @@ from backend.features.backtest import config as backtest_config
 from backend.features.backtest.fund_managers import FUND_MANAGERS, open_funds
 from backend.features.backtest.progress import BacktestProgress
 from backend.features.backtest.reference import references_from_contributions
+from backend.features.backtest.state_companies import found_state_companies
 from backend.features.simulation.saved_simulation import is_finished, resume_point
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loop import simulation_controller
@@ -75,7 +76,8 @@ def prepare(
 
     Com Gestoras ligadas (a rodada de medição com expansões), os gestores bots sentam
     depois dos participantes, fundam as gestoras no primeiro pregão e ficam fora do
-    resultado.
+    resultado. Com Governo & Política ligado, a partida funda duas estatais no primeiro
+    pregão.
     """
     try:
         # Os participantes são bots que só existem na partida do backtest: jogador sem conta
@@ -151,6 +153,8 @@ def prepare(
         SimulationManager.register_simulation(sim, backtest=True)
         if settings.funds_enabled:
             open_funds(sim, managers)
+        if settings.government_enabled:
+            found_state_companies(sim)
     except Exception:
         logger.exception(
             "Falha ao preparar o backtest; a partida gravada é descartada."
