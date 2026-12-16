@@ -65,7 +65,6 @@
 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | M28 · 5.1 | — | — | — | 🔍 |
 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 | — | Alto | Médio | ⏳ |
-| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 | — | — | — | 🔍 |
@@ -74,7 +73,7 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (55 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (56 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -110,6 +109,7 @@
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 | — | — | — | ✅ |
 | [**F110**](#f110) | Feature | Combinar estratégias | — | — | — | — | 🚫 |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 | — | — | — | ✅ |
+| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 | — | — | — | ✅ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🚫 |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
 | [**F359**](#f359) | Manutenção | Fim da retrocompatibilidade na 5.0 | M25 · 5.0 | — | — | — | ✅ |
@@ -148,7 +148,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 24/25 concluídos
+> **Progresso:** 25/25 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -171,7 +171,7 @@
 | 17 | [**F389**](#f389) | Melhoria | Taxa longa do Tesouro ancorada num juro real de longo prazo | — | ✅ Concluído |
 | 18 | [**F390**](#f390) | Performance | Futuro da rodada lido da memória e os gargalos que sobraram | — | ✅ Concluído |
 | 19 | [**F391**](#f391) | Melhoria | Futuro gerado com metade da vantagem de cada ativo sobre os pares | — | ✅ Concluído |
-| 20 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | [F202](#f202), [F28](#f28), [F391](#f391) | ⏳ Pendente |
+| 20 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | — | ✅ Concluído |
 | 21 | [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | — | ✅ Concluído |
 | 22 | [**F93**](#f93) | Feature | Rumores antecipados | — | ✅ Concluído |
 | 23 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ✅ Concluído |
@@ -238,7 +238,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 20º | 1 | Alto | Bom | ⏳ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 · 1º | 1 | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.1 · 2º | 0 | Médio | Bom | ⏳ |
 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 · 3º | 1 | Baixo | Bom | ⏳ |
@@ -253,6 +252,7 @@
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 · 6º | 0 | Baixo | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
+| [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | 0 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | 0 | — | — | 🔍 |
 
 ---
@@ -272,7 +272,6 @@
 | **F141** | Docs | README com as features de hoje | N25 | — | M28 · 5.1 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.1 | [F140](#f140) | Alto | Baixo | Alto | Bom |
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.1 | — | Alto | Médio | Médio | Médio |
-| **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 
@@ -333,55 +332,6 @@
 **Pendências para o plano.** (a) Confirmar se as seis ligações já são parcelas separadas do desvio, o que torna o liga e desliga barato. (b) Calibrar a Exagerada: a calibragem de 10 anos foi só em ×1, a bolsa segue a exponencial das forças (dobrar o desvio mais que dobra o efeito) e a espiral da dívida não tem teto (D20).
 
 **Aceite:** a partida padrão sem governo continua idêntica à história; cada ligação desligada zera só a própria parcela no painel; a intensidade ×0,5 e ×2 multiplicam o desvio e ×1 não muda nada; a partida fora do padrão não destrava conquista e a com Banco Central desacreditado destrava; o desacreditado começa em 40 com prêmio de 1,2 ponto; a rodada de calibragem da Exagerada fica registrada.
-
-<a id="f279"></a>
-**F279 — Estratégias automáticas novas e revisão das atuais.** Serve N4 e N8. As estratégias automáticas e os bots foram desenhados antes do governo, do dólar, do crédito e das expansões. Precisa conferir se continuam competitivas e se faltam estratégias que usem o que entrou. Roda muitos backtests em muitos futuros, por isso vem depois do backtest mais rápido e dos muitos futuros (Monte Carlo), cuja rodada de futuros é a mesma que mede os níveis aqui.
-
-**Dificuldade, modelo decidido:** o nível é global, medido, e não relativo a cada estratégia. Cada par estratégia + preset de parâmetros recebe Fácil, Médio ou Difícil pela medição: backtests em muitos futuros gerados contra a mesma referência da calibração das profissões, o poupador da sala. O backtest não paga salário, então ali o poupador é a 100% CDI desde o primeiro dia. A régua é a razão entre o patrimônio final do bot e o do poupador no futuro do meio (a mediana): 1,5 quer dizer 50% a mais que o CDI. Os cortes entre os níveis se fixam depois da primeira medição, com a distribuição das razões de todos os pares na mão; o ponto de partida é Fácil abaixo de 1,0, Médio de 1,0 a 1,5 e Difícil de 1,5 para cima. Uma estratégia fraca pode não ter nenhum preset Difícil, e uma forte pode ser Difícil em todos. Os presets saem da medição: o padrão de hoje, o de melhor mediana nos futuros de treino (e não o campeão de um futuro só, que decora o passado) e o que gira demais e paga taxa e imposto. Ao adicionar um bot específico, a estratégia mostra os seus presets com o nível global de cada um; no sorteio de bots, o seletor de nível sorteia só entre os pares daquele nível, então "10 bots Difícil" são 10 pares que mediram Difícil. Partidas salvas continuam com os parâmetros de hoje.
-
-**Alavancagem é parâmetro do preset.** Investir com dinheiro emprestado muda o nível, então ela é medida junto: "momentum alavancado" é um par com nível próprio, e o sorteio deixa de sortear a alavancagem por cima.
-
-**Escolha do ativo é uma regra do preset.** As estratégias que operam ações recebem hoje as 10 mais negociadas, cripto incluída, e a escolha do ativo é o parâmetro que mais pesa. O preset guarda uma regra, e não um ticker: as mais negociadas sem cripto, as de maior alta em 12 meses, as de menor oscilação, as que mais pagam proventos, uma por setor. A regra vale em qualquer futuro, e a medição descobre qual combina com cada estratégia.
-
-**Estratégias novas e ampliadas:**
-- **Bandas de Bollinger:** de gráfico, por reversão: compra quando o preço cai muito abaixo da média recente e vende quando sobe muito acima.
-- **Dividendos:** compra as ações que mais pagaram proventos nos últimos 12 meses e reinveste o que recebe.
-- **Renda fixa** no lugar da 100% CDI: parâmetros de indexador (CDI, IPCA+, prefixado) e de prazo. O comportamento de hoje fica como o preset "100% CDI", que continua sendo a régua da medição.
-- **Rebalanceamento por meta ampliado:** a meta passa a aceitar renda fixa por indexador e a conta em dólar, e a carteira permanente (ações, prefixado longo, CDI e dólar, com limites largos para rebalancear poucas vezes) vira um preset dele.
-- **Termômetro do mercado:** combina vários indicadores de uma vez. Cada um dá um voto de −1 (vende) a +1 (compra): RSI, preço contra a média de 200 dias, Bollinger, MACD. A soma é a nota do humor do mercado, e a estratégia compra ou vende quando a nota passa dos limites, que são parâmetros medidos como os outros.
-
-**Treino e teste:** o preset de melhor mediana se escolhe num conjunto de sementes de futuro (por exemplo, 1 a 50), e o nível de todos os presets se mede em outro conjunto, que a busca nunca viu (por exemplo, 1001 a 1100). Assim o nível mede a estratégia, e não o quanto a busca decorou os futuros de treino. A busca dos parâmetros é guiada (o otimizador sugere lotes de candidatos perto dos que foram bem), e não uma grade com todas as combinações, que só para o RSI passaria de 900.
-
-**Decidido em 14/12, na rodada depois dos muitos futuros:**
-- **Reavaliação da regra do ativo:** todo mês, no primeiro pregão, igual para todas as estratégias e fora da busca. A ação que sai da lista é vendida na reavaliação, porque a lista é a carteira permitida; o custo desse giro entra na medição.
-- **Prazo da Renda fixa:** é o vencimento-alvo do título, em anos (0 = liquidez diária). O bot compra a oferta do indexador escolhido com vencimento mais perto do alvo e reinveste quando vence.
-- **Dividendos:** a quantidade de ações (3 a 10) e a revisão da lista (semestral ou anual) são parâmetros medidos, com padrão de 5 ações e revisão anual.
-- **Busca:** pelo Optuna (busca guiada, em lotes de 11 candidatos que jogam juntos a mesma partida de cada futuro, ao lado do 100% CDI). A nota que a busca maximiza é a média geométrica da razão contra o CDI (decidido depois da primeira busca, abaixo). Orçamento: 44 tentativas por estratégia (4 lotes) em 30 futuros de treino; a medição dos níveis fica nos 100 futuros de teste.
-- **Paralelismo:** o script reparte os futuros de cada lote entre 6 processos no mesmo banco de teste, e junta as notas. O primeiro passo mede o ganho com 1, 3 e 6 processos, e fica o que render.
-- **Regra do ativo, detalhes:** a quantidade de ações que a regra escolhe é parâmetro medido, de 3 a 15, com padrão 10. "Uma por setor" pega a mais negociada de cada setor. A lista digitada vira a regra "Lista própria", e os parâmetros salvos com lista de tickers abrem nela, sem mudar o resultado. O Comprar e segurar ganha a regra, mas ela escolhe uma vez só, no primeiro pregão, e o bot segura até o fim. Todas as regras escolhem só entre ações, e a cripto entra no bot só pela "Lista própria". "Mais proventos" é o rendimento sobre o preço: a soma dos proventos por ação nos últimos 12 meses dividida pelo preço de hoje (a ação de R$ 10 que pagou R$ 1 rende 10%), e vale também para a estratégia Dividendos.
-- **Etapa das estratégias, decidido:** o prazo da Renda fixa tem também a opção "qualquer vencimento: a melhor taxa depois do IR", e o preset "100% CDI" usa ela, então a régua fica idêntica à de hoje. O termômetro do mercado soma os votos com pesos iguais, e só os limites de compra e de venda são medidos. O rebalanceamento continua agindo pelos limites, sem parâmetro de calendário. A meta ganha o alvo "ações pela regra": uma cesta escolhida pela regra do ativo, em partes iguais e reavaliada todo mês; os alvos por ticker continuam. Os alvos de renda fixa da meta compram só o que se vende em qualquer pregão (Tesouro, para prefixado e IPCA+, e o CDI de liquidez diária), porque o CDB com vencimento não se vende antes e o rebalanceamento precisa vender.
-
-**Decidido em 15/12, na etapa dos presets:**
-- **Nota geral do preset:** a medição grava, junto do nível, a nota do preset: 10 × a razão contra o 100% CDI no futuro do meio. O 100% CDI tem nota 10, quem perde tudo tem 0, e não há teto (1,32× é 13,2; 3,5× é 35), então uma estratégia muito acima das outras aparece como tal. Os cortes dos níveis se dizem na mesma escala (ponto de partida: Fácil abaixo de 10, Médio de 10 a 15, Difícil de 15 para cima). A tela dos bots mostra a nota de cada preset, com os presets em ordem dela, o que dá o ranking geral das estratégias; diferença menor que a margem da medição aparece como empate.
-- **Sorteio por nível ou por nota:** o sorteio de bots ganha um seletor. "Pelo nível" sorteia ao acaso entre os presets de Fácil, Médio ou Difícil; "pela nota" recebe uma nota mínima e uma máxima (por exemplo, de 18 a 30) e sorteia ao acaso entre os presets dessa faixa.
-- **Pesos do rebalanceamento:** a busca escolhe também os pesos de cada tipo de alvo (ações pela regra, Tesouro prefixado, Tesouro IPCA+, CDI de liquidez diária, conta em dólar), além da regra, da quantidade e dos limites.
-- **Preset que gira demais:** entra só para a estratégia que ficar sem nenhum preset Fácil na primeira medição, escrito à mão e medido numa segunda rodada.
-- **Cotas de fundos e Estatais:** se calibram numa etapa própria, depois da busca principal. Só a rodada de medição liga o governo e as gestoras: 3 ou 4 bots fundam uma gestora no primeiro dia e a fazem operar com uma estratégia existente, e o bot de Cotas de fundos compra as cotas delas. Para o jogador, o backtest continua sem as expansões.
-
-**Decidido em 15/12, depois da primeira busca:**
-- **Comprar e segurar:** a regra escolhe de 1 a 15 ações (padrão 1), medidas pela busca, com o caixa dividido em partes iguais.
-- **Folga na alavancagem:** o bot só alavanca com o Ibovespa 2% acima da média de 200 pregões e só desfaz com ele 2% abaixo. Isso corta o vai-e-vem perto da média; na semente 1, 17 de 27 empréstimos duraram até 5 dias.
-- **Busca salva e lote espalhado:**
-  - a busca de cada estratégia fica salva, para retomar somando tentativas (o rebalanceamento ganha 2 a 3× mais);
-  - o TPE usa a "mentira constante" (`constant_liar`), para os candidatos do mesmo lote se espalharem.
-- **Antes das buscas completas** vêm a rodada de muitos futuros mais rápida (F388) e a taxa longa do Tesouro ancorada (F389): o IPCA+ de 20 anos dava de 0,64 a 6,3× o 100% CDI por causa da curva.
-
-**Decidido em 15/12, depois das buscas completas:**
-- **Nota da busca:** a média geométrica das razões nos futuros de treino, no lugar da mediana. Ela pesa o futuro ruim tanto quanto o bom: razões 4,0 e 0,25 dão média simples 2,1 e geométrica 1,0. A mediana ignorava o quanto o preset perde nos futuros ruins. O nível continua pela mediana nos futuros de teste.
-- **Temperatura:** a busca treina na temperatura 1; a medição dos níveis roda nos futuros de teste nas temperaturas 0,5, 1 e 1,5, e a tabela mostra a razão de cada preset nas três, para ver se ele aguenta um mercado mais calmo ou mais agitado.
-- **Recalibrar:** o `optimize_presets.py` aceita só algumas estratégias e um modo de recalibração, que abre uma busca nova com o preset do catálogo como primeira tentativa (`enqueue_trial`) e segue o TPE a partir dele. A busca salva vale até o código das estratégias ou do gerador mudar; depois disso se recalibra.
-- **Mais ações:** 30 ações entraram na base (25 da B3 e 5 americanas: KO, JPM, XOM, WMT, PG), todas com setor e segmento, para a regra do ativo ter mais por onde escolher.
-- **Futuro com metade da vantagem de cada ativo (F391):** vem antes das buscas finais, porque a primeira busca premiou quem pegava NVDA, AAPL e MSFT pela regra "mais negociadas".
 
 <a id="f284"></a>
 **F284 — Ministério para o partido da base.** Serve N34.
@@ -507,6 +457,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F28** | Feature | Muitos futuros (Monte Carlo) | N10 | D7 | M25 · 5.0 |
 | **F93** | Feature | Rumores antecipados | N31 | D18 | M25 · 5.0 |
 | **F202** | Performance | Backtest que corre mais rápido que a partida comum | N10 | D8 | M25 · 5.0 |
+| **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 |
 | **F358** | Spike | Varredura dos recálculos caros que podem virar cópia derivada | N40 | D24 | M25 · 5.0 |
 | **F359** | Manutenção | Fim da retrocompatibilidade na 5.0 | — | D25 | M25 · 5.0 |
 | **F360** | Manutenção | Banco redesenhado para a 5.0, sem migration da 4.4 | N40, N10 | D24, D25, D18 | M25 · 5.0 |
@@ -604,6 +555,55 @@ Os indicadores calculados de uma vez para o período inteiro ficam para depois: 
 **Como medir:** o tempo do backtest de 10 anos com 5 bots até o ranking gravado, três rodadas no banco de teste, junto de um perfil amostral (py-spy) e da contagem de consultas por pregão, antes e depois de cada passo. Para conferir que o resultado não mudou, o mesmo backtest com a mesma semente dá o mesmo patrimônio final de cada bot e o mesmo hash das ordens.
 
 **Aceite:** o backtest de 10 anos com 5 bots leva no máximo metade do tempo de 2.500 dias de partida comum com os mesmos bots, e o patrimônio final de cada bot sai igual ao de antes da mudança com a mesma semente.
+
+<a id="f279"></a>
+**F279 — Estratégias automáticas novas e revisão das atuais.** Serve N4 e N8. As estratégias automáticas e os bots foram desenhados antes do governo, do dólar, do crédito e das expansões. Precisa conferir se continuam competitivas e se faltam estratégias que usem o que entrou. Roda muitos backtests em muitos futuros, por isso vem depois do backtest mais rápido e dos muitos futuros (Monte Carlo), cuja rodada de futuros é a mesma que mede os níveis aqui.
+
+**Dificuldade, modelo decidido:** o nível é global, medido, e não relativo a cada estratégia. Cada par estratégia + preset de parâmetros recebe Fácil, Médio ou Difícil pela medição: backtests em muitos futuros gerados contra a mesma referência da calibração das profissões, o poupador da sala. O backtest não paga salário, então ali o poupador é a 100% CDI desde o primeiro dia. A régua é a razão entre o patrimônio final do bot e o do poupador no futuro do meio (a mediana): 1,5 quer dizer 50% a mais que o CDI. Os cortes entre os níveis se fixam depois da primeira medição, com a distribuição das razões de todos os pares na mão; o ponto de partida é Fácil abaixo de 1,0, Médio de 1,0 a 1,5 e Difícil de 1,5 para cima. Uma estratégia fraca pode não ter nenhum preset Difícil, e uma forte pode ser Difícil em todos. Os presets saem da medição: o padrão de hoje, o de melhor mediana nos futuros de treino (e não o campeão de um futuro só, que decora o passado) e o que gira demais e paga taxa e imposto. Ao adicionar um bot específico, a estratégia mostra os seus presets com o nível global de cada um; no sorteio de bots, o seletor de nível sorteia só entre os pares daquele nível, então "10 bots Difícil" são 10 pares que mediram Difícil. Partidas salvas continuam com os parâmetros de hoje.
+
+**Alavancagem é parâmetro do preset.** Investir com dinheiro emprestado muda o nível, então ela é medida junto: "momentum alavancado" é um par com nível próprio, e o sorteio deixa de sortear a alavancagem por cima.
+
+**Escolha do ativo é uma regra do preset.** As estratégias que operam ações recebem hoje as 10 mais negociadas, cripto incluída, e a escolha do ativo é o parâmetro que mais pesa. O preset guarda uma regra, e não um ticker: as mais negociadas sem cripto, as de maior alta em 12 meses, as de menor oscilação, as que mais pagam proventos, uma por setor. A regra vale em qualquer futuro, e a medição descobre qual combina com cada estratégia.
+
+**Estratégias novas e ampliadas:**
+- **Bandas de Bollinger:** de gráfico, por reversão: compra quando o preço cai muito abaixo da média recente e vende quando sobe muito acima.
+- **Dividendos:** compra as ações que mais pagaram proventos nos últimos 12 meses e reinveste o que recebe.
+- **Renda fixa** no lugar da 100% CDI: parâmetros de indexador (CDI, IPCA+, prefixado) e de prazo. O comportamento de hoje fica como o preset "100% CDI", que continua sendo a régua da medição.
+- **Rebalanceamento por meta ampliado:** a meta passa a aceitar renda fixa por indexador e a conta em dólar, e a carteira permanente (ações, prefixado longo, CDI e dólar, com limites largos para rebalancear poucas vezes) vira um preset dele.
+- **Termômetro do mercado:** combina vários indicadores de uma vez. Cada um dá um voto de −1 (vende) a +1 (compra): RSI, preço contra a média de 200 dias, Bollinger, MACD. A soma é a nota do humor do mercado, e a estratégia compra ou vende quando a nota passa dos limites, que são parâmetros medidos como os outros.
+
+**Treino e teste:** o preset de melhor mediana se escolhe num conjunto de sementes de futuro (por exemplo, 1 a 50), e o nível de todos os presets se mede em outro conjunto, que a busca nunca viu (por exemplo, 1001 a 1100). Assim o nível mede a estratégia, e não o quanto a busca decorou os futuros de treino. A busca dos parâmetros é guiada (o otimizador sugere lotes de candidatos perto dos que foram bem), e não uma grade com todas as combinações, que só para o RSI passaria de 900.
+
+**Decidido em 14/12, na rodada depois dos muitos futuros:**
+- **Reavaliação da regra do ativo:** todo mês, no primeiro pregão, igual para todas as estratégias e fora da busca. A ação que sai da lista é vendida na reavaliação, porque a lista é a carteira permitida; o custo desse giro entra na medição.
+- **Prazo da Renda fixa:** é o vencimento-alvo do título, em anos (0 = liquidez diária). O bot compra a oferta do indexador escolhido com vencimento mais perto do alvo e reinveste quando vence.
+- **Dividendos:** a quantidade de ações (3 a 10) e a revisão da lista (semestral ou anual) são parâmetros medidos, com padrão de 5 ações e revisão anual.
+- **Busca:** pelo Optuna (busca guiada, em lotes de 11 candidatos que jogam juntos a mesma partida de cada futuro, ao lado do 100% CDI). A nota que a busca maximiza é a média geométrica da razão contra o CDI (decidido depois da primeira busca, abaixo). Orçamento: 44 tentativas por estratégia (4 lotes) em 30 futuros de treino; a medição dos níveis fica nos 100 futuros de teste.
+- **Paralelismo:** o script reparte os futuros de cada lote entre 6 processos no mesmo banco de teste, e junta as notas. O primeiro passo mede o ganho com 1, 3 e 6 processos, e fica o que render.
+- **Regra do ativo, detalhes:** a quantidade de ações que a regra escolhe é parâmetro medido, de 3 a 15, com padrão 10. "Uma por setor" pega a mais negociada de cada setor. A lista digitada vira a regra "Lista própria", e os parâmetros salvos com lista de tickers abrem nela, sem mudar o resultado. O Comprar e segurar ganha a regra, mas ela escolhe uma vez só, no primeiro pregão, e o bot segura até o fim. Todas as regras escolhem só entre ações, e a cripto entra no bot só pela "Lista própria". "Mais proventos" é o rendimento sobre o preço: a soma dos proventos por ação nos últimos 12 meses dividida pelo preço de hoje (a ação de R$ 10 que pagou R$ 1 rende 10%), e vale também para a estratégia Dividendos.
+- **Etapa das estratégias, decidido:** o prazo da Renda fixa tem também a opção "qualquer vencimento: a melhor taxa depois do IR", e o preset "100% CDI" usa ela, então a régua fica idêntica à de hoje. O termômetro do mercado soma os votos com pesos iguais, e só os limites de compra e de venda são medidos. O rebalanceamento continua agindo pelos limites, sem parâmetro de calendário. A meta ganha o alvo "ações pela regra": uma cesta escolhida pela regra do ativo, em partes iguais e reavaliada todo mês; os alvos por ticker continuam. Os alvos de renda fixa da meta compram só o que se vende em qualquer pregão (Tesouro, para prefixado e IPCA+, e o CDI de liquidez diária), porque o CDB com vencimento não se vende antes e o rebalanceamento precisa vender.
+
+**Decidido em 15/12, na etapa dos presets:**
+- **Nota geral do preset:** a medição grava, junto do nível, a nota do preset: 10 × a razão contra o 100% CDI no futuro do meio. O 100% CDI tem nota 10, quem perde tudo tem 0, e não há teto (1,32× é 13,2; 3,5× é 35), então uma estratégia muito acima das outras aparece como tal. Os cortes dos níveis se dizem na mesma escala (ponto de partida: Fácil abaixo de 10, Médio de 10 a 15, Difícil de 15 para cima). A tela dos bots mostra a nota de cada preset, com os presets em ordem dela, o que dá o ranking geral das estratégias; diferença menor que a margem da medição aparece como empate.
+- **Sorteio por nível ou por nota:** o sorteio de bots ganha um seletor. "Pelo nível" sorteia ao acaso entre os presets de Fácil, Médio ou Difícil; "pela nota" recebe uma nota mínima e uma máxima (por exemplo, de 18 a 30) e sorteia ao acaso entre os presets dessa faixa.
+- **Pesos do rebalanceamento:** a busca escolhe também os pesos de cada tipo de alvo (ações pela regra, Tesouro prefixado, Tesouro IPCA+, CDI de liquidez diária, conta em dólar), além da regra, da quantidade e dos limites.
+- **Preset que gira demais:** entra só para a estratégia que ficar sem nenhum preset Fácil na primeira medição, escrito à mão e medido numa segunda rodada.
+- **Cotas de fundos e Estatais:** se calibram numa etapa própria, depois da busca principal. Só a rodada de medição liga o governo e as gestoras: 3 ou 4 bots fundam uma gestora no primeiro dia e a fazem operar com uma estratégia existente, e o bot de Cotas de fundos compra as cotas delas. Para o jogador, o backtest continua sem as expansões.
+
+**Decidido em 15/12, depois da primeira busca:**
+- **Comprar e segurar:** a regra escolhe de 1 a 15 ações (padrão 1), medidas pela busca, com o caixa dividido em partes iguais.
+- **Folga na alavancagem:** o bot só alavanca com o Ibovespa 2% acima da média de 200 pregões e só desfaz com ele 2% abaixo. Isso corta o vai-e-vem perto da média; na semente 1, 17 de 27 empréstimos duraram até 5 dias.
+- **Busca salva e lote espalhado:**
+  - a busca de cada estratégia fica salva, para retomar somando tentativas (o rebalanceamento ganha 2 a 3× mais);
+  - o TPE usa a "mentira constante" (`constant_liar`), para os candidatos do mesmo lote se espalharem.
+- **Antes das buscas completas** vêm a rodada de muitos futuros mais rápida (F388) e a taxa longa do Tesouro ancorada (F389): o IPCA+ de 20 anos dava de 0,64 a 6,3× o 100% CDI por causa da curva.
+
+**Decidido em 15/12, depois das buscas completas:**
+- **Nota da busca:** a média geométrica das razões nos futuros de treino, no lugar da mediana. Ela pesa o futuro ruim tanto quanto o bom: razões 4,0 e 0,25 dão média simples 2,1 e geométrica 1,0. A mediana ignorava o quanto o preset perde nos futuros ruins. O nível continua pela mediana nos futuros de teste.
+- **Temperatura:** a busca treina na temperatura 1; a medição dos níveis roda nos futuros de teste nas temperaturas 0,5, 1 e 1,5, e a tabela mostra a razão de cada preset nas três, para ver se ele aguenta um mercado mais calmo ou mais agitado.
+- **Recalibrar:** o `optimize_presets.py` aceita só algumas estratégias e um modo de recalibração, que abre uma busca nova com o preset do catálogo como primeira tentativa (`enqueue_trial`) e segue o TPE a partir dele. A busca salva vale até o código das estratégias ou do gerador mudar; depois disso se recalibra.
+- **Mais ações:** 30 ações entraram na base (25 da B3 e 5 americanas: KO, JPM, XOM, WMT, PG), todas com setor e segmento, para a regra do ativo ter mais por onde escolher.
+- **Futuro com metade da vantagem de cada ativo (F391):** vem antes das buscas finais, porque a primeira busca premiou quem pegava NVDA, AAPL e MSFT pela regra "mais negociadas".
 
 <a id="f358"></a>
 **F358 — Varredura dos recálculos caros que podem virar cópia derivada.** Serve N40; segue a D24. A lista de partidas salvas mostrou dois recálculos que crescem com cada partida jogada: o ranking refeito pelo relatório Geral e o último dia de cada partida, achado varrendo ~775 mil eventos de caixa e ~922 mil snapshots (`resume_point`). A varredura procurou os outros: rotas e relatórios que refazem, a cada pedido, uma conta sobre o histórico, os eventos ou os snapshots, e cujo resultado muda pouco entre um pedido e outro.
