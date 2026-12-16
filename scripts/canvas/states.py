@@ -590,6 +590,48 @@ def oco_pending(page: Page) -> None:
     page.wait_for_load_state("networkidle")
 
 
+def ticket_oco_short(page: Page) -> None:
+    """
+    Detalhe da PETR4 com 100 ações vendidas a descoberto e a boleta em Comprar, no tipo Alvo e
+    proteção aberto pela faixa Vendeu: a quantidade abre com o vendido inteiro, a proteção (acima
+    de hoje) fica no alto da escada e o alvo (abaixo) embaixo, com os dois desfechos no resumo.
+    """
+    short_position(page)
+    expect(page.get_by_text(re.compile(r"Vendeu"))).to_be_visible()
+    page.get_by_role("button", name="Programar saída").click()
+    expect(page.locator("#order-size")).to_have_value("100")
+    today_text = page.get_by_text(re.compile(r"^Hoje R\$")).inner_text()
+    today_match = re.search(r"([\d.]+,\d+)", today_text)
+    assert today_match, f"o preço de hoje não veio na escada: {today_text!r}"
+    today = float(today_match.group(1).replace(".", "").replace(",", "."))
+    page.locator("#order-target").fill(f"{today * 0.90:.2f}".replace(".", ","))
+    page.locator("#order-protection").fill(f"{today * 1.07:.2f}".replace(".", ","))
+    expect(
+        page.get_by_role("button", name=re.compile(r"^Programar saída de 100 PETR4"))
+    ).to_be_enabled()
+    expect(page.get_by_text("Se o alvo executar")).to_be_visible()
+    expect(page.get_by_text("Venda executada")).to_be_hidden(timeout=20000)
+    page.wait_for_load_state("networkidle")
+
+
+def ticket_oco_short_call(page: Page) -> None:
+    """
+    A mesma boleta com a proteção 40% acima de hoje, além da chamada de margem: o campo da
+    proteção mostra o preço da chamada e o botão fica apagado.
+    """
+    ticket_oco_short(page)
+    today_text = page.get_by_text(re.compile(r"^Hoje R\$")).inner_text()
+    today_match = re.search(r"([\d.]+,\d+)", today_text)
+    assert today_match, f"o preço de hoje não veio na escada: {today_text!r}"
+    today = float(today_match.group(1).replace(".", "").replace(",", "."))
+    page.locator("#order-protection").fill(f"{today * 1.40:.2f}".replace(".", ","))
+    expect(page.get_by_text(re.compile(r"A chamada de margem a"))).to_be_visible()
+    expect(
+        page.get_by_role("button", name=re.compile(r"^Programar saída de 100 PETR4"))
+    ).to_be_disabled()
+    page.wait_for_load_state("networkidle")
+
+
 def purchase_strip(page: Page) -> None:
     """A compra de 100 PETR4 executada: a faixa de sucesso no topo da boleta oferece Programar saída."""
     stock_detail(page)
@@ -4792,6 +4834,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/boleta-oco": ticket_oco,
     "renda-variavel/ordem-oco-pendente": oco_pending,
     "renda-variavel/boleta-compra-faixa-saida": purchase_strip,
+    "renda-variavel/boleta-oco-vendido": ticket_oco_short,
+    "renda-variavel/boleta-oco-vendido-chamada": ticket_oco_short_call,
     "renda-variavel/lista": stocks_list,
     "renda-variavel/lista-filtrada": stocks_list_filtered,
     "renda-variavel/boleta-venda-a-descoberto": ticket_short_sale,
