@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+from decimal import Decimal
 from typing import cast
 
 import pytest
 
 from backend.core.dto.strategy import AssetTargetDTO
-from backend.core.enum import StrategyKey, TargetKind
+from backend.core.enum import StrategyKey, StrategyPresetLevel, TargetKind
 from backend.features.strategy.base_strategy import MAX_TARGETS_SUM
 from backend.features.strategy.presets import (
     FIXED_INCOME_DEFAULT_NAME,
@@ -64,5 +66,23 @@ def test_the_permanent_portfolio_splits_the_whole_portfolio_in_four_equal_parts(
     assert {t["target_pct"] for t in targets} == {25}
 
 
-def test_no_preset_has_a_level_before_the_measurement():
-    assert all(preset.level is None for preset in PRESETS)
+def test_the_100_percent_cdi_is_the_ruler_of_the_level_and_the_score():
+    (cdi,) = [p for p in PRESETS if p.key == "fixed_income.default"]
+    assert cdi.ratio == 1
+    assert cdi.score == 10
+    assert cdi.level is StrategyPresetLevel.MEDIUM
+
+
+@pytest.mark.parametrize(
+    ("ratio", "level"),
+    [
+        ("0.99", StrategyPresetLevel.EASY),
+        ("1.00", StrategyPresetLevel.MEDIUM),
+        ("1.49", StrategyPresetLevel.MEDIUM),
+        ("1.50", StrategyPresetLevel.HARD),
+    ],
+)
+def test_the_level_follows_the_ratio_against_the_100_percent_cdi(ratio, level):
+    preset = replace(PRESETS[0], ratio=Decimal(ratio))
+    assert preset.level is level
+    assert preset.score == 10 * Decimal(ratio)
