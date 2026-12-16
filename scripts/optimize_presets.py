@@ -8,13 +8,20 @@ seguintes, e por isso o lote se espalha em vez de cair perto de um ponto só.
 Uso: `pnpm optimize-presets rsi bollinger --trials 44 --futures 30 --processes 6`.
 Sem estratégias na linha de comando, busca todas as que a busca cobre.
 
+`--exclude-rules` tira regras de ação do espaço de busca, na escolha da estratégia e na do
+alvo de ações por regra do rebalanceamento, para achar o melhor preset de cada estratégia
+fora das ações mais negociadas e o catálogo ter bots diferentes entre si:
+`pnpm -s optimize-presets --exclude-rules most_traded --out-dir logs/optimize-variedade`.
+A estratégia sem regra de ação (renda fixa, dividendos) fica fora, com uma linha dizendo
+por quê.
+
 Cada estratégia tem um estudo salvo em `--out-dir` (`studies.db`, SQLite): `--trials` é o
 total de candidatos avaliados no estudo, e uma nova execução joga só os que faltam. Com 44
 avaliados, `--trials 132` joga os outros 88. A configuração que muda a nota (sementes,
-futuros, anos, impacto, caixa, aporte, tamanho do lote, temperatura e a regra da nota) tem
-de ser a do estudo salvo, e `--fresh` apaga o estudo da estratégia e recomeça. O Optuna
-grava cada resultado na hora: uma execução interrompida retoma dos lotes fechados, e o lote
-que estava em jogo sai do orçamento e é sorteado de novo.
+futuros, anos, impacto, caixa, aporte, tamanho do lote, temperatura, regras excluídas e a
+regra da nota) tem de ser a do estudo salvo, e `--fresh` apaga o estudo da estratégia e
+recomeça. O Optuna grava cada resultado na hora: uma execução interrompida retoma dos
+lotes fechados, e o lote que estava em jogo sai do orçamento e é sorteado de novo.
 
 `--recalibrate` apaga o estudo salvo (como o `--fresh`) e abre um novo que mede de novo
 partindo do salvo: as primeiras vagas do primeiro lote são dos presets do catálogo da
@@ -97,6 +104,7 @@ from scripts.monte_carlo import (
 )
 from scripts.preset_search import (
     OutsideSpaceError,
+    draws_asset_rule,
     fit_to_space,
     sample_params,
     searchable,
@@ -111,6 +119,8 @@ DEFAULT_SEARCH_SEED = 1
 OUT_DIR = Path("logs/optimize")
 # As sementes do teste: nunca entram na busca
 TEST_SEEDS = range(1001, 1101)
+# As regras de ação que a busca sorteia: todas, menos a Lista própria
+SEARCHED_RULES = [rule.value for rule in AssetRule if rule is not AssetRule.CUSTOM]
 # Candidatos recusados seguidos pela validação antes de a busca desistir do lote
 MAX_REFUSED_IN_A_ROW = 500
 # Candidatos repetidos seguidos antes de a busca dar o espaço por esgotado
@@ -138,6 +148,7 @@ CONFIG_LABELS = {
     "contribution": "aporte mensal",
     "batch_size": "tamanho do lote",
     "temperature": "temperatura",
+    "exclude_rules": "regras excluídas",
     "objective": "nota",
 }
 
@@ -260,6 +271,14 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         default=DEFAULT_SEARCH_SEED,
         help="semente do sorteio dos candidatos (os futuros têm a deles)",
     )
+    parser.add_argument(
+        "--exclude-rules",
+        nargs="+",
+        choices=SEARCHED_RULES,
+        default=[],
+        metavar="REGRA",
+        help=f"regras de ação fora da busca ({', '.join(SEARCHED_RULES)})",
+    )
     parser.add_argument("--database", choices=DATABASE_CHOICES, default="test")
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
     parser.add_argument(
@@ -272,7 +291,17 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         action="store_true",
         help="como --fresh, mas o novo estudo começa pelos presets do catálogo e pelo melhor do relatório salvo",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if set(args.exclude_rules) >= set(SEARCHED_RULES):
+        parser.error(
+            "excluir todas as regras de ação deixa a busca sem regra para sortear"
+        )
+    return args
+
+
+def excluded_rules(args: argparse.Namespace) -> frozenset[AssetRule]:
+    """As regras de ação que a busca não sorteia."""
+    return frozenset(AssetRule(value) for value in args.exclude_rules)
 
 
 def pick_strategies(keys: list[str]) -> list[type[BaseStrategy]]:
@@ -291,6 +320,25 @@ def pick_strategies(keys: list[str]) -> list[type[BaseStrategy]]:
             )
         chosen.append(strategy)
     return chosen
+
+
+def skip_without_rule(
+    strategies: list[type[BaseStrategy]],
+) -> list[type[BaseStrategy]]:
+    """Com regras excluídas, só as estratégias que sorteiam uma regra de ação entram; as outras saem dizendo por quê."""
+    kept: list[type[BaseStrategy]] = []
+    for strategy in strategies:
+        if draws_asset_rule(strategy):
+            kept.append(strategy)
+        else:
+            print(
+                f"{strategy.key.value}: fora da busca, não escolhe ações por regra "
+                "e não tem regra para excluir.",
+                flush=True,
+            )
+    if not kept:
+        sys.exit("Nenhuma estratégia pedida escolhe ações por regra.")
+    return kept
 
 
 def check_seeds(args: argparse.Namespace) -> None:
@@ -431,6 +479,7 @@ def ask_batch(
     known: set[str],
     evaluated: dict[str, Attempt],
     ceilings: dict[str, int],
+    excluded: frozenset[AssetRule] = frozenset(),
 ) -> Asked:
     """
     Os candidatos novos do lote, até `size`. O que a validação da estratégia recusa vira
@@ -445,7 +494,7 @@ def ask_batch(
     repeated_in_a_row = 0
     while len(asked.batch) < size:
         trial = study.ask()
-        params = sample_params(strategy, trial, ceilings)
+        params = sample_params(strategy, trial, ceilings, excluded)
         if strategy.validate(params, known):
             trial.set_user_attr(REFUSED_KEY, True)
             study.tell(trial, state=optuna.trial.TrialState.FAIL)
@@ -539,6 +588,7 @@ def write_report(
             "years": args.years,
             "impact": args.impact,
             "temperature": args.temperature,
+            "exclude_rules": sorted(args.exclude_rules),
             "objective": OBJECTIVE,
             "cash": str(args.cash),
             "contribution": str(args.contribution),
@@ -576,6 +626,7 @@ def search_config(args: argparse.Namespace) -> dict[str, str | int | float]:
         "contribution": str(args.contribution),
         "batch_size": args.batch_size,
         "temperature": args.temperature,
+        "exclude_rules": ",".join(sorted(args.exclude_rules)),
         "objective": OBJECTIVE,
     }
 
@@ -616,7 +667,9 @@ def enqueue_starting_points(
     queued: dict[str, str] = {}
     for label, params in sources:
         try:
-            values, sampled = fit_to_space(strategy, params, ceilings)
+            values, sampled = fit_to_space(
+                strategy, params, ceilings, excluded_rules(args)
+            )
         except OutsideSpaceError as error:
             print(
                 f"{key} recalibração: {label} pulado, fora do espaço de busca: {error}.",
@@ -665,9 +718,9 @@ def open_study(
             enqueue_starting_points(study, strategy, args)
         return study
     diverged = [
-        f"{label}: salvo {saved.get(key)}, pedido {config[key]}"
+        f"{label}: salvo {saved.get(key, '')}, pedido {config[key]}"
         for key, label in CONFIG_LABELS.items()
-        if saved.get(key) != config[key]
+        if saved.get(key, "") != config[key]
     ]
     if diverged:
         sys.exit(
@@ -789,7 +842,9 @@ def search(
         lot_started = time.monotonic()
         # As vagas do orçamento são de candidatos novos: o repetido não gasta nenhuma
         size = min(args.batch_size, args.trials - len(evaluated))
-        asked = ask_batch(study, strategy, size, known, evaluated, ceilings)
+        asked = ask_batch(
+            study, strategy, size, known, evaluated, ceilings, excluded_rules(args)
+        )
         refused += asked.refused
         exhausted = asked.exhausted
         played: list[Attempt] = []
@@ -861,6 +916,8 @@ def main(argv: list[str]) -> None:
         sys.exit(f"A temperatura vai de {MIN_TEMPERATURE:g} a {MAX_TEMPERATURE:g}.")
     check_seeds(args)
     strategies = pick_strategies(args.strategies)
+    if args.exclude_rules:
+        strategies = skip_without_rule(strategies)
     select_database(args.database)
     logging.disable(logging.CRITICAL)
     optuna.logging.set_verbosity(optuna.logging.WARNING)

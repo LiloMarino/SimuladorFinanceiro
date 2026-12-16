@@ -39,11 +39,13 @@ from scripts.optimize_presets import (
     parse_args,
     picks_of,
     play_slice,
+    skip_without_rule,
     split_seeds,
     trial_json,
 )
 from scripts.preset_search import (
     OutsideSpaceError,
+    draws_asset_rule,
     fit_to_space,
     sample_params,
     searchable,
@@ -65,9 +67,9 @@ def targets_of(params: dict[str, StrategyParamValue]) -> list[AssetTargetDTO]:
     return cast(list[AssetTargetDTO], params.get("targets", []))
 
 
-def draw(strategy, seed: int):
+def draw(strategy, seed: int, excluded=()):
     study = optuna.create_study(sampler=optuna.samplers.RandomSampler(seed=seed))
-    return sample_params(strategy, study.ask())
+    return sample_params(strategy, study.ask(), excluded=excluded)
 
 
 def fixed(strategy, values: dict):
@@ -132,6 +134,47 @@ def test_the_param_released_by_another_is_only_drawn_when_the_other_is_on():
         ).ask()
         params = sample_params(strategy, trial)
         assert ("target_debt" in trial.params) == params["leverage"]
+
+
+@pytest.mark.parametrize("strategy", searchable(), ids=lambda s: s.key.value)
+def test_an_excluded_rule_is_never_drawn(strategy):
+    excluded = {AssetRule.MOST_TRADED, AssetRule.TOP_RETURN}
+    for seed in range(SAMPLES):
+        params = draw(strategy, seed, excluded)
+        assert params.get("asset_rule") not in {r.value for r in excluded}
+        for target in targets_of(params):
+            assert target.get("rule") not in {r.value for r in excluded}
+
+
+def test_the_excluded_rule_leaves_the_others_in_the_draw_of_the_strategy_and_of_the_target():
+    drawn_rules: set[object] = set()
+    drawn_target_rules: set[object] = set()
+    for seed in range(SAMPLES):
+        drawn_rules.add(draw(RSI, seed, {AssetRule.MOST_TRADED}).get("asset_rule"))
+        for target in targets_of(
+            draw(
+                STRATEGIES[StrategyKey.TARGET_REBALANCE], seed, {AssetRule.MOST_TRADED}
+            )
+        ):
+            drawn_target_rules.add(target.get("rule"))
+
+    others = {r.value for r in AssetRule} - {"custom", "most_traded"}
+    assert drawn_rules == others
+    assert drawn_target_rules - {None} == others
+
+
+def test_the_strategies_without_an_asset_rule_are_the_ones_the_search_skips():
+    keys = {s.key for s in searchable() if not draws_asset_rule(s)}
+
+    assert StrategyKey.RSI not in keys
+    assert StrategyKey.TARGET_REBALANCE not in keys
+    assert keys
+    for strategy in searchable():
+        assert draws_asset_rule(strategy) == any(
+            "asset_rule" in draw(strategy, seed)
+            or any("rule" in t for t in targets_of(draw(strategy, seed)))
+            for seed in range(SAMPLES)
+        )
 
 
 def rebalance_weights(**weights: int) -> dict:
@@ -469,6 +512,25 @@ def test_a_candidate_outside_the_space_is_refused_saying_which_parameter(
         fit_to_space(RSI, params)
 
 
+def test_a_candidate_with_an_excluded_rule_is_refused_saying_the_rule():
+    params = {**draw(RSI, 5), "asset_rule": "most_traded"}
+
+    with pytest.raises(OutsideSpaceError, match="most_traded"):
+        fit_to_space(RSI, params, excluded={AssetRule.MOST_TRADED})
+    values, _ = fit_to_space(RSI, params)
+    assert values["asset_rule"] == "most_traded"
+
+
+def test_a_target_with_an_excluded_rule_is_refused_saying_the_rule():
+    params = {
+        **REBALANCE_BASE,
+        "targets": [rule_target(60), kind_target(TargetKind.DAILY_CDI, 40)],
+    }
+
+    with pytest.raises(OutsideSpaceError, match="target_rule = 'most_traded'"):
+        fit_to_space(REBALANCE, params, excluded={AssetRule.MOST_TRADED})
+
+
 def test_a_candidate_lacking_a_parameter_the_space_draws_is_refused():
     params = draw(RSI, 5)
     del params["period"]
@@ -738,3 +800,80 @@ def test_the_candidates_queued_survive_an_interrupted_first_run(tmp_path, fake_r
     run_search(tmp_path, "--trials", "4")
 
     assert fake_round.played[0] == params_key(rsi_default())
+
+
+def test_excluding_every_rule_is_an_argument_error(capsys):
+    every = [rule.value for rule in AssetRule if rule is not AssetRule.CUSTOM]
+
+    with pytest.raises(SystemExit):
+        parse_args(["rsi", "--exclude-rules", *every])
+
+    assert "regra" in capsys.readouterr().err
+
+
+def test_an_unknown_rule_to_exclude_is_an_argument_error():
+    with pytest.raises(SystemExit):
+        parse_args(["rsi", "--exclude-rules", "custom"])
+
+
+def test_a_run_with_excluded_rules_never_asks_for_them(tmp_path, fake_round):
+    report = run_search(tmp_path, "--trials", "8", "--exclude-rules", "most_traded")
+
+    assert report["config"]["exclude_rules"] == ["most_traded"]
+    assert {t["params"]["asset_rule"] for t in report["trials"]} - {"most_traded"}
+    assert all(t["params"]["asset_rule"] != "most_traded" for t in report["trials"])
+
+
+def test_a_study_saved_with_other_excluded_rules_is_refused_saying_what_differs(
+    tmp_path, fake_round
+):
+    run_search(tmp_path, "--trials", "4", "--exclude-rules", "most_traded")
+
+    with pytest.raises(SystemExit) as refused:
+        run_search(tmp_path, "--trials", "8")
+
+    assert "regras excluídas" in str(refused.value)
+    assert "most_traded" in str(refused.value)
+    assert len(fake_round.played) == 4
+
+
+def test_a_study_saved_before_the_excluded_rules_resumes_without_them(
+    tmp_path, fake_round
+):
+    run_search(tmp_path, "--trials", "4")
+    study = optuna.load_study(
+        study_name="rsi", storage=f"sqlite:///{(tmp_path / 'studies.db').as_posix()}"
+    )
+    old = dict(study.user_attrs["config"])
+    del old["exclude_rules"]
+    study.set_user_attr("config", old)
+
+    run_search(tmp_path, "--trials", "8")
+
+    assert len(fake_round.played) == 8
+
+
+def test_the_recalibration_skips_the_candidate_with_an_excluded_rule_saying_the_rule(
+    tmp_path, fake_round, capsys
+):
+    assert rsi_default()["asset_rule"] == "most_traded"
+
+    run_search(
+        tmp_path, "--trials", "4", "--recalibrate", "--exclude-rules", "most_traded"
+    )
+
+    out = capsys.readouterr().out
+    assert "pulado, fora do espaço de busca" in out
+    assert "asset_rule = 'most_traded'" in out
+    assert params_key(rsi_default()) not in fake_round.played
+
+
+def test_the_strategies_without_an_asset_rule_leave_the_search_saying_why(capsys):
+    without = next(s for s in searchable() if not draws_asset_rule(s))
+
+    kept = skip_without_rule([RSI, without])
+
+    assert kept == [RSI]
+    assert without.key.value in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        skip_without_rule([without])

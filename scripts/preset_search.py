@@ -4,7 +4,8 @@ o parâmetro no Optuna, sem uma lista escrita à mão por estratégia.
 
 - inteiro e percentual: um inteiro dentro da faixa (na escala logarítmica quando a faixa
   cobre três ordens de grandeza, como o caixa que o rebalanceamento aplica);
-- escolha e liga/desliga: uma das opções (a escolha das ações sai sem a Lista própria);
+- escolha e liga/desliga: uma das opções (a escolha das ações sai sem a Lista própria e
+  sem as regras que a busca excluiu);
 - parâmetro liberado por outro só é sorteado com o outro ligado;
 - um parâmetro pode ter teto próprio na busca (o caixa mínimo do rebalanceamento só vai
   até o caixa da rodada), sem mudar a faixa que o jogador vê;
@@ -19,13 +20,13 @@ candidato não cabe no espaço de hoje.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from copy import deepcopy
 from typing import Any, Protocol, cast, overload
 
 from backend.core.dto.strategy import AssetTargetDTO, StrategyParamValue
 from backend.core.enum import AssetRule, StrategyParamKind, TargetKind
-from backend.features.strategy.asset_rule import target_params
+from backend.features.strategy.asset_rule import RULE_KEY, target_params
 from backend.features.strategy.base_strategy import (
     MAX_TARGETS_SUM,
     BaseStrategy,
@@ -114,6 +115,7 @@ def fit_to_space(
     strategy: type[BaseStrategy],
     params: Mapping[str, StrategyParamValue],
     ceilings: Mapping[str, int] | None = None,
+    excluded: Collection[AssetRule] = (),
 ) -> tuple[dict[str, object], dict[str, StrategyParamValue]]:
     """
     Os valores que o sorteio teria dado ao candidato (o que o Optuna enfileira) e os
@@ -127,7 +129,7 @@ def fit_to_space(
         elif spec.key in params:
             values[spec.key] = params[spec.key]
     replay = ReplayTrial(values)
-    sampled = sample_params(strategy, replay, ceilings)
+    sampled = sample_params(strategy, replay, ceilings, excluded)
     for key, value in params.items():
         if key not in sampled:
             raise OutsideSpaceError(f"o parâmetro {key} não existe mais na busca")
@@ -154,17 +156,19 @@ def sample_params(
     strategy: type[BaseStrategy],
     trial: Trial,
     ceilings: Mapping[str, int] | None = None,
+    excluded: Collection[AssetRule] = (),
 ) -> dict[str, StrategyParamValue]:
     """
     Os parâmetros de um candidato: cada parâmetro liberado é sorteado, na ordem em que a
     estratégia os declara. `ceilings` baixa o máximo sorteado de um parâmetro (por chave),
-    com a escala e o mínimo da faixa dele.
+    com a escala e o mínimo da faixa dele. `excluded` são as regras de ação que o sorteio
+    não oferece, nem na escolha da estratégia nem na do alvo de ações por regra.
     """
     ceilings = ceilings or {}
     params: dict[str, StrategyParamValue] = {}
     for spec in strategy.params:
         if _enabled(spec, params):
-            value = _sample(spec, trial, ceilings.get(spec.key))
+            value = _sample(spec, trial, ceilings.get(spec.key), excluded)
             if value is not None:
                 params[spec.key] = value
         elif released(spec, params) and spec.default is not None:
@@ -184,16 +188,19 @@ def _enabled(spec: ParamSpec, params: dict[str, StrategyParamValue]) -> bool:
 
 
 def _sample(
-    spec: ParamSpec, trial: Trial, ceiling: int | None
+    spec: ParamSpec,
+    trial: Trial,
+    ceiling: int | None,
+    excluded: Collection[AssetRule],
 ) -> StrategyParamValue | None:
     if spec.kind in (StrategyParamKind.INT, StrategyParamKind.PERCENT):
         return _sample_number(spec, trial, ceiling=ceiling)
     if spec.kind is StrategyParamKind.BOOLEAN:
         return trial.suggest_categorical(spec.key, [False, True])
     if spec.kind is StrategyParamKind.CHOICE:
-        return trial.suggest_categorical(spec.key, _choices(spec))
+        return trial.suggest_categorical(spec.key, _choices(spec, excluded))
     if spec.kind is StrategyParamKind.TARGETS:
-        return _sample_targets(spec, trial)
+        return _sample_targets(spec, trial, excluded)
     return None
 
 
@@ -210,13 +217,22 @@ def _sample_number(
     return trial.suggest_int(name or spec.key, spec.min, high, log=wide)
 
 
-def _choices(spec: ParamSpec) -> list[str]:
-    """As opções da escolha; a Lista própria não entra, porque a lista de ações é da partida."""
-    return [
-        option.value
-        for option in spec.options or ()
-        if option.value != AssetRule.CUSTOM.value
-    ]
+def _choices(spec: ParamSpec, excluded: Collection[AssetRule] = ()) -> list[str]:
+    """As opções da escolha; a Lista própria não entra, porque a lista de ações é da partida, e as regras excluídas da busca também não."""
+    barred = {AssetRule.CUSTOM.value, *(rule.value for rule in excluded)}
+    return [option.value for option in spec.options or () if option.value not in barred]
+
+
+def draws_asset_rule(strategy: type[BaseStrategy]) -> bool:
+    """Se o sorteio da estratégia escolhe uma regra de ação: a da própria estratégia ou a do alvo de ações por regra."""
+    return any(
+        spec.key == RULE_KEY
+        or (
+            spec.kind is StrategyParamKind.TARGETS
+            and TargetKind.RULE_STOCKS in _target_kinds(spec)
+        )
+        for spec in strategy.params
+    )
 
 
 def _target_kinds(spec: ParamSpec) -> list[TargetKind]:
@@ -240,7 +256,9 @@ def _shares_of(weights: Mapping[TargetKind, int]) -> dict[TargetKind, int] | Non
     return shares
 
 
-def _sample_targets(spec: ParamSpec, trial: Trial) -> list[AssetTargetDTO]:
+def _sample_targets(
+    spec: ParamSpec, trial: Trial, excluded: Collection[AssetRule]
+) -> list[AssetTargetDTO]:
     """
     Um peso por tipo de alvo (o alvo de ação por ticker fica de fora), normalizado para
     somar a carteira inteira; o resto do arredondamento vai para o CDI de liquidez
@@ -262,7 +280,7 @@ def _sample_targets(spec: ParamSpec, trial: Trial) -> list[AssetTargetDTO]:
         if kind is TargetKind.RULE_STOCKS:
             rule_spec, count_spec = target_params()
             target["rule"] = trial.suggest_categorical(
-                "target_rule", _choices(rule_spec)
+                "target_rule", _choices(rule_spec, excluded)
             )
             target["count"] = _sample_number(count_spec, trial, "target_count")
         targets.append(target)
