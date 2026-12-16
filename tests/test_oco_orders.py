@@ -33,6 +33,7 @@ from tests.test_leverage import (
     TICKER,
     LeverageEngine,
     isolated,  # noqa: F401
+    open_margin,
     open_short,
 )
 from tests.test_stop_orders import (
@@ -422,7 +423,7 @@ def _short_candle(day, *, low: float, high: float, close: float) -> Candle:
     )
 
 
-def _short_pair(*, target: float = 30, trigger: float = 80, size: int = 100):
+def _short_pair(*, target: float = 30, trigger: float = 44, size: int = 100):
     return _pair(
         PLAYER,
         OrderAction.BUY,
@@ -434,21 +435,24 @@ def _short_pair(*, target: float = 30, trigger: float = 80, size: int = 100):
     )
 
 
-def test_buyback_pair_reserves_the_cash_once_at_the_highest_price_and_gives_it_back(
+def test_buyback_pair_holds_the_guarantee_once_at_the_highest_price_and_gives_it_back(
     isolated, sent
 ):
-    """Recomprar 100 a até R$ 80 (R$ 8.000) com R$ 6.000 de garantia reserva os R$ 2.000 que faltam, uma vez só."""
+    """Recomprar 100 a até R$ 44 (R$ 4.400) cabe na garantia de R$ 6.000: o caixa não é tocado e a garantia fica presa ao par uma vez só."""
     engine, matching = _short_matching("2500")
     target, protection = _short_pair()
 
     matching.submit_pair(target, protection)
 
-    assert target.reserved_cash == Decimal("2000")
+    assert target.reserve_price == 44
+    assert target.reserved_cash == 0
     assert protection.reserved_cash == 0
-    assert engine.cash[PLAYER] == Decimal("500")
+    assert engine.leverage.counted_cover(PLAYER, TICKER) == 100
+    assert engine.cash[PLAYER] == Decimal("2500")
 
     assert matching.cancel(order_id=protection.id, client_id=PLAYER)
 
+    assert engine.leverage.counted_cover(PLAYER, TICKER) == 0
     assert engine.cash[PLAYER] == Decimal("2500")
     assert matching.order_book.find(target.id) is None
 
@@ -515,3 +519,86 @@ def test_buyback_pair_above_the_short_is_refused_whole(isolated, sent):
     assert matching.order_book.find(target.id) is None
     assert matching.order_book.find(protection.id) is None
     assert engine.cash[PLAYER] == Decimal("2500")
+
+
+# =========================
+# A proteção fica do lado de cá da chamada de margem
+# =========================
+
+
+def _margin_matching() -> tuple[LeverageEngine, MatchingEngine]:
+    """Comprado com margem em 100 a R$ 40 (chamada a R$ 28,57), com o último fechamento em R$ 40."""
+    engine = LeverageEngine("5000")
+    engine.fixed_broker.daily = Decimal("1500")
+    open_margin(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(40)
+    matching = MatchingEngine(engine.broker)
+    matching.market_data.add_candle(_short_candle(OPENED, low=40, high=40, close=40))
+    return engine, matching
+
+
+def _margin_pair(*, target: float = 50, trigger: float = 35):
+    return _pair(
+        PLAYER,
+        OrderAction.SELL,
+        target=target,
+        trigger=trigger,
+        size=100,
+        ticker=TICKER,
+        day=OPENED,
+    )
+
+
+@pytest.mark.parametrize("trigger", [46.16, 60], ids=["logo acima", "bem acima"])
+def test_buyback_protection_above_the_call_price_is_refused_whole(
+    isolated, sent, trigger: float
+):
+    """A venda a descoberto chamada a R$ 46,15: a proteção que recompra na alta fica abaixo dela."""
+    engine, matching = _short_matching("2500")
+    target, protection = _short_pair(trigger=trigger)
+
+    with pytest.raises(
+        UnprocessableEntityError, match="chamada de margem a R\\$ 46,15"
+    ):
+        matching.submit_pair(target, protection)
+
+    assert matching.order_book.find(target.id) is None
+    assert matching.order_book.find(protection.id) is None
+    assert engine.cash[PLAYER] == Decimal("2500")
+
+
+def test_buyback_protection_below_the_call_price_is_accepted(isolated, sent):
+    _engine, matching = _short_matching("2500")
+    target, protection = _short_pair(trigger=46.15)
+
+    matching.submit_pair(target, protection)
+
+    assert matching.order_book.find(target.id) is target
+    assert matching.order_book.find(protection.id) is protection
+
+
+@pytest.mark.parametrize("trigger", [28.57, 20], ids=["logo abaixo", "bem abaixo"])
+def test_margin_protection_below_the_call_price_is_refused_whole(
+    isolated, sent, trigger: float
+):
+    """A compra com margem chamada a R$ 28,57: a proteção que vende na queda fica acima dela."""
+    _engine, matching = _margin_matching()
+    target, protection = _margin_pair(trigger=trigger)
+
+    with pytest.raises(
+        UnprocessableEntityError, match="chamada de margem a R\\$ 28,57"
+    ):
+        matching.submit_pair(target, protection)
+
+    assert matching.order_book.find(target.id) is None
+    assert matching.order_book.find(protection.id) is None
+
+
+def test_margin_protection_just_above_the_call_price_is_accepted(isolated, sent):
+    _engine, matching = _margin_matching()
+    target, protection = _margin_pair(trigger=28.58)
+
+    matching.submit_pair(target, protection)
+
+    assert matching.order_book.find(target.id) is target
+    assert matching.order_book.find(protection.id) is protection

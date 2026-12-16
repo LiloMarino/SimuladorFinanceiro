@@ -75,6 +75,10 @@ type ReadingContext = {
   managedFundBuysQuota: boolean;
   /** Último fechamento: o preço que o gatilho da ordem stop é comparado */
   todayPrice: number;
+  /** O vendido que ainda não tem recompra aberta: o que a saída em par da compra protege */
+  uncoveredShort: number;
+  /** O preço de chamada da operação alavancada da posição: a proteção da saída em par fica do lado de cá dele */
+  callPrice: number | null;
 };
 
 /**
@@ -90,6 +94,8 @@ export function readOrderTicket({
   sovereign,
   managedFundBuysQuota,
   todayPrice,
+  uncoveredShort,
+  callPrice,
 }: ReadingContext) {
   const {
     action,
@@ -114,7 +120,8 @@ export function readOrderTicket({
   const ordered = requestMatches ? preview : undefined;
   const sovereignStake = !selling ? (ordered?.sovereign ?? null) : null;
   const sovereignRefusal = sovereignStake?.refusal ?? null;
-  const maxQuantity = ordered?.max_quantity ?? "0";
+  // A saída em par da compra é limitada pelo vendido sem recompra aberta, e não pelo caixa
+  const maxQuantity = oco && !selling ? String(uncoveredShort) : (ordered?.max_quantity ?? "0");
   // Na compra do fundo o Máx é o menor entre o caixa e o teto de fatia; o teto limita quando a prévia diz
   const maxByCeiling = sovereignStake?.max_limit === "ceiling";
   const ceilingLabel = sovereignStake === null ? "" : displayPercent(Number(sovereignStake.ceiling), 0);
@@ -158,8 +165,10 @@ export function readOrderTicket({
   const triggerEqualsPrice = triggered && triggerPrice !== null && triggerDirection === null;
   const limitMissing = execution === "limit" && !limitPrice;
   const hasSize = maxChosen || (byAmount ? amountNumber > 0 : quantityNumber > 0);
-  // O alvo fica acima de hoje e a proteção abaixo: cada lado confere o seu preço
-  const exitErrors = oco ? exitErrorsOf(targetPrice, protectionPrice, todayPrice) : { target: null, protection: null };
+  // Cada lado da saída em par confere o seu preço contra hoje e a proteção, contra a chamada
+  const exitErrors = oco
+    ? exitErrorsOf({ action, targetPrice, protectionPrice, todayPrice, callPrice })
+    : { target: null, protection: null };
   const targetMissing = oco && targetPrice === null;
   const protectionMissing = oco && protectionPrice === null;
   const exitInvalid = exitErrors.target !== null || exitErrors.protection !== null;
@@ -198,7 +207,11 @@ export function readOrderTicket({
     : ordered === undefined
       ? null
       : oco
-        ? `Você tem ${displayQuantity(maxQuantity)} livres. A saída vale para todas, ou digite menos.`
+        ? selling
+          ? `Você tem ${displayQuantity(maxQuantity)} livres. A saída vale para todas, ou digite menos.`
+          : shortSize > uncoveredShort
+            ? `Você está vendido em ${displayQuantity(String(shortSize))}, e ${displayQuantity(String(shortSize - uncoveredShort))} já têm recompra aberta. A saída vale para as ${displayQuantity(maxQuantity)} restantes, ou digite menos.`
+            : `Você está vendido em ${displayQuantity(String(shortSize))}. A saída recompra todas, ou digite menos.`
         : selling
           ? leveraged && shortSize > 0
             ? `Você está vendido em ${displayQuantity(String(shortSize))} ${ticker}: vender aumenta a venda a descoberto.${extraShortCapacityNote(ordered.max_short_quantity ?? null)}`
@@ -225,13 +238,16 @@ export function readOrderTicket({
       : requestMatches && preview
         ? `≈ ${displayQuantity(preview.quantity)} ${ticker} (estimado) ao melhor preço de venda, ${displayMoney(preview.price ?? 0)}.`
         : `≈ … ${ticker} (estimado)`;
-  const quantityError = selling
-    ? `Você tem ${displayQuantity(maxQuantity)} disponíveis${lockedNote !== null ? ` (${lockedNote})` : ""}.`
-    : margin
-      ? `A margem paga até ${displayQuantity(maxQuantity)}.`
-      : maxByCeiling
-        ? `O teto de ${ceilingLabel} deixa comprar até ${displayQuantity(maxQuantity)}.`
-        : `O caixa paga até ${displayQuantity(maxQuantity)}.`;
+  const quantityError =
+    oco && !selling
+      ? `Só ${displayQuantity(maxQuantity)} do que você vendeu ainda não tem recompra aberta.`
+      : selling
+        ? `Você tem ${displayQuantity(maxQuantity)} disponíveis${lockedNote !== null ? ` (${lockedNote})` : ""}.`
+        : margin
+          ? `A margem paga até ${displayQuantity(maxQuantity)}.`
+          : maxByCeiling
+            ? `O teto de ${ceilingLabel} deixa comprar até ${displayQuantity(maxQuantity)}.`
+            : `O caixa paga até ${displayQuantity(maxQuantity)}.`;
   const minimumUnit = fractional ? "0,00000001" : "1";
   const amountError = overCash
     ? `O caixa tem ${displayMoney(cash)}.`

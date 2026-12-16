@@ -34,6 +34,9 @@ import {
 import { PatternList } from "../candle-patterns/pattern-list";
 import { PatternPanel } from "../candle-patterns/pattern-panel";
 import { useChartAnnotations, type Annotations } from "../../hooks/useChartAnnotations";
+import { useOrderLines } from "../../hooks/useOrderLines";
+import { orderLinesOf, type OrderLinesSource } from "../../lib/order-lines";
+import { OrdersPanel } from "../order-lines/orders-panel";
 import { useChartCompare } from "../../hooks/useChartCompare";
 import { useDrawingLayer } from "../../hooks/useDrawingLayer";
 import { logButton, scaleChoice } from "../../lib/chart-compare";
@@ -112,6 +115,8 @@ interface StockChartBaseProps {
   onRetryIndicators: () => void;
   onSettingsChange: (next: IndicatorSettings) => void;
   hints: ChartHints | null;
+  /** As ordens abertas e a posição do jogador nesta ação, que viram linhas no gráfico */
+  holdings: OrderLinesSource;
 }
 
 /** O gráfico do card; o botão de tela cheia só existe quando `onFullscreen` vem. */
@@ -134,8 +139,17 @@ const NO_NEWS: News[] = [];
 const byTime = (a: { time: unknown }, b: { time: unknown }) => String(a.time).localeCompare(String(b.time));
 
 export function StockChart(props: StockChartProps) {
-  const { ticker, initialData, settings, indicators, indicatorsStatus, onRetryIndicators, onSettingsChange, hints } =
-    props;
+  const {
+    ticker,
+    initialData,
+    settings,
+    indicators,
+    indicatorsStatus,
+    onRetryIndicators,
+    onSettingsChange,
+    hints,
+    holdings,
+  } = props;
   const fullscreenProps = props.variant === "fullscreen" ? props : null;
   const fullscreen = fullscreenProps !== null;
   const onFullscreen = props.variant === "fullscreen" ? undefined : props.onFullscreen;
@@ -291,6 +305,13 @@ export function StockChart(props: StockChartProps) {
     annotations,
   );
 
+  // As linhas das ordens abertas e da posição; a camada desligada não desenha nada
+  const orderLines = useMemo(
+    () => (settings.orders ? orderLinesOf(holdings.orders, holdings.position) : []),
+    [settings.orders, holdings.orders, holdings.position],
+  );
+  useOrderLines(seriesRef, chartKey, orderLines, holdings.todayPrice);
+
   // Leva o gráfico até o padrão da lista e abre o card dele
   function focusPattern(pattern: CandlePattern) {
     const chart = chartInstance.current;
@@ -418,6 +439,15 @@ export function StockChart(props: StockChartProps) {
     <PatternSwitch
       checked={settings.patterns}
       onCheckedChange={(patterns) => onSettingsChange({ ...settings, patterns })}
+    />
+  );
+  const ordersPanel = (
+    <OrdersPanel
+      enabled={settings.orders}
+      onEnabledChange={(orders) => onSettingsChange({ ...settings, orders })}
+      lines={orderLines}
+      todayPrice={holdings.todayPrice}
+      layer={fullscreen}
     />
   );
   const indicatorSelector = (
@@ -671,6 +701,7 @@ export function StockChart(props: StockChartProps) {
                 onSelect={focusPattern}
               />
             )}
+            {ordersPanel}
             {indicatorSelector}
           </div>
         </div>
@@ -741,6 +772,7 @@ export function StockChart(props: StockChartProps) {
         <div className="flex flex-wrap gap-1.5">{seriesLegend}</div>
         <div className="flex items-center gap-2">
           {patternSwitch}
+          {ordersPanel}
           {indicatorSelector}
         </div>
       </div>

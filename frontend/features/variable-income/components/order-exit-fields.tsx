@@ -3,6 +3,7 @@ import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/shared/components/ui/input-group";
 import { PriceLadder, PriceLadderStep, PriceLadderToday } from "@/shared/components/ui/price-ladder";
 import { displayMoney } from "@/shared/lib/utils/display";
+import type { OrderAction } from "@/types";
 import { distanceFromToday, type ExitErrors } from "../lib/order-exit";
 import { orderFieldId } from "../lib/order-field-id";
 import type { OrderTicketDraft, OrderTicketEvent } from "../lib/order-ticket-state";
@@ -50,6 +51,8 @@ function ExitPriceField({ field, label, verb, value, distance, error, compact, o
 }
 
 type OrderExitFieldsProps = {
+  /** A venda põe o alvo no alto; a recompra, a proteção */
+  action: OrderAction;
   ticket: Pick<OrderTicketDraft, "targetText" | "protectionText" | "targetPrice" | "protectionPrice">;
   /** Último fechamento: a referência entre o alvo e a proteção */
   todayPrice: number;
@@ -58,37 +61,51 @@ type OrderExitFieldsProps = {
   dispatch: Dispatch<OrderTicketEvent>;
 };
 
-/** A escada de preços da saída em par: o alvo no alto, hoje no meio e a proteção embaixo. */
-export function OrderExitFields({ ticket, todayPrice, errors, compact = false, dispatch }: OrderExitFieldsProps) {
+/** A escada de preços da saída em par: na venda o alvo no alto, hoje no meio e a proteção embaixo; na recompra, o inverso. */
+export function OrderExitFields({
+  action,
+  ticket,
+  todayPrice,
+  errors,
+  compact = false,
+  dispatch,
+}: OrderExitFieldsProps) {
+  const selling = action === "sell";
+  const target = (
+    <PriceLadderStep tone="success">
+      <ExitPriceField
+        field="target"
+        label="Alvo"
+        verb={selling ? " · vende a" : " · recompra a"}
+        value={ticket.targetText}
+        distance={distanceFromToday(ticket.targetPrice, todayPrice)}
+        error={errors.target}
+        compact={compact}
+        onChange={(text) => dispatch({ type: "typeTarget", text })}
+      />
+    </PriceLadderStep>
+  );
+  const protection = (
+    <PriceLadderStep tone="destructive">
+      <ExitPriceField
+        field="protection"
+        label="Proteção"
+        verb={selling ? " · se cair a, vende a mercado" : " · se subir a, recompra a mercado"}
+        value={ticket.protectionText}
+        distance={distanceFromToday(ticket.protectionPrice, todayPrice)}
+        error={errors.protection}
+        compact={compact}
+        onChange={(text) => dispatch({ type: "typeProtection", text })}
+      />
+    </PriceLadderStep>
+  );
   return (
-    <PriceLadder>
-      <PriceLadderStep tone="success">
-        <ExitPriceField
-          field="target"
-          label="Alvo"
-          verb=" · vende a"
-          value={ticket.targetText}
-          distance={distanceFromToday(ticket.targetPrice, todayPrice)}
-          error={errors.target}
-          compact={compact}
-          onChange={(text) => dispatch({ type: "typeTarget", text })}
-        />
-      </PriceLadderStep>
+    <PriceLadder variant={selling ? "default" : "inverted"}>
+      {selling ? target : protection}
       <PriceLadderToday>
         Hoje <b className="font-mono font-semibold text-foreground">{displayMoney(todayPrice)}</b>
       </PriceLadderToday>
-      <PriceLadderStep tone="destructive">
-        <ExitPriceField
-          field="protection"
-          label="Proteção"
-          verb=" · se cair a, vende a mercado"
-          value={ticket.protectionText}
-          distance={distanceFromToday(ticket.protectionPrice, todayPrice)}
-          error={errors.protection}
-          compact={compact}
-          onChange={(text) => dispatch({ type: "typeProtection", text })}
-        />
-      </PriceLadderStep>
+      {selling ? protection : target}
     </PriceLadder>
   );
 }

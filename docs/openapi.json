@@ -36206,6 +36206,11 @@
             "type": "boolean",
             "title": "Patterns",
             "default": true
+          },
+          "orders": {
+            "type": "boolean",
+            "title": "Orders",
+            "default": true
           }
         },
         "additionalProperties": false,
@@ -36253,6 +36258,11 @@
             "type": "boolean",
             "title": "Patterns",
             "default": true
+          },
+          "orders": {
+            "type": "boolean",
+            "title": "Orders",
+            "default": true
           }
         },
         "additionalProperties": false,
@@ -36260,7 +36270,8 @@
         "required": [
           "visible",
           "params",
-          "patterns"
+          "patterns",
+          "orders"
         ],
         "title": "IndicatorSettingsDTO",
         "description": "O que o jogador deixou ligado no gráfico e com quais parâmetros; vale para todas as ações."
@@ -49221,7 +49232,8 @@
                 "stochastic_d": 3,
                 "stochastic_k": 14
               },
-              "patterns": true
+              "patterns": true,
+              "orders": true
             }
           }
         },

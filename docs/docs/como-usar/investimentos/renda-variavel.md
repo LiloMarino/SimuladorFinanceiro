@@ -187,6 +187,8 @@ A venda é feita no mesmo card **Nova ordem**. Ao selecionar **Vender**, o botã
 
 Quem vende ações livres encontra no card a terceira opção de tipo, **Alvo e proteção**: a boleta mostra uma escada com o **Alvo** no alto, o preço de hoje no meio e a **Proteção** embaixo, cada um com a distância até hoje. Logo depois de comprar, a faixa **Comprou N TICKER a R$ X** traz o atalho **Programar saída**, que leva a boleta direto a essa opção. Na lista **Suas ordens**, o par aparece como uma entrada só, com o selo **OCO** e o botão **Cancelar par**.
 
+Quem está vendido a descoberto encontra a mesma opção na aba **Comprar**, para recomprar: a escada fica invertida, com a **Proteção** no alto (recompra a mercado se o preço subir), o preço de hoje no meio e o **Alvo** embaixo (recompra mais barato se o preço cair). A boleta abre com a quantidade vendida que ainda não tem recompra aberta, e você pode digitar menos. Logo depois de uma venda que abre ou aumenta a posição vendida, a faixa **Vendeu N TICKER a R$ X** traz o atalho **Programar saída**. Na lista **Suas ordens**, o par de recompra aparece com o selo **Compra**.
+
 ### Proteger uma posição com alvo e proteção (ordem OCO)
 
 A ordem **OCO** envia duas saídas da mesma posição de uma vez: o **alvo**, que vende quando o preço sobe até onde você quer realizar o ganho, e a **proteção**, que vende quando o preço cai até o limite de perda que você aceita. Quando uma executa, a outra é cancelada.
@@ -200,7 +202,9 @@ Como o par funciona:
 
 - **Uma reserva só.** As duas ordens protegem as mesmas ações; elas ficam reservadas uma vez, e o que sobra volta para a posição livre quando o par termina.
 - **Alvo e proteção ficam de lados opostos do preço atual**: o alvo acima e a proteção abaixo na posição comprada, o contrário na posição vendida a descoberto.
-- **A OCO é para quem já tem posição.** Na posição comprada o par é de duas vendas; na vendida, de duas recompras, que usam a garantia da venda como qualquer ordem de recompra. A quantidade é informada em unidades (sem valor em reais), e a ordem não usa margem. Pela boleta, o par de venda vem com todas as ações livres já preenchidas, e você pode digitar menos.
+- **A OCO é para quem já tem posição.** Na posição comprada o par é de duas vendas; na vendida, de duas recompras, que usam a garantia da venda como qualquer ordem de recompra. A quantidade é informada em unidades (sem valor em reais), e a ordem não usa margem. Pela boleta, o par de venda vem com todas as ações livres já preenchidas, e o par de recompra com o vendido que ainda não tem recompra aberta; você pode digitar menos.
+- **A proteção fica do lado de cá da chamada de margem.** Na posição vendida a proteção (que recompra na alta) fica abaixo do preço da chamada de margem; na posição comprada com margem, a proteção (que vende na queda) fica acima dele. Do outro lado a chamada encerra a posição antes, e a proteção nunca dispararia: o campo mostra o preço da chamada e a ordem não sai.
+- **Os ganhos da recompra se medem sobre o preço médio da venda.** Recomprar no alvo, abaixo dele, é lucro; a proteção que dispara é prejuízo aproximado, porque a recompra é a mercado e, numa alta forte, sai acima do gatilho.
 - **O par entra inteiro ou não entra.** Se uma das duas ordens for inválida (lado errado do preço, quantidade acima da posição), nenhuma é enviada.
 - **Cancelar uma cancela as duas.**
 - **No pregão que toca o alvo e a proteção, a proteção vence.** A vela passa pelos dois preços e não há como saber qual veio primeiro, então o jogo escolhe o caso prudente: a proteção dispara e o alvo é cancelado.

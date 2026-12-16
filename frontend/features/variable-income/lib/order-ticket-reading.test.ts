@@ -69,7 +69,14 @@ const sovereignPreview = (overrides: Partial<NonNullable<OrderPreview["sovereign
 const read = (
   ticket: OrderTicketDraft,
   order: OrderPreview | undefined,
-  flags: { previewFailed?: boolean; todayPrice?: number; sovereign?: boolean; managedFundBuysQuota?: boolean } = {},
+  flags: {
+    previewFailed?: boolean;
+    todayPrice?: number;
+    sovereign?: boolean;
+    managedFundBuysQuota?: boolean;
+    uncoveredShort?: number;
+    callPrice?: number | null;
+  } = {},
 ) =>
   readOrderTicket({
     ticket,
@@ -80,6 +87,8 @@ const read = (
     sovereign: flags.sovereign ?? false,
     managedFundBuysQuota: flags.managedFundBuysQuota ?? false,
     todayPrice: flags.todayPrice ?? 10,
+    uncoveredShort: flags.uncoveredShort ?? 0,
+    callPrice: flags.callPrice ?? null,
   });
 
 describe("leitura da boleta", () => {
@@ -498,7 +507,7 @@ describe("atalho de encerrar a operação", () => {
 
 describe("saída em par na leitura", () => {
   const ocoTicket = (extra: OrderTicketEvent[] = []) =>
-    draft([{ type: "selectAction", action: "sell" }, { type: "selectOco", quantity: "300" }, ...extra]);
+    draft([{ type: "selectAction", action: "sell" }, { type: "selectOco", action: "sell", quantity: "300" }, ...extra]);
   const prices = (target: string, protection: string): OrderTicketEvent[] => [
     { type: "typeTarget", text: target },
     { type: "typeProtection", text: protection },
@@ -545,5 +554,69 @@ describe("saída em par na leitura", () => {
   it("quantidade acima das ações livres trava a ordem", () => {
     const reading = read(ocoTicket([{ type: "typeQuantity", text: "301" }, ...prices("13,50", "9,00")]), held);
     expect(reading).toMatchObject({ invalidSize: true, canSubmit: false });
+  });
+});
+
+describe("saída em par da recompra na leitura", () => {
+  const buyOco = (extra: OrderTicketEvent[] = []) =>
+    draft([{ type: "selectOco", action: "buy", quantity: "100" }, ...extra]);
+  const prices = (target: string, protection: string): OrderTicketEvent[] => [
+    { type: "typeTarget", text: target },
+    { type: "typeProtection", text: protection },
+  ];
+  const shorted = preview({ held: "-100", max_quantity: "5", price: "10", total: "1000.00" });
+  const flags = { todayPrice: 40, uncoveredShort: 100 };
+
+  it("alvo abaixo e proteção acima de hoje liberam a ordem, mesmo com o caixa menor que a compra", () => {
+    const reading = read(buyOco(prices("35,00", "44,00")), shorted, flags);
+    expect(reading).toMatchObject({ canSubmit: true, blockedReason: null, maxQuantity: "100" });
+    expect(reading.submitLabel).toBe("Programar saída de 100 PETR4");
+  });
+
+  it("o alvo que não fica abaixo de hoje trava a ordem e diz o motivo", () => {
+    const reading = read(buyOco(prices("41,00", "44,00")), shorted, flags);
+    expect(reading.canSubmit).toBe(false);
+    expect(reading.exitErrors.target?.replace(/\s/g, " ")).toBe(
+      "O alvo recompra quando o preço cai: ele fica abaixo de hoje (R$ 40,00).",
+    );
+  });
+
+  it("a proteção acima da chamada de margem trava a ordem e diz o motivo", () => {
+    const reading = read(buyOco(prices("35,00", "44,00")), shorted, { ...flags, callPrice: 43 });
+    expect(reading.canSubmit).toBe(false);
+    expect(reading.blockedReason?.replace(/\s/g, " ")).toBe(
+      "A chamada de margem a R$ 43,00 encerra a posição antes: a proteção fica abaixo dela.",
+    );
+  });
+
+  it("a proteção da venda de quem tem margem abaixo da chamada trava a ordem", () => {
+    const margin = draft([
+      { type: "selectAction", action: "sell" },
+      { type: "selectOco", action: "sell", quantity: "100" },
+      ...prices("50,00", "28,00"),
+    ]);
+    const held = preview({ max_quantity: "100", held: "100", price: null, total: "0.00" });
+    const reading = read(margin, held, { todayPrice: 40, callPrice: 28.57 });
+    expect(reading.canSubmit).toBe(false);
+    expect(reading.exitErrors.protection?.replace(/\s/g, " ")).toBe(
+      "A chamada de margem a R$ 28,57 encerra a posição antes: a proteção fica acima dela.",
+    );
+  });
+
+  it("a dica da quantidade desconta o que já tem recompra aberta", () => {
+    expect(read(buyOco(), shorted, flags).quantityHint).toBe(
+      "Você está vendido em 100. A saída recompra todas, ou digite menos.",
+    );
+    expect(
+      read(buyOco([{ type: "typeQuantity", text: "70" }]), shorted, { ...flags, uncoveredShort: 70 }).quantityHint,
+    ).toBe(
+      "Você está vendido em 100, e 30 já têm recompra aberta. A saída vale para as 70 restantes, ou digite menos.",
+    );
+  });
+
+  it("quantidade acima do vendido sem recompra aberta trava a ordem", () => {
+    const reading = read(buyOco([{ type: "typeQuantity", text: "101" }, ...prices("35,00", "44,00")]), shorted, flags);
+    expect(reading).toMatchObject({ invalidSize: true, canSubmit: false });
+    expect(reading.quantityError).toBe("Só 100 do que você vendeu ainda não tem recompra aberta.");
   });
 });

@@ -178,16 +178,18 @@ export function OrderExecutionToggle({
   execution,
   oco,
   ocoAvailable,
-  freeShares,
+  action,
+  ocoQuantity,
   compact = false,
   dispatch,
 }: {
   execution: OrderExecution;
   oco: boolean;
-  /** A venda de ações livres oferece a saída em par */
+  /** A venda de ações livres e a recompra do vendido oferecem a saída em par */
   ocoAvailable: boolean;
-  /** As ações livres que o par protege, na forma que o campo mostra */
-  freeShares: string;
+  action: OrderAction;
+  /** A quantidade que o par protege (ações livres ou vendido sem recompra), na forma que o campo mostra */
+  ocoQuantity: string;
   compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
 }) {
@@ -201,7 +203,7 @@ export function OrderExecutionToggle({
         onValueChange={(values) => {
           const [value] = values;
           if (!value) return;
-          if (value === "oco") dispatch({ type: "selectOco", quantity: freeShares });
+          if (value === "oco") dispatch({ type: "selectOco", action, quantity: ocoQuantity });
           else dispatch({ type: "selectExecution", execution: value as OrderExecution });
         }}
         className="w-full *:flex-1"
@@ -212,13 +214,26 @@ export function OrderExecutionToggle({
       </ToggleGroup>
       {oco && (
         <p className="-mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-          Duas vendas armadas juntas: quando uma executa, a outra cancela.
+          {action === "sell" ? "Duas vendas" : "Duas compras"} armadas juntas: quando uma executa, a outra cancela.
           <InfoHint label="Como funciona a saída em par">
             <div className="grid gap-1 text-left text-xs leading-snug">
-              <span>
-                O alvo vende mais caro, se o preço subir até ele. A proteção vende a mercado, se o preço cair até ela.
-              </span>
-              <span>As duas reservam as mesmas ações: o par ocupa uma vez só.</span>
+              {action === "sell" ? (
+                <>
+                  <span>
+                    O alvo vende mais caro, se o preço subir até ele. A proteção vende a mercado, se o preço cair até
+                    ela.
+                  </span>
+                  <span>As duas reservam as mesmas ações: o par ocupa uma vez só.</span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    O alvo recompra mais barato, se o preço cair até ele. A proteção recompra a mercado, se o preço
+                    subir até ela.
+                  </span>
+                  <span>As duas cobrem o mesmo vendido: o par ocupa uma vez só.</span>
+                </>
+              )}
             </div>
           </InfoHint>
         </p>

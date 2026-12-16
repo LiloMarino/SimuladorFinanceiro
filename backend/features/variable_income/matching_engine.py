@@ -160,7 +160,11 @@ class MatchingEngine:
             raise ConflictError("Sem preço atual para comparar o gatilho")
         self._ensure_pair_sides(target, protection, last.close)
         self.broker.ensure_exit_position(
-            target.client_id, target.ticker, target.action, target.size
+            target.client_id,
+            target.ticker,
+            target.action,
+            target.size,
+            protection.trigger_price,
         )
         if target.action is OrderAction.BUY:
             # A recompra do alvo segura o caixa do preço mais alto do par, que é o da proteção

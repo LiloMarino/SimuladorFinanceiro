@@ -12000,6 +12000,11 @@ export interface components {
              * @default true
              */
             patterns: boolean;
+            /**
+             * Orders
+             * @default true
+             */
+            orders: boolean;
         };
         /**
          * IndicatorSettingsDTO
@@ -12042,6 +12047,11 @@ export interface components {
              * @default true
              */
             patterns: boolean;
+            /**
+             * Orders
+             * @default true
+             */
+            orders: boolean;
         };
         /** IndicatorsRequestDTO */
         "IndicatorsRequestDTO-Input": {
@@ -16492,7 +16502,8 @@ export interface components {
              *         "stochastic_d": 3,
              *         "stochastic_k": 14
              *       },
-             *       "patterns": true
+             *       "patterns": true,
+             *       "orders": true
              *     }
              */
             indicators: components["schemas"]["IndicatorSettingsDTO-Input"];

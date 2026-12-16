@@ -26,7 +26,7 @@ from backend.core.money import CENT, cents, to_decimal
 from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.realtime import notify
 from backend.core.runtime.user_manager import UserManager
-from backend.core.utils import next_business_day
+from backend.core.utils import format_money, next_business_day
 from backend.core.utils.lazy_dict import LazyDict
 from backend.features.realtime.schemas import PositionUpdateEventDTO
 from backend.features.variable_income.corporate_actions import (
@@ -458,9 +458,18 @@ class Broker:
                 )
 
     def ensure_exit_position(
-        self, client_id: UUID, ticker: str, action: OrderAction, size: Decimal
+        self,
+        client_id: UUID,
+        ticker: str,
+        action: OrderAction,
+        size: Decimal,
+        protection_price: float,
     ) -> None:
-        """A saída em par protege uma posição: a venda pede ações compradas e a recompra, venda a descoberto."""
+        """A saída em par protege uma posição: a venda pede ações compradas e a recompra, venda a descoberto.
+
+        Na operação alavancada a proteção fica do lado de cá da chamada de margem: do outro lado o
+        encerramento forçado chega antes dela e ela nunca dispara.
+        """
         with self._lock:
             position = self._positions[client_id].get(ticker)
             if action is OrderAction.SELL:
@@ -468,12 +477,30 @@ class Broker:
                     raise UnprocessableEntityError(
                         f"Você não tem {ticker} para proteger com alvo e proteção"
                     )
-                return
-            short = self._short_size(client_id, ticker)
-            if short < size:
+            elif self._short_size(client_id, ticker) < size:
                 raise UnprocessableEntityError(
                     f"Você não está vendido em {ticker} o bastante para recomprar com alvo e proteção"
                 )
+            self._ensure_protection_before_call(
+                client_id, ticker, action, to_decimal(protection_price)
+            )
+
+    def _ensure_protection_before_call(
+        self, client_id: UUID, ticker: str, action: OrderAction, protection: Decimal
+    ) -> None:
+        """A proteção da recompra fica abaixo da chamada da venda a descoberto; a da venda, acima da chamada da margem."""
+        status = self._simulation_engine.leverage.status_now(client_id, ticker)
+        if status is None or status.call_price is None:
+            return
+        call = status.call_price
+        if action is OrderAction.BUY and protection >= call:
+            raise UnprocessableEntityError(
+                f"A chamada de margem a {format_money(call)} encerra a posição antes: a proteção fica abaixo dela."
+            )
+        if action is OrderAction.SELL and protection <= call:
+            raise UnprocessableEntityError(
+                f"A chamada de margem a {format_money(call)} encerra a posição antes: a proteção fica acima dela."
+            )
 
     def _reserve_buy(
         self, order: LimitOrder | StopOrder, reserved_price: Decimal

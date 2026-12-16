@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAuth } from "@/shared/hooks/useAuth";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Spinner } from "@/shared/components/ui/spinner";
@@ -14,7 +15,7 @@ import { isLeverageable } from "@/shared/lib/asset-class";
 import { displayMoney } from "@/shared/lib/utils/display";
 import { quantityToInput } from "@/shared/lib/utils/format";
 import { closePositionOf } from "@/shared/lib/close-position";
-import type { AssetClass, FundDetails } from "@/types";
+import type { AssetClass, FundDetails, Order } from "@/types";
 import { useOrderPreview } from "../hooks/queries/useOrderPreview";
 import { usePortfolioPosition } from "../hooks/queries/usePortfolioPosition";
 import { useOrderTicketState } from "../hooks/useOrderTicketState";
@@ -25,7 +26,8 @@ import {
   ticketBadgesOf,
 } from "../lib/order-ticket-reading";
 import { orderBodyOf, shortcutEventOf, type OrderPrefill } from "../lib/order-ticket-state";
-import { freeSharesOf } from "../lib/order-exit";
+import { callPriceOf, freeSharesOf, uncoveredShortOf } from "../lib/order-exit";
+import { ownsOrder } from "../lib/order-owner";
 import { orderFieldId } from "../lib/order-field-id";
 import { ticketAccountHeading, ticketAccountSubmitLabel } from "../lib/order-ticket-account";
 import { FundQuotaBlock } from "./fund-quota-block";
@@ -42,7 +44,7 @@ import {
 import { OrderExitFields } from "./order-exit-fields";
 import { OrderExitSummary } from "./order-exit-summary";
 import { OrderSummary, SummarySkeleton } from "./order-summary";
-import { PurchaseStrip } from "./purchase-strip";
+import { ExecutionStrip } from "./execution-strip";
 import { TaxEstimate } from "./order-tax-estimate";
 import { SovereignCashNotice } from "./sovereign-cash-notice";
 import { SovereignStake } from "./sovereign-stake";
@@ -56,6 +58,8 @@ type OrderTicketProps = {
   /** Último fechamento: a referência de hoje sob o preço limite */
   todayPrice: number;
   prefill?: OrderPrefill | undefined;
+  /** As ordens do ativo: delas sai o vendido que já tem recompra aberta */
+  orders?: Order[];
   /** A gestora dona da cota; só existe quando o ativo é cota de gestora */
   fund?: FundDetails | undefined;
   /** Boleta estreita do diálogo do gráfico: mais densa e com ids próprios */
@@ -70,6 +74,7 @@ export function OrderTicket({
   assetClass,
   todayPrice,
   prefill,
+  orders = [],
   fund: quotaFund,
   compact = false,
 }: OrderTicketProps) {
@@ -84,6 +89,11 @@ export function OrderTicket({
   const { data: position } = usePortfolioPosition(ticker);
   const closeShortcut = canLeverage ? closeShortcutOf(action, closePositionOf(position)) : null;
   const freeShares = freeSharesOf(position);
+  // A saída em par é da conta pessoal: só as ordens do próprio jogador cobrem o vendido dele
+  const { user } = useAuth();
+  const ownOrders = orders.filter((order) => ownsOrder(order, { nickname: user?.nickname, fundName: null }));
+  const uncoveredShort = uncoveredShortOf(position, ownOrders);
+  const callPrice = callPriceOf(position);
 
   const { preview, refused, error, isLoading, refetch } = useOrderPreview(ticker, request);
   const previewFailed = !!error || refused !== null;
@@ -129,11 +139,14 @@ export function OrderTicket({
     sovereign,
     managedFundBuysQuota,
     todayPrice,
+    uncoveredShort,
+    callPrice,
   });
 
-  // A saída em par é a venda de ações livres da carteira pessoal, de ativo que não é cota de gestora
-  const ocoAvailable = fund === null && quotaFund === undefined && selling && (oco || freeShares > 0);
-  const freeSharesText = quantityToInput(freeShares, fractional);
+  // A saída em par é da carteira pessoal, de ativo que não é cota de gestora: vende as ações livres ou recompra o vendido sem recompra aberta
+  const ocoAvailable =
+    fund === null && quotaFund === undefined && (oco || (selling ? freeShares > 0 : uncoveredShort > 0));
+  const ocoQuantityText = quantityToInput(selling ? freeShares : uncoveredShort, fractional);
 
   const badges = <TicketBadges badges={ticketBadgesOf(ticket)} />;
 
@@ -146,11 +159,13 @@ export function OrderTicket({
     submit.mutate(orderBodyOf(ticket, quantityOverride, leveraged), {
       onSuccess: (response) => {
         dispatch({ type: "sent" });
-        // A compra executada abre o atalho para armar a saída dela
-        if (action === "buy" && Number(response.quantity) > 0)
+        // A compra executada, ou a venda que abre ou aumenta o vendido, abre o atalho para armar a saída dela
+        const executed = Number(response.quantity);
+        const opensShort = action === "sell" && leveraged && executed > Math.max(Number(position?.size ?? 0), 0);
+        if (executed > 0 && (action === "buy" || opensShort))
           dispatch({
-            type: "purchased",
-            purchase: { quantity: response.quantity, price: Number(response.total) / Number(response.quantity) },
+            type: "filled",
+            fill: { action, quantity: response.quantity, price: Number(response.total) / executed },
           });
       },
       onSettled: () => setConfirming(false),
@@ -177,7 +192,8 @@ export function OrderTicket({
         execution={execution}
         oco={oco}
         ocoAvailable={ocoAvailable}
-        freeShares={freeSharesText}
+        action={action}
+        ocoQuantity={ocoQuantityText}
         compact={compact}
         dispatch={dispatch}
       />
@@ -209,6 +225,7 @@ export function OrderTicket({
         />
         {oco && (
           <OrderExitFields
+            action={action}
             ticket={ticket}
             todayPrice={todayPrice}
             errors={exitErrors}
@@ -283,6 +300,7 @@ export function OrderTicket({
       exitErrors.target === null &&
       exitErrors.protection === null ? (
         <OrderExitSummary
+          action={action}
           quantity={quantityNumber}
           targetPrice={ticket.targetPrice}
           protectionPrice={ticket.protectionPrice}
@@ -356,12 +374,23 @@ export function OrderTicket({
     </>
   );
 
-  const purchaseStrip = ticket.purchase && (
-    <PurchaseStrip
-      purchase={ticket.purchase}
+  // O atalho da execução arma a saída do lado oposto: a compra vende as ações livres, a venda recompra o vendido
+  const fill = ticket.fill;
+  const exitAction = fill?.action === "buy" ? "sell" : "buy";
+  const executionStrip = fill && (
+    <ExecutionStrip
+      fill={fill}
       ticker={ticker}
-      canProgramExit={fund === null && quotaFund === undefined && freeShares > 0}
-      onProgramExit={() => dispatch({ type: "selectOco", quantity: freeSharesText })}
+      canProgramExit={
+        fund === null && quotaFund === undefined && (exitAction === "sell" ? freeShares : uncoveredShort) > 0
+      }
+      onProgramExit={() =>
+        dispatch({
+          type: "selectOco",
+          action: exitAction,
+          quantity: quantityToInput(exitAction === "sell" ? freeShares : uncoveredShort, fractional),
+        })
+      }
     />
   );
 
@@ -394,7 +423,7 @@ export function OrderTicket({
           <CardContent className="min-h-0 flex-1 overflow-y-auto">
             {notices}
             <div inert={locked} className={cn("grid", gap, locked && "mt-4 opacity-55")}>
-              {purchaseStrip}
+              {executionStrip}
               {quotaNotice}
               {fields}
               {extras}
@@ -412,7 +441,7 @@ export function OrderTicket({
         <CardContent>
           {notices}
           <div inert={locked} className={cn("grid", gap, locked && "mt-4 opacity-55")}>
-            {purchaseStrip}
+            {executionStrip}
             {quotaNotice}
             {fields}
             {summary}

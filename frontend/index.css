@@ -246,6 +246,12 @@
   --split-mark-canvas: #7c5ce0;
   --drawing-canvas: #3d4a63;
   --compare-canvas: #8f3fb8;
+  /* Linhas das ordens e da posição no gráfico: alvo, proteção, ordem simples, preço médio e chamada de margem */
+  --order-target-canvas: #0e7c55;
+  --order-protection-canvas: #c0362c;
+  --order-plain-canvas: #4a5568;
+  --average-price-canvas: #5a6476;
+  --margin-call-canvas: #a15c07;
   /* Cores dos jogadores e dos partidos: separadas das séries de gráfico, cada uma muda sem mexer na outra */
   --player-1: #2350d8;
   --player-2: #209993;
