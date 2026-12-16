@@ -632,6 +632,51 @@ def ticket_oco_short_call(page: Page) -> None:
     page.wait_for_load_state("networkidle")
 
 
+def chart_order_lines_bought(page: Page) -> None:
+    """
+    Gráfico da PETR4 com 100 ações compradas e a saída em par enviada: o preço médio, o alvo
+    (10% acima de hoje) e a proteção (7% abaixo) viram linhas no gráfico, com as faixas verde e
+    vermelha entre o preço médio e cada uma, e o botão Ordens e posição conta as três.
+    """
+    oco_pending(page)
+    layer = page.get_by_role("button", name=re.compile(r"^Ordens e posição"))
+    expect(layer).to_contain_text("3")
+    layer.scroll_into_view_if_needed()
+    page.wait_for_timeout(600)
+
+
+def chart_order_lines_short(page: Page) -> None:
+    """
+    Gráfico da PETR4 com 100 ações vendidas a descoberto e a recompra em par enviada: o alvo
+    abaixo do preço médio e a proteção acima, mais a chamada de margem com a área de risco
+    hachurada acima dela.
+    """
+    ticket_oco_short(page)
+    page.get_by_role(
+        "button", name=re.compile(r"^Programar saída de 100 PETR4")
+    ).click()
+    expect(page.get_by_role("button", name="Cancelar par")).to_be_visible()
+    layer = page.get_by_role("button", name=re.compile(r"^Ordens e posição"))
+    expect(layer).to_contain_text("4")
+    layer.scroll_into_view_if_needed()
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(600)
+
+
+def chart_order_lines_hidden(page: Page) -> None:
+    """
+    O gráfico da posição comprada com a camada Ordens e posição desligada no painel aberto do
+    botão: o gráfico volta a mostrar só o preço, e a lista pede para ligar.
+    """
+    chart_order_lines_bought(page)
+    page.get_by_role("button", name=re.compile(r"^Ordens e posição")).click()
+    page.get_by_role("switch", name="Mostrar no gráfico").click()
+    expect(
+        page.get_by_text(re.compile(r"^Ligado, o gráfico marca o preço médio"))
+    ).to_be_visible()
+    page.wait_for_timeout(600)
+
+
 def purchase_strip(page: Page) -> None:
     """A compra de 100 PETR4 executada: a faixa de sucesso no topo da boleta oferece Programar saída."""
     stock_detail(page)
@@ -4842,6 +4887,9 @@ STATES: dict[str, Callable[[Page], None]] = {
     "renda-variavel/boleta-margem": ticket_margin,
     "renda-variavel/boleta-margem-stop-limitada": ticket_margin_stop_limit,
     "renda-variavel/acao-vendida-a-descoberto": short_position,
+    "renda-variavel/grafico-linhas-comprado": chart_order_lines_bought,
+    "renda-variavel/grafico-linhas-vendido": chart_order_lines_short,
+    "renda-variavel/grafico-linhas-oculto": chart_order_lines_hidden,
     "carteira/operacoes-alavancadas": portfolio_leveraged,
     "carteira/emprestimo": portfolio_lending,
     "mapa/padrao": map_default,
