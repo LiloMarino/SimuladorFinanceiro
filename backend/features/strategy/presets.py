@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import NamedTuple
 
 from backend.core.dto.strategy import AssetTargetDTO, StrategyParamValue
 from backend.core.enum import (
@@ -41,6 +42,18 @@ HARD_RATIO = Decimal("1.5")
 SCORE_PER_RATIO = 10
 
 
+class PresetMeasurement(NamedTuple):
+    """A razão mediana contra o 100% CDI nos futuros de teste e a faixa de 95% dela: 1,80 terminou com 80% a mais."""
+
+    ratio: Decimal
+    low: Decimal
+    high: Decimal
+
+    @classmethod
+    def of(cls, ratio: str, low: str, high: str) -> PresetMeasurement:
+        return cls(Decimal(ratio), Decimal(low), Decimal(high))
+
+
 @dataclass(frozen=True)
 class StrategyPreset:
     """Um conjunto completo de parâmetros de uma estratégia, pronto para ligar."""
@@ -51,22 +64,29 @@ class StrategyPreset:
     # O nome que a tela mostra
     name: str
     params: dict[str, StrategyParamValue]
-    # A razão mediana contra o 100% CDI nos futuros de teste: 1,80 terminou com 80% a mais
-    ratio: Decimal
+    measured: PresetMeasurement
 
     @property
     def level(self) -> StrategyPresetLevel:
         """Fácil perde do 100% CDI, Médio rende até 50% a mais e Difícil, 50% ou mais."""
-        if self.ratio >= HARD_RATIO:
+        if self.measured.ratio >= HARD_RATIO:
             return StrategyPresetLevel.HARD
-        if self.ratio >= MEDIUM_RATIO:
+        if self.measured.ratio >= MEDIUM_RATIO:
             return StrategyPresetLevel.MEDIUM
         return StrategyPresetLevel.EASY
 
     @property
     def score(self) -> Decimal:
         """A nota de 0 a 10 e além: o 100% CDI vale 10, e a razão 1,80 vale 18."""
-        return SCORE_PER_RATIO * self.ratio
+        return SCORE_PER_RATIO * self.measured.ratio
+
+    @property
+    def score_range(self) -> tuple[Decimal, Decimal]:
+        """Onde a nota cai em 95 de 100 medições em outros 100 futuros."""
+        return (
+            SCORE_PER_RATIO * self.measured.low,
+            SCORE_PER_RATIO * self.measured.high,
+        )
 
 
 def default_params(strategy: type[BaseStrategy]) -> dict[str, StrategyParamValue]:
@@ -87,14 +107,14 @@ def _preset(
     name: str,
     params: dict[str, StrategyParamValue],
 ) -> StrategyPreset:
-    """O preset com a razão medida da chave: todo preset do catálogo passou pela medição."""
+    """O preset com a medição da chave: todo preset do catálogo passou por ela."""
     key = f"{strategy_key.value}.{suffix}"
     return StrategyPreset(
         key=key,
         strategy_key=strategy_key,
         name=name,
         params=params,
-        ratio=_MEASURED_RATIO[key],
+        measured=_MEASURED[key],
     )
 
 
@@ -402,41 +422,50 @@ _HIGH_TURNOVER: tuple[tuple[str, str, str, dict[str, StrategyParamValue]], ...] 
     ),
 )
 
-# A razão mediana de cada preset contra o 100% CDI nos futuros de teste, que a busca nunca
-# viu: 100 futuros de 5 anos, temperatura 1, impacto de preço desligado, com as expansões
-# ligadas só para quem as exige. O 100% CDI é a própria régua.
-_MEASURED_RATIO: dict[str, Decimal] = {
-    "buy_and_hold.best_one_per_sector": Decimal("1.80"),
-    "buy_and_hold.best": Decimal("1.76"),
-    "rsi.best": Decimal("1.61"),
-    "target_rebalance.best": Decimal("1.42"),
-    "market_thermometer.best": Decimal("1.42"),
-    "rsi.best_one_per_sector": Decimal("1.39"),
-    "market_thermometer.best_one_per_sector": Decimal("1.38"),
-    "volume_breakout.best": Decimal("1.30"),
-    "momentum_12m.default": Decimal("1.28"),
-    "target_rebalance.best_one_per_sector": Decimal("1.17"),
-    "momentum_12m.best": Decimal("1.13"),
-    "moving_average_cross.best": Decimal("1.13"),
-    "market_thermometer.default": Decimal("1.10"),
-    "fixed_income.best": Decimal("1.06"),
-    "target_rebalance.permanent_portfolio": Decimal("1.02"),
-    "volume_breakout.best_one_per_sector": Decimal("1.01"),
-    "fixed_income.default": Decimal("1.00"),
-    "dividends.default": Decimal("1.00"),
-    "moving_average_cross.default": Decimal("0.95"),
-    "dividends.high_turnover": Decimal("0.95"),
-    "moving_average_cross.best_one_per_sector": Decimal("0.94"),
-    "target_rebalance.default": Decimal("0.94"),
-    "bollinger.best_top_dividends": Decimal("0.91"),
-    "bollinger.best": Decimal("0.91"),
-    "state_companies.default": Decimal("0.88"),
-    "buy_and_hold.default": Decimal("0.87"),
-    "rsi.default": Decimal("0.83"),
-    "bollinger.default": Decimal("0.80"),
-    "fund_quotas.default": Decimal("0.78"),
-    "volume_breakout.default": Decimal("0.78"),
-    "market_thermometer.high_turnover": Decimal("0.76"),
+# A medição de cada preset contra o 100% CDI nos futuros de teste, que a busca nunca viu:
+# 100 futuros de 5 anos, temperatura 1, impacto de preço desligado, com as expansões
+# ligadas só para quem as exige. A faixa sai de mil sorteios dos 100 futuros, com
+# reposição. O 100% CDI é a própria régua.
+_MEASURED: dict[str, PresetMeasurement] = {
+    "buy_and_hold.best_one_per_sector": PresetMeasurement.of("1.80", "1.35", "2.24"),
+    "buy_and_hold.best": PresetMeasurement.of("1.76", "1.45", "2.01"),
+    "rsi.best": PresetMeasurement.of("1.61", "1.39", "1.88"),
+    "target_rebalance.best": PresetMeasurement.of("1.42", "1.33", "1.53"),
+    "market_thermometer.best": PresetMeasurement.of("1.42", "1.21", "1.64"),
+    "rsi.best_one_per_sector": PresetMeasurement.of("1.39", "1.13", "1.77"),
+    "market_thermometer.best_one_per_sector": PresetMeasurement.of(
+        "1.38", "1.08", "1.80"
+    ),
+    "volume_breakout.best": PresetMeasurement.of("1.30", "1.13", "1.48"),
+    "momentum_12m.default": PresetMeasurement.of("1.28", "1.12", "1.56"),
+    "target_rebalance.best_one_per_sector": PresetMeasurement.of(
+        "1.17", "1.10", "1.34"
+    ),
+    "momentum_12m.best": PresetMeasurement.of("1.13", "1.00", "1.32"),
+    "moving_average_cross.best": PresetMeasurement.of("1.13", "1.01", "1.24"),
+    "market_thermometer.default": PresetMeasurement.of("1.10", "1.02", "1.21"),
+    "fixed_income.best": PresetMeasurement.of("1.06", "1.02", "1.10"),
+    "target_rebalance.permanent_portfolio": PresetMeasurement.of(
+        "1.02", "0.99", "1.05"
+    ),
+    "volume_breakout.best_one_per_sector": PresetMeasurement.of("1.01", "0.91", "1.10"),
+    "fixed_income.default": PresetMeasurement.of("1.00", "1.00", "1.00"),
+    "dividends.default": PresetMeasurement.of("1.00", "0.87", "1.13"),
+    "moving_average_cross.default": PresetMeasurement.of("0.95", "0.90", "1.02"),
+    "dividends.high_turnover": PresetMeasurement.of("0.95", "0.91", "1.04"),
+    "moving_average_cross.best_one_per_sector": PresetMeasurement.of(
+        "0.94", "0.86", "1.14"
+    ),
+    "target_rebalance.default": PresetMeasurement.of("0.94", "0.90", "1.00"),
+    "bollinger.best_top_dividends": PresetMeasurement.of("0.91", "0.78", "0.98"),
+    "bollinger.best": PresetMeasurement.of("0.91", "0.82", "0.97"),
+    "state_companies.default": PresetMeasurement.of("0.88", "0.87", "0.89"),
+    "buy_and_hold.default": PresetMeasurement.of("0.87", "0.80", "0.98"),
+    "rsi.default": PresetMeasurement.of("0.83", "0.78", "0.88"),
+    "bollinger.default": PresetMeasurement.of("0.80", "0.76", "0.85"),
+    "fund_quotas.default": PresetMeasurement.of("0.78", "0.76", "0.81"),
+    "volume_breakout.default": PresetMeasurement.of("0.78", "0.77", "0.83"),
+    "market_thermometer.high_turnover": PresetMeasurement.of("0.76", "0.70", "0.85"),
 }
 
 

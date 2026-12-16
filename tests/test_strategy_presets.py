@@ -14,6 +14,7 @@ from backend.features.strategy.base_strategy import MAX_TARGETS_SUM
 from backend.features.strategy.presets import (
     FIXED_INCOME_DEFAULT_NAME,
     PRESETS,
+    PresetMeasurement,
     presets_of,
 )
 from backend.features.strategy.registry import STRATEGIES
@@ -68,8 +69,8 @@ def test_the_permanent_portfolio_splits_the_whole_portfolio_in_four_equal_parts(
 
 def test_the_100_percent_cdi_is_the_ruler_of_the_level_and_the_score():
     (cdi,) = [p for p in PRESETS if p.key == "fixed_income.default"]
-    assert cdi.ratio == 1
     assert cdi.score == 10
+    assert cdi.score_range == (10, 10)
     assert cdi.level is StrategyPresetLevel.MEDIUM
 
 
@@ -83,6 +84,13 @@ def test_the_100_percent_cdi_is_the_ruler_of_the_level_and_the_score():
     ],
 )
 def test_the_level_follows_the_ratio_against_the_100_percent_cdi(ratio, level):
-    preset = replace(PRESETS[0], ratio=Decimal(ratio))
+    measured = PresetMeasurement.of(ratio, ratio, ratio)
+    preset = replace(PRESETS[0], measured=measured)
     assert preset.level is level
     assert preset.score == 10 * Decimal(ratio)
+
+
+def test_every_preset_score_sits_inside_its_range():
+    for preset in PRESETS:
+        low, high = preset.score_range
+        assert low <= preset.score <= high, preset.key
