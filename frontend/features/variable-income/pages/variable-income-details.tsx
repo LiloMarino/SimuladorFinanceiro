@@ -28,6 +28,8 @@ import { StateCompanyMonthsCard } from "../components/state-company/state-compan
 import { StateCompanyPolicyCard } from "../components/state-company/state-company-policy-card";
 import { usePendingOrders } from "../hooks/queries/usePendingOrders";
 import { useVariableIncomeStock } from "../hooks/queries/useVariableIncomeStock";
+import { useBookViewer } from "../hooks/useBookViewer";
+import { ownsOrder } from "../lib/order-owner";
 import { useHousePicks } from "../hooks/queries/useHousePicks";
 import { useIndicatorSettings } from "../hooks/queries/useIndicatorSettings";
 import { usePortfolioPosition } from "../hooks/queries/usePortfolioPosition";
@@ -110,6 +112,8 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
   const { data: indicatorSettings } = useIndicatorSettings();
   const { fund: activeAccount } = useActiveAccount();
   const { data: housePicks } = useHousePicks();
+  const viewer = useBookViewer();
+  const ownOrders = orders.filter((order) => ownsOrder(order, viewer));
 
   // Clicar numa venda prepara a compra limitada ao preço dela; numa compra, a venda
   const pickOffer = (order: Order) => {
@@ -149,6 +153,7 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
               history={stock.history}
               settings={indicatorSettings}
               asset={stock}
+              holdings={{ orders: ownOrders, position, todayPrice: stock.close }}
               ticket={
                 <OrderTicket
                   compact

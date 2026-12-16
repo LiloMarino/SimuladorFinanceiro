@@ -92,6 +92,29 @@ def test_settings_stored_before_the_indicators_get_them_with_nothing_on(
     assert indicators["params"]["rsi_period"] == 14
 
 
+def test_indicators_stored_without_the_order_lines_get_them_on(
+    client: TestClient, stored: _FakeSettingsRepository
+) -> None:
+    stored.stored = {
+        **PREFERENCES,
+        "indicators": {"visible": ["rsi"], "patterns": False},
+    }
+
+    indicators = client.get("/api/settings").json()["indicators"]
+
+    assert indicators["orders"] is True
+    assert indicators["patterns"] is False
+
+
+def test_put_stores_the_order_lines_switch(
+    client: TestClient, stored: _FakeSettingsRepository
+) -> None:
+    client.put("/api/settings", json={**PREFERENCES, "indicators": {"orders": False}})
+
+    assert stored.stored["indicators"]["orders"] is False
+    assert client.get("/api/settings").json()["indicators"]["orders"] is False
+
+
 def test_put_stores_the_chosen_indicators(
     client: TestClient, stored: _FakeSettingsRepository
 ) -> None:

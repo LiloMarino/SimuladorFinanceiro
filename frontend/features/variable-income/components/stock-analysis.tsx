@@ -8,6 +8,7 @@ import { TechnicalSummary } from "./technical-summary";
 import { useStockIndicators } from "../hooks/queries/useStockIndicators";
 import { useUpdateIndicatorSettings } from "../hooks/mutations/useUpdateIndicatorSettings";
 import { useCandlePatterns } from "../hooks/queries/useCandlePatterns";
+import type { OrderLinesSource } from "../lib/order-lines";
 
 interface StockAnalysisProps {
   ticker: string;
@@ -17,10 +18,12 @@ interface StockAnalysisProps {
   asset: ChartAsset;
   /** A boleta compacta que acompanha o gráfico em tela cheia */
   ticket: ReactNode;
+  /** As ordens abertas e a posição do jogador nesta ação, que viram linhas no gráfico */
+  holdings: OrderLinesSource;
 }
 
 /** Gráfico e Resumo técnico leem a mesma resposta de indicadores; as dicas de análise técnica ficam com o gráfico. */
-export function StockAnalysis({ ticker, history, settings, asset, ticket }: StockAnalysisProps) {
+export function StockAnalysis({ ticker, history, settings, asset, ticket, holdings }: StockAnalysisProps) {
   const [fullscreen, setFullscreen] = useState(false);
   const indicators = useStockIndicators(ticker, settings);
   const updateSettings = useUpdateIndicatorSettings();
@@ -38,6 +41,7 @@ export function StockAnalysis({ ticker, history, settings, asset, ticket }: Stoc
     indicatorsStatus: indicators.status,
     onRetryIndicators: retry,
     onSettingsChange: (next: IndicatorSettings) => updateSettings.mutate(next),
+    holdings,
     hints: hintsOn
       ? {
           patterns: patterns.data,

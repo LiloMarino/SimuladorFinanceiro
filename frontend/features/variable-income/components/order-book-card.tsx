@@ -5,15 +5,14 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { ErrorState } from "@/shared/components/error-state";
 import { InfoHint } from "@/shared/components/info-hint";
-import { useActiveAccount } from "@/shared/hooks/useActiveAccount";
-import { useAuth } from "@/shared/hooks/useAuth";
 import { useMyStrategy } from "@/shared/hooks/queries/useMyStrategy";
 import type ApiError from "@/shared/lib/models/ApiError";
 import { displayMoney } from "@/shared/lib/utils/display";
 import type { Order } from "@/types";
 import { useCancelOrder } from "../hooks/mutations/useCancelOrder";
+import { useBookViewer } from "../hooks/useBookViewer";
 import { bookSpread, isOpenOrder, splitBook } from "../lib/order-book";
-import { type BookViewer, ownsOrder } from "../lib/order-owner";
+import { ownsOrder } from "../lib/order-owner";
 import { MyOrdersStrip } from "./my-orders-strip";
 import { OrderBookColumns, OrderBookColumnsSkeleton } from "./order-book-columns";
 import { OrderBookSpread, OrderBookSpreadSkeleton } from "./order-book-spread";
@@ -69,10 +68,7 @@ export function OrderBookCard({
   onRetry,
   onPick,
 }: OrderBookCardProps) {
-  const { user } = useAuth();
-  const { active } = useActiveAccount();
-  // A conta ativa é quem "você" é no livro: o jogador ou a gestora que ele gere
-  const viewer: BookViewer = { nickname: user?.nickname, fundName: active?.fund_id != null ? active.name : null };
+  const viewer = useBookViewer();
   const [tab, setTab] = useState<Tab>("OPEN");
   const [expanded, setExpanded] = useState(false);
 
