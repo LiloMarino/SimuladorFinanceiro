@@ -43,7 +43,11 @@ def test_every_strategy_of_any_match_has_a_default_preset():
 
 
 def test_the_fixed_income_default_is_the_100_percent_cdi():
-    [default] = presets_of(StrategyKey.FIXED_INCOME)
+    [default] = [
+        p
+        for p in presets_of(StrategyKey.FIXED_INCOME)
+        if p.key == "fixed_income.default"
+    ]
 
     assert default.name == FIXED_INCOME_DEFAULT_NAME == "100% CDI"
 

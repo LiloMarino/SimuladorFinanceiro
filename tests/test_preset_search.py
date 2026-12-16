@@ -734,14 +734,13 @@ def test_the_recalibration_plays_first_the_catalog_presets_and_the_saved_best(
     saved_best = {**rsi_default(), "period": 17}
     write_saved_best(tmp_path, saved_best)
 
-    report = run_search(tmp_path, "--trials", "4", "--recalibrate")
+    catalog = [p.params for p in presets_of(StrategyKey.RSI)]
+    queued = [*catalog, saved_best]
 
-    assert fake_round.played[:2] == [
-        params_key(rsi_default()),
-        params_key(saved_best),
-    ]
-    assert len(set(fake_round.played)) == 4
-    assert [t["params"] for t in report["trials"][:2]] == [rsi_default(), saved_best]
+    report = run_search(tmp_path, "--trials", str(len(queued)), "--recalibrate")
+
+    assert fake_round.played == [params_key(params) for params in queued]
+    assert [t["params"] for t in report["trials"]] == queued
 
 
 def test_the_recalibration_erases_the_saved_study_even_with_another_configuration(

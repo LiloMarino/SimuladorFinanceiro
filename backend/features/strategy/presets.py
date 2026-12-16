@@ -108,10 +108,257 @@ def _playable() -> Iterator[type[BaseStrategy]]:
     return (s for s in STRATEGIES.values() if s.requires_expansion is None)
 
 
-# O "melhor nos testes" de cada estratégia entra aqui, depois da busca, com o nível medido
+# Os melhores da busca nos futuros de treino: o geral e o melhor fora das ações mais
+# negociadas, para o catálogo ter bots diferentes entre si. Cada linha é a estratégia, o
+# sufixo da chave, o nome de tela e o conjunto completo de parâmetros.
+_TUNED: tuple[tuple[str, str, str, dict[str, StrategyParamValue]], ...] = (
+    (
+        "buy_and_hold",
+        "best",
+        "Melhor nos testes",
+        {
+            "asset_rule": "most_traded",
+            "asset_count": 2,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "buy_and_hold",
+        "best_one_per_sector",
+        "Melhor por setor",
+        {
+            "asset_rule": "one_per_sector",
+            "asset_count": 2,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "fixed_income",
+        "best",
+        "Melhor nos testes",
+        {
+            "indexer": "ipca",
+            "term": "20",
+        },
+    ),
+    (
+        "target_rebalance",
+        "best",
+        "Melhor nos testes",
+        {
+            "targets": [
+                {
+                    "kind": TargetKind.RULE_STOCKS,
+                    "target_pct": 63,
+                    "rule": "most_traded",
+                    "count": 4,
+                },
+                {"kind": TargetKind.DAILY_CDI, "target_pct": 1},
+                {"kind": TargetKind.TREASURY_IPCA, "target_pct": 36},
+            ],
+            "max_deviation": 2,
+            "max_imbalance": 30,
+            "cash_threshold": 7,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "target_rebalance",
+        "best_one_per_sector",
+        "Melhor por setor",
+        {
+            "targets": [
+                {
+                    "kind": TargetKind.RULE_STOCKS,
+                    "target_pct": 59,
+                    "rule": "one_per_sector",
+                    "count": 3,
+                },
+                {"kind": TargetKind.DAILY_CDI, "target_pct": 41},
+            ],
+            "max_deviation": 3,
+            "max_imbalance": 7,
+            "cash_threshold": 1,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "moving_average_cross",
+        "best",
+        "Melhor nos testes",
+        {
+            "short_window": 5,
+            "long_window": 152,
+            "cash_pct": 93,
+            "asset_rule": "most_traded",
+            "asset_count": 5,
+            "leverage": True,
+            "target_debt": 11,
+        },
+    ),
+    (
+        "moving_average_cross",
+        "best_one_per_sector",
+        "Melhor por setor",
+        {
+            "short_window": 96,
+            "long_window": 100,
+            "cash_pct": 99,
+            "asset_rule": "one_per_sector",
+            "asset_count": 4,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "rsi",
+        "best",
+        "Melhor nos testes",
+        {
+            "period": 21,
+            "buy_below": 50,
+            "sell_above": 92,
+            "cash_pct": 91,
+            "asset_rule": "most_traded",
+            "asset_count": 4,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "rsi",
+        "best_one_per_sector",
+        "Melhor por setor",
+        {
+            "period": 19,
+            "buy_below": 46,
+            "sell_above": 95,
+            "cash_pct": 36,
+            "asset_rule": "one_per_sector",
+            "asset_count": 3,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "bollinger",
+        "best",
+        "Melhor nos testes",
+        {
+            "window": 45,
+            "width": 28,
+            "cash_pct": 91,
+            "asset_rule": "most_traded",
+            "asset_count": 14,
+            "leverage": True,
+            "target_debt": 7,
+        },
+    ),
+    (
+        "bollinger",
+        "best_top_dividends",
+        "Melhor em proventos",
+        {
+            "window": 45,
+            "width": 30,
+            "cash_pct": 52,
+            "asset_rule": "top_dividends",
+            "asset_count": 15,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "market_thermometer",
+        "best",
+        "Melhor nos testes",
+        {
+            "buy_limit": 12,
+            "sell_limit": -55,
+            "cash_pct": 87,
+            "asset_rule": "most_traded",
+            "asset_count": 3,
+            "leverage": True,
+            "target_debt": 7,
+        },
+    ),
+    (
+        "market_thermometer",
+        "best_one_per_sector",
+        "Melhor por setor",
+        {
+            "buy_limit": 14,
+            "sell_limit": -75,
+            "cash_pct": 45,
+            "asset_rule": "one_per_sector",
+            "asset_count": 3,
+            "leverage": True,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "volume_breakout",
+        "best",
+        "Melhor nos testes",
+        {
+            "high_window": 19,
+            "volume_pct": 116,
+            "exit_window": 39,
+            "cash_pct": 98,
+            "asset_rule": "most_traded",
+            "asset_count": 5,
+            "leverage": True,
+            "target_debt": 30,
+        },
+    ),
+    (
+        "volume_breakout",
+        "best_one_per_sector",
+        "Melhor por setor",
+        {
+            "high_window": 77,
+            "volume_pct": 163,
+            "exit_window": 47,
+            "cash_pct": 95,
+            "asset_rule": "one_per_sector",
+            "asset_count": 9,
+            "leverage": False,
+            "target_debt": 20,
+        },
+    ),
+    (
+        "momentum_12m",
+        "best",
+        "Melhor nos testes",
+        {
+            "top": 2,
+            "asset_rule": "top_return",
+            "asset_count": 11,
+            "leverage": True,
+            "target_debt": 32,
+        },
+    ),
+)
+
+
+def _tuned_presets() -> Iterator[StrategyPreset]:
+    for strategy_key, suffix, name, params in _TUNED:
+        yield StrategyPreset(
+            key=f"{strategy_key}.{suffix}",
+            strategy_key=StrategyKey(strategy_key),
+            name=name,
+            params=params,
+        )
+
+
 PRESETS: tuple[StrategyPreset, ...] = (
     *(_default_preset(strategy) for strategy in _playable()),
     _permanent_portfolio(),
+    *_tuned_presets(),
 )
 
 
