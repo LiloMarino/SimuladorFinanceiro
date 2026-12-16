@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-16):** Cenários descartados: com o período real fixo, a segunda partida vira decoreba. Ensino passa a ser a 5.1 e Jogo pela internet a 5.2.
+> **Última mudança (2026-12-16):** Tema escuro descartado; README e docs revisados no fim do jogo pela internet.
 
 ## Glossário
 
@@ -30,14 +30,14 @@
 | **N12** | — | Continuar jogando depois do último dia com dado real | — | [F389](#f389) | — | — | — |
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F37](#f37), [F123](#f123), [F377](#f377), [F378](#f378) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F123](#f123), [F377](#f377), [F378](#f378) | — | — | — |
 | **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F131](#f131), [F193](#f193) | — | — | — |
 | **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | [F285](#f285) | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F123](#f123), [F159](#f159) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380), [F395](#f395) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F93](#f93) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
@@ -50,7 +50,6 @@
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.2 | — | Baixo | Bom | ⏳ |
-| [**F37**](#f37) | Feature | Tema escuro | M28 · 5.1 | — | Médio | Médio | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 5.2 | — | Baixo | Médio | ⏳ |
@@ -73,9 +72,10 @@
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 | — | — | — | 🔍 |
+| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -105,6 +105,7 @@
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | [F391](#f391) | — | — | ✅ |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 | — | — | — | ✅ |
+| [**F37**](#f37) | Feature | Tema escuro | — | — | — | — | 🚫 |
 | [**F90**](#f90) | Feature | Cenários | — | — | — | — | 🚫 |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 | — | — | — | ✅ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 | — | — | — | ✅ |
@@ -177,11 +178,11 @@
 
 ### 5.1 — Ensino (M28)
 
-> **Objetivo:** O Como jogar ensina o jogo e os conceitos sobre as telas mais recentes, o jogo ganha o tema escuro, e a docs, a demonstração e o README mostram o jogo com tudo que entrou.
+> **Objetivo:** O Como jogar ensina o jogo e os conceitos sobre as telas mais recentes, e a docs, a demonstração e o README mostram o jogo com tudo que entrou.
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 0/14 concluídos
+> **Progresso:** 0/13 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -195,10 +196,9 @@
 | 8 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | — | ⏳ Pendente |
 | 9 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
 | 10 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
-| 11 | [**F37**](#f37) | Feature | Tema escuro | — | ⏳ Pendente |
-| 12 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
-| 13 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
-| 14 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F133](#f133), [F379](#f379) | 🔍 Em avaliação |
+| 11 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
+| 12 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
+| 13 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F133](#f133), [F379](#f379) | 🔍 Em avaliação |
 
 ### 5.2 — Jogo pela internet e servidor (M27)
 
@@ -206,7 +206,7 @@
 >
 > **Serve:** N2, N14
 >
-> **Progresso:** 0/6 concluídos
+> **Progresso:** 0/7 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -216,6 +216,7 @@
 | 4 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | — | ⏳ Pendente |
 | 5 | [**F14**](#f14) | Feature | Janela desktop nativa | — | ⏳ Pendente |
 | 6 | [**F56**](#f56) | Feature | Novidades no app | — | ⏳ Pendente |
+| 7 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | — | ⏳ Pendente |
 
 ### Sem versão
 
@@ -244,12 +245,12 @@
 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.1 · 6º | 1 | — | — | 🔍 |
 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 8º | 0 | Alto | Médio | ⏳ |
 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 9º | 1 | Alto | Bom | ⏳ |
-| [**F37**](#f37) | Feature | Tema escuro | M28 · 5.1 · 11º | 0 | Médio | Médio | ⏳ |
-| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 12º | 1 | Médio | Bom | ⏳ |
+| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 11º | 1 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 6º | 0 | Baixo | Bom | ⏳ |
+| [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 · 7º | 0 | Baixo | Bom | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | — | 0 | Médio | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | 0 | — | — | 🔍 |
@@ -263,7 +264,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.2 | [F5](#f5) | Médio | Médio | Alto | Bom |
 | **F14** | Feature | Janela desktop nativa | — | — | M27 · 5.2 | — | Baixo | Baixo | Baixo | Bom |
-| **F37** | Feature | Tema escuro | N15 | — | M28 · 5.1 | — | Médio | Baixo | Médio | Médio |
 | **F56** | Feature | Novidades no app | N14 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.2 | — | Baixo | Baixo | Baixo | Bom |
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.2 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
@@ -277,6 +277,7 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.1 | — | Alto | Médio | Médio | Médio |
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
+| **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -284,18 +285,6 @@
 
 <a id="f14"></a>
 **F14 — Janela desktop nativa.** Troca o `webbrowser.open` de `main.py` por uma janela própria via `pywebview`, que usa o WebView do sistema operacional (WebView2 no Windows 10/11, já instalado) e é Python puro — entra no mesmo executável do PyInstaller sem toolchain nova. O uvicorn sobe numa thread e a janela aponta para `localhost`; se o WebView do sistema faltar, cai para o navegador como hoje. Flag no TOML para escolher. Não serve nenhuma necessidade listada (o jogo já funciona no navegador); o ganho é parecer um app desktop. Os convidados do multiplayer continuam entrando pelo navegador.
-
-<a id="f37"></a>
-**F37 — Tema escuro.** Serve N15. Hoje só existe o tema claro (F26): o `:root` de `frontend/index.css` é a única fonte dos tokens, e o `@custom-variant dark` ficou inerte.
-
-**Plano.**
-1. Desenhar o tema escuro no canvas do Claude Design, sobre as mesmas telas da F26.
-2. Reescrever os mesmos tokens num bloco `.dark`, com passos próprios das mesmas rampas, sem inverter as cores claras.
-3. Validar as oito cores de gráfico contra a superfície escura com o validador de paleta da skill de dataviz.
-4. Fazer o `lightweight-charts` ler as cores do token (`getComputedStyle`) em vez de fixá-las, para o gráfico de velas acompanhar.
-5. Criar um card "Aparência" nas Configurações, com claro, escuro ou "seguir o sistema". A escolha fica no `localStorage`, por ser preferência deste navegador; o padrão é seguir o sistema (`prefers-color-scheme`).
-
-**Gatilho:** quando o design escuro estiver fechado no canvas.
 
 <a id="f56"></a>
 **F56 — Novidades no app.** Serve N14. Como as notas de patch de um jogo: o `CHANGELOG.md` da F51 vai junto no executável, o backend o serve com a versão, e o lobby mostra as novidades da versão atual. Na primeira abertura depois de atualizar, o card ou o selo de novidades fica em destaque até ser aberto (o navegador guarda a última versão vista); aberto, mostra "O que há de novo na versão X" e dá acesso ao histórico inteiro. O lugar exato no lobby, que já está cheio, sai de uma iteração no Claude Design antes de implementar.
@@ -438,6 +427,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Para observar no playtest (limite conhecido).** O favorecimento custa pouco ao ministro: dos 3 pontos, só 0,45 de capital cai nele (15%) e 2,55 caem no presidente. A demissão logo depois de o ministro aprovar o que o presidente queria. A Previdência tem um botão só e pode ser fundida com Desenvolvimento Social. A fatia de 15% é um valor de partida: abaixo de 10% o ministério não compensa o aliado, e acima de 25% a presidência deixa de valer a pena com dois aliados.
 
 **Aceite:** o acordo de base com ministério grava a pasta; o ministro propõe as medidas da pasta e o presidente não, enquanto ela estiver cedida; a terceira pasta cedida e a segunda do mesmo partido são recusadas; o computador aceita o acordo sem pasta; com aprovação 60 e dois ministérios, o presidente soma 42 por mês e cada ministro 9, e o total dos pontos do mês é o mesmo com e sem ministério; a demissão devolve a pasta ao presidente, mantém o acordo e soma 4 pontos de rejeição nos grupos do aliado; a obra do ministro com 50% no setor tira 3 pontos de aprovação por mês enquanto a fatia continuar; `docs/docs/como-usar/governo.md` atualizada.
+
+<a id="f395"></a>
+**F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
 
 ---
 
@@ -988,8 +980,12 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 
 | ID | Tipo | Resumo | Serve |
 | --- | --- | --- | --- |
+| **F37** | Feature | Tema escuro | N15 |
 | **F90** | Feature | Cenários | N22 |
 | **F386** | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | N40 |
+
+<a id="f37"></a>
+**F37 — Descartado.** 🚫 Medido em 16/12/2026: são 293 tokens no index.css para redesenhar, 71 classes de cor fixa em 20 arquivos, 47 cores escritas no código (gráfico, notícias, avisos) e as 32 cores de jogador e partido validadas só contra o fundo claro. O contraste no escuro não se garante só pelo CSS: pediria conferir tela por tela, e o jogo é jogado no tema claro.
 
 <a id="f90"></a>
 **F90 — Descartado.** 🚫 Com o período real fixo, a segunda partida do mesmo cenário vira decoreba: o jogador já sabe quais ações se recuperaram, e o jogo não esconde nome nem data. A medalha, que existia para dar motivo de jogar de novo, deixa de medir decisão. Decidido em 16/12/2026.
