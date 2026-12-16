@@ -15,6 +15,7 @@ from backend.core.dto.strategy import (
     StrategyInfoDTO,
     StrategyParamDTO,
     StrategyParamValue,
+    StrategyPresetDTO,
 )
 from backend.core.enum import AssetRule, StrategyParamKind
 from backend.features.strategy.asset_rule import target_params
@@ -25,6 +26,7 @@ from backend.features.strategy.base_strategy import (
     BaseStrategy,
     ParamSpec,
 )
+from backend.features.strategy.presets import StrategyPreset, presets_of
 from backend.features.strategy.registry import STRATEGIES
 
 # Ações padrão: as de maior volume financeiro médio nos últimos pregões, ao ligar
@@ -52,30 +54,71 @@ def infos(
     Com `for_fund`, só as que operam a carteira de uma gestora.
     """
     tickers = default_tickers(today, simulation_id)
-    return [
-        StrategyInfoDTO(
-            key=cls.key.value,
-            name=cls.name,
-            bot_names=list(cls.bot_names),
-            summary=cls.summary,
-            description=cls.description,
-            group=cls.group,
-            view=cls.view_kind,
-            term_hint=cls.term_hint,
-            # A gestora não alavanca: o crédito automático é da conta pessoal
-            supports_leverage=cls.supports_leverage and not for_fund,
-            params=[
-                param_dto(spec, tickers, today, simulation_id, known)
-                for spec in cls.params
-                if not for_fund or spec.key not in LEVERAGE_KEYS
-            ],
-        )
-        for cls in STRATEGIES.values()
-        if cls.available(
+    result: list[StrategyInfoDTO] = []
+    for cls in STRATEGIES.values():
+        if not cls.available(
             funds_enabled=funds_enabled, government_enabled=government_enabled
+        ) or (for_fund and not cls.fund_account):
+            continue
+        params = [
+            param_dto(spec, tickers, today, simulation_id, known)
+            for spec in cls.params
+            if not for_fund or spec.key not in LEVERAGE_KEYS
+        ]
+        defaults = {param.key: param.default for param in params}
+        presets = sorted(
+            presets_of(cls.key), key=lambda preset: preset.score, reverse=True
         )
-        and (cls.fund_account or not for_fund)
-    ]
+        result.append(
+            StrategyInfoDTO(
+                key=cls.key.value,
+                name=cls.name,
+                bot_names=list(cls.bot_names),
+                summary=cls.summary,
+                description=cls.description,
+                group=cls.group,
+                view=cls.view_kind,
+                term_hint=cls.term_hint,
+                # A gestora não alavanca: o crédito automático é da conta pessoal
+                supports_leverage=cls.supports_leverage and not for_fund,
+                params=params,
+                presets=[
+                    preset_dto(cls, preset, defaults, for_fund=for_fund)
+                    for preset in presets
+                ],
+            )
+        )
+    return result
+
+
+def preset_dto(
+    cls: type[BaseStrategy],
+    preset: StrategyPreset,
+    defaults: dict[str, StrategyParamValue],
+    *,
+    for_fund: bool,
+) -> StrategyPresetDTO:
+    """
+    O preset com os parâmetros completos: o que o preset não muda, e o que ele deixa no
+    padrão da estratégia, vale o padrão resolvido para a partida (`defaults`), o mesmo
+    com que o formulário abre.
+    """
+    declared = {spec.key: spec.default for spec in cls.params}
+    changed = {
+        key: value
+        for key, value in for_account(preset.params, fund=for_fund).items()
+        if key in defaults and value != declared.get(key)
+    }
+    low, high = preset.score_range
+    return StrategyPresetDTO(
+        key=preset.key,
+        name=preset.name,
+        params={**defaults, **changed},
+        level=preset.level,
+        score=float(preset.score),
+        score_low=float(low),
+        score_high=float(high),
+    )
 
 
 def with_defaults(

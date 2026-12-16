@@ -17856,6 +17856,8 @@ export interface components {
             supports_leverage: boolean;
             /** Params */
             params: components["schemas"]["StrategyParamDTO"][];
+            /** Presets */
+            presets: components["schemas"]["StrategyPresetDTO"][];
         };
         /**
          * StrategyKey
@@ -18055,6 +18057,33 @@ export interface components {
             hint: string;
         };
         StrategyParamValue: boolean | number | string | string[] | components["schemas"]["AssetTargetDTO"][];
+        /**
+         * StrategyPresetDTO
+         * @description Um conjunto completo de parâmetros da estratégia, com o nível e a nota que a medição deu a ele.
+         */
+        StrategyPresetDTO: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Params */
+            params: {
+                [key: string]: components["schemas"]["StrategyParamValue"];
+            };
+            level: components["schemas"]["StrategyPresetLevel"];
+            /** Score */
+            score: number;
+            /** Score Low */
+            score_low: number;
+            /** Score High */
+            score_high: number;
+        };
+        /**
+         * StrategyPresetLevel
+         * @description A dificuldade de um preset de estratégia: o quanto ele rende contra o 100% CDI nos futuros de teste.
+         * @enum {string}
+         */
+        StrategyPresetLevel: "easy" | "medium" | "hard";
         /**
          * StrategyUpdateEventDTO
          * @description O automático de uma conta mudou: ligou, trocou, desligou, deu erro ou o painel andou com as ordens.

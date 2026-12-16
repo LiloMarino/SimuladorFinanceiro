@@ -116,6 +116,86 @@ def test_the_catalog_marks_leverage_only_on_the_strategies_that_support_it(room)
     assert {i.key for i in infos if not i.supports_leverage} == {"fixed_income"}
 
 
+def test_every_strategy_lists_its_presets_from_the_highest_score_down(room):
+    infos = catalog.infos(
+        START,
+        None,
+        catalog.known_tickers(),
+        funds_enabled=True,
+        government_enabled=True,
+    )
+
+    for info in infos:
+        assert info.presets
+        scores = [preset.score for preset in info.presets]
+        assert scores == sorted(scores, reverse=True)
+        for preset in info.presets:
+            assert preset.key.startswith(f"{info.key}.")
+            assert preset.score_low <= preset.score <= preset.score_high
+    best = next(i for i in infos if i.key == "buy_and_hold").presets[0]
+    assert (best.key, best.level.value, best.score) == (
+        "buy_and_hold.best_one_per_sector",
+        "hard",
+        18.0,
+    )
+    assert (best.score_low, best.score_high) == (13.5, 22.4)
+
+
+def test_a_preset_carries_every_param_of_its_strategy(room):
+    infos = catalog.infos(
+        START,
+        None,
+        catalog.known_tickers(),
+        funds_enabled=True,
+        government_enabled=True,
+    )
+
+    for info in infos:
+        keys = {param.key for param in info.params}
+        defaults = {param.key: param.default for param in info.params}
+        for preset in info.presets:
+            assert set(preset.params) == keys
+        # O preset padrão é o formulário aberto sem mexer em nada
+        standard = next(p for p in info.presets if p.key == f"{info.key}.default")
+        assert standard.params == defaults
+
+
+def test_a_preset_replaces_only_what_it_changes_from_the_default(room):
+    infos = catalog.infos(
+        START,
+        None,
+        catalog.known_tickers(),
+        funds_enabled=True,
+        government_enabled=True,
+    )
+    hold = next(i for i in infos if i.key == "buy_and_hold")
+    defaults = {param.key: param.default for param in hold.params}
+    best = next(p for p in hold.presets if p.key == "buy_and_hold.best")
+
+    assert best.params["asset_rule"] == "most_traded"
+    assert best.params["asset_count"] == 2
+    assert {key for key, value in best.params.items() if value != defaults[key]} <= {
+        "asset_rule",
+        "asset_count",
+    }
+
+
+def test_the_fund_catalog_presets_have_no_leverage(room):
+    infos = catalog.infos(
+        START,
+        None,
+        catalog.known_tickers(),
+        funds_enabled=True,
+        government_enabled=True,
+        for_fund=True,
+    )
+
+    assert infos
+    for info in infos:
+        for preset in info.presets:
+            assert {"leverage", "target_debt"}.isdisjoint(preset.params)
+
+
 def test_the_fund_catalog_has_no_leverage(room):
     infos = catalog.infos(
         START,
@@ -444,6 +524,9 @@ def test_the_bot_routes_add_configure_and_remove(room):
     strategies = http.get("/api/simulation/bots/strategies")
     assert strategies.status_code == 200
     assert {s["key"] for s in strategies.json()} >= {"buy_and_hold", "fixed_income"}
+    hold = next(s for s in strategies.json() if s["key"] == "buy_and_hold")
+    assert hold["presets"][0]["key"] == "buy_and_hold.best_one_per_sector"
+    assert {"level", "score", "score_low", "score_high"} <= set(hold["presets"][0])
 
     tickers = http.get("/api/simulation/bots/tickers")
     assert tickers.status_code == 200

@@ -1,24 +1,57 @@
 import { describe, expect, it } from "vitest";
 import { RANDOM_STRATEGY } from "@/shared/lib/bot-form";
-import type { StrategyInfo } from "@/types";
+import { DEFAULT_DRAW, type PresetDraw } from "@/shared/lib/strategy-presets";
+import type { StrategyInfo, StrategyPreset } from "@/types";
 import { batchRequests } from "./bot-form";
 
-const strategy = (key: string, bot_names: string[]) =>
-  ({ key, name: key, bot_names, params: [] }) as unknown as StrategyInfo;
+const preset = (
+  key: string,
+  level: StrategyPreset["level"],
+  score: number,
+  params: StrategyPreset["params"] = {},
+): StrategyPreset => ({
+  key,
+  name: key,
+  params,
+  level,
+  score,
+  score_low: score - 2,
+  score_high: score + 2,
+});
 
-const hold = strategy("buy_and_hold", ["Tio Patinhas", "Paciência"]);
-const rsi = strategy("rsi", ["Gatilho"]);
-const leveraged = { ...strategy("momentum", ["Impulso"]), supports_leverage: true } as StrategyInfo;
+const strategy = (key: string, bot_names: string[], presets: StrategyPreset[] = []) =>
+  ({ key, name: key, bot_names, params: [], presets }) as unknown as StrategyInfo;
+
+const hold = strategy(
+  "buy_and_hold",
+  ["Tio Patinhas", "Paciência"],
+  [preset("buy_and_hold.default", "easy", 8.7), preset("buy_and_hold.best", "hard", 17.6)],
+);
+const rsi = strategy("rsi", ["Gatilho"], [preset("rsi.default", "easy", 8.3), preset("rsi.best", "medium", 12)]);
+const leveraged = strategy(
+  "momentum",
+  ["Impulso"],
+  [preset("momentum.levered", "hard", 20, { leverage: true, target_debt: 11 })],
+);
+
+const choice = (overrides: Partial<Parameters<typeof batchRequests>[2]> = {}) => ({
+  strategyKey: "buy_and_hold",
+  params: {},
+  quantity: 1,
+  profession: null,
+  draw: DEFAULT_DRAW,
+  ...overrides,
+});
+
+/** Cada bot sorteado gasta dois números: o preset (0 → o 1º, 0,99 → o último) e depois o nome. */
+const rolls =
+  (...values: number[]) =>
+  () =>
+    values.shift() ?? 0;
 
 describe("batchRequests", () => {
   it("dá nomes diferentes aos bots do lote, fora dos que a sala já tem", () => {
-    const requests = batchRequests([hold], ["tio patinhas"], {
-      strategyKey: "buy_and_hold",
-      params: {},
-      quantity: 3,
-      profession: null,
-      leverage: false,
-    });
+    const requests = batchRequests([hold], ["tio patinhas"], choice({ quantity: 3 }));
 
     const names = requests.map((r) => r.nickname);
     expect(names).toHaveLength(3);
@@ -29,13 +62,7 @@ describe("batchRequests", () => {
   });
 
   it("leva os parâmetros do formulário quando a estratégia é escolhida", () => {
-    const requests = batchRequests([hold, rsi], [], {
-      strategyKey: "rsi",
-      params: { period: 7 },
-      quantity: 2,
-      profession: null,
-      leverage: false,
-    });
+    const requests = batchRequests([hold, rsi], [], choice({ strategyKey: "rsi", params: { period: 7 }, quantity: 2 }));
 
     expect(requests.map((r) => [r.strategy_key, r.params])).toEqual([
       ["rsi", { period: 7 }],
@@ -43,82 +70,74 @@ describe("batchRequests", () => {
     ]);
   });
 
-  it("sorteia a estratégia de cada bot no catálogo, com os parâmetros padrão", () => {
-    // Cada bot gasta dois sorteios: a estratégia (0 → 1ª, 0,99 → última) e depois o nome
-    const draws = [0, 0, 0.99, 0];
-    const requests = batchRequests(
-      [hold, rsi],
-      [],
-      { strategyKey: RANDOM_STRATEGY, params: { period: 7 }, quantity: 2, profession: null, leverage: false },
-      () => draws.shift() ?? 0,
-    );
-
-    expect(requests.map((r) => r.strategy_key)).toEqual(["buy_and_hold", "rsi"]);
-    expect(requests.every((r) => Object.keys(r.params ?? {}).length === 0)).toBe(true);
-  });
-
   it("deixa cor e equipe para o servidor", () => {
-    const [request] = batchRequests([hold], [], {
-      strategyKey: "buy_and_hold",
-      params: {},
-      quantity: 1,
-      profession: null,
-      leverage: false,
-    });
+    const [request] = batchRequests([hold], [], choice());
 
     expect(request).not.toHaveProperty("color");
     expect(request).not.toHaveProperty("team");
   });
 
   it("leva a profissão escolhida a todos os bots do lote", () => {
-    const requests = batchRequests([hold], [], {
-      strategyKey: "buy_and_hold",
-      params: {},
-      quantity: 3,
-      profession: "BANKER",
-      leverage: false,
-    });
+    const requests = batchRequests([hold], [], choice({ quantity: 3, profession: "BANKER" }));
 
     expect(requests.map((r) => r.profession)).toEqual(["BANKER", "BANKER", "BANKER"]);
   });
 
   it("deixa a profissão nula para o servidor sortear uma por bot", () => {
-    const requests = batchRequests([hold], [], {
-      strategyKey: "buy_and_hold",
-      params: {},
-      quantity: 2,
-      profession: null,
-      leverage: false,
-    });
+    const requests = batchRequests([hold], [], choice({ quantity: 2 }));
 
     expect(requests.map((r) => r.profession)).toEqual([null, null]);
   });
 
-  it("numa estratégia escolhida o Alavancar segue os parâmetros dela, não o do lote", () => {
-    const requests = batchRequests([hold, leveraged], [], {
-      strategyKey: "momentum",
-      params: { window: 12 },
-      quantity: 2,
-      profession: null,
-      leverage: true,
+  describe("sorteio de presets", () => {
+    const drawn = (draw: PresetDraw, ...numbers: number[]) =>
+      batchRequests(
+        [hold, rsi, leveraged],
+        [],
+        choice({ strategyKey: RANDOM_STRATEGY, quantity: numbers.length / 2, draw }),
+        rolls(...numbers),
+      );
+
+    it("pelo nível, só sorteia presets daquele nível", () => {
+      const requests = drawn({ ...DEFAULT_DRAW, level: "easy" }, 0, 0, 0.5, 0, 0.99, 0);
+
+      expect(requests.map((r) => r.strategy_key)).toEqual(["buy_and_hold", "rsi", "rsi"]);
     });
 
-    expect(requests.map((r) => r.params)).toEqual([{ window: 12 }, { window: 12 }]);
-  });
+    it("pelo nível Todos, sorteia entre os presets de todas as estratégias", () => {
+      const requests = drawn(DEFAULT_DRAW, 0, 0, 0.99, 0);
 
-  it("liga Alavancar nos bots de estratégia sorteada, só onde há suporte", () => {
-    // Cada bot gasta dois sorteios: a estratégia (0 → 1ª, 0,99 → última) e depois o nome
-    const draws = [0, 0, 0.99, 0];
-    const requests = batchRequests(
-      [hold, leveraged],
-      [],
-      { strategyKey: RANDOM_STRATEGY, params: {}, quantity: 2, profession: null, leverage: true },
-      () => draws.shift() ?? 0,
-    );
+      expect(requests.map((r) => r.strategy_key)).toEqual(["buy_and_hold", "momentum"]);
+    });
 
-    expect(requests.map((r) => [r.strategy_key, r.params])).toEqual([
-      ["buy_and_hold", {}],
-      ["momentum", { leverage: true }],
-    ]);
+    it("pela nota, só sorteia presets com a nota na faixa", () => {
+      const draw: PresetDraw = { ...DEFAULT_DRAW, by: "score", min: 17, max: 30 };
+      const requests = drawn(draw, 0, 0, 0.99, 0);
+
+      // Notas 17,6 (buy_and_hold.best, vale 18) e 20 (momentum.levered)
+      expect(requests.map((r) => r.strategy_key)).toEqual(["buy_and_hold", "momentum"]);
+    });
+
+    it("o bot sorteado recebe a estratégia e os parâmetros do preset", () => {
+      const [request] = drawn({ ...DEFAULT_DRAW, by: "score", min: 12, max: 12 }, 0, 0);
+
+      expect(request).toMatchObject({ strategy_key: "rsi", params: {} });
+    });
+
+    it("o preset alavancado chega alavancado", () => {
+      const [request] = drawn({ ...DEFAULT_DRAW, level: "hard" }, 0.99, 0);
+
+      expect(request).toMatchObject({ strategy_key: "momentum", params: { leverage: true, target_debt: 11 } });
+    });
+
+    it("o nome sai da lista da estratégia do preset sorteado", () => {
+      const [request] = drawn({ ...DEFAULT_DRAW, by: "score", min: 20, max: 20 }, 0, 0);
+
+      expect(request?.nickname).toBe("Impulso");
+    });
+
+    it("sem preset na faixa, não cria bot", () => {
+      expect(drawn({ ...DEFAULT_DRAW, by: "score", min: 40, max: 50 }, 0, 0)).toEqual([]);
+    });
   });
 });

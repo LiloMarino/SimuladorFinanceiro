@@ -9,12 +9,13 @@ import { ErrorState } from "@/shared/components/error-state";
 import { InfoHint } from "@/shared/components/info-hint";
 import { OptionSelect, type SelectOption } from "@/shared/components/option-select";
 import { PlayerAvatar } from "@/shared/components/player-avatar";
+import { PresetDrawField } from "@/shared/components/preset-draw-field";
+import { PresetPicker } from "@/shared/components/preset-picker";
 import { StrategyParamsForm } from "@/shared/components/strategy-params-form";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/components/ui/dialog";
-import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
-import { Switch } from "@/shared/components/ui/switch";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -29,6 +30,7 @@ import { PLAYER_SWATCHES, playerOwners } from "@/shared/lib/player-colors";
 import { PROFESSIONS } from "@/shared/lib/professions";
 import { GROUP_SECTION } from "@/shared/lib/strategy-groups";
 import { defaultValues, draftErrors, fromDraft, toDraft, type ParamValues } from "@/shared/lib/strategy-params";
+import { DEFAULT_DRAW, drawProblem, matchingPreset, presetPool, type PresetDraw } from "@/shared/lib/strategy-presets";
 import { cn } from "@/shared/lib/utils";
 import type { BotTicker, Profession, StrategyGroup, StrategyInfo } from "@/types";
 
@@ -39,9 +41,9 @@ const RANDOM_PROFESSION = "random";
 
 /**
  * Os campos do diálogo: os do bot, a profissão (nula = sorteada, só em sala de profissões) e,
- * ao adicionar na sala, a quantidade de bots a criar.
+ * ao adicionar na sala, a quantidade de bots a criar e como o lote sorteado escolhe os presets.
  */
-type BotDialogValues = BotFormValues & { quantity: number; profession: Profession | null; leverage: boolean };
+type BotDialogValues = BotFormValues & { quantity: number; profession: Profession | null; draw: PresetDraw };
 
 /** As duas formas de adicionar: vários bots de uma vez ou um só, com nome e cor escolhidos. */
 type BotMode = "batch" | "single";
@@ -49,8 +51,7 @@ type BotMode = "batch" | "single";
 /**
  * O que o diálogo entrega ao confirmar: os campos do formulário e os parâmetros já como números.
  * `batch` diz qual aba confirmou; no lote `quantity` é a quantidade e fora dele vale 1.
- * `leverage` só chega ligado no lote com estratégia sorteada: liga "Alavancar" nos bots sorteados cuja estratégia suporta crédito.
- * `strategyKey` é `RANDOM_STRATEGY` quando cada bot do lote leva uma estratégia sorteada (sem parâmetros).
+ * `draw` vale quando `strategyKey` é `RANDOM_STRATEGY`: cada bot do lote leva um preset sorteado, de qualquer estratégia, com a estratégia e os parâmetros dele (`params` vem vazio).
  */
 export type BotSubmit = BotDialogValues & { params: ParamValues; batch: boolean };
 
@@ -240,7 +241,7 @@ function BotForm({
       profession: z.custom<Profession>().nullable(),
       drafts: z.record(z.string(), z.any()),
       quantity: z.number({ error: `Informe de 1 a ${maxQuantity}.` }),
-      leverage: z.boolean(),
+      draw: z.custom<PresetDraw>(),
     })
     .superRefine(({ nickname: typed, quantity: count }, ctx) => {
       if (batch) {
@@ -271,10 +272,10 @@ function BotForm({
       ...initial(strategies),
       quantity: 1,
       profession: professionField?.initial ?? null,
-      leverage: false,
+      draw: DEFAULT_DRAW,
     },
   });
-  const { strategyKey, nickname, color, drafts, quantity, profession, leverage } = useWatch({
+  const { strategyKey, nickname, color, drafts, quantity, profession, draw } = useWatch({
     control: form.control,
   }) as BotDialogValues;
 
@@ -287,8 +288,14 @@ function BotForm({
   const draft = drafts[strategy.key] ?? toDraft(defaultValues(strategy));
   const errors = draftErrors(strategy.params, draft);
   const values = fromDraft(strategy.params, draft);
+  // Sorteio: quantos presets cabem no que foi escolhido; sem nenhum, não há bot a criar
+  const pool = presetPool(strategies, draw);
+  const drawIssue = random ? drawProblem(draw, pool.length) : null;
   const canSave =
-    (random || (values !== null && Object.keys(errors).length === 0)) && form.formState.isValid && !saving;
+    (random || (values !== null && Object.keys(errors).length === 0)) &&
+    drawIssue === null &&
+    form.formState.isValid &&
+    !saving;
 
   const pickStrategy = (key: string) => {
     if (key === strategyKey) return;
@@ -337,7 +344,6 @@ function BotForm({
         ...formValues,
         nickname: formValues.nickname.trim(),
         quantity: batch ? formValues.quantity : 1,
-        leverage: random && formValues.leverage,
         strategyKey: random ? RANDOM_STRATEGY : strategy.key,
         params,
         batch,
@@ -383,7 +389,7 @@ function BotForm({
               <StrategyOption
                 value={RANDOM_STRATEGY}
                 name="Sortear para cada bot"
-                summary="Cada bot joga uma estratégia do catálogo, com os parâmetros padrão."
+                summary="Cada bot joga uma configuração sorteada, de qualquer estratégia."
                 selected={random}
               />
             )}
@@ -451,22 +457,14 @@ function BotForm({
               />
             )}
 
-            {/* Alavancagem do lote sorteado */}
+            {/* Sorteio do lote */}
             {random && (
-              <Field orientation="horizontal" className="items-center">
-                <Switch
-                  id="bot-batch-leverage"
-                  checked={leverage}
-                  onCheckedChange={(checked) => form.setValue("leverage", checked)}
-                />
-                <FieldContent>
-                  <FieldLabel htmlFor="bot-batch-leverage">Alavancar os bots que suportam</FieldLabel>
-                  <FieldDescription>
-                    Os bots de estratégia com crédito nascem com “Alavancar” ligado e a dívida-alvo padrão; os demais
-                    seguem sem crédito.
-                  </FieldDescription>
-                </FieldContent>
-              </Field>
+              <PresetDrawField
+                draw={draw}
+                poolSize={pool.length}
+                problem={drawIssue}
+                onChange={(next) => form.setValue("draw", next)}
+              />
             )}
 
             {/* Profissão */}
@@ -544,6 +542,15 @@ function BotForm({
             )}
 
             {!batch && extraFields?.(form, others)}
+
+            {/* Configuração pronta */}
+            {!random && (
+              <PresetPicker
+                presets={strategy.presets}
+                selected={matchingPreset(strategy, values)}
+                onSelect={(preset) => setDraft(toDraft(preset.params))}
+              />
+            )}
 
             {/* Parâmetros */}
             {!random && (

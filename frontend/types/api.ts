@@ -468,6 +468,8 @@ export type MonteCarloSummary = MonteCarloRun["summary"][number];
 // Estratégias
 export type StrategyInfo = components["schemas"]["StrategyInfoDTO"];
 export type StrategyParam = StrategyInfo["params"][number];
+export type StrategyPreset = StrategyInfo["presets"][number];
+export type StrategyPresetLevel = StrategyPreset["level"];
 export type StrategyParamValue = components["schemas"]["StrategyParamValue"];
 export type AssetTarget = components["schemas"]["AssetTargetDTO"];
 export type BotTicker = components["schemas"]["BotTickerDTO"];

@@ -16,6 +16,7 @@ from backend.core.enum import (
     StrategyLogKind,
     StrategyOrderStatus,
     StrategyParamKind,
+    StrategyPresetLevel,
     StrategyView,
     TargetKind,
 )
@@ -77,6 +78,22 @@ class BotTickerDTO(BaseDTO):
     name: str
 
 
+class StrategyPresetDTO(BaseDTO):
+    """Um conjunto completo de parâmetros da estratégia, com o nível e a nota que a medição deu a ele."""
+
+    # Estável: a mesma chave do catálogo (`rsi.default`)
+    key: str
+    name: str
+    # Todos os parâmetros da estratégia já resolvidos para a data: é o que o formulário mostra ao escolher o preset
+    params: dict[str, StrategyParamValue]
+    level: StrategyPresetLevel
+    # 10 vale render igual ao 100% CDI; 18 é terminar com 80% a mais no futuro do meio; sem teto
+    score: float
+    # A faixa onde a nota cai em 95 de 100 medições em outros 100 futuros
+    score_low: float
+    score_high: float
+
+
 class StrategyInfoDTO(BaseDTO):
     key: str
     name: str
@@ -94,6 +111,8 @@ class StrategyInfoDTO(BaseDTO):
     # Aceita alavancar com crédito: traz os parâmetros "Alavancar" e "Dívida-alvo"
     supports_leverage: bool
     params: list[StrategyParamDTO]
+    # Os presets da estratégia, da maior nota para a menor
+    presets: list[StrategyPresetDTO]
 
 
 class StrategyActiveDTO(BaseDTO):

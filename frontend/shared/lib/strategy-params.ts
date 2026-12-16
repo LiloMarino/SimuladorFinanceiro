@@ -4,9 +4,6 @@ import type { AssetTarget, BotTicker, StrategyInfo, StrategyParam, StrategyParam
 
 export type ParamValues = Record<string, StrategyParamValue>;
 
-/** A chave "Alavancar" que as estratégias com suporte a crédito trazem nos parâmetros. */
-export const LEVERAGE_KEY = "leverage";
-
 /** A ação como opção de seletor: a busca olha o código e o nome da empresa. */
 export const tickerOption = (option: BotTicker): SelectOption => ({
   value: option.ticker,
@@ -198,8 +195,16 @@ export function integerDraft(text: string, param: Pick<StrategyParam, "min">) {
   return (param.min ?? 0) < 0 && text.trimStart().startsWith("-") ? `-${digits}` : digits;
 }
 
+/** O JSON com as chaves de cada objeto em ordem: o alvo vale o mesmo seja qual for a ordem em que o servidor ou o formulário escreveu os campos. */
+const canonical = (value: unknown) =>
+  JSON.stringify(value, (_key, item: unknown) =>
+    item !== null && typeof item === "object" && !Array.isArray(item)
+      ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)))
+      : item,
+  );
+
 /** Duas listas de parâmetro são iguais na ordem e no conteúdo, seja de ações ou de alvos. */
-const sameList = (a: readonly unknown[], b: readonly unknown[]) => JSON.stringify(a) === JSON.stringify(b);
+const sameList = (a: readonly unknown[], b: readonly unknown[]) => canonical(a) === canonical(b);
 
 export function sameValues(a: ParamValues, b: ParamValues) {
   const keys = Object.keys(a);

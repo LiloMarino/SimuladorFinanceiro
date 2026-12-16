@@ -1,5 +1,6 @@
 import { drawBotName } from "@/shared/lib/bot-names";
-import { defaultValues, LEVERAGE_KEY, type ParamValues } from "@/shared/lib/strategy-params";
+import type { ParamValues } from "@/shared/lib/strategy-params";
+import { presetPool, type PresetDraw } from "@/shared/lib/strategy-presets";
 import { RANDOM_STRATEGY } from "@/shared/lib/bot-form";
 import type { Profession, RoomBotRequest, RoomPlayer, StrategyInfo } from "@/types";
 
@@ -11,41 +12,39 @@ type BatchChoice = {
   params: ParamValues;
   quantity: number;
   profession: Profession | null;
-  /** Liga "Alavancar" nos bots sorteados cuja estratégia suporta crédito; numa estratégia escolhida vale o parâmetro dela */
-  leverage: boolean;
+  /** Como o lote sorteado escolhe os presets; numa estratégia escolhida não vale */
+  draw: PresetDraw;
 };
 
 /**
  * Os pedidos de um lote de bots: cada um com o nome sorteado da lista da própria estratégia,
  * fora dos nomes da sala e dos já sorteados no lote. Uma profissão escolhida vale para o lote todo; sem ela
- * (nula), o servidor sorteia uma para cada bot. `RANDOM_STRATEGY` sorteia a estratégia
- * de cada bot, com os parâmetros padrão; uma estratégia escolhida leva os parâmetros do formulário.
- * Com `leverage`, todo bot sorteado cuja estratégia suporta crédito nasce com "Alavancar" ligado e as demais seguem como estão;
- * uma estratégia escolhida segue o "Alavancar" dos parâmetros dela.
+ * (nula), o servidor sorteia uma para cada bot. `RANDOM_STRATEGY` sorteia, para cada bot, um preset
+ * entre os que `draw` deixa entrar (de qualquer estratégia da lista): o bot joga a estratégia e leva os
+ * parâmetros do preset, a alavancagem inclusa. Uma estratégia escolhida leva os parâmetros do formulário.
  * Cor e equipe ficam por conta do servidor.
  */
 export function batchRequests(
   strategies: StrategyInfo[],
   takenNames: string[],
-  { strategyKey, params, quantity, profession, leverage }: BatchChoice,
+  { strategyKey, params, quantity, profession, draw }: BatchChoice,
   random: () => number = Math.random,
 ): RoomBotRequest[] {
   const taken = [...takenNames];
+  const drawing = strategyKey === RANDOM_STRATEGY;
+  const pool = drawing ? presetPool(strategies, draw) : [];
   const requests: RoomBotRequest[] = [];
   for (let i = 0; i < quantity; i++) {
-    const drawn = strategyKey === RANDOM_STRATEGY;
-    const strategy = drawn
-      ? strategies[Math.floor(random() * strategies.length)]
-      : strategies.find((s) => s.key === strategyKey);
+    const drawn = drawing ? pool[Math.floor(random() * pool.length)] : undefined;
+    const strategy = drawing ? drawn?.strategy : strategies.find((s) => s.key === strategyKey);
     if (!strategy) break;
 
     const nickname = drawBotName(strategy, taken, random);
     taken.push(nickname);
-    const chosen = drawn ? defaultValues(strategy) : params;
     requests.push({
       nickname,
       strategy_key: strategy.key,
-      params: drawn && leverage && strategy.supports_leverage ? { ...chosen, [LEVERAGE_KEY]: true } : chosen,
+      params: drawn?.preset.params ?? params,
       profession,
     });
   }

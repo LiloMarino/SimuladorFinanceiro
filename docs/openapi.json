@@ -52676,6 +52676,13 @@
             },
             "type": "array",
             "title": "Params"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyPresetDTO"
+            },
+            "type": "array",
+            "title": "Presets"
           }
         },
         "additionalProperties": false,
@@ -52690,7 +52697,8 @@
           "view",
           "term_hint",
           "supports_leverage",
-          "params"
+          "params",
+          "presets"
         ],
         "title": "StrategyInfoDTO"
       },
@@ -53526,6 +53534,63 @@
             "type": "array"
           }
         ]
+      },
+      "StrategyPresetDTO": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "params": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StrategyParamValue"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "level": {
+            "$ref": "#/components/schemas/StrategyPresetLevel"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "score_low": {
+            "type": "number",
+            "title": "Score Low"
+          },
+          "score_high": {
+            "type": "number",
+            "title": "Score High"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "params",
+          "level",
+          "score",
+          "score_low",
+          "score_high"
+        ],
+        "title": "StrategyPresetDTO",
+        "description": "Um conjunto completo de parâmetros da estratégia, com o nível e a nota que a medição deu a ele."
+      },
+      "StrategyPresetLevel": {
+        "type": "string",
+        "enum": [
+          "easy",
+          "medium",
+          "hard"
+        ],
+        "title": "StrategyPresetLevel",
+        "description": "A dificuldade de um preset de estratégia: o quanto ele rende contra o 100% CDI nos futuros de teste."
       },
       "StrategyUpdateEventDTO": {
         "properties": {
