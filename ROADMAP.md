@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-16):** A 5.1 fica só com Cenários; Combinar estratégias volta para a fila sem versão.
+> **Última mudança (2026-12-16):** Cenários descartados: com o período real fixo, a segunda partida vira decoreba. Jogo pela internet passa a ser a 5.1 e Ensino a 5.2.
 
 ## Glossário
 
@@ -34,7 +34,7 @@
 | **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F131](#f131), [F193](#f193) | — | — | — |
 | **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | [F285](#f285) | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
-| **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F90](#f90), [F123](#f123), [F159](#f159) | — | — | — |
+| **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F123](#f123), [F159](#f159) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380) | — | — | — |
@@ -47,36 +47,35 @@
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
 | **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F379](#f379), [F380](#f380), [F393](#f393), [F394](#f394) | — | — | — |
-| [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 | — | — | — | 🔍 |
-| [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.2 | — | Médio | Bom | ⏳ |
-| [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.2 | — | Baixo | Bom | ⏳ |
-| [**F37**](#f37) | Feature | Tema escuro | M28 · 5.3 | — | Médio | Médio | ⏳ |
-| [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 | — | Baixo | Bom | ⏳ |
-| [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 | — | Baixo | Bom | ⏳ |
-| [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 5.2 | — | Baixo | Médio | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M30 · 5.1 | — | Alto | Bom | ⏳ |
+| [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 | — | — | — | 🔍 |
+| [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.1 | — | Médio | Bom | ⏳ |
+| [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 | — | Baixo | Bom | ⏳ |
+| [**F37**](#f37) | Feature | Tema escuro | M28 · 5.2 | — | Médio | Médio | ⏳ |
+| [**F56**](#f56) | Feature | Novidades no app | M27 · 5.1 | — | Baixo | Bom | ⏳ |
+| [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 | — | Baixo | Bom | ⏳ |
+| [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 5.1 | — | Baixo | Médio | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | — | — | Médio | Bom | ⏳ |
-| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.3 | — | — | — | 🔍 |
-| [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.3 | — | — | — | 🔍 |
-| [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.3 | — | Médio | Bom | ⏳ |
-| [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.3 | — | Baixo | Bom | ⏳ |
-| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.3 | — | Médio | Bom | ⏳ |
-| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.3 | — | Alto | Bom | ⏳ |
-| [**F141**](#f141) | Docs | README com as features de hoje | M28 · 5.3 | — | Baixo | Excelente | ⏳ |
-| [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.3 | — | — | — | 🔍 |
-| [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 5.3 | — | — | — | 🔍 |
+| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.2 | — | — | — | 🔍 |
+| [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.2 | — | — | — | 🔍 |
+| [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.2 | — | Médio | Bom | ⏳ |
+| [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.2 | — | Baixo | Bom | ⏳ |
+| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.2 | — | Médio | Bom | ⏳ |
+| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.2 | — | Alto | Bom | ⏳ |
+| [**F141**](#f141) | Docs | README com as features de hoje | M28 · 5.2 | — | Baixo | Excelente | ⏳ |
+| [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.2 | — | — | — | 🔍 |
+| [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 5.2 | — | — | — | 🔍 |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | — | Médio | Médio | 💤 |
-| [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | M28 · 5.3 | — | — | — | 🔍 |
-| [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 5.3 | — | Alto | Bom | ⏳ |
-| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.3 | — | Alto | Médio | ⏳ |
+| [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | M28 · 5.2 | — | — | — | 🔍 |
+| [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 5.2 | — | Alto | Bom | ⏳ |
+| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.2 | — | Alto | Médio | ⏳ |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | — | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.3 | — | — | — | 🔍 |
+| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.2 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (50 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -96,7 +95,7 @@
 | **D15** | — | Lint com oxlint, formatação com oxfmt e o TypeScript 7 com a API do 6 ao lado | — | — | — | — | ✅ |
 | **D16** | — | Estratégias do app no host, personalização pela API | — | [F347](#f347) | — | — | ✅ |
 | **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | — | — | — | ✅ |
-| **D18** | — | Uma migration por versão; caminho antigo só cai numa major | — | [F90](#f90), [F93](#f93), [F360](#f360) | — | — | ✅ |
+| **D18** | — | Uma migration por versão; caminho antigo só cai numa major | — | [F93](#f93), [F360](#f360) | — | — | ✅ |
 | **D19** | — | O eleitorado são grupos, cada um com apoio e rejeição por partido | — | [F176](#f176) | — | — | ✅ |
 | **D20** | — | A economia da partida é a história mais o desvio que o governo causa | — | [F227](#f227) | — | — | ✅ |
 | **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F132](#f132), [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F227](#f227) | — | — | ✅ |
@@ -106,6 +105,7 @@
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | [F359](#f359), [F360](#f360) | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | [F391](#f391) | — | — | ✅ |
 | [**F28**](#f28) | Feature | Muitos futuros (Monte Carlo) | M25 · 5.0 | — | — | — | ✅ |
+| [**F90**](#f90) | Feature | Cenários | — | — | — | — | 🚫 |
 | [**F93**](#f93) | Feature | Rumores antecipados | M25 · 5.0 | — | — | — | ✅ |
 | [**F202**](#f202) | Performance | Backtest que corre mais rápido que a partida comum | M25 · 5.0 | — | — | — | ✅ |
 | [**F358**](#f358) | Spike | Varredura dos recálculos caros que podem virar cópia derivada | M25 · 5.0 | — | — | — | ✅ |
@@ -175,19 +175,7 @@
 | 24 | [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | ✅ Concluído |
 | 25 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | ✅ Concluído |
 
-### 5.1 — Cenários (M30)
-
-> **Objetivo:** O jogador escolhe um cenário histórico, com regras fixas, texto de abertura e medalhas de bronze, prata e ouro, e a melhor medalha de cada cenário fica guardada.
->
-> **Serve:** N22
->
-> **Progresso:** 0/1 concluídos
-
-| # | ID | Tipo | Resumo | Depende de | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
-
-### 5.2 — Jogo pela internet e servidor (M27)
+### 5.1 — Jogo pela internet e servidor (M27)
 
 > **Objetivo:** Amigos de longe entram na sala por um link de convite, o servidor roda sem tela e com CORS certo, o jogo abre numa janela própria e o app conta o que há de novo.
 >
@@ -204,7 +192,7 @@
 | 5 | [**F14**](#f14) | Feature | Janela desktop nativa | — | ⏳ Pendente |
 | 6 | [**F56**](#f56) | Feature | Novidades no app | — | ⏳ Pendente |
 
-### 5.3 — Ensino (M28)
+### 5.2 — Ensino (M28)
 
 > **Objetivo:** O Como jogar ensina o jogo e os conceitos sobre as telas mais recentes, o jogo ganha o tema escuro, e a docs, a demonstração e o README mostram o jogo com tudo que entrou.
 >
@@ -249,20 +237,19 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
-| [**F90**](#f90) | Feature | Cenários | M30 · 5.1 · 1º | 0 | Alto | Bom | ⏳ |
-| [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
-| [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
-| [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
-| [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 6º | 0 | Baixo | Bom | ⏳ |
-| [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.3 · 1º | 1 | — | — | 🔍 |
-| [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.3 · 2º | 0 | Médio | Bom | ⏳ |
-| [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.3 · 3º | 1 | Baixo | Bom | ⏳ |
-| [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.3 · 4º | 0 | — | — | 🔍 |
-| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.3 · 6º | 1 | — | — | 🔍 |
-| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.3 · 8º | 0 | Alto | Médio | ⏳ |
-| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.3 · 9º | 1 | Alto | Bom | ⏳ |
-| [**F37**](#f37) | Feature | Tema escuro | M28 · 5.3 · 11º | 0 | Médio | Médio | ⏳ |
-| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.3 · 12º | 1 | Médio | Bom | ⏳ |
+| [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.1 · 1º | 2 | — | — | 🔍 |
+| [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
+| [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
+| [**F56**](#f56) | Feature | Novidades no app | M27 · 5.1 · 6º | 0 | Baixo | Bom | ⏳ |
+| [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.2 · 1º | 1 | — | — | 🔍 |
+| [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.2 · 2º | 0 | Médio | Bom | ⏳ |
+| [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.2 · 3º | 1 | Baixo | Bom | ⏳ |
+| [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.2 · 4º | 0 | — | — | 🔍 |
+| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.2 · 6º | 1 | — | — | 🔍 |
+| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.2 · 8º | 0 | Alto | Médio | ⏳ |
+| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.2 · 9º | 1 | Alto | Bom | ⏳ |
+| [**F37**](#f37) | Feature | Tema escuro | M28 · 5.2 · 11º | 0 | Médio | Médio | ⏳ |
+| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.2 · 12º | 1 | Médio | Bom | ⏳ |
 | [**F110**](#f110) | Feature | Combinar estratégias | — | 0 | Médio | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | 0 | — | — | 🔍 |
@@ -274,21 +261,20 @@
 
 | ID | Tipo | Resumo | Serve | D# | Marco | Depende de | Esforço | Risco | Valor | Custo-benefício |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.2 | [F5](#f5) | Médio | Médio | Alto | Bom |
-| **F14** | Feature | Janela desktop nativa | — | — | M27 · 5.2 | — | Baixo | Baixo | Baixo | Bom |
-| **F37** | Feature | Tema escuro | N15 | — | M28 · 5.3 | — | Médio | Baixo | Médio | Médio |
-| **F56** | Feature | Novidades no app | N14 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
-| **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.2 | — | Baixo | Baixo | Baixo | Bom |
-| **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.2 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
-| **F90** | Feature | Cenários | N22 | D18 | M30 · 5.1 | — | Alto | Médio | Alto | Bom |
+| **F6** | Feature | Link de convite pela internet no lobby | N2 | — | M27 · 5.1 | [F5](#f5) | Médio | Médio | Alto | Bom |
+| **F14** | Feature | Janela desktop nativa | — | — | M27 · 5.1 | — | Baixo | Baixo | Baixo | Bom |
+| **F37** | Feature | Tema escuro | N15 | — | M28 · 5.2 | — | Médio | Baixo | Médio | Médio |
+| **F56** | Feature | Novidades no app | N14 | — | M27 · 5.1 | — | Baixo | Baixo | Médio | Bom |
+| **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.1 | — | Baixo | Baixo | Baixo | Bom |
+| **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.1 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F110** | Feature | Combinar estratégias | N4 | D8 | — | — | Médio | Médio | Médio | Bom |
-| **F132** | Feature | Tópicos de "como se joga" do Como jogar | N25 | D21 | M28 · 5.3 | — | Médio | Baixo | Alto | Bom |
-| **F133** | Feature | Tópicos de conceitos do Como jogar | N25 | D21 | M28 · 5.3 | — | Baixo | Baixo | Médio | Bom |
-| **F139** | Docs | Demonstração regravada com o jogo de hoje | N25 | — | M28 · 5.3 | — | Médio | Baixo | Alto | Bom |
-| **F140** | Docs | Docs reorganizada por tipo de leitor | N25 | D21 | M28 · 5.3 | — | Alto | Baixo | Alto | Bom |
-| **F141** | Docs | README com as features de hoje | N25 | — | M28 · 5.3 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
-| **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.3 | [F140](#f140) | Alto | Baixo | Alto | Bom |
-| **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.3 | — | Alto | Médio | Médio | Médio |
+| **F132** | Feature | Tópicos de "como se joga" do Como jogar | N25 | D21 | M28 · 5.2 | — | Médio | Baixo | Alto | Bom |
+| **F133** | Feature | Tópicos de conceitos do Como jogar | N25 | D21 | M28 · 5.2 | — | Baixo | Baixo | Médio | Bom |
+| **F139** | Docs | Demonstração regravada com o jogo de hoje | N25 | — | M28 · 5.2 | — | Médio | Baixo | Alto | Bom |
+| **F140** | Docs | Docs reorganizada por tipo de leitor | N25 | D21 | M28 · 5.2 | — | Alto | Baixo | Alto | Bom |
+| **F141** | Docs | README com as features de hoje | N25 | — | M28 · 5.2 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
+| **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21 | M28 · 5.2 | [F140](#f140) | Alto | Baixo | Alto | Bom |
+| **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.2 | — | Alto | Médio | Médio | Médio |
 | **F279** | Feature | Estratégias automáticas novas e revisão das atuais | N4, N8 | — | M25 · 5.0 | [F202](#f202), [F28](#f28), [F391](#f391) | Alto | Médio | Alto | Bom |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 
@@ -319,30 +305,6 @@
 
 <a id="f81"></a>
 **F81 — CORS restrito à mesma origem.** O backend libera CORS para qualquer origem com credenciais (`allow_origins=["*"]` e `allow_credentials=True` no FastAPI, `cors_allowed_origins="*"` no Socket.IO). Não é necessário: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Hoje o que protege o jogador de um site malicioso aberto durante a partida é o cookie `client_id` com `SameSite=Lax`, que o navegador não manda em requisição de outro site; o CORS liberado só deixa outro site ler as rotas que não pedem identidade. (1) Sai o `CORSMiddleware` de `main.py`. (2) O Socket.IO fica com `cors_allowed_origins` na mesma origem, mais `http://localhost:5173` quando o modo debug estiver ligado: o proxy do Vite troca o `Host` (`changeOrigin: true`) mas mantém o `Origin` do Vite, e o Socket.IO recusaria a conexão em dev sem essa exceção. (3) Teste manual antes de fechar: jogo pelo `localhost`, por outro computador da LAN pelo IP e pelo `pnpm dev`. Gatilho: junto com o link de convite pela internet, quando o servidor passa a ficar exposto fora da LAN.
-
-<a id="f90"></a>
-**F90 — Cenários.** Serve N22; condicionado por D18.
-
-**O que o jogador passa a poder fazer.** Escolher, na criação da sala, um cenário histórico: uma partida montada com intenção, com texto de abertura, regras fixas e medalhas de bronze, prata e ouro. A partida continua vencida pelo modo de jogo e pelo ranking; as medalhas são um desafio por cima, que cada jogador cumpre ou não, individualmente. Todos os cenários ficam liberados, listados em ordem sugerida de dificuldade, cada um mostrando a melhor medalha que o jogador já conquistou. Não há campanha.
-
-**O que existe.** O preset guarda só regras (`RULE_GROUP_FIELDS` em `backend/core/dto/preset.py`), sem texto de abertura, objetivo nem medalha, e os prontos nascem na migration inicial (`BUILT_IN_PRESETS`). A meta da corrida é avaliada em `backend/features/statistics/goal.py` e o ranking em `ranking.py` (`build_overview`); a queda máxima, a cota e o CDI do dia já saem de `risk.py`. As conquistas são gravadas por jogador na tabela `achievements`.
-
-**Plano.**
-
-1. **Medalhas.** Cada cenário tem três degraus, e cada degrau é uma lista de condições que o jogador precisa cumprir todas. O catálogo é pequeno e combinável: patrimônio final acima de um valor, retorno da cota acima do CDI acumulado no período e perda máxima (a maior queda do patrimônio desde o pico, `max_drawdown`). A perda máxima nunca vem sozinha, porque ficar parado no caixa a cumpriria: o degrau que a usa exige também uma condição de ganho, e a validação do cenário recusa o degrau que não a tem. Exemplo, Crise de 2008 com R$ 100 mil: bronze, terminar acima de R$ 100 mil; prata, terminar acima do CDI; ouro, terminar acima do CDI sem nunca cair mais de 20%. A avaliação é uma função pura, num módulo novo de `backend/features/statistics/`, que recebe o histórico do jogador e as medalhas do cenário e devolve o maior degrau cumprido. Os bots entram no ranking como sempre e não gravam medalha.
-2. **Dado do cenário.** Tabela `scenario` por migration (D18), no molde do `preset`: nome, ordem de dificuldade, regras no mesmo formato do `config` do preset, texto de abertura e medalhas em JSON. As três linhas da primeira entrega entram na própria migration, como `BUILT_IN_PRESETS`, e por isso existem em instalação nova. Só há cenários que vêm com o app, sem editor.
-3. **Trava.** O cenário escolhido grava `scenario_id` na partida (campo novo de `SimulationSettingsDTO`, nulo por padrão, no JSON de regras e sem migration, por D18). Ao criar a sala, o servidor confere que as regras enviadas são as do cenário: período, caixa inicial, aporte, modo de jogo, vida e imprevistos, impacto de preço, expansões e rumores (F93, sempre desligados) vêm fixos. Ficam livres o nome da sala e as ajudas de tela (modo Especialista); o número de jogadores e de bots não é travado. O lobby mostra os campos fixos desabilitados, com o seletor de cenário junto dos presets.
-4. **Abertura.** A partida abre com o texto de abertura e as medalhas à vista.
-5. **Fim da partida.** O relatório do ranking (`build_overview`) ganha, por jogador, a medalha obtida, mostrada ao lado da posição. A melhor medalha de cada jogador em cada cenário fica gravada na tabela nova `scenario_medal` (jogador, cenário, degrau, partida e data; chave jogador mais cenário), no molde de `achievements`; a gravação só troca o degrau por um maior.
-6. **Lista de cenários.** Uma rota nova devolve os cenários na ordem de dificuldade com a melhor medalha do jogador, e o seletor do lobby a mostra.
-7. **Primeira entrega.** Três cenários históricos, só com dados reais: Crise de 2008 (set/2008 a dez/2010, R$ 100 mil), Pandemia (jan/2020 a dez/2021) e Juros nas alturas (2015 a 2016, SELIC a 14,25% ao ano). Os valores das medalhas são calibrados na implementação, simulando em cada período três carteiras simples (100% CDI, 100% Ibovespa e meio a meio): o bronze é alcançável por quem não errou feio, e o ouro pede decisão boa. O caixa inicial, o aporte e o modo de jogo da Pandemia e dos Juros nas alturas saem junto da calibragem.
-8. Mudou DTO e rota: `pnpm openapi`; tabelas novas: `pnpm db:revision`. `docs/docs/como-usar/lobby.md` descreve os cenários e as medalhas.
-
-**Testes.** `tests/test_presets.py` ou um `tests/test_scenarios.py` novo: cada condição do catálogo; degrau com perda máxima sem condição de ganho recusado; histórico parado no caixa sem ouro nos três cenários; criação de sala recusada quando uma regra fixa difere do cenário e aceita com outro nome e outras ajudas; medalha gravada que só sobe de degrau; os três cenários presentes em banco novo.
-
-**Fora deste card, como ideias futuras:** cenários criados pelo usuário; "Década perdida", que depende de o preset carregar um futuro gerado com choque (hoje não existe); e "Plano Real", que depende de haver dados de 1994.
-
-**Aceite:** escolher um cenário trava as regras e mostra a abertura e as medalhas; ao fim da partida cada jogador vê a medalha obtida ao lado do ranking; a medalha fica gravada e aparece na lista de cenários; os três cenários existem em instalação nova; ficar 100% no caixa não dá ouro em nenhum deles.
 
 <a id="f110"></a>
 **F110 — Combinar estratégias.** Serve N4; segue a D8. O jogador liga mais de uma estratégia ao mesmo tempo, cada uma com uma fatia do patrimônio (ex.: 30% em 100% no CDI e 70% no cruzamento de médias). O motor guarda, por jogador, a lista de estratégias com a fatia de cada uma e a origem de cada posição; cada estratégia recebe um contexto restrito à fatia dela (caixa e posições que ela comprou) e só opera dentro dele. A página de Estratégias passa de um interruptor para uma lista de fatias que somam 100%, e o log de ordens ganha o filtro por estratégia. Gatilho: F8 concluída e o uso pedir mais de uma estratégia.
@@ -483,15 +445,15 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 | ID | Tipo | Resumo | Serve | D# | Marco | Depende de | Falta |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **F5** | Spike | Spike: provider de túnel pela internet | N2 | — | M27 · 5.2 | — | Escolhe o provider da F6 |
-| **F123** | Melhoria | Redesenhar o aviso de conquista desbloqueada | N22, N15 | — | M28 · 5.3 | — | Escolher o desenho do aviso no canvas; liga à F122 |
-| **F131** | Feature | Catálogo de padrões de vela | N19 | — | M28 · 5.3 | — | Tópico do Como jogar com cada padrão animado |
-| **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.3 | — | O visual numa rodada no canvas dedicada: animações atuais contra as primeiras, número do passo fora da cena, cursor e destaque, e o palco em tamanho real mostrando só o trecho do passo |
-| **F159** | Feature | Rodada de novas conquistas e revisão das existentes | N22 | D1 | M28 · 5.3 | [F123](#f123) | Quais conquistas novas entram e o que muda nas existentes; decidido com o usuário numa rodada de ideias |
-| **F193** | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | N25, N19 | D21 | M28 · 5.3 | [F158](#f158) | O molde do tópico em fases, quais indicadores entram primeiro e onde o 'i' abre o tópico sem cobrir a tela (F183). |
+| **F5** | Spike | Spike: provider de túnel pela internet | N2 | — | M27 · 5.1 | — | Escolhe o provider da F6 |
+| **F123** | Melhoria | Redesenhar o aviso de conquista desbloqueada | N22, N15 | — | M28 · 5.2 | — | Escolher o desenho do aviso no canvas; liga à F122 |
+| **F131** | Feature | Catálogo de padrões de vela | N19 | — | M28 · 5.2 | — | Tópico do Como jogar com cada padrão animado |
+| **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.2 | — | O visual numa rodada no canvas dedicada: animações atuais contra as primeiras, número do passo fora da cena, cursor e destaque, e o palco em tamanho real mostrando só o trecho do passo |
+| **F159** | Feature | Rodada de novas conquistas e revisão das existentes | N22 | D1 | M28 · 5.2 | [F123](#f123) | Quais conquistas novas entram e o que muda nas existentes; decidido com o usuário numa rodada de ideias |
+| **F193** | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | N25, N19 | D21 | M28 · 5.2 | [F158](#f158) | O molde do tópico em fases, quais indicadores entram primeiro e onde o 'i' abre o tópico sem cobrir a tela (F183). |
 | **F285** | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | — | — | Escolher o mecanismo (filtrar o seletor, recolorir na tela de quem liga ou reforçar além da cor) e medir o tamanho do conjunto distinguível sob as três simulações |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | [F202](#f202) | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
-| **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.3 | [F133](#f133), [F379](#f379) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
+| **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.2 | [F133](#f133), [F379](#f379) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -1026,7 +988,11 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 
 | ID | Tipo | Resumo | Serve |
 | --- | --- | --- | --- |
+| **F90** | Feature | Cenários | N22 |
 | **F386** | Performance | Visão geral das Estatísticas sem um objeto validado por linha do histórico | N40 |
+
+<a id="f90"></a>
+**F90 — Descartado.** 🚫 Com o período real fixo, a segunda partida do mesmo cenário vira decoreba: o jogador já sabe quais ações se recuperaram, e o jogo não esconde nome nem data. A medalha, que existia para dar motivo de jogar de novo, deixa de medir decisão. Decidido em 16/12/2026.
 
 <a id="f386"></a>
 **F386 — Descartado.** 🚫 Medido em 12/12 na partida do playtest (35 mil linhas): model_construct custa o mesmo que validar no pydantic 2, sem ganho no relógio. A validação pesa ~160 ms dos ~750 ms da visão geral; o ganho restante pede trocar o tipo da linha do histórico em ~8 módulos e na API, e a rota da partida aberta já tem cache.
