@@ -185,6 +185,28 @@ O preço com impacto é o mesmo em toda a simulação: na lista de ativos, no gr
 
 A venda é feita no mesmo card **Nova ordem**. Ao selecionar **Vender**, o botão **Máx** considera apenas a quantidade que você já possui na posição. O card mostra também o **IR estimado nessa venda**.
 
+Quem vende ações livres encontra no card a terceira opção de tipo, **Alvo e proteção**: a boleta mostra uma escada com o **Alvo** no alto, o preço de hoje no meio e a **Proteção** embaixo, cada um com a distância até hoje. Logo depois de comprar, a faixa **Comprou N TICKER a R$ X** traz o atalho **Programar saída**, que leva a boleta direto a essa opção. Na lista **Suas ordens**, o par aparece como uma entrada só, com o selo **OCO** e o botão **Cancelar par**.
+
+### Proteger uma posição com alvo e proteção (ordem OCO)
+
+A ordem **OCO** envia duas saídas da mesma posição de uma vez: o **alvo**, que vende quando o preço sobe até onde você quer realizar o ganho, e a **proteção**, que vende quando o preço cai até o limite de perda que você aceita. Quando uma executa, a outra é cancelada.
+
+Exemplo: você comprou 100 ações a R$ 40,00. Com o alvo em R$ 45,00 e a proteção em R$ 38,00, o par fica no livro:
+
+- Se o preço chega a R$ 45,00 e o alvo vende as 100, a proteção é cancelada e as ações saem com ganho de R$ 5,00 cada.
+- Se o preço cai a R$ 38,00, a proteção vende a mercado e o alvo é cancelado: a perda fica perto de R$ 2,00 por ação (a venda a mercado pode sair um pouco abaixo do gatilho se o preço andar rápido).
+
+Como o par funciona:
+
+- **Uma reserva só.** As duas ordens protegem as mesmas ações; elas ficam reservadas uma vez, e o que sobra volta para a posição livre quando o par termina.
+- **Alvo e proteção ficam de lados opostos do preço atual**: o alvo acima e a proteção abaixo na posição comprada, o contrário na posição vendida a descoberto.
+- **A OCO é para quem já tem posição.** Na posição comprada o par é de duas vendas; na vendida, de duas recompras, que usam a garantia da venda como qualquer ordem de recompra. A quantidade é informada em unidades (sem valor em reais), e a ordem não usa margem. Pela boleta, o par de venda vem com todas as ações livres já preenchidas, e você pode digitar menos.
+- **O par entra inteiro ou não entra.** Se uma das duas ordens for inválida (lado errado do preço, quantidade acima da posição), nenhuma é enviada.
+- **Cancelar uma cancela as duas.**
+- **No pregão que toca o alvo e a proteção, a proteção vence.** A vela passa pelos dois preços e não há como saber qual veio primeiro, então o jogo escolhe o caso prudente: a proteção dispara e o alvo é cancelado.
+- **Execução parcial.** Se o alvo vende só parte (digamos 40 de 100), a proteção passa a cobrir as 60 que sobraram. Se a proteção dispara a mercado e vende só parte, o alvo encolhe na mesma quantidade e continua no livro com o resto, como uma ordem limitada comum.
+- **Proteção stop limitada.** Ao disparar, ela vira uma ordem limitada no preço informado, o alvo é cancelado e as ações reservadas passam a ser dela.
+
 ### Acompanhar posição e ordens
 
 Na tela de detalhes do ativo, você encontra:

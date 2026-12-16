@@ -8,6 +8,9 @@ export const ORDER_KIND_LABEL: Record<OrderType, string> = {
   stop_limit: "stop limitada",
 };
 
+/** O nome da saída em par: alvo e proteção armados juntos, em que uma execução cancela a outra. */
+export const OCO_LABEL = "OCO";
+
 /** A ordem tem gatilho: espera o preço tocar um valor antes de ir ao livro. */
 export const hasTrigger = (kind: OrderType) => kind === "stop" || kind === "stop_limit";
 

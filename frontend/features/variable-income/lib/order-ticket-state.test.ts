@@ -256,7 +256,7 @@ describe("pedido da prévia", () => {
 });
 
 describe("atalhos de fração", () => {
-  const context = { byAmount: false, fractional: false, cash: 1000, maxQuantity: "40", margin: false };
+  const context = { byAmount: false, fractional: false, cash: 1000, maxQuantity: "40", margin: false, oco: false };
 
   it("O Máx é a intenção de comprar tudo", () => {
     expect(shortcutEventOf(1, context)).toEqual({ type: "chooseMax" });
@@ -280,8 +280,11 @@ describe("corpo da ordem", () => {
     execution: "limit",
     triggered: false,
     size: { quantity: "5" },
+    oco: false,
     limitPrice: 9,
     triggerPrice: null,
+    targetPrice: null,
+    protectionPrice: null,
   } as const;
   const body = {
     action: "sell",
@@ -424,5 +427,93 @@ describe("chave do gatilho", () => {
       { type: "toggleTrigger", triggered: true },
     ]);
     expect(orderTicketSizeOf(state, "STOCK").byAmount).toBe(false);
+  });
+});
+
+describe("saída em par (alvo e proteção)", () => {
+  const oco = (from?: OrderTicketState) => run([{ type: "selectOco", quantity: "300" }], from);
+
+  it("abre com as ações livres, a mercado, sem gatilho nem margem", () => {
+    const withTrigger = run([
+      { type: "selectAction", action: "sell" },
+      { type: "toggleTrigger", triggered: true },
+    ]);
+    expect(oco(withTrigger)).toMatchObject({
+      oco: true,
+      action: "sell",
+      execution: "market",
+      triggered: false,
+      margin: false,
+      mode: "quantity",
+      quantityText: "300",
+    });
+  });
+
+  it("a quantidade segue editável: o jogador pode digitar menos", () => {
+    expect(run([{ type: "typeQuantity", text: "100" }], oco()).quantityText).toBe("100");
+  });
+
+  it("sair do par (outra execução ou outro lado) limpa o modo", () => {
+    expect(run([{ type: "selectExecution", execution: "limit" }], oco()).oco).toBe(false);
+    expect(run([{ type: "selectAction", action: "buy" }], oco()).oco).toBe(false);
+  });
+
+  it("enviar a ordem zera o par e os preços", () => {
+    const state = run(
+      [{ type: "typeTarget", text: "13,50" }, { type: "typeProtection", text: "11,40" }, { type: "sent" }],
+      oco(),
+    );
+    expect(state).toMatchObject({ oco: false, targetText: "", protectionText: "", quantityText: "" });
+  });
+
+  it("os preços entram no tamanho só no modo do par", () => {
+    const typed = run(
+      [
+        { type: "typeTarget", text: "13,50" },
+        { type: "typeProtection", text: "11,40" },
+      ],
+      oco(),
+    );
+    expect(orderTicketSizeOf(typed, "STOCK")).toMatchObject({ targetPrice: 13.5, protectionPrice: 11.4 });
+    expect(orderTicketSizeOf({ ...typed, oco: false }, "STOCK")).toMatchObject({
+      targetPrice: null,
+      protectionPrice: null,
+    });
+  });
+
+  it("o corpo é uma ordem stop com a proteção no gatilho e o alvo ao lado, sem alavancagem", () => {
+    const state = run(
+      [
+        { type: "typeTarget", text: "13,50" },
+        { type: "typeProtection", text: "11,40" },
+      ],
+      oco(),
+    );
+    const sizing = orderTicketSizeOf(state, "STOCK");
+    expect(orderBodyOf({ ...state, ...sizing }, undefined, true)).toEqual({
+      action: "sell",
+      type: "stop",
+      quantity: "300",
+      limit_price: null,
+      trigger_price: 11.4,
+      target_price: 13.5,
+      leveraged: false,
+    });
+  });
+
+  it("o Máx do par é uma quantidade escrita, nunca a intenção", () => {
+    const context = { byAmount: false, fractional: false, cash: 0, maxQuantity: "300", margin: false, oco: true };
+    expect(shortcutEventOf(1, context)).toEqual({ type: "fillQuantity", text: "300" });
+  });
+});
+
+describe("faixa da compra executada", () => {
+  const purchase = { quantity: "300", price: 12.35 };
+
+  it("a compra executada guarda a faixa até o jogador mexer na boleta", () => {
+    const state = run([{ type: "purchased", purchase }]);
+    expect(state.purchase).toEqual(purchase);
+    expect(run([{ type: "typeQuantity", text: "5" }], state).purchase).toBeNull();
+    expect(run([{ type: "selectAction", action: "sell" }], state).purchase).toBeNull();
   });
 });

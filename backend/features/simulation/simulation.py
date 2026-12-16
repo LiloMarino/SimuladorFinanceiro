@@ -567,7 +567,12 @@ from backend.features.variable_income.dividends import (
     build_asset_events,
     build_portfolio_dividends,
 )
-from backend.features.variable_income.entities.order import MarketOrder, Order
+from backend.features.variable_income.entities.order import (
+    LimitOrder,
+    MarketOrder,
+    Order,
+    StopOrder,
+)
 from backend.features.variable_income.leverage import LeverageRates
 from backend.features.variable_income.price_impact import PriceImpact
 
@@ -947,6 +952,32 @@ class Simulation:
     def create_order(
         self, order: Order, *, fill_max: bool = False, by_policy: bool = False
     ) -> None:
+        self._ensure_can_submit(order, by_policy)
+        # O limite inteiro (a intenção Máx) e a compra por valor ganham a quantidade com o caixa,
+        # a posição e o book de agora, no mesmo lock da execução
+        if fill_max:
+            self._engine.size_max_order(order)
+        elif isinstance(order, MarketOrder) and order.budget is not None:
+            self._engine.size_budget_order(order)
+        self._ensure_sovereign_order(order)
+        self._engine.check_quantity(order.ticker, order.size)
+        try:
+            self._engine.matching_engine.submit(order)
+        finally:
+            self._flush_after_submit(order)
+
+    def _flush_after_submit(self, order: Order) -> None:
+        # Mesmo uma execução parcial precisa aparecer sem esperar outro tick.
+        EventManager.flush()
+        # A página da gestora muda com o negócio da cota (preço e cotistas) e com o da carteira dela
+        if self._funds is not None and (
+            self._engine.asset_class(order.ticker) is AssetClass.FUND
+            or self._funds.of_client(order.client_id) is not None
+        ):
+            self._notify_funds_update()
+
+    def _ensure_can_submit(self, order: Order, by_policy: bool) -> None:
+        """Quem pode pôr a ordem no ativo: o jogador com a boleta liberada, no papel que ainda negocia."""
         # A política da profissão do bot opera ao lado da estratégia dele; só a boleta do jogador exige o manual
         if by_policy:
             self._ensure_can_trade(order.client_id)
@@ -963,25 +994,16 @@ class Simulation:
             raise ConflictError("A gestora não compra cota de gestora.")
         if order.leveraged:
             self._ensure_can_leverage(order, by_policy)
-        # O limite inteiro (a intenção Máx) e a compra por valor ganham a quantidade com o caixa,
-        # a posição e o book de agora, no mesmo lock da execução
-        if fill_max:
-            self._engine.size_max_order(order)
-        elif isinstance(order, MarketOrder) and order.budget is not None:
-            self._engine.size_budget_order(order)
-        self._ensure_sovereign_order(order)
-        self._engine.check_quantity(order.ticker, order.size)
+
+    @synchronized
+    def create_exit_pair(self, target: LimitOrder, protection: StopOrder) -> None:
+        """Envia o alvo e a proteção de uma posição como uma operação só."""
+        self._ensure_can_submit(target, by_policy=False)
+        self._engine.check_quantity(target.ticker, target.size)
         try:
-            self._engine.matching_engine.submit(order)
+            self._engine.matching_engine.submit_pair(target, protection)
         finally:
-            # Mesmo uma execução parcial precisa aparecer sem esperar outro tick.
-            EventManager.flush()
-            # A página da gestora muda com o negócio da cota (preço e cotistas) e com o da carteira dela
-            if self._funds is not None and (
-                self._engine.asset_class(order.ticker) is AssetClass.FUND
-                or self._funds.of_client(order.client_id) is not None
-            ):
-                self._notify_funds_update()
+            self._flush_after_submit(target)
 
     def _ensure_can_leverage(self, order: Order, by_policy: bool) -> None:
         """A venda a descoberto e a margem são da boleta da conta pessoal, sobre ação, FII, ETF e BDR."""

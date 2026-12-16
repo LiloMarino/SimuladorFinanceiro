@@ -27,6 +27,13 @@ export type OrderPrefill = {
     }
 );
 
+/** A compra que acabou de executar pela boleta: a faixa "Programar saída" nasce dela. */
+export type OrderPurchase = {
+  quantity: string;
+  /** O preço médio da compra */
+  price: number;
+};
+
 export type OrderTicketState = {
   action: OrderAction;
   /** Como a ordem executa: sempre uma das duas */
@@ -39,6 +46,14 @@ export type OrderTicketState = {
   limitText: string;
   /** O preço que arma a ordem stop */
   triggerText: string;
+  /** A venda em par: alvo e proteção armados juntos sobre as ações livres */
+  oco: boolean;
+  /** O preço do alvo, acima de hoje */
+  targetText: string;
+  /** O preço da proteção, abaixo de hoje */
+  protectionText: string;
+  /** A compra recém-executada; qualquer outro gesto na boleta a tira */
+  purchase: OrderPurchase | null;
   /** O Máx vai ao servidor como intenção: a quantidade final é contada na hora em que a ordem chega */
   maxChosen: boolean;
   /** A compra pede margem: a parte que o caixa não paga vira empréstimo */
@@ -52,18 +67,22 @@ export type OrderTicketState = {
 export type OrderTicketEvent =
   | { type: "selectAction"; action: OrderAction }
   | { type: "selectExecution"; execution: OrderExecution }
+  | { type: "selectOco"; quantity: string }
   | { type: "toggleTrigger"; triggered: boolean }
   | { type: "selectMode"; mode: SizeMode }
   | { type: "typeQuantity"; text: string }
   | { type: "typeAmount"; text: string }
   | { type: "typeLimit"; text: string }
   | { type: "typeTrigger"; text: string }
+  | { type: "typeTarget"; text: string }
+  | { type: "typeProtection"; text: string }
   | { type: "toggleMargin"; margin: boolean }
   | { type: "chooseMax" }
   | { type: "fillQuantity"; text: string }
   | { type: "fillAmount"; text: string }
   | { type: "fillClose"; quantity: string }
   | { type: "sent" }
+  | { type: "purchased"; purchase: OrderPurchase }
   | { type: "prefill"; prefill: OrderPrefill };
 
 export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketState {
@@ -76,6 +95,10 @@ export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketStat
     amountText: "",
     limitText: "",
     triggerText: "",
+    oco: false,
+    targetText: "",
+    protectionText: "",
+    purchase: null,
     maxChosen: false,
     margin: false,
     appliedPrefill: undefined,
@@ -93,13 +116,35 @@ const isBuyingAtMarket = ({
 }: Pick<OrderTicketState, "action" | "execution" | "triggered">) =>
   action === "buy" && execution === "market" && !triggered;
 
-/** A boleta como o jogador a deixou depois de cada gesto. */
+/** A boleta como o jogador a deixou depois de cada gesto; só a compra executada mantém a faixa de saída. */
 export function orderTicketReducer(state: OrderTicketState, event: OrderTicketEvent): OrderTicketState {
+  if (event.type === "purchased") return { ...state, purchase: event.purchase };
+  return { ...applyTicketEvent(state, event), purchase: null };
+}
+
+function applyTicketEvent(
+  state: OrderTicketState,
+  event: Exclude<OrderTicketEvent, { type: "purchased" }>,
+): OrderTicketState {
   switch (event.type) {
     case "selectAction":
-      return { ...state, action: event.action, maxChosen: false, margin: false, pickSource: null };
+      return { ...state, action: event.action, oco: false, maxChosen: false, margin: false, pickSource: null };
     case "selectExecution":
-      return { ...state, execution: event.execution, pickSource: null };
+      return { ...state, execution: event.execution, oco: false, pickSource: null };
+    case "selectOco":
+      // A saída em par é uma venda das ações livres, sem gatilho próprio nem margem
+      return {
+        ...state,
+        action: "sell",
+        execution: "market",
+        triggered: false,
+        oco: true,
+        mode: "quantity",
+        quantityText: event.quantity,
+        maxChosen: false,
+        margin: false,
+        pickSource: null,
+      };
     case "toggleTrigger":
       return { ...state, triggered: event.triggered };
     case "selectMode":
@@ -114,12 +159,24 @@ export function orderTicketReducer(state: OrderTicketState, event: OrderTicketEv
       return { ...state, limitText: event.text, pickSource: null };
     case "typeTrigger":
       return { ...state, triggerText: event.text };
+    case "typeTarget":
+      return { ...state, targetText: event.text };
+    case "typeProtection":
+      return { ...state, protectionText: event.text };
     case "toggleMargin":
       return { ...state, margin: event.margin, mode: "quantity", maxChosen: false };
     case "chooseMax":
       return { ...state, mode: isBuyingAtMarket(state) && !state.margin ? "amount" : state.mode, maxChosen: true };
     case "sent":
-      return { ...state, quantityText: "", amountText: "", maxChosen: false };
+      return {
+        ...state,
+        quantityText: "",
+        amountText: "",
+        maxChosen: false,
+        oco: false,
+        targetText: "",
+        protectionText: "",
+      };
     case "fillClose":
       return { ...state, mode: "quantity", quantityText: event.quantity, maxChosen: false, margin: false };
     case "prefill": {
@@ -130,6 +187,7 @@ export function orderTicketReducer(state: OrderTicketState, event: OrderTicketEv
         action: prefill.action,
         execution: prefill.kind === "book" ? ("limit" as const) : ("market" as const),
         triggered: false,
+        oco: false,
         maxChosen: prefill.action !== state.action ? false : state.maxChosen,
       };
       if (prefill.kind === "book") {
@@ -158,13 +216,27 @@ export function orderTicketSizeOf(state: OrderTicketState, assetClass: AssetClas
   const amount = normalizeNumberString(state.amountText) || "0";
   const limitPrice = state.execution === "limit" ? Number(normalizeNumberString(state.limitText)) || null : null;
   const triggerPrice = state.triggered ? Number(normalizeNumberString(state.triggerText)) || null : null;
+  const targetPrice = state.oco ? Number(normalizeNumberString(state.targetText)) || null : null;
+  const protectionPrice = state.oco ? Number(normalizeNumberString(state.protectionText)) || null : null;
   // A prévia estima pelo preço que a ordem reserva: o limite, ou o gatilho no stop a mercado
   const previewPrice = state.triggered && state.execution === "market" ? triggerPrice : limitPrice;
   // O valor em reais só existe na compra a mercado sem margem; venda, Limitada e margem medem a ordem em quantidade
   const buyingAtMarket = isBuyingAtMarket(state) && !state.margin;
   const byAmount = buyingAtMarket && state.mode === "amount";
   const size: TicketSize = orderSizeOf({ maxChosen: state.maxChosen, byAmount, quantity, amount });
-  return { fractional, quantity, amount, limitPrice, triggerPrice, previewPrice, buyingAtMarket, byAmount, size };
+  return {
+    fractional,
+    quantity,
+    amount,
+    limitPrice,
+    triggerPrice,
+    targetPrice,
+    protectionPrice,
+    previewPrice,
+    buyingAtMarket,
+    byAmount,
+    size,
+  };
 }
 
 /** O pedido da prévia que chegou ainda é o da boleta de agora (a digitação é atrasada antes de consultar). */
@@ -199,14 +271,16 @@ type ShortcutContext = Pick<OrderTicketDraft, "byAmount" | "fractional"> & {
   maxQuantity: string;
   /** Na margem o Máx é uma quantidade escrita: a ordem alavancada pede a quantidade, não a intenção */
   margin: boolean;
+  /** Na saída em par o Máx é uma quantidade escrita: o par pede a quantidade das ações livres */
+  oco: boolean;
 };
 
 /** Tudo e Máx são intenção, contada pelo servidor no envio; as frações viram o número na unidade do modo ativo. */
 export function shortcutEventOf(
   share: number,
-  { byAmount, fractional, cash, maxQuantity, margin }: ShortcutContext,
+  { byAmount, fractional, cash, maxQuantity, margin, oco }: ShortcutContext,
 ): OrderTicketEvent {
-  if (share === 1 && !margin) return { type: "chooseMax" };
+  if (share === 1 && !margin && !oco) return { type: "chooseMax" };
   return byAmount
     ? { type: "fillAmount", text: formatMoney(toCentsString(String(cash * share))) }
     : { type: "fillQuantity", text: quantityOfShare(maxQuantity, share, fractional) };
@@ -218,15 +292,41 @@ export function orderBodyOf(
     action,
     execution,
     triggered,
+    oco,
     size,
     limitPrice,
     triggerPrice,
-  }: Pick<OrderTicketDraft, "action" | "execution" | "triggered" | "size" | "limitPrice" | "triggerPrice">,
+    targetPrice,
+    protectionPrice,
+  }: Pick<
+    OrderTicketDraft,
+    | "action"
+    | "execution"
+    | "triggered"
+    | "oco"
+    | "size"
+    | "limitPrice"
+    | "triggerPrice"
+    | "targetPrice"
+    | "protectionPrice"
+  >,
   quantityOverride?: string,
   /** Só o diálogo de confirmação da operação alavancada manda `true` */
   leveraged = false,
 ): SubmitOrderRequest {
   const sized = quantityOverride !== undefined ? { quantity: quantityOverride } : size;
+  // O par segue como uma ordem stop (a proteção) que leva o preço do alvo junto
+  if (oco) {
+    return {
+      action,
+      type: "stop",
+      ...sized,
+      limit_price: null,
+      trigger_price: protectionPrice,
+      target_price: targetPrice,
+      leveraged: false,
+    };
+  }
   return {
     action,
     type: orderKindOf(execution, triggered),

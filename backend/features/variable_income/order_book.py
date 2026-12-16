@@ -55,6 +55,28 @@ class OrderBook:
         self._orders_by_id[order.id] = order  # O(1)
         self._limits_by_client.setdefault(order.client_id, {})[order.id] = order
 
+    def suspend(self, order: LimitOrder) -> None:
+        """Tira a ordem dos heaps sem tirá-la do livro: nenhum casamento a alcança até `resume`.
+
+        Ela segue achável pelo id e listada entre as ordens do dono, então o cancelamento a encontra.
+        """
+        heap = self._heap_of(order)
+        kept = [entry for entry in heap if entry[2] is not order]
+        if len(kept) != len(heap):
+            heap[:] = kept
+            heapq.heapify(heap)
+
+    def resume(self, order: LimitOrder) -> None:
+        """A ordem suspensa volta a casar na mesma prioridade; a que saiu do livro nesse meio tempo fica fora."""
+        if self._orders_by_id.get(order.id) is not order:
+            return
+        key = -order.price if order.action == OrderAction.BUY else order.price
+        heapq.heappush(self._heap_of(order), (key, order.created_at, order))
+
+    def _heap_of(self, order: LimitOrder) -> list[tuple[float, datetime, LimitOrder]]:
+        heaps = self._buy_heap if order.action == OrderAction.BUY else self._sell_heap
+        return heaps[order.ticker]
+
     def add_all(self, orders: list[LimitOrder]) -> None:
         """Adiciona o lote na ordem dada, como `add` uma a uma; o índice do dono é aberto uma vez por dono seguido."""
         owner: UUID | None = None

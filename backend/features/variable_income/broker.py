@@ -59,6 +59,11 @@ UNRESERVED_CLIENT_IDS = frozenset(
 )
 
 
+def holds_nothing(order: Order) -> bool:
+    """A proteção de um par de saída não reserva nem devolve: a reserva única do par mora no alvo, a perna limitada."""
+    return isinstance(order, StopOrder) and order.group_id is not None
+
+
 def replay_positions(events: Iterable[EquityEventDTO]) -> dict[str, Position]:
     """As posições em aberto depois de repetir os eventos com as mesmas operações do jogo ao vivo."""
     positions: dict[str, Position] = {}
@@ -148,7 +153,7 @@ class Broker:
         for order in self.pending_orders_of(client_id):
             if not isinstance(order, LimitOrder | StopOrder):
                 continue
-            if order.action != OrderAction.SELL:
+            if order.action != OrderAction.SELL or holds_nothing(order):
                 continue
             position = positions.get(order.ticker)
             if position is None:
@@ -431,7 +436,7 @@ class Broker:
         A ordem alavancada reserva só as ações que o jogador tem na venda, mais o complemento de 50%
         em caixa pelo que ela toma emprestado; na compra com margem, os 50% do valor em caixa.
         """
-        if order.client_id in UNRESERVED_CLIENT_IDS:
+        if order.client_id in UNRESERVED_CLIENT_IDS or holds_nothing(order):
             return
 
         with self._lock:
@@ -449,7 +454,25 @@ class Broker:
                 self._mutate_position(
                     client_id=order.client_id,
                     ticker=order.ticker,
-                    mutation=lambda p: p.reserve(order.size),
+                    mutation=lambda p: p.reserve(order.remaining),
+                )
+
+    def ensure_exit_position(
+        self, client_id: UUID, ticker: str, action: OrderAction, size: Decimal
+    ) -> None:
+        """A saída em par protege uma posição: a venda pede ações compradas e a recompra, venda a descoberto."""
+        with self._lock:
+            position = self._positions[client_id].get(ticker)
+            if action is OrderAction.SELL:
+                if position is None or position.size <= 0:
+                    raise UnprocessableEntityError(
+                        f"Você não tem {ticker} para proteger com alvo e proteção"
+                    )
+                return
+            short = self._short_size(client_id, ticker)
+            if short < size:
+                raise UnprocessableEntityError(
+                    f"Você não está vendido em {ticker} o bastante para recomprar com alvo e proteção"
                 )
 
     def _reserve_buy(
@@ -463,10 +486,12 @@ class Broker:
         engine = self._simulation_engine
         desk = engine.leverage
         client_id = order.client_id
-        cost = reserved_price * order.size
+        cost = reserved_price * order.remaining
         cash = engine.get_cash(client_id)
         counted = desk.counted_cover(client_id, order.ticker)
-        funds = desk.cover_funds(client_id, order.ticker, cash, order.size, counted)
+        funds = desk.cover_funds(
+            client_id, order.ticker, cash, order.remaining, counted
+        )
         if funds < cost:
             raise InsufficentCashError()
 
@@ -478,12 +503,14 @@ class Broker:
                 -reserved,
                 CashflowEventType.ORDER_RESERVE,
                 ticker=order.ticker,
-                quantity=order.size,
+                quantity=order.remaining,
             )
         order.reserved_cash = reserved
         if released > 0:
             left = max(self._short_size(client_id, order.ticker) - counted, Decimal(0))
-            desk.hold_cover(client_id, order.ticker, order.id, min(order.size, left))
+            desk.hold_cover(
+                client_id, order.ticker, order.id, min(order.remaining, left)
+            )
 
     def _reserve_leveraged(
         self, order: LimitOrder | StopOrder, reserved_price: Decimal
@@ -521,7 +548,7 @@ class Broker:
             )
 
     def release_limit_order(self, order: LimitOrder | StopOrder) -> None:
-        if order.client_id in UNRESERVED_CLIENT_IDS:
+        if order.client_id in UNRESERVED_CLIENT_IDS or holds_nothing(order):
             return
 
         with self._lock:

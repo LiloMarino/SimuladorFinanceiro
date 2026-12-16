@@ -54,6 +54,15 @@ UNCOVERED_BUY_CANCEL_REASON = (
 )
 
 
+PAIR_TARGET_FILLED_REASON = "A proteção foi cancelada: o alvo executou"
+
+PAIR_PROTECTION_FIRED_REASON = "O alvo foi cancelado: a proteção disparou"
+
+PAIR_RESERVE_LOST_REASON = (
+    "A ordem foi cancelada: o que ela segurava não está mais disponível"
+)
+
+
 def trigger_direction(trigger: float, current: float) -> TriggerDirection:
     """O lado do gatilho a partir do preço atual: abaixo dele dispara na queda, acima na alta."""
     if trigger == current:
@@ -69,6 +78,11 @@ def touches_trigger(stop: StopOrder, candle: Candle) -> bool:
     if stop.direction is TriggerDirection.FALL:
         return candle.low <= stop.trigger_price
     return candle.high >= stop.trigger_price
+
+
+def is_triggered(stop: StopOrder, candle: Candle) -> bool:
+    """O stop dispara na vela: o pregão de envio não conta e depois dele vale o toque no gatilho."""
+    return candle.price_date > stop.placed_on and touches_trigger(stop, candle)
 
 
 class MatchingEngine:
@@ -127,6 +141,56 @@ class MatchingEngine:
             self.broker.reserve_limit_order(order)
             self._rest_limit(order)
 
+    def submit_pair(self, target: LimitOrder, protection: StopOrder) -> None:
+        """Envia a saída em par (alvo limitado e proteção stop) como uma operação só.
+
+        O par inteiro entra no livro ou nenhuma perna entra. A reserva é única e mora no alvo:
+        as duas pernas protegem as mesmas ações (ou o mesmo caixa, na recompra), e a proteção
+        entra no livro sem reservar nada.
+        """
+        if (
+            target.status != OrderStatus.PENDING
+            or protection.status != OrderStatus.PENDING
+        ):
+            raise UnprocessableEntityError("Ordem inválida")
+        if target.group_id is None or target.group_id != protection.group_id:
+            raise UnprocessableEntityError("As duas pernas precisam ser do mesmo par")
+        last = self.market_data.get_last(target.ticker)
+        if last is None:
+            raise ConflictError("Sem preço atual para comparar o gatilho")
+        self._ensure_pair_sides(target, protection, last.close)
+        self.broker.ensure_exit_position(
+            target.client_id, target.ticker, target.action, target.size
+        )
+        if target.action is OrderAction.BUY:
+            # A recompra do alvo segura o caixa do preço mais alto do par, que é o da proteção
+            target.reserve_price = max(target.price, protection.reserved_price)
+
+        self.broker.reserve_limit_order(target)
+        try:
+            self._arm_stop(protection)
+            self._rest_limit(target)
+        except Exception:
+            self.order_book.remove(protection)
+            self.order_book.remove(target)
+            self.broker.release_limit_order(target)
+            raise
+
+    @staticmethod
+    def _ensure_pair_sides(
+        target: LimitOrder, protection: StopOrder, last: float
+    ) -> None:
+        """O alvo fica do lado do ganho e a proteção do lado da perda, cada um de um lado do preço atual."""
+        price = format_money(to_decimal(last))
+        if target.action is OrderAction.SELL:
+            ordered = protection.trigger_price < last < target.price
+            sides = f"O alvo precisa ficar acima de {price} e a proteção abaixo"
+        else:
+            ordered = target.price < last < protection.trigger_price
+            sides = f"O alvo precisa ficar abaixo de {price} e a proteção acima"
+        if not ordered:
+            raise UnprocessableEntityError(sides)
+
     def _rest_limit(self, order: LimitOrder) -> None:
         """A limitada com a reserva já feita consome o book e deixa a sobra nele."""
         self._consume_book(order)
@@ -165,11 +229,20 @@ class MatchingEngine:
             return
 
         # Um papel de preço sintético tem a liquidez do formador de mercado dele, não a da vela
-        if ticker not in self.broker.maker_accounts:
-            self.market_liquidity.refresh(candle, self._process_market_orders)
+        refreshed = ticker not in self.broker.maker_accounts
 
-        # O gatilho confere a vela e o disparo executa contra a liquidez deste pregão
-        self._fire_triggered_stops(candle)
+        # No pregão em que a vela toca a proteção e o alvo, a proteção vence: o alvo do par fica
+        # fora do casamento da liquidez nova e volta ao livro com o que a proteção deixou
+        suspended = self._suspend_targets_of_triggered(candle) if refreshed else []
+        try:
+            if refreshed:
+                self.market_liquidity.refresh(candle, self._process_market_orders)
+
+            # O gatilho confere a vela e o disparo executa contra a liquidez deste pregão
+            self._fire_triggered_stops(candle)
+        finally:
+            for target in suspended:
+                self.order_book.resume(target)
 
         # O livro vira payload só quando alguém o assina
         event = f"order_book_snapshot:{candle.ticker}"
@@ -193,17 +266,62 @@ class MatchingEngine:
         if order.status not in (OrderStatus.PENDING, OrderStatus.PARTIAL):
             raise ForbiddenError("Ordem não pode ser cancelada")
 
-        self.broker.release_limit_order(order)
+        # Cancelar uma perna cancela o par
+        sister = self._sister_of(order)
+        self._cancel_leg(order)
+        if sister is not None:
+            self._cancel_leg(sister)
+        return True
 
+    def _cancel_leg(
+        self, order: LimitOrder | StopOrder, *, release: bool = True
+    ) -> None:
+        """Tira a ordem do livro como cancelada; `release` devolve o que ela segurava."""
+        if release:
+            self.broker.release_limit_order(order)
         order.status = OrderStatus.CANCELED
         order.remaining = Decimal(0)
+        self._notify_order_updated(order)
+        self.order_book.remove(order)
+        self._closed(order)
+
+    def _notify_order_updated(self, order: Order) -> None:
         notify(
             event=f"order_updated:{order.ticker}",
             payload=OrderEventDTO(order=order.to_dto()).to_json(),
         )
-        self.order_book.remove(order)
-        self._closed(order)
-        return True
+
+    def _sister_of(self, order: Order) -> LimitOrder | StopOrder | None:
+        """A outra perna do par de saída; nula na ordem avulsa."""
+        if order.group_id is None:
+            return None
+        for other in self.order_book.orders_of(order.client_id):
+            if other.group_id == order.group_id and other is not order:
+                return other if isinstance(other, LimitOrder | StopOrder) else None
+        return None
+
+    def _cancel_sister(self, order: Order, reason: str) -> None:
+        """A irmã sai do livro e o jogador ouve o motivo; a reserva do par já voltou ou nunca foi dela."""
+        sister = self._sister_of(order)
+        if sister is not None:
+            self._cancel_released(sister, reason)
+
+    def _cancel_released(self, order: LimitOrder | StopOrder, reason: str) -> None:
+        """Cancela a perna que já devolveu o que segurava e conta o motivo ao jogador."""
+        quantity = order.remaining
+        self._cancel_leg(order, release=False)
+        self._notify_canceled(order, quantity, reason)
+
+    def _hold_again(self, order: LimitOrder) -> None:
+        """A ordem que passa a segurar a própria reserva a refaz; sem o que segurar, ela é cancelada."""
+        try:
+            self.broker.reserve_limit_order(order)
+        except (InsufficentCashError, InsufficentPositionError):
+            quantity = order.remaining
+            self.order_book.remove(order)
+            order.status = OrderStatus.CANCELED
+            order.remaining = Decimal(0)
+            self._notify_canceled(order, quantity, PAIR_RESERVE_LOST_REASON)
 
     def _cancel_uncovered_buy(
         self, client_id: UUID, ticker: str, order_id: str
@@ -268,8 +386,21 @@ class MatchingEngine:
     def _fire_triggered_stops(self, candle: Candle) -> None:
         """Dispara os stops do ativo que a vela tocou; o pregão de envio não conta."""
         for stop in self.order_book.stops_of_ticker(candle.ticker):
-            if candle.price_date > stop.placed_on and touches_trigger(stop, candle):
+            # O stop que saiu do livro no meio do pregão (cancelado com o par) não dispara
+            if self.order_book.find(stop.id) is stop and is_triggered(stop, candle):
                 self._fire_stop(stop)
+
+    def _suspend_targets_of_triggered(self, candle: Candle) -> list[LimitOrder]:
+        """Tira do casamento o alvo de cada par cuja proteção a vela disparou; devolve os alvos suspensos."""
+        suspended: list[LimitOrder] = []
+        for stop in self.order_book.stops_of_ticker(candle.ticker):
+            if stop.group_id is None or not is_triggered(stop, candle):
+                continue
+            target = self._sister_of(stop)
+            if isinstance(target, LimitOrder):
+                self.order_book.suspend(target)
+                suspended.append(target)
+        return suspended
 
     def _fire_stop(self, stop: StopOrder) -> None:
         """O stop sai da fila de armadas e entra no book como limitada, ou executa como ordem a mercado."""
@@ -280,7 +411,15 @@ class MatchingEngine:
             self._fire_stop_market(stop)
 
     def _fire_stop_limit(self, stop: StopOrder, price: float) -> None:
-        """O stop limitado vira limitada com o mesmo id e a mesma reserva."""
+        """O stop limitado vira limitada com o mesmo id e a mesma reserva.
+
+        A proteção de um par vira limitada sem o alvo: a reserva do par volta, o alvo é cancelado
+        e a limitada reserva por conta própria.
+        """
+        target = self._sister_of(stop)
+        if target is not None:
+            self.broker.release_limit_order(target)
+            self._cancel_sister(stop, PAIR_PROTECTION_FIRED_REASON)
         limit = LimitOrder(
             id=stop.id,
             placed_on=stop.placed_on,
@@ -293,14 +432,22 @@ class MatchingEngine:
             held_shares=stop.held_shares,
             reserved_cash=stop.reserved_cash,
         )
-        self._rest_limit(limit)
+        if target is not None:
+            self._hold_again(limit)
+        if limit.status is not OrderStatus.CANCELED:
+            self._rest_limit(limit)
         # A limitada que ficou no book entra por `order_added`; a cancelada atualiza a lista do dono
         if limit.status is OrderStatus.CANCELED:
             self._notify_book_update(limit)
 
     def _fire_stop_market(self, stop: StopOrder) -> None:
-        """O stop a mercado devolve a reserva e executa contra o book; na compra, o gatilho x quantidade é o teto de gasto."""
-        self.broker.release_limit_order(stop)
+        """O stop a mercado devolve a reserva e executa contra o book; na compra, o gatilho x quantidade é o teto de gasto.
+
+        A proteção de um par devolve a reserva única, que mora no alvo. O alvo encolhe o que a
+        proteção executou e segue no livro com o resto, que reserva de novo.
+        """
+        target = self._sister_of(stop)
+        self.broker.release_limit_order(stop if target is None else target)
         market = MarketOrder(
             id=stop.id,
             placed_on=stop.placed_on,
@@ -328,10 +475,26 @@ class MatchingEngine:
         elif market.remaining > 0:
             self._close_at_executed(market)
 
+        if target is not None:
+            self._shrink_target(target, executed)
+
         notify(
             event=f"order_updated:{market.ticker}",
             payload=OrderEventDTO(order=market.to_dto()).to_json(),
         )
+
+    def _shrink_target(self, target: LimitOrder | StopOrder, sold: Decimal) -> None:
+        """O alvo sem a proteção encolhe o que ela executou e fica avulso com o resto; sem resto, sai."""
+        if target.remaining <= sold:
+            self._cancel_released(target, PAIR_PROTECTION_FIRED_REASON)
+            return
+        target.size -= sold
+        target.remaining -= sold
+        target.group_id = None
+        if isinstance(target, LimitOrder):
+            target.reserve_price = None
+            self._hold_again(target)
+        self._notify_order_updated(target)
 
     def _has_counter(self, order: Order) -> bool:
         """Existe oferta do outro lado para a ordem a mercado."""
@@ -504,6 +667,7 @@ class MatchingEngine:
         order.remaining = Decimal(0)
 
         self._notify_canceled(order, canceled, SAME_OWNER_CANCEL_REASON)
+        self._cancel_sister(order, SAME_OWNER_CANCEL_REASON)
 
     def _execute_trade(
         self, taker: Order, maker: LimitOrder, price: float, qty: Decimal
@@ -551,10 +715,29 @@ class MatchingEngine:
 
         self._notify_execution(taker, price, qty)
         self._notify_execution(maker, price, qty)
+        for leg in (taker, maker):
+            self._settle_pair_after_fill(leg, qty)
 
         if maker.remaining == 0:
             self.order_book.remove(maker)
             self._closed(maker)
+
+    def _settle_pair_after_fill(self, order: Order, quantity: Decimal) -> None:
+        """O alvo que executou ajusta a proteção: executado por inteiro a cancela, e em parte a encolhe o mesmo tanto.
+
+        A proteção só protege o que sobrou do alvo, e a reserva do par já saiu com a execução.
+        """
+        if not isinstance(order, LimitOrder) or order.group_id is None:
+            return
+        protection = self._sister_of(order)
+        if protection is None:
+            return
+        if order.remaining == 0:
+            self._cancel_released(protection, PAIR_TARGET_FILLED_REASON)
+            return
+        protection.size -= quantity
+        protection.remaining -= quantity
+        self._notify_order_updated(protection)
 
     @staticmethod
     def _close_at_executed(order: Order) -> None:

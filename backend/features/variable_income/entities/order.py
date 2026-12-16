@@ -57,6 +57,8 @@ class Order(ABC):
     # O que a compra sem margem segura do caixa: o preço reservado x a quantidade, menos a garantia
     # da venda a descoberto que a recompra solta; cada execução devolve a fatia dela
     reserved_cash: Decimal = Decimal(0)
+    # O par de saída (OCO) que a ordem forma com a irmã: as duas pernas têm o mesmo `group_id`
+    group_id: str | None = None
 
     def __post_init__(self):
         self.remaining = self.size
@@ -77,6 +79,7 @@ class Order(ABC):
             remaining=self.remaining,
             status=self.status,
             placed_on=self.placed_on,
+            group_id=self.group_id,
         )
 
     @property
@@ -115,11 +118,14 @@ class LimitOrder(Order):
     price: float
     # Como taker, executa ao preço da própria ordem, e não ao da ordem do livro que ela casa
     fills_at_own_price: bool = False
+    # O preço por unidade que a reserva segura quando difere do da ordem: no par de saída, a
+    # reserva mora no alvo e vale o maior preço entre as duas pernas
+    reserve_price: float | None = None
 
     @property
     def reserved_price(self) -> float:
         """O preço por unidade que a reserva da ordem segura."""
-        return self.price
+        return self.price if self.reserve_price is None else self.reserve_price
 
     @property
     def order_type(self) -> OrderType:

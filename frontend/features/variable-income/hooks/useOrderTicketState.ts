@@ -22,7 +22,8 @@ export function useOrderTicketState(assetClass: AssetClass, prefill: OrderPrefil
 
   const sizing = orderTicketSizeOf(state, assetClass);
   // A venda pode passar do que se tem e a compra pede margem; só a conta pessoal opera assim
-  const leveraged = canLeverage && (state.action === "sell" || state.margin);
+  // A saída em par vende só as ações livres: a prévia dela não passa do que se tem
+  const leveraged = canLeverage && !state.oco && (state.action === "sell" || state.margin);
   const [request] = useDebounce(
     { action: state.action, ...sizing.size, limit_price: sizing.previewPrice, leveraged },
     250,

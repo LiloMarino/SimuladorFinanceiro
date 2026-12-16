@@ -12,6 +12,7 @@ import { ErrorState } from "@/shared/components/error-state";
 import { cn } from "@/shared/lib/utils";
 import { isLeverageable } from "@/shared/lib/asset-class";
 import { displayMoney } from "@/shared/lib/utils/display";
+import { quantityToInput } from "@/shared/lib/utils/format";
 import { closePositionOf } from "@/shared/lib/close-position";
 import type { AssetClass, FundDetails } from "@/types";
 import { useOrderPreview } from "../hooks/queries/useOrderPreview";
@@ -24,6 +25,7 @@ import {
   ticketBadgesOf,
 } from "../lib/order-ticket-reading";
 import { orderBodyOf, shortcutEventOf, type OrderPrefill } from "../lib/order-ticket-state";
+import { freeSharesOf } from "../lib/order-exit";
 import { orderFieldId } from "../lib/order-field-id";
 import { ticketAccountHeading, ticketAccountSubmitLabel } from "../lib/order-ticket-account";
 import { FundQuotaBlock } from "./fund-quota-block";
@@ -37,7 +39,10 @@ import {
   OrderTriggerField,
   OrderTriggerSwitch,
 } from "./order-ticket-fields";
+import { OrderExitFields } from "./order-exit-fields";
+import { OrderExitSummary } from "./order-exit-summary";
 import { OrderSummary, SummarySkeleton } from "./order-summary";
+import { PurchaseStrip } from "./purchase-strip";
 import { TaxEstimate } from "./order-tax-estimate";
 import { SovereignCashNotice } from "./sovereign-cash-notice";
 import { SovereignStake } from "./sovereign-stake";
@@ -72,11 +77,13 @@ export function OrderTicket({
   const { fund } = useActiveAccount();
   const canLeverage = fund === null && isLeverageable(assetClass);
   const { ticket, request, dispatch } = useOrderTicketState(assetClass, prefill, canLeverage);
-  const { action, execution, triggered, pickSource, limitPrice, triggerPrice, byAmount, fractional, margin } = ticket;
+  const { action, execution, triggered, pickSource, limitPrice, triggerPrice, byAmount, fractional, margin, oco } =
+    ticket;
   const [confirming, setConfirming] = useState(false);
-  // O atalho de encerrar nasce da posição alavancada aberta, no lado da ordem que a desfaz
-  const { data: position } = usePortfolioPosition(canLeverage ? ticker : undefined);
-  const closeShortcut = closeShortcutOf(action, closePositionOf(position));
+  // A posição (já em cache na tela do ativo) dá o atalho de encerrar a operação alavancada e as ações livres da saída em par
+  const { data: position } = usePortfolioPosition(ticker);
+  const closeShortcut = canLeverage ? closeShortcutOf(action, closePositionOf(position)) : null;
+  const freeShares = freeSharesOf(position);
 
   const { preview, refused, error, isLoading, refetch } = useOrderPreview(ticker, request);
   const previewFailed = !!error || refused !== null;
@@ -112,6 +119,7 @@ export function OrderTicket({
     amountError,
     blockedReason,
     triggerDirection,
+    exitErrors,
   } = readOrderTicket({
     ticket,
     ticker,
@@ -123,16 +131,28 @@ export function OrderTicket({
     todayPrice,
   });
 
+  // A saída em par é a venda de ações livres da carteira pessoal, de ativo que não é cota de gestora
+  const ocoAvailable = fund === null && quotaFund === undefined && selling && (oco || freeShares > 0);
+  const freeSharesText = quantityToInput(freeShares, fractional);
+
   const badges = <TicketBadges badges={ticketBadgesOf(ticket)} />;
 
   const fillShortcut = (share: number) => {
     if (preview && ticket.requestMatches)
-      dispatch(shortcutEventOf(share, { byAmount, fractional, cash, maxQuantity, margin }));
+      dispatch(shortcutEventOf(share, { byAmount, fractional, cash, maxQuantity, margin, oco }));
   };
 
   const sendOrder = (quantityOverride?: string, leveraged = false) =>
     submit.mutate(orderBodyOf(ticket, quantityOverride, leveraged), {
-      onSuccess: () => dispatch({ type: "sent" }),
+      onSuccess: (response) => {
+        dispatch({ type: "sent" });
+        // A compra executada abre o atalho para armar a saída dela
+        if (action === "buy" && Number(response.quantity) > 0)
+          dispatch({
+            type: "purchased",
+            purchase: { quantity: response.quantity, price: Number(response.total) / Number(response.quantity) },
+          });
+      },
       onSettled: () => setConfirming(false),
     });
 
@@ -153,7 +173,14 @@ export function OrderTicket({
   const fields = (
     <>
       <OrderActionToggle action={action} compact={compact} dispatch={dispatch} />
-      <OrderExecutionToggle execution={execution} compact={compact} dispatch={dispatch} />
+      <OrderExecutionToggle
+        execution={execution}
+        oco={oco}
+        ocoAvailable={ocoAvailable}
+        freeShares={freeSharesText}
+        compact={compact}
+        dispatch={dispatch}
+      />
 
       {/* Quantidade ou valor */}
       <form
@@ -180,7 +207,16 @@ export function OrderTicket({
             }
           }
         />
-        {execution === "limit" && !triggered && (
+        {oco && (
+          <OrderExitFields
+            ticket={ticket}
+            todayPrice={todayPrice}
+            errors={exitErrors}
+            compact={compact}
+            dispatch={dispatch}
+          />
+        )}
+        {!oco && execution === "limit" && !triggered && (
           <OrderLimitField
             value={ticket.limitText}
             limitPrice={limitPrice}
@@ -192,8 +228,8 @@ export function OrderTicket({
             dispatch={dispatch}
           />
         )}
-        <OrderTriggerSwitch triggered={triggered} compact={compact} dispatch={dispatch} />
-        {triggered && (
+        {!oco && <OrderTriggerSwitch triggered={triggered} compact={compact} dispatch={dispatch} />}
+        {!oco && triggered && (
           <div className={cn("grid border-l-2 border-border pl-3", gap)}>
             <OrderTriggerField
               execution={execution}
@@ -219,7 +255,7 @@ export function OrderTicket({
             )}
           </div>
         )}
-        {canLeverage && !selling && <OrderMarginField margin={margin} compact={compact} dispatch={dispatch} />}
+        {canLeverage && !selling && !oco && <OrderMarginField margin={margin} compact={compact} dispatch={dispatch} />}
       </form>
     </>
   );
@@ -240,7 +276,19 @@ export function OrderTicket({
           Conferindo a ordem…
         </p>
       )}
-      {preview ? (
+      {oco &&
+      ticket.targetPrice !== null &&
+      ticket.protectionPrice !== null &&
+      position &&
+      exitErrors.target === null &&
+      exitErrors.protection === null ? (
+        <OrderExitSummary
+          quantity={quantityNumber}
+          targetPrice={ticket.targetPrice}
+          protectionPrice={ticket.protectionPrice}
+          averagePrice={Number(position.avg_price)}
+        />
+      ) : oco ? null : preview ? (
         <OrderSummary
           preview={preview}
           selling={selling}
@@ -282,7 +330,7 @@ export function OrderTicket({
     </>
   );
 
-  const tax = selling && preview?.tax !== null && preview?.tax !== undefined && quantityNumber > 0 && (
+  const tax = selling && !oco && preview?.tax !== null && preview?.tax !== undefined && quantityNumber > 0 && (
     <TaxEstimate preview={preview} assetClass={assetClass} />
   );
 
@@ -306,6 +354,15 @@ export function OrderTicket({
       {tradeLock && <TradeLockNotice lock={tradeLock} />}
       {sovereign && fund && <SovereignCashNotice account={fund} />}
     </>
+  );
+
+  const purchaseStrip = ticket.purchase && (
+    <PurchaseStrip
+      purchase={ticket.purchase}
+      ticker={ticker}
+      canProgramExit={fund === null && quotaFund === undefined && freeShares > 0}
+      onProgramExit={() => dispatch({ type: "selectOco", quantity: freeSharesText })}
+    />
   );
 
   return (
@@ -337,6 +394,7 @@ export function OrderTicket({
           <CardContent className="min-h-0 flex-1 overflow-y-auto">
             {notices}
             <div inert={locked} className={cn("grid", gap, locked && "mt-4 opacity-55")}>
+              {purchaseStrip}
               {quotaNotice}
               {fields}
               {extras}
@@ -354,6 +412,7 @@ export function OrderTicket({
         <CardContent>
           {notices}
           <div inert={locked} className={cn("grid", gap, locked && "mt-4 opacity-55")}>
+            {purchaseStrip}
             {quotaNotice}
             {fields}
             {summary}

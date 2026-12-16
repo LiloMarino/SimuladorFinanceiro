@@ -139,7 +139,7 @@ export interface paths {
         put?: never;
         /**
          * Submeter ordem de compra/venda
-         * @description Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado.
+         * @description Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado. Com target_price na ordem stop, envia o par OCO: alvo e proteção da posição, em que a execução de um cancela o outro.
          */
         post: operations["submit_order_api_variable_income__asset__orders_post"];
         /**
@@ -13661,6 +13661,8 @@ export interface components {
              * Format: date
              */
             placed_on: string;
+            /** Group Id */
+            group_id: string | null;
         };
         /** OrderEventDTO */
         OrderEventDTO: {
@@ -18093,6 +18095,8 @@ export interface components {
             limit_price?: number | null;
             /** Trigger Price */
             trigger_price?: number | null;
+            /** Target Price */
+            target_price?: number | null;
             /**
              * Leveraged
              * @default false

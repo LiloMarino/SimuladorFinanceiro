@@ -5,13 +5,15 @@ import { Progress } from "@/shared/components/ui/progress";
 import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
 import type { Order } from "@/types";
 import { displayDayMonth } from "../lib/order-book";
-import { ORDER_KIND_LABEL } from "@/shared/lib/order-kind";
+import { OCO_LABEL, ORDER_KIND_LABEL } from "@/shared/lib/order-kind";
+import { myOrderEntriesOf } from "../lib/order-exit";
 import { triggerSentence } from "../lib/order-trigger";
 import { hasTrigger } from "@/shared/lib/order-kind";
 import { OrderOwnerBadge } from "./order-owner-badge";
 
 type MyOrdersStripProps = {
   orders: Order[];
+  ticker: string;
   /** Melhor compra do livro, a régua do "quanto falta" das compras limitadas */
   bestBuy: number | undefined;
   /** Com a estratégia automática ligada só ela cancela */
@@ -91,14 +93,94 @@ function MyOrder({
   );
 }
 
+/** A saída em par aberta: uma entrada com as duas pernas, que se cancelam juntas. */
+function MyPair({
+  target,
+  protection,
+  ticker,
+  automatic,
+  cancelling,
+  onCancel,
+}: Pick<MyOrdersStripProps, "ticker" | "automatic" | "cancelling" | "onCancel"> & {
+  target: Order;
+  protection: Order;
+}) {
+  const targetPartial = target.status === "partial";
+  // A proteção encolhe junto com o alvo que executa: o tamanho original é o do alvo
+  const protectionShrunk = Number(protection.remaining) < Number(target.size);
+
+  return (
+    <li data-book-row className="grid gap-1.5 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <OrderOwnerBadge order={target} />
+        <span className="text-[13px] font-medium">
+          {target.player_nickname} <span className="font-normal text-muted-foreground">(você)</span>
+        </span>
+        <Badge variant="destructive">Venda</Badge>
+        <Badge variant="info">{OCO_LABEL}</Badge>
+        <span className="font-mono text-[13px]">
+          {displayQuantity(target.remaining)} {ticker}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          alvo ou proteção · desde {displayDayMonth(target.placed_on)}
+        </span>
+        {!automatic && (
+          <Button
+            variant="outline-destructive"
+            size="sm"
+            className="ml-auto"
+            disabled={cancelling}
+            onClick={() => onCancel(target)}
+          >
+            {targetPartial ? `Cancelar as ${displayQuantity(target.remaining)} restantes` : "Cancelar par"}
+          </Button>
+        )}
+      </div>
+      <ul className="grid gap-1 border-l-2 border-info-border pl-3 text-xs">
+        <li className="flex flex-wrap items-center gap-x-2">
+          <b className="text-success">Alvo</b>
+          <span className="font-mono">
+            {displayQuantity(target.size)} a {displayMoney(target.limit_price ?? 0)}
+          </span>
+          <span className="text-muted-foreground">limitada</span>
+          {targetPartial && (
+            <span className="flex items-center gap-2 text-warning">
+              <Progress
+                value={(executedQuantity(target) / Number(target.size)) * 100}
+                size="sm"
+                indicatorTone="warning"
+                className="w-[60px] flex-nowrap"
+                aria-label="Quanto do alvo já executou"
+              />
+              executou {displayQuantity(String(executedQuantity(target)))} de {displayQuantity(target.size)}
+            </span>
+          )}
+        </li>
+        <li className="flex flex-wrap items-center gap-x-2">
+          <b className="text-destructive">Proteção</b>
+          <span className="font-mono">
+            {displayQuantity(protection.remaining)} se cair a {displayMoney(protection.trigger_price ?? 0)}
+          </span>
+          <span className="text-muted-foreground">stop a mercado</span>
+          {protectionShrunk && (
+            <span className="text-muted-foreground">· era {displayQuantity(target.size)}: encolheu com o alvo</span>
+          )}
+        </li>
+      </ul>
+      <p className="text-xs text-muted-foreground">Quando uma executa, a outra cancela.</p>
+    </li>
+  );
+}
+
 /** Faixa no topo do livro com as ordens abertas do jogador, sempre à vista. */
 export function MyOrdersStrip({ orders, ...rest }: MyOrdersStripProps) {
   if (orders.length === 0) return null;
+  const entries = myOrderEntriesOf(orders);
 
   return (
     <section aria-label="Suas ordens" className="mx-5 mb-3 rounded-[10px] border border-info-border bg-info-soft">
       <h4 className="px-3 pt-2 text-xs font-semibold tracking-wide text-info uppercase">
-        Suas ordens · {orders.length}
+        Suas ordens · {entries.length}
       </h4>
       {rest.automatic && (
         <p className="flex flex-wrap items-center gap-x-2 px-3 pt-1 text-xs text-info">
@@ -109,9 +191,13 @@ export function MyOrdersStrip({ orders, ...rest }: MyOrdersStripProps) {
         </p>
       )}
       <ul className="divide-y divide-info-border">
-        {orders.map((order) => (
-          <MyOrder key={order.id} order={order} {...rest} />
-        ))}
+        {entries.map((entry) =>
+          entry.kind === "pair" ? (
+            <MyPair key={entry.target.id} target={entry.target} protection={entry.protection} {...rest} />
+          ) : (
+            <MyOrder key={entry.order.id} order={entry.order} {...rest} />
+          ),
+        )}
       </ul>
     </section>
   );

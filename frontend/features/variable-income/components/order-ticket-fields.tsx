@@ -173,31 +173,57 @@ export function OrderActionToggle({
   );
 }
 
-/** Como a ordem executa: a mercado ou Limitada, sempre uma das duas marcada. */
+/** Como a ordem executa: a mercado, Limitada ou, para quem vende ações livres, o par alvo e proteção; sempre uma marcada. */
 export function OrderExecutionToggle({
   execution,
+  oco,
+  ocoAvailable,
+  freeShares,
   compact = false,
   dispatch,
 }: {
   execution: OrderExecution;
+  oco: boolean;
+  /** A venda de ações livres oferece a saída em par */
+  ocoAvailable: boolean;
+  /** As ações livres que o par protege, na forma que o campo mostra */
+  freeShares: string;
   compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
 }) {
   return (
-    <ToggleGroup
-      variant="segmented"
-      {...(compact ? { size: "strip" as const } : {})}
-      aria-label="Tipo de ordem"
-      value={[execution]}
-      onValueChange={(values) => {
-        if (!values[0]) return;
-        dispatch({ type: "selectExecution", execution: values[0] as OrderExecution });
-      }}
-      className="w-full *:flex-1"
-    >
-      <ToggleGroupItem value="market">A mercado</ToggleGroupItem>
-      <ToggleGroupItem value="limit">Limitada</ToggleGroupItem>
-    </ToggleGroup>
+    <>
+      <ToggleGroup
+        variant="segmented"
+        {...(compact ? { size: "strip" as const } : {})}
+        aria-label="Tipo de ordem"
+        value={[oco ? "oco" : execution]}
+        onValueChange={(values) => {
+          const [value] = values;
+          if (!value) return;
+          if (value === "oco") dispatch({ type: "selectOco", quantity: freeShares });
+          else dispatch({ type: "selectExecution", execution: value as OrderExecution });
+        }}
+        className="w-full *:flex-1"
+      >
+        <ToggleGroupItem value="market">A mercado</ToggleGroupItem>
+        <ToggleGroupItem value="limit">Limitada</ToggleGroupItem>
+        {ocoAvailable && <ToggleGroupItem value="oco">Alvo e proteção</ToggleGroupItem>}
+      </ToggleGroup>
+      {oco && (
+        <p className="-mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+          Duas vendas armadas juntas: quando uma executa, a outra cancela.
+          <InfoHint label="Como funciona a saída em par">
+            <div className="grid gap-1 text-left text-xs leading-snug">
+              <span>
+                O alvo vende mais caro, se o preço subir até ele. A proteção vende a mercado, se o preço cair até ela.
+              </span>
+              <span>As duas reservam as mesmas ações: o par ocupa uma vez só.</span>
+            </div>
+          </InfoHint>
+        </p>
+      )}
+    </>
   );
 }
 

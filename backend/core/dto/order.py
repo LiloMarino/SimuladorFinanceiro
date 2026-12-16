@@ -31,3 +31,5 @@ class OrderDTO(BaseDTO):
     trigger_direction: TriggerDirection | None
     # O dia da partida em que a ordem foi criada
     placed_on: date
+    # Nas duas pernas de uma ordem OCO (alvo e proteção) é o mesmo valor; nulo na ordem avulsa
+    group_id: str | None

@@ -363,7 +363,7 @@
           "Operations"
         ],
         "summary": "Submeter ordem de compra/venda",
-        "description": "Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado.",
+        "description": "Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado. Com target_price na ordem stop, envia o par OCO: alvo e proteção da posição, em que a execução de um cancela o outro.",
         "operationId": "submit_order_api_variable_income__asset__orders_post",
         "security": [
           {
@@ -40777,6 +40777,17 @@
             "type": "string",
             "format": "date",
             "title": "Placed On"
+          },
+          "group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Id"
           }
         },
         "additionalProperties": false,
@@ -40794,7 +40805,8 @@
           "limit_price",
           "trigger_price",
           "trigger_direction",
-          "placed_on"
+          "placed_on",
+          "group_id"
         ],
         "title": "OrderDTO"
       },
@@ -53682,6 +53694,18 @@
               }
             ],
             "title": "Trigger Price"
+          },
+          "target_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Price"
           },
           "leveraged": {
             "type": "boolean",

@@ -120,6 +120,7 @@ export function OrderBookCard({
       <>
         <MyOrdersStrip
           orders={mine}
+          ticker={ticker}
           bestBuy={book.buys[0]?.limit_price}
           automatic={automatic}
           cancelling={cancel.isPending}

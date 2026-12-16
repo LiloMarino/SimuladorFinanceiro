@@ -495,3 +495,55 @@ describe("atalho de encerrar a operação", () => {
     expect(closeShortcutOf("buy", null)).toBeNull();
   });
 });
+
+describe("saída em par na leitura", () => {
+  const ocoTicket = (extra: OrderTicketEvent[] = []) =>
+    draft([{ type: "selectAction", action: "sell" }, { type: "selectOco", quantity: "300" }, ...extra]);
+  const prices = (target: string, protection: string): OrderTicketEvent[] => [
+    { type: "typeTarget", text: target },
+    { type: "typeProtection", text: protection },
+  ];
+  const held = preview({ max_quantity: "300", held: "300", price: null, total: "0.00" });
+
+  it("leva o selo OCO", () => {
+    expect(ticketBadgesOf(ocoTicket()).map((badge) => badge.label)).toContain("OCO");
+  });
+
+  it("pede os dois preços antes de liberar o botão", () => {
+    expect(read(ocoTicket(), held).blockedReason).toBe("Digite o preço do alvo.");
+    expect(read(ocoTicket([{ type: "typeTarget", text: "13,50" }]), held).blockedReason).toBe(
+      "Digite o preço da proteção.",
+    );
+  });
+
+  it("alvo e proteção do lado certo liberam a ordem mesmo sem preço de mercado", () => {
+    const reading = read(ocoTicket(prices("13,50", "9,00")), held);
+    expect(reading).toMatchObject({ canSubmit: true, blockedReason: null });
+    expect(reading.submitLabel).toBe("Programar saída de 300 PETR4");
+  });
+
+  it("a proteção que não fica abaixo de hoje trava a ordem e diz o motivo", () => {
+    const reading = read(ocoTicket(prices("13,50", "10,50")), held);
+    expect(reading.canSubmit).toBe(false);
+    expect(reading.exitErrors.protection?.replace(/\s/g, " ")).toBe(
+      "A proteção vende quando o preço cai: ela fica abaixo de hoje (R$ 10,00).",
+    );
+  });
+
+  it("o alvo que não fica acima de hoje trava a ordem e diz o motivo", () => {
+    const reading = read(ocoTicket(prices("9,50", "9,00")), held);
+    expect(reading.canSubmit).toBe(false);
+    expect(reading.exitErrors.target?.replace(/\s/g, " ")).toBe(
+      "O alvo vende quando o preço sobe: ele fica acima de hoje (R$ 10,00).",
+    );
+  });
+
+  it("a dica da quantidade diz que a saída vale para as ações livres", () => {
+    expect(read(ocoTicket(), held).quantityHint).toBe("Você tem 300 livres. A saída vale para todas, ou digite menos.");
+  });
+
+  it("quantidade acima das ações livres trava a ordem", () => {
+    const reading = read(ocoTicket([{ type: "typeQuantity", text: "301" }, ...prices("13,50", "9,00")]), held);
+    expect(reading).toMatchObject({ invalidSize: true, canSubmit: false });
+  });
+});

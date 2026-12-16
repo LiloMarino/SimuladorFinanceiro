@@ -9,10 +9,11 @@ from pydantic import ValidationError
 
 from backend.core.enum import OrderAction, OrderType
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
-from backend.features.variable_income.entities.order import StopOrder
+from backend.features.variable_income.entities.order import LimitOrder, StopOrder
 from backend.routes.operation import (
     OrderPreviewRequest,
     SubmitOrderRequest,
+    _build_exit_pair,
     _build_order,
 )
 
@@ -118,3 +119,62 @@ def test_submit_request_has_no_validity_and_every_type_builds_without_it():
         OrderType.MARKET,
         OrderType.LIMIT,
     )
+
+
+def _build_pair(request: SubmitOrderRequest, order_type: OrderType):
+    return _build_exit_pair(
+        order_type,
+        request,
+        placed_on=date(2020, 1, 2),
+        client_id=uuid.uuid4(),
+        ticker="ABCD",
+        size=Decimal(10),
+        action=OrderAction.SELL,
+    )
+
+
+def test_oco_request_builds_the_target_and_the_protection_in_the_same_group():
+    request = SubmitOrderRequest(
+        quantity=Decimal(10),
+        type="stop",
+        action="sell",
+        trigger_price=18,
+        target_price=25,
+    )
+
+    target, protection = _build_pair(request, OrderType.STOP)
+
+    assert isinstance(target, LimitOrder)
+    assert isinstance(protection, StopOrder)
+    assert (target.price, protection.trigger_price) == (25, 18)
+    assert target.group_id is not None
+    assert target.group_id == protection.group_id
+
+
+@pytest.mark.parametrize(
+    ("fields", "order_type", "message"),
+    [
+        ({"quantity": Decimal(10)}, OrderType.STOP, "target_price"),
+        (
+            {"quantity": Decimal(10), "target_price": 25},
+            OrderType.LIMIT,
+            "stop ou stop limitada",
+        ),
+        ({"max_size": True, "target_price": 25}, OrderType.STOP, "quantidade"),
+        (
+            {"quantity": Decimal(10), "target_price": 25, "leveraged": True},
+            OrderType.STOP,
+            "posição que o jogador tem",
+        ),
+    ],
+    ids=["sem alvo", "tipo limitada", "tamanho máximo", "alavancada"],
+)
+def test_oco_request_refuses_what_is_not_an_exit_of_a_position(
+    fields: dict, order_type: OrderType, message: str
+):
+    request = SubmitOrderRequest(
+        type=order_type.value, action="sell", trigger_price=18, **fields
+    )
+
+    with pytest.raises(UnprocessableEntityError, match=message):
+        _build_pair(request, order_type)

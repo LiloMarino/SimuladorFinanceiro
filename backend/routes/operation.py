@@ -2,7 +2,7 @@ import logging
 from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Annotated
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, Field, model_validator
@@ -73,6 +73,8 @@ class SubmitOrderRequest(BaseModel):
     limit_price: float | None = None
     # Só na ordem stop: o preço que arma a ordem
     trigger_price: float | None = Field(default=None, gt=0)
+    # Na ordem stop de uma posição: o preço do alvo, que faz dela uma ordem OCO (alvo + proteção)
+    target_price: float | None = Field(default=None, gt=0)
     # A confirmação explícita da venda a descoberto ou da compra com margem: sem ela a ordem
     # só vende o que o jogador tem e só compra com o caixa
     leveraged: bool = False
@@ -256,6 +258,28 @@ def _build_order(
             price=payload.limit_price,
             leveraged=payload.leveraged,
         )
+    return _build_stop(
+        order_type,
+        payload,
+        placed_on=placed_on,
+        client_id=client_id,
+        ticker=ticker,
+        size=size,
+        action=action,
+    )
+
+
+def _build_stop(
+    order_type: OrderType,
+    payload: SubmitOrderRequest,
+    *,
+    placed_on: date,
+    client_id: UUID,
+    ticker: str,
+    size: Decimal,
+    action: OrderAction,
+) -> StopOrder:
+    """A ordem stop (ou stop limitada) com o gatilho e, na limitada, o preço que o corpo traz."""
     if payload.trigger_price is None:
         raise UnprocessableEntityError("trigger_price é obrigatório para ordem stop")
     if order_type == OrderType.STOP_LIMIT and payload.limit_price is None:
@@ -274,11 +298,57 @@ def _build_order(
     )
 
 
+def _build_exit_pair(
+    order_type: OrderType,
+    payload: SubmitOrderRequest,
+    *,
+    placed_on: date,
+    client_id: UUID,
+    ticker: str,
+    size: Decimal,
+    action: OrderAction,
+) -> tuple[LimitOrder, StopOrder]:
+    """O alvo (limitada) e a proteção (stop) da ordem OCO, ligados pelo mesmo grupo."""
+    if order_type not in (OrderType.STOP, OrderType.STOP_LIMIT):
+        raise UnprocessableEntityError(
+            "O tipo da ordem OCO é o da proteção: stop ou stop limitada"
+        )
+    if payload.target_price is None:
+        raise UnprocessableEntityError("target_price é obrigatório para ordem OCO")
+    if payload.quantity is None or payload.max_size or payload.amount is not None:
+        raise UnprocessableEntityError("A ordem OCO pede a quantidade")
+    if payload.leveraged:
+        raise UnprocessableEntityError(
+            "A ordem OCO protege a posição que o jogador tem"
+        )
+    protection = _build_stop(
+        order_type,
+        payload,
+        placed_on=placed_on,
+        client_id=client_id,
+        ticker=ticker,
+        size=size,
+        action=action,
+    )
+    target = LimitOrder(
+        placed_on=placed_on,
+        client_id=client_id,
+        ticker=ticker,
+        size=size,
+        action=action,
+        price=payload.target_price,
+    )
+    group_id = str(uuid4())
+    target.group_id = group_id
+    protection.group_id = group_id
+    return target, protection
+
+
 @operation_router.post(
     "/variable-income/{asset}/orders",
     response_model=SubmitOrderResponse,
     summary="Submeter ordem de compra/venda",
-    description="Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado.",
+    description="Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado. Com target_price na ordem stop, envia o par OCO: alvo e proteção da posição, em que a execução de um cancela o outro.",
 )
 def submit_order(
     simulation: ActiveSimulation,
@@ -309,6 +379,32 @@ def submit_order(
 
     # Na compra por valor a quantidade nasce no create_order, com o book de agora
     size = payload.quantity if payload.quantity is not None else Decimal(0)
+    if payload.target_price is not None:
+        target, protection = _build_exit_pair(
+            order_type_enum,
+            payload,
+            placed_on=simulation.get_current_date(),
+            client_id=client_id,
+            ticker=asset,
+            size=size,
+            action=action_enum,
+        )
+        logger.debug(
+            "Ordem OCO recebida: %s %sx %s alvo %s (cliente %s)",
+            action_enum.value,
+            size,
+            asset,
+            payload.target_price,
+            client_id,
+        )
+        simulation.create_exit_pair(target, protection)
+        # A resposta nomeia a proteção; o cancelamento por qualquer perna desfaz o par
+        return SubmitOrderResponse(
+            order_id=protection.id,
+            status=protection.status.name,
+            quantity=Decimal(0),
+            total=Decimal(0),
+        )
     order = _build_order(
         order_type_enum,
         payload,

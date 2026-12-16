@@ -3,6 +3,8 @@ import { displayMoney, displayPercent, displayQuantity, toCentsString } from "@/
 import { formatMoney } from "@/shared/lib/utils/format";
 import type { ClosePosition } from "@/shared/lib/close-position";
 import type { OrderAction, OrderPreview } from "@/types";
+import { OCO_LABEL } from "@/shared/lib/order-kind";
+import { exitErrorsOf } from "./order-exit";
 import type { OrderTicketDraft } from "./order-ticket-state";
 import { triggerDirectionOf } from "./order-trigger";
 
@@ -15,8 +17,10 @@ export function ticketBadgesOf({
   execution,
   triggered,
   leveraged,
-}: Pick<OrderTicketDraft, "action" | "execution" | "triggered" | "leveraged">) {
+  oco,
+}: Pick<OrderTicketDraft, "action" | "execution" | "triggered" | "leveraged" | "oco">) {
   const badges: { label: string; variant: "info" | "warning" }[] = [];
+  if (oco) badges.push({ label: OCO_LABEL, variant: "info" });
   if (triggered) badges.push({ label: execution === "limit" ? "Stop limitada" : "Stop", variant: "info" });
   // A prévia só é alavancada na compra quando a margem está ligada
   if (leveraged && action === "buy") badges.push({ label: "com margem", variant: "warning" });
@@ -97,6 +101,9 @@ export function readOrderTicket({
     fractional,
     limitPrice,
     triggerPrice,
+    targetPrice,
+    protectionPrice,
+    oco,
     requestMatches,
     leveraged,
     margin,
@@ -151,6 +158,11 @@ export function readOrderTicket({
   const triggerEqualsPrice = triggered && triggerPrice !== null && triggerDirection === null;
   const limitMissing = execution === "limit" && !limitPrice;
   const hasSize = maxChosen || (byAmount ? amountNumber > 0 : quantityNumber > 0);
+  // O alvo fica acima de hoje e a proteção abaixo: cada lado confere o seu preço
+  const exitErrors = oco ? exitErrorsOf(targetPrice, protectionPrice, todayPrice) : { target: null, protection: null };
+  const targetMissing = oco && targetPrice === null;
+  const protectionMissing = oco && protectionPrice === null;
+  const exitInvalid = exitErrors.target !== null || exitErrors.protection !== null;
   const canSubmit =
     !locked &&
     !managedFundBuysQuota &&
@@ -160,10 +172,13 @@ export function readOrderTicket({
     !invalidSize &&
     sovereignRefusal === null &&
     leverageRefusal === null &&
-    !!preview?.price &&
+    (oco || !!preview?.price) &&
     !limitMissing &&
     !triggerMissing &&
-    !triggerEqualsPrice;
+    !triggerEqualsPrice &&
+    !targetMissing &&
+    !protectionMissing &&
+    !exitInvalid;
 
   // O que prende parte da posição fora do Máx da venda: ordens abertas e ações emprestadas
   const lockedNote = ordered ? lockedSharesNote(ordered) : null;
@@ -182,25 +197,27 @@ export function readOrderTicket({
     ? maxHint
     : ordered === undefined
       ? null
-      : selling
-        ? leveraged && shortSize > 0
-          ? `Você está vendido em ${displayQuantity(String(shortSize))} ${ticker}: vender aumenta a venda a descoberto.${extraShortCapacityNote(ordered.max_short_quantity ?? null)}`
-          : lockedNote !== null
-            ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " Acima disso, vende a descoberto." : ""}${shortCapacity}`
-            : leveraged
-              ? Number(maxQuantity) === 0
-                ? `Você não tem ${ticker}: vender abre uma venda a descoberto.${shortCapacity}`
-                : `Você tem ${displayQuantity(maxQuantity)}. Acima disso, vende a descoberto.${shortCapacity}`
-              : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.`
-        : margin
-          ? `Com a margem, paga até ${displayQuantity(maxQuantity)}.`
-          : shortSize > 0
-            ? `Você está vendido em ${displayQuantity(String(shortSize))}: comprar até essa quantidade recompra. Comprar mais recompra tudo e abre comprada com o resto.`
-            : maxByCeiling
-              ? `Máx = ${displayQuantity(maxQuantity)}: o que cabe no teto de ${ceilingLabel}.`
-              : buyingAtMarket
-                ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
-                : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
+      : oco
+        ? `Você tem ${displayQuantity(maxQuantity)} livres. A saída vale para todas, ou digite menos.`
+        : selling
+          ? leveraged && shortSize > 0
+            ? `Você está vendido em ${displayQuantity(String(shortSize))} ${ticker}: vender aumenta a venda a descoberto.${extraShortCapacityNote(ordered.max_short_quantity ?? null)}`
+            : lockedNote !== null
+              ? `Máx = ${displayQuantity(maxQuantity)}: ${lockedNote}.${leveraged ? " Acima disso, vende a descoberto." : ""}${shortCapacity}`
+              : leveraged
+                ? Number(maxQuantity) === 0
+                  ? `Você não tem ${ticker}: vender abre uma venda a descoberto.${shortCapacity}`
+                  : `Você tem ${displayQuantity(maxQuantity)}. Acima disso, vende a descoberto.${shortCapacity}`
+                : `Máx = ${displayQuantity(maxQuantity)}, tudo o que você tem.`
+          : margin
+            ? `Com a margem, paga até ${displayQuantity(maxQuantity)}.`
+            : shortSize > 0
+              ? `Você está vendido em ${displayQuantity(String(shortSize))}: comprar até essa quantidade recompra. Comprar mais recompra tudo e abre comprada com o resto.`
+              : maxByCeiling
+                ? `Máx = ${displayQuantity(maxQuantity)}: o que cabe no teto de ${ceilingLabel}.`
+                : buyingAtMarket
+                  ? `O caixa paga até ${displayQuantity(maxQuantity)}. Se o preço subir antes da execução, compra até onde o caixa pagar.`
+                  : `Máx = ${displayQuantity(maxQuantity)} com o caixa de hoje.`;
   const amountHint = maxChosen
     ? maxHint
     : amountNumber === 0 || previewFailed
@@ -231,46 +248,56 @@ export function readOrderTicket({
           ? byAmount
             ? "Digite o valor da ordem."
             : "Digite a quantidade."
-          : triggerMissing
-            ? "Digite o preço do gatilho."
-            : triggerEqualsPrice
-              ? `O gatilho precisa ficar acima ou abaixo do preço atual, ${displayMoney(todayPrice)}.`
-              : limitMissing
-                ? "Digite o preço limite."
-                : invalidSize
-                  ? byAmount
-                    ? amountError
-                    : quantityError
-                  : sovereignRefusal !== null
-                    ? sovereignRefusal
-                    : leverageRefusal !== null
-                      ? leverageRefusal
-                      : !preview.price
-                        ? "Não há preço de mercado agora."
-                        : null;
+          : targetMissing
+            ? "Digite o preço do alvo."
+            : protectionMissing
+              ? "Digite o preço da proteção."
+              : exitErrors.target !== null
+                ? exitErrors.target
+                : exitErrors.protection !== null
+                  ? exitErrors.protection
+                  : triggerMissing
+                    ? "Digite o preço do gatilho."
+                    : triggerEqualsPrice
+                      ? `O gatilho precisa ficar acima ou abaixo do preço atual, ${displayMoney(todayPrice)}.`
+                      : limitMissing
+                        ? "Digite o preço limite."
+                        : invalidSize
+                          ? byAmount
+                            ? amountError
+                            : quantityError
+                          : sovereignRefusal !== null
+                            ? sovereignRefusal
+                            : leverageRefusal !== null
+                              ? leverageRefusal
+                              : !oco && !preview.price
+                                ? "Não há preço de mercado agora."
+                                : null;
 
   // O texto do botão da conta pessoal; as contas de fundo dizem a conta
   const sellVerb = leverage?.side === "short" ? "Vender a descoberto" : "Vender";
   // Com margem a quantidade e o total estão no campo e no resumo: o botão só diz a operação
-  const submitLabel = margin
-    ? triggered
-      ? "Programar compra com margem"
-      : "Comprar com margem"
-    : `${triggered ? (selling ? "Programar venda de" : "Programar compra de") : selling ? sellVerb : "Comprar"} ${
-        byAmount
-          ? amountNumber > 0
-            ? `${amountShown} em ${ticker}`
-            : ticker
-          : `${maxChosen ? "≈ " : ""}${quantityShown} ${ticker}`
-      }${
-        !byAmount && preview?.price && quantityNumber > 0
-          ? execution === "limit"
-            ? ` a ${displayMoney(preview.price)}`
-            : triggered
-              ? ""
-              : ` · ${displayMoney(preview.total)}`
-          : ""
-      }`;
+  const submitLabel = oco
+    ? `Programar saída de ${quantityShown} ${ticker}`
+    : margin
+      ? triggered
+        ? "Programar compra com margem"
+        : "Comprar com margem"
+      : `${triggered ? (selling ? "Programar venda de" : "Programar compra de") : selling ? sellVerb : "Comprar"} ${
+          byAmount
+            ? amountNumber > 0
+              ? `${amountShown} em ${ticker}`
+              : ticker
+            : `${maxChosen ? "≈ " : ""}${quantityShown} ${ticker}`
+        }${
+          !byAmount && preview?.price && quantityNumber > 0
+            ? execution === "limit"
+              ? ` a ${displayMoney(preview.price)}`
+              : triggered
+                ? ""
+                : ` · ${displayMoney(preview.total)}`
+            : ""
+        }`;
 
   // Destino do que o Fundo Soberano negocia; a compra recusada não vai ao Diário
   const sovereignNote = !sovereign
@@ -304,5 +331,6 @@ export function readOrderTicket({
     amountError,
     blockedReason,
     triggerDirection,
+    exitErrors,
   };
 }
