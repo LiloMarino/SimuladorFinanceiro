@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-16):** 5.0 vira Futuros e estratégias e fecha com a revisão das estratégias dos bots; Cenários e Combinar estratégias saem para a nova 5.1, e o jogo pela internet e o ensino passam para 5.2 e 5.3.
+> **Última mudança (2026-12-16):** A 5.1 fica só com Cenários; Combinar estratégias volta para a fila sem versão.
 
 ## Glossário
 
@@ -55,7 +55,7 @@
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 5.2 | — | Baixo | Médio | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M30 · 5.1 | — | Alto | Bom | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | M30 · 5.1 | — | Médio | Bom | ⏳ |
+| [**F110**](#f110) | Feature | Combinar estratégias | — | — | Médio | Bom | ⏳ |
 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.3 | — | — | — | 🔍 |
 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.3 | — | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.3 | — | Médio | Bom | ⏳ |
@@ -175,18 +175,17 @@
 | 24 | [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | ✅ Concluído |
 | 25 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | ✅ Concluído |
 
-### 5.1 — Cenários e estratégias combinadas (M30)
+### 5.1 — Cenários (M30)
 
-> **Objetivo:** O jogador escolhe um cenário histórico, com regras fixas e medalhas de bronze, prata e ouro, e liga mais de uma estratégia automática ao mesmo tempo, cada uma com uma fatia do patrimônio.
+> **Objetivo:** O jogador escolhe um cenário histórico, com regras fixas, texto de abertura e medalhas de bronze, prata e ouro, e a melhor medalha de cada cenário fica guardada.
 >
-> **Serve:** N22, N4
+> **Serve:** N22
 >
-> **Progresso:** 0/2 concluídos
+> **Progresso:** 0/1 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F90**](#f90) | Feature | Cenários | — | ⏳ Pendente |
-| 2 | [**F110**](#f110) | Feature | Combinar estratégias | — | ⏳ Pendente |
 
 ### 5.2 — Jogo pela internet e servidor (M27)
 
@@ -236,6 +235,7 @@
 
 | ID | Tipo | Resumo | Serve | Depende de | Destrava | Status |
 | --- | --- | --- | --- | --- | --- | --- |
+| [**F110**](#f110) | Feature | Combinar estratégias | N4 | — | 0 | ⏳ Pendente |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | N34 | — | 0 | ⏳ Pendente |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | N20 | — | 0 | 🔍 Em avaliação |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | [F202](#f202) | 0 | 🔍 Em avaliação |
@@ -250,7 +250,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F279**](#f279) | Feature | Estratégias automáticas novas e revisão das atuais | M25 · 5.0 · 20º | 0 | Alto | Bom | ⏳ |
 | [**F90**](#f90) | Feature | Cenários | M30 · 5.1 · 1º | 0 | Alto | Bom | ⏳ |
-| [**F110**](#f110) | Feature | Combinar estratégias | M30 · 5.1 · 2º | 0 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F14**](#f14) | Feature | Janela desktop nativa | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -264,6 +263,7 @@
 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.3 · 9º | 1 | Alto | Bom | ⏳ |
 | [**F37**](#f37) | Feature | Tema escuro | M28 · 5.3 · 11º | 0 | Médio | Médio | ⏳ |
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.3 · 12º | 1 | Médio | Bom | ⏳ |
+| [**F110**](#f110) | Feature | Combinar estratégias | — | 0 | Médio | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F285**](#f285) | Feature | Modo daltonismo: limitar as cores às que um daltônico distingue | — | 0 | — | — | 🔍 |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
@@ -281,7 +281,7 @@
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.2 | — | Baixo | Baixo | Baixo | Bom |
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.2 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F90** | Feature | Cenários | N22 | D18 | M30 · 5.1 | — | Alto | Médio | Alto | Bom |
-| **F110** | Feature | Combinar estratégias | N4 | D8 | M30 · 5.1 | — | Médio | Médio | Médio | Bom |
+| **F110** | Feature | Combinar estratégias | N4 | D8 | — | — | Médio | Médio | Médio | Bom |
 | **F132** | Feature | Tópicos de "como se joga" do Como jogar | N25 | D21 | M28 · 5.3 | — | Médio | Baixo | Alto | Bom |
 | **F133** | Feature | Tópicos de conceitos do Como jogar | N25 | D21 | M28 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F139** | Docs | Demonstração regravada com o jogo de hoje | N25 | — | M28 · 5.3 | — | Médio | Baixo | Alto | Bom |
