@@ -72,10 +72,9 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (66 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (67 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -137,6 +136,7 @@
 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | M25 · 5.0 | — | — | — | ✅ |
 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | M25 · 5.0 | — | — | — | ✅ |
 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 | — | — | — | ✅ |
+| [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | — | — | ✅ |
 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 | — | — | — | ✅ |
 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 | — | — | — | ✅ |
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 | — | — | — | ✅ |
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 35/37 concluídos
+> **Progresso:** 36/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -192,7 +192,7 @@
 | 26 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | — | ✅ Concluído |
 | 27 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | ⏳ Pendente |
 | 28 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | ✅ Concluído |
-| 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | [F400](#f400) | ⏳ Pendente |
+| 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | — | ✅ Concluído |
 | 30 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | ✅ Concluído |
 | 31 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | ✅ Concluído |
 | 32 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | ✅ Concluído |
@@ -263,7 +263,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
-| [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 · 1º | 1 | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.1 · 2º | 0 | Médio | Bom | ⏳ |
 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 · 3º | 1 | Baixo | Bom | ⏳ |
@@ -301,7 +300,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
-| **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 | [F400](#f400) | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -417,20 +415,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Testes:** o formulário de parâmetros deixa editar a quantidade com "Mais negociadas"; `shownScore` com uma casa e o filtro do sorteio com nota decimal.
 
-<a id="f401"></a>
-**F401 — Escolha de nível e nota dos bots redesenhada.** Pedido no playtest de 18/12/2026, com três queixas: o preset de cada bot se escolhe num combobox (`frontend/shared/components/preset-picker.tsx:19-47`), e o jogador esperava um seletor por nível, como o do lote; o sorteio "Pela nota" são dois campos de número (`frontend/shared/components/preset-draw-field.tsx:59-80`), sem escala nem os cortes de nível; e a sala não mostra o nível dos bots (`frontend/features/lobby/components/lobby-player-list.tsx:126-170`), que não guardam o preset (`RoomBotDTO`, `backend/core/dto/bot.py:5-12`; o preset se reconhece pelos parâmetros, `matchingPreset`, `frontend/shared/lib/strategy-presets.ts:22-33`).
-
-Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de hoje e duas variantes num HTML local). Entra a variante dos segmentos, com a sala da outra variante:
-
-- **Diálogo do bot:** a Configuração sobe para logo depois da prévia, e a prévia ganha o selo do nível. A escolha vira o mesmo controle segmentado do lote, ocupando a largura toda, com um segmento por nível (ponto na cor do nível e quantas configurações a estratégia tem nele); nível sem nenhuma fica desligado. Abaixo, um cartão de rádio por configuração do nível escolhido, com o nome, "Nota 17,6" e "entre 14,5 e 20,1". Bot com parâmetros mexidos fica sem segmento marcado e mostra "Personalizado".
-- **Sorteio pela nota:** faixa de 0 a 25 com o fundo nas cores dos cinco níveis, claras fora do intervalo e fortes dentro; um contorno escuro de 2 px marca o intervalo no lugar da barra azul, com alças brancas nas pontas, e arrastar o meio leva o intervalo inteiro. Em cima da faixa, uma bolinha por configuração mostra onde elas ficam (colorida dentro do intervalo); embaixo, os cortes 0, 10, 13, 16, 20 e 25 com os nomes dos níveis, e os números digitáveis. Sem nenhuma configuração no intervalo, a mensagem diz a mais alta ("Nenhuma configuração tem nota entre 20,0 e 25,0. A mais alta é Comprar e segurar · Melhor por setor, com 18,0.") e o botão fica desligado.
-- **"Pelo nível | Pela nota"** ocupa a largura toda.
-- **Sala:** cada bot mostra "Estratégia · Configuração", e o selo do nível fica numa coluna à direita, alinhado entre os bots, para o nome longo não cortar o selo. Bot personalizado diz "· Personalizado" e não tem selo. O cabeçalho do card fica como hoje, sem resumo por nível.
-- **Nota com uma casa decimal** em todo lugar que mostra a nota de configuração.
-- **Design system:** o `ToggleGroupItem` do segmentado ganha `leading` (o ponto de cor) e `count`; nasce o `PresetOption` (cartão de rádio com a nota à direita); o `RangeSlider` ganha `variant="outline"` e o fundo por segmentos (`segments`).
-
-**Testes:** o segmento sem configuração fica desligado; a sala mostra o selo do preset reconhecido e "Personalizado" sem selo; a faixa vazia desliga o botão e cita a configuração mais alta.
-
 ---
 
 ## 🔍 Em avaliação
@@ -540,6 +524,7 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 | **F394** | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | — | M25 · 5.0 |
 | **F398** | Correção | Chamada de margem zera a operação inteira | — | — | M25 · 5.0 |
 | **F400** | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | — | M25 · 5.0 |
+| **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 |
 | **F402** | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | — | M25 · 5.0 |
 | **F403** | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | — | M25 · 5.0 |
 | **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 |
@@ -1055,6 +1040,20 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - O Como jogar dos bots lista os cinco níveis com as notas.
 
 **Testes:** o nível de cada preset sai dos cortes novos, inclusive nas bordas 13, 16 e 20; o sorteio pelo nível Lendário não sorteia nada.
+
+<a id="f401"></a>
+**F401 — Escolha de nível e nota dos bots redesenhada.** Pedido no playtest de 18/12/2026, com três queixas: o preset de cada bot se escolhe num combobox (`frontend/shared/components/preset-picker.tsx:19-47`), e o jogador esperava um seletor por nível, como o do lote; o sorteio "Pela nota" são dois campos de número (`frontend/shared/components/preset-draw-field.tsx:59-80`), sem escala nem os cortes de nível; e a sala não mostra o nível dos bots (`frontend/features/lobby/components/lobby-player-list.tsx:126-170`), que não guardam o preset (`RoomBotDTO`, `backend/core/dto/bot.py:5-12`; o preset se reconhece pelos parâmetros, `matchingPreset`, `frontend/shared/lib/strategy-presets.ts:22-33`).
+
+Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de hoje e duas variantes num HTML local). Entra a variante dos segmentos, com a sala da outra variante:
+
+- **Diálogo do bot:** a Configuração sobe para logo depois da prévia, e a prévia ganha o selo do nível. A escolha vira o mesmo controle segmentado do lote, ocupando a largura toda, com um segmento por nível (ponto na cor do nível e quantas configurações a estratégia tem nele); nível sem nenhuma fica desligado. Abaixo, um cartão de rádio por configuração do nível escolhido, com o nome, "Nota 17,6" e "entre 14,5 e 20,1". Bot com parâmetros mexidos fica sem segmento marcado e mostra "Personalizado".
+- **Sorteio pela nota:** faixa de 0 a 25 com o fundo nas cores dos cinco níveis, claras fora do intervalo e fortes dentro; um contorno escuro de 2 px marca o intervalo no lugar da barra azul, com alças brancas nas pontas, e arrastar o meio leva o intervalo inteiro. Em cima da faixa, uma bolinha por configuração mostra onde elas ficam (colorida dentro do intervalo); embaixo, os cortes 0, 10, 13, 16, 20 e 25 com os nomes dos níveis, e os números digitáveis. Sem nenhuma configuração no intervalo, a mensagem diz a mais alta ("Nenhuma configuração tem nota entre 20,0 e 25,0. A mais alta é Comprar e segurar · Melhor por setor, com 18,0.") e o botão fica desligado.
+- **"Pelo nível | Pela nota"** ocupa a largura toda.
+- **Sala:** cada bot mostra "Estratégia · Configuração", e o selo do nível fica numa coluna à direita, alinhado entre os bots, para o nome longo não cortar o selo. Bot personalizado diz "· Personalizado" e não tem selo. O cabeçalho do card fica como hoje, sem resumo por nível.
+- **Nota com uma casa decimal** em todo lugar que mostra a nota de configuração.
+- **Design system:** o `ToggleGroupItem` do segmentado ganha `leading` (o ponto de cor) e `count`; nasce o `PresetOption` (cartão de rádio com a nota à direita); o `RangeSlider` ganha `variant="outline"` e o fundo por segmentos (`segments`).
+
+**Testes:** o segmento sem configuração fica desligado; a sala mostra o selo do preset reconhecido e "Personalizado" sem selo; a faixa vazia desliga o botão e cita a configuração mais alta.
 
 <a id="f402"></a>
 **F402 — Resultado parcial enquanto a rodada de futuros roda.** Pedido no playtest de 18/12/2026: durante a rodada só aparece a barra de progresso, e o backtest comum já mostra o resultado enquanto corre. Hoje o serviço recebe o resultado de cada futuro pronto (`finished`, `backend/features/backtest/monte_carlo_service.py:41-44`) e avisa só o progresso (`monte_carlo_progress`, lido por `frontend/features/backtest/hooks/queries/useMonteCarloStatus.ts:16-21`); o consolidado sai no fim, por `consolidate` (`backend/features/backtest/monte_carlo.py:472`). Plano:
