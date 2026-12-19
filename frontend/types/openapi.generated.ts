@@ -12959,8 +12959,6 @@ export interface components {
             side: components["schemas"]["LeveragedSide"];
             /** Share */
             share: string;
-            /** Restore */
-            restore: string;
             /**
              * Deadline
              * Format: date
@@ -12971,22 +12969,18 @@ export interface components {
         };
         /**
          * MarginCutLineDTO
-         * @description O que a chamada de margem fez no pregão: o caixa e a renda fixa puxados e a quantidade cortada.
+         * @description A operação que a chamada de margem fechou inteira na abertura do pregão.
          */
         MarginCutLineDTO: {
             /** Ticker */
             ticker: string;
             side: components["schemas"]["LeveragedSide"];
-            /** Pulled */
-            pulled: string;
             /** Quantity */
             quantity: string;
             /** Price */
             price: string;
-            /** Remaining */
-            remaining: string;
-            /** Call Price */
-            call_price: string | null;
+            /** Result */
+            result: string;
         };
         /** MarketQuoteDTO */
         MarketQuoteDTO: {
@@ -14853,8 +14847,6 @@ export interface components {
             call_price: string | null;
             /** Called */
             called: boolean;
-            /** Restore */
-            restore: string;
             /** Deadline */
             deadline: string | null;
         };

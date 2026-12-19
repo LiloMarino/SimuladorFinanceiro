@@ -30,9 +30,8 @@ class PositionLeverageDTO(BaseDTO):
     close_fixed_income: Decimal
     # O fechamento que dispara a chamada de margem
     call_price: Decimal | None
-    # Abaixo de 30%: quanto falta para voltar a 50% e até quando
+    # Abaixo de 30%: a operação fecha inteira na abertura do pregão `deadline`
     called: bool
-    restore: Decimal
     deadline: date | None
 
 

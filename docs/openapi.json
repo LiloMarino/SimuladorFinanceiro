@@ -38772,10 +38772,6 @@
             "type": "string",
             "title": "Share"
           },
-          "restore": {
-            "type": "string",
-            "title": "Restore"
-          },
           "deadline": {
             "type": "string",
             "format": "date",
@@ -38799,7 +38795,6 @@
           "ticker",
           "side",
           "share",
-          "restore",
           "deadline",
           "call_price"
         ],
@@ -38815,10 +38810,6 @@
           "side": {
             "$ref": "#/components/schemas/LeveragedSide"
           },
-          "pulled": {
-            "type": "string",
-            "title": "Pulled"
-          },
           "quantity": {
             "type": "string",
             "title": "Quantity"
@@ -38827,20 +38818,9 @@
             "type": "string",
             "title": "Price"
           },
-          "remaining": {
+          "result": {
             "type": "string",
-            "title": "Remaining"
-          },
-          "call_price": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Call Price"
+            "title": "Result"
           }
         },
         "additionalProperties": false,
@@ -38848,14 +38828,12 @@
         "required": [
           "ticker",
           "side",
-          "pulled",
           "quantity",
           "price",
-          "remaining",
-          "call_price"
+          "result"
         ],
         "title": "MarginCutLineDTO",
-        "description": "O que a chamada de margem fez no pregão: o caixa e a renda fixa puxados e a quantidade cortada."
+        "description": "A operação que a chamada de margem fechou inteira na abertura do pregão."
       },
       "MarketQuoteDTO": {
         "properties": {
@@ -44427,10 +44405,6 @@
             "type": "boolean",
             "title": "Called"
           },
-          "restore": {
-            "type": "string",
-            "title": "Restore"
-          },
           "deadline": {
             "anyOf": [
               {
@@ -44459,7 +44433,6 @@
           "close_fixed_income",
           "call_price",
           "called",
-          "restore",
           "deadline"
         ],
         "title": "PositionLeverageDTO",

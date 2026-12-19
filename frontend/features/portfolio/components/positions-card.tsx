@@ -91,7 +91,7 @@ function Result({ value, pct }: { value: string; pct: string }) {
 
 type StockPosition = PortfolioState["variable_income"][number];
 
-/** A etiqueta da operação alavancada e, na chamada de margem, o prazo e o valor para repor. */
+/** A etiqueta da operação alavancada e, na chamada de margem, o dia em que a operação fecha. */
 function LeverageMarker({ leverage }: { leverage: StockPosition["leverage"] }) {
   if (leverage === null) return null;
   return (
@@ -101,7 +101,7 @@ function LeverageMarker({ leverage }: { leverage: StockPosition["leverage"] }) {
       </Badge>
       {leverage.called && leverage.deadline && (
         <Badge variant="destructive" size="sm">
-          repor {displayMoney(leverage.restore)} até {displayIsoDate(leverage.deadline)}
+          fecha em {displayIsoDate(leverage.deadline)}
         </Badge>
       )}
     </span>

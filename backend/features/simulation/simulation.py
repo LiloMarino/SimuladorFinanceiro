@@ -2860,7 +2860,7 @@ class Simulation:
                 registry.pending(
                     PendingType.MARGIN_CALL,
                     f"{call.ticker} {lado}: a sua parte caiu a {format_quantity(call.share * 100)}% · "
-                    f"cubra {format_money(call.restore)} até o pregão de {deadline:%d/%m}, ou a posição é cortada",
+                    f"a operação fecha inteira na abertura do pregão de {deadline:%d/%m} se o preço não voltar",
                     ref=call.ticker,
                     title=f"Chamada de margem na {call.ticker}",
                 )
@@ -6010,32 +6010,32 @@ class Simulation:
         self, players: list[PlayerDTO]
     ) -> dict[UUID, list[MarginCutLineDTO]]:
         """
-        A chamada do fechamento anterior roda na abertura: a recomposição puxa o caixa livre e a
-        renda fixa de liquidez diária; o que ainda faltar para a parte voltar a 50% sai da posição.
+        A chamada do fechamento anterior roda na abertura: a operação cuja parte do jogador
+        continua abaixo de 30% fecha inteira ao preço do fechamento, sem travar caixa nem renda fixa.
         """
         desk = self._engine.leverage
         cuts: dict[UUID, list[MarginCutLineDTO]] = {}
         for player in players:
             for call in desk.calls(player.client_id):
-                cut, pulled = desk.restore(player.client_id, call.ticker)
-                if cut > 0:
-                    self._engine.broker.force_close(
-                        player.client_id, call.ticker, cut, call.price
+                position = self._engine.broker.get_positions(player.client_id).get(
+                    call.ticker
+                )
+                if position is None:
+                    continue
+                quantity = abs(position.size)
+                result = desk.closing_result(player.client_id, call.ticker, call.price)
+                self._engine.broker.force_close(
+                    player.client_id, call.ticker, quantity, call.price
+                )
+                cuts.setdefault(player.client_id, []).append(
+                    MarginCutLineDTO(
+                        ticker=call.ticker,
+                        side=call.side,
+                        quantity=quantity,
+                        price=call.price,
+                        result=result,
                     )
-                if cut > 0 or pulled > 0:
-                    # A operação medida depois do corte; sem nada aberto, nada sobra
-                    after = desk.status_now(player.client_id, call.ticker)
-                    cuts.setdefault(player.client_id, []).append(
-                        MarginCutLineDTO(
-                            ticker=call.ticker,
-                            side=call.side,
-                            pulled=pulled,
-                            quantity=cut,
-                            price=call.price,
-                            remaining=after.size if after else Decimal(0),
-                            call_price=after.call_price if after else None,
-                        )
-                    )
+                )
         return cuts
 
     def _announce_margin_calls(
@@ -6050,7 +6050,6 @@ class Simulation:
                     ticker=status.ticker,
                     side=status.side,
                     share=status.share,
-                    restore=status.restore,
                     deadline=deadline,
                     call_price=status.call_price,
                 )

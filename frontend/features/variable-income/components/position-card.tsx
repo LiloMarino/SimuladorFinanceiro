@@ -173,8 +173,8 @@ function LeverageRows({ leverage, onClose }: { leverage: NonNullable<Position["l
         <Alert variant="destructive" className="mt-3">
           <AlertTitle>Chamada de margem</AlertTitle>
           <AlertDescription>
-            Deixe {displayMoney(leverage.restore)} em caixa livre ou em renda fixa de liquidez diária até{" "}
-            {displayIsoDate(leverage.deadline)}, ou o jogo fecha parte da operação com prejuízo.
+            Se a sua parte não voltar acima de 30% até a abertura de {displayIsoDate(leverage.deadline)}, o jogo fecha a
+            operação inteira. Até lá você pode reduzir ou encerrar a posição.
           </AlertDescription>
         </Alert>
       )}

@@ -323,13 +323,11 @@ Uma ordem limitada ou stop de venda a descoberto já reserva o complemento de 50
 
 ### Chamada de margem
 
-Quando a parte fecha o pregão **abaixo de 30%**, você recebe um aviso e uma pendência. No pregão seguinte o simulador repõe a parte até 50% sozinho, nesta ordem:
+Quando a parte fecha o pregão **abaixo de 30%**, você recebe um aviso e uma pendência. Até a abertura do pregão seguinte você pode reduzir ou fechar a operação por conta própria. Se, na abertura, a parte continua abaixo de 30%, o simulador **fecha a operação inteira** ao preço do fechamento anterior: recompra a venda a descoberto toda ou vende toda a posição comprada com margem.
 
-1. caixa livre;
-2. renda fixa de liquidez diária (bloqueada como garantia);
-3. se ainda não bastar, **fecha só a quantidade** que devolve a parte a 50%.
+Seu caixa livre e sua renda fixa não são tocados para sustentar a operação. O que o fechamento não cobrir sai do caixa, que pode **ficar negativo**. O aviso do fechamento diz quanto a operação rendeu ou custou.
 
-O que o fechamento forçado não cobrir sai do caixa, que pode **ficar negativo**.
+Se o preço volta e a parte passa de 30% antes da abertura, nada fecha e a pendência some.
 
 ### Custos
 

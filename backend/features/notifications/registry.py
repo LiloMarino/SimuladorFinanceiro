@@ -377,7 +377,7 @@ TOASTS: tuple[ToastSpec, ...] = (
     ToastSpec(
         ToastType.MARGIN_CALL,
         "Chamada de margem",
-        "A sua parte na venda a descoberto ou na compra com margem caiu abaixo de 30%, e o corte do pregão seguinte",
+        "A sua parte na venda a descoberto ou na compra com margem caiu abaixo de 30%, e o fechamento da operação no pregão seguinte",
     ),
     ToastSpec(
         ToastType.YEAR_REVIEW,

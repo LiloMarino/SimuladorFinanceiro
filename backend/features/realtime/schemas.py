@@ -413,25 +413,22 @@ class MarginCallLineDTO(BaseDTO):
     side: LeveragedSide
     # Sua parte na operação ao fechamento (0.27 = 27%)
     share: Decimal
-    # Quanto falta para a parte voltar a 50%
-    restore: Decimal
-    # O pregão em que a recomposição puxa o caixa e a renda fixa e, se faltar, o corte
+    # A abertura do pregão em que a operação fecha inteira, se o preço não voltar
     deadline: date
     # O fechamento que dispara a chamada, com a garantia e o empréstimo de hoje
     call_price: Decimal | None
 
 
 class MarginCutLineDTO(BaseDTO):
-    """O que a chamada de margem fez no pregão: o caixa e a renda fixa puxados e a quantidade cortada."""
+    """A operação que a chamada de margem fechou inteira na abertura do pregão."""
 
     ticker: str
     side: LeveragedSide
-    pulled: Decimal
+    # A quantidade recomprada ou vendida e o preço do fechamento
     quantity: Decimal
     price: Decimal
-    # O que sobra da operação depois do corte e o fechamento que dispararia a próxima chamada; nulo quando nada sobra
-    remaining: Decimal
-    call_price: Decimal | None
+    # Quanto a operação rendeu (positivo) ou custou (negativo) ao jogador, já com aluguel ou juro e proventos pagos
+    result: Decimal
 
 
 class MarginCallEventDTO(BaseDTO):

@@ -7,9 +7,9 @@ lançamentos de caixa com ativo que cada passo grava.
 
 Uma única medida governa os dois lados, "sua parte na operação":
     (garantia + valor comprado - empréstimo - valor vendido) / valor da posição,
-ao preço de fechamento. Abre em 50%; abaixo de 30% a chamada de margem corta o que devolve a
-parte a 50%. A conferência, a chamada, a recomposição e o corte parcial são um caminho só,
-parametrizado pelo lado.
+ao preço de fechamento. Abre em 50%; abaixo de 30% vem a chamada de margem, e na abertura
+seguinte a operação inteira fecha. A conferência e a chamada são um caminho só, parametrizado
+pelo lado.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import threading
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
-from decimal import ROUND_CEILING, Decimal
+from decimal import Decimal
 from typing import TYPE_CHECKING, NamedTuple
 from uuid import UUID
 
@@ -161,8 +161,6 @@ class LeverageStatus:
     equity: Decimal
     # Sua parte na operação (0.5 = 50%)
     share: Decimal
-    # Quanto falta para a parte voltar a 50%
-    restore: Decimal
     # Preço em que a chamada de margem dispara, com a garantia e o empréstimo de agora
     call_price: Decimal | None
 
@@ -185,12 +183,6 @@ class LeveragePlan(NamedTuple):
     # Aluguel ou juro de um mês de pregões
     monthly_cost: Decimal
     call_price: Decimal | None
-
-
-def _units(value: Decimal, fractional: bool) -> Decimal:
-    """Arredonda a quantidade para cima na unidade que a classe negocia."""
-    step = Decimal("1e-8") if fractional else Decimal(1)
-    return value.quantize(step, ROUND_CEILING)
 
 
 class LeverageDesk:
@@ -280,7 +272,6 @@ class LeverageDesk:
         value = size * price
         equity = self._equity(side, state, value)
         share = equity / value if value > 0 else ZERO
-        restore = max(ZERO, value * OPENING_SHARE - equity)
         return LeverageStatus(
             side=side,
             ticker=ticker,
@@ -289,7 +280,6 @@ class LeverageDesk:
             value=value,
             equity=equity,
             share=share,
-            restore=restore,
             call_price=self._call_price(side, state, size),
         )
 
@@ -332,7 +322,6 @@ class LeverageDesk:
             close_fixed_income=state.fi_block,
             call_price=status.call_price,
             called=status.called,
-            restore=status.restore if status.called else ZERO,
             deadline=next_business_day(self._engine.current_date)
             if status.called
             else None,
@@ -743,33 +732,14 @@ class LeverageDesk:
                 found.append(status)
         return found
 
-    def restore(self, client_id: UUID, ticker: str) -> tuple[Decimal, Decimal]:
-        """
-        Recompõe a parte do jogador a 50% com o caixa livre e a renda fixa de liquidez diária.
-
-        Devolve (quantidade a cortar para voltar a 50%, o que foi puxado): sem o bastante,
-        a quantidade é a que devolve a parte a 50% depois do que se puxou.
-        """
-        with self._lock:
-            status = self.status_now(client_id, ticker)
-            if status is None or not status.called:
-                return ZERO, ZERO
-            need = status.restore
-            free = max(self._engine.get_cash(client_id), ZERO)
-            from_cash = min(need, free)
-            from_fi = min(need - from_cash, self.blockable(client_id))
-            self._write(client_id, ticker, Kind.LEVERAGE_COLLATERAL_LOCK, from_cash)
-            self._write(client_id, ticker, Kind.LEVERAGE_FI_BLOCK, from_fi)
-            pulled = from_cash + from_fi
-            equity = status.equity + pulled
-            if equity >= status.value * OPENING_SHARE:
-                return ZERO, pulled
-            if equity <= 0:
-                return status.size, pulled
-            cut = status.size - 2 * equity / status.price
-            asset_class = self._engine.asset_class(ticker)
-            fractional = asset_class is not None and asset_class.fractional
-            return min(status.size, _units(cut, fractional)), pulled
+    def closing_result(self, client_id: UUID, ticker: str, price: Decimal) -> Decimal:
+        """O que a operação rendeu ao jogador se fechasse ao preço: o resultado do preço menos o aluguel ou juro e os proventos pagos."""
+        position = self._position(client_id, ticker)
+        state = self.state(client_id, ticker)
+        if position is None or state is None:
+            return ZERO
+        price_result = price * position.size - position.total_cost
+        return price_result - state.charges_paid - state.dividends_paid
 
     # =========================
     # Encargos diários

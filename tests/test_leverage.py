@@ -870,7 +870,7 @@ def test_replay_rebuilds_the_lending_and_the_pending_return():
 
 
 # =========================
-# Chamada de margem, recomposição e corte
+# Chamada de margem e fechamento da operação
 # =========================
 
 
@@ -888,39 +888,6 @@ def test_short_call_price_is_46_15_and_the_call_fires_just_above():
     above = engine.leverage.status(PLAYER, TICKER, Decimal("46.16"))
     assert below is not None and not below.called
     assert above is not None and above.called
-
-
-def test_call_restore_pulls_free_cash_up_to_fifty_percent():
-    """Com caixa livre, a chamada recompõe a parte a 50% sem cortar nada."""
-    engine = LeverageEngine("10000")
-    open_short(engine, 100, 40)
-    engine.prices[TICKER] = Decimal(50)
-
-    cut, pulled = engine.leverage.restore(PLAYER, TICKER)
-
-    assert (cut, pulled) == (0, Decimal("1500"))
-    state = _state(engine)
-    assert state.collateral == Decimal("7500")
-    status = engine.leverage.status_now(PLAYER, TICKER)
-    assert status is not None and status.share == Decimal("0.5")
-
-
-def test_call_without_cash_buys_back_only_the_quantity_that_returns_to_fifty_percent():
-    """Sem caixa nem renda fixa, a corretora recompra 60 das 100 ações e a parte volta a 50%."""
-    engine = LeverageEngine("2000")
-    open_short(engine, 100, 40)
-    assert engine.cash[PLAYER] == 0
-    engine.prices[TICKER] = Decimal(50)
-
-    cut, pulled = engine.leverage.restore(PLAYER, TICKER)
-    assert (cut, pulled) == (60, 0)
-
-    engine.broker.force_close(PLAYER, TICKER, cut, Decimal(50))
-
-    assert _position(engine).size == -40
-    status = engine.leverage.status_now(PLAYER, TICKER)
-    assert status is not None and status.share == Decimal("0.5")
-    assert engine.cash[PLAYER] == 0
 
 
 def test_forced_buyback_with_a_price_jump_leaves_the_cash_negative():
@@ -1186,23 +1153,6 @@ def test_partial_sale_of_margin_shares_pays_the_loan_before_anything_else():
     assert _position(engine).size == 75
 
 
-def test_margin_forced_sale_cuts_the_quantity_that_returns_to_fifty_percent():
-    """Com a ação a R$ 25, a corretora vende o que devolve a parte a 50%."""
-    engine = LeverageEngine("2000")
-    open_margin(engine, 100, 40)
-    engine.prices[TICKER] = Decimal(25)
-
-    cut, pulled = engine.leverage.restore(PLAYER, TICKER)
-    assert (cut, pulled) == (60, 0)
-
-    engine.broker.force_close(PLAYER, TICKER, cut, Decimal(25))
-
-    status = engine.leverage.status_now(PLAYER, TICKER)
-    assert status is not None
-    assert _position(engine).size == 40
-    assert status.share == Decimal("0.5")
-
-
 # =========================
 # Os dois lados no mesmo caminho
 # =========================
@@ -1230,28 +1180,6 @@ def test_both_sides_open_at_fifty_percent_and_are_called_below_thirty(
     assert opening.share == Decimal("0.5")
     assert safe is not None and not safe.called
     assert called is not None and called.called
-
-
-@pytest.mark.parametrize(
-    ("opener", "cash", "price", "expected_cut"),
-    [
-        (open_short, "2000", Decimal(50), 60),
-        (open_margin, "2000", Decimal(25), 60),
-    ],
-)
-def test_both_sides_cut_the_quantity_that_brings_the_share_back_to_fifty(
-    opener, cash, price, expected_cut
-):
-    engine = LeverageEngine(cash)
-    opener(engine, 100, 40)
-    engine.prices[TICKER] = price
-
-    cut, _ = engine.leverage.restore(PLAYER, TICKER)
-    engine.broker.force_close(PLAYER, TICKER, cut, price)
-
-    status = engine.leverage.status_now(PLAYER, TICKER)
-    assert cut == expected_cut
-    assert status is not None and status.share == Decimal("0.5")
 
 
 # =========================
@@ -1734,8 +1662,55 @@ def test_call_warning_carries_the_price_that_calls_the_operation(
     assert Decimal(call["call_price"]).quantize(Decimal("0.01")) == Decimal("46.15")
 
 
-def test_cut_warning_carries_what_remains_and_the_new_call_price():
-    """Cortadas 60 das 100, o aviso diz que ficam 40 e a chamada nova sobe para o preço que a parte de 50% suporta."""
+def _leverage_locks(engine: LeverageEngine) -> list:
+    """Os lançamentos que travam caixa ou renda fixa como garantia."""
+    return [
+        event
+        for event in engine.leverage_events
+        if event[1] in ("LEVERAGE_COLLATERAL_LOCK", "LEVERAGE_FI_BLOCK")
+    ]
+
+
+def test_short_called_closes_whole_at_the_next_open_without_locking_free_cash():
+    """Vendidas 100 ações a R$ 40 e a R$ 50 no fechamento, a parte é 20%: a abertura recompra as 100 e o caixa livre não vira garantia."""
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(50)
+    locks_before = _leverage_locks(engine)
+
+    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+
+    (line,) = cuts[PLAYER]
+    assert (line.ticker, line.side) == (TICKER, LeveragedSide.SHORT)
+    assert (line.quantity, line.price) == (100, Decimal(50))
+    assert line.result == Decimal("-1000")
+    assert _leverage_locks(engine) == locks_before
+    assert TICKER not in engine.broker.get_positions(PLAYER)
+    # A garantia de R$ 6.000 devolvida paga a recompra de R$ 5.000; o caixa livre de R$ 8.000 fica intacto
+    assert engine.cash[PLAYER] == Decimal("9000")
+
+
+def test_margin_called_closes_whole_at_the_next_open_without_locking_free_cash():
+    """Comprada com margem a R$ 40 e a R$ 25 no fechamento, a parte é 20%: a abertura vende as 100, quita o empréstimo e não trava o caixa."""
+    engine = LeverageEngine("4500")
+    open_margin(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(25)
+    locks_before = _leverage_locks(engine)
+
+    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+
+    (line,) = cuts[PLAYER]
+    assert (line.ticker, line.side) == (TICKER, LeveragedSide.MARGIN)
+    assert (line.quantity, line.price) == (100, Decimal(25))
+    assert line.result == Decimal("-1500")
+    assert _leverage_locks(engine) == locks_before
+    assert TICKER not in engine.broker.get_positions(PLAYER)
+    # R$ 2.500 da venda pagam o empréstimo de R$ 2.000; sobram R$ 500 aos R$ 2.500 que o caixa já tinha
+    assert engine.cash[PLAYER] == Decimal("3000")
+
+
+def test_call_closes_whole_even_without_cash_to_cover():
+    """Sem caixa nem renda fixa, a chamada fecha as 100 ações, e não só a fatia que devolveria a parte a 50%."""
     engine = LeverageEngine("2000")
     open_short(engine, 100, 40)
     engine.prices[TICKER] = Decimal(50)
@@ -1743,21 +1718,69 @@ def test_cut_warning_carries_what_remains_and_the_new_call_price():
     cuts = _simulation_of(engine)._enforce_margin_calls(_users())
 
     (line,) = cuts[PLAYER]
-    assert (line.quantity, line.remaining) == (60, 40)
-    status = engine.leverage.status_now(PLAYER, TICKER)
-    assert status is not None
-    assert line.call_price == status.call_price
-    assert line.call_price is not None and line.call_price > Decimal(50)
+    assert line.quantity == 100
+    assert TICKER not in engine.broker.get_positions(PLAYER)
+    assert engine.leverage.state(PLAYER, TICKER) is None
 
 
-def test_cut_that_closes_everything_leaves_no_remainder_and_no_call_price():
-    """O corte que fecha a operação inteira diz só o que puxou e vendeu: nada resta e não há preço de chamada."""
-    engine = LeverageEngine("2000")
-    open_margin(engine, 100, 40)
-    engine.prices[TICKER] = Decimal(5)
+@pytest.mark.parametrize(
+    ("opener", "cash", "called_price", "back_price"),
+    [
+        (open_short, "10000", Decimal(50), Decimal(45)),
+        (open_margin, "4500", Decimal(25), Decimal(30)),
+    ],
+)
+def test_operation_back_above_thirty_percent_before_the_open_is_not_closed(
+    opener, cash, called_price, back_price
+):
+    """Chamada ao fechamento, preço de volta antes da abertura: a parte passa de 30% e nada fecha."""
+    engine = LeverageEngine(cash)
+    opener(engine, 100, 40)
+    engine.prices[TICKER] = called_price
+    assert [call.ticker for call in engine.leverage.calls(PLAYER)] == [TICKER]
+    engine.prices[TICKER] = back_price
 
     cuts = _simulation_of(engine)._enforce_margin_calls(_users())
 
-    (line,) = cuts[PLAYER]
+    assert cuts == {}
+    assert abs(_position(engine).size) == 100
+    assert engine.leverage.state(PLAYER, TICKER) is not None
+
+
+def test_operation_closed_by_the_player_before_the_open_has_nothing_left_to_close():
+    """O jogador recompra tudo antes da abertura: a chamada não encontra operação e nada é fechado à força."""
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(50)
+    _trade(engine, _market(BUY, 100, False), 50)
+
+    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+
+    assert cuts == {}
     assert TICKER not in engine.broker.get_positions(PLAYER)
-    assert (line.remaining, line.call_price) == (0, None)
+
+
+@pytest.mark.parametrize(
+    ("opener", "cash", "price"),
+    [(open_short, "10000", Decimal(50)), (open_margin, "4500", Decimal(25))],
+)
+def test_after_the_forced_close_no_levered_state_or_new_call_remains(
+    monkeypatch: pytest.MonkeyPatch, opener, cash, price
+):
+    """Fechada a operação, o livro alavancado e a lista de chamadas ficam vazios e o pregão seguinte não corta nada."""
+    engine = LeverageEngine(cash)
+    opener(engine, 100, 40)
+    engine.prices[TICKER] = price
+    simulation = _simulation_of(engine)
+
+    cuts = simulation._enforce_margin_calls(_users())
+    sent = _call_events(monkeypatch)
+    simulation._announce_margin_calls(_users(), cuts)
+
+    assert engine.leverage.book(PLAYER) == {}
+    assert engine.leverage.calls(PLAYER) == []
+    assert simulation._enforce_margin_calls(_users()) == {}
+    assert sent[0]["calls"] == []
+    (cut,) = sent[0]["cuts"]
+    assert cut["ticker"] == TICKER
+    assert Decimal(cut["quantity"]) == 100
