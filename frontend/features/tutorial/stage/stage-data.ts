@@ -1,4 +1,4 @@
-import type { MarketQuote, Order, Position, StockDetails } from "@/types";
+import type { MarketQuote, Order, Position } from "@/types";
 
 /** Dados fixos dos exemplos: o palco mostra sempre os mesmos números. */
 
@@ -42,23 +42,6 @@ export const STAGE_QUOTES: MarketQuote[] = [
   quote(5, "WEGE3", "WEG ON", 36.77, -0.011, 12_100_000),
   quote(6, "ABEV3", "Ambev ON", 13.94, 0.001, 22_800_000),
 ];
-
-export const STAGE_STOCK: StockDetails = {
-  ticker: "PETR4",
-  name: "Petrobras PN",
-  asset_class: "STOCK",
-  origin: "DOMESTIC",
-  open: 37.6,
-  high: 38.3,
-  low: 37.45,
-  close: 38.12,
-  volume: 48_200_000,
-  price_date: "2023-03-14",
-  change: 0.67,
-  change_pct: 0.018,
-  fund_id: null,
-  history: [],
-};
 
 /** A posição de PETR4 logo depois da compra de 100 ações. */
 export const STAGE_POSITION: Position = {

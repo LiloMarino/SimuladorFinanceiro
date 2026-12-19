@@ -1,22 +1,21 @@
-import { AnimatePresence, motion } from "motion/react";
+import { Wallet } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { MarketTable } from "@/features/variable-income/components/market-table";
 import { OrderTicket } from "@/features/variable-income/components/order-ticket";
 import { PositionCard } from "@/features/variable-income/components/position-card";
-import { StockHeader } from "@/features/variable-income/components/stock-header";
 import type { OrderAction } from "@/types";
 import type { IllustrationProps } from "../lib/topics";
-import { STAGE_POSITION, STAGE_QUOTES, STAGE_STOCK } from "../stage/stage-data";
-import { Cursor, Highlight, StageToast, StepMarker, TypeInto } from "../stage/stage-kit";
+import { STAGE_POSITION, STAGE_QUOTES } from "../stage/stage-data";
+import { Guide, StageToast, TypeInto, type Target } from "../stage/stage-kit";
+import { StagePiece } from "../stage/stage-piece";
 import {
   bySelector,
   buttonNamed,
   byId,
   lastButtonStartingWith,
+  summaryWithLabel,
   tableHeader,
   tableRow,
-  withText,
-  type Finder,
 } from "../stage/targets";
 import { TutorialStage } from "../stage/tutorial-stage";
 
@@ -35,107 +34,81 @@ const NO_HOLDINGS = new Map<string, string>();
 const NO_HOUSE_PICKS = new Map<string, OrderAction>();
 const SIZE = byId("order-size");
 
-interface Target {
-  id: string;
-  finder: Finder;
-  at?: readonly [number, number] | undefined;
-  click?: boolean | undefined;
-  /** Espera até o alvo terminar de entrar em cena. */
-  settle?: number | undefined;
-}
-
-/** O que o cursor, o contorno e o marcador apontam em cada trecho. */
+/** O que o cursor e o holofote apontam em cada trecho. */
 const TARGETS: Record<number, Target> = {
-  [LIST]: { id: "list", finder: tableHeader("Ativo"), at: [0.3, 0.5] },
+  [LIST]: { id: "list", finder: tableHeader("Ativo"), at: [0.3, 0.5], spotlight: false },
   [ROW]: { id: "row", finder: tableRow("PETR4"), at: [0.2, 0.5] },
-  [DETAIL]: { id: "price", finder: withText("span", "R$ 38,12"), at: [0.5, 0.5] },
-  [TICKET]: { id: "buy", finder: buttonNamed("Comprar"), click: true, settle: 800 },
+  [DETAIL]: { id: "row", finder: tableRow("PETR4"), at: [0.2, 0.5], click: true },
+  [TICKET]: { id: "buy", finder: buttonNamed("Comprar"), click: true, settle: 800, spotlight: false },
   [FOCUS]: { id: "size", finder: SIZE, at: [0.3, 0.5], click: true },
-  [TYPING]: { id: "size", finder: SIZE, at: [0.3, 0.5] },
+  [TYPING]: { id: "summary", finder: summaryWithLabel("Total estimado"), at: [0.8, 0.5] },
   [CONFIRM]: { id: "submit", finder: lastButtonStartingWith("Comprar "), click: true },
-  [BOUGHT]: { id: "submit", finder: lastButtonStartingWith("Comprar ") },
-  [PORTFOLIO]: { id: "position", finder: bySelector("[data-slot=card]") },
+  [BOUGHT]: { id: "submit", finder: lastButtonStartingWith("Comprar "), spotlight: false },
+  [PORTFOLIO]: { id: "position", finder: bySelector("[data-slot=card]"), cursor: false },
 };
 
 const SIZE_TEXT = "100";
 
-export default function BuyStockIllustration({ beat, step, still = false }: IllustrationProps) {
-  const screen = beat <= ROW ? "list" : beat < PORTFOLIO ? "detail" : "portfolio";
-  const ticketOnStage = beat >= TICKET && beat < PORTFOLIO;
-  const target = TARGETS[beat];
+const TABLE_PATH = ["Renda variável"];
+const TICKET_PATH = ["Renda variável", "PETR4"];
+const PORTFOLIO_PATH = ["Carteira"];
+
+export default function BuyStockIllustration({ beat, still = false }: IllustrationProps) {
+  const onTable = beat <= DETAIL;
+  const onTicket = beat >= TICKET && beat < PORTFOLIO;
+  const onPortfolio = beat === PORTFOLIO;
+  const target = still ? undefined : TARGETS[beat];
 
   return (
-    <TutorialStage width={720} height={720}>
-      <div className="absolute inset-0 bg-background p-5">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={screen}
-            className="grid content-start gap-4"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            {screen === "list" && (
-              <Card size="flush">
-                <MarketTable quotes={STAGE_QUOTES} holdings={NO_HOLDINGS} housePicks={NO_HOUSE_PICKS} message={null} />
-              </Card>
-            )}
-            {screen === "detail" && (
-              <>
-                <StockHeader stock={STAGE_STOCK} />
-                {ticketOnStage && (
-                  <motion.div
-                    className="mx-auto w-[420px]"
-                    initial={{ opacity: 0, y: 48 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    <OrderTicket ticker="PETR4" assetClass="STOCK" todayPrice={38.12} />
-                  </motion.div>
-                )}
-              </>
-            )}
-            {screen === "portfolio" && (
-              <div className="mx-auto grid w-[420px] gap-4">
-                <PositionCard ticker="PETR4" position={STAGE_POSITION} onClose={() => undefined} />
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Caixa</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="font-mono text-lg font-semibold">R$ 96.188,00</p>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+    <TutorialStage>
+      {/* Lista de ativos */}
+      <StagePiece
+        active={onTable}
+        path={TABLE_PATH}
+        focus={onTable ? (target?.finder ?? null) : null}
+        className="w-[calc(100%-2rem)]"
+      >
+        <Card size="flush">
+          <MarketTable quotes={STAGE_QUOTES} holdings={NO_HOLDINGS} housePicks={NO_HOUSE_PICKS} message={null} />
+        </Card>
+        {onTable && <Guide target={target} beat={beat} />}
+      </StagePiece>
 
-        {ticketOnStage && (
-          <TypeInto finder={SIZE} text={beat >= TYPING ? SIZE_TEXT : ""} typing={beat === TYPING} delay={600} />
-        )}
-        {beat === BOUGHT && <StageToast>Compra de 100 PETR4 feita</StageToast>}
+      {/* Boleta */}
+      <StagePiece
+        active={onTicket}
+        path={TICKET_PATH}
+        focus={onTicket ? (target?.finder ?? null) : null}
+        className="w-105 max-w-[calc(100%-2rem)]"
+      >
+        <OrderTicket ticker="PETR4" assetClass="STOCK" todayPrice={38.12} />
+        <TypeInto finder={SIZE} text={beat >= TYPING ? SIZE_TEXT : ""} typing={beat === TYPING && !still} delay={600} />
+        {onTicket && <Guide target={target} beat={beat} />}
+      </StagePiece>
 
-        {!still && target && (
-          <>
-            {(beat === ROW || beat === FOCUS || beat === TYPING || beat === PORTFOLIO) && (
-              <Highlight finder={target.finder} id={target.id} settle={target.settle} />
-            )}
-            <StepMarker finder={target.finder} id={`${target.id}:${beat}`} step={step + 1} settle={target.settle} />
-            {beat !== PORTFOLIO && (
-              <Cursor
-                finder={target.finder}
-                id={`${target.id}:${beat}`}
-                at={target.at}
-                click={target.click}
-                settle={target.settle}
-                start={{ x: 560, y: 40 }}
-              />
-            )}
-          </>
-        )}
-      </div>
+      {/* Carteira */}
+      <StagePiece
+        active={onPortfolio}
+        path={PORTFOLIO_PATH}
+        icon={Wallet}
+        focus={null}
+        className="w-105 max-w-[calc(100%-2rem)]"
+      >
+        <div className="grid gap-4">
+          <PositionCard ticker="PETR4" position={STAGE_POSITION} onClose={() => undefined} />
+          <Card>
+            <CardHeader>
+              <CardTitle>Caixa</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="font-mono text-lg font-semibold">R$ 96.188,00</p>
+            </CardContent>
+          </Card>
+        </div>
+        {onPortfolio && <Guide target={target} beat={beat} />}
+      </StagePiece>
+
+      {beat === BOUGHT && <StageToast>Compra de 100 PETR4 feita</StageToast>}
     </TutorialStage>
   );
 }

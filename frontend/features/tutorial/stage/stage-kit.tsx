@@ -1,84 +1,65 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { CircleCheck } from "lucide-react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { cn } from "@/shared/lib/utils";
 import { useStage } from "./stage-context";
+import { measureRect, type Rect } from "./measure";
 import type { Finder } from "./targets";
-
-interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
 
 const RETRY_MS = 300;
 const RETRIES = 4;
 const SETTLE_AGAIN_MS = 700;
 
 /**
- * Mede o elemento que o `finder` acha, em px de projeto do palco. O alvo pode ainda estar
- * entrando em cena: a leitura espera `settle` ms e tenta de novo antes de dar a cena por quebrada,
- * o que o ErrorBoundary da ilustração mostra como aviso.
+ * Mede o elemento que o `finder` acha dentro da peça. O alvo pode ainda estar entrando em cena:
+ * a leitura espera `settle` ms e tenta de novo; sem alvo, o resultado fica nulo e a peça segue sem destaque.
+ * A medida carrega o `id` do alvo a que pertence.
  */
-function useTargetRect(finder: Finder | null, id: string, settle = 450) {
-  const { root, scale } = useStage();
-  const [rect, setRect] = useState<Rect | null>(null);
-  const [failure, setFailure] = useState<Error | null>(null);
-  const active = finder !== null;
+function useTargetRect(finder: Finder, id: string, settle = 450) {
+  const { root } = useStage();
+  const [found, setFound] = useState<(Rect & { id: string }) | null>(null);
 
-  const read = useEffectEvent((): Rect | null => {
-    const base = root.current;
-    const element = base && finder?.(base);
-    if (!base || !element) return null;
-    const box = element.getBoundingClientRect();
-    const origin = base.getBoundingClientRect();
-    return {
-      x: (box.left - origin.left) / scale,
-      y: (box.top - origin.top) / scale,
-      width: box.width / scale,
-      height: box.height / scale,
-    };
-  });
+  const read = useEffectEvent((): Rect | null => (root.current ? measureRect(root.current, finder) : null));
 
   useEffect(() => {
-    if (!active) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const attempt = (n: number) => {
-      const found = read();
-      if (found) {
-        setRect(found);
+      const rect = read();
+      if (rect) {
+        setFound({ ...rect, id });
         // Segunda leitura: o alvo pode ter terminado de assentar depois da primeira
-        timers.push(setTimeout(() => setRect(read() ?? found), SETTLE_AGAIN_MS));
+        timers.push(setTimeout(() => setFound({ ...(read() ?? rect), id }), SETTLE_AGAIN_MS));
       } else if (n < RETRIES) timers.push(setTimeout(() => attempt(n + 1), RETRY_MS));
-      else setFailure(new Error(`A animação não achou o alvo "${id}"`));
     };
     timers.push(setTimeout(() => attempt(0), settle));
     return () => timers.forEach(clearTimeout);
-  }, [id, scale, active, settle]);
+  }, [id, settle]);
 
-  if (failure) throw failure;
-  return rect;
+  return found;
 }
 
 interface CursorProps {
-  finder: Finder | null;
+  finder: Finder;
   /** Identifica o alvo: o cursor volta a medir quando ele muda. */
   id: string;
   /** Ponto do alvo em que o cursor para, como fração da largura e da altura. */
   at?: readonly [number, number] | undefined;
   /** Pulso de clique ao chegar. */
   click?: boolean | undefined;
-  /** De onde o cursor parte antes do primeiro alvo. */
-  start: { x: number; y: number };
+  /** De onde o cursor parte antes do primeiro alvo, em px a partir do canto da peça. */
+  start?: { x: number; y: number };
   /** Espera até o alvo terminar de entrar em cena, em ms. */
   settle?: number | undefined;
 }
 
+const CURSOR_START = { x: 380, y: 24 };
+
 /** Cursor do exemplo: desliza até o alvo medido no DOM real do palco. */
-export function Cursor({ finder, id, at = [0.5, 0.5], click = false, start, settle }: CursorProps) {
+function Cursor({ finder, id, at = [0.5, 0.5], click = false, start = CURSOR_START, settle }: CursorProps) {
   const rect = useTargetRect(finder, id, settle);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const x = rect ? rect.x + rect.width * at[0] : start.x;
   const y = rect ? rect.y + rect.height * at[1] : start.y;
 
@@ -110,52 +91,82 @@ export function Cursor({ finder, id, at = [0.5, 0.5], click = false, start, sett
   );
 }
 
-interface HighlightProps {
-  finder: Finder | null;
+const highlightVariants = cva("pointer-events-none absolute z-20 rounded-lg", {
+  variants: {
+    variant: {
+      ring: "ring-3 ring-primary/30",
+      // Anel de 2 px no alvo e um véu claro sobre o resto do palco, que o `overflow` do palco recorta
+      spotlight:
+        "shadow-[0_0_0_2px_var(--color-primary),0_0_0_9999px_color-mix(in_oklab,var(--color-background)_40%,transparent)]",
+    },
+  },
+  defaultVariants: { variant: "ring" },
+});
+
+// Folga entre o alvo e o anel do holofote, em px
+const SPOTLIGHT_PAD = 4;
+
+interface HighlightProps extends VariantProps<typeof highlightVariants> {
+  finder: Finder;
   id: string;
   className?: string;
   settle?: number | undefined;
 }
 
-/** Contorno azul no alvo: faz o papel do foco e do mouse em cima, que o palco sem interação não tem. */
-export function Highlight({ finder, id, className, settle }: HighlightProps) {
+/** Destaque no alvo: faz o papel do foco e do mouse em cima, que o palco sem interação não tem. */
+export function Highlight({ finder, id, variant, className, settle }: HighlightProps) {
   const rect = useTargetRect(finder, id, settle);
-  if (!finder || !rect) return null;
+  // Só vale a medida do próprio alvo: a do alvo anterior some até a nova chegar
+  if (!rect || rect.id !== id) return null;
+  const pad = variant === "spotlight" ? SPOTLIGHT_PAD : 0;
   return (
     <motion.div
       key={id}
-      className={cn("pointer-events-none absolute z-20 rounded-lg ring-3 ring-primary/30", className)}
-      style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
+      className={cn(highlightVariants({ variant }), className)}
+      style={{
+        left: rect.x - pad,
+        top: rect.y - pad,
+        width: rect.width + pad * 2,
+        height: rect.height + pad * 2,
+      }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     />
   );
 }
 
-interface StepMarkerProps {
-  finder: Finder | null;
+/** O que o cursor e o holofote apontam em um trecho da animação. */
+export interface Target {
   id: string;
-  /** Número do passo do texto, a partir de 1. */
-  step: number;
+  finder: Finder;
+  at?: readonly [number, number] | undefined;
+  click?: boolean | undefined;
+  /** Espera até o alvo terminar de entrar em cena. */
   settle?: number | undefined;
+  /** Holofote no alvo; o padrão é ligado. */
+  spotlight?: boolean | undefined;
+  /** Cursor no alvo; o padrão é ligado. */
+  cursor?: boolean | undefined;
 }
 
-/** Marcador numerado à esquerda do alvo: diz a que passo do texto a cena corresponde. */
-export function StepMarker({ finder, id, step, settle }: StepMarkerProps) {
-  const rect = useTargetRect(finder, id, settle);
-  if (!finder || !rect) return null;
+/** Holofote e cursor do trecho em cena, dentro da peça que contém o alvo. */
+export function Guide({ target, beat }: { target: Target | undefined; beat: number }) {
+  if (!target) return null;
   return (
-    <motion.div
-      className="pointer-events-none absolute z-20 flex items-center"
-      initial={false}
-      animate={{ left: Math.max(4, rect.x - 46), top: rect.y + rect.height / 2 - 12 }}
-      transition={{ duration: 0.5, ease: "easeInOut" }}
-    >
-      <b className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground ring-3 ring-card">
-        {step}
-      </b>
-      <span className="h-0.5 w-[22px] bg-primary" />
-    </motion.div>
+    <>
+      {target.spotlight !== false && (
+        <Highlight variant="spotlight" finder={target.finder} id={target.id} settle={target.settle} />
+      )}
+      {target.cursor !== false && (
+        <Cursor
+          finder={target.finder}
+          id={`${target.id}:${beat}`}
+          at={target.at}
+          click={target.click}
+          settle={target.settle}
+        />
+      )}
+    </>
   );
 }
 
@@ -201,7 +212,7 @@ interface TypeIntoProps {
 
 export function TypeInto({ finder, text, typing, delay = 0, interval = 350 }: TypeIntoProps) {
   const { root } = useStage();
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const write = useEffectEvent((value: string) => {
     const element = root.current && finder(root.current);
     if (element instanceof HTMLInputElement && element.value !== value) setInputValue(element, value);

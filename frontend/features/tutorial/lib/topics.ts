@@ -11,9 +11,7 @@ interface Beat {
 export interface IllustrationProps {
   /** Índice do trecho em cena na linha do tempo do tópico. */
   beat: number;
-  /** Passo do texto a que o trecho pertence, a partir de 0. */
-  step: number;
-  /** Imagem parada: sem cursor, marcador nem digitação. */
+  /** Imagem parada: sem cursor, holofote nem digitação. */
   still?: boolean;
 }
 

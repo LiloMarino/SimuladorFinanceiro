@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthContext, type AuthContextValue } from "@/shared/context/auth/AuthContext";
 import { RealtimeContext } from "@/shared/context/realtime";
@@ -42,35 +42,13 @@ function createStageClient() {
   return client;
 }
 
-interface TutorialStageProps {
-  /** Tamanho de projeto da cena, em px; a cena é escalada para caber na ilustração. */
-  width: number;
-  height: number;
-  children: ReactNode;
-}
-
 /**
- * Palco da ilustração: os componentes reais do app, com dados fixos, escalados e sem interação.
+ * Palco da ilustração: os componentes reais do app, com dados fixos e sem interação, em tamanho real.
  * O roteador é o do app (o portal da janela preserva o contexto): links e linhas clicáveis só não são acionados.
  */
-export function TutorialStage({ width, height, children }: TutorialStageProps) {
-  const frame = useRef<HTMLDivElement>(null);
+export function TutorialStage({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
   const [client] = useState(createStageClient);
-
-  // A cena acompanha o tamanho da ilustração
-  useEffect(() => {
-    const element = frame.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const { width: w, height: h } = entry.contentRect;
-      setScale(Math.min(w / width, h / height, 1));
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [width, height]);
 
   // A prévia da ordem é a única chamada que chega à rede: o interceptador vale enquanto o palco existe.
   // Ele entra antes dos efeitos dos filhos, que já pedem a prévia ao montar.
@@ -86,26 +64,17 @@ export function TutorialStage({ width, height, children }: TutorialStageProps) {
     };
   }, []);
 
-  // A faixa de baixo fica livre para a barra de reprodução
   return (
-    <div ref={frame} className="absolute inset-0 bottom-14 overflow-hidden">
-      <div
-        ref={root}
-        inert
-        aria-hidden
-        className="absolute top-1/2 left-1/2 select-none"
-        style={{ width, height, transform: `translate(-50%, -50%) scale(${scale})` }}
-      >
-        <QueryClientProvider client={client}>
-          <AuthContext.Provider value={auth}>
-            <RealtimeContext.Provider value={realtime}>
-              <SimulationContext.Provider value={simulation}>
-                <StageContext.Provider value={{ root, scale }}>{children}</StageContext.Provider>
-              </SimulationContext.Provider>
-            </RealtimeContext.Provider>
-          </AuthContext.Provider>
-        </QueryClientProvider>
-      </div>
+    <div ref={root} inert aria-hidden className="absolute inset-0 overflow-hidden select-none">
+      <QueryClientProvider client={client}>
+        <AuthContext.Provider value={auth}>
+          <RealtimeContext.Provider value={realtime}>
+            <SimulationContext.Provider value={simulation}>
+              <StageContext.Provider value={{ root }}>{children}</StageContext.Provider>
+            </SimulationContext.Provider>
+          </RealtimeContext.Provider>
+        </AuthContext.Provider>
+      </QueryClientProvider>
     </div>
   );
 }

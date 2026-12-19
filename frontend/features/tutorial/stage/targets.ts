@@ -41,13 +41,15 @@ export const lastButtonStartingWith =
       .filter((button) => normalize(button.textContent).startsWith(text))
       .at(-1) ?? null;
 
-/** Primeiro elemento do seletor cujo texto é exatamente este. */
-export const withText =
-  (selector: string, text: string): Finder =>
-  (root) =>
-    all(root, selector).find((element) => normalize(element.textContent) === text) ?? null;
-
 export const bySelector =
   (selector: string): Finder =>
   (root) =>
     root.querySelector<HTMLElement>(selector);
+
+/** Bloco de linhas de resumo (`dl`) que tem um rótulo começando com o texto: o resumo da boleta com o total e o caixa. */
+export const summaryWithLabel =
+  (text: string): Finder =>
+  (root) =>
+    all(root, "dt")
+      .find((label) => normalize(label.textContent).startsWith(text))
+      ?.closest<HTMLElement>("dl") ?? null;

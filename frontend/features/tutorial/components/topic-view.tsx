@@ -1,74 +1,50 @@
-import { Fragment } from "react";
+import { useState } from "react";
 import { Lightbulb } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
-import { cn } from "@/shared/lib/utils";
+import { Badge } from "@/shared/components/ui/badge";
 import { usePlayer } from "../hooks/usePlayer";
 import type { ConceptTopic, HowToTopic, Topic } from "../lib/topics";
-import { PlayerBar } from "./player-bar";
+import { RichText, StepList } from "./step-list";
 import { TopicIllustration } from "./topic-illustration";
-
-/** `**trecho**` vira negrito. */
-function RichText({ text }: { text: string }) {
-  return text
-    .split("**")
-    .map((part, index) => (index % 2 ? <b key={index}>{part}</b> : <Fragment key={index}>{part}</Fragment>));
-}
 
 export function TopicView({ topic }: { topic: Topic }) {
   return topic.kind === "howto" ? <HowToView topic={topic} /> : <ConceptView topic={topic} />;
 }
 
 function HowToView({ topic }: { topic: HowToTopic }) {
-  const player = usePlayer(topic);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  // Com o ponteiro ou o foco sobre o palco, a animação espera no trecho em que está
+  const player = usePlayer(topic, hovered || focused);
 
   return (
-    <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] content-start gap-7 px-7 py-6">
-      {/* Animação */}
-      <TopicIllustration
-        topic={topic}
-        beat={player.beat}
-        step={player.step}
-        controls={<PlayerBar topic={topic} player={player} />}
-      />
+    <div className="grid h-full grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-7 px-7 py-6">
+      {/* Palco */}
+      <div
+        className="min-h-0"
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={(event) => setFocused(event.currentTarget.contains(event.relatedTarget))}
+      >
+        <TopicIllustration topic={topic} beat={player.beat} run={player.run} />
+      </div>
 
       {/* Texto */}
-      <div className="grid content-start gap-4">
+      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
         <div className="grid gap-1.5">
-          <span className="text-xs font-semibold tracking-wider text-faint-foreground uppercase">
-            Como se joga · {topic.minutes} min
-          </span>
-          <h2 className="text-[22px] font-bold">{topic.title}</h2>
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-[22px] font-bold">{topic.title}</h2>
+            <Badge variant="secondary">{topic.minutes} min</Badge>
+          </div>
           <p className="text-muted-foreground">{topic.intro}</p>
         </div>
 
-        {/* Passos */}
-        <ol className="grid gap-1">
-          {topic.steps.map((text, index) => (
-            <li key={text}>
-              <button
-                type="button"
-                aria-current={index === player.step ? "step" : undefined}
-                className="grid w-full grid-cols-[28px_1fr] items-start gap-2.5 rounded-lg p-1 text-left hover:bg-muted/60"
-                onClick={() => player.jumpToStep(index)}
-              >
-                <b
-                  className={cn(
-                    "inline-flex size-7 items-center justify-center rounded-full text-[13px]",
-                    index === player.step ? "bg-primary text-primary-foreground" : "bg-secondary",
-                  )}
-                >
-                  {index + 1}
-                </b>
-                <span className="pt-1">
-                  <RichText text={text} />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
+        {/* Passos e reprodutor */}
+        <StepList topic={topic} player={player} />
 
         {/* Dica */}
-        <Alert variant="info">
+        <Alert variant="info" className="mt-auto">
           <Lightbulb />
           <AlertTitle>Dica</AlertTitle>
           <AlertDescription>{topic.tip}</AlertDescription>
@@ -89,7 +65,7 @@ function ConceptView({ topic }: { topic: ConceptTopic }) {
       </div>
 
       {/* Ilustração com os números do exemplo */}
-      <TopicIllustration topic={topic} beat={0} step={0} />
+      <TopicIllustration topic={topic} beat={0} run={0} />
 
       <p className="text-[13px]">
         <RichText text={topic.body} />

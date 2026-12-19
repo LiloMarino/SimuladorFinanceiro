@@ -17,6 +17,8 @@ export const progressTrackVariants = cva("relative flex w-full items-center roun
       default: "bg-muted",
       // Sobre fundo escuro (hero da corrida, barra lateral)
       inverse: "bg-sidebar-accent",
+      // Sobre fundo de aviso informativo, onde o cinza da trilha padrão some
+      info: "bg-info-border",
     },
   },
   defaultVariants: { variant: "default", size: "default", tone: "default" },

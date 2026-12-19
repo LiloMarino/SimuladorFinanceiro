@@ -8,15 +8,15 @@ type OrderBookSpreadProps = {
   spread: Spread | null;
 };
 
-/** Faixa entre o cabeçalho e as colunas: o que quem vende na hora recebe, a diferença e o que quem compra na hora paga. */
+/** Faixa entre o cabeçalho e as colunas: o que quem vende na hora recebe, a diferença e o que quem compra na hora paga. Em caixa estreita (< 720 px) o rótulo vai acima do preço. */
 export function OrderBookSpread({ book, spread }: OrderBookSpreadProps) {
   const bestBuy = book.buys[0]?.limit_price;
   const bestSell = book.sells[0]?.limit_price;
 
   return (
-    <div className="mx-5 mb-3 grid grid-cols-[1fr_auto_1fr] items-stretch overflow-hidden rounded-[10px] border border-border">
+    <div className="@container mx-5 mb-3 grid grid-cols-[1fr_auto_1fr] items-stretch overflow-hidden rounded-[10px] border border-border">
       {/* Melhor compra */}
-      <div className="flex items-center justify-end gap-2.5 bg-success-soft px-4 py-2.5">
+      <div className="flex flex-col items-end gap-1 bg-success-soft px-4 py-2.5 @min-[720px]:flex-row @min-[720px]:items-center @min-[720px]:justify-end @min-[720px]:gap-2.5">
         <p className="text-right text-xs text-success">
           Melhor compra
           <br />
@@ -35,14 +35,14 @@ export function OrderBookSpread({ book, spread }: OrderBookSpreadProps) {
             2%, comprar e vender na hora já custa caro.
           </InfoHint>
         </span>
-        <span className="font-mono text-sm font-semibold">
+        <span className="font-mono text-sm font-semibold whitespace-nowrap">
           {spread
             ? `${displayMoney(spread.amount)} · ${displayPercent(spread.percent, spreadPercentDigits(spread.percent))}`
             : "—"}
         </span>
       </div>
       {/* Melhor venda */}
-      <div className="flex items-center gap-2.5 bg-destructive-soft px-4 py-2.5">
+      <div className="flex flex-col-reverse items-start gap-1 bg-destructive-soft px-4 py-2.5 @min-[720px]:flex-row @min-[720px]:items-center @min-[720px]:gap-2.5">
         <span className="font-mono text-lg font-bold text-destructive">
           {bestSell === undefined ? "—" : displayMoney(bestSell)}
         </span>
