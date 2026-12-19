@@ -73,10 +73,9 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (65 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (66 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +144,7 @@
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 | — | — | — | ✅ |
 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 | — | — | — | ✅ |
 | [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | M25 · 5.0 | — | — | — | ✅ |
+| [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 34/37 concluídos
+> **Progresso:** 35/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -200,7 +200,7 @@
 | 34 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | ✅ Concluído |
 | 35 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | ✅ Concluído |
 | 36 | [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | — | ✅ Concluído |
-| 37 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | ⏳ Pendente |
+| 37 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | ✅ Concluído |
 
 ### 5.1 — Ensino (M28)
 
@@ -264,7 +264,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | Médio | Bom | ⏳ |
-| [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 · 37º | 0 | Baixo | Bom | ⏳ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 · 1º | 1 | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.1 · 2º | 0 | Médio | Bom | ⏳ |
 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 · 3º | 1 | Baixo | Bom | ⏳ |
@@ -303,7 +302,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 | [F400](#f400) | Médio | Baixo | Alto | Bom |
-| **F409** | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -433,11 +431,6 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 
 **Testes:** o segmento sem configuração fica desligado; a sala mostra o selo do preset reconhecido e "Personalizado" sem selo; a faixa vazia desliga o botão e cita a configuração mais alta.
 
-<a id="f409"></a>
-**F409 — Alíquotas e valores com limite nas medidas do governo por slider.** Pedido no playtest de 18/12/2026: no diálogo de nova medida, a "Nova alíquota (%)" é um campo de número livre (`frontend/features/government/components/new-measure-dialog.tsx:268-287`) e o limite só aparece como erro do servidor (piso e teto em `backend/features/government/government_book.py:3577-3584`, tetos em `TAX_LIMITS`, `backend/features/government/promises.py:41-47`). O mesmo vale para "Quanto (pontos)" do IR de setor (0,1 a 20, `:322-332`) e "Novo limite por mês" (`:254-265`). O editor de promessas já usa o `Slider` do design system com piso e teto (`frontend/features/government/components/promise-editor.tsx:190-198`). Plano: os três campos viram `Slider` com o piso e o teto de cada tipo, vindos do servidor no mesmo dado que o editor de promessas usa, com o valor atual marcado e o número escolhido ao lado; o teto de cada imposto aparece no fim da barra.
-
-**Testes:** o slider de cada imposto vai do piso ao teto do servidor.
-
 ---
 
 ## 🔍 Em avaliação
@@ -554,6 +547,7 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 | **F406** | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | — | M25 · 5.0 |
 | **F407** | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | — | M25 · 5.0 |
 | **F408** | Feature | Comprar ou vender a descoberto já com alvo e proteção | — | — | M25 · 5.0 |
+| **F409** | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1120,6 +1114,13 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - Bots não usam a saída junto.
 
 **Testes:** compra com saída anexada que executa arma o par com a quantidade executada; execução parcial arma e aumenta o par; entrada cancelada não arma nada; a mesma regra na venda a descoberto.
+
+<a id="f409"></a>
+**F409 — Alíquotas e valores com limite nas medidas do governo por slider.** Pedido no playtest de 18/12/2026: no diálogo de nova medida, a "Nova alíquota (%)" é um campo de número livre (`frontend/features/government/components/new-measure-dialog.tsx:268-287`) e o limite só aparece como erro do servidor (piso e teto em `backend/features/government/government_book.py:3577-3584`, tetos em `TAX_LIMITS`, `backend/features/government/promises.py:41-47`). O mesmo vale para "Quanto (pontos)" do IR de setor (0,1 a 20, `:322-332`). O editor de promessas já usa o `Slider` do design system com piso e teto (`frontend/features/government/components/promise-editor.tsx:190-198`). Plano: os dois campos viram `Slider` com o piso e o teto de cada tipo, vindos do servidor no mesmo dado que o editor de promessas usa, com o valor atual marcado e o número escolhido ao lado; o teto de cada imposto aparece no fim da barra.
+
+Decidido em 19/12/2026: o "Novo limite por mês" da isenção de IR em ações continua campo de dinheiro, com o valor de hoje ao lado, porque o limite não tem teto.
+
+**Testes:** o slider de cada imposto vai do piso ao teto do servidor.
 
 ---
 
