@@ -73,7 +73,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 | — | Baixo | Bom | ⏳ |
@@ -81,7 +80,7 @@
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (60 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (61 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +144,7 @@
 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 | — | — | — | ✅ |
 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 | — | — | — | ✅ |
 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 | — | — | — | ✅ |
+| [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 29/37 concluídos
+> **Progresso:** 30/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -195,7 +195,7 @@
 | 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | [F400](#f400) | ⏳ Pendente |
 | 30 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | ✅ Concluído |
 | 31 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | ✅ Concluído |
-| 32 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | ⏳ Pendente |
+| 32 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | ✅ Concluído |
 | 33 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | ⏳ Pendente |
 | 34 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | ⏳ Pendente |
 | 35 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | ⏳ Pendente |
@@ -264,7 +264,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | Médio | Bom | ⏳ |
-| [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 · 32º | 0 | Médio | Bom | ⏳ |
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 · 33º | 0 | Baixo | Bom | ⏳ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 · 34º | 0 | Baixo | Bom | ⏳ |
 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 · 35º | 1 | Baixo | Bom | ⏳ |
@@ -307,7 +306,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 | [F400](#f400) | Médio | Baixo | Alto | Bom |
-| **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
 | **F405** | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F406** | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Bom |
 | **F407** | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Bom |
@@ -441,15 +439,6 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 - **Design system:** o `ToggleGroupItem` do segmentado ganha `leading` (o ponto de cor) e `count`; nasce o `PresetOption` (cartão de rádio com a nota à direita); o `RangeSlider` ganha `variant="outline"` e o fundo por segmentos (`segments`).
 
 **Testes:** o segmento sem configuração fica desligado; a sala mostra o selo do preset reconhecido e "Personalizado" sem selo; a faixa vazia desliga o botão e cita a configuração mais alta.
-
-<a id="f404"></a>
-**F404 — Quantos processos a rodada de futuros usa, com a estimativa de memória.** Pedido no playtest de 18/12/2026: a rodada usa no máximo 6 processos em qualquer computador. Hoje `round_processes` (`backend/features/backtest/monte_carlo.py:248-251`) usa o menor entre 6 (`MAX_ROUND_PROCESSES`, `:75`), os núcleos menos 2 (`SPARE_CORES`, `:76`) e o número de futuros; cada processo joga um futuro inteiro, com todas as estratégias, e pega o próximo ao terminar (`_run_in_processes`, `:311-352`). O comentário de `:72-74` diz que, de 6 em diante, banco e memória limitam mais que os núcleos. Plano:
-
-- Medir a memória de um processo de rodada (pico do RSS, o quanto de RAM o processo ocupa) jogando um futuro, variando anos e número de estratégias, e o tempo da rodada com 4, 6, 8, 12 e 16 processos na máquina de desenvolvimento, para conferir se o teto de 6 ainda vale. A medição vira uma fórmula simples de memória por processo (base mais uma parte por estratégia e por ano) gravada como constantes.
-- O cartão "Futuros e dinheiro" ganha o campo "Processos em paralelo": "Automático" (a regra de hoje, como padrão) ou um número de 1 até os núcleos da máquina. Ao lado, a estimativa "~2,4 GB de memória com 6 processos" e a memória total do computador; acima de 80% da memória, o campo avisa que o computador pode travar.
-- A dica ⓘ explica que cada processo joga um futuro por vez, que mais processos terminam antes até o limite do banco e dos núcleos, e que a memória sobe com cada processo.
-
-**Aceite:** a estimativa fica a menos de 25% do pico medido em rodadas de 5 e 20 anos com 1 e 6 estratégias.
 
 <a id="f405"></a>
 **F405 — Itens da Vida real recolhidos nas regras da partida.** Pedido no playtest de 18/12/2026: as regras da partida ficam compridas, porque cada família da Vida real (Despesas com 12 itens, Renda e emprego com 2, Eventos bons com 7) mostra a frequência e, embaixo, a lista inteira de itens com o "Sortear" e o "× despesa" (`frontend/features/lobby/components/life-events-editor.tsx:50-129`). No uso comum, só a frequência (Desligado, Raro, Normal, Frequente) importa. Plano: cada família mostra a frequência e um "Ajustar cada item (12)" recolhido; aberto, a lista é a de hoje. A família com item mudado do padrão abre já expandida e o resumo diz quantos itens mudaram ("3 itens ajustados").
@@ -599,6 +588,7 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 | **F400** | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | — | M25 · 5.0 |
 | **F402** | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | — | M25 · 5.0 |
 | **F403** | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | — | M25 · 5.0 |
+| **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1124,6 +1114,15 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - Cancelar volta ao formulário preenchido com a configuração da rodada cancelada: o servidor guarda a configuração da última rodada iniciada na sala, salva ou cancelada, e o formulário de futuros abre com ela.
 
 **Testes:** a rodada salva devolve a configuração completa; depois de cancelar, o formulário de futuros recebe a configuração da rodada cancelada.
+
+<a id="f404"></a>
+**F404 — Quantos processos a rodada de futuros usa, com a estimativa de memória.** Pedido no playtest de 18/12/2026: a rodada usa no máximo 6 processos em qualquer computador. Hoje `round_processes` (`backend/features/backtest/monte_carlo.py:248-251`) usa o menor entre 6 (`MAX_ROUND_PROCESSES`, `:75`), os núcleos menos 2 (`SPARE_CORES`, `:76`) e o número de futuros; cada processo joga um futuro inteiro, com todas as estratégias, e pega o próximo ao terminar (`_run_in_processes`, `:311-352`). O comentário de `:72-74` diz que, de 6 em diante, banco e memória limitam mais que os núcleos. Plano:
+
+- Medir a memória de um processo de rodada (pico do RSS, o quanto de RAM o processo ocupa) jogando um futuro, variando anos e número de estratégias, e o tempo da rodada com 4, 6, 8, 12 e 16 processos na máquina de desenvolvimento, para conferir se o teto de 6 ainda vale. A medição vira uma fórmula simples de memória por processo (base mais uma parte por estratégia e por ano) gravada como constantes.
+- O cartão "Futuros e dinheiro" ganha o campo "Processos em paralelo": "Automático" (a regra de hoje, como padrão) ou um número de 1 até os núcleos da máquina. Ao lado, a estimativa "~2,4 GB de memória com 6 processos" e a memória total do computador; acima de 80% da memória, o campo avisa que o computador pode travar.
+- A dica ⓘ explica que cada processo joga um futuro por vez, que mais processos terminam antes até o limite do banco e dos núcleos, e que a memória sobe com cada processo.
+
+**Aceite:** a estimativa fica a menos de 25% do pico medido em rodadas de 5 e 20 anos com 1 e 6 estratégias.
 
 ---
 
