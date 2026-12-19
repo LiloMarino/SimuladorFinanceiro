@@ -36,7 +36,8 @@ export default function FuturesRunningPage() {
 
   const { progress, participants } = status;
   // Toda linha do parcial conta os mesmos futuros prontos: a primeira dá o tamanho da amostra
-  const partial = progress.partial !== null && progress.partial.length > 0 ? progress.partial : null;
+  const partial = progress.partial ?? [];
+  const sampleSize = partial[0]?.futures ?? 0;
   const percent = progress.future_count > 0 ? (progress.done_futures / progress.future_count) * 100 : 0;
   const current = Math.min(progress.done_futures + 1, progress.future_count);
 
@@ -81,16 +82,16 @@ export default function FuturesRunningPage() {
 
       {/* Parcial */}
       <Card>
-        {partial ? (
+        {sampleSize > 0 ? (
           <>
             <CardHeader>
               <CardTitle>
-                Parcial: {partial[0].futures} de {progress.future_count} futuros
+                Parcial: {sampleSize} de {progress.future_count} futuros
               </CardTitle>
               <CardDescription>Os números mudam até o último futuro ficar pronto.</CardDescription>
             </CardHeader>
             <CardContent>
-              <RunTable summary={partial} futureCount={partial[0].futures} />
+              <RunTable summary={partial} futureCount={sampleSize} />
             </CardContent>
           </>
         ) : (
