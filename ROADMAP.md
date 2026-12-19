@@ -37,7 +37,7 @@
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F123](#f123), [F159](#f159) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380), [F395](#f395), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F414](#f414), [F415](#f415), [F416](#f416), [F417](#f417), [F418](#f418), [F419](#f419), [F420](#f420), [F421](#f421), [F422](#f422) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F132](#f132), [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380), [F395](#f395), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F414](#f414), [F415](#f415), [F416](#f416), [F417](#f417), [F418](#f418), [F419](#f419), [F420](#f420), [F421](#f421), [F422](#f422), [F423](#f423) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | — | — | — | — |
@@ -84,6 +84,7 @@
 | [**F420**](#f420) | Feature | Tópico "Ler as estatísticas" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F422**](#f422) | Feature | Partida guiada para aprender um fluxo jogando | M28 · 5.1 | — | — | — | 🔍 |
+| [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (27 itens — clique pra expandir)</strong></summary>
@@ -115,8 +116,8 @@
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | — | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
-| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F133](#f133), [F193](#f193), [F225](#f225), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F414](#f414), [F415](#f415), [F416](#f416), [F422](#f422) | — | — | ✅ |
-| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F132](#f132), [F418](#f418), [F419](#f419), [F420](#f420), [F421](#f421), [F422](#f422) | — | — | ✅ |
+| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F133](#f133), [F193](#f193), [F225](#f225), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F414](#f414), [F415](#f415), [F416](#f416), [F422](#f422), [F423](#f423) | — | — | ✅ |
+| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F132](#f132), [F418](#f418), [F419](#f419), [F420](#f420), [F421](#f421), [F422](#f422), [F423](#f423) | — | — | ✅ |
 
 </details>
 
@@ -132,7 +133,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 0/26 concluídos
+> **Progresso:** 0/27 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -145,23 +146,24 @@
 | 7 | [**F420**](#f420) | Feature | Tópico "Ler as estatísticas" do Como jogar | [F158](#f158) | ⏳ Pendente |
 | 8 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | [F158](#f158) | ⏳ Pendente |
 | 9 | [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | — | ⏳ Pendente |
-| 10 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 11 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 12 | [**F413**](#f413) | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 13 | [**F414**](#f414) | Feature | Tópicos de conceito do lobby, dos bots e do modo automático | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 14 | [**F415**](#f415) | Feature | Tópicos de conceito do governo, da eleição e da economia | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 15 | [**F416**](#f416) | Feature | Tópicos de conceito da profissão | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 16 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | [F158](#f158), [F410](#f410) | 🔍 Em avaliação |
-| 17 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | — | 🔍 Em avaliação |
-| 18 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | — | 🔍 Em avaliação |
-| 19 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | [F123](#f123) | 🔍 Em avaliação |
-| 20 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | — | ⏳ Pendente |
-| 21 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
-| 22 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | [F140](#f140) | ⏳ Pendente |
-| 23 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
-| 24 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
-| 25 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
-| 26 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
+| 10 | [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | [F133](#f133), [F410](#f410) | ⏳ Pendente |
+| 11 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | [F410](#f410), [F133](#f133) | ⏳ Pendente |
+| 12 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | [F410](#f410), [F133](#f133) | ⏳ Pendente |
+| 13 | [**F413**](#f413) | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | [F410](#f410), [F133](#f133) | ⏳ Pendente |
+| 14 | [**F414**](#f414) | Feature | Tópicos de conceito do lobby, dos bots e do modo automático | [F410](#f410), [F133](#f133) | ⏳ Pendente |
+| 15 | [**F415**](#f415) | Feature | Tópicos de conceito do governo, da eleição e da economia | [F410](#f410), [F133](#f133) | ⏳ Pendente |
+| 16 | [**F416**](#f416) | Feature | Tópicos de conceito da profissão | [F410](#f410), [F133](#f133) | ⏳ Pendente |
+| 17 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | [F158](#f158), [F410](#f410) | 🔍 Em avaliação |
+| 18 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | — | 🔍 Em avaliação |
+| 19 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | — | 🔍 Em avaliação |
+| 20 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | [F123](#f123) | 🔍 Em avaliação |
+| 21 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | — | ⏳ Pendente |
+| 22 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
+| 23 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | [F140](#f140) | ⏳ Pendente |
+| 24 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
+| 25 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
+| 26 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
+| 27 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
 
 ### 5.2 — Jogo pela internet e servidor (M27)
 
@@ -200,14 +202,14 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 · 1º | 6 | Médio | Bom | ⏳ |
-| [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 · 2º | 7 | Baixo | Bom | ⏳ |
+| [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 · 2º | 8 | Baixo | Bom | ⏳ |
 | [**F422**](#f422) | Feature | Partida guiada para aprender um fluxo jogando | M28 · 5.1 · 3º | 0 | — | — | 🔍 |
-| [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | M28 · 5.1 · 9º | 8 | Baixo | Excelente | ⏳ |
-| [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.1 · 17º | 0 | — | — | 🔍 |
-| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.1 · 18º | 1 | — | — | 🔍 |
-| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 20º | 0 | Alto | Médio | ⏳ |
-| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 21º | 2 | Alto | Bom | ⏳ |
-| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 24º | 1 | Médio | Bom | ⏳ |
+| [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | M28 · 5.1 · 9º | 9 | Baixo | Excelente | ⏳ |
+| [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.1 · 18º | 0 | — | — | 🔍 |
+| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.1 · 19º | 1 | — | — | 🔍 |
+| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 21º | 0 | Alto | Médio | ⏳ |
+| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 22º | 2 | Alto | Bom | ⏳ |
+| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 25º | 1 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -249,6 +251,7 @@
 | **F419** | Feature | Tópico "Aplicar em renda fixa" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F420** | Feature | Tópico "Ler as estatísticas" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F421** | Feature | Tópico "Pegar crédito" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
+| **F423** | Feature | Tópicos de conceito dos fundamentos de investir | N25 | D27, D28 | M28 · 5.1 | [F133](#f133), [F410](#f410) | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -392,6 +395,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f421"></a>
 **F421 — Tópico "Pegar crédito" do Como jogar.** Serve N25; condicionado por D21. Um tópico de passo a passo na tela de crédito: comparar as ofertas, escolher o valor e o prazo, revisar a parcela e o juro total e confirmar, e onde acompanhar as parcelas depois. Animado como "Comprar uma ação", no visual que a revisão das animações (F158) definir: componentes reais do app no palco, com dados de exemplo, e cursor e destaque que medem o DOM. Entra no registro `features/tutorial/lib/topics.ts`, com a cena em `features/tutorial/topics/` e o ID em `shared/lib/tutorial-topic-ids.ts`; o dado novo do palco vai em `stage/stage-data.ts`, a rota falsa em `stage/stage-fetch.ts`, e o `screens` liga o aviso à tela. **Antes do código:** o roteiro em texto (os passos, a duração, o que o cursor toca e os dados de exemplo), aprovado junto com os outros tópicos de como se joga numa parada só. **Gatilho:** depois da revisão das animações.
 
+<a id="f423"></a>
+**F423 — Tópicos de conceito dos fundamentos de investir.** Serve N25; condicionado por D27 e D28. **O que o jogador passa a poder fazer:** entender o que vale para todas as telas antes de escolher onde pôr o dinheiro. Os cards por área ensinam o número de cada tela; estes conceitos atravessam as telas e não têm dono em nenhuma delas. **Conceitos:** as opções de investir do jogo e o que cada uma oferece (ações, renda fixa, Tesouro, fundos, e o crédito como dinheiro emprestado); juros compostos (R$ 10 mil a 10% ao ano viram R$ 25.937 em 10 anos, não R$ 20 mil); risco e retorno (quem promete mais pode cair mais); diversificação; inflação e retorno real (render 5% com inflação de 6% é perder poder de compra); o CDI como régua da nota e do ranking (estar ganhando é render acima do CDI); liquidez e prazo. **Mecanismo:** um tópico por conceito no molde da ilustração de conceito, com o exemplo numérico, o texto curto e o "Bom e ruim"; entram num grupo próprio no topo da lista da janela, como trilha de quem começa. As dicas das telas que citam esses conceitos (o CDI do relatório, a rentabilidade da renda fixa) apontam para o tópico, e a primeira partida guiada abre esses tópicos nos passos em que eles aparecem.
+
 ---
 
 ## 🔍 Em avaliação
@@ -407,7 +413,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.1 | [F411](#f411) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F422** | Feature | Partida guiada para aprender um fluxo jogando | N25 | D21, D27, D28 | M28 · 5.1 | — | o primeiro cenário e quais fluxos viram cenário; como o backend monta o cenário (partida de um jogador com data, caixa e cargo definidos, bots previsíveis) e controla o tempo; onde a partida guiada se abre (lobby, Como jogar); o painel de objetivos e o destaque, desenhados pela impeccable |
+| **F422** | Feature | Partida guiada para aprender um fluxo jogando | N25 | D21, D27, D28 | M28 · 5.1 | — | como o backend monta o cenário (partida de um jogador com data, caixa e cargo definidos, bots previsíveis) e controla o tempo; os passos da primeira partida e os cenários das expansões que vêm depois; onde a partida guiada se abre (lobby, Como jogar); o painel de objetivos e o destaque, desenhados pela impeccable |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -458,6 +464,8 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **F422 — Partida guiada para aprender um fluxo jogando.** Serve N25; condicionado por D21, D27 e D28. A animação do Como jogar mostra um gesto numa tela. O fluxo que passa por várias telas e precisa de meses de partida se aprende fazendo: o presidente propondo, votando e acompanhando uma medida; a primeira partida, do lobby à primeira estatística; um empréstimo pagando as parcelas. A partida guiada é um cenário próprio, de um jogador, que começa no ponto que o fluxo pede (já na presidência, com o caixa definido) e em que o tempo anda quando o passo pede. Referência: o tutorial jogável do Factorio, com objetivos num mapa limitado.
 
 **Decidido em 19/12/2026:** os objetivos ficam numa lista num canto, com um destaque onde fazer, e o jogador fica livre para fazer na ordem que quiser. O passo se completa pelo estado do jogo no servidor (a medida proposta existe), não pelo clique, e a mudança de uma tela não quebra o roteiro. As camadas dividem o ensino: a dica lê o número, a animação mostra o gesto de uma tela, a partida guiada ensina o fluxo com tempo e várias telas, e a docs explica o modelo. Os roteiros dos tópicos de como se joga (entrar na sala, avançar o tempo, aplicar em renda fixa, ler as estatísticas e pegar crédito) esperam esta decisão, porque o que atravessa meses pode vir para cá. O cenário também serve à conferência dos fluxos difíceis de alcançar no banco de teste, como propor uma medida, que exige ganhar a eleição.
+
+**O primeiro cenário é a primeira partida:** do lobby à primeira estatística, passando por onde se compra e se vende, a boleta, as opções de investir (ações, renda fixa, Tesouro, fundos) e o tempo correndo até ver se bateu o CDI. Nas partidas com quem nunca jogou, as pessoas não achavam onde comprar e vender nem a boleta, e não sabiam quais opções tinham para investir. As expansões têm mais telas e regras e pedem cenários próprios depois desse, como o do presidente.
 
 ---
 
