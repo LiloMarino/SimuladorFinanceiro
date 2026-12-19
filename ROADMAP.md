@@ -71,7 +71,6 @@
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
-| [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | — | — | 🔍 |
@@ -85,7 +84,7 @@
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (56 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (57 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +144,7 @@
 | [**F392**](#f392) | Melhoria | Importar várias ações de uma vez pela Central de dados | M25 · 5.0 | — | — | — | ✅ |
 | [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | M25 · 5.0 | — | — | — | ✅ |
 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | M25 · 5.0 | — | — | — | ✅ |
+| [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 25/37 concluídos
+> **Progresso:** 26/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -189,7 +189,7 @@
 | 23 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ✅ Concluído |
 | 24 | [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | ✅ Concluído |
 | 25 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | ✅ Concluído |
-| 26 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | — | ⏳ Pendente |
+| 26 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | — | ✅ Concluído |
 | 27 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | ⏳ Pendente |
 | 28 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | ⏳ Pendente |
 | 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | [F400](#f400) | 🔍 Em avaliação |
@@ -262,7 +262,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | M25 · 5.0 · 26º | 0 | Médio | Bom | ⏳ |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 · 28º | 1 | Baixo | Bom | ⏳ |
 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 · 30º | 0 | Médio | Bom | ⏳ |
@@ -308,7 +307,6 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.1 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
-| **F398** | Correção | Chamada de margem zera a operação inteira | — | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F400** | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F402** | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
@@ -416,15 +414,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
-
-<a id="f398"></a>
-**F398 — Chamada de margem zera a operação inteira.** Achado no playtest de 18/12/2026, na venda a descoberto e na compra com margem: a chamada estava em R$ 220, o preço bateu nela, a posição não zerou, a chamada pulou para R$ 720 e o gatilho voltou a disparar a cada pregão, com o caixa ficando cada vez mais negativo. A causa é a regra atual, não um erro de conta: na abertura do dia seguinte à chamada, `_enforce_margin_calls` (`backend/features/simulation/simulation.py:6009-6038`) chama `LeverageDesk.restore` (`backend/features/variable_income/leverage.py:746-771`), que primeiro trava o caixa livre e a renda fixa de liquidez diária como garantia (na venda a descoberto, garantia maior empurra a chamada para cima, `_call_price`, `leverage.py:297-307`) e depois corta só a quantidade que devolve a parte do jogador a 50%. Com o preço seguindo contra, a chamada dispara de novo. Decidido em 18/12/2026:
-
-- A chamada fecha a operação alavancada inteira. Na abertura do pregão seguinte ao aviso, se a parte do jogador continua abaixo de 30%, `broker.force_close` recebe a quantidade toda (`abs(position.size)`), no preço do dia, e nada do caixa livre nem da renda fixa livre é travado. O `restore` some do motor com o `OPENING_SHARE` usado só por ele; o aviso do dia da chamada continua (`deadline` e a linha da chamada no gráfico), e até a abertura o jogador pode reduzir ou fechar por conta própria.
-- O `restore` do `PositionLeverageDTO` e o texto que pede "recompor até 50%" saem do cartão da posição (`frontend/features/variable-income/components/position-card.tsx:159-169`) e do aviso (`frontend/shared/lib/margin-call-toast.ts:17-36`); o aviso do dia diz que a operação fecha inteira na abertura se o preço não voltar, e o do fechamento diz quanto a operação rendeu ou perdeu.
-- Vale para humanos e bots, e o Como jogar da alavancagem passa a descrever a regra nova.
-
-**Testes:** venda a descoberto que bate na chamada fecha inteira na abertura seguinte, sem travar o caixa livre; idem para a compra com margem; operação que volta acima de 30% antes da abertura não fecha; depois do fechamento não sobra estado alavancado nem chamada nova.
 
 <a id="f399"></a>
 **F399 — Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados.** Achados na partida de 18/12/2026, rodando futuros, montando bots e importando ações. Decidido em 18/12/2026:
@@ -633,6 +622,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F392** | Melhoria | Importar várias ações de uma vez pela Central de dados | N8 | — | M25 · 5.0 |
 | **F393** | Feature | Ordem OCO para recomprar a venda a descoberto | N43 | — | M25 · 5.0 |
 | **F394** | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | — | M25 · 5.0 |
+| **F398** | Correção | Chamada de margem zera a operação inteira | — | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1122,6 +1112,15 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - À esquerda, cada linha ganha uma etiqueta com o nome, o que a ordem faz e o resultado em R$ se ela executar ("Alvo · vende 300 · +R$ 345,00", "Proteção · recompra 200 · −R$ 120,00"); o preço médio mostra a quantidade e a chamada diz "encerra a posição à força". Etiquetas que se sobrepõem empilham, com um conector até a linha delas.
 - Com posição e OCO, uma faixa verde clara vai do preço médio ao alvo e uma vermelha clara do preço médio à proteção. Além da chamada de margem, a área fica hachurada em âmbar.
 - A escala cobre o preço e as linhas até 15% do preço de hoje. Uma linha mais distante fica presa na borda de cima ou de baixo, com ▲/▼, o preço e a distância em %, sem esticar a escala.
+
+<a id="f398"></a>
+**F398 — Chamada de margem zera a operação inteira.** Achado no playtest de 18/12/2026, na venda a descoberto e na compra com margem: a chamada estava em R$ 220, o preço bateu nela, a posição não zerou, a chamada pulou para R$ 720 e o gatilho voltou a disparar a cada pregão, com o caixa ficando cada vez mais negativo. A causa é a regra atual, não um erro de conta: na abertura do dia seguinte à chamada, `_enforce_margin_calls` (`backend/features/simulation/simulation.py:6009-6038`) chama `LeverageDesk.restore` (`backend/features/variable_income/leverage.py:746-771`), que primeiro trava o caixa livre e a renda fixa de liquidez diária como garantia (na venda a descoberto, garantia maior empurra a chamada para cima, `_call_price`, `leverage.py:297-307`) e depois corta só a quantidade que devolve a parte do jogador a 50%. Com o preço seguindo contra, a chamada dispara de novo. Decidido em 18/12/2026:
+
+- A chamada fecha a operação alavancada inteira. Na abertura do pregão seguinte ao aviso, se a parte do jogador continua abaixo de 30%, `broker.force_close` recebe a quantidade toda (`abs(position.size)`), no preço do dia, e nada do caixa livre nem da renda fixa livre é travado. O `restore` some do motor com o `OPENING_SHARE` usado só por ele; o aviso do dia da chamada continua (`deadline` e a linha da chamada no gráfico), e até a abertura o jogador pode reduzir ou fechar por conta própria.
+- O `restore` do `PositionLeverageDTO` e o texto que pede "recompor até 50%" saem do cartão da posição (`frontend/features/variable-income/components/position-card.tsx:159-169`) e do aviso (`frontend/shared/lib/margin-call-toast.ts:17-36`); o aviso do dia diz que a operação fecha inteira na abertura se o preço não voltar, e o do fechamento diz quanto a operação rendeu ou perdeu.
+- Vale para humanos e bots, e o Como jogar da alavancagem passa a descrever a regra nova.
+
+**Testes:** venda a descoberto que bate na chamada fecha inteira na abertura seguinte, sem travar o caixa livre; idem para a compra com margem; operação que volta acima de 30% antes da abertura não fecha; depois do fechamento não sobra estado alavancado nem chamada nova.
 
 ---
 
