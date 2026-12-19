@@ -53560,7 +53560,9 @@
         "enum": [
           "easy",
           "medium",
-          "hard"
+          "hard",
+          "very_hard",
+          "legendary"
         ],
         "title": "StrategyPresetLevel",
         "description": "A dificuldade de um preset de estratégia: o quanto ele rende contra o 100% CDI nos futuros de teste."

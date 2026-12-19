@@ -10,6 +10,10 @@ export const badgeVariants = cva(
         success: "bg-success-soft text-success",
         warning: "bg-warning-soft text-warning",
         destructive: "bg-destructive-soft text-destructive",
+        // Nível Muito difícil dos bots: o vermelho escuro acima do destructive
+        "very-hard": "bg-very-hard-soft text-very-hard",
+        // Nível Lendário dos bots: quase preto, com texto branco
+        legendary: "bg-legendary font-semibold text-legendary-foreground",
         info: "bg-info-soft text-info",
         secret: "bg-secret-soft text-secret",
         dividend: "bg-dividend-soft text-dividend",

@@ -10,9 +10,14 @@ export function PresetScoreHint() {
           terminar com 80% a mais no futuro do meio.
         </p>
         <p>A faixa é onde a nota cairia em outros 100 futuros: faixa larga é bot que arrisca mais.</p>
-        <p>
-          O nível resume a nota: Fácil perde do CDI, Médio rende até 50% a mais e Difícil rende pelo menos 50% a mais.
-        </p>
+        <p>O nível resume a nota:</p>
+        <ul className="grid gap-0.5">
+          <li>Fácil (abaixo de 10): perde do CDI.</li>
+          <li>Médio (10 a 13): rende igual ao CDI até 30% a mais.</li>
+          <li>Difícil (13 a 16): rende de 30% a 60% a mais.</li>
+          <li>Muito difícil (16 a 20): rende de 60% a 100% a mais.</li>
+          <li>Lendário (20 ou mais): rende o dobro do CDI ou mais.</li>
+        </ul>
       </div>
     </InfoHint>
   );

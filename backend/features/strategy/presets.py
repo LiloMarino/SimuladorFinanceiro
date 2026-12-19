@@ -38,7 +38,9 @@ PERMANENT_PORTFOLIO_MAX_DEVIATION = 20
 PERMANENT_PORTFOLIO_MAX_IMBALANCE = 30
 # Os cortes do nível pela razão contra o 100% CDI, e a nota, que é a razão vezes 10
 MEDIUM_RATIO = Decimal("1.0")
-HARD_RATIO = Decimal("1.5")
+HARD_RATIO = Decimal("1.3")
+VERY_HARD_RATIO = Decimal("1.6")
+LEGENDARY_RATIO = Decimal("2.0")
 SCORE_PER_RATIO = 10
 
 
@@ -68,7 +70,14 @@ class StrategyPreset:
 
     @property
     def level(self) -> StrategyPresetLevel:
-        """Fácil perde do 100% CDI, Médio rende até 50% a mais e Difícil, 50% ou mais."""
+        """
+        Fácil perde do 100% CDI (nota abaixo de 10); Médio vai de 10 a menos de 13, Difícil de 13 a
+        menos de 16, Muito difícil de 16 a menos de 20 e Lendário é de 20 para cima.
+        """
+        if self.measured.ratio >= LEGENDARY_RATIO:
+            return StrategyPresetLevel.LEGENDARY
+        if self.measured.ratio >= VERY_HARD_RATIO:
+            return StrategyPresetLevel.VERY_HARD
         if self.measured.ratio >= HARD_RATIO:
             return StrategyPresetLevel.HARD
         if self.measured.ratio >= MEDIUM_RATIO:

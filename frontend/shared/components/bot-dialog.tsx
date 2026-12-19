@@ -30,7 +30,14 @@ import { PLAYER_SWATCHES, playerOwners } from "@/shared/lib/player-colors";
 import { PROFESSIONS } from "@/shared/lib/professions";
 import { GROUP_SECTION } from "@/shared/lib/strategy-groups";
 import { defaultValues, draftErrors, fromDraft, toDraft, type ParamValues } from "@/shared/lib/strategy-params";
-import { DEFAULT_DRAW, drawProblem, matchingPreset, presetPool, type PresetDraw } from "@/shared/lib/strategy-presets";
+import {
+  DEFAULT_DRAW,
+  drawProblem,
+  matchingPreset,
+  presetLevels,
+  presetPool,
+  type PresetDraw,
+} from "@/shared/lib/strategy-presets";
 import { cn } from "@/shared/lib/utils";
 import type { BotTicker, Profession, StrategyGroup, StrategyInfo } from "@/types";
 
@@ -462,6 +469,7 @@ function BotForm({
               <PresetDrawField
                 draw={draw}
                 poolSize={pool.length}
+                availableLevels={presetLevels(strategies)}
                 problem={drawIssue}
                 onChange={(next) => form.setValue("draw", next)}
               />

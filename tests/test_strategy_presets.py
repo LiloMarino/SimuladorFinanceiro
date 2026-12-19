@@ -79,8 +79,12 @@ def test_the_100_percent_cdi_is_the_ruler_of_the_level_and_the_score():
     [
         ("0.99", StrategyPresetLevel.EASY),
         ("1.00", StrategyPresetLevel.MEDIUM),
-        ("1.49", StrategyPresetLevel.MEDIUM),
-        ("1.50", StrategyPresetLevel.HARD),
+        ("1.29", StrategyPresetLevel.MEDIUM),
+        ("1.30", StrategyPresetLevel.HARD),
+        ("1.59", StrategyPresetLevel.HARD),
+        ("1.60", StrategyPresetLevel.VERY_HARD),
+        ("1.99", StrategyPresetLevel.VERY_HARD),
+        ("2.00", StrategyPresetLevel.LEGENDARY),
     ],
 )
 def test_the_level_follows_the_ratio_against_the_100_percent_cdi(ratio, level):

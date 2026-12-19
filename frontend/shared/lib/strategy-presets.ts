@@ -6,10 +6,34 @@ export const LEVEL_LABEL: Record<StrategyPresetLevel, string> = {
   easy: "Fácil",
   medium: "Médio",
   hard: "Difícil",
+  very_hard: "Muito difícil",
+  legendary: "Lendário",
 };
 
 /** Os níveis, do mais fácil ao mais difícil. */
 export const LEVELS = Object.keys(LEVEL_LABEL) as StrategyPresetLevel[];
+
+/** A nota a partir da qual cada nível começa; o Fácil é tudo o que fica abaixo do Médio. */
+const LEVEL_MIN_SCORE: Record<StrategyPresetLevel, number | null> = {
+  easy: null,
+  medium: 10,
+  hard: 13,
+  very_hard: 16,
+  legendary: 20,
+};
+
+/** Os níveis que têm ao menos um preset nas estratégias da lista. */
+export function presetLevels(strategies: StrategyInfo[]): Set<StrategyPresetLevel> {
+  return new Set(strategies.flatMap((strategy) => strategy.presets.map((preset) => preset.level)));
+}
+
+/** A dica do nível sem preset: "Nenhum preset chega a nota 20 ainda". */
+export function emptyLevelHint(level: StrategyPresetLevel): string {
+  const min = LEVEL_MIN_SCORE[level];
+  return min === null
+    ? `Nenhum preset de nível ${LEVEL_LABEL[level]} ainda`
+    : `Nenhum preset chega a nota ${min} ainda`;
+}
 
 /** A nota como a tela a lê: inteira. O sorteio filtra por esta mesma nota, então o que está escrito é o que vale. */
 const shownScore = (score: number) => Math.round(score);

@@ -945,6 +945,8 @@ class StrategyPresetLevel(Enum):
     EASY = "easy"
     MEDIUM = "medium"
     HARD = "hard"
+    VERY_HARD = "very_hard"
+    LEGENDARY = "legendary"
 
 
 class StrategyView(Enum):

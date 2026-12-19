@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { ParamValues } from "@/shared/lib/strategy-params";
 import type { StrategyInfo, StrategyPreset } from "@/types";
-import { DEFAULT_DRAW, drawProblem, matchingPreset, presetPool, scoreText } from "./strategy-presets";
+import {
+  DEFAULT_DRAW,
+  drawProblem,
+  emptyLevelHint,
+  matchingPreset,
+  presetLevels,
+  presetPool,
+  scoreText,
+} from "./strategy-presets";
 
 const preset = (
   key: string,
@@ -89,6 +97,10 @@ describe("presetPool", () => {
     expect(pool.map((e) => e.preset.key)).toEqual(["rsi.default"]);
   });
 
+  it("pelo nível Lendário, não sorteia nada enquanto nenhum preset chega lá", () => {
+    expect(presetPool([rsi, hold], { ...DEFAULT_DRAW, level: "legendary" })).toEqual([]);
+  });
+
   it("pela nota, filtra pela nota que a tela mostra, com os dois extremos dentro", () => {
     // 16,1 aparece como 16 e 8,3 como 8
     const pool = presetPool([rsi, hold], { ...DEFAULT_DRAW, by: "score", min: 8, max: 12 });
@@ -100,6 +112,23 @@ describe("presetPool", () => {
     const [entry] = presetPool([hold], DEFAULT_DRAW);
 
     expect(entry?.strategy.key).toBe("buy_and_hold");
+  });
+});
+
+describe("presetLevels", () => {
+  it("junta os níveis que têm preset, e só eles", () => {
+    expect(presetLevels([rsi, hold])).toEqual(new Set(["easy", "medium", "hard"]));
+  });
+});
+
+describe("emptyLevelHint", () => {
+  it("diz a nota que nenhum preset alcança ainda", () => {
+    expect(emptyLevelHint("legendary")).toBe("Nenhum preset chega a nota 20 ainda");
+    expect(emptyLevelHint("very_hard")).toBe("Nenhum preset chega a nota 16 ainda");
+  });
+
+  it("no nível sem nota de entrada, diz o nome do nível", () => {
+    expect(emptyLevelHint("easy")).toBe("Nenhum preset de nível Fácil ainda");
   });
 });
 

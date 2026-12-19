@@ -18075,7 +18075,7 @@ export interface components {
          * @description A dificuldade de um preset de estratégia: o quanto ele rende contra o 100% CDI nos futuros de teste.
          * @enum {string}
          */
-        StrategyPresetLevel: "easy" | "medium" | "hard";
+        StrategyPresetLevel: "easy" | "medium" | "hard" | "very_hard" | "legendary";
         /**
          * StrategyUpdateEventDTO
          * @description O automático de uma conta mudou: ligou, trocou, desligou, deu erro ou o painel andou com as ordens.

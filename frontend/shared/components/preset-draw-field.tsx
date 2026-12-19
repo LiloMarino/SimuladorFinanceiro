@@ -1,20 +1,24 @@
+import { DisabledHint } from "@/shared/components/disabled-hint";
 import { PresetScoreHint } from "@/shared/components/preset-score-hint";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
-import { LEVEL_LABEL, LEVELS, type PresetDraw } from "@/shared/lib/strategy-presets";
+import { emptyLevelHint, LEVEL_LABEL, LEVELS, type PresetDraw } from "@/shared/lib/strategy-presets";
+import type { StrategyPresetLevel } from "@/types";
 
 type PresetDrawFieldProps = {
   draw: PresetDraw;
   /** Quantos bots o sorteio escolhido deixa entrar */
   poolSize: number;
+  /** Os níveis que têm algum preset; os outros aparecem desabilitados */
+  availableLevels: ReadonlySet<StrategyPresetLevel>;
   /** Por que não há com o que sortear, numa frase; nulo quando há */
   problem: string | null;
   onChange: (draw: PresetDraw) => void;
 };
 
 /** Como o sorteio do lote escolhe os bots: pelo nível ou pela faixa de nota, com a conta de quantos cabem. */
-export function PresetDrawField({ draw, poolSize, problem, onChange }: PresetDrawFieldProps) {
+export function PresetDrawField({ draw, poolSize, availableLevels, problem, onChange }: PresetDrawFieldProps) {
   const setScore = (key: "min" | "max", value: number) => onChange({ ...draw, [key]: value });
 
   return (
@@ -39,6 +43,7 @@ export function PresetDrawField({ draw, poolSize, problem, onChange }: PresetDra
         <ToggleGroup
           variant="segmented"
           aria-label="Nível dos bots"
+          className="max-w-full flex-wrap"
           value={[draw.level]}
           onValueChange={(values) => {
             const next = values[0];
@@ -49,9 +54,11 @@ export function PresetDrawField({ draw, poolSize, problem, onChange }: PresetDra
         >
           <ToggleGroupItem value="all">Todos</ToggleGroupItem>
           {LEVELS.map((level) => (
-            <ToggleGroupItem key={level} value={level}>
-              {LEVEL_LABEL[level]}
-            </ToggleGroupItem>
+            <DisabledHint key={level} reason={availableLevels.has(level) ? null : emptyLevelHint(level)}>
+              <ToggleGroupItem value={level} disabled={!availableLevels.has(level)}>
+                {LEVEL_LABEL[level]}
+              </ToggleGroupItem>
+            </DisabledHint>
           ))}
         </ToggleGroup>
       ) : (
