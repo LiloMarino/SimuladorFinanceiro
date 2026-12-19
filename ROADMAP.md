@@ -73,11 +73,10 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (64 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (65 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +144,7 @@
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 | — | — | — | ✅ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 | — | — | — | ✅ |
 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 | — | — | — | ✅ |
+| [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 33/37 concluídos
+> **Progresso:** 34/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -199,7 +199,7 @@
 | 33 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | ✅ Concluído |
 | 34 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | ✅ Concluído |
 | 35 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | ✅ Concluído |
-| 36 | [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | [F407](#f407) | ⏳ Pendente |
+| 36 | [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | — | ✅ Concluído |
 | 37 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | ⏳ Pendente |
 
 ### 5.1 — Ensino (M28)
@@ -264,7 +264,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | Médio | Bom | ⏳ |
-| [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | M25 · 5.0 · 36º | 0 | Alto | Bom | ⏳ |
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 · 37º | 0 | Baixo | Bom | ⏳ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 · 1º | 1 | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.1 · 2º | 0 | Médio | Bom | ⏳ |
@@ -304,7 +303,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 | [F400](#f400) | Médio | Baixo | Alto | Bom |
-| **F408** | Feature | Comprar ou vender a descoberto já com alvo e proteção | — | — | M25 · 5.0 | [F407](#f407) | Alto | Médio | Alto | Bom |
 | **F409** | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
@@ -435,16 +433,6 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 
 **Testes:** o segmento sem configuração fica desligado; a sala mostra o selo do preset reconhecido e "Personalizado" sem selo; a faixa vazia desliga o botão e cita a configuração mais alta.
 
-<a id="f408"></a>
-**F408 — Comprar ou vender a descoberto já com alvo e proteção.** Pedido no playtest de 18/12/2026: programar a saída exige ter a posição antes, porque o "Alvo e proteção" só aparece com ações livres ou venda a descoberto sem recompra (`ocoAvailable`, `frontend/features/variable-income/components/order-ticket.tsx:147-148`), e o backend exige a posição (`ensure_exit_position`, `backend/features/variable_income/broker.py:460-486`). Logo depois da compra a boleta oferece "programar a saída" (`order-ticket.tsx:379-395`), mas é um segundo passo. Decidido em 18/12/2026:
-
-- A boleta de compra (e a de venda a descoberto) ganha "Com alvo e proteção", com os mesmos campos da saída programada, em R$ ou % sobre o preço da compra.
-- A ordem de entrada leva a saída junto: quando executa, o par OCO nasce com a quantidade executada e os preços em reais, pelo mesmo caminho de `create_exit_pair` (`backend/features/simulation/simulation.py:1003-1010`). Execução parcial arma o par com o que executou e o aumenta a cada parte; entrada cancelada ou vencida não arma nada. Em %, a base é o preço médio da execução.
-- "Suas ordens" mostra a entrada com a saída anexada, e cancelar a entrada cancela a saída que ainda não nasceu.
-- Bots não usam a saída junto.
-
-**Testes:** compra com saída anexada que executa arma o par com a quantidade executada; execução parcial arma e aumenta o par; entrada cancelada não arma nada; a mesma regra na venda a descoberto.
-
 <a id="f409"></a>
 **F409 — Alíquotas e valores com limite nas medidas do governo por slider.** Pedido no playtest de 18/12/2026: no diálogo de nova medida, a "Nova alíquota (%)" é um campo de número livre (`frontend/features/government/components/new-measure-dialog.tsx:268-287`) e o limite só aparece como erro do servidor (piso e teto em `backend/features/government/government_book.py:3577-3584`, tetos em `TAX_LIMITS`, `backend/features/government/promises.py:41-47`). O mesmo vale para "Quanto (pontos)" do IR de setor (0,1 a 20, `:322-332`) e "Novo limite por mês" (`:254-265`). O editor de promessas já usa o `Slider` do design system com piso e teto (`frontend/features/government/components/promise-editor.tsx:190-198`). Plano: os três campos viram `Slider` com o piso e o teto de cada tipo, vindos do servidor no mesmo dado que o editor de promessas usa, com o valor atual marcado e o número escolhido ao lado; o teto de cada imposto aparece no fim da barra.
 
@@ -565,6 +553,7 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 | **F405** | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | — | M25 · 5.0 |
 | **F406** | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | — | M25 · 5.0 |
 | **F407** | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | — | M25 · 5.0 |
+| **F408** | Feature | Comprar ou vender a descoberto já com alvo e proteção | — | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1121,6 +1110,16 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - O que vai ao servidor continua sendo o preço em reais; o modo é só da boleta, lembrado por jogador no navegador.
 
 **Testes:** a conversão de % para preço e de volta, nos dois lados (venda e recompra da venda a descoberto).
+
+<a id="f408"></a>
+**F408 — Comprar ou vender a descoberto já com alvo e proteção.** Pedido no playtest de 18/12/2026: programar a saída exige ter a posição antes, porque o "Alvo e proteção" só aparece com ações livres ou venda a descoberto sem recompra (`ocoAvailable`, `frontend/features/variable-income/components/order-ticket.tsx:147-148`), e o backend exige a posição (`ensure_exit_position`, `backend/features/variable_income/broker.py:460-486`). Logo depois da compra a boleta oferece "programar a saída" (`order-ticket.tsx:379-395`), mas é um segundo passo. Decidido em 18/12/2026:
+
+- A boleta de compra (e a de venda a descoberto) ganha "Com alvo e proteção", com os mesmos campos da saída programada, em R$ ou % sobre o preço da compra.
+- A ordem de entrada leva a saída junto: quando executa, o par OCO nasce com a quantidade executada e os preços em reais, pelo mesmo caminho de `create_exit_pair` (`backend/features/simulation/simulation.py:1003-1010`). Execução parcial arma o par com o que executou e o aumenta a cada parte; entrada cancelada ou vencida não arma nada. Em %, a base é o preço médio da execução.
+- "Suas ordens" mostra a entrada com a saída anexada, e cancelar a entrada cancela a saída que ainda não nasceu.
+- Bots não usam a saída junto.
+
+**Testes:** compra com saída anexada que executa arma o par com a quantidade executada; execução parcial arma e aumenta o par; entrada cancelada não arma nada; a mesma regra na venda a descoberto.
 
 ---
 
