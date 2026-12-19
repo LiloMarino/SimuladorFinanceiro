@@ -2,11 +2,19 @@ import { describe, expect, it } from "vitest";
 import type { Order } from "@/types";
 import {
   callPriceOf,
+  convertExitText,
   distanceFromToday,
+  exitBaseOf,
   exitErrorsOf,
+  exitModeOf,
+  exitPercentFromPrice,
+  exitPriceFromPercent,
+  exitPriceOfText,
   exitScenariosOf,
+  formatExitPercent,
   freeSharesOf,
   myOrderEntriesOf,
+  parseExitPercent,
   uncoveredShortOf,
 } from "./order-exit";
 
@@ -139,6 +147,108 @@ describe("distância até hoje", () => {
   it("mostra o sinal e uma casa decimal", () => {
     expect(distanceFromToday(13.5, 12.2)).toBe("+10,7% de hoje");
     expect(distanceFromToday(null, 12.2)).toBeNull();
+  });
+});
+
+describe("alvo e proteção em porcentagem", () => {
+  it("na venda o lucro está acima do preço médio e a perda abaixo", () => {
+    expect(exitPriceFromPercent("sell", 2, 100)).toBe(102);
+    expect(exitPriceFromPercent("sell", -2, 100)).toBe(98);
+  });
+
+  it("na recompra da venda a descoberto o lucro está abaixo do preço médio e a perda acima", () => {
+    expect(exitPriceFromPercent("buy", 2, 100)).toBe(98);
+    expect(exitPriceFromPercent("buy", -2, 100)).toBe(102);
+  });
+
+  it("o preço sai em centavos, sem resto de ponto flutuante", () => {
+    expect(exitPriceFromPercent("sell", 2, 205000)).toBe(209100);
+    expect(exitPriceFromPercent("sell", 3.3, 12.35)).toBe(12.76);
+  });
+
+  it("o resultado em % desfaz o preço, nos dois lados", () => {
+    expect(exitPercentFromPrice("sell", 102, 100)).toBeCloseTo(2);
+    expect(exitPercentFromPrice("sell", 98, 100)).toBeCloseTo(-2);
+    expect(exitPercentFromPrice("buy", 98, 100)).toBeCloseTo(2);
+    expect(exitPercentFromPrice("buy", 102, 100)).toBeCloseTo(-2);
+  });
+
+  it("ida e volta devolve o mesmo preço", () => {
+    for (const action of ["sell", "buy"] as const) {
+      const percent = exitPercentFromPrice(action, 41.37, 40);
+      expect(exitPriceFromPercent(action, percent, 40)).toBe(41.37);
+    }
+  });
+
+  it("sem sinal vale o da perna; o sinal escrito vale como está", () => {
+    expect(parseExitPercent("2", "target")).toBe(2);
+    expect(parseExitPercent("2,5", "protection")).toBe(-2.5);
+    expect(parseExitPercent("-2", "protection")).toBe(-2);
+    expect(parseExitPercent("−2", "protection")).toBe(-2);
+    expect(parseExitPercent("+2", "target")).toBe(2);
+    expect(parseExitPercent("+5", "protection")).toBe(5);
+    expect(parseExitPercent("-1", "target")).toBe(-1);
+  });
+
+  it("texto sem número não é porcentagem", () => {
+    expect(parseExitPercent("", "target")).toBeNull();
+    expect(parseExitPercent("+", "target")).toBeNull();
+    expect(parseExitPercent("2-3", "target")).toBeNull();
+  });
+
+  it("escreve o sinal e uma casa decimal", () => {
+    expect(formatExitPercent(2)).toBe("+2,0");
+    expect(formatExitPercent(-2.04)).toBe("-2,0");
+    expect(formatExitPercent(-0.01)).toBe("+0,0");
+    expect(formatExitPercent(10.76)).toBe("+10,8");
+  });
+
+  it("o preço do campo vem da conversão em %, na venda e na recompra", () => {
+    const sell = { action: "sell", base: 100, mode: "percent" } as const;
+    expect(exitPriceOfText({ ...sell, text: "2", leg: "target" })).toBe(102);
+    expect(exitPriceOfText({ ...sell, text: "2", leg: "protection" })).toBe(98);
+    const cover = { action: "buy", base: 100, mode: "percent" } as const;
+    expect(exitPriceOfText({ ...cover, text: "+2", leg: "target" })).toBe(98);
+    expect(exitPriceOfText({ ...cover, text: "-2", leg: "protection" })).toBe(102);
+  });
+
+  it("em reais o campo é o preço, e sem preço médio a porcentagem não vale", () => {
+    const context = { action: "sell", leg: "target" } as const;
+    expect(exitPriceOfText({ ...context, text: "13,50", mode: "money", base: 100 })).toBe(13.5);
+    expect(exitPriceOfText({ ...context, text: "13,50", mode: "percent", base: null })).toBe(13.5);
+    expect(exitModeOf("percent", null)).toBe("money");
+    expect(exitModeOf("percent", 100)).toBe("percent");
+  });
+
+  it("trocar a unidade converte o valor digitado", () => {
+    const sell = { action: "sell", base: 100 } as const;
+    expect(convertExitText({ ...sell, text: "102", from: "money", to: "percent", leg: "target" })).toBe("+2,0");
+    expect(convertExitText({ ...sell, text: "98", from: "money", to: "percent", leg: "protection" })).toBe("-2,0");
+    expect(convertExitText({ ...sell, text: "+2,0", from: "percent", to: "money", leg: "target" })).toBe("102,00");
+    expect(convertExitText({ ...sell, text: "2", from: "percent", to: "money", leg: "protection" })).toBe("98,00");
+    const cover = { action: "buy", base: 100 } as const;
+    expect(convertExitText({ ...cover, text: "98", from: "money", to: "percent", leg: "target" })).toBe("+2,0");
+    expect(convertExitText({ ...cover, text: "102", from: "money", to: "percent", leg: "protection" })).toBe("-2,0");
+    expect(convertExitText({ ...cover, text: "-2", from: "percent", to: "money", leg: "protection" })).toBe("102,00");
+  });
+
+  it("o preço do lado oposto ao da perna volta com o sinal escrito", () => {
+    const context = { action: "sell", base: 100, leg: "protection", from: "money", to: "percent" } as const;
+    const text = convertExitText({ ...context, text: "110" });
+    expect(text).toBe("+10,0");
+    expect(exitPriceOfText({ text, mode: "percent", leg: "protection", action: "sell", base: 100 })).toBe(110);
+  });
+
+  it("texto vazio ou sem preço médio fica como está", () => {
+    const context = { action: "sell", leg: "target", from: "money", to: "percent" } as const;
+    expect(convertExitText({ ...context, text: "", base: 100 })).toBe("");
+    expect(convertExitText({ ...context, text: "102", base: null })).toBe("102");
+  });
+
+  it("a base é o preço médio da posição", () => {
+    expect(exitBaseOf({ avg_price: "12.35" })).toBe(12.35);
+    expect(exitBaseOf({ avg_price: "0" })).toBeNull();
+    expect(exitBaseOf(undefined)).toBeNull();
   });
 });
 

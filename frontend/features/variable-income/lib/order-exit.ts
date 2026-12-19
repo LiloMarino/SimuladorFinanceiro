@@ -1,3 +1,5 @@
+import type { AmountMode } from "@/shared/lib/amount-shortcuts";
+import { normalizeNumberString } from "@/shared/lib/utils";
 import { displayMoney, displaySignedPercent } from "@/shared/lib/utils/display";
 import type { Order, OrderAction, Position } from "@/types";
 import { isOpenOrder } from "./order-book";
@@ -69,6 +71,74 @@ export function exitErrorsOf({ action, targetPrice, protectionPrice, todayPrice,
 export function distanceFromToday(price: number | null, todayPrice: number): string | null {
   if (price === null || todayPrice <= 0) return null;
   return `${displaySignedPercent(price / todayPrice - 1, 1)} de hoje`;
+}
+
+/** As duas pernas da saída em par: o alvo realiza lucro e a proteção limita a perda. */
+export type ExitLeg = "target" | "protection";
+
+/** O preço médio da posição, a base da porcentagem; nulo sem posição ou sem preço médio. */
+export function exitBaseOf(position: Pick<Position, "avg_price"> | null | undefined): number | null {
+  const average = position ? Number(position.avg_price) : 0;
+  return average > 0 ? average : null;
+}
+
+/** O modo que vale na perna: a porcentagem precisa da base, e sem ela o campo fica em reais. */
+export const exitModeOf = (mode: AmountMode, base: number | null): AmountMode => (base === null ? "money" : mode);
+
+/**
+ * O preço de saída que dá `percent` de resultado sobre a `base`, em centavos.
+ * O resultado tem sinal de lucro: na venda o lucro está acima da base, na recompra da venda a descoberto, abaixo.
+ */
+export function exitPriceFromPercent(action: OrderAction, percent: number, base: number): number {
+  const direction = action === "sell" ? 1 : -1;
+  return Math.round(base * (1 + (direction * percent) / 100) * 100) / 100;
+}
+
+/** O resultado em % de sair a `price` sobre a `base`, com sinal de lucro; inverso de `exitPriceFromPercent`. */
+export function exitPercentFromPrice(action: OrderAction, price: number, base: number): number {
+  const direction = action === "sell" ? 1 : -1;
+  return direction * (price / base - 1) * 100;
+}
+
+/**
+ * O resultado em % que o texto digitado descreve; nulo sem número.
+ * Sem sinal vale o da perna (alvo lucro, proteção perda); "+" e "-" valem como escritos.
+ */
+export function parseExitPercent(text: string, leg: ExitLeg): number | null {
+  const trimmed = text.trim();
+  const explicit = /^[+\-−–]/.exec(trimmed)?.[0];
+  const digits = normalizeNumberString(explicit ? trimmed.slice(1) : trimmed);
+  const magnitude = Number(digits);
+  if (digits === "" || !Number.isFinite(magnitude)) return null;
+  const sign = explicit === undefined ? (leg === "target" ? 1 : -1) : explicit === "+" ? 1 : -1;
+  return sign * Math.abs(magnitude);
+}
+
+/** O resultado em % como o campo o escreve: sinal explícito e uma casa ("+2,0", "-2,0"). */
+export function formatExitPercent(percent: number): string {
+  const rounded = Math.round(percent * 10) / 10;
+  return `${rounded < 0 ? "-" : "+"}${Math.abs(rounded).toFixed(1).replace(".", ",")}`;
+}
+
+type ExitTextContext = { text: string; leg: ExitLeg; action: OrderAction; base: number | null };
+
+/** O preço em reais que o texto da perna descreve no `mode`; nulo sem número ou sem preço positivo. */
+export function exitPriceOfText({ text, mode, leg, action, base }: ExitTextContext & { mode: AmountMode }) {
+  if (base === null || mode === "money") return Number(normalizeNumberString(text)) || null;
+  const percent = parseExitPercent(text, leg);
+  if (percent === null) return null;
+  return exitPriceFromPercent(action, percent, base) || null;
+}
+
+/** O texto da perna escrito no outro modo: R$ → % (uma casa) e % → R$ (duas casas); texto sem número fica como está. */
+export function convertExitText(context: ExitTextContext & { from: AmountMode; to: AmountMode }): string {
+  const { text, from, to, leg, action, base } = context;
+  if (from === to || base === null) return text;
+  const price = exitPriceOfText({ text, mode: from, leg, action, base });
+  if (price === null) return text;
+  return to === "percent"
+    ? formatExitPercent(exitPercentFromPrice(action, price, base))
+    : price.toFixed(2).replace(".", ",");
 }
 
 /** O resultado da saída em cada desfecho, sobre o preço médio da posição: na venda o lucro é vender acima dele; na recompra, recomprar abaixo. */

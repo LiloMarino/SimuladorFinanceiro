@@ -1,51 +1,111 @@
 import type { Dispatch } from "react";
-import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
+import { InfoHint } from "@/shared/components/info-hint";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/shared/components/ui/input-group";
 import { PriceLadder, PriceLadderStep, PriceLadderToday } from "@/shared/components/ui/price-ladder";
-import { displayMoney } from "@/shared/lib/utils/display";
+import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { saveAmountMode } from "@/shared/lib/amount-mode-preference";
+import type { AmountMode } from "@/shared/lib/amount-shortcuts";
+import { displayMoney, displaySignedPercent } from "@/shared/lib/utils/display";
 import type { OrderAction } from "@/types";
-import { distanceFromToday, type ExitErrors } from "../lib/order-exit";
+import { distanceFromToday, exitModeOf, parseExitPercent, type ExitErrors, type ExitLeg } from "../lib/order-exit";
 import { orderFieldId } from "../lib/order-field-id";
 import type { OrderTicketDraft, OrderTicketEvent } from "../lib/order-ticket-state";
 
 type ExitPriceFieldProps = {
-  field: "target" | "protection";
+  field: ExitLeg;
   label: string;
   verb: string;
   value: string;
+  /** Em % o campo escreve o resultado sobre o preço médio; em R$, o preço */
+  mode: AmountMode;
+  /** A porcentagem existe quando há preço médio; sem ele o campo fica em reais */
+  percentAvailable: boolean;
+  /** O preço em reais que o texto descreve */
+  price: number | null;
+  /** A dica de como o % é lido nesta perna */
+  hint: string;
   distance: string | null;
   error: string | null;
   compact: boolean;
   onChange: (text: string) => void;
+  onModeChange: (mode: AmountMode) => void;
 };
 
-/** Um preço da escada: o rótulo do lado, o campo em reais e a distância até hoje. */
-function ExitPriceField({ field, label, verb, value, distance, error, compact, onChange }: ExitPriceFieldProps) {
+/** Uma perna da escada: o rótulo do lado, o campo em R$ ou %, a distância até hoje e, em %, o preço equivalente. */
+function ExitPriceField({
+  field,
+  label,
+  verb,
+  value,
+  mode,
+  percentAvailable,
+  price,
+  hint,
+  distance,
+  error,
+  compact,
+  onChange,
+  onModeChange,
+}: ExitPriceFieldProps) {
   const tone = field === "target" ? "text-success" : "text-destructive";
+  const percent = mode === "percent";
+  const sign = field === "target" ? "+" : "−";
   return (
     <Field data-invalid={error !== null}>
-      <FieldLabel htmlFor={orderFieldId(field, compact)}>
-        <span className={`font-semibold ${tone}`}>{label}</span>
-        <span className="font-normal text-muted-foreground">{verb}</span>
-      </FieldLabel>
+      <div className="flex items-center gap-1.5">
+        <FieldLabel htmlFor={orderFieldId(field, compact)}>
+          <span className={`font-semibold ${tone}`}>{label}</span>
+          <span className="font-normal text-muted-foreground">{verb}</span>
+        </FieldLabel>
+        {percent && <InfoHint label={`Como o ${label.toLowerCase()} em % é lido`}>{hint}</InfoHint>}
+      </div>
       <div className="flex items-center gap-3">
         <InputGroup size={compact ? "default" : "lg"} className="min-w-0 flex-1">
-          <InputGroupAddon>
-            <InputGroupText>R$</InputGroupText>
-          </InputGroupAddon>
+          {!percent && (
+            <InputGroupAddon>
+              <InputGroupText>R$</InputGroupText>
+            </InputGroupAddon>
+          )}
           <InputGroupInput
             id={orderFieldId(field, compact)}
             numeric
-            inputMode="decimal"
+            inputMode={percent ? "text" : "decimal"}
             value={value}
             aria-invalid={error !== null}
-            placeholder="0,00"
+            placeholder={percent ? `${sign}2,0` : "0,00"}
             onChange={(e) => onChange(e.target.value)}
           />
+          {percentAvailable && (
+            <InputGroupAddon align="inline-end">
+              {/* Unidade do campo */}
+              <ToggleGroup
+                variant="segmented"
+                size="xs"
+                aria-label={`Unidade do ${label.toLowerCase()}`}
+                value={[mode]}
+                onValueChange={(values) => values[0] && onModeChange(values[0] as AmountMode)}
+              >
+                <ToggleGroupItem value="money">R$</ToggleGroupItem>
+                <ToggleGroupItem value="percent">%</ToggleGroupItem>
+              </ToggleGroup>
+            </InputGroupAddon>
+          )}
         </InputGroup>
         {distance && <span className={`shrink-0 font-mono text-xs ${tone}`}>{distance}</span>}
       </div>
-      {error !== null && <FieldError>{error}</FieldError>}
+      {error !== null ? (
+        <FieldError>{error}</FieldError>
+      ) : (
+        percent &&
+        price !== null && (
+          <FieldDescription>
+            <span className="font-mono">
+              {displaySignedPercent((parseExitPercent(value, field) ?? 0) / 100, 1)} = {displayMoney(price)}
+            </span>
+          </FieldDescription>
+        )
+      )}
     </Field>
   );
 }
@@ -53,7 +113,10 @@ function ExitPriceField({ field, label, verb, value, distance, error, compact, o
 type OrderExitFieldsProps = {
   /** A venda põe o alvo no alto; a recompra, a proteção */
   action: OrderAction;
-  ticket: Pick<OrderTicketDraft, "targetText" | "protectionText" | "targetPrice" | "protectionPrice">;
+  ticket: Pick<
+    OrderTicketDraft,
+    "targetText" | "protectionText" | "targetMode" | "protectionMode" | "targetPrice" | "protectionPrice" | "exitBase"
+  >;
   /** Último fechamento: a referência entre o alvo e a proteção */
   todayPrice: number;
   errors: ExitErrors;
@@ -61,7 +124,7 @@ type OrderExitFieldsProps = {
   dispatch: Dispatch<OrderTicketEvent>;
 };
 
-/** A escada de preços da saída em par: na venda o alvo no alto, hoje no meio e a proteção embaixo; na recompra, o inverso. */
+/** A escada de preços da saída em par, em R$ ou em % sobre o preço médio: na venda o alvo no alto, hoje no meio e a proteção embaixo; na recompra, o inverso. */
 export function OrderExitFields({
   action,
   ticket,
@@ -71,6 +134,12 @@ export function OrderExitFields({
   dispatch,
 }: OrderExitFieldsProps) {
   const selling = action === "sell";
+  const basis = selling ? "o preço médio que você pagou" : "o preço médio da venda";
+  const marketSide = selling ? "abrir abaixo dela, a venda sai" : "abrir acima dela, a recompra sai";
+  const changeMode = (leg: ExitLeg, mode: AmountMode) => {
+    saveAmountMode(leg === "target" ? "exit-target" : "exit-protection", mode);
+    dispatch({ type: "selectExitMode", leg, mode, base: ticket.exitBase });
+  };
   const target = (
     <PriceLadderStep tone="success">
       <ExitPriceField
@@ -78,10 +147,15 @@ export function OrderExitFields({
         label="Alvo"
         verb={selling ? " · vende a" : " · recompra a"}
         value={ticket.targetText}
+        mode={exitModeOf(ticket.targetMode, ticket.exitBase)}
+        percentAvailable={ticket.exitBase !== null}
+        price={ticket.targetPrice}
+        hint={`+2% é 2% de lucro sobre ${basis}, e não sobre o preço de hoje. O alvo ${selling ? "vende" : "recompra"} nesse preço.`}
         distance={distanceFromToday(ticket.targetPrice, todayPrice)}
         error={errors.target}
         compact={compact}
         onChange={(text) => dispatch({ type: "typeTarget", text })}
+        onModeChange={(mode) => changeMode("target", mode)}
       />
     </PriceLadderStep>
   );
@@ -92,10 +166,15 @@ export function OrderExitFields({
         label="Proteção"
         verb={selling ? " · se cair a, vende a mercado" : " · se subir a, recompra a mercado"}
         value={ticket.protectionText}
+        mode={exitModeOf(ticket.protectionMode, ticket.exitBase)}
+        percentAvailable={ticket.exitBase !== null}
+        price={ticket.protectionPrice}
+        hint={`−2% é uma perda de 2% sobre ${basis}; digitar 2 ou −2 dá no mesmo. Ao ser tocada, a proteção vira ordem a mercado: se o ativo ${marketSide} por um preço pior.`}
         distance={distanceFromToday(ticket.protectionPrice, todayPrice)}
         error={errors.protection}
         compact={compact}
         onChange={(text) => dispatch({ type: "typeProtection", text })}
+        onModeChange={(mode) => changeMode("protection", mode)}
       />
     </PriceLadderStep>
   );

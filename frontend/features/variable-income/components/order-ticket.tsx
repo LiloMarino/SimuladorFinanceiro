@@ -26,7 +26,7 @@ import {
   ticketBadgesOf,
 } from "../lib/order-ticket-reading";
 import { orderBodyOf, shortcutEventOf, type OrderPrefill } from "../lib/order-ticket-state";
-import { callPriceOf, freeSharesOf, uncoveredShortOf } from "../lib/order-exit";
+import { callPriceOf, exitBaseOf, freeSharesOf, uncoveredShortOf } from "../lib/order-exit";
 import { ownsOrder } from "../lib/order-owner";
 import { orderFieldId } from "../lib/order-field-id";
 import { ticketAccountHeading, ticketAccountSubmitLabel } from "../lib/order-ticket-account";
@@ -81,12 +81,13 @@ export function OrderTicket({
   // Só a conta pessoal vende a descoberto e compra com margem
   const { fund } = useActiveAccount();
   const canLeverage = fund === null && isLeverageable(assetClass);
-  const { ticket, request, dispatch } = useOrderTicketState(assetClass, prefill, canLeverage);
+  // A posição (já em cache na tela do ativo) dá o preço médio, base do alvo e da proteção em %
+  const { data: position } = usePortfolioPosition(ticker);
+  const { ticket, request, dispatch } = useOrderTicketState(assetClass, prefill, canLeverage, exitBaseOf(position));
   const { action, execution, triggered, pickSource, limitPrice, triggerPrice, byAmount, fractional, margin, oco } =
     ticket;
   const [confirming, setConfirming] = useState(false);
-  // A posição (já em cache na tela do ativo) dá o atalho de encerrar a operação alavancada e as ações livres da saída em par
-  const { data: position } = usePortfolioPosition(ticker);
+  // A posição dá o atalho de encerrar a operação alavancada e as ações livres da saída em par
   const closeShortcut = canLeverage ? closeShortcutOf(action, closePositionOf(position)) : null;
   const freeShares = freeSharesOf(position);
   // A saída em par é da conta pessoal: só as ordens do próprio jogador cobrem o vendido dele

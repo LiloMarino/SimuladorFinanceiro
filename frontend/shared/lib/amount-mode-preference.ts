@@ -7,7 +7,9 @@ export type AmountFieldKind =
   | "credit-prepay"
   | "fixed-income-invest"
   | "fixed-income-redeem"
-  | "donation";
+  | "donation"
+  | "exit-target"
+  | "exit-protection";
 
 const storageKey = (kind: AmountFieldKind) => `amount-mode:${kind}`;
 

@@ -67,9 +67,9 @@ export function OrderExitSummary({
         <ScenarioTile tone="destructive" title="Se a proteção disparar" approximate scenario={protection} />
       </div>
       <p className="text-xs text-muted-foreground">
-        Sobre o preço médio {selling ? "de" : "da venda,"} {displayMoney(averagePrice)}. A proteção{" "}
-        {selling ? "vende" : "recompra"} a mercado: numa {selling ? "queda" : "alta"} forte, sai{" "}
-        {selling ? "abaixo" : "acima"} de {displayMoney(protectionPrice)}.
+        Resultado bruto, antes de corretagem e IR, sobre o preço médio {selling ? "de" : "da venda,"}{" "}
+        {displayMoney(averagePrice)}. A proteção {selling ? "vende" : "recompra"} a mercado: numa{" "}
+        {selling ? "queda" : "alta"} forte, sai {selling ? "abaixo" : "acima"} de {displayMoney(protectionPrice)}.
       </p>
     </div>
   );

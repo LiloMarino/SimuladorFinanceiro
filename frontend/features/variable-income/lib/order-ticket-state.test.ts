@@ -481,6 +481,62 @@ describe("saída em par (alvo e proteção)", () => {
     });
   });
 
+  it("em % o preço do par vem do preço médio e o servidor recebe reais", () => {
+    const typed = run(
+      [
+        { type: "selectExitMode", leg: "target", mode: "percent", base: 100 },
+        { type: "selectExitMode", leg: "protection", mode: "percent", base: 100 },
+        { type: "typeTarget", text: "+2" },
+        { type: "typeProtection", text: "-2" },
+      ],
+      oco(),
+    );
+    const sizing = orderTicketSizeOf(typed, "STOCK", 100);
+    expect(sizing).toMatchObject({ targetPrice: 102, protectionPrice: 98, exitBase: 100 });
+    expect(orderBodyOf({ ...typed, ...sizing })).toMatchObject({ trigger_price: 98, target_price: 102 });
+  });
+
+  it("sem preço médio o texto em % não vira preço", () => {
+    const typed = run(
+      [
+        { type: "selectExitMode", leg: "target", mode: "percent", base: null },
+        { type: "typeTarget", text: "13,50" },
+      ],
+      oco(),
+    );
+    expect(orderTicketSizeOf(typed, "STOCK")).toMatchObject({ targetPrice: 13.5 });
+  });
+
+  it("trocar a unidade reescreve só a perna escolhida", () => {
+    const typed = run(
+      [
+        { type: "typeTarget", text: "102" },
+        { type: "typeProtection", text: "98" },
+        { type: "selectExitMode", leg: "target", mode: "percent", base: 100 },
+      ],
+      oco(),
+    );
+    expect(typed).toMatchObject({
+      targetText: "+2,0",
+      targetMode: "percent",
+      protectionText: "98",
+      protectionMode: "money",
+    });
+    const back = run([{ type: "selectExitMode", leg: "target", mode: "money", base: 100 }], typed);
+    expect(back).toMatchObject({ targetText: "102,00", targetMode: "money" });
+  });
+
+  it("na recompra o alvo em % fica abaixo do preço médio da venda", () => {
+    const typed = run(
+      [
+        { type: "selectExitMode", leg: "target", mode: "percent", base: 100 },
+        { type: "typeTarget", text: "+2" },
+      ],
+      run([{ type: "selectOco", action: "buy", quantity: "10" }]),
+    );
+    expect(orderTicketSizeOf(typed, "STOCK", 100).targetPrice).toBe(98);
+  });
+
   it("o corpo é uma ordem stop com a proteção no gatilho e o alvo ao lado, sem alavancagem", () => {
     const state = run(
       [
