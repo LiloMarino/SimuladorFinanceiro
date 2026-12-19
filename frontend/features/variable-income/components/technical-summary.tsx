@@ -91,31 +91,33 @@ function SummaryBody({ summary, params }: { summary: Summary; params: IndicatorP
   const prices = summary.readings.filter((reading) => reading.group === "price");
   const oscillators = summary.readings.filter((reading) => reading.group === "oscillator");
   return (
-    <div className="grid items-start gap-5 md:grid-cols-[190px_minmax(0,1fr)_minmax(0,1fr)]">
-      {/* Ponteiro e veredito */}
-      {summary.verdict && summary.score !== null ? (
-        <div className="grid justify-items-center gap-0.5">
-          <Gauge score={summary.score} />
-          <span className={cn("text-xl font-bold", VERDICT_TONE[summary.verdict])}>
-            {VERDICT_LABELS[summary.verdict]}
-          </span>
-          <span className="text-center text-xs text-muted-foreground">
-            {summary.buys} de {summary.counted} apontam compra · {summary.sells} venda
-            {summary.sells === 1 ? "" : "s"}
-          </span>
-        </div>
-      ) : (
-        <div className="grid gap-1">
-          <span className="text-lg font-bold text-muted-foreground">Ainda sem leitura</span>
-          <span className="text-xs text-muted-foreground">
-            <NotEnoughHistory summary={summary} />
-          </span>
-        </div>
-      )}
+    <div className="@container">
+      <div className="grid items-start gap-5 @xl:grid-cols-2 @3xl:grid-cols-[190px_minmax(0,1fr)_minmax(0,1fr)]">
+        {/* Ponteiro e veredito */}
+        {summary.verdict && summary.score !== null ? (
+          <div className="grid justify-items-center gap-0.5 @xl:col-span-2 @3xl:col-span-1">
+            <Gauge score={summary.score} />
+            <span className={cn("text-xl font-bold", VERDICT_TONE[summary.verdict])}>
+              {VERDICT_LABELS[summary.verdict]}
+            </span>
+            <span className="text-center text-xs text-muted-foreground">
+              {summary.buys} de {summary.counted} apontam compra · {summary.sells} venda
+              {summary.sells === 1 ? "" : "s"}
+            </span>
+          </div>
+        ) : (
+          <div className="grid gap-1 @xl:col-span-2 @3xl:col-span-1">
+            <span className="text-lg font-bold text-muted-foreground">Ainda sem leitura</span>
+            <span className="text-xs text-muted-foreground">
+              <NotEnoughHistory summary={summary} />
+            </span>
+          </div>
+        )}
 
-      {/* Médias e faixa × osciladores */}
-      <ReadingColumn title="Médias e faixa" readings={prices} params={params} />
-      <ReadingColumn title="Osciladores" readings={oscillators} params={params} />
+        {/* Médias e faixa × osciladores */}
+        <ReadingColumn title="Médias e faixa" readings={prices} params={params} />
+        <ReadingColumn title="Osciladores" readings={oscillators} params={params} />
+      </div>
     </div>
   );
 }

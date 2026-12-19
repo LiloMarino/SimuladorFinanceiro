@@ -15,7 +15,7 @@ export function LegendItem({ token, name, value, onRemove }: LegendItemProps) {
   return (
     <span
       className={cn(
-        "group inline-flex h-6.5 items-center gap-1.5 rounded-md bg-subtle px-2 text-xs",
+        "group inline-flex h-6.5 items-center gap-1.5 rounded-md bg-subtle px-2 text-xs whitespace-nowrap",
         onRemove && "hover:bg-card hover:ring-1 hover:ring-input hover:ring-inset",
       )}
     >

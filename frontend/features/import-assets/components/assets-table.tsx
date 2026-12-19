@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { ChevronDown, CircleCheck, Eraser, RefreshCw, Search } from "lucide-react";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/components/ui/input-group";
 import { Spinner } from "@/shared/components/ui/spinner";
 import {
@@ -87,43 +87,43 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
         <CardDescription>
           {series.length} {series.length === 1 ? "ativo" : "ativos"} · importados do yFinance ou de CSV
         </CardDescription>
-        <CardAction>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <InputGroup className="w-56">
-              <InputGroupAddon>
-                <Search />
-              </InputGroupAddon>
-              <InputGroupInput
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar por código ou nome"
-                aria-label="Buscar por código ou nome"
-              />
-            </InputGroup>
-            <ToggleGroup
-              variant="segmented"
-              aria-label="Filtrar ativos"
-              value={[filter]}
-              onValueChange={(values) => values[0] && setFilter(values[0] as Filter)}
-            >
-              <ToggleGroupItem value="ALL">Todas</ToggleGroupItem>
-              <ToggleGroupItem value="ATTENTION">Precisam de atenção · {attention.length}</ToggleGroupItem>
-            </ToggleGroup>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => correctErrors.mutate()}>
-              {correctErrors.isPending ? <Spinner /> : <Eraser />}
-              Corrigir erros de dado
-            </Button>
-            <Button
-              size="sm"
-              disabled={busy || outdated.length === 0}
-              onClick={() => refreshOutdated.mutate(outdated.map((s) => s.key))}
-            >
-              {refreshOutdated.isPending ? <Spinner /> : <RefreshCw />}
-              Atualizar desatualizadas ({outdated.length})
-            </Button>
-          </div>
-        </CardAction>
       </CardHeader>
+
+      {/* Busca, filtro e ações em lote */}
+      <div className="flex flex-wrap items-center gap-2 px-(--card-spacing)">
+        <InputGroup className="w-56">
+          <InputGroupAddon>
+            <Search />
+          </InputGroupAddon>
+          <InputGroupInput
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar por código ou nome"
+            aria-label="Buscar por código ou nome"
+          />
+        </InputGroup>
+        <ToggleGroup
+          variant="segmented"
+          aria-label="Filtrar ativos"
+          value={[filter]}
+          onValueChange={(values) => values[0] && setFilter(values[0] as Filter)}
+        >
+          <ToggleGroupItem value="ALL">Todas</ToggleGroupItem>
+          <ToggleGroupItem value="ATTENTION">Precisam de atenção · {attention.length}</ToggleGroupItem>
+        </ToggleGroup>
+        <Button size="sm" variant="outline" disabled={busy} onClick={() => correctErrors.mutate()}>
+          {correctErrors.isPending ? <Spinner /> : <Eraser />}
+          Corrigir erros de dado
+        </Button>
+        <Button
+          size="sm"
+          disabled={busy || outdated.length === 0}
+          onClick={() => refreshOutdated.mutate(outdated.map((s) => s.key))}
+        >
+          {refreshOutdated.isPending ? <Spinner /> : <RefreshCw />}
+          Atualizar desatualizadas ({outdated.length})
+        </Button>
+      </div>
 
       <Table className="table-fixed">
         <TableHeader>
@@ -131,7 +131,7 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
             <SortableTableHead label="Ativo" {...sorting.header("asset")} />
             <SortableTableHead label="Setor · segmento" {...sorting.header("sector")} className="w-[20%]" />
             <SortableTableHead label="Dados reais" {...sorting.header("end")} className="w-[24%]" />
-            <SortableTableHead label="Situação" {...sorting.header("status")} className="w-36" />
+            <SortableTableHead label="Situação" {...sorting.header("status")} className="w-40" />
             <TableHead className="w-24">
               <span className="sr-only">Ações</span>
             </TableHead>

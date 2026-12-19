@@ -511,7 +511,7 @@ function BotForm({
             {/* Configuração pronta */}
             {!random && (
               <PresetPicker
-                key={strategy.key}
+                key={`preset-${strategy.key}`}
                 presets={strategy.presets}
                 selected={preset}
                 onSelect={(next) => setDraft(toDraft(next.params))}

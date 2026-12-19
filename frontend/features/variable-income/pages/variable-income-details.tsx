@@ -146,7 +146,7 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
       )}
       {stateCompany && <StateCompanyMetricsRow company={stateCompany} />}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="grid gap-5">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
           {indicatorSettings ? (
             <StockAnalysis
               ticker={stock.ticker}

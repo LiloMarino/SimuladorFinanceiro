@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { DisabledHint } from "@/shared/components/disabled-hint";
-import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayNumber } from "@/shared/lib/utils/display";
 import { useAssetNews } from "../../hooks/queries/useAssetNews";
 import { useCorporateEvents } from "../../hooks/queries/useCorporateEvents";
@@ -502,14 +501,15 @@ export function StockChart(props: StockChartProps) {
 
   // Gráfico, com o nome e o valor de cada painel no canto
   const chartCanvas = (
-    <div ref={frameRef} className="relative min-h-0 min-w-0 flex-1">
+    <div
+      ref={frameRef}
+      className="relative min-h-0 min-w-0 flex-1"
+      style={fullscreen ? undefined : { height: chartHeight }}
+    >
+      {/* O desenho preenche a moldura sem ditar a largura dela: encolhe junto com a janela */}
       <div
         ref={chartRef}
-        className={cn(
-          "data-[drawing=armed]:**:cursor-crosshair! data-[drawing=over]:**:cursor-pointer!",
-          fullscreen ? "absolute inset-0" : "w-full",
-        )}
-        style={fullscreen ? undefined : { height: chartHeight }}
+        className="absolute inset-0 data-[drawing=armed]:**:cursor-crosshair! data-[drawing=over]:**:cursor-pointer!"
       />
       {/* Volta ao dia de hoje, no canto do eixo do tempo com a escala de preço */}
       {fullscreen && (
@@ -768,7 +768,7 @@ export function StockChart(props: StockChartProps) {
   const body = (
     <div className="grid gap-2.5">
       {/* Legenda do que está sobre o preço e o seletor */}
-      <div className="flex items-start justify-between gap-2.5">
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
         <div className="flex flex-wrap gap-1.5">{seriesLegend}</div>
         <div className="flex items-center gap-2">
           {patternSwitch}
