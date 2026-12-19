@@ -5,7 +5,7 @@
 > **IDs:** `N#` necessidade · `D#` decisão transversal · `F#` feature · `M#` marco.
 > **Sincronização:** criar ou alterar um `N#`/`D#` aqui exige espelhar no `ROADMAP.md` (`upsert-ref`) na mesma mudança.
 >
-> **Última mudança (2026-12-06):** Registradas a D24 (os eventos são a fonte da verdade, e o que é caro de derivar vira cópia gravada aos poucos) e a D25 (uma versão maior junta todas as quebras e remove a retrocompatibilidade).
+> **Última mudança (2026-12-19):** Registrada a D27 (a dica lê o número em até ~30 palavras, o clique no ⓘ abre o tópico do Como jogar, e o tópico termina na docs), que ajusta a consequência da D21.
 
 ---
 
@@ -347,7 +347,7 @@ Os indicadores saem do caminho: a SELIC soma as variações dos trechos ao últi
 - O jogador no meio da partida quer saber o que fazer na tela; quem quer entender o modelo quer a fórmula e a fonte. O texto que tenta servir os dois fica longo para um e raso para o outro.
 - Um coeficiente escrito em dois lugares diverge calado no dia em que o playtest o recalibra.
 
-**Consequências:** toda dica ou tópico do jogo que cita um conceito nasce com o "Saiba mais" para a página dele, e a página nasce junto. A reorganização da docs ganha uma categoria de explicação, que é a wiki do projeto. Sem internet, só o "Saiba mais" deixa de abrir; o resto do jogo se basta.
+**Consequências:** a dica do jogo aponta para o tópico do Como jogar (D27), e o tópico que cita um conceito nasce com o "Saiba mais" para a página da docs, que nasce junto. A reorganização da docs ganha uma categoria de explicação, que é a wiki do projeto. Sem internet, só o "Saiba mais" deixa de abrir; o resto do jogo se basta.
 
 ### D22 — O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte
 **Status:** ✅ Decidida
@@ -422,3 +422,19 @@ Entre duas maiores tudo segue compatível. O que só fica limpo quebrando vira c
 **Por quê:** o jogador decide em cima do futuro gerado, e os bots são calibrados nele (F279). Um futuro implausível ensina a estratégia errada aos dois: a busca de presets da F279, rodada no gerador que repetia a vantagem inteira de cada ação, achou como melhor regra quase sempre a que comprava a NVDA, porque o futuro repetia para sempre os 35% ao ano dela.
 
 **Consequências:** a primeira mudança medida por esta regra é a da F391, a metade da vantagem de cada ação sobre as outras ações da mesma moeda, medida em 20 futuros de 5 anos. A oscilação de cada ativo ficou igual (diferença de 0,00%), a correlação não muda (o desconto é constante por ativo) e a média das ações da mesma moeda fica igual, porque as vantagens somam zero. O retorno anual gerado foi de 37,2% para 26,5% na NVDA (histórico 35,5%, as outras ações 14,1%), de 28,9% para 22,2% na AAPL e de 8,8% para 12,0% na KO. Quem foi melhor que os pares continua melhor, com metade da folga.
+
+### D27 — A dica lê o número, o Como jogar ensina o conceito
+**Status:** ✅ Decidida
+
+**Decisão:** complementa a D21. A explicação de um conceito no jogo tem três degraus, e cada um aponta para o seguinte.
+- **Dica** (passar o mouse ou focar o ⓘ): até ~30 palavras, com o que o número é e como lê-lo ("acima de 1, a carteira usa dinheiro emprestado"). O exemplo longo e a regra do motor ficam no tópico.
+- **Tópico do Como jogar** (clicar no ⓘ): um tópico por conceito não trivial, com o exemplo numérico, a ilustração e o "Bom e ruim". O clique abre a janela direto no tópico, e a dica avisa que o clique leva a ele.
+- **Docs** (o "Saiba mais" no fim do tópico): a fórmula, os coeficientes e a fonte, como a D21 já diz.
+- Conceito trivial (patrimônio, caixa) fica só com a dica. O ⓘ sem tópico continua mostrando só a dica, no mouse e no clique.
+
+**Por quê:**
+- O mapeamento de 19/12 contou ~265 dicas no jogo, e só uma aponta para o Como jogar (Alavancagem). Em governo, economia e profissão, 131 de 135 dicas passam de 50 palavras, e a maior tem 174. Na boleta, conceitos como o Máx, o preço médio e a corretagem não têm explicação nenhuma.
+- Textão em popover não se lê: some quando o mouse sai, não tem exemplo visual e não guarda o lugar. O tópico tem espaço para o exemplo animado e mora na janela que o jogador já conhece.
+- Abrir o Como jogar pausa a partida solo, então passar o mouse não pode abri-lo. O mouse fica com a dica curta, e só o clique, que é intenção, abre o tópico.
+
+**Consequências:** a dica longa de hoje migra para o tópico do conceito, e a dica encolhe para ~30 palavras com o `topic`. O `InfoHint` ganha o mesmo `topic` que o `MetricInfo` já tem. Cada área do jogo ganha um card de tópicos de conceito na versão de ensino, e a D21 passa a ter o tópico entre a dica e a docs.
