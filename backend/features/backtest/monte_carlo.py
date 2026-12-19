@@ -24,6 +24,8 @@ from multiprocessing.synchronize import Event as ProcessEvent
 from threading import Event
 from uuid import uuid4
 
+import psutil
+
 from backend import config
 from backend.core import repository
 from backend.core.dto.backtest import BacktestConfigDTO, BacktestParticipantDTO
@@ -69,11 +71,20 @@ CENT = Decimal("0.01")
 # negativo, na alavancagem) conta como 0,01, para o logaritmo existir
 RATIO_FLOOR = 0.01
 
-# Os futuros da tela correm em até seis processos: a partir daí o banco e a memória
-# passam a limitar mais que os núcleos. Dois núcleos ficam livres para o backend e o
-# sistema, e nunca há mais processos que futuros.
+# O automático joga os futuros em até seis processos: de seis a oito o tempo da rodada cai
+# 15% e de oito a doze mais 9%, enquanto a memória sobe com cada processo; a escolha manual
+# da tela cobre quem quer mais. Dois núcleos ficam livres para o backend e o sistema, e
+# nunca há mais processos que futuros.
 MAX_ROUND_PROCESSES = 6
 SPARE_CORES = 2
+
+# A memória do pico de um processo da rodada, medida jogando futuros de 1 a 20 anos com 1 a
+# 11 estratégias: base + anos * (por_ano + estratégias * por_estratégia_ano), em MB. A tela
+# multiplica pelos processos; o erro contra o pico medido fica abaixo de 5%.
+PROCESS_MEMORY_BASE_MB = 345.0
+PROCESS_MEMORY_PER_YEAR_MB = 9.7
+PROCESS_MEMORY_PER_STRATEGY_YEAR_MB = 1.18
+MB = 1024 * 1024
 
 type Seat = tuple[BacktestParticipantDTO, BotConfig]
 
@@ -245,10 +256,32 @@ def _seats_of(
     )
 
 
-def round_processes(future_count: int) -> int:
-    """Quantos processos jogam os futuros da tela: seis no máximo, dois núcleos de folga e um por futuro."""
-    cores = os.cpu_count() or 1
-    return max(1, min(MAX_ROUND_PROCESSES, cores - SPARE_CORES, future_count))
+def core_count() -> int:
+    """Os núcleos do computador."""
+    return os.cpu_count() or 1
+
+
+def auto_processes() -> int:
+    """Os processos do automático: o teto da rodada, com dois núcleos de folga."""
+    return max(1, min(MAX_ROUND_PROCESSES, core_count() - SPARE_CORES))
+
+
+def round_processes(future_count: int, chosen: int | None = None) -> int:
+    """Quantos processos jogam os futuros da tela: o que o host escolheu ou, sem escolha, o automático; nunca mais que um por futuro."""
+    return max(1, min(chosen or auto_processes(), future_count))
+
+
+def check_processes(chosen: int | None) -> None:
+    """A escolha do host vai de 1 aos núcleos do computador; qualquer outra sai como 422, antes de gravar algo."""
+    if chosen is not None and chosen > core_count():
+        raise UnprocessableEntityError(
+            f"Os processos vão de 1 a {core_count()}: são os núcleos deste computador."
+        )
+
+
+def total_memory_mb() -> int:
+    """A memória total do computador, em MB."""
+    return psutil.virtual_memory().total // MB
 
 
 def run(

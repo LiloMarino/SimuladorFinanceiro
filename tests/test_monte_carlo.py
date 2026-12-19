@@ -138,7 +138,7 @@ def no_last_round(monkeypatch: pytest.MonkeyPatch) -> None:
 def local_round(monkeypatch: pytest.MonkeyPatch) -> None:
     """A rodada pelo serviço corre neste processo."""
     # Os processos da rodada têm teste próprio, com o banco de teste passado a eles
-    monkeypatch.setattr(monte_carlo, "round_processes", lambda _count: 1)
+    monkeypatch.setattr(monte_carlo, "round_processes", lambda _count, _chosen=None: 1)
 
 
 def test_the_same_seed_with_the_same_setup_gives_the_same_result(events):  # noqa: F811
@@ -245,6 +245,60 @@ def test_the_round_processes_leave_two_cores_free_and_never_exceed_the_futures(
     monkeypatch.setattr(monte_carlo.os, "cpu_count", lambda: cores)
 
     assert monte_carlo.round_processes(futures) == expected
+
+
+@pytest.mark.parametrize(
+    ("chosen", "futures", "expected"),
+    [(1, 30, 1), (12, 30, 12), (24, 30, 24), (12, 10, 10), (None, 30, 6)],
+)
+def test_the_chosen_processes_replace_the_automatic_ones_but_never_exceed_the_futures(
+    monkeypatch: pytest.MonkeyPatch, chosen: int | None, futures: int, expected: int
+):
+    monkeypatch.setattr(monte_carlo.os, "cpu_count", lambda: 24)
+
+    assert monte_carlo.round_processes(futures, chosen) == expected
+
+
+@pytest.mark.parametrize("chosen", [0, -1])
+def test_the_configuration_refuses_processes_below_one(chosen: int):
+    with pytest.raises(ValidationError):
+        round_config(processes=chosen)
+
+
+def test_the_processes_go_from_one_to_the_cores_of_the_computer(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(monte_carlo.os, "cpu_count", lambda: 8)
+
+    monte_carlo.check_processes(None)
+    monte_carlo.check_processes(1)
+    monte_carlo.check_processes(8)
+    with pytest.raises(UnprocessableEntityError):
+        monte_carlo.check_processes(9)
+
+
+def test_a_round_with_more_processes_than_cores_is_refused_and_frees_the_engine(
+    events,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(monte_carlo.os, "cpu_count", lambda: 4)
+
+    with pytest.raises(UnprocessableEntityError):
+        service.start(round_config(processes=5))
+
+    assert service.status().progress is None
+    assert not SimulationManager.is_engine_reserved()
+
+
+def test_the_setup_hands_the_cores_the_memory_and_the_memory_per_process(
+    market: Engine,
+):
+    setup = service.setup()
+
+    assert setup.cores == monte_carlo.core_count()
+    assert setup.auto_processes == monte_carlo.auto_processes()
+    assert setup.total_memory_mb == monte_carlo.total_memory_mb() > 0
+    assert setup.process_memory_base_mb == monte_carlo.PROCESS_MEMORY_BASE_MB
 
 
 @pytest.fixture
@@ -795,6 +849,7 @@ def test_the_setup_after_a_cancelled_round_carries_the_cancelled_configuration(
         name="Cancelada",
         new_futures=True,
         price_impact=BacktestPriceImpact.REALISTIC,
+        processes=1,
     )
     assert service.setup().config is None
     matches_before = count_simulations(market)

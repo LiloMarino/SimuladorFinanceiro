@@ -11,6 +11,7 @@ import type { BacktestPriceImpact, MonteCarloSetup } from "@/types";
 import type { BacktestFormValues } from "../lib/form";
 import { FUTURE_COUNT_SHORTCUTS, marginOfError } from "../lib/futures";
 import { ImpactField, MoneyFields, NameField } from "./form-fields";
+import { ProcessesField } from "./processes-field";
 
 const IMPACT_LEVELS: BacktestPriceImpact[] = ["OFF", "REALISTIC"];
 
@@ -177,6 +178,7 @@ export function FuturesCard({ form, futures, layout }: FuturesCardProps) {
                 {futureCountField}
                 {seedsField}
               </div>
+              <ProcessesField form={form} futures={futures} />
               {rulesNote}
             </>
           ) : (
@@ -187,6 +189,7 @@ export function FuturesCard({ form, futures, layout }: FuturesCardProps) {
                 {futureCountField}
               </div>
               {seedsField}
+              <ProcessesField form={form} futures={futures} />
               <div className="grid grid-cols-2 gap-2.5">
                 <MoneyFields form={form} />
               </div>

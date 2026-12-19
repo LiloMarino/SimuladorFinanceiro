@@ -16209,7 +16209,7 @@
           "Muitos futuros"
         ],
         "summary": "Preparar a tela de muitos futuros",
-        "description": "Até quantos anos cada futuro pode durar, o nome sugerido, os limites de futuros e de participantes e a configuração inicial: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada, concluída ou cancelada. Apenas o host pode executar.",
+        "description": "Até quantos anos cada futuro pode durar, o nome sugerido, os limites de futuros e de participantes, os núcleos e a memória do computador com a conta de memória de cada processo, e a configuração inicial: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada, concluída ou cancelada. Apenas o host pode executar.",
         "operationId": "get_setup_api_monte_carlo_setup_get",
         "security": [
           {
@@ -16321,7 +16321,7 @@
           "Muitos futuros"
         ],
         "summary": "Iniciar uma rodada de muitos futuros",
-        "description": "Roda as estratégias escolhidas, uma partida por futuro, ao lado do 100% CDI. Recusa com 409 se já há partida, backtest ou rodada, e com 422 se os anos, os participantes ou os parâmetros não valem. Apenas o host pode executar.",
+        "description": "Roda as estratégias escolhidas, uma partida por futuro, ao lado do 100% CDI. Recusa com 409 se já há partida, backtest ou rodada, e com 422 se os anos, os participantes, os parâmetros ou os processos (de 1 aos núcleos do computador; sem eles, o automático) não valem. Apenas o host pode executar.",
         "operationId": "start_round_api_monte_carlo_post",
         "requestBody": {
           "content": {
@@ -39573,6 +39573,18 @@
             "maxItems": 11,
             "minItems": 1,
             "title": "Participants"
+          },
+          "processes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processes"
           }
         },
         "additionalProperties": false,
@@ -39632,6 +39644,18 @@
             "maxItems": 11,
             "minItems": 1,
             "title": "Participants"
+          },
+          "processes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processes"
           }
         },
         "additionalProperties": false,
@@ -39644,7 +39668,8 @@
           "starting_cash",
           "monthly_contribution",
           "price_impact",
-          "participants"
+          "participants",
+          "processes"
         ],
         "title": "MonteCarloConfigDTO",
         "description": "O que o host escolhe para uma rodada: as estratégias, o prazo de cada futuro e quantos futuros."
@@ -39876,6 +39901,30 @@
             "type": "integer",
             "title": "Max Participants"
           },
+          "cores": {
+            "type": "integer",
+            "title": "Cores"
+          },
+          "auto_processes": {
+            "type": "integer",
+            "title": "Auto Processes"
+          },
+          "total_memory_mb": {
+            "type": "integer",
+            "title": "Total Memory Mb"
+          },
+          "process_memory_base_mb": {
+            "type": "number",
+            "title": "Process Memory Base Mb"
+          },
+          "process_memory_per_year_mb": {
+            "type": "number",
+            "title": "Process Memory Per Year Mb"
+          },
+          "process_memory_per_strategy_year_mb": {
+            "type": "number",
+            "title": "Process Memory Per Strategy Year Mb"
+          },
           "config": {
             "anyOf": [
               {
@@ -39895,6 +39944,12 @@
           "min_futures",
           "max_futures",
           "max_participants",
+          "cores",
+          "auto_processes",
+          "total_memory_mb",
+          "process_memory_base_mb",
+          "process_memory_per_year_mb",
+          "process_memory_per_strategy_year_mb",
           "config"
         ],
         "title": "MonteCarloSetupDTO"

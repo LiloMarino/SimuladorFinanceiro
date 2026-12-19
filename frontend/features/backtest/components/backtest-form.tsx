@@ -137,7 +137,7 @@ export function BacktestForm({ setup, futures, strategies, tickerOptions, values
   const tradingDays = bothDates ? weekdaysBetween(periodStart, periodEnd) : 0;
   const errors = form.formState.errors;
   const periodWrong = !!errors.startDate || !!errors.endDate;
-  const futuresWrong = !!errors.years || !!errors.futureCount;
+  const futuresWrong = !!errors.years || !!errors.futureCount || !!errors.processes;
   const canRun = form.formState.isValid && list.length > 0 && !!request && !starting;
 
   return (

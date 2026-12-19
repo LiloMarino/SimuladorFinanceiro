@@ -33,6 +33,8 @@ class MonteCarloConfigDTO(BaseDTO):
     participants: list[BacktestParticipantDTO] = Field(
         min_length=1, max_length=MAX_ROUND_PARTICIPANTS
     )
+    # Quantos futuros correm ao mesmo tempo; nulo é o automático. O limite de cima são os núcleos do computador, conferidos ao iniciar
+    processes: int | None = Field(default=None, ge=1)
 
     @field_validator("price_impact")
     @classmethod
@@ -49,6 +51,16 @@ class MonteCarloSetupDTO(BaseDTO):
     min_futures: int
     max_futures: int
     max_participants: int
+    # Os núcleos do computador: o teto da escolha manual de processos
+    cores: int
+    # Quantos processos o automático usa, sem contar o limite de um por futuro
+    auto_processes: int
+    # A memória total do computador, em MB
+    total_memory_mb: int
+    # Memória de um processo, em MB: base + cada ano do futuro * (por_ano + estratégias * por_estratégia_ano)
+    process_memory_base_mb: float
+    process_memory_per_year_mb: float
+    process_memory_per_strategy_year_mb: float
     # A configuração com que o formulário abre: a da rodada salva pedida ou a da última rodada iniciada; nula sem nenhuma
     config: MonteCarloConfigDTO | None
 

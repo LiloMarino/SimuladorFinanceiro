@@ -1,3 +1,4 @@
+import type { MonteCarloSetup } from "@/types";
 import { displaySecondsLeft } from "./period";
 
 /** Os atalhos de quantidade de futuros: cada um preenche o campo. */
@@ -30,4 +31,43 @@ export function displayElapsed(seconds: number) {
 /** O que falta para a rodada acabar; sem estimativa enquanto o primeiro futuro não termina. */
 export function displayRoundLeft(secondsLeft: number | null) {
   return secondsLeft === null ? "calculando quanto falta" : `faltam ${displaySecondsLeft(secondsLeft)}`;
+}
+
+/** A parte da memória do computador a partir da qual a rodada pode travá-lo. */
+export const MEMORY_WARNING_SHARE = 0.8;
+
+/** Quantos processos a rodada usa de fato: o escolhido (nulo é o automático), nunca mais que um por futuro. */
+export function roundProcesses(
+  futures: Pick<MonteCarloSetup, "auto_processes">,
+  chosen: number | null,
+  futureCount: number,
+) {
+  return Math.max(1, Math.min(chosen ?? futures.auto_processes, futureCount));
+}
+
+/** A memória, em MB, de todos os processos da rodada: base mais, por ano de cada futuro, a parte fixa e a de cada estratégia. */
+export function estimateMemoryMb(
+  futures: Pick<
+    MonteCarloSetup,
+    "process_memory_base_mb" | "process_memory_per_year_mb" | "process_memory_per_strategy_year_mb"
+  >,
+  processes: number,
+  years: number,
+  strategies: number,
+) {
+  const perProcess =
+    futures.process_memory_base_mb +
+    years * (futures.process_memory_per_year_mb + strategies * futures.process_memory_per_strategy_year_mb);
+  return perProcess * processes;
+}
+
+/** "2,4 GB" ou "640 MB": a memória em palavras curtas. */
+export function displayMemory(megabytes: number) {
+  if (megabytes < 1024) return `${Math.round(megabytes)} MB`;
+  return `${(megabytes / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} GB`;
+}
+
+/** "1 processo" / "6 processos". */
+export function displayProcesses(processes: number) {
+  return processes === 1 ? "1 processo" : `${processes} processos`;
 }

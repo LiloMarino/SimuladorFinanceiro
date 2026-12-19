@@ -47,15 +47,21 @@ export function setupStartDate(setup: BacktestSetup) {
   return setup.config?.start_date ?? defaultPeriod(setup.coverage).startDate;
 }
 
-/** Os anos, a quantidade e os futuros do modo "muitos futuros": os da configuração de partida da rodada ou, sem ela, o padrão. */
+/** Os anos, a quantidade, os futuros e os processos do modo "muitos futuros": os da configuração de partida da rodada ou, sem ela, o padrão. Processos vazio é o automático. */
 function futuresDefaults(futures: MonteCarloSetup) {
   const { config } = futures;
   if (config)
-    return { years: String(config.years), futureCount: String(config.future_count), newFutures: config.new_futures };
+    return {
+      years: String(config.years),
+      futureCount: String(config.future_count),
+      newFutures: config.new_futures,
+      processes: config.processes == null ? "" : String(config.processes),
+    };
   return {
     years: String(Math.min(DEFAULT_FUTURE_YEARS, futures.max_years)),
     futureCount: String(DEFAULT_FUTURE_COUNT),
     newFutures: false,
+    processes: "",
   };
 }
 
@@ -126,6 +132,7 @@ export function backtestSchema(coverage: BacktestCoverage, strategies: StrategyI
       years: z.string(),
       futureCount: z.string(),
       newFutures: z.boolean(),
+      processes: z.string(),
       startingCash: z
         .string()
         .refine((value) => Number(normalizeNumberString(value)) > 0, "O saldo inicial tem que ser maior que zero"),
@@ -191,6 +198,13 @@ export function backtestSchema(coverage: BacktestCoverage, strategies: StrategyI
             code: "custom",
             path: ["futureCount"],
             message: `Use de ${futures.min_futures} a ${futures.max_futures} futuros.`,
+          });
+        const processes = Number(data.processes);
+        if (data.processes !== "" && (!Number.isInteger(processes) || processes < 1 || processes > futures.cores))
+          ctx.addIssue({
+            code: "custom",
+            path: ["processes"],
+            message: `Use de 1 a ${futures.cores} processos: são os núcleos deste computador.`,
           });
         if (data.priceImpact === "STRONG")
           ctx.addIssue({
@@ -282,6 +296,7 @@ export function toRequest(
         years: Number(values.years),
         future_count: Number(values.futureCount),
         new_futures: values.newFutures,
+        processes: values.processes === "" ? null : Number(values.processes),
       },
     };
   return { mode: "period", body: { ...common, start_date: values.startDate, end_date: values.endDate } };

@@ -18,7 +18,7 @@ monte_carlo_router = APIRouter(prefix="/api/monte-carlo", tags=["Muitos futuros"
     "/setup",
     response_model=MonteCarloSetupDTO,
     summary="Preparar a tela de muitos futuros",
-    description="Até quantos anos cada futuro pode durar, o nome sugerido, os limites de futuros e de participantes e a configuração inicial: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada, concluída ou cancelada. Apenas o host pode executar.",
+    description="Até quantos anos cada futuro pode durar, o nome sugerido, os limites de futuros e de participantes, os núcleos e a memória do computador com a conta de memória de cada processo, e a configuração inicial: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada, concluída ou cancelada. Apenas o host pode executar.",
 )
 def get_setup(
     _: HostVerified, from_id: Annotated[int | None, Query(alias="from")] = None
@@ -41,7 +41,7 @@ def get_status(_: HostVerified):
     status_code=status.HTTP_201_CREATED,
     response_model=MonteCarloStatusDTO,
     summary="Iniciar uma rodada de muitos futuros",
-    description="Roda as estratégias escolhidas, uma partida por futuro, ao lado do 100% CDI. Recusa com 409 se já há partida, backtest ou rodada, e com 422 se os anos, os participantes ou os parâmetros não valem. Apenas o host pode executar.",
+    description="Roda as estratégias escolhidas, uma partida por futuro, ao lado do 100% CDI. Recusa com 409 se já há partida, backtest ou rodada, e com 422 se os anos, os participantes, os parâmetros ou os processos (de 1 aos núcleos do computador; sem eles, o automático) não valem. Apenas o host pode executar.",
 )
 def start_round(payload: MonteCarloConfigDTO, _: HostVerified):
     return service.start(payload)

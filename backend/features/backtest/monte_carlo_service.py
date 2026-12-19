@@ -128,6 +128,12 @@ def setup(from_id: int | None = None) -> MonteCarloSetupDTO:
         min_futures=MIN_FUTURES,
         max_futures=MAX_FUTURES,
         max_participants=MAX_ROUND_PARTICIPANTS,
+        cores=monte_carlo.core_count(),
+        auto_processes=monte_carlo.auto_processes(),
+        total_memory_mb=monte_carlo.total_memory_mb(),
+        process_memory_base_mb=monte_carlo.PROCESS_MEMORY_BASE_MB,
+        process_memory_per_year_mb=monte_carlo.PROCESS_MEMORY_PER_YEAR_MB,
+        process_memory_per_strategy_year_mb=monte_carlo.PROCESS_MEMORY_PER_STRATEGY_YEAR_MB,
         config=config,
     )
 
@@ -151,6 +157,7 @@ def start(config: MonteCarloConfigDTO) -> MonteCarloStatusDTO:
             "Já há uma partida, um backtest ou uma rodada de futuros em andamento: espere ela acabar."
         )
     try:
+        monte_carlo.check_processes(config.processes)
         seed_start = monte_carlo.seed_start_of(config.new_futures, config.future_count)
         plan = monte_carlo.build_plan(
             config.participants,
@@ -185,7 +192,7 @@ def _work(current: _Round, plan: monte_carlo.RoundPlan) -> None:
             plan,
             current.cancel,
             current.finished,
-            monte_carlo.round_processes(plan.future_count),
+            monte_carlo.round_processes(plan.future_count, current.config.processes),
         )
         saved = repository.monte_carlo.save(
             current.config,

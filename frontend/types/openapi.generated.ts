@@ -5233,7 +5233,7 @@ export interface paths {
         };
         /**
          * Preparar a tela de muitos futuros
-         * @description Até quantos anos cada futuro pode durar, o nome sugerido, os limites de futuros e de participantes e a configuração inicial: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada, concluída ou cancelada. Apenas o host pode executar.
+         * @description Até quantos anos cada futuro pode durar, o nome sugerido, os limites de futuros e de participantes, os núcleos e a memória do computador com a conta de memória de cada processo, e a configuração inicial: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada, concluída ou cancelada. Apenas o host pode executar.
          */
         get: operations["get_setup_api_monte_carlo_setup_get"];
         put?: never;
@@ -5275,7 +5275,7 @@ export interface paths {
         put?: never;
         /**
          * Iniciar uma rodada de muitos futuros
-         * @description Roda as estratégias escolhidas, uma partida por futuro, ao lado do 100% CDI. Recusa com 409 se já há partida, backtest ou rodada, e com 422 se os anos, os participantes ou os parâmetros não valem. Apenas o host pode executar.
+         * @description Roda as estratégias escolhidas, uma partida por futuro, ao lado do 100% CDI. Recusa com 409 se já há partida, backtest ou rodada, e com 422 se os anos, os participantes, os parâmetros ou os processos (de 1 aos núcleos do computador; sem eles, o automático) não valem. Apenas o host pode executar.
          */
         post: operations["start_round_api_monte_carlo_post"];
         delete?: never;
@@ -13230,6 +13230,8 @@ export interface components {
             price_impact: components["schemas"]["BacktestPriceImpact"];
             /** Participants */
             participants: components["schemas"]["BacktestParticipantDTO-Input"][];
+            /** Processes */
+            processes?: number | null;
         };
         /**
          * MonteCarloConfigDTO
@@ -13251,6 +13253,8 @@ export interface components {
             price_impact: components["schemas"]["BacktestPriceImpact"];
             /** Participants */
             participants: components["schemas"]["BacktestParticipantDTO-Output"][];
+            /** Processes */
+            processes: number | null;
         };
         /** MonteCarloEndedEventDTO */
         MonteCarloEndedEventDTO: {
@@ -13336,6 +13340,18 @@ export interface components {
             max_futures: number;
             /** Max Participants */
             max_participants: number;
+            /** Cores */
+            cores: number;
+            /** Auto Processes */
+            auto_processes: number;
+            /** Total Memory Mb */
+            total_memory_mb: number;
+            /** Process Memory Base Mb */
+            process_memory_base_mb: number;
+            /** Process Memory Per Year Mb */
+            process_memory_per_year_mb: number;
+            /** Process Memory Per Strategy Year Mb */
+            process_memory_per_strategy_year_mb: number;
             config: components["schemas"]["MonteCarloConfigDTO-Output"] | null;
         };
         /** MonteCarloStatusDTO */
