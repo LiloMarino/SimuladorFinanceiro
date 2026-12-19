@@ -12,6 +12,7 @@ from backend.core.dto.bot import RoomBotDTO
 from backend.core.dto.goal import GoalProgressDTO
 from backend.core.dto.house_report import HousePickDTO
 from backend.core.dto.life import (
+    LifeEventTypeDTO,
     LifeEventTypes,
     LifeFrequenciesDTO,
     LifeHistoryPageDTO,
@@ -372,6 +373,8 @@ class SimulationSettingsResponse(BaseModel):
     is_host: bool
     host_nickname: str
     simulation: SimulationSettingsDTO
+    # O catálogo de fábrica dos tipos de imprevisto: a tela marca o que o host mudou dele
+    factory_life_events: list[LifeEventTypeDTO]
     # Partida salva que o host escolheu para continuar; None quando é partida nova
     selected_simulation_id: int | None
     # Quem jogou a partida selecionada, com a cor guardada: presentes ou ausentes
@@ -1622,6 +1625,7 @@ def get_simulation_settings(client_id: ClientID):
         is_host=user.nickname == host_nickname,
         host_nickname=host_nickname,
         simulation=settings,
+        factory_life_events=default_life_events(),
         selected_simulation_id=selected_id,
         selected_players=selected_players,
         applied_preset=SettingsManager.applied_preset(),

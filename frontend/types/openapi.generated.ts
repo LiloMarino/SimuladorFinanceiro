@@ -16933,6 +16933,8 @@ export interface components {
             /** Host Nickname */
             host_nickname: string;
             simulation: components["schemas"]["SimulationSettingsDTO"];
+            /** Factory Life Events */
+            factory_life_events: components["schemas"]["LifeEventTypeDTO-Output"][];
             /** Selected Simulation Id */
             selected_simulation_id: number | null;
             /** Selected Players */

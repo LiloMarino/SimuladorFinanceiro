@@ -9,12 +9,14 @@ from fastapi.testclient import TestClient
 
 from backend import config
 from backend.core import repository
+from backend.core.dto.life import DEFAULT_LIFE_EVENTS
 from backend.core.enum import GameType
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.routes import simulation as simulation_routes
 from backend.routes.dependencies import get_client_id, verify_host
 from backend.routes.simulation import restore_simulation_settings, simulation_router
+from tests.conftest import Join
 from tests.fakes import client, simulation_settings
 
 
@@ -149,3 +151,26 @@ def test_restore_settings_route_returns_defaults_for_the_host(
 
     assert response.status_code == 200
     assert response.json()["start_date"] == config.toml.simulation.start_date
+
+
+def test_settings_read_carries_the_factory_life_events_apart_from_the_room_rules(
+    team_room: Join,
+) -> None:
+    team_room("Ana")
+    edited = [
+        DEFAULT_LIFE_EVENTS[0].model_copy(update={"enabled": False}),
+        *DEFAULT_LIFE_EVENTS[1:],
+    ]
+    SettingsManager._settings = simulation_settings().model_copy(
+        update={"life_events": edited}
+    )
+    app = FastAPI()
+    app.include_router(simulation_router)
+    app.dependency_overrides[get_client_id] = lambda: client("Ana")
+
+    body = TestClient(app).get("/api/simulation/settings").json()
+
+    assert body["factory_life_events"] == [
+        event.to_json() for event in DEFAULT_LIFE_EVENTS
+    ]
+    assert body["simulation"]["life_events"][0]["enabled"] is False

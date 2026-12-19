@@ -50052,6 +50052,13 @@
           "simulation": {
             "$ref": "#/components/schemas/SimulationSettingsDTO"
           },
+          "factory_life_events": {
+            "items": {
+              "$ref": "#/components/schemas/LifeEventTypeDTO-Output"
+            },
+            "type": "array",
+            "title": "Factory Life Events"
+          },
           "selected_simulation_id": {
             "anyOf": [
               {
@@ -50086,6 +50093,7 @@
           "is_host",
           "host_nickname",
           "simulation",
+          "factory_life_events",
           "selected_simulation_id",
           "selected_players",
           "applied_preset"
