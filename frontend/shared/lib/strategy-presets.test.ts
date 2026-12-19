@@ -8,6 +8,7 @@ import {
   matchingPreset,
   presetLevels,
   presetPool,
+  scoreRangeText,
   scoreText,
 } from "./strategy-presets";
 
@@ -22,6 +23,7 @@ const param = (key: string, extra: object = {}) => ({ key, kind: "int", default:
 
 const rsi = {
   key: "rsi",
+  name: "IFR",
   params: [
     param("period", { default: 14 }),
     param("asset_rule", { kind: "choice", default: "custom" }),
@@ -35,13 +37,20 @@ const rsi = {
 
 const hold = {
   key: "buy_and_hold",
+  name: "Comprar e segurar",
   params: [],
   presets: [preset("buy_and_hold.default", "medium", 12, {})],
 } as unknown as StrategyInfo;
 
 describe("scoreText", () => {
-  it("escreve a nota e a faixa em inteiros", () => {
-    expect(scoreText(preset("x", "hard", 18, {}))).toBe("Nota 18 (13 a 22)");
+  it("escreve a nota com uma casa decimal", () => {
+    expect(scoreText(preset("x", "hard", 17.64, {}))).toBe("Nota 17,6");
+    expect(scoreText(preset("x", "hard", 18, {}))).toBe("Nota 18,0");
+  });
+
+  it("escreve a faixa de 95 em 100 medições com uma casa decimal", () => {
+    // 17,6 - 4,6 = 13,0 e 17,6 + 4,4 = 22,0
+    expect(scoreRangeText(preset("x", "hard", 17.64, {}))).toBe("entre 13,0 e 22,0");
   });
 });
 
@@ -102,10 +111,17 @@ describe("presetPool", () => {
   });
 
   it("pela nota, filtra pela nota que a tela mostra, com os dois extremos dentro", () => {
-    // 16,1 aparece como 16 e 8,3 como 8
-    const pool = presetPool([rsi, hold], { ...DEFAULT_DRAW, by: "score", min: 8, max: 12 });
+    // 16,1 aparece como 16,1; 8,3 como 8,3 e 12 como 12,0
+    const pool = presetPool([rsi, hold], { ...DEFAULT_DRAW, by: "score", min: 8.3, max: 12 });
 
     expect(pool.map((e) => e.preset.key)).toEqual(["rsi.default", "buy_and_hold.default"]);
+  });
+
+  it("pela nota, a décima mostrada decide: 16,04 aparece como 16,0 e entra na faixa até 16,0", () => {
+    const edge = { key: "edge", name: "Borda", params: [], presets: [preset("edge.p", "very_hard", 16.04, {})] };
+    const draw = { ...DEFAULT_DRAW, by: "score", min: 10, max: 16 } as const;
+
+    expect(presetPool([edge as unknown as StrategyInfo], draw)).toHaveLength(1);
   });
 
   it("cada sorteável leva a estratégia dona do preset", () => {
@@ -134,27 +150,29 @@ describe("emptyLevelHint", () => {
 
 describe("drawProblem", () => {
   it("é nulo quando há com o que sortear", () => {
-    expect(drawProblem(DEFAULT_DRAW, 12)).toBeNull();
+    expect(drawProblem(DEFAULT_DRAW, [rsi, hold])).toBeNull();
   });
 
-  it("diz a faixa de nota que não tem bot", () => {
-    const draw = { ...DEFAULT_DRAW, by: "score", min: 18, max: 30 } as const;
+  it("na faixa sem preset, diz a faixa e cita o preset de nota mais alta", () => {
+    const draw = { ...DEFAULT_DRAW, by: "score", min: 20, max: 25 } as const;
 
-    expect(drawProblem(draw, 0)).toBe("Nenhum bot com nota entre 18 e 30.");
+    expect(drawProblem(draw, [rsi, hold])).toBe(
+      "Nenhuma configuração tem nota entre 20,0 e 25,0. A mais alta é IFR · rsi.best, com 16,1.",
+    );
   });
 
   it("diz o nível que não tem bot", () => {
-    expect(drawProblem({ ...DEFAULT_DRAW, level: "hard" }, 0)).toBe("Nenhum bot de nível Difícil.");
+    expect(drawProblem({ ...DEFAULT_DRAW, level: "legendary" }, [rsi, hold])).toBe("Nenhum bot de nível Lendário.");
   });
 
   it("pede as duas notas quando uma está em branco", () => {
-    expect(drawProblem({ ...DEFAULT_DRAW, by: "score", min: Number.NaN, max: 30 }, 0)).toBe(
+    expect(drawProblem({ ...DEFAULT_DRAW, by: "score", min: Number.NaN, max: 25 }, [rsi])).toBe(
       "Informe a nota mínima e a máxima.",
     );
   });
 
   it("recusa a nota mínima acima da máxima", () => {
-    expect(drawProblem({ ...DEFAULT_DRAW, by: "score", min: 30, max: 18 }, 0)).toBe(
+    expect(drawProblem({ ...DEFAULT_DRAW, by: "score", min: 20, max: 18 }, [rsi])).toBe(
       "A nota mínima não pode passar da máxima.",
     );
   });

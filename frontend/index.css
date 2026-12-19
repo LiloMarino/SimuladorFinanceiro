@@ -52,6 +52,7 @@
   --color-very-hard: var(--very-hard);
   --color-very-hard-soft: var(--very-hard-soft);
   --color-legendary: var(--legendary);
+  --color-legendary-soft: var(--legendary-soft);
   --color-legendary-foreground: var(--legendary-foreground);
   --color-expansion-government: var(--expansion-government);
   --color-expansion-government-foreground: var(--expansion-government-foreground);
@@ -192,6 +193,7 @@
   --very-hard: #8a1a12;
   --very-hard-soft: #f4d3cf;
   --legendary: #15171f;
+  --legendary-soft: #d9dbe2;
   --legendary-foreground: #ffffff;
   /* Emblema de cada expansão */
   --expansion-government: #9a3412;

@@ -11,6 +11,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Status } from "@/shared/components/ui/status";
 import { PlayerActivityStatus } from "@/shared/components/player-activity-status";
 import { useAuth } from "@/shared/hooks/useAuth";
+import { useBotStrategies } from "@/shared/hooks/queries/useBotStrategies";
 import { useRoomPlayers } from "@/shared/hooks/queries/useRoomPlayers";
 import { MAX_PLAYERS } from "@/shared/lib/player-colors";
 import { availableBotProfessions } from "@/shared/lib/professions";
@@ -25,6 +26,7 @@ import { partyOf } from "../lib/preparation";
 import { checkTeams } from "../lib/teams-check";
 import { joinNames } from "../lib/join-names";
 import { LobbyBotDialog } from "./lobby-bot-dialog";
+import { LobbyBotConfig, LobbyBotLevel } from "./lobby-bot-preset";
 import { LobbyBotMenu } from "./lobby-bot-menu";
 import { LobbyColorPicker } from "./lobby-color-picker";
 import { LobbyPlayerMenu } from "./lobby-player-menu";
@@ -66,6 +68,8 @@ export function LobbyPlayersList({
   const { user } = useAuth();
   const { data: players } = useRoomPlayers();
   const { data: preparations } = usePreparations();
+  // A mesma lista do diálogo de bot: dela sai a configuração pronta que cada bot joga
+  const { data: strategies } = useBotStrategies();
   // A partida salva já tem os partidos dela: a preparação vale só para a nova
   const showParties = governmentEnabled && selectedSimulationId === null && !!preparations;
   const { data: savedSimulations } = useSimulationList();
@@ -161,13 +165,13 @@ export function LobbyPlayersList({
                   </span>
                   {/* Presença do jogador ou estratégia do bot */}
                   {bot ? (
-                    <span className="truncate text-xs text-muted-foreground" title={bot.strategy_name}>
-                      {bot.strategy_name}
-                    </span>
+                    <LobbyBotConfig bot={bot} strategies={strategies} />
                   ) : (
                     <PlayerActivityStatus activity={player.activity} />
                   )}
                 </div>
+                {/* Nível do bot */}
+                {bot && <LobbyBotLevel bot={bot} strategies={strategies} />}
                 {/* Partido preparado */}
                 {showParties && !bot && (
                   <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">

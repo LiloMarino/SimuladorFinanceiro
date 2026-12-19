@@ -1,3 +1,4 @@
+import { displayNumber } from "@/shared/lib/utils/display";
 import { hiddenByChoice, sameValues, type ParamValues } from "@/shared/lib/strategy-params";
 import type { StrategyInfo, StrategyPreset, StrategyPresetLevel } from "@/types";
 
@@ -13,13 +14,28 @@ export const LEVEL_LABEL: Record<StrategyPresetLevel, string> = {
 /** Os níveis, do mais fácil ao mais difícil. */
 export const LEVELS = Object.keys(LEVEL_LABEL) as StrategyPresetLevel[];
 
-/** A nota a partir da qual cada nível começa; o Fácil é tudo o que fica abaixo do Médio. */
-const LEVEL_MIN_SCORE: Record<StrategyPresetLevel, number | null> = {
-  easy: null,
-  medium: 10,
-  hard: 13,
-  very_hard: 16,
-  legendary: 20,
+/** A maior nota que a escala mostra: o teto da faixa do sorteio. */
+export const SCORE_MAX = 25;
+
+/** Os cortes da escala de nota: cada nível vai de um corte ao próximo. */
+export const SCORE_CUTS = [0, 10, 13, 16, 20, SCORE_MAX] as const;
+
+/** A faixa de nota de cada nível, na escala de 0 a 25. */
+export const LEVEL_RANGE: Record<StrategyPresetLevel, { from: number; to: number }> = {
+  easy: { from: SCORE_CUTS[0], to: SCORE_CUTS[1] },
+  medium: { from: SCORE_CUTS[1], to: SCORE_CUTS[2] },
+  hard: { from: SCORE_CUTS[2], to: SCORE_CUTS[3] },
+  very_hard: { from: SCORE_CUTS[3], to: SCORE_CUTS[4] },
+  legendary: { from: SCORE_CUTS[4], to: SCORE_CUTS[5] },
+};
+
+/** As cores de cada nível: o ponto e a faixa cheios, a faixa clara para o que fica fora da seleção e o texto. */
+export const LEVEL_COLOR: Record<StrategyPresetLevel, { solid: string; soft: string; text: string }> = {
+  easy: { solid: "bg-success", soft: "bg-success-soft", text: "text-success" },
+  medium: { solid: "bg-warning", soft: "bg-warning-soft", text: "text-warning" },
+  hard: { solid: "bg-destructive", soft: "bg-destructive-soft", text: "text-destructive" },
+  very_hard: { solid: "bg-very-hard", soft: "bg-very-hard-soft", text: "text-very-hard" },
+  legendary: { solid: "bg-legendary", soft: "bg-legendary-soft", text: "text-legendary" },
 };
 
 /** Os níveis que têm ao menos um preset nas estratégias da lista. */
@@ -29,18 +45,21 @@ export function presetLevels(strategies: StrategyInfo[]): Set<StrategyPresetLeve
 
 /** A dica do nível sem preset: "Nenhum preset chega a nota 20 ainda". */
 export function emptyLevelHint(level: StrategyPresetLevel): string {
-  const min = LEVEL_MIN_SCORE[level];
-  return min === null
-    ? `Nenhum preset de nível ${LEVEL_LABEL[level]} ainda`
-    : `Nenhum preset chega a nota ${min} ainda`;
+  const { from } = LEVEL_RANGE[level];
+  return from === 0 ? `Nenhum preset de nível ${LEVEL_LABEL[level]} ainda` : `Nenhum preset chega a nota ${from} ainda`;
 }
 
-/** A nota como a tela a lê: inteira. O sorteio filtra por esta mesma nota, então o que está escrito é o que vale. */
-const shownScore = (score: number) => Math.round(score);
+/** A nota com uma casa decimal, como a tela a mostra. O sorteio filtra por esta mesma nota, então o que está escrito é o que vale. */
+export const roundScore = (score: number) => Math.round(score * 10) / 10;
 
-/** A nota do preset com a faixa de 95 em 100 medições: "Nota 18 (13 a 22)". */
-export const scoreText = (preset: StrategyPreset) =>
-  `Nota ${shownScore(preset.score)} (${shownScore(preset.score_low)} a ${shownScore(preset.score_high)})`;
+const formatScore = (score: number) => displayNumber(roundScore(score), 1);
+
+/** A nota do preset: "Nota 17,6". */
+export const scoreText = (preset: StrategyPreset) => `Nota ${formatScore(preset.score)}`;
+
+/** A faixa de 95 em 100 medições da nota do preset: "entre 14,5 e 20,1". */
+export const scoreRangeText = (preset: StrategyPreset) =>
+  `entre ${formatScore(preset.score_low)} e ${formatScore(preset.score_high)}`;
 
 /** Os valores dos parâmetros iguais aos de um preset, olhando só o que o formulário mostra com a escolha atual. */
 function matches(strategy: StrategyInfo, preset: StrategyPreset, values: ParamValues) {
@@ -67,27 +86,39 @@ export type PresetDraw = {
   max: number;
 };
 
-export const DEFAULT_DRAW: PresetDraw = { by: "level", level: "all", min: 10, max: 30 };
+export const DEFAULT_DRAW: PresetDraw = { by: "level", level: "all", min: 10, max: SCORE_MAX };
 
 /** Um sorteável: o preset e a estratégia a que ele pertence. */
 export type PresetEntry = { strategy: StrategyInfo; preset: StrategyPreset };
 
+/** Os presets de todas as estratégias da lista, sem filtro. */
+export function allEntries(strategies: StrategyInfo[]): PresetEntry[] {
+  return strategies.flatMap((strategy) => strategy.presets.map((preset) => ({ strategy, preset })));
+}
+
 /** Os presets de todas as estratégias da lista que o sorteio escolhido deixa entrar. */
 export function presetPool(strategies: StrategyInfo[], draw: PresetDraw): PresetEntry[] {
-  const allowed = (preset: StrategyPreset) =>
+  const allowed = ({ preset }: PresetEntry) =>
     draw.by === "level"
       ? draw.level === "all" || preset.level === draw.level
-      : shownScore(preset.score) >= draw.min && shownScore(preset.score) <= draw.max;
-  return strategies.flatMap((strategy) => strategy.presets.filter(allowed).map((preset) => ({ strategy, preset })));
+      : roundScore(preset.score) >= draw.min && roundScore(preset.score) <= draw.max;
+  return allEntries(strategies).filter(allowed);
 }
 
 /** Por que o sorteio não pode rodar, numa frase; nulo quando há com o que sortear. */
-export function drawProblem(draw: PresetDraw, poolSize: number): string | null {
+export function drawProblem(draw: PresetDraw, strategies: StrategyInfo[]): string | null {
+  const poolSize = presetPool(strategies, draw).length;
   if (draw.by === "score") {
     if (!Number.isFinite(draw.min) || !Number.isFinite(draw.max)) return "Informe a nota mínima e a máxima.";
     if (draw.min > draw.max) return "A nota mínima não pode passar da máxima.";
-    if (poolSize === 0) return `Nenhum bot com nota entre ${draw.min} e ${draw.max}.`;
-    return null;
+    if (poolSize > 0) return null;
+    const range = `entre ${displayNumber(draw.min, 1)} e ${displayNumber(draw.max, 1)}`;
+    const best = allEntries(strategies).reduce<PresetEntry | undefined>(
+      (top, entry) => (top === undefined || entry.preset.score > top.preset.score ? entry : top),
+      undefined,
+    );
+    if (best === undefined) return `Nenhuma configuração tem nota ${range}.`;
+    return `Nenhuma configuração tem nota ${range}. A mais alta é ${best.strategy.name} · ${best.preset.name}, com ${formatScore(best.preset.score)}.`;
   }
   if (poolSize > 0) return null;
   return draw.level === "all" ? "Nenhum bot disponível." : `Nenhum bot de nível ${LEVEL_LABEL[draw.level]}.`;

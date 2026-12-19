@@ -10,6 +10,7 @@ import { InfoHint } from "@/shared/components/info-hint";
 import { OptionSelect, type SelectOption } from "@/shared/components/option-select";
 import { PlayerAvatar } from "@/shared/components/player-avatar";
 import { PresetDrawField } from "@/shared/components/preset-draw-field";
+import { PresetLevelBadge } from "@/shared/components/preset-level-badge";
 import { PresetPicker } from "@/shared/components/preset-picker";
 import { StrategyParamsForm } from "@/shared/components/strategy-params-form";
 import { Badge } from "@/shared/components/ui/badge";
@@ -30,14 +31,7 @@ import { PLAYER_SWATCHES, playerOwners } from "@/shared/lib/player-colors";
 import { PROFESSIONS } from "@/shared/lib/professions";
 import { GROUP_SECTION } from "@/shared/lib/strategy-groups";
 import { defaultValues, draftErrors, fromDraft, toDraft, type ParamValues } from "@/shared/lib/strategy-params";
-import {
-  DEFAULT_DRAW,
-  drawProblem,
-  matchingPreset,
-  presetLevels,
-  presetPool,
-  type PresetDraw,
-} from "@/shared/lib/strategy-presets";
+import { DEFAULT_DRAW, drawProblem, matchingPreset, type PresetDraw } from "@/shared/lib/strategy-presets";
 import { cn } from "@/shared/lib/utils";
 import type { BotTicker, Profession, StrategyGroup, StrategyInfo } from "@/types";
 
@@ -295,9 +289,9 @@ function BotForm({
   const draft = drafts[strategy.key] ?? toDraft(defaultValues(strategy));
   const errors = draftErrors(strategy.params, draft);
   const values = fromDraft(strategy.params, draft);
-  // Sorteio: quantos presets cabem no que foi escolhido; sem nenhum, não há bot a criar
-  const pool = presetPool(strategies, draw);
-  const drawIssue = random ? drawProblem(draw, pool.length) : null;
+  const preset = matchingPreset(strategy, values);
+  // Sorteio: sem preset no que foi escolhido, não há bot a criar
+  const drawIssue = random ? drawProblem(draw, strategies) : null;
   const canSave =
     (random || (values !== null && Object.keys(errors).length === 0)) &&
     drawIssue === null &&
@@ -468,8 +462,7 @@ function BotForm({
             {random && (
               <PresetDrawField
                 draw={draw}
-                poolSize={pool.length}
-                availableLevels={presetLevels(strategies)}
+                strategies={strategies}
                 problem={drawIssue}
                 onChange={(next) => form.setValue("draw", next)}
               />
@@ -504,10 +497,25 @@ function BotForm({
                       Bot
                     </Badge>
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">{strategy.name}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate text-xs text-muted-foreground">
+                      {strategy.name} · {preset?.name ?? "Personalizado"}
+                    </span>
+                    {preset && <PresetLevelBadge level={preset.level} />}
+                  </span>
                 </div>
                 <span className="ml-auto shrink-0 text-xs text-muted-foreground">Assim ele aparece</span>
               </div>
+            )}
+
+            {/* Configuração pronta */}
+            {!random && (
+              <PresetPicker
+                key={strategy.key}
+                presets={strategy.presets}
+                selected={preset}
+                onSelect={(next) => setDraft(toDraft(next.params))}
+              />
             )}
 
             {/* Nome */}
@@ -550,15 +558,6 @@ function BotForm({
             )}
 
             {!batch && extraFields?.(form, others)}
-
-            {/* Configuração pronta */}
-            {!random && (
-              <PresetPicker
-                presets={strategy.presets}
-                selected={matchingPreset(strategy, values)}
-                onSelect={(preset) => setDraft(toDraft(preset.params))}
-              />
-            )}
 
             {/* Parâmetros */}
             {!random && (
