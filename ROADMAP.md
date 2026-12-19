@@ -72,7 +72,6 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | — | — | 🔍 |
 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 | — | Médio | Bom | ⏳ |
@@ -84,7 +83,7 @@
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (57 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (58 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +144,7 @@
 | [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | M25 · 5.0 | — | — | — | ✅ |
 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | M25 · 5.0 | — | — | — | ✅ |
 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | M25 · 5.0 | — | — | — | ✅ |
+| [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 26/37 concluídos
+> **Progresso:** 27/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -191,7 +191,7 @@
 | 25 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | ✅ Concluído |
 | 26 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | — | ✅ Concluído |
 | 27 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | ⏳ Pendente |
-| 28 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | ⏳ Pendente |
+| 28 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | ✅ Concluído |
 | 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | [F400](#f400) | 🔍 Em avaliação |
 | 30 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | ⏳ Pendente |
 | 31 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | ⏳ Pendente |
@@ -263,7 +263,7 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
-| [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 · 28º | 1 | Baixo | Bom | ⏳ |
+| [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | — | — | 🔍 |
 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 · 30º | 0 | Médio | Bom | ⏳ |
 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 · 31º | 0 | Médio | Bom | ⏳ |
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 · 32º | 0 | Médio | Bom | ⏳ |
@@ -308,7 +308,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
-| **F400** | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F402** | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F403** | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
@@ -431,15 +430,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Varredura visual das telas da 5.0:** depois dos consertos acima, cada tela mexida na 5.0 (backtest e rodada de futuros, diálogo de bot e de lote, sala, Central de dados, boleta com alvo e proteção, gráfico do ativo, Tesouro, Jornal, governo) é fotografada em 1920 e em 1366×768, e o que estiver quebrado entra nesta lista e é corrigido.
 
 **Testes:** o formulário de parâmetros deixa editar a quantidade com "Mais negociadas"; `shownScore` com uma casa e o filtro do sorteio com nota decimal.
-
-<a id="f400"></a>
-**F400 — Cinco níveis de dificuldade para os presets dos bots.** Pedido no playtest de 18/12/2026: graduar melhor a dificuldade, com níveis acima do Difícil. Hoje são três (`StrategyPresetLevel`, `backend/core/enum/__init__.py:942-947`), com cortes pela razão contra o 100% CDI em `backend/features/strategy/presets.py:40-41` e `:69-76` (Fácil abaixo de nota 10, Médio até 15, Difícil de 15 para cima), e a nota mais alta medida é 18. Decidido em 18/12/2026:
-
-- Cinco níveis: Fácil (nota abaixo de 10), Médio (10 a 13), Difícil (13 a 16), Muito difícil (16 a 20) e Lendário (20 para cima). O Lendário fica vazio até existir preset que chegue lá; no sorteio pelo nível ele aparece desabilitado, com a dica de que nenhum preset chega a nota 20 ainda.
-- O enum, os cortes, os rótulos (`frontend/shared/lib/strategy-presets.ts:5-12`) e as cores do selo (`frontend/shared/components/preset-level-badge.tsx:5`) ganham os dois níveis novos: verde, amarelo, vermelho, vermelho escuro e quase preto, com os tokens no design system.
-- O Como jogar dos bots lista os cinco níveis com as notas.
-
-**Testes:** o nível de cada preset sai dos cortes novos, inclusive nas bordas 13, 16 e 20; o sorteio pelo nível Lendário não sorteia nada.
 
 <a id="f402"></a>
 **F402 — Resultado parcial enquanto a rodada de futuros roda.** Pedido no playtest de 18/12/2026: durante a rodada só aparece a barra de progresso, e o backtest comum já mostra o resultado enquanto corre. Hoje o serviço recebe o resultado de cada futuro pronto (`finished`, `backend/features/backtest/monte_carlo_service.py:41-44`) e avisa só o progresso (`monte_carlo_progress`, lido por `frontend/features/backtest/hooks/queries/useMonteCarloStatus.ts:16-21`); o consolidado sai no fim, por `consolidate` (`backend/features/backtest/monte_carlo.py:472`). Plano:
@@ -623,6 +613,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F393** | Feature | Ordem OCO para recomprar a venda a descoberto | N43 | — | M25 · 5.0 |
 | **F394** | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | — | M25 · 5.0 |
 | **F398** | Correção | Chamada de margem zera a operação inteira | — | — | M25 · 5.0 |
+| **F400** | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1121,6 +1112,15 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - Vale para humanos e bots, e o Como jogar da alavancagem passa a descrever a regra nova.
 
 **Testes:** venda a descoberto que bate na chamada fecha inteira na abertura seguinte, sem travar o caixa livre; idem para a compra com margem; operação que volta acima de 30% antes da abertura não fecha; depois do fechamento não sobra estado alavancado nem chamada nova.
+
+<a id="f400"></a>
+**F400 — Cinco níveis de dificuldade para os presets dos bots.** Pedido no playtest de 18/12/2026: graduar melhor a dificuldade, com níveis acima do Difícil. Hoje são três (`StrategyPresetLevel`, `backend/core/enum/__init__.py:942-947`), com cortes pela razão contra o 100% CDI em `backend/features/strategy/presets.py:40-41` e `:69-76` (Fácil abaixo de nota 10, Médio até 15, Difícil de 15 para cima), e a nota mais alta medida é 18. Decidido em 18/12/2026:
+
+- Cinco níveis: Fácil (nota abaixo de 10), Médio (10 a 13), Difícil (13 a 16), Muito difícil (16 a 20) e Lendário (20 para cima). O Lendário fica vazio até existir preset que chegue lá; no sorteio pelo nível ele aparece desabilitado, com a dica de que nenhum preset chega a nota 20 ainda.
+- O enum, os cortes, os rótulos (`frontend/shared/lib/strategy-presets.ts:5-12`) e as cores do selo (`frontend/shared/components/preset-level-badge.tsx:5`) ganham os dois níveis novos: verde, amarelo, vermelho, vermelho escuro e quase preto, com os tokens no design system.
+- O Como jogar dos bots lista os cinco níveis com as notas.
+
+**Testes:** o nível de cada preset sai dos cortes novos, inclusive nas bordas 13, 16 e 20; o sorteio pelo nível Lendário não sorteia nada.
 
 ---
 
