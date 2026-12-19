@@ -73,7 +73,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | — | — | 🔍 |
-| [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 | — | Baixo | Bom | ⏳ |
@@ -82,7 +81,7 @@
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (59 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (60 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +144,7 @@
 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | M25 · 5.0 | — | — | — | ✅ |
 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 | — | — | — | ✅ |
 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 | — | — | — | ✅ |
+| [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 28/37 concluídos
+> **Progresso:** 29/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -194,7 +194,7 @@
 | 28 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | ✅ Concluído |
 | 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | [F400](#f400) | 🔍 Em avaliação |
 | 30 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | ✅ Concluído |
-| 31 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | ⏳ Pendente |
+| 31 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | ✅ Concluído |
 | 32 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | ⏳ Pendente |
 | 33 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | ⏳ Pendente |
 | 34 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | ⏳ Pendente |
@@ -264,7 +264,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | — | — | 🔍 |
-| [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 · 31º | 0 | Médio | Bom | ⏳ |
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 · 32º | 0 | Médio | Bom | ⏳ |
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 · 33º | 0 | Baixo | Bom | ⏳ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 · 34º | 0 | Baixo | Bom | ⏳ |
@@ -307,7 +306,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
-| **F403** | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
 | **F405** | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F406** | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Bom |
@@ -428,15 +426,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Varredura visual das telas da 5.0:** depois dos consertos acima, cada tela mexida na 5.0 (backtest e rodada de futuros, diálogo de bot e de lote, sala, Central de dados, boleta com alvo e proteção, gráfico do ativo, Tesouro, Jornal, governo) é fotografada em 1920 e em 1366×768, e o que estiver quebrado entra nesta lista e é corrigido.
 
 **Testes:** o formulário de parâmetros deixa editar a quantidade com "Mais negociadas"; `shownScore` com uma casa e o filtro do sorteio com nota decimal.
-
-<a id="f403"></a>
-**F403 — Rodar de novo uma rodada de futuros e cancelar sem perder a configuração.** Pedido no playtest de 18/12/2026: cancelar a rodada volta ao formulário vazio, e rodar a mesma configuração mudando um parâmetro exige montar tudo de novo. Hoje o formulário nasce do backtest mais recente (`frontend/features/backtest/lib/form.ts:60-100`, com o `setup` de `useBacktestSetup`), a configuração da rodada vive só em memória no `_Round` (`backend/features/backtest/monte_carlo_service.py:31-38`) e o cancelar navega para o formulário recriado (`frontend/features/backtest/pages/futures-running.tsx:22-31`). O cartão da rodada salva tem "Ver o consolidado", que abre a tabela no próprio cartão, e "Abrir", que leva a `/backtest/futures/:id` (`frontend/features/backtest/pages/futures-run.tsx`) com a mesma tabela (`frontend/features/backtest/components/run-card.tsx:37-50`). Decidido em 18/12/2026:
-
-- O cartão da rodada salva fica com "Ver o consolidado", "Rodar de novo com esta configuração" e "Apagar". A página `/backtest/futures/:id`, a rota e o "Abrir" saem.
-- "Rodar de novo" abre o formulário de futuros preenchido com a configuração guardada da rodada: estratégias e parâmetros, anos, quantos futuros, quais futuros, saldo, aporte e impacto de preço. O formulário recebe os valores já resolvidos do pai, como o `?from=` do backtest por período (`frontend/features/backtest/pages/backtest-new.tsx:28`).
-- Cancelar volta ao formulário preenchido com a configuração da rodada cancelada: o servidor guarda a configuração da última rodada iniciada na sala, salva ou cancelada, e o formulário de futuros abre com ela.
-
-**Testes:** a rodada salva devolve a configuração completa; depois de cancelar, o formulário de futuros recebe a configuração da rodada cancelada.
 
 <a id="f404"></a>
 **F404 — Quantos processos a rodada de futuros usa, com a estimativa de memória.** Pedido no playtest de 18/12/2026: a rodada usa no máximo 6 processos em qualquer computador. Hoje `round_processes` (`backend/features/backtest/monte_carlo.py:248-251`) usa o menor entre 6 (`MAX_ROUND_PROCESSES`, `:75`), os núcleos menos 2 (`SPARE_CORES`, `:76`) e o número de futuros; cada processo joga um futuro inteiro, com todas as estratégias, e pega o próximo ao terminar (`_run_in_processes`, `:311-352`). O comentário de `:72-74` diz que, de 6 em diante, banco e memória limitam mais que os núcleos. Plano:
@@ -604,6 +593,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F398** | Correção | Chamada de margem zera a operação inteira | — | — | M25 · 5.0 |
 | **F400** | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | — | M25 · 5.0 |
 | **F402** | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | — | M25 · 5.0 |
+| **F403** | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1120,6 +1110,15 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - Com menos de 3 futuros prontos a tabela espera, porque pior, do meio e melhor futuro ainda não existem.
 
 **Testes:** o consolidado parcial com 5 de 10 futuros é igual ao `consolidate` desses 5; o aviso do progresso leva o parcial.
+
+<a id="f403"></a>
+**F403 — Rodar de novo uma rodada de futuros e cancelar sem perder a configuração.** Pedido no playtest de 18/12/2026: cancelar a rodada volta ao formulário vazio, e rodar a mesma configuração mudando um parâmetro exige montar tudo de novo. Hoje o formulário nasce do backtest mais recente (`frontend/features/backtest/lib/form.ts:60-100`, com o `setup` de `useBacktestSetup`), a configuração da rodada vive só em memória no `_Round` (`backend/features/backtest/monte_carlo_service.py:31-38`) e o cancelar navega para o formulário recriado (`frontend/features/backtest/pages/futures-running.tsx:22-31`). O cartão da rodada salva tem "Ver o consolidado", que abre a tabela no próprio cartão, e "Abrir", que leva a `/backtest/futures/:id` (`frontend/features/backtest/pages/futures-run.tsx`) com a mesma tabela (`frontend/features/backtest/components/run-card.tsx:37-50`). Decidido em 18/12/2026:
+
+- O cartão da rodada salva fica com "Ver o consolidado", "Rodar de novo com esta configuração" e "Apagar". A página `/backtest/futures/:id`, a rota e o "Abrir" saem.
+- "Rodar de novo" abre o formulário de futuros preenchido com a configuração guardada da rodada: estratégias e parâmetros, anos, quantos futuros, quais futuros, saldo, aporte e impacto de preço. O formulário recebe os valores já resolvidos do pai, como o `?from=` do backtest por período (`frontend/features/backtest/pages/backtest-new.tsx:28`).
+- Cancelar volta ao formulário preenchido com a configuração da rodada cancelada: o servidor guarda a configuração da última rodada iniciada na sala, salva ou cancelada, e o formulário de futuros abre com ela.
+
+**Testes:** a rodada salva devolve a configuração completa; depois de cancelar, o formulário de futuros recebe a configuração da rodada cancelada.
 
 ---
 
