@@ -1,8 +1,8 @@
 """create schema 5.0
 
-Revision ID: f2c6a9d4b837
+Revision ID: 9390a12cb641
 Revises:
-Create Date: 2026-12-11 11:00:00.000000
+Create Date: 2026-12-19 02:24:58.581907
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = "f2c6a9d4b837"
+revision: str = "9390a12cb641"
 down_revision: str | Sequence[str] | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
@@ -114,6 +114,25 @@ def upgrade() -> None:
         sa.CheckConstraint("id = 1", name="import_settings_single_row"),
         sa.PrimaryKeyConstraint("id", name="import_settings_pkey"),
     )
+    op.create_table(
+        "monte_carlo_runs",
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
+        sa.Column("name", sa.Text(), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("years", sa.Integer(), nullable=False),
+        sa.Column("price_impact", sa.Text(), nullable=False),
+        sa.Column("starting_cash", sa.Numeric(precision=18, scale=2), nullable=False),
+        sa.Column(
+            "monthly_contribution", sa.Numeric(precision=18, scale=2), nullable=False
+        ),
+        sa.Column("seed_start", sa.BigInteger(), nullable=False),
+        sa.Column("future_count", sa.Integer(), nullable=False),
+        sa.Column(
+            "participants", postgresql.JSONB(astext_type=sa.Text()), nullable=False
+        ),
+        sa.Column("summary", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+        sa.PrimaryKeyConstraint("id", name="monte_carlo_runs_pkey"),
+    )
     presets = op.create_table(
         "presets",
         sa.Column("id", sa.Integer(), sa.Identity(always=True), nullable=False),
@@ -130,12 +149,6 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name="presets_pkey"),
     )
-    op.create_index(
-        "presets_name_lower_key",
-        "presets",
-        [sa.literal_column("lower(name)")],
-        unique=True,
-    )
     op.bulk_insert(
         presets,
         [
@@ -143,60 +156,33 @@ def upgrade() -> None:
             for name, config in BUILT_IN_PRESETS
         ],
     )
+    op.create_index(
+        "presets_name_lower_key",
+        "presets",
+        [sa.literal_column("lower(name)")],
+        unique=True,
+    )
     op.create_table(
         "sectors",
-        sa.Column(
-            "id",
-            sa.Integer(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=2147483647,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.Integer(), sa.Identity(always=True), nullable=False),
         sa.Column("name", sa.Text(), nullable=False),
         sa.PrimaryKeyConstraint("id", name="sectors_pkey"),
         sa.UniqueConstraint("name", name="sectors_name_key"),
     )
     op.create_table(
         "simulations",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("name", sa.Text(), nullable=False),
         sa.Column("random_seed", sa.BigInteger(), nullable=False),
         sa.Column(
             "is_backtest", sa.Boolean(), server_default=sa.text("false"), nullable=False
         ),
-        sa.Column("rules", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
         sa.Column(
-            "result",
-            postgresql.JSONB(none_as_null=True, astext_type=sa.Text()),
-            nullable=True,
+            "is_draft", sa.Boolean(), server_default=sa.text("false"), nullable=False
         ),
-        sa.Column("result_as_of", sa.Date(), nullable=True),
+        sa.Column("rules", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("last_simulated_at", sa.DateTime(timezone=True), nullable=False),
-        sa.CheckConstraint(
-            "jsonb_typeof(result) <> 'null'",
-            name="simulations_result_not_json_null_check",
-        ),
         sa.PrimaryKeyConstraint("id", name="simulations_pkey"),
         sa.UniqueConstraint("name", name="simulations_name_key"),
     )
@@ -218,20 +204,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "users",
-        sa.Column(
-            "id",
-            sa.Integer(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=2147483647,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.Integer(), sa.Identity(always=True), nullable=False),
         sa.Column("client_id", sa.Uuid(), nullable=False),
         sa.Column("nickname", sa.Text(), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
@@ -430,20 +403,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "event_government",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column(
             "event_type",
@@ -520,20 +480,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "fixed_income_assets",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("asset_uuid", sa.Uuid(), nullable=False),
         sa.Column("name", sa.Text(), nullable=False),
@@ -599,20 +546,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "news",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("news_date", sa.Date(), nullable=False),
         sa.Column(
@@ -654,6 +588,7 @@ def upgrade() -> None:
                 "SOVEREIGN_FUND_BOUGHT",
                 "SOVEREIGN_FUND_SOLD",
                 "SOVEREIGN_FUND_FAVORITISM",
+                "RUMOR",
                 name="news_type",
             ),
             nullable=False,
@@ -676,20 +611,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "players",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column(
             "kind",
@@ -781,20 +703,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "segments",
-        sa.Column(
-            "id",
-            sa.Integer(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=2147483647,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.Integer(), sa.Identity(always=True), nullable=False),
         sa.Column("sector_id", sa.Integer(), nullable=False),
         sa.Column("name", sa.Text(), nullable=False),
         sa.ForeignKeyConstraint(
@@ -808,21 +717,26 @@ def upgrade() -> None:
         sa.UniqueConstraint("sector_id", "name", name="segments_sector_id_name_key"),
     )
     op.create_table(
-        "sovereign_fund_flows",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
+        "simulation_results",
+        sa.Column("simulation_id", sa.BigInteger(), nullable=False),
+        sa.Column("as_of", sa.Date(), nullable=True),
+        sa.Column("leader_reached_goal", sa.Boolean(), nullable=False),
+        sa.Column("players_count", sa.Integer(), nullable=False),
+        sa.Column("leader_name", sa.Text(), nullable=True),
+        sa.Column("positions", postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+        sa.Column("last_standing", sa.Boolean(), nullable=False),
+        sa.ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            name="simulation_results_simulation_id_fkey",
+            onupdate="CASCADE",
+            ondelete="CASCADE",
         ),
+        sa.PrimaryKeyConstraint("simulation_id", name="simulation_results_pkey"),
+    )
+    op.create_table(
+        "sovereign_fund_flows",
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("day", sa.Date(), nullable=False),
         sa.Column(
@@ -850,20 +764,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "event_fixed_income",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("player_id", sa.BigInteger(), nullable=False),
         sa.Column("asset_id", sa.BigInteger(), nullable=False),
@@ -882,6 +783,7 @@ def upgrade() -> None:
         sa.Column("tax_withheld", sa.Numeric(precision=20, scale=6), nullable=False),
         sa.Column("fx_rate", sa.Numeric(precision=20, scale=8), nullable=True),
         sa.Column("event_date", sa.Date(), nullable=False),
+        sa.CheckConstraint("amount > 0", name="event_fixed_income_amount_check"),
         sa.ForeignKeyConstraint(
             ["simulation_id", "asset_id"],
             ["fixed_income_assets.simulation_id", "fixed_income_assets.id"],
@@ -932,6 +834,10 @@ def upgrade() -> None:
         sa.Column("principal", sa.Numeric(precision=20, scale=6), nullable=False),
         sa.CheckConstraint(
             "(grade IS NOT NULL) = (kind = 'CREDIT')", name="loans_grade_by_kind_check"
+        ),
+        sa.CheckConstraint(
+            "principal > 0 AND term_months > 0 AND annual_rate >= 0",
+            name="loans_terms_check",
         ),
         sa.ForeignKeyConstraint(
             ["simulation_id", "player_id"],
@@ -1012,20 +918,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "real_estate_properties",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("player_id", sa.BigInteger(), nullable=False),
         sa.Column(
@@ -1185,20 +1078,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "stocks",
-        sa.Column(
-            "id",
-            sa.Integer(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=2147483647,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.Integer(), sa.Identity(always=True), nullable=False),
         sa.Column("ticker", sa.Text(), nullable=False),
         sa.Column("name", sa.Text(), nullable=False),
         sa.Column(
@@ -1239,20 +1119,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "summaries",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("player_id", sa.BigInteger(), nullable=True),
         sa.Column("game_date", sa.Date(), nullable=False),
@@ -1282,20 +1149,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "chart_drawings",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("player_id", sa.BigInteger(), nullable=False),
         sa.Column("stock_id", sa.Integer(), nullable=False),
@@ -1344,20 +1198,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "event_cashflow",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("player_id", sa.BigInteger(), nullable=False),
         sa.Column(
@@ -1638,6 +1479,7 @@ def upgrade() -> None:
             "(stock_id IS NOT NULL) = (event_type IN ('DIVIDEND', 'FUND_BUYBACK', 'FUND_SUBSCRIPTION', 'LEVERAGE_COLLATERAL_LOCK', 'LEVERAGE_COLLATERAL_RELEASE', 'LEVERAGE_FI_BLOCK', 'LEVERAGE_FI_UNBLOCK', 'LEVERAGE_FORCED_BUYBACK', 'LEVERAGE_FORCED_SALE', 'LEVERAGE_LOAN_CAPITALIZED', 'LEVERAGE_LOAN_PAYMENT', 'LEVERAGE_LOAN_PROCEEDS', 'MARGIN_INTEREST', 'ORDER_RESERVE', 'ORDER_RESERVE_REFUND', 'SHORT_DIVIDEND_PAID', 'SHORT_RENTAL_INCOME', 'SHORT_RENTAL_PAID', 'SPLIT_FRACTION_SALE', 'STOCK_BUY', 'STOCK_BUY_FORCED', 'STOCK_COVER', 'STOCK_SELL', 'STOCK_SELL_FORCED', 'STOCK_SHORT_SELL'))",
             name="event_cashflow_stock_by_type_check",
         ),
+        sa.CheckConstraint("quantity > 0", name="event_cashflow_quantity_check"),
         sa.ForeignKeyConstraint(
             ["simulation_id", "player_id"],
             ["players.simulation_id", "players.id"],
@@ -1675,20 +1517,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "event_credit",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("player_id", sa.BigInteger(), nullable=False),
         sa.Column("loan_id", sa.Uuid(), nullable=False),
@@ -1756,20 +1585,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "event_equity",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("player_id", sa.BigInteger(), nullable=False),
         sa.Column("stock_id", sa.Integer(), nullable=False),
@@ -1795,6 +1611,13 @@ def upgrade() -> None:
         sa.Column("price", sa.Numeric(precision=20, scale=6), nullable=False),
         sa.Column("event_date", sa.Date(), nullable=False),
         sa.Column("impact_factor", sa.Numeric(), nullable=False),
+        sa.CheckConstraint(
+            "quantity > 0 OR (event_type = 'SPLIT' AND quantity <> 0 AND price = 0)",
+            name="event_equity_quantity_by_type_check",
+        ),
+        sa.CheckConstraint(
+            "impact_factor > 0", name="event_equity_impact_factor_check"
+        ),
         sa.ForeignKeyConstraint(
             ["simulation_id", "player_id"],
             ["players.simulation_id", "players.id"],
@@ -1853,11 +1676,6 @@ def upgrade() -> None:
             server_default=sa.text("0"),
             nullable=False,
         ),
-        sa.Column("offer_remaining", sa.Numeric(precision=20, scale=8), nullable=True),
-        sa.Column("listed_on", sa.Date(), nullable=True),
-        sa.Column("offer_quotas", sa.Numeric(precision=20, scale=8), nullable=True),
-        sa.Column("offer_price", sa.Numeric(precision=20, scale=6), nullable=True),
-        sa.Column("offer_closed_on", sa.Date(), nullable=True),
         sa.Column("takeover_offer_on", sa.Date(), nullable=True),
         sa.Column("management_fee", sa.Numeric(precision=8, scale=6), nullable=False),
         sa.Column("performance_fee", sa.Numeric(precision=8, scale=6), nullable=False),
@@ -1922,19 +1740,36 @@ def upgrade() -> None:
         sa.Column("merged_into_fund_id", sa.BigInteger(), nullable=True),
         sa.Column("merged_on", sa.Date(), nullable=True),
         sa.CheckConstraint("kind = 'FUND'", name="funds_kind_check"),
+        sa.CheckConstraint(
+            "(high_water_mark IS NULL) = (high_water_mark_on IS NULL)",
+            name="funds_high_water_mark_check",
+        ),
+        sa.CheckConstraint(
+            "(leave_manager_player_id IS NULL) = (leave_heir_share IS NULL)",
+            name="funds_leave_check",
+        ),
+        sa.CheckConstraint(
+            "(merged_into_fund_id IS NULL) = (merged_on IS NULL) AND merged_into_fund_id <> id",
+            name="funds_merge_check",
+        ),
+        sa.CheckConstraint(
+            "(pending_from IS NULL) = (num_nonnulls(pending_management_fee, pending_performance_fee, pending_distribution_rate) = 0)",
+            name="funds_pending_check",
+        ),
+        sa.CheckConstraint(
+            "management_fee BETWEEN 0 AND 1 AND performance_fee BETWEEN 0 AND 1 AND distribution_rate BETWEEN 0 AND 1 AND pending_management_fee BETWEEN 0 AND 1 AND pending_performance_fee BETWEEN 0 AND 1 AND pending_distribution_rate BETWEEN 0 AND 1 AND leave_heir_share BETWEEN 0 AND 1",
+            name="funds_rates_check",
+        ),
+        sa.CheckConstraint(
+            "quotas >= 0 AND maker_quotas >= 0 AND management_fee_payable >= 0 AND performance_fee_payable >= 0",
+            name="funds_balances_check",
+        ),
         sa.ForeignKeyConstraint(
             ["id", "kind"],
             ["players.id", "players.kind"],
             name="funds_player_kind_fkey",
             onupdate="CASCADE",
             ondelete="CASCADE",
-        ),
-        sa.ForeignKeyConstraint(
-            ["merged_into_fund_id"],
-            ["funds.id"],
-            name="funds_merged_into_fund_id_fkey",
-            onupdate="CASCADE",
-            ondelete="SET NULL",
         ),
         sa.ForeignKeyConstraint(
             ["simulation_id", "founder_player_id"],
@@ -1965,6 +1800,12 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
+            ["simulation_id", "merged_into_fund_id"],
+            ["funds.simulation_id", "funds.id"],
+            name="funds_merged_into_fund_fkey",
+            onupdate="CASCADE",
+        ),
+        sa.ForeignKeyConstraint(
             ["simulation_id", "stock_id"],
             ["stocks.simulation_id", "stocks.id"],
             name="funds_stock_fkey",
@@ -1985,20 +1826,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "house_recommendations",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("report_month", sa.Date(), nullable=False),
         sa.Column("issued_on", sa.Date(), nullable=False),
@@ -2013,6 +1841,9 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "num_nonnulls(result, result_price, resolved_on) IN (0, 3)",
             name="house_recommendations_resolution_check",
+        ),
+        sa.CheckConstraint(
+            "price > 0 AND target > 0", name="house_recommendations_prices_check"
         ),
         sa.ForeignKeyConstraint(
             ["simulation_id"],
@@ -2101,20 +1932,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "state_companies",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("stock_id", sa.Integer(), nullable=False),
         sa.Column(
@@ -2166,6 +1984,10 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "num_nonnulls(privatized_on, proceeds) = (CASE WHEN status = 'PRIVATIZED' THEN 2 ELSE 0 END)",
             name="state_companies_privatization_by_status_check",
+        ),
+        sa.CheckConstraint(
+            "government_share BETWEEN 0 AND 1",
+            name="state_companies_government_share_check",
         ),
         sa.ForeignKeyConstraint(
             ["simulation_id"],
@@ -2313,20 +2135,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "fund_assemblies",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("fund_id", sa.BigInteger(), nullable=False),
         sa.Column("convener_player_id", sa.BigInteger(), nullable=False),
@@ -2386,6 +2195,10 @@ def upgrade() -> None:
             name="fund_assemblies_candidate_by_agenda_check",
         ),
         sa.CheckConstraint(
+            "(closed_on IS NULL) = (status IN ('INVITED', 'VOTING'))",
+            name="fund_assemblies_closed_by_status_check",
+        ),
+        sa.CheckConstraint(
             "(partner_fund_id IS NOT NULL) = (agenda = 'MERGE')",
             name="fund_assemblies_partner_by_agenda_check",
         ),
@@ -2397,12 +2210,9 @@ def upgrade() -> None:
             "num_nonnulls(previous_management_fee, previous_performance_fee, proposed_management_fee, proposed_performance_fee) = (CASE WHEN agenda = 'FEE_INCREASE' THEN 4 ELSE 0 END)",
             name="fund_assemblies_fees_by_agenda_check",
         ),
-        sa.ForeignKeyConstraint(
-            ["partner_fund_id"],
-            ["funds.id"],
-            name="fund_assemblies_partner_fund_id_fkey",
-            onupdate="CASCADE",
-            ondelete="SET NULL",
+        sa.CheckConstraint(
+            "num_nonnulls(in_favor_quotas, against_quotas, abstention_quotas) IN (0, 3)",
+            name="fund_assemblies_score_check",
         ),
         sa.ForeignKeyConstraint(
             ["simulation_id", "candidate_player_id"],
@@ -2426,6 +2236,12 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.ForeignKeyConstraint(
+            ["simulation_id", "partner_fund_id"],
+            ["funds.simulation_id", "funds.id"],
+            name="fund_assemblies_partner_fund_fkey",
+            onupdate="CASCADE",
+        ),
+        sa.ForeignKeyConstraint(
             ["simulation_id", "previous_manager_player_id"],
             ["players.simulation_id", "players.id"],
             name="fund_assemblies_previous_manager_player_fkey",
@@ -2439,20 +2255,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "fund_buybacks",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("fund_id", sa.BigInteger(), nullable=False),
         sa.Column("announced_on", sa.Date(), nullable=False),
         sa.Column("quantity", sa.Numeric(precision=20, scale=8), nullable=False),
@@ -2463,6 +2266,9 @@ def upgrade() -> None:
             "state",
             sa.Enum("open", "done", "canceled", name="fund_buyback_state"),
             nullable=False,
+        ),
+        sa.CheckConstraint(
+            "quantity > 0 AND max_price > 0", name="fund_buybacks_values_check"
         ),
         sa.ForeignKeyConstraint(
             ["fund_id"],
@@ -2475,20 +2281,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "fund_comanager_events",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("fund_id", sa.BigInteger(), nullable=False),
         sa.Column("player_id", sa.BigInteger(), nullable=False),
@@ -2534,6 +2327,14 @@ def upgrade() -> None:
         sa.Column("pending_from", sa.Date(), nullable=True),
         sa.Column("invited_on", sa.Date(), nullable=False),
         sa.Column("since", sa.Date(), nullable=True),
+        sa.CheckConstraint(
+            "(since IS NULL) = (status = 'INVITED')",
+            name="fund_comanagers_since_by_status_check",
+        ),
+        sa.CheckConstraint(
+            "share BETWEEN 0 AND 1 AND pending_share BETWEEN 0 AND 1 AND (pending_from IS NULL OR pending_share IS NOT NULL)",
+            name="fund_comanagers_share_check",
+        ),
         sa.ForeignKeyConstraint(
             ["simulation_id", "fund_id"],
             ["funds.simulation_id", "funds.id"],
@@ -2582,20 +2383,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "fund_directed_issuances",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("fund_id", sa.BigInteger(), nullable=False),
         sa.Column("buyer_player_id", sa.BigInteger(), nullable=False),
@@ -2642,6 +2430,9 @@ def upgrade() -> None:
         sa.Column("paid_per_quota", sa.Numeric(precision=20, scale=6), nullable=True),
         sa.Column("paid", sa.Numeric(precision=20, scale=6), nullable=True),
         sa.Column("paid_on", sa.Date(), nullable=True),
+        sa.CheckConstraint(
+            "rate BETWEEN 0 AND 1", name="fund_distributions_rate_check"
+        ),
         sa.ForeignKeyConstraint(
             ["fund_id"],
             ["funds.id"],
@@ -2653,29 +2444,28 @@ def upgrade() -> None:
     )
     op.create_table(
         "fund_issuances",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("fund_id", sa.BigInteger(), nullable=False),
+        sa.Column(
+            "kind",
+            sa.Enum("opening", "follow_on", name="fund_issuance_kind"),
+            nullable=False,
+        ),
         sa.Column("announced_on", sa.Date(), nullable=False),
         sa.Column("quotas", sa.Numeric(precision=20, scale=8), nullable=False),
         sa.Column("price", sa.Numeric(precision=20, scale=6), nullable=False),
-        sa.Column("preference_ends_on", sa.Date(), nullable=False),
+        sa.Column("preference_ends_on", sa.Date(), nullable=True),
         sa.Column("ends_on", sa.Date(), nullable=False),
         sa.Column("closed_on", sa.Date(), nullable=True),
         sa.Column("book_price", sa.Numeric(precision=20, scale=6), nullable=True),
+        sa.CheckConstraint(
+            "((kind = 'opening') = (preference_ends_on IS NULL)) AND (kind <> 'opening' OR book_price IS NULL)",
+            name="fund_issuances_preference_by_kind_check",
+        ),
+        sa.CheckConstraint(
+            "quotas > 0 AND price > 0", name="fund_issuances_values_check"
+        ),
         sa.ForeignKeyConstraint(
             ["simulation_id", "fund_id"],
             ["funds.simulation_id", "funds.id"],
@@ -2687,6 +2477,13 @@ def upgrade() -> None:
         sa.UniqueConstraint(
             "simulation_id", "id", name="fund_issuances_simulation_id_id_key"
         ),
+    )
+    op.create_index(
+        "fund_issuances_opening_key",
+        "fund_issuances",
+        ["fund_id"],
+        unique=True,
+        postgresql_where=sa.text("kind = 'opening'"),
     )
     op.create_table(
         "state_company_months",
@@ -2738,20 +2535,7 @@ def upgrade() -> None:
     )
     op.create_table(
         "strategy_logs",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("player_id", sa.BigInteger(), nullable=False),
         sa.Column("fund_id", sa.BigInteger(), nullable=True),
@@ -2775,7 +2559,7 @@ def upgrade() -> None:
             "strategy_key",
             sa.Enum(
                 "buy_and_hold",
-                "cdi_100",
+                "fixed_income",
                 "target_rebalance",
                 "moving_average_cross",
                 "rsi",
@@ -2783,6 +2567,9 @@ def upgrade() -> None:
                 "momentum_12m",
                 "fund_quotas",
                 "state_companies",
+                "bollinger",
+                "market_thermometer",
+                "dividends",
                 name="strategy_key",
             ),
             nullable=True,
@@ -2818,7 +2605,7 @@ def upgrade() -> None:
             sa.Enum("market", "limit", "stop", "stop_limit", name="order_type"),
             nullable=True,
         ),
-        sa.Column("order_id", sa.Text(), nullable=True),
+        sa.Column("order_id", sa.Uuid(as_uuid=False), nullable=True),
         sa.Column("reason", sa.Text(), nullable=True),
         sa.Column(
             "status",
@@ -2869,6 +2656,7 @@ def upgrade() -> None:
             "kind = 'order' OR (stock_id IS NULL AND asset_uuid IS NULL AND loan_id IS NULL AND price IS NULL AND order_type IS NULL AND order_id IS NULL)",
             name="strategy_logs_order_columns_by_kind_check",
         ),
+        sa.CheckConstraint("quantity >= 0", name="strategy_logs_quantity_check"),
         sa.ForeignKeyConstraint(
             ["simulation_id", "asset_uuid"],
             ["fixed_income_assets.simulation_id", "fixed_income_assets.asset_uuid"],
@@ -2913,10 +2701,10 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id", name="strategy_logs_pkey"),
     )
     op.create_index(
-        "strategy_logs_order_idx",
+        "strategy_logs_order_key",
         "strategy_logs",
         ["simulation_id", "order_id"],
-        unique=False,
+        unique=True,
     )
     op.create_index(
         "strategy_logs_player_idx",
@@ -2976,27 +2764,17 @@ def upgrade() -> None:
     )
     op.create_table(
         "fund_offer_sales",
-        sa.Column(
-            "id",
-            sa.BigInteger(),
-            sa.Identity(
-                always=True,
-                start=1,
-                increment=1,
-                minvalue=1,
-                maxvalue=9223372036854775807,
-                cycle=False,
-                cache=1,
-            ),
-            nullable=False,
-        ),
+        sa.Column("id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
         sa.Column("simulation_id", sa.BigInteger(), nullable=False),
         sa.Column("fund_id", sa.BigInteger(), nullable=False),
         sa.Column("day", sa.Date(), nullable=False),
         sa.Column("buyer_player_id", sa.BigInteger(), nullable=True),
         sa.Column("quotas", sa.Numeric(precision=20, scale=8), nullable=False),
         sa.Column("price", sa.Numeric(precision=20, scale=6), nullable=False),
-        sa.Column("issuance_id", sa.BigInteger(), nullable=True),
+        sa.Column("issuance_id", sa.BigInteger(), nullable=False),
+        sa.CheckConstraint(
+            "quotas > 0 AND price > 0", name="fund_offer_sales_values_check"
+        ),
         sa.ForeignKeyConstraint(
             ["simulation_id", "buyer_player_id"],
             ["players.simulation_id", "players.id"],
@@ -3027,10 +2805,15 @@ def downgrade() -> None:
     op.drop_table("fund_issuance_rights")
     op.drop_table("fund_assembly_votes")
     op.drop_index("strategy_logs_player_idx", table_name="strategy_logs")
-    op.drop_index("strategy_logs_order_idx", table_name="strategy_logs")
+    op.drop_index("strategy_logs_order_key", table_name="strategy_logs")
     op.drop_table("strategy_logs")
     op.drop_table("state_offer_reservations")
     op.drop_table("state_company_months")
+    op.drop_index(
+        "fund_issuances_opening_key",
+        table_name="fund_issuances",
+        postgresql_where=sa.text("kind = 'opening'"),
+    )
     op.drop_table("fund_issuances")
     op.drop_table("fund_distributions")
     op.drop_table("fund_directed_issuances")
@@ -3086,6 +2869,7 @@ def downgrade() -> None:
     )
     op.drop_table("event_fixed_income")
     op.drop_table("sovereign_fund_flows")
+    op.drop_table("simulation_results")
     op.drop_table("segments")
     op.drop_index(
         "players_sovereign_fund_key",
@@ -3114,6 +2898,7 @@ def downgrade() -> None:
     op.drop_table("sectors")
     op.drop_index("presets_name_lower_key", table_name="presets")
     op.drop_table("presets")
+    op.drop_table("monte_carlo_runs")
     op.drop_table("import_settings")
     op.drop_table("generated_futures")
     op.drop_table("fetch_logs")
@@ -3138,6 +2923,7 @@ def downgrade() -> None:
         "fund_comanager_event_kind",
         "fund_comanager_status",
         "fund_directed_issuance_status",
+        "fund_issuance_kind",
         "government_event_type",
         "house_result",
         "indicator_series",
