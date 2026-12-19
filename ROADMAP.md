@@ -73,12 +73,11 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (63 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (64 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +144,7 @@
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 | — | — | — | ✅ |
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 | — | — | — | ✅ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 | — | — | — | ✅ |
+| [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 32/37 concluídos
+> **Progresso:** 33/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -198,7 +198,7 @@
 | 32 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | ✅ Concluído |
 | 33 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | ✅ Concluído |
 | 34 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | ✅ Concluído |
-| 35 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | ⏳ Pendente |
+| 35 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | ✅ Concluído |
 | 36 | [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | [F407](#f407) | ⏳ Pendente |
 | 37 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | ⏳ Pendente |
 
@@ -264,7 +264,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | Médio | Bom | ⏳ |
-| [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 · 35º | 1 | Baixo | Bom | ⏳ |
+| [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | M25 · 5.0 · 36º | 0 | Alto | Bom | ⏳ |
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 · 37º | 0 | Baixo | Bom | ⏳ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 · 1º | 1 | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.1 · 2º | 0 | Médio | Bom | ⏳ |
@@ -304,7 +304,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 | [F400](#f400) | Médio | Baixo | Alto | Bom |
-| **F407** | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Bom |
 | **F408** | Feature | Comprar ou vender a descoberto já com alvo e proteção | — | — | M25 · 5.0 | [F407](#f407) | Alto | Médio | Alto | Bom |
 | **F409** | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 
@@ -436,15 +435,6 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 
 **Testes:** o segmento sem configuração fica desligado; a sala mostra o selo do preset reconhecido e "Personalizado" sem selo; a faixa vazia desliga o botão e cita a configuração mais alta.
 
-<a id="f407"></a>
-**F407 — Alvo e proteção em porcentagem sobre o preço médio.** Pedido no playtest de 18/12/2026: o alvo e a proteção da saída programada se digitam em reais (`frontend/features/variable-income/components/order-exit-fields.tsx:11-51`), e num ativo como o Bitcoin isso é digitar "205.000" e calcular de cabeça o preço que dá 2%. A distância "+x,x% de hoje" (`frontend/features/variable-income/lib/order-exit.ts:69-72`) é só leitura. Decidido em 18/12/2026:
-
-- Cada campo ganha o seletor R$ | % dentro dele, à direita. Em %, o alvo é "+2%" e a proteção "−2%" sobre o preço médio da posição; embaixo aparece o preço em reais ("+2% = R$ 102,00") e o resultado bruto da saída ("lucro de R$ 40,00 sobre o custo, antes de corretagem e IR"). A troca de modo converte o valor já digitado.
-- A dica ⓘ diz que +2% é 2% de lucro sobre o que se pagou e que a proteção vira ordem a mercado ao ser tocada, então o preço pode sair pior se o ativo abrir abaixo dela.
-- O que vai ao servidor continua sendo o preço em reais; o modo é só da boleta, lembrado por jogador no navegador.
-
-**Testes:** a conversão de % para preço e de volta, nos dois lados (venda e recompra da venda a descoberto).
-
 <a id="f408"></a>
 **F408 — Comprar ou vender a descoberto já com alvo e proteção.** Pedido no playtest de 18/12/2026: programar a saída exige ter a posição antes, porque o "Alvo e proteção" só aparece com ações livres ou venda a descoberto sem recompra (`ocoAvailable`, `frontend/features/variable-income/components/order-ticket.tsx:147-148`), e o backend exige a posição (`ensure_exit_position`, `backend/features/variable_income/broker.py:460-486`). Logo depois da compra a boleta oferece "programar a saída" (`order-ticket.tsx:379-395`), mas é um segundo passo. Decidido em 18/12/2026:
 
@@ -574,6 +564,7 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 | **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 |
 | **F405** | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | — | M25 · 5.0 |
 | **F406** | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | — | M25 · 5.0 |
+| **F407** | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1121,6 +1112,15 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - No campo do lote, cada código fechado com vírgula ou Enter vira uma pílula com o nome da empresa e um × para tirar; o código que a busca de tickers não reconhece fica com a pílula de aviso. A sugestão vale para o código que está sendo digitado. As pílulas usam o `Badge` do design system.
 
 **Testes:** a busca filtra por código e por nome; o campo do lote separa as pílulas e sugere para o último código.
+
+<a id="f407"></a>
+**F407 — Alvo e proteção em porcentagem sobre o preço médio.** Pedido no playtest de 18/12/2026: o alvo e a proteção da saída programada se digitam em reais (`frontend/features/variable-income/components/order-exit-fields.tsx:11-51`), e num ativo como o Bitcoin isso é digitar "205.000" e calcular de cabeça o preço que dá 2%. A distância "+x,x% de hoje" (`frontend/features/variable-income/lib/order-exit.ts:69-72`) é só leitura. Decidido em 18/12/2026:
+
+- Cada campo ganha o seletor R$ | % dentro dele, à direita. Em %, o alvo é "+2%" e a proteção "−2%" sobre o preço médio da posição; embaixo aparece o preço em reais ("+2% = R$ 102,00") e o resultado bruto da saída ("lucro de R$ 40,00 sobre o custo, antes de corretagem e IR"). A troca de modo converte o valor já digitado.
+- A dica ⓘ diz que +2% é 2% de lucro sobre o que se pagou e que a proteção vira ordem a mercado ao ser tocada, então o preço pode sair pior se o ativo abrir abaixo dela.
+- O que vai ao servidor continua sendo o preço em reais; o modo é só da boleta, lembrado por jogador no navegador.
+
+**Testes:** a conversão de % para preço e de volta, nos dois lados (venda e recompra da venda a descoberto).
 
 ---
 
