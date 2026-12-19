@@ -58,6 +58,19 @@
       "last 5 safari version"
     ]
   },
+  "pnpm": {
+    "overrides": {
+      "ws@^8": "^8.23.0",
+      "ws@^7": "^7.5.14",
+      "http-proxy-middleware@^2": "^2.0.12",
+      "dompurify@^3": "^3.5.0",
+      "terser@^5": "^5.51.3",
+      "semver@^7": "^7.8.6",
+      "semver@^6": "^6.3.2",
+      "js-yaml@^4": "^4.3.2",
+      "yaml@^1": "^1.10.3"
+    }
+  },
   "engines": {
     "node": ">=20.0"
   }
