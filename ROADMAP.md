@@ -73,7 +73,6 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | — | — | 🔍 |
-| [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 | — | Baixo | Bom | ⏳ |
@@ -83,7 +82,7 @@
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (58 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (59 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +144,7 @@
 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | M25 · 5.0 | — | — | — | ✅ |
 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | M25 · 5.0 | — | — | — | ✅ |
 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 | — | — | — | ✅ |
+| [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 27/37 concluídos
+> **Progresso:** 28/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -193,7 +193,7 @@
 | 27 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | ⏳ Pendente |
 | 28 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | ✅ Concluído |
 | 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | [F400](#f400) | 🔍 Em avaliação |
-| 30 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | ⏳ Pendente |
+| 30 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | ✅ Concluído |
 | 31 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | ⏳ Pendente |
 | 32 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | ⏳ Pendente |
 | 33 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | ⏳ Pendente |
@@ -264,7 +264,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | — | — | 🔍 |
-| [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 · 30º | 0 | Médio | Bom | ⏳ |
 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 · 31º | 0 | Médio | Bom | ⏳ |
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 · 32º | 0 | Médio | Bom | ⏳ |
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 · 33º | 0 | Baixo | Bom | ⏳ |
@@ -308,7 +307,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
-| **F402** | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F403** | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
 | **F405** | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
@@ -430,15 +428,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Varredura visual das telas da 5.0:** depois dos consertos acima, cada tela mexida na 5.0 (backtest e rodada de futuros, diálogo de bot e de lote, sala, Central de dados, boleta com alvo e proteção, gráfico do ativo, Tesouro, Jornal, governo) é fotografada em 1920 e em 1366×768, e o que estiver quebrado entra nesta lista e é corrigido.
 
 **Testes:** o formulário de parâmetros deixa editar a quantidade com "Mais negociadas"; `shownScore` com uma casa e o filtro do sorteio com nota decimal.
-
-<a id="f402"></a>
-**F402 — Resultado parcial enquanto a rodada de futuros roda.** Pedido no playtest de 18/12/2026: durante a rodada só aparece a barra de progresso, e o backtest comum já mostra o resultado enquanto corre. Hoje o serviço recebe o resultado de cada futuro pronto (`finished`, `backend/features/backtest/monte_carlo_service.py:41-44`) e avisa só o progresso (`monte_carlo_progress`, lido por `frontend/features/backtest/hooks/queries/useMonteCarloStatus.ts:16-21`); o consolidado sai no fim, por `consolidate` (`backend/features/backtest/monte_carlo.py:472`). Plano:
-
-- A cada futuro pronto, o serviço refaz o consolidado com os futuros prontos (o mesmo `consolidate`, sobre a lista parcial) e o aviso do progresso o carrega; o front aplica no cache com `setQueryData`, no molde do websocket do projeto. Com muitos futuros prontos de uma vez, o aviso sai no máximo a cada segundo.
-- A tela da rodada (`frontend/features/backtest/pages/futures-running.tsx`) mostra a tabela do consolidado (`RunTable`) embaixo da barra, com o título "Parcial: 12 de 100 futuros" e a nota de que os números mudam até o fim. O aviso "O consolidado só aparece com todos os futuros prontos" sai.
-- Com menos de 3 futuros prontos a tabela espera, porque pior, do meio e melhor futuro ainda não existem.
-
-**Testes:** o consolidado parcial com 5 de 10 futuros é igual ao `consolidate` desses 5; o aviso do progresso leva o parcial.
 
 <a id="f403"></a>
 **F403 — Rodar de novo uma rodada de futuros e cancelar sem perder a configuração.** Pedido no playtest de 18/12/2026: cancelar a rodada volta ao formulário vazio, e rodar a mesma configuração mudando um parâmetro exige montar tudo de novo. Hoje o formulário nasce do backtest mais recente (`frontend/features/backtest/lib/form.ts:60-100`, com o `setup` de `useBacktestSetup`), a configuração da rodada vive só em memória no `_Round` (`backend/features/backtest/monte_carlo_service.py:31-38`) e o cancelar navega para o formulário recriado (`frontend/features/backtest/pages/futures-running.tsx:22-31`). O cartão da rodada salva tem "Ver o consolidado", que abre a tabela no próprio cartão, e "Abrir", que leva a `/backtest/futures/:id` (`frontend/features/backtest/pages/futures-run.tsx`) com a mesma tabela (`frontend/features/backtest/components/run-card.tsx:37-50`). Decidido em 18/12/2026:
@@ -614,6 +603,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F394** | Feature | Linhas das ordens pendentes no gráfico do ativo | N43 | — | M25 · 5.0 |
 | **F398** | Correção | Chamada de margem zera a operação inteira | — | — | M25 · 5.0 |
 | **F400** | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | — | M25 · 5.0 |
+| **F402** | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1121,6 +1111,15 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - O Como jogar dos bots lista os cinco níveis com as notas.
 
 **Testes:** o nível de cada preset sai dos cortes novos, inclusive nas bordas 13, 16 e 20; o sorteio pelo nível Lendário não sorteia nada.
+
+<a id="f402"></a>
+**F402 — Resultado parcial enquanto a rodada de futuros roda.** Pedido no playtest de 18/12/2026: durante a rodada só aparece a barra de progresso, e o backtest comum já mostra o resultado enquanto corre. Hoje o serviço recebe o resultado de cada futuro pronto (`finished`, `backend/features/backtest/monte_carlo_service.py:41-44`) e avisa só o progresso (`monte_carlo_progress`, lido por `frontend/features/backtest/hooks/queries/useMonteCarloStatus.ts:16-21`); o consolidado sai no fim, por `consolidate` (`backend/features/backtest/monte_carlo.py:472`). Plano:
+
+- A cada futuro pronto, o serviço refaz o consolidado com os futuros prontos (o mesmo `consolidate`, sobre a lista parcial) e o aviso do progresso o carrega; o front aplica no cache com `setQueryData`, no molde do websocket do projeto. Com muitos futuros prontos de uma vez, o aviso sai no máximo a cada segundo.
+- A tela da rodada (`frontend/features/backtest/pages/futures-running.tsx`) mostra a tabela do consolidado (`RunTable`) embaixo da barra, com o título "Parcial: 12 de 100 futuros" e a nota de que os números mudam até o fim. O aviso "O consolidado só aparece com todos os futuros prontos" sai.
+- Com menos de 3 futuros prontos a tabela espera, porque pior, do meio e melhor futuro ainda não existem.
+
+**Testes:** o consolidado parcial com 5 de 10 futuros é igual ao `consolidate` desses 5; o aviso do progresso leva o parcial.
 
 ---
 
