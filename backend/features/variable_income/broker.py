@@ -429,6 +429,15 @@ class Broker:
                 return Decimal(0)
             return position.free
 
+    def covered_by_position(
+        self, client_id: UUID, ticker: str, action: OrderAction
+    ) -> Decimal:
+        """O tanto que uma ordem desse lado fecha da posição de agora: a venda desfaz as ações livres e a compra, a venda a descoberto."""
+        if action is OrderAction.SELL:
+            return self.get_available_position(client_id, ticker)
+        with self._lock:
+            return self._short_size(client_id, ticker)
+
     def reserve_limit_order(self, order: LimitOrder | StopOrder) -> None:
         """
         Reserva o que a ordem aberta segura: o preço reservado x a quantidade na compra, as ações na venda.

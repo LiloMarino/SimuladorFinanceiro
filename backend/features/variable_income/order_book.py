@@ -70,8 +70,11 @@ class OrderBook:
         """A ordem suspensa volta a casar na mesma prioridade; a que saiu do livro nesse meio tempo fica fora."""
         if self._orders_by_id.get(order.id) is not order:
             return
+        heap = self._heap_of(order)
+        if any(entry[2] is order for entry in heap):
+            return
         key = -order.price if order.action == OrderAction.BUY else order.price
-        heapq.heappush(self._heap_of(order), (key, order.created_at, order))
+        heapq.heappush(heap, (key, order.created_at, order))
 
     def _heap_of(self, order: LimitOrder) -> list[tuple[float, datetime, LimitOrder]]:
         heaps = self._buy_heap if order.action == OrderAction.BUY else self._sell_heap

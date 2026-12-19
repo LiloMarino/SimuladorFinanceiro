@@ -163,6 +163,16 @@ class OrderCanceledEventDTO(BaseDTO):
     reason: str
 
 
+class AttachedExitDroppedEventDTO(BaseDTO):
+    """A ordem de entrada executou, mas o alvo e a proteção anexados não foram armados."""
+
+    order_id: str
+    ticker: str
+    action: OrderAction
+    quantity: Decimal
+    reason: str
+
+
 class StocksUpdateEventDTO(BaseDTO):
     stocks: list[CandleDTO]
 
@@ -723,6 +733,7 @@ class RealtimeEventCatalog(BaseDTO):
     order_executed: OrderExecutedEventDTO
     order_partial_executed: OrderPartialExecutedEventDTO
     order_canceled: OrderCanceledEventDTO
+    attached_exit_dropped: AttachedExitDroppedEventDTO
     player_join: PlayerPresenceEventDTO
     player_exit: PlayerPresenceEventDTO
     player_removed: PlayerRemovedEventDTO

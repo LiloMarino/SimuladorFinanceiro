@@ -16,7 +16,7 @@ from backend.core.dto.fixed_income_projection import (
     FixedIncomeQuoteDTO,
     FixedIncomeRedemptionQuoteDTO,
 )
-from backend.core.dto.order import OrderDTO
+from backend.core.dto.order import AttachedExitDTO, OrderDTO
 from backend.core.dto.order_preview import (
     OrderPreviewDTO,
     OrderPreviewRequest,
@@ -78,6 +78,9 @@ class SubmitOrderRequest(BaseModel):
     # A confirmação explícita da venda a descoberto ou da compra com margem: sem ela a ordem
     # só vende o que o jogador tem e só compra com o caixa
     leveraged: bool = False
+    # Na compra, ou na venda a descoberto, a mercado ou limitada: o alvo e a proteção que a ordem
+    # arma sozinha ao executar, com a quantidade executada; em porcentagem valem sobre o preço médio
+    attached_exit: AttachedExitDTO | None = None
 
     @model_validator(mode="after")
     def exactly_one_size(self):
@@ -243,6 +246,7 @@ def _build_order(
             action=action,
             budget=payload.amount,
             leveraged=payload.leveraged,
+            attached_exit=payload.attached_exit,
         )
     if order_type == OrderType.LIMIT:
         if payload.limit_price is None:
@@ -257,6 +261,11 @@ def _build_order(
             action=action,
             price=payload.limit_price,
             leveraged=payload.leveraged,
+            attached_exit=payload.attached_exit,
+        )
+    if payload.attached_exit is not None:
+        raise UnprocessableEntityError(
+            "O alvo e a proteção na ordem valem na a mercado e na limitada"
         )
     return _build_stop(
         order_type,
@@ -380,6 +389,10 @@ def submit_order(
     # Na compra por valor a quantidade nasce no create_order, com o book de agora
     size = payload.quantity if payload.quantity is not None else Decimal(0)
     if payload.target_price is not None:
+        if payload.attached_exit is not None:
+            raise UnprocessableEntityError(
+                "A ordem OCO já é a saída: não leva alvo e proteção anexados"
+            )
         target, protection = _build_exit_pair(
             order_type_enum,
             payload,

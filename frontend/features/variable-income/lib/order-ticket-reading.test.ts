@@ -620,3 +620,87 @@ describe("saída em par da recompra na leitura", () => {
     expect(reading.quantityError).toBe("Só 100 do que você vendeu ainda não tem recompra aberta.");
   });
 });
+
+describe("saída anexada à ordem de entrada na leitura", () => {
+  const withExit = (events: OrderTicketEvent[], todayPrice = 40): OrderTicketDraft => {
+    const all: OrderTicketEvent[] = [
+      { type: "typeQuantity", text: "5" },
+      ...events,
+      { type: "toggleExit", withExit: true },
+    ];
+    const state = all.reduce(orderTicketReducer, initialOrderTicketState());
+    return { ...state, ...orderTicketSizeOf(state, "STOCK", null, todayPrice), requestMatches: true, leveraged: false };
+  };
+  const prices = (target: string, protection: string): OrderTicketEvent[] => [
+    { type: "typeTarget", text: target },
+    { type: "typeProtection", text: protection },
+  ];
+  const market = preview({ price: "40.00", total: "200.00" });
+
+  it("pede os dois preços antes de liberar o botão", () => {
+    expect(read(withExit([]), market, { todayPrice: 40 }).blockedReason).toBe("Digite o preço do alvo.");
+    expect(read(withExit(prices("42,00", "")), market, { todayPrice: 40 }).blockedReason).toBe(
+      "Digite o preço da proteção.",
+    );
+  });
+
+  it("alvo acima e proteção abaixo de hoje liberam a compra a mercado", () => {
+    const reading = read(withExit(prices("42,00", "38,00")), market, { todayPrice: 40 });
+    expect(reading).toMatchObject({ canSubmit: true, blockedReason: null, exitAction: "sell" });
+  });
+
+  it("o alvo abaixo de hoje trava a compra e diz o motivo", () => {
+    const reading = read(withExit(prices("39,00", "38,00")), market, { todayPrice: 40 });
+    expect(reading.canSubmit).toBe(false);
+    expect(reading.exitErrors.target?.replace(/\s/g, " ")).toBe(
+      "O alvo vende quando o preço sobe: ele fica acima de hoje (R$ 40,00).",
+    );
+  });
+
+  it("na Limitada a referência é o limite e não o fechamento", () => {
+    const limited = withExit([
+      { type: "selectExecution", execution: "limit" },
+      { type: "typeLimit", text: "30,00" },
+      ...prices("35,00", "28,00"),
+    ]);
+    const reading = read(limited, preview({ price: "30.00", total: "150.00" }), { todayPrice: 40 });
+    expect(reading).toMatchObject({ canSubmit: true, exitReferencePrice: 30 });
+    const wrong = read(
+      withExit([
+        { type: "selectExecution", execution: "limit" },
+        { type: "typeLimit", text: "30,00" },
+        ...prices("29,00", "28,00"),
+      ]),
+      preview({ price: "30.00", total: "150.00" }),
+      { todayPrice: 40 },
+    );
+    expect(wrong.exitErrors.target?.replace(/\s/g, " ")).toBe(
+      "O alvo vende quando o preço sobe: ele fica acima do limite (R$ 30,00).",
+    );
+  });
+
+  it("em % o alvo negativo e a proteção positiva ficam do lado errado", () => {
+    const wrong = read(
+      withExit([
+        { type: "selectExitMode", leg: "target", mode: "percent", base: 40 },
+        { type: "selectExitMode", leg: "protection", mode: "percent", base: 40 },
+        ...prices("-2", "+2"),
+      ]),
+      market,
+      { todayPrice: 40 },
+    );
+    expect(wrong.canSubmit).toBe(false);
+    expect(wrong.exitErrors.target).not.toBeNull();
+    expect(wrong.exitErrors.protection).not.toBeNull();
+  });
+
+  it("a venda a descoberto anexa uma recompra: o alvo fica abaixo de hoje", () => {
+    const shortSell = withExit([{ type: "selectAction", action: "sell" }, ...prices("38,00", "42,00")]);
+    const reading = read(shortSell, market, { todayPrice: 40 });
+    expect(reading).toMatchObject({
+      exitAction: "buy",
+      canSubmit: true,
+      exitErrors: { target: null, protection: null },
+    });
+  });
+});

@@ -13,6 +13,7 @@ const order = (overrides: Partial<Order>): Order =>
     limit_price: null,
     trigger_price: null,
     group_id: null,
+    attached_exit: null,
     ...overrides,
   }) as unknown as Order;
 

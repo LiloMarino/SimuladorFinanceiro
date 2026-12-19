@@ -6143,6 +6143,29 @@ export interface components {
             count?: number;
         };
         /**
+         * AttachedExitDTO
+         * @description O alvo e a proteção que a ordem de entrada arma assim que executa, com a quantidade executada.
+         */
+        AttachedExitDTO: {
+            target: components["schemas"]["ExitLegDTO"];
+            protection: components["schemas"]["ExitLegDTO"];
+        };
+        /**
+         * AttachedExitDroppedEventDTO
+         * @description A ordem de entrada executou, mas o alvo e a proteção anexados não foram armados.
+         */
+        AttachedExitDroppedEventDTO: {
+            /** Order Id */
+            order_id: string;
+            /** Ticker */
+            ticker: string;
+            action: components["schemas"]["OrderAction"];
+            /** Quantity */
+            quantity: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
          * AutoRedeemEventDTO
          * @description Um título vendido pelo sistema para cobrir um débito automático.
          */
@@ -8687,6 +8710,21 @@ export interface components {
             /** Months */
             months: number;
         };
+        /**
+         * ExitLegDTO
+         * @description Uma perna da saída anexada: o preço em reais ou o resultado em porcentagem sobre o preço médio.
+         */
+        ExitLegDTO: {
+            mode: components["schemas"]["ExitLegMode"];
+            /** Value */
+            value: number;
+        };
+        /**
+         * ExitLegMode
+         * @description Como o jogador dá o preço de uma perna da saída anexada à ordem de entrada.
+         * @enum {string}
+         */
+        ExitLegMode: "price" | "percent";
         /** ExpelRequest */
         ExpelRequest: {
             /** Nickname */
@@ -13707,6 +13745,7 @@ export interface components {
             placed_on: string;
             /** Group Id */
             group_id: string | null;
+            attached_exit: components["schemas"]["AttachedExitDTO"] | null;
         };
         /** OrderEventDTO */
         OrderEventDTO: {
@@ -15619,6 +15658,7 @@ export interface components {
             order_executed: components["schemas"]["OrderExecutedEventDTO"];
             order_partial_executed: components["schemas"]["OrderPartialExecutedEventDTO"];
             order_canceled: components["schemas"]["OrderCanceledEventDTO"];
+            attached_exit_dropped: components["schemas"]["AttachedExitDroppedEventDTO"];
             player_join: components["schemas"]["PlayerPresenceEventDTO"];
             player_exit: components["schemas"]["PlayerPresenceEventDTO"];
             player_removed: components["schemas"]["PlayerRemovedEventDTO"];
@@ -18176,6 +18216,7 @@ export interface components {
              * @default false
              */
             leveraged: boolean;
+            attached_exit?: components["schemas"]["AttachedExitDTO"] | null;
         };
         /** SubmitOrderResponse */
         SubmitOrderResponse: {

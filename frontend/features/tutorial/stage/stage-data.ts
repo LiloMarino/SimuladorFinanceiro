@@ -90,6 +90,7 @@ const sellOrder = (id: string, size: string, price: number): Order => ({
   trigger_direction: null,
   placed_on: "2023-03-14",
   group_id: null,
+  attached_exit: null,
 });
 
 /** O livro de quem vende PETR4, da menor venda para a maior. */
@@ -115,4 +116,5 @@ export const STAGE_MY_LIMIT_ORDER: Order = {
   trigger_direction: null,
   placed_on: "2023-03-14",
   group_id: null,
+  attached_exit: null,
 };

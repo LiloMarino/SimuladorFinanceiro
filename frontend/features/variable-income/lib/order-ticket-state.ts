@@ -5,7 +5,7 @@ import { normalizeNumberString } from "@/shared/lib/utils";
 import { toCentsString } from "@/shared/lib/utils/display";
 import { formatMoney } from "@/shared/lib/utils/format";
 import type { AssetClass, OrderAction, OrderPreviewRequest, SubmitOrderRequest } from "@/types";
-import { convertExitText, exitPriceOfText, type ExitLeg } from "./order-exit";
+import { convertExitText, exitModeOf, exitPriceOfText, parseExitPercent, type ExitLeg } from "./order-exit";
 import { orderSizeOf } from "./order-size";
 import { orderKindOf, type OrderExecution } from "@/shared/lib/order-kind";
 
@@ -52,6 +52,8 @@ export type OrderTicketState = {
   triggerText: string;
   /** A saída em par: alvo e proteção armados juntos, vendendo as ações livres ou recomprando o vendido */
   oco: boolean;
+  /** A ordem de entrada leva o alvo e a proteção: o par nasce quando ela executa, com o que executou */
+  withExit: boolean;
   /** O alvo, no modo de `targetMode`: preço acima de hoje na venda e abaixo na recompra, ou o lucro em % sobre o preço médio */
   targetText: string;
   /** A proteção, no modo de `protectionMode`: preço abaixo de hoje na venda e acima na recompra, ou a perda em % sobre o preço médio */
@@ -76,6 +78,7 @@ export type OrderTicketEvent =
   | { type: "selectExecution"; execution: OrderExecution }
   | { type: "selectOco"; action: OrderAction; quantity: string }
   | { type: "toggleTrigger"; triggered: boolean }
+  | { type: "toggleExit"; withExit: boolean }
   | { type: "selectMode"; mode: SizeMode }
   | { type: "typeQuantity"; text: string }
   | { type: "typeAmount"; text: string }
@@ -105,6 +108,7 @@ export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketStat
     limitText: "",
     triggerText: "",
     oco: false,
+    withExit: false,
     targetText: "",
     protectionText: "",
     targetMode: loadAmountMode("exit-target", "money"),
@@ -118,6 +122,14 @@ export function initialOrderTicketState(prefill?: OrderPrefill): OrderTicketStat
   // A boleta que abre com um preenchimento já nasce preenchida
   return prefill ? orderTicketReducer(blank, { type: "prefill", prefill }) : blank;
 }
+
+/** A ação da saída: na saída em par é a da própria boleta; na entrada com saída anexada é a oposta (a compra sai vendendo, a venda a descoberto sai recomprando). */
+export const exitActionOf = ({
+  action,
+  oco,
+  withExit,
+}: Pick<OrderTicketState, "action" | "oco" | "withExit">): OrderAction =>
+  withExit && !oco ? (action === "buy" ? "sell" : "buy") : action;
 
 /** Compra a mercado: o único caso em que a ordem pode ser medida em reais; a saída em par pede a quantidade. */
 const isBuyingAtMarket = ({
@@ -140,7 +152,15 @@ function applyTicketEvent(
 ): OrderTicketState {
   switch (event.type) {
     case "selectAction":
-      return { ...state, action: event.action, oco: false, maxChosen: false, margin: false, pickSource: null };
+      return {
+        ...state,
+        action: event.action,
+        oco: false,
+        withExit: false,
+        maxChosen: false,
+        margin: false,
+        pickSource: null,
+      };
     case "selectExecution":
       return { ...state, execution: event.execution, oco: false, pickSource: null };
     case "selectOco":
@@ -151,6 +171,7 @@ function applyTicketEvent(
         execution: "market",
         triggered: false,
         oco: true,
+        withExit: false,
         mode: "quantity",
         quantityText: event.quantity,
         maxChosen: false,
@@ -158,7 +179,10 @@ function applyTicketEvent(
         pickSource: null,
       };
     case "toggleTrigger":
-      return { ...state, triggered: event.triggered };
+      // A saída anexada vale na ordem que vai ao livro na hora; a ordem com gatilho não a leva
+      return { ...state, triggered: event.triggered, withExit: event.triggered ? false : state.withExit };
+    case "toggleExit":
+      return { ...state, withExit: event.withExit };
     case "selectMode":
       return { ...state, mode: event.mode, maxChosen: false };
     case "typeQuantity":
@@ -184,7 +208,7 @@ function applyTicketEvent(
         from: state[modeField],
         to: mode,
         leg,
-        action: state.action,
+        action: exitActionOf(state),
         base,
       });
       return { ...state, [field]: converted, [modeField]: mode };
@@ -200,11 +224,19 @@ function applyTicketEvent(
         amountText: "",
         maxChosen: false,
         oco: false,
+        withExit: false,
         targetText: "",
         protectionText: "",
       };
     case "fillClose":
-      return { ...state, mode: "quantity", quantityText: event.quantity, maxChosen: false, margin: false };
+      return {
+        ...state,
+        mode: "quantity",
+        quantityText: event.quantity,
+        maxChosen: false,
+        margin: false,
+        withExit: false,
+      };
     case "prefill": {
       const { prefill } = event;
       const common = {
@@ -214,6 +246,7 @@ function applyTicketEvent(
         execution: prefill.kind === "book" ? ("limit" as const) : ("market" as const),
         triggered: false,
         oco: false,
+        withExit: false,
         maxChosen: prefill.action !== state.action ? false : state.maxChosen,
       };
       if (prefill.kind === "book") {
@@ -234,26 +267,51 @@ function applyTicketEvent(
 
 export type TicketSize = Pick<OrderPreviewRequest, "quantity" | "amount" | "max_size">;
 
-/** O tamanho da ordem que o estado descreve, na forma que a API recebe; `exitBase` é o preço médio, a base da saída em %. */
-export function orderTicketSizeOf(state: OrderTicketState, assetClass: AssetClass, exitBase: number | null = null) {
+/** O alvo e a proteção que a ordem de entrada leva, na forma que a API recebe. */
+type AttachedExit = NonNullable<SubmitOrderRequest["attached_exit"]>;
+
+/**
+ * O tamanho da ordem que o estado descreve, na forma que a API recebe.
+ * `positionBase` é o preço médio da posição, a base da saída em par em %;
+ * na saída anexada a base é o preço limite, ou `todayPrice` na ordem a mercado: o servidor refaz a conta pelo preço médio da execução.
+ */
+export function orderTicketSizeOf(
+  state: OrderTicketState,
+  assetClass: AssetClass,
+  positionBase: number | null = null,
+  todayPrice = 0,
+) {
   // Só a cripto aceita fração; a API recebe a quantidade como string decimal
   const fractional = assetClass === "CRYPTO";
   const quantity = state.quantityText.replace(",", ".").replace(/\.$/, "") || "0";
   const amount = normalizeNumberString(state.amountText) || "0";
   const limitPrice = state.execution === "limit" ? Number(normalizeNumberString(state.limitText)) || null : null;
   const triggerPrice = state.triggered ? Number(normalizeNumberString(state.triggerText)) || null : null;
+  const attaching = state.withExit && !state.oco;
+  const exitBase = attaching ? (limitPrice ?? (todayPrice > 0 ? todayPrice : null)) : positionBase;
+  const legText = (leg: ExitLeg) => (leg === "target" ? state.targetText : state.protectionText);
+  const legMode = (leg: ExitLeg) => exitModeOf(leg === "target" ? state.targetMode : state.protectionMode, exitBase);
   const exitPrice = (leg: ExitLeg) =>
-    state.oco
+    state.oco || attaching
       ? exitPriceOfText({
-          text: leg === "target" ? state.targetText : state.protectionText,
-          mode: leg === "target" ? state.targetMode : state.protectionMode,
+          text: legText(leg),
+          mode: legMode(leg),
           leg,
-          action: state.action,
+          action: exitActionOf(state),
           base: exitBase,
         })
       : null;
   const targetPrice = exitPrice("target");
   const protectionPrice = exitPrice("protection");
+  // Em % o servidor recebe o resultado e refaz o preço pela média da execução; em R$, o preço
+  const attachedLeg = (leg: ExitLeg, price: number) =>
+    legMode(leg) === "percent"
+      ? { mode: "percent" as const, value: parseExitPercent(legText(leg), leg) ?? 0 }
+      : { mode: "price" as const, value: price };
+  const attachedExit: AttachedExit | null =
+    attaching && targetPrice !== null && protectionPrice !== null
+      ? { target: attachedLeg("target", targetPrice), protection: attachedLeg("protection", protectionPrice) }
+      : null;
   // A prévia estima pelo preço que a ordem reserva: o limite, ou o gatilho no stop a mercado
   const previewPrice = state.triggered && state.execution === "market" ? triggerPrice : limitPrice;
   // O valor em reais só existe na compra a mercado sem margem; venda, Limitada e margem medem a ordem em quantidade
@@ -268,6 +326,7 @@ export function orderTicketSizeOf(state: OrderTicketState, assetClass: AssetClas
     triggerPrice,
     targetPrice,
     protectionPrice,
+    attachedExit,
     exitBase,
     previewPrice,
     buyingAtMarket,
@@ -335,6 +394,7 @@ export function orderBodyOf(
     triggerPrice,
     targetPrice,
     protectionPrice,
+    attachedExit,
   }: Pick<
     OrderTicketDraft,
     | "action"
@@ -346,6 +406,7 @@ export function orderBodyOf(
     | "triggerPrice"
     | "targetPrice"
     | "protectionPrice"
+    | "attachedExit"
   >,
   quantityOverride?: string,
   /** Só o diálogo de confirmação da operação alavancada manda `true` */
@@ -371,5 +432,6 @@ export function orderBodyOf(
     limit_price: limitPrice,
     trigger_price: triggerPrice,
     leveraged,
+    ...(attachedExit ? { attached_exit: attachedExit } : {}),
   };
 }

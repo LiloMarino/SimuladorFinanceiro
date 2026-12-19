@@ -18792,6 +18792,58 @@
         "title": "AssetTargetDTO",
         "description": "Um alvo da carteira: o instrumento e a meta dele em % inteira. É um dicionário puro, o mesmo JSON que o registro da estratégia grava; sem `kind`, o alvo é uma ação."
       },
+      "AttachedExitDTO": {
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/ExitLegDTO"
+          },
+          "protection": {
+            "$ref": "#/components/schemas/ExitLegDTO"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target",
+          "protection"
+        ],
+        "title": "AttachedExitDTO",
+        "description": "O alvo e a proteção que a ordem de entrada arma assim que executa, com a quantidade executada."
+      },
+      "AttachedExitDroppedEventDTO": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "action": {
+            "$ref": "#/components/schemas/OrderAction"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_id",
+          "ticker",
+          "action",
+          "quantity",
+          "reason"
+        ],
+        "title": "AttachedExitDroppedEventDTO",
+        "description": "A ordem de entrada executou, mas o alvo e a proteção anexados não foram armados."
+      },
       "AutoRedeemEventDTO": {
         "properties": {
           "asset_name": {
@@ -26206,6 +26258,34 @@
           "months"
         ],
         "title": "ExchangeLockRequest"
+      },
+      "ExitLegDTO": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/ExitLegMode"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "value"
+        ],
+        "title": "ExitLegDTO",
+        "description": "Uma perna da saída anexada: o preço em reais ou o resultado em porcentagem sobre o preço médio."
+      },
+      "ExitLegMode": {
+        "type": "string",
+        "enum": [
+          "price",
+          "percent"
+        ],
+        "title": "ExitLegMode",
+        "description": "Como o jogador dá o preço de uma perna da saída anexada à ordem de entrada."
       },
       "ExpelRequest": {
         "properties": {
@@ -40935,6 +41015,16 @@
               }
             ],
             "title": "Group Id"
+          },
+          "attached_exit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttachedExitDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -40953,7 +41043,8 @@
           "trigger_price",
           "trigger_direction",
           "placed_on",
-          "group_id"
+          "group_id",
+          "attached_exit"
         ],
         "title": "OrderDTO"
       },
@@ -46718,6 +46809,9 @@
           "order_canceled": {
             "$ref": "#/components/schemas/OrderCanceledEventDTO"
           },
+          "attached_exit_dropped": {
+            "$ref": "#/components/schemas/AttachedExitDroppedEventDTO"
+          },
           "player_join": {
             "$ref": "#/components/schemas/PlayerPresenceEventDTO"
           },
@@ -46901,6 +46995,7 @@
           "order_executed",
           "order_partial_executed",
           "order_canceled",
+          "attached_exit_dropped",
           "player_join",
           "player_exit",
           "player_removed",
@@ -53929,6 +54024,16 @@
             "type": "boolean",
             "title": "Leveraged",
             "default": false
+          },
+          "attached_exit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttachedExitDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

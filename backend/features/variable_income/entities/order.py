@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from backend.core.dto.order import OrderDTO
+from backend.core.dto.order import AttachedExitDTO, OrderDTO
 from backend.core.enum import (
     OrderAction,
     OrderOwner,
@@ -59,6 +59,16 @@ class Order(ABC):
     reserved_cash: Decimal = Decimal(0)
     # O par de saída (OCO) que a ordem forma com a irmã: as duas pernas têm o mesmo `group_id`
     group_id: str | None = None
+    # A saída (alvo e proteção) que a ordem de entrada arma conforme executa; nula nas demais
+    attached_exit: AttachedExitDTO | None = None
+    # O tanto da execução que fecha posição que o jogador já tinha (ações em carteira, na venda;
+    # venda a descoberto, na compra): só o que passa disso abre a posição que a saída protege
+    exit_covered: Decimal = Decimal(0)
+    # O tanto já executado e o tanto já armado na saída anexada: o par cresce com a diferença
+    exit_filled: Decimal = Decimal(0)
+    exit_armed: Decimal = Decimal(0)
+    # O par de saída que a ordem armou, enquanto ele viver no livro
+    exit_pair: "tuple[LimitOrder, StopOrder] | None" = None
 
     def __post_init__(self):
         self.remaining = self.size
@@ -80,6 +90,7 @@ class Order(ABC):
             status=self.status,
             placed_on=self.placed_on,
             group_id=self.group_id,
+            attached_exit=self.attached_exit,
         )
 
     @property

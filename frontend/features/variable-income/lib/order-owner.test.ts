@@ -18,6 +18,7 @@ const order = (patch: Partial<Order>): Order => ({
   trigger_direction: null,
   placed_on: "2024-01-02",
   group_id: null,
+  attached_exit: null,
   ...patch,
 });
 

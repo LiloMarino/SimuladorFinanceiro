@@ -8,7 +8,15 @@ import { saveAmountMode } from "@/shared/lib/amount-mode-preference";
 import type { AmountMode } from "@/shared/lib/amount-shortcuts";
 import { displayMoney, displaySignedPercent } from "@/shared/lib/utils/display";
 import type { OrderAction } from "@/types";
-import { distanceFromToday, exitModeOf, parseExitPercent, type ExitErrors, type ExitLeg } from "../lib/order-exit";
+import {
+  distanceFromToday,
+  exitModeOf,
+  parseExitPercent,
+  TODAY_REFERENCE,
+  type ExitErrors,
+  type ExitLeg,
+  type ExitReference,
+} from "../lib/order-exit";
 import { orderFieldId } from "../lib/order-field-id";
 import type { OrderTicketDraft, OrderTicketEvent } from "../lib/order-ticket-state";
 
@@ -23,6 +31,8 @@ type ExitPriceFieldProps = {
   percentAvailable: boolean;
   /** O preço em reais que o texto descreve */
   price: number | null;
+  /** O preço equivale à estimativa pela base da ordem de entrada: a base real é a média da execução */
+  approximate: boolean;
   /** A dica de como o % é lido nesta perna */
   hint: string;
   distance: string | null;
@@ -41,6 +51,7 @@ function ExitPriceField({
   mode,
   percentAvailable,
   price,
+  approximate,
   hint,
   distance,
   error,
@@ -101,7 +112,8 @@ function ExitPriceField({
         price !== null && (
           <FieldDescription>
             <span className="font-mono">
-              {displaySignedPercent((parseExitPercent(value, field) ?? 0) / 100, 1)} = {displayMoney(price)}
+              {displaySignedPercent((parseExitPercent(value, field) ?? 0) / 100, 1)} {approximate ? "≈" : "="}{" "}
+              {displayMoney(price)}
             </span>
           </FieldDescription>
         )
@@ -117,8 +129,12 @@ type OrderExitFieldsProps = {
     OrderTicketDraft,
     "targetText" | "protectionText" | "targetMode" | "protectionMode" | "targetPrice" | "protectionPrice" | "exitBase"
   >;
-  /** Último fechamento: a referência entre o alvo e a proteção */
+  /** O preço entre o alvo e a proteção: o último fechamento, ou o limite da ordem de entrada */
   todayPrice: number;
+  /** O nome desse preço na escada; hoje quando não se diz outro */
+  reference?: ExitReference;
+  /** A saída vai anexada à ordem de entrada: o par nasce quando ela executa e o % vale sobre o preço médio da execução */
+  attached?: boolean;
   errors: ExitErrors;
   compact?: boolean;
   dispatch: Dispatch<OrderTicketEvent>;
@@ -129,12 +145,17 @@ export function OrderExitFields({
   action,
   ticket,
   todayPrice,
+  reference = TODAY_REFERENCE,
+  attached = false,
   errors,
   compact = false,
   dispatch,
 }: OrderExitFieldsProps) {
   const selling = action === "sell";
   const basis = selling ? "o preço médio que você pagou" : "o preço médio da venda";
+  const estimate = attached
+    ? ` O preço mostrado é uma estimativa com ${reference.name}: vale o preço médio em que a ordem executar.`
+    : "";
   const marketSide = selling ? "abrir abaixo dela, a venda sai" : "abrir acima dela, a recompra sai";
   const changeMode = (leg: ExitLeg, mode: AmountMode) => {
     saveAmountMode(leg === "target" ? "exit-target" : "exit-protection", mode);
@@ -150,8 +171,9 @@ export function OrderExitFields({
         mode={exitModeOf(ticket.targetMode, ticket.exitBase)}
         percentAvailable={ticket.exitBase !== null}
         price={ticket.targetPrice}
-        hint={`+2% é 2% de lucro sobre ${basis}, e não sobre o preço de hoje. O alvo ${selling ? "vende" : "recompra"} nesse preço.`}
-        distance={distanceFromToday(ticket.targetPrice, todayPrice)}
+        approximate={attached}
+        hint={`+2% é 2% de lucro sobre ${basis}, e não sobre o preço de hoje. O alvo ${selling ? "vende" : "recompra"} nesse preço.${estimate}`}
+        distance={distanceFromToday(ticket.targetPrice, todayPrice, reference)}
         error={errors.target}
         compact={compact}
         onChange={(text) => dispatch({ type: "typeTarget", text })}
@@ -169,8 +191,9 @@ export function OrderExitFields({
         mode={exitModeOf(ticket.protectionMode, ticket.exitBase)}
         percentAvailable={ticket.exitBase !== null}
         price={ticket.protectionPrice}
-        hint={`−2% é uma perda de 2% sobre ${basis}; digitar 2 ou −2 dá no mesmo. Ao ser tocada, a proteção vira ordem a mercado: se o ativo ${marketSide} por um preço pior.`}
-        distance={distanceFromToday(ticket.protectionPrice, todayPrice)}
+        approximate={attached}
+        hint={`−2% é uma perda de 2% sobre ${basis}; digitar 2 ou −2 dá no mesmo. Ao ser tocada, a proteção vira ordem a mercado: se o ativo ${marketSide} por um preço pior.${estimate}`}
+        distance={distanceFromToday(ticket.protectionPrice, todayPrice, reference)}
         error={errors.protection}
         compact={compact}
         onChange={(text) => dispatch({ type: "typeProtection", text })}
@@ -182,7 +205,7 @@ export function OrderExitFields({
     <PriceLadder variant={selling ? "default" : "inverted"}>
       {selling ? target : protection}
       <PriceLadderToday>
-        Hoje <b className="font-mono font-semibold text-foreground">{displayMoney(todayPrice)}</b>
+        {reference.label} <b className="font-mono font-semibold text-foreground">{displayMoney(todayPrice)}</b>
       </PriceLadderToday>
       {selling ? protection : target}
     </PriceLadder>

@@ -6,7 +6,7 @@ import { displayMoney, displayQuantity } from "@/shared/lib/utils/display";
 import type { Order } from "@/types";
 import { displayDayMonth } from "../lib/order-book";
 import { OCO_LABEL, ORDER_KIND_LABEL } from "@/shared/lib/order-kind";
-import { myOrderEntriesOf } from "../lib/order-exit";
+import { attachedLegText, myOrderEntriesOf } from "../lib/order-exit";
 import { triggerSentence } from "../lib/order-trigger";
 import { hasTrigger } from "@/shared/lib/order-kind";
 import { OrderOwnerBadge } from "./order-owner-badge";
@@ -84,6 +84,14 @@ function MyOrder({
         )}
       </div>
       {trigger && <p className="text-xs text-muted-foreground">{trigger}.</p>}
+      {order.attached_exit && (
+        <p className="text-xs text-muted-foreground">
+          Com <b className="text-success">alvo {attachedLegText(order.attached_exit.target)}</b> e{" "}
+          <b className="text-destructive">proteção {attachedLegText(order.attached_exit.protection)}</b>
+          {order.attached_exit.target.mode === "percent" && " sobre o preço médio da execução"}: o par é armado com o
+          que executar.
+        </p>
+      )}
       {gap > 0 && bestBuy !== undefined && (
         <p className="text-xs text-muted-foreground">
           {displayMoney(gap)} abaixo da melhor compra ({displayMoney(bestBuy)}): executa se o preço cair até lá.

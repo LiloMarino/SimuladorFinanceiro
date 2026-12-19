@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Order } from "@/types";
 import {
+  attachedLegText,
   callPriceOf,
+  LIMIT_REFERENCE,
   convertExitText,
   distanceFromToday,
   exitBaseOf,
@@ -29,6 +31,7 @@ const order = (overrides: Partial<Order>): Order =>
     limit_price: 13.5,
     trigger_price: null,
     group_id: null,
+    attached_exit: null,
     ...overrides,
   }) as unknown as Order;
 
@@ -147,6 +150,18 @@ describe("distância até hoje", () => {
   it("mostra o sinal e uma casa decimal", () => {
     expect(distanceFromToday(13.5, 12.2)).toBe("+10,7% de hoje");
     expect(distanceFromToday(null, 12.2)).toBeNull();
+  });
+
+  it("na ordem de entrada com limite a distância é do limite", () => {
+    expect(distanceFromToday(13.5, 12.2, LIMIT_REFERENCE)).toBe("+10,7% do limite");
+  });
+});
+
+describe("saída anexada na lista de ordens", () => {
+  it("o preço aparece em reais e o resultado em % com sinal", () => {
+    expect(attachedLegText({ mode: "price", value: 102 }).replace(/\s/g, " ")).toBe("R$ 102,00");
+    expect(attachedLegText({ mode: "percent", value: 2 })).toBe("+2,0%");
+    expect(attachedLegText({ mode: "percent", value: -2 })).toBe("-2,0%");
   });
 });
 

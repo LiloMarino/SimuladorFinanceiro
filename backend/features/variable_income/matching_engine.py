@@ -1,9 +1,12 @@
 import logging
+import uuid
 from collections.abc import Callable
 from decimal import Decimal
 from uuid import UUID
 
+from backend.core.dto.order import AttachedExitDTO, ExitLegDTO
 from backend.core.enum import (
+    ExitLegMode,
     OrderAction,
     OrderStatus,
     TriggerDirection,
@@ -15,10 +18,11 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.core.fund_reference import MAX_PREMIUM
-from backend.core.money import to_decimal
+from backend.core.money import cents, to_decimal
 from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.utils import format_money
 from backend.features.realtime.schemas import (
+    AttachedExitDroppedEventDTO,
     OrderBookSnapshotEventDTO,
     OrderCanceledEventDTO,
     OrderEventDTO,
@@ -110,6 +114,10 @@ class MatchingEngine:
         # dono em comum não negociam entre si no livro: o gestor não tira dinheiro dos cotistas
         # vendendo caro da pessoal para a gestora, e negócio consigo mesmo não forja o preço da cota.
         self.owner_of: Callable[[UUID], frozenset[int] | None] | None = None
+        # A profundidade do consumo do book e as ordens de entrada que executaram nele: o alvo e a
+        # proteção só nascem quando o consumo mais externo termina, com o book já assentado
+        self._consume_depth = 0
+        self._pending_exits: list[Order] = []
         broker.on_cover_lost = self._cancel_uncovered_buy
         broker.pending_orders_of = self.order_book.orders_of
 
@@ -120,6 +128,9 @@ class MatchingEngine:
     def submit(self, order: Order) -> None:
         if order.status != OrderStatus.PENDING:
             raise UnprocessableEntityError("Ordem inválida")
+
+        if order.attached_exit is not None:
+            self._prepare_attached_exit(order)
 
         if isinstance(order, MarketOrder):
             executed = self._consume_book(order)
@@ -155,15 +166,21 @@ class MatchingEngine:
             raise UnprocessableEntityError("Ordem inválida")
         if target.group_id is None or target.group_id != protection.group_id:
             raise UnprocessableEntityError("As duas pernas precisam ser do mesmo par")
+        self._place_pair(target, protection)
+
+    def _place_pair(self, target: LimitOrder, protection: StopOrder) -> None:
+        """Confere o par contra a posição e o preço de agora, reserva e põe as duas pernas no livro."""
         last = self.market_data.get_last(target.ticker)
         if last is None:
             raise ConflictError("Sem preço atual para comparar o gatilho")
-        self._ensure_pair_sides(target, protection, last.close)
+        self._ensure_sides(
+            target.action, target.price, protection.trigger_price, last.close
+        )
         self.broker.ensure_exit_position(
             target.client_id,
             target.ticker,
             target.action,
-            target.size,
+            target.remaining,
             protection.trigger_price,
         )
         if target.action is OrderAction.BUY:
@@ -181,19 +198,208 @@ class MatchingEngine:
             raise
 
     @staticmethod
-    def _ensure_pair_sides(
-        target: LimitOrder, protection: StopOrder, last: float
+    def _ensure_sides(
+        action: OrderAction, target_price: float, trigger_price: float, last: float
     ) -> None:
-        """O alvo fica do lado do ganho e a proteção do lado da perda, cada um de um lado do preço atual."""
+        """O alvo fica do lado do ganho e a proteção do lado da perda, cada um de um lado do preço atual.
+
+        `action` é o da saída: a venda ganha acima do preço e a recompra, abaixo.
+        """
         price = format_money(to_decimal(last))
-        if target.action is OrderAction.SELL:
-            ordered = protection.trigger_price < last < target.price
+        if action is OrderAction.SELL:
+            ordered = trigger_price < last < target_price
             sides = f"O alvo precisa ficar acima de {price} e a proteção abaixo"
         else:
-            ordered = target.price < last < protection.trigger_price
+            ordered = target_price < last < trigger_price
             sides = f"O alvo precisa ficar abaixo de {price} e a proteção acima"
         if not ordered:
             raise UnprocessableEntityError(sides)
+
+    # =========================
+    # Saída anexada à ordem de entrada
+    # =========================
+
+    @staticmethod
+    def _exit_action_of(entry: Order) -> OrderAction:
+        """A saída desfaz a entrada: a compra sai vendendo e a venda a descoberto sai recomprando."""
+        return OrderAction.SELL if entry.action is OrderAction.BUY else OrderAction.BUY
+
+    @staticmethod
+    def _exit_price_of(leg: ExitLegDTO, entry: Order, base: Decimal) -> float:
+        """O preço em reais da perna: o que o jogador deu, ou a porcentagem de lucro sobre `base`.
+
+        Na compra o lucro sobe o preço e na venda a descoberto o lucro o desce.
+        """
+        if leg.mode is ExitLegMode.PRICE:
+            return leg.value
+        direction = 1 if entry.action is OrderAction.BUY else -1
+        factor = 1 + to_decimal(leg.value) / 100 * direction
+        return float(cents(base * factor))
+
+    def _exit_prices(
+        self, exit_: AttachedExitDTO, entry: Order, base: Decimal
+    ) -> tuple[float, float]:
+        """O preço do alvo e o da proteção, em reais, sobre a base das porcentagens."""
+        return (
+            self._exit_price_of(exit_.target, entry, base),
+            self._exit_price_of(exit_.protection, entry, base),
+        )
+
+    def _prepare_attached_exit(self, order: Order) -> None:
+        """Confere a saída anexada no envio: o tipo, o lado e os preços contra o preço de referência da entrada.
+
+        A referência é o limite da ordem limitada ou o último fechamento da a mercado; as
+        pernas em porcentagem valem sobre ela na conferência e sobre o preço médio na execução.
+        """
+        exit_ = order.attached_exit
+        if exit_ is None:
+            return
+        if not isinstance(order, MarketOrder | LimitOrder):
+            raise UnprocessableEntityError(
+                "O alvo e a proteção na ordem valem na a mercado e na limitada"
+            )
+        if order.action is OrderAction.SELL and not order.leveraged:
+            raise UnprocessableEntityError(
+                "O alvo e a proteção na venda valem só na venda a descoberto"
+            )
+        if isinstance(order, LimitOrder):
+            reference = to_decimal(order.price)
+        else:
+            last = self.market_data.get_last(order.ticker)
+            if last is None:
+                raise ConflictError("Sem preço atual para comparar o gatilho")
+            reference = to_decimal(last.close)
+        target_price, trigger_price = self._exit_prices(exit_, order, reference)
+        self._ensure_sides(
+            self._exit_action_of(order),
+            target_price,
+            trigger_price,
+            float(reference),
+        )
+        order.exit_covered = self.broker.covered_by_position(
+            order.client_id, order.ticker, order.action
+        )
+
+    def _arm_pending_exits(self) -> None:
+        """Arma a saída das ordens de entrada que executaram no consumo que acabou."""
+        pending, self._pending_exits = self._pending_exits, []
+        for order in pending:
+            try:
+                self._arm_attached_exit(order)
+            except (
+                UnprocessableEntityError,
+                ConflictError,
+                InsufficentPositionError,
+                InsufficentCashError,
+            ) as error:
+                self._drop_attached_exit(order, str(error.detail))
+
+    def _drop_attached_exit(self, order: Order, reason: str) -> None:
+        """A entrada segue sem a saída anexada e o jogador ouve por que ela não foi armada."""
+        order.attached_exit = None
+        if not (order.automatic or order.client_id in UNRESERVED_CLIENT_IDS):
+            notify(
+                event="attached_exit_dropped",
+                payload=AttachedExitDroppedEventDTO(
+                    order_id=order.id,
+                    ticker=order.ticker,
+                    action=order.action,
+                    quantity=max(
+                        order.exit_filled - order.exit_covered - order.exit_armed,
+                        Decimal(0),
+                    ),
+                    reason=reason,
+                ).to_json(),
+                to=order.client_id,
+            )
+        self._notify_book_update(order)
+
+    def _arm_attached_exit(self, order: Order) -> None:
+        """O par de saída da entrada nasce com o que executou e cresce a cada execução nova.
+
+        Só o que abre posição ganha saída: a parte que fechou a posição de antes não conta. A
+        porcentagem vale sobre o preço médio de tudo o que a entrada executou até aqui.
+        """
+        exit_ = order.attached_exit
+        if exit_ is None or order.exit_filled <= 0:
+            return
+        quantity = (
+            max(order.exit_filled - order.exit_covered, Decimal(0)) - order.exit_armed
+        )
+        if quantity <= 0:
+            return
+        last = self.market_data.get_last(order.ticker)
+        if last is None:
+            raise ConflictError("Sem preço atual para comparar o gatilho")
+        average = to_decimal(order.notional) / order.exit_filled
+        target_price, trigger_price = self._exit_prices(exit_, order, average)
+
+        pair = order.exit_pair
+        if pair is None:
+            group_id = str(uuid.uuid4())
+            common = {
+                "placed_on": last.price_date,
+                "client_id": order.client_id,
+                "ticker": order.ticker,
+                "size": quantity,
+                "action": self._exit_action_of(order),
+                "group_id": group_id,
+            }
+            target = LimitOrder(price=target_price, **common)
+            protection = StopOrder(trigger_price=trigger_price, **common)
+            self._place_pair(target, protection)
+            order.exit_pair = (target, protection)
+        else:
+            target, protection = pair
+            # O par que saiu do livro (um lado executou ou disparou) não volta com a execução nova
+            if self.order_book.find(target.id) is not target or target.group_id is None:
+                return
+            self._grow_pair(target, protection, quantity, target_price, trigger_price)
+        order.exit_armed += quantity
+
+    def _grow_pair(
+        self,
+        target: LimitOrder,
+        protection: StopOrder,
+        quantity: Decimal,
+        target_price: float,
+        trigger_price: float,
+    ) -> None:
+        """O par ganha `quantity` nas duas pernas e os preços novos; sem poder, volta ao que era."""
+        legs = (target, protection)
+        before = [(leg.size, leg.remaining) for leg in legs]
+        prices = (target.price, protection.trigger_price)
+        self.broker.release_limit_order(target)
+        for leg in legs:
+            self.order_book.remove(leg)
+            leg.size += quantity
+            leg.remaining += quantity
+        target.price, protection.trigger_price = target_price, trigger_price
+        try:
+            self._place_pair(target, protection)
+        except Exception:
+            for leg, (size, remaining) in zip(legs, before, strict=True):
+                leg.size, leg.remaining = size, remaining
+            target.price, protection.trigger_price = prices
+            self._restore_pair(target, protection)
+            raise
+
+    def _restore_pair(self, target: LimitOrder, protection: StopOrder) -> None:
+        """Devolve ao livro o par que não pôde crescer; sem poder segurar o que segurava, ele é cancelado."""
+        try:
+            self._place_pair(target, protection)
+        except (
+            UnprocessableEntityError,
+            ConflictError,
+            InsufficentPositionError,
+            InsufficentCashError,
+        ):
+            for leg in (target, protection):
+                quantity = leg.remaining
+                leg.status = OrderStatus.CANCELED
+                leg.remaining = Decimal(0)
+                self._notify_order_updated(leg)
+                self._notify_canceled(leg, quantity, PAIR_RESERVE_LOST_REASON)
 
     def _rest_limit(self, order: LimitOrder) -> None:
         """A limitada com a reserva já feita consome o book e deixa a sobra nele."""
@@ -571,6 +777,16 @@ class MatchingEngine:
     # =========================
 
     def _consume_book(self, order: Order) -> Decimal:
+        """Consome o book e, ao fim do consumo mais externo, arma a saída das entradas que executaram."""
+        self._consume_depth += 1
+        try:
+            return self._match_against_book(order)
+        finally:
+            self._consume_depth -= 1
+            if self._consume_depth == 0 and self._pending_exits:
+                self._arm_pending_exits()
+
+    def _match_against_book(self, order: Order) -> Decimal:
         """
         Consome o book respeitando:
         - preço (se LIMIT)
@@ -721,6 +937,10 @@ class MatchingEngine:
         self._notify_execution(maker, price, qty)
         for leg in (taker, maker):
             self._settle_pair_after_fill(leg, qty)
+            if leg.attached_exit is not None:
+                leg.exit_filled += qty
+                if not any(leg is waiting for waiting in self._pending_exits):
+                    self._pending_exits.append(leg)
 
         if maker.remaining == 0:
             self.order_book.remove(maker)

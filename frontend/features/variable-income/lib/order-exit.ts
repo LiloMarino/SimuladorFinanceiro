@@ -32,16 +32,31 @@ export function callPriceOf(position: Pick<Position, "leverage"> | null | undefi
 /** O que impede cada preço da saída em par: na venda o alvo fica acima de hoje e a proteção abaixo; na recompra, o inverso. */
 export type ExitErrors = { target: string | null; protection: string | null };
 
+/** O preço que separa o alvo da proteção e o nome dele na tela: hoje, ou o limite da ordem de entrada. */
+export type ExitReference = { label: string; from: string; name: string };
+
+export const TODAY_REFERENCE: ExitReference = { label: "Hoje", from: "de hoje", name: "o preço de hoje" };
+export const LIMIT_REFERENCE: ExitReference = { label: "Limite", from: "do limite", name: "o limite" };
+
 type ExitPrices = {
   action: OrderAction;
   targetPrice: number | null;
   protectionPrice: number | null;
+  /** O preço de referência: o último fechamento, ou o limite da entrada com saída anexada */
   todayPrice: number;
+  reference?: ExitReference;
   /** O preço de chamada da operação alavancada: a proteção fica do lado de cá dele */
   callPrice: number | null;
 };
 
-export function exitErrorsOf({ action, targetPrice, protectionPrice, todayPrice, callPrice }: ExitPrices): ExitErrors {
+export function exitErrorsOf({
+  action,
+  targetPrice,
+  protectionPrice,
+  todayPrice,
+  callPrice,
+  reference = TODAY_REFERENCE,
+}: ExitPrices): ExitErrors {
   const selling = action === "sell";
   const today = displayMoney(todayPrice);
   const targetWrongSide = targetPrice !== null && (selling ? targetPrice <= todayPrice : targetPrice >= todayPrice);
@@ -56,21 +71,25 @@ export function exitErrorsOf({ action, targetPrice, protectionPrice, todayPrice,
     selling ? "acima" : "abaixo"
   } dela.`;
   const targetText = selling
-    ? `O alvo vende quando o preço sobe: ele fica acima de hoje (${today}).`
-    : `O alvo recompra quando o preço cai: ele fica abaixo de hoje (${today}).`;
+    ? `O alvo vende quando o preço sobe: ele fica acima ${reference.from} (${today}).`
+    : `O alvo recompra quando o preço cai: ele fica abaixo ${reference.from} (${today}).`;
   const protectionText = selling
-    ? `A proteção vende quando o preço cai: ela fica abaixo de hoje (${today}).`
-    : `A proteção recompra quando o preço sobe: ela fica acima de hoje (${today}).`;
+    ? `A proteção vende quando o preço cai: ela fica abaixo ${reference.from} (${today}).`
+    : `A proteção recompra quando o preço sobe: ela fica acima ${reference.from} (${today}).`;
   return {
     target: targetWrongSide ? targetText : null,
     protection: protectionWrongSide ? protectionText : beyondCall ? callText : null,
   };
 }
 
-/** A distância do preço até o de hoje, como o campo a mostra ("+10,7% de hoje"); nulo sem preço digitado. */
-export function distanceFromToday(price: number | null, todayPrice: number): string | null {
+/** A distância do preço até a referência, como o campo a mostra ("+10,7% de hoje"); nulo sem preço digitado. */
+export function distanceFromToday(
+  price: number | null,
+  todayPrice: number,
+  reference: ExitReference = TODAY_REFERENCE,
+): string | null {
   if (price === null || todayPrice <= 0) return null;
-  return `${displaySignedPercent(price / todayPrice - 1, 1)} de hoje`;
+  return `${displaySignedPercent(price / todayPrice - 1, 1)} ${reference.from}`;
 }
 
 /** As duas pernas da saída em par: o alvo realiza lucro e a proteção limita a perda. */
@@ -140,6 +159,13 @@ export function convertExitText(context: ExitTextContext & { from: AmountMode; t
     ? formatExitPercent(exitPercentFromPrice(action, price, base))
     : price.toFixed(2).replace(".", ",");
 }
+
+/** A perna da saída anexada à ordem de entrada, como a API a devolve. */
+export type AttachedExitLeg = NonNullable<Order["attached_exit"]>["target"];
+
+/** O valor da perna como a lista de ordens o mostra: o preço em reais, ou o resultado em % sobre o preço médio da execução. */
+export const attachedLegText = (leg: AttachedExitLeg): string =>
+  leg.mode === "price" ? displayMoney(leg.value) : displaySignedPercent(leg.value / 100, 1);
 
 /** O resultado da saída em cada desfecho, sobre o preço médio da posição: na venda o lucro é vender acima dele; na recompra, recomprar abaixo. */
 export type ExitScenario = { total: number; result: number };

@@ -57,6 +57,7 @@ export type SimulationEvents = {
   order_executed: OrderExecutedEvent;
   order_partial_executed: OrderPartialExecutedEvent;
   order_canceled: RealtimeEventCatalog["order_canceled"];
+  attached_exit_dropped: RealtimeEventCatalog["attached_exit_dropped"];
   player_join: RealtimeEventCatalog["player_join"];
   player_exit: RealtimeEventCatalog["player_exit"];
   player_removed: RealtimeEventCatalog["player_removed"];

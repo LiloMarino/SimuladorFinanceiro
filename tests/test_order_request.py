@@ -7,6 +7,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
+from backend.core.dto.order import AttachedExitDTO
 from backend.core.enum import OrderAction, OrderType
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.features.variable_income.entities.order import LimitOrder, StopOrder
@@ -178,3 +179,50 @@ def test_oco_request_refuses_what_is_not_an_exit_of_a_position(
 
     with pytest.raises(UnprocessableEntityError, match=message):
         _build_pair(request, order_type)
+
+
+def _attached(mode: str, target: float, protection: float) -> AttachedExitDTO:
+    return AttachedExitDTO.model_validate(
+        {
+            "target": {"mode": mode, "value": target},
+            "protection": {"mode": mode, "value": protection},
+        }
+    )
+
+
+def test_attached_exit_legs_must_sit_on_their_side_of_the_entry():
+    ok = SubmitOrderRequest(
+        quantity=Decimal(10),
+        type="market",
+        action="buy",
+        attached_exit=_attached("percent", 2, -2),
+    )
+    assert ok.attached_exit is not None
+    for mode, target, protection in (
+        ("percent", -2, -2),
+        ("percent", 2, 2),
+        ("price", 0, 18),
+        ("price", 25, -1),
+    ):
+        with pytest.raises(ValidationError):
+            SubmitOrderRequest(
+                quantity=Decimal(10),
+                type="market",
+                action="buy",
+                attached_exit=_attached(mode, target, protection),
+            )
+
+
+def test_build_order_carries_the_attached_exit_only_in_market_and_limit():
+    request = SubmitOrderRequest(
+        quantity=Decimal(10),
+        type="limit",
+        action="buy",
+        limit_price=20,
+        trigger_price=22,
+        attached_exit=_attached("price", 25, 18),
+    )
+    assert _build(request, OrderType.LIMIT).attached_exit == request.attached_exit
+    assert _build(request, OrderType.MARKET).attached_exit == request.attached_exit
+    with pytest.raises(UnprocessableEntityError, match="a mercado e na limitada"):
+        _build(request, OrderType.STOP)

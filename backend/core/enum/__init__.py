@@ -299,6 +299,15 @@ class TriggerDirection(Enum):
     RISE = "rise"
 
 
+class ExitLegMode(Enum):
+    """Como o jogador dá o preço de uma perna da saída anexada à ordem de entrada."""
+
+    # O preço em reais, que vale como está
+    PRICE = "price"
+    # O resultado em porcentagem sobre o preço médio da execução, conhecido só depois dela
+    PERCENT = "percent"
+
+
 class OrderAction(Enum):
     BUY = "buy"
     SELL = "sell"

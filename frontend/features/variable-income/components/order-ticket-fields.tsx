@@ -295,6 +295,41 @@ export function OrderTriggerSwitch({
   );
 }
 
+/** A chave que leva o alvo e a proteção na própria ordem de entrada: o par nasce quando ela executa. */
+export function OrderExitSwitch({
+  withExit,
+  action,
+  compact = false,
+  dispatch,
+}: {
+  withExit: boolean;
+  /** O lado da ordem de entrada: a compra sai vendendo e a venda a descoberto, recomprando */
+  action: OrderAction;
+  compact?: boolean;
+  dispatch: Dispatch<OrderTicketEvent>;
+}) {
+  const selling = action === "sell";
+  return (
+    <OrderSwitch
+      id={orderFieldId("exitSwitch", compact)}
+      label="Com alvo e proteção"
+      checked={withExit}
+      onCheckedChange={(checked) => dispatch({ type: "toggleExit", withExit: checked })}
+      hintLabel="Como funciona o alvo e a proteção na ordem"
+      hint={
+        <>
+          <span>
+            Quando a ordem executar, o alvo e a proteção entram em par para a quantidade que executou:{" "}
+            {selling ? "recompram" : "vendem"} sozinhos, sem você voltar à boleta.
+          </span>
+          <span>Se executar em partes, o par cresce a cada parte. O que não executar não arma nada.</span>
+          <span>Cancelar a ordem antes de executar cancela também a saída que ainda não nasceu.</span>
+        </>
+      }
+    />
+  );
+}
+
 /** A chave que transforma a compra em compra com margem: a corretora empresta o que o caixa não cobre. */
 export function OrderMarginField({
   margin,

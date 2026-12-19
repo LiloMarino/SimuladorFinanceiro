@@ -998,6 +998,8 @@ class Simulation:
             raise ConflictError("A gestora não compra cota de gestora.")
         if order.leveraged:
             self._ensure_can_leverage(order, by_policy)
+        if order.attached_exit is not None:
+            self._ensure_can_attach_exit(order, by_policy)
 
     @synchronized
     def create_exit_pair(self, target: LimitOrder, protection: StopOrder) -> None:
@@ -1008,6 +1010,13 @@ class Simulation:
             self._engine.matching_engine.submit_pair(target, protection)
         finally:
             self._flush_after_submit(target)
+
+    def _ensure_can_attach_exit(self, order: Order, by_policy: bool) -> None:
+        """O alvo e a proteção na ordem de entrada são da boleta do jogador, na conta pessoal."""
+        if by_policy or self._engine.audience(order.client_id)[1] is not None:
+            raise ConflictError(
+                "Alvo e proteção na ordem de entrada só valem na conta pessoal."
+            )
 
     def _ensure_can_leverage(self, order: Order, by_policy: bool) -> None:
         """A venda a descoberto e a margem são da boleta da conta pessoal, sobre ação, FII, ETF e BDR."""

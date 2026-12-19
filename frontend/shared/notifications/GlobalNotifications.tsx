@@ -50,6 +50,14 @@ export function GlobalNotifications() {
     });
   });
 
+  // A entrada executou, mas o alvo e a proteção anexados não foram armados
+  useRealtime("attached_exit_dropped", (event) => {
+    toast.warning("Alvo e proteção não armados", {
+      description: `${displayQuantity(event.quantity)} ${event.ticker} · ${event.reason}`,
+      action: { label: "Ver", onClick: () => void navigate(`/variable-income/${event.ticker}`) },
+    });
+  });
+
   useRealtime(
     "player_join",
     ({ nickname }) => {

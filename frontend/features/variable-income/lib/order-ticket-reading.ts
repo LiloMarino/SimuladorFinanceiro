@@ -4,8 +4,8 @@ import { formatMoney } from "@/shared/lib/utils/format";
 import type { ClosePosition } from "@/shared/lib/close-position";
 import type { OrderAction, OrderPreview } from "@/types";
 import { OCO_LABEL } from "@/shared/lib/order-kind";
-import { exitErrorsOf } from "./order-exit";
-import type { OrderTicketDraft } from "./order-ticket-state";
+import { exitErrorsOf, LIMIT_REFERENCE, TODAY_REFERENCE } from "./order-exit";
+import { exitActionOf, type OrderTicketDraft } from "./order-ticket-state";
 import { triggerDirectionOf } from "./order-trigger";
 
 /** O texto com que o servidor recusa a compra de cota por conta de gestora. */
@@ -110,6 +110,7 @@ export function readOrderTicket({
     targetPrice,
     protectionPrice,
     oco,
+    withExit,
     requestMatches,
     leveraged,
     margin,
@@ -165,12 +166,23 @@ export function readOrderTicket({
   const triggerEqualsPrice = triggered && triggerPrice !== null && triggerDirection === null;
   const limitMissing = execution === "limit" && !limitPrice;
   const hasSize = maxChosen || (byAmount ? amountNumber > 0 : quantityNumber > 0);
-  // Cada lado da saída em par confere o seu preço contra hoje e a proteção, contra a chamada
-  const exitErrors = oco
-    ? exitErrorsOf({ action, targetPrice, protectionPrice, todayPrice, callPrice })
+  // Cada lado da saída confere o seu preço contra a referência (hoje, ou o limite da entrada) e a proteção do par, contra a chamada
+  const exitActive = oco || withExit;
+  const exitAction = exitActionOf(ticket);
+  const exitReference = withExit && limitPrice ? LIMIT_REFERENCE : TODAY_REFERENCE;
+  const exitReferencePrice = withExit && limitPrice ? limitPrice : todayPrice;
+  const exitErrors = exitActive
+    ? exitErrorsOf({
+        action: exitAction,
+        targetPrice,
+        protectionPrice,
+        todayPrice: exitReferencePrice,
+        callPrice: oco ? callPrice : null,
+        reference: exitReference,
+      })
     : { target: null, protection: null };
-  const targetMissing = oco && targetPrice === null;
-  const protectionMissing = oco && protectionPrice === null;
+  const targetMissing = exitActive && targetPrice === null;
+  const protectionMissing = exitActive && protectionPrice === null;
   const exitInvalid = exitErrors.target !== null || exitErrors.protection !== null;
   const canSubmit =
     !locked &&
@@ -348,5 +360,8 @@ export function readOrderTicket({
     blockedReason,
     triggerDirection,
     exitErrors,
+    exitAction,
+    exitReference,
+    exitReferencePrice,
   };
 }

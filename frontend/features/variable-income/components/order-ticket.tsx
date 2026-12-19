@@ -35,6 +35,7 @@ import { LeverageConfirmDialog } from "./leverage-confirm-dialog";
 import {
   OrderActionToggle,
   OrderExecutionToggle,
+  OrderExitSwitch,
   OrderLimitField,
   OrderMarginField,
   OrderSizeField,
@@ -83,9 +84,29 @@ export function OrderTicket({
   const canLeverage = fund === null && isLeverageable(assetClass);
   // A posição (já em cache na tela do ativo) dá o preço médio, base do alvo e da proteção em %
   const { data: position } = usePortfolioPosition(ticker);
-  const { ticket, request, dispatch } = useOrderTicketState(assetClass, prefill, canLeverage, exitBaseOf(position));
-  const { action, execution, triggered, pickSource, limitPrice, triggerPrice, byAmount, fractional, margin, oco } =
-    ticket;
+  // A saída anexada é da carteira pessoal, de ativo que não é cota de gestora
+  const canAttachExit = fund === null && quotaFund === undefined;
+  const { ticket, request, dispatch } = useOrderTicketState(
+    assetClass,
+    prefill,
+    canLeverage,
+    exitBaseOf(position),
+    todayPrice,
+    canAttachExit,
+  );
+  const {
+    action,
+    execution,
+    triggered,
+    pickSource,
+    limitPrice,
+    triggerPrice,
+    byAmount,
+    fractional,
+    margin,
+    oco,
+    withExit,
+  } = ticket;
   const [confirming, setConfirming] = useState(false);
   // A posição dá o atalho de encerrar a operação alavancada e as ações livres da saída em par
   const closeShortcut = canLeverage ? closeShortcutOf(action, closePositionOf(position)) : null;
@@ -131,6 +152,9 @@ export function OrderTicket({
     blockedReason,
     triggerDirection,
     exitErrors,
+    exitAction: ladderAction,
+    exitReference,
+    exitReferencePrice,
   } = readOrderTicket({
     ticket,
     ticker,
@@ -148,6 +172,8 @@ export function OrderTicket({
   const ocoAvailable =
     fund === null && quotaFund === undefined && (oco || (selling ? freeShares > 0 : uncoveredShort > 0));
   const ocoQuantityText = quantityToInput(selling ? freeShares : uncoveredShort, fractional);
+  // A compra e a venda a descoberto que vão ao livro na hora levam o alvo e a proteção
+  const exitAttachable = canAttachExit && !oco && !triggered && (!selling || canLeverage);
 
   const badges = <TicketBadges badges={ticketBadgesOf(ticket)} />;
 
@@ -274,6 +300,21 @@ export function OrderTicket({
           </div>
         )}
         {canLeverage && !selling && !oco && <OrderMarginField margin={margin} compact={compact} dispatch={dispatch} />}
+        {exitAttachable && (
+          <OrderExitSwitch withExit={withExit} action={action} compact={compact} dispatch={dispatch} />
+        )}
+        {withExit && (
+          <OrderExitFields
+            action={ladderAction}
+            ticket={ticket}
+            todayPrice={exitReferencePrice}
+            reference={exitReference}
+            attached
+            errors={exitErrors}
+            compact={compact}
+            dispatch={dispatch}
+          />
+        )}
       </form>
     </>
   );

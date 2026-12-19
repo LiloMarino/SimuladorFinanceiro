@@ -285,6 +285,7 @@ describe("corpo da ordem", () => {
     triggerPrice: null,
     targetPrice: null,
     protectionPrice: null,
+    attachedExit: null,
   } as const;
   const body = {
     action: "sell",
@@ -328,6 +329,82 @@ describe("corpo da ordem", () => {
   it("só a confirmação da operação alavancada manda leveraged verdadeiro", () => {
     expect(orderBodyOf(draft).leveraged).toBe(false);
     expect(orderBodyOf(draft, undefined, true).leveraged).toBe(true);
+  });
+
+  it("a ordem sem saída anexada não leva o campo", () => {
+    expect(orderBodyOf(draft)).not.toHaveProperty("attached_exit");
+  });
+});
+
+describe("saída anexada à ordem de entrada", () => {
+  const attached = (events: OrderTicketEvent[] = []) =>
+    run([{ type: "toggleExit", withExit: true }, { type: "typeQuantity", text: "10" }, ...events]);
+
+  it("abre desligada e o envio a desliga", () => {
+    expect(initialOrderTicketState().withExit).toBe(false);
+    expect(run([{ type: "sent" }], attached()).withExit).toBe(false);
+  });
+
+  it("o gatilho, outro lado e a saída em par desligam a saída anexada", () => {
+    expect(run([{ type: "toggleTrigger", triggered: true }], attached()).withExit).toBe(false);
+    expect(run([{ type: "selectAction", action: "sell" }], attached()).withExit).toBe(false);
+    expect(run([{ type: "selectOco", action: "sell", quantity: "5" }], attached()).withExit).toBe(false);
+    expect(run([{ type: "selectExecution", execution: "limit" }], attached()).withExit).toBe(true);
+  });
+
+  it("a compra a mercado em R$ leva os preços e o preço do alvo fica acima de hoje", () => {
+    const state = attached([
+      { type: "typeTarget", text: "102,00" },
+      { type: "typeProtection", text: "98,00" },
+    ]);
+    const sizing = orderTicketSizeOf(state, "STOCK", null, 100);
+    expect(sizing).toMatchObject({ targetPrice: 102, protectionPrice: 98, exitBase: 100 });
+    expect(orderBodyOf({ ...state, ...sizing })).toMatchObject({
+      type: "market",
+      attached_exit: { target: { mode: "price", value: 102 }, protection: { mode: "price", value: 98 } },
+    });
+  });
+
+  it("em % a base é o limite e o servidor recebe o resultado, não o preço", () => {
+    const state = attached([
+      { type: "selectExecution", execution: "limit" },
+      { type: "typeLimit", text: "50,00" },
+      { type: "selectExitMode", leg: "target", mode: "percent", base: 50 },
+      { type: "selectExitMode", leg: "protection", mode: "percent", base: 50 },
+      { type: "typeTarget", text: "+2" },
+      { type: "typeProtection", text: "2" },
+    ]);
+    const sizing = orderTicketSizeOf(state, "STOCK", null, 100);
+    expect(sizing).toMatchObject({ exitBase: 50, targetPrice: 51, protectionPrice: 49 });
+    expect(orderBodyOf({ ...state, ...sizing }).attached_exit).toEqual({
+      target: { mode: "percent", value: 2 },
+      protection: { mode: "percent", value: -2 },
+    });
+  });
+
+  it("na venda a descoberto o alvo em % fica abaixo da base e a proteção acima", () => {
+    const state = run([
+      { type: "selectAction", action: "sell" },
+      { type: "toggleExit", withExit: true },
+      { type: "selectExitMode", leg: "target", mode: "percent", base: 100 },
+      { type: "selectExitMode", leg: "protection", mode: "percent", base: 100 },
+      { type: "typeTarget", text: "+2" },
+      { type: "typeProtection", text: "-2" },
+    ]);
+    expect(orderTicketSizeOf(state, "STOCK", null, 100)).toMatchObject({ targetPrice: 98, protectionPrice: 102 });
+  });
+
+  it("sem os dois preços não há saída para enviar", () => {
+    const state = attached([{ type: "typeTarget", text: "102" }]);
+    expect(orderTicketSizeOf(state, "STOCK", null, 100)).toMatchObject({ targetPrice: 102, attachedExit: null });
+  });
+
+  it("a saída em par usa a base da posição, não a da entrada", () => {
+    const state = run([
+      { type: "selectOco", action: "sell", quantity: "5" },
+      { type: "typeTarget", text: "102" },
+    ]);
+    expect(orderTicketSizeOf(state, "STOCK", 80, 100)).toMatchObject({ exitBase: 80, attachedExit: null });
   });
 });
 
