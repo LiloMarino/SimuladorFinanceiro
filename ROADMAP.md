@@ -73,14 +73,13 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (61 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (62 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +144,7 @@
 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 | — | — | — | ✅ |
 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 | — | — | — | ✅ |
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 | — | — | — | ✅ |
+| [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 | — | — | — | ✅ |
 
 </details>
 
@@ -160,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 30/37 concluídos
+> **Progresso:** 31/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -196,7 +196,7 @@
 | 30 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | ✅ Concluído |
 | 31 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | ✅ Concluído |
 | 32 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | ✅ Concluído |
-| 33 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | ⏳ Pendente |
+| 33 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | ✅ Concluído |
 | 34 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | ⏳ Pendente |
 | 35 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | ⏳ Pendente |
 | 36 | [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | [F407](#f407) | ⏳ Pendente |
@@ -264,7 +264,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | Médio | Bom | ⏳ |
-| [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 · 33º | 0 | Baixo | Bom | ⏳ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 · 34º | 0 | Baixo | Bom | ⏳ |
 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 · 35º | 1 | Baixo | Bom | ⏳ |
 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 · 37º | 0 | Baixo | Bom | ⏳ |
@@ -306,7 +305,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
 | **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 | [F400](#f400) | Médio | Baixo | Alto | Bom |
-| **F405** | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F406** | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Bom |
 | **F407** | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Bom |
 | **F408** | Feature | Comprar ou vender a descoberto já com alvo e proteção | — | — | M25 · 5.0 | [F407](#f407) | Alto | Médio | Alto | Bom |
@@ -439,11 +437,6 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 - **Design system:** o `ToggleGroupItem` do segmentado ganha `leading` (o ponto de cor) e `count`; nasce o `PresetOption` (cartão de rádio com a nota à direita); o `RangeSlider` ganha `variant="outline"` e o fundo por segmentos (`segments`).
 
 **Testes:** o segmento sem configuração fica desligado; a sala mostra o selo do preset reconhecido e "Personalizado" sem selo; a faixa vazia desliga o botão e cita a configuração mais alta.
-
-<a id="f405"></a>
-**F405 — Itens da Vida real recolhidos nas regras da partida.** Pedido no playtest de 18/12/2026: as regras da partida ficam compridas, porque cada família da Vida real (Despesas com 12 itens, Renda e emprego com 2, Eventos bons com 7) mostra a frequência e, embaixo, a lista inteira de itens com o "Sortear" e o "× despesa" (`frontend/features/lobby/components/life-events-editor.tsx:50-129`). No uso comum, só a frequência (Desligado, Raro, Normal, Frequente) importa. Plano: cada família mostra a frequência e um "Ajustar cada item (12)" recolhido; aberto, a lista é a de hoje. A família com item mudado do padrão abre já expandida e o resumo diz quantos itens mudaram ("3 itens ajustados").
-
-**Testes:** a família com item fora do padrão abre expandida.
 
 <a id="f406"></a>
 **F406 — Busca na aba Ativos e códigos do lote em pílulas.** Pedido no playtest de 18/12/2026, em duas partes. A aba Ativos da Central de dados é uma tabela plana, só com o filtro "Todas / Precisam de atenção" (`frontend/features/import-assets/components/assets-table.tsx:87-95`), e a ação recém-importada some no meio da lista. E no campo de importar várias ações (`frontend/features/import-assets/components/add-asset-panel.tsx:167-180`) a sugestão de nome só aparece para o primeiro código: ela se desliga quando o texto tem vírgula (`:176`) e usa o texto inteiro (`frontend/features/import-assets/components/ticker-combobox.tsx:23`). Plano:
@@ -589,6 +582,7 @@ Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de h
 | **F402** | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | — | M25 · 5.0 |
 | **F403** | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | — | M25 · 5.0 |
 | **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 |
+| **F405** | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | — | M25 · 5.0 |
 
 <a id="f28"></a>
 **F28 — Muitos futuros (Monte Carlo).** Serve N10; condicionado por D7. Pede um plano de implementação em Opus antes do Sonnet: a orquestração de 100 partidas, a partida ativa única e a limpeza.
@@ -1123,6 +1117,11 @@ No Brasil real, o IPCA+ longo andou mais ou menos entre 3% e 7,5% acima da infla
 - A dica ⓘ explica que cada processo joga um futuro por vez, que mais processos terminam antes até o limite do banco e dos núcleos, e que a memória sobe com cada processo.
 
 **Aceite:** a estimativa fica a menos de 25% do pico medido em rodadas de 5 e 20 anos com 1 e 6 estratégias.
+
+<a id="f405"></a>
+**F405 — Itens da Vida real recolhidos nas regras da partida.** Pedido no playtest de 18/12/2026: as regras da partida ficam compridas, porque cada família da Vida real (Despesas com 12 itens, Renda e emprego com 2, Eventos bons com 7) mostra a frequência e, embaixo, a lista inteira de itens com o "Sortear" e o "× despesa" (`frontend/features/lobby/components/life-events-editor.tsx:50-129`). No uso comum, só a frequência (Desligado, Raro, Normal, Frequente) importa. Plano: cada família mostra a frequência e um "Ajustar cada item (12)" recolhido; aberto, a lista é a de hoje. A família com item mudado do padrão abre já expandida e o resumo diz quantos itens mudaram ("3 itens ajustados").
+
+**Testes:** a família com item fora do padrão abre expandida.
 
 ---
 
