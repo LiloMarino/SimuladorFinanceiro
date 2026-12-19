@@ -72,7 +72,7 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
-| [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | — | — | 🔍 |
+| [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 | — | Médio | Bom | ⏳ |
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 | — | Baixo | Bom | ⏳ |
@@ -192,7 +192,7 @@
 | 26 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | — | ✅ Concluído |
 | 27 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | ⏳ Pendente |
 | 28 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | ✅ Concluído |
-| 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | [F400](#f400) | 🔍 Em avaliação |
+| 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | [F400](#f400) | ⏳ Pendente |
 | 30 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | ✅ Concluído |
 | 31 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | ✅ Concluído |
 | 32 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | ⏳ Pendente |
@@ -263,7 +263,7 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
-| [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | — | — | 🔍 |
+| [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 · 32º | 0 | Médio | Bom | ⏳ |
 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 · 33º | 0 | Baixo | Bom | ⏳ |
 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 · 34º | 0 | Baixo | Bom | ⏳ |
@@ -306,6 +306,7 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
+| **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 | [F400](#f400) | Médio | Baixo | Alto | Bom |
 | **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
 | **F405** | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 | **F406** | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Bom |
@@ -427,6 +428,20 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 **Testes:** o formulário de parâmetros deixa editar a quantidade com "Mais negociadas"; `shownScore` com uma casa e o filtro do sorteio com nota decimal.
 
+<a id="f401"></a>
+**F401 — Escolha de nível e nota dos bots redesenhada.** Pedido no playtest de 18/12/2026, com três queixas: o preset de cada bot se escolhe num combobox (`frontend/shared/components/preset-picker.tsx:19-47`), e o jogador esperava um seletor por nível, como o do lote; o sorteio "Pela nota" são dois campos de número (`frontend/shared/components/preset-draw-field.tsx:59-80`), sem escala nem os cortes de nível; e a sala não mostra o nível dos bots (`frontend/features/lobby/components/lobby-player-list.tsx:126-170`), que não guardam o preset (`RoomBotDTO`, `backend/core/dto/bot.py:5-12`; o preset se reconhece pelos parâmetros, `matchingPreset`, `frontend/shared/lib/strategy-presets.ts:22-33`).
+
+Decidido em 18/12/2026, a partir do desenho da impeccable (crítica da tela de hoje e duas variantes num HTML local). Entra a variante dos segmentos, com a sala da outra variante:
+
+- **Diálogo do bot:** a Configuração sobe para logo depois da prévia, e a prévia ganha o selo do nível. A escolha vira o mesmo controle segmentado do lote, ocupando a largura toda, com um segmento por nível (ponto na cor do nível e quantas configurações a estratégia tem nele); nível sem nenhuma fica desligado. Abaixo, um cartão de rádio por configuração do nível escolhido, com o nome, "Nota 17,6" e "entre 14,5 e 20,1". Bot com parâmetros mexidos fica sem segmento marcado e mostra "Personalizado".
+- **Sorteio pela nota:** faixa de 0 a 25 com o fundo nas cores dos cinco níveis, claras fora do intervalo e fortes dentro; um contorno escuro de 2 px marca o intervalo no lugar da barra azul, com alças brancas nas pontas, e arrastar o meio leva o intervalo inteiro. Em cima da faixa, uma bolinha por configuração mostra onde elas ficam (colorida dentro do intervalo); embaixo, os cortes 0, 10, 13, 16, 20 e 25 com os nomes dos níveis, e os números digitáveis. Sem nenhuma configuração no intervalo, a mensagem diz a mais alta ("Nenhuma configuração tem nota entre 20,0 e 25,0. A mais alta é Comprar e segurar · Melhor por setor, com 18,0.") e o botão fica desligado.
+- **"Pelo nível | Pela nota"** ocupa a largura toda.
+- **Sala:** cada bot mostra "Estratégia · Configuração", e o selo do nível fica numa coluna à direita, alinhado entre os bots, para o nome longo não cortar o selo. Bot personalizado diz "· Personalizado" e não tem selo. O cabeçalho do card fica como hoje, sem resumo por nível.
+- **Nota com uma casa decimal** em todo lugar que mostra a nota de configuração.
+- **Design system:** o `ToggleGroupItem` do segmentado ganha `leading` (o ponto de cor) e `count`; nasce o `PresetOption` (cartão de rádio com a nota à direita); o `RangeSlider` ganha `variant="outline"` e o fundo por segmentos (`segments`).
+
+**Testes:** o segmento sem configuração fica desligado; a sala mostra o selo do preset reconhecido e "Personalizado" sem selo; a faixa vazia desliga o botão e cita a configuração mais alta.
+
 <a id="f404"></a>
 **F404 — Quantos processos a rodada de futuros usa, com a estimativa de memória.** Pedido no playtest de 18/12/2026: a rodada usa no máximo 6 processos em qualquer computador. Hoje `round_processes` (`backend/features/backtest/monte_carlo.py:248-251`) usa o menor entre 6 (`MAX_ROUND_PROCESSES`, `:75`), os núcleos menos 2 (`SPARE_CORES`, `:76`) e o número de futuros; cada processo joga um futuro inteiro, com todas as estratégias, e pega o próximo ao terminar (`_run_in_processes`, `:311-352`). O comentário de `:72-74` diz que, de 6 em diante, banco e memória limitam mais que os núcleos. Plano:
 
@@ -489,7 +504,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.1 | [F133](#f133), [F379](#f379) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | [F279](#f279) | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 | [F400](#f400) | A escolha entre as variantes desenhadas pela impeccable. |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -538,15 +552,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
-
-<a id="f401"></a>
-**F401 — Escolha de nível e nota dos bots redesenhada.** Pedido no playtest de 18/12/2026, com três queixas: o preset de cada bot se escolhe num combobox (`frontend/shared/components/preset-picker.tsx:19-47`), e o jogador esperava um seletor por nível, como o do lote; o sorteio "Pela nota" são dois campos de número (`frontend/shared/components/preset-draw-field.tsx:59-80`), e ela quer uma faixa arrastável como a do período da partida (`RangeSlider`, `frontend/shared/components/ui/slider.tsx:47-63`, usado em `frontend/shared/components/period-timeline.tsx:122-182`), com o fundo graduado nas cores dos níveis; e a sala não mostra o nível dos bots (`frontend/features/lobby/components/lobby-player-list.tsx:126-170`), que hoje não guardam o preset (`RoomBotDTO`, `backend/core/dto/bot.py:5-12`; o preset é reconhecido pelos parâmetros, `matchingPreset`, `frontend/shared/lib/strategy-presets.ts:22-33`). Plano:
-
-- A impeccable faz a crítica das duas formas do seletor por bot (combobox com selo e nota, e nível segmentado com a lista de presets do nível) e desenha duas variantes, com o "Hoje" ao lado, no HTML local, e a variante escolhida segue para a implementação.
-- O sorteio pela nota vira uma faixa arrastável de 0 a 25, com o fundo nas cores dos cinco níveis, alças nas pontas, arrastar o intervalo inteiro e os números digitáveis ao lado, como no período. O desenho decide se a barra azul do intervalo dá lugar a um contorno que deixa as cores à mostra.
-- Na sala, o bot cujo parâmetro bate com um preset mostra o selo do nível ao lado da estratégia; bot personalizado não mostra selo. O desenho confere se cabe na largura da sala.
-
-**Falta:** a escolha entre as variantes da impeccable.
 
 ---
 
