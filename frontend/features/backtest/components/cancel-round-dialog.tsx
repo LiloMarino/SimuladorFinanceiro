@@ -19,7 +19,7 @@ type CancelRoundDialogProps = {
   onCancel: () => void;
 };
 
-/** Cancelar a rodada não guarda nada: o consolidado só existe com todos os futuros prontos. */
+/** Cancelar a rodada não guarda o resultado (o consolidado só existe com todos os futuros prontos) e devolve a configuração ao formulário. */
 export function CancelRoundDialog({ progress, pending, onCancel }: CancelRoundDialogProps) {
   return (
     <AlertDialog>
@@ -33,8 +33,8 @@ export function CancelRoundDialog({ progress, pending, onCancel }: CancelRoundDi
         <AlertDialogHeader>
           <AlertDialogTitle>Cancelar esta rodada?</AlertDialogTitle>
           <AlertDialogDescription>
-            {progress.done_futures} de {progress.future_count} futuros prontos. Nada fica salvo e você volta à
-            configuração.
+            {progress.done_futures} de {progress.future_count} futuros prontos. Nenhum resultado fica salvo e você volta
+            à configuração, ainda preenchida.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

@@ -3,12 +3,13 @@ import { apiFetch } from "@/shared/lib/api/apiFetch";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { MonteCarloSetup } from "@/types";
 
-/** Os limites da rodada de muitos futuros: anos por futuro, quantidade de futuros e de participantes. */
-export function useMonteCarloSetup() {
+/** Os limites da rodada de muitos futuros e a configuração de partida: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada. */
+export function useMonteCarloSetup(from?: number) {
   return useQuery({
-    queryKey: queryKeys.monteCarloSetup(),
-    queryFn: ({ signal }) => apiFetch<MonteCarloSetup>("/api/monte-carlo/setup", { signal }),
-    // O nome livre muda a cada rodada salva: cada abertura pede de novo
+    queryKey: queryKeys.monteCarloSetup(from),
+    queryFn: ({ signal }) =>
+      apiFetch<MonteCarloSetup>(`/api/monte-carlo/setup${from === undefined ? "" : `?from=${from}`}`, { signal }),
+    // O nome livre e a última configuração mudam a cada rodada: cada abertura pede de novo
     staleTime: 0,
     gcTime: 0,
   });

@@ -1,4 +1,6 @@
-from fastapi import APIRouter, status
+from typing import Annotated
+
+from fastapi import APIRouter, Query, status
 
 from backend.core.dto.monte_carlo import (
     MonteCarloConfigDTO,
@@ -16,10 +18,12 @@ monte_carlo_router = APIRouter(prefix="/api/monte-carlo", tags=["Muitos futuros"
     "/setup",
     response_model=MonteCarloSetupDTO,
     summary="Preparar a tela de muitos futuros",
-    description="Até quantos anos cada futuro pode durar, o nome sugerido e os limites de futuros e de participantes. Apenas o host pode executar.",
+    description="Até quantos anos cada futuro pode durar, o nome sugerido, os limites de futuros e de participantes e a configuração inicial: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada, concluída ou cancelada. Apenas o host pode executar.",
 )
-def get_setup(_: HostVerified):
-    return service.setup()
+def get_setup(
+    _: HostVerified, from_id: Annotated[int | None, Query(alias="from")] = None
+):
+    return service.setup(from_id)
 
 
 @monte_carlo_router.get(

@@ -10,11 +10,3 @@ export function useMonteCarloRuns() {
     queryFn: ({ signal }) => apiFetch<MonteCarloRun[]>("/api/monte-carlo/runs", { signal }),
   });
 }
-
-/** Uma rodada salva, aberta pelo número. */
-export function useMonteCarloRun(id: number) {
-  return useQuery({
-    queryKey: queryKeys.monteCarloRun(id),
-    queryFn: ({ signal }) => apiFetch<MonteCarloRun>(`/api/monte-carlo/runs/${id}`, { signal }),
-  });
-}

@@ -12,6 +12,7 @@ import { useMonteCarloStatus } from "../hooks/queries/useMonteCarloStatus";
 import { displayElapsed, displayRoundLeft, displayYears } from "../lib/futures";
 
 const FORM_PATH = "/backtest/new?modo=futuros";
+const RUNS_PATH = "/backtest/futures";
 
 /** A rodada de muitos futuros rodando: em qual futuro está, quanto já levou e quanto falta. */
 export default function FuturesRunningPage() {
@@ -19,13 +20,14 @@ export default function FuturesRunningPage() {
   const { data: status, isPending } = useMonteCarloStatus();
   const cancel = useCancelMonteCarlo();
 
-  // O fim chega para todos: concluída abre o consolidado; cancelada e com erro voltam à configuração
+  // O fim chega para todos: concluída abre a lista com o consolidado dela à vista; cancelada e com erro voltam à configuração preenchida
   useRealtime("monte_carlo_ended", (event) => {
     if (event.reason === "completed" && event.run_id !== null) {
-      void navigate(`/backtest/futures/${event.run_id}`, { replace: true });
+      void navigate(`${RUNS_PATH}?aberta=${event.run_id}`, { replace: true });
       return;
     }
-    if (event.reason === "cancelled") toast.info("Rodada cancelada. Nada foi salvo.");
+    if (event.reason === "cancelled")
+      toast.info("Rodada cancelada. Nada foi salvo e a configuração continua no formulário.");
     else toast.error("A rodada parou", { description: event.message ?? "O servidor não disse o motivo." });
     void navigate(FORM_PATH, { replace: true });
   });
@@ -108,7 +110,7 @@ export default function FuturesRunningPage() {
         <Info className="size-4 shrink-0 text-sidebar-primary" />
         <span>
           <b className="text-white">A sala está esperando.</b> Ninguém inicia partida até a rodada terminar, e cancelar
-          não guarda nada.
+          não guarda o resultado.
         </span>
       </div>
     </div>

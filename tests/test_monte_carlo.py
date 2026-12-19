@@ -128,6 +128,12 @@ def fresh_draft_marks(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(series_version, "_in_memory", {})
 
 
+@pytest.fixture(autouse=True)
+def no_last_round(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cada teste começa sem rodada iniciada na sala."""
+    monkeypatch.setattr(service, "_last_config", None)
+
+
 @pytest.fixture
 def local_round(monkeypatch: pytest.MonkeyPatch) -> None:
     """A rodada pelo serviço corre neste processo."""
@@ -778,6 +784,53 @@ def test_a_cancelled_round_saves_nothing_and_leaves_no_draft(
     assert count_rows(market, own=True) == [0, 0, 0]
     assert service.status().progress is None
     assert not SimulationManager.is_engine_reserved()
+
+
+def test_the_setup_after_a_cancelled_round_carries_the_cancelled_configuration(
+    events,  # noqa: F811
+    market: Engine,
+    local_round,
+):
+    config = round_config(
+        name="Cancelada",
+        new_futures=True,
+        price_impact=BacktestPriceImpact.REALISTIC,
+    )
+    assert service.setup().config is None
+    matches_before = count_simulations(market)
+
+    service.start(config)
+    deadline = time.monotonic() + TIMEOUT
+    while count_simulations(market) == matches_before:
+        assert time.monotonic() < deadline, "o futuro não começou"
+        time.sleep(0.05)
+    service.cancel()
+    wait_round_ended(events)
+
+    assert repository.monte_carlo.list_runs() == []
+    assert service.setup().config == config
+
+
+def test_a_saved_round_hands_back_its_whole_configuration(market: Engine):
+    config = round_config(
+        name="Salva",
+        future_count=12,
+        new_futures=True,
+        price_impact=BacktestPriceImpact.REALISTIC,
+        starting_cash=Decimal("25000.50"),
+        monthly_contribution=Decimal("750"),
+    )
+    saved = repository.monte_carlo.save(
+        config, NEW_SEED_FLOOR + 5, [], datetime.now(UTC)
+    )
+    other = repository.monte_carlo.save(
+        round_config(name="Outra", years=2), 1, [], datetime.now(UTC)
+    )
+
+    assert service.setup(saved.id).config == config
+    assert service.setup(other.id).config == round_config(name="Outra", years=2)
+    with pytest.raises(NotFoundError):
+        service.setup(saved.id + other.id + 1)
 
 
 def test_a_finished_round_is_saved_and_can_be_deleted(

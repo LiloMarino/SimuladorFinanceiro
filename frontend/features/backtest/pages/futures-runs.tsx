@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { ErrorState } from "@/shared/components/error-state";
 import { Button } from "@/shared/components/ui/button";
@@ -12,6 +12,9 @@ import { useMonteCarloRuns } from "../hooks/queries/useMonteCarloRuns";
 export default function FuturesRunsPage() {
   const { data: runs, error, refetch } = useMonteCarloRuns();
   const remove = useDeleteMonteCarloRun();
+  // A rodada que acabou de terminar chega com o consolidado aberto
+  const [params] = useSearchParams();
+  const openRun = Number(params.get("aberta"));
 
   return (
     <div className="grid gap-5">
@@ -60,6 +63,7 @@ export default function FuturesRunsPage() {
             <RunCard
               key={run.id}
               run={run}
+              defaultOpen={run.id === openRun}
               deleting={remove.isPending && remove.variables === run.id}
               onDelete={() => remove.mutate(run.id)}
             />

@@ -49,6 +49,8 @@ class MonteCarloSetupDTO(BaseDTO):
     min_futures: int
     max_futures: int
     max_participants: int
+    # A configuração com que o formulário abre: a da rodada salva pedida ou a da última rodada iniciada; nula sem nenhuma
+    config: MonteCarloConfigDTO | None
 
 
 class MonteCarloOutcomeDTO(BaseDTO):

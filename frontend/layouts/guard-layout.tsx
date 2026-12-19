@@ -36,7 +36,6 @@ export function GuardLayout() {
     "/backtest/running",
     "/backtest/futures",
     "/backtest/futures/running",
-    "/backtest/futures/:runId",
     "/import-assets",
     "/compare-simulations",
     "/correlation",

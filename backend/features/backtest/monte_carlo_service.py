@@ -97,15 +97,38 @@ class _Round:
 
 _lock = threading.Lock()
 _current: _Round | None = None
+# A configuração da última rodada iniciada, concluída, cancelada ou com erro: o formulário abre com ela
+_last_config: MonteCarloConfigDTO | None = None
 
 
-def setup() -> MonteCarloSetupDTO:
+def _config_of_run(run: MonteCarloRunDTO) -> MonteCarloConfigDTO:
+    """A configuração de uma rodada salva, como o formulário a pede para rodar de novo."""
+    return MonteCarloConfigDTO(
+        name=run.name,
+        years=run.years,
+        future_count=run.future_count,
+        new_futures=run.new_futures,
+        starting_cash=run.starting_cash,
+        monthly_contribution=run.monthly_contribution,
+        price_impact=run.price_impact,
+        participants=run.participants,
+    )
+
+
+def setup(from_id: int | None = None) -> MonteCarloSetupDTO:
+    """Os limites da tela e a configuração de partida: a da rodada salva `from_id` ou, sem ela, a da última rodada iniciada."""
+    if from_id is None:
+        with _lock:
+            config = _last_config
+    else:
+        config = _config_of_run(get_run(from_id))
     return MonteCarloSetupDTO(
         max_years=monte_carlo.max_years(),
         suggested_name=DEFAULT_NAME,
         min_futures=MIN_FUTURES,
         max_futures=MAX_FUTURES,
         max_participants=MAX_ROUND_PARTICIPANTS,
+        config=config,
     )
 
 
@@ -122,7 +145,7 @@ def status() -> MonteCarloStatusDTO:
 
 def start(config: MonteCarloConfigDTO) -> MonteCarloStatusDTO:
     """Valida a rodada, reserva o motor e a joga numa thread própria."""
-    global _current
+    global _current, _last_config
     if not SimulationManager.reserve_engine():
         raise ConflictError(
             "Já há uma partida, um backtest ou uma rodada de futuros em andamento: espere ela acabar."
@@ -141,6 +164,7 @@ def start(config: MonteCarloConfigDTO) -> MonteCarloStatusDTO:
         current = _Round(config, plan)
         with _lock:
             _current = current
+            _last_config = config
         threading.Thread(
             target=_work, args=(current, plan), daemon=True, name="monte-carlo"
         ).start()

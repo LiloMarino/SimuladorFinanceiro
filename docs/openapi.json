@@ -16209,8 +16209,31 @@
           "Muitos futuros"
         ],
         "summary": "Preparar a tela de muitos futuros",
-        "description": "Até quantos anos cada futuro pode durar, o nome sugerido e os limites de futuros e de participantes. Apenas o host pode executar.",
+        "description": "Até quantos anos cada futuro pode durar, o nome sugerido, os limites de futuros e de participantes e a configuração inicial: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada, concluída ou cancelada. Apenas o host pode executar.",
         "operationId": "get_setup_api_monte_carlo_setup_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -16223,31 +16246,26 @@
             }
           },
           "422": {
-            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ValidationErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Unprocessable Content"
           },
           "500": {
-            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Internal Server Error"
           }
-        },
-        "security": [
-          {
-            "APIKeyCookie": []
-          }
-        ]
+        }
       }
     },
     "/api/monte-carlo/status": {
@@ -16309,7 +16327,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MonteCarloConfigDTO"
+                "$ref": "#/components/schemas/MonteCarloConfigDTO-Input"
               }
             }
           },
@@ -39497,7 +39515,7 @@
         "title": "MonetaryDTO",
         "description": "A SELIC nas mãos do governo: a taxa de hoje, a próxima reunião do Copom e a credibilidade."
       },
-      "MonteCarloConfigDTO": {
+      "MonteCarloConfigDTO-Input": {
         "properties": {
           "name": {
             "type": "string",
@@ -39550,6 +39568,65 @@
           "participants": {
             "items": {
               "$ref": "#/components/schemas/BacktestParticipantDTO-Input"
+            },
+            "type": "array",
+            "maxItems": 11,
+            "minItems": 1,
+            "title": "Participants"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "years",
+          "future_count",
+          "new_futures",
+          "starting_cash",
+          "monthly_contribution",
+          "price_impact",
+          "participants"
+        ],
+        "title": "MonteCarloConfigDTO",
+        "description": "O que o host escolhe para uma rodada: as estratégias, o prazo de cada futuro e quantos futuros."
+      },
+      "MonteCarloConfigDTO-Output": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "years": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Years"
+          },
+          "future_count": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 10.0,
+            "title": "Future Count"
+          },
+          "new_futures": {
+            "type": "boolean",
+            "title": "New Futures"
+          },
+          "starting_cash": {
+            "type": "string",
+            "title": "Starting Cash"
+          },
+          "monthly_contribution": {
+            "type": "string",
+            "title": "Monthly Contribution"
+          },
+          "price_impact": {
+            "$ref": "#/components/schemas/BacktestPriceImpact"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/BacktestParticipantDTO-Output"
             },
             "type": "array",
             "maxItems": 11,
@@ -39798,6 +39875,16 @@
           "max_participants": {
             "type": "integer",
             "title": "Max Participants"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonteCarloConfigDTO-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -39807,7 +39894,8 @@
           "suggested_name",
           "min_futures",
           "max_futures",
-          "max_participants"
+          "max_participants",
+          "config"
         ],
         "title": "MonteCarloSetupDTO"
       },

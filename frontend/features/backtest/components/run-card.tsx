@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, ExternalLink, Trash2 } from "lucide-react";
+import { ChevronDown, RotateCcw, Trash2 } from "lucide-react";
 import { PlayerAvatar } from "@/shared/components/player-avatar";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -12,13 +12,15 @@ import { RunTable } from "./run-table";
 
 type RunCardProps = {
   run: MonteCarloRun;
+  /** O consolidado já aberto quando o cartão nasce */
+  defaultOpen: boolean;
   deleting: boolean;
   onDelete: () => void;
 };
 
 /** Uma rodada da lista: o resumo sempre à vista e o consolidado que abre e fecha. */
-export function RunCard({ run, deleting, onDelete }: RunCardProps) {
-  const [open, setOpen] = useState(false);
+export function RunCard({ run, defaultOpen, deleting, onDelete }: RunCardProps) {
+  const [open, setOpen] = useState(defaultOpen);
   const participants = run.participants;
 
   return (
@@ -43,10 +45,10 @@ export function RunCard({ run, deleting, onDelete }: RunCardProps) {
               variant="outline"
               size="sm"
               nativeButton={false}
-              render={<Link to={`/backtest/futures/${run.id}`} />}
+              render={<Link to={`/backtest/new?modo=futuros&from=${run.id}`} />}
             >
-              <ExternalLink />
-              Abrir
+              <RotateCcw />
+              Rodar de novo com esta configuração
             </Button>
             <DeleteRunDialog run={run} pending={deleting} onDelete={onDelete}>
               <Trash2 />

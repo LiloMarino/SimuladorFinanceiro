@@ -458,7 +458,7 @@ export type BacktestResult = components["schemas"]["BacktestResultDTO"];
 export type BacktestStopped = components["schemas"]["BacktestStoppedDTO"];
 
 // Muitos futuros
-export type MonteCarloConfigRequest = components["schemas"]["MonteCarloConfigDTO"];
+export type MonteCarloConfigRequest = components["schemas"]["MonteCarloConfigDTO-Input"];
 export type MonteCarloSetup = components["schemas"]["MonteCarloSetupDTO"];
 export type MonteCarloStatus = components["schemas"]["MonteCarloStatusDTO"];
 export type MonteCarloProgress = components["schemas"]["MonteCarloProgressDTO"];

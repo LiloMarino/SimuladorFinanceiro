@@ -5233,7 +5233,7 @@ export interface paths {
         };
         /**
          * Preparar a tela de muitos futuros
-         * @description Até quantos anos cada futuro pode durar, o nome sugerido e os limites de futuros e de participantes. Apenas o host pode executar.
+         * @description Até quantos anos cada futuro pode durar, o nome sugerido, os limites de futuros e de participantes e a configuração inicial: a da rodada salva `from` (rodar de novo) ou a da última rodada iniciada, concluída ou cancelada. Apenas o host pode executar.
          */
         get: operations["get_setup_api_monte_carlo_setup_get"];
         put?: never;
@@ -13214,7 +13214,7 @@ export interface components {
          * MonteCarloConfigDTO
          * @description O que o host escolhe para uma rodada: as estratégias, o prazo de cada futuro e quantos futuros.
          */
-        MonteCarloConfigDTO: {
+        "MonteCarloConfigDTO-Input": {
             /** Name */
             name: string;
             /** Years */
@@ -13230,6 +13230,27 @@ export interface components {
             price_impact: components["schemas"]["BacktestPriceImpact"];
             /** Participants */
             participants: components["schemas"]["BacktestParticipantDTO-Input"][];
+        };
+        /**
+         * MonteCarloConfigDTO
+         * @description O que o host escolhe para uma rodada: as estratégias, o prazo de cada futuro e quantos futuros.
+         */
+        "MonteCarloConfigDTO-Output": {
+            /** Name */
+            name: string;
+            /** Years */
+            years: number;
+            /** Future Count */
+            future_count: number;
+            /** New Futures */
+            new_futures: boolean;
+            /** Starting Cash */
+            starting_cash: string;
+            /** Monthly Contribution */
+            monthly_contribution: string;
+            price_impact: components["schemas"]["BacktestPriceImpact"];
+            /** Participants */
+            participants: components["schemas"]["BacktestParticipantDTO-Output"][];
         };
         /** MonteCarloEndedEventDTO */
         MonteCarloEndedEventDTO: {
@@ -13315,6 +13336,7 @@ export interface components {
             max_futures: number;
             /** Max Participants */
             max_participants: number;
+            config: components["schemas"]["MonteCarloConfigDTO-Output"] | null;
         };
         /** MonteCarloStatusDTO */
         MonteCarloStatusDTO: {
@@ -30814,7 +30836,9 @@ export interface operations {
     };
     get_setup_api_monte_carlo_setup_get: {
         parameters: {
-            query?: never;
+            query?: {
+                from?: number | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -30897,7 +30921,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MonteCarloConfigDTO"];
+                "application/json": components["schemas"]["MonteCarloConfigDTO-Input"];
             };
         };
         responses: {

@@ -25,8 +25,13 @@ export default function BacktestNewPage() {
   const fromParam = Number(params.get("from"));
   const from = Number.isInteger(fromParam) && fromParam > 0 ? fromParam : undefined;
   const mode: BacktestMode = params.get("modo") === "futuros" ? "futures" : "period";
-  const { data: setup, error, refetch } = useBacktestSetup(from);
-  const { data: futures, error: futuresError, refetch: refetchFutures } = useMonteCarloSetup();
+  // O `from` é o número de um backtest salvo no modo período e o de uma rodada salva no modo futuros
+  const { data: setup, error, refetch } = useBacktestSetup(mode === "period" ? from : undefined);
+  const {
+    data: futures,
+    error: futuresError,
+    refetch: refetchFutures,
+  } = useMonteCarloSetup(mode === "futures" ? from : undefined);
   const { data: round } = useMonteCarloStatus();
 
   // A rodada de futuros que corre ocupa a tela de configuração

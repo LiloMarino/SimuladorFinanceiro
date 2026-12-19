@@ -47,8 +47,11 @@ export function setupStartDate(setup: BacktestSetup) {
   return setup.config?.start_date ?? defaultPeriod(setup.coverage).startDate;
 }
 
-/** O que o modo "muitos futuros" mostra quando o formulário abre. */
+/** Os anos, a quantidade e os futuros do modo "muitos futuros": os da configuração de partida da rodada ou, sem ela, o padrão. */
 function futuresDefaults(futures: MonteCarloSetup) {
+  const { config } = futures;
+  if (config)
+    return { years: String(config.years), futureCount: String(config.future_count), newFutures: config.new_futures };
   return {
     years: String(Math.min(DEFAULT_FUTURE_YEARS, futures.max_years)),
     futureCount: String(DEFAULT_FUTURE_COUNT),
@@ -56,20 +59,27 @@ function futuresDefaults(futures: MonteCarloSetup) {
   };
 }
 
-/** O formulário como abre: a configuração do backtest de partida ou, sem ela, o padrão com o nome livre. */
+/** O formulário como abre: a configuração de partida do modo (o backtest mais recente ou a rodada de futuros) ou, sem ela, o padrão com o nome livre. */
 export function formValues(
   setup: BacktestSetup,
   strategies: StrategyInfo[],
   futures: MonteCarloSetup,
   mode: BacktestMode,
 ): BacktestFormValues {
-  const { config } = setup;
-  const name = mode === "futures" ? futures.suggested_name : (config?.name ?? setup.suggested_name);
-  if (!config) {
+  // O dinheiro, o impacto e as estratégias vêm da rodada de futuros quando ela tem configuração de partida; senão, do backtest mais recente
+  const source = mode === "futures" ? (futures.config ?? setup.config) : setup.config;
+  const period = setup.config
+    ? { startDate: setup.config.start_date, endDate: setup.config.end_date }
+    : defaultPeriod(setup.coverage);
+  const name =
+    mode === "futures"
+      ? (futures.config?.name ?? futures.suggested_name)
+      : (setup.config?.name ?? setup.suggested_name);
+  if (!source) {
     return {
       mode,
       name,
-      ...defaultPeriod(setup.coverage),
+      ...period,
       ...futuresDefaults(futures),
       startingCash: moneyToField(DEFAULT_STARTING_CASH),
       monthlyContribution: moneyToField(DEFAULT_CONTRIBUTION),
@@ -80,13 +90,12 @@ export function formValues(
   return {
     mode,
     name,
-    startDate: config.start_date,
-    endDate: config.end_date,
+    ...period,
     ...futuresDefaults(futures),
-    startingCash: moneyToField(config.starting_cash),
-    monthlyContribution: moneyToField(config.monthly_contribution),
-    priceImpact: config.price_impact,
-    participants: config.participants
+    startingCash: moneyToField(source.starting_cash),
+    monthlyContribution: moneyToField(source.monthly_contribution),
+    priceImpact: source.price_impact,
+    participants: source.participants
       .filter((p) => strategies.some((s) => s.key === p.strategy_key))
       .map((p) =>
         editValues(strategies, {
