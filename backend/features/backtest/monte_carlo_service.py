@@ -3,6 +3,7 @@
 import logging
 import threading
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 from backend.core import repository
@@ -16,6 +17,7 @@ from backend.core.dto.monte_carlo import (
     MonteCarloRunDTO,
     MonteCarloSetupDTO,
     MonteCarloStatusDTO,
+    MonteCarloSummaryDTO,
 )
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.runtime.realtime import notify
@@ -26,27 +28,58 @@ from backend.features.backtest.monte_carlo import FutureOutcome, RoundCancelledE
 logger = logging.getLogger(__name__)
 
 DEFAULT_NAME = "Muitos futuros"
+# O consolidado parcial pede ao menos três futuros prontos: pior, do meio e melhor são futuros diferentes
+MIN_PARTIAL_FUTURES = 3
+# Segundos entre dois avisos de progresso, que carregam o consolidado refeito
+PARTIAL_INTERVAL = 1.0
 
 
 class _Round:
-    """A rodada que corre: a configuração, o relógio e quantos futuros já acabaram."""
+    """A rodada que corre: a configuração, o relógio, os futuros prontos e o consolidado parcial deles."""
 
-    def __init__(self, config: MonteCarloConfigDTO) -> None:
+    def __init__(
+        self,
+        config: MonteCarloConfigDTO,
+        plan: monte_carlo.RoundPlan,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self.config = config
         self.cancel = threading.Event()
-        self._started_at = time.monotonic()
+        self._plan = plan
+        self._clock = clock
+        self._started_at = clock()
         self._lock = threading.Lock()
-        self._done = 0
+        self._outcomes: list[FutureOutcome] = []
+        self._partial: list[MonteCarloSummaryDTO] | None = None
+        self._last_notice: float | None = None
 
-    def finished(self, done: int, _outcome: FutureOutcome) -> None:
+    def finished(self, _done: int, outcome: FutureOutcome) -> None:
+        """Guarda o futuro pronto; o aviso sai a cada PARTIAL_INTERVAL e leva o consolidado de todos os futuros prontos até ali."""
         with self._lock:
-            self._done = done
+            self._outcomes.append(outcome)
+            now = self._clock()
+            if (
+                self._last_notice is not None
+                and now - self._last_notice < PARTIAL_INTERVAL
+            ):
+                return
+            self._last_notice = now
+            ready = list(self._outcomes)
+        # Abaixo do mínimo faltam o pior, o do meio e o melhor futuro: a tabela espera
+        partial = (
+            monte_carlo.consolidate(self._plan, ready)
+            if len(ready) >= MIN_PARTIAL_FUTURES
+            else None
+        )
+        with self._lock:
+            self._partial = partial
         notify("monte_carlo_progress", self.progress().to_json())
 
     def progress(self) -> MonteCarloProgressDTO:
         with self._lock:
-            done = self._done
-        elapsed = time.monotonic() - self._started_at
+            done = len(self._outcomes)
+            partial = self._partial
+        elapsed = self._clock() - self._started_at
         return MonteCarloProgressDTO(
             name=self.config.name,
             years=self.config.years,
@@ -58,6 +91,7 @@ class _Round:
                 elapsed / done * (self.config.future_count - done) if done else None
             ),
             cancelling=self.cancel.is_set(),
+            partial=partial,
         )
 
 
@@ -104,7 +138,7 @@ def start(config: MonteCarloConfigDTO) -> MonteCarloStatusDTO:
             starting_cash=config.starting_cash,
             monthly_contribution=config.monthly_contribution,
         )
-        current = _Round(config)
+        current = _Round(config, plan)
         with _lock:
             _current = current
         threading.Thread(

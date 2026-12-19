@@ -13268,6 +13268,8 @@ export interface components {
             seconds_left: number | null;
             /** Cancelling */
             cancelling: boolean;
+            /** Partial */
+            partial: components["schemas"]["MonteCarloSummaryDTO"][] | null;
         };
         /**
          * MonteCarloRunDTO

@@ -70,7 +70,7 @@ export function RunCard({ run, deleting, onDelete }: RunCardProps) {
               </span>
             ))}
           </div>
-          {open && <RunTable run={run} />}
+          {open && <RunTable summary={run.summary} futureCount={run.future_count} />}
         </div>
       </CardContent>
     </Card>

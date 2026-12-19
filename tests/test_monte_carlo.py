@@ -551,6 +551,131 @@ def test_the_consolidation_matches_a_hand_calculation():
     assert cdi.median.net_worth == Decimal(100)
 
 
+def ten_futures() -> tuple[Any, list[monte_carlo.FutureOutcome]]:
+    """Um plano de dois participantes mais o 100% CDI e dez futuros já jogados, sem rodar o motor."""
+    plan = SimpleNamespace(
+        groups=[
+            [
+                (participant("A", "chart-1"), None),
+                (participant("B", "chart-2"), None),
+                (participant("100% CDI", "chart-3", "fixed_income"), None),
+            ]
+        ]
+    )
+    outcomes = [
+        monte_carlo.FutureOutcome(
+            seed=index + 1,
+            groups=[
+                monte_carlo.GroupOutcome(
+                    Decimal(100),
+                    [Decimal(80 + index * 7), Decimal(130 - index * 5), Decimal(100)],
+                )
+            ],
+        )
+        for index in range(10)
+    ]
+    return plan, outcomes
+
+
+class FakeClock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def progress_notices(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    sent: list[dict[str, Any]] = []
+    monkeypatch.setattr(
+        service, "notify", lambda event, payload: sent.append({event: payload})
+    )
+    return sent
+
+
+def test_the_partial_of_five_futures_is_the_consolidation_of_those_five(
+    progress_notices: list[dict[str, Any]],
+):
+    plan, outcomes = ten_futures()
+    clock = FakeClock()
+    current = service._Round(round_config(), plan, clock)
+
+    for index, outcome in enumerate(outcomes[:5]):
+        clock.now += service.PARTIAL_INTERVAL
+        current.finished(index + 1, outcome)
+
+    progress = current.progress()
+    assert progress.done_futures == 5
+    assert progress.partial == monte_carlo.consolidate(plan, outcomes[:5])
+    assert progress.partial is not None
+    assert {row.futures for row in progress.partial} == {5}
+
+
+def test_the_progress_notice_carries_the_partial_only_from_three_futures(
+    progress_notices: list[dict[str, Any]],
+):
+    plan, outcomes = ten_futures()
+    clock = FakeClock()
+    current = service._Round(round_config(), plan, clock)
+
+    for index, outcome in enumerate(outcomes[:4]):
+        clock.now += service.PARTIAL_INTERVAL
+        current.finished(index + 1, outcome)
+
+    partials = [
+        notice["monte_carlo_progress"]["partial"] for notice in progress_notices
+    ]
+    assert [partial is None for partial in partials] == [True, True, False, False]
+    assert [row["futures"] for row in partials[2]] == [3, 3, 3]
+    assert [row["futures"] for row in partials[3]] == [4, 4, 4]
+
+
+def test_the_partial_is_held_for_a_second_and_the_next_notice_carries_the_latest_futures(
+    progress_notices: list[dict[str, Any]],
+):
+    plan, outcomes = ten_futures()
+    clock = FakeClock()
+    current = service._Round(round_config(), plan, clock)
+
+    for index in range(4):
+        current.finished(index + 1, outcomes[index])
+    # Os quatro chegaram no mesmo instante: só o primeiro avisou
+    assert len(progress_notices) == 1
+    assert current.progress().done_futures == 4
+
+    clock.now += 0.5
+    current.finished(5, outcomes[4])
+    assert len(progress_notices) == 1
+
+    clock.now += 0.5
+    current.finished(6, outcomes[5])
+    assert len(progress_notices) == 2
+    notice = progress_notices[1]["monte_carlo_progress"]
+    assert notice["done_futures"] == 6
+    assert notice["partial"] == [
+        row.to_json() for row in monte_carlo.consolidate(plan, outcomes[:6])
+    ]
+
+
+def test_the_status_of_a_round_in_progress_carries_the_partial(
+    progress_notices: list[dict[str, Any]],
+    monkeypatch: pytest.MonkeyPatch,
+):
+    plan, outcomes = ten_futures()
+    clock = FakeClock()
+    current = service._Round(round_config(), plan, clock)
+    for index in range(3):
+        clock.now += service.PARTIAL_INTERVAL
+        current.finished(index + 1, outcomes[index])
+    monkeypatch.setattr(service, "_current", current)
+
+    progress = service.status().progress
+
+    assert progress is not None
+    assert progress.partial == monte_carlo.consolidate(plan, outcomes[:3])
+
+
 def test_new_futures_use_a_block_of_seeds_no_saved_round_used():
     taken = [(NEW_SEED_FLOOR, 50), (NEW_SEED_FLOOR + 50, 20)]
 

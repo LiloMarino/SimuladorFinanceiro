@@ -29,5 +29,5 @@ export function displayElapsed(seconds: number) {
 
 /** O que falta para a rodada acabar; sem estimativa enquanto o primeiro futuro não termina. */
 export function displayRoundLeft(secondsLeft: number | null) {
-  return secondsLeft === null ? "calculando" : displaySecondsLeft(secondsLeft);
+  return secondsLeft === null ? "calculando quanto falta" : `faltam ${displaySecondsLeft(secondsLeft)}`;
 }

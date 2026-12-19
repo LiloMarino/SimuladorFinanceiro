@@ -9,12 +9,13 @@ import { displayWins, marginOfError } from "../lib/futures";
 import { FUTURES_MEDIAN_RATIO, FUTURES_OUTCOMES, FUTURES_WINS } from "../lib/futures-metrics";
 
 type RunTableProps = {
-  run: MonteCarloRun;
+  summary: MonteCarloRun["summary"];
+  futureCount: MonteCarloRun["future_count"];
 };
 
-/** O consolidado de uma rodada: uma linha por participante e, por último, o 100% CDI como régua. */
-export function RunTable({ run }: RunTableProps) {
-  const margin = marginOfError(run.future_count);
+/** O consolidado de `futureCount` futuros: uma linha por participante e, por último, o 100% CDI como régua. */
+export function RunTable({ summary, futureCount }: RunTableProps) {
+  const margin = marginOfError(futureCount);
 
   return (
     <Table>
@@ -27,8 +28,8 @@ export function RunTable({ run }: RunTableProps) {
                 metric={FUTURES_WINS}
                 extra={
                   <p>
-                    Com {run.future_count} futuros, esse percentual pode errar até ±{margin} pontos só pela sorte dos
-                    futuros sorteados.
+                    Com {futureCount} futuros, esse percentual pode errar até ±{margin} pontos só pela sorte dos futuros
+                    sorteados.
                   </p>
                 }
               />
@@ -52,7 +53,7 @@ export function RunTable({ run }: RunTableProps) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {run.summary.map((row) => (
+        {summary.map((row) => (
           <SummaryRow key={row.nickname} row={row} />
         ))}
       </TableBody>

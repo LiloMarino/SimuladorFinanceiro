@@ -39670,6 +39670,20 @@
           "cancelling": {
             "type": "boolean",
             "title": "Cancelling"
+          },
+          "partial": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MonteCarloSummaryDTO"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partial"
           }
         },
         "additionalProperties": false,
@@ -39682,7 +39696,8 @@
           "done_futures",
           "elapsed_seconds",
           "seconds_left",
-          "cancelling"
+          "cancelling",
+          "partial"
         ],
         "title": "MonteCarloProgressDTO"
       },

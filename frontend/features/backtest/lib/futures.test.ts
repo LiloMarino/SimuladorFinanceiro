@@ -31,7 +31,7 @@ describe("displayElapsed e displayRoundLeft", () => {
   it("escreve segundos e minutos", () => {
     expect(displayElapsed(45)).toBe("45 s");
     expect(displayElapsed(720)).toBe("12 min");
-    expect(displayRoundLeft(null)).toBe("calculando");
-    expect(displayRoundLeft(40)).toBe("~40 s");
+    expect(displayRoundLeft(null)).toBe("calculando quanto falta");
+    expect(displayRoundLeft(40)).toBe("faltam ~40 s");
   });
 });

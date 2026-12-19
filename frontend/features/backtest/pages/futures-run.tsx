@@ -58,7 +58,7 @@ export default function FuturesRunPage() {
       {run ? (
         <Card>
           <CardContent>
-            <RunTable run={run} />
+            <RunTable summary={run.summary} futureCount={run.future_count} />
           </CardContent>
         </Card>
       ) : error ? (

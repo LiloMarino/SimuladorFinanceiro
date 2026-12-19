@@ -51,30 +51,6 @@ class MonteCarloSetupDTO(BaseDTO):
     max_participants: int
 
 
-class MonteCarloProgressDTO(BaseDTO):
-    name: str
-    years: int
-    future_count: int
-    new_futures: bool
-    done_futures: int
-    elapsed_seconds: float
-    # Média por futuro já feito vezes os futuros que faltam; nulo antes do primeiro futuro
-    seconds_left: float | None
-    cancelling: bool
-
-
-class MonteCarloStatusDTO(BaseDTO):
-    progress: MonteCarloProgressDTO | None
-    participants: list[BacktestParticipantDTO]
-
-
-class MonteCarloEndedEventDTO(BaseDTO):
-    # "completed", "cancelled" ou "error"
-    reason: str
-    run_id: int | None
-    message: str | None
-
-
 class MonteCarloOutcomeDTO(BaseDTO):
     """O resultado de um participante em um dos futuros: o patrimônio final e quanto rendeu sobre o aportado."""
 
@@ -97,6 +73,32 @@ class MonteCarloSummaryDTO(BaseDTO):
     worst: MonteCarloOutcomeDTO
     median: MonteCarloOutcomeDTO
     best: MonteCarloOutcomeDTO
+
+
+class MonteCarloProgressDTO(BaseDTO):
+    name: str
+    years: int
+    future_count: int
+    new_futures: bool
+    done_futures: int
+    elapsed_seconds: float
+    # Média por futuro já feito vezes os futuros que faltam; nulo antes do primeiro futuro
+    seconds_left: float | None
+    cancelling: bool
+    # O consolidado dos futuros prontos até o último aviso; nulo com menos de três
+    partial: list[MonteCarloSummaryDTO] | None
+
+
+class MonteCarloStatusDTO(BaseDTO):
+    progress: MonteCarloProgressDTO | None
+    participants: list[BacktestParticipantDTO]
+
+
+class MonteCarloEndedEventDTO(BaseDTO):
+    # "completed", "cancelled" ou "error"
+    reason: str
+    run_id: int | None
+    message: str | None
 
 
 class MonteCarloRunDTO(BaseDTO):

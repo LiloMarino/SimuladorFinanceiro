@@ -1,11 +1,12 @@
 import { Info } from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Card, CardContent } from "@/shared/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Progress } from "@/shared/components/ui/progress";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useRealtime } from "@/shared/hooks/useRealtime";
 import { CancelRoundDialog } from "../components/cancel-round-dialog";
+import { RunTable } from "../components/run-table";
 import { useCancelMonteCarlo } from "../hooks/mutations/useCancelMonteCarlo";
 import { useMonteCarloStatus } from "../hooks/queries/useMonteCarloStatus";
 import { displayElapsed, displayRoundLeft, displayYears } from "../lib/futures";
@@ -34,6 +35,8 @@ export default function FuturesRunningPage() {
   if (!status.progress) return <Navigate to={FORM_PATH} replace />;
 
   const { progress, participants } = status;
+  // Toda linha do parcial conta os mesmos futuros prontos: a primeira dá o tamanho da amostra
+  const partial = progress.partial !== null && progress.partial.length > 0 ? progress.partial : null;
   const percent = progress.future_count > 0 ? (progress.done_futures / progress.future_count) * 100 : 0;
   const current = Math.min(progress.done_futures + 1, progress.future_count);
 
@@ -59,7 +62,7 @@ export default function FuturesRunningPage() {
             <div className="grid gap-0.5">
               <span className="text-xs font-semibold tracking-[.06em] text-faint-foreground uppercase">Rodando</span>
               <span className="font-mono text-[28px] leading-tight font-semibold">
-                futuro {current} de {progress.future_count}
+                Futuro {current} de {progress.future_count}
               </span>
             </div>
 
@@ -68,7 +71,7 @@ export default function FuturesRunningPage() {
             <div className="grid gap-0.5 text-right">
               <span className="font-mono text-xl font-semibold">{Math.floor(percent)}%</span>
               <span className="text-xs text-muted-foreground">
-                {progress.done_futures} prontos · levou {displayElapsed(progress.elapsed_seconds)} · faltam{" "}
+                {progress.done_futures} prontos · levou {displayElapsed(progress.elapsed_seconds)} ·{" "}
                 {displayRoundLeft(progress.seconds_left)}
               </span>
             </div>
@@ -76,12 +79,35 @@ export default function FuturesRunningPage() {
         </CardContent>
       </Card>
 
+      {/* Parcial */}
+      <Card>
+        {partial ? (
+          <>
+            <CardHeader>
+              <CardTitle>
+                Parcial: {partial[0].futures} de {progress.future_count} futuros
+              </CardTitle>
+              <CardDescription>Os números mudam até o último futuro ficar pronto.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <RunTable summary={partial} futureCount={partial[0].futures} />
+            </CardContent>
+          </>
+        ) : (
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              O parcial aparece quando os primeiros futuros ficarem prontos.
+            </p>
+          </CardContent>
+        )}
+      </Card>
+
       {/* A sala espera */}
       <div className="flex items-center gap-3 rounded-xl bg-sidebar px-4 py-3 text-[13px] text-sidebar-foreground">
         <Info className="size-4 shrink-0 text-sidebar-primary" />
         <span>
-          <b className="text-white">A sala está esperando.</b> Ninguém inicia partida até a rodada terminar. O
-          consolidado só aparece com todos os futuros prontos, e cancelar não guarda nada.
+          <b className="text-white">A sala está esperando.</b> Ninguém inicia partida até a rodada terminar, e cancelar
+          não guarda nada.
         </span>
       </div>
     </div>
