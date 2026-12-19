@@ -135,7 +135,7 @@ def test_every_strategy_lists_its_presets_from_the_highest_score_down(room):
     best = next(i for i in infos if i.key == "buy_and_hold").presets[0]
     assert (best.key, best.level.value, best.score) == (
         "buy_and_hold.best_one_per_sector",
-        "hard",
+        "very_hard",
         18.0,
     )
     assert (best.score_low, best.score_high) == (13.5, 22.4)
