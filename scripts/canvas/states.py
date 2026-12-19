@@ -4834,6 +4834,71 @@ def import_assets_batch(page: Page) -> None:
     page.wait_for_load_state("networkidle")
 
 
+def open_lobby(page: Page) -> None:
+    """Entra com o nickname do host até o lobby; uma partida ativa é encerrada pela API para o lobby abrir."""
+    page.goto("/login")
+    page.get_by_label("Seu nickname").fill(demo_settings()["host"]["nickname"])
+    page.get_by_role("button", name="Entrar").click()
+    returning = page.get_by_role("button", name="Sou eu, entrar")
+    returning.or_(page.get_by_role("heading", name="Carteira")).or_(
+        page.get_by_role("button", name="Iniciar nova simulação")
+    ).first.wait_for()
+    if returning.is_visible():
+        returning.click()
+    page.wait_for_url(re.compile(r"/(lobby)?$"))
+    if urlparse(page.url).path != "/lobby":
+        stopped = page.request.post(urljoin(page.url, "/api/simulation/stop"))
+        if not stopped.ok:
+            raise RuntimeError(f"A partida ativa não parou: HTTP {stopped.status}")
+        page.goto("/lobby")
+    page.get_by_role("button", name="Adicionar bot").wait_for()
+
+
+def open_bot_dialog(page: Page) -> Locator:
+    """Abre o diálogo de adicionar bot pela primeira vaga livre do lobby e espera as estratégias."""
+    open_lobby(page)
+    page.get_by_role("button", name="Adicionar bot").click()
+    dialog = page.get_by_role("dialog")
+    dialog.get_by_role("radiogroup", name="Estratégia").wait_for()
+    return dialog
+
+
+def bot_preset_picker(page: Page) -> None:
+    """Diálogo do bot individual em Comprar e segurar, com a lista da Configuração pronta aberta: nome, selo do nível e nota de cada preset."""
+    dialog = open_bot_dialog(page)
+    tab = dialog.get_by_role("tab", name="Individual")
+    if tab.count():
+        tab.click()
+    dialog.get_by_role("radio", name=re.compile(r"^Comprar e segurar")).click()
+    dialog.locator("#bot-preset").click()
+    page.get_by_role("listbox").or_(page.get_by_role("option").first).first.wait_for()
+
+
+def bot_batch_score_draw(page: Page) -> None:
+    """Diálogo do bot em lote, no sorteio para cada bot pela nota: os dois campos de nota e quantos bots cabem."""
+    dialog = open_bot_dialog(page)
+    dialog.get_by_role("tab", name="Em lote").click()
+    dialog.get_by_role("radio", name=re.compile("Sortear para cada bot")).click()
+    dialog.get_by_role("radio", name="Pela nota").or_(
+        dialog.get_by_role("button", name="Pela nota")
+    ).first.click()
+    expect(dialog.locator("#bot-draw-min")).to_be_visible()
+
+
+def lobby_with_bots(page: Page) -> None:
+    """Lobby com bots sorteados de qualquer estratégia: a linha de cada um mostra o nome e a estratégia."""
+    bots = re.compile(r"\d+ bots")
+    open_lobby(page)
+    if page.get_by_text(bots).count() == 0:
+        dialog = open_bot_dialog(page)
+        dialog.get_by_role("tab", name="Em lote").click()
+        dialog.get_by_role("radio", name=re.compile("Sortear para cada bot")).click()
+        dialog.locator("#bot-quantity").fill("5")
+        dialog.get_by_role("button", name=re.compile(r"^Adicionar 5 bots")).click()
+        dialog.wait_for(state="hidden")
+    expect(page.get_by_text(bots).first).to_be_visible()
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
@@ -5025,4 +5090,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "conta/soberano-cota": account_ticket_sovereign_quota,
     "boleta/fundo-sem-caixa": account_ticket_sovereign_empty,
     "central-dados/importar-lote": import_assets_batch,
+    "bots/configuracao-aberta": bot_preset_picker,
+    "bots/lote-pela-nota": bot_batch_score_draw,
+    "bots/sala-com-bots": lobby_with_bots,
 }
