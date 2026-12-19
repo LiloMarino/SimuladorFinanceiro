@@ -26,9 +26,12 @@ from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
-from backend.features.government import governance, promises, voters
+from backend.features.government import governance, promises, spending, voters
 from backend.features.government.governance import build_governance
-from backend.features.government.government_book import GovernmentBook
+from backend.features.government.government_book import (
+    SECTOR_EXTRA_LIMIT,
+    GovernmentBook,
+)
 from backend.features.government.promise_panel import (
     build_balances,
     build_preview,
@@ -630,6 +633,23 @@ def test_the_tax_and_spending_rows_carry_the_promised_value(
     assert spending[MeasureKind.WELFARE_SPENDING].promised is True
     assert spending[MeasureKind.WELFARE_SPENDING].promised_target == Decimal("0.02")
     assert spending[MeasureKind.PUBLIC_WORKS].promised_target is None
+
+
+def test_the_tax_rows_carry_the_floor_and_limit_of_the_promise_options(
+    book: GovernmentBook, engine, market, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(governance, "_portfolio", lambda *_: None)
+    govern_promising(book, engine, request("0.10"))
+
+    panel = build_governance(book, engine, USERS, ALICE, TERM_START, no_pay)
+
+    for row in panel.taxes:
+        assert row.floor == spending.floor_of(row.kind)
+        assert row.limit == promises.limit_of(row.kind)
+    taxes = {row.kind: row for row in panel.taxes}
+    assert taxes[MeasureKind.CORPORATE_INCOME_TAX_RATE].limit == Decimal("0.60")
+    assert taxes[MeasureKind.STOCK_EXEMPTION].limit is None
+    assert panel.sector_extra_limit == SECTOR_EXTRA_LIMIT
 
 
 def test_balance_hides_the_group_numbers_from_outsiders(

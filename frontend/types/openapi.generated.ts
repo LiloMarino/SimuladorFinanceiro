@@ -11020,6 +11020,8 @@ export interface components {
             presidency: components["schemas"]["PresidencyDTO"] | null;
             /** Sectors */
             sectors: components["schemas"]["SectorOptionDTO"][];
+            /** Sector Extra Limit */
+            sector_extra_limit: string;
             last_impeachment: components["schemas"]["ImpeachmentDTO"] | null;
             /** Vigence Days */
             vigence_days: number;
@@ -18299,6 +18301,10 @@ export interface components {
             promised: boolean;
             /** Promised Target */
             promised_target: string | null;
+            /** Floor */
+            floor: string;
+            /** Limit */
+            limit: string | null;
         };
         /**
          * TeamCompositionDTO

@@ -9,9 +9,13 @@ import {
   lowStreakLabel,
   nextStep,
   percentLabel,
+  pointsToFraction,
+  rateRange,
   rateToFraction,
   sectorEffect,
+  sectorPointsRange,
   signedPoints,
+  todayRatePoints,
 } from "./government";
 
 const measure = (partial: Partial<GovernmentMeasure>) =>
@@ -139,5 +143,38 @@ describe("impactSentence", () => {
 
   it("diz que a medida não muda o alvo quando os grupos se compensam", () => {
     expect(impactSentence({ impact: 0 })).toContain("Não muda o alvo");
+  });
+});
+
+describe("rateRange", () => {
+  it("leva a barra de cada imposto do piso ao teto do servidor", () => {
+    expect(rateRange({ floor: "0", limit: "0.40" })).toEqual({ min: 0, max: 40, step: 0.5 });
+    expect(rateRange({ floor: "0", limit: "0.60" })).toEqual({ min: 0, max: 60, step: 0.5 });
+    expect(rateRange({ floor: "0", limit: "1" })).toEqual({ min: 0, max: 100, step: 0.5 });
+  });
+
+  it("não desenha barra no imposto sem teto", () => {
+    expect(rateRange({ floor: "0", limit: null })).toBeNull();
+  });
+});
+
+describe("sectorPointsRange", () => {
+  it("vai de um décimo de ponto ao teto do servidor", () => {
+    expect(sectorPointsRange("0.2")).toEqual({ min: 0.1, max: 20, step: 0.1 });
+  });
+});
+
+describe("todayRatePoints", () => {
+  it("lê o valor de hoje em pontos e, na renda fixa, o topo da tabela", () => {
+    expect(todayRatePoints({ kind: "CONSUMPTION_TAX_RATE", value: "0.225", top_value: null })).toBe(22.5);
+    expect(todayRatePoints({ kind: "FIXED_INCOME_TABLE", value: "0.15", top_value: "0.225" })).toBe(22.5);
+  });
+});
+
+describe("pointsToFraction", () => {
+  it("devolve ao servidor a fração dos pontos da barra", () => {
+    expect(pointsToFraction(12.5)).toBe("0.125");
+    expect(pointsToFraction(0.1)).toBe("0.001");
+    expect(pointsToFraction(20)).toBe("0.2");
   });
 });

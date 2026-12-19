@@ -14,9 +14,10 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { OptionSelect } from "@/shared/components/option-select";
+import { Slider } from "@/shared/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { normalizeNumberString } from "@/shared/lib/utils";
-import { displayDayMonth } from "@/shared/lib/utils/display";
+import { displayDayMonth, displayDecimal, displayMoney } from "@/shared/lib/utils/display";
 import { formatMoney } from "@/shared/lib/utils/format";
 import type { GovernmentPanel, MeasureKind, ProposeMeasureRequest } from "@/types";
 import { useProposeMeasure } from "../hooks/mutations/useProposeMeasure";
@@ -36,8 +37,11 @@ import {
   impactSentence,
   isGeneral,
   percentLabel,
-  rateToFraction,
+  pointsToFraction,
+  rateRange,
+  sectorPointsRange,
   signedPoints,
+  todayRatePoints,
 } from "../lib/government";
 import { promiseValue } from "../lib/promises";
 import { isNameable, isSpending, SPENDING_KINDS, type SpendingKind } from "@/shared/lib/spending-kinds";
@@ -104,15 +108,19 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
   const [kind, setKind] = useState<GeneralKind>(initialKind && isGeneral(initialKind) ? initialKind : firstFree);
   const [rule, setRule] = useState<ExemptionRule>("keep");
   const [valueText, setValueText] = useState("");
+  // Pontos da barra; nulos até o jogador mexer nela
+  const [ratePoints, setRatePoints] = useState<number | null>(null);
   const [sector, setSector] = useState(panel.sectors[0]?.name ?? "");
   const [segment, setSegment] = useState(WHOLE_SECTOR);
   const [worksSector, setWorksSector] = useState(NO_SECTOR);
   const [worksSegment, setWorksSegment] = useState(WHOLE_SECTOR);
   const [change, setChange] = useState<SectorChange>("tax");
-  const [pointsText, setPointsText] = useState("");
+  const [sectorPoints, setSectorPoints] = useState<number | null>(null);
 
   const generalRows = panel.taxes.filter((tax): tax is typeof tax & { kind: GeneralKind } => isGeneral(tax.kind));
   const row = generalRows.find((candidate) => candidate.kind === kind);
+  const range = row && rateRange(row);
+  const pointsRange = sectorPointsRange(panel.sector_extra_limit);
 
   const spendingRow = panel.spending.rows.find((candidate) => candidate.kind === spendingKind);
   const spendingRenaming = !!spendingRow && isNameable(spendingKind) && isRenaming(spendingRow, spendingName);
@@ -123,10 +131,11 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
     kind,
     rule,
     valueText,
+    ratePoints,
     sector,
     segment,
     change,
-    pointsText,
+    sectorPoints,
     spendingKind,
     spendingFraction: spendingCheck?.status === "ok" ? spendingCheck.fraction : null,
     spendingName: isNameable(spendingKind) ? spendingName.trim() : "",
@@ -152,8 +161,8 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
       : mode === "sector"
         ? !sector
           ? "Escolha um setor."
-          : change === "tax" && !rateToFraction(pointsText)
-            ? "Digite quantos pontos a mais."
+          : change === "tax" && sectorPoints === null
+            ? "Escolha quantos pontos a mais na barra."
             : null
         : kind === "STOCK_EXEMPTION"
           ? rule === "keep"
@@ -162,7 +171,7 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
               ? "Digite o novo limite por mês."
               : null
           : !request
-            ? "Digite a nova alíquota."
+            ? "Mova a barra para a nova alíquota."
             : null;
   const blockedReason = propose.isPending
     ? null
@@ -229,6 +238,7 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
                     setKind(next);
                     setRule("keep");
                     setValueText("");
+                    setRatePoints(null);
                   }}
                   aria-label="Imposto"
                   className="w-full"
@@ -261,30 +271,45 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
                         value={valueText}
                         onChange={(event) => setValueText(formatMoney(event.target.value))}
                       />
+                      <FieldDescription>Hoje {displayMoney(row.value)} por mês.</FieldDescription>
                     </Field>
                   )}
                 </>
               ) : (
-                <Field>
-                  <FieldLabel htmlFor="measure-rate">
-                    {kind === "FIXED_INCOME_TABLE" ? "Tabela única de (%)" : "Nova alíquota (%)"}
-                  </FieldLabel>
-                  <Input
-                    id="measure-rate"
-                    numeric
-                    inputMode="decimal"
-                    placeholder="Ex.: 22,5"
-                    value={valueText}
-                    onChange={(event) => setValueText(event.target.value)}
-                  />
-                  <FieldDescription>
-                    Hoje{" "}
-                    {kind === "FIXED_INCOME_TABLE"
-                      ? `${percentLabel(row.top_value ?? row.value)} no topo`
-                      : percentLabel(row.value)}
-                    .{row.promised_target !== null && ` Prometido: ${promiseValue(kind, row.promised_target)}.`}
-                  </FieldDescription>
-                </Field>
+                range && (
+                  <Field>
+                    <FieldLabel>
+                      {kind === "FIXED_INCOME_TABLE" ? "Tabela única de (%)" : "Nova alíquota (%)"}
+                    </FieldLabel>
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5">
+                      <Slider
+                        aria-label={kind === "FIXED_INCOME_TABLE" ? "Tabela única" : "Nova alíquota"}
+                        min={range.min}
+                        max={range.max}
+                        step={range.step}
+                        marker={{
+                          value: todayRatePoints(row),
+                          label: `Hoje ${percentLabel(todayRatePoints(row) / 100)}`,
+                        }}
+                        value={ratePoints ?? Math.min(Math.max(todayRatePoints(row), range.min), range.max)}
+                        onValueChange={setRatePoints}
+                      />
+                      <span className="min-w-14 text-right font-mono text-[15px] font-semibold">
+                        {percentLabel((ratePoints ?? todayRatePoints(row)) / 100)}
+                      </span>
+                    </div>
+                    <div className="flex justify-end font-mono text-xs text-muted-foreground">
+                      <span>teto {percentLabel(range.max / 100)}</span>
+                    </div>
+                    <FieldDescription>
+                      Hoje{" "}
+                      {kind === "FIXED_INCOME_TABLE"
+                        ? `${percentLabel(row.top_value ?? row.value)} no topo`
+                        : percentLabel(row.value)}
+                      .{row.promised_target !== null && ` Prometido: ${promiseValue(kind, row.promised_target)}.`}
+                    </FieldDescription>
+                  </Field>
+                )
               )}
             </>
           )}
@@ -320,16 +345,24 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
                   </ToggleGroup>
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="measure-points">Quanto (pontos)</FieldLabel>
-                  <Input
-                    id="measure-points"
-                    numeric
-                    inputMode="decimal"
-                    placeholder={change === "exempt" ? "—" : "Ex.: 5"}
-                    disabled={change === "exempt"}
-                    value={change === "exempt" ? "" : pointsText}
-                    onChange={(event) => setPointsText(event.target.value)}
-                  />
+                  <FieldLabel>Quanto (pontos)</FieldLabel>
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5">
+                    <Slider
+                      aria-label="Pontos somados ao IR do setor"
+                      min={pointsRange.min}
+                      max={pointsRange.max}
+                      step={pointsRange.step}
+                      disabled={change === "exempt"}
+                      value={change === "exempt" ? pointsRange.min : (sectorPoints ?? pointsRange.min)}
+                      onValueChange={setSectorPoints}
+                    />
+                    <span className="min-w-12 text-right font-mono text-[15px] font-semibold">
+                      {change === "exempt" || sectorPoints === null ? "—" : displayDecimal(sectorPoints)}
+                    </span>
+                  </div>
+                  <div className="flex justify-end font-mono text-xs text-muted-foreground">
+                    <span>teto {displayDecimal(pointsRange.max)} pontos</span>
+                  </div>
                   <FieldDescription>
                     {change === "exempt"
                       ? `${percentLabel(panel.taxes.find((tax) => tax.kind === "STOCK_PROFIT_RATE")?.value ?? 0)} → 0% nas vendas com lucro.`
@@ -445,10 +478,13 @@ type Draft = {
   kind: GeneralKind;
   rule: ExemptionRule;
   valueText: string;
+  /** Os pontos da barra de alíquota; nulos até o jogador mexer nela */
+  ratePoints: number | null;
   sector: string;
   segment: string;
   change: SectorChange;
-  pointsText: string;
+  /** Os pontos da barra do IR do setor; nulos até o jogador mexer nela */
+  sectorPoints: number | null;
   spendingKind: SpendingKind;
   /** O valor novo da medida de gasto, em fração; nulo enquanto o campo não está pronto */
   spendingFraction: string | null;
@@ -479,14 +515,13 @@ function buildRequest(draft: Draft): ProposeMeasureRequest | null {
     if (!draft.sector) return null;
     const { sector, segment } = addressOf(draft.sector, draft.segment);
     if (draft.change === "exempt") return { kind: "SECTOR_EXEMPT", sector, segment };
-    const points = rateToFraction(draft.pointsText);
-    return points ? { kind: "SECTOR_TAX", value: points, sector, segment } : null;
+    if (draft.sectorPoints === null) return null;
+    return { kind: "SECTOR_TAX", value: pointsToFraction(draft.sectorPoints), sector, segment };
   }
   if (draft.kind === "STOCK_EXEMPTION") {
     if (draft.rule === "end") return { kind: draft.kind, value: "0" };
     const limit = normalizeNumberString(draft.valueText);
     return draft.rule === "change" && Number(limit) > 0 ? { kind: draft.kind, value: limit } : null;
   }
-  const rate = rateToFraction(draft.valueText);
-  return rate ? { kind: draft.kind, value: rate } : null;
+  return draft.ratePoints === null ? null : { kind: draft.kind, value: pointsToFraction(draft.ratePoints) };
 }

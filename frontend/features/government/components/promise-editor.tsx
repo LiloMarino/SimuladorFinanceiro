@@ -9,13 +9,11 @@ import { displayList, displayMoneyCompact } from "@/shared/lib/utils/display";
 import { formatMoney } from "@/shared/lib/utils/format";
 import type { PromisesPanel } from "@/types";
 import { isRaise, isSpending, SPENDING_LABEL } from "@/shared/lib/spending-kinds";
-import { generalLabel, isGeneral, percentLabel, rateToFraction } from "../lib/government";
+import { generalLabel, isGeneral, percentLabel, RATE_SLIDER_STEP, rateToFraction } from "../lib/government";
 import { spendingValue } from "../lib/spending";
 import type { PromiseDraft, PromiseOption } from "../lib/promises";
 
 const WHOLE_SECTOR = "all";
-// Metade de um ponto percentual por passo do controle
-const SLIDER_STEP = 0.5;
 const SPENDING_SLIDER_STEP = 0.1;
 
 type Mode = "general" | "spending" | "sector";
@@ -176,7 +174,7 @@ function TargetField({ draft, option, disabled, onChange }: TargetFieldProps) {
 
   const limit = Number(option.limit ?? 1) * 100;
   // O auxílio e as obras andam em décimos de ponto; os reajustes, em meios pontos
-  const sliderStep = isSpending(option.kind) && !isRaise(option.kind) ? SPENDING_SLIDER_STEP : SLIDER_STEP;
+  const sliderStep = isSpending(option.kind) && !isRaise(option.kind) ? SPENDING_SLIDER_STEP : RATE_SLIDER_STEP;
   const floor = Number(option.floor) * 100;
   const sliderValue = Math.min(Math.max(Number(draft.target ?? option.baseline) * 100, floor), limit);
 

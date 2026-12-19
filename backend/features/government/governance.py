@@ -58,12 +58,16 @@ from backend.features.government import (
     house_panel,
     presidency,
     promises,
+    spending,
     spending_panel,
     voters,
 )
 from backend.features.government import measures as rules
 from backend.features.government.budget import TaxRow
-from backend.features.government.government_book import GovernmentBook
+from backend.features.government.government_book import (
+    SECTOR_EXTRA_LIMIT,
+    GovernmentBook,
+)
 from backend.features.government.panel import build_term, build_term_president
 from backend.features.government.promise_panel import build_term_promises
 from backend.features.government.state import (
@@ -115,6 +119,8 @@ def _tax_row(
         pending=pending,
         promised=promise is not None,
         promised_target=promise.target if promise else None,
+        floor=spending.floor_of(kind),
+        limit=promises.limit_of(kind),
     )
 
 
@@ -229,6 +235,7 @@ def build_governance(
             else None
         ),
         sectors=sector_options(engine),
+        sector_extra_limit=SECTOR_EXTRA_LIMIT,
         last_impeachment=(
             ImpeachmentDTO(
                 date=impeachment.day,

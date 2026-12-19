@@ -33371,6 +33371,10 @@
             "type": "array",
             "title": "Sectors"
           },
+          "sector_extra_limit": {
+            "type": "string",
+            "title": "Sector Extra Limit"
+          },
           "last_impeachment": {
             "anyOf": [
               {
@@ -33427,6 +33431,7 @@
           "portfolio",
           "presidency",
           "sectors",
+          "sector_extra_limit",
           "last_impeachment",
           "vigence_days",
           "promises",
@@ -54304,6 +54309,21 @@
               }
             ],
             "title": "Promised Target"
+          },
+          "floor": {
+            "type": "string",
+            "title": "Floor"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
           }
         },
         "additionalProperties": false,
@@ -54318,7 +54338,9 @@
           "difference",
           "pending",
           "promised",
-          "promised_target"
+          "promised_target",
+          "floor",
+          "limit"
         ],
         "title": "TaxRowDTO"
       },

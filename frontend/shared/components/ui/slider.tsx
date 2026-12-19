@@ -9,20 +9,45 @@ type SliderProps = Omit<SliderPrimitive.Root.Props<number>, "value" | "defaultVa
   onValueChange: (value: number) => void;
   /** Nome do controle para leitores de tela */
   "aria-label": string;
+  /** Uma marca fixa na trilha (o valor de hoje, por exemplo), com o nome que os leitores de tela leem */
+  marker?: { value: number; label: string };
 };
 
 /** Controle deslizante de um só valor: a trilha preenche do mínimo até a posição escolhida. */
-function Slider({ className, value, onValueChange, "aria-label": ariaLabel, ...props }: SliderProps) {
+function Slider({
+  className,
+  value,
+  onValueChange,
+  "aria-label": ariaLabel,
+  marker,
+  min = 0,
+  max = 100,
+  ...props
+}: SliderProps) {
+  const markerShare = marker && max > min ? Math.min(Math.max((marker.value - min) / (max - min), 0), 1) : null;
+
   return (
     <SliderPrimitive.Root
       data-slot="slider"
       value={value}
+      min={min}
+      max={max}
       onValueChange={(next) => onValueChange(Array.isArray(next) ? next[0] : next)}
       className={cn("w-full data-disabled:opacity-60", className)}
       {...props}
     >
       <SliderPrimitive.Control data-slot="slider-control" className="flex h-5 w-full items-center select-none">
         <SliderPrimitive.Track data-slot="slider-track" className="relative h-1.5 w-full rounded-full bg-muted">
+          {marker && markerShare !== null && (
+            <span
+              role="img"
+              aria-label={marker.label}
+              title={marker.label}
+              data-slot="slider-marker"
+              className="absolute top-1/2 h-3.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/50"
+              style={{ left: `${markerShare * 100}%` }}
+            />
+          )}
           <SliderPrimitive.Indicator
             data-slot="slider-range"
             className="rounded-full bg-primary data-disabled:bg-faint-foreground"

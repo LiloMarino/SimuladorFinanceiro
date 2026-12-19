@@ -989,6 +989,9 @@ class TaxRowDTO(BaseDTO):
     # A chapa que governa prometeu mexer nesta linha, e o valor que ela prometeu
     promised: bool
     promised_target: Decimal | None
+    # O menor e o maior valor que a medida da linha aceita, em fração; o maior é nulo no teto da isenção, que não tem limite
+    floor: Decimal
+    limit: Decimal | None
 
 
 class SpendingRowDTO(BaseDTO):
@@ -1156,6 +1159,8 @@ class GovernmentPanelDTO(BaseDTO):
     # Nulo sem presidente jogador
     presidency: PresidencyDTO | None
     sectors: list[SectorOptionDTO]
+    # O máximo de pontos que uma medida soma ao IR de um setor, em fração
+    sector_extra_limit: Decimal
     last_impeachment: ImpeachmentDTO | None
     # Quantos dias a medida aprovada espera para valer
     vigence_days: int

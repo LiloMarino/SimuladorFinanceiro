@@ -186,6 +186,36 @@ export function rateToFraction(text: string) {
   return Number.isFinite(value) && text.trim() !== "" ? String(Math.round(value * 100) / 10000) : null;
 }
 
+// Metade de um ponto percentual por passo da barra de alíquota
+export const RATE_SLIDER_STEP = 0.5;
+// Um décimo de ponto por passo da barra de pontos do IR de um setor
+const SECTOR_POINTS_STEP = 0.1;
+
+/** A barra de uma medida: do piso ao teto, em pontos percentuais, no passo da barra. */
+export type SliderRange = { min: number; max: number; step: number };
+
+/** Uma fração decimal do servidor em pontos percentuais, sem a sobra do ponto flutuante: "0.4" → 40. */
+const fractionToPoints = (fraction: string) => Math.round(Number(fraction) * 10000) / 100;
+
+/** A barra da alíquota de um imposto: do piso ao teto do servidor; nulo no imposto sem teto. */
+export function rateRange(row: Pick<GovernmentPanel["taxes"][number], "floor" | "limit">): SliderRange | null {
+  if (row.limit === null) return null;
+  return { min: fractionToPoints(row.floor), max: fractionToPoints(row.limit), step: RATE_SLIDER_STEP };
+}
+
+/** A barra dos pontos somados ao IR de um setor: do primeiro passo ao teto que o servidor aceita. */
+export function sectorPointsRange(limit: string): SliderRange {
+  return { min: SECTOR_POINTS_STEP, max: fractionToPoints(limit), step: SECTOR_POINTS_STEP };
+}
+
+/** O valor de hoje do imposto em pontos percentuais; na renda fixa, o topo da tabela. */
+export function todayRatePoints(row: Pick<GovernmentPanel["taxes"][number], "kind" | "value" | "top_value">) {
+  return fractionToPoints(row.kind === "FIXED_INCOME_TABLE" ? (row.top_value ?? row.value) : row.value);
+}
+
+/** Os pontos da barra como a fração que o servidor recebe: 12.5 → "0.125". */
+export const pointsToFraction = (points: number) => String(Math.round(points * 100) / 10000);
+
 /** O que a medida rascunhada faz no alvo da aprovação, em uma frase. */
 export function impactSentence(preview: Pick<MeasurePreview, "impact">) {
   const points = Math.abs(preview.impact);
