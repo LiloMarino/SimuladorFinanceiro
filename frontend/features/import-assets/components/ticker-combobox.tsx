@@ -10,15 +10,35 @@ type TickerComboboxProps = {
   onChange: (ticker: string) => void;
   /** Liga a lista de códigos do yFinance; desligada, o campo é só um campo de texto */
   suggest: boolean;
-  placeholder?: string;
-  invalid?: boolean;
-  disabled?: boolean;
+  placeholder?: string | undefined;
+  invalid?: boolean | undefined;
+  disabled?: boolean | undefined;
+  /** Escolher uma sugestão entrega o código aqui em vez de trocar o texto do campo */
+  onChoose?: (ticker: string) => void;
+  /** Enter sem sugestão à escolha entrega o texto digitado */
+  onCommit?: (text: string) => void;
+  /** Backspace com o campo vazio */
+  onBackspaceEmpty?: () => void;
+  /** Texto colado com vírgula: quem recebe o texto o trata, o campo não o insere */
+  onPasteList?: (text: string) => void;
 };
 
 const MIN_CHARS = 2;
 
 /** Campo de código com a lista de códigos da B3 e o nome da empresa. A lista só sugere: o texto digitado continua valendo. */
-export function TickerCombobox({ id, value, onChange, suggest, placeholder, invalid, disabled }: TickerComboboxProps) {
+export function TickerCombobox({
+  id,
+  value,
+  onChange,
+  suggest,
+  placeholder,
+  invalid,
+  disabled,
+  onChoose,
+  onCommit,
+  onBackspaceEmpty,
+  onPasteList,
+}: TickerComboboxProps) {
   const [open, setOpen] = useState(false);
   const [debounced] = useDebounce(value.trim(), 300);
 
@@ -30,7 +50,7 @@ export function TickerCombobox({ id, value, onChange, suggest, placeholder, inva
   const showList = open && enabled && (suggestions.length > 0 || searching);
 
   const choose = (ticker: string) => {
-    onChange(ticker);
+    (onChoose ?? onChange)(ticker);
     setOpen(false);
   };
 
@@ -53,6 +73,21 @@ export function TickerCombobox({ id, value, onChange, suggest, placeholder, inva
         onChange={(e) => {
           onChange(e.target.value);
           setOpen(true);
+        }}
+        onKeyDown={(e) => {
+          // Com sugestões na lista o Enter escolhe a destacada; sem elas, fecha o texto digitado
+          if (e.key === "Enter" && onCommit && !showList) {
+            e.preventDefault();
+            onCommit(value);
+          }
+          if (e.key === "Backspace" && value === "") onBackspaceEmpty?.();
+        }}
+        onPaste={(e) => {
+          const text = e.clipboardData.getData("text");
+          if (onPasteList && text.includes(",")) {
+            e.preventDefault();
+            onPasteList(text);
+          }
         }}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}

@@ -1,8 +1,9 @@
 import { Fragment, useState } from "react";
-import { ChevronDown, CircleCheck, Eraser, RefreshCw } from "lucide-react";
+import { ChevronDown, CircleCheck, Eraser, RefreshCw, Search } from "lucide-react";
 import { SortableTableHead } from "@/shared/components/sortable-table-head";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/components/ui/input-group";
 import { Spinner } from "@/shared/components/ui/spinner";
 import {
   Table,
@@ -23,6 +24,7 @@ import { useRefreshOutdatedStocks } from "../hooks/mutations/useRefreshOutdatedS
 import { useRefreshSeries } from "../hooks/mutations/useRefreshSeries";
 import { afterEnd } from "../lib/after-end";
 import { needsAttention } from "../lib/attention";
+import { searchSeries } from "../lib/search-series";
 import type { TimelineRange } from "../lib/timeline";
 import { AssetClassBadge, AssetOriginBadge } from "./asset-badges";
 import { ClassifyRow } from "./classify-row";
@@ -54,14 +56,17 @@ function afterEndCaption(item: SeriesCoverage): string | null {
 /** Os ativos importados, com a classe e a origem trocáveis na própria linha e a situação de cada um. */
 export function AssetsTable({ series, range, classifying, onClassify }: AssetsTableProps) {
   const [filter, setFilter] = useState<Filter>("ALL");
+  const [query, setQuery] = useState("");
 
   const refreshOne = useRefreshSeries();
   const refreshOutdated = useRefreshOutdatedStocks();
   const correctErrors = useCorrectPriceErrors();
 
   const outdated = series.filter(isOutdatedStock);
-  const attention = series.filter(needsAttention);
-  const sorting = useTableSort(filter === "ATTENTION" ? attention : series, {
+  // A busca e o filtro de atenção valem juntos; o contador do filtro conta dentro da busca
+  const found = searchSeries(series, query);
+  const attention = found.filter(needsAttention);
+  const sorting = useTableSort(filter === "ATTENTION" ? attention : found, {
     asset: (s) => s.key,
     sector: (s) => (s.segment ? `${s.segment.sector} · ${s.segment.segment}` : null),
     end: (s) => s.real_end,
@@ -84,6 +89,17 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
         </CardDescription>
         <CardAction>
           <div className="flex flex-wrap items-center justify-end gap-2">
+            <InputGroup className="w-56">
+              <InputGroupAddon>
+                <Search />
+              </InputGroupAddon>
+              <InputGroupInput
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar por código ou nome"
+                aria-label="Buscar por código ou nome"
+              />
+            </InputGroup>
             <ToggleGroup
               variant="segmented"
               aria-label="Filtrar ativos"
@@ -129,7 +145,16 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
               </span>
             </TableEmptyRow>
           )}
-          {series.length > 0 && sorting.rows.length === 0 && (
+          {series.length > 0 && sorting.rows.length === 0 && query.trim() !== "" && (
+            <TableEmptyRow colSpan={COLUMNS}>
+              <span className="text-muted-foreground">
+                {filter === "ATTENTION"
+                  ? `Nenhum ativo que precise de atenção com «${query.trim()}».`
+                  : `Nenhum ativo com «${query.trim()}».`}
+              </span>
+            </TableEmptyRow>
+          )}
+          {series.length > 0 && sorting.rows.length === 0 && query.trim() === "" && (
             <TableEmptyRow colSpan={COLUMNS}>
               <div className="grid justify-items-center gap-1.5">
                 <CircleCheck className="size-5 text-success" />

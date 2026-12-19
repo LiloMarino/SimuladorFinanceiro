@@ -27,6 +27,7 @@ import { BatchImportResult } from "./batch-import-result";
 import { CorrectOnImportSwitch } from "./correct-on-import-switch";
 import { CsvDropzone } from "./csv-dropzone";
 import { TickerCombobox } from "./ticker-combobox";
+import { TickerPillsField } from "./ticker-pills-field";
 
 export const ADD_ASSET_INPUT_ID = "add-asset-ticker";
 const ADD_ASSET_FILE_ID = "add-asset-file";
@@ -34,7 +35,9 @@ const ADD_ASSET_FILE_ID = "add-asset-file";
 /** Importar uma ou várias ações: progresso, resultado e erro aparecem aqui mesmo, sem toast. */
 export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => void }) {
   const [source, setSource] = useState<Source>("YFINANCE");
-  const [ticker, setTicker] = useState("");
+  // No yFinance os códigos fechados são pílulas e o draft é o que está sendo digitado; no CSV o campo é o draft
+  const [closedCodes, setClosedCodes] = useState<string[]>([]);
+  const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState<CsvInspection | null>(null);
   // O código vem do nome do arquivo até a pessoa digitar o seu
   const [tickerFromFile, setTickerFromFile] = useState(false);
@@ -46,11 +49,11 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
 
   const file = picked && !picked.problem ? picked.file : null;
   // Vários códigos no yFinance vão numa chamada só; um código, ou o CSV, importa um ativo
-  const codes = parseTickers(ticker);
+  const codes = parseTickers([...closedCodes, draft].join(","));
   const isBatch = source === "YFINANCE" && codes.length > 1;
   const request: ImportRequest = {
     source,
-    ticker: source === "CSV" ? ticker.trim().toUpperCase() : (codes[0] ?? ""),
+    ticker: source === "CSV" ? draft.trim().toUpperCase() : (codes[0] ?? ""),
     overwrite,
     file,
   };
@@ -69,7 +72,8 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
   const startOver = () => {
     importAsset.reset();
     importBatch.reset();
-    setTicker("");
+    setClosedCodes([]);
+    setDraft("");
     setPicked(null);
     setTickerFromFile(false);
   };
@@ -77,8 +81,8 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
   const pickFile = (next: CsvInspection | null) => {
     setPicked(next);
     const fromName = next && !next.problem ? tickerFromFileName(next.file.name) : "";
-    if (fromName && (!ticker.trim() || tickerFromFile)) {
-      setTicker(fromName);
+    if (fromName && (!draft.trim() || tickerFromFile)) {
+      setDraft(fromName);
       setTickerFromFile(true);
     }
   };
@@ -113,7 +117,8 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
                 onClassify={onClassify}
                 onRetry={(tickers) => {
                   importBatch.reset();
-                  setTicker(tickers.join(", "));
+                  setClosedCodes(tickers);
+                  setDraft("");
                 }}
               />
               <Button variant="outline" onClick={startOver}>
@@ -166,18 +171,33 @@ export function AddAssetPanel({ onClassify }: { onClassify: (ticker: string) => 
 
               <Field>
                 <FieldLabel htmlFor={ADD_ASSET_INPUT_ID}>Código do ativo</FieldLabel>
-                <TickerCombobox
-                  id={ADD_ASSET_INPUT_ID}
-                  value={ticker}
-                  onChange={(value) => {
-                    setTicker(value);
-                    setTickerFromFile(false);
-                  }}
-                  suggest={source === "YFINANCE" && !ticker.includes(",")}
-                  placeholder={source === "CSV" ? "Ex.: ITSA4" : "PETR4, VALE3, BTC-USD"}
-                  invalid={!!error}
-                  disabled={pending}
-                />
+                {source === "CSV" ? (
+                  <TickerCombobox
+                    id={ADD_ASSET_INPUT_ID}
+                    value={draft}
+                    onChange={(value) => {
+                      setDraft(value);
+                      setTickerFromFile(false);
+                    }}
+                    suggest={false}
+                    placeholder="Ex.: ITSA4"
+                    invalid={!!error}
+                    disabled={pending}
+                  />
+                ) : (
+                  <TickerPillsField
+                    id={ADD_ASSET_INPUT_ID}
+                    codes={closedCodes}
+                    draft={draft}
+                    onChange={(next) => {
+                      setClosedCodes(next.codes);
+                      setDraft(next.draft);
+                    }}
+                    placeholder="PETR4, VALE3, BTC-USD"
+                    invalid={!!error}
+                    disabled={pending}
+                  />
+                )}
                 {source === "CSV" && tickerFromFile && (
                   <FieldDescription>Tirado do nome do arquivo; confira.</FieldDescription>
                 )}
