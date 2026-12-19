@@ -71,6 +71,18 @@
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
+| [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 | — | Baixo | Bom | ⏳ |
+| [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | M25 · 5.0 | — | — | — | 🔍 |
+| [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 | — | Médio | Bom | ⏳ |
+| [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 | — | Baixo | Bom | ⏳ |
+| [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 | — | Baixo | Bom | ⏳ |
+| [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 | — | Baixo | Bom | ⏳ |
+| [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | M25 · 5.0 | — | Alto | Bom | ⏳ |
+| [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 | — | Baixo | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (56 itens — clique pra expandir)</strong></summary>
@@ -148,7 +160,7 @@
 >
 > **Serve:** N4, N8, N10, N12, N31, N40
 >
-> **Progresso:** 25/25 concluídos
+> **Progresso:** 25/37 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -177,6 +189,18 @@
 | 23 | [**F379**](#f379) | Feature | Ordem OCO: saída programada com alvo e proteção | — | ✅ Concluído |
 | 24 | [**F393**](#f393) | Feature | Ordem OCO para recomprar a venda a descoberto | — | ✅ Concluído |
 | 25 | [**F394**](#f394) | Feature | Linhas das ordens pendentes no gráfico do ativo | — | ✅ Concluído |
+| 26 | [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | — | ⏳ Pendente |
+| 27 | [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | ⏳ Pendente |
+| 28 | [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | ⏳ Pendente |
+| 29 | [**F401**](#f401) | Melhoria | Escolha de nível e nota dos bots redesenhada | [F400](#f400) | 🔍 Em avaliação |
+| 30 | [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | ⏳ Pendente |
+| 31 | [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | ⏳ Pendente |
+| 32 | [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | ⏳ Pendente |
+| 33 | [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | ⏳ Pendente |
+| 34 | [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | ⏳ Pendente |
+| 35 | [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | ⏳ Pendente |
+| 36 | [**F408**](#f408) | Feature | Comprar ou vender a descoberto já com alvo e proteção | [F407](#f407) | ⏳ Pendente |
+| 37 | [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | ⏳ Pendente |
 
 ### 5.1 — Ensino (M28)
 
@@ -238,6 +262,16 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [**F398**](#f398) | Correção | Chamada de margem zera a operação inteira | M25 · 5.0 · 26º | 0 | Médio | Bom | ⏳ |
+| [**F399**](#f399) | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | M25 · 5.0 · 27º | 0 | Médio | Bom | ⏳ |
+| [**F400**](#f400) | Melhoria | Cinco níveis de dificuldade para os presets dos bots | M25 · 5.0 · 28º | 1 | Baixo | Bom | ⏳ |
+| [**F402**](#f402) | Melhoria | Resultado parcial enquanto a rodada de futuros roda | M25 · 5.0 · 30º | 0 | Médio | Bom | ⏳ |
+| [**F403**](#f403) | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | M25 · 5.0 · 31º | 0 | Médio | Bom | ⏳ |
+| [**F404**](#f404) | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | M25 · 5.0 · 32º | 0 | Médio | Bom | ⏳ |
+| [**F405**](#f405) | Melhoria | Itens da Vida real recolhidos nas regras da partida | M25 · 5.0 · 33º | 0 | Baixo | Bom | ⏳ |
+| [**F406**](#f406) | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | M25 · 5.0 · 34º | 0 | Baixo | Bom | ⏳ |
+| [**F407**](#f407) | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | M25 · 5.0 · 35º | 1 | Baixo | Bom | ⏳ |
+| [**F409**](#f409) | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | M25 · 5.0 · 37º | 0 | Baixo | Bom | ⏳ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 · 1º | 1 | — | — | 🔍 |
 | [**F132**](#f132) | Feature | Tópicos de "como se joga" do Como jogar | M28 · 5.1 · 2º | 0 | Médio | Bom | ⏳ |
 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 · 3º | 1 | Baixo | Bom | ⏳ |
@@ -274,6 +308,17 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.1 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
+| **F398** | Correção | Chamada de margem zera a operação inteira | — | — | M25 · 5.0 | — | Médio | Médio | Alto | Bom |
+| **F399** | Correção | Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
+| **F400** | Melhoria | Cinco níveis de dificuldade para os presets dos bots | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
+| **F402** | Melhoria | Resultado parcial enquanto a rodada de futuros roda | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
+| **F403** | Melhoria | Rodar de novo uma rodada de futuros e cancelar sem perder a configuração | — | — | M25 · 5.0 | — | Médio | Baixo | Alto | Bom |
+| **F404** | Melhoria | Quantos processos a rodada de futuros usa, com a estimativa de memória | — | — | M25 · 5.0 | — | Médio | Médio | Médio | Bom |
+| **F405** | Melhoria | Itens da Vida real recolhidos nas regras da partida | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
+| **F406** | Melhoria | Busca na aba Ativos e códigos do lote em pílulas | — | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Bom |
+| **F407** | Melhoria | Alvo e proteção em porcentagem sobre o preço médio | — | — | M25 · 5.0 | — | Baixo | Baixo | Alto | Bom |
+| **F408** | Feature | Comprar ou vender a descoberto já com alvo e proteção | — | — | M25 · 5.0 | [F407](#f407) | Alto | Médio | Alto | Bom |
+| **F409** | Melhoria | Alíquotas e valores com limite nas medidas do governo por slider | — | — | M25 · 5.0 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -372,6 +417,105 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
 
+<a id="f398"></a>
+**F398 — Chamada de margem zera a operação inteira.** Achado no playtest de 18/12/2026, na venda a descoberto e na compra com margem: a chamada estava em R$ 220, o preço bateu nela, a posição não zerou, a chamada pulou para R$ 720 e o gatilho voltou a disparar a cada pregão, com o caixa ficando cada vez mais negativo. A causa é a regra atual, não um erro de conta: na abertura do dia seguinte à chamada, `_enforce_margin_calls` (`backend/features/simulation/simulation.py:6009-6038`) chama `LeverageDesk.restore` (`backend/features/variable_income/leverage.py:746-771`), que primeiro trava o caixa livre e a renda fixa de liquidez diária como garantia (na venda a descoberto, garantia maior empurra a chamada para cima, `_call_price`, `leverage.py:297-307`) e depois corta só a quantidade que devolve a parte do jogador a 50%. Com o preço seguindo contra, a chamada dispara de novo. Decidido em 18/12/2026:
+
+- A chamada fecha a operação alavancada inteira. Na abertura do pregão seguinte ao aviso, se a parte do jogador continua abaixo de 30%, `broker.force_close` recebe a quantidade toda (`abs(position.size)`), no preço do dia, e nada do caixa livre nem da renda fixa livre é travado. O `restore` some do motor com o `OPENING_SHARE` usado só por ele; o aviso do dia da chamada continua (`deadline` e a linha da chamada no gráfico), e até a abertura o jogador pode reduzir ou fechar por conta própria.
+- O `restore` do `PositionLeverageDTO` e o texto que pede "recompor até 50%" saem do cartão da posição (`frontend/features/variable-income/components/position-card.tsx:159-169`) e do aviso (`frontend/shared/lib/margin-call-toast.ts:17-36`); o aviso do dia diz que a operação fecha inteira na abertura se o preço não voltar, e o do fechamento diz quanto a operação rendeu ou perdeu.
+- Vale para humanos e bots, e o Como jogar da alavancagem passa a descrever a regra nova.
+
+**Testes:** venda a descoberto que bate na chamada fecha inteira na abertura seguinte, sem travar o caixa livre; idem para a compra com margem; operação que volta acima de 30% antes da abertura não fecha; depois do fechamento não sobra estado alavancado nem chamada nova.
+
+<a id="f399"></a>
+**F399 — Correções do playtest de 18/12: telas dos futuros, lote de bots, sala e Central de dados.** Achados na partida de 18/12/2026, rodando futuros, montando bots e importando ações. Decidido em 18/12/2026:
+
+- **Quantidade de ações travada com "Mais negociadas":** o campo tem `enabled_by` apontando para a escolha "Como escolher o ativo" (`backend/features/strategy/asset_rule.py:111-124`), que é texto, e o formulário habilita só quando o valor é `true` (`frontend/shared/components/strategy-params-form.tsx:148`). O campo fica sempre desabilitado, também o "Tamanho da lista" das estratégias com lista de ações. O motor usa a quantidade nesse modo (`chosen_assets`, `asset_rule.py:265-275`). A visibilidade já é tratada por `hiddenByChoice` (`frontend/shared/lib/strategy-params.ts:75-79`); o `enabled_by` passa a valer só para chave booleana (alavancagem), e o campo da regra de ativos fica habilitado sempre que visível.
+- **Chip vazando do cartão da estratégia:** os chips de `ParamPills` (`frontend/shared/components/param-pills.tsx:13-19`) usam o `Badge` com `whitespace-nowrap overflow-hidden` (`frontend/shared/components/ui/variants/badgeVariants.ts:4`), e o "Alvos Ações pela regra 50%, CDI de liquidez diária 20%, …" do Balanceado passa da borda do cartão (`frontend/features/backtest/components/participant-cards.tsx:76`). O chip fica limitado à largura do cartão, com reticências e o texto inteiro no `title`, por uma variante no `Badge` do design system.
+- **"Anos de cada futuro" desalinha o formulário:** o rótulo quebra em duas linhas na coluna de 110/170px (`frontend/features/backtest/components/futures-card.tsx:175` e `:185`) e o campo fica mais baixo que o "Quantos futuros" ao lado. Os campos da linha ficam alinhados, nos dois modos do cartão.
+- **Texto grande em minúscula e "faltam calculando":** a tela da rodada mostra "futuro 1 de 100" em fonte de título (`frontend/features/backtest/pages/futures-running.tsx:62`), que passa a começar em maiúscula, assim como todo texto em tamanho de título das telas novas da 5.0; "faltam calculando" (`frontend/features/backtest/lib/futures.ts:31-33`) vira "calculando quanto falta".
+- **Botão "Adicionar Comprar e segurar" no estado vazio:** o "Adicionar estratégia" já começa pela primeira estratégia, que é o Comprar e segurar (`frontend/shared/lib/bot-form.ts:39-41`). O botão extra (`frontend/features/backtest/components/backtest-form.tsx:232-241`, com `REFERENCE_STRATEGY` em `:39`) sai.
+- **Cabeçalho do consolidado quebrado:** o grupo "Pior, do meio e melhor futuro" com o subtexto (`frontend/features/backtest/components/run-table.tsx:42-46`, `HeadLabel` em `:74-76`) fica mais alto que as colunas de `rowSpan` 2 e o fundo do grupo começa no meio do cabeçalho. As duas linhas do cabeçalho ficam alinhadas e com o mesmo fundo.
+- **Nota inteira e faixa sem explicação:** a nota aparece arredondada (`shownScore`, `frontend/shared/lib/strategy-presets.ts:15`), e um preset de razão 0,95 mostra "Nota 10" com nível Fácil. A nota passa a ter uma casa decimal ("Nota 9,4"), a faixa vira "entre 8,1 e 10,2", e a dica ⓘ (`frontend/shared/components/preset-score-hint.tsx`) diz que, medido de novo em outros futuros, o preset fica nessa faixa 95 de 100 vezes. O filtro do sorteio compara a nota com a mesma casa decimal. O comentário de `backend/features/strategy/presets.py:85` passa a descrever a faixa como os mil sorteios de `:426-428`.
+- **Seletores do sorteio:** os dois `ToggleGroup` segmentados de `frontend/shared/components/preset-draw-field.tsx:25-56` esticam na largura inteira com as opções à esquerda, e o primeiro abre com o anel de foco à mostra. Ficam na largura do conteúdo, e o anel aparece só com teclado (o mesmo vale para o "Lista / Cartões" do backtest).
+- **Estratégia do bot cortada na sala:** "Termômetro do mercado" é cortado na lista de participantes (`frontend/features/lobby/components/lobby-player-list.tsx:164`, `truncate`). O nome da estratégia quebra em até duas linhas.
+- **Botão de atualizar muda de cara:** na aba Ativos da Central de dados, o botão de atualizar da linha troca de `ghost` para `outline` quando a situação não é "em dia" (`frontend/features/import-assets/components/assets-table.tsx:198`). Fica com a mesma variante em todas as linhas; a situação já aparece no selo ao lado.
+- **Varredura visual das telas da 5.0:** depois dos consertos acima, cada tela mexida na 5.0 (backtest e rodada de futuros, diálogo de bot e de lote, sala, Central de dados, boleta com alvo e proteção, gráfico do ativo, Tesouro, Jornal, governo) é fotografada em 1920 e em 1366×768, e o que estiver quebrado entra nesta lista e é corrigido.
+
+**Testes:** o formulário de parâmetros deixa editar a quantidade com "Mais negociadas"; `shownScore` com uma casa e o filtro do sorteio com nota decimal.
+
+<a id="f400"></a>
+**F400 — Cinco níveis de dificuldade para os presets dos bots.** Pedido no playtest de 18/12/2026: graduar melhor a dificuldade, com níveis acima do Difícil. Hoje são três (`StrategyPresetLevel`, `backend/core/enum/__init__.py:942-947`), com cortes pela razão contra o 100% CDI em `backend/features/strategy/presets.py:40-41` e `:69-76` (Fácil abaixo de nota 10, Médio até 15, Difícil de 15 para cima), e a nota mais alta medida é 18. Decidido em 18/12/2026:
+
+- Cinco níveis: Fácil (nota abaixo de 10), Médio (10 a 13), Difícil (13 a 16), Muito difícil (16 a 20) e Lendário (20 para cima). O Lendário fica vazio até existir preset que chegue lá; no sorteio pelo nível ele aparece desabilitado, com a dica de que nenhum preset chega a nota 20 ainda.
+- O enum, os cortes, os rótulos (`frontend/shared/lib/strategy-presets.ts:5-12`) e as cores do selo (`frontend/shared/components/preset-level-badge.tsx:5`) ganham os dois níveis novos: verde, amarelo, vermelho, vermelho escuro e quase preto, com os tokens no design system.
+- O Como jogar dos bots lista os cinco níveis com as notas.
+
+**Testes:** o nível de cada preset sai dos cortes novos, inclusive nas bordas 13, 16 e 20; o sorteio pelo nível Lendário não sorteia nada.
+
+<a id="f402"></a>
+**F402 — Resultado parcial enquanto a rodada de futuros roda.** Pedido no playtest de 18/12/2026: durante a rodada só aparece a barra de progresso, e o backtest comum já mostra o resultado enquanto corre. Hoje o serviço recebe o resultado de cada futuro pronto (`finished`, `backend/features/backtest/monte_carlo_service.py:41-44`) e avisa só o progresso (`monte_carlo_progress`, lido por `frontend/features/backtest/hooks/queries/useMonteCarloStatus.ts:16-21`); o consolidado sai no fim, por `consolidate` (`backend/features/backtest/monte_carlo.py:472`). Plano:
+
+- A cada futuro pronto, o serviço refaz o consolidado com os futuros prontos (o mesmo `consolidate`, sobre a lista parcial) e o aviso do progresso o carrega; o front aplica no cache com `setQueryData`, no molde do websocket do projeto. Com muitos futuros prontos de uma vez, o aviso sai no máximo a cada segundo.
+- A tela da rodada (`frontend/features/backtest/pages/futures-running.tsx`) mostra a tabela do consolidado (`RunTable`) embaixo da barra, com o título "Parcial: 12 de 100 futuros" e a nota de que os números mudam até o fim. O aviso "O consolidado só aparece com todos os futuros prontos" sai.
+- Com menos de 3 futuros prontos a tabela espera, porque pior, do meio e melhor futuro ainda não existem.
+
+**Testes:** o consolidado parcial com 5 de 10 futuros é igual ao `consolidate` desses 5; o aviso do progresso leva o parcial.
+
+<a id="f403"></a>
+**F403 — Rodar de novo uma rodada de futuros e cancelar sem perder a configuração.** Pedido no playtest de 18/12/2026: cancelar a rodada volta ao formulário vazio, e rodar a mesma configuração mudando um parâmetro exige montar tudo de novo. Hoje o formulário nasce do backtest mais recente (`frontend/features/backtest/lib/form.ts:60-100`, com o `setup` de `useBacktestSetup`), a configuração da rodada vive só em memória no `_Round` (`backend/features/backtest/monte_carlo_service.py:31-38`) e o cancelar navega para o formulário recriado (`frontend/features/backtest/pages/futures-running.tsx:22-31`). O cartão da rodada salva tem "Ver o consolidado", que abre a tabela no próprio cartão, e "Abrir", que leva a `/backtest/futures/:id` (`frontend/features/backtest/pages/futures-run.tsx`) com a mesma tabela (`frontend/features/backtest/components/run-card.tsx:37-50`). Decidido em 18/12/2026:
+
+- O cartão da rodada salva fica com "Ver o consolidado", "Rodar de novo com esta configuração" e "Apagar". A página `/backtest/futures/:id`, a rota e o "Abrir" saem.
+- "Rodar de novo" abre o formulário de futuros preenchido com a configuração guardada da rodada: estratégias e parâmetros, anos, quantos futuros, quais futuros, saldo, aporte e impacto de preço. O formulário recebe os valores já resolvidos do pai, como o `?from=` do backtest por período (`frontend/features/backtest/pages/backtest-new.tsx:28`).
+- Cancelar volta ao formulário preenchido com a configuração da rodada cancelada: o servidor guarda a configuração da última rodada iniciada na sala, salva ou cancelada, e o formulário de futuros abre com ela.
+
+**Testes:** a rodada salva devolve a configuração completa; depois de cancelar, o formulário de futuros recebe a configuração da rodada cancelada.
+
+<a id="f404"></a>
+**F404 — Quantos processos a rodada de futuros usa, com a estimativa de memória.** Pedido no playtest de 18/12/2026: a rodada usa no máximo 6 processos em qualquer computador. Hoje `round_processes` (`backend/features/backtest/monte_carlo.py:248-251`) usa o menor entre 6 (`MAX_ROUND_PROCESSES`, `:75`), os núcleos menos 2 (`SPARE_CORES`, `:76`) e o número de futuros; cada processo joga um futuro inteiro, com todas as estratégias, e pega o próximo ao terminar (`_run_in_processes`, `:311-352`). O comentário de `:72-74` diz que, de 6 em diante, banco e memória limitam mais que os núcleos. Plano:
+
+- Medir a memória de um processo de rodada (pico do RSS, o quanto de RAM o processo ocupa) jogando um futuro, variando anos e número de estratégias, e o tempo da rodada com 4, 6, 8, 12 e 16 processos na máquina de desenvolvimento, para conferir se o teto de 6 ainda vale. A medição vira uma fórmula simples de memória por processo (base mais uma parte por estratégia e por ano) gravada como constantes.
+- O cartão "Futuros e dinheiro" ganha o campo "Processos em paralelo": "Automático" (a regra de hoje, como padrão) ou um número de 1 até os núcleos da máquina. Ao lado, a estimativa "~2,4 GB de memória com 6 processos" e a memória total do computador; acima de 80% da memória, o campo avisa que o computador pode travar.
+- A dica ⓘ explica que cada processo joga um futuro por vez, que mais processos terminam antes até o limite do banco e dos núcleos, e que a memória sobe com cada processo.
+
+**Aceite:** a estimativa fica a menos de 25% do pico medido em rodadas de 5 e 20 anos com 1 e 6 estratégias.
+
+<a id="f405"></a>
+**F405 — Itens da Vida real recolhidos nas regras da partida.** Pedido no playtest de 18/12/2026: as regras da partida ficam compridas, porque cada família da Vida real (Despesas com 12 itens, Renda e emprego com 2, Eventos bons com 7) mostra a frequência e, embaixo, a lista inteira de itens com o "Sortear" e o "× despesa" (`frontend/features/lobby/components/life-events-editor.tsx:50-129`). No uso comum, só a frequência (Desligado, Raro, Normal, Frequente) importa. Plano: cada família mostra a frequência e um "Ajustar cada item (12)" recolhido; aberto, a lista é a de hoje. A família com item mudado do padrão abre já expandida e o resumo diz quantos itens mudaram ("3 itens ajustados").
+
+**Testes:** a família com item fora do padrão abre expandida.
+
+<a id="f406"></a>
+**F406 — Busca na aba Ativos e códigos do lote em pílulas.** Pedido no playtest de 18/12/2026, em duas partes. A aba Ativos da Central de dados é uma tabela plana, só com o filtro "Todas / Precisam de atenção" (`frontend/features/import-assets/components/assets-table.tsx:87-95`), e a ação recém-importada some no meio da lista. E no campo de importar várias ações (`frontend/features/import-assets/components/add-asset-panel.tsx:167-180`) a sugestão de nome só aparece para o primeiro código: ela se desliga quando o texto tem vírgula (`:176`) e usa o texto inteiro (`frontend/features/import-assets/components/ticker-combobox.tsx:23`). Plano:
+
+- Um campo "Buscar por código ou nome" na barra da tabela, à esquerda do filtro, que filtra por código, nome e setor enquanto se digita, junto com o filtro de atenção; o contador do filtro mostra o resultado da busca.
+- No campo do lote, cada código fechado com vírgula ou Enter vira uma pílula com o nome da empresa e um × para tirar; o código que a busca de tickers não reconhece fica com a pílula de aviso. A sugestão vale para o código que está sendo digitado. As pílulas usam o `Badge` do design system.
+
+**Testes:** a busca filtra por código e por nome; o campo do lote separa as pílulas e sugere para o último código.
+
+<a id="f407"></a>
+**F407 — Alvo e proteção em porcentagem sobre o preço médio.** Pedido no playtest de 18/12/2026: o alvo e a proteção da saída programada se digitam em reais (`frontend/features/variable-income/components/order-exit-fields.tsx:11-51`), e num ativo como o Bitcoin isso é digitar "205.000" e calcular de cabeça o preço que dá 2%. A distância "+x,x% de hoje" (`frontend/features/variable-income/lib/order-exit.ts:69-72`) é só leitura. Decidido em 18/12/2026:
+
+- Cada campo ganha o seletor R$ | % dentro dele, à direita. Em %, o alvo é "+2%" e a proteção "−2%" sobre o preço médio da posição; embaixo aparece o preço em reais ("+2% = R$ 102,00") e o resultado bruto da saída ("lucro de R$ 40,00 sobre o custo, antes de corretagem e IR"). A troca de modo converte o valor já digitado.
+- A dica ⓘ diz que +2% é 2% de lucro sobre o que se pagou e que a proteção vira ordem a mercado ao ser tocada, então o preço pode sair pior se o ativo abrir abaixo dela.
+- O que vai ao servidor continua sendo o preço em reais; o modo é só da boleta, lembrado por jogador no navegador.
+
+**Testes:** a conversão de % para preço e de volta, nos dois lados (venda e recompra da venda a descoberto).
+
+<a id="f408"></a>
+**F408 — Comprar ou vender a descoberto já com alvo e proteção.** Pedido no playtest de 18/12/2026: programar a saída exige ter a posição antes, porque o "Alvo e proteção" só aparece com ações livres ou venda a descoberto sem recompra (`ocoAvailable`, `frontend/features/variable-income/components/order-ticket.tsx:147-148`), e o backend exige a posição (`ensure_exit_position`, `backend/features/variable_income/broker.py:460-486`). Logo depois da compra a boleta oferece "programar a saída" (`order-ticket.tsx:379-395`), mas é um segundo passo. Decidido em 18/12/2026:
+
+- A boleta de compra (e a de venda a descoberto) ganha "Com alvo e proteção", com os mesmos campos da saída programada, em R$ ou % sobre o preço da compra.
+- A ordem de entrada leva a saída junto: quando executa, o par OCO nasce com a quantidade executada e os preços em reais, pelo mesmo caminho de `create_exit_pair` (`backend/features/simulation/simulation.py:1003-1010`). Execução parcial arma o par com o que executou e o aumenta a cada parte; entrada cancelada ou vencida não arma nada. Em %, a base é o preço médio da execução.
+- "Suas ordens" mostra a entrada com a saída anexada, e cancelar a entrada cancela a saída que ainda não nasceu.
+- Bots não usam a saída junto.
+
+**Testes:** compra com saída anexada que executa arma o par com a quantidade executada; execução parcial arma e aumenta o par; entrada cancelada não arma nada; a mesma regra na venda a descoberto.
+
+<a id="f409"></a>
+**F409 — Alíquotas e valores com limite nas medidas do governo por slider.** Pedido no playtest de 18/12/2026: no diálogo de nova medida, a "Nova alíquota (%)" é um campo de número livre (`frontend/features/government/components/new-measure-dialog.tsx:268-287`) e o limite só aparece como erro do servidor (piso e teto em `backend/features/government/government_book.py:3577-3584`, tetos em `TAX_LIMITS`, `backend/features/government/promises.py:41-47`). O mesmo vale para "Quanto (pontos)" do IR de setor (0,1 a 20, `:322-332`) e "Novo limite por mês" (`:254-265`). O editor de promessas já usa o `Slider` do design system com piso e teto (`frontend/features/government/components/promise-editor.tsx:190-198`). Plano: os três campos viram `Slider` com o piso e o teto de cada tipo, vindos do servidor no mesmo dado que o editor de promessas usa, com o valor atual marcado e o número escolhido ao lado; o teto de cada imposto aparece no fim da barra.
+
+**Testes:** o slider de cada imposto vai do piso ao teto do servidor.
+
 ---
 
 ## 🔍 Em avaliação
@@ -388,6 +532,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.1 | [F133](#f133), [F379](#f379) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | [F279](#f279) | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
+| **F401** | Melhoria | Escolha de nível e nota dos bots redesenhada | — | — | M25 · 5.0 | [F400](#f400) | A escolha entre as variantes desenhadas pela impeccable. |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -436,6 +581,15 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
+
+<a id="f401"></a>
+**F401 — Escolha de nível e nota dos bots redesenhada.** Pedido no playtest de 18/12/2026, com três queixas: o preset de cada bot se escolhe num combobox (`frontend/shared/components/preset-picker.tsx:19-47`), e o jogador esperava um seletor por nível, como o do lote; o sorteio "Pela nota" são dois campos de número (`frontend/shared/components/preset-draw-field.tsx:59-80`), e ela quer uma faixa arrastável como a do período da partida (`RangeSlider`, `frontend/shared/components/ui/slider.tsx:47-63`, usado em `frontend/shared/components/period-timeline.tsx:122-182`), com o fundo graduado nas cores dos níveis; e a sala não mostra o nível dos bots (`frontend/features/lobby/components/lobby-player-list.tsx:126-170`), que hoje não guardam o preset (`RoomBotDTO`, `backend/core/dto/bot.py:5-12`; o preset é reconhecido pelos parâmetros, `matchingPreset`, `frontend/shared/lib/strategy-presets.ts:22-33`). Plano:
+
+- A impeccable faz a crítica das duas formas do seletor por bot (combobox com selo e nota, e nível segmentado com a lista de presets do nível) e desenha duas variantes, com o "Hoje" ao lado, no HTML local, e a variante escolhida segue para a implementação.
+- O sorteio pela nota vira uma faixa arrastável de 0 a 25, com o fundo nas cores dos cinco níveis, alças nas pontas, arrastar o intervalo inteiro e os números digitáveis ao lado, como no período. O desenho decide se a barra azul do intervalo dá lugar a um contorno que deixa as cores à mostra.
+- Na sala, o bot cujo parâmetro bate com um preset mostra o selo do nível ao lado da estratégia; bot personalizado não mostra selo. O desenho confere se cabe na largura da sala.
+
+**Falta:** a escolha entre as variantes da impeccable.
 
 ---
 
