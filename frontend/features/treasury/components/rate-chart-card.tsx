@@ -21,8 +21,6 @@ import { CHART_TICK } from "@/shared/lib/chart-text";
 const AXIS_WIDTH = 48;
 const MARGIN = { top: 8, right: 8, left: 0, bottom: 0 };
 
-const BAND_FILLS = ["var(--success-soft)", "var(--info-soft)", "var(--warning-soft)", "var(--destructive-soft)"];
-
 const timeLabel = (time: number) => closingLabel(format(new Date(time), "yyyy-MM-dd"));
 
 type RateChartCardProps = {
@@ -175,7 +173,7 @@ function DebtChart({ rows }: { rows: HistoryRow[] }) {
               key={band.name}
               y1={band.from}
               y2={PREMIUM_BANDS[index + 1]?.from ?? top}
-              fill={BAND_FILLS[index]}
+              fill={`var(--${band.tone}-soft)`}
               fillOpacity={1}
               ifOverflow="hidden"
             />

@@ -20248,6 +20248,7 @@
           },
           "csv_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Csv File"
           },

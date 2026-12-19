@@ -6656,7 +6656,10 @@ export interface components {
         Body_import_assets_csv_api_import_assets_csv_post: {
             /** Ticker */
             ticker: string;
-            /** Csv File */
+            /**
+             * Csv File
+             * Format: binary
+             */
             csv_file: string;
             /**
              * Overwrite
