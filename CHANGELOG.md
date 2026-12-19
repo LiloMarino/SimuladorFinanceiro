@@ -4,6 +4,97 @@ Mudanças de cada versão do Simulador Financeiro, da mais nova para a mais anti
 O número segue o [SemVer](https://semver.org/lang/pt-BR/): a versão maior avisa quando algo
 deixa de funcionar para quem atualiza, a menor traz novidade e a de correção conserta bug.
 
+## 5.0.0 Futuros e estratégias (19/12/2026)
+
+O backtest passa a rodar muitos futuros de uma vez, com o 100% CDI como régua, o consolidado parcial enquanto a rodada anda, a escolha de quantos processos usar com a estimativa de memória e o rodar de novo com a mesma configuração. Daí nasce o catálogo de presets das estratégias: cada preset tem uma nota medida contra o CDI, com a faixa de 95%, e um nível de Fácil a Lendário, e os bots da sala se escolhem pelo nível ou pela nota. Chegam as estratégias Bandas de Bollinger, Termômetro do mercado e Dividendos e a Renda fixa no lugar do 100% CDI. Na Renda variável, a ordem OCO põe alvo e proteção na posição, em reais ou em porcentagem sobre o preço médio, já na própria ordem de compra ou de venda a descoberto, e o gráfico mostra as linhas das ordens e da posição; a chamada de margem passa a zerar a posição inteira. O jornal ganha os rumores antecipados, a Central de dados importa várias ações de uma vez e busca na aba Ativos, e as medidas do governo se propõem arrastando uma barra.
+
+As partidas salvas e os ativos importados da 4.x não passam para a 5.0: o banco antigo vai inteiro para um backup, o app recria um vazio e os ativos se importam de novo. O `config.toml` continua valendo.
+
+**Atenção, esta versão quebra a compatibilidade:** algo que funcionava deixa de funcionar para quem atualiza.
+
+### Quebras
+
+- Removida a leitura tolerante de dado gravado pelas versões anteriores
+- Recomeçada a linha de migrations na 5.0
+
+
+### Novidades
+
+- Adicionados ao banco os CHECKs de faixa e de par e a partida nas chaves da fusão de gestoras
+- Adicionados nome e ticker sorteados ao fundar uma estatal
+- Adicionada a rodada de muitos futuros no backtest, com o 100% CDI como régua
+- Adicionada a regra de escolha das ações dos bots
+- Adicionadas as estratégias Bandas de Bollinger, Termômetro do mercado e Dividendos
+- Adicionada a Renda fixa no lugar do 100% CDI e ampliadas as metas do rebalanceamento
+- Adicionados o catálogo de presets das estratégias e a busca dos melhores parâmetros nos futuros de treino
+- Adicionadas a quantidade de ações do comprar e segurar e a recusa da renda fixa sem oferta diária na busca dos presets
+- Adicionadas a folga de 2% na alavancagem dos bots e a busca dos presets salva e retomável
+- Ancorada a taxa longa do Tesouro num juro real de longo prazo
+- Gerado o futuro de cada ação com metade da vantagem sobre as outras ações
+- Adicionadas a nota pela média geométrica, a recalibração a partir do salvo e a temperatura na busca de presets
+- Adicionada a importação de várias ações de uma vez pela Central de dados
+- Adicionados os rumores antecipados no jornal da partida
+- Adicionada a ordem OCO, com alvo e proteção da posição
+- Adicionada a exclusão de regras de ação na busca de presets
+- Adicionada a ordem OCO para recomprar a venda a descoberto
+- Adicionadas as linhas das ordens e da posição no gráfico do ativo
+- Adicionados ao catálogo os presets afinados pela busca
+- Adicionados governo e gestoras de bots na rodada de medição dos níveis
+- Adicionadas estatais fundadas no primeiro pregão da rodada de medição com governo
+- Adicionados ao catálogo o nível e a nota medidos de cada preset e os presets de giro alto
+- Adicionada ao catálogo a faixa de 95% da nota de cada preset
+- Adicionados à tela dos bots os presets com nível e nota e o sorteio pelo nível ou pela nota
+- Adicionados os níveis Muito difícil e Lendário aos presets dos bots
+- Adicionado o consolidado parcial enquanto a rodada de futuros roda
+- Adicionado o rodar de novo com a configuração da rodada de futuros
+- Adicionada a escolha de processos da rodada de futuros com a estimativa de memória
+- Recolhidos os itens da Vida real nas regras da partida
+- Adicionadas a busca na aba Ativos e as pílulas dos códigos do lote
+- Adicionados o alvo e a proteção em porcentagem sobre o preço médio
+- Adicionados o alvo e a proteção na própria ordem de compra e de venda a descoberto
+- Adicionadas as barras de alíquota e de pontos nas medidas do governo
+- Redesenhadas a escolha de nível e de nota dos bots e o nível na sala
+
+### Correções
+
+- Corrigido o nome da partida de rascunho do profile:match
+- Corrigidas as ofertas de banco que fugiam da semente da partida
+- Corrigida a nota de crédito do backtest que lia o histórico sem os últimos pregões
+- Corrigidos os bots do backtest que perdiam o primeiro pregão
+- Corrigido o preço-alvo negativo da recomendação de venda da casa
+- Gravado o pregão numa transação só, com os avisos saindo depois do commit
+- Corrigidos o prazo do acordo da base, a boleta e a cor do Fundo Soberano
+- Corrigida a medição do backtest para ler o patrimônio só no fechamento e contar até o ranking gravado
+- Corrigido o teste do console que lia o extrato pelo id da conta no lugar do id do jogador
+- Corrigida a chamada de margem para fechar a operação alavancada inteira na abertura seguinte
+- Corrigida a tipagem do consolidado parcial da rodada de futuros
+- Corrigidos o formulário dos bots, os chips e o cabeçalho do consolidado dos futuros
+- Corrigidos a configuração repetida no diálogo de bot, a barra da aba Ativos, o gráfico que não encolhia e o resumo técnico em tela menor
+
+### Desempenho
+
+- Acelerada a aba Composição com uma leitura dos fechamentos por partida e dia
+- Lida só a parte da série diária que cada tela de Estatísticas usa
+- Guardados os participantes da partida no motor em vez de relê-los do banco a cada pregão
+- Guardado o efeito do governo de cada dia passado na janela de preços das estratégias
+- Atualizados os indicadores das estratégias um pregão por vez em vez de refeitos sobre a janela inteira
+- Guardado o imposto dos meses fechados no motor em vez de reler o histórico inteiro a cada pregão
+- Guardado o valor justo das estatais por mês fechado e adicionada a espera de 300 ms na prévia da medida
+- Gravada a classificação da partida a cada pregão em vez de montar o relatório Geral na lista de partidas
+- Trocado o TRUNCATE do reset dos testes por DELETE e ajustado o pytest para 6 workers
+- Reescrita a consulta do extrato para o saldo não comparar cada linha com todas as outras
+- Trocada a gravação dos eventos e dos snapshots por COPY
+- Montado o livro de ofertas só quando alguém o assina
+- Guardado em memória o id do título de renda fixa durante a partida
+- Lido da memória o histórico patrimonial que o crédito confere a cada mês
+- Lidos da memória os eventos de ações que o imposto de renda soma
+- Gravados os eventos e os snapshots do backtest só no fim
+- Anualizados uma vez por dia o CDI e o Ibovespa da nota
+- Lidas uma vez por contexto as cotações da renda fixa do robô
+- Acelerada a rodada de muitos futuros com vários processos e menos trabalho por pregão
+- Repartidos entre processos os futuros do script da rodada de muitos futuros
+- Lido da memória o futuro da rodada de muitos futuros e acelerados a marcação e a liquidez
+
 ## 4.4.0 Mesa do trader (09/12/2026)
 
 A Renda variável vira uma mesa de operação. O gráfico de ações abre em tela cheia com ferramentas de desenho (tendência, horizontal, canal, retângulo, Fibonacci, texto e régua, com ímã nas velas), padrões de vela, indicadores, comparação com outro ativo e as notícias do ativo como selos no dia em que saíram. A boleta ganha a ordem com gatilho (stop), a compra com margem e a venda a descoberto, com o resultado, o encerramento e a chamada de margem na tela, e as ações da carteira podem ser emprestadas por posição. O rebalanceamento passa a seguir uma meta com vários ativos e um limite de desbalanceamento, e o novo extrato de caixa mostra cada entrada e saída com filtros por período, tipo e ativo. A lista de ações aguenta muitas ações e ganha uma coluna de filtros com contagens. Nas gestoras, os proventos e as taxas passam a seguir a regra real: o mesmo valor por cota para todos os cotistas, o Mercado inclusive, e as taxas sobre o patrimônio inteiro.

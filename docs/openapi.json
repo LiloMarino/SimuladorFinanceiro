@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Simulador Financeiro",
-    "version": "4.4.0"
+    "version": "5.0.0"
   },
   "paths": {
     "/api/variable-income": {
