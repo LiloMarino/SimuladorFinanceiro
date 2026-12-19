@@ -21,6 +21,7 @@ import type { BotTicker, StrategyInfo, StrategyParam } from "@/types";
 import {
   boundText,
   draftTargets,
+  disabledByKey,
   draftTickers,
   hiddenByChoice,
   integerDraft,
@@ -145,7 +146,7 @@ export function StrategyParamsForm({
                 <NumberField
                   key={param.key}
                   param={param}
-                  disabled={param.enabled_by != null && draft[param.enabled_by] !== true}
+                  disabled={disabledByKey(param, draft)}
                   text={paramText(draft[param.key])}
                   saved={saved[param.key]}
                   compareToDefault={compareToDefault}

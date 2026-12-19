@@ -20,9 +20,11 @@ export function RunTable({ summary, futureCount }: RunTableProps) {
   return (
     <Table>
       <TableHeader>
-        <TableRow>
-          <TableHead rowSpan={2}>Estratégia</TableHead>
-          <TableHead numeric wrap rowSpan={2}>
+        <TableRow variant="head-group">
+          <TableHead top rowSpan={2}>
+            Estratégia
+          </TableHead>
+          <TableHead numeric wrap top rowSpan={2}>
             <HeadLabel label={FUTURES_WINS.label} description={FUTURES_WINS.description}>
               <MetricHint
                 metric={FUTURES_WINS}
@@ -35,12 +37,12 @@ export function RunTable({ summary, futureCount }: RunTableProps) {
               />
             </HeadLabel>
           </TableHead>
-          <TableHead numeric wrap rowSpan={2}>
+          <TableHead numeric wrap top rowSpan={2}>
             <HeadLabel label={FUTURES_MEDIAN_RATIO.label} description={FUTURES_MEDIAN_RATIO.description}>
               <MetricHint metric={FUTURES_MEDIAN_RATIO} />
             </HeadLabel>
           </TableHead>
-          <TableHead numeric wrap colSpan={3}>
+          <TableHead numeric wrap top colSpan={3}>
             <HeadLabel label={FUTURES_OUTCOMES.label} description={FUTURES_OUTCOMES.description}>
               <MetricHint metric={FUTURES_OUTCOMES} />
             </HeadLabel>

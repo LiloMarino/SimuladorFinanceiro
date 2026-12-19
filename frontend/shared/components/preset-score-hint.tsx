@@ -9,7 +9,11 @@ export function PresetScoreHint() {
           A nota compara o bot com deixar o dinheiro no CDI em 100 futuros de 5 anos: 10 é render igual ao CDI, 18 é
           terminar com 80% a mais no futuro do meio.
         </p>
-        <p>A faixa é onde a nota cairia em outros 100 futuros: faixa larga é bot que arrisca mais.</p>
+        <p>
+          A faixa mostra onde a nota fica quando o bot é medido de novo em outros futuros: ela cai dentro da faixa em 95
+          de 100 medições. Exemplo: &quot;Nota 9,4, entre 8,1 e 10,2&quot; quer dizer que, em 95 de 100 novas medições,
+          a nota cai entre 8,1 e 10,2. Faixa larga é bot que arrisca mais.
+        </p>
         <p>O nível resume a nota:</p>
         <ul className="grid gap-0.5">
           <li>Fácil (abaixo de 10): perde do CDI.</li>

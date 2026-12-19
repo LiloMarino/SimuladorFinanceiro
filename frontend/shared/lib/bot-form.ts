@@ -36,8 +36,8 @@ const defaultDrafts = (strategies: StrategyInfo[]) =>
   Object.fromEntries(strategies.map((s) => [s.key, toDraft(defaultValues(s))]));
 
 /** Os valores com que o formulário abre ao adicionar: 1ª estratégia, nome sorteado fora dos usados e a próxima cor livre. */
-export function addValues(strategies: StrategyInfo[], taken: TakenSlot[], strategyKey?: string): BotFormValues {
-  const strategy = strategies.find((s) => s.key === strategyKey) ?? strategies[0];
+export function addValues(strategies: StrategyInfo[], taken: TakenSlot[]): BotFormValues {
+  const strategy = strategies[0];
   return {
     nickname: strategy
       ? drawBotName(

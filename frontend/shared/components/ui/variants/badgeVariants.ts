@@ -63,6 +63,8 @@ export const badgeVariants = cva(
         status: "h-8 px-3 text-[13px]",
         // Contador ao lado do rótulo de um botão
         count: "h-5 min-w-5 px-1.5 text-xs",
+        // Etiqueta de uma linha que cabe na largura do contêiner: o excesso vira reticências
+        "tag-fit": "inline-block h-5 max-w-full shrink truncate rounded-md px-[7px] text-xs leading-5 font-semibold",
         // Nota de uma frase que quebra linha, alinhada à esquerda
         note: "h-auto min-h-6 justify-start rounded-md px-2.5 py-1 text-left whitespace-normal",
         // Círculo numerado de um passo

@@ -35,9 +35,6 @@ import { ParticipantList } from "./participant-list";
 import { PeriodCard } from "./period-card";
 import { ReferenceLegend } from "./reference-legend";
 
-/** A estratégia de referência que o estado vazio sugere: é o que faz quem só compra e espera. */
-const REFERENCE_STRATEGY = "buy_and_hold";
-
 type BacktestFormProps = {
   setup: BacktestSetup;
   /** Os limites do modo de muitos futuros */
@@ -88,9 +85,9 @@ export function BacktestForm({ setup, futures, strategies, tickerOptions, values
   };
 
   // O nome e a cor da estratégia nova saem dos que ainda estão livres
-  const addParticipant = (strategyKey?: string) => {
+  const addParticipant = () => {
     if (list.length >= max) return;
-    participants.append(addValues(strategies, list, strategyKey), { shouldFocus: false });
+    participants.append(addValues(strategies, list), { shouldFocus: false });
     setSelected(list.length);
   };
 
@@ -229,16 +226,6 @@ export function BacktestForm({ setup, futures, strategies, tickerOptions, values
                       <Plus />
                       Adicionar estratégia
                     </Button>
-                    {strategies.some((s) => s.key === REFERENCE_STRATEGY) && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => addParticipant(REFERENCE_STRATEGY)}
-                      >
-                        Adicionar Comprar e segurar
-                      </Button>
-                    )}
                   </EmptyContent>
                 </Empty>
               ) : wide ? (

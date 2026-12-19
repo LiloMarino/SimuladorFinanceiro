@@ -78,6 +78,11 @@ export function hiddenByChoice(param: StrategyParam, entries: Record<string, unk
   return typeof choice !== "string" || !param.enabled_when.includes(choice);
 }
 
+/** O parâmetro depende de uma chave (`boolean`) desligada: o campo aparece e fica travado. A escolha (`choice`) controla só a visibilidade. */
+export function disabledByKey(param: StrategyParam, entries: Record<string, unknown>) {
+  return param.enabled_by != null && param.enabled_when == null && entries[param.enabled_by] !== true;
+}
+
 export function defaultValues(strategy: StrategyInfo): ParamValues {
   return Object.fromEntries(strategy.params.map((param) => [param.key, param.default]));
 }

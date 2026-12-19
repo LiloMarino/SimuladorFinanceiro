@@ -35,7 +35,9 @@ export function FuturesCard({ form, futures, layout }: FuturesCardProps) {
       name="years"
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid} className="min-w-0">
-          <FieldLabel htmlFor="futures-years">Anos de cada futuro</FieldLabel>
+          <FieldLabel htmlFor="futures-years" className="whitespace-nowrap">
+            Anos de cada futuro
+          </FieldLabel>
           <Input
             {...field}
             id="futures-years"
@@ -184,7 +186,7 @@ export function FuturesCard({ form, futures, layout }: FuturesCardProps) {
           ) : (
             <>
               <NameField form={form} />
-              <div className="grid grid-cols-[110px_minmax(0,1fr)] items-start gap-2.5">
+              <div className="grid grid-cols-[160px_minmax(0,1fr)] items-start gap-2.5">
                 {yearsField}
                 {futureCountField}
               </div>

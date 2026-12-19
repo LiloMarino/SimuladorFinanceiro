@@ -53,6 +53,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
  * `editing`: linha aberta para edição logo abaixo de outra; `current`: a linha de quem está vendo;
  * `subtle`: fundo leve para linhas que não são de jogador; `highlight`: linha para onde um aviso levou;
  * `info`: faixa de explicação no meio da tabela (acompanha `TableCell` `info`).
+ * `head-group`: primeira linha de um cabeçalho de duas linhas, sem a divisória de baixo: as duas linhas leem como um bloco só.
  * `onActivate`: a linha inteira é clicável e também abre com Enter pelo teclado.
  */
 function TableRow({
@@ -72,6 +73,7 @@ function TableRow({
     | "member"
     | "highlight"
     | "info"
+    | "head-group"
     | undefined;
   onActivate?: () => void;
 }) {
@@ -90,7 +92,7 @@ function TableRow({
           : undefined
       }
       className={cn(
-        "border-b border-muted transition-colors outline-none hover:bg-subtle has-aria-expanded:bg-muted/50 focus-visible:bg-subtle focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset data-activatable:cursor-pointer data-[state=selected]:bg-muted data-[variant=current]:bg-info-soft/40 data-[variant=current]:font-semibold data-[variant=editing]:bg-info-soft/50 data-[variant=group]:bg-subtle data-[variant=highlight]:bg-info-soft/40 data-[variant=highlight]:hover:bg-info-soft/60 data-[variant=subtle]:bg-subtle data-[variant=info]:bg-info-soft data-[variant=info]:hover:bg-info-soft data-[variant=team]:bg-[color-mix(in_srgb,var(--team)_6%,transparent)] data-[variant=team]:shadow-[inset_3px_0_0_var(--team)] data-[variant=member]:shadow-[inset_3px_0_0_color-mix(in_srgb,var(--team)_35%,transparent)] data-[variant=warning]:bg-warning-soft/40 data-[variant=editing]:hover:bg-info-soft/50 data-[variant=warning]:hover:bg-warning-soft/60",
+        "border-b border-muted transition-colors outline-none hover:bg-subtle has-aria-expanded:bg-muted/50 focus-visible:bg-subtle focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset data-activatable:cursor-pointer data-[state=selected]:bg-muted data-[variant=current]:bg-info-soft/40 data-[variant=current]:font-semibold data-[variant=editing]:bg-info-soft/50 data-[variant=group]:bg-subtle data-[variant=highlight]:bg-info-soft/40 data-[variant=highlight]:hover:bg-info-soft/60 data-[variant=subtle]:bg-subtle data-[variant=head-group]:border-b-0 data-[variant=info]:bg-info-soft data-[variant=info]:hover:bg-info-soft data-[variant=team]:bg-[color-mix(in_srgb,var(--team)_6%,transparent)] data-[variant=team]:shadow-[inset_3px_0_0_var(--team)] data-[variant=member]:shadow-[inset_3px_0_0_color-mix(in_srgb,var(--team)_35%,transparent)] data-[variant=warning]:bg-warning-soft/40 data-[variant=editing]:hover:bg-info-soft/50 data-[variant=warning]:hover:bg-warning-soft/60",
         className,
       )}
       {...props}
@@ -101,18 +103,21 @@ function TableRow({
 /**
  * `numeric`: coluna de valores, alinhada à direita.
  * `wrap`: o cabeçalho quebra em duas linhas em vez de alargar a coluna.
+ * `top`: o rótulo fica no topo da célula, para o cabeçalho de duas linhas em que todos começam na mesma altura.
  * `trailing`: coluna final só com o ícone de abrir, estreita e sem espaço à esquerda.
  */
 function TableHead({
   className,
   numeric = false,
   wrap = false,
+  top = false,
   trailing = false,
   variant = "default",
   ...props
 }: React.ComponentProps<"th"> & {
   numeric?: boolean | undefined;
   wrap?: boolean | undefined;
+  top?: boolean | undefined;
   trailing?: boolean | undefined;
   variant?: "default" | "compact" | "matrix" | "hint" | "tinted" | undefined;
 }) {
@@ -122,7 +127,8 @@ function TableHead({
       data-slot="table-head"
       data-numeric={numeric ? "" : undefined}
       className={cn(
-        "text-left align-middle font-medium data-numeric:text-right [&:has([role=checkbox])]:pr-0",
+        "text-left font-medium data-numeric:text-right [&:has([role=checkbox])]:pr-0",
+        top ? "py-2 align-top" : "align-middle",
         wrap ? "whitespace-normal" : "whitespace-nowrap",
         variant === "default" && ["h-10 bg-subtle text-xs text-muted-foreground", sidePadding],
         variant === "compact" && "h-auto bg-transparent px-0 pb-1 text-xs text-faint-foreground data-numeric:pl-2",

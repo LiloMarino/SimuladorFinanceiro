@@ -124,3 +124,52 @@ describe("StrategyParamsForm do rebalanceamento por meta", () => {
     expect(html).toMatch(/Metas somam <b[^>]*>80%<\/b> · Renda fixa fica com <b[^>]*>20%<\/b>/);
   });
 });
+
+describe("StrategyParamsForm com regra de escolha das ações", () => {
+  const withRule = {
+    ...rebalance,
+    params: [
+      {
+        key: "asset_rule",
+        label: "Como escolher as ações",
+        kind: "choice",
+        default: "most_traded",
+        hint: "",
+        options: [
+          { value: "most_traded", label: "Mais negociadas", summary: "", hint: "" },
+          { value: "custom", label: "Lista própria", summary: "", hint: "" },
+        ],
+      },
+      {
+        key: "asset_count",
+        label: "Tamanho da lista",
+        kind: "int",
+        default: 10,
+        min: 3,
+        max: 15,
+        unit: "ações",
+        hint: "",
+        enabled_by: "asset_rule",
+        enabled_when: ["most_traded"],
+      },
+    ],
+  } as unknown as StrategyInfo;
+
+  it("deixa o tamanho da lista habilitado com Mais negociadas", () => {
+    const values = { asset_rule: "most_traded", asset_count: 10 };
+    const html = renderToStaticMarkup(
+      <StrategyParamsForm
+        strategy={withRule}
+        draft={toDraft(values)}
+        saved={values}
+        errors={{}}
+        tickerOptions={tickers}
+        cash="10000"
+        onChange={() => {}}
+      />,
+    );
+    const input = /<input id="strategy-param-asset_count"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(input).not.toBe("");
+    expect(input).not.toContain(' disabled=""');
+  });
+});

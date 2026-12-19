@@ -4,6 +4,7 @@ import {
   draftErrors,
   rangeHint,
   fromDraft,
+  disabledByKey,
   hiddenByChoice,
   inOptionOrder,
   integerDraft,
@@ -328,6 +329,14 @@ describe("regra de escolha das ações", () => {
     expect(hiddenByChoice(tickers, { asset_rule: "most_traded" })).toBe(true);
     expect(hiddenByChoice(count, { asset_rule: "custom" })).toBe(true);
     expect(hiddenByChoice(rule, { asset_rule: "custom" })).toBe(false);
+  });
+
+  it("deixa a quantidade habilitada com a regra escolhida e trava só o que depende de chave desligada", () => {
+    expect(disabledByKey(count, { asset_rule: "most_traded" })).toBe(false);
+    const debt = { ...count, enabled_by: "leverage", enabled_when: null } as StrategyInfo["params"][number];
+    expect(disabledByKey(debt, { leverage: false })).toBe(true);
+    expect(disabledByKey(debt, { leverage: true })).toBe(false);
+    expect(disabledByKey(rule, { asset_rule: "most_traded" })).toBe(false);
   });
 
   it("ignora o erro de um campo escondido", () => {

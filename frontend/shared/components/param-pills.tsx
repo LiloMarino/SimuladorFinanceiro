@@ -12,9 +12,14 @@ export function ParamPills({ strategy, values }: ParamPillsProps) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {paramPills(strategy, values).map((pill) => (
-        <Badge key={pill.key} variant={pill.changed ? "info" : "secondary"} size="tag" numeric={false}>
-          {pill.label}
-          <b className="font-mono font-semibold">{pill.value}</b>
+        <Badge
+          key={pill.key}
+          variant={pill.changed ? "info" : "secondary"}
+          size="tag-fit"
+          numeric={false}
+          title={`${pill.label} ${pill.value}`}
+        >
+          {pill.label} <b className="font-mono font-semibold">{pill.value}</b>
         </Badge>
       ))}
     </div>

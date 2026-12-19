@@ -91,7 +91,7 @@ class StrategyPreset:
 
     @property
     def score_range(self) -> tuple[Decimal, Decimal]:
-        """Onde a nota cai em 95 de 100 medições em outros 100 futuros."""
+        """A faixa de 95% dos mil sorteios dos 100 futuros de teste, com reposição: em 95 de 100 novas medições a nota cai entre os dois extremos."""
         return (
             SCORE_PER_RATIO * self.measured.low,
             SCORE_PER_RATIO * self.measured.high,

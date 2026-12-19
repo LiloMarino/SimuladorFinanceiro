@@ -164,7 +164,6 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
             </TableEmptyRow>
           )}
           {sorting.rows.map((item) => {
-            const stale = isOutdatedStock(item);
             const updating = updatingThis(item);
             const caption = afterEndCaption(item);
             return (
@@ -216,11 +215,11 @@ export function AssetsTable({ series, range, classifying, onClassify }: AssetsTa
                     <SeriesStatus series={item} updating={updating} />
                   </TableCell>
 
-                  {/* Ações: toda linha atualiza e exclui; só a desatualizada destaca o atualizar */}
+                  {/* Ações: toda linha atualiza e exclui */}
                   <TableCell>
                     <div className="flex items-center justify-end gap-1">
                       <Button
-                        variant={stale ? "outline" : "ghost"}
+                        variant="ghost"
                         size="icon-sm"
                         aria-label={`Atualizar ${item.key}`}
                         title={`Atualizar ${item.key}`}
