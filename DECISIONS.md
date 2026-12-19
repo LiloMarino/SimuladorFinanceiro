@@ -5,7 +5,7 @@
 > **IDs:** `N#` necessidade · `D#` decisão transversal · `F#` feature · `M#` marco.
 > **Sincronização:** criar ou alterar um `N#`/`D#` aqui exige espelhar no `ROADMAP.md` (`upsert-ref`) na mesma mudança.
 >
-> **Última mudança (2026-12-19):** Registrada a D27 (a dica lê o número em até ~30 palavras, o clique no ⓘ abre o tópico do Como jogar, e o tópico termina na docs), que ajusta a consequência da D21.
+> **Última mudança (2026-12-19):** Registrada a D28 (o ensino tem quatro camadas: dica, Como jogar, partida guiada e docs, com o critério de onde vai cada coisa).
 
 ---
 
@@ -337,7 +337,7 @@ Os indicadores saem do caminho: a SELIC soma as variações dos trechos ao últi
 **Status:** ✅ Decidida
 
 **Decisão:** o que se lê sobre o simulador fica em duas camadas, e a interseção tem um sentido só.
-- **No jogo** (a janela "Como jogar", as dicas das métricas, os textos de cada tela): o que é preciso para jogar aquela tela. É curto, traz o exemplo numérico e o "bom e ruim" de cada métrica e diz o mecanismo em palavras ("desemprego abaixo do normal empurra a inflação"), sem os coeficientes do modelo. Funciona sem internet, como o executável, e termina num "Saiba mais" que abre a página da docs.
+- **No jogo** (a janela "Como jogar", as dicas das métricas, os textos de cada tela e a partida guiada, divididos pela D28): o que é preciso para jogar aquela tela. É curto, traz o exemplo numérico e o "bom e ruim" de cada métrica e diz o mecanismo em palavras ("desemprego abaixo do normal empurra a inflação"), sem os coeficientes do modelo. Funciona sem internet, como o executável, e termina num "Saiba mais" que abre a página da docs.
 - **No site da docs** (um site só, no GitHub Pages, para vários leitores): a primeira partida, o guia de cada tela, a referência campo a campo, a explicação de como o simulador calcula (com a fórmula, os números e a fonte), o caminho de quem contribui e a API.
 - Os números do modelo (o 0,35 da curva de Phillips, o 1,5 da reação do Banco Central) moram num lugar só: a página de explicação da docs, que muda junto com o código que os define.
 - A docs aprofunda tudo o que o jogo diz; o jogo não repete a explicação da docs, aponta para ela.
@@ -438,3 +438,32 @@ Entre duas maiores tudo segue compatível. O que só fica limpo quebrando vira c
 - Abrir o Como jogar pausa a partida solo, então passar o mouse não pode abri-lo. O mouse fica com a dica curta, e só o clique, que é intenção, abre o tópico.
 
 **Consequências:** a dica longa de hoje migra para o tópico do conceito, e a dica encolhe para ~30 palavras com o `topic`. O `InfoHint` ganha o mesmo `topic` que o `MetricInfo` já tem. Cada área do jogo ganha um card de tópicos de conceito na versão de ensino, e a D21 passa a ter o tópico entre a dica e a docs.
+
+### D28 — O ensino tem quatro camadas, e o que se ensina decide a camada
+**Status:** ✅ Decidida
+
+**Decisão:** complementa a D21 e a D27. O jogo ensina em quatro camadas. Cada uma tem um trabalho, um formato e um momento em que o jogador a encontra, e aponta para a seguinte em vez de repetir a explicação dela.
+
+| Camada | Ensina | Formato | O jogador encontra |
+| --- | --- | --- | --- |
+| Dica | a ler um número ou um termo da tela | até ~30 palavras: o que é e como ler | passando o mouse ou focando o ⓘ |
+| Como jogar | um conceito, ou um gesto feito numa tela só | cena curta e revisável com os componentes reais do app, no estilo do Ponder do Create e das dicas e truques do Factorio: o tópico de conceito traz o exemplo numérico e o "Bom e ruim"; o passo a passo, o cursor fazendo o gesto | clicando no ⓘ, pelo aviso da tela ou abrindo a janela |
+| Partida guiada | um fluxo que passa por várias telas e precisa de tempo de partida | cenário próprio, de um jogador, que já começa no ponto que o fluxo pede, com objetivos num canto, destaque onde fazer e o passo completado pelo estado do jogo, como o tutorial jogável do Factorio | escolhendo o cenário, fora da partida de verdade |
+| Docs | o modelo e a regra inteira | a fórmula, os coeficientes e a fonte | pelo "Saiba mais" no fim do tópico |
+
+O critério de onde vai cada coisa são cinco perguntas, nesta ordem, e a primeira que responde sim decide:
+1. **É ler um número ou um termo que está na tela?** Dica.
+2. **É um conceito que só se entende com um exemplo numérico** (alavancagem, IR regressivo, Sharpe)? Tópico de conceito no Como jogar, e a dica do número aponta para ele.
+3. **É um gesto feito numa tela só, que cabe numa cena de até ~30 segundos** (comprar uma ação, aplicar num CDB, contratar um empréstimo)? Tópico de passo a passo no Como jogar.
+4. **O fluxo passa por mais de uma tela, precisa de meses de partida para mostrar o resultado, ou depende de um estado difícil de alcançar** (o presidente propondo, votando e acompanhando uma medida; as parcelas do empréstimo sendo pagas; o IR caindo com o tempo)? Partida guiada.
+5. **É a regra inteira** (a fórmula, o coeficiente, de onde vem o número)? Docs.
+
+Um mesmo assunto pode ter um pedaço em cada camada, e cada pedaço fica onde o critério manda: o gesto de aplicar num CDB é tópico do Como jogar, ver o rendimento correr e o IR cair ao longo de um ano é partida guiada, e a tabela do IR regressivo é docs. A partida guiada abre o tópico do gesto ou do conceito quando o passo precisa dele, em vez de explicar de novo.
+
+**Por quê:**
+- O Factorio separa as duas coisas: as dicas e truques são cenas curtas de uma mecânica, e o tutorial jogável ensina a jogar fazendo, com objetivos num mapa limitado. O Ponder do Create mostra a mecânica com as peças reais, que é o que a animação do Como jogar já faz.
+- A cena curta não mostra meses passando, e o jogador comum não chega a certos estados para ver o fluxo: propor uma medida exige ganhar a eleição.
+- A partida de verdade é multijogador e o tempo corre, então o fluxo guiado não cabe dentro dela: precisa de um cenário com o tempo andando quando o passo pede.
+- Sem critério, cada feature nova escolhe a camada pelo que o autor lembrou, e a mesma explicação aparece em duas camadas e diverge.
+
+**Consequências:** a partida guiada nasce como card em avaliação na versão de ensino. Os roteiros dos tópicos de passo a passo passam pelo critério antes de ser aprovados, e o que atravessa meses sai da cena e vai para um cenário. Toda feature que ensina algo diz em que camada cada pedaço mora. Na lista "No jogo" da D21, a partida guiada entra ao lado do Como jogar e das dicas.

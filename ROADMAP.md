@@ -86,7 +86,7 @@
 | [**F422**](#f422) | Feature | Partida guiada para aprender um fluxo jogando | M28 · 5.1 | — | — | — | 🔍 |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (26 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (27 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -116,6 +116,7 @@
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
 | **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F133](#f133), [F193](#f193), [F225](#f225), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F414](#f414), [F415](#f415), [F416](#f416), [F422](#f422) | — | — | ✅ |
+| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F132](#f132), [F418](#f418), [F419](#f419), [F420](#f420), [F421](#f421), [F422](#f422) | — | — | ✅ |
 
 </details>
 
@@ -226,7 +227,7 @@
 | **F56** | Feature | Novidades no app | N14 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.2 | — | Baixo | Baixo | Baixo | Bom |
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.2 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
-| **F132** | Feature | Tópico "Entrar na sala" do Como jogar | N25 | D21 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
+| **F132** | Feature | Tópico "Entrar na sala" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F133** | Feature | Tópicos de conceitos do Como jogar | N25 | D21, D27 | M28 · 5.1 | — | Baixo | Baixo | Médio | Bom |
 | **F139** | Docs | Demonstração regravada com o jogo de hoje | N25 | — | M28 · 5.1 | — | Médio | Baixo | Alto | Bom |
 | **F140** | Docs | Docs reorganizada por tipo de leitor | N25 | D21 | M28 · 5.1 | — | Alto | Baixo | Alto | Bom |
@@ -244,10 +245,10 @@
 | **F415** | Feature | Tópicos de conceito do governo, da eleição e da economia | N25, N41 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Médio | Alto | Bom |
 | **F416** | Feature | Tópicos de conceito da profissão | N25 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Baixo | Médio | Médio |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
-| **F418** | Feature | Tópico "Avançar o tempo" do Como jogar | N25 | D21 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
-| **F419** | Feature | Tópico "Aplicar em renda fixa" do Como jogar | N25 | D21 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
-| **F420** | Feature | Tópico "Ler as estatísticas" do Como jogar | N25 | D21 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
-| **F421** | Feature | Tópico "Pegar crédito" do Como jogar | N25 | D21 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
+| **F418** | Feature | Tópico "Avançar o tempo" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
+| **F419** | Feature | Tópico "Aplicar em renda fixa" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
+| **F420** | Feature | Tópico "Ler as estatísticas" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
+| **F421** | Feature | Tópico "Pegar crédito" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -406,7 +407,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.1 | [F411](#f411) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F422** | Feature | Partida guiada para aprender um fluxo jogando | N25 | D21, D27 | M28 · 5.1 | — | o primeiro cenário e quais fluxos viram cenário; como o backend monta o cenário (partida de um jogador com data, caixa e cargo definidos, bots previsíveis) e controla o tempo; onde a partida guiada se abre (lobby, Como jogar); o painel de objetivos e o destaque, desenhados pela impeccable |
+| **F422** | Feature | Partida guiada para aprender um fluxo jogando | N25 | D21, D27, D28 | M28 · 5.1 | — | o primeiro cenário e quais fluxos viram cenário; como o backend monta o cenário (partida de um jogador com data, caixa e cargo definidos, bots previsíveis) e controla o tempo; onde a partida guiada se abre (lobby, Como jogar); o painel de objetivos e o destaque, desenhados pela impeccable |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -454,7 +455,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
 
 <a id="f422"></a>
-**F422 — Partida guiada para aprender um fluxo jogando.** Serve N25; condicionado por D21 e D27. A animação do Como jogar mostra um gesto numa tela. O fluxo que passa por várias telas e precisa de meses de partida se aprende fazendo: o presidente propondo, votando e acompanhando uma medida; a primeira partida, do lobby à primeira estatística; um empréstimo pagando as parcelas. A partida guiada é um cenário próprio, de um jogador, que começa no ponto que o fluxo pede (já na presidência, com o caixa definido) e em que o tempo anda quando o passo pede. Referência: o tutorial jogável do Factorio, com objetivos num mapa limitado.
+**F422 — Partida guiada para aprender um fluxo jogando.** Serve N25; condicionado por D21, D27 e D28. A animação do Como jogar mostra um gesto numa tela. O fluxo que passa por várias telas e precisa de meses de partida se aprende fazendo: o presidente propondo, votando e acompanhando uma medida; a primeira partida, do lobby à primeira estatística; um empréstimo pagando as parcelas. A partida guiada é um cenário próprio, de um jogador, que começa no ponto que o fluxo pede (já na presidência, com o caixa definido) e em que o tempo anda quando o passo pede. Referência: o tutorial jogável do Factorio, com objetivos num mapa limitado.
 
 **Decidido em 19/12/2026:** os objetivos ficam numa lista num canto, com um destaque onde fazer, e o jogador fica livre para fazer na ordem que quiser. O passo se completa pelo estado do jogo no servidor (a medida proposta existe), não pelo clique, e a mudança de uma tela não quebra o roteiro. As camadas dividem o ensino: a dica lê o número, a animação mostra o gesto de uma tela, a partida guiada ensina o fluxo com tempo e várias telas, e a docs explica o modelo. Os roteiros dos tópicos de como se joga (entrar na sala, avançar o tempo, aplicar em renda fixa, ler as estatísticas e pegar crédito) esperam esta decisão, porque o que atravessa meses pode vir para cá. O cenário também serve à conferência dos fluxos difíceis de alcançar no banco de teste, como propor uma medida, que exige ganhar a eleição.
 
