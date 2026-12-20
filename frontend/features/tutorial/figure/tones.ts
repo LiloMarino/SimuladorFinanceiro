@@ -1,0 +1,24 @@
+// Fundo hachurado: o que se perdeu ou ficou de fora
+export const HATCH = "bg-[repeating-linear-gradient(135deg,var(--muted)_0_6px,var(--background)_6px_12px)]";
+
+/** Cores das peças da figura, todas dos tokens do projeto. */
+export const SWATCH = {
+  base: "bg-muted-foreground/30",
+  strong: "bg-primary",
+  lost: HATCH,
+  ink: "bg-foreground",
+  muted: "bg-muted-foreground/60",
+  danger: "bg-destructive",
+} as const;
+
+export type Swatch = keyof typeof SWATCH;
+
+/** Linhas do gráfico: a cor do traço e a do ponto. */
+export const LINE_TONES = {
+  strong: { stroke: "stroke-primary", fill: "fill-primary" },
+  ink: { stroke: "stroke-foreground", fill: "fill-foreground" },
+  muted: { stroke: "stroke-muted-foreground/60", fill: "fill-muted-foreground/60" },
+  danger: { stroke: "stroke-destructive", fill: "fill-destructive" },
+} as const;
+
+export type LineTone = keyof typeof LINE_TONES;

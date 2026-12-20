@@ -1,0 +1,137 @@
+/** Contas dos exemplos fixos dos tópicos de conceito: a cena e os testes leem os mesmos números. */
+
+// Alavancagem
+
+const LEVERAGE_OWN = 10_000;
+const LEVERAGE_BORROWED = 10_000;
+const LEVERAGE_DROP = 0.1;
+
+interface LeverageState {
+  /** O que está investido. */
+  assets: number;
+  debt: number;
+  /** Patrimônio líquido: o que o jogador tem menos o que deve. */
+  equity: number;
+  /** Dívida ÷ patrimônio líquido. */
+  leverage: number;
+}
+
+const leverageState = (assets: number, debt: number): LeverageState => ({
+  assets,
+  debt,
+  equity: assets - debt,
+  leverage: debt / (assets - debt),
+});
+
+/** Antes e depois de a ação cair: a dívida fica, e a perda sai inteira do dinheiro do jogador. */
+export function leverageExample() {
+  const before = leverageState(LEVERAGE_OWN + LEVERAGE_BORROWED, LEVERAGE_BORROWED);
+  const after = leverageState(before.assets * (1 - LEVERAGE_DROP), LEVERAGE_BORROWED);
+  const loss = before.assets - after.assets;
+  return { drop: LEVERAGE_DROP, before, after, loss, lossOfOwn: loss / before.equity };
+}
+
+// Corte de perdas forçado
+
+/** Fração mínima da operação que precisa ser do jogador (backend: CALL_FLOOR). */
+export const CALL_FLOOR = 0.3;
+
+export const MARGIN_EXAMPLE = {
+  size: 100,
+  debt: 2_000,
+  /** Fechamento de cada dia; o último é a abertura em que a operação é vendida. */
+  prices: [40, 37, 34, 31, 28, 27],
+  /** Dia (índice de `prices`) do primeiro fechamento abaixo do preço da chamada. */
+  callDay: 4,
+  saleDay: 5,
+} as const;
+
+/** Parte do jogador na operação a esse preço: (valor − dívida) ÷ valor. */
+export function ownShare(price: number) {
+  const value = price * MARGIN_EXAMPLE.size;
+  return (value - MARGIN_EXAMPLE.debt) / value;
+}
+
+/** O fechamento em que a parte do jogador cai a 30%: dívida ÷ 0,7 ÷ quantidade. */
+export const callPrice = () => MARGIN_EXAMPLE.debt / (1 - CALL_FLOOR) / MARGIN_EXAMPLE.size;
+
+/** O que sobra dos R$ 2.000 do jogador quando a operação é vendida a esse preço. */
+export const leftAfterSale = (price: number) => price * MARGIN_EXAMPLE.size - MARGIN_EXAMPLE.debt;
+
+// Médias móveis
+
+/** Fechamentos de 14 pregões. */
+export const AVERAGE_PRICES = [30, 29, 30, 28, 27, 28, 26, 25, 27, 28, 31, 30, 32, 33] as const;
+export const SHORT_PERIOD = 3;
+export const LONG_PERIOD = 5;
+
+/** Média simples dos últimos `period` fechamentos; os primeiros dias, sem janela completa, ficam sem valor. */
+export function simpleAverage(values: readonly number[], period: number): (number | null)[] {
+  return values.map((_, index) => {
+    if (index + 1 < period) return null;
+    const window = values.slice(index + 1 - period, index + 1);
+    return window.reduce((sum, value) => sum + value, 0) / period;
+  });
+}
+
+// Nota de risco
+
+/** Os três componentes da nota, com a regra do backend: alavancagem 40 − 40·x, volatilidade 30·(1 − v÷45%), atrasos 30 − 10·n. */
+const RATING_EXAMPLE = { debtShare: 0.25, volatility: 0.18, delays: 0 };
+
+export const RATING_PARTS_MAX = { leverage: 40, volatility: 30, payments: 30 } as const;
+
+export function ratingExample() {
+  const { debtShare, volatility, delays } = RATING_EXAMPLE;
+  const leverage = Math.round(Math.max(RATING_PARTS_MAX.leverage - 40 * debtShare, 0));
+  const volatilityPoints = Math.round(Math.max(RATING_PARTS_MAX.volatility * (1 - volatility / 0.45), 0));
+  const payments = Math.round(Math.max(RATING_PARTS_MAX.payments - 10 * delays, 0));
+  const points = { leverage, volatility: volatilityPoints, payments };
+  return { ...RATING_EXAMPLE, points, total: leverage + volatilityPoints + payments };
+}
+
+/** Faixas da nota: pontos mínimos de cada letra, da pior para a melhor. */
+export const RATING_BANDS = [
+  { grade: "D", from: 0 },
+  { grade: "CCC", from: 30 },
+  { grade: "B", from: 40 },
+  { grade: "BB", from: 50 },
+  { grade: "BBB", from: 60 },
+  { grade: "A", from: 70 },
+  { grade: "AA", from: 80 },
+  { grade: "AAA", from: 90 },
+] as const;
+
+/** A letra da maior faixa que os pontos alcançam. */
+export function gradeFor(points: number) {
+  return RATING_BANDS.reduce((found, band) => (points >= band.from ? band : found), RATING_BANDS[0]).grade;
+}
+
+/** Juro (acima da SELIC) e limite de dívida da nota A, do exemplo. */
+export const GRADE_A_TERMS = { spread: 0.05, debtLimit: 0.6 } as const;
+
+// Correlação
+
+/** Retornos diários, em %, de quatro ativos ao longo de 8 pregões. */
+export const RETURNS = {
+  a: [1.0, -2.0, 1.5, -1.0, 2.0, -1.5, 0.5, 1.0],
+  together: [0.8, -1.5, 1.2, -0.4, 1.6, -1.0, 0.9, 0.4],
+  unrelated: [-0.5, -1.5, 0.5, 1.0, 1.0, 1.5, -1.0, -1.5],
+  opposite: [-0.5, 1.0, -0.5, 1.0, -1.5, 1.0, 0.0, -1.0],
+} as const;
+
+/** Correlação de Pearson, a mesma do backend: covariância ÷ (desvio de x · desvio de y). */
+export function pearson(x: readonly number[], y: readonly number[]) {
+  const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const mx = mean(x);
+  const my = mean(y);
+  let covariance = 0;
+  let varianceX = 0;
+  let varianceY = 0;
+  x.forEach((value, index) => {
+    covariance += (value - mx) * ((y[index] ?? 0) - my);
+    varianceX += (value - mx) ** 2;
+    varianceY += ((y[index] ?? 0) - my) ** 2;
+  });
+  return covariance / Math.sqrt(varianceX * varianceY);
+}

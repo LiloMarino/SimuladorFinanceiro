@@ -5,17 +5,17 @@ import { Progress } from "@/shared/components/ui/progress";
 import { cn } from "@/shared/lib/utils";
 import type { Player } from "../hooks/usePlayer";
 import { formatClock } from "../lib/player";
-import type { HowToTopic } from "../lib/topics";
+import type { Topic } from "../lib/topics";
 
 /** `**trecho**` vira negrito. */
-export function RichText({ text }: { text: string }) {
+function RichText({ text }: { text: string }) {
   return text
     .split("**")
     .map((part, index) => (index % 2 ? <b key={index}>{part}</b> : <Fragment key={index}>{part}</Fragment>));
 }
 
 /** Lista de passos que também é o reprodutor: botão de pausa, relógio e a barra do passo em cena. */
-export function StepList({ topic, player }: { topic: HowToTopic; player: Player }) {
+export function StepList({ topic, player }: { topic: Topic; player: Player }) {
   return (
     <div className="grid gap-1.5">
       {/* Controle do reprodutor */}

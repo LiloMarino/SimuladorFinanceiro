@@ -36,12 +36,11 @@ export const INDICATORS: IndicatorInfo[] = [
     hint: {
       label: "Médias móveis",
       description: "Média do fechamento dos últimos pregões",
-      definition:
-        "A média simples (MMS) soma os fechamentos dos últimos N pregões e divide por N. A exponencial (MME) dá mais peso aos dias recentes, então vira antes.",
-      example: "Ex.: fechamentos de R$ 30, R$ 31 e R$ 32 dão MMS de 3 pregões de R$ 31.",
-      reading:
-        "Preço acima da média costuma ser lido como tendência de alta (compra); abaixo, de baixa (venda). Quando a média curta cruza a longa para cima, a alta ganha força.",
+      definition: "A média dos últimos N fechamentos: a MMS pesa todos igual, a MME pesa mais os recentes.",
+      example: "Ex.: fechamentos de R$ 30, R$ 31 e R$ 32 → MMS 3 de R$ 31.",
+      reading: "Preço acima da média sugere alta; quando a média curta cruza a longa para cima, a alta ganha força.",
       format: text,
+      topic: "moving-averages",
     },
     summary: (params) => String(params.averages.length),
   },

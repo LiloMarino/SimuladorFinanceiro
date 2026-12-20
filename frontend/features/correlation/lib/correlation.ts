@@ -5,12 +5,11 @@ import type { CorrelationCell, CorrelationWindow } from "@/types";
 export const CORRELATION: MetricInfo = {
   label: "Correlação",
   description: "Quanto dois ativos sobem e caem nos mesmos dias, de −1 a 1",
-  definition:
-    "A correlação de Pearson entre os retornos diários de dois ativos: mede se, nos dias em que um sobe mais que o normal, o outro também sobe.",
-  example: "Ex.: dois bancos como ITUB4 e BBDC4 ficam perto de 0,8, porque as mesmas notícias movem os dois.",
-  reading:
-    "Perto de 1, os dois andam juntos e somam a mesma aposta; perto de 0, um não diz nada sobre o outro; negativa, um tende a subir quando o outro cai. Para diversificar, quanto mais baixa, melhor.",
+  definition: "Mede se, nos dias em que um ativo sobe, o outro também sobe: vai de −1 a +1.",
+  example: "Ex.: dois bancos, como ITUB4 e BBDC4, ficam perto de +0,8.",
+  reading: "Perto de +1 é a mesma aposta duas vezes; perto de 0 ou negativa espalha o risco.",
   format: (value) => displayNumber(value),
+  topic: "correlation",
 };
 
 export const COMMON_DAYS: MetricInfo = {
@@ -30,10 +29,13 @@ export const WINDOWS: { value: CorrelationWindow; label: string }[] = [
   { value: "5y", label: "5 anos" },
 ];
 
+/** Os cortes da leitura: de `strong` para cima andam muito juntos, de `partial` até `strong` em parte, de `independent` até `partial` quase independentes, abaixo disso em direções opostas. */
+export const CORRELATION_LIMITS = { strong: 0.7, partial: 0.3, independent: -0.3 } as const;
+
 const READING_BANDS = [
-  { min: 0.7, label: "andam muito juntos" },
-  { min: 0.3, label: "andam juntos em parte" },
-  { min: -0.3, label: "quase independentes" },
+  { min: CORRELATION_LIMITS.strong, label: "andam muito juntos" },
+  { min: CORRELATION_LIMITS.partial, label: "andam juntos em parte" },
+  { min: CORRELATION_LIMITS.independent, label: "quase independentes" },
   { min: -Infinity, label: "tendem a ir em direções opostas" },
 ] as const;
 
@@ -44,9 +46,12 @@ export function correlationReading(value: number) {
 
 /** O par em uma frase: o que a correlação diz sobre ter os dois ativos juntos. */
 export function pairExplanation(value: number) {
-  if (value >= 0.7) return "Quando um sobe, o outro costuma subir junto: ter os dois é quase a mesma aposta.";
-  if (value >= 0.3) return "Sobem e caem juntos em boa parte dos dias, mas não sempre: diversificam só um pouco.";
-  if (value >= -0.3) return "Um não diz nada sobre o outro: ter os dois ajuda a diversificar.";
+  if (value >= CORRELATION_LIMITS.strong)
+    return "Quando um sobe, o outro costuma subir junto: ter os dois é quase a mesma aposta.";
+  if (value >= CORRELATION_LIMITS.partial)
+    return "Sobem e caem juntos em boa parte dos dias, mas não sempre: diversificam só um pouco.";
+  if (value >= CORRELATION_LIMITS.independent)
+    return "Um não diz nada sobre o outro: ter os dois ajuda a diversificar.";
   return "Quando um cai, o outro tende a subir: ter os dois protege a carteira.";
 }
 

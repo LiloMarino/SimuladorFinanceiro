@@ -1,17 +1,14 @@
 import { useState } from "react";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb, Scale } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { usePlayer } from "../hooks/usePlayer";
-import type { ConceptTopic, HowToTopic, Topic } from "../lib/topics";
-import { RichText, StepList } from "./step-list";
+import type { Topic } from "../lib/topics";
+import { StepList } from "./step-list";
 import { TopicIllustration } from "./topic-illustration";
 
+/** Palco ao lado do texto e dos passos: o passo a passo e o conceito rodam no mesmo reprodutor. */
 export function TopicView({ topic }: { topic: Topic }) {
-  return topic.kind === "howto" ? <HowToView topic={topic} /> : <ConceptView topic={topic} />;
-}
-
-function HowToView({ topic }: { topic: HowToTopic }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   // Com o ponteiro ou o foco sobre o palco, a animação espera no trecho em que está
@@ -43,38 +40,21 @@ function HowToView({ topic }: { topic: HowToTopic }) {
         {/* Passos e reprodutor */}
         <StepList topic={topic} player={player} />
 
-        {/* Dica */}
-        <Alert variant="info" className="mt-auto">
-          <Lightbulb />
-          <AlertTitle>Dica</AlertTitle>
-          <AlertDescription>{topic.tip}</AlertDescription>
-        </Alert>
+        {/* Rodapé do tópico */}
+        {topic.kind === "howto" ? (
+          <Alert variant="info" className="mt-auto">
+            <Lightbulb />
+            <AlertTitle>Dica</AlertTitle>
+            <AlertDescription>{topic.tip}</AlertDescription>
+          </Alert>
+        ) : (
+          <Alert variant="info" className="mt-auto">
+            <Scale />
+            <AlertTitle>Bom e ruim</AlertTitle>
+            <AlertDescription>{topic.callout}</AlertDescription>
+          </Alert>
+        )}
       </div>
-    </div>
-  );
-}
-
-function ConceptView({ topic }: { topic: ConceptTopic }) {
-  return (
-    <div className="grid max-w-2xl content-start gap-3.5 px-7 py-6">
-      <div className="grid gap-1">
-        <span className="text-xs font-semibold tracking-wider text-faint-foreground uppercase">
-          Conceitos · {topic.minutes} min
-        </span>
-        <h2 className="text-[19px] font-bold">{topic.title}</h2>
-      </div>
-
-      {/* Ilustração com os números do exemplo */}
-      <TopicIllustration topic={topic} beat={0} run={0} />
-
-      <p className="text-[13px]">
-        <RichText text={topic.body} />
-      </p>
-
-      <Alert variant="muted">
-        <AlertTitle>{topic.callout.title}</AlertTitle>
-        <AlertDescription>{topic.callout.text}</AlertDescription>
-      </Alert>
     </div>
   );
 }

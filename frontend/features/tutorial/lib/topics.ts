@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { TrendingUp } from "lucide-react";
+import { ChartLine, CreditCard, TrendingUp } from "lucide-react";
 import { TOPIC_IDS, type TopicId } from "@/shared/lib/tutorial-topic-ids";
 
 /** Parte da linha do tempo da animação: a partir de `start` (s) vale o passo `step` do texto. */
@@ -11,6 +11,8 @@ interface Beat {
 export interface IllustrationProps {
   /** Índice do trecho em cena na linha do tempo do tópico. */
   beat: number;
+  /** Passo do texto a que o trecho pertence. */
+  step: number;
   /** Imagem parada: sem cursor, holofote nem digitação. */
   still?: boolean;
 }
@@ -24,34 +26,36 @@ type TopicBase = {
   summary: string;
   /** Rotas (padrão do react-router) em que o aviso oferece este tópico. */
   screens: readonly string[];
-  /** A ilustração vive num chunk à parte, que leva o `motion`. */
-  loadIllustration: () => Promise<{ default: ComponentType<IllustrationProps> }>;
-};
-
-export type HowToTopic = TopicBase & {
-  kind: "howto";
   /** Frase de abertura, acima dos passos. */
   intro: string;
   /** Passos do texto; `**trecho**` vira negrito. */
   steps: readonly string[];
-  tip: string;
   beats: readonly Beat[];
-  /** Duração do loop, em segundos, sem a pausa de recomeço. */
+  /** Duração da animação, em segundos, sem a pausa de recomeço. */
   duration: number;
+  /** A ilustração vive num chunk à parte. */
+  loadIllustration: () => Promise<{ default: ComponentType<IllustrationProps> }>;
+};
+
+type HowToTopic = TopicBase & {
+  kind: "howto";
+  tip: string;
   /** Trecho que fica na tela quando a animação falha. */
   poster: number;
 };
 
-export type ConceptTopic = TopicBase & {
+type ConceptTopic = TopicBase & {
   kind: "concept";
-  body: string;
-  callout: { title: string; text: string };
+  /** O bom e o ruim do conceito, com os números do exemplo. */
+  callout: string;
 };
 
 export type Topic = HowToTopic | ConceptTopic;
 
 export const groups = {
   "variable-income": { label: "Renda variável", icon: TrendingUp },
+  credit: { label: "Crédito", icon: CreditCard },
+  analysis: { label: "Análise", icon: ChartLine },
 } as const;
 
 // Um tópico por id de TOPIC_IDS, e a chave é o id do próprio tópico
@@ -122,15 +126,136 @@ const registry = {
     group: "variable-income",
     kind: "concept",
     title: "Alavancagem",
-    minutes: 2,
-    summary: "Investir com dinheiro emprestado: o ganho e a perda crescem juntos.",
+    minutes: 1,
+    summary: "Investir com dinheiro emprestado: o ganho e a perda do seu dinheiro crescem juntos.",
     screens: ["/credit"],
-    body: "Alavancagem é a **dívida dividida pelo seu patrimônio** (o que você tem menos o que deve). Com R$ 10.000 seus e R$ 10.000 emprestados, a dívida é igual ao patrimônio: **100%**. Com o dobro investido, o ganho e a perda também dobram.",
-    callout: {
-      title: "Bom e ruim",
-      text: "Sem dívida é 0%, o melhor. Cada 10% tira 4 dos 40 pontos que a alavancagem vale na nota de risco: em 25% você perde 10 pontos, e em 100% perde os 40. Acima de 100%, você deve mais do que tem.",
-    },
+    intro:
+      "Alavancar é investir também com dinheiro emprestado. A ação passa a mexer mais com o seu dinheiro, para o bem e para o mal.",
+    steps: [
+      "Você tem **R$ 10.000** e pega mais **R$ 10.000** emprestados: investe **R$ 20.000**. A dívida é igual ao seu patrimônio: alavancagem de **100%**.",
+      "A ação cai **10%**. Os R$ 20.000 viram R$ 18.000: uma perda de **R$ 2.000**.",
+      "A dívida continua em R$ 10.000, então a perda sai toda do seu dinheiro: **−20%**, o dobro da queda da ação.",
+      "Seu patrimônio (o que você tem menos o que deve) cai para **R$ 8.000** e a alavancagem sobe para **125%**.",
+    ],
+    callout:
+      "Sem dívida é 0%, o melhor. Cada 10% de alavancagem tira 4 dos 40 pontos que ela vale na nota de risco: em 25% você perde 10 pontos, e em 100% perde os 40. Acima de 100% você deve mais do que tem.",
+    duration: 14,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 2, step: 0 },
+      { start: 4.5, step: 1 },
+      { start: 6.5, step: 1 },
+      { start: 9, step: 2 },
+      { start: 11.5, step: 3 },
+    ],
     loadIllustration: () => import("../topics/leverage"),
+  },
+  "moving-averages": {
+    id: "moving-averages",
+    group: "variable-income",
+    kind: "concept",
+    title: "Médias móveis",
+    minutes: 1,
+    summary: "O preço sem o sobe e desce do dia, e o cruzamento que marca a virada.",
+    screens: ["/variable-income/:ticker"],
+    intro:
+      "O fechamento muda todo dia e embaralha a leitura. A média móvel alisa a linha para você enxergar a tendência.",
+    steps: [
+      "O **fechamento** de cada pregão sobe e desce: a linha é irregular e difícil de ler.",
+      "A **MMS 3** é a média dos últimos 3 fechamentos. Cada dia novo entra, o mais antigo sai, e a linha fica mais lisa.",
+      "A **MMS 5** olha 5 dias: fica ainda mais lisa, mas demora mais para reagir ao preço.",
+      "No **dia 11** a média curta passa para cima da longa (R$ 28,67 contra R$ 27,40): a alta ganhou força.",
+    ],
+    callout:
+      "Bom: a linha lisa mostra a tendência, e o cruzamento marca a virada. Ruim: a média sempre chega depois do preço. No exemplo o sinal veio no dia 11, com o preço já em R$ 31 (subiu 24% desde os R$ 25 do dia 8), e em 14 pregões ele pode ser falso. A MME, outra média do app, pesa mais os dias recentes e vira antes.",
+    duration: 14,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 0.6, step: 0 },
+      { start: 3.5, step: 1 },
+      { start: 7, step: 2 },
+      { start: 10, step: 3 },
+    ],
+    loadIllustration: () => import("../topics/moving-averages"),
+  },
+  "forced-loss-cut": {
+    id: "forced-loss-cut",
+    group: "variable-income",
+    kind: "concept",
+    title: "Corte de perdas forçado",
+    minutes: 1,
+    summary: "Compra com dinheiro emprestado: se a ação cai demais, o sistema vende por você.",
+    screens: ["/variable-income/:ticker"],
+    intro:
+      "Na compra com margem, parte do dinheiro é emprestada. Se a ação cai, a sua parte encolhe, e abaixo de 30% o sistema corta a perda por você.",
+    steps: [
+      "Você compra **100 ações a R$ 40** (R$ 4.000): R$ 2.000 seus e R$ 2.000 emprestados. Sua parte na operação é **50%**.",
+      "A ação cai e a dívida fica em R$ 2.000, então a sua parte encolhe mais rápido que o preço: a **R$ 31** ela é **35,5%**.",
+      "Em **R$ 28,57** a sua parte chega a 30%. O pregão fechou a R$ 28: é a **chamada de margem**, e você tem até a abertura do pregão seguinte para reduzir ou fechar.",
+      "Sem cobrir, a operação é **vendida na abertura**, a R$ 27: dos seus R$ 2.000 sobram **R$ 700**, sem contar os juros.",
+    ],
+    callout:
+      "Bom: a venda interrompe a perda antes de a dívida passar do que a ação vale. Ruim: você perde R$ 1.300 dos R$ 2.000 (65%) com a ação 32,5% mais barata, e a venda não espera um possível retorno do preço.",
+    duration: 14,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 3, step: 1 },
+      { start: 6.5, step: 2 },
+      { start: 10, step: 3 },
+    ],
+    loadIllustration: () => import("../topics/forced-loss-cut"),
+  },
+  "risk-rating": {
+    id: "risk-rating",
+    group: "credit",
+    kind: "concept",
+    title: "Nota de risco",
+    minutes: 1,
+    summary: "A nota de 0 a 100 que decide o juro do empréstimo e quanto você pode dever.",
+    screens: ["/credit"],
+    intro: "A nota decide o juro do empréstimo e quanto você pode dever. São 100 pontos, de três partes.",
+    steps: [
+      "**Alavancagem**, até 40 pontos. Sua dívida é 25% do patrimônio, e cada 10% tira 4: **30**.",
+      "**Volatilidade**, até 30: o quanto a carteira sobe e desce num ano. A sua, 18%: **18**.",
+      "**Pagamentos em dia**, até 30. Nenhuma parcela atrasada em 12 meses: **30**.",
+      "Soma: **78 pontos**, nota **A**. Juro de SELIC + 5% ao ano e dívida até 60% do patrimônio.",
+    ],
+    callout:
+      "De 90 pontos para cima é AAA, o juro mais baixo (SELIC + 3%). Abaixo de 30 é D: o banco não empresta. Neste exemplo faltaram 22 pontos para os 100: 10 da dívida e 12 da volatilidade.",
+    duration: 14,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 3.5, step: 1 },
+      { start: 7, step: 2 },
+      { start: 10.5, step: 3 },
+    ],
+    loadIllustration: () => import("../topics/risk-rating"),
+  },
+  correlation: {
+    id: "correlation",
+    group: "analysis",
+    kind: "concept",
+    title: "Correlação",
+    minutes: 1,
+    summary: "Quanto dois ativos sobem e caem nos mesmos dias, de −1 a +1.",
+    screens: ["/correlation"],
+    intro: "Dois ativos podem parecer diferentes e andar juntos. A correlação diz o quanto, num número de −1 a +1.",
+    steps: [
+      "Em 8 pregões, o ativo A e o B sobem e caem nos mesmos dias: correlação de **+0,97**, quase 1. Comprar os dois é quase a mesma aposta.",
+      "O ativo C não acompanha o A: ora sobe com ele, ora cai. Correlação de **0,01**, perto de 0: um não diz nada sobre o outro.",
+      "O ativo D faz o contrário do A: cai quando ele sobe. Correlação de **−0,95**: um amortece a queda do outro.",
+      "Na régua de −1 a +1, quanto mais para a esquerda, mais o ativo ajuda a **diversificar** a carteira.",
+    ],
+    callout:
+      "Bom: perto de 0 ou negativa espalha o risco. Ruim: perto de +1 junta o mesmo risco duas vezes. Com 8 pregões o número oscila muito; no app ele usa todos os dias em comum dos dois ativos, e a tela mostra quantos foram.",
+    duration: 14,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 3.5, step: 1 },
+      { start: 7, step: 2 },
+      { start: 10.5, step: 3 },
+    ],
+    loadIllustration: () => import("../topics/correlation"),
   },
 } as const satisfies { [K in TopicId]: Topic & { id: K } };
 
@@ -140,9 +265,12 @@ export const topicList: readonly RegisteredTopic[] = TOPIC_IDS.map((id) => regis
 
 export const findTopic = (id: TopicId): RegisteredTopic => registry[id];
 
-/** Grupos que têm mais de um tópico abrem e fecham; tópico sozinho aparece solto na lista. */
+/** Os tópicos da lista, agrupados na ordem em que cada grupo aparece pela primeira vez. */
 export function groupTopics(list: readonly RegisteredTopic[]) {
   const byGroup = new Map<RegisteredTopic["group"], RegisteredTopic[]>();
   for (const topic of list) byGroup.set(topic.group, [...(byGroup.get(topic.group) ?? []), topic]);
   return [...byGroup].map(([key, topics]) => ({ key, topics }));
 }
+
+/** O trecho que fica na tela quando a animação falha: o pôster do passo a passo, ou o fim da cena do conceito. */
+export const posterBeat = (topic: Topic) => (topic.kind === "howto" ? topic.poster : topic.beats.length - 1);

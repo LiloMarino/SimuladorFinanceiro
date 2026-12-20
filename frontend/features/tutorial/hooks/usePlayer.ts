@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useReducer } from "react";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
-import type { HowToTopic } from "../lib/topics";
+import type { Topic } from "../lib/topics";
 import { beatAt, initialPlayerState, isEnded, isRunning, playerReducer, stepProgress, stepStart } from "../lib/player";
 
 // Passo do relógio do reprodutor, em ms
@@ -12,7 +12,7 @@ const MAX_TICK_SECONDS = 0.5;
  * Reprodução da animação de um tópico: o trecho em cena é sempre um dos `beats` do tópico.
  * `held` segura o avanço (ponteiro ou foco sobre o palco) sem mudar o estado de tocando do botão.
  */
-export function usePlayer(topic: HowToTopic, held: boolean) {
+export function usePlayer(topic: Topic, held: boolean) {
   const reduced = usePrefersReducedMotion();
   const [state, dispatch] = useReducer(playerReducer(topic), initialPlayerState(topic, reduced));
   const ended = isEnded(state, topic);

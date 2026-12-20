@@ -60,12 +60,11 @@ export const PRICE_TABLE: MetricInfo = {
 export const RISK_RATING: MetricInfo = {
   label: "Nota de risco",
   description: "Sua confiabilidade como devedor",
-  definition:
-    "Uma nota de 0 a 100 que vira uma letra, de AAA a D. Soma três partes: alavancagem (até 40 pontos), volatilidade (até 30) e pagamentos em dia (até 30).",
-  example: "Ex.: 78 pontos é a nota A: juro de SELIC + 5 e dívida de até 60% do patrimônio.",
-  reading:
-    "Quanto mais alta, mais barato e mais amplo o crédito. Abaixo de 30 pontos é a nota D e não há empréstimo novo. A alavancagem e a volatilidade são recalculadas no fim do mês; parcela atrasada derruba a nota na hora.",
+  definition: "Uma nota de 0 a 100, de alavancagem, volatilidade e pagamentos em dia, que vira uma letra de AAA a D.",
+  example: "Ex.: 78 pontos é a nota A: juro de SELIC + 5% e dívida até 60% do patrimônio.",
+  reading: "Quanto mais alta, mais barato e mais amplo o crédito; abaixo de 30 pontos (nota D) não há empréstimo.",
   format: (value) => `${value} de 100`,
+  topic: "risk-rating",
 };
 
 export const COST_OF_DEBT: MetricInfo = {

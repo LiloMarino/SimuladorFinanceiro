@@ -18,12 +18,12 @@ export const OWN_SHARE_METRIC: MetricInfo = {
 export const CALL_PRICE_METRIC: MetricInfo = {
   label: "Preço da chamada de margem",
   description: "o fechamento que chama a margem",
-  definition: "É o preço de fechamento em que a sua parte na operação cai a 30%, o limite antes da chamada de margem.",
-  example:
-    "Na venda a descoberto de 100 ações a R$ 40 com a garantia de 150%, a chamada vem se a ação fechar acima de R$ 46,15.",
+  definition: "O fechamento em que a sua parte na operação cai a 30%, o limite antes da chamada de margem.",
+  example: "Ex.: 100 ações a R$ 40 com R$ 2.000 emprestados → chamada se fechar abaixo de R$ 28,57.",
   reading:
-    "Quanto mais longe do preço de hoje, mais folga você tem. Depois da chamada você tem até a abertura do pregão seguinte para reduzir ou fechar; se o preço não voltar, o sistema fecha a operação inteira.",
+    "Quanto mais longe do preço de hoje, mais folga; depois da chamada você tem até a abertura seguinte para reduzir ou fechar.",
   format: (value) => String(value),
+  topic: "forced-loss-cut",
 };
 
 /** O ganho ou a perda só com a variação do preço, sem aluguel, juros nem proventos. */
