@@ -3365,9 +3365,8 @@ class Simulation:
             # Só quem estava na sala ao iniciar participa: é quem tem depósito e cor
             players = self._participants()
 
-            # A chamada de margem de ontem corta antes de qualquer outro movimento do dia,
-            # ainda ao fechamento que a mediu
-            margin_cuts = self._enforce_margin_calls(players)
+            # As operações chamadas ao fechamento de ontem, na unidade em que ele as mediu
+            called = self._called_operations(players)
 
             # Desdobramentos e dividendos entram na abertura, antes de o book executar
             # qualquer ordem do dia: a posição e as ordens já valem na unidade nova
@@ -3379,7 +3378,18 @@ class Simulation:
                 [player.client_id for player in players]
                 + (self._funds.client_ids if self._funds is not None else []),
             )
-            self._engine.update_market_data(stocks)
+            # A chamada de ontem corta com o preço de abertura de hoje, depois de os
+            # candles entrarem e antes de o book executar a primeira ordem
+            margin_cuts: dict[UUID, list[MarginCutLineDTO]] = {}
+
+            def cut_margin_calls() -> None:
+                margin_cuts.update(
+                    self._enforce_margin_calls(
+                        called, {c.ticker: to_decimal(c.open) for c in stocks}
+                    )
+                )
+
+            self._engine.update_market_data(stocks, cut_margin_calls)
 
         # Juros da renda fixa e, em seguida, as estratégias ligadas operam o dia
         with metrics.measure("engine", ENGINE_FIXED_INCOME):
@@ -6015,33 +6025,46 @@ class Simulation:
         credit.process_due(client_ids, self._current_date, self._speed)
         credit.monthly_summary(client_ids, self._current_date, self._speed)
 
+    def _called_operations(self, players: list[PlayerDTO]) -> dict[UUID, list[str]]:
+        """Os ativos chamados ao fechamento anterior, por jogador."""
+        desk = self._engine.leverage
+        called: dict[UUID, list[str]] = {}
+        for player in players:
+            tickers = [call.ticker for call in desk.calls(player.client_id)]
+            if tickers:
+                called[player.client_id] = tickers
+        return called
+
     def _enforce_margin_calls(
-        self, players: list[PlayerDTO]
+        self, called: dict[UUID, list[str]], open_prices: dict[str, Decimal]
     ) -> dict[UUID, list[MarginCutLineDTO]]:
         """
         A chamada do fechamento anterior roda na abertura: a operação cuja parte do jogador
-        continua abaixo de 30% fecha inteira ao preço do fechamento, sem travar caixa nem renda fixa.
+        continua abaixo de 30% ao preço de abertura fecha inteira a esse preço, sem travar
+        caixa nem renda fixa. O ativo sem candle de abertura hoje segue medido pelo último preço.
         """
         desk = self._engine.leverage
         cuts: dict[UUID, list[MarginCutLineDTO]] = {}
-        for player in players:
-            for call in desk.calls(player.client_id):
-                position = self._engine.broker.get_positions(player.client_id).get(
-                    call.ticker
+        for client_id, tickers in called.items():
+            for ticker in tickers:
+                open_price = open_prices.get(ticker)
+                status = (
+                    desk.status_now(client_id, ticker)
+                    if open_price is None
+                    else desk.status(client_id, ticker, open_price)
                 )
-                if position is None:
+                if status is None or not status.called:
                     continue
-                quantity = abs(position.size)
-                result = desk.closing_result(player.client_id, call.ticker, call.price)
+                result = desk.closing_result(client_id, ticker, status.price)
                 self._engine.broker.force_close(
-                    player.client_id, call.ticker, quantity, call.price
+                    client_id, ticker, status.size, status.price
                 )
-                cuts.setdefault(player.client_id, []).append(
+                cuts.setdefault(client_id, []).append(
                     MarginCutLineDTO(
-                        ticker=call.ticker,
-                        side=call.side,
-                        quantity=quantity,
-                        price=call.price,
+                        ticker=ticker,
+                        side=status.side,
+                        quantity=status.size,
+                        price=status.price,
                         result=result,
                     )
                 )

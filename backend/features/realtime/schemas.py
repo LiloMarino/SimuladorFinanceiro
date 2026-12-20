@@ -434,7 +434,7 @@ class MarginCutLineDTO(BaseDTO):
 
     ticker: str
     side: LeveragedSide
-    # A quantidade recomprada ou vendida e o preço do fechamento
+    # A quantidade recomprada ou vendida e o preço da abertura
     quantity: Decimal
     price: Decimal
     # Quanto a operação rendeu (positivo) ou custou (negativo) ao jogador, já com aluguel ou juro e proventos pagos

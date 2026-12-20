@@ -1163,7 +1163,15 @@ class SimulationEngine:
             }
         )
 
-    def update_market_data(self, stocks: list[CandleDTO]) -> None:
+    def update_market_data(
+        self,
+        stocks: list[CandleDTO],
+        before_matching: Callable[[], None] | None = None,
+    ) -> None:
+        """
+        Os candles do dia entram todos antes de o livro executar a primeira ordem;
+        `before_matching` roda nesse intervalo, com o preço de abertura já conhecido.
+        """
         for s in stocks:
             candle = Candle(
                 ticker=s.ticker,
@@ -1175,6 +1183,9 @@ class SimulationEngine:
                 volume=s.volume,
             )
             self.matching_engine.market_data.add_candle(candle)
+        if before_matching is not None:
+            before_matching()
+        for s in stocks:
             self.matching_engine.on_tick(s.ticker)
 
     def get_current_price(self, position: Position) -> Decimal:

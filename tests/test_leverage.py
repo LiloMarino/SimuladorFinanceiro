@@ -22,6 +22,7 @@ from backend.core.enum import (
     IndicatorSeries,
     LeveragedSide,
     OrderAction,
+    PendingType,
 )
 from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
 from backend.core.exceptions.http_exceptions import (
@@ -1662,6 +1663,16 @@ def test_call_warning_carries_the_price_that_calls_the_operation(
     assert Decimal(call["call_price"]).quantize(Decimal("0.01")) == Decimal("46.15")
 
 
+def _cut_at_open(
+    engine: LeverageEngine, open_price: str | None = None, simulation=None
+):
+    """A abertura do pregão seguinte: o fechamento que o teste pôs chamou a operação e o preço de abertura decide o corte."""
+    simulation = simulation or _simulation_of(engine)
+    called = simulation._called_operations(_users())
+    opens = {} if open_price is None else {TICKER: Decimal(open_price)}
+    return simulation._enforce_margin_calls(called, opens)
+
+
 def _leverage_locks(engine: LeverageEngine) -> list:
     """Os lançamentos que travam caixa ou renda fixa como garantia."""
     return [
@@ -1678,7 +1689,7 @@ def test_short_called_closes_whole_at_the_next_open_without_locking_free_cash():
     engine.prices[TICKER] = Decimal(50)
     locks_before = _leverage_locks(engine)
 
-    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+    cuts = _cut_at_open(engine, "50")
 
     (line,) = cuts[PLAYER]
     assert (line.ticker, line.side) == (TICKER, LeveragedSide.SHORT)
@@ -1697,7 +1708,7 @@ def test_margin_called_closes_whole_at_the_next_open_without_locking_free_cash()
     engine.prices[TICKER] = Decimal(25)
     locks_before = _leverage_locks(engine)
 
-    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+    cuts = _cut_at_open(engine, "25")
 
     (line,) = cuts[PLAYER]
     assert (line.ticker, line.side) == (TICKER, LeveragedSide.MARGIN)
@@ -1715,7 +1726,7 @@ def test_call_closes_whole_even_without_cash_to_cover():
     open_short(engine, 100, 40)
     engine.prices[TICKER] = Decimal(50)
 
-    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+    cuts = _cut_at_open(engine, "50")
 
     (line,) = cuts[PLAYER]
     assert line.quantity == 100
@@ -1733,14 +1744,13 @@ def test_call_closes_whole_even_without_cash_to_cover():
 def test_operation_back_above_thirty_percent_before_the_open_is_not_closed(
     opener, cash, called_price, back_price
 ):
-    """Chamada ao fechamento, preço de volta antes da abertura: a parte passa de 30% e nada fecha."""
+    """Chamada ao fechamento, ação abre de volta acima do gatilho: a parte passa de 30% e nada fecha."""
     engine = LeverageEngine(cash)
     opener(engine, 100, 40)
     engine.prices[TICKER] = called_price
     assert [call.ticker for call in engine.leverage.calls(PLAYER)] == [TICKER]
-    engine.prices[TICKER] = back_price
 
-    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+    cuts = _cut_at_open(engine, str(back_price))
 
     assert cuts == {}
     assert abs(_position(engine).size) == 100
@@ -1754,7 +1764,7 @@ def test_operation_closed_by_the_player_before_the_open_has_nothing_left_to_clos
     engine.prices[TICKER] = Decimal(50)
     _trade(engine, _market(BUY, 100, False), 50)
 
-    cuts = _simulation_of(engine)._enforce_margin_calls(_users())
+    cuts = _cut_at_open(engine, "50")
 
     assert cuts == {}
     assert TICKER not in engine.broker.get_positions(PLAYER)
@@ -1773,14 +1783,102 @@ def test_after_the_forced_close_no_levered_state_or_new_call_remains(
     engine.prices[TICKER] = price
     simulation = _simulation_of(engine)
 
-    cuts = simulation._enforce_margin_calls(_users())
+    cuts = _cut_at_open(engine, str(price), simulation)
     sent = _call_events(monkeypatch)
     simulation._announce_margin_calls(_users(), cuts)
 
     assert engine.leverage.book(PLAYER) == {}
     assert engine.leverage.calls(PLAYER) == []
-    assert simulation._enforce_margin_calls(_users()) == {}
+    assert _cut_at_open(engine, str(price), simulation) == {}
     assert sent[0]["calls"] == []
     (cut,) = sent[0]["cuts"]
     assert cut["ticker"] == TICKER
     assert Decimal(cut["quantity"]) == 100
+
+
+# =========================
+# O corte vende ao preço da abertura
+# =========================
+
+
+def test_margin_cut_sells_at_the_open_below_the_close_and_the_loss_grows():
+    """Chamada ao fechamento de R$ 28 e abertura a R$ 27: a venda sai a R$ 27 e dos R$ 2.000 próprios sobram R$ 700."""
+    engine = LeverageEngine("4500")
+    open_margin(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(28)
+    assert [call.ticker for call in engine.leverage.calls(PLAYER)] == [TICKER]
+
+    cuts = _cut_at_open(engine, "27")
+
+    (line,) = cuts[PLAYER]
+    assert line.price == Decimal(27)
+    assert line.result == Decimal("-1300")
+    # R$ 2.700 da venda pagam o empréstimo de R$ 2.000; sobram R$ 700 aos R$ 2.500 que o caixa já tinha
+    assert engine.cash[PLAYER] == Decimal("3200")
+
+
+def test_margin_open_above_the_trigger_after_a_call_does_not_sell():
+    """A ação abre a R$ 30, acima do gatilho de R$ 28,57: a parte passa de 30% e a operação continua."""
+    engine = LeverageEngine("4500")
+    open_margin(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(28)
+    assert [call.ticker for call in engine.leverage.calls(PLAYER)] == [TICKER]
+
+    cuts = _cut_at_open(engine, "30")
+
+    assert cuts == {}
+    assert abs(_position(engine).size) == 100
+
+
+def test_short_cut_buys_back_at_the_open_above_the_close_and_costs_more():
+    """Chamada ao fechamento de R$ 50 e abertura a R$ 55: a recompra sai a R$ 55 e o prejuízo vai de R$ 1.000 a R$ 1.500."""
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(50)
+    assert [call.ticker for call in engine.leverage.calls(PLAYER)] == [TICKER]
+
+    cuts = _cut_at_open(engine, "55")
+
+    (line,) = cuts[PLAYER]
+    assert line.price == Decimal(55)
+    assert line.result == Decimal("-1500")
+    assert TICKER not in engine.broker.get_positions(PLAYER)
+    assert engine.cash[PLAYER] == Decimal("8500")
+
+
+def test_operation_without_an_open_candle_is_cut_at_the_last_price():
+    """O ativo sem candle de abertura no dia segue medido pelo último preço."""
+    engine = LeverageEngine("10000")
+    open_short(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(50)
+
+    cuts = _cut_at_open(engine)
+
+    (line,) = cuts[PLAYER]
+    assert line.price == Decimal(50)
+
+
+def test_cut_that_leaves_the_cash_negative_keeps_the_negative_cash_pending():
+    """Abertura a R$ 100 numa venda a descoberto de R$ 40: a garantia não paga a recompra, o caixa fica negativo e a pendência aparece."""
+    engine = LeverageEngine("2000")
+    open_short(engine, 100, 40)
+    engine.prices[TICKER] = Decimal(50)
+    simulation = cast(Any, _simulation_of(engine))
+    simulation._funds = None
+    simulation._life = None
+    simulation._government = None
+    simulation._strategies = SimpleNamespace(pending=lambda _player: [])
+    engine.credit_book = SimpleNamespace(pending=lambda *_args, **_kwargs: [])
+    player = cast(
+        Any, SimpleNamespace(client_id=PLAYER, id=1, user_id=None, nickname="Ana")
+    )
+    assert [item.type for item in simulation.get_pending(player)] == [
+        PendingType.MARGIN_CALL
+    ]
+
+    _cut_at_open(engine, "100", simulation)
+
+    assert engine.cash[PLAYER] == Decimal("-4000")
+    assert [item.type for item in simulation.get_pending(player)] == [
+        PendingType.NEGATIVE_CASH
+    ]

@@ -148,11 +148,11 @@ def test_pause_confirmation_and_stock_read_wait_for_the_whole_day(
     entered, release, reading, pausing = (threading.Event() for _ in range(4))
     original = sim._engine.update_market_data
 
-    def blocked(stocks):
+    def blocked(stocks, before_matching=None):
         assert sim._engine.current_date == sim._current_date
         entered.set()
         assert release.wait(5)
-        original(stocks)
+        original(stocks, before_matching)
 
     monkeypatch.setattr(sim._engine, "update_market_data", blocked)
 
