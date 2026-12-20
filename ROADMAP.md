@@ -80,13 +80,12 @@
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F425**](#f425) | Melhoria | Lista do Como jogar em trilhas | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F426**](#f426) | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F427**](#f427) | Melhoria | Médias móveis em dois tópicos: o que é e como ler | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | M28 · 5.1 | — | Alto | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (35 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -123,6 +122,7 @@
 | [**F420**](#f420) | Feature | Tópico "Ler as estatísticas" do Como jogar | — | — | — | — | 🚫 |
 | [**F422**](#f422) | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | M28 · 5.1 | — | — | — | ✅ |
 | [**F424**](#f424) | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | M28 · 5.1 | — | — | — | ✅ |
+| [**F425**](#f425) | Melhoria | Lista do Como jogar em trilhas | M28 · 5.1 | — | — | — | ✅ |
 | [**F428**](#f428) | Correção | Chamada de margem vende ao preço da abertura | M28 · 5.1 | — | — | — | ✅ |
 | [**F429**](#f429) | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | M28 · 5.1 | — | — | — | ✅ |
 
@@ -140,7 +140,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 6/32 concluídos
+> **Progresso:** 7/32 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -148,7 +148,7 @@
 | 2 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | — | ✅ Concluído |
 | 3 | [**F424**](#f424) | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | — | ✅ Concluído |
 | 4 | [**F422**](#f422) | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | — | ✅ Concluído |
-| 5 | [**F425**](#f425) | Melhoria | Lista do Como jogar em trilhas | — | ⏳ Pendente |
+| 5 | [**F425**](#f425) | Melhoria | Lista do Como jogar em trilhas | — | ✅ Concluído |
 | 6 | [**F426**](#f426) | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | [F424](#f424) | ⏳ Pendente |
 | 7 | [**F427**](#f427) | Melhoria | Médias móveis em dois tópicos: o que é e como ler | — | ⏳ Pendente |
 | 8 | [**F428**](#f428) | Correção | Chamada de margem vende ao preço da abertura | — | ✅ Concluído |
@@ -213,7 +213,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F425**](#f425) | Melhoria | Lista do Como jogar em trilhas | M28 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
 | [**F426**](#f426) | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | M28 · 5.1 · 6º | 0 | Médio | Bom | ⏳ |
 | [**F427**](#f427) | Melhoria | Médias móveis em dois tópicos: o que é e como ler | M28 · 5.1 · 7º | 0 | Baixo | Bom | ⏳ |
 | [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | M28 · 5.1 · 10º | 0 | Alto | Bom | ⏳ |
@@ -264,7 +263,6 @@
 | **F419** | Feature | Tópico "Aplicar em renda fixa" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F421** | Feature | Tópico "Pegar crédito" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F423** | Feature | Tópicos de conceito dos fundamentos de investir | N25 | D27, D28 | M28 · 5.1 | [F133](#f133), [F410](#f410) | Médio | Baixo | Alto | Bom |
-| **F425** | Melhoria | Lista do Como jogar em trilhas | N25 | D28 | M28 · 5.1 | — | Baixo | Baixo | Bom | Bom |
 | **F426** | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | N25, N19 | D27, D28 | M28 · 5.1 | [F424](#f424) | Médio | Baixo | Alto | Bom |
 | **F427** | Melhoria | Médias móveis em dois tópicos: o que é e como ler | N25, N19 | D27, D28 | M28 · 5.1 | — | Baixo | Baixo | Bom | Bom |
 | **F430** | Feature | Trilha "Operar alavancado" do Como jogar | N25, N33 | D27, D28 | M28 · 5.1 | [F424](#f424), [F428](#f428), [F429](#f429) | Alto | Médio | Alto | Bom |
@@ -394,9 +392,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f423"></a>
 **F423 — Tópicos de conceito dos fundamentos de investir.** Serve N25; condicionado por D27 e D28. **O que o jogador passa a poder fazer:** entender o que vale para todas as telas antes de escolher onde pôr o dinheiro. Os cards por área ensinam o número de cada tela; estes conceitos atravessam as telas e não têm dono em nenhuma delas. **Conceitos:** as opções de investir do jogo e o que cada uma oferece (ações, renda fixa, Tesouro, fundos, e o crédito como dinheiro emprestado); juros compostos (R$ 10 mil a 10% ao ano viram R$ 25.937 em 10 anos, não R$ 20 mil); risco e retorno (quem promete mais pode cair mais); diversificação; inflação e retorno real (render 5% com inflação de 6% é perder poder de compra); o CDI como régua da nota e do ranking (estar ganhando é render acima do CDI); liquidez e prazo. **Mecanismo:** um tópico por conceito no molde da ilustração de conceito, com o exemplo numérico, o texto curto e o "Bom e ruim"; entram num grupo próprio no topo da lista da janela, como trilha de quem começa. As dicas das telas que citam esses conceitos (o CDI do relatório, a rentabilidade da renda fixa) apontam para o tópico, e a primeira partida guiada abre esses tópicos nos passos em que eles aparecem.
 
-<a id="f425"></a>
-**F425 — Lista do Como jogar em trilhas.** Serve N25; condicionado por D28. **Hoje:** a barra lateral da janela (`features/tutorial/components/topic-list.tsx`) tem dois níveis, área e tópico, e os tópicos de uma área aparecem sem a ordem de quem aprende. Com os cards de conceito por área, a Renda variável passa de dez tópicos. **O que muda:** três níveis, e o do meio é só um rótulo: a área abre e fecha; dentro dela, a trilha é um título pequeno, sem clique, na ordem de pré-requisito; sob ela, os tópicos na ordem de leitura. Exemplo da Renda variável: "Comprar e vender" (Comprar uma ação, Ordem a mercado e limitada, Comprar com ordem limitada), "Operar alavancado" (Alavancagem, Compra com margem, Venda a descoberto, Corte de perdas forçado) e "Ler o gráfico" (O que é uma média móvel, Como ler as médias móveis). Área com poucos tópicos fica sem rótulo de trilha. Um quarto nível fica de fora: na barra de ~280 px o recuo come o título e o jogador passa a abrir pastas para achar um tópico. **Mecanismo:** o `groups` de `lib/topics.ts` ganha as trilhas de cada área, em ordem, e cada tópico ganha o campo `track`, tipado pelas trilhas da área dele; a lista agrupa por área e trilha. Um teste confere que todo tópico aponta para uma trilha da própria área. **Módulos:** `lib/topics.ts`, `components/topic-list.tsx` e o teste do registro.
-
 <a id="f426"></a>
 **F426 — Ordem a mercado e limitada como conceito, e o passo a passo da ordem limitada.** Serve N25 e N19; condicionado por D27 e D28. **Hoje:** "Ordem a mercado e limitada" (`features/tutorial/topics/order-types.tsx`) mostra as duas ordens na boleta. A diferença entre elas é a regra de casamento no livro de ofertas, que a boleta não mostra, e na parte da limitada o cursor para sobre "A mercado" em vez de clicar em "Limitada". **O que muda:** dois tópicos na trilha "Comprar e vender", depois de "Comprar uma ação", que é o passo a passo da compra a mercado. (1) **Ordem a mercado e limitada**, conceito com figura própria no molde da correlação (`features/tutorial/figure/`): o livro de ofertas com as vendas em cima e as compras embaixo; a ordem a mercado come a melhor oferta na hora e, se a quantidade passa dela, a seguinte, mais cara; a limitada entra na fila no preço dela e espera, e quando o preço desce até ela, executa. O "Bom e ruim" sai do textão e vira cena: a mercado executa na hora, mas pode pagar mais; a limitada garante o preço, mas pode não executar. (2) **Comprar com ordem limitada**, passo a passo na boleta real: a boleta começa em Comprar e A mercado; o cursor clica em "Limitada" e a boleta muda na hora; digita o preço; confirma; a ordem aparece pendente e executa quando o preço chega. O conceito "preço limite" sai da lista do card da boleta e da renda variável, e o livro de ofertas da figura é o mesmo exemplo que aquele card usa em "De onde vêm essas ofertas". **Módulos:** `topics/order-types.tsx` vira a figura, um tópico novo para o passo a passo, as entradas em `lib/topics.ts` e o ID novo em `shared/lib/tutorial-topic-ids.ts`; o ⓘ do tipo de ordem na boleta aponta para o conceito. Usa o cursor reto do card dos passo a passo.
 
@@ -488,6 +483,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.1 |
 | **F422** | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | N25 | D21, D27, D28 | M28 · 5.1 |
 | **F424** | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | N25 | — | M28 · 5.1 |
+| **F425** | Melhoria | Lista do Como jogar em trilhas | N25 | D28 | M28 · 5.1 |
 | **F428** | Correção | Chamada de margem vende ao preço da abertura | N33, N43 | — | M28 · 5.1 |
 | **F429** | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | N33 | — | M28 · 5.1 |
 
@@ -520,6 +516,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f424"></a>
 **F424 — Cursor reto e a digitação no passo certo do "Comprar uma ação".** Serve N25. **Hoje:** o cursor dos tópicos de passo a passo ziguezagueia. Ele anda em reta de 0,7 s (`features/tutorial/stage/stage-kit.tsx`), mas o `useTargetRect` mede o alvo antes de a peça terminar de deslizar (a peça leva 0,7 s, a medida sai aos 450 ms) e mede de novo até quatro vezes; cada medida nova começa outra reta até um ponto um pouco diferente. Em "Comprar uma ação" o clique no campo de quantidade e a digitação caem em passos diferentes, e o "100" só aparece no passo 3. **O que muda:** o cursor mede o alvo uma vez, com a peça parada (a posição final do layout), e faz um movimento por passo, reto e preciso. "Comprar uma ação" passa a ter: passo 2, clicar no campo e digitar a quantidade; passo 3, o cursor vai até o resumo da boleta e destaca o preço e o total; passo 4, confirmar e destacar a posição na carteira. O tópico é o passo a passo da compra a mercado, e a ordem limitada ganha o passo a passo dela no card do livro de ofertas. **Aceite:** em todos os passos dos tópicos de passo a passo, o cursor vai em reta, sem trocar de direção no meio do movimento. **Módulos:** `stage/stage-kit.tsx` (Cursor, `useTargetRect`), `topics/buy-stock.tsx` e a entrada `buy-stock` em `lib/topics.ts` (passos e beats).
+
+<a id="f425"></a>
+**F425 — Lista do Como jogar em trilhas.** Serve N25; condicionado por D28. **Hoje:** a barra lateral da janela (`features/tutorial/components/topic-list.tsx`) tem dois níveis, área e tópico, e os tópicos de uma área aparecem sem a ordem de quem aprende. Com os cards de conceito por área, a Renda variável passa de dez tópicos. **O que muda:** três níveis, e o do meio é só um rótulo: a área abre e fecha; dentro dela, a trilha é um título pequeno, sem clique, na ordem de pré-requisito; sob ela, os tópicos na ordem de leitura. Exemplo da Renda variável: "Comprar e vender" (Comprar uma ação, Ordem a mercado e limitada, Comprar com ordem limitada), "Operar alavancado" (Alavancagem, Compra com margem, Venda a descoberto, Corte de perdas forçado) e "Ler o gráfico" (O que é uma média móvel, Como ler as médias móveis). Área com poucos tópicos fica sem rótulo de trilha. Um quarto nível fica de fora: na barra de ~280 px o recuo come o título e o jogador passa a abrir pastas para achar um tópico. **Mecanismo:** o `groups` de `lib/topics.ts` ganha as trilhas de cada área, em ordem, e cada tópico ganha o campo `track`, tipado pelas trilhas da área dele; a lista agrupa por área e trilha. Um teste confere que todo tópico aponta para uma trilha da própria área. **Módulos:** `lib/topics.ts`, `components/topic-list.tsx` e o teste do registro.
 
 <a id="f428"></a>
 **F428 — Chamada de margem vende ao preço da abertura.** Serve N33 e N43. **Hoje:** a operação com a parte do jogador abaixo de 30% no fechamento recebe a chamada e tem até a abertura seguinte; na abertura, `_enforce_margin_calls` (`backend/features/simulation/simulation.py`) roda antes de `update_market_data` e fecha a operação inteira ao preço do fechamento que disparou a chamada (`call.price`). Com isso, a queda na abertura não pesa: no exemplo do Como jogar, a chamada a R$ 28 vende a R$ 28 e sobram R$ 800 dos R$ 2.000, quando o tópico diz R$ 27 e R$ 700. E como a checagem da abertura reusa o mesmo fechamento, a abertura acima do gatilho não cancela a chamada. **O que muda:** como numa corretora, a venda forçada sai no preço do momento. Na abertura, depois de o candle do dia entrar e antes de o livro executar qualquer ordem, a parte do jogador é medida de novo com o preço de abertura: se continua abaixo de 30%, a operação fecha inteira a esse preço; se a ação abriu de volta acima do gatilho, ou se o jogador reduziu a posição, não há venda. O aviso de corte (`MarginCutLineDTO`) traz o preço e o resultado da abertura. Desdobramentos e proventos do dia continuam entrando antes, e a medida já vê a unidade nova. **Testes:** abertura abaixo do fechamento vende mais barato e o prejuízo cresce; abertura acima do gatilho não vende; venda a descoberto com abertura acima vende mais caro; caixa negativo depois do corte continua gerando a pendência de saldo negativo. **Módulos:** `simulation.py` (`_enforce_margin_calls` e a ordem dentro do pregão), `features/variable_income/leverage.py` (o status ao preço dado) e os testes da chamada de margem.
