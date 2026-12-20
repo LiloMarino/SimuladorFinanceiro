@@ -82,7 +82,7 @@
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F420**](#f420) | Feature | Tópico "Ler as estatísticas" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
-| [**F422**](#f422) | Feature | Partida guiada para aprender um fluxo jogando | M28 · 5.1 | — | — | — | 🔍 |
+| [**F422**](#f422) | Feature | Partida guiada para aprender um fluxo jogando | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
@@ -139,7 +139,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | — | ✅ Concluído |
 | 2 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | — | ⏳ Pendente |
-| 3 | [**F422**](#f422) | Feature | Partida guiada para aprender um fluxo jogando | — | 🔍 Em avaliação |
+| 3 | [**F422**](#f422) | Feature | Partida guiada para aprender um fluxo jogando | — | ⏳ Pendente |
 | 4 | [**F132**](#f132) | Feature | Tópico "Entrar na sala" do Como jogar | [F158](#f158) | ⏳ Pendente |
 | 5 | [**F418**](#f418) | Feature | Tópico "Avançar o tempo" do Como jogar | [F158](#f158) | ⏳ Pendente |
 | 6 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | [F158](#f158) | ⏳ Pendente |
@@ -202,7 +202,7 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 · 2º | 8 | Baixo | Bom | ⏳ |
-| [**F422**](#f422) | Feature | Partida guiada para aprender um fluxo jogando | M28 · 5.1 · 3º | 0 | — | — | 🔍 |
+| [**F422**](#f422) | Feature | Partida guiada para aprender um fluxo jogando | M28 · 5.1 · 3º | 0 | Alto | Bom | ⏳ |
 | [**F132**](#f132) | Feature | Tópico "Entrar na sala" do Como jogar | M28 · 5.1 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F418**](#f418) | Feature | Tópico "Avançar o tempo" do Como jogar | M28 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 · 6º | 0 | Baixo | Bom | ⏳ |
@@ -254,6 +254,7 @@
 | **F419** | Feature | Tópico "Aplicar em renda fixa" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F420** | Feature | Tópico "Ler as estatísticas" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F421** | Feature | Tópico "Pegar crédito" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
+| **F422** | Feature | Partida guiada para aprender um fluxo jogando | N25 | D21, D27, D28 | M28 · 5.1 | — | Alto | Médio | Alto | Bom |
 | **F423** | Feature | Tópicos de conceito dos fundamentos de investir | N25 | D27, D28 | M28 · 5.1 | [F133](#f133), [F410](#f410) | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
@@ -387,6 +388,15 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f421"></a>
 **F421 — Tópico "Pegar crédito" do Como jogar.** Serve N25; condicionado por D21. Um tópico de passo a passo na tela de crédito: comparar as ofertas, escolher o valor e o prazo, revisar a parcela e o juro total e confirmar, e onde acompanhar as parcelas depois. Animado como "Comprar uma ação", no visual que a revisão das animações (F158) definir: componentes reais do app no palco, com dados de exemplo, e cursor e destaque que medem o DOM. Entra no registro `features/tutorial/lib/topics.ts`, com a cena em `features/tutorial/topics/` e o ID em `shared/lib/tutorial-topic-ids.ts`; o dado novo do palco vai em `stage/stage-data.ts`, a rota falsa em `stage/stage-fetch.ts`, e o `screens` liga o aviso à tela. **Antes do código:** o roteiro em texto (os passos, a duração, o que o cursor toca e os dados de exemplo), aprovado junto com os outros tópicos de como se joga numa parada só. **Gatilho:** depois da revisão das animações.
 
+<a id="f422"></a>
+**F422 — Partida guiada para aprender um fluxo jogando.** Serve N25; condicionado por D21, D27 e D28. A animação do Como jogar mostra um gesto numa tela. O fluxo que passa por várias telas e precisa de meses de partida se aprende fazendo: o presidente propondo, votando e acompanhando uma medida; a primeira partida, do lobby à primeira estatística; um empréstimo pagando as parcelas. A partida guiada é um cenário próprio, de um jogador, que começa no ponto que o fluxo pede (já na presidência, com o caixa definido) e em que o tempo anda quando o passo pede. Referência: o tutorial jogável do Factorio, com objetivos num mapa limitado.
+
+**Decidido em 19/12/2026:** os objetivos ficam numa lista num canto, com um destaque onde fazer, e o jogador fica livre para fazer na ordem que quiser. O passo se completa pelo estado do jogo no servidor (a medida proposta existe), não pelo clique, e a mudança de uma tela não quebra o roteiro. As camadas dividem o ensino: a dica lê o número, a animação mostra o gesto de uma tela, a partida guiada ensina o fluxo com tempo e várias telas, e a docs explica o modelo. Os roteiros dos tópicos de como se joga (entrar na sala, avançar o tempo, aplicar em renda fixa, ler as estatísticas e pegar crédito) esperam esta decisão, porque o que atravessa meses pode vir para cá. O cenário também serve à conferência dos fluxos difíceis de alcançar no banco de teste, como propor uma medida, que exige ganhar a eleição.
+
+**O primeiro cenário é a primeira partida:** do lobby à primeira estatística, passando por onde se compra e se vende, a boleta, as opções de investir (ações, renda fixa, Tesouro, fundos) e o tempo correndo até ver se bateu o CDI. Nas partidas com quem nunca jogou, as pessoas não achavam onde comprar e vender nem a boleta, e não sabiam quais opções tinham para investir. As expansões têm mais telas e regras e pedem cenários próprios depois desse, como o do presidente.
+
+**Decidido em 20/12/2026:** a partida guiada é de um jogador só: o cartão "Partida guiada" fica no lobby ao lado dos presets (Iniciante, Clássico, Realista) e só se ativa com o host sozinho na sala, sem bots; o Como jogar ganha um item que leva ao lobby com a guiada já escolhida, e não há convite na primeira visita. O mercado é um histórico real fixo, igual para todos, e o roteiro pode citar o que aconteceu de verdade: a primeira partida começa em janeiro de 2019, com R$ 10.000 em caixa e sem salário. O tempo fica com o jogador, nos controles de velocidade de sempre, e o servidor pausa sozinho quando um objetivo fica pronto ou quando o roteiro pede. Esta feature entrega o mecanismo (objetivos completados pelo estado no servidor, destaque, pausa e montagem do cenário) e o roteiro da primeira partida, com quatro objetivos em ordem livre: comprar uma ação, aplicar parte do caixa em renda fixa, avançar o tempo até virar o mês e abrir as estatísticas para ver se a carteira rendeu mais que o CDI. Com o último cumprido, a partida fecha no resumo final e volta ao lobby. A guiada não destrava conquistas e mostra o aviso "partida guiada: não destrava conquistas", como a partida de laboratório. Os tópicos "Avançar o tempo" e "Ler as estatísticas" viram objetivos desta partida e saem do Como jogar; "Entrar na sala", "Aplicar em renda fixa" e "Pegar crédito" seguem como animações. O presidente e o empréstimo pagando as parcelas viram cenários em cards próprios depois deste. **Antes do código:** o desenho do painel de objetivos e do destaque pela impeccable.
+
 <a id="f423"></a>
 **F423 — Tópicos de conceito dos fundamentos de investir.** Serve N25; condicionado por D27 e D28. **O que o jogador passa a poder fazer:** entender o que vale para todas as telas antes de escolher onde pôr o dinheiro. Os cards por área ensinam o número de cada tela; estes conceitos atravessam as telas e não têm dono em nenhuma delas. **Conceitos:** as opções de investir do jogo e o que cada uma oferece (ações, renda fixa, Tesouro, fundos, e o crédito como dinheiro emprestado); juros compostos (R$ 10 mil a 10% ao ano viram R$ 25.937 em 10 anos, não R$ 20 mil); risco e retorno (quem promete mais pode cair mais); diversificação; inflação e retorno real (render 5% com inflação de 6% é perder poder de compra); o CDI como régua da nota e do ranking (estar ganhando é render acima do CDI); liquidez e prazo. **Mecanismo:** um tópico por conceito no molde da ilustração de conceito, com o exemplo numérico, o texto curto e o "Bom e ruim"; entram num grupo próprio no topo da lista da janela, como trilha de quem começa. As dicas das telas que citam esses conceitos (o CDI do relatório, a rentabilidade da renda fixa) apontam para o tópico, e a primeira partida guiada abre esses tópicos nos passos em que eles aparecem.
 
@@ -405,7 +415,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.1 | [F411](#f411) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
-| **F422** | Feature | Partida guiada para aprender um fluxo jogando | N25 | D21, D27, D28 | M28 · 5.1 | — | como o backend monta o cenário (partida de um jogador com data, caixa e cargo definidos, bots previsíveis) e controla o tempo; os passos da primeira partida e os cenários das expansões que vêm depois; onde a partida guiada se abre (lobby, Como jogar); o painel de objetivos e o destaque, desenhados pela impeccable |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -451,13 +460,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
-
-<a id="f422"></a>
-**F422 — Partida guiada para aprender um fluxo jogando.** Serve N25; condicionado por D21, D27 e D28. A animação do Como jogar mostra um gesto numa tela. O fluxo que passa por várias telas e precisa de meses de partida se aprende fazendo: o presidente propondo, votando e acompanhando uma medida; a primeira partida, do lobby à primeira estatística; um empréstimo pagando as parcelas. A partida guiada é um cenário próprio, de um jogador, que começa no ponto que o fluxo pede (já na presidência, com o caixa definido) e em que o tempo anda quando o passo pede. Referência: o tutorial jogável do Factorio, com objetivos num mapa limitado.
-
-**Decidido em 19/12/2026:** os objetivos ficam numa lista num canto, com um destaque onde fazer, e o jogador fica livre para fazer na ordem que quiser. O passo se completa pelo estado do jogo no servidor (a medida proposta existe), não pelo clique, e a mudança de uma tela não quebra o roteiro. As camadas dividem o ensino: a dica lê o número, a animação mostra o gesto de uma tela, a partida guiada ensina o fluxo com tempo e várias telas, e a docs explica o modelo. Os roteiros dos tópicos de como se joga (entrar na sala, avançar o tempo, aplicar em renda fixa, ler as estatísticas e pegar crédito) esperam esta decisão, porque o que atravessa meses pode vir para cá. O cenário também serve à conferência dos fluxos difíceis de alcançar no banco de teste, como propor uma medida, que exige ganhar a eleição.
-
-**O primeiro cenário é a primeira partida:** do lobby à primeira estatística, passando por onde se compra e se vende, a boleta, as opções de investir (ações, renda fixa, Tesouro, fundos) e o tempo correndo até ver se bateu o CDI. Nas partidas com quem nunca jogou, as pessoas não achavam onde comprar e vender nem a boleta, e não sabiam quais opções tinham para investir. As expansões têm mais telas e regras e pedem cenários próprios depois desse, como o do presidente.
 
 ---
 
