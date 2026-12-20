@@ -81,7 +81,6 @@
 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F422**](#f422) | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F424**](#f424) | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | M28 · 5.1 | — | Baixo | Excelente | ⏳ |
 | [**F425**](#f425) | Melhoria | Lista do Como jogar em trilhas | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F426**](#f426) | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F427**](#f427) | Melhoria | Médias móveis em dois tópicos: o que é e como ler | M28 · 5.1 | — | Baixo | Bom | ⏳ |
@@ -90,7 +89,7 @@
 | [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | M28 · 5.1 | — | Alto | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (31 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (32 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -125,6 +124,7 @@
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 | — | — | — | ✅ |
 | [**F418**](#f418) | Feature | Tópico "Avançar o tempo" do Como jogar | — | — | — | — | 🚫 |
 | [**F420**](#f420) | Feature | Tópico "Ler as estatísticas" do Como jogar | — | — | — | — | 🚫 |
+| [**F424**](#f424) | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 
 </details>
 
@@ -140,13 +140,13 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 2/32 concluídos
+> **Progresso:** 3/32 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | — | ✅ Concluído |
 | 2 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | — | ✅ Concluído |
-| 3 | [**F424**](#f424) | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | — | ⏳ Pendente |
+| 3 | [**F424**](#f424) | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | — | ✅ Concluído |
 | 4 | [**F422**](#f422) | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | — | ⏳ Pendente |
 | 5 | [**F425**](#f425) | Melhoria | Lista do Como jogar em trilhas | — | ⏳ Pendente |
 | 6 | [**F426**](#f426) | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | [F424](#f424) | ⏳ Pendente |
@@ -213,9 +213,9 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F424**](#f424) | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | M28 · 5.1 · 3º | 2 | Baixo | Excelente | ⏳ |
 | [**F422**](#f422) | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | M28 · 5.1 · 4º | 0 | Alto | Bom | ⏳ |
 | [**F425**](#f425) | Melhoria | Lista do Como jogar em trilhas | M28 · 5.1 · 5º | 0 | Baixo | Bom | ⏳ |
+| [**F426**](#f426) | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | M28 · 5.1 · 6º | 0 | Médio | Bom | ⏳ |
 | [**F427**](#f427) | Melhoria | Médias móveis em dois tópicos: o que é e como ler | M28 · 5.1 · 7º | 0 | Baixo | Bom | ⏳ |
 | [**F428**](#f428) | Correção | Chamada de margem vende ao preço da abertura | M28 · 5.1 · 8º | 1 | Médio | Bom | ⏳ |
 | [**F429**](#f429) | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | M28 · 5.1 · 9º | 1 | Médio | Bom | ⏳ |
@@ -267,7 +267,6 @@
 | **F421** | Feature | Tópico "Pegar crédito" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F422** | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | N25 | D21, D27, D28 | M28 · 5.1 | — | Alto | Médio | Alto | Bom |
 | **F423** | Feature | Tópicos de conceito dos fundamentos de investir | N25 | D27, D28 | M28 · 5.1 | [F133](#f133), [F410](#f410) | Médio | Baixo | Alto | Bom |
-| **F424** | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | N25 | — | M28 · 5.1 | — | Baixo | Baixo | Alto | Excelente |
 | **F425** | Melhoria | Lista do Como jogar em trilhas | N25 | D28 | M28 · 5.1 | — | Baixo | Baixo | Bom | Bom |
 | **F426** | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | N25, N19 | D27, D28 | M28 · 5.1 | [F424](#f424) | Médio | Baixo | Alto | Bom |
 | **F427** | Melhoria | Médias móveis em dois tópicos: o que é e como ler | N25, N19 | D27, D28 | M28 · 5.1 | — | Baixo | Baixo | Bom | Bom |
@@ -411,9 +410,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f423"></a>
 **F423 — Tópicos de conceito dos fundamentos de investir.** Serve N25; condicionado por D27 e D28. **O que o jogador passa a poder fazer:** entender o que vale para todas as telas antes de escolher onde pôr o dinheiro. Os cards por área ensinam o número de cada tela; estes conceitos atravessam as telas e não têm dono em nenhuma delas. **Conceitos:** as opções de investir do jogo e o que cada uma oferece (ações, renda fixa, Tesouro, fundos, e o crédito como dinheiro emprestado); juros compostos (R$ 10 mil a 10% ao ano viram R$ 25.937 em 10 anos, não R$ 20 mil); risco e retorno (quem promete mais pode cair mais); diversificação; inflação e retorno real (render 5% com inflação de 6% é perder poder de compra); o CDI como régua da nota e do ranking (estar ganhando é render acima do CDI); liquidez e prazo. **Mecanismo:** um tópico por conceito no molde da ilustração de conceito, com o exemplo numérico, o texto curto e o "Bom e ruim"; entram num grupo próprio no topo da lista da janela, como trilha de quem começa. As dicas das telas que citam esses conceitos (o CDI do relatório, a rentabilidade da renda fixa) apontam para o tópico, e a primeira partida guiada abre esses tópicos nos passos em que eles aparecem.
 
-<a id="f424"></a>
-**F424 — Cursor reto e a digitação no passo certo do "Comprar uma ação".** Serve N25. **Hoje:** o cursor dos tópicos de passo a passo ziguezagueia. Ele anda em reta de 0,7 s (`features/tutorial/stage/stage-kit.tsx`), mas o `useTargetRect` mede o alvo antes de a peça terminar de deslizar (a peça leva 0,7 s, a medida sai aos 450 ms) e mede de novo até quatro vezes; cada medida nova começa outra reta até um ponto um pouco diferente. Em "Comprar uma ação" o clique no campo de quantidade e a digitação caem em passos diferentes, e o "100" só aparece no passo 3. **O que muda:** o cursor mede o alvo uma vez, com a peça parada (a posição final do layout), e faz um movimento por passo, reto e preciso. "Comprar uma ação" passa a ter: passo 2, clicar no campo e digitar a quantidade; passo 3, o cursor vai até o resumo da boleta e destaca o preço e o total; passo 4, confirmar e destacar a posição na carteira. O tópico é o passo a passo da compra a mercado, e a ordem limitada ganha o passo a passo dela no card do livro de ofertas. **Aceite:** em todos os passos dos tópicos de passo a passo, o cursor vai em reta, sem trocar de direção no meio do movimento. **Módulos:** `stage/stage-kit.tsx` (Cursor, `useTargetRect`), `topics/buy-stock.tsx` e a entrada `buy-stock` em `lib/topics.ts` (passos e beats).
-
 <a id="f425"></a>
 **F425 — Lista do Como jogar em trilhas.** Serve N25; condicionado por D28. **Hoje:** a barra lateral da janela (`features/tutorial/components/topic-list.tsx`) tem dois níveis, área e tópico, e os tópicos de uma área aparecem sem a ordem de quem aprende. Com os cards de conceito por área, a Renda variável passa de dez tópicos. **O que muda:** três níveis, e o do meio é só um rótulo: a área abre e fecha; dentro dela, a trilha é um título pequeno, sem clique, na ordem de pré-requisito; sob ela, os tópicos na ordem de leitura. Exemplo da Renda variável: "Comprar e vender" (Comprar uma ação, Ordem a mercado e limitada, Comprar com ordem limitada), "Operar alavancado" (Alavancagem, Compra com margem, Venda a descoberto, Corte de perdas forçado) e "Ler o gráfico" (O que é uma média móvel, Como ler as médias móveis). Área com poucos tópicos fica sem rótulo de trilha. Um quarto nível fica de fora: na barra de ~280 px o recuo come o título e o jogador passa a abrir pastas para achar um tópico. **Mecanismo:** o `groups` de `lib/topics.ts` ganha as trilhas de cada área, em ordem, e cada tópico ganha o campo `track`, tipado pelas trilhas da área dele; a lista agrupa por área e trilha. Um teste confere que todo tópico aponta para uma trilha da própria área. **Módulos:** `lib/topics.ts`, `components/topic-list.tsx` e o teste do registro.
 
@@ -512,6 +508,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | --- | --- | --- | --- | --- | --- |
 | **F133** | Feature | Tópicos de conceitos do Como jogar | N25 | D21, D27 | M28 · 5.1 |
 | **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.1 |
+| **F424** | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | N25 | — | M28 · 5.1 |
 
 <a id="f133"></a>
 **F133 — Tópicos de conceitos do Como jogar.** Serve N25; condicionado por D21 e D27. Completa o grupo de conceitos da janela (F126), ao lado de "Alavancagem", com médias móveis, nota de risco, correlação e corte de perdas forçado, e é o molde da ilustração de conceito que os cards de tópicos por área (F411 a F416) repetem. Cada tópico é uma ilustração numérica com um exemplo concreto: números pequenos que mostram a ideia, texto curto e o aviso "Bom e ruim" com o que é valor bom e ruim. O corte de perdas forçado usa o caso de 100 ações a R$ 40 com R$ 2.000 emprestados, em que a chamada vem a R$ 28,57. Entra no registro `features/tutorial/lib/topics.ts`, com a cena em `features/tutorial/topics/`. A dica de cada um desses conceitos encolhe para ~30 palavras e ganha o `topic`, e o clique no ⓘ abre o tópico (D27). **Antes do código:** o desenho da ilustração pela impeccable, com "Alavancagem" (`features/tutorial/topics/leverage.tsx`) como a tela de hoje e duas variantes; a escolhida vale para todos os tópicos de conceito. **Decidido em 19/12/2026:** o tópico de conceito toca no mesmo reprodutor das telas (passos ao lado, relógio, pausa), com peças desenhadas (pilhas, barras, linhas) no lugar da tela real. Um molde só, e o movimento varia com o conceito: onde a ideia é mudança no tempo ou causa e efeito (juros compostos, diversificação, liquidez, médias móveis, corte de perdas, inflação) a cena anima; onde é ler um número, os passos acendem as partes de uma figura parada. No exemplo dos juros compostos, a pilha de R$ 10 mil cresce ano a ano e a camada dos juros sobre juros aparece separada até R$ 25.937, contra R$ 20 mil dos juros simples. A rodada da impeccable desenha as duas formas: uma cena animada e uma parada. **Decidido em 20/12/2026:** no desenho da skill impeccable (`.claude/trabalho/desenho-conceito/index.html`, variante 1 "Gráfico do exemplo", modo foto `index.html?v=1&foto=1&estado=compostos&passo=4` e `estado=risco&passo=4`, fotos em `capturas/shot/`). O palco do reprodutor mostra uma figura com eixo e escala. Nos juros compostos, uma coluna por ano, de 0 a 10, numa escala fixa de 0 a R$ 30 mil, empilhada em três partes: os R$ 10.000 do começo, os juros sobre os R$ 10.000 e os juros sobre juros, com a linha tracejada dos juros simples por cima. Acima do gráfico, o "Ano N" e o valor de cada jeito, e no último passo uma chave marca "R$ 5.937 sobre juros" na última coluna. Na nota de risco, uma barra por parte (alavancagem até 40, volatilidade até 30, pagamentos em dia até 30) com o que se fez em azul e o que se perdeu hachurado ("−10"), depois a barra da soma na escala de 0 a 100 sobre as faixas de D a AAA, com o marcador no 78 e a faixa A acesa, e o veredito com a nota, o juro e quanto se pode dever. Cada passo acende a sua parte da figura e esmaece as outras; clicar num passo leva a cena até ele, o fim mostra "Rever", passar o mouse no palco pausa, e com animações reduzidas a cena abre parada no fim. O conceito só se assiste: o exemplo é fixo. Carregando é um skeleton no formato da figura; erro é o aviso "A animação não carregou" com "Tentar de novo" sobre o quadro final esmaecido. O "Bom e ruim" sai da dica cinza para o callout embaixo dos passos. Os tópicos de conceito ficam em grupos na lista lateral (Fundamentos, Crédito). Variantes do design system: `Figure.Columns`, `Figure.ScoreBar` e o `CreditGradeMark` no tamanho md; o tópico de conceito ganha passos, marcos de tempo e duração, e a cena é função do tempo do reprodutor.
@@ -526,6 +523,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Em 1366:** nada passa da borda; o resumo da boleta (preço, total, caixa) fica abaixo da dobra do palco e entra no passo 3 pela subida até o alvo.
 
 **Plano:** em `features/tutorial/`, o `TutorialStage` (`stage/tutorial-stage.tsx`) ganha `fit="piece"`, que posiciona a peça em vez de escalar a tela; o `stage-kit.tsx` ganha `Highlight variant="spotlight"` e perde o uso do `StepMarker` na cena; `topic-illustration.tsx` passa a altura do palco à coluna e entrega o player à lista (`StepList` com pausa, tempo e progresso), e o `player-bar.tsx` sai. `topics/buy-stock.tsx` e `topics/order-types.tsx` passam a montar só a peça, com o alvo do passo 3 no total e no caixa. Testes: os `beats` em ordem e dentro da `duration`, o fim sem laço, a pausa no passe do mouse e a cena sem alvo renderizando sem holofote.
+
+<a id="f424"></a>
+**F424 — Cursor reto e a digitação no passo certo do "Comprar uma ação".** Serve N25. **Hoje:** o cursor dos tópicos de passo a passo ziguezagueia. Ele anda em reta de 0,7 s (`features/tutorial/stage/stage-kit.tsx`), mas o `useTargetRect` mede o alvo antes de a peça terminar de deslizar (a peça leva 0,7 s, a medida sai aos 450 ms) e mede de novo até quatro vezes; cada medida nova começa outra reta até um ponto um pouco diferente. Em "Comprar uma ação" o clique no campo de quantidade e a digitação caem em passos diferentes, e o "100" só aparece no passo 3. **O que muda:** o cursor mede o alvo uma vez, com a peça parada (a posição final do layout), e faz um movimento por passo, reto e preciso. "Comprar uma ação" passa a ter: passo 2, clicar no campo e digitar a quantidade; passo 3, o cursor vai até o resumo da boleta e destaca o preço e o total; passo 4, confirmar e destacar a posição na carteira. O tópico é o passo a passo da compra a mercado, e a ordem limitada ganha o passo a passo dela no card do livro de ofertas. **Aceite:** em todos os passos dos tópicos de passo a passo, o cursor vai em reta, sem trocar de direção no meio do movimento. **Módulos:** `stage/stage-kit.tsx` (Cursor, `useTargetRect`), `topics/buy-stock.tsx` e a entrada `buy-stock` em `lib/topics.ts` (passos e beats).
 
 ---
 
