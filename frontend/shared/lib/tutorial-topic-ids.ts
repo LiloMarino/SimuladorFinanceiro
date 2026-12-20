@@ -5,6 +5,7 @@ export const TOPIC_IDS = [
   "limit-buy",
   "leverage",
   "moving-averages",
+  "reading-averages",
   "forced-loss-cut",
   "risk-rating",
   "correlation",
