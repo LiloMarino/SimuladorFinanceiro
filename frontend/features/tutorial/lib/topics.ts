@@ -17,9 +17,15 @@ export interface IllustrationProps {
   still?: boolean;
 }
 
+type GroupKey = keyof typeof groups;
+
+type TrackOf<G extends GroupKey> = (typeof groups)[G]["tracks"][number]["id"];
+
+/** A trilha de um tópico é sempre uma das trilhas da área dele. */
+type Placement = { [G in GroupKey]: { group: G; track: TrackOf<G> } }[GroupKey];
+
 type TopicBase = {
   id: TopicId;
-  group: keyof typeof groups;
   title: string;
   /** Duração de leitura, em minutos. */
   minutes: number;
@@ -37,25 +43,44 @@ type TopicBase = {
   loadIllustration: () => Promise<{ default: ComponentType<IllustrationProps> }>;
 };
 
-type HowToTopic = TopicBase & {
-  kind: "howto";
-  tip: string;
-  /** Trecho que fica na tela quando a animação falha. */
-  poster: number;
-};
+type HowToTopic = TopicBase &
+  Placement & {
+    kind: "howto";
+    tip: string;
+    /** Trecho que fica na tela quando a animação falha. */
+    poster: number;
+  };
 
-type ConceptTopic = TopicBase & {
-  kind: "concept";
-  /** O bom e o ruim do conceito, com os números do exemplo. */
-  callout: string;
-};
+type ConceptTopic = TopicBase &
+  Placement & {
+    kind: "concept";
+    /** O bom e o ruim do conceito, com os números do exemplo. */
+    callout: string;
+  };
 
 export type Topic = HowToTopic | ConceptTopic;
 
+// Áreas da lista; as trilhas de cada área seguem a ordem de pré-requisito de quem aprende
 export const groups = {
-  "variable-income": { label: "Renda variável", icon: TrendingUp },
-  credit: { label: "Crédito", icon: CreditCard },
-  analysis: { label: "Análise", icon: ChartLine },
+  "variable-income": {
+    label: "Renda variável",
+    icon: TrendingUp,
+    tracks: [
+      { id: "buy-and-sell", label: "Comprar e vender" },
+      { id: "leveraged", label: "Operar alavancado" },
+      { id: "read-chart", label: "Ler o gráfico" },
+    ],
+  },
+  credit: {
+    label: "Crédito",
+    icon: CreditCard,
+    tracks: [{ id: "borrow", label: "Tomar crédito" }],
+  },
+  analysis: {
+    label: "Análise",
+    icon: ChartLine,
+    tracks: [{ id: "portfolio", label: "Analisar a carteira" }],
+  },
 } as const;
 
 // Um tópico por id de TOPIC_IDS, e a chave é o id do próprio tópico
@@ -63,6 +88,7 @@ const registry = {
   "buy-stock": {
     id: "buy-stock",
     group: "variable-income",
+    track: "buy-and-sell",
     kind: "howto",
     title: "Comprar uma ação",
     minutes: 1,
@@ -94,6 +120,7 @@ const registry = {
   "order-types": {
     id: "order-types",
     group: "variable-income",
+    track: "buy-and-sell",
     kind: "howto",
     title: "Ordem a mercado e limitada",
     minutes: 1,
@@ -124,6 +151,7 @@ const registry = {
   leverage: {
     id: "leverage",
     group: "variable-income",
+    track: "leveraged",
     kind: "concept",
     title: "Alavancagem",
     minutes: 1,
@@ -153,6 +181,7 @@ const registry = {
   "moving-averages": {
     id: "moving-averages",
     group: "variable-income",
+    track: "read-chart",
     kind: "concept",
     title: "Médias móveis",
     minutes: 1,
@@ -181,6 +210,7 @@ const registry = {
   "forced-loss-cut": {
     id: "forced-loss-cut",
     group: "variable-income",
+    track: "leveraged",
     kind: "concept",
     title: "Corte de perdas forçado",
     minutes: 1,
@@ -208,6 +238,7 @@ const registry = {
   "risk-rating": {
     id: "risk-rating",
     group: "credit",
+    track: "borrow",
     kind: "concept",
     title: "Nota de risco",
     minutes: 1,
@@ -234,6 +265,7 @@ const registry = {
   correlation: {
     id: "correlation",
     group: "analysis",
+    track: "portfolio",
     kind: "concept",
     title: "Correlação",
     minutes: 1,
@@ -265,11 +297,17 @@ export const topicList: readonly RegisteredTopic[] = TOPIC_IDS.map((id) => regis
 
 export const findTopic = (id: TopicId): RegisteredTopic => registry[id];
 
-/** Os tópicos da lista, agrupados na ordem em que cada grupo aparece pela primeira vez. */
+/** Os tópicos da lista por área, na ordem em que cada área aparece pela primeira vez, e dentro dela por trilha, na ordem das trilhas; trilha sem tópico fica de fora. */
 export function groupTopics(list: readonly RegisteredTopic[]) {
-  const byGroup = new Map<RegisteredTopic["group"], RegisteredTopic[]>();
+  const byGroup = new Map<GroupKey, RegisteredTopic[]>();
   for (const topic of list) byGroup.set(topic.group, [...(byGroup.get(topic.group) ?? []), topic]);
-  return [...byGroup].map(([key, topics]) => ({ key, topics }));
+  return [...byGroup].map(([key, topics]) => ({
+    key,
+    topics,
+    tracks: groups[key].tracks
+      .map((track) => ({ ...track, topics: topics.filter((topic) => topic.track === track.id) }))
+      .filter((track) => track.topics.length > 0),
+  }));
 }
 
 /** O trecho que fica na tela quando a animação falha: o pôster do passo a passo, ou o fim da cena do conceito. */

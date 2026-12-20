@@ -6,7 +6,7 @@ import { useTutorial } from "@/shared/hooks/useTutorial";
 import { groups, groupTopics, topicList, type RegisteredTopic } from "../lib/topics";
 import { isSeen, unseenTopics } from "../lib/tutorial-progress";
 
-/** Lista de tópicos da janela, agrupada; o ponto azul marca o que ainda não foi aberto. */
+/** Lista de tópicos da janela, por área e trilha; o ponto azul marca o que ainda não foi aberto. */
 export function TopicList() {
   const { state, topicId, select } = useTutorial();
   const [collapsed, setCollapsed] = useState<string[]>([]);
@@ -45,7 +45,7 @@ export function TopicList() {
 
   return (
     <nav aria-label="Tópicos" className="flex w-70 shrink-0 flex-col gap-0.5 overflow-y-auto border-r px-3 pt-2 pb-4">
-      {groupTopics(topicList).map(({ key, topics }) => {
+      {groupTopics(topicList).map(({ key, topics, tracks }) => {
         const { label, icon: Icon } = groups[key];
         const open = !collapsed.includes(key);
         const unseen = unseenTopics(state, topics).length;
@@ -69,7 +69,24 @@ export function TopicList() {
                 )}
               </span>
             </button>
-            {open && <div className="ml-4 grid gap-0.5 border-l pl-1.5">{topics.map(row)}</div>}
+            {/* Trilhas da área */}
+            {open && (
+              <div className="ml-4 grid gap-0.5 border-l pl-1.5">
+                {tracks.map((track) => (
+                  <div
+                    key={track.id}
+                    role="group"
+                    aria-label={tracks.length > 1 ? track.label : undefined}
+                    className="grid gap-0.5"
+                  >
+                    {tracks.length > 1 && (
+                      <h3 className="px-2.5 pt-2 pb-0.5 text-xs font-medium text-muted-foreground">{track.label}</h3>
+                    )}
+                    {track.topics.map(row)}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         );
       })}

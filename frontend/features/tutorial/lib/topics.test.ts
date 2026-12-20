@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { posterBeat, topicList } from "./topics";
+import { groups, groupTopics, posterBeat, topicList } from "./topics";
 
 const topics = topicList.map((topic) => [topic.id, topic] as const);
 
@@ -27,4 +27,30 @@ describe("linha do tempo dos tópicos", () => {
       expect(topic.beats[posterBeat(topic)]?.step).toBe(topic.steps.length - 1);
     },
   );
+});
+
+describe("trilhas da lista", () => {
+  it.each(topics)("%s aponta para uma trilha da própria área", (_, topic) => {
+    const trackIds: readonly string[] = groups[topic.group].tracks.map((track) => track.id);
+
+    expect(trackIds).toContain(topic.track);
+  });
+
+  it("agrupa cada tópico sob a trilha dele, na ordem das trilhas da área", () => {
+    for (const { key, tracks, topics: inGroup } of groupTopics(topicList)) {
+      const order = groups[key].tracks.map((track) => track.id);
+      const shown = tracks.map((track) => track.id);
+
+      expect(shown).toEqual(order.filter((id) => shown.includes(id)));
+      expect(tracks.flatMap((track) => track.topics.map((topic) => topic.id)).sort()).toEqual(
+        inGroup.map((topic) => topic.id).sort(),
+      );
+    }
+  });
+
+  it("não lista trilha sem tópico", () => {
+    for (const { tracks } of groupTopics(topicList)) {
+      for (const track of tracks) expect(track.topics.length).toBeGreaterThan(0);
+    }
+  });
 });
