@@ -48,11 +48,13 @@ export function TopicView({ topic }: { topic: Topic }) {
             <AlertDescription>{topic.tip}</AlertDescription>
           </Alert>
         ) : (
-          <Alert variant="info" className="mt-auto">
-            <Scale />
-            <AlertTitle>Bom e ruim</AlertTitle>
-            <AlertDescription>{topic.callout}</AlertDescription>
-          </Alert>
+          topic.callout && (
+            <Alert variant="info" className="mt-auto">
+              <Scale />
+              <AlertTitle>Bom e ruim</AlertTitle>
+              <AlertDescription>{topic.callout}</AlertDescription>
+            </Alert>
+          )
         )}
       </div>
     </div>

@@ -1,157 +1,204 @@
-import { Badge } from "@/shared/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { OrderBookCard } from "@/features/variable-income/components/order-book-card";
-import { OrderTicket } from "@/features/variable-income/components/order-ticket";
-import type { Order } from "@/types";
+import { cn } from "@/shared/lib/utils";
+import { displayMoney, displayNumber } from "@/shared/lib/utils/display";
+import { Figure } from "../figure/figure";
+import { HATCH } from "../figure/tones";
+import { ORDER_BOOK_EXAMPLE, orderTypesExample } from "../lib/concept-examples";
 import type { IllustrationProps } from "../lib/topics";
-import { STAGE_MY_LIMIT_ORDER, STAGE_SELL_BOOK } from "../stage/stage-data";
-import { CURSOR_ARRIVAL_MS, Guide, PressWhen, StageToast, TypeInto, type Target } from "../stage/stage-kit";
-import { StagePiece } from "../stage/stage-piece";
-import { useAfter } from "../stage/useAfter";
-import { bookRow, buttonNamed, byId } from "../stage/targets";
-import { TutorialStage } from "../stage/tutorial-stage";
 
 // Trechos da linha do tempo (índices de `beats` em topics.ts)
-const MARKET_TICKET = 0;
-const MARKET_BOOK = 1;
-const MARKET_FILLED = 2;
-const LIMIT_TICKET = 3;
-const LIMIT_PRICE = 4;
-const WAITING = 5;
-const LIMIT_FILLED = 6;
-const COMPARE = 7;
+const BOOK = 0;
+const MARKET_FIRST = 1;
+const MARKET_SECOND = 2;
+const LIMIT_WAITING = 3;
+const LIMIT_FILLED = 4;
+const COMPARE = 5;
 
-const LIMIT_TEXT = "37,50";
-const LIMIT_INPUT = byId("order-limit");
+const { sells, buys, quantity, limitPrice } = ORDER_BOOK_EXAMPLE;
+const example = orderTypesExample();
+const [firstFill, secondFill] = example.market.fills;
 
-/** O que o cursor e o holofote apontam em cada trecho; a comparação final não tem alvo. */
-const TARGETS: Record<number, Target> = {
-  [MARKET_TICKET]: { id: "market", finder: buttonNamed("A mercado"), at: [0.5, 0.5], spotlight: false },
-  [MARKET_BOOK]: { id: "best-sale", finder: bookRow("38,12"), at: [0.5, 0.5], spotlight: false },
-  [MARKET_FILLED]: { id: "best-sale", finder: bookRow("38,12"), at: [0.5, 0.5], spotlight: false },
-  [LIMIT_TICKET]: { id: "limit", finder: buttonNamed("Limitada"), click: true, spotlight: false },
-  [LIMIT_PRICE]: { id: "limit-input", finder: LIMIT_INPUT, at: [0.3, 0.5], click: true },
-  [WAITING]: { id: "mine", finder: bookRow("Lilo"), at: [0.3, 0.5] },
-  [LIMIT_FILLED]: { id: "mine", finder: bookRow("Lilo"), at: [0.3, 0.5], spotlight: false },
+const BIGGEST = Math.max(...[...sells, ...buys].map((offer) => offer.size));
+
+type Mark = "taken" | "mine" | "gone";
+
+interface BookRowData {
+  id: string;
+  side: "sell" | "buy";
+  price: number;
+  size: number;
+  mark?: Mark;
+  note?: string;
+}
+
+const offerRows = (side: "sell" | "buy", marks: Record<number, Pick<BookRowData, "mark" | "note">> = {}) =>
+  (side === "sell" ? sells : buys).map((offer): BookRowData => ({
+    id: `${side}-${offer.price}`,
+    side,
+    ...offer,
+    ...marks[offer.price],
+  }));
+
+/** As vendas de cima para baixo, da mais cara à melhor, e as compras da melhor à mais barata. */
+function bookAt(beat: number) {
+  const mine: BookRowData = {
+    id: "mine",
+    side: "buy",
+    price: limitPrice,
+    size: quantity,
+    mark: "mine",
+    note: beat === LIMIT_FILLED ? `executa a ${displayMoney(limitPrice)}` : "sua ordem espera",
+  };
+
+  const soldFirst = {
+    [sells[0].price]: { mark: "taken", note: `você leva ${firstFill?.size}` },
+  } as const;
+  const soldSecond = {
+    ...soldFirst,
+    [sells[1].price]: { mark: "taken", note: `você leva ${secondFill?.size} de ${sells[1].size}` },
+  } as const;
+
+  const sellRows =
+    beat === MARKET_FIRST
+      ? offerRows("sell", soldFirst)
+      : beat === MARKET_SECOND
+        ? offerRows("sell", soldSecond)
+        : offerRows("sell");
+
+  const answered = { mark: "gone", note: "já atendida" } as const;
+  const buyRows =
+    beat === LIMIT_WAITING
+      ? [...offerRows("buy").slice(0, 2), mine, ...offerRows("buy").slice(2)]
+      : beat === LIMIT_FILLED
+        ? [
+            ...offerRows("buy", { [buys[0].price]: answered, [buys[1].price]: answered }).slice(0, 2),
+            mine,
+            ...offerRows("buy").slice(2),
+          ]
+        : offerRows("buy");
+
+  return { sells: [...sellRows].reverse(), buys: buyRows };
+}
+
+const HEADINGS: Record<number, string> = {
+  [BOOK]: "Livro de ofertas: quem quer vender e quem quer comprar, em cada preço",
+  [MARKET_FIRST]: "A mercado: você leva as vendas, da mais barata para a mais cara",
+  [MARKET_SECOND]: "A mercado: você leva as vendas, da mais barata para a mais cara",
+  [LIMIT_WAITING]: "Limitada: você entra na fila das compras, no seu preço",
+  [LIMIT_FILLED]: "Limitada: o preço desce até a sua ordem",
+  [COMPARE]: "As duas ordens, para as mesmas 400 ações",
 };
 
-const TICKET_PATH = ["Renda variável", "PETR4"];
-const BOOK_PATH = ["Renda variável", "PETR4", "Livro de ofertas"];
+/** Quais linhas do livro acendem em cada passo do texto. */
+const litRow = (row: BookRowData, step: number) => {
+  if (step === 0) return true;
+  if (step === 1) return row.side === "sell";
+  if (step === 2) return row.side === "buy";
+  return row.mark !== undefined;
+};
 
-const withBought = (orders: Order[]) =>
-  orders.map((order, i) => (i === 0 ? { ...order, size: "400", remaining: "400" } : order));
+const money = displayMoney;
 
-const priceDrop: [Order, Order] = [
-  { ...STAGE_SELL_BOOK[0], id: "s4", size: "400", remaining: "400", limit_price: 37.9 },
-  { ...STAGE_SELL_BOOK[0], id: "s5", size: "100", remaining: "100", limit_price: 37.5 },
-];
-
-export default function OrderTypesIllustration({ beat, still = false }: IllustrationProps) {
-  const onTicket = beat === MARKET_TICKET || beat === LIMIT_TICKET || beat === LIMIT_PRICE;
-  const onBook = beat >= MARKET_BOOK && beat <= LIMIT_FILLED && !onTicket;
-  const onCompare = beat === COMPARE;
-  const matched = useAfter(LIMIT_FILLED, beat, 1100);
-  const target = still ? undefined : TARGETS[beat];
-
-  const orders: Order[] =
-    beat === MARKET_BOOK
-      ? STAGE_SELL_BOOK
-      : beat === MARKET_FILLED
-        ? withBought(STAGE_SELL_BOOK)
-        : beat === WAITING
-          ? [...withBought(STAGE_SELL_BOOK), STAGE_MY_LIMIT_ORDER]
-          : matched
-            ? [priceDrop[0]]
-            : [...priceDrop, STAGE_MY_LIMIT_ORDER];
+function Offer({ row, lit }: { row: BookRowData; lit: boolean }) {
+  const barTone =
+    row.mark === "taken" || row.mark === "mine"
+      ? "bg-primary"
+      : row.mark === "gone"
+        ? HATCH
+        : row.side === "sell"
+          ? "bg-destructive/25"
+          : "bg-success/25";
 
   return (
-    <TutorialStage>
-      {/* Boleta */}
-      <StagePiece
-        active={onTicket}
-        path={TICKET_PATH}
-        focus={onTicket ? (target?.finder ?? null) : null}
-        className="w-105 max-w-[calc(100%-2rem)]"
-      >
-        <OrderTicket ticker="PETR4" assetClass="STOCK" todayPrice={38.12} />
-        <PressWhen
-          finder={buttonNamed("Limitada")}
-          id="kind"
-          pressed={beat >= LIMIT_TICKET}
-          delay={CURSOR_ARRIVAL_MS}
-        />
-        {beat >= LIMIT_TICKET && (
-          <TypeInto
-            finder={LIMIT_INPUT}
-            text={beat >= LIMIT_PRICE || still ? LIMIT_TEXT : ""}
-            typing={beat === LIMIT_PRICE && !still}
-            delay={CURSOR_ARRIVAL_MS}
-            interval={150}
-          />
+    <Figure.Part lit={lit} className="grid grid-cols-[4.5rem_minmax(0,1fr)_10rem] items-center gap-3 py-0.5">
+      <span
+        className={cn(
+          "font-mono text-[13px] font-semibold",
+          row.side === "sell" ? "text-destructive" : "text-success",
+          row.mark === "gone" && "line-through",
         )}
-        {onTicket && <Guide target={target} beat={beat} />}
-      </StagePiece>
+      >
+        {money(row.price)}
+      </span>
+      <span className="flex items-center gap-2">
+        <span
+          className={cn("block h-4 rounded-[3px] transition-[width] duration-500", barTone)}
+          style={{ width: `${(row.size / BIGGEST) * 100}%` }}
+        />
+        <span className="font-mono text-xs text-secondary-foreground">{row.size}</span>
+      </span>
+      <span className={cn("text-xs", row.mark === "mine" ? "font-semibold text-primary" : "text-secondary-foreground")}>
+        {row.note}
+      </span>
+    </Figure.Part>
+  );
+}
+
+/** O que a figura mostra sob o livro em cada trecho. */
+function readoutAt(beat: number) {
+  const { market, limitTotal, saving } = example;
+  const spread = sells[0].price - buys[0].price;
+  switch (beat) {
+    case BOOK:
+      return [
+        { label: "Melhor venda", value: money(sells[0].price), note: "o menor preço de quem vende" },
+        { label: "Melhor compra", value: money(buys[0].price), note: "o maior preço de quem compra" },
+        { label: "Diferença", value: money(spread), note: "a distância entre as duas" },
+      ];
+    case MARKET_FIRST:
+    case MARKET_SECOND:
+      return [
+        { label: "Pedido", value: `${quantity} a mercado`, note: "compra agora, sem escolher preço" },
+        {
+          label: "Preço médio",
+          value: money(market.average),
+          note: market.fills.map((fill) => `${fill.size} a ${displayNumber(fill.price)}`).join(" e "),
+        },
+        { label: "Total", value: money(market.total), note: "executada na hora" },
+      ];
+    case LIMIT_WAITING:
+      return [
+        { label: "Seu preço", value: money(limitPrice), note: "o máximo que você aceita pagar" },
+        { label: "Situação", value: "Esperando", note: `ninguém vende a ${money(limitPrice)} ainda` },
+      ];
+    case LIMIT_FILLED:
+      return [
+        { label: "Preço da execução", value: money(limitPrice), note: "o preço que você pediu" },
+        { label: "Total", value: money(limitTotal), note: `${money(saving)} a menos que a mercado` },
+      ];
+    default:
+      return [
+        { label: "A mercado", value: money(market.total), note: "Executa na hora, mas pode pagar mais" },
+        { label: "Limitada", value: money(limitTotal), note: "Garante o preço, mas pode não executar" },
+      ];
+  }
+}
+
+/** O mesmo livro de ofertas visto por três ordens: a mercado leva as vendas, a limitada entra na fila e espera. */
+export default function OrderTypesIllustration({ beat, step }: IllustrationProps) {
+  const book = bookAt(beat);
+  const comparing = beat === COMPARE;
+
+  return (
+    <Figure.Frame>
+      <Figure.Heading>{HEADINGS[beat]}</Figure.Heading>
 
       {/* Livro de ofertas */}
-      <StagePiece
-        active={onBook}
-        path={BOOK_PATH}
-        focus={onBook ? (target?.finder ?? null) : null}
-        className="w-140 max-w-[calc(100%-2rem)]"
+      <Figure.Part
+        lit={!comparing}
+        className="grid min-h-0 flex-1 content-center gap-1 rounded-lg border bg-card px-4 py-3"
       >
-        <OrderBookCard ticker="PETR4" orders={orders} typicalPrice={38.1} onPick={() => undefined} />
-        {onBook && <Guide target={target} beat={beat} />}
-      </StagePiece>
+        <p className="text-xs font-medium text-muted-foreground">Vendas</p>
+        {book.sells.map((row) => (
+          <Offer key={row.id} row={row} lit={litRow(row, step)} />
+        ))}
+        <div className="my-1 border-t border-dashed" />
+        <p className="text-xs font-medium text-muted-foreground">Compras</p>
+        {book.buys.map((row) => (
+          <Offer key={row.id} row={row} lit={litRow(row, step)} />
+        ))}
+      </Figure.Part>
 
-      {/* Comparação */}
-      <StagePiece active={onCompare} focus={null} className="w-140 max-w-[calc(100%-2rem)]">
-        <Comparison />
-      </StagePiece>
-
-      {beat === MARKET_FILLED && <StageToast>Executada · 100 × R$ 38,12</StageToast>}
-      {matched && <StageToast>Executada · 100 × R$ 37,50</StageToast>}
-      {beat === WAITING && <WaitingChip>Aguardando · 14 mar 2023</WaitingChip>}
-      {beat === LIMIT_FILLED && <WaitingChip>17 mar 2023</WaitingChip>}
-    </TutorialStage>
-  );
-}
-
-function WaitingChip({ children }: { children: string }) {
-  return (
-    <Badge variant="warning" className="absolute bottom-4 left-5 z-30">
-      {children}
-    </Badge>
-  );
-}
-
-/** As duas ordens lado a lado, com o que cada uma garante. */
-function Comparison() {
-  return (
-    <div className="grid grid-cols-2 gap-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>A mercado</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-1.5 text-[13px]">
-            <span className="font-mono text-lg font-semibold">R$ 38,12</span>
-            <span className="text-success">Compra na hora</span>
-            <span className="text-muted-foreground">O preço pode variar</span>
-          </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Limitada</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-1.5 text-[13px]">
-            <span className="font-mono text-lg font-semibold">R$ 37,50</span>
-            <span className="text-destructive">Pode não executar</span>
-            <span className="text-muted-foreground">O preço é o que você pediu</span>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+      <Figure.Readout items={readoutAt(beat)} />
+    </Figure.Frame>
   );
 }

@@ -54,8 +54,8 @@ type HowToTopic = TopicBase &
 type ConceptTopic = TopicBase &
   Placement & {
     kind: "concept";
-    /** O bom e o ruim do conceito, com os números do exemplo. */
-    callout: string;
+    /** O bom e o ruim do conceito, com os números do exemplo; sem ele, a própria cena mostra os dois lados. */
+    callout?: string;
   };
 
 export type Topic = HowToTopic | ConceptTopic;
@@ -121,32 +121,62 @@ const registry = {
     id: "order-types",
     group: "variable-income",
     track: "buy-and-sell",
-    kind: "howto",
+    kind: "concept",
     title: "Ordem a mercado e limitada",
     minutes: 1,
     summary: "Comprar na hora pelo melhor preço, ou esperar o preço que você quer.",
     intro: "Toda compra entra no mercado como uma ordem: você escolhe entre comprar já ou esperar o preço que quer.",
     screens: [],
     steps: [
-      "Toda compra é uma ordem. Na boleta você escolhe entre **A mercado** e **Limitada**.",
-      "**A mercado** compra agora, pelo melhor preço de venda que existe no livro.",
-      "Na **Limitada** você diz o preço máximo que aceita pagar.",
-      "A ordem **espera** no livro até alguém vender a esse preço; quando o preço chega lá, ela executa.",
+      "O **livro de ofertas** junta as ordens da sala: as **vendas** ficam em cima e as **compras** embaixo. A melhor venda é **R$ 12,35** e a melhor compra, **R$ 12,33**.",
+      "Você quer **400 ações** e escolhe **A mercado**: a ordem executa na hora. Ela leva as 200 da melhor venda, a R$ 12,35, e, como não bastam, 200 das seguintes, a R$ 12,37: **preço médio de R$ 12,36**.",
+      "Na **Limitada** você diz o preço: **R$ 12,30**. A ordem entra na fila das compras, nesse preço, e **espera**.",
+      "Quando o preço desce até R$ 12,30, as compras da frente já foram atendidas e a venda chega à sua: a ordem **executa a R$ 12,30**, o preço que você pediu.",
+      "A mercado **executa na hora**, mas **pode pagar mais**: R$ 24 acima, neste exemplo. A limitada **garante o preço**, mas **pode não executar**, se o preço nunca descer até ela.",
     ],
-    tip: "A ordem limitada que ainda não executou fica no livro da sala, e você pode cancelá-la enquanto espera.",
-    duration: 20,
+    duration: 19,
     beats: [
       { start: 0, step: 0 },
-      { start: 2.2, step: 1 },
-      { start: 4.4, step: 1 },
-      { start: 6, step: 2 },
-      { start: 8.4, step: 2 },
-      { start: 11.2, step: 3 },
-      { start: 14.2, step: 3 },
-      { start: 17, step: 3 },
+      { start: 3, step: 1 },
+      { start: 5.5, step: 1 },
+      { start: 8.5, step: 2 },
+      { start: 11.5, step: 3 },
+      { start: 15, step: 4 },
     ],
-    poster: 5,
     loadIllustration: () => import("../topics/order-types"),
+  },
+  "limit-buy": {
+    id: "limit-buy",
+    group: "variable-income",
+    track: "buy-and-sell",
+    kind: "howto",
+    title: "Comprar com ordem limitada",
+    minutes: 1,
+    summary: "Escolher o preço máximo, deixar a ordem esperando e vê-la executar quando o preço chega.",
+    intro:
+      "A ordem limitada compra só no preço que você escolheu, ou menos. Se o preço ainda não chegou lá, ela espera.",
+    screens: [],
+    steps: [
+      "A boleta abre em **Comprar** e **A mercado**: assim a compra sairia agora, pelo melhor preço de venda.",
+      "Clique em **Limitada**: a boleta passa a pedir o **preço limite**, o máximo que você aceita pagar.",
+      "Digite o **preço limite**, R$ 37,50, e a **quantidade**, 100 ações.",
+      "A boleta mostra o **total**: 100 × R$ 37,50 = **R$ 3.750,00**. Hoje a ação custa R$ 38,12, então a ordem não executa agora.",
+      "Clique em **Comprar**: a ordem fica **pendente** no livro, esperando. Quando alguém vende a R$ 37,50, ela executa.",
+    ],
+    tip: "A ordem limitada que ainda não executou fica no livro da sala, e você pode cancelá-la enquanto espera.",
+    duration: 25,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 2.6, step: 1 },
+      { start: 6, step: 2 },
+      { start: 9.4, step: 2 },
+      { start: 13, step: 3 },
+      { start: 16.4, step: 4 },
+      { start: 19, step: 4 },
+      { start: 22, step: 4 },
+    ],
+    poster: 4,
+    loadIllustration: () => import("../topics/limit-buy"),
   },
   leverage: {
     id: "leverage",

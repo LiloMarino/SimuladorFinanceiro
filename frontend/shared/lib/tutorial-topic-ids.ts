@@ -2,6 +2,7 @@
 export const TOPIC_IDS = [
   "buy-stock",
   "order-types",
+  "limit-buy",
   "leverage",
   "moving-averages",
   "forced-loss-cut",

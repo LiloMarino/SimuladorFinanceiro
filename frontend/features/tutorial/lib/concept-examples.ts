@@ -135,3 +135,50 @@ export function pearson(x: readonly number[], y: readonly number[]) {
   });
   return covariance / Math.sqrt(varianceX * varianceY);
 }
+
+// Ordem a mercado e limitada
+
+interface BookOffer {
+  price: number;
+  size: number;
+}
+
+/** O livro da dica "De onde vêm essas ofertas" (preço típico R$ 12,33): ofertas da mais próxima do preço típico para a mais distante. */
+export const ORDER_BOOK_EXAMPLE = {
+  sells: [
+    { price: 12.35, size: 200 },
+    { price: 12.37, size: 300 },
+    { price: 12.4, size: 500 },
+  ],
+  buys: [
+    { price: 12.33, size: 400 },
+    { price: 12.31, size: 300 },
+    { price: 12.28, size: 600 },
+  ],
+  /** Quantidade que o jogador quer comprar, nas duas ordens. */
+  quantity: 400,
+  /** Preço da ordem limitada: abaixo da melhor compra, então espera na fila. */
+  limitPrice: 12.3,
+} as const satisfies { sells: readonly BookOffer[]; buys: readonly BookOffer[]; quantity: number; limitPrice: number };
+
+/** A ordem a mercado percorre as vendas da mais barata para a mais cara até completar a quantidade. */
+function marketFill(sells: readonly BookOffer[], quantity: number) {
+  let missing = quantity;
+  const fills: BookOffer[] = [];
+  for (const offer of sells) {
+    const size = Math.min(offer.size, missing);
+    if (size <= 0) break;
+    fills.push({ price: offer.price, size });
+    missing -= size;
+  }
+  const total = fills.reduce((sum, fill) => sum + fill.price * fill.size, 0);
+  return { fills, total, average: total / (quantity - missing) };
+}
+
+/** Quanto a compra custa a mercado e na limitada, com a mesma quantidade. */
+export function orderTypesExample() {
+  const { sells, quantity, limitPrice } = ORDER_BOOK_EXAMPLE;
+  const market = marketFill(sells, quantity);
+  const limitTotal = limitPrice * quantity;
+  return { market, limitTotal, saving: market.total - limitTotal };
+}

@@ -7,6 +7,8 @@ import {
   leftAfterSale,
   leverageExample,
   LONG_PERIOD,
+  ORDER_BOOK_EXAMPLE,
+  orderTypesExample,
   ownShare,
   pearson,
   ratingExample,
@@ -94,12 +96,41 @@ describe("correlação", () => {
   });
 });
 
+describe("ordem a mercado e limitada", () => {
+  it("a mercado leva a melhor venda e parte da seguinte: preço médio de R$ 12,36 e total de R$ 4.944", () => {
+    const { market } = orderTypesExample();
+
+    expect(market.fills).toEqual([
+      { price: 12.35, size: 200 },
+      { price: 12.37, size: 200 },
+    ]);
+    expect(market.average).toBeCloseTo(12.36, 4);
+    expect(market.total).toBeCloseTo(4944, 4);
+  });
+
+  it("a limitada a R$ 12,30 custa R$ 24 a menos, se executar", () => {
+    const { limitTotal, saving } = orderTypesExample();
+
+    expect(limitTotal).toBeCloseTo(4920, 4);
+    expect(saving).toBeCloseTo(24, 4);
+  });
+
+  it("a ordem limitada espera abaixo da melhor compra e a melhor venda está acima dela", () => {
+    const { buys, sells, limitPrice } = ORDER_BOOK_EXAMPLE;
+
+    expect(limitPrice).toBeLessThan(buys[0].price);
+    expect(sells[0].price).toBeGreaterThan(buys[0].price);
+  });
+});
+
 describe("texto dos passos", () => {
   it("cita os números calculados do exemplo", () => {
     expect(findTopic("forced-loss-cut").steps.join(" ")).toContain("R$ 28,57");
     expect(findTopic("risk-rating").steps.join(" ")).toContain("78 pontos");
     expect(findTopic("correlation").steps.join(" ")).toContain("+0,97");
     expect(findTopic("correlation").steps.join(" ")).toContain("−0,95");
+    expect(findTopic("order-types").steps.join(" ")).toContain("R$ 12,36");
+    expect(findTopic("order-types").steps.join(" ")).toContain("R$ 24");
     expect(findTopic("moving-averages").steps.join(" ")).toContain("R$ 28,67 contra R$ 27,40");
   });
 });
