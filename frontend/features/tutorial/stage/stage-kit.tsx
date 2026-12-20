@@ -5,37 +5,70 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { cn } from "@/shared/lib/utils";
 import { useStage } from "./stage-context";
-import { measureRect, type Rect } from "./measure";
+import { measureOnce, measureRect, type Rect } from "./measure";
+import { PIECE_SLIDE_S } from "./stage-piece";
 import type { Finder } from "./targets";
 
 const RETRY_MS = 300;
 const RETRIES = 4;
-const SETTLE_AGAIN_MS = 700;
+
+// A peça termina de deslizar em PIECE_SLIDE_S; o alvo é medido logo depois, com a peça parada
+const PIECE_STOPPED_MS = PIECE_SLIDE_S * 1000 + 50;
+const CURSOR_MOVE_S = 0.7;
+const CLICK_PULSE_S = 0.05;
+
+/** Tempo, a partir da entrada do trecho, até o cursor chegar ao alvo: a peça para, o alvo é medido e o cursor anda. */
+export const CURSOR_ARRIVAL_MS = PIECE_STOPPED_MS + CURSOR_MOVE_S * 1000;
+
+type Fraction = readonly [number, number];
+
+const CENTER: Fraction = [0.5, 0.5];
+
+type Measured = Rect & {
+  /** Alvo a que a medida pertence. */
+  id: string;
+  /** Ponto do alvo, como fração da largura e da altura, que vale para esta medida. */
+  at: Fraction;
+  /** O ponto está em outro lugar da peça que o da medida anterior. */
+  moved: boolean;
+};
+
+type Placed = Rect & { at: Fraction };
+
+const pointOf = (measured: Placed) => ({
+  x: measured.x + measured.width * measured.at[0],
+  y: measured.y + measured.height * measured.at[1],
+});
+
+const samePoint = (a: Placed, b: Placed) => {
+  const [from, to] = [pointOf(a), pointOf(b)];
+  return Math.abs(from.x - to.x) < 0.5 && Math.abs(from.y - to.y) < 0.5;
+};
 
 /**
- * Mede o elemento que o `finder` acha dentro da peça. O alvo pode ainda estar entrando em cena:
- * a leitura espera `settle` ms e tenta de novo; sem alvo, o resultado fica nulo e a peça segue sem destaque.
- * A medida carrega o `id` do alvo a que pertence.
+ * Mede o elemento que o `finder` acha dentro da peça: uma medida por alvo, tirada quando a peça já parou
+ * de deslizar, na posição final do layout. A medida carrega o `id` e o ponto (`at`) do alvo a que pertence;
+ * sem alvo em cena, o resultado fica nulo e a peça segue sem destaque.
  */
-function useTargetRect(finder: Finder, id: string, settle = 450) {
+function useTargetRect(finder: Finder, id: string, at: Fraction = CENTER) {
   const { root } = useStage();
-  const [found, setFound] = useState<(Rect & { id: string }) | null>(null);
+  const [found, setFound] = useState<Measured | null>(null);
 
   const read = useEffectEvent((): Rect | null => (root.current ? measureRect(root.current, finder) : null));
+  const pointAt = useEffectEvent(() => at);
 
-  useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const attempt = (n: number) => {
-      const rect = read();
-      if (rect) {
-        setFound({ ...rect, id });
-        // Segunda leitura: o alvo pode ter terminado de assentar depois da primeira
-        timers.push(setTimeout(() => setFound({ ...(read() ?? rect), id }), SETTLE_AGAIN_MS));
-      } else if (n < RETRIES) timers.push(setTimeout(() => attempt(n + 1), RETRY_MS));
-    };
-    timers.push(setTimeout(() => attempt(0), settle));
-    return () => timers.forEach(clearTimeout);
-  }, [id, settle]);
+  useEffect(
+    () =>
+      measureOnce(
+        read,
+        (rect) => {
+          const next = { ...rect, id, at: pointAt() };
+          setFound((previous) => ({ ...next, moved: !previous || !samePoint(previous, next) }));
+        },
+        PIECE_STOPPED_MS,
+      ),
+    [id],
+  );
 
   return found;
 }
@@ -50,32 +83,31 @@ interface CursorProps {
   click?: boolean | undefined;
   /** De onde o cursor parte antes do primeiro alvo, em px a partir do canto da peça. */
   start?: { x: number; y: number };
-  /** Espera até o alvo terminar de entrar em cena, em ms. */
-  settle?: number | undefined;
 }
 
 const CURSOR_START = { x: 380, y: 24 };
 
 /** Cursor do exemplo: desliza até o alvo medido no DOM real do palco. */
-function Cursor({ finder, id, at = [0.5, 0.5], click = false, start = CURSOR_START, settle }: CursorProps) {
-  const rect = useTargetRect(finder, id, settle);
+function Cursor({ finder, id, at, click = false, start = CURSOR_START }: CursorProps) {
+  const rect = useTargetRect(finder, id, at);
   const reduced = usePrefersReducedMotion();
-  const x = rect ? rect.x + rect.width * at[0] : start.x;
-  const y = rect ? rect.y + rect.height * at[1] : start.y;
+  // O cursor fica no ponto da última medida até a do novo alvo chegar
+  const { x, y } = rect ? pointOf(rect) : start;
 
   return (
     <motion.div
       className="pointer-events-none absolute top-0 left-0 z-30"
+      initial={{ x: start.x, y: start.y }}
       animate={{ x, y }}
-      transition={{ duration: reduced ? 0 : 0.7, ease: "easeInOut" }}
+      transition={{ duration: reduced ? 0 : CURSOR_MOVE_S, ease: "easeInOut" }}
     >
-      {click && rect && !reduced && (
+      {click && rect?.id === id && !reduced && (
         <motion.span
           key={id}
           className="absolute -top-3 -left-3 size-6 rounded-full bg-primary/40"
           initial={{ scale: 0.4, opacity: 0.9 }}
           animate={{ scale: 1.8, opacity: 0 }}
-          transition={{ delay: 0.75, duration: 0.5 }}
+          transition={{ delay: rect.moved ? CURSOR_MOVE_S + CLICK_PULSE_S : CLICK_PULSE_S, duration: 0.5 }}
         />
       )}
       <svg width="22" height="22" viewBox="0 0 24 24" className="drop-shadow-[0_2px_3px_rgba(0,0,0,0.3)]">
@@ -110,12 +142,11 @@ interface HighlightProps extends VariantProps<typeof highlightVariants> {
   finder: Finder;
   id: string;
   className?: string;
-  settle?: number | undefined;
 }
 
 /** Destaque no alvo: faz o papel do foco e do mouse em cima, que o palco sem interação não tem. */
-export function Highlight({ finder, id, variant, className, settle }: HighlightProps) {
-  const rect = useTargetRect(finder, id, settle);
+export function Highlight({ finder, id, variant, className }: HighlightProps) {
+  const rect = useTargetRect(finder, id);
   // Só vale a medida do próprio alvo: a do alvo anterior some até a nova chegar
   if (!rect || rect.id !== id) return null;
   const pad = variant === "spotlight" ? SPOTLIGHT_PAD : 0;
@@ -141,8 +172,6 @@ export interface Target {
   finder: Finder;
   at?: readonly [number, number] | undefined;
   click?: boolean | undefined;
-  /** Espera até o alvo terminar de entrar em cena. */
-  settle?: number | undefined;
   /** Holofote no alvo; o padrão é ligado. */
   spotlight?: boolean | undefined;
   /** Cursor no alvo; o padrão é ligado. */
@@ -154,17 +183,9 @@ export function Guide({ target, beat }: { target: Target | undefined; beat: numb
   if (!target) return null;
   return (
     <>
-      {target.spotlight !== false && (
-        <Highlight variant="spotlight" finder={target.finder} id={target.id} settle={target.settle} />
-      )}
+      {target.spotlight !== false && <Highlight variant="spotlight" finder={target.finder} id={target.id} />}
       {target.cursor !== false && (
-        <Cursor
-          finder={target.finder}
-          id={`${target.id}:${beat}`}
-          at={target.at}
-          click={target.click}
-          settle={target.settle}
-        />
+        <Cursor finder={target.finder} id={`${target.id}:${beat}`} at={target.at} click={target.click} />
       )}
     </>
   );
@@ -204,7 +225,7 @@ interface TypeIntoProps {
   text: string;
   /** Digita caractere a caractere em vez de escrever de uma vez. */
   typing: boolean;
-  /** Espera antes de começar, para o cursor chegar ao campo. */
+  /** Espera antes de começar, em ms; `CURSOR_ARRIVAL_MS` começa quando o cursor chega ao campo. */
   delay?: number;
   /** Tempo entre um caractere e o seguinte, em ms. */
   interval?: number;

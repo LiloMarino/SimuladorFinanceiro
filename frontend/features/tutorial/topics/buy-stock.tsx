@@ -5,49 +5,14 @@ import { OrderTicket } from "@/features/variable-income/components/order-ticket"
 import { PositionCard } from "@/features/variable-income/components/position-card";
 import type { OrderAction } from "@/types";
 import type { IllustrationProps } from "../lib/topics";
+import { BOUGHT, DETAIL, PORTFOLIO, SIZE, SIZE_FINDER, SIZE_TEXT, TARGETS, TICKET } from "./buy-stock-script";
 import { STAGE_POSITION, STAGE_QUOTES } from "../stage/stage-data";
-import { Guide, StageToast, TypeInto, type Target } from "../stage/stage-kit";
+import { CURSOR_ARRIVAL_MS, Guide, StageToast, TypeInto } from "../stage/stage-kit";
 import { StagePiece } from "../stage/stage-piece";
-import {
-  bySelector,
-  buttonNamed,
-  byId,
-  lastButtonStartingWith,
-  summaryWithLabel,
-  tableHeader,
-  tableRow,
-} from "../stage/targets";
 import { TutorialStage } from "../stage/tutorial-stage";
-
-// Trechos da linha do tempo (índices de `beats` em topics.ts)
-const LIST = 0;
-const ROW = 1;
-const DETAIL = 2;
-const TICKET = 3;
-const FOCUS = 4;
-const TYPING = 5;
-const CONFIRM = 6;
-const BOUGHT = 7;
-const PORTFOLIO = 8;
 
 const NO_HOLDINGS = new Map<string, string>();
 const NO_HOUSE_PICKS = new Map<string, OrderAction>();
-const SIZE = byId("order-size");
-
-/** O que o cursor e o holofote apontam em cada trecho. */
-const TARGETS: Record<number, Target> = {
-  [LIST]: { id: "list", finder: tableHeader("Ativo"), at: [0.3, 0.5], spotlight: false },
-  [ROW]: { id: "row", finder: tableRow("PETR4"), at: [0.2, 0.5] },
-  [DETAIL]: { id: "row", finder: tableRow("PETR4"), at: [0.2, 0.5], click: true },
-  [TICKET]: { id: "buy", finder: buttonNamed("Comprar"), click: true, settle: 800, spotlight: false },
-  [FOCUS]: { id: "size", finder: SIZE, at: [0.3, 0.5], click: true },
-  [TYPING]: { id: "summary", finder: summaryWithLabel("Total estimado"), at: [0.8, 0.5] },
-  [CONFIRM]: { id: "submit", finder: lastButtonStartingWith("Comprar "), click: true },
-  [BOUGHT]: { id: "submit", finder: lastButtonStartingWith("Comprar "), spotlight: false },
-  [PORTFOLIO]: { id: "position", finder: bySelector("[data-slot=card]"), cursor: false },
-};
-
-const SIZE_TEXT = "100";
 
 const TABLE_PATH = ["Renda variável"];
 const TICKET_PATH = ["Renda variável", "PETR4"];
@@ -82,7 +47,12 @@ export default function BuyStockIllustration({ beat, still = false }: Illustrati
         className="w-105 max-w-[calc(100%-2rem)]"
       >
         <OrderTicket ticker="PETR4" assetClass="STOCK" todayPrice={38.12} />
-        <TypeInto finder={SIZE} text={beat >= TYPING ? SIZE_TEXT : ""} typing={beat === TYPING && !still} delay={600} />
+        <TypeInto
+          finder={SIZE_FINDER}
+          text={beat >= SIZE ? SIZE_TEXT : ""}
+          typing={beat === SIZE && !still}
+          delay={CURSOR_ARRIVAL_MS}
+        />
         {onTicket && <Guide target={target} beat={beat} />}
       </StagePiece>
 

@@ -5,7 +5,7 @@ import { OrderTicket } from "@/features/variable-income/components/order-ticket"
 import type { Order } from "@/types";
 import type { IllustrationProps } from "../lib/topics";
 import { STAGE_MY_LIMIT_ORDER, STAGE_SELL_BOOK } from "../stage/stage-data";
-import { Guide, PressWhen, StageToast, TypeInto, type Target } from "../stage/stage-kit";
+import { CURSOR_ARRIVAL_MS, Guide, PressWhen, StageToast, TypeInto, type Target } from "../stage/stage-kit";
 import { StagePiece } from "../stage/stage-piece";
 import { useAfter } from "../stage/useAfter";
 import { bookRow, buttonNamed, byId } from "../stage/targets";
@@ -26,12 +26,12 @@ const LIMIT_INPUT = byId("order-limit");
 
 /** O que o cursor e o holofote apontam em cada trecho; a comparação final não tem alvo. */
 const TARGETS: Record<number, Target> = {
-  [MARKET_TICKET]: { id: "market", finder: buttonNamed("A mercado"), at: [0.5, 0.5], settle: 600, spotlight: false },
-  [MARKET_BOOK]: { id: "best-sale", finder: bookRow("38,12"), at: [0.5, 0.5], settle: 700, spotlight: false },
+  [MARKET_TICKET]: { id: "market", finder: buttonNamed("A mercado"), at: [0.5, 0.5], spotlight: false },
+  [MARKET_BOOK]: { id: "best-sale", finder: bookRow("38,12"), at: [0.5, 0.5], spotlight: false },
   [MARKET_FILLED]: { id: "best-sale", finder: bookRow("38,12"), at: [0.5, 0.5], spotlight: false },
-  [LIMIT_TICKET]: { id: "limit", finder: buttonNamed("Limitada"), click: true, settle: 700, spotlight: false },
+  [LIMIT_TICKET]: { id: "limit", finder: buttonNamed("Limitada"), click: true, spotlight: false },
   [LIMIT_PRICE]: { id: "limit-input", finder: LIMIT_INPUT, at: [0.3, 0.5], click: true },
-  [WAITING]: { id: "mine", finder: bookRow("Lilo"), at: [0.3, 0.5], settle: 700 },
+  [WAITING]: { id: "mine", finder: bookRow("Lilo"), at: [0.3, 0.5] },
   [LIMIT_FILLED]: { id: "mine", finder: bookRow("Lilo"), at: [0.3, 0.5], spotlight: false },
 };
 
@@ -74,13 +74,18 @@ export default function OrderTypesIllustration({ beat, still = false }: Illustra
         className="w-105 max-w-[calc(100%-2rem)]"
       >
         <OrderTicket ticker="PETR4" assetClass="STOCK" todayPrice={38.12} />
-        <PressWhen finder={buttonNamed("Limitada")} id="kind" pressed={beat >= LIMIT_TICKET} delay={900} />
+        <PressWhen
+          finder={buttonNamed("Limitada")}
+          id="kind"
+          pressed={beat >= LIMIT_TICKET}
+          delay={CURSOR_ARRIVAL_MS}
+        />
         {beat >= LIMIT_TICKET && (
           <TypeInto
             finder={LIMIT_INPUT}
             text={beat >= LIMIT_PRICE || still ? LIMIT_TEXT : ""}
             typing={beat === LIMIT_PRICE && !still}
-            delay={250}
+            delay={CURSOR_ARRIVAL_MS}
             interval={150}
           />
         )}

@@ -20,3 +20,12 @@ export function measureRect(root: HTMLElement, finder: Finder): Rect | null {
   const bottom = Math.min(box.top + box.height, origin.top + origin.height);
   return { x: left - origin.left, y: top - origin.top, width: right - left, height: bottom - top };
 }
+
+/** Lê o alvo uma única vez, `delay` ms depois de chamada, e entrega a medida a `publish`; devolve o cancelamento. */
+export function measureOnce(read: () => Rect | null, publish: (rect: Rect) => void, delay: number) {
+  const timer = setTimeout(() => {
+    const rect = read();
+    if (rect) publish(rect);
+  }, delay);
+  return () => clearTimeout(timer);
+}

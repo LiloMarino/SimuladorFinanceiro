@@ -8,6 +8,9 @@ import { StageContext } from "./stage-context";
 import { measureRect } from "./measure";
 import type { Finder } from "./targets";
 
+/** Duração do deslizar da peça entre dois alvos, em segundos. */
+export const PIECE_SLIDE_S = 0.7;
+
 // Reposicionamentos depois da entrada em cena: o conteúdo da peça (prévia, linhas) termina de assentar
 const SETTLE_REPLACE_MS = [450, 1100];
 
@@ -88,7 +91,7 @@ export function StagePiece({
         initial={false}
         animate={{ y: placement.top, opacity: active ? 1 : 0 }}
         transition={{
-          y: jump ? { duration: 0 } : { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+          y: jump ? { duration: 0 } : { duration: PIECE_SLIDE_S, ease: [0.16, 1, 0.3, 1] },
           opacity: { duration: reduced ? 0 : 0.2 },
         }}
       >

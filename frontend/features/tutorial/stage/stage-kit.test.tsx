@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { StageContext } from "./stage-context";
-import { measureRect } from "./measure";
+import { measureOnce, measureRect } from "./measure";
 import { Guide, Highlight } from "./stage-kit";
 
 const absent = () => null;
@@ -51,5 +51,46 @@ describe("alvo ausente", () => {
     const html = inStage(<Guide target={{ id: "missing", finder: absent }} beat={0} />);
 
     expect(html).toContain("<svg");
+  });
+});
+
+describe("medida única do alvo", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("lê uma vez, só depois da espera, e entrega a medida", () => {
+    vi.useFakeTimers();
+    const read = vi.fn(() => ({ x: 10, y: 20, width: 30, height: 40 }));
+    const publish = vi.fn();
+
+    measureOnce(read, publish, 750);
+    vi.advanceTimersByTime(749);
+    expect(read).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+    vi.advanceTimersByTime(5000);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(publish).toHaveBeenCalledExactlyOnceWith({ x: 10, y: 20, width: 30, height: 40 });
+  });
+
+  it("sem alvo em cena não entrega nada nem tenta de novo", () => {
+    vi.useFakeTimers();
+    const read = vi.fn(() => null);
+    const publish = vi.fn();
+
+    measureOnce(read, publish, 750);
+    vi.advanceTimersByTime(5000);
+
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it("cancelada, não lê", () => {
+    vi.useFakeTimers();
+    const read = vi.fn(() => null);
+
+    measureOnce(read, vi.fn(), 750)();
+    vi.advanceTimersByTime(5000);
+
+    expect(read).not.toHaveBeenCalled();
   });
 });
