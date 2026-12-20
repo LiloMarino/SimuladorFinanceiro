@@ -67,6 +67,8 @@ class PortfolioRepository:
                 total_cash=row.total_cash,
                 total_contribution=row.total_contribution,
                 total_debt=row.total_debt,
+                margin_loan=row.margin_loan,
+                short_value=row.short_value,
                 total_locked=row.total_locked,
                 equity_by_class=row.equity_by_class,
             )

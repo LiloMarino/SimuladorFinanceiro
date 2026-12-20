@@ -1882,3 +1882,27 @@ def test_cut_that_leaves_the_cash_negative_keeps_the_negative_cash_pending():
     assert [item.type for item in simulation.get_pending(player)] == [
         PendingType.NEGATIVE_CASH
     ]
+
+
+def _open_positions(engine: LeverageEngine) -> None:
+    """As posições abertas do jogador, a preço de agora, como a leitura da carteira as entrega."""
+    engine.equity_positions = lambda client: [  # type: ignore[method-assign]
+        engine.position_dto(client, position)
+        for position in engine.broker.get_positions(client).values()
+        if position.size != 0
+    ]
+
+
+def test_short_obligation_is_the_market_value_of_the_shares_sold_short():
+    """100 ações vendidas a R$ 40 e cotadas hoje a R$ 45: a obrigação é R$ 4.500; a compra com margem não entra."""
+    engine = LeverageEngine("10000")
+    _open_positions(engine)
+    open_short(engine, 100, 40)
+    engine.prices[TICKER] = Decimal("45")
+
+    assert engine.short_obligation(PLAYER) == Decimal("4500")
+
+    other = LeverageEngine("10000")
+    _open_positions(other)
+    open_margin(other, 100, 40)
+    assert other.short_obligation(PLAYER) == 0

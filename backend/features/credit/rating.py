@@ -8,6 +8,7 @@ from datetime import date
 from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
 from backend.core.dates import add_months
+from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.enum import CreditGrade
 from backend.core.money import CENT
 from backend.features.credit.price import ZERO
@@ -45,6 +46,29 @@ class RatingScore:
     @property
     def grade(self) -> CreditGrade:
         return grade_for_points(self.total)
+
+
+def rated_debt(
+    credit_debt: Decimal, margin_loan: Decimal, short_market_value: Decimal
+) -> Decimal:
+    """
+    A dívida que a nota de risco enxerga: o crédito bancário, o empréstimo da compra
+    na margem e o valor de mercado das ações vendidas a descoberto. É a única
+    definição de dívida da alavancagem; o patrimônio líquido que a divide já traz o
+    empréstimo e a posição vendida descontados.
+    """
+    return credit_debt + margin_loan + short_market_value
+
+
+def history_rated_debt(
+    point: PatrimonialHistoryDTO, credit_debt: Decimal | None = None
+) -> Decimal:
+    """
+    `rated_debt` de um ponto do histórico (a posição vendida fica negativa nele);
+    `credit_debt` troca a dívida de crédito do ponto por outra medida do mesmo dia.
+    """
+    credit = point.total_debt if credit_debt is None else credit_debt
+    return rated_debt(credit, point.margin_loan, -point.short_value)
 
 
 def leverage(debt: Decimal, networth: Decimal) -> Decimal | None:

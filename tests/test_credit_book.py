@@ -53,6 +53,9 @@ class CreditEngine(FakeSimulationEngine):
             history=lambda _client_id, _before, _last: self.snapshots,
         )
 
+    def equity_positions(self, client_id: uuid.UUID) -> list:
+        return []
+
     def receive_loan(self, client_id: uuid.UUID, amount: Decimal) -> None:
         self.add_cash(client_id, amount)
 
@@ -291,6 +294,64 @@ def test_leverage_and_volatility_count_only_after_the_month_closes(engine):
 
     # Dívida igual ao patrimônio: alavancagem 100%, zero pontos nessa parte
     assert book.score(PLAYER, START).leverage_points == Decimal(0)
+
+
+def _closed_point(**kwargs) -> PatrimonialHistoryDTO:
+    return PatrimonialHistoryDTO(
+        snapshot_date=date(2019, 12, 30),
+        total_networth=Decimal(10000),
+        total_equity=Decimal(0),
+        total_fixed=Decimal(0),
+        total_cash=Decimal(0),
+        total_contribution=Decimal(0),
+        **kwargs,
+    )
+
+
+def test_close_rating_counts_the_margin_loan_as_debt():
+    """R$ 10 mil seus e R$ 20 mil emprestados na margem: dívida duas vezes o patrimônio."""
+    rating = close_rating([_closed_point(margin_loan=Decimal(20000))], START)
+
+    assert rating.leverage == 2
+    assert rating.leverage_points == 0
+
+
+def test_close_rating_counts_the_short_position_as_debt():
+    rating = close_rating([_closed_point(short_value=Decimal(-5000))], START)
+
+    assert rating.leverage == Decimal("0.5")
+    assert rating.leverage_points == Decimal(20)
+
+
+def test_close_rating_with_credit_only_keeps_the_same_leverage():
+    rating = close_rating([_closed_point(total_debt=Decimal(2500))], START)
+
+    assert rating.leverage == Decimal("0.25")
+    assert rating.leverage_points == Decimal(30)
+
+
+def test_close_rating_without_networth_does_not_score_the_margin_debt():
+    point = _closed_point(margin_loan=Decimal(20000)).model_copy(
+        update={"total_networth": Decimal(0)}
+    )
+
+    rating = close_rating([point], START)
+
+    assert rating.leverage is None
+    assert rating.leverage_points == 0
+
+
+def test_overview_leverage_counts_credit_margin_and_short(engine, monkeypatch):
+    book = engine.credit_book
+    book.contract(PLAYER, Decimal(5000), 12)
+    before = build_overview(book, PLAYER, engine.current_date)
+    monkeypatch.setattr(engine.leverage, "loans", lambda _client: Decimal(2000))
+    monkeypatch.setattr(engine, "short_obligation", lambda _client: Decimal(1000))
+
+    overview = build_overview(book, PLAYER, engine.current_date)
+
+    assert overview.leverage == (before.debt + 3000) / overview.networth
+    assert overview.debt == before.debt
 
 
 def volatile_history() -> list[PatrimonialHistoryDTO]:

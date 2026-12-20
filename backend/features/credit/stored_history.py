@@ -48,6 +48,8 @@ def stored_point(snapshot: SnapshotDTO) -> PatrimonialHistoryDTO:
         total_cash=cash,
         total_contribution=_stored(snapshot.total_contribution),
         total_debt=debt,
+        margin_loan=margin_loan,
+        short_value=short_value,
         total_locked=locked,
         equity_by_class={c: v for c, v in by_class.items() if v > 0},
     )

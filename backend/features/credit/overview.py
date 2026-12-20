@@ -219,8 +219,10 @@ def _suggestions(
     loans = book.loans(client_id)
     suggestions: list[SuggestionDTO] = []
     if tier is not None:
-        amount = payoff_to_next_grade(score, debt, networth)
-        if amount is not None and amount > 0:
+        rated = book.rated_debt(client_id, debt)
+        amount = payoff_to_next_grade(score, rated, networth)
+        # Só o crédito se quita por aqui: a margem e a venda a descoberto ficam fora da sugestão
+        if amount is not None and 0 < amount <= debt:
             suggestions.append(
                 SuggestionDTO(
                     kind=(
@@ -231,7 +233,7 @@ def _suggestions(
                     target_grade=tier.grade,
                     amount=amount,
                     interest_saved=_interest_saved(loans, amount, day),
-                    leverage_after=leverage(debt - amount, networth),
+                    leverage_after=leverage(rated - amount, networth),
                 )
             )
         ceiling = volatility_to_next_grade(score)
@@ -356,7 +358,7 @@ def build_overview(book: CreditBook, client_id: UUID, day: date) -> CreditOvervi
         networth=networth,
         assets=assets,
         cash=cash,
-        leverage=leverage(debt, networth),
+        leverage=leverage(book.rated_debt(client_id, debt), networth),
         next_installments_month=first_month.replace(day=1) if first_month else None,
         next_installments_total=month_total,
         next_installments_first=min((d for d, _ in in_month), default=None),
@@ -430,7 +432,7 @@ def build_quote(
     # O empréstimo cai no caixa da gestora e a taxa a pagar sai primeiro dele
     settled = _fee_settled(book.fee_payable(client_id), cash, amount)
     debt_after = debt + amount - settled
-    after = leverage(debt_after, networth)
+    after = leverage(book.rated_debt(client_id, debt_after), networth)
 
     # A nota do fim do mês: a alavancagem com o empréstimo, a volatilidade de hoje
     live = book.closing(client_id, add_months(day.replace(day=1), 1))
@@ -450,7 +452,7 @@ def build_quote(
         total_paid=amount + interest,
         due_day=day.day,
         schedule=_schedule_rows(rows),
-        leverage_before=leverage(debt, networth),
+        leverage_before=leverage(book.rated_debt(client_id, debt), networth),
         leverage_after=after,
         projected_grade=projected.grade,
         projected_points=projected.points,
@@ -529,7 +531,9 @@ def build_payroll_quote(
         ],
         margin_free_after=max(free - state.installment, ZERO),
         debt_after=debt_after,
-        leverage_after=leverage(debt_after, book.networth(client_id, debt)),
+        leverage_after=leverage(
+            book.rated_debt(client_id, debt_after), book.networth(client_id, debt)
+        ),
         schedule=_schedule_rows(rows, _payroll_due_dates(day, len(rows))),
         debt_limit_room=room,
         fits_debt_limit=amount <= room,

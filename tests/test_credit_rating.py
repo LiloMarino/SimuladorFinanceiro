@@ -3,11 +3,14 @@ from decimal import Decimal
 
 import pytest
 
+from backend.core.dto.patrimonial_history import PatrimonialHistoryDTO
 from backend.core.enum import CreditGrade
 from backend.features.credit.rating import (
     count_recent_late,
+    history_rated_debt,
     leverage,
     payoff_to_next_grade,
+    rated_debt,
     score,
     volatility_to_next_grade,
 )
@@ -120,3 +123,50 @@ def test_no_suggestion_when_leverage_alone_cannot_help():
     current = score(D(0), D(1000), D("0.90"), 63, 3)
     assert current.grade is CreditGrade.B
     assert payoff_to_next_grade(current, D(0), D(1000)) is None
+
+
+def test_credit_only_debt_rates_as_before():
+    assert rated_debt(D(30000), D(0), D(0)) == D(30000)
+    assert leverage(rated_debt(D(30000), D(0), D(0)), D(100000)) == D("0.3")
+
+
+def test_margin_purchase_raises_leverage():
+    # R$ 10 mil seus e R$ 30 mil comprados com R$ 20 mil de margem: patrimônio 10 mil
+    debt = rated_debt(D(0), D(20000), D(0))
+    assert leverage(debt, D(10000)) == 2
+    assert score(debt, D(10000), None, 0, 0).leverage_points == 0
+
+
+def test_short_sale_raises_leverage():
+    # Ações vendidas a descoberto por R$ 15 mil de mercado, patrimônio líquido de 10 mil
+    debt = rated_debt(D(0), D(0), D(15000))
+    assert leverage(debt, D(10000)) == D("1.5")
+    assert score(debt, D(10000), None, 0, 0).leverage_points == 0
+
+
+def test_credit_margin_and_short_add_into_one_debt():
+    debt = rated_debt(D(2000), D(3000), D(1000))
+    assert debt == D(6000)
+    assert score(debt, D(30000), None, 0, 0).leverage_points == D(32)
+
+
+def test_margin_and_short_without_networth_do_not_score():
+    debt = rated_debt(D(0), D(20000), D(5000))
+    assert leverage(debt, D(0)) is None
+    assert score(debt, D(-5), None, 0, 0).leverage_points == 0
+
+
+def test_history_point_reads_the_short_position_as_a_positive_debt():
+    point = PatrimonialHistoryDTO(
+        snapshot_date=date(2020, 1, 2),
+        total_networth=D(10000),
+        total_equity=D(0),
+        total_fixed=D(0),
+        total_cash=D(0),
+        total_contribution=D(0),
+        total_debt=D(1000),
+        margin_loan=D(2000),
+        short_value=D(-4000),
+    )
+    assert history_rated_debt(point) == D(7000)
+    assert history_rated_debt(point, D(500)) == D(6500)

@@ -14148,6 +14148,16 @@ export interface components {
              */
             total_debt: string;
             /**
+             * Margin Loan
+             * @default 0
+             */
+            margin_loan: string;
+            /**
+             * Short Value
+             * @default 0
+             */
+            short_value: string;
+            /**
              * Total Locked
              * @default 0
              */
@@ -14806,6 +14816,16 @@ export interface components {
              * @default 0
              */
             total_debt: string;
+            /**
+             * Margin Loan
+             * @default 0
+             */
+            margin_loan: string;
+            /**
+             * Short Value
+             * @default 0
+             */
+            short_value: string;
             /**
              * Total Locked
              * @default 0

@@ -42226,6 +42226,16 @@
             "title": "Total Debt",
             "default": "0"
           },
+          "margin_loan": {
+            "type": "string",
+            "title": "Margin Loan",
+            "default": "0"
+          },
+          "short_value": {
+            "type": "string",
+            "title": "Short Value",
+            "default": "0"
+          },
           "total_locked": {
             "type": "string",
             "title": "Total Locked",
@@ -42259,6 +42269,8 @@
           "total_cash",
           "total_contribution",
           "total_debt",
+          "margin_loan",
+          "short_value",
           "total_locked",
           "equity_by_class"
         ],
@@ -44288,6 +44300,16 @@
             "title": "Total Debt",
             "default": "0"
           },
+          "margin_loan": {
+            "type": "string",
+            "title": "Margin Loan",
+            "default": "0"
+          },
+          "short_value": {
+            "type": "string",
+            "title": "Short Value",
+            "default": "0"
+          },
           "total_locked": {
             "type": "string",
             "title": "Total Locked",
@@ -44325,6 +44347,8 @@
           "total_cash",
           "total_contribution",
           "total_debt",
+          "margin_loan",
+          "short_value",
           "total_locked",
           "equity_by_class",
           "total_provided"

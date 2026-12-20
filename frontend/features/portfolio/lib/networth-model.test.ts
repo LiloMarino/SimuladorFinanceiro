@@ -230,6 +230,8 @@ describe("toNetworthPoints", () => {
           total_cash: "10000",
           total_contribution: "0",
           total_debt: "0",
+          margin_loan: "0",
+          short_value: "0",
           total_locked: "2500",
           equity_by_class: null,
           total_provided: "10000",

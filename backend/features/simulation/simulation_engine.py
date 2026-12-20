@@ -1354,6 +1354,13 @@ class SimulationEngine:
             locked=self.locked_value(client_id),
         )
 
+    def short_obligation(self, client_id: UUID) -> Decimal:
+        """O valor de mercado das ações que o cliente vendeu a descoberto, em módulo."""
+        return -sum(
+            (p.current_value for p in self.equity_positions(client_id) if p.size < 0),
+            Decimal(0),
+        )
+
     def networth(self, client_id: UUID, debt: Decimal) -> Decimal:
         """O patrimônio líquido de `debt` reais de dívida, pela definição única do patrimônio."""
         equity, fixed, cash = self._holdings(client_id)

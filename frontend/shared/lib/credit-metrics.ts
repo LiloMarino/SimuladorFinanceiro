@@ -5,8 +5,10 @@ import { displayPercent } from "@/shared/lib/utils/display";
 export const LEVERAGE: MetricInfo = {
   label: "Alavancagem",
   description: "Quanto do patrimônio é dívida",
-  definition: "A dívida dividida pelo patrimônio líquido (o que você tem menos o que deve).",
-  example: "Ex.: R$ 100 mil de dívida com R$ 400 mil de patrimônio → 25%.",
+  definition:
+    "A dívida dividida pelo patrimônio líquido (o que você tem menos o que deve). Entram na dívida o crédito, o empréstimo da compra com margem e o valor das ações vendidas a descoberto.",
+  example:
+    "Ex.: R$ 100 mil de crédito com R$ 400 mil de patrimônio → 25%. Com R$ 10 mil seus e R$ 20 mil emprestados na margem, a dívida é o dobro do patrimônio → 200%.",
   reading:
     "Sem dívida é 0%. Quanto menor, melhor: cada 10% tira 4 pontos da nota de risco, e acima de 100% você deve mais do que tem.",
   format: (value) => displayPercent(value, 1),

@@ -50,9 +50,11 @@ from backend.features.credit.price import (
 from backend.features.credit.rating import (
     RatingScore,
     count_recent_late,
+    history_rated_debt,
     leverage,
     leverage_points,
     payment_points,
+    rated_debt,
     volatility_points,
 )
 from backend.features.credit.rules import (
@@ -328,7 +330,7 @@ def close_rating(history: list[PatrimonialHistoryDTO], day: date) -> ClosedRatin
             ZERO, None, 0, leverage_points(ZERO), volatility_points(None, 0)
         )
     last = closed[-1]
-    value = leverage(last.total_debt, last.total_networth)
+    value = leverage(history_rated_debt(last), last.total_networth)
     # A janela sai da cauda do histórico; faltando retornos válidos nela (véspera com
     # patrimônio zerado), a leitura volta ao histórico inteiro
     tail = closed[-(ROLLING_WINDOW + 1) :]
@@ -562,6 +564,14 @@ class CreditBook:
     def networth(self, client_id: UUID, debt: Decimal) -> Decimal:
         """O patrimônio líquido da conta, pela definição única do patrimônio."""
         return self._engine.networth(client_id, debt)
+
+    def rated_debt(self, client_id: UUID, credit_debt: Decimal) -> Decimal:
+        """A dívida da nota de risco do cliente: `credit_debt` mais a margem e a venda a descoberto."""
+        return rated_debt(
+            credit_debt,
+            self._engine.leverage.loans(client_id),
+            self._engine.short_obligation(client_id),
+        )
 
     def cash(self, client_id: UUID) -> Decimal:
         return self._engine.get_cash(client_id)

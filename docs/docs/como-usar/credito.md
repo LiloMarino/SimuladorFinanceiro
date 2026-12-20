@@ -12,7 +12,7 @@ A dívida pesa no ranking: o **patrimônio líquido** é tudo o que você tem in
 
 Sua **nota de risco** vai de **AAA** (a melhor) até **D** e vem de uma pontuação de 0 a 100, que soma três partes:
 
-- **Alavancagem (até 40 pontos):** quanto da sua riqueza é dívida. Sem dívida vale 40; cada 10% de dívida sobre o patrimônio líquido tira 4 pontos. Ex.: R$ 100 mil de dívida com R$ 400 mil de patrimônio é 25% e dá 30 pontos.
+- **Alavancagem (até 40 pontos):** quanto da sua riqueza é dívida. Sem dívida vale 40; cada 10% de dívida sobre o patrimônio líquido tira 4 pontos. Ex.: R$ 100 mil de dívida com R$ 400 mil de patrimônio é 25% e dá 30 pontos. Entram na dívida o crédito, o empréstimo da compra com margem e o valor das ações vendidas a descoberto: com R$ 10 mil seus e R$ 20 mil emprestados na margem, a dívida é o dobro do patrimônio e esta parte da nota vai a zero.
 - **Volatilidade (até 30 pontos):** o quanto o patrimônio balança, medido pelo tamanho típico das oscilações diárias levado para um ano. De 0% a 45% ao ano a nota perde pontos aos poucos; a partir de 45% vale zero. Com menos de 21 pregões de histórico, conta como 0%.
 - **Pagamentos em dia (até 30 pontos):** cada parcela atrasada nos últimos 12 meses tira 10 pontos.
 

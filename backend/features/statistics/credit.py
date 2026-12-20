@@ -18,6 +18,7 @@ from backend.features.credit.credit_book import (
 from backend.features.credit.price import ZERO
 from backend.features.credit.rating import (
     RatingScore,
+    history_rated_debt,
     leverage,
     payment_points,
 )
@@ -70,7 +71,7 @@ def credit_standing(
     debt = sum((loan.debt_on(day) for loan in client.open_contracts()), ZERO)
     return CreditStanding(
         debt=debt,
-        leverage=leverage(debt, last.total_networth),
+        leverage=leverage(history_rated_debt(last, debt), last.total_networth),
         grade=score.grade,
         delinquent=any(loan.overdue for loan in client.loans.values()),
         has_borrowed=any(e.event_type in CONTRACT_EVENTS for e in events),
