@@ -4899,6 +4899,39 @@ def lobby_with_bots(page: Page) -> None:
     expect(page.get_by_text(bots).first).to_be_visible()
 
 
+def how_to_play_topic(page: Page, title: str) -> None:
+    """A janela do Como jogar aberta no tópico, no fim da cena: com movimento reduzido o player abre parado no último passo."""
+    page.emulate_media(reduced_motion="reduce")
+    start_match(page)
+    dismiss_topic(page)
+    page.get_by_role("button", name=re.compile("Como jogar")).first.click()
+    dialog = page.get_by_role("dialog")
+    dialog.get_by_role("button", name=re.compile(f"^{title}")).click()
+    expect(dialog.get_by_role("heading", name=title).first).to_be_visible()
+    # A figura é carregada sob demanda: o esqueleto sai quando ela chega
+    dialog.locator("[aria-busy=true]").wait_for(state="hidden")
+
+
+def how_to_play_risk_rating(page: Page) -> None:
+    how_to_play_topic(page, "Nota de risco")
+
+
+def how_to_play_leverage(page: Page) -> None:
+    how_to_play_topic(page, "Alavancagem")
+
+
+def how_to_play_moving_averages(page: Page) -> None:
+    how_to_play_topic(page, "Médias móveis")
+
+
+def how_to_play_forced_loss_cut(page: Page) -> None:
+    how_to_play_topic(page, "Corte de perdas forçado")
+
+
+def how_to_play_correlation(page: Page) -> None:
+    how_to_play_topic(page, "Correlação")
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
@@ -5093,4 +5126,9 @@ STATES: dict[str, Callable[[Page], None]] = {
     "bots/configuracao-aberta": bot_preset_picker,
     "bots/lote-pela-nota": bot_batch_score_draw,
     "bots/sala-com-bots": lobby_with_bots,
+    "como-jogar/nota-de-risco": how_to_play_risk_rating,
+    "como-jogar/alavancagem": how_to_play_leverage,
+    "como-jogar/medias-moveis": how_to_play_moving_averages,
+    "como-jogar/corte-de-perdas": how_to_play_forced_loss_cut,
+    "como-jogar/correlacao": how_to_play_correlation,
 }
