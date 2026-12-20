@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent } from "react";
 import { useSetSimulationSpeed } from "@/shared/hooks/mutations/useSetSimulationSpeed";
+import { useIsGuided } from "@/shared/hooks/useIsGuided";
 import { useRoomPlayers } from "@/shared/hooks/queries/useRoomPlayers";
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { countHumans, shouldPause, shouldResume } from "../lib/tutorial-progress";
@@ -15,7 +16,9 @@ export function useTutorialPause() {
 
   const humans = countHumans(players ?? []);
   const speed = simulation?.speed ?? 0;
-  const ready = players !== undefined && simulation !== undefined;
+  // Na partida guiada o tempo é do roteiro: ele já nasce pausado
+  const guided = useIsGuided();
+  const ready = players !== undefined && simulation !== undefined && !guided;
 
   const current = useEffectEvent(() => ({ humans, speed }));
   const change = useEffectEvent(setSpeed);

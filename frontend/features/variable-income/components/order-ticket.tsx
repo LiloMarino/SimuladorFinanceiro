@@ -398,6 +398,7 @@ export function OrderTicket({
     <DisabledHint reason={submit.isPending ? null : blockedReason} className="flex *:flex-1">
       <Button
         type="submit"
+        data-guided-target="order-submit"
         form={orderFieldId("form", compact)}
         size={pane ? "default" : "lg-wrap"}
         variant={tone === "personal" ? (selling ? "destructive" : "success") : tone}

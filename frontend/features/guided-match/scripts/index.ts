@@ -1,0 +1,23 @@
+import type { GuidedScript } from "../lib/script-types";
+
+export type GuidedTutorialMeta = {
+  id: string;
+  title: string;
+  /** O que o jogador aprende, em uma frase. */
+  teaches: string;
+  /** Tempo médio de jogo. */
+  duration: string;
+  /** O roteiro gravado é grande: só é baixado quando o tutorial abre. */
+  load: () => Promise<GuidedScript>;
+};
+
+/** Cada tutorial é um arquivo de roteiro; o novo entra aqui com o título e o que ensina. */
+export const guidedTutorials: readonly GuidedTutorialMeta[] = [
+  {
+    id: "first-match",
+    title: "Primeira partida",
+    teaches: "Comprar uma ação, aplicar em renda fixa, deixar o mês virar e comparar com o CDI.",
+    duration: "5 min",
+    load: () => import("./first-match").then((module) => module.script),
+  },
+];

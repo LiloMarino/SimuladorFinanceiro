@@ -90,5 +90,5 @@
       }
     }
   ],
-  "ignorePatterns": ["dist"]
+  "ignorePatterns": ["dist", "features/guided-match/scripts/*.frames.ts"]
 }

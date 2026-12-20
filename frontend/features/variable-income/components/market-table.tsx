@@ -167,6 +167,7 @@ export function MarketTable({ quotes, holdings, housePicks, message }: MarketTab
               key={q.ticker}
               ref={measureRow}
               data-index={index}
+              data-guided-target={`row:${q.ticker}`}
               onActivate={() => void navigate(`/variable-income/${q.ticker}`)}
             >
               <TableCell>

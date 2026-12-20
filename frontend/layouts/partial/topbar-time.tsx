@@ -5,6 +5,7 @@ import { useSetSimulationSpeed } from "@/shared/hooks/mutations/useSetSimulation
 import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { displayShortDate } from "@/shared/lib/utils/display";
 import type { SimulationState } from "@/types";
+import { useGuidedSnapshot } from "@/features/guided-match/lib/guided-session";
 import { SpeedPips } from "./speed-pips";
 import { TopbarDate } from "./topbar-date";
 import { MAX_SPEED, shortcutFor, speedForShortcut } from "./time-shortcuts";
@@ -21,6 +22,7 @@ const PAUSE_REASON_HINTS: Record<NonNullable<SimulationState["pause_reason"]>, s
 /** Data, pausa e velocidade da partida, com os atalhos Espaço (pausa) e 1 a 5 (velocidade). */
 export function TopbarTime() {
   const { data: simData } = useSimulationState();
+  const guidedPause = useGuidedSnapshot()?.pausedByObjective ?? false;
   const { mutate: setSpeedApi, isPending: loading } = useSetSimulationSpeed();
 
   // Velocidade 0 é a pausa; o play retoma na última velocidade escolhida
@@ -67,6 +69,7 @@ export function TopbarTime() {
         size="icon-sm"
         disabled={loading}
         aria-label={paused ? "Retomar simulação" : "Pausar simulação"}
+        data-guided-target="play"
         onClick={() => changeSpeed(paused ? resumeSpeed : 0)}
       >
         {paused ? <Play className="fill-current stroke-none" /> : <Pause className="fill-current stroke-none" />}
@@ -76,6 +79,7 @@ export function TopbarTime() {
         paused={paused}
         maxSpeed={speed === MAX_SPEED}
         pauseHint={pauseHint}
+        pausedNote={guidedPause ? "objetivo cumprido" : undefined}
       />
       <SpeedPips speed={speed} resumeSpeed={resumeSpeed} disabled={loading} onChange={changeSpeed} />
     </div>

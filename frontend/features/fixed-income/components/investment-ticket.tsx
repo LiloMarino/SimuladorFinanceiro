@@ -26,6 +26,7 @@ import {
   parseLocalDate,
 } from "@/shared/lib/utils/display";
 import type { FixedIncomeOffer, FixedIncomeQuote } from "@/types";
+import { guidedTransport } from "@/shared/lib/guided-transport";
 import { useBuyFixedIncome } from "@/shared/hooks/mutations/useBuyFixedIncome";
 import { dollarPurchase } from "../lib/carry";
 
@@ -95,7 +96,14 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
   // Sem o teto, o atalho "Tudo" leva ao caixa; com ele, "Máx" leva ao que cabe
   const maxLabel = cap === null ? "Tudo" : "Máx";
 
-  const canSubmit = !locked && !zero && !overCash && !overCap && !invest.isPending;
+  // No tutorial guiado o roteiro diz se este valor serve neste título
+  const guidedRefusal =
+    guidedTransport()?.check(`/api/fixed-income/${assetId}/buy`, {
+      method: "POST",
+      body: { quantity: normalizeNumberString(amountText) },
+    }) ?? null;
+
+  const canSubmit = !locked && !zero && !overCash && !overCap && !invest.isPending && guidedRefusal === null;
   const submit = () => invest.mutate({ quantity: normalizeNumberString(amountText) });
 
   return (
@@ -192,8 +200,18 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
           )}
         </dl>
 
-        <DisabledHint reason={canSubmit || locked || invest.isPending ? null : errorText} className="flex *:flex-1">
-          <Button type="submit" form="invest-form" size="lg" variant={fund ? "fund" : "success"} disabled={!canSubmit}>
+        <DisabledHint
+          reason={canSubmit || locked || invest.isPending ? null : (guidedRefusal ?? errorText)}
+          className="flex *:flex-1"
+        >
+          <Button
+            type="submit"
+            form="invest-form"
+            data-guided-target="invest-submit"
+            size="lg"
+            variant={fund ? "fund" : "success"}
+            disabled={!canSubmit}
+          >
             {invest.isPending && <Spinner />}
             {invest.isPending ? "Investindo…" : invalid && !zero ? "Investir" : `Investir ${displayMoney(amount)}`}
           </Button>

@@ -1,5 +1,7 @@
 import { Navigate, Outlet, matchPath, useLocation } from "react-router-dom";
 import { LoadingPage } from "@/pages/loading";
+import { isGuidedScreen } from "@/features/guided-match/lib/guided-screens";
+import { useGuidedSession } from "@/features/guided-match/lib/guided-session";
 import { useAuth } from "@/shared/hooks/useAuth";
 import { useSimulation } from "@/shared/hooks/useSimulation";
 import type { RedirectState } from "@/types";
@@ -7,6 +9,7 @@ import type { RedirectState } from "@/types";
 export function GuardLayout() {
   const location = useLocation();
   const { session, loading: authLoading } = useAuth();
+  const guided = useGuidedSession();
   const { simulation, loading: simulationLoading, failed, retry } = useSimulation();
 
   if (authLoading || simulationLoading || !simulation) {
@@ -65,6 +68,11 @@ export function GuardLayout() {
   // Autenticado + COM simulação: a Central de dados só abre fora da partida
   const blockedDuringSimulation = ["/login", "/lobby", "/import-assets", "/join"];
   if (blockedDuringSimulation.includes(pathname)) {
+    return <Navigate to="/" replace />;
+  }
+
+  // No tutorial guiado só abrem as telas do roteiro
+  if (guided && !isGuidedScreen(guided.script.screens, pathname)) {
     return <Navigate to="/" replace />;
   }
 

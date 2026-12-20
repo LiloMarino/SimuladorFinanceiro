@@ -34,6 +34,8 @@ import { PendingMenuItem } from "@/features/pending/components/pending-menu-item
 import { PendingDot } from "@/features/pending/components/pending-dot";
 import { usePending } from "@/shared/hooks/queries/usePending";
 import { menuDotSeverity } from "@/features/pending/lib/pending";
+import { LockedMenuItem } from "@/features/guided-match/components/locked-menu-item";
+import { useGuidedSession } from "@/features/guided-match/lib/guided-session";
 
 interface SidebarProps {
   navItems: NavItem[];
@@ -54,6 +56,7 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
   const { data: pending } = usePending();
   const { data: offers } = useFundOffers({ enabled: !!simulation?.simulation?.funds_enabled });
 
+  const guided = useGuidedSession();
   const debug = useDebugMode();
 
   // As ferramentas de diagnóstico medem o servidor do host: só ele as vê
@@ -108,12 +111,27 @@ export default function Sidebar({ navItems, activePage }: SidebarProps) {
                 .filter((item) => item.group === group && isVisible(item))
                 .map((item) => {
                   const dot = item.pendingTypes ? menuDotSeverity(pending, item.pendingTypes) : undefined;
+                  if (guided && !item.tutorial && !guided.script.screens.includes(item.key)) {
+                    return (
+                      <LockedMenuItem
+                        key={item.key}
+                        label={item.label}
+                        icon={item.icon}
+                        off={
+                          item.achievementTally
+                            ? { badge: "Desligadas", hint: "Partida guiada: não destrava conquistas" }
+                            : undefined
+                        }
+                      />
+                    );
+                  }
                   return item.tutorial ? (
                     <TutorialMenuItem key={item.key} label={item.label} icon={item.icon} />
                   ) : (
                     <SidebarMenuItem key={item.key}>
                       <SidebarMenuButton
                         isActive={activePage === item.key || activePage.startsWith(`${item.key}/`)}
+                        data-guided-target={`menu:${item.key}`}
                         render={<NavLink to={item.endpoint} />}
                       >
                         <item.icon />

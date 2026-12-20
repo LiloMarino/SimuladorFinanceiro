@@ -9,6 +9,9 @@ import { EdgeTab } from "@/features/tutorial/components/edge-tab";
 import { NewsPresenterProvider } from "@/features/news/context/NewsPresenterProvider";
 import { NewsOverlay } from "@/features/news/components/news-overlay";
 import { PausedRoundResult } from "@/features/government/components/paused-round-result";
+import { GuidePanel } from "@/features/guided-match/components/guide-panel";
+import { GuidedHighlightLayer } from "@/features/guided-match/components/guided-highlight-layer";
+import { useGuidedSession } from "@/features/guided-match/lib/guided-session";
 import { useSimulation } from "@/shared/hooks/useSimulation";
 
 interface LayoutProps {
@@ -19,6 +22,7 @@ export default function MainLayout({ navItems }: LayoutProps) {
   const activePage = useActivePage();
   const { label: pageLabel } = usePageLabel();
   const { simulation } = useSimulation();
+  const guided = useGuidedSession();
 
   return (
     <NewsPresenterProvider>
@@ -33,6 +37,8 @@ export default function MainLayout({ navItems }: LayoutProps) {
             <Outlet />
           </main>
         </SidebarInset>
+        {guided && <GuidePanel guided={guided} />}
+        {guided && <GuidedHighlightLayer />}
         <EdgeTab />
         <NewsOverlay />
         {simulation?.simulation?.government_enabled && <PausedRoundResult />}

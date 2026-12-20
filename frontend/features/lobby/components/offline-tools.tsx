@@ -1,5 +1,14 @@
 import { useNavigate } from "react-router-dom";
-import { CalendarDays, FlaskConical, GitCompareArrows, Grid3x3, List, type LucideIcon } from "lucide-react";
+import {
+  CalendarDays,
+  FlaskConical,
+  GitCompareArrows,
+  GraduationCap,
+  Grid3x3,
+  List,
+  type LucideIcon,
+} from "lucide-react";
+import { openTutorialsList } from "@/shared/lib/tutorials-list";
 import { Badge } from "@/shared/components/ui/badge";
 import { isOutdatedStock } from "@/shared/lib/series-coverage";
 import { useSeriesCoverage } from "@/shared/hooks/queries/useSeriesCoverage";
@@ -68,6 +77,12 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
           : undefined,
     },
     {
+      icon: GraduationCap,
+      title: "Tutoriais",
+      description: "Jogue uma partida gravada, um objetivo de cada vez",
+      onClick: openTutorialsList,
+    },
+    {
       icon: Grid3x3,
       title: "Correlação entre ativos",
       description: "Veja quais ações andam juntas",
@@ -78,7 +93,7 @@ export function OfflineTools({ onOpenSaved, isHost }: { onOpenSaved: () => void;
   return (
     <section className="grid gap-2.5">
       <span className="text-xs font-semibold tracking-[.06em] text-faint-foreground uppercase">Fora da partida</span>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         {tools.map(({ icon: Icon, title, description, onClick, badge, lockedBecause }) => (
           <button
             key={title}

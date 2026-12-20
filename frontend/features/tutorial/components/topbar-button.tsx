@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { GraduationCap } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import { useIsGuided } from "@/shared/hooks/useIsGuided";
 import { useTutorial } from "@/shared/hooks/useTutorial";
 import { TutorialNudge } from "./tutorial-nudge";
 
@@ -8,8 +9,9 @@ import { TutorialNudge } from "./tutorial-nudge";
 export function TopbarTutorialButton() {
   const { state, unseenCount, open } = useTutorial();
   const anchor = useRef<HTMLSpanElement>(null);
+  const guided = useIsGuided();
 
-  if (state.style !== "topbar-button") return null;
+  if (state.style !== "topbar-button" || guided) return null;
 
   return (
     <>

@@ -36,7 +36,7 @@ DEP002 = ["python-multipart"]
 # pydantic_core acompanha a versão do pydantic, que já está declarado
 DEP003 = ["pydantic_core"]
 # Os scripts de desenvolvimento usam as ferramentas do grupo dev
-DEP004 = ["playwright", "matplotlib", "optuna", "yaml", "PIL"]
+DEP004 = ["playwright", "matplotlib", "optuna", "yaml", "PIL", "httpx2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -201,7 +201,14 @@ export function PinnedOfferRow({ offer, position, showApplied, showRate, topRate
 
 function OfferRowShell({ offer, children }: { offer: FixedIncomeOffer; children: ReactNode }) {
   const navigate = useNavigate();
-  return <TableRow onActivate={() => void navigate(`/fixed-income/${offer.asset_uuid}`)}>{children}</TableRow>;
+  return (
+    <TableRow
+      data-guided-target={`row:${offer.asset_uuid}`}
+      onActivate={() => void navigate(`/fixed-income/${offer.asset_uuid}`)}
+    >
+      {children}
+    </TableRow>
+  );
 }
 
 function HeldBadge() {

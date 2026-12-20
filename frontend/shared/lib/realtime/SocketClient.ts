@@ -1,5 +1,6 @@
 import { io, type Socket } from "socket.io-client";
 import { logger } from "@/shared/lib/logger";
+import { guidedTransport } from "@/shared/lib/guided-transport";
 import { BaseSubscriberRealtime } from "./BaseSubscriberRealtime";
 
 export class SocketClient<
@@ -16,6 +17,8 @@ export class SocketClient<
 
     this.socket.onAny((event: string, payload: unknown) => {
       logger.debug("[SocketClient] event", event, payload);
+      // Na partida guiada só chegam às telas os avisos da sala e do lobby
+      if (guidedTransport()?.acceptsRealtime(event) === false) return;
       this.notify(event, payload as TEvents[keyof TEvents]);
     });
 

@@ -6,6 +6,7 @@ import { useTutorial } from "@/shared/hooks/useTutorial";
 import { findTopic, topicList } from "../lib/topics";
 import { MatchPause, MatchStatus, MatchSubtitle } from "./match-status";
 import { TopicList } from "./topic-list";
+import { TutorialsItem } from "./tutorials-item";
 import { TopicView } from "./topic-view";
 
 /** Janela "Como jogar": a lista de tópicos à esquerda e o tópico aberto à direita. */
@@ -45,6 +46,7 @@ export function TutorialDialog() {
               </DialogDescription>
             </div>
             <div className="ml-auto flex items-center gap-3">
+              <TutorialsItem simulationActive={simulationActive} onOpen={close} />
               {simulationActive && <MatchStatus />}
               <DialogClose render={<Button variant="ghost" size="icon-sm" aria-label="Fechar" />}>
                 <X />

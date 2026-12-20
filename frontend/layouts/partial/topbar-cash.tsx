@@ -86,7 +86,11 @@ export function TopbarCash({ cash, independence }: TopbarCashProps) {
   const alignment = overdraft ? "justify-items-end" : "justify-items-start";
 
   if (!hasMenu || accounts === undefined) {
-    return <div className={cn("grid border-l border-border pl-4", alignment)}>{content}</div>;
+    return (
+      <div data-guided-target="cash" className={cn("grid border-l border-border pl-4", alignment)}>
+        {content}
+      </div>
+    );
   }
 
   return (

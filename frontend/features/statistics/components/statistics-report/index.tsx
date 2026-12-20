@@ -55,7 +55,7 @@ export function StatisticsReport({
   const tabs = (
     <TabsList>
       {triggers.map((trigger) => (
-        <TabsTrigger key={trigger.value} value={trigger.value}>
+        <TabsTrigger key={trigger.value} value={trigger.value} data-guided-target={`tab:${trigger.value}`}>
           {trigger.label}
         </TabsTrigger>
       ))}

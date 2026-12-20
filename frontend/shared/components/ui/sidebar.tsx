@@ -434,6 +434,9 @@ const sidebarMenuButtonVariants = cva(
           "text-primary-foreground shadow-[inset_0_0_0_1px_var(--primary)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&_svg]:text-sidebar-primary",
         outline:
           "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
+        // Item que a tela atual não abre: esmaecido, sem hover, e ainda recebe o ponteiro para a dica abrir
+        locked:
+          "cursor-not-allowed text-sidebar-foreground/50 hover:bg-transparent hover:text-sidebar-foreground/50 active:bg-transparent active:text-sidebar-foreground/50 aria-disabled:pointer-events-auto aria-disabled:opacity-100",
       },
       size: {
         default: "h-10 text-sm",

@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight, GraduationCap } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
+import { useIsGuided } from "@/shared/hooks/useIsGuided";
 import { useTutorial } from "@/shared/hooks/useTutorial";
 import { TutorialNudge } from "./tutorial-nudge";
 
@@ -8,8 +9,9 @@ import { TutorialNudge } from "./tutorial-nudge";
 export function EdgeTab() {
   const { state, unseenCount, open, setCollapsed } = useTutorial();
   const anchor = useRef<HTMLDivElement>(null);
+  const guided = useIsGuided();
 
-  if (state.style !== "edge-tab") return null;
+  if (state.style !== "edge-tab" || guided) return null;
 
   return (
     <>

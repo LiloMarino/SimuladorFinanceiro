@@ -4,6 +4,7 @@ import ApiError, { defaultErrorMessage, NETWORK_ERROR_STATUS } from "@/shared/li
 import { accountHeaders, getSelectedFundId, hasAccountChoice } from "@/shared/lib/active-account";
 import { queryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import { guidedTransport } from "@/shared/lib/guided-transport";
 import type { FundAccount, SimulationInfo } from "@/types";
 
 export interface ApiFetchInit<R = unknown> {
@@ -38,6 +39,15 @@ export async function apiFetch<R = unknown>(path: string, init: ApiFetchInit<R> 
 
   let res: Response;
   try {
+    // Na partida guiada o roteiro responde no lugar do servidor, pelo mesmo caminho de erro e de sucesso
+    const guided = guidedTransport();
+    if (guided) {
+      const answer = guided.request(path, { method, body });
+      return await handleApiResponse<R>(
+        new Response(answer.body === undefined ? null : JSON.stringify(answer.body), { status: answer.status }),
+        responseSchema,
+      );
+    }
     res = await fetch(path, {
       method,
       credentials: "include",

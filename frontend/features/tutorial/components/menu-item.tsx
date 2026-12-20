@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem } from "@/shared/components/ui/sidebar";
+import { useIsGuided } from "@/shared/hooks/useIsGuided";
 import { useTutorial } from "@/shared/hooks/useTutorial";
 import { TutorialNudge } from "./tutorial-nudge";
 
@@ -13,8 +14,9 @@ interface TutorialMenuItemProps {
 export function TutorialMenuItem({ label, icon: Icon }: TutorialMenuItemProps) {
   const { state, unseenCount, open } = useTutorial();
   const anchor = useRef<HTMLLIElement>(null);
+  const guided = useIsGuided();
 
-  if (state.style !== "menu-item") return null;
+  if (state.style !== "menu-item" || guided) return null;
 
   return (
     <>

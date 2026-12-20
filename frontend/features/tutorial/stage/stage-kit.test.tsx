@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StageContext } from "./stage-context";
 import { measureOnce, measureRect } from "./measure";
-import { Guide, Highlight } from "./stage-kit";
+import { Guide, StageHighlight } from "./stage-kit";
 
 const absent = () => null;
 const root = { current: null };
@@ -40,7 +40,7 @@ describe("alvo mais largo que a peça", () => {
 
 describe("alvo ausente", () => {
   it("o holofote não quebra e não desenha nada", () => {
-    expect(inStage(<Highlight variant="spotlight" finder={absent} id="missing" />)).toBe("");
+    expect(inStage(<StageHighlight variant="spotlight" finder={absent} id="missing" />)).toBe("");
   });
 
   it("o guia sem alvo da cena não desenha nada", () => {

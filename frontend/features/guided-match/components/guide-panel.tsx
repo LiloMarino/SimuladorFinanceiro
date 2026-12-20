@@ -1,0 +1,217 @@
+import { useState } from "react";
+import { Check, ChevronRight, Lock, PanelRightClose, PanelRightOpen, Play, Target } from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
+import { Progress } from "@/shared/components/ui/progress";
+import { InfoHint } from "@/shared/components/info-hint";
+import { useTutorial } from "@/shared/hooks/useTutorial";
+import { cn } from "@/shared/lib/utils";
+import { hideWhere, showWhere, useHighlightState } from "../lib/guided-highlight";
+import { endGuided, type GuidedSession, useGuidedSnapshot } from "../lib/guided-session";
+import type { GuidedSnapshot } from "../lib/guided-engine";
+import type { GuidedObjective } from "../lib/script-types";
+
+type ObjectiveRowProps = {
+  objective: GuidedObjective;
+  state: "done" | "current" | "pending";
+  snapshot: GuidedSnapshot;
+  /** Quadro em que o objetivo anterior fechou: a régua de pregões parte dele. */
+  startFrame: number;
+};
+
+/** O que falta de pregões para o objetivo de tempo, como régua e texto. */
+function RemainingDays({
+  objective,
+  snapshot,
+  startFrame,
+}: Pick<ObjectiveRowProps, "objective" | "snapshot" | "startFrame">) {
+  const { trigger } = objective;
+  if (trigger.kind !== "time") return null;
+  const total = Math.max(trigger.frame - startFrame, 1);
+  const left = Math.max(trigger.frame - snapshot.cursor, 0);
+  return (
+    <div className="mt-2 flex items-center gap-2">
+      <Progress value={((total - left) / total) * 100} size="sm" className="flex-1" />
+      <span className="font-mono text-xs text-muted-foreground">
+        faltam {left} {left === 1 ? "pregão" : "pregões"}
+      </span>
+    </div>
+  );
+}
+
+function ObjectiveRow({ objective, state, snapshot, startFrame }: ObjectiveRowProps) {
+  const { shownObjective } = useHighlightState();
+  const showing = shownObjective === objective.id;
+  const running = objective.trigger.kind === "time" && snapshot.speed > 0;
+
+  return (
+    <div className={cn("flex gap-3 rounded-lg p-3", showing && "bg-info-soft")}>
+      <span
+        className={cn(
+          "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2",
+          state === "done" ? "border-success bg-success text-success-foreground" : "border-border",
+        )}
+      >
+        {state === "done" && <Check className="size-3" strokeWidth={3} />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className={cn("text-sm font-semibold", state === "pending" && "text-muted-foreground")}>
+          {objective.title}
+        </div>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          {state === "done" ? objective.summary() : objective.hint}
+          {state !== "done" && objective.hintInfo && (
+            <>
+              {" "}
+              <InfoHint label="Entenda o termo">{objective.hintInfo}</InfoHint>
+            </>
+          )}
+        </p>
+        {state === "current" && <RemainingDays objective={objective} snapshot={snapshot} startFrame={startFrame} />}
+        {state === "current" && !running && (
+          <Button
+            variant="link"
+            size="xs"
+            className="mt-2 -ml-2"
+            onClick={() => (showing ? hideWhere() : showWhere(objective.id))}
+          >
+            {showing ? "Ocultar o destaque" : "Mostrar onde"}
+            {!showing && <ChevronRight />}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** O que o cartão do topo diz: o fim, o objetivo que acabou de fechar ou como o tempo anda. */
+function TopCard({ guided, snapshot }: { guided: GuidedSession; snapshot: GuidedSnapshot }) {
+  const { script } = guided;
+  const done = script.objectives.find((objective) => objective.id === snapshot.notice?.objectiveId);
+
+  if (snapshot.finished && snapshot.notice) {
+    return (
+      <div className="rounded-lg border border-success/30 bg-success-soft p-3.5 text-[13px]">
+        <div className="text-sm font-semibold text-success">Pronto: os {script.objectives.length} objetivos</div>
+        <p className="mt-1.5">{snapshot.notice.text}</p>
+        <p className="mt-1.5">{script.finish()}</p>
+        <Button className="mt-3 w-full" onClick={endGuided}>
+          Encerrar
+        </Button>
+      </div>
+    );
+  }
+
+  if (done && snapshot.notice) {
+    return (
+      <div className="rounded-lg border border-success/30 bg-success-soft p-3.5 text-[13px]">
+        <div className="flex items-center gap-1.5 text-sm font-semibold text-success">
+          <Check className="size-4" strokeWidth={3} />
+          {done.title}
+        </div>
+        <p className="mt-1.5">{snapshot.notice.text}</p>
+        <p className="mt-2.5 flex flex-wrap items-center gap-1 border-t border-success/20 pt-2.5 text-muted-foreground">
+          A partida pausou aqui. Para seguir, aperte
+          <span className="inline-flex size-5 items-center justify-center rounded bg-foreground text-primary-foreground">
+            <Play className="size-3 fill-current stroke-none" />
+          </span>
+          no topo.
+        </p>
+      </div>
+    );
+  }
+
+  if (snapshot.step === 0) return <p className="px-1 text-[13px] text-muted-foreground">{script.intro}</p>;
+  return null;
+}
+
+/** Coluna fixa à direita com os objetivos do tutorial; aberta desde o início e recolhível. */
+export function GuidePanel({ guided }: { guided: GuidedSession }) {
+  const snapshot = useGuidedSnapshot();
+  const [collapsed, setCollapsed] = useState(false);
+  const { open: openHowToPlay } = useTutorial();
+  if (!snapshot) return null;
+
+  const { script, meta } = guided;
+  const total = script.objectives.length;
+
+  if (collapsed) {
+    return (
+      <aside
+        aria-label="Objetivos da partida guiada"
+        className="flex h-svh w-12 shrink-0 flex-col items-center gap-3 border-l border-border bg-card py-3"
+      >
+        <Button variant="ghost" size="icon" aria-label="Abrir os objetivos" onClick={() => setCollapsed(false)}>
+          <PanelRightOpen />
+        </Button>
+        <span className="font-mono text-xs text-muted-foreground">
+          {snapshot.step}/{total}
+        </span>
+      </aside>
+    );
+  }
+
+  return (
+    <aside
+      aria-label="Objetivos da partida guiada"
+      className="flex h-svh w-85 shrink-0 flex-col border-l border-border bg-card"
+    >
+      {/* Cabeçalho */}
+      <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
+        <Target className="size-4.5 text-primary" />
+        <h2 className="flex-1 text-[15px] font-bold">{meta.title}</h2>
+        <Button variant="ghost" size="icon-sm" aria-label="Recolher os objetivos" onClick={() => setCollapsed(true)}>
+          <PanelRightClose />
+        </Button>
+      </div>
+
+      {/* Progresso */}
+      <div className="flex items-center gap-3 px-4 pb-3">
+        <div className="flex flex-1 gap-1">
+          {script.objectives.map((objective, index) => (
+            <span
+              key={objective.id}
+              className={cn("h-1.5 flex-1 rounded-full", index < snapshot.step ? "bg-success" : "bg-muted")}
+            />
+          ))}
+        </div>
+        <span className="font-mono text-xs text-muted-foreground">
+          {snapshot.step} de {total}
+        </span>
+      </div>
+
+      {/* Objetivos */}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3">
+        <TopCard guided={guided} snapshot={snapshot} />
+        {snapshot.blocked && (
+          <p role="status" className="rounded-lg bg-warning-soft p-3 text-[13px] text-warning">
+            {snapshot.blocked}
+          </p>
+        )}
+        {script.objectives.map((objective, index) => (
+          <ObjectiveRow
+            key={objective.id}
+            objective={objective}
+            snapshot={snapshot}
+            state={index < snapshot.step ? "done" : index === snapshot.step ? "current" : "pending"}
+            startFrame={previousFrame(script.objectives, index)}
+          />
+        ))}
+      </div>
+
+      {/* Rodapé */}
+      <div className="flex items-center gap-2 border-t border-border bg-warning-soft px-4 py-2.5 text-xs text-warning">
+        <Lock className="size-3.5 shrink-0" />
+        <span className="flex-1">Partida guiada: não destrava conquistas</span>
+        <Button variant="link" size="xs" onClick={() => openHowToPlay()}>
+          Como jogar
+        </Button>
+      </div>
+    </aside>
+  );
+}
+
+/** Quadro em que o objetivo anterior a `index` fechou; zero quando não há um com quadro. */
+function previousFrame(objectives: readonly GuidedObjective[], index: number) {
+  const previous = objectives[index - 1]?.trigger;
+  return previous && "frame" in previous ? previous.frame : 0;
+}

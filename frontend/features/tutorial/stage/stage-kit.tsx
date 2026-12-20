@@ -1,9 +1,8 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { motion } from "motion/react";
 import { CircleCheck } from "lucide-react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { Highlight } from "@/shared/components/ui/highlight";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
-import { cn } from "@/shared/lib/utils";
 import { useStage } from "./stage-context";
 import { measureOnce, measureRect, type Rect } from "./measure";
 import { PIECE_SLIDE_S } from "./stage-piece";
@@ -123,47 +122,19 @@ function Cursor({ finder, id, at, click = false, start = CURSOR_START }: CursorP
   );
 }
 
-const highlightVariants = cva("pointer-events-none absolute z-20 rounded-lg", {
-  variants: {
-    variant: {
-      ring: "ring-3 ring-primary/30",
-      // Anel de 2 px no alvo e um véu claro sobre o resto do palco, que o `overflow` do palco recorta
-      spotlight:
-        "shadow-[0_0_0_2px_var(--color-primary),0_0_0_9999px_color-mix(in_oklab,var(--color-background)_40%,transparent)]",
-    },
-  },
-  defaultVariants: { variant: "ring" },
-});
-
-// Folga entre o alvo e o anel do holofote, em px
-const SPOTLIGHT_PAD = 4;
-
-interface HighlightProps extends VariantProps<typeof highlightVariants> {
+interface StageHighlightProps {
   finder: Finder;
   id: string;
+  variant?: "ring" | "spotlight";
   className?: string;
 }
 
 /** Destaque no alvo: faz o papel do foco e do mouse em cima, que o palco sem interação não tem. */
-export function Highlight({ finder, id, variant, className }: HighlightProps) {
+export function StageHighlight({ finder, id, variant, className }: StageHighlightProps) {
   const rect = useTargetRect(finder, id);
   // Só vale a medida do próprio alvo: a do alvo anterior some até a nova chegar
   if (!rect || rect.id !== id) return null;
-  const pad = variant === "spotlight" ? SPOTLIGHT_PAD : 0;
-  return (
-    <motion.div
-      key={id}
-      className={cn(highlightVariants({ variant }), className)}
-      style={{
-        left: rect.x - pad,
-        top: rect.y - pad,
-        width: rect.width + pad * 2,
-        height: rect.height + pad * 2,
-      }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-    />
-  );
+  return <Highlight key={id} rect={rect} variant={variant} placement="stage" className={className ?? ""} />;
 }
 
 /** O que o cursor e o holofote apontam em um trecho da animação. */
@@ -183,7 +154,7 @@ export function Guide({ target, beat }: { target: Target | undefined; beat: numb
   if (!target) return null;
   return (
     <>
-      {target.spotlight !== false && <Highlight variant="spotlight" finder={target.finder} id={target.id} />}
+      {target.spotlight !== false && <StageHighlight variant="spotlight" finder={target.finder} id={target.id} />}
       {target.cursor !== false && (
         <Cursor finder={target.finder} id={`${target.id}:${beat}`} at={target.at} click={target.click} />
       )}
