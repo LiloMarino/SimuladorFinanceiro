@@ -295,7 +295,7 @@ export function summaryScore(index: number) {
 // Padrão de vela
 
 /**
- * Doze velas para o martelo: a queda, o martelo no pregão 8 (abre a R$ 24,60, desce a R$ 23,40 e
+ * Treze velas para o martelo: a queda, o martelo no pregão 8 (abre a R$ 24,60, desce a R$ 23,40 e
  * fecha a R$ 25,00) e os 5 pregões seguintes.
  */
 export const HAMMER_CANDLES: readonly Omit<Candle, "volume">[] = [

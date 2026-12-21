@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BookOpen, ChevronDown } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { displaySignedPercent } from "@/shared/lib/utils/display";
 import type { CandlePattern, CandlePatternCode } from "@/types";
@@ -80,15 +81,15 @@ export function PatternList({ patterns, activeDay, onSelect, onCatalog, collapsi
                   <Outcome pattern={pattern} />
                 </button>
                 {onCatalog && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => onCatalog(pattern.code)}
                     aria-label={`Ver ${PATTERN_INFO[pattern.code].name.toLowerCase()} no catálogo`}
                     title="Ver no catálogo"
-                    className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-subtle hover:text-foreground"
                   >
-                    <BookOpen className="size-3.5" />
-                  </button>
+                    <BookOpen />
+                  </Button>
                 )}
               </li>
             ))}

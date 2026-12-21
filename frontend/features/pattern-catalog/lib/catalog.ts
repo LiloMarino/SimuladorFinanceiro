@@ -2,8 +2,8 @@ import type { CandlePatternCode } from "@/types";
 import { PATTERN_INFO, type PatternSide } from "@/shared/lib/candle-patterns";
 
 /**
- * A ordem do catálogo: os de alta e os de baixa em pares espelhados (o martelo ao lado do enforcado,
- * o engolfo de alta ao lado do de baixa), e o doji por último.
+ * A ordem do catálogo: os de alta e os de baixa em pares espelhados, cada um em cima do seu par na
+ * grade (o martelo sobre o enforcado, o engolfo de alta sobre o de baixa), e o doji por último.
  */
 export const CATALOG_ORDER: readonly CandlePatternCode[] = [
   "hammer",
