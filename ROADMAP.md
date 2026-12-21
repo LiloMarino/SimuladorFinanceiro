@@ -80,10 +80,9 @@
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | M28 · 5.1 | — | Alto | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (39 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -125,6 +124,7 @@
 | [**F427**](#f427) | Melhoria | Médias móveis em dois tópicos: o que é e como ler | M28 · 5.1 | — | — | — | ✅ |
 | [**F428**](#f428) | Correção | Chamada de margem vende ao preço da abertura | M28 · 5.1 | — | — | — | ✅ |
 | [**F429**](#f429) | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | M28 · 5.1 | — | — | — | ✅ |
+| [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 
 </details>
 
@@ -140,7 +140,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 9/32 concluídos
+> **Progresso:** 10/32 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -153,7 +153,7 @@
 | 7 | [**F427**](#f427) | Melhoria | Médias móveis em dois tópicos: o que é e como ler | — | ✅ Concluído |
 | 8 | [**F428**](#f428) | Correção | Chamada de margem vende ao preço da abertura | — | ✅ Concluído |
 | 9 | [**F429**](#f429) | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | — | ✅ Concluído |
-| 10 | [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | [F424](#f424), [F428](#f428), [F429](#f429) | ⏳ Pendente |
+| 10 | [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | — | ✅ Concluído |
 | 11 | [**F132**](#f132) | Feature | Tópico "Entrar na sala" do Como jogar | [F158](#f158) | ⏳ Pendente |
 | 12 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | [F158](#f158) | ⏳ Pendente |
 | 13 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | [F158](#f158) | ⏳ Pendente |
@@ -213,7 +213,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | M28 · 5.1 · 10º | 0 | Alto | Bom | ⏳ |
 | [**F132**](#f132) | Feature | Tópico "Entrar na sala" do Como jogar | M28 · 5.1 · 11º | 0 | Baixo | Bom | ⏳ |
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 · 12º | 0 | Baixo | Bom | ⏳ |
 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | M28 · 5.1 · 13º | 0 | Baixo | Bom | ⏳ |
@@ -261,7 +260,6 @@
 | **F419** | Feature | Tópico "Aplicar em renda fixa" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F421** | Feature | Tópico "Pegar crédito" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
 | **F423** | Feature | Tópicos de conceito dos fundamentos de investir | N25 | D27, D28 | M28 · 5.1 | [F133](#f133), [F410](#f410) | Médio | Baixo | Alto | Bom |
-| **F430** | Feature | Trilha "Operar alavancado" do Como jogar | N25, N33 | D27, D28 | M28 · 5.1 | [F424](#f424), [F428](#f428), [F429](#f429) | Alto | Médio | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -388,9 +386,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f423"></a>
 **F423 — Tópicos de conceito dos fundamentos de investir.** Serve N25; condicionado por D27 e D28. **O que o jogador passa a poder fazer:** entender o que vale para todas as telas antes de escolher onde pôr o dinheiro. Os cards por área ensinam o número de cada tela; estes conceitos atravessam as telas e não têm dono em nenhuma delas. **Conceitos:** as opções de investir do jogo e o que cada uma oferece (ações, renda fixa, Tesouro, fundos, e o crédito como dinheiro emprestado); juros compostos (R$ 10 mil a 10% ao ano viram R$ 25.937 em 10 anos, não R$ 20 mil); risco e retorno (quem promete mais pode cair mais); diversificação; inflação e retorno real (render 5% com inflação de 6% é perder poder de compra); o CDI como régua da nota e do ranking (estar ganhando é render acima do CDI); liquidez e prazo. **Mecanismo:** um tópico por conceito no molde da ilustração de conceito, com o exemplo numérico, o texto curto e o "Bom e ruim"; entram num grupo próprio no topo da lista da janela, como trilha de quem começa. As dicas das telas que citam esses conceitos (o CDI do relatório, a rentabilidade da renda fixa) apontam para o tópico, e a primeira partida guiada abre esses tópicos nos passos em que eles aparecem.
 
-<a id="f430"></a>
-**F430 — Trilha "Operar alavancado" do Como jogar.** Serve N25 e N33; condicionado por D27 e D28. **Hoje:** o corte de perdas forçado só existe na compra com margem e na venda a descoberto, e o Como jogar não ensina nenhuma das duas; a figura do corte não mostra onde fica o gatilho nem a venda terminando em prejuízo, e a Alavancagem fala só do empréstimo. **O que muda:** a trilha "Operar alavancado", na Renda variável, com quatro tópicos em ordem. (1) **Alavancagem**, ampliada para as três formas de operar com mais do que se tem: o empréstimo, a compra com margem e a venda a descoberto, e a nota de risco contando as três. (2) **Compra com margem**, passo a passo na boleta real: escolher a margem, a boleta mostra o valor emprestado e o juro, confirmar, e o gráfico da ação mostra a linha da chamada com a área hachurada embaixo, a faixa de preço em que a posição é encerrada à força. (3) **Venda a descoberto**, passo a passo: vender sem ter a ação, a boleta mostra a garantia presa, o aluguel e os proventos que o vendido paga, e o gráfico mostra a hachura acima da linha da chamada. (4) **Corte de perdas forçado**: a figura ganha a linha do gatilho com a área hachurada, o fechamento entrando nela e a venda na abertura terminando em prejuízo (a R$ 27, dos R$ 2.000 sobram R$ 700). Os conceitos "compra com margem e o juro dela" e "venda a descoberto, o aluguel e os proventos" saem do card da boleta e da renda variável e viram estes passo a passo. **Módulos:** `topics/` (Alavancagem, dois passo a passo novos, o corte), as entradas em `lib/topics.ts`, os IDs em `shared/lib/tutorial-topic-ids.ts`; o passo a passo reusa a hachura de `features/variable-income/lib/order-lines-primitive.ts` no gráfico do palco. Depende da venda na abertura e da nota contando a margem, porque os textos as descrevem.
-
 ---
 
 ## 🔍 Em avaliação
@@ -478,6 +473,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F427** | Melhoria | Médias móveis em dois tópicos: o que é e como ler | N25, N19 | D27, D28 | M28 · 5.1 |
 | **F428** | Correção | Chamada de margem vende ao preço da abertura | N33, N43 | — | M28 · 5.1 |
 | **F429** | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | N33 | — | M28 · 5.1 |
+| **F430** | Feature | Trilha "Operar alavancado" do Como jogar | N25, N33 | D27, D28 | M28 · 5.1 |
 
 <a id="f133"></a>
 **F133 — Tópicos de conceitos do Como jogar.** Serve N25; condicionado por D21 e D27. Completa o grupo de conceitos da janela (F126), ao lado de "Alavancagem", com médias móveis, nota de risco, correlação e corte de perdas forçado, e é o molde da ilustração de conceito que os cards de tópicos por área (F411 a F416) repetem. Cada tópico é uma ilustração numérica com um exemplo concreto: números pequenos que mostram a ideia, texto curto e o aviso "Bom e ruim" com o que é valor bom e ruim. O corte de perdas forçado usa o caso de 100 ações a R$ 40 com R$ 2.000 emprestados, em que a chamada vem a R$ 28,57. Entra no registro `features/tutorial/lib/topics.ts`, com a cena em `features/tutorial/topics/`. A dica de cada um desses conceitos encolhe para ~30 palavras e ganha o `topic`, e o clique no ⓘ abre o tópico (D27). **Antes do código:** o desenho da ilustração pela impeccable, com "Alavancagem" (`features/tutorial/topics/leverage.tsx`) como a tela de hoje e duas variantes; a escolhida vale para todos os tópicos de conceito. **Decidido em 19/12/2026:** o tópico de conceito toca no mesmo reprodutor das telas (passos ao lado, relógio, pausa), com peças desenhadas (pilhas, barras, linhas) no lugar da tela real. Um molde só, e o movimento varia com o conceito: onde a ideia é mudança no tempo ou causa e efeito (juros compostos, diversificação, liquidez, médias móveis, corte de perdas, inflação) a cena anima; onde é ler um número, os passos acendem as partes de uma figura parada. No exemplo dos juros compostos, a pilha de R$ 10 mil cresce ano a ano e a camada dos juros sobre juros aparece separada até R$ 25.937, contra R$ 20 mil dos juros simples. A rodada da impeccable desenha as duas formas: uma cena animada e uma parada. **Decidido em 20/12/2026:** no desenho da skill impeccable (`.claude/trabalho/desenho-conceito/index.html`, variante 1 "Gráfico do exemplo", modo foto `index.html?v=1&foto=1&estado=compostos&passo=4` e `estado=risco&passo=4`, fotos em `capturas/shot/`). O palco do reprodutor mostra uma figura com eixo e escala. Nos juros compostos, uma coluna por ano, de 0 a 10, numa escala fixa de 0 a R$ 30 mil, empilhada em três partes: os R$ 10.000 do começo, os juros sobre os R$ 10.000 e os juros sobre juros, com a linha tracejada dos juros simples por cima. Acima do gráfico, o "Ano N" e o valor de cada jeito, e no último passo uma chave marca "R$ 5.937 sobre juros" na última coluna. Na nota de risco, uma barra por parte (alavancagem até 40, volatilidade até 30, pagamentos em dia até 30) com o que se fez em azul e o que se perdeu hachurado ("−10"), depois a barra da soma na escala de 0 a 100 sobre as faixas de D a AAA, com o marcador no 78 e a faixa A acesa, e o veredito com a nota, o juro e quanto se pode dever. Cada passo acende a sua parte da figura e esmaece as outras; clicar num passo leva a cena até ele, o fim mostra "Rever", passar o mouse no palco pausa, e com animações reduzidas a cena abre parada no fim. O conceito só se assiste: o exemplo é fixo. Carregando é um skeleton no formato da figura; erro é o aviso "A animação não carregou" com "Tentar de novo" sobre o quadro final esmaecido. O "Bom e ruim" sai da dica cinza para o callout embaixo dos passos. Os tópicos de conceito ficam em grupos na lista lateral (Fundamentos, Crédito). Variantes do design system: `Figure.Columns`, `Figure.ScoreBar` e o `CreditGradeMark` no tamanho md; o tópico de conceito ganha passos, marcos de tempo e duração, e a cena é função do tempo do reprodutor.
@@ -523,6 +519,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f429"></a>
 **F429 — Nota de risco conta a margem e a venda a descoberto como dívida.** Serve N33. **Hoje:** a parte de alavancagem da nota (40 dos 100 pontos, `backend/features/credit/rating.py`) é dívida ÷ patrimônio, e a dívida é só a do crédito bancário (`credit_book.debt`, somado em `simulation_engine.py`). Quem tem R$ 10.000 e compra R$ 30.000 com R$ 20.000 de margem fica com alavancagem 0 e os 40 pontos inteiros; a margem só pesa de forma indireta, quando o prejuízo encolhe o patrimônio. **O que muda:** a dívida da nota passa a somar o crédito bancário, o empréstimo da compra com margem e o valor de mercado das ações vendidas a descoberto (a obrigação de recomprá-las). O patrimônio continua o líquido de hoje, que já desconta o empréstimo e põe a posição vendida como negativa. No exemplo, a alavancagem vai de 0 para 2 (R$ 20.000 ÷ R$ 10.000) e a parte de alavancagem cai de 40 para 0 pontos. A regra vale para todo cliente com nota, jogador ou bot. Na partida em curso, a nota muda no próximo fechamento de mês. A dica da alavancagem na tela do crédito passa a dizer o que entra na conta. **Testes:** compra com margem e venda a descoberto sobem a alavancagem; só crédito dá o mesmo número de hoje; patrimônio zero ou negativo continua sem pontuar. **Módulos:** `rating.py`, `simulation_engine.py` (a dívida que vai para a nota), `credit_book.py` (o retrato mensal) e o texto da métrica no front.
+
+<a id="f430"></a>
+**F430 — Trilha "Operar alavancado" do Como jogar.** Serve N25 e N33; condicionado por D27 e D28. **Hoje:** o corte de perdas forçado só existe na compra com margem e na venda a descoberto, e o Como jogar não ensina nenhuma das duas; a figura do corte não mostra onde fica o gatilho nem a venda terminando em prejuízo, e a Alavancagem fala só do empréstimo. **O que muda:** a trilha "Operar alavancado", na Renda variável, com quatro tópicos em ordem. (1) **Alavancagem**, ampliada para as três formas de operar com mais do que se tem: o empréstimo, a compra com margem e a venda a descoberto, e a nota de risco contando as três. (2) **Compra com margem**, passo a passo na boleta real: escolher a margem, a boleta mostra o valor emprestado e o juro, confirmar, e o gráfico da ação mostra a linha da chamada com a área hachurada embaixo, a faixa de preço em que a posição é encerrada à força. (3) **Venda a descoberto**, passo a passo: vender sem ter a ação, a boleta mostra a garantia presa, o aluguel e os proventos que o vendido paga, e o gráfico mostra a hachura acima da linha da chamada. (4) **Corte de perdas forçado**: a figura ganha a linha do gatilho com a área hachurada, o fechamento entrando nela e a venda na abertura terminando em prejuízo (a R$ 27, dos R$ 2.000 sobram R$ 700). Os conceitos "compra com margem e o juro dela" e "venda a descoberto, o aluguel e os proventos" saem do card da boleta e da renda variável e viram estes passo a passo. **Módulos:** `topics/` (Alavancagem, dois passo a passo novos, o corte), as entradas em `lib/topics.ts`, os IDs em `shared/lib/tutorial-topic-ids.ts`; o passo a passo reusa a hachura de `features/variable-income/lib/order-lines-primitive.ts` no gráfico do palco. Depende da venda na abertura e da nota contando a margem, porque os textos as descrevem.
 
 ---
 
