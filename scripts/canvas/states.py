@@ -99,10 +99,12 @@ def start_match(page: Page) -> None:
 
 def dismiss_topic(page: Page) -> None:
     """O cartão "Tópico sobre esta tela" abre na primeira visita e flutua sobre o conteúdo: a tela é retratada sem ele."""
-    later = page.get_by_role("button", name="Agora não")
-    if later.is_visible():
-        later.click()
-        later.wait_for(state="hidden")
+    # Cada "Agora não" responde um tópico, e o próximo tópico da tela abre no lugar dele
+    nudge = page.get_by_role("dialog", name="Tópico sobre esta tela")
+    while nudge.is_visible():
+        title = nudge.locator("b").inner_text()
+        nudge.get_by_role("button", name="Agora não").click()
+        expect(nudge.filter(has=page.get_by_text(title, exact=True))).to_be_hidden()
 
 
 def stocks_list(page: Page) -> None:
@@ -4932,6 +4934,24 @@ def how_to_play_correlation(page: Page) -> None:
     how_to_play_topic(page, "Correlação")
 
 
+def achievement_toast(page: Page) -> None:
+    """
+    O aviso de "Primeira compra": a compra de 100 PETR4 a mercado destrava a conquista no
+    pregão seguinte, e o mouse em cima do aviso segura a contagem para o retrato.
+    """
+    stock_detail(page)
+    page.locator("#order-size").fill("100")
+    page.get_by_role("button", name=re.compile(r"^Comprar 100 PETR4")).click()
+    expect(page.get_by_text(re.compile(r"Comprou"))).to_be_visible()
+    api_send(page, "POST", "/api/set-speed", {"speed": 10})
+    toast = page.locator("[data-sonner-toast]").filter(has_text="Primeira compra")
+    toast.wait_for(timeout=60_000)
+    toast.hover()
+    page.get_by_role("button", name="Pausar simulação").click()
+    toast.hover()
+    expect(toast).to_be_visible()
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
@@ -5131,4 +5151,5 @@ STATES: dict[str, Callable[[Page], None]] = {
     "como-jogar/medias-moveis": how_to_play_moving_averages,
     "como-jogar/corte-de-perdas": how_to_play_forced_loss_cut,
     "como-jogar/correlacao": how_to_play_correlation,
+    "conquista/aviso": achievement_toast,
 }
