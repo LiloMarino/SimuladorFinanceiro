@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,13 +27,22 @@ type LeverageConfirmDialogProps = {
   pending: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  /** Onde o diálogo é montado; sem ele, o corpo da página */
+  container?: ComponentProps<typeof AlertDialogContent>["container"];
 };
 
 /** O que a venda a descoberto ou a compra com margem pede do jogador, e o risco dela, antes de a ordem sair. */
-export function LeverageConfirmDialog({ ticker, leverage, pending, onCancel, onConfirm }: LeverageConfirmDialogProps) {
+export function LeverageConfirmDialog({
+  ticker,
+  leverage,
+  pending,
+  onCancel,
+  onConfirm,
+  container,
+}: LeverageConfirmDialogProps) {
   return (
     <AlertDialog open={leverage !== null} onOpenChange={(open) => !open && !pending && onCancel()}>
-      <AlertDialogContent>
+      <AlertDialogContent container={container}>
         {leverage && <Body ticker={ticker} leverage={leverage} pending={pending} onConfirm={onConfirm} />}
       </AlertDialogContent>
     </AlertDialog>

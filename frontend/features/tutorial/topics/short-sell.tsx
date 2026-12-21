@@ -1,0 +1,64 @@
+import { OrderTicket } from "@/features/variable-income/components/order-ticket";
+import { StockChart } from "@/features/variable-income/components/stock-chart";
+import type { IllustrationProps } from "../lib/topics";
+import { fakeOrderPreview } from "../stage/fake-order-preview";
+import { STAGE_CANDLES_RISEN, STAGE_CHART_SETTINGS, stageLeveragedPosition } from "../stage/stage-data";
+import { StageConfirmDialog } from "../stage/stage-confirm-dialog";
+import { CURSOR_ARRIVAL_MS, Guide, PressWhen, TypeInto } from "../stage/stage-kit";
+import { StagePiece } from "../stage/stage-piece";
+import { TutorialStage } from "../stage/tutorial-stage";
+import { CHART, DIALOG, SELL, SELL_FINDER, SIZE, SIZE_FINDER, SIZE_TEXT, TARGETS } from "./short-sell-script";
+
+const TICKET_PATH = ["Renda variável", "PETR4"];
+const CHART_PATH = ["Renda variável", "PETR4", "Gráfico"];
+const TODAY_PRICE = 38.12;
+
+const position = stageLeveragedPosition("short");
+const holdings = { orders: [], position, todayPrice: TODAY_PRICE };
+const confirmation = fakeOrderPreview({ action: "sell", quantity: SIZE_TEXT, leveraged: true, limit_price: null });
+
+const noop = () => undefined;
+
+/** A boleta em Vender, o diálogo de confirmação e o gráfico com a linha da chamada de margem. */
+export default function ShortSellIllustration({ beat, still = false }: IllustrationProps) {
+  const onChart = beat >= CHART;
+  const onTicket = !onChart;
+  const target = still ? undefined : TARGETS[beat];
+
+  return (
+    <TutorialStage>
+      {/* Boleta */}
+      <StagePiece
+        active={onTicket}
+        path={TICKET_PATH}
+        focus={onTicket ? (target?.finder ?? null) : null}
+        className="w-105 max-w-[calc(100%-2rem)]"
+      >
+        <OrderTicket ticker="PETR4" assetClass="STOCK" todayPrice={TODAY_PRICE} />
+        <PressWhen finder={SELL_FINDER} id="sell" pressed={beat >= SELL} delay={CURSOR_ARRIVAL_MS} />
+        {beat >= SIZE && (
+          <TypeInto finder={SIZE_FINDER} text={SIZE_TEXT} typing={beat === SIZE && !still} delay={CURSOR_ARRIVAL_MS} />
+        )}
+        {onTicket && beat !== DIALOG && <Guide target={target} beat={beat} />}
+      </StagePiece>
+
+      {/* Gráfico */}
+      <StagePiece active={onChart} path={CHART_PATH} focus={null} className="w-160 max-w-[calc(100%-2rem)]">
+        <StockChart
+          ticker="PETR4"
+          initialData={STAGE_CANDLES_RISEN}
+          settings={STAGE_CHART_SETTINGS}
+          indicators={undefined}
+          indicatorsStatus="pending"
+          onRetryIndicators={noop}
+          onSettingsChange={noop}
+          hints={null}
+          holdings={holdings}
+        />
+      </StagePiece>
+
+      {/* Confirmação */}
+      {beat === DIALOG && <StageConfirmDialog ticker="PETR4" leverage={confirmation.leverage} />}
+    </TutorialStage>
+  );
+}

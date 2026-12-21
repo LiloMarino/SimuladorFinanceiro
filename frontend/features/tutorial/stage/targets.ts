@@ -53,3 +53,9 @@ export const summaryWithLabel =
     all(root, "dt")
       .find((label) => normalize(label.textContent).startsWith(text))
       ?.closest<HTMLElement>("dl") ?? null;
+
+/** Cartão (`Card`) que contém o texto: o quadro "Margem" do resumo da boleta. */
+export const cardWithText =
+  (text: string): Finder =>
+  (root) =>
+    all(root, '[data-slot="card"]').find((card) => normalize(card.textContent).includes(text)) ?? null;

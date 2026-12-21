@@ -229,18 +229,19 @@ export function TypeInto({ finder, text, typing, delay = 0, interval = 350 }: Ty
 interface PressWhenProps {
   finder: Finder;
   id: string;
-  /** O botão de alternância deve estar apertado nesta cena. */
+  /** O botão ou o interruptor deve estar ligado nesta cena. */
   pressed: boolean;
   delay?: number;
 }
 
-/** Deixa o seletor no estado da cena: clica só se ele ainda não está assim. */
+/** Deixa o seletor ou o interruptor no estado da cena (`aria-pressed` ou `aria-checked`): clica só se ele ainda não está assim. */
 export function PressWhen({ finder, id, pressed, delay = 0 }: PressWhenProps) {
   useWhenFound(
     finder,
     `${id}:${pressed}`,
     (element) => {
-      if ((element.getAttribute("aria-pressed") === "true") !== pressed) element.click();
+      const on = (element.getAttribute("aria-pressed") ?? element.getAttribute("aria-checked")) === "true";
+      if (on !== pressed) element.click();
     },
     delay,
   );

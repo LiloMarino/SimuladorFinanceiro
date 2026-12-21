@@ -31,7 +31,7 @@ export default function ForcedLossCutIllustration({ beat }: IllustrationProps) {
         yTicks={[25, 30, 35, 40]}
         formatY={(value) => displayMoney(value)}
         series={[{ id: "price", values: prices, tone: "strong", reveal: day / LAST_POINT }]}
-        refs={[{ value: call, label: `Chamada ${displayMoney(call)}`, lit: beat >= CALL_BEAT }]}
+        refs={[{ value: call, label: `Chamada ${displayMoney(call)}`, lit: beat >= CALL_BEAT, hatch: "below" }]}
         marks={[
           { x: 0, value: prices[0] ?? 0, label: `Compra ${displayMoney(prices[0] ?? 0)}`, lit: true },
           {

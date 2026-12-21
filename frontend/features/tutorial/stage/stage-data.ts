@@ -1,4 +1,6 @@
-import type { MarketQuote, Order, Position } from "@/types";
+import type { IndicatorSettings, MarketQuote, Order, Position, StockCandle } from "@/types";
+import { STAGE_CASH_CENTS, STAGE_PRICE_CENTS } from "./fake-order-preview";
+import { stageLeveragePlan } from "./stage-leverage";
 
 /** Dados fixos dos exemplos: o palco mostra sempre os mesmos números. */
 
@@ -101,3 +103,112 @@ export const STAGE_MY_LIMIT_ORDER: Order = {
   group_id: null,
   attached_exit: null,
 };
+
+/** Pregões do gráfico: os dias úteis dos 30 dias até a data do exemplo. */
+const CHART_SESSIONS = 21;
+const CHART_LAST_DAY = Date.UTC(2023, 2, 14);
+
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/** Os dias úteis que terminam na data do exemplo, do mais antigo ao mais novo. */
+const chartDays = () => {
+  const days: string[] = [];
+  for (let time = CHART_LAST_DAY; days.length < CHART_SESSIONS; time -= 86_400_000) {
+    const weekday = new Date(time).getUTCDay();
+    if (weekday !== 0 && weekday !== 6) days.unshift(isoDay(time));
+  }
+  return days;
+};
+
+/**
+ * Candles do exemplo: o fechamento passa pelos pontos [pregão, preço] e termina na cotação do palco;
+ * a oscilação do dia é fixa, para o gráfico sair igual a cada abertura.
+ */
+function stageCandles(waypoints: readonly (readonly [number, number])[]): StockCandle[] {
+  const closeOf = (index: number) => {
+    const next = waypoints.findIndex(([at]) => at >= index);
+    const [toAt, toPrice] = waypoints[next] ?? waypoints.at(-1)!;
+    const [fromAt, fromPrice] = waypoints[Math.max(next - 1, 0)]!;
+    const progress = toAt === fromAt ? 1 : (index - fromAt) / (toAt - fromAt);
+    const price = fromPrice + (toPrice - fromPrice) * progress;
+    return index === CHART_SESSIONS - 1 ? price : price * (1 + 0.008 * Math.sin(index * 2.3));
+  };
+  return chartDays().map((price_date, index) => {
+    const close = closeOf(index);
+    const open = index === 0 ? close : closeOf(index - 1);
+    return {
+      price_date,
+      open,
+      high: Math.max(open, close) * 1.008,
+      low: Math.min(open, close) * 0.992,
+      close,
+      volume: 30_000_000 + 4_000_000 * Math.sin(index * 1.3),
+    };
+  });
+}
+
+/** PETR4 que caiu a R$ 26,90 e voltou a R$ 38,12: a faixa abaixo da chamada de margem cabe no gráfico. */
+export const STAGE_CANDLES_FALLEN = stageCandles([
+  [0, 34.2],
+  [7, 29.4],
+  [11, 26.9],
+  [16, 33.5],
+  [20, 38.12],
+]);
+
+/** PETR4 que subiu a R$ 46,60 e voltou a R$ 38,12: a faixa acima da chamada da venda a descoberto cabe no gráfico. */
+export const STAGE_CANDLES_RISEN = stageCandles([
+  [0, 41.2],
+  [7, 44.6],
+  [11, 46.6],
+  [16, 42],
+  [20, 38.12],
+]);
+
+/** O gráfico como abre: só o preço e as linhas da camada "Ordens e posição". */
+export const STAGE_CHART_SETTINGS: IndicatorSettings = {
+  visible: [],
+  params: {
+    averages: [],
+    bollinger_period: 20,
+    bollinger_deviations: 2,
+    rsi_period: 14,
+    rsi_overbought: 70,
+    rsi_oversold: 30,
+    macd_fast: 12,
+    macd_slow: 26,
+    macd_signal: 9,
+    stochastic_k: 14,
+    stochastic_d: 3,
+    atr_period: 14,
+  },
+  patterns: false,
+  orders: true,
+};
+
+/** A posição de 100 PETR4 aberta com margem ou a descoberto a R$ 38,12, com a chamada de margem do motor. */
+export function stageLeveragedPosition(side: "margin" | "short"): Position {
+  const plan = stageLeveragePlan({ side, quantity: 100, priceCents: STAGE_PRICE_CENTS, cashCents: STAGE_CASH_CENTS });
+  const sign = side === "margin" ? 1 : -1;
+  return {
+    ...STAGE_POSITION,
+    size: String(sign * 100),
+    total_cost: (sign * 3812).toFixed(2),
+    current_value: (sign * 3812).toFixed(2),
+    leverage: {
+      side,
+      collateral: side === "margin" ? "0.00" : plan.preview.own_cash,
+      fi_block: "0.00",
+      loan: plan.preview.loan,
+      share: "0.5",
+      charges_paid: "0.00",
+      price_result: "0.00",
+      dividends_paid: "0.00",
+      close_cash: plan.preview.own_cash,
+      close_fixed_income: "0.00",
+      call_price: plan.preview.call_price,
+      called: false,
+      deadline: null,
+    },
+  };
+}

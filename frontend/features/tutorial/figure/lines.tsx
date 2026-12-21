@@ -18,6 +18,8 @@ interface LineRef {
   value: number;
   label: string;
   lit: boolean;
+  /** Hachura a zona de um lado da linha: a faixa de preço em que a regra dispara. */
+  hatch?: "below" | "above";
 }
 
 interface LineMark {
@@ -119,11 +121,25 @@ export function Lines({
         ))}
 
         {/* Referências */}
+        <defs>
+          <pattern id={`${id}-hatch`} width={8} height={8} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1={0} y1={0} x2={0} y2={8} strokeWidth={2} className="stroke-destructive/30" />
+          </pattern>
+        </defs>
         {refs.map((ref) => (
           <g
             key={ref.label}
             className={cn("transition-opacity duration-300 motion-reduce:transition-none", !ref.lit && "opacity-0")}
           >
+            {ref.hatch && (
+              <rect
+                x={left}
+                width={Math.max(plotW, 0)}
+                y={ref.hatch === "below" ? y(ref.value) : y(yMax)}
+                height={Math.max(ref.hatch === "below" ? y(yMin) - y(ref.value) : y(ref.value) - y(yMax), 0)}
+                fill={`url(#${id}-hatch)`}
+              />
+            )}
             <line
               x1={left}
               x2={left + plotW}
