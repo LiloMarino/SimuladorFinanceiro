@@ -10,6 +10,7 @@ export const INTENTION: MetricInfo = {
   reading:
     "Mais pontos, mais perto de vencer. A pesquisa sai todo dia 1º e traz a margem de erro; a conta da eleição ignora os indecisos e usa só os votos válidos.",
   format: (value) => Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 1 }),
+  topic: "polls",
 };
 
 export const VALID_SHARE: MetricInfo = {
@@ -20,18 +21,17 @@ export const VALID_SHARE: MetricInfo = {
   reading:
     "Passou de 50% dos válidos, vence já no 1º turno. Se ninguém passa, os dois primeiros vão ao 2º turno. Nunca confunda com o total de eleitores: a base são só os votos válidos.",
   format: (value) => displayPercent(value, 1),
+  topic: "polls",
 };
 
 export const RUNOFF: MetricInfo = {
   label: "Pesquisa do 2º turno",
   description: "De cada 100 eleitores, quantos votariam em cada finalista se a votação fosse hoje",
-  definition:
-    "Em cada grupo, os votos do partido que saiu se dividem entre os finalistas pela afinidade do grupo com cada um (descontada a rejeição). Uma parte fica indecisa, e as ações, as contribuições e as doações tiram votos dos indecisos antes de tirar do rival.",
-  example:
-    "Ex.: entre os aposentados, 24 de cada 100 votaram no MRC; 30 desses vão ao PRL, 20 ao FDS e 50 ficam indecisos.",
-  reading:
-    "Quem somar mais votos no dia leva. Quem continuar indeciso na votação não vota. A pesquisa sai toda semana, com a margem de erro de cada grupo.",
+  definition: "Os votos do partido que saiu se dividem entre os finalistas pela afinidade; uma parte fica indecisa.",
+  example: "Ex.: 24 aposentados do MRC → 30% ao PRL, 20% ao FDS e 50% indecisos.",
+  reading: "Ações e apoios ainda mexem nos indecisos.",
   format: (value) => displayPercent(value, 0),
+  topic: "polls",
 };
 
 export const UNDECIDED: MetricInfo = {
@@ -43,6 +43,7 @@ export const UNDECIDED: MetricInfo = {
   reading:
     "Quanto mais indecisos, mais o 2º turno está aberto. Quem ainda estiver indeciso no dia da votação não vota.",
   format: (value) => Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 1 }),
+  topic: "polls",
 };
 
 export const NOT_VOTED: MetricInfo = {
@@ -53,6 +54,7 @@ export const NOT_VOTED: MetricInfo = {
   example: "Ex.: 6 de cada 100 de quem depende de auxílio não votaram; eles não contam para nenhum dos dois.",
   reading: "Muita abstenção num grupo indica que ele gostava pouco dos dois finalistas.",
   format: (value) => Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 1 }),
+  topic: "polls",
 };
 
 export const TRUST: MetricInfo = {
@@ -63,6 +65,7 @@ export const TRUST: MetricInfo = {
   example: "Ex.: afinidade 64 e rejeição 14 dão confiança de 100%: metade dos indecisos do partido segue o apoio.",
   reading: "Confiança alta e indecisos de sobra fazem a declaração valer muito; confiança baixa quase não move voto.",
   format: (value) => displayPercent(value, 0),
+  topic: "voter-affinity",
 };
 
 export const BUDGET: MetricInfo = {
@@ -74,17 +77,17 @@ export const BUDGET: MetricInfo = {
   reading:
     "Verba maior rende mais apoio, mas cada real a mais rende menos que o anterior: o apoio cresce com a raiz quadrada do gasto.",
   format: (value) => displayMoneyWhole(value),
+  topic: "voter-affinity",
 };
 
 export const CASH: MetricInfo = {
   label: "Caixa do partido",
   description: "O dinheiro de onde saem as ações de campanha",
-  definition:
-    "O fundo público e as contribuições do mês entram no caixa do partido. As ações de campanha são pagas dele, e não da carteira de quem clica. O que sobra no fim do mês vira propaganda nos seis grupos, com metade da força do mesmo valor gasto em ações.",
-  example:
-    "Ex.: R$ 16.000 parados rendem 0,99 ponto de apoio em cada grupo; os mesmos R$ 16.000 gastos em ações rendem cerca de 2,2.",
-  reading: "Caixa parado rende pouco: gastar em ações durante o mês rende mais do que deixar sobrar.",
+  definition: "O fundo público e as contribuições entram no caixa do partido, que paga as ações de campanha.",
+  example: "Ex.: R$ 16.000 parados rendem 0,99 ponto; gastos em ações, uns 2,2.",
+  reading: "O que sobra no mês vira propaganda, que rende menos.",
   format: (value) => displayMoneyWhole(value),
+  topic: "voter-affinity",
 };
 
 export const FUND: MetricInfo = {
@@ -96,6 +99,7 @@ export const FUND: MetricInfo = {
     "Ex.: com 5 concorrentes o fundo é R$ 40.000: sem cadeiras o partido recebe R$ 4.000; com 20 das 101 cadeiras, R$ 7.960.",
   reading: "Quem tem mais cadeiras recebe mais fundo, e isso se acumula de uma eleição para a outra.",
   format: (value) => displayMoneyWhole(value),
+  topic: "voter-affinity",
 };
 
 export const SPENT: MetricInfo = {
@@ -106,6 +110,7 @@ export const SPENT: MetricInfo = {
   example: "Ex.: 6 meses de R$ 8.000 → R$ 48.000 gastos.",
   reading: "É público e não volta: o que saiu do caixa do partido virou apoio.",
   format: (value) => displayMoneyWhole(value),
+  topic: "voter-affinity",
 };
 
 export const VOTE_YIELD: MetricInfo = {
@@ -117,6 +122,7 @@ export const VOTE_YIELD: MetricInfo = {
   reading:
     "Gastar cedo vale mais: quatro meses de R$ 10.000 rendem 6,25 pontos, enquanto R$ 40.000 de uma vez rendem 3,1.",
   format: (value) => Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 1 }),
+  topic: "voter-affinity",
 };
 
 const points = (value: string | number) => Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
@@ -131,6 +137,7 @@ export const AFFINITY: MetricInfo = {
   reading:
     "Acima de 40 o grupo já começa simpático; perto de zero, ele quase não considera o partido. O perfil se move com as medidas aprovadas no governo, e a afinidade vai junto.",
   format: points,
+  topic: "voter-affinity",
 };
 
 export const SUPPORT: MetricInfo = {
@@ -140,6 +147,7 @@ export const SUPPORT: MetricInfo = {
   example: "Ex.: afinidade 44 e 12 pontos de campanha → apoio 56 entre os investidores.",
   reading: "Acima de 50 é base firme; abaixo de 20, o grupo mal considera o partido.",
   format: points,
+  topic: "voter-affinity",
 };
 
 export const REJECTION: MetricInfo = {
@@ -150,6 +158,7 @@ export const REJECTION: MetricInfo = {
   example: "Ex.: apoio 18 e rejeição 41 entre os servidores → saldo −23: o partido não leva voto ali.",
   reading: "Zero é o melhor. Rejeição maior que o apoio zera o voto do grupo no partido.",
   format: points,
+  topic: "voter-affinity",
 };
 
 export const BALANCE: MetricInfo = {
@@ -160,6 +169,7 @@ export const BALANCE: MetricInfo = {
   example: "Ex.: dois partidos com saldo 30 e 25 → 43% e 36% do grupo; os outros 21% (15 ÷ 70) ficam indecisos.",
   reading: "Saldo maior, fatia maior do grupo. Saldo zero ou negativo não leva voto nenhum ali.",
   format: points,
+  topic: "voter-affinity",
 };
 
 export const POLL_MARGIN: MetricInfo = {
@@ -171,4 +181,5 @@ export const POLL_MARGIN: MetricInfo = {
   reading:
     "Quando as faixas de dois partidos se cobrem (a diferença é de até duas margens), é empate técnico: a pesquisa não diz quem está na frente.",
   format: (value) => `±${points(value)}`,
+  topic: "polls",
 };

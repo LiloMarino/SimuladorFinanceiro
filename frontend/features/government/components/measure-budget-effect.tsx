@@ -41,7 +41,7 @@ export function MeasureBudgetEffect({ effect, spending = false }: MeasureBudgetE
       <div className="flex items-center justify-between gap-3">
         <span className="inline-flex items-center gap-1 text-sm font-medium">
           Efeito no orçamento, estimado
-          <InfoHint label="Como ler a estimativa">
+          <InfoHint label="Como ler a estimativa" topic="taxes-spending">
             <div className="space-y-1 text-left">
               <p>
                 A conta supõe que a medida valha hoje e que mais nada mude até o fim do mandato. O resultado é a receita

@@ -51,6 +51,20 @@ export const TOPIC_IDS = [
   "sector-spread",
   "correlation",
   "backtest-futures",
+  "selic-copom",
+  "real-rate",
+  "economy-links",
+  "dollar",
+  "public-debt",
+  "taxes-spending",
+  "congress-base",
+  "amendments",
+  "seats",
+  "polls",
+  "voter-affinity",
+  "promises-capital",
+  "state-companies",
+  "sovereign-fund",
 ] as const;
 
 export type TopicId = (typeof TOPIC_IDS)[number];

@@ -109,6 +109,7 @@ export const PROMISE_YIELD: MetricInfo = {
   reading:
     "Positivo ajuda o partido no grupo; negativo atrapalha. Quem não quer a medida tira cheio, sem desconto pela rejeição.",
   format: (value) => signedDecimal(value),
+  topic: "promises-capital",
 };
 
 export const PROMISE_BREACH: MetricInfo = {
@@ -119,4 +120,5 @@ export const PROMISE_BREACH: MetricInfo = {
   example: "Ex.: +6 de rejeição entre os investidores: o saldo do partido com eles cai 6 pontos.",
   reading: "Cumprida, a promessa soma afinidade e repara rejeição no mesmo grupo. Zero é o melhor.",
   format: (value) => signedDecimal(value),
+  topic: "promises-capital",
 };

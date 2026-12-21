@@ -49,7 +49,7 @@ export function TaxesCard({ panel, budget, onPropose }: TaxesCardProps) {
               <span className="text-xs font-semibold tracking-[.06em] text-faint-foreground uppercase">Entra</span>
               <div className="flex items-center gap-1.5">
                 <h2 className="text-[15px] font-semibold">Impostos e receita</h2>
-                <InfoHint label="Como ler a receita">
+                <InfoHint label="Como ler a receita" topic="taxes-spending">
                   <div className="space-y-1 text-left">
                     <p>{REVENUE.definition}</p>
                     <p>{REVENUE.example}</p>
@@ -100,7 +100,7 @@ export function TaxesCard({ panel, budget, onPropose }: TaxesCardProps) {
                   <TableCell className="whitespace-normal">
                     <span className="flex items-center gap-1.5">
                       Ajuste ao primário real do país
-                      <InfoHint label="O que é o ajuste ao primário">
+                      <InfoHint label="O que é o ajuste ao primário" topic="public-debt">
                         <p className="text-left">
                           Os impostos acima fecham o gasto-base do país. Esta linha soma (ou tira) o que faltou ou
                           sobrou no resultado primário real na posse, para a conta partir do primário que o país tinha.
@@ -235,7 +235,7 @@ type TaxPriceHintProps = { label: string; price: TaxPrice };
 
 function TaxPriceHint({ label, price }: TaxPriceHintProps) {
   return (
-    <InfoHint label={`O que ${label} cobra`}>
+    <InfoHint label={`O que ${label} cobra`} topic="taxes-spending">
       <div className="space-y-1 text-left">
         <p>{price.definition}</p>
         <p>{price.example}</p>

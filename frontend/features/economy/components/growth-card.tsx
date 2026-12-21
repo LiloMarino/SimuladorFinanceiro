@@ -26,7 +26,7 @@ export function GrowthCard({ panel }: GrowthCardProps) {
         <div className="grid min-w-0 content-start gap-3">
           <div className="flex items-center gap-1.5">
             <h2 className="text-[15px] font-semibold">Crescimento do PIB, em 12 meses</h2>
-            <InfoHint label="Como ler o crescimento">
+            <InfoHint label="Como ler o crescimento" topic="economy-links">
               <div className="space-y-1 text-left">
                 <p>{GROWTH.definition}</p>
                 <p>

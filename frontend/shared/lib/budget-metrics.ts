@@ -24,6 +24,7 @@ export const GROWTH: MetricInfo = {
   reading:
     "Perto de 2% é o ritmo normal; acima de 3% a economia está aquecida e o governo ganha aprovação; abaixo de 0% é recessão e o desemprego sobe. Juro real alto e bolsa em queda esfriam o crescimento.",
   format: percent,
+  topic: "economy-links",
 };
 
 export const GDP: MetricInfo = {
@@ -36,6 +37,7 @@ export const GDP: MetricInfo = {
   reading:
     "O que importa é o ritmo de crescimento: acima de 2% em 12 meses a economia vai bem; de 0% a 2% está fraca; abaixo de 0% é recessão. A dívida e os impostos se medem em relação ao PIB.",
   format: displayMoneyLarge,
+  topic: "economy-links",
 };
 
 export const UNEMPLOYMENT: MetricInfo = {
@@ -46,17 +48,17 @@ export const UNEMPLOYMENT: MetricInfo = {
   reading:
     "Até uns 8% é um bom nível; acima de 12% é ruim e pesa na aprovação do governo, sobretudo entre quem depende de auxílio e de carteira assinada. Cai quando a economia cresce mais que 2% ao ano e sobe quando cresce menos.",
   format: percent,
+  topic: "economy-links",
 };
 
 export const DEBT_GDP: MetricInfo = {
   label: "Dívida ÷ PIB",
   description: "Quanto o governo deve perto do que o país produz num ano",
-  definition: "A dívida pública dividida pelo PIB: o peso da dívida em relação ao tamanho da economia.",
-  example:
-    "Ex.: dívida de R$ 5 tri num país com PIB de R$ 10 tri dá 50%: o governo deve o equivalente à metade do que o país produz num ano.",
-  reading:
-    "Até 50% é a faixa Sem prêmio: os títulos novos do Tesouro não cobram juro extra; de 50% a 80% é Moderado, o prêmio começa a pesar; de 80% a 100% é Alto; acima de 100% é Crítico, o prêmio dispara e a aprovação do governo sofre. A dívida cresce com o déficit e com os juros, e encolhe quando a economia cresce.",
+  definition: "A dívida pública dividida pelo PIB: o peso da dívida no tamanho da economia.",
+  example: "Ex.: dívida de R$ 5 tri com PIB de R$ 10 tri → 50%.",
+  reading: "Acima de 50%, o prêmio de risco começa a subir os juros.",
   format: percent,
+  topic: "public-debt",
 };
 
 export const RISK_PREMIUM: MetricInfo = {
@@ -69,4 +71,5 @@ export const RISK_PREMIUM: MetricInfo = {
   reading:
     "Zero com dívida até 50% do PIB e cada vez maior acima disso. Quem compra Tesouro ganha mais; o governo paga mais juros e perde aprovação.",
   format: displayPremiumPoints,
+  topic: "treasury-risk",
 };

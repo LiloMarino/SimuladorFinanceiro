@@ -21,7 +21,7 @@ export function UnemploymentCard({ panel }: UnemploymentCardProps) {
         <div className="grid min-w-0 content-start gap-3">
           <div className="flex items-center gap-1.5">
             <h2 className="text-[15px] font-semibold">{UNEMPLOYMENT.label}</h2>
-            <InfoHint label="Como ler o desemprego">
+            <InfoHint label="Como ler o desemprego" topic="economy-links">
               <div className="space-y-1 text-left">
                 <p>{UNEMPLOYMENT.definition}</p>
                 <p>{UNEMPLOYMENT.example}</p>

@@ -3,13 +3,11 @@ import type { MetricInfo } from "@/shared/lib/metric-info";
 export const PLACE_MARGIN: MetricInfo = {
   label: "Margem de erro do lugar",
   description: "Para mais ou para menos, quanto a pesquisa pode errar naquele estado ou região",
-  definition:
-    "A pesquisa ouve 4.800 pessoas no país, repartidas pelo tamanho de cada lugar. Lugar pequeno recebe poucas entrevistas e erra mais. A margem é 98 ÷ √(entrevistas do lugar), arredondada e mantida entre ±3 e ±12 pontos.",
-  example:
-    "Ex.: um estado com 4% do eleitorado recebe 192 entrevistas (4% de 4.800); 98 ÷ √192 ≈ 7, então a margem é ±7.",
-  reading:
-    "Margem pequena (±3) é pesquisa firme; margem grande (±12) é palpite largo. Um líder com 40% e margem ±7 pode ter de 33% a 47%.",
+  definition: "A margem do lugar sai das entrevistas que ele recebe: lugar pequeno erra mais.",
+  example: "Ex.: 192 entrevistas → margem de ±7.",
+  reading: "98 ÷ √(entrevistas do lugar).",
   format: (value) => `±${value}`,
+  topic: "polls",
 };
 
 export const TECHNICAL_TIE: MetricInfo = {
@@ -22,6 +20,7 @@ export const TECHNICAL_TIE: MetricInfo = {
   reading:
     "Listrado não quer dizer que os dois têm a mesma votação, e sim que a pesquisa não consegue separá-los. Só a apuração decide.",
   format: (value) => `±${value}`,
+  topic: "polls",
 };
 
 export const CHANGE_SINCE: MetricInfo = {
@@ -32,4 +31,5 @@ export const CHANGE_SINCE: MetricInfo = {
   reading:
     "Variação menor que a margem de erro do lugar pode ser só ruído da pesquisa. Verde é subida, vermelho é queda; o centro da escala é zero.",
   format: (value) => `${Number(value) > 0 ? "+" : ""}${value} p.p.`,
+  topic: "polls",
 };

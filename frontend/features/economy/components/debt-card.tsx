@@ -31,7 +31,7 @@ export function DebtCard({ panel, debt }: DebtCardProps) {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-1.5">
               <h2 className="text-[15px] font-semibold">{DEBT_GDP.label}</h2>
-              <InfoHint label="Como ler a dívida">
+              <InfoHint label="Como ler a dívida" topic="public-debt">
                 <div className="space-y-1 text-left">
                   <p>{DEBT_GDP.definition}</p>
                   <p>{DEBT_GDP.example}</p>

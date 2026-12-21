@@ -11,4 +11,5 @@ export const FED_FUNDS_HINT: MetricInfo = {
     "Quanto maior, mais a conta em dólar rende. Costuma ser bem menor que o CDI: em 2021 ficou perto de 0%, em 2023 passou de 5%. Para o futuro, a série volta para 3% ao ano, a projeção de longo prazo do próprio Fed, perdendo metade da distância a cada 2 anos.",
   format: (value) =>
     `${Number(value).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`,
+  topic: "dollar",
 };

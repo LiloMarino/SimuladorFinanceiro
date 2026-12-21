@@ -31,7 +31,7 @@ export function DollarCard({ panel }: DollarCardProps) {
           <div className="grid content-start gap-3">
             <div className="flex items-center gap-1.5">
               <h2 className="text-[15px] font-semibold">Dólar, em reais</h2>
-              <InfoHint label="Como ler o dólar">
+              <InfoHint label="Como ler o dólar" topic="dollar">
                 <div className="space-y-1 text-left">
                   <p>{DOLLAR.definition}</p>
                   <p>{DOLLAR.example}</p>
