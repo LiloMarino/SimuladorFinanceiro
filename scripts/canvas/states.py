@@ -4952,6 +4952,22 @@ def achievement_toast(page: Page) -> None:
     expect(toast).to_be_visible()
 
 
+def achievement_highlight(page: Page) -> None:
+    """
+    O "Ver as duas" do aviso da primeira compra: a tela de Conquistas abre com as conquistas
+    do aviso marcadas por um anel dourado.
+    """
+    achievement_toast(page)
+    page.locator("[data-sonner-toast]").get_by_role(
+        "button", name="Ver as duas"
+    ).click()
+    row = page.locator("#achievement-first_buy")
+    row.wait_for()
+    expect(row).to_be_in_viewport()
+    # O anel dourado some em 1,5 s e o retrato congela a animação no fim: a marca fica no atributo
+    expect(row).to_have_attribute("data-highlighted", "true")
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
@@ -5152,4 +5168,5 @@ STATES: dict[str, Callable[[Page], None]] = {
     "como-jogar/corte-de-perdas": how_to_play_forced_loss_cut,
     "como-jogar/correlacao": how_to_play_correlation,
     "conquista/aviso": achievement_toast,
+    "conquista/destaque": achievement_highlight,
 }
