@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { DisabledHint } from "@/shared/components/disabled-hint";
+import { usePatternCatalog } from "@/shared/hooks/usePatternCatalog";
 import { displayMoney, displayNumber } from "@/shared/lib/utils/display";
 import { useAssetNews } from "../../hooks/queries/useAssetNews";
 import { useCorporateEvents } from "../../hooks/queries/useCorporateEvents";
@@ -138,6 +139,7 @@ const NO_NEWS: News[] = [];
 const byTime = (a: { time: unknown }, b: { time: unknown }) => String(a.time).localeCompare(String(b.time));
 
 export function StockChart(props: StockChartProps) {
+  const catalog = usePatternCatalog();
   const {
     ticker,
     initialData,
@@ -646,7 +648,12 @@ export function StockChart(props: StockChartProps) {
 
   // Lista dos padrões do período
   const patternList = hasHistory && candleMode && showPatterns && periodPatterns.length > 0 && (
-    <PatternList patterns={periodPatterns} activeDay={activePattern?.end ?? null} onSelect={focusPattern} />
+    <PatternList
+      patterns={periodPatterns}
+      activeDay={activePattern?.end ?? null}
+      onSelect={focusPattern}
+      onCatalog={catalog.open}
+    />
   );
 
   // Erro dos indicadores: o preço segue atualizado

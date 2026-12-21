@@ -1,7 +1,10 @@
 import { PatternDrawing } from "@/shared/components/candle-patterns/pattern-drawing";
 import { PATTERN_INFO, SIDE_LABEL } from "@/shared/lib/candle-patterns";
 import { hitRate } from "@/shared/lib/pattern-view";
+import { BookOpen } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
+import { usePatternCatalog } from "@/shared/hooks/usePatternCatalog";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/shared/components/ui/hover-card";
 import type { CandlePatternCode, PatternStats } from "@/types";
 
@@ -17,6 +20,7 @@ export function PatternHint({ code, stats }: PatternHintProps) {
   const info = PATTERN_INFO[code];
   const side = info.side === "neutral" ? null : info.side;
   const rate = hitRate(stats);
+  const catalog = usePatternCatalog();
 
   return (
     <HoverCard>
@@ -48,6 +52,10 @@ export function PatternHint({ code, stats }: PatternHintProps) {
             )}
           </span>
         )}
+        <Button variant="outline" size="sm" className="justify-self-start" onClick={() => catalog.open(code)}>
+          <BookOpen />
+          Ver no catálogo
+        </Button>
       </HoverCardContent>
     </HoverCard>
   );

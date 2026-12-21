@@ -8,15 +8,21 @@ import { candleBoxes, candleColor, CANDLE_WIDTH, DRAWING_HEIGHT, DRAWING_WIDTH }
 const AnimatedCandles = lazy(() => import("./pattern-drawing-animated"));
 
 /** O desenho do padrão: as velas crescem uma a uma; com movimento reduzido, ele já nasce pronto. */
-export function PatternDrawing({ code }: { code: CandlePatternCode }) {
+export function PatternDrawing({
+  code,
+  scale = 1,
+}: {
+  code: CandlePatternCode;
+  /** Aumenta o desenho sem mudar o traço. */ scale?: number;
+}) {
   const reducedMotion = usePrefersReducedMotion();
   const boxes = candleBoxes(PATTERN_INFO[code].candles);
   const still = <StaticCandles boxes={boxes} />;
 
   return (
     <svg
-      width={DRAWING_WIDTH}
-      height={DRAWING_HEIGHT}
+      width={DRAWING_WIDTH * scale}
+      height={DRAWING_HEIGHT * scale}
       viewBox={`0 0 ${DRAWING_WIDTH} ${DRAWING_HEIGHT}`}
       className="shrink-0 rounded-lg bg-subtle"
       role="img"

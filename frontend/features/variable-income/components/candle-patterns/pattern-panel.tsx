@@ -1,11 +1,16 @@
-import { ChartCandlestick } from "lucide-react";
+import { BookOpen, ChartCandlestick } from "lucide-react";
 import { InfoHint } from "@/shared/components/info-hint";
+import { Button } from "@/shared/components/ui/button";
+import { usePatternCatalog } from "@/shared/hooks/usePatternCatalog";
 import { Label } from "@/shared/components/ui/label";
 import { Popover, PopoverContent } from "@/shared/components/ui/popover";
 import { Switch } from "@/shared/components/ui/switch";
 import type { CandlePattern } from "@/types";
+import { PATTERN_INFO } from "@/shared/lib/candle-patterns";
 import { LayerTrigger } from "../layer-trigger";
 import { PatternList } from "./pattern-list";
+
+const CATALOG_SIZE = Object.keys(PATTERN_INFO).length;
 
 interface PatternPanelProps {
   enabled: boolean;
@@ -18,6 +23,7 @@ interface PatternPanelProps {
 
 /** A camada "Padrões de vela" da faixa: o liga/desliga, a dica e a lista do período. */
 export function PatternPanel({ enabled, onEnabledChange, patterns, activeDay, onSelect }: PatternPanelProps) {
+  const catalog = usePatternCatalog();
   return (
     <Popover>
       <LayerTrigger
@@ -42,6 +48,14 @@ export function PatternPanel({ enabled, onEnabledChange, patterns, activeDay, on
           />
         </div>
 
+        {/* Catálogo */}
+        <div className="border-b px-2 py-1.5">
+          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => catalog.open()}>
+            <BookOpen />
+            Catálogo dos {CATALOG_SIZE} padrões
+          </Button>
+        </div>
+
         {/* Lista do período */}
         <div className="min-h-0 overflow-y-auto pb-2">
           {!enabled ? (
@@ -51,7 +65,13 @@ export function PatternPanel({ enabled, onEnabledChange, patterns, activeDay, on
           ) : patterns.length === 0 ? (
             <p className="px-3.5 py-3 text-xs text-muted-foreground">Nenhum padrão de vela neste período.</p>
           ) : (
-            <PatternList patterns={patterns} activeDay={activeDay} onSelect={onSelect} collapsible={false} />
+            <PatternList
+              patterns={patterns}
+              activeDay={activeDay}
+              onSelect={onSelect}
+              onCatalog={catalog.open}
+              collapsible={false}
+            />
           )}
         </div>
       </PopoverContent>

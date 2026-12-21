@@ -73,6 +73,7 @@ import JournalPage from "./features/news/pages/journal";
 import { GovernmentNotifications } from "./features/government/components/government-notifications";
 import { SimulationProvider } from "./shared/context/simulation";
 import { TutorialProvider } from "./features/tutorial/context/TutorialProvider";
+import { PatternCatalogProvider } from "@/features/pattern-catalog/context/PatternCatalogProvider";
 import { GuardLayout } from "./layouts/guard-layout";
 import { SimulationModeLayout } from "./layouts/simulation-mode-layout";
 import { queryClient } from "@/shared/lib/queryClient";
@@ -196,58 +197,60 @@ export default function App() {
               <PageLabelProvider routeLabels={routeLabels}>
                 <SimulationProvider>
                   <TutorialProvider>
-                    <TooltipProvider>
-                      <Routes>
-                        <Route element={<GuardLayout />}>
-                          <Route path="/login" element={<LoginPage />} />
-                          <Route path="/lobby" element={<LobbyPage />} />
-                          <Route path="/join" element={<JoinMatchPage />} />
-                          <Route element={<PlainLayout />}>
-                            <Route path="/backtest/new" element={<BacktestNewPage />} />
-                            <Route path="/backtest/running" element={<BacktestRunningPage />} />
-                            <Route path="/backtest/futures" element={<FuturesRunsPage />} />
-                            <Route path="/backtest/futures/running" element={<FuturesRunningPage />} />
-                            <Route path="/import-assets" element={<ImportAssetsPage />} />
-                            <Route path="/compare-simulations" element={<CompareSimulationsPage />} />
-                            <Route path="/match-result/:simulationId" element={<MatchResultPage />} />
+                    <PatternCatalogProvider>
+                      <TooltipProvider>
+                        <Routes>
+                          <Route element={<GuardLayout />}>
+                            <Route path="/login" element={<LoginPage />} />
+                            <Route path="/lobby" element={<LobbyPage />} />
+                            <Route path="/join" element={<JoinMatchPage />} />
+                            <Route element={<PlainLayout />}>
+                              <Route path="/backtest/new" element={<BacktestNewPage />} />
+                              <Route path="/backtest/running" element={<BacktestRunningPage />} />
+                              <Route path="/backtest/futures" element={<FuturesRunsPage />} />
+                              <Route path="/backtest/futures/running" element={<FuturesRunningPage />} />
+                              <Route path="/import-assets" element={<ImportAssetsPage />} />
+                              <Route path="/compare-simulations" element={<CompareSimulationsPage />} />
+                              <Route path="/match-result/:simulationId" element={<MatchResultPage />} />
+                            </Route>
+                            <Route element={<MainLayout navItems={navItems} />}>
+                              <Route path="/" element={<PortfolioPage />} />
+                              <Route path="/variable-income" element={<VariableIncomePage />} />
+                              <Route path="/variable-income/:ticker" element={<VariableIncomeDetailPage />} />
+                              <Route path="/fixed-income" element={<FixedIncomePage />} />
+                              <Route path="/fixed-income/:id" element={<FixedIncomeDetailPage />} />
+                              <Route path="/treasury" element={<TreasuryPage />} />
+                              <Route path="/portfolio" element={<PortfolioPage />} />
+                              <Route path="/statement" element={<StatementPage />} />
+                              <Route path="/strategies" element={<StrategiesPage />} />
+                              <Route path="/performance" element={<PerformancePage />} />
+                              <Route path="/settings" element={<SettingsPage />} />
+                              <Route path="/goal" element={<GoalPage />} />
+                              <Route path="/profession" element={<ProfessionPage />} />
+                              <Route path="/credit" element={<CreditPage />} />
+                              <Route path="/statistics" element={<StatisticsPage />} />
+                              <Route path="/economy" element={<EconomyPage />} />
+                              <Route path="/journal" element={<JournalPage />} />
+                              <Route path="/election" element={<ElectionPage />} />
+                              <Route path="/map" element={<MapPage />} />
+                              <Route path="/government" element={<GovernmentPage />} />
+                              <Route path="/funds" element={<FundsPage />} />
+                              <Route path="/funds/new" element={<FundFoundPage />} />
+                              <Route path="/funds/:fundId" element={<FundDetailsPage />} />
+                              <Route path="/offers" element={<FundOffersPage />} />
+                            </Route>
+                            <Route element={<SimulationModeLayout navItems={navItems} />}>
+                              <Route path="/correlation" element={<CorrelationPage />} />
+                              <Route path="/achievements" element={<AchievementsPage />} />
+                            </Route>
                           </Route>
-                          <Route element={<MainLayout navItems={navItems} />}>
-                            <Route path="/" element={<PortfolioPage />} />
-                            <Route path="/variable-income" element={<VariableIncomePage />} />
-                            <Route path="/variable-income/:ticker" element={<VariableIncomeDetailPage />} />
-                            <Route path="/fixed-income" element={<FixedIncomePage />} />
-                            <Route path="/fixed-income/:id" element={<FixedIncomeDetailPage />} />
-                            <Route path="/treasury" element={<TreasuryPage />} />
-                            <Route path="/portfolio" element={<PortfolioPage />} />
-                            <Route path="/statement" element={<StatementPage />} />
-                            <Route path="/strategies" element={<StrategiesPage />} />
-                            <Route path="/performance" element={<PerformancePage />} />
-                            <Route path="/settings" element={<SettingsPage />} />
-                            <Route path="/goal" element={<GoalPage />} />
-                            <Route path="/profession" element={<ProfessionPage />} />
-                            <Route path="/credit" element={<CreditPage />} />
-                            <Route path="/statistics" element={<StatisticsPage />} />
-                            <Route path="/economy" element={<EconomyPage />} />
-                            <Route path="/journal" element={<JournalPage />} />
-                            <Route path="/election" element={<ElectionPage />} />
-                            <Route path="/map" element={<MapPage />} />
-                            <Route path="/government" element={<GovernmentPage />} />
-                            <Route path="/funds" element={<FundsPage />} />
-                            <Route path="/funds/new" element={<FundFoundPage />} />
-                            <Route path="/funds/:fundId" element={<FundDetailsPage />} />
-                            <Route path="/offers" element={<FundOffersPage />} />
-                          </Route>
-                          <Route element={<SimulationModeLayout navItems={navItems} />}>
-                            <Route path="/correlation" element={<CorrelationPage />} />
-                            <Route path="/achievements" element={<AchievementsPage />} />
-                          </Route>
-                        </Route>
-                        {/* 404 */}
-                        <Route path="*" element={<ErrorPage />} />
-                      </Routes>
-                      <AppToaster />
-                      <TutorialsDialog />
-                    </TooltipProvider>
+                          {/* 404 */}
+                          <Route path="*" element={<ErrorPage />} />
+                        </Routes>
+                        <AppToaster />
+                        <TutorialsDialog />
+                      </TooltipProvider>
+                    </PatternCatalogProvider>
                   </TutorialProvider>
                 </SimulationProvider>
               </PageLabelProvider>

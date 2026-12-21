@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { BookOpen, ChevronDown } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { displaySignedPercent } from "@/shared/lib/utils/display";
-import type { CandlePattern } from "@/types";
+import type { CandlePattern, CandlePatternCode } from "@/types";
 import { PATTERN_INFO, SIDE_LABEL } from "@/shared/lib/candle-patterns";
 import { loadListOpen, saveListOpen } from "../../lib/pattern-list-preference";
 import { displayPatternDays, periodScore } from "@/shared/lib/pattern-view";
@@ -13,12 +13,14 @@ interface PatternListProps {
   /** O dia final do padrão em destaque (o que o card mostra). */
   activeDay: string | null;
   onSelect: (pattern: CandlePattern) => void;
+  /** Abre o padrão no catálogo; sem ela, a linha não oferece o catálogo. */
+  onCatalog?: (code: CandlePatternCode) => void;
   /** Cabeçalho que recolhe a lista (embaixo do gráfico); aberta e fixa dentro do painel de padrões */
   collapsible?: boolean;
 }
 
 /** Os padrões do período: seção recolhível embaixo do gráfico ou lista aberta do painel de padrões. */
-export function PatternList({ patterns, activeDay, onSelect, collapsible = true }: PatternListProps) {
+export function PatternList({ patterns, activeDay, onSelect, onCatalog, collapsible = true }: PatternListProps) {
   const [collapsed, setCollapsed] = useState(() => !loadListOpen());
   const open = !collapsible || !collapsed;
   const score = periodScore(patterns);
@@ -59,12 +61,12 @@ export function PatternList({ patterns, activeDay, onSelect, collapsible = true 
         <>
           <ul className="grid">
             {patterns.map((pattern) => (
-              <li key={`${pattern.code}:${pattern.end}`}>
+              <li key={`${pattern.code}:${pattern.end}`} className="flex items-center gap-0.5">
                 <button
                   type="button"
                   onClick={() => onSelect(pattern)}
                   className={cn(
-                    "grid w-full grid-cols-[84px_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] hover:bg-subtle",
+                    "grid min-w-0 flex-1 grid-cols-[84px_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] hover:bg-subtle",
                     pattern.end === activeDay && "bg-info-soft hover:bg-info-soft",
                   )}
                 >
@@ -77,6 +79,17 @@ export function PatternList({ patterns, activeDay, onSelect, collapsible = true 
                   </span>
                   <Outcome pattern={pattern} />
                 </button>
+                {onCatalog && (
+                  <button
+                    type="button"
+                    onClick={() => onCatalog(pattern.code)}
+                    aria-label={`Ver ${PATTERN_INFO[pattern.code].name.toLowerCase()} no catálogo`}
+                    title="Ver no catálogo"
+                    className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-subtle hover:text-foreground"
+                  >
+                    <BookOpen className="size-3.5" />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
