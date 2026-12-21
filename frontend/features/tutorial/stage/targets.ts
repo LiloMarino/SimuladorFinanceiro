@@ -59,3 +59,17 @@ export const cardWithText =
   (text: string): Finder =>
   (root) =>
     all(root, '[data-slot="card"]').find((card) => normalize(card.textContent).includes(text)) ?? null;
+
+/** O rótulo de marca cujo texto é exatamente este: o "12" embaixo do controle do prazo. */
+export const markLabel =
+  (text: string): Finder =>
+  (root) =>
+    all(root, "span").find((span) => normalize(span.textContent) === text) ?? null;
+
+/** O elemento mais interno que começa com o texto: um selo como "Nota A · SELIC + 5". */
+export const innermostStartingWith =
+  (text: string): Finder =>
+  (root) =>
+    all(root, "*")
+      .filter((element) => normalize(element.textContent).startsWith(text))
+      .at(-1) ?? null;

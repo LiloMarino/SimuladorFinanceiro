@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
@@ -24,10 +25,12 @@ type ReviewLoanDialogProps = {
   onOpenChange: (open: boolean) => void;
   quote: LoanQuote;
   rating: CreditOverview["rating"];
+  /** Onde o diálogo é montado; sem ele, o corpo da página */
+  container?: ComponentProps<typeof DialogContent>["container"];
 };
 
 /** "Revisar o empréstimo": o custo inteiro à vista antes da assinatura. */
-export function ReviewLoanDialog({ open, onOpenChange, quote, rating }: ReviewLoanDialogProps) {
+export function ReviewLoanDialog({ open, onOpenChange, quote, rating, container }: ReviewLoanDialogProps) {
   const contract = useContractLoan();
   const tradeLock = useTradeLock();
 
@@ -42,7 +45,7 @@ export function ReviewLoanDialog({ open, onOpenChange, quote, rating }: ReviewLo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-130">
+      <DialogContent container={container} className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-130">
         <DialogHeader variant="divided">
           <DialogTitle>Revisar o empréstimo</DialogTitle>
           <DialogDescription>Confira antes de assinar. Depois, só quitando.</DialogDescription>

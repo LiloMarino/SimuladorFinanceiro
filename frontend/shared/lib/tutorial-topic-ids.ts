@@ -9,6 +9,7 @@ export const TOPIC_IDS = [
   "moving-averages",
   "reading-averages",
   "forced-loss-cut",
+  "take-loan",
   "risk-rating",
   "correlation",
 ] as const;

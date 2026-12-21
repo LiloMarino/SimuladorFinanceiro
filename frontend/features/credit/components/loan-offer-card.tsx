@@ -171,7 +171,10 @@ export function LoanOfferCard({
             </div>
 
             {/* Juro */}
-            <div className="flex flex-wrap items-center gap-2 rounded-lg bg-subtle px-3 py-2.5 text-[13px]">
+            <div
+              data-loan-rate
+              className="flex flex-wrap items-center gap-2 rounded-lg bg-subtle px-3 py-2.5 text-[13px]"
+            >
               <span className="inline-flex items-center gap-1">
                 Juro <MetricHint metric={SPREAD} />
               </span>
@@ -180,7 +183,7 @@ export function LoanOfferCard({
             </div>
 
             {/* O custo */}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div data-loan-cost className="grid gap-4 sm:grid-cols-2">
               <Kpi
                 label={
                   <>

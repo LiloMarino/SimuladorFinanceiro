@@ -25,6 +25,17 @@ describe("installStageFetch", () => {
     expect(network).not.toHaveBeenCalled();
   });
 
+  it("simula o empréstimo do exemplo pela Tabela Price, sem ir à rede", async () => {
+    const network = vi.fn();
+    const fakeWindow = windowWithNetwork(network);
+
+    const response = await fakeWindow.fetch("/api/credit/quote?amount=50000&term_months=24");
+    const quote = (await response.json()) as { installment: string; term_months: number };
+
+    expect(quote).toMatchObject({ installment: "2402.01", term_months: 24 });
+    expect(network).not.toHaveBeenCalled();
+  });
+
   it("deixa o histórico da carteira seguir para a rede", async () => {
     const network = vi.fn().mockResolvedValue(new Response("[]"));
     const fakeWindow = windowWithNetwork(network);

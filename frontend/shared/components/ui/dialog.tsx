@@ -41,16 +41,19 @@ function DialogContent({
   showCloseButton = true,
   flush = false,
   size = "default",
+  container,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  /** Onde o diálogo é montado; sem ele, o corpo da página */
+  container?: DialogPrimitive.Portal.Props["container"];
   /** `fullscreen`: o diálogo ocupa a janela inteira. */
   size?: "default" | "fullscreen";
   /** Sem espaçamento próprio: o conteúdo desenha as próprias faixas até a borda. */
   flush?: boolean;
 }) {
   return (
-    <DialogPortal>
+    <DialogPortal container={container}>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"

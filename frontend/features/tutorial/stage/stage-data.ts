@@ -1,4 +1,13 @@
-import type { IndicatorSettings, MarketQuote, Order, Position, StockCandle } from "@/types";
+import type { CreditOverview, IndicatorSettings, MarketQuote, Order, Position, StockCandle } from "@/types";
+import {
+  STAGE_CREDIT_CASH,
+  STAGE_DEBT_LIMIT,
+  STAGE_LOAN_RATE,
+  STAGE_LOAN_SPREAD,
+  STAGE_NETWORTH,
+  STAGE_RATING_POINTS,
+  STAGE_SELIC,
+} from "./fake-loan-quote";
 import { STAGE_CASH_CENTS, STAGE_PRICE_CENTS } from "./fake-order-preview";
 import { stageLeveragePlan } from "./stage-leverage";
 
@@ -212,3 +221,48 @@ export function stageLeveragedPosition(side: "margin" | "short"): Position {
     },
   };
 }
+
+/** O crédito do exemplo: nota A, nenhuma dívida e a carteira rendendo acima do juro da oferta. */
+export const STAGE_CREDIT_OVERVIEW: CreditOverview = {
+  debt: "0.00",
+  loan_debt: "0.00",
+  fee_payable: "0.00",
+  open_loans: 0,
+  closed_loans: 0,
+  networth: STAGE_NETWORTH.toFixed(2),
+  assets: STAGE_NETWORTH.toFixed(2),
+  cash: STAGE_CREDIT_CASH.toFixed(2),
+  leverage: "0",
+  next_installments_month: null,
+  next_installments_total: "0.00",
+  next_installments_first: null,
+  next_installments_last: null,
+  cash_covers_next: true,
+  rating: {
+    grade: "A",
+    points: STAGE_RATING_POINTS,
+    previous_grade: null,
+    previous_points: null,
+    next_review: "2023-03-31",
+    leverage: { points: "40", max_points: "40", value: "0" },
+    volatility: { points: "6", max_points: "30", value: "0.36" },
+    payments: { points: "30", max_points: "30", late_installments: 0 },
+    ladder: [],
+  },
+  offer: {
+    available: true,
+    selic: String(STAGE_SELIC),
+    spread: String(STAGE_LOAN_SPREAD),
+    annual_rate: String(STAGE_LOAN_RATE),
+    best_fixed_income_rate: null,
+    max_amount: (STAGE_NETWORTH * STAGE_DEBT_LIMIT).toFixed(2),
+    debt_limit: String(STAGE_DEBT_LIMIT),
+    debt_limit_amount: (STAGE_NETWORTH * STAGE_DEBT_LIMIT).toFixed(2),
+  },
+  loans: [],
+  payroll_loans: [],
+  upcoming: [],
+  history: [],
+  suggestions: [],
+  portfolio_return_12m: "0.182",
+};
