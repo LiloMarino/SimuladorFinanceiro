@@ -52,7 +52,6 @@
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F81**](#f81) | Manutenção | CORS restrito à mesma origem | M27 · 5.2 | — | Baixo | Médio | ⏳ |
-| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F141**](#f141) | Docs | README com as features de hoje | M28 · 5.1 | — | Baixo | Excelente | ⏳ |
@@ -69,7 +68,7 @@
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (52 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (53 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -100,6 +99,7 @@
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
 | **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F133](#f133), [F193](#f193), [F225](#f225), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F422](#f422), [F423](#f423), [F426](#f426), [F427](#f427), [F430](#f430) | — | — | ✅ |
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F419](#f419), [F421](#f421), [F422](#f422), [F423](#f423), [F425](#f425), [F426](#f426), [F427](#f427), [F430](#f430) | — | — | ✅ |
+| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.1 | — | — | — | ✅ |
 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.1 | — | — | — | ✅ |
 | [**F132**](#f132) | Feature | Tópico "Entrar na sala" do Como jogar | — | — | — | — | 🚫 |
 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 | — | — | — | ✅ |
@@ -140,7 +140,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 21/30 concluídos
+> **Progresso:** 22/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -165,7 +165,7 @@
 | 19 | [**F416**](#f416) | Feature | Tópicos de conceito da profissão | — | ✅ Concluído |
 | 20 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | — | ✅ Concluído |
 | 21 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | — | ✅ Concluído |
-| 22 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | — | ⏳ Pendente |
+| 22 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | — | ✅ Concluído |
 | 23 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | [F123](#f123) | 🔍 Em avaliação |
 | 24 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | — | ⏳ Pendente |
 | 25 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
@@ -211,7 +211,7 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.1 · 22º | 1 | Médio | Bom | ⏳ |
+| [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 5.1 · 23º | 0 | — | — | 🔍 |
 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 24º | 0 | Alto | Médio | ⏳ |
 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 25º | 2 | Alto | Bom | ⏳ |
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 28º | 1 | Médio | Bom | ⏳ |
@@ -235,7 +235,6 @@
 | **F56** | Feature | Novidades no app | N14 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F60** | Feature | Modo servidor dedicado (--headless) | — | — | M27 · 5.2 | — | Baixo | Baixo | Baixo | Bom |
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.2 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
-| **F123** | Melhoria | Redesenhar o aviso de conquista desbloqueada | N22, N15 | — | M28 · 5.1 | — | Médio | Baixo | Médio | Bom |
 | **F139** | Docs | Demonstração regravada com o jogo de hoje | N25 | — | M28 · 5.1 | — | Médio | Baixo | Alto | Bom |
 | **F140** | Docs | Docs reorganizada por tipo de leitor | N25 | D21 | M28 · 5.1 | — | Alto | Baixo | Alto | Bom |
 | **F141** | Docs | README com as features de hoje | N25 | — | M28 · 5.1 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
@@ -257,26 +256,6 @@
 
 <a id="f81"></a>
 **F81 — CORS restrito à mesma origem.** O backend libera CORS para qualquer origem com credenciais (`allow_origins=["*"]` e `allow_credentials=True` no FastAPI, `cors_allowed_origins="*"` no Socket.IO). Não é necessário: o front é servido pelo próprio backend e, no `pnpm dev`, chega pelo proxy do Vite. Hoje o que protege o jogador de um site malicioso aberto durante a partida é o cookie `client_id` com `SameSite=Lax`, que o navegador não manda em requisição de outro site; o CORS liberado só deixa outro site ler as rotas que não pedem identidade. (1) Sai o `CORSMiddleware` de `main.py`. (2) O Socket.IO fica com `cors_allowed_origins` na mesma origem, mais `http://localhost:5173` quando o modo debug estiver ligado: o proxy do Vite troca o `Host` (`changeOrigin: true`) mas mantém o `Origin` do Vite, e o Socket.IO recusaria a conexão em dev sem essa exceção. (3) Teste manual antes de fechar: jogo pelo `localhost`, por outro computador da LAN pelo IP e pelo `pnpm dev`. Gatilho: junto com o link de convite pela internet, quando o servidor passa a ficar exposto fora da LAN.
-
-<a id="f123"></a>
-**F123 — Redesenhar o aviso de conquista desbloqueada.** Hoje o aviso (`achievement-toast.tsx`, aberto com `toast.custom` do sonner) é um cartão escuro de 380 px com uma faixa amarela de 3 px à esquerda, o ícone, o rótulo amarelo em maiúsculas ("Conquista desbloqueada"), o nome e a descrição; quando várias saem no mesmo dia, vira uma lista com "Ver todas". **Decidido em 21/12/2026:** no desenho da skill impeccable (`.claude/trabalho/desenho-aviso-conquista/index.html`, variante 4 "Selo com a cor da categoria", fotos em `index.html?foto=1&v=4&estado=<uma|duas|cinco|secreta|meta>&w=<1920|1366>&h=<1080|768>`, mais `&anim=1` para a entrada). A crítica do aviso atual deu 14 de 28 nas heurísticas: o aviso de recompensa está vestido de aviso de sistema (mesmo cartão navy, mesmo amarelo do alerta, rótulo em caixa alta acima do nome), some na pilha de compras e vendas no ritmo rápido e não leva a lugar nenhum. As outras variantes ficaram de fora: o cartão escuro com selo (com a barra de ouro recusada e as duas versões de quadrado com poço) continuava se misturando na pilha, o cartão claro destoava do tema e o compacto ficou discreto demais. O aviso passa a ser assim:
-
-- **Lugar e entrada:** no alto, no centro da área de conteúdo, longe dos avisos de sistema do canto inferior direito; desce 18 px em 450 ms, e o anel do selo se enche de 200 a 900 ms e "carimba". Com movimento reduzido no sistema, só aparece.
-- **Uma conquista:** cartão de 440 px com um selo redondo de 64 px que sobressai à esquerda, com o anel e o ícone na cor da categoria; o nome como título, a descrição embaixo e, no rodapé, a categoria em etiqueta colorida, "Conquista desbloqueada" e "Ver conquista ›".
-- **Várias:** até 4 selos sobrepostos, cada um na cor da sua categoria, o título "N conquistas desbloqueadas", os 3 primeiros nomes e "e mais N", as etiquetas das categorias presentes e "Ver as duas" ou "Ver as N".
-- **Secreta revelada:** entra com o cadeado, que vira para o ícone verdadeiro, e o rodapé diz "Conquista secreta revelada".
-- **Com meta:** barra cheia com o valor da meta dos dois lados ("R$ 1 mi de R$ 1 mi").
-- **Cores das categorias:** Primeiros passos verde-água, Patrimônio dourado, Mercado azul, Partida lilás e Secretas rosa.
-
-Regras decididas na sessão:
-
-- Todo aviso leva à página de Conquistas pelo "Ver".
-- O aviso fica 10 s na tela e tem um X para fechar antes.
-- O servidor manda no aviso a categoria de cada conquista e, quando ela tem, a meta alcançada.
-- O "Ver" leva às conquistas daquele aviso: a página rola até a primeira e acende um anel dourado de 1,5 s em cada uma delas.
-- Comando no console de debug para desbloquear uma conquista de um jogador (`unlock_achievement <jogador> <código>`), que dispara o aviso de verdade pelo websocket; serve para testar o aviso e o destaque.
-
-O que ainda deixa ruim: cria 5 cores de categoria que o app não tinha; no alto, cobre o cabeçalho do ativo enquanto está na tela; é o formato mais chamativo e pode cansar no ritmo rápido. Nascem no design system os tokens `--cat-first`, `--cat-wealth`, `--cat-market`, `--cat-match` e `--cat-secret`, o componente `AchievementSeal` e uma posição própria no `Toaster` (top-center) para o aviso de conquista. Liga à F122.
 
 <a id="f139"></a>
 **F139 — Demonstração regravada com o jogo de hoje.** Serve N25; retrabalho da F47 e da F48. A última publicação do branch `demo` é de 2026-10-21, e de lá para cá entraram dezenas de features que a demonstração não mostra: modo automático com estratégias e bots na sala, backtest, crédito, governo e eleição, cripto, indicadores técnicos e dicas de análise técnica, presets e linha do tempo do período no lobby, compra a mercado por valor na boleta, a janela "Como jogar". Plano: (1) **Inventário:** cruzar o `git log` de `frontend/src` desde a última publicação com as cenas de `scripts/demo/script.py` (lobby, ações, renda fixa, tempo, estatísticas, fechamento) e as screenshots de `docs/static/demo/screens/`, listando cena por cena o que mudou na tela e o que não tem imagem. (2) **Cenas que mudaram:** o lobby passa pelo preset e pela linha do tempo; a cena de ações usa a compra por valor e mostra o gráfico com um indicador ligado. (3) **Cenas novas:** uma do modo automático (escolher a estratégia e ver o bot negociar) e screenshots de crédito, governo, análise técnica, backtest e "Como jogar"; o banco-base da demo ganha o que essas telas precisarem (um ativo cripto, os indicadores do governo). (4) **Página das imagens:** cada screenshot nova ganha o nome que a página dos docs vai usar, e a lista de screenshots esperadas fica no próprio roteiro, para a reorganização da docs (F140) pedir imagem acrescentando uma linha. (5) `pnpm demo` e `pnpm demo publish`. Gatilho: agora; destrava o README (F141).
@@ -423,6 +402,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F123** | Melhoria | Redesenhar o aviso de conquista desbloqueada | N22, N15 | — | M28 · 5.1 |
 | **F131** | Feature | Catálogo de padrões de vela | N19 | — | M28 · 5.1 |
 | **F133** | Feature | Tópicos de conceitos do Como jogar | N25 | D21, D27 | M28 · 5.1 |
 | **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.1 |
@@ -444,6 +424,26 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F428** | Correção | Chamada de margem vende ao preço da abertura | N33, N43 | — | M28 · 5.1 |
 | **F429** | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | N33 | — | M28 · 5.1 |
 | **F430** | Feature | Trilha "Operar alavancado" do Como jogar | N25, N33 | D27, D28 | M28 · 5.1 |
+
+<a id="f123"></a>
+**F123 — Redesenhar o aviso de conquista desbloqueada.** Hoje o aviso (`achievement-toast.tsx`, aberto com `toast.custom` do sonner) é um cartão escuro de 380 px com uma faixa amarela de 3 px à esquerda, o ícone, o rótulo amarelo em maiúsculas ("Conquista desbloqueada"), o nome e a descrição; quando várias saem no mesmo dia, vira uma lista com "Ver todas". **Decidido em 21/12/2026:** no desenho da skill impeccable (`.claude/trabalho/desenho-aviso-conquista/index.html`, variante 4 "Selo com a cor da categoria", fotos em `index.html?foto=1&v=4&estado=<uma|duas|cinco|secreta|meta>&w=<1920|1366>&h=<1080|768>`, mais `&anim=1` para a entrada). A crítica do aviso atual deu 14 de 28 nas heurísticas: o aviso de recompensa está vestido de aviso de sistema (mesmo cartão navy, mesmo amarelo do alerta, rótulo em caixa alta acima do nome), some na pilha de compras e vendas no ritmo rápido e não leva a lugar nenhum. As outras variantes ficaram de fora: o cartão escuro com selo (com a barra de ouro recusada e as duas versões de quadrado com poço) continuava se misturando na pilha, o cartão claro destoava do tema e o compacto ficou discreto demais. O aviso passa a ser assim:
+
+- **Lugar e entrada:** no alto, no centro da área de conteúdo, longe dos avisos de sistema do canto inferior direito; desce 18 px em 450 ms, e o anel do selo se enche de 200 a 900 ms e "carimba". Com movimento reduzido no sistema, só aparece.
+- **Uma conquista:** cartão de 440 px com um selo redondo de 64 px que sobressai à esquerda, com o anel e o ícone na cor da categoria; o nome como título, a descrição embaixo e, no rodapé, a categoria em etiqueta colorida, "Conquista desbloqueada" e "Ver conquista ›".
+- **Várias:** até 4 selos sobrepostos, cada um na cor da sua categoria, o título "N conquistas desbloqueadas", os 3 primeiros nomes e "e mais N", as etiquetas das categorias presentes e "Ver as duas" ou "Ver as N".
+- **Secreta revelada:** entra com o cadeado, que vira para o ícone verdadeiro, e o rodapé diz "Conquista secreta revelada".
+- **Com meta:** barra cheia com o valor da meta dos dois lados ("R$ 1 mi de R$ 1 mi").
+- **Cores das categorias:** Primeiros passos verde-água, Patrimônio dourado, Mercado azul, Partida lilás e Secretas rosa.
+
+Regras decididas na sessão:
+
+- Todo aviso leva à página de Conquistas pelo "Ver".
+- O aviso fica 10 s na tela e tem um X para fechar antes.
+- O servidor manda no aviso a categoria de cada conquista e, quando ela tem, a meta alcançada.
+- O "Ver" leva às conquistas daquele aviso: a página rola até a primeira e acende um anel dourado de 1,5 s em cada uma delas.
+- Comando no console de debug para desbloquear uma conquista de um jogador (`unlock_achievement <jogador> <código>`), que dispara o aviso de verdade pelo websocket; serve para testar o aviso e o destaque.
+
+O que ainda deixa ruim: cria 5 cores de categoria que o app não tinha; no alto, cobre o cabeçalho do ativo enquanto está na tela; é o formato mais chamativo e pode cansar no ritmo rápido. Nascem no design system os tokens `--cat-first`, `--cat-wealth`, `--cat-market`, `--cat-match` e `--cat-secret`, o componente `AchievementSeal` e uma posição própria no `Toaster` (top-center) para o aviso de conquista. Liga à F122.
 
 <a id="f131"></a>
 **F131 — Catálogo de padrões de vela.** Serve N19. Um tópico do "Como jogar" (F126) que lista todos os padrões que as dicas de análise técnica (F96) reconhecem, cada um com o ícone e o nome que aparecem no gráfico (o martelo com o símbolo dele, por exemplo). Navegar pelo catálogo mostra um padrão por vez, com a animação das velas se formando no molde dos roteiros do tutorial, o que o padrão costuma sugerir e o lembrete de que padrão não é garantia. Em aberto: se o catálogo é um tópico do tutorial ou uma tela própria, e se o card do padrão no gráfico ganha um "ver no catálogo". Gatilho: com as dicas de análise técnica e a janela "Como jogar" prontas.
