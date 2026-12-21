@@ -68,7 +68,6 @@
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
-| [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F413**](#f413) | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F415**](#f415) | Feature | Tópicos de conceito do governo, da eleição e da economia | M28 · 5.1 | — | Alto | Bom | ⏳ |
@@ -77,7 +76,7 @@
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (44 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (45 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -112,6 +111,7 @@
 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 | — | — | — | ✅ |
 | [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | M28 · 5.1 | — | — | — | ✅ |
+| [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | M28 · 5.1 | — | — | — | ✅ |
 | [**F414**](#f414) | Feature | Tópicos de conceito do lobby, dos bots e do modo automático | — | — | — | — | 🚫 |
 | [**F418**](#f418) | Feature | Tópico "Avançar o tempo" do Como jogar | — | — | — | — | 🚫 |
 | [**F420**](#f420) | Feature | Tópico "Ler as estatísticas" do Como jogar | — | — | — | — | 🚫 |
@@ -140,7 +140,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 13/30 concluídos
+> **Progresso:** 14/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -158,7 +158,7 @@
 | 12 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | — | ✅ Concluído |
 | 13 | [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | — | ✅ Concluído |
 | 14 | [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | — | ✅ Concluído |
-| 15 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | [F410](#f410), [F133](#f133) | ⏳ Pendente |
+| 15 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | — | ✅ Concluído |
 | 16 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | [F410](#f410), [F133](#f133) | ⏳ Pendente |
 | 17 | [**F413**](#f413) | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | [F410](#f410), [F133](#f133) | ⏳ Pendente |
 | 18 | [**F415**](#f415) | Feature | Tópicos de conceito do governo, da eleição e da economia | [F410](#f410), [F133](#f133) | ⏳ Pendente |
@@ -212,7 +212,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 · 11º | 0 | Baixo | Bom | ⏳ |
-| [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | M28 · 5.1 · 15º | 1 | Alto | Bom | ⏳ |
 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | M28 · 5.1 · 16º | 0 | Médio | Bom | ⏳ |
 | [**F413**](#f413) | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | M28 · 5.1 · 17º | 0 | Alto | Bom | ⏳ |
 | [**F415**](#f415) | Feature | Tópicos de conceito do governo, da eleição e da economia | M28 · 5.1 · 18º | 0 | Alto | Bom | ⏳ |
@@ -223,6 +222,7 @@
 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 24º | 0 | Alto | Médio | ⏳ |
 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 25º | 2 | Alto | Bom | ⏳ |
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 28º | 1 | Médio | Bom | ⏳ |
+| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 30º | 0 | — | — | 🔍 |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -249,7 +249,6 @@
 | **F227** | Feature | Intensidade das ligações e laboratório da economia | N41, N34 | D20, D21 | M28 · 5.1 | — | Alto | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
-| **F411** | Feature | Tópicos de conceito da boleta e da renda variável | N25, N19 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Médio | Alto | Bom |
 | **F412** | Feature | Tópicos de conceito das estatísticas e do backtest | N25 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Médio | Baixo | Alto | Bom |
 | **F413** | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | N25 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Baixo | Alto | Bom |
 | **F415** | Feature | Tópicos de conceito do governo, da eleição e da economia | N25, N41 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Médio | Alto | Bom |
@@ -345,9 +344,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
-
-<a id="f411"></a>
-**F411 — Tópicos de conceito da boleta e da renda variável.** Serve N25 e N19; condicionado por D27 e D21. **O que o jogador passa a poder fazer:** clicar no ⓘ de qualquer conceito da boleta e da tela da ação e aprender com um exemplo, em vez de ler o textão da dica. Os textões de hoje estão aqui: "De onde vêm essas ofertas" (~130 palavras), alvo e proteção (~70), saída em par (~60), alvo e proteção em % (~50) e o risco da venda a descoberto (~40). **Conceitos:** livro de ofertas e preço típico; diferença entre compra e venda (spread); preço estimado e impacto da ordem no preço; ordem com gatilho e stop limitada; alvo e proteção em par (OCO), em reais e em % sobre o preço médio; escada de preços; preço médio e preço médio de venda; o Máx da quantidade; corretagem, IR estimado e isenção; proventos recebidos, DY 12m e YoC; renda fixa de liquidez diária presa como garantia; o Diário do Pregão; os níveis de Fibonacci do desenho. Ficam fora: os indicadores técnicos e os padrões de vela (F193 e F131), o preço limite (F426), a compra com margem e a venda a descoberto (F430), Alavancagem (já existe), médias móveis, correlação e corte de perdas forçado (F133), a cota de gestora (card da carteira) e as estatais e o Focus (card do governo). **Mecanismo (igual nos cards de área):** cada conceito vira um tópico no molde da ilustração de conceito (F133): exemplo numérico, texto curto e o aviso "Bom e ruim", com a cena em `features/tutorial/topics/`, a entrada no registro `features/tutorial/lib/topics.ts` (num grupo próprio da área, no `groups`) e o ID em `shared/lib/tutorial-topic-ids.ts`. A dica do conceito encolhe para ~30 palavras (o que o número é e como lê-lo) e ganha o `topic`, e o resto do texto de hoje migra para o tópico (D27). Onde o conceito aparece sem dica nenhuma, a dica nasce. O tópico termina no "Saiba mais" para a página da docs da tela (D21) até a reorganização da docs criar a página do conceito. **Antes do código:** a lista abaixo, tirada da varredura das dicas de 19/12, passa pelo usuário (o que vira tópico, o que fica só na dica curta, o que se junta num tópico só), e os textos dos tópicos são aprovados em lote. Um teste confere que todo `topic` citado por dica existe no registro. **Gatilho:** depois do ⓘ em dois gestos e do molde da F133.
 
 <a id="f412"></a>
 **F412 — Tópicos de conceito das estatísticas e do backtest.** Serve N25; condicionado por D27 e D21. **O que o jogador passa a poder fazer:** entender cada número do relatório da partida e do resultado do backtest pelo exemplo, clicando no ⓘ. Os textões de hoje estão aqui: "De onde veio o retorno" (~147 palavras), Sortino (~89), nota ao longo da partida (~89), nota (~86), retorno sobre o aportado (~83), volatilidade (~75), pior, meio e melhor futuro (~75), retorno acumulado (~64), custo de impacto (~62) e IR pago (~55). **Conceitos:** retorno anual e retorno acumulado; comparação com o CDI e meses acima do CDI; queda máxima, distância do pico e maior tempo abaixo do pico; volatilidade (desvio-padrão, anual e em janela); índice de Sharpe; índice de Sortino; pior mês e amostra; número efetivo de setores e lucro por setor; giro e custo de impacto; IR pago (DARF, day trade, FII); a nota, os quatro eixos e a nota ao longo da partida; retorno sobre o aportado (no ranking e no backtest); de onde veio o retorno; no backtest, "ganhou do CDI" em N futuros, a razão mediana, o pior, o meio e o melhor futuro e a margem de ± pontos; o gráfico do patrimônio da carteira. Os dois "Retorno sobre o aportado" com definições diferentes (`features/statistics/lib/metrics.ts`) viram um tópico só, com o caso do ranking e o do backtest. **Mecanismo (igual nos cards de área):** cada conceito vira um tópico no molde da ilustração de conceito (F133): exemplo numérico, texto curto e o aviso "Bom e ruim", com a cena em `features/tutorial/topics/`, a entrada no registro `features/tutorial/lib/topics.ts` (num grupo próprio da área, no `groups`) e o ID em `shared/lib/tutorial-topic-ids.ts`. A dica do conceito encolhe para ~30 palavras (o que o número é e como lê-lo) e ganha o `topic`, e o resto do texto de hoje migra para o tópico (D27). Onde o conceito aparece sem dica nenhuma, a dica nasce. O tópico termina no "Saiba mais" para a página da docs da tela (D21) até a reorganização da docs criar a página do conceito. **Antes do código:** a lista abaixo, tirada da varredura das dicas de 19/12, passa pelo usuário (o que vira tópico, o que fica só na dica curta, o que se junta num tópico só), e os textos dos tópicos são aprovados em lote. Um teste confere que todo `topic` citado por dica existe no registro. **Gatilho:** depois do ⓘ em dois gestos e do molde da F133.
@@ -448,6 +444,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F133** | Feature | Tópicos de conceitos do Como jogar | N25 | D21, D27 | M28 · 5.1 |
 | **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.1 |
 | **F410** | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | N25 | D27, D21 | M28 · 5.1 |
+| **F411** | Feature | Tópicos de conceito da boleta e da renda variável | N25, N19 | D27, D21 | M28 · 5.1 |
 | **F421** | Feature | Tópico "Pegar crédito" do Como jogar | N25 | D21, D28 | M28 · 5.1 |
 | **F422** | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | N25 | D21, D27, D28 | M28 · 5.1 |
 | **F423** | Feature | Tópicos de conceito dos fundamentos de investir | N25 | D27, D28 | M28 · 5.1 |
@@ -475,6 +472,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f410"></a>
 **F410 — ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar.** Serve N25; condicionado por D27 e D21. **Hoje:** o ⓘ (`shared/components/info-hint.tsx`) abre a dica ao passar o mouse, e o clique só a mantém aberta (`keepOpenOnTriggerPress`). O `MetricHint` (`shared/components/metric-hint.tsx`) mostra o "Saiba mais no Como jogar" dentro da dica quando o `MetricInfo` tem `topic`, e o `InfoHint` avulso não tem como apontar para um tópico. Das ~265 dicas do jogo, só Alavancagem aponta. **O que muda:** o `InfoHint` ganha a prop `topic?: TopicId`, e o `MetricHint` repassa o `metric.topic`. Com `topic`, o clique no ⓘ (e o Enter com o foco nele) chama `useTutorial().open(topic, rótulo)` e abre a janela direto no tópico, e a dica, que continua no mouse, termina com uma linha curta dizendo que o clique abre o tópico, no lugar do botão "Saiba mais" de hoje. O popover deixa de ser interativo, porque o link sai de dentro dele. Sem `topic`, o ⓘ fica como está. O ícone com tópico ganha um sinal visual de que leva a algum lugar (cursor de link e uma variante do ícone no componente, sem `className` avulso), para o jogador distinguir os dois. **Por quê:** a D27 põe a dica curta no mouse e o tópico no clique; abrir o Como jogar pausa a partida solo (`hooks/useTutorialPause.ts`), então só o clique, que é intenção, pode abri-lo. **Módulos:** `info-hint.tsx`, `metric-hint.tsx`, `learn-more-link.tsx` (sai ou vira a linha da dica) e o teste do componente (clique com `topic` abre o tópico, clique sem `topic` mantém a dica). Alavancagem é o primeiro caso e serve de conferência. **Gatilho:** antes dos cards de tópicos de conceito por área, que usam o `topic` em todas as dicas.
+
+<a id="f411"></a>
+**F411 — Tópicos de conceito da boleta e da renda variável.** Serve N25 e N19; condicionado por D27 e D21. **O que o jogador passa a poder fazer:** clicar no ⓘ de qualquer conceito da boleta e da tela da ação e aprender com um exemplo, em vez de ler o textão da dica. Os textões de hoje estão aqui: "De onde vêm essas ofertas" (~130 palavras), alvo e proteção (~70), saída em par (~60), alvo e proteção em % (~50) e o risco da venda a descoberto (~40). **Conceitos:** livro de ofertas e preço típico; diferença entre compra e venda (spread); preço estimado e impacto da ordem no preço; ordem com gatilho e stop limitada; alvo e proteção em par (OCO), em reais e em % sobre o preço médio; escada de preços; preço médio e preço médio de venda; o Máx da quantidade; corretagem, IR estimado e isenção; proventos recebidos, DY 12m e YoC; renda fixa de liquidez diária presa como garantia; o Diário do Pregão; os níveis de Fibonacci do desenho. Ficam fora: os indicadores técnicos e os padrões de vela (F193 e F131), o preço limite (F426), a compra com margem e a venda a descoberto (F430), Alavancagem (já existe), médias móveis, correlação e corte de perdas forçado (F133), a cota de gestora (card da carteira) e as estatais e o Focus (card do governo). **Mecanismo (igual nos cards de área):** cada conceito vira um tópico no molde da ilustração de conceito (F133): exemplo numérico, texto curto e o aviso "Bom e ruim", com a cena em `features/tutorial/topics/`, a entrada no registro `features/tutorial/lib/topics.ts` (num grupo próprio da área, no `groups`) e o ID em `shared/lib/tutorial-topic-ids.ts`. A dica do conceito encolhe para ~30 palavras (o que o número é e como lê-lo) e ganha o `topic`, e o resto do texto de hoje migra para o tópico (D27). Onde o conceito aparece sem dica nenhuma, a dica nasce. O tópico termina no "Saiba mais" para a página da docs da tela (D21) até a reorganização da docs criar a página do conceito. **Antes do código:** a lista abaixo, tirada da varredura das dicas de 19/12, passa pelo usuário (o que vira tópico, o que fica só na dica curta, o que se junta num tópico só), e os textos dos tópicos são aprovados em lote. Um teste confere que todo `topic` citado por dica existe no registro. **Gatilho:** depois do ⓘ em dois gestos e do molde da F133.
 
 <a id="f421"></a>
 **F421 — Tópico "Pegar crédito" do Como jogar.** Serve N25; condicionado por D21. Um tópico de passo a passo na tela de crédito: comparar as ofertas, escolher o valor e o prazo, revisar a parcela e o juro total e confirmar. Acompanhar as parcelas ao longo dos meses fica para o cenário do empréstimo na partida guiada. Animado como "Comprar uma ação", no visual que a revisão das animações (F158) definir: componentes reais do app no palco, com dados de exemplo, e cursor e destaque que medem o DOM. Entra no registro `features/tutorial/lib/topics.ts`, com a cena em `features/tutorial/topics/` e o ID em `shared/lib/tutorial-topic-ids.ts`; o dado novo do palco vai em `stage/stage-data.ts`, a rota falsa em `stage/stage-fetch.ts`, e o `screens` liga o aviso à tela. **Antes do código:** o roteiro em texto (os passos, a duração, o que o cursor toca e os dados de exemplo), aprovado junto com os outros tópicos de como se joga numa parada só. **Gatilho:** depois da revisão das animações.
