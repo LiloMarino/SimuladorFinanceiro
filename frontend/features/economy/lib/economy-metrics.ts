@@ -218,8 +218,8 @@ export const INFLATION_BRAKE: MetricInfo = {
   label: "Freio da inflação",
   description: "A inflação alta demais tira crescimento do PIB",
   definition: "Acima de 12% ao ano, os preços perdem a referência e famílias e empresas gastam menos.",
-  example: "Ex.: 5 pontos de excesso contra a história tiram 6 pontos do crescimento.",
-  reading: "Cada ponto além da história tira 1,2 ponto do crescimento.",
+  example: "Ex.: IPCA de 17%, 5 pontos acima dos 12%, tira 6 pontos do crescimento.",
+  reading: "Cada ponto acima de 12% ao ano tira 1,2 ponto do crescimento.",
   format: gapPoints,
   topic: "real-rate",
 };

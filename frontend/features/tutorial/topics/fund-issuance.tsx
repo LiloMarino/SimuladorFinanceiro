@@ -15,8 +15,16 @@ export default function FundIssuanceIllustration({ step }: IllustrationProps) {
             value: "Aberta a todos",
             note: "No livro, ao preço fixo; bots e Mercado só no último pregão",
           },
-          { label: "Captação estimada", value: "R$ 11.470", note: "115 cotas da sobra, já sem a comissão" },
-          { label: "Comissão", value: "1% da captação", note: "Vai aos Banqueiros de ofertas da sala, se houver" },
+          {
+            label: "Captação estimada",
+            value: "R$ 11.470",
+            note: "115 cotas (30 dos bots e 85 do Mercado) = R$ 11.500, menos R$ 30 de comissão",
+          },
+          {
+            label: "Comissão",
+            value: "1% do que bots e jogadores pagam",
+            note: "Vai aos Banqueiros de ofertas da sala, se houver; o Mercado não paga",
+          },
         ]}
       />
     </Figure.Frame>

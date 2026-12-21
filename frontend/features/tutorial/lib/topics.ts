@@ -216,7 +216,7 @@ const registry = {
       "Dois ativos, R$ 10.000 em cada. O **A** rende **10% todo ano**, sem susto.",
       "O **B** sobe **30%** dois anos seguidos: chega a R$ 16.900, bem à frente dos R$ 12.100 do A.",
       "No terceiro ano o B **cai 30%** e volta a **R$ 11.830**, abaixo dos R$ 13.310 do A.",
-      "Depois de 5 anos o B termina em **R$ 17.035** e o A em **R$ 16.105**: rendeu mais, mas passou por uma queda de 30%.",
+      "Nos anos 4 e 5 o B sobe **20%** em cada: vai a R$ 14.196 e termina em **R$ 17.035**, contra **R$ 16.105** do A. Rendeu mais, mas passou por uma queda de 30%.",
     ],
     callout:
       "Bom: só correr risco com dinheiro que pode esperar a volta. Ruim: precisar do dinheiro logo depois da queda, ou escolher pelo retorno sem olhar quanto o ativo cai.",
@@ -1027,9 +1027,9 @@ const registry = {
     intro:
       "O Tesouro recompra o título pelo preço do dia, que sobe quando a taxa cai e desce quando ela sobe. A diferença para a curva é a marcação.",
     steps: [
-      "Você aplicou **R$ 20.000** num Prefixado a **11,80% ao ano**. Pela curva, hoje ele valeria **R$ 26.682,67**.",
-      "Mas o mesmo título hoje paga **13,52%**: quem compra agora ganha mais que você, então o seu vale menos. O mercado paga **R$ 24.266,25**.",
-      "A **marcação** é a diferença: **−R$ 2.416,42**. Vender hoje realiza essa perda.",
+      "Você aplicou **R$ 20.000** num Prefixado de **5 anos** a **11,80% ao ano**: no vencimento ele paga **R$ 34.933,25**. Passados 2 anos, pela curva ele vale **R$ 24.998,48**.",
+      "Mas o mesmo título hoje paga **13,52%**: quem compra agora ganha mais que você, então o seu vale menos. Faltam 3 anos, e o mercado paga **R$ 23.879,32**.",
+      "A **marcação** é a diferença: **−R$ 1.119,16**. Vender hoje realiza essa perda.",
       "Esperando até o **vencimento**, a marcação **zera**: o título paga a curva inteira. O Tesouro Selic quase não marca, porque segue a taxa do dia.",
     ],
     callout:
@@ -1115,8 +1115,8 @@ const registry = {
       "O gestor recebe duas taxas: uma fixa, sobre o patrimônio, e outra só sobre o que a cota render acima do CDI.",
     steps: [
       "A **taxa de administração** de 1,5% ao ano sobre R$ 100.000 dá **R$ 125 por mês**, ganhe ou perca.",
-      "A **taxa de performance** de 20% cobra só o excesso sobre o CDI: a cota foi de R$ 100 a R$ 110 e o CDI a levaria a R$ 104. Excesso de R$ 6: **R$ 1,20 por cota**.",
-      "A **marca d'água** guarda o pico já cobrado, R$ 110,00. Se a cota cai a R$ 105 e volta a R$ 108, **nada** é cobrado: só o que passar de R$ 110.",
+      "A **taxa de performance** de 20% é cobrada a cada semestre e só sobre o excesso sobre o CDI: a cota foi de R$ 100 a R$ 110 e o CDI a levaria a R$ 104. Excesso de R$ 6: **R$ 1,20 por cota**.",
+      "A **marca d'água** é a cota depois da cobrança: R$ 110,00 − R$ 1,20 = **R$ 108,80**. No semestre seguinte, o corte é essa marca corrigida pelo CDI do período: se a cota cai a R$ 105 e volta a R$ 108, **nada** é cobrado.",
       "Sem caixa para pagar a taxa, a gestora fica com **taxa a pagar**: o próximo dinheiro que entra quita essa dívida antes de qualquer rendimento.",
     ],
     callout:
@@ -1173,8 +1173,8 @@ const registry = {
     steps: [
       "Na **preferência**, quem tem cota compra primeiro, na sua parte: com 10% das cotas e 500 novas, seu direito é **50 cotas**, ao preço do anúncio, sem ágio.",
       "Na **sobra**, qualquer jogador compra pelo livro, ao preço fixo. Bots cotistas e o Mercado só entram no último pregão.",
-      "A **captação estimada** é o que bots e Mercado devem comprar: numa sobra de 200 cotas a R$ 100 com ágio de 10%, cerca de 115 cotas, **R$ 11.470** no caixa.",
-      "**1%** de tudo o que é captado vai aos jogadores **Banqueiros de ofertas** da sala. Sem nenhum, o caixa recebe tudo.",
+      "A **captação estimada** é o que bots e Mercado devem comprar. Numa sobra de 200 cotas a R$ 100 com ágio de 10%, os bots levam 30 e o Mercado, metade do resto (ágio de 10% é metade do limite de 20%): 85. São **115 cotas**, R$ 11.500, menos R$ 30 de comissão: **R$ 11.470** no caixa.",
+      "A **comissão** é de **1%** do que bots e jogadores pagam (R$ 3.000 dos bots, R$ 30) e vai aos jogadores **Banqueiros de ofertas** da sala. A compra do Mercado não paga comissão, e sem nenhum Banqueiro o caixa recebe tudo.",
     ],
     callout:
       "Bom: emitir com a cota em ágio e a gestora rendendo acima do CDI, que atrai compradores. Ruim: emitir sem apelo: a captação estimada fica em zero e a emissão não sai.",
@@ -1664,7 +1664,7 @@ const registry = {
       "O **IPCA** mede quanto os preços subiram em 12 meses: com **5%**, o que custava R$ 100 custa R$ 105.",
       "O **juro real** é a SELIC menos o IPCA: SELIC de **10%** com inflação de **4%** dá **6%**.",
       "Abaixo da história, o crédito barato aquece a economia e a inflação sobe com até um ano de atraso: **3 pontos abaixo** por um ano somam uns **0,9 ponto** ao IPCA.",
-      "Acima de **12% ao ano**, a inflação passa a **frear** a economia: cada ponto além da história tira **1,2 ponto** do crescimento.",
+      "Acima de **12% ao ano**, a inflação passa a **frear** a economia: cada ponto acima dos 12% tira **1,2 ponto** do crescimento.",
     ],
     callout:
       "Bom: juro real perto da história, que segura a inflação sem frear demais. Ruim: juro real baixo por muito tempo: a inflação volta mais forte depois.",
@@ -1807,8 +1807,8 @@ const registry = {
     steps: [
       "São **101 cadeiras**: **51** aprovam uma medida e **68** derrubam o presidente.",
       "33 cadeiras do governo + 24 de aliados dão uma **base de 57**: 6 de folga sobre a maioria.",
-      "O líder orienta o voto, mas até **um terço** de cada bancada pode **desobedecer**, quando a medida contraria quem a elegeu.",
-      "O **placar previsto** mostra a faixa: Sim **53 a 60** é 60 votos se ninguém desobedecer e 53 se os 7 que podem votarem Não.",
+      "O líder orienta o voto, mas parte de cada bancada pode **desobedecer**, quando a medida contraria quem a elegeu: quanto mais contraria, maior a parte, até **um terço**. Contrariando um pouco, é 1 em 12: 3 dos 33 e 2 dos 24.",
+      "O **placar previsto** mostra a faixa: Sim **52 a 57** é 57 votos se ninguém desobedecer e 52 se os 5 que podem desobedecer votarem Não.",
     ],
     callout:
       "Bom: base com folga acima de 51 para aguentar a desobediência. Ruim: base colada na maioria: alguns votos contra derrubam a medida.",
@@ -1834,7 +1834,7 @@ const registry = {
     intro:
       "Para ganhar aliados, o governo paga emendas. E uma obra num setor levanta as ações dele, o que pode virar favorecimento.",
     steps: [
-      "Cada cadeira aliada custa **0,005% do PIB** por ano em **emendas**: 11 cadeiras são uns R$ 41 mi por mês. É gasto que vira dívida.",
+      "Cada cadeira aliada custa **0,005% do PIB** por ano em **emendas**: 11 cadeiras, num PIB de R$ 7,4 tri, são uns **R$ 340 mi por mês**. É gasto que vira dívida.",
       "O acordo soma cerca de **1 ponto de apoio** por mês ao aliado. Na campanha, 12 pontos custariam **R$ 49.152**: é a **verba equivalente**.",
       "Uma obra de **1,2% do PIB** em Energia empurra as ações do setor em **+3%**, subindo em linha reta por 6 meses.",
       "Com **30%** da carteira do presidente no setor da obra, cada grupo de eleitores perde **1,8 ponto** de alvo de aprovação: é o **favorecimento**.",
@@ -1893,9 +1893,10 @@ const registry = {
       "Na **intenção de voto**, UPR com 33, FDS com 32 e PRL com 23 somam 88; os outros 12 são **indecisos**.",
       "Os **votos válidos** tiram os indecisos: 33 de 88 = **37,5%**.",
       "Cada número tem **margem de erro**: 30% com margem de 3 pontos é algo entre 27% e 33%. Lugar pequeno tem margem maior.",
-      "Diferença menor que a margem é **empate técnico**: 36% contra 33% com margem de ±4. No **2º turno**, os votos de quem saiu se dividem pela afinidade, e uma parte fica indecisa.",
+      "Se as faixas de dois partidos se cobrem, é **empate técnico**: 36% (33 a 39) contra 33% (30 a 36), com margem de ±3. No **2º turno**, os votos de quem saiu se dividem pela afinidade, e uma parte fica indecisa.",
     ],
-    callout: "Bom: liderar por mais que a margem. Ruim: comemorar 3 pontos de vantagem com margem de 4: é empate.",
+    callout:
+      "Bom: liderar por mais que a margem. Ruim: comemorar 3 pontos de vantagem com margem de ±3: as faixas se cobrem, é empate.",
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1920,7 +1921,7 @@ const registry = {
       "A **afinidade** parte de 20 em cada grupo, e cada bandeira soma ou tira: com as três que os investidores querem, **44**.",
       "O **apoio** é a afinidade mais o que a campanha somou: 44 + 12 = **56**. Dobrar a verba não dobra o apoio: R$ 8.000 por mês rendem 1,4 ponto; R$ 16.000, 2,0.",
       "A **rejeição** sobe com promessa descumprida e mês de governo reprovado, e não cai com o tempo: apoio 18 com rejeição 41 é **saldo −23**.",
-      "A fatia de cada partido no grupo é proporcional ao **saldo** positivo: saldos de 30 e 25 dão **43%** e **36%**; os indecisos ficam com 21%.",
+      "A fatia de cada partido no grupo é proporcional ao **saldo** positivo, e os indecisos entram como um saldo fixo de **15**: com saldos de 30 e 25, a divisão é por 70 e dá **43%** e **36%**; os indecisos ficam com **21%**.",
     ],
     callout:
       "Bom: bandeiras que os grupos grandes querem, e rejeição baixa. Ruim: rejeição alta num grupo: nenhuma verba compra voto ali.",

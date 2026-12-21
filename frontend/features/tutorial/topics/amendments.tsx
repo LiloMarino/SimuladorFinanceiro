@@ -12,7 +12,7 @@ export default function AmendmentsIllustration({ step }: IllustrationProps) {
           {
             label: "Emendas",
             value: "0,005% do PIB por cadeira",
-            note: "11 cadeiras: uns R$ 41 mi por mês, que viram dívida",
+            note: "11 cadeiras, num PIB de R$ 7,4 tri: uns R$ 340 mi por mês, que viram dívida",
           },
           {
             label: "Verba equivalente",

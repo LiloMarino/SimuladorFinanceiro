@@ -26,6 +26,7 @@ import {
   realReturn,
   cdbPath,
   LIQUIDITY,
+  markToMarketExample,
 } from "./concept-examples";
 import { findTopic } from "./topics";
 
@@ -235,5 +236,14 @@ describe("fundamentos de investir", () => {
   it("liquidez: em 2 anos o CDB de prazo chega a R$ 12.432 e o de liquidez diária a R$ 12.100", () => {
     expect(Math.round(cdbPath(LIQUIDITY.locked).at(-1) ?? 0)).toBe(12_432);
     expect(Math.round(cdbPath(LIQUIDITY.daily).at(-1) ?? 0)).toBe(12_100);
+  });
+
+  it("marcação a mercado: curva R$ 24.998,48, mercado R$ 23.879,32 e vencimento R$ 34.933,25 no mesmo prazo", () => {
+    const { today, maturity, markdown, curve, market } = markToMarketExample();
+    expect(today.curve.toFixed(2)).toBe("24998.48");
+    expect(today.market.toFixed(2)).toBe("23879.32");
+    expect(maturity.toFixed(2)).toBe("34933.25");
+    expect(markdown.toFixed(2)).toBe("-1119.16");
+    expect(market.at(-1)).toBeCloseTo(curve.at(-1) ?? 0, 6);
   });
 });

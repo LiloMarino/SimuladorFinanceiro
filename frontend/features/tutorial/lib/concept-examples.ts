@@ -333,3 +333,28 @@ export const FIB_SWING = { low: 10, high: 20, levels: [0.236, 0.382, 0.5, 0.618]
 
 /** O preço de um nível de correção da subida: a máxima menos a fração do caminho. */
 export const retracement = (level: number) => FIB_SWING.high - (FIB_SWING.high - FIB_SWING.low) * level;
+
+/** Marcação a mercado: R$ 20.000 num Prefixado de 5 anos a 11,80%, olhado 2 anos depois da compra, quando o título novo paga 13,52%. */
+export const MARK_TO_MARKET = { start: 20_000, term: 5, elapsed: 2, rate: 0.118, marketRate: 0.1352 } as const;
+
+/**
+ * Valor pela curva (cresce à taxa travada), valor no vencimento e preço de mercado hoje: o
+ * vencimento descontado pela taxa do dia pelos anos que faltam. A taxa de mercado do gráfico
+ * sobe da taxa travada até a de hoje e fica lá.
+ */
+export function markToMarketExample() {
+  const { start, term, elapsed, rate, marketRate } = MARK_TO_MARKET;
+  const maturity = start * (1 + rate) ** term;
+  const curve = Array.from({ length: term + 1 }, (_, year) => start * (1 + rate) ** year);
+  const market = curve.map((_, year) => {
+    const yearRate = rate + ((marketRate - rate) * Math.min(year, elapsed)) / elapsed;
+    return maturity / (1 + yearRate) ** (term - year);
+  });
+  return {
+    curve,
+    market,
+    maturity,
+    today: { curve: curve[elapsed] ?? 0, market: market[elapsed] ?? 0 },
+    markdown: (market[elapsed] ?? 0) - (curve[elapsed] ?? 0),
+  };
+}

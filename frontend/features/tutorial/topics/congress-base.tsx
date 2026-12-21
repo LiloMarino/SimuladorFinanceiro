@@ -14,10 +14,10 @@ export default function CongressBaseIllustration({ step }: IllustrationProps) {
           {
             label: "Pode desobedecer",
             value: "Até 1/3 da bancada",
-            note: "Quando a medida contraria quem a elegeu",
+            note: "Quanto mais contraria quem a elegeu, maior a parte: 1 em 12 é 3 + 2 deputados",
             tone: "danger",
           },
-          { label: "Placar previsto", value: "Sim 53 a 60", note: "60 se ninguém desobedecer, 53 se os 7 votarem Não" },
+          { label: "Placar previsto", value: "Sim 52 a 57", note: "57 se ninguém desobedecer, 52 se os 5 votarem Não" },
         ]}
       />
     </Figure.Frame>

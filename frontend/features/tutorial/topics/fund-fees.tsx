@@ -17,9 +17,13 @@ export default function FundFeesIllustration({ step }: IllustrationProps) {
           {
             label: "Taxa de performance: 20%",
             value: "R$ 1,20 por cota",
-            note: "Cota de R$ 100 a R$ 110 com o CDI levando a R$ 104",
+            note: "Por semestre. Cota de R$ 100 a R$ 110 com o CDI levando a R$ 104",
           },
-          { label: "Marca d'água", value: "R$ 110,00", note: "Caiu a R$ 105 e voltou a R$ 108: nada cobrado" },
+          {
+            label: "Marca d'água",
+            value: "R$ 108,80",
+            note: "R$ 110,00 menos R$ 1,20 cobrados. Voltar só a R$ 108: nada cobrado",
+          },
           {
             label: "Taxa a pagar",
             value: "Quitada primeiro",

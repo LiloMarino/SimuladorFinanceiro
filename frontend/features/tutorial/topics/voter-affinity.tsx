@@ -12,7 +12,11 @@ export default function VoterAffinityIllustration({ step }: IllustrationProps) {
           { label: "Afinidade", value: "20 + 24 = 44", note: "Três bandeiras que o grupo quer" },
           { label: "Apoio", value: "44 + 12 = 56", note: "A campanha soma; dobrar a verba não dobra o apoio" },
           { label: "Saldo com rejeição", value: "18 − 41 = −23", note: "Rejeição não cai com o tempo", tone: "danger" },
-          { label: "Fatia do grupo", value: "43% e 36%", note: "Saldos de 30 e 25; 21% indecisos" },
+          {
+            label: "Fatia do grupo",
+            value: "43% e 36%",
+            note: "Saldos de 30 e 25 mais 15 dos indecisos: divisão por 70, 21% indecisos",
+          },
         ]}
       />
     </Figure.Frame>
