@@ -65,6 +65,19 @@ export const TOPIC_IDS = [
   "promises-capital",
   "state-companies",
   "sovereign-fund",
+  "profession-income",
+  "life-risks",
+  "sector-experience",
+  "clt-regime",
+  "bank-employee",
+  "broker-room",
+  "company-capital",
+  "service-price",
+  "locked-dollar",
+  "rental-income",
+  "first-job",
+  "welfare",
+  "pension",
 ] as const;
 
 export type TopicId = (typeof TOPIC_IDS)[number];
