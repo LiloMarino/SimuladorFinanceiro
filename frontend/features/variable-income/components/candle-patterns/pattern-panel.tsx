@@ -30,7 +30,7 @@ export function PatternPanel({ enabled, onEnabledChange, patterns, activeDay, on
         {/* Liga e desliga */}
         <div className="flex items-center gap-2 border-b px-3.5 py-3">
           <Label htmlFor="candle-patterns-layer">Mostrar no gráfico</Label>
-          <InfoHint label="O que são padrões de vela">
+          <InfoHint label="O que são padrões de vela" topic="reading-candles">
             Formas de vela que costumam anteceder uma alta ou uma baixa. São dicas do histórico, não promessas.
           </InfoHint>
           <Switch

@@ -20,7 +20,7 @@ export function PatternSwitch({ checked, onCheckedChange }: PatternSwitchProps) 
     <div className="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-lg border border-input bg-card px-2.5 text-[13px] font-medium">
       <Label htmlFor="candle-patterns-switch">Padrões de vela</Label>
       <Switch id="candle-patterns-switch" size="sm" checked={checked} onCheckedChange={onCheckedChange} />
-      <InfoHint label="O que são padrões de vela">
+      <InfoHint label="O que são padrões de vela" topic="reading-candles">
         Formas de vela que costumam anteceder uma alta ou uma baixa. São dicas do histórico, não promessas.
       </InfoHint>
     </div>

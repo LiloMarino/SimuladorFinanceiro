@@ -1,6 +1,7 @@
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 import { cn } from "@/shared/lib/utils";
 import { LINE_TONES, type LineTone } from "./tones";
+import { useElementSize } from "./use-element-size";
 
 interface LineSeries {
   id: string;
@@ -20,6 +21,8 @@ interface LineRef {
   lit: boolean;
   /** Hachura a zona de um lado da linha: a faixa de preço em que a regra dispara. */
   hatch?: "below" | "above";
+  /** Cor do traço e do rótulo; por padrão, a de alerta. */
+  tone?: LineTone;
 }
 
 interface LineMark {
@@ -37,23 +40,6 @@ interface LineMark {
 }
 
 const RIGHT = 16;
-
-/** Largura e altura do elemento em pixels, acompanhando o redimensionamento. Zero até a primeira medida. */
-function useElementSize<T extends HTMLElement>() {
-  const [element, setElement] = useState<T | null>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-
-  useEffect(() => {
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setSize({ width: Math.floor(entry.contentRect.width), height: Math.floor(entry.contentRect.height) });
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element]);
-
-  return [setElement, size] as const;
-}
 
 /** Gráfico de linhas que preenche o espaço do pai: eixo, escala e uma linha por série, desenhada da esquerda para a direita conforme `reveal`. */
 export function Lines({
@@ -147,13 +133,13 @@ export function Lines({
               y2={y(ref.value)}
               strokeDasharray="5 4"
               strokeWidth={1.6}
-              className={LINE_TONES.danger.stroke}
+              className={LINE_TONES[ref.tone ?? "danger"].stroke}
             />
             <text
               x={left + 8}
               y={y(ref.value) - 6}
               textAnchor="start"
-              className={cn("font-mono text-xs font-semibold", LINE_TONES.danger.fill)}
+              className={cn("font-mono text-xs font-semibold", LINE_TONES[ref.tone ?? "danger"].fill)}
             >
               {ref.label}
             </text>

@@ -53,12 +53,11 @@ export const INDICATORS: IndicatorInfo[] = [
     hint: {
       label: "Bandas de Bollinger",
       description: "Faixa em volta da média de 20 pregões",
-      definition:
-        "Uma média simples com uma banda acima e outra abaixo, a 2 desvios-padrão de distância. O desvio-padrão mede o quanto o preço se afasta da média: preço agitado abre a faixa.",
+      definition: "A média de 20 pregões com uma banda 2 desvios-padrão acima e outra abaixo.",
       example: "Ex.: média de R$ 31,55 e desvio de R$ 0,67 dão a faixa de R$ 30,21 a R$ 32,89.",
-      reading:
-        "Uns 95% dos fechamentos ficam dentro da faixa. Fechar acima da banda de cima é lido como esticado demais (venda); abaixo da de baixo, como caído demais (compra).",
+      reading: "Fechar acima da banda de cima lê-se venda; abaixo da de baixo, compra.",
       format: text,
+      topic: "bollinger-bands",
     },
     summary: (params) => `${params.bollinger_period} · ${displayDecimal(params.bollinger_deviations)}`,
   },
@@ -71,12 +70,11 @@ export const INDICATORS: IndicatorInfo[] = [
     hint: {
       label: "Volume",
       description: "Ações negociadas no dia",
-      definition:
-        "A quantidade de ações compradas e vendidas no pregão. A barra fica verde no dia de alta e vermelha no de baixa.",
+      definition: "Quantas ações trocaram de mão no pregão: verde no dia de alta, vermelho no de baixa.",
       example: "Ex.: 48,2 mi quer dizer que 48,2 milhões de ações trocaram de mão.",
-      reading:
-        "Um movimento com volume acima do normal tem mais gente por trás e costuma ser mais confiável que um com volume baixo.",
+      reading: "Movimento com volume acima do normal tem mais gente por trás.",
       format: text,
+      topic: "volume",
     },
     summary: null,
   },
@@ -89,13 +87,11 @@ export const INDICATORS: IndicatorInfo[] = [
     hint: {
       label: "IFR · Índice de Força Relativa",
       description: "De 0 a 100: compara as altas com as baixas recentes",
-      definition:
-        "Compara o tamanho das altas com o das baixas nos últimos 14 pregões, numa nota de 0 a 100. Quanto mais as altas pesam, mais perto de 100.",
-      example:
-        "Ex.: em 14 pregões, as altas somaram R$ 2,10 e as baixas R$ 1,18. As altas foram 1,8 vez as baixas, e o IFR fica em 64.",
-      reading:
-        "Acima de 70, subiu rápido demais e costuma devolver (sobrecomprado, venda). Abaixo de 30, caiu rápido demais (sobrevendido, compra). Entre os dois, neutro. É uma leitura do dia, não uma previsão.",
+      definition: "Compara as altas com as baixas dos últimos 14 pregões, de 0 a 100.",
+      example: "Ex.: altas de R$ 2,10 contra baixas de R$ 1,18 dão IFR de 64.",
+      reading: "Acima de 70 lê-se venda (sobrecomprado); abaixo de 30, compra (sobrevendido).",
       format: text,
+      topic: "rsi",
     },
     summary: (params) => String(params.rsi_period),
   },
@@ -108,12 +104,11 @@ export const INDICATORS: IndicatorInfo[] = [
     hint: {
       label: "MACD",
       description: "Média exponencial de 12 menos a de 26 pregões",
-      definition:
-        "A linha do MACD é a média exponencial de 12 pregões menos a de 26. O sinal é a média de 9 pregões dessa linha, e o histograma é a distância entre as duas.",
+      definition: "A média exponencial de 12 pregões menos a de 26; o sinal é a média de 9 dessa linha.",
       example: "Ex.: MME 12 de R$ 31,80 e MME 26 de R$ 31,47 dão MACD de 0,33.",
-      reading:
-        "Linha acima do sinal (histograma positivo) é lida como alta ganhando força (compra); abaixo, como perdendo força (venda).",
+      reading: "Linha acima do sinal lê-se compra; abaixo, venda.",
       format: text,
+      topic: "macd",
     },
     summary: (params) => `${params.macd_fast} · ${params.macd_slow} · ${params.macd_signal}`,
   },
@@ -126,12 +121,11 @@ export const INDICATORS: IndicatorInfo[] = [
     hint: {
       label: "Estocástico",
       description: "De 0 a 100: onde o fechamento ficou na faixa dos últimos pregões",
-      definition:
-        "O %K diz onde o fechamento ficou entre a mínima e a máxima dos últimos 14 pregões: 0 é na mínima, 100 é na máxima. O %D é a média de 3 pregões do %K.",
-      example: "Ex.: mínima de R$ 29, máxima de R$ 33 e fechamento de R$ 32,50 dão %K de 87,5.",
-      reading:
-        "Acima de 80 é lido como sobrecomprado (venda); abaixo de 20, como sobrevendido (compra); no meio, neutro.",
+      definition: "O %K diz onde o fechamento ficou entre a mínima (0) e a máxima (100) de 14 pregões.",
+      example: "Ex.: mínima de R$ 29, máxima de R$ 33 e fechamento de R$ 32,50 dão 87,5.",
+      reading: "Acima de 80 lê-se venda; abaixo de 20, compra.",
       format: text,
+      topic: "stochastic",
     },
     summary: (params) => `${params.stochastic_k} · ${params.stochastic_d}`,
   },
@@ -144,12 +138,11 @@ export const INDICATORS: IndicatorInfo[] = [
     hint: {
       label: "ATR · amplitude média",
       description: "Quanto o preço anda por dia, em reais",
-      definition:
-        "A média dos últimos 14 pregões da amplitude do dia: a distância entre a máxima e a mínima, contando o salto desde o fechamento anterior.",
-      example: "Ex.: ATR de R$ 0,64 numa ação de R$ 32 quer dizer que ela anda uns 2% por dia.",
-      reading:
-        "Mede o tamanho do movimento, não a direção: não aponta compra nem venda. ATR alto é preço agitado, e uma ordem de stop precisa de mais folga.",
+      definition: "A média de 14 pregões da distância entre a máxima e a mínima do dia.",
+      example: "Ex.: ATR de R$ 0,64 numa ação de R$ 32: ela anda uns 2% por dia.",
+      reading: "Mede o tamanho do movimento, não a direção: não vota compra nem venda.",
       format: text,
+      topic: "atr",
     },
     summary: (params) => String(params.atr_period),
   },
@@ -162,12 +155,11 @@ export const INDICATORS: IndicatorInfo[] = [
     hint: {
       label: "OBV · saldo de volume",
       description: "Volume dos dias de alta menos o dos dias de baixa",
-      definition:
-        "Começa em zero e, a cada pregão, soma o volume se o preço subiu e tira se caiu. O número em si importa pouco: o que conta é a direção.",
-      example:
-        "Ex.: +207,2 mi em 5 dias quer dizer que os dias de alta tiveram 207 milhões de ações a mais que os de baixa.",
-      reading: "Subindo nos últimos 5 dias, há mais volume nas altas (compra); caindo, mais nas baixas (venda).",
+      definition: "Soma o volume dos dias de alta e tira o dos de baixa; conta a direção.",
+      example: "Ex.: +207,2 mi em 5 dias: as altas tiveram 207 milhões de ações a mais.",
+      reading: "Subindo em 5 dias lê-se compra; caindo, venda.",
       format: text,
+      topic: "obv",
     },
     summary: null,
   },
@@ -348,12 +340,11 @@ export const READING_HINT: Record<TechnicalReading["key"], MetricInfo> = {
 export const SUMMARY_HINT: MetricInfo = {
   label: "Resumo técnico",
   description: "A leitura de cada indicador no dia e a soma delas",
-  definition:
-    "Cada indicador com lado vota compra, neutro ou venda por uma regra fixa, como no Investing.com. A nota é (compras − vendas) ÷ indicadores com valor. O ATR não tem lado e fica fora.",
-  example: "Ex.: 4 compras − 1 venda = 3 de 7, 43%: Compra.",
-  reading:
-    "Compra forte a partir de 50%; Compra de 20% a 50%; Neutro entre −20% e 20%; Venda de −20% a −50%; Venda forte abaixo de −50%. É um retrato do dia, não uma previsão.",
+  definition: "Cada indicador vota por uma regra fixa; a nota é (compras − vendas) ÷ votos.",
+  example: "Ex.: 4 compras e 1 venda de 7 votos dão 43%: Compra.",
+  reading: "De 20% a 50% é Compra e acima, Compra forte. É um retrato do dia, não uma previsão.",
   format: text,
+  topic: "technical-summary",
 };
 
 /** O nome com artigo, para frases: as médias são femininas ("a MMS 20"), o resto masculino. */
