@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, ChevronRight, Lock, PanelRightClose, PanelRightOpen, Play, Target } from "lucide-react";
+import { Check, ChevronRight, Lock, LogOut, PanelRightClose, PanelRightOpen, Play, Target } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
 import { InfoHint } from "@/shared/components/info-hint";
@@ -159,6 +159,12 @@ export function GuidePanel({ guided }: { guided: GuidedSession }) {
       <div className="flex items-center gap-2.5 px-4 pt-4 pb-3">
         <Target className="size-4.5 text-primary" />
         <h2 className="flex-1 text-[15px] font-bold">{meta.title}</h2>
+        {!snapshot.finished && (
+          <Button variant="ghost" size="sm" onClick={endGuided}>
+            <LogOut />
+            Sair
+          </Button>
+        )}
         <Button variant="ghost" size="icon-sm" aria-label="Recolher os objetivos" onClick={() => setCollapsed(true)}>
           <PanelRightClose />
         </Button>
