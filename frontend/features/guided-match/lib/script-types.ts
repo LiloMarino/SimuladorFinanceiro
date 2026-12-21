@@ -41,7 +41,8 @@ type RecordedGetPath =
   | "/api/variable-income/{asset}/corporate-events"
   | "/api/variable-income/{asset}/news"
   | "/api/variable-income/{asset}/orders"
-  | "/api/variable-income/{asset}/patterns";
+  | "/api/variable-income/{asset}/patterns"
+  | "/api/variable-income/{asset}/state-company";
 
 /** Rotas de envio cuja resposta o roteiro guarda. */
 type RecordedPostPath =

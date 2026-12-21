@@ -258,7 +258,12 @@ class Recorder:
 
     def frame(self, entries: list[Route], label: str) -> int:
         """Guarda o quadro com o que mudou desde o anterior; devolve o índice."""
-        changed = [e for e in entries if self.last.get(self.key(e)) != e["response"]]
+        # A primeira leitura de cada rota entra sempre, mesmo quando a resposta é nula
+        changed = [
+            e
+            for e in entries
+            if self.key(e) not in self.last or self.last[self.key(e)] != e["response"]
+        ]
         for entry in entries:
             self.last[self.key(entry)] = entry["response"]
         state = next(
@@ -283,14 +288,16 @@ class Recorder:
         """Executa a ação, lê as telas depois dela e junta a resposta da ação ao quadro."""
         answer = self.call(method, path, body)
         entries = self.routes()
-        entries.append(
-            {
-                "method": method.lower(),
-                "path": self.template_of(path),
-                "url": path,
-                "response": answer,
-            }
-        )
+        # A ação que responde sem corpo (a aplicação no CDB) o tutorial responde sozinho
+        if answer is not None:
+            entries.append(
+                {
+                    "method": method.lower(),
+                    "path": self.template_of(path),
+                    "url": path,
+                    "response": answer,
+                }
+            )
         return self.frame(entries, label)
 
     @staticmethod
