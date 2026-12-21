@@ -4,24 +4,21 @@ import { displayMoney, displayPercent } from "@/shared/lib/utils/display";
 export const DIVIDEND_YIELD: MetricInfo = {
   label: "DY 12m",
   description: "Quanto o ativo pagou de provento em um ano, sobre o preço de hoje",
-  definition:
-    "Dividend yield: o que o ativo pagou por ação nos últimos 12 meses, dividido pelo preço de hoje. Mostra quanto de renda cada real que você colocaria hoje no ativo teria rendido só em proventos.",
-  example: "Ex.: PETR4 pagou R$ 1,40 por ação e hoje custa R$ 29,85: 1,40 ÷ 29,85 = 4,7% ao ano.",
-  reading:
-    "Compare com o CDI: acima dele, só os proventos já rendem mais que a renda fixa. Fundos imobiliários costumam ficar entre 8% e 12%, ações de empresas que pagam bem entre 4% e 8%. Ativo que não pagou nada mostra 0,0%; cripto não paga provento.",
+  definition: "O provento por ação dos últimos 12 meses dividido pelo preço de hoje.",
+  example: "Ex.: pagou R$ 1,40 e hoje custa R$ 29,85 → 4,7% ao ano.",
+  reading: "Acima do CDI, só os proventos já rendem mais que a renda fixa.",
   format: (value) => displayPercent(value),
+  topic: "dividends",
 };
 
 export const YIELD_ON_COST: MetricInfo = {
   label: "YoC",
   description: "O provento de 12 meses sobre o que você pagou pelo ativo",
-  definition:
-    "Yield on cost: o mesmo provento por ação dos últimos 12 meses, mas dividido pelo seu preço médio de compra, não pelo preço de hoje. Mostra o rendimento sobre o dinheiro que você de fato colocou.",
-  example:
-    "Ex.: você pagou R$ 24,10 em média por PETR4 e o ativo pagou R$ 1,40 por ação em 12 meses: 1,40 ÷ 24,10 = 5,8%. O DY, sobre os R$ 29,85 de hoje, é 4,7%.",
-  reading:
-    "Fica acima do DY quando você comprou mais barato que o preço de hoje, e abaixo quando comprou mais caro. Quanto maior, mais o ativo rende sobre o seu custo.",
+  definition: "O provento por ação dos últimos 12 meses dividido pelo seu preço médio de compra.",
+  example: "Ex.: pagou R$ 1,40 e você comprou a R$ 24,10 → 5,8%.",
+  reading: "Fica acima do DY quando você comprou mais barato que o preço de hoje.",
   format: (value) => displayPercent(value),
+  topic: "dividends",
 };
 
 export const RECEIVED_DIVIDENDS: MetricInfo = {
@@ -33,6 +30,7 @@ export const RECEIVED_DIVIDENDS: MetricInfo = {
   reading:
     "É dinheiro que entrou sem você vender nada, e todo ele é isento de IR. Ele fica no caixa: só rende de novo se você reinvestir.",
   format: (value) => displayMoney(value),
+  topic: "dividends",
 };
 
 export const DIVIDENDS_PER_MONTH: MetricInfo = {

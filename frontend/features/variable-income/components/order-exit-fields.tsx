@@ -69,7 +69,11 @@ function ExitPriceField({
           <span className={`font-semibold ${tone}`}>{label}</span>
           <span className="font-normal text-muted-foreground">{verb}</span>
         </FieldLabel>
-        {percent && <InfoHint label={`Como o ${label.toLowerCase()} em % é lido`}>{hint}</InfoHint>}
+        {percent && (
+          <InfoHint label={`Como o ${label.toLowerCase()} em % é lido`} topic="target-and-stop">
+            {hint}
+          </InfoHint>
+        )}
       </div>
       <div className="flex items-center gap-3">
         <InputGroup size={compact ? "default" : "lg"} className="min-w-0 flex-1">

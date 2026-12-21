@@ -34,26 +34,9 @@ type OrderBookCardProps = {
 
 function OrderBookHint() {
   return (
-    <InfoHint interactive label="De onde vêm essas ofertas">
-      <div className="grid gap-2 text-[13px] leading-normal">
-        <p className="font-semibold">De onde vêm essas ofertas</p>
-        <p>
-          O Mercado coloca ofertas dos dois lados do <b>preço típico</b> de hoje, a média da máxima, da mínima e do
-          fechamento: (12,67 + 12,13 + 12,20) ÷ 3 = <b>R$ 12,33</b>. Compras ficam abaixo, vendas acima. Os jogadores e
-          os robôs da sala entram na mesma fila.
-        </p>
-        <p>
-          <b>Exemplo:</b> uma compra limitada a R$ 12,35 encontra a venda de R$ 12,35 e executa no próximo pregão. A R$
-          11,59 ela espera alguém vender tão barato, e pode não executar.
-        </p>
-        <p>
-          <b>Diferença</b> é a distância entre a melhor venda e a melhor compra: R$ 12,35 − R$ 12,33 = R$ 0,02 (0,16% do
-          preço). Abaixo de 0,5% é barato entrar e sair; acima de 2%, comprar e vender na hora já custa caro.
-        </p>
-        <p>
-          <b>Barra</b> é a quantidade da linha comparada com a maior do livro.
-        </p>
-      </div>
+    <InfoHint label="De onde vêm essas ofertas" topic="order-book-offers">
+      O Mercado põe compras abaixo e vendas acima do preço típico do dia, e os jogadores e robôs entram na mesma fila. A
+      barra compara a quantidade da linha com a maior do livro.
     </InfoHint>
   );
 }

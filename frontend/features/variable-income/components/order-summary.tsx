@@ -76,7 +76,7 @@ export function OrderSummary({
                 ) : flush ? (
                   <span className="inline-flex items-center gap-1">
                     Preço estimado
-                    <InfoHint label="Como o preço estimado é calculado">
+                    <InfoHint label="Como o preço estimado é calculado" topic="order-types">
                       <span className="text-left text-xs leading-snug">
                         A ordem a mercado compra pelas melhores ofertas de venda do livro, uma a uma. O preço final pode
                         variar se o livro mudar antes de executar.

@@ -1,3 +1,4 @@
+import { InfoHint } from "@/shared/components/info-hint";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -108,7 +109,17 @@ export function PositionCard({
                 </PositionRow>
               </div>
             )}
-            <PositionRow label={leverage?.side === "short" ? "Preço médio de venda" : "Preço médio"}>
+            <PositionRow
+              label={
+                <span className="inline-flex items-center gap-1">
+                  {leverage?.side === "short" ? "Preço médio de venda" : "Preço médio"}
+                  <InfoHint label="O que é o preço médio" topic="average-price">
+                    O total pago dividido pela quantidade. O lucro da venda é medido sobre ele, não sobre a última
+                    compra.
+                  </InfoHint>
+                </span>
+              }
+            >
               {displayMoney(held.avg_price)}
             </PositionRow>
             <PositionRow label="Valor hoje" last={leverage === null}>

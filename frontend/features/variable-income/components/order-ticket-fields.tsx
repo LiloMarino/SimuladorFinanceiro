@@ -13,6 +13,7 @@ import type { OrderTicketDraft, OrderTicketEvent, SizeMode } from "../lib/order-
 import { orderFieldId } from "../lib/order-field-id";
 import { triggerSentence } from "../lib/order-trigger";
 import type { OrderExecution } from "@/shared/lib/order-kind";
+import type { TopicId } from "@/shared/lib/tutorial-topic-ids";
 
 type OrderSizeFieldProps = {
   ticket: Pick<OrderTicketDraft, "mode" | "byAmount" | "buyingAtMarket" | "fractional">;
@@ -215,26 +216,12 @@ export function OrderExecutionToggle({
       {oco && (
         <p className="-mt-1 flex items-center gap-1 text-xs text-muted-foreground">
           {action === "sell" ? "Duas vendas" : "Duas compras"} armadas juntas: quando uma executa, a outra cancela.
-          <InfoHint label="Como funciona a saída em par">
-            <div className="grid gap-1 text-left text-xs leading-snug">
-              {action === "sell" ? (
-                <>
-                  <span>
-                    O alvo vende mais caro, se o preço subir até ele. A proteção vende a mercado, se o preço cair até
-                    ela.
-                  </span>
-                  <span>As duas reservam as mesmas ações: o par ocupa uma vez só.</span>
-                </>
-              ) : (
-                <>
-                  <span>
-                    O alvo recompra mais barato, se o preço cair até ele. A proteção recompra a mercado, se o preço
-                    subir até ela.
-                  </span>
-                  <span>As duas cobrem o mesmo vendido: o par ocupa uma vez só.</span>
-                </>
-              )}
-            </div>
+          <InfoHint label="Como funciona a saída em par" topic="target-and-stop">
+            <span className="text-left text-xs leading-snug">
+              {action === "sell"
+                ? "O alvo vende se o preço subir até ele; a proteção vende a mercado se cair até ela."
+                : "O alvo recompra se o preço cair até ele; a proteção recompra a mercado se subir até ela."}
+            </span>
           </InfoHint>
         </p>
       )}
@@ -250,15 +237,17 @@ type OrderSwitchProps = {
   hintLabel: string;
   /** A explicação da chave, na dica ⓘ */
   hint: ReactNode;
+  /** O tópico do Como jogar que o clique no ⓘ abre */
+  topic: TopicId;
 };
 
 /** Chave com rótulo e dica: a forma única do gatilho e da margem. */
-function OrderSwitch({ id, label, checked, onCheckedChange, hintLabel, hint }: OrderSwitchProps) {
+function OrderSwitch({ id, label, checked, onCheckedChange, hintLabel, hint, topic }: OrderSwitchProps) {
   return (
     <div className="flex items-center gap-2">
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
       <Label htmlFor={id}>{label}</Label>
-      <InfoHint label={hintLabel}>
+      <InfoHint label={hintLabel} topic={topic}>
         <div className="grid gap-1 text-left text-xs leading-snug">{hint}</div>
       </InfoHint>
     </div>
@@ -282,6 +271,7 @@ export function OrderTriggerSwitch({
       checked={triggered}
       onCheckedChange={(checked) => dispatch({ type: "toggleTrigger", triggered: checked })}
       hintLabel="Como funciona a ordem com gatilho"
+      topic="stop-order"
       hint={
         <>
           <span>
@@ -316,15 +306,12 @@ export function OrderExitSwitch({
       checked={withExit}
       onCheckedChange={(checked) => dispatch({ type: "toggleExit", withExit: checked })}
       hintLabel="Como funciona o alvo e a proteção na ordem"
+      topic="target-and-stop"
       hint={
-        <>
-          <span>
-            Quando a ordem executar, o alvo e a proteção entram em par para a quantidade que executou:{" "}
-            {selling ? "recompram" : "vendem"} sozinhos, sem você voltar à boleta.
-          </span>
-          <span>Se executar em partes, o par cresce a cada parte. O que não executar não arma nada.</span>
-          <span>Cancelar a ordem antes de executar cancela também a saída que ainda não nasceu.</span>
-        </>
+        <span>
+          Quando a ordem executar, o alvo e a proteção entram em par para a quantidade executada e{" "}
+          {selling ? "recompram" : "vendem"} sozinhos. Cancelar a ordem antes cancela a saída junto.
+        </span>
       }
     />
   );
@@ -347,6 +334,7 @@ export function OrderMarginField({
       checked={margin}
       onCheckedChange={(checked) => dispatch({ type: "toggleMargin", margin: checked })}
       hintLabel="Como funciona a compra com margem"
+      topic="margin-buy"
       hint={
         <>
           <span>

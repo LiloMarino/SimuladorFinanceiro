@@ -30,7 +30,7 @@ export function OrderBookSpread({ book, spread }: OrderBookSpreadProps) {
       <div className="flex min-w-37.5 flex-col items-center justify-center bg-subtle px-4 py-1.5">
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           diferença
-          <InfoHint label="O que é a diferença">
+          <InfoHint label="O que é a diferença" topic="order-book-offers">
             Distância entre a melhor venda e a melhor compra. Abaixo de 0,5% do preço, entrar e sair é barato; acima de
             2%, comprar e vender na hora já custa caro.
           </InfoHint>

@@ -1,3 +1,4 @@
+import { InfoHint } from "@/shared/components/info-hint";
 import { EXEMPT_SALES_LABEL, INCOME_TAX_RATE, salesMonthName } from "@/shared/lib/income-tax";
 import { displayDate, displayMoney, displayPercent, parseLocalDate } from "@/shared/lib/utils/display";
 import type { AssetClass, OrderPreview } from "@/types";
@@ -20,7 +21,13 @@ export function TaxEstimate({ preview, assetClass }: { preview: OrderPreview; as
   return (
     <div className="grid gap-2 rounded-[10px] bg-warning-soft/60 p-3.5 text-[13px]">
       <div className="flex justify-between">
-        <span className="font-semibold">IR estimado nessa venda</span>
+        <span className="flex items-center gap-1 font-semibold">
+          IR estimado nessa venda
+          <InfoHint label="Quando a venda paga IR" topic="sale-tax">
+            O lucro paga IR quando as vendas de ações do mês passam de R$ 20 mil. FII, ETF, BDR e day trade pagam
+            sempre.
+          </InfoHint>
+        </span>
         <span className={taxed ? "font-mono font-semibold text-destructive" : "font-mono font-semibold"}>
           {displayMoney(preview.tax ?? 0)}
         </span>

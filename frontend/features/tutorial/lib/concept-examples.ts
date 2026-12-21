@@ -301,3 +301,35 @@ export function cdbPath(share: number) {
   const annual = LIQUIDITY.cdi * share;
   return Array.from({ length: LIQUIDITY.months + 1 }, (_, month) => LIQUIDITY.start * (1 + annual) ** (month / 12));
 }
+
+// Boleta e renda variável
+
+/** O livro do exemplo: o preço típico do dia e as ofertas do Mercado em volta dele. */
+export const BOOK_EXAMPLE = {
+  high: 12.67,
+  low: 12.13,
+  close: 12.2,
+  sells: [12.39, 12.37, 12.35],
+  buys: [12.33, 12.31, 12.29],
+} as const;
+
+export const typicalPrice = ({ high, low, close }: { high: number; low: number; close: number }) =>
+  (high + low + close) / 3;
+
+/** Preço médio: duas compras da mesma ação a preços diferentes. */
+export const AVERAGE_LOTS = [
+  { size: 100, price: 20 },
+  { size: 100, price: 24 },
+] as const;
+
+export function averagePrice(lots: readonly { size: number; price: number }[]) {
+  const size = lots.reduce((sum, lot) => sum + lot.size, 0);
+  const cost = lots.reduce((sum, lot) => sum + lot.size * lot.price, 0);
+  return { size, cost, average: cost / size };
+}
+
+/** Os níveis que o desenho de Fibonacci traça entre a mínima e a máxima de uma subida. */
+export const FIB_SWING = { low: 10, high: 20, levels: [0.236, 0.382, 0.5, 0.618] } as const;
+
+/** O preço de um nível de correção da subida: a máxima menos a fração do caminho. */
+export const retracement = (level: number) => FIB_SWING.high - (FIB_SWING.high - FIB_SWING.low) * level;
