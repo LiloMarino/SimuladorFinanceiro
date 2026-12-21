@@ -77,7 +77,7 @@ export function HoldingsCard({ positions, onSell }: HoldingsCardProps) {
             onCheckedChange={(enabled) => setCover.mutate({ enabled })}
           />
           <Label htmlFor="treasury-cover">Cobrir despesas também com Prefixado e IPCA+</Label>
-          <InfoHint label="Como funciona a cobertura">
+          <InfoHint label="Como funciona a cobertura" topic="treasury-risk">
             Sem caixa, a despesa vende sozinha a liquidez diária e o Tesouro Selic. Ligada, vende também o Prefixado e o
             IPCA+, a preço de mercado, e pode realizar perda de marcação.
           </InfoHint>

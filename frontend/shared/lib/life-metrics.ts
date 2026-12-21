@@ -53,6 +53,7 @@ export const OVERDRAFT: MetricInfo = {
   example: "Ex.: caixa em −R$ 2.340 a 8% ao mês paga uns R$ 8,60 de juros por pregão (cerca de R$ 187 no mês).",
   reading: "É um juro alto: quanto mais tempo no negativo, mais caro. O ideal é voltar a zero o quanto antes.",
   format: (value) => displayMoney(value),
+  topic: "late-payment",
 };
 
 export const GOAL_ETA: MetricInfo = {
@@ -65,6 +66,7 @@ export const GOAL_ETA: MetricInfo = {
   reading:
     "É uma conta em linha reta: mercado, imprevistos e a meta subindo com o IPCA mudam o resultado. Serve de bússola, não de promessa.",
   format: (value) => String(value),
+  topic: "goal-forecast",
 };
 
 export const PROFESSION_INCOME: MetricInfo = {

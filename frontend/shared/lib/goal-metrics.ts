@@ -10,6 +10,7 @@ export const GOAL_PERCENT: MetricInfo = {
   example: "Ex.: R$ 930.000 de uma meta de R$ 1.500.000 → 62%.",
   reading: "100% é chegar. Em equipes, vale a média do patrimônio dos membros dividida pela meta.",
   format: (value) => displayGoalPercent(Number(value)),
+  topic: "goal-forecast",
 };
 
 export const GOAL_REMAINING: MetricInfo = {
@@ -19,4 +20,5 @@ export const GOAL_REMAINING: MetricInfo = {
   example: "Ex.: meta de R$ 1.500.000 e patrimônio de R$ 930.000 → faltam R$ 570.000.",
   reading: "Quanto menor, mais perto. A partida termina no dia em que alguém chega a zero.",
   format: (value) => displayMoney(value),
+  topic: "goal-forecast",
 };

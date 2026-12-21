@@ -28,7 +28,7 @@ export function RiskThermometer({ thermometer }: RiskThermometerProps) {
         <CardTitle>
           <span className="flex items-center gap-1.5">
             Termômetro do risco
-            <InfoHint label="Como funciona o termômetro">
+            <InfoHint label="Como funciona o termômetro" topic="treasury-risk">
               Quando a dívida do governo passa de 50% do PIB (tudo o que o país produz num ano), o Tesouro soma um juro
               extra, o prêmio de risco, à taxa de todos os títulos. Quanto maior a dívida, maior o prêmio.
             </InfoHint>

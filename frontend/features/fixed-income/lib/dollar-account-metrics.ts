@@ -10,6 +10,7 @@ export const FED_RATE: MetricInfo = {
   reading:
     "Mais alto é melhor para a conta. Mas o que importa para você é o resultado em reais, e ele também depende do dólar: o juro americano costuma ser bem menor que o CDI.",
   format: (value) => `${displayPercent(value)} a.a.`,
+  topic: "dollar-account",
 };
 
 export const BREAK_EVEN: MetricInfo = {
@@ -21,6 +22,7 @@ export const BREAK_EVEN: MetricInfo = {
   reading:
     "Dólar subindo mais que o empate: a conta ganha do CDI. Subindo menos, ou caindo: o CDI ganha. Quanto menor o número, mais fácil a conta compensar.",
   format: (value) => displayPercent(value, 1),
+  topic: "dollar-account",
 };
 
 export const DOLLAR_ACCOUNT_TAX: MetricInfo = {
@@ -31,6 +33,7 @@ export const DOLLAR_ACCOUNT_TAX: MetricInfo = {
   example: "Ex.: R$ 10.000 aplicados viram R$ 11.000: o ganho é R$ 1.000 e o IR é R$ 150.",
   reading: "O IR só incide no resgate, sobre o que realmente ganhou; perda não paga imposto.",
   format: (value) => displayPercent(value, 0),
+  topic: "dollar-account",
 };
 
 export const DOLLAR_BALANCE: MetricInfo = {
@@ -41,4 +44,5 @@ export const DOLLAR_BALANCE: MetricInfo = {
   example: "Ex.: US$ 1.978 a R$ 5,50 valem R$ 10.879.",
   reading: "O saldo em US$ só cresce com o juro; o valor em reais sobe e desce com o dólar.",
   format: (value) => displayDollars(value),
+  topic: "dollar-account",
 };

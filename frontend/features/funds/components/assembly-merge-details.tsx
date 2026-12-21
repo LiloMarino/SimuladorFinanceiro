@@ -29,7 +29,7 @@ export function AssemblyMergeDetails({ merge }: AssemblyMergeDetailsProps) {
           label={
             <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
               Relação de troca
-              <InfoHint label="O que é a relação de troca">
+              <InfoHint label="O que é a relação de troca" topic="fund-control">
                 Quantas cotas da incorporada valem uma da incorporadora, pelo patrimônio por cota do dia da aprovação.
                 Com R$ 50,00 por cota na incorporada e R$ 100,00 na incorporadora, 2 cotas da primeira viram 1 da
                 segunda.

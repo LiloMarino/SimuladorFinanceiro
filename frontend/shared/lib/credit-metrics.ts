@@ -28,6 +28,7 @@ export const VOLATILITY: MetricInfo = {
   reading:
     "Quanto menor, melhor. De 0% a 45% ao ano a nota perde pontos aos poucos; 45% ou mais vale zero. Com menos de 21 pregões de histórico, vale como se fosse 0%.",
   format: (value) => displayPercent(value, 1),
+  topic: "volatility",
 };
 
 export const LATE_PAYMENTS: MetricInfo = {
@@ -38,6 +39,7 @@ export const LATE_PAYMENTS: MetricInfo = {
   reading:
     "Quanto menos atrasos, melhor: sem nenhum, você mantém os 30 pontos. Parcela atrasada derruba a nota na hora e pesa por 12 meses.",
   format: (value) => String(value),
+  topic: "late-payment",
 };
 
 export const SPREAD: MetricInfo = {
@@ -47,6 +49,7 @@ export const SPREAD: MetricInfo = {
   example: "Ex.: nota A paga SELIC + 5. Com a SELIC em 4,25%, o juro é 4,25% + 5,00 = 9,25% ao ano.",
   reading: "Se a renda fixa mais cara do dia rende mais que isso, o juro sobe para essa taxa mais 0,5 ponto.",
   format: displaySpread,
+  topic: "loan-rate",
 };
 
 export const PRICE_TABLE: MetricInfo = {
@@ -57,6 +60,7 @@ export const PRICE_TABLE: MetricInfo = {
   example: "Ex.: R$ 50.000 em 24 vezes a 9,25% ao ano → parcela de R$ 2.281,48 e R$ 4.755,40 de juro no total.",
   reading: "Pagar antes abate os juros que ainda não correram, então quitar cedo sai mais barato que seguir pagando.",
   format: (value) => String(value),
+  topic: "loan-rate",
 };
 
 export const RISK_RATING: MetricInfo = {
@@ -72,12 +76,11 @@ export const RISK_RATING: MetricInfo = {
 export const COST_OF_DEBT: MetricInfo = {
   label: "Custo da dívida",
   description: "O juro médio que você paga",
-  definition:
-    "A média dos juros travados nos seus empréstimos, dando mais peso aos que ainda têm mais saldo a pagar. Sem dívida aberta, vale o juro dos contratos.",
-  example: "Ex.: R$ 80 mil a 9,5% e R$ 20 mil a 12% → o custo médio fica perto de 10%, porque o maior saldo pesa mais.",
-  reading:
-    "Compare com o que a carteira rende: se ela rende mais que o custo da dívida, o empréstimo está trabalhando a seu favor; se rende menos, está comendo patrimônio.",
+  definition: "O juro médio dos seus empréstimos, pesando mais os de maior saldo.",
+  example: "Ex.: R$ 80 mil a 9,5% e R$ 20 mil a 12% → perto de 10%.",
+  reading: "Carteira rendendo menos que isso: quitar é o melhor investimento.",
   format: (value) => `${displayPercent(value, 1)} a.a.`,
+  topic: "prepay",
 };
 
 export const PAYROLL_MARGIN: MetricInfo = {
@@ -90,6 +93,7 @@ export const PAYROLL_MARGIN: MetricInfo = {
   reading:
     "Livre alto: cabe outro consignado. Livre zero: só depois que um contrato terminar e a margem voltar a abrir.",
   format: (value) => displayPercent(value, 0),
+  topic: "payroll-loan",
 };
 
 export const LOCKED_RATE: MetricInfo = {
@@ -101,4 +105,5 @@ export const LOCKED_RATE: MetricInfo = {
   reading:
     "Contratar com a SELIC baixa é bom: o juro fica baixo pelo prazo todo. Contratar com a SELIC alta trava um juro caro.",
   format: (value) => displayPercent(value, 2),
+  topic: "payroll-loan",
 };

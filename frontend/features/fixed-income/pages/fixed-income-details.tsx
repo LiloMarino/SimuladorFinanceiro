@@ -37,7 +37,7 @@ import { useFixedIncomeRedemption } from "../hooks/queries/useFixedIncomeRedempt
 import { isDollarAccount, isPermanentCdb, isRareOffer } from "../lib/daily-liquidity";
 import { DOLLAR_BALANCE } from "../lib/dollar-account-metrics";
 import { INVESTMENT_TYPE_LABELS, RATE_KIND_LABELS, timeToMaturity } from "../lib/labels";
-import { OFFER_RATE, OFFER_REDEMPTION } from "../lib/offer-metrics";
+import { OFFER_RATE, OFFER_REDEMPTION, OFFER_TAX } from "../lib/offer-metrics";
 
 const NOT_FOUND = (
   <ErrorPage
@@ -165,6 +165,7 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
             label: "IR nesse prazo",
             value: offer.tax_exempt ? "Isento" : displayPercent(offer.income_tax_rate_at_maturity),
             detail: offer.tax_exempt ? "LCI e LCA não pagam IR" : "tabela regressiva",
+            metric: OFFER_TAX,
           },
   ];
 

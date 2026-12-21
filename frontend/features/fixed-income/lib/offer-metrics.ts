@@ -21,3 +21,14 @@ export const OFFER_REDEMPTION: MetricInfo = {
   format: (value) => String(value),
   topic: "liquidity",
 };
+
+/** O IR do resgate: a tabela que cai com o tempo, e o IOF dos primeiros 30 dias. */
+export const OFFER_TAX: MetricInfo = {
+  label: "IR nesse prazo",
+  description: "A alíquota sobre o rendimento no vencimento",
+  definition: "22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% depois, só sobre o rendimento.",
+  example: "Ex.: rendeu R$ 1.000 em 200 dias → R$ 200 de IR.",
+  reading: "Antes de 30 dias ainda há IOF, que leva quase todo o rendimento.",
+  format: (value) => String(value),
+  topic: "fixed-income-tax",
+};

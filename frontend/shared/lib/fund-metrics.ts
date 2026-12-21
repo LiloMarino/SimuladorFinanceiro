@@ -9,6 +9,7 @@ export const NET_WORTH: MetricInfo = {
   reading:
     "Maior patrimônio é uma gestora maior, com mais taxa de administração para o gestor. O que importa para o cotista não é o tamanho, e sim o patrimônio por cota.",
   format: (value) => `${value}`,
+  topic: "fund-premium",
 };
 
 export const FEE_PAYABLE: MetricInfo = {
@@ -21,6 +22,7 @@ export const FEE_PAYABLE: MetricInfo = {
   reading:
     "Zero é o normal. Enquanto houver taxa a pagar, a recompra trava e o rendimento do mês paga só o que sobrar depois dela.",
   format: (value) => `${value}`,
+  topic: "fund-fees",
 };
 
 export const LOAN_DEBT: MetricInfo = {
@@ -43,6 +45,7 @@ export const NAV_PER_QUOTA: MetricInfo = {
   reading:
     "Subindo com o tempo, a gestora está rendendo para o cotista; caindo, está perdendo. Começa em R$ 100,00 e o que importa é a distância dali.",
   format: (value) => `${value}`,
+  topic: "fund-premium",
 };
 
 export const MARKET_PRICE: MetricInfo = {
@@ -54,6 +57,7 @@ export const MARKET_PRICE: MetricInfo = {
   reading:
     "Preço acima do patrimônio por cota é ágio: o mercado aposta no gestor. Abaixo é deságio: o mercado desconfia, ou há cotista com pressa de vender.",
   format: (value) => `${value}`,
+  topic: "fund-premium",
 };
 
 export const RANKING_PRICE: MetricInfo = {
@@ -66,6 +70,7 @@ export const RANKING_PRICE: MetricInfo = {
   reading:
     "Perto do patrimônio por cota, é um preço honesto. Colado no teto de +30% ou no piso de −30%, o mercado está forçando o preço.",
   format: (value) => `${value}`,
+  topic: "fund-premium",
 };
 
 export const RANKING_BAND: MetricInfo = {
@@ -77,6 +82,7 @@ export const RANKING_BAND: MetricInfo = {
   reading:
     "A faixa anda junto com o patrimônio por cota. Um negócio fora dela não muda o preço de ranking além do teto ou do piso.",
   format: (value) => `${value}`,
+  topic: "fund-premium",
 };
 
 export const DIVIDEND_YIELD: MetricInfo = {
@@ -88,6 +94,7 @@ export const DIVIDEND_YIELD: MetricInfo = {
   reading:
     "Quanto maior, mais renda para quem compra hoje. Compare com o CDI: yield abaixo dele só compensa se o patrimônio por cota crescer. Yield muito alto com a cota caindo pode ser sinal de que a gestora paga o próprio patrimônio.",
   format: (value) => `${value}%`,
+  topic: "fund-income",
 };
 
 export const PREMIUM: MetricInfo = {
@@ -100,6 +107,7 @@ export const PREMIUM: MetricInfo = {
   reading:
     "Ágio é bom para o gestor, que vende cotas mais caras na oferta, e ruim para quem compra, que paga a mais. Deságio é o contrário. Perto de zero, o preço é justo.",
   format: (value) => `${value}%`,
+  topic: "fund-premium",
 };
 
 export const RETURN_VS_CDI: MetricInfo = {
@@ -112,6 +120,7 @@ export const RETURN_VS_CDI: MetricInfo = {
   reading:
     "Acima do CDI, o gestor entregou mais do que um investimento seguro e paga a taxa de performance. Abaixo, o cotista teria ganhado mais deixando o dinheiro parado em renda fixa.",
   format: (value) => `${value}%`,
+  topic: "fund-income",
 };
 
 export const MANAGEMENT_FEE: MetricInfo = {
@@ -123,6 +132,7 @@ export const MANAGEMENT_FEE: MetricInfo = {
   reading:
     "Taxa baixa atrai cotista; taxa alta come o rendimento. Até 1% ao ano é leve; acima de 2% pesa, a menos que o gestor entregue bem acima do CDI.",
   format: (value) => `${value}%`,
+  topic: "fund-fees",
 };
 
 export const PERFORMANCE_FEE: MetricInfo = {
@@ -135,6 +145,7 @@ export const PERFORMANCE_FEE: MetricInfo = {
   reading:
     "Alinha o gestor com o cotista: ele só ganha se render mais que o CDI. Até 20% é o usual; acima disso fica caro para quem cota.",
   format: (value) => `${value}%`,
+  topic: "fund-fees",
 };
 
 export const HIGH_WATER_MARK: MetricInfo = {
@@ -147,6 +158,7 @@ export const HIGH_WATER_MARK: MetricInfo = {
   reading:
     "Marca d'água longe da cota de hoje: o gestor precisa recuperar a perda antes de voltar a receber performance. Colada na cota: está no pico.",
   format: (value) => `${value}`,
+  topic: "fund-fees",
 };
 
 export const CONTROL: MetricInfo = {
@@ -157,6 +169,7 @@ export const CONTROL: MetricInfo = {
   example: "Ex.: de 10.000 cotas, o controle exige 5.001. Com 5.800, o gestor pode vender 799 cotas e ainda controlar.",
   reading: "Acima de 50% a gestora é sua. Perto da marca, uma compra de outro cotista no mercado já a ameaça.",
   format: (value) => `${value}%`,
+  topic: "fund-control",
 };
 
 export const PREFERENCE_RIGHT: MetricInfo = {
@@ -169,6 +182,7 @@ export const PREFERENCE_RIGHT: MetricInfo = {
   reading:
     "Usar o direito mantém a sua parte da gestora, e o preço é o patrimônio por cota do dia do anúncio, sem ágio. Direito que ninguém usa vai para a sobra, aberta a todos.",
   format: (value) => `${value}`,
+  topic: "fund-issuance",
 };
 
 export const OFFER_COMMISSION: MetricInfo = {
@@ -181,18 +195,17 @@ export const OFFER_COMMISSION: MetricInfo = {
   reading:
     "Sem nenhum Banqueiro de ofertas na sala, nada é descontado e o caixa recebe o valor inteiro. O valor mostrado vale para a captação completa; vendendo menos, a comissão cai na mesma proporção.",
   format: (value) => `${value}`,
+  topic: "fund-issuance",
 };
 
 export const ISSUANCE_ESTIMATE: MetricInfo = {
   label: "Captação estimada",
   description: "Quanto os bots cotistas e o Mercado devem comprar da sobra",
-  definition:
-    "É a faixa de dinheiro que entra no caixa da gestora com o que bots cotistas e o Mercado devem comprar da sobra, no último pregão dela. A emissão tem duas fases: na preferência, só os cotistas do anúncio compram, cada um até o seu direito; na sobra, qualquer jogador compra pelo livro de ofertas, ao preço fixo. Bots e Mercado só entram no último pregão da sobra, depois dos jogadores. Cada bot compra se o preço fixo cabe no valor que ele dá à cota: o patrimônio por cota mais o prêmio do desempenho sobre o CDI, ou o ágio que a cota tinha antes do anúncio, o que for maior. O Mercado compra a fração da sobra que o maior entre o desempenho e o ágio pede: com 20% ele leva a sobra inteira, com 10% leva metade. A faixa vai da opinião mais pessimista à mais otimista dos bots.",
-  example:
-    "Ex.: sobra de 200 cotas a R$ 100,00 e ágio de 10%. Se os bots levam 30 cotas, o Mercado compra metade das 170 que restam: 85 cotas. Total de 115 cotas, R$ 11.500,00; a comissão de 1% sobre os R$ 3.000,00 dos bots (R$ 30,00) sai, e entram R$ 11.470,00 no caixa da gestora.",
-  reading:
-    "Faixa de R$ 0,00 a R$ 0,00 é emissão sem apelo: a gestora rende menos que o CDI e a cota não tem ágio. É uma estimativa do que bots e Mercado compram: jogadores também compram na sobra, e o caixa dos bots pode mudar até o último pregão.",
+  definition: "O que bots cotistas e o Mercado devem comprar da sobra, no último pregão dela, já sem a comissão.",
+  example: "Ex.: sobra de 200 cotas a R$ 100 com ágio de 10% → cerca de R$ 11.470.",
+  reading: "Faixa em zero é emissão sem apelo: rende menos que o CDI e sem ágio.",
   format: (value) => `${value}`,
+  topic: "fund-issuance",
 };
 
 export const BUYBACK_PREMIUM_COST: MetricInfo = {
@@ -217,6 +230,7 @@ export const DISTRIBUTION_RATE: MetricInfo = {
   reading:
     "Toda gestora nasce com 95%. Perto de 100% atrai quem quer renda todo mês, mas deixa a gestora com pouco caixa para comprar ativos. Perto de 0% faz o patrimônio por cota crescer mais, sem pagar nada ao cotista. Não há valor certo: depende do cotista que você quer atrair.",
   format: (value) => `${value}%`,
+  topic: "fund-income",
 };
 
 export const REALIZED_PROFIT: MetricInfo = {
@@ -229,6 +243,7 @@ export const REALIZED_PROFIT: MetricInfo = {
   reading:
     "Positivo é o que pode virar rendimento. Zero ou negativo, o mês não distribui nada, e o prejuízo não é cobrado no mês seguinte.",
   format: (value) => `${value}`,
+  topic: "fund-income",
 };
 
 export const YIELD_PER_QUOTA: MetricInfo = {
@@ -240,6 +255,7 @@ export const YIELD_PER_QUOTA: MetricInfo = {
   reading:
     "Compare com o patrimônio por cota: R$ 9,50 sobre uma cota de R$ 125,00 é 7,6% no mês. Rendimento alto sustentado por meses é sinal de carteira que realiza lucro de verdade.",
   format: (value) => `${value}`,
+  topic: "fund-income",
 };
 
 export const TOTAL_RETURN: MetricInfo = {
@@ -252,6 +268,7 @@ export const TOTAL_RETURN: MetricInfo = {
   reading:
     "É a medida justa para comparar gestoras que distribuem muito com as que distribuem pouco, e a mesma em que a taxa de performance é cobrada. Acima do CDI, a gestora entregou mais que a renda fixa segura.",
   format: (value) => `${value}%`,
+  topic: "fund-income",
 };
 
 export const CREDIT_RATING: MetricInfo = {
@@ -262,4 +279,5 @@ export const CREDIT_RATING: MetricInfo = {
   example: "Ex.: 32 de alavancagem + 14 de volatilidade + 30 de pagamentos = 76, nota A: SELIC + 5%.",
   reading: "Abaixo de 30 pontos a nota é D e o empréstimo some.",
   format: (value) => `${value}`,
+  topic: "risk-rating",
 };

@@ -4,16 +4,14 @@ import { displayMoney, displayPercent } from "@/shared/lib/utils/display";
 export const MARK_TO_MARKET: MetricInfo = {
   label: "Marcação",
   description: "Quanto o preço de hoje está acima ou abaixo da curva do título",
-  definition:
-    "O Tesouro compra de volta pelo preço do dia, e esse preço sobe quando a taxa cai e desce quando a taxa sobe. A marcação é a diferença entre esse preço e o valor que o título teria seguindo a taxa que você travou na compra.",
-  example:
-    "Ex.: você comprou a 11,80% ao ano e hoje o mesmo título paga 13,52%. Quem compra agora ganha mais que você, então o seu vale menos: se pela curva ele valeria R$ 26.682,67 e o mercado paga R$ 24.266,25, a marcação é −R$ 2.416,42.",
-  reading:
-    "Positiva (verde) quando a taxa caiu desde a sua compra: vender antes do vencimento rende mais que a curva. Negativa (vermelha) quando a taxa subiu: vender agora perde parte do ganho. Esperar até o vencimento zera a marcação. O Tesouro Selic quase não marca, porque acompanha a taxa do dia.",
+  definition: "O preço de venda do dia menos o valor pela taxa que você travou na compra.",
+  example: "Ex.: comprou a 11,80%, hoje paga 13,52% → −R$ 2.416,42.",
+  reading: "Taxa subiu, marca negativo; esperar o vencimento zera a marcação.",
   format: (value) => {
     const amount = Number(value);
     return `${amount < 0 ? "−" : amount > 0 ? "+" : ""}${displayMoney(Math.abs(amount))}`;
   },
+  topic: "mark-to-market",
 };
 
 export const EQUIVALENT_TODAY: MetricInfo = {
@@ -26,6 +24,7 @@ export const EQUIVALENT_TODAY: MetricInfo = {
   reading:
     "Quanto maior, mais o título rende por ano. Para Selic e IPCA+ é uma estimativa: se o indicador mudar, o rendimento muda junto; o Prefixado é a única taxa certa desde a compra.",
   format: (value) => displayPercent(value),
+  topic: "treasury-bonds",
 };
 
 export const TODAY_RATE: MetricInfo = {
@@ -38,6 +37,7 @@ export const TODAY_RATE: MetricInfo = {
   reading:
     "A barra mostra o quanto da taxa é base (cinza) e o quanto é prêmio (cor da faixa de risco). Prêmio grande quer dizer país arriscado: rende mais, mas o governo paga mais juros e perde aprovação.",
   format: (value) => displayPercent(value),
+  topic: "treasury-bonds",
 };
 
 export const SOLD_UNTIL: MetricInfo = {
@@ -62,4 +62,5 @@ export const YIELDED: MetricInfo = {
   reading:
     "Sempre sobe com o tempo, porque os juros se acumulam dia a dia. Quanto vale a venda hoje depende também da marcação e do imposto de renda sobre o ganho.",
   format: (value) => displayMoney(value),
+  topic: "mark-to-market",
 };
