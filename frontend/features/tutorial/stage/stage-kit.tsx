@@ -248,6 +248,18 @@ export function PressWhen({ finder, id, pressed, delay = 0 }: PressWhenProps) {
   return null;
 }
 
+interface ClickWhenProps {
+  finder: Finder;
+  id: string;
+  delay?: number;
+}
+
+/** Clica uma vez no elemento que o `finder` acha, depois de `delay`: o botão reage como no clique de verdade. */
+export function ClickWhen({ finder, id, delay = 0 }: ClickWhenProps) {
+  useWhenFound(finder, id, (element) => element.click(), delay);
+  return null;
+}
+
 /** Aviso de compra feita, desenhado dentro do palco e fora do Toaster real. */
 export function StageToast({ children }: { children: string }) {
   return (

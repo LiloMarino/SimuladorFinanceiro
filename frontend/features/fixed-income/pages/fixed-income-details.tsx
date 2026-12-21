@@ -6,7 +6,6 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { ErrorPage } from "@/pages/error";
 import { DailyLiquidityBadge } from "@/shared/components/daily-liquidity-badge";
 import { ErrorState } from "@/shared/components/error-state";
@@ -28,8 +27,7 @@ import {
   parseLocalDate,
 } from "@/shared/lib/utils/display";
 import type { FixedIncomeOffer, FixedIncomePosition, FixedIncomeQuote } from "@/types";
-import { InvestmentTicket } from "../components/investment-ticket";
-import { RedemptionTicket } from "../components/redemption-ticket";
+import { TradePanel, type TradeTab } from "../components/trade-panel";
 import { useFixedIncomeAsset } from "../hooks/queries/useFixedIncomeAsset";
 import { useFixedIncomeAssets } from "../hooks/queries/useFixedIncomeAssets";
 import { useFixedIncomeProjection } from "@/shared/hooks/queries/useFixedIncomeProjection";
@@ -90,7 +88,7 @@ export default function FixedIncomeDetailPage() {
 
 function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncomeOffer; today: string }) {
   const [searchParams] = useSearchParams();
-  const [tab, setTab] = useState<"invest" | "redeem">(searchParams.get("tab") === "redeem" ? "redeem" : "invest");
+  const [tab, setTab] = useState<TradeTab>(searchParams.get("tab") === "redeem" ? "redeem" : "invest");
   const [amountText, setAmountText] = useState(formatMoney("0"));
   const { data: quote, error, isLoading, refetch } = useFixedIncomeProjection(id, normalizeNumberString(amountText));
   const { data: offers } = useFixedIncomeAssets();
@@ -104,7 +102,6 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
   // A oferta rara some do catálogo no fim do mês: quem aplicou segue resgatando, ninguém aplica mais
   const leftCatalogOn =
     offer.offered_until && today > offer.offered_until ? displayIsoNextDay(offer.offered_until) : null;
-  const activeTab = leftCatalogOn ? "redeem" : tab;
   const heldDays = position
     ? differenceInCalendarDays(parseLocalDate(today), parseLocalDate(position.first_applied_date))
     : 0;
@@ -247,49 +244,19 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
         </div>
         {quote && !error && (
           <div className="grid gap-4">
-            <Card>
-              <CardContent>
-                <div className="grid gap-4">
-                  <ToggleGroup
-                    variant="segmented"
-                    size="lg"
-                    className="w-full *:flex-1"
-                    aria-label="Investir ou resgatar"
-                    value={[activeTab]}
-                    onValueChange={(values) => {
-                      if (values[0] === "invest" || values[0] === "redeem") setTab(values[0]);
-                    }}
-                  >
-                    <ToggleGroupItem value="invest" tone="success" disabled={leftCatalogOn !== null}>
-                      Investir
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="redeem" tone="dark">
-                      Resgatar
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-
-                  {activeTab === "invest" ? (
-                    <InvestmentTicket
-                      assetId={id}
-                      offer={offer}
-                      amountText={amountText}
-                      onAmountChange={setAmountText}
-                      quote={quote}
-                    />
-                  ) : (
-                    <RedemptionTicket
-                      assetId={id}
-                      offer={offer}
-                      position={position}
-                      today={today}
-                      leftCatalogOn={leftCatalogOn}
-                      permanentCdbId={permanentCdbId}
-                      onInvest={() => setTab("invest")}
-                    />
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+            <TradePanel
+              id={id}
+              offer={offer}
+              position={position}
+              today={today}
+              quote={quote}
+              amountText={amountText}
+              onAmountChange={setAmountText}
+              tab={tab}
+              onTabChange={setTab}
+              leftCatalogOn={leftCatalogOn}
+              permanentCdbId={permanentCdbId}
+            />
             {position && <PositionCard assetId={id} offer={offer} position={position} today={today} />}
           </div>
         )}

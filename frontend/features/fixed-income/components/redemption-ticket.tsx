@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { differenceInCalendarDays } from "date-fns";
 import { CircleCheck, Info, TriangleAlert } from "lucide-react";
@@ -107,6 +107,7 @@ type RedemptionFormProps = Omit<RedemptionTicketProps, "position" | "onInvest"> 
 };
 
 function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, redeem, onDone }: RedemptionFormProps) {
+  const formId = useId();
   const [amountText, setAmountText] = useState(formatMoney("0"));
   const [touched, setTouched] = useState(false);
   const amount = Number(normalizeNumberString(amountText)) || 0;
@@ -197,7 +198,7 @@ function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, 
         {leftCatalogOn && <LeftCatalog date={leftCatalogOn} offer={offer} />}
 
         <form
-          id="redeem-form"
+          id={formId}
           onSubmit={(event) => {
             event.preventDefault();
             if (canSubmit) submit();
@@ -304,7 +305,7 @@ function RedemptionForm({ assetId, offer, today, leftCatalogOn, permanentCdbId, 
         {leftCatalogOn && permanentCdbId && <PermanentCdbLink id={permanentCdbId} />}
 
         <DisabledHint reason={canSubmit || locked || redeem.isPending ? null : blockedReason} className="flex *:flex-1">
-          <Button type="submit" form="redeem-form" size="lg" variant={fund ? "fund" : "dark"} disabled={!canSubmit}>
+          <Button type="submit" form={formId} size="lg" variant={fund ? "fund" : "dark"} disabled={!canSubmit}>
             {redeem.isPending && <Spinner />}
             {redeem.isPending
               ? "Resgatando…"

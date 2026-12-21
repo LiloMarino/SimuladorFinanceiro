@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { addDays, format } from "date-fns";
 import { CircleCheck } from "lucide-react";
@@ -40,6 +40,7 @@ type InvestmentTicketProps = {
 
 /** Aba "Investir" da boleta: valor, caixa antes e depois e o que o título devolve. */
 export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, quote }: InvestmentTicketProps) {
+  const formId = useId();
   const [touched, setTouched] = useState(false);
   const amount = Number(normalizeNumberString(amountText)) || 0;
   const overCash = amount > Number(quote.cash_before);
@@ -116,7 +117,7 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
         )}
 
         <form
-          id="invest-form"
+          id={formId}
           onSubmit={(event) => {
             event.preventDefault();
             if (canSubmit) submit();
@@ -206,7 +207,7 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
         >
           <Button
             type="submit"
-            form="invest-form"
+            form={formId}
             data-guided-target="invest-submit"
             size="lg"
             variant={fund ? "fund" : "success"}

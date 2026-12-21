@@ -1,4 +1,27 @@
-import type { CreditOverview, IndicatorSettings, MarketQuote, Order, Position, StockCandle } from "@/types";
+import type {
+  CreditOverview,
+  EconomicIndicators,
+  FixedIncomeOffer,
+  FixedIncomePosition,
+  IndicatorSettings,
+  MarketQuote,
+  Order,
+  Position,
+  StockCandle,
+} from "@/types";
+import {
+  STAGE_FI_APPLIED,
+  STAGE_FI_CAP,
+  STAGE_FI_CDI,
+  STAGE_FI_IDS,
+  STAGE_FI_OFFERED_UNTIL,
+  STAGE_FI_PURCHASE_DATE,
+  STAGE_FI_RATE,
+  stageEffectiveAnnualRate,
+  stagePositionValue,
+  STAGE_FI_TODAY,
+  type FixedIncomeScenario,
+} from "./fake-fixed-income";
 import {
   STAGE_CREDIT_CASH,
   STAGE_DEBT_LIMIT,
@@ -266,3 +289,112 @@ export const STAGE_CREDIT_OVERVIEW: CreditOverview = {
   suggestions: [],
   portfolio_return_12m: "0.182",
 };
+
+/** Os indicadores do exemplo: o CDI de 10% que a renda fixa usa, e a SELIC no mesmo valor. */
+export const STAGE_INDICATORS: EconomicIndicators = {
+  ipca: "0.05",
+  selic: String(STAGE_SELIC),
+  cdi: String(STAGE_FI_CDI),
+  fed: "0.05",
+};
+
+const offerOf = (
+  fields: Pick<FixedIncomeOffer, "asset_uuid" | "name" | "issuer" | "investment_type" | "maturity_date"> &
+    Partial<FixedIncomeOffer> & { pct: number },
+): FixedIncomeOffer => {
+  const { pct, ...rest } = fields;
+  return {
+    rate_index: "CDI",
+    interest_rate: String(pct),
+    daily_liquidity: false,
+    player_cap: null,
+    offered_until: null,
+    risk_premium: null,
+    index_rate: String(STAGE_FI_CDI),
+    effective_annual_rate: String(stageEffectiveAnnualRate(pct)),
+    tax_exempt: false,
+    income_tax_rate_at_maturity: "0.15",
+    fx_rate: null,
+    fx_iof_rate: null,
+    profession_offer: false,
+    ...rest,
+  };
+};
+
+/** O CDB de 100% do CDI, aberto a partida inteira: a linha fixada no topo da lista. */
+export const STAGE_FI_PERMANENT_OFFER = offerOf({
+  asset_uuid: "stage-cdb-permanent",
+  name: "CDB Nubank Liquidez Diária",
+  issuer: "Nubank",
+  investment_type: "CDB",
+  maturity_date: "2050-03-14",
+  daily_liquidity: true,
+  pct: 1,
+});
+
+/** A oferta rara do mês: 110% do CDI, liquidez diária e teto de R$ 20 mil por jogador. É o título do exemplo. */
+export const STAGE_FI_RARE_OFFER = offerOf({
+  asset_uuid: STAGE_FI_IDS.invest,
+  name: "CDB Banco Inter Liquidez Diária",
+  issuer: "Banco Inter",
+  investment_type: "CDB",
+  maturity_date: "2025-03-14",
+  daily_liquidity: true,
+  player_cap: String(STAGE_FI_CAP),
+  offered_until: STAGE_FI_OFFERED_UNTIL,
+  pct: STAGE_FI_RATE,
+});
+
+/** Ofertas do mês sem liquidez diária, para a comparação de taxa e prazo na lista. */
+export const STAGE_FI_LOCKED_OFFERS: FixedIncomeOffer[] = [
+  offerOf({
+    asset_uuid: "stage-cdb-locked",
+    name: "CDB XP",
+    issuer: "XP",
+    investment_type: "CDB",
+    maturity_date: "2026-03-14",
+    pct: 1.04,
+  }),
+  offerOf({
+    asset_uuid: "stage-lci-locked",
+    name: "LCI Santander",
+    issuer: "Santander",
+    investment_type: "LCI",
+    maturity_date: "2025-03-14",
+    tax_exempt: true,
+    income_tax_rate_at_maturity: "0",
+    pct: 0.92,
+  }),
+];
+
+/** A aplicação de R$ 5.000 no título do exemplo, com o valor que ele tem no dia de cada resgate. */
+export function stageFixedIncomePosition(scenario: Exclude<FixedIncomeScenario, "invest">): FixedIncomePosition {
+  const value = stagePositionValue(STAGE_FI_TODAY[scenario]);
+  const offer = STAGE_FI_RARE_OFFER;
+  return {
+    asset: {
+      asset_uuid: STAGE_FI_IDS[scenario],
+      name: offer.name,
+      issuer: offer.issuer,
+      investment_type: offer.investment_type,
+      rate_index: offer.rate_index,
+      maturity_date: offer.maturity_date,
+      interest_rate: offer.interest_rate,
+      daily_liquidity: offer.daily_liquidity,
+      player_cap: offer.player_cap,
+      offered_until: offer.offered_until,
+      risk_premium: offer.risk_premium,
+    },
+    total_applied: STAGE_FI_APPLIED.toFixed(2),
+    current_value: value.toFixed(2),
+    market_value: value.toFixed(2),
+    mark: "0.00",
+    first_applied_date: STAGE_FI_PURCHASE_DATE,
+    return_value: (value - STAGE_FI_APPLIED).toFixed(2),
+    return_pct: String((value - STAGE_FI_APPLIED) / STAGE_FI_APPLIED),
+    portfolio_pct: "0.1",
+    redeemable_today: value.toFixed(2),
+    usd_amount: null,
+    fx_rate: null,
+  };
+}

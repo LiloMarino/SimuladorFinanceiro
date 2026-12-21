@@ -24,6 +24,7 @@ export const TOPIC_IDS = [
   "fibonacci",
   "dividends",
   "forced-loss-cut",
+  "apply-fixed-income",
   "fixed-income-tax",
   "dollar-account",
   "treasury-bonds",

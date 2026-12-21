@@ -34,11 +34,12 @@ const simulation = { simulation: null, simulationActive: true, loading: false, f
 const manualStrategy: MyStrategy = { active: null, error: null, resumed: false, open_orders: 0, panel: null };
 
 /** Cache próprio do palco: tudo que a cena lê já vem semeado, e nada é buscado de novo. */
-function createStageClient() {
+function createStageClient(seed?: (client: QueryClient) => void) {
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false, refetchOnWindowFocus: false } },
   });
   client.setQueryData(queryKeys.myStrategyOf("personal"), manualStrategy);
+  seed?.(client);
   return client;
 }
 
@@ -46,12 +47,13 @@ function createStageClient() {
  * Palco da ilustração: os componentes reais do app, com dados fixos e sem interação, em tamanho real.
  * O roteador é o do app (o portal da janela preserva o contexto): links e linhas clicáveis só não são acionados.
  */
-export function TutorialStage({ children }: { children: ReactNode }) {
+export function TutorialStage({ children, seed }: { children: ReactNode; seed?: (client: QueryClient) => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const [client] = useState(createStageClient);
+  const [client] = useState(() => createStageClient(seed));
 
-  // A prévia da ordem é a única chamada que chega à rede: o interceptador vale enquanto o palco existe.
-  // Ele entra antes dos efeitos dos filhos, que já pedem a prévia ao montar.
+  // As chamadas do exemplo (prévia da ordem, simulação do empréstimo, cotações da renda fixa) são respondidas
+  // pelo interceptador, que vale enquanto o palco existe. Ele entra antes dos efeitos dos filhos, que já pedem
+  // esses dados ao montar. A renda fixa lê e escreve só no cache do palco.
   useLayoutEffect(() => {
     const restore = installStageFetch();
     return () => {
