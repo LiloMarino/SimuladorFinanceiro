@@ -65,12 +65,12 @@ export function TeamHeadline({
 
   return (
     <Card>
-      <CardContent>
+      <CardContent className="@container">
         <div
-          className="grid items-center gap-5 lg:grid-cols-[1fr_repeat(3,170px)]"
+          className="grid items-center gap-5 @xl:grid-cols-3 @min-[60rem]:grid-cols-[1fr_repeat(3,170px)]"
           style={{ "--team": teamColor(subject.team) } as CSSProperties}
         >
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 @xl:col-span-3 @min-[60rem]:col-span-1">
             <span className="grid size-19 shrink-0 place-content-center rounded-xl bg-(--team) text-center text-primary-foreground">
               <span className="text-2xl leading-none font-bold">{subject.position}º</span>
               <span className="text-xs opacity-80">de {teams.length}</span>

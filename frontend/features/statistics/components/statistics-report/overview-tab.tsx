@@ -59,7 +59,7 @@ export function OverviewTab({ simulationIds, currentPlayerName = "", onlyPlayer 
   // Partida em equipes: o ranking, a nota e os membros são da equipe, com os jogadores abaixo
   if (data.player_grouping === "TEAMS") {
     return (
-      <div className="grid gap-5">
+      <div className="grid grid-cols-1 gap-5">
         {data.teams.length > 0 && (
           <TeamHeadline report={data} currentPlayerName={currentPlayerName} finished={finished} />
         )}
@@ -92,7 +92,7 @@ export function OverviewTab({ simulationIds, currentPlayerName = "", onlyPlayer 
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       {simulationIds.length === 1 && data.players.length > 0 && (
         <Headline report={data} currentPlayerName={currentPlayerName} finished={finished} />
       )}
@@ -229,9 +229,9 @@ function Headline({
 
   return (
     <Card>
-      <CardContent>
-        <div className="grid items-center gap-5 lg:grid-cols-[1fr_repeat(3,170px)]">
-          <div className="flex items-center gap-4">
+      <CardContent className="@container">
+        <div className="grid items-center gap-5 @xl:grid-cols-3 @min-[60rem]:grid-cols-[1fr_repeat(3,170px)]">
+          <div className="flex items-center gap-4 @xl:col-span-3 @min-[60rem]:col-span-1">
             <span className="grid size-19 shrink-0 place-content-center rounded-xl bg-foreground text-center text-primary-foreground">
               <span className="text-2xl leading-none font-bold">{you ? `${you.position}º` : "—"}</span>
               <span className="text-xs text-sidebar-foreground">de {players.length}</span>
