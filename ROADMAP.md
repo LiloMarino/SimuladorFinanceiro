@@ -37,7 +37,7 @@
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F123](#f123), [F159](#f159) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380), [F395](#f395), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F414](#f414), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422), [F423](#f423), [F424](#f424), [F425](#f425), [F426](#f426), [F427](#f427), [F430](#f430) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380), [F395](#f395), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422), [F423](#f423), [F424](#f424), [F425](#f425), [F426](#f426), [F427](#f427), [F430](#f430) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F428](#f428), [F429](#f429), [F430](#f430) | — | — | — |
@@ -72,7 +72,6 @@
 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F413**](#f413) | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | M28 · 5.1 | — | Alto | Bom | ⏳ |
-| [**F414**](#f414) | Feature | Tópicos de conceito do lobby, dos bots e do modo automático | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F415**](#f415) | Feature | Tópicos de conceito do governo, da eleição e da economia | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F416**](#f416) | Feature | Tópicos de conceito da profissão | M28 · 5.1 | — | Alto | Médio | ⏳ |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
@@ -81,7 +80,7 @@
 | [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (40 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (41 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -104,17 +103,18 @@
 | **D18** | — | Uma migration por versão; caminho antigo só cai numa major | — | — | — | — | ✅ |
 | **D19** | — | O eleitorado são grupos, cada um com apoio e rejeição por partido | — | [F176](#f176) | — | — | ✅ |
 | **D20** | — | A economia da partida é a história mais o desvio que o governo causa | — | [F227](#f227) | — | — | ✅ |
-| **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F227](#f227), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F414](#f414), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422) | — | — | ✅ |
+| **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F227](#f227), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422) | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | — | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
-| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F133](#f133), [F193](#f193), [F225](#f225), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F414](#f414), [F415](#f415), [F416](#f416), [F422](#f422), [F423](#f423), [F426](#f426), [F427](#f427), [F430](#f430) | — | — | ✅ |
+| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F133](#f133), [F193](#f193), [F225](#f225), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F422](#f422), [F423](#f423), [F426](#f426), [F427](#f427), [F430](#f430) | — | — | ✅ |
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F419](#f419), [F421](#f421), [F422](#f422), [F423](#f423), [F425](#f425), [F426](#f426), [F427](#f427), [F430](#f430) | — | — | ✅ |
 | [**F132**](#f132) | Feature | Tópico "Entrar na sala" do Como jogar | — | — | — | — | 🚫 |
 | [**F133**](#f133) | Feature | Tópicos de conceitos do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 | — | — | — | ✅ |
+| [**F414**](#f414) | Feature | Tópicos de conceito do lobby, dos bots e do modo automático | — | — | — | — | 🚫 |
 | [**F418**](#f418) | Feature | Tópico "Avançar o tempo" do Como jogar | — | — | — | — | 🚫 |
 | [**F420**](#f420) | Feature | Tópico "Ler as estatísticas" do Como jogar | — | — | — | — | 🚫 |
 | [**F422**](#f422) | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | M28 · 5.1 | — | — | — | ✅ |
@@ -140,7 +140,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 10/31 concluídos
+> **Progresso:** 10/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -161,20 +161,19 @@
 | 15 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | [F410](#f410), [F133](#f133) | ⏳ Pendente |
 | 16 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | [F410](#f410), [F133](#f133) | ⏳ Pendente |
 | 17 | [**F413**](#f413) | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 18 | [**F414**](#f414) | Feature | Tópicos de conceito do lobby, dos bots e do modo automático | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 19 | [**F415**](#f415) | Feature | Tópicos de conceito do governo, da eleição e da economia | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 20 | [**F416**](#f416) | Feature | Tópicos de conceito da profissão | [F410](#f410), [F133](#f133) | ⏳ Pendente |
-| 21 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | [F158](#f158), [F410](#f410) | 🔍 Em avaliação |
-| 22 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | — | 🔍 Em avaliação |
-| 23 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | — | 🔍 Em avaliação |
-| 24 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | [F123](#f123) | 🔍 Em avaliação |
-| 25 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | — | ⏳ Pendente |
-| 26 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
-| 27 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | [F140](#f140) | ⏳ Pendente |
-| 28 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
-| 29 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
-| 30 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
-| 31 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
+| 18 | [**F415**](#f415) | Feature | Tópicos de conceito do governo, da eleição e da economia | [F410](#f410), [F133](#f133) | ⏳ Pendente |
+| 19 | [**F416**](#f416) | Feature | Tópicos de conceito da profissão | [F410](#f410), [F133](#f133) | ⏳ Pendente |
+| 20 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | [F158](#f158), [F410](#f410) | 🔍 Em avaliação |
+| 21 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | — | 🔍 Em avaliação |
+| 22 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | — | 🔍 Em avaliação |
+| 23 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | [F123](#f123) | 🔍 Em avaliação |
+| 24 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | — | ⏳ Pendente |
+| 25 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
+| 26 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | [F140](#f140) | ⏳ Pendente |
+| 27 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
+| 28 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
+| 29 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
+| 30 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
 
 ### 5.2 — Jogo pela internet e servidor (M27)
 
@@ -214,12 +213,12 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 · 11º | 0 | Baixo | Bom | ⏳ |
 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | M28 · 5.1 · 12º | 0 | Baixo | Bom | ⏳ |
-| [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | M28 · 5.1 · 13º | 9 | Baixo | Excelente | ⏳ |
-| [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.1 · 22º | 0 | — | — | 🔍 |
-| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.1 · 23º | 1 | — | — | 🔍 |
-| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 25º | 0 | Alto | Médio | ⏳ |
-| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 26º | 2 | Alto | Bom | ⏳ |
-| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 29º | 1 | Médio | Bom | ⏳ |
+| [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | M28 · 5.1 · 13º | 8 | Baixo | Excelente | ⏳ |
+| [**F131**](#f131) | Feature | Catálogo de padrões de vela | M28 · 5.1 · 21º | 0 | — | — | 🔍 |
+| [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | M28 · 5.1 · 22º | 1 | — | — | 🔍 |
+| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 24º | 0 | Alto | Médio | ⏳ |
+| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 25º | 2 | Alto | Bom | ⏳ |
+| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 28º | 1 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -250,7 +249,6 @@
 | **F411** | Feature | Tópicos de conceito da boleta e da renda variável | N25, N19 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Médio | Alto | Bom |
 | **F412** | Feature | Tópicos de conceito das estatísticas e do backtest | N25 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Médio | Baixo | Alto | Bom |
 | **F413** | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | N25 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Baixo | Alto | Bom |
-| **F414** | Feature | Tópicos de conceito do lobby, dos bots e do modo automático | N25 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Médio | Baixo | Médio | Bom |
 | **F415** | Feature | Tópicos de conceito do governo, da eleição e da economia | N25, N41 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Médio | Alto | Bom |
 | **F416** | Feature | Tópicos de conceito da profissão | N25 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Baixo | Médio | Médio |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
@@ -358,9 +356,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f413"></a>
 **F413 — Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos.** Serve N25; condicionado por D27 e D21. **O que o jogador passa a poder fazer:** aprender pelo exemplo o que decide numa oferta de crédito, num título e numa gestora, clicando no ⓘ. Os textões de hoje estão aqui: captação estimada (~130 palavras), custo da dívida (~82), cheque especial (~71) e marcação do Tesouro (~70); e há campos sem explicação nenhuma (prazo e juro no prazo todo do empréstimo, o rendimento e a performance da gestora, os campos do resgate, a liquidez diária). **Conceitos:** no crédito, o spread sobre a SELIC, a parcela pela Tabela Price, prazo, juro no prazo todo e limite, margem consignável e juro travado, multa e mora, pagar antes (o juro que não correu), as faixas da nota e como subir, custo da dívida e cheque especial; no Tesouro, marcação a mercado, Selic, Prefixado e IPCA+, cobertura, termômetro de risco e prêmio de risco; na renda fixa, liquidez diária, valor bruto e líquido, IR que cai com o tempo, IOF dos 30 primeiros dias e conta em dólar (o ponto em que empata e o IR de 15%); nos fundos, ágio e P/VP, captação, preço de ranking, controle de 50%, taxa de administração, taxa de performance e marca d'água, emissão, oferta pública e sobra, caixa da gestora e relação de troca na fusão; na meta, a previsão pelo ritmo. Ficam fora: a nota de risco (F133) e Alavancagem (já existe). **Mecanismo (igual nos cards de área):** cada conceito vira um tópico no molde da ilustração de conceito (F133): exemplo numérico, texto curto e o aviso "Bom e ruim", com a cena em `features/tutorial/topics/`, a entrada no registro `features/tutorial/lib/topics.ts` (num grupo próprio da área, no `groups`) e o ID em `shared/lib/tutorial-topic-ids.ts`. A dica do conceito encolhe para ~30 palavras (o que o número é e como lê-lo) e ganha o `topic`, e o resto do texto de hoje migra para o tópico (D27). Onde o conceito aparece sem dica nenhuma, a dica nasce. O tópico termina no "Saiba mais" para a página da docs da tela (D21) até a reorganização da docs criar a página do conceito. **Antes do código:** a lista abaixo, tirada da varredura das dicas de 19/12, passa pelo usuário (o que vira tópico, o que fica só na dica curta, o que se junta num tópico só), e os textos dos tópicos são aprovados em lote. Um teste confere que todo `topic` citado por dica existe no registro. **Gatilho:** depois do ⓘ em dois gestos e do molde da F133.
-
-<a id="f414"></a>
-**F414 — Tópicos de conceito do lobby, dos bots e do modo automático.** Serve N25; condicionado por D27 e D21. **O que o jogador passa a poder fazer:** entender cada regra da sala antes de mexer nela e saber o que a nota de um bot e o termômetro da estratégia dizem. Os textões de hoje estão aqui: a nota, a faixa e o nível do bot (~140 palavras), taxa de retirada (~79), conta inicial do governo (~75), taxa de performance da ficha (~75), meta mínima (~70), quem decide a SELIC (~70), desbalanceamento (~70) e a regra dos 4% (~65); e o impacto de preço das ordens, com o k e o T, não tem dica nenhuma. **Conceitos:** impacto de preço das ordens, intensidade (k) e volta ao histórico (T), com os modos Realista, Forte e Personalizado; as taxas da alavancagem (aluguel do vendido, ganho de quem empresta, acréscimo da margem); carência e mínimo de cotas no mercado da tomada de controle; meta de patrimônio, meta corrigida pela inflação e meta mínima; taxa de retirada e regra dos 4%; correção do salário e da despesa pelo IPCA; o herdeiro; dificuldade do computador, margem de erro da pesquisa, conta inicial do governo e quem decide a SELIC; taxas de administração e de performance da gestora nas regras e na ficha; a nota, a faixa e o nível do bot; no modo automático, o termômetro e os votos dele, o desbalanceamento e o rebalanceamento, e as boletas travadas. Os indicadores dentro do termômetro apontam para os tópicos da F193. **Mecanismo (igual nos cards de área):** cada conceito vira um tópico no molde da ilustração de conceito (F133): exemplo numérico, texto curto e o aviso "Bom e ruim", com a cena em `features/tutorial/topics/`, a entrada no registro `features/tutorial/lib/topics.ts` (num grupo próprio da área, no `groups`) e o ID em `shared/lib/tutorial-topic-ids.ts`. A dica do conceito encolhe para ~30 palavras (o que o número é e como lê-lo) e ganha o `topic`, e o resto do texto de hoje migra para o tópico (D27). Onde o conceito aparece sem dica nenhuma, a dica nasce. O tópico termina no "Saiba mais" para a página da docs da tela (D21) até a reorganização da docs criar a página do conceito. **Antes do código:** a lista abaixo, tirada da varredura das dicas de 19/12, passa pelo usuário (o que vira tópico, o que fica só na dica curta, o que se junta num tópico só), e os textos dos tópicos são aprovados em lote. Um teste confere que todo `topic` citado por dica existe no registro. **Gatilho:** depois do ⓘ em dois gestos e do molde da F133.
 
 <a id="f415"></a>
 **F415 — Tópicos de conceito do governo, da eleição e da economia.** Serve N25 e N41; condicionado por D27 e D21. **O que o jogador passa a poder fazer:** aprender a jogar o governo e a eleição pelo exemplo, clicando no ⓘ, em vez de ler as dicas mais longas do jogo: de 135 dicas nessas telas, 131 passam de 50 palavras, e a maior (o Focus na decisão do Copom) tem 174. **Conceitos:** na SELIC, a decisão do Copom, o Focus e a surpresa, o juro real, o teto por reunião e a credibilidade; na conta do governo, receita, resultado primário, juros da dívida, dívida sobre o PIB, primário que estabiliza a dívida e as causas da dívida; nos impostos, a alíquota, os quatro impostos e o ajuste ao primário; no gasto, o custo e o efeito na inflação; a fila das medidas, a inflação esperada e como uma medida vira regra; no Congresso, base do governo, bancada e orientação do líder, desobediência, emendas, verba equivalente, alta do setor e favorecimento; na eleição, barreira de 5%, como os votos viram cadeiras, intenção e votos válidos, segundo turno, indecisos, margem e empate técnico, apoio, rejeição e afinidade, chapa, federação, promessas (o que rendem e o custo de quebrar), capital político, legado e impeachment; na economia, as ligações do painel (curva de Phillips, risco fiscal, hiato do PIB, juro real e o hiato dele, impulso fiscal, freio da inflação, efeito expulsão, os impostos e as estatais), o IPCA, o dólar e a ligação dele com a bolsa; nas estatais, fatia do governo, dividendos ao Tesouro, valor justo, controle de preço, política de dividendos, fundar e abrir o capital, privatizar com ágio, Fundo Soberano e teto da fatia; o Focus da importação de ativos (SELIC, IPCA, PIB e dólar esperados). **Com a F225:** o tópico é o exemplo jogável, e a página da docs da F225 é o modelo com a fórmula; quando ela existir, o "Saiba mais" do tópico aponta para ela, e o cartão do termo da F225 aponta para o tópico quando houver um. **Mecanismo (igual nos cards de área):** cada conceito vira um tópico no molde da ilustração de conceito (F133): exemplo numérico, texto curto e o aviso "Bom e ruim", com a cena em `features/tutorial/topics/`, a entrada no registro `features/tutorial/lib/topics.ts` (num grupo próprio da área, no `groups`) e o ID em `shared/lib/tutorial-topic-ids.ts`. A dica do conceito encolhe para ~30 palavras (o que o número é e como lê-lo) e ganha o `topic`, e o resto do texto de hoje migra para o tópico (D27). Onde o conceito aparece sem dica nenhuma, a dica nasce. O tópico termina no "Saiba mais" para a página da docs da tela (D21) até a reorganização da docs criar a página do conceito. **Antes do código:** a lista abaixo, tirada da varredura das dicas de 19/12, passa pelo usuário (o que vira tópico, o que fica só na dica curta, o que se junta num tópico só), e os textos dos tópicos são aprovados em lote. Um teste confere que todo `topic` citado por dica existe no registro. **Gatilho:** depois do ⓘ em dois gestos e do molde da F133.
@@ -524,11 +519,15 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | ID | Tipo | Resumo | Serve |
 | --- | --- | --- | --- |
 | **F132** | Feature | Tópico "Entrar na sala" do Como jogar | N25 |
+| **F414** | Feature | Tópicos de conceito do lobby, dos bots e do modo automático | N25 |
 | **F418** | Feature | Tópico "Avançar o tempo" do Como jogar | N25 |
 | **F420** | Feature | Tópico "Ler as estatísticas" do Como jogar | N25 |
 
 <a id="f132"></a>
 **F132 — Descartado.** 🚫 O Como jogar ensina o que se faz dentro da partida; entrar na sala, ajustar as regras e iniciar acontecem antes dela e se explicam na própria tela do lobby.
+
+<a id="f414"></a>
+**F414 — Descartado.** 🚫 O Como jogar ensina o que se faz dentro da partida; as regras da sala, os bots e o modo automático ficam com as dicas curtas de hoje.
 
 <a id="f418"></a>
 **F418 — Descartado.** 🚫 Avançar o tempo virou um objetivo da primeira partida guiada (F422): o controle do tempo se aprende jogando, com o mês virando de verdade.
