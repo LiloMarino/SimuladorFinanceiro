@@ -20,16 +20,17 @@ export const ANNUAL_RETURN: MetricInfo = {
   example: "Ex.: +2% em 63 pregões (~3 meses) equivale a ~8,2% ao ano.",
   reading: "Compare com o CDI do mesmo período: abaixo dele, deixar o dinheiro num CDB teria rendido mais.",
   format: percent,
+  topic: "portfolio-returns",
 };
 
 export const CUMULATIVE_RETURN: MetricInfo = {
   label: "Retorno acumulado",
   description: "Quanto a carteira rendeu desde o começo, sem contar aportes",
-  definition:
-    "A variação da cota desde o primeiro dia. O aporte mensal entra como capital, não como ganho, então só o que os investimentos renderam move a linha.",
-  example: "Ex.: a cota foi de 1,00 para 1,15 → +15%, mesmo que o patrimônio tenha dobrado com aportes.",
-  reading: "As linhas tracejadas são o CDI e o Ibovespa no mesmo período: acima delas, a carteira bateu a referência.",
+  definition: "A variação da cota desde o primeiro dia: o aporte entra como capital, não como ganho.",
+  example: "Ex.: a cota foi de 1,00 para 1,15 → +15%.",
+  reading: "As linhas tracejadas são o CDI e o Ibovespa: acima delas, bateu a referência.",
   format: percent,
+  topic: "portfolio-returns",
 };
 
 export const NETWORTH: MetricInfo = {
@@ -39,6 +40,7 @@ export const NETWORTH: MetricInfo = {
   example: "Ex.: R$ 10.000 iniciais com R$ 1.000 de aporte por mês sobem mesmo sem render nada.",
   reading: "Mostra o tamanho da carteira; para saber quem investiu melhor, olhe o retorno acumulado.",
   format: (value) => displayMoney(value),
+  topic: "portfolio-returns",
 };
 
 export const CAPITAL_PROVIDED: MetricInfo = {
@@ -79,6 +81,7 @@ export const MAX_DRAWDOWN: MetricInfo = {
   example: "Ex.: o patrimônio sobe a R$ 15.000 e cai a R$ 12.000 → 20%.",
   reading: "Quanto menor, melhor. Acima de ~30% é uma queda que a maioria das pessoas não aguenta sem vender.",
   format: percent,
+  topic: "drawdown",
 };
 
 export const DRAWDOWN: MetricInfo = {
@@ -92,11 +95,11 @@ export const DRAWDOWN: MetricInfo = {
 export const ANNUAL_VOLATILITY: MetricInfo = {
   label: "Volatilidade anual",
   description: "Quanto o patrimônio sobe e desce de um dia para o outro",
-  definition:
-    "Desvio-padrão dos retornos diários × √252 dias úteis: o tamanho típico da oscilação, em ritmo de um ano. A conta usa uma escala em que uma queda e uma alta do mesmo tamanho se anulam: cair 50% e subir 100% deixam o patrimônio igual.",
+  definition: "O tamanho típico da oscilação diária do patrimônio, levado a um ano.",
   example: "Ex.: ~1% ao ano é renda fixa; ~25% é uma carteira só de ações.",
-  reading: "Quanto menor, mais tranquilo o caminho. Não diz se o resultado foi bom, só o quanto balançou.",
+  reading: "Quanto menor, mais tranquilo o caminho; não diz se o resultado foi bom.",
   format: percent,
+  topic: "volatility",
 };
 
 export const ROLLING_VOLATILITY: MetricInfo = {
@@ -110,22 +113,21 @@ export const ROLLING_VOLATILITY: MetricInfo = {
 export const SHARPE_RATIO: MetricInfo = {
   label: "Índice de Sharpe",
   description: "Retorno acima do CDI por unidade de oscilação",
-  definition:
-    "(retorno anual − CDI anual) ÷ volatilidade anual. Mede se o risco corrido foi pago. Os retornos diários entram numa escala em que queda e alta do mesmo tamanho se anulam (−50% e +100% dão média 0).",
-  example: "Ex.: retorno de 18%, CDI de 10%, volatilidade de 16% → 0,50.",
+  definition: "(retorno anual − CDI) ÷ volatilidade anual: se o risco corrido foi pago.",
+  example: "Ex.: 18% de retorno, CDI de 10% e volatilidade de 16% → 0,50.",
   reading: "Abaixo de 0 perdeu para o CDI; perto de 1 é bom; acima de 2 é raro.",
   format: ratio,
+  topic: "sharpe-sortino",
 };
 
 export const SORTINO_RATIO: MetricInfo = {
   label: "Índice de Sortino",
   description: "Como o Sharpe, mas só a oscilação para baixo conta como risco",
-  definition:
-    "(retorno anual − CDI anual) ÷ oscilação dos dias que renderam menos que o CDI. Subir muito de uma vez não é punido. Os retornos diários entram numa escala em que queda e alta do mesmo tamanho se anulam (−50% e +100% dão média 0).",
-  example: "Ex.: 8 p.p. acima do CDI com oscilação de queda de 10% ao ano → 0,80.",
-  reading:
-    "Abaixo de 0 perdeu para o CDI; perto de 1 é bom; acima de 2 é raro. Fica acima do Sharpe quando as oscilações são mais para cima.",
+  definition: "(retorno anual − CDI) ÷ oscilação só dos dias abaixo do CDI.",
+  example: "Ex.: 8 p.p. acima do CDI com oscilação de queda de 10% → 0,80.",
+  reading: "Abaixo de 0 perdeu para o CDI; perto de 1 é bom; acima de 2 é raro.",
   format: ratio,
+  topic: "sharpe-sortino",
 };
 
 export const TIME_UNDERWATER: MetricInfo = {
@@ -135,6 +137,7 @@ export const TIME_UNDERWATER: MetricInfo = {
   example: "Ex.: caiu em março e só voltou ao topo em setembro → ~126 pregões.",
   reading: "Quanto menor, melhor. 252 pregões é um ano inteiro no prejuízo em relação ao topo.",
   format: (value) => `${value} pregões`,
+  topic: "drawdown",
 };
 
 export const WORST_MONTH: MetricInfo = {
@@ -144,6 +147,7 @@ export const WORST_MONTH: MetricInfo = {
   example: "Ex.: −5% → no pior mês, cada R$ 1.000 virou R$ 950.",
   reading: "Quanto mais perto de zero, melhor. Abaixo de −10% num mês é um tombo forte.",
   format: percent,
+  topic: "drawdown",
 };
 
 export const SAMPLE_DAYS: MetricInfo = {
@@ -153,6 +157,7 @@ export const SAMPLE_DAYS: MetricInfo = {
   example: "Ex.: 63 pregões são ~3 meses; 252 pregões, um ano.",
   reading: "Com poucos pregões, as métricas mudam muito de um dia para o outro; abaixo de ~63, leia com cautela.",
   format: (value) => `${value} pregões`,
+  topic: "volatility",
 };
 
 export const EFFECTIVE_SECTORS: MetricInfo = {
@@ -163,6 +168,7 @@ export const EFFECTIVE_SECTORS: MetricInfo = {
   reading:
     "Quanto maior, mais diversificado. Abaixo de 2 é concentrado num setor só. Ações sem setor contam como um setor.",
   format: ratio,
+  topic: "sector-spread",
 };
 
 export const SECTOR_PROFIT: MetricInfo = {
@@ -173,6 +179,7 @@ export const SECTOR_PROFIT: MetricInfo = {
   example: "Ex.: comprou R$ 3.000 de bancos, vendeu R$ 1.280 e ainda tem R$ 2.100 → +R$ 380.",
   reading: "Verde é setor que deu lucro; vermelho, prejuízo.",
   format: (value) => displayMoney(value),
+  topic: "sector-spread",
 };
 
 export const MONTHLY_VOLUME: MetricInfo = {
@@ -182,6 +189,7 @@ export const MONTHLY_VOLUME: MetricInfo = {
   example: "Ex.: comprar R$ 5.000 e vender R$ 3.000 num mês → R$ 8.000 negociados.",
   reading: "Mostra quando cada jogador esteve mais ativo; meses vazios são meses só segurando.",
   format: (value) => displayMoney(value),
+  topic: "turnover-impact",
 };
 
 export const TRADED_VOLUME: MetricInfo = {
@@ -197,48 +205,48 @@ export const TURNOVER: MetricInfo = {
   example: "Ex.: patrimônio médio de R$ 100 mil e R$ 300 mil negociados → 3,00.",
   reading: "Não é bom nem ruim sozinho: giro alto é estratégia ativa, e cada venda com lucro paga IR.",
   format: ratio,
+  topic: "turnover-impact",
 };
 
 export const INCOME_TAX_PAID: MetricInfo = {
   label: "IR pago",
   description: "Imposto sobre o lucro das vendas que já saiu do caixa",
   definition:
-    "Soma dos DARFs da renda variável pagos na partida: 15% sobre lucro de ações (isento até R$ 20 mil de vendas no mês), 20% em FII e day trade.",
-  example: "Ex.: R$ 5.000 de lucro vendendo R$ 30.000 em ações num mês → R$ 750 no mês seguinte.",
-  reading: "Já está descontado do patrimônio e do retorno.",
+    "Os DARFs da renda variável pagos na partida: 15% em ações acima dos R$ 20 mil vendidos no mês, 20% em FII e day trade.",
+  example: "Ex.: R$ 5.000 de lucro vendendo R$ 30.000 → R$ 750.",
+  reading: "Já está descontado do patrimônio.",
   format: (value) => displayMoney(value),
+  topic: "sale-tax",
 };
 
 export const IMPACT_COST: MetricInfo = {
   label: "Custo de impacto",
   description: "Quanto as ordens grandes mexeram no preço contra o jogador",
-  definition:
-    "Em cada negócio, preço executado − preço histórico do dia: comprar acima e vender abaixo do histórico é custo; o contrário é ganho. Só existe com o impacto de preço ligado.",
-  example: "Ex.: comprar 100 ações a R$ 11 com o histórico em R$ 10 → R$ 100 de custo.",
-  reading: "Positivo é custo; negativo, o impacto (das ordens de todos) jogou a favor.",
+  definition: "Em cada negócio, preço executado − preço histórico do dia. Só existe com o impacto de preço ligado.",
+  example: "Ex.: comprar 100 ações a R$ 11 com o histórico em R$ 10 → R$ 100.",
+  reading: "Positivo é custo; negativo, o impacto jogou a favor.",
   format: (value) => displayMoney(value),
+  topic: "turnover-impact",
 };
 
 export const SCORE: MetricInfo = {
   label: "Nota",
   description: "Retorno, risco, consistência e eficiência num número só",
-  definition:
-    "Cada métrica vira pontos por uma faixa fixa (ex.: queda máxima de 0% vale 100 e de 50% vale 0), cada eixo é a média das suas métricas, e a nota é a soma dos quatro eixos. Aparece a partir de 63 pregões.",
-  example: "Ex.: Retorno 120 + Risco 60 + Consistência 75 + Eficiência 55 → 310.",
-  reading:
-    "Não tem teto: ~100 por eixo é um desempenho bom, então ~400 é bom em tudo. Risco e consistência param perto de 100, retorno e eficiência podem passar disso.",
+  definition: "Cada métrica vira pontos numa faixa fixa; cada eixo é a média das suas, e a nota soma os quatro.",
+  example: "Ex.: 120 + 60 + 75 + 55 → 310.",
+  reading: "Não tem teto: ~100 por eixo é bom, então ~400 é bom em tudo.",
   format: (value) => displayNumber(String(value), 0),
+  topic: "score",
 };
 
 export const SCORE_HISTORY: MetricInfo = {
   label: "Nota ao longo da partida",
   description: "A nota de cada um no fim de cada mês: onde duas linhas se cruzam, alguém passou alguém",
-  definition:
-    "Em cada fim de mês, a nota é recalculada só com o que tinha acontecido até ali, pela mesma conta da nota de hoje. A linha começa no primeiro mês com 63 pregões, e o último ponto é a nota que aparece no ranking.",
-  example: "Ex.: 280 em março, 310 em abril e 295 em maio → a nota subiu 30 pontos em abril e devolveu 15 em maio.",
-  reading:
-    "Linha subindo é desempenho melhorando. ~100 por eixo é bom, então ~400 é bom em tudo; o total não tem teto.",
+  definition: "A nota recalculada em cada fim de mês, só com o que tinha acontecido até ali.",
+  example: "Ex.: 280 em março, 310 em abril e 295 em maio.",
+  reading: "Linha subindo é desempenho melhorando; onde duas se cruzam, alguém passou alguém.",
   format: (value) => displayNumber(String(value), 0),
+  topic: "score",
 };
 
 const RETURN_OVER_CDI: MetricInfo = {
@@ -296,12 +304,11 @@ export function displayMetric(metric: MetricInfo, value: string | number | null 
 export const RANKING_RETURN: MetricInfo = {
   label: "Retorno sobre o aportado",
   description: "Quanto o patrimônio rendeu sobre o dinheiro que entrou até o último pregão registrado",
-  definition:
-    "Patrimônio do último pregão menos tudo o que tinha sido posto na carteira até ali (saldo inicial mais aportes), dividido por esse total. Aportes feitos depois desse pregão ainda não contam, por isso o número pode diferir do da Carteira, que soma os aportes até hoje.",
+  definition: "Patrimônio do último pregão sobre tudo o que entrou até ali, saldo inicial mais aportes.",
   example: "Ex.: entraram R$ 100.000 e o patrimônio é R$ 102.270 → +2,27%.",
-  reading:
-    "Acima de 0% a carteira ganhou dinheiro; abaixo, vale menos do que foi posto. Não é anualizado: o 'Retorno anual' da nota é outra conta.",
+  reading: "Aportes depois desse pregão ainda não contam; não é anualizado.",
   format: (value) => displaySignedPercent(value, 2),
+  topic: "return-on-contributions",
 };
 
 /** O retorno do backtest: o patrimônio contra todo o dinheiro que entrou, aportes incluídos. */
@@ -313,6 +320,7 @@ export const BACKTEST_RETURN: MetricInfo = {
   reading:
     "Acima de 0% a estratégia ganhou dinheiro; abaixo, a carteira vale menos do que foi posto. Compare sempre com o CDI, que rende sem risco.",
   format: (value) => displaySignedPercent(value, 1),
+  topic: "return-on-contributions",
 };
 
 /** A coluna "Contra o CDI" do backtest: a diferença entre o retorno da estratégia e o do CDI. */
@@ -330,12 +338,11 @@ export const RETURN_SOURCES: MetricInfo = {
   label: "De onde veio o retorno",
   description: "O resultado da partida separado pela origem do dinheiro. As partes somam o retorno total.",
   definition:
-    "O retorno da partida em reais (patrimônio de hoje menos o que você aportou) repartido em: valorização das ações, FIIs e cripto; proventos que caíram no caixa; juro bruto da renda fixa; e o que saiu em imposto de renda, juro de dívida e gastos de campanha. A valorização é o que sobra depois das outras parcelas, então tudo soma exatamente o retorno.",
-  example:
-    "Ex.: com R$ 100.000 aportados e retorno de R$ 12.480, sendo R$ 2.340 de proventos: os proventos explicam 19% do resultado (2.340 ÷ 12.480) e valem 2,3 pontos dos 12,5% de retorno.",
-  reading:
-    "Mostra se o resultado veio de acertar o preço dos ativos ou de renda recebida sem vender nada. Proventos e juro de renda fixa são mais estáveis que valorização; imposto e custos são o preço de investir. O alternador troca reais por % do aporte (a parcela dividida pelo que você aportou).",
+    "O retorno em reais repartido em valorização, proventos, juro da renda fixa e o que saiu em imposto, juro de dívida e campanha.",
+  example: "Ex.: R$ 2.340 de proventos em R$ 12.480 de retorno → 19% do resultado.",
+  reading: "O alternador troca reais por % do aporte.",
   format: (value) => displayMoney(value),
+  topic: "return-sources",
 };
 
 export const MOST_DIVIDENDS: MetricInfo = {
@@ -347,4 +354,5 @@ export const MOST_DIVIDENDS: MetricInfo = {
   reading:
     "Um percentual alto indica quem viveu mais de renda recebida; um baixo, quem ganhou principalmente com a valorização dos preços. Compare sempre o percentual junto do valor em reais.",
   format: (value) => displayMoney(value),
+  topic: "dividends",
 };

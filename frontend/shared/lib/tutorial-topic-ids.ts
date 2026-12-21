@@ -25,7 +25,17 @@ export const TOPIC_IDS = [
   "forced-loss-cut",
   "take-loan",
   "risk-rating",
+  "portfolio-returns",
+  "return-on-contributions",
+  "return-sources",
+  "drawdown",
+  "volatility",
+  "sharpe-sortino",
+  "turnover-impact",
+  "score",
+  "sector-spread",
   "correlation",
+  "backtest-futures",
 ] as const;
 
 export type TopicId = (typeof TOPIC_IDS)[number];
