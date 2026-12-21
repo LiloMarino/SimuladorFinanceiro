@@ -152,7 +152,7 @@ export function InvestmentTicket({ assetId, offer, amountText, onAmountChange, q
               fixed={[1000, 5000, 10000]}
               maxLabel={maxLabel}
               disabled={locked}
-              error={invalid && errorText}
+              error={(invalid && errorText) || (!zero && guidedRefusal)}
             />
           </Field>
         </form>

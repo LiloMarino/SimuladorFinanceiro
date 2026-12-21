@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
+import { notifyManager } from "@tanstack/react-query";
 import { queryClient } from "@/shared/lib/queryClient";
+import { queryKeys } from "@/shared/lib/queryKeys";
 import { setGuidedTransport } from "@/shared/lib/guided-transport";
 import type { GuidedTutorialMeta } from "../scripts";
 import { markCompleted } from "./completed";
@@ -53,8 +55,16 @@ export function endGuided() {
   session.engine.dispose();
   session = null;
   setGuidedTransport(null);
-  notify();
-  void queryClient.resetQueries();
+  // Só a sessão e o status da simulação releem o servidor: com os dois carregando, o guarda tira a
+  // tela da partida de cena, e o resto do cache sai sem reler rotas que fora da partida respondem 403.
+  // O fim da sessão é avisado na mesma leva das queries, para o guarda já mostrar o carregamento no
+  // render em que as telas do tutorial saem
+  const rereads = [queryKeys.authSession(), queryKeys.simulationStatus()];
+  queryClient.removeQueries({
+    predicate: (query) => !rereads.some((key) => key.every((part, index) => query.queryKey[index] === part)),
+  });
+  for (const queryKey of rereads) void queryClient.resetQueries({ queryKey });
+  notifyManager.schedule(notify);
 }
 
 /** O tutorial em curso, ou nulo fora dele. */
