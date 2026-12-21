@@ -1,3 +1,4 @@
+import type { TopicId } from "@/shared/lib/tutorial-topic-ids";
 import type { paths } from "@/types/openapi.generated";
 
 /** Corpo JSON de sucesso (200) de uma operação da API. */
@@ -115,6 +116,8 @@ export type GuidedObjective = {
   hint: string;
   /** Explicação em português claro de um termo do objetivo, mostrada numa dica ⓘ. */
   hintInfo?: string;
+  /** Tópico do Como jogar que explica o termo da dica; o clique no ⓘ abre a janela nele. */
+  hintTopic?: TopicId;
   trigger: GuidedTrigger;
   /** O que aconteceu e o que observar, lido no cartão verde ao cumprir. */
   completed: () => string;

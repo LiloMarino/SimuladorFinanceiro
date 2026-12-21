@@ -37,6 +37,7 @@ import { useFixedIncomeRedemption } from "../hooks/queries/useFixedIncomeRedempt
 import { isDollarAccount, isPermanentCdb, isRareOffer } from "../lib/daily-liquidity";
 import { DOLLAR_BALANCE } from "../lib/dollar-account-metrics";
 import { INVESTMENT_TYPE_LABELS, RATE_KIND_LABELS, timeToMaturity } from "../lib/labels";
+import { OFFER_RATE, OFFER_REDEMPTION } from "../lib/offer-metrics";
 
 const NOT_FOUND = (
   <ErrorPage
@@ -47,7 +48,7 @@ const NOT_FOUND = (
   />
 );
 
-type Metric = { label: string; value: string; detail?: string | null; tone?: "success" };
+type Metric = { label: string; value: string; detail?: string | null; tone?: "success"; metric?: MetricInfo };
 
 export default function FixedIncomeDetailPage() {
   usePageLabel("Renda fixa");
@@ -113,7 +114,7 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
   const dollar = isDollarAccount(offer);
 
   const metrics: Metric[] = [
-    { label: "Rentabilidade", value: displayRateLabel(offer.rate_index, offer.interest_rate) },
+    { label: "Rentabilidade", value: displayRateLabel(offer.rate_index, offer.interest_rate), metric: OFFER_RATE },
     ...(dollar && offer.fx_rate
       ? [{ label: "Dólar hoje", value: `US$ 1 = ${displayMoney(offer.fx_rate)}`, detail: "converte o saldo em reais" }]
       : offer.effective_annual_rate === null
@@ -129,7 +130,15 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
             },
           ]),
     ...(liquid
-      ? [{ label: "Resgate", value: "Qualquer dia", detail: "pelo valor do dia", tone: "success" as const }]
+      ? [
+          {
+            label: "Resgate",
+            value: "Qualquer dia",
+            detail: "pelo valor do dia",
+            tone: "success" as const,
+            metric: OFFER_REDEMPTION,
+          },
+        ]
       : []),
     ...(dollar
       ? []
@@ -200,7 +209,10 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
           >
             {metrics.map((m) => (
               <div key={m.label} className="grid gap-0.5 lg:border-l lg:pl-5 lg:first:border-l-0 lg:first:pl-0">
-                <span className="text-xs font-medium text-muted-foreground">{m.label}</span>
+                <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                  {m.label}
+                  {m.metric && <MetricHint metric={m.metric} />}
+                </span>
                 <span className={cn("font-mono text-lg font-semibold", m.tone === "success" && "text-success")}>
                   {m.value}
                 </span>

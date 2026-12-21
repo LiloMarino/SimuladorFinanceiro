@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Lightbulb, Scale } from "lucide-react";
+import { BookOpen, Lightbulb, Scale } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { usePlayer } from "../hooks/usePlayer";
-import type { Topic } from "../lib/topics";
+import { docsUrl, type Topic } from "../lib/topics";
 import { StepList } from "./step-list";
 import { TopicIllustration } from "./topic-illustration";
 
@@ -55,6 +55,17 @@ export function TopicView({ topic }: { topic: Topic }) {
               <AlertDescription>{topic.callout}</AlertDescription>
             </Alert>
           )
+        )}
+        {topic.docs && (
+          <a
+            href={docsUrl(topic.docs)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-primary hover:text-primary-hover"
+          >
+            <BookOpen className="size-3.5" />
+            Saiba mais na documentação
+          </a>
         )}
       </div>
     </div>

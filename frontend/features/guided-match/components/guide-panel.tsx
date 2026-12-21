@@ -62,7 +62,9 @@ function ObjectiveRow({ objective, state, snapshot, startFrame }: ObjectiveRowPr
           {state !== "done" && objective.hintInfo && (
             <>
               {" "}
-              <InfoHint label="Entenda o termo">{objective.hintInfo}</InfoHint>
+              <InfoHint label="Entenda o termo" topic={objective.hintTopic}>
+                {objective.hintInfo}
+              </InfoHint>
             </>
           )}
         </p>

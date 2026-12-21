@@ -19,6 +19,13 @@ import {
   sidewaysSignals,
   signalLag,
   simpleAverage,
+  compoundYear,
+  growth,
+  RISK_RETURNS,
+  diversifiedResult,
+  realReturn,
+  cdbPath,
+  LIQUIDITY,
 } from "./concept-examples";
 import { findTopic } from "./topics";
 
@@ -193,5 +200,40 @@ describe("texto dos passos", () => {
     expect(findTopic("reading-averages").steps.join(" ")).toContain("15% abaixo do pico de R$ 33");
     expect(findTopic("reading-averages").steps.join(" ")).toContain("5 cruzamentos em 5 pregões");
     expect(findTopic("moving-averages").steps.join(" ")).not.toContain("cruza");
+  });
+});
+
+describe("fundamentos de investir", () => {
+  it("juros compostos: R$ 10.000 a 10% viram R$ 25.937 em 10 anos, com R$ 5.937 de juros sobre juros", () => {
+    const end = compoundYear(10);
+    expect(Math.round(end.total)).toBe(25_937);
+    expect(end.simple).toBe(20_000);
+    expect(Math.round(end.interestOnInterest)).toBe(5_937);
+    expect(Math.round(compoundYear(2).interestOnInterest)).toBe(100);
+  });
+
+  it("risco e retorno: o B passa à frente, cai abaixo do A no terceiro ano e termina na frente", () => {
+    const steady = growth(RISK_RETURNS.steady).map(Math.round);
+    const bumpy = growth(RISK_RETURNS.bumpy).map(Math.round);
+    expect([steady[2], bumpy[2]]).toEqual([12_100, 16_900]);
+    expect([steady[3], bumpy[3]]).toEqual([13_310, 11_830]);
+    expect([steady.at(-1), bumpy.at(-1)]).toEqual([16_105, 17_035]);
+  });
+
+  it("diversificação: R$ 6.000 numa ação só contra R$ 9.600 em cinco", () => {
+    const { concentrated, spread, parts } = diversifiedResult();
+    expect(concentrated).toBe(6_000);
+    expect(Math.round(spread)).toBe(9_600);
+    expect(parts.map(Math.round)).toEqual([1_200, 1_800, 2_100, 2_200, 2_300]);
+  });
+
+  it("retorno real: 5% com inflação de 6% é −0,94%, e 8% é +1,89%", () => {
+    expect(realReturn(0.05, 0.06)).toBeCloseTo(-0.0094, 4);
+    expect(realReturn(0.08, 0.06)).toBeCloseTo(0.0189, 4);
+  });
+
+  it("liquidez: em 2 anos o CDB de prazo chega a R$ 12.432 e o de liquidez diária a R$ 12.100", () => {
+    expect(Math.round(cdbPath(LIQUIDITY.locked).at(-1) ?? 0)).toBe(12_432);
+    expect(Math.round(cdbPath(LIQUIDITY.daily).at(-1) ?? 0)).toBe(12_100);
   });
 });

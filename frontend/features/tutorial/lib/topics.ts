@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { ChartLine, CreditCard, TrendingUp } from "lucide-react";
+import { ChartLine, CreditCard, Sprout, TrendingUp } from "lucide-react";
 import { TOPIC_IDS, type TopicId } from "@/shared/lib/tutorial-topic-ids";
 
 /** Parte da linha do tempo da animação: a partir de `start` (s) vale o passo `step` do texto. */
@@ -39,6 +39,8 @@ type TopicBase = {
   beats: readonly Beat[];
   /** Duração da animação, em segundos, sem a pausa de recomeço. */
   duration: number;
+  /** Página da documentação que explica o modelo por trás, a partir da raiz do site; o tópico termina com o link. */
+  docs?: string;
   /** A ilustração vive num chunk à parte. */
   loadIllustration: () => Promise<{ default: ComponentType<IllustrationProps> }>;
 };
@@ -62,6 +64,11 @@ export type Topic = HowToTopic | ConceptTopic;
 
 // Áreas da lista; as trilhas de cada área seguem a ordem de pré-requisito de quem aprende
 export const groups = {
+  basics: {
+    label: "Antes de investir",
+    icon: Sprout,
+    tracks: [{ id: "fundamentals", label: "Fundamentos" }],
+  },
   "variable-income": {
     label: "Renda variável",
     icon: TrendingUp,
@@ -85,6 +92,210 @@ export const groups = {
 
 // Um tópico por id de TOPIC_IDS, e a chave é o id do próprio tópico
 const registry = {
+  "investment-options": {
+    id: "investment-options",
+    group: "basics",
+    track: "fundamentals",
+    kind: "concept",
+    title: "Onde pôr o dinheiro",
+    minutes: 1,
+    summary: "O que cada lugar do jogo oferece: ações, renda fixa, Tesouro, fundos e crédito.",
+    screens: [],
+    intro:
+      "O jogo tem quatro lugares para investir e um para pegar dinheiro emprestado. Cada um troca segurança por chance de ganhar de um jeito.",
+    steps: [
+      "Em **Renda variável** você compra **ações**: o preço muda a cada pregão. R$ 10.000 podem virar **R$ 12.500 ou R$ 8.000** em um ano.",
+      "Na **Renda fixa** o banco promete o rendimento: a 100% do CDI, com o CDI a 10%, R$ 10.000 viram **R$ 11.000** em um ano.",
+      "No **Tesouro** quem paga é o governo. Levado até o vencimento, rende o combinado; vendido antes, sai pelo **preço do dia**.",
+      "Nos **Fundos** uma gestora escolhe os ativos por você e cobra taxas: a cota sobe e desce com o que ela compra.",
+      "O **Crédito** é o caminho contrário: você pega dinheiro emprestado e paga juro. A 15% ao ano, R$ 10.000 custam **R$ 1.500** em um ano.",
+    ],
+    callout:
+      "Ações e fundos podem render mais e também perder; renda fixa e Tesouro até o vencimento rendem o combinado. O crédito só compensa se o dinheiro emprestado render mais que o juro.",
+    duration: 17,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 3.5, step: 1 },
+      { start: 7, step: 2 },
+      { start: 10.5, step: 3 },
+      { start: 13.5, step: 4 },
+    ],
+    docs: "intro",
+    loadIllustration: () => import("../topics/investment-options"),
+  },
+  "compound-interest": {
+    id: "compound-interest",
+    group: "basics",
+    track: "fundamentals",
+    kind: "concept",
+    title: "Juros compostos",
+    minutes: 1,
+    summary: "Os juros de hoje também rendem amanhã: R$ 10.000 a 10% viram R$ 25.937 em 10 anos.",
+    screens: [],
+    intro:
+      "Nos juros compostos, o rendimento de cada ano entra na conta e passa a render junto. Quanto mais tempo, maior a diferença.",
+    steps: [
+      "Você aplica **R$ 10.000** a **10% ao ano**.",
+      "No ano 1 rende **R$ 1.000**: o saldo vai a R$ 11.000.",
+      "No ano 2 rende 10% de R$ 11.000, **R$ 1.100**: os R$ 100 a mais são **juros sobre juros**, e o saldo vai a R$ 12.100.",
+      "Em 10 anos são **R$ 25.937**. Se rendesse só sobre os R$ 10.000 (**juros simples**), seriam R$ 20.000.",
+      "A diferença, **R$ 5.937**, vem toda dos juros sobre juros, e cresce mais a cada ano que o dinheiro fica.",
+    ],
+    callout:
+      "Bom: deixar o dinheiro render por muito tempo, sem resgatar os rendimentos. Ruim: resgatar cedo, ou dever em juros compostos: numa dívida, o mesmo efeito trabalha contra você.",
+    duration: 18,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 2.5, step: 1 },
+      { start: 5.5, step: 2 },
+      { start: 9.5, step: 3 },
+      { start: 14, step: 4 },
+    ],
+    docs: "como-usar/investimentos/renda-fixa",
+    loadIllustration: () => import("../topics/compound-interest"),
+  },
+  "risk-return": {
+    id: "risk-return",
+    group: "basics",
+    track: "fundamentals",
+    kind: "concept",
+    title: "Risco e retorno",
+    minutes: 1,
+    summary: "Quem promete render mais também pode cair mais no caminho.",
+    screens: [],
+    intro:
+      "Retorno é quanto o investimento rende; risco é o quanto ele sobe e desce até lá. Os dois costumam andar juntos.",
+    steps: [
+      "Dois ativos, R$ 10.000 em cada. O **A** rende **10% todo ano**, sem susto.",
+      "O **B** sobe **30%** dois anos seguidos: chega a R$ 16.900, bem à frente dos R$ 12.100 do A.",
+      "No terceiro ano o B **cai 30%** e volta a **R$ 11.830**, abaixo dos R$ 13.310 do A.",
+      "Depois de 5 anos o B termina em **R$ 17.035** e o A em **R$ 16.105**: rendeu mais, mas passou por uma queda de 30%.",
+    ],
+    callout:
+      "Bom: só correr risco com dinheiro que pode esperar a volta. Ruim: precisar do dinheiro logo depois da queda, ou escolher pelo retorno sem olhar quanto o ativo cai.",
+    duration: 15,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 3, step: 1 },
+      { start: 7, step: 2 },
+      { start: 11, step: 3 },
+    ],
+    docs: "como-usar/estatisticas",
+    loadIllustration: () => import("../topics/risk-return"),
+  },
+  diversification: {
+    id: "diversification",
+    group: "basics",
+    track: "fundamentals",
+    kind: "concept",
+    title: "Diversificação",
+    minutes: 1,
+    summary: "Dividir o dinheiro em vários ativos para uma queda não levar tudo.",
+    screens: [],
+    intro: "Diversificar é não pôr tudo no mesmo lugar: quando um ativo cai, os outros seguram a carteira.",
+    steps: [
+      "**R$ 10.000** numa ação só. Ela cai **40%**: sobram **R$ 6.000**.",
+      "Agora em **cinco ações**, R$ 2.000 em cada. A mesma ação cai 40%: os R$ 2.000 dela viram R$ 1.200.",
+      "As outras quatro vão de −10% a +15%: viram R$ 1.800, R$ 2.100, R$ 2.200 e R$ 2.300.",
+      "No total, **R$ 9.600**: uma perda de **4%**, contra **40%** com tudo numa ação só.",
+    ],
+    callout:
+      "Bom: ativos de setores diferentes, que não caem juntos. Ruim: cinco ações que sobem e descem juntas valem quase como uma só; o tópico Correlação mostra quais andam juntas.",
+    duration: 15,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 3.5, step: 1 },
+      { start: 7, step: 2 },
+      { start: 11, step: 3 },
+    ],
+    docs: "como-usar/correlacao",
+    loadIllustration: () => import("../topics/diversification"),
+  },
+  "real-return": {
+    id: "real-return",
+    group: "basics",
+    track: "fundamentals",
+    kind: "concept",
+    title: "Inflação e retorno real",
+    minutes: 1,
+    summary: "Render 5% com inflação de 6% é perder poder de compra.",
+    screens: [],
+    intro:
+      "A inflação é o aumento dos preços. O retorno real é o que sobra do rendimento depois dela: é o que mede se você ficou mais rico.",
+    steps: [
+      "Você aplica **R$ 10.000** e rende **5%** no ano: o saldo vai a **R$ 10.500**.",
+      "No mesmo ano a inflação foi de **6%**: a compra que custava R$ 10.000 passou a custar **R$ 10.600**.",
+      "Com R$ 10.500 você compra menos que antes: o **retorno real** foi de **−0,94%**, mesmo com 5% a mais na conta.",
+      "Para ganhar de verdade, o rendimento precisa passar da inflação: **8%** com inflação de 6% dá **1,89%** de retorno real.",
+    ],
+    callout:
+      "Bom: rendimento acima da inflação, ou seja, retorno real positivo. Ruim: dinheiro parado ou rendendo abaixo da inflação: o saldo cresce e o que ele compra encolhe.",
+    duration: 15,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 3, step: 1 },
+      { start: 6.5, step: 2 },
+      { start: 11, step: 3 },
+    ],
+    docs: "como-usar/investimentos/renda-fixa",
+    loadIllustration: () => import("../topics/real-return"),
+  },
+  "cdi-benchmark": {
+    id: "cdi-benchmark",
+    group: "basics",
+    track: "fundamentals",
+    kind: "concept",
+    title: "O CDI como régua",
+    minutes: 1,
+    summary: "Estar ganhando é render acima do CDI, não só ficar no positivo.",
+    screens: [],
+    intro:
+      "O CDI é quanto o dinheiro rende sem risco, emprestado entre bancos. No jogo ele é a régua: a nota e o ranking comparam a carteira com ele.",
+    steps: [
+      "Neste ano o **CDI** deu **6%**: é o que um CDB de 100% do CDI teria rendido, sem susto nenhum.",
+      "A carteira **A** rendeu **8%**: **2 pontos acima do CDI**. Está ganhando.",
+      "A carteira **B** rendeu **5%**. Está no positivo, mas **1 ponto abaixo do CDI**: o CDB teria rendido mais, sem risco.",
+      "Por isso a **nota** e o **ranking** medem o retorno acima do CDI e contam os **meses acima do CDI**.",
+    ],
+    callout:
+      "Bom: render acima do CDI na maior parte dos meses. Ruim: ficar abaixo dele: o risco que você correu não pagou nem o que a renda fixa daria sem risco.",
+    duration: 15,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 3.5, step: 1 },
+      { start: 7, step: 2 },
+      { start: 11, step: 3 },
+    ],
+    docs: "como-usar/estatisticas",
+    loadIllustration: () => import("../topics/cdi-benchmark"),
+  },
+  liquidity: {
+    id: "liquidity",
+    group: "basics",
+    track: "fundamentals",
+    kind: "concept",
+    title: "Liquidez e prazo",
+    minutes: 1,
+    summary: "Render mais prendendo o dinheiro, ou poder resgatar quando precisar.",
+    screens: [],
+    intro:
+      "Liquidez é a rapidez com que o investimento vira dinheiro na mão. Quem aceita esperar o prazo costuma receber mais por isso.",
+    steps: [
+      "Dois CDBs para R$ 10.000, com o CDI a 10%: um de **liquidez diária** a 100% do CDI e outro que **vence em 2 anos** a **115% do CDI**.",
+      "Em 2 anos o de prazo rende mais: **R$ 12.432** contra **R$ 12.100**, antes do IR.",
+      "No 8º mês você precisa de **R$ 3.000**. O de liquidez diária devolve no mesmo pregão; o de prazo **só no vencimento**.",
+    ],
+    callout:
+      "Bom: deixar na liquidez diária o que pode faltar logo, como a reserva de emergência, e pôr no prazo o que pode esperar. Ruim: prender no prazo o dinheiro das próximas contas e cair no cheque especial.",
+    duration: 13,
+    beats: [
+      { start: 0, step: 0 },
+      { start: 4, step: 1 },
+      { start: 8, step: 2 },
+    ],
+    docs: "como-usar/investimentos/renda-fixa",
+    loadIllustration: () => import("../topics/liquidity"),
+  },
   "buy-stock": {
     id: "buy-stock",
     group: "variable-income",
@@ -463,3 +674,8 @@ export function groupTopics(list: readonly RegisteredTopic[]) {
 
 /** O trecho que fica na tela quando a animação falha: o pôster do passo a passo, ou o fim da cena do conceito. */
 export const posterBeat = (topic: Topic) => (topic.kind === "howto" ? topic.poster : topic.beats.length - 1);
+
+const DOCS_BASE = "https://lilomarino.github.io/SimuladorFinanceiro/";
+
+/** Endereço da página da documentação de um tópico. */
+export const docsUrl = (path: string) => `${DOCS_BASE}${path}`;

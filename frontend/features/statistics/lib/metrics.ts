@@ -59,6 +59,7 @@ export const MONTHS_ABOVE_CDI: MetricInfo = {
   example: "Ex.: 9 de 12 → bateu o CDI em 75% dos meses.",
   reading: "Quanto mais, mais regular. Abaixo da metade, o CDI ganhou na maioria dos meses.",
   format: (value) => String(value),
+  topic: "cdi-benchmark",
 };
 
 export const POSITIVE_MONTHS: MetricInfo = {
@@ -247,6 +248,7 @@ const RETURN_OVER_CDI: MetricInfo = {
   example: "Ex.: rendeu 18% ao ano com CDI de 10% → +8 p.p.",
   reading: "Positivo bateu a renda fixa; negativo, teria sido melhor deixar no CDI.",
   format: pointsDifference,
+  topic: "cdi-benchmark",
 };
 
 /** A coluna "vs CDI" da Rentabilidade: o mesmo retorno acima do CDI, com o nome curto. */
@@ -321,6 +323,7 @@ export const BACKTEST_OVER_CDI: MetricInfo = {
   example: "Ex.: estratégia +192,7% e CDI +167,2% → +25,5 p.p.",
   reading: "Positivo bateu o CDI; negativo, deixar o dinheiro parado no CDI teria rendido mais.",
   format: (value) => displayPercentagePoints(value, 1),
+  topic: "cdi-benchmark",
 };
 
 export const RETURN_SOURCES: MetricInfo = {

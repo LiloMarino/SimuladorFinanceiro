@@ -242,3 +242,62 @@ export function orderTypesExample() {
   const limitTotal = limitPrice * quantity;
   return { market, limitTotal, saving: market.total - limitTotal };
 }
+
+// Fundamentos de investir
+
+/** Juros compostos: R$ 10.000 a 10% ao ano, por 10 anos. */
+export const COMPOUND = { start: 10_000, rate: 0.1, years: 10 } as const;
+
+/** Um ano de juros compostos, separado em três partes: o começo, os juros sobre o começo e os juros sobre juros. */
+export function compoundYear(year: number) {
+  const total = COMPOUND.start * (1 + COMPOUND.rate) ** year;
+  const simpleInterest = COMPOUND.start * COMPOUND.rate * year;
+  return {
+    total,
+    simple: COMPOUND.start + simpleInterest,
+    simpleInterest,
+    interestOnInterest: total - COMPOUND.start - simpleInterest,
+  };
+}
+
+/** Risco e retorno: o retorno de cada ano dos dois ativos. */
+export const RISK_RETURNS = {
+  steady: [0.1, 0.1, 0.1, 0.1, 0.1],
+  bumpy: [0.3, 0.3, -0.3, 0.2, 0.2],
+} as const;
+
+/** O valor de R$ 10.000 ano a ano, do ano 0 ao último. */
+export function growth(returns: readonly number[], start = 10_000) {
+  return returns.reduce<number[]>((path, rate) => [...path, (path.at(-1) ?? start) * (1 + rate)], [start]);
+}
+
+/** Diversificação: R$ 10.000 numa ação que cai 40%, ou divididos em cinco ações. */
+export const DIVERSIFIED = { total: 10_000, returns: [-0.4, -0.1, 0.05, 0.1, 0.15] } as const;
+
+export function diversifiedResult() {
+  const share = DIVERSIFIED.total / DIVERSIFIED.returns.length;
+  const parts = DIVERSIFIED.returns.map((rate) => share * (1 + rate));
+  const concentrated = DIVERSIFIED.total * (1 + DIVERSIFIED.returns[0]);
+  const spread = parts.reduce((sum, part) => sum + part, 0);
+  return { share, parts, concentrated, spread };
+}
+
+/** Retorno real: o rendimento descontada a inflação, (1 + rendimento) / (1 + inflação) − 1. */
+export const realReturn = (nominal: number, inflation: number) => (1 + nominal) / (1 + inflation) - 1;
+
+/** Liquidez: dois CDBs com o CDI a 10% ao ano, por 24 meses. */
+export const LIQUIDITY = {
+  start: 10_000,
+  cdi: 0.1,
+  daily: 1,
+  locked: 1.15,
+  months: 24,
+  needMonth: 8,
+  need: 3_000,
+} as const;
+
+/** O saldo de um CDB mês a mês, rendendo `share` do CDI. */
+export function cdbPath(share: number) {
+  const annual = LIQUIDITY.cdi * share;
+  return Array.from({ length: LIQUIDITY.months + 1 }, (_, month) => LIQUIDITY.start * (1 + annual) ** (month / 12));
+}

@@ -35,6 +35,8 @@ const objectives: GuidedObjective[] = [
     id: "buy-stock",
     title: "Comprar uma ação",
     hint: `Em Renda variável, abra a ${ticker} e compre ${orderQuantity} pela boleta.`,
+    hintInfo: "Ação não tem rendimento combinado: o preço sobe e desce a cada pregão, e pode render mais ou perder.",
+    hintTopic: "risk-return",
     trigger: { kind: "order", ticker, quantity: orderQuantity, frame: frameOf.purchase },
     completed: () =>
       `Comprou ${orderQuantity} ${ticker} por ${displayMoney(boughtTotal)}. O preço muda a cada pregão: aperte o play para ver para onde ele vai.`,
@@ -60,6 +62,8 @@ const objectives: GuidedObjective[] = [
     id: "invest-fixed-income",
     title: "Aplicar parte do caixa em renda fixa",
     hint: `Em Renda fixa, escolha o ${cdbName} e aplique ${displayMoneyWhole(investAmount)}.`,
+    hintInfo: "O CDB rende um pouco a cada dia útil, e o rendimento de hoje também rende amanhã: são juros compostos.",
+    hintTopic: "compound-interest",
     trigger: { kind: "invest", assetUuid: cdbUuid, amount: investAmount, frame: frameOf.investment },
     completed: () =>
       `Aplicou ${displayMoneyWhole(investAmount)} no ${cdbName}, que paga ${cdbRate} do CDI. Ele rende um pouco a cada dia útil: acompanhe o saldo na Carteira.`,
@@ -94,6 +98,7 @@ const objectives: GuidedObjective[] = [
     hint: "Em Estatísticas, abra Rentabilidade e compare a carteira com o CDI.",
     hintInfo:
       "CDI: quanto o dinheiro rende por dia, emprestado entre bancos. Em 2019 deu cerca de 6% ao ano, uns 0,5% por mês. Rende mais que o CDI quem ganhou mais que esses 0,5% no mês.",
+    hintTopic: "cdi-benchmark",
     trigger: { kind: "visit", path: "/api/statistics/returns" },
     completed: () =>
       `Em janeiro a carteira rendeu ${displayPercent(portfolioReturn)} e o CDI ${displayPercent(cdiReturn)}: você ficou ${portfolioReturn >= cdiReturn ? "acima" : "abaixo"}.`,
