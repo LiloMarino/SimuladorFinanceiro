@@ -22,7 +22,10 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.utils import next_business_day
 from backend.features.achievements import metrics, service
 from backend.features.achievements.catalog import BY_CODE, CATALOG
-from backend.features.achievements.evaluator import AchievementEvaluator
+from backend.features.achievements.evaluator import (
+    AchievementEvaluator,
+    unlocked_event,
+)
 from backend.features.achievements.metrics import (
     METRICS,
     Context,
@@ -155,6 +158,20 @@ class FakeAchievements:
 
     def real_market_end(self, simulation_id):
         return None
+
+
+def test_unlocked_event_carries_the_category_and_the_goal_only_with_a_unit():
+    with_unit = BY_CODE[AchievementCode.NETWORTH_1M]
+    without_unit = BY_CODE[AchievementCode.FIRST_BUY]
+    assert with_unit.unit is not None and without_unit.unit is None
+
+    event = unlocked_event([with_unit, without_unit])
+
+    metered, plain = event.achievements
+    assert metered.category is AchievementCategory.WEALTH
+    assert (metered.goal, metered.unit) == (with_unit.goal, with_unit.unit)
+    assert plain.category is without_unit.category
+    assert plain.goal is None and plain.unit is None
 
 
 @pytest.fixture

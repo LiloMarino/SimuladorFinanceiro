@@ -18991,8 +18991,12 @@ export interface components {
             /** Description */
             description: string;
             icon: components["schemas"]["AchievementIcon"];
+            category: components["schemas"]["AchievementCategory"];
             /** Secret */
             secret: boolean;
+            /** Goal */
+            goal: string | null;
+            unit: components["schemas"]["AchievementUnit"] | null;
         };
         /**
          * UpcomingEffectDTO

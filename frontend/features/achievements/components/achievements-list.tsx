@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, Info, Medal, TrendingUp, X } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
@@ -9,8 +9,8 @@ import { Input } from "@/shared/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { cn } from "@/shared/lib/utils";
 import type ApiError from "@/shared/lib/models/ApiError";
-import type { Achievement } from "@/types";
-import { progressFraction } from "../lib/format";
+import type { Achievement, AchievementCode } from "@/types";
+import { achievementRowId, progressFraction } from "../lib/format";
 import { AchievementRow, ROW_GRID } from "./achievement-row";
 import { AchievementsListSkeleton } from "./achievements-skeleton";
 
@@ -27,14 +27,24 @@ type AchievementsListProps = {
   guestOf?: string | undefined;
   /** Só com a partida em andamento há para onde levar o primeiro passo */
   canPlay: boolean;
+  /** Conquistas do aviso que levou até aqui: a lista as mostra inteiras e as marca */
+  highlightCodes?: AchievementCode[] | undefined;
 };
 
 /** Abas, busca e a lista de conquistas: as desbloqueadas pela data e, abaixo, o grupo das bloqueadas. */
-export function AchievementsList({ achievements, error, onRetry, guestOf, canPlay }: AchievementsListProps) {
+export function AchievementsList({
+  achievements,
+  error,
+  onRetry,
+  guestOf,
+  canPlay,
+  highlightCodes,
+}: AchievementsListProps) {
   const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
   const [newestFirst, setNewestFirst] = useState(true);
-  const [showAll, setShowAll] = useState(false);
+  // Quem chega pelo aviso vê a lista inteira: as conquistas dele não ficam atrás da paginação
+  const [showAll, setShowAll] = useState(highlightCodes !== undefined);
   const [noticeClosed, setNoticeClosed] = useState(false);
 
   const query = search.trim().toLowerCase();
@@ -57,6 +67,14 @@ export function AchievementsList({ achievements, error, onRetry, guestOf, canPla
   const visibleUnlocked = visible.filter((a) => a.unlock);
   const visibleLocked = visible.filter((a) => !a.unlock);
   const nothingUnlockedYet = achievements !== undefined && !all.some((a) => a.unlock);
+  const highlighted = new Set(highlightCodes);
+  // A primeira conquista marcada, na ordem em que a lista a mostra
+  const scrollTarget = visible.find((a) => highlighted.has(a.code))?.code;
+
+  // A lista carregada leva a primeira conquista marcada ao centro da tela
+  useEffect(() => {
+    if (scrollTarget) document.getElementById(achievementRowId(scrollTarget))?.scrollIntoView({ block: "center" });
+  }, [scrollTarget]);
 
   return (
     <Card size="flush">
@@ -186,7 +204,7 @@ export function AchievementsList({ achievements, error, onRetry, guestOf, canPla
               {visibleUnlocked.length > 0 && (
                 <ul>
                   {visibleUnlocked.map((a) => (
-                    <AchievementRow key={a.code} achievement={a} />
+                    <AchievementRow key={a.code} achievement={a} highlighted={highlighted.has(a.code)} />
                   ))}
                 </ul>
               )}
@@ -199,7 +217,7 @@ export function AchievementsList({ achievements, error, onRetry, guestOf, canPla
                   )}
                   <ul>
                     {visibleLocked.map((a) => (
-                      <AchievementRow key={a.code} achievement={a} />
+                      <AchievementRow key={a.code} achievement={a} highlighted={highlighted.has(a.code)} />
                     ))}
                   </ul>
                 </>

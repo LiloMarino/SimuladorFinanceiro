@@ -3,11 +3,13 @@
 import shlex
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 
+from backend.core.enum import AchievementCode
 from backend.core.exceptions.http_exceptions import (
     NotFoundError,
     UnprocessableEntityError,
 )
 from backend.core.money import round_cents
+from backend.features.achievements.catalog import BY_CODE, Achievement
 from backend.features.debug_console.commands import COMMANDS
 from backend.features.debug_console.registry import (
     Argument,
@@ -60,6 +62,8 @@ def _convert(argument: Argument, text: str, context: ConsoleContext) -> object:
             return text.lower()
         case ArgumentKind.PARTY:
             return _party(text, context)
+        case ArgumentKind.ACHIEVEMENT:
+            return _achievement(text)
         case ArgumentKind.MONEY:
             return round_cents(_number(argument, text), ROUND_HALF_EVEN)
         case ArgumentKind.QUANTITY:
@@ -74,6 +78,16 @@ def _player(text: str, context: ConsoleContext):
         if player.nickname.casefold() == wanted:
             return player
     raise NotFoundError(f"Não há jogador com o apelido {text} nesta partida.")
+
+
+def _achievement(text: str) -> Achievement:
+    """A conquista do catálogo pelo código, sem diferenciar maiúsculas."""
+    try:
+        return BY_CODE[AchievementCode(text.lower())]
+    except ValueError as error:
+        raise NotFoundError(
+            f"Não há conquista com o código {text}. As escolhas listam os códigos do catálogo."
+        ) from error
 
 
 def _party(text: str, context: ConsoleContext) -> str:

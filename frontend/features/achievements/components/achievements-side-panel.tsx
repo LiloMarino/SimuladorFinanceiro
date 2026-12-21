@@ -2,7 +2,8 @@ import { AchievementIcon } from "@/shared/components/achievement-icon";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Progress } from "@/shared/components/ui/progress";
 import type { Achievement } from "@/types";
-import { CATEGORY_LABELS, displayProgressShort, progressFraction } from "../lib/format";
+import { CATEGORY_LABELS } from "@/shared/lib/achievements";
+import { displayProgressShort, progressFraction } from "../lib/format";
 
 const NEAR_LIMIT = 3;
 

@@ -17,6 +17,7 @@ from backend.core import repository
 from backend.core.administrator import exam_passed
 from backend.core.dto.player import PlayerDTO
 from backend.core.enum import (
+    AchievementCode,
     CashflowEventType,
     LifeHistoryKind,
     Profession,
@@ -32,9 +33,11 @@ from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.settings_manager import SettingsManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
+from backend.features.achievements.catalog import CATALOG
 from backend.features.debug_console import service
 from backend.features.debug_console.commands import COMMANDS
 from backend.features.profession.administrator import clear_exam
+from backend.features.simulation import simulation as simulation_module
 from backend.features.simulation.simulation import Simulation
 from backend.features.simulation.simulation_loader import SimulationLoader
 from backend.features.strategy.bots import resolve_bot
@@ -503,6 +506,103 @@ def test_a_failed_exam_clears_the_forced_approval(monkeypatch):
     sim._profession_book.save_state(in_match(ana).id, clear_exam(state_of(sim, ana)))
 
     assert not state_of(sim, ana).exam_approved
+
+
+# unlock_achievement
+
+
+@pytest.fixture
+def sent(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, dict, object]]:
+    """Os avisos que a partida manda pelo websocket: evento, conteúdo e destinatário."""
+    calls: list[tuple[str, dict, object]] = []
+
+    def record(event, payload, *args, to=None, **kwargs):
+        calls.append((event, payload, to))
+
+    monkeypatch.setattr(simulation_module, "notify", record)
+    return calls
+
+
+def achievement_notices(sent):
+    return [(p, to) for event, p, to in sent if event == "achievement_unlocked"]
+
+
+def test_unlock_achievement_saves_it_and_notifies_only_that_player(table, sent):
+    sim, ana, bia, _ = table
+
+    message = run(sim, "unlock_achievement ana networth_1m")
+
+    assert "desbloqueada para Ana" in message
+    assert repository.achievements.unlocked_codes(ana.user_id) == {
+        AchievementCode.NETWORTH_1M
+    }
+    assert repository.achievements.unlocked_codes(bia.user_id) == set()
+    [(payload, to)] = achievement_notices(sent)
+    assert to == ana.client_id
+    [unlocked] = payload["achievements"]
+    assert unlocked["code"] == "networth_1m"
+    assert unlocked["category"] == "WEALTH"
+    assert unlocked["unit"] == "BRL"
+    assert Decimal(unlocked["goal"]) == Decimal(1_000_000)
+
+
+def test_unlock_achievement_keeps_the_evaluator_from_testing_it_again(table, sent):
+    sim, ana, *_ = table
+
+    run(sim, "unlock_achievement ana first_buy")
+
+    assert AchievementCode.FIRST_BUY in sim._achievements._unlocked_by(ana.user_id)
+
+
+def test_unlock_achievement_of_a_secret_goalless_one_carries_no_goal(table, sent):
+    sim, *_ = table
+
+    run(sim, "unlock_achievement ana monk_patience")
+
+    [(payload, _)] = achievement_notices(sent)
+    [unlocked] = payload["achievements"]
+    assert unlocked["secret"] is True
+    assert unlocked["category"] == "SECRET"
+    assert unlocked["goal"] is None and unlocked["unit"] is None
+
+
+def test_unlock_achievement_answers_already_unlocked_without_a_new_notice(table, sent):
+    sim, *_ = table
+    run(sim, "unlock_achievement ana first_buy")
+    sent.clear()
+
+    message = run(sim, "unlock_achievement ana first_buy")
+
+    assert "já tem" in message
+    assert achievement_notices(sent) == []
+
+
+def test_unlock_achievement_refuses_the_bot(table, sent):
+    sim, *_ = table
+
+    with pytest.raises(ConflictError, match="bot"):
+        run(sim, "unlock_achievement robo first_buy")
+
+    assert achievement_notices(sent) == []
+
+
+def test_unlock_achievement_refuses_an_unknown_code(table, sent):
+    sim, *_ = table
+
+    with pytest.raises(NotFoundError, match="conquista"):
+        run(sim, "unlock_achievement ana nao_existe")
+
+    assert achievement_notices(sent) == []
+
+
+def test_the_catalog_lists_the_achievement_codes(table):
+    sim, *_ = table
+
+    catalog = {c.name: c for c in service.catalog(sim).commands}
+
+    choices = catalog["unlock_achievement"].arguments[1].choices
+    assert choices is not None
+    assert [c.value for c in choices] == [a.code.value for a in CATALOG]
 
 
 # unban_fund e a partida sem gestoras

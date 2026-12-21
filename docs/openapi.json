@@ -56426,9 +56426,33 @@
           "icon": {
             "$ref": "#/components/schemas/AchievementIcon"
           },
+          "category": {
+            "$ref": "#/components/schemas/AchievementCategory"
+          },
           "secret": {
             "type": "boolean",
             "title": "Secret"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AchievementUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -56438,7 +56462,10 @@
           "name",
           "description",
           "icon",
-          "secret"
+          "category",
+          "secret",
+          "goal",
+          "unit"
         ],
         "title": "UnlockedAchievementDTO"
       },

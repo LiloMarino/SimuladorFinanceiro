@@ -5,6 +5,7 @@ from decimal import Decimal
 from backend.core.dto.player import PlayerDTO
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
 from backend.core.utils import format_money
+from backend.features.achievements.catalog import Achievement
 from backend.features.debug_console.choices import available_commands
 from backend.features.debug_console.registry import (
     Argument,
@@ -95,6 +96,14 @@ def _join_party(context: ConsoleContext, player: PlayerDTO, abbr: str) -> str:
 def _pass_exam(context: ConsoleContext, player: PlayerDTO) -> str:
     context.simulation.debug_pass_exam(player)
     return f"{player.nickname} passa no concurso: o resultado sai na data de sempre."
+
+
+def _unlock_achievement(
+    context: ConsoleContext, player: PlayerDTO, achievement: Achievement
+) -> str:
+    if context.simulation.debug_unlock_achievement(player, achievement):
+        return f"Conquista {achievement.name} desbloqueada para {player.nickname}, com o aviso na tela dele."
+    return f"{player.nickname} já tem a conquista {achievement.name} desbloqueada."
 
 
 def _unban_fund(context: ConsoleContext, player: PlayerDTO) -> str:
@@ -193,6 +202,15 @@ COMMANDS: dict[str, Command] = {
             "garante a aprovação do Administrador inscrito no concurso",
             (_PLAYER,),
             _pass_exam,
+        ),
+        Command(
+            "unlock_achievement",
+            "desbloqueia uma conquista do jogador e dispara o aviso de verdade na tela dele",
+            (
+                _PLAYER,
+                Argument("código", ArgumentKind.ACHIEVEMENT, "o código da conquista"),
+            ),
+            _unlock_achievement,
         ),
         Command(
             "unban_fund",

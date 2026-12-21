@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from functools import cache
 
@@ -114,6 +114,18 @@ class AchievementEvaluator:
         unlocked.update(new_codes)
         return [a for a in reached if a.code in new_codes]
 
+    def unlock(self, user_id: int, achievement: Achievement, game_date: date) -> bool:
+        """
+        Desbloqueia uma conquista específica para o jogador, fora do ritmo das métricas, e
+        guarda no cache da partida para o avaliador não testá-la de novo. Devolve falso
+        quando o jogador já a tinha. A falha da gravação sobe para quem chamou.
+        """
+        new_codes = repository.achievements.unlock(
+            user_id, [achievement.code], self._settings.id, game_date
+        )
+        self._unlocked_by(user_id).update(new_codes)
+        return bool(new_codes)
+
     def _unlocked_by(self, user_id: int) -> set[AchievementCode]:
         if user_id not in self._unlocked:
             self._unlocked[user_id] = repository.achievements.unlocked_codes(user_id)
@@ -182,7 +194,10 @@ def unlocked_event(achievements: list[Achievement]) -> AchievementUnlockedEventD
                 name=a.name,
                 description=a.description,
                 icon=a.icon,
+                category=a.category,
                 secret=a.secret,
+                goal=a.goal if a.unit is not None else None,
+                unit=a.unit,
             )
             for a in achievements
         ]

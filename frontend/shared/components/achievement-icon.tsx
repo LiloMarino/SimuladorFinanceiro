@@ -1,76 +1,7 @@
-import {
-  Activity,
-  ChartCandlestick,
-  CloudLightning,
-  CircleHelp,
-  Crown,
-  Egg,
-  Flag,
-  Flame,
-  Gem,
-  Hammer,
-  HandCoins,
-  Handshake,
-  Hourglass,
-  Landmark,
-  Layers,
-  Lock,
-  type LucideIcon,
-  Medal,
-  Mountain,
-  Percent,
-  PiggyBank,
-  Receipt,
-  Rocket,
-  ShieldCheck,
-  ShoppingCart,
-  Snowflake,
-  Sunrise,
-  Target,
-  Telescope,
-  TrendingUp,
-  Trophy,
-  Users,
-  Wallet,
-  Zap,
-} from "lucide-react";
+import { CircleHelp, Lock } from "lucide-react";
+import { ACHIEVEMENT_ICONS } from "@/shared/lib/achievement-icons";
 import { cn } from "@/shared/lib/utils";
 import type { AchievementIconName } from "@/types";
-
-// Cada valor do enum da API tem o seu ícone: o tsc acusa quando a API ganha um novo
-const ICONS: Record<AchievementIconName, LucideIcon> = {
-  SHOPPING_CART: ShoppingCart,
-  LANDMARK: Landmark,
-  HAND_COINS: HandCoins,
-  HAMMER: Hammer,
-  TRENDING_UP: TrendingUp,
-  PIGGY_BANK: PiggyBank,
-  GEM: Gem,
-  CROWN: Crown,
-  EGG: Egg,
-  CLOUD_LIGHTNING: CloudLightning,
-  SNOWFLAKE: Snowflake,
-  PERCENT: Percent,
-  TARGET: Target,
-  SHIELD_CHECK: ShieldCheck,
-  TROPHY: Trophy,
-  USERS: Users,
-  FLAG: Flag,
-  ROCKET: Rocket,
-  HOURGLASS: Hourglass,
-  SUNRISE: Sunrise,
-  WALLET: Wallet,
-  FLAME: Flame,
-  CHART_CANDLESTICK: ChartCandlestick,
-  RECEIPT: Receipt,
-  ZAP: Zap,
-  LAYERS: Layers,
-  ACTIVITY: Activity,
-  MOUNTAIN: Mountain,
-  HANDSHAKE: Handshake,
-  TELESCOPE: Telescope,
-  MEDAL: Medal,
-};
 
 type AchievementIconProps = {
   name: AchievementIconName;
@@ -83,7 +14,7 @@ type AchievementIconProps = {
 
 /** O selo da conquista: ícone dourado sobre fundo escuro quando desbloqueada. */
 export function AchievementIcon({ name, state, size = "md", onDark = false }: AchievementIconProps) {
-  const Icon = state === "secret" ? CircleHelp : ICONS[name];
+  const Icon = state === "secret" ? CircleHelp : ACHIEVEMENT_ICONS[name];
   const unlocked = state === "unlocked";
 
   return (

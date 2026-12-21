@@ -6,20 +6,19 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/
 import { displayShortDate } from "@/shared/lib/utils/display";
 import { cn } from "@/shared/lib/utils";
 import type { Achievement } from "@/types";
-import {
-  CATEGORY_LABELS,
-  displayProgress,
-  displayUnlockedAt,
-  displayUnlockedMoment,
-  progressFraction,
-} from "../lib/format";
+import { CATEGORY_LABELS, displayProgress } from "@/shared/lib/achievements";
+import { achievementRowId, displayUnlockedAt, displayUnlockedMoment, progressFraction } from "../lib/format";
 
 export const ROW_GRID = "grid grid-cols-[56px_minmax(0,1fr)_180px_200px] items-center gap-4 px-4.5";
 
-type AchievementRowProps = { achievement: Achievement };
+type AchievementRowProps = {
+  achievement: Achievement;
+  /** Conquista do aviso que levou até a lista: um anel dourado acende e some */
+  highlighted?: boolean;
+};
 
 /** Uma conquista da lista: desbloqueada com a data e a partida, bloqueada em cinza com a barra de progresso. */
-export function AchievementRow({ achievement }: AchievementRowProps) {
+export function AchievementRow({ achievement, highlighted = false }: AchievementRowProps) {
   const { unlock, progress } = achievement;
   // A secreta bloqueada chega sem nome e sem descrição
   const hidden = achievement.name === null;
@@ -28,7 +27,16 @@ export function AchievementRow({ achievement }: AchievementRowProps) {
   const simulationName = unlock?.simulation_name ?? "Partida excluída";
 
   return (
-    <li className={cn(ROW_GRID, "border-b border-muted py-3 last:border-b-0", !unlock && "bg-subtle")}>
+    <li
+      id={achievementRowId(achievement.code)}
+      data-highlighted={highlighted || undefined}
+      className={cn(
+        ROW_GRID,
+        "border-b border-muted py-3 last:border-b-0",
+        !unlock && "bg-subtle",
+        highlighted && "achievement-highlight",
+      )}
+    >
       <AchievementIcon name={achievement.icon} state={state} />
 
       {/* Nome, etiquetas e descrição, em uma linha cada; o texto inteiro vem na dica do mouse */}

@@ -4,6 +4,7 @@ from collections.abc import Iterable
 
 from backend.core.dto.debug_console import DebugChoiceDTO
 from backend.core.enum import PlayerKind
+from backend.features.achievements.catalog import CATALOG
 from backend.features.debug_console.registry import (
     Argument,
     ArgumentKind,
@@ -39,6 +40,8 @@ def _own_choices(
                 DebugChoiceDTO(value=e.key.value, label=e.label)
                 for e in simulation.debug_life_events()
             ]
+        case ArgumentKind.ACHIEVEMENT:
+            return [DebugChoiceDTO(value=a.code.value, label=a.name) for a in CATALOG]
         case ArgumentKind.PARTY:
             return [
                 DebugChoiceDTO(value=abbr, label=None)

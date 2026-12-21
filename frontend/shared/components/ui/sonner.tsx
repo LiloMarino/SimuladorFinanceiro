@@ -1,7 +1,7 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react";
 
-const Toaster = ({ ...props }: ToasterProps) => {
+const Toaster = ({ style, ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="light"
@@ -21,6 +21,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--toast-foreground)",
           "--normal-border": "var(--toast)",
           "--border-radius": "10px",
+          ...style,
         } as React.CSSProperties
       }
       toastOptions={{

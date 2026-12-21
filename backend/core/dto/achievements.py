@@ -45,7 +45,11 @@ class UnlockedAchievementDTO(BaseDTO):
     name: str
     description: str
     icon: AchievementIcon
+    category: AchievementCategory
     secret: bool
+    # A meta alcançada, só nas conquistas que têm barra de progresso (com unidade)
+    goal: Decimal | None
+    unit: AchievementUnit | None
 
 
 class AchievementUnlockedEventDTO(BaseDTO):

@@ -35,6 +35,9 @@ export const badgeVariants = cva(
         "on-primary": "bg-primary-foreground text-primary",
         // Selo no menu lateral: o tom do item ativo, sobre o fundo escuro
         sidebar: "bg-sidebar-accent text-sidebar-foreground",
+        // Categoria de uma conquista no aviso: ponto e texto na cor da categoria, vinda da variável --tint
+        category:
+          "gap-2 px-0 font-medium text-(--tint) before:size-2 before:shrink-0 before:rounded-full before:bg-current before:content-['']",
         // Selo de equipe: a cor vem da variável --team, definida por quem renderiza
         // Selo de equipe sobre fundo escuro: cor cheia e texto branco
         "team-solid": "rounded-md bg-(--team) font-semibold text-white [&>svg]:fill-white [&>svg]:stroke-white",

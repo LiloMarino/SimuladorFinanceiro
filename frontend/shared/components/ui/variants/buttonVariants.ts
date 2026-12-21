@@ -56,6 +56,10 @@ export const buttonVariants = cva(
         // Link sobre a faixa do Fundo Soberano: texto claro sublinhado
         "link-government":
           "h-auto px-0 font-semibold text-expansion-government-foreground underline underline-offset-3 hover:text-expansion-government-foreground/80",
+        // Botão sem caixa sobre o fundo escuro do aviso (fechar): cinza que clareia ao passar o mouse
+        "toast-ghost": "text-toast-muted hover:bg-white/10 hover:text-toast-foreground",
+        // Ação em texto azul no rodapé do aviso ("Ver conquista")
+        "toast-action": "text-toast-info hover:bg-toast-info/12",
         // Ação secundária em texto, ao lado de um título ("Restaurar padrão")
         "link-muted": "h-auto px-0 font-normal text-muted-foreground hover:text-foreground",
       },
@@ -87,6 +91,10 @@ export const buttonVariants = cva(
       { variant: ["link", "link-destructive", "link-fund", "link-government", "link-muted"], className: "px-0" },
       // O link da faixa da conta tem a altura do texto, qualquer que seja o tamanho
       { variant: ["link-fund", "link-government"], className: "h-auto" },
+      // O fechar do aviso é um quadrado de 28 px de canto arredondado
+      { variant: "toast-ghost", className: "size-7 rounded-lg" },
+      // A ação do aviso tem a altura do texto e a folga do rodapé
+      { variant: "toast-action", className: "h-7 gap-0.5 px-1.5" },
       // A seta do gatilho de camada pede menos folga à direita
       { variant: "layer", className: "pr-2 pl-2.5" },
     ],

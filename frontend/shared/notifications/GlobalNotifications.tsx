@@ -7,9 +7,11 @@ import { useRealtime } from "@/shared/hooks/useRealtime";
 import { useNotificationPreferences } from "@/shared/hooks/useNotificationPreferences";
 import { queryKeys } from "../lib/queryKeys";
 import { displayMoney, displayPercent, displayQuantity } from "../lib/utils/display";
+import type { AchievementsLocationState } from "../lib/achievements";
 import { AchievementToast } from "./achievement-toast";
+import { ACHIEVEMENT_TOASTER_ID } from "./achievement-toaster";
 
-const ACHIEVEMENT_TOAST_MS = 6000;
+const ACHIEVEMENT_TOAST_MS = 10_000;
 
 /** Avisos do que acontece longe da tela atual, com atalho para ver. */
 export function GlobalNotifications() {
@@ -80,20 +82,22 @@ export function GlobalNotifications() {
     void logout();
   });
 
-  // Conquista nova: o aviso (o sonner pausa a contagem com o mouse em cima) e a lista renovada
+  // Conquista nova: o aviso no topo da janela (o sonner pausa a contagem com o mouse em cima) e a lista renovada
   useRealtime("achievement_unlocked", ({ achievements }) => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.achievements() });
     toast.custom(
       (id) => (
         <AchievementToast
           achievements={achievements}
-          onSeeAll={() => {
+          onClose={() => toast.dismiss(id)}
+          onSee={() => {
             toast.dismiss(id);
-            void navigate("/achievements");
+            const state: AchievementsLocationState = { highlightCodes: achievements.map((a) => a.code) };
+            void navigate("/achievements", { state });
           }}
         />
       ),
-      { duration: ACHIEVEMENT_TOAST_MS },
+      { toasterId: ACHIEVEMENT_TOASTER_ID, duration: ACHIEVEMENT_TOAST_MS },
     );
   });
 

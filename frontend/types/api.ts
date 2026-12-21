@@ -425,6 +425,7 @@ export type CashflowEventType = components["schemas"]["CashflowEventType"];
 
 // Conquistas
 export type Achievement = components["schemas"]["AchievementDTO"];
+export type AchievementCode = components["schemas"]["AchievementCode"];
 export type AchievementCategory = components["schemas"]["AchievementCategory"];
 export type AchievementIconName = components["schemas"]["AchievementIcon"];
 

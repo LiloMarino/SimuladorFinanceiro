@@ -1,36 +1,15 @@
-import { displayMoneyCompact, displayNumber, displayShortDate } from "@/shared/lib/utils/display";
-import type { Achievement, AchievementCategory } from "@/types";
+import { displayNumber, displayShortDate } from "@/shared/lib/utils/display";
+import type { Achievement } from "@/types";
+import type { AchievementProgress } from "@/shared/lib/achievements";
 
-export const CATEGORY_LABELS: Record<AchievementCategory, string> = {
-  FIRST_STEPS: "Primeiros passos",
-  WEALTH: "Patrimônio",
-  MARKET: "Mercado",
-  MATCH: "Partida",
-  SECRET: "Secretas",
-};
+/** Id do elemento da linha na lista: o aviso rola até ele */
+export const achievementRowId = (code: Achievement["code"]) => `achievement-${code}`;
 
-type Progress = NonNullable<Achievement["progress"]>;
 type Unlock = NonNullable<Achievement["unlock"]>;
 
 /** Quanto da meta já foi cumprido, de 0 a 1. */
-export function progressFraction({ current, goal }: Progress) {
+export function progressFraction({ current, goal }: AchievementProgress) {
   return Math.min(Number(current) / Number(goal), 1);
-}
-
-/** "R$ 642 mil de R$ 1 mi", "5 de 12 meses". */
-export function displayProgress({ current, goal, unit }: Progress) {
-  switch (unit) {
-    case "BRL":
-      return `${displayMoneyCompact(current)} de ${displayMoneyCompact(goal)}`;
-    case "COUNT":
-      return `${displayNumber(current, 0)} de ${displayNumber(goal, 0)}`;
-    case "MONTHS":
-      return `${displayNumber(current, 0)} de ${displayNumber(goal, 0)} meses`;
-    case "DAYS":
-      return `${displayNumber(current, 0)} de ${displayNumber(goal, 0)} dias`;
-    case "POINTS":
-      return `${displayNumber(current, 0)} de ${displayNumber(goal, 0)} pontos`;
-  }
 }
 
 const TIME_FORMAT = new Intl.DateTimeFormat("pt-BR", {
@@ -52,7 +31,7 @@ export function displayUnlockedMoment(unlock: Unlock) {
 }
 
 /** A versão curta do progresso: "64%" para dinheiro, "62/100" para contagens. */
-export function displayProgressShort(progress: Progress) {
+export function displayProgressShort(progress: AchievementProgress) {
   if (progress.unit === "BRL") return `${Math.round(progressFraction(progress) * 100)}%`;
   return `${displayNumber(progress.current, 0)}/${displayNumber(progress.goal, 0)}`;
 }

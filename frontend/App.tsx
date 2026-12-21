@@ -67,7 +67,7 @@ import { LoginPage } from "./features/auth/pages/login";
 import { AuthProvider } from "./shared/context/auth";
 import { ErrorPage } from "./pages/error";
 import { NotificationSettingsProvider } from "@/shared/context/notifications-settings";
-import { AppToaster, GlobalNotifications } from "./shared/notifications";
+import { AchievementToaster, AppToaster, GlobalNotifications } from "./shared/notifications";
 import { SummaryNotifications } from "./features/statistics/components/summary-notifications";
 import JournalPage from "./features/news/pages/journal";
 import { GovernmentNotifications } from "./features/government/components/government-notifications";
@@ -248,6 +248,7 @@ export default function App() {
                           <Route path="*" element={<ErrorPage />} />
                         </Routes>
                         <AppToaster />
+                        <AchievementToaster />
                         <TutorialsDialog />
                       </TooltipProvider>
                     </PatternCatalogProvider>

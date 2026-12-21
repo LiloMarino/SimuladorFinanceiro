@@ -2792,6 +2792,27 @@ class Simulation:
         )
 
     @synchronized
+    def debug_unlock_achievement(
+        self, player: PlayerDTO, achievement: Achievement
+    ) -> bool:
+        """
+        Desbloqueia a conquista para o jogador e avisa só ele, pelo mesmo evento do jogo;
+        falso quando ele já a tinha, e nesse caso nada é avisado.
+        """
+        if player.user_id is None:
+            raise ConflictError(f"{player.nickname} é um bot e não tem conta.")
+        if not self._achievements.unlock(
+            player.user_id, achievement, self._current_date
+        ):
+            return False
+        notify(
+            "achievement_unlocked",
+            unlocked_event([achievement]).to_json(),
+            to=player.client_id,
+        )
+        return True
+
+    @synchronized
     def debug_unban_fund(self, player: PlayerDTO) -> None:
         """Encerra a quarentena de 6 meses de quem foi afastado da gestão de uma gestora."""
         if self._funds is None:

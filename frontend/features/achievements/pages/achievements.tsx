@@ -1,8 +1,10 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAchievements } from "@/shared/hooks/queries/useAchievements";
 import { useSimulationSettings } from "@/shared/hooks/queries/useSimulationSettings";
 import { useSimulation } from "@/shared/hooks/useSimulation";
+import type { AchievementsLocationState } from "@/shared/lib/achievements";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { Achievement } from "@/types";
 import { AchievementsList } from "../components/achievements-list";
@@ -14,6 +16,9 @@ export default function AchievementsPage() {
   const { data: achievements, error, refetch } = useAchievements();
   const { data: settings } = useSimulationSettings();
   const { simulation, simulationActive } = useSimulation();
+  // O aviso de conquista leva os códigos no estado da rota; cada chegada recomeça a lista do zero
+  const location = useLocation();
+  const highlightCodes = (location.state as AchievementsLocationState | null)?.highlightCodes;
 
   // Convidado lê as conquistas guardadas no computador do host
   const guestOf = settings && !settings.is_host ? settings.host_nickname : undefined;
@@ -29,6 +34,8 @@ export default function AchievementsPage() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <AchievementsList
+          key={location.key}
+          highlightCodes={highlightCodes}
           achievements={achievements}
           error={error}
           onRetry={() => void refetch()}
