@@ -75,10 +75,9 @@
 | [**F416**](#f416) | Feature | Tópicos de conceito da profissão | M28 · 5.1 | — | Alto | Médio | ⏳ |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
-| [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (43 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (44 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -118,6 +117,7 @@
 | [**F420**](#f420) | Feature | Tópico "Ler as estatísticas" do Como jogar | — | — | — | — | 🚫 |
 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F422**](#f422) | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | M28 · 5.1 | — | — | — | ✅ |
+| [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | M28 · 5.1 | — | — | — | ✅ |
 | [**F424**](#f424) | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F425**](#f425) | Melhoria | Lista do Como jogar em trilhas | M28 · 5.1 | — | — | — | ✅ |
 | [**F426**](#f426) | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | M28 · 5.1 | — | — | — | ✅ |
@@ -140,7 +140,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 12/30 concluídos
+> **Progresso:** 13/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -157,7 +157,7 @@
 | 11 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | [F158](#f158) | ⏳ Pendente |
 | 12 | [**F421**](#f421) | Feature | Tópico "Pegar crédito" do Como jogar | — | ✅ Concluído |
 | 13 | [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | — | ✅ Concluído |
-| 14 | [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | [F133](#f133), [F410](#f410) | ⏳ Pendente |
+| 14 | [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | — | ✅ Concluído |
 | 15 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | [F410](#f410), [F133](#f133) | ⏳ Pendente |
 | 16 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | [F410](#f410), [F133](#f133) | ⏳ Pendente |
 | 17 | [**F413**](#f413) | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | [F410](#f410), [F133](#f133) | ⏳ Pendente |
@@ -212,7 +212,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F419**](#f419) | Feature | Tópico "Aplicar em renda fixa" do Como jogar | M28 · 5.1 · 11º | 0 | Baixo | Bom | ⏳ |
-| [**F423**](#f423) | Feature | Tópicos de conceito dos fundamentos de investir | M28 · 5.1 · 14º | 0 | Médio | Bom | ⏳ |
 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | M28 · 5.1 · 15º | 1 | Alto | Bom | ⏳ |
 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | M28 · 5.1 · 16º | 0 | Médio | Bom | ⏳ |
 | [**F413**](#f413) | Feature | Tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos | M28 · 5.1 · 17º | 0 | Alto | Bom | ⏳ |
@@ -257,7 +256,6 @@
 | **F416** | Feature | Tópicos de conceito da profissão | N25 | D27, D21 | M28 · 5.1 | [F410](#f410), [F133](#f133) | Alto | Baixo | Médio | Médio |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
 | **F419** | Feature | Tópico "Aplicar em renda fixa" do Como jogar | N25 | D21, D28 | M28 · 5.1 | [F158](#f158) | Baixo | Baixo | Alto | Bom |
-| **F423** | Feature | Tópicos de conceito dos fundamentos de investir | N25 | D27, D28 | M28 · 5.1 | [F133](#f133), [F410](#f410) | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -369,9 +367,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 <a id="f419"></a>
 **F419 — Tópico "Aplicar em renda fixa" do Como jogar.** Serve N25; condicionado por D21. Um tópico de passo a passo na tela de renda fixa: escolher a oferta pela taxa e pelo prazo, aplicar um valor, ver o rendimento correr e resgatar, com o IR e o IOF aparecendo no resgate. Animado como "Comprar uma ação", no visual que a revisão das animações (F158) definir: componentes reais do app no palco, com dados de exemplo, e cursor e destaque que medem o DOM. Entra no registro `features/tutorial/lib/topics.ts`, com a cena em `features/tutorial/topics/` e o ID em `shared/lib/tutorial-topic-ids.ts`; o dado novo do palco vai em `stage/stage-data.ts`, a rota falsa em `stage/stage-fetch.ts`, e o `screens` liga o aviso à tela. **Antes do código:** o roteiro em texto (os passos, a duração, o que o cursor toca e os dados de exemplo), aprovado junto com os outros tópicos de como se joga numa parada só. **Gatilho:** depois da revisão das animações.
 
-<a id="f423"></a>
-**F423 — Tópicos de conceito dos fundamentos de investir.** Serve N25; condicionado por D27 e D28. **O que o jogador passa a poder fazer:** entender o que vale para todas as telas antes de escolher onde pôr o dinheiro. Os cards por área ensinam o número de cada tela; estes conceitos atravessam as telas e não têm dono em nenhuma delas. **Conceitos:** as opções de investir do jogo e o que cada uma oferece (ações, renda fixa, Tesouro, fundos, e o crédito como dinheiro emprestado); juros compostos (R$ 10 mil a 10% ao ano viram R$ 25.937 em 10 anos, não R$ 20 mil); risco e retorno (quem promete mais pode cair mais); diversificação; inflação e retorno real (render 5% com inflação de 6% é perder poder de compra); o CDI como régua da nota e do ranking (estar ganhando é render acima do CDI); liquidez e prazo. **Mecanismo:** um tópico por conceito no molde da ilustração de conceito, com o exemplo numérico, o texto curto e o "Bom e ruim"; entram num grupo próprio no topo da lista da janela, como trilha de quem começa. As dicas das telas que citam esses conceitos (o CDI do relatório, a rentabilidade da renda fixa) apontam para o tópico, e a primeira partida guiada abre esses tópicos nos passos em que eles aparecem.
-
 ---
 
 ## 🔍 Em avaliação
@@ -455,6 +450,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F410** | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | N25 | D27, D21 | M28 · 5.1 |
 | **F421** | Feature | Tópico "Pegar crédito" do Como jogar | N25 | D21, D28 | M28 · 5.1 |
 | **F422** | Feature | Partida guiada: tutoriais jogáveis com roteiro gravado | N25 | D21, D27, D28 | M28 · 5.1 |
+| **F423** | Feature | Tópicos de conceito dos fundamentos de investir | N25 | D27, D28 | M28 · 5.1 |
 | **F424** | Correção | Cursor reto e digitação no passo certo nos passo a passo do Como jogar | N25 | — | M28 · 5.1 |
 | **F425** | Melhoria | Lista do Como jogar em trilhas | N25 | D28 | M28 · 5.1 |
 | **F426** | Feature | Ordem a mercado e limitada como conceito, e o passo a passo da limitada | N25, N19 | D27, D28 | M28 · 5.1 |
@@ -495,6 +491,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Decidido em 20/12/2026 (desenho):** desenho pela impeccable em `.claude/trabalho/desenho-guiada/index.html` (fora do git), variante 1 (`?v=1&foto=1&estado=<estado>`), sem rodada nova para a lista e para o véu, que seguem os moldes. No tutorial, os objetivos ficam numa coluna fixa de 340 px à direita da tela, aberta desde o começo e recolhível, sem cobrir nada; a aba do Como jogar vira um link no rodapé dela. O painel "Primeira partida" mostra o progresso em quatro marcas ("1 de 4"), e cada objetivo tem título, dica e "Mostrar onde", que acende o caminho a pedido: primeiro o item do menu e, ao chegar na tela, o botão. Ao cumprir um objetivo, o tutorial pausa (a topbar diz "Pausado · objetivo cumprido"), o objetivo ganha ✓ e um cartão verde no topo do painel diz o que aconteceu e o que observar ("Comprou 10 PETR4 por R$ 236,40. O preço muda a cada pregão: aperte o play para ver para onde ele vai"); o jogador segue pelo play, e o cartão vira uma linha curta sob o objetivo. "Avançar até virar o mês" mostra quantos pregões faltam. O rodapé do painel avisa "Partida guiada: não destrava conquistas", e Conquistas na barra lateral aparece "Desligadas". **Destaque:** um componente só no design system, o `Highlight` do palco do Como jogar (`features/tutorial/stage/stage-kit.tsx`) promovido a ele, com o parâmetro do véu: sem véu, é o contorno que pulsa três vezes e para, com o balão da próxima ação e "Ocultar" (o "Mostrar onde"); com véu, escurece o resto da tela em volta do componente apontado pelo roteiro e some no OK do balão ou no clique no destacado. O palco do Como jogar passa a importá-lo de lá. Nasce também o `GuidePanel` (painel do roteiro). Em 1366 a tela de dentro fica com ~794 px, e a tabela da Renda variável compacta durante o tutorial.
 
 **Decidido em 20/12/2026 (lacunas):** **Renda fixa:** o objetivo é aplicar R$ 5.000 num CDB fixo do roteiro; outro título ou outro valor responde "este tutorial pede R$ 5.000 neste CDB". **Boleta:** o motivo aparece já na prévia: com quantidade diferente de 10, a prévia mostra "este tutorial pede 10 PETR4" e o Confirmar fica travado. **Partida da sala começando durante o tutorial:** o tutorial fecha na hora e o jogador vai para a partida, perdendo o progresso. **Item do Como jogar com a partida rodando:** a lista de tutoriais abre só no lobby; durante a partida o item mostra "disponível no lobby" e não abre.
+
+<a id="f423"></a>
+**F423 — Tópicos de conceito dos fundamentos de investir.** Serve N25; condicionado por D27 e D28. **O que o jogador passa a poder fazer:** entender o que vale para todas as telas antes de escolher onde pôr o dinheiro. Os cards por área ensinam o número de cada tela; estes conceitos atravessam as telas e não têm dono em nenhuma delas. **Conceitos:** as opções de investir do jogo e o que cada uma oferece (ações, renda fixa, Tesouro, fundos, e o crédito como dinheiro emprestado); juros compostos (R$ 10 mil a 10% ao ano viram R$ 25.937 em 10 anos, não R$ 20 mil); risco e retorno (quem promete mais pode cair mais); diversificação; inflação e retorno real (render 5% com inflação de 6% é perder poder de compra); o CDI como régua da nota e do ranking (estar ganhando é render acima do CDI); liquidez e prazo. **Mecanismo:** um tópico por conceito no molde da ilustração de conceito, com o exemplo numérico, o texto curto e o "Bom e ruim"; entram num grupo próprio no topo da lista da janela, como trilha de quem começa. As dicas das telas que citam esses conceitos (o CDI do relatório, a rentabilidade da renda fixa) apontam para o tópico, e a primeira partida guiada abre esses tópicos nos passos em que eles aparecem.
 
 <a id="f424"></a>
 **F424 — Cursor reto e a digitação no passo certo do "Comprar uma ação".** Serve N25. **Hoje:** o cursor dos tópicos de passo a passo ziguezagueia. Ele anda em reta de 0,7 s (`features/tutorial/stage/stage-kit.tsx`), mas o `useTargetRect` mede o alvo antes de a peça terminar de deslizar (a peça leva 0,7 s, a medida sai aos 450 ms) e mede de novo até quatro vezes; cada medida nova começa outra reta até um ponto um pouco diferente. Em "Comprar uma ação" o clique no campo de quantidade e a digitação caem em passos diferentes, e o "100" só aparece no passo 3. **O que muda:** o cursor mede o alvo uma vez, com a peça parada (a posição final do layout), e faz um movimento por passo, reto e preciso. "Comprar uma ação" passa a ter: passo 2, clicar no campo e digitar a quantidade; passo 3, o cursor vai até o resumo da boleta e destaca o preço e o total; passo 4, confirmar e destacar a posição na carteira. O tópico é o passo a passo da compra a mercado, e a ordem limitada ganha o passo a passo dela no card do livro de ofertas. **Aceite:** em todos os passos dos tópicos de passo a passo, o cursor vai em reta, sem trocar de direção no meio do movimento. **Módulos:** `stage/stage-kit.tsx` (Cursor, `useTargetRect`), `topics/buy-stock.tsx` e a entrada `buy-stock` em `lib/topics.ts` (passos e beats).
