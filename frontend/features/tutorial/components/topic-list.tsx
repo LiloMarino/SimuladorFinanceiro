@@ -50,7 +50,7 @@ export function TopicList() {
         const open = !collapsed.includes(key);
         const unseen = unseenTopics(state, topics).length;
         return (
-          <div key={key} className="grid gap-0.5">
+          <div key={key} className="grid grid-cols-1 gap-0.5">
             <button
               type="button"
               aria-expanded={open}
@@ -71,13 +71,13 @@ export function TopicList() {
             </button>
             {/* Trilhas da área */}
             {open && (
-              <div className="ml-4 grid gap-0.5 border-l pl-1.5">
+              <div className="ml-4 grid grid-cols-1 gap-0.5 border-l pl-1.5">
                 {tracks.map((track) => (
                   <div
                     key={track.id}
                     role="group"
                     aria-label={tracks.length > 1 ? track.label : undefined}
-                    className="grid gap-0.5"
+                    className="grid grid-cols-1 gap-0.5"
                   >
                     {tracks.length > 1 && (
                       <h3 className="px-2.5 pt-2 pb-0.5 text-xs font-medium text-muted-foreground">{track.label}</h3>
