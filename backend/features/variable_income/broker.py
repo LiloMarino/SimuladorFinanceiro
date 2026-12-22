@@ -17,6 +17,7 @@ from backend.core.enum import (
     EquityEventType,
     LeveragedSide,
     OrderAction,
+    OrderType,
 )
 from backend.core.exceptions import InsufficentCashError, InsufficentPositionError
 from backend.core.exceptions.http_exceptions import UnprocessableEntityError
@@ -294,6 +295,7 @@ class Broker:
         ticker: str,
         quantity: Decimal,
         price: Decimal | int,
+        order_type: OrderType | None = None,
     ) -> None:
         EventManager.push_event(
             EquityEventDTO(
@@ -307,6 +309,7 @@ class Broker:
                 impact_factor=self._simulation_engine.impact_factor_on(
                     ticker, self._simulation_engine.current_date
                 ),
+                order_type=order_type,
             )
         )
         self._simulation_engine.record_impact_flow(event_type, ticker, quantity)
@@ -1031,7 +1034,9 @@ class Broker:
                 quantity=opened,
             )
 
-        gain = self._open_position(client_id, ticker, size, money_price)
+        gain = self._open_position(
+            client_id, ticker, size, money_price, order.executed_as
+        )
         if covered > 0:
             engine.record_realized(client_id, "sales_gain", gain)
         engine.record_settlement(
@@ -1073,7 +1078,12 @@ class Broker:
             self._open_position(client_id, ticker, size, price)
 
     def _open_position(
-        self, client_id: UUID, ticker: str, size: Decimal, price: Decimal
+        self,
+        client_id: UUID,
+        ticker: str,
+        size: Decimal,
+        price: Decimal,
+        order_type: OrderType | None = None,
     ) -> Decimal:
         """A compra entra na posição (cobrindo antes a venda a descoberto) e vira evento de compra; devolve o ganho de cobrir."""
         gain = Decimal(0)
@@ -1085,7 +1095,9 @@ class Broker:
         self._mutate_position(
             client_id=client_id, ticker=ticker, mutation=_buy_mutation
         )
-        self._push_equity_event(client_id, EquityEventType.BUY, ticker, size, price)
+        self._push_equity_event(
+            client_id, EquityEventType.BUY, ticker, size, price, order_type
+        )
         return gain
 
     def _execute_sell(self, order: Order, size: Decimal, price: float):
@@ -1118,6 +1130,7 @@ class Broker:
             released=released,
             leveraged=order.leveraged,
             strict=isinstance(order, MarketOrder),
+            order_type=order.executed_as,
         )
         logger.debug("Venda executada: %sx %s a R$ %s", size, order.ticker, price)
 
@@ -1140,6 +1153,7 @@ class Broker:
         released: Decimal,
         leveraged: bool,
         strict: bool = True,
+        order_type: OrderType | None = None,
     ) -> None:
         """
         A venda sai da posição e vira ganho realizado e evento de venda.
@@ -1205,7 +1219,9 @@ class Broker:
             )
 
         engine.record_realized(client_id, "sales_gain", gain)
-        self._push_equity_event(client_id, EquityEventType.SELL, ticker, size, price)
+        self._push_equity_event(
+            client_id, EquityEventType.SELL, ticker, size, price, order_type
+        )
         engine.record_settlement(client_id, EquityEventType.SELL, ticker, size, price)
 
     def force_close(

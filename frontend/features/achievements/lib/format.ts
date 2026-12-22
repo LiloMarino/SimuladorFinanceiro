@@ -1,4 +1,4 @@
-import { displayNumber, displayShortDate } from "@/shared/lib/utils/display";
+import { displayShortDate } from "@/shared/lib/utils/display";
 import type { Achievement } from "@/types";
 import type { AchievementProgress } from "@/shared/lib/achievements";
 
@@ -28,10 +28,4 @@ export function displayUnlockedAt({ unlocked_at }: Unlock) {
 export function displayUnlockedMoment(unlock: Unlock) {
   const date = new Date(unlock.unlocked_at);
   return `${displayShortDate(date)}, ${TIME_FORMAT.format(date)}`;
-}
-
-/** A versão curta do progresso: "64%" para dinheiro, "62/100" para contagens. */
-export function displayProgressShort(progress: AchievementProgress) {
-  if (progress.unit === "BRL") return `${Math.round(progressFraction(progress) * 100)}%`;
-  return `${displayNumber(progress.current, 0)}/${displayNumber(progress.goal, 0)}`;
 }

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from backend.core.decorators.transactional_method import transactional
 from backend.core.dto.daily_equity_flow import DailyEquityFlowDTO
 from backend.core.dto.events.base_event import BaseEventDTO
-from backend.core.dto.events.cashflow import CashflowEventDTO
+from backend.core.dto.events.cashflow import CashflowEventDTO, ProfessionDetailDTO
 from backend.core.dto.events.credit import CreditEventDTO, LoanDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.events.fixed_income import FixedIncomeEventDTO
@@ -129,6 +129,16 @@ class EventRepository:
                     igpm_rate=row.igpm_rate,
                 )
                 if row.property_id is not None
+                else None,
+                profession_detail=ProfessionDetailDTO(
+                    sold_share=row.sold_share,
+                    price_deviation=row.price_deviation,
+                    locked_dollar=row.locked_dollar,
+                    spot_dollar=row.spot_dollar,
+                    commission_capped=row.commission_capped,
+                )
+                if row.profession_action is not None
+                or row.commission_capped is not None
                 else None,
             )
             for row, ticker, property_name in rows
@@ -265,6 +275,21 @@ class EventRepository:
                     "igpm_rate": e.property_detail.igpm_rate
                     if e.property_detail
                     else None,
+                    "sold_share": e.profession_detail.sold_share
+                    if e.profession_detail
+                    else None,
+                    "price_deviation": e.profession_detail.price_deviation
+                    if e.profession_detail
+                    else None,
+                    "locked_dollar": e.profession_detail.locked_dollar
+                    if e.profession_detail
+                    else None,
+                    "spot_dollar": e.profession_detail.spot_dollar
+                    if e.profession_detail
+                    else None,
+                    "commission_capped": e.profession_detail.commission_capped
+                    if e.profession_detail
+                    else None,
                 }
                 for e in cashflow_events
             ],
@@ -289,6 +314,7 @@ class EventRepository:
                     "price": e.price,
                     "event_date": e.event_date,
                     "impact_factor": e.impact_factor,
+                    "order_type": None if e.order_type is None else e.order_type.value,
                 }
                 for e in equity_events
             ],

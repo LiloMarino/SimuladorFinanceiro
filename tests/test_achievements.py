@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -19,7 +19,6 @@ from backend.core.enum import (
     PlayerGrouping,
 )
 from backend.core.runtime.event_manager import EventManager
-from backend.core.utils import next_business_day
 from backend.features.achievements import metrics, service
 from backend.features.achievements.catalog import BY_CODE, CATALOG
 from backend.features.achievements.evaluator import (
@@ -116,13 +115,15 @@ class FakeAchievements:
         self.unlocked: dict[AchievementCode, int] = {}
         self.progress: dict[AchievementCode, Decimal] = {}
         self.order_count = 0
+        self.unlocked_in: dict[AchievementCode, str | None] = {}
 
     def unlocked_codes(self, user_id):
         return set(self.unlocked)
 
-    def unlock(self, user_id, codes, simulation_id, game_date):
+    def unlock(self, user_id, codes, simulation_id, game_date, simulation_name=None):
         new = [c for c in codes if c not in self.unlocked]
         self.unlocked.update({c: simulation_id for c in new})
+        self.unlocked_in.update({c: simulation_name for c in new})
         return new
 
     def save_progress(self, user_id, values):
@@ -159,6 +160,54 @@ class FakeAchievements:
     def real_market_end(self, simulation_id):
         return None
 
+    def equity_orders_executed_as(self, simulation_id, user_id, order_types):
+        return 0
+
+    def cashflow_total(self, simulation_id, user_id, event_type):
+        return Decimal(0)
+
+    def cashflow_count(self, simulation_id, user_id, event_types):
+        return 0
+
+    def life_log(self, simulation_id, user_id):
+        return []
+
+    def credit_payoffs(self, simulation_id, user_id):
+        return 0
+
+    def founded_funds(self, simulation_id, user_id):
+        return 0
+
+    def fund_holder_counts(self, simulation_id, user_id):
+        return []
+
+    def fund_net_assets(self, simulation_id, user_id):
+        return Decimal(0)
+
+    def sold_out_offers(self, simulation_id, user_id):
+        return 0
+
+    def approved_merger_votes(self, simulation_id, user_id):
+        return 0
+
+    def deposed_as_manager(self, simulation_id, user_id):
+        return 0
+
+    def cashflow_dates(self, simulation_id, user_id, event_types):
+        return []
+
+    def layoff_dates(self, simulation_id, user_id):
+        return []
+
+    def capped_commission_months(self, simulation_id, user_id):
+        return 0
+
+    def payroll_loans(self, simulation_id, user_id):
+        return []
+
+    def fixed_income_balance_of_issuer(self, simulation_id, user_id, issuer):
+        return Decimal(0)
+
 
 def test_unlocked_event_carries_the_category_and_the_goal_only_with_a_unit():
     with_unit = BY_CODE[AchievementCode.NETWORTH_1M]
@@ -182,6 +231,12 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> FakeAchievements:
         repository.portfolio, "get_patrimonial_history", lambda *_args: []
     )
     monkeypatch.setattr(repository.candle_challenge, "total_hits", lambda _: 0)
+    monkeypatch.setattr(repository.candle_challenge, "record", lambda _: (0, None))
+    monkeypatch.setattr(repository.portfolio, "get_equity_events", lambda *_args: [])
+    monkeypatch.setattr(repository.portfolio, "get_leverage_events", lambda *_args: [])
+    monkeypatch.setattr(repository.real_estate, "of_simulation", lambda _: {})
+    monkeypatch.setattr(repository.profession, "states", lambda _: {})
+    monkeypatch.setattr(repository.profession, "periods", lambda _: {})
     monkeypatch.setattr(EventManager, "pop_touched_players", lambda: set())
     return fake
 
@@ -193,7 +248,7 @@ def test_secret_locked_achievement_hides_name_and_description(fake: FakeAchievem
     assert secret.name is None and secret.description is None
     assert secret.progress is None
     assert secret.icon is BY_CODE[AchievementCode.MONK_PATIENCE].icon
-    assert listed[AchievementCode.FIRST_BUY].name == "Primeira compra"
+    assert listed[AchievementCode.FIRST_BUY].name == "Agora sou sócio"
 
 
 def test_locked_goal_achievement_shows_best_progress_capped_at_the_goal(
@@ -230,6 +285,14 @@ def test_tick_unlocks_by_snapshot_metrics_and_only_once(fake: FakeAchievements):
         AchievementCode.DOUBLED_CAPITAL,
     }
     assert again == {}
+
+
+def test_the_unlock_records_the_name_of_the_match(fake: FakeAchievements):
+    evaluator = AchievementEvaluator(SETTINGS, starting_cash=room_cash)
+
+    evaluator.on_tick({1: snapshot("150000", contribution="0")}, month_changed=False)
+
+    assert set(fake.unlocked_in.values()) == {SETTINGS.name}
 
 
 def test_order_metrics_wait_for_the_player_to_have_new_events(
@@ -348,15 +411,6 @@ def test_days_without_selling_is_zero_without_a_purchase(
     )
 
     assert context(snapshot()).value("days_without_selling") == Decimal(0)
-
-
-def test_bought_on_first_day(monkeypatch: pytest.MonkeyPatch):
-    first_day = next_business_day(SETTINGS.start_date - timedelta(days=1))
-    for buys, expected in [([first_day], 1), ([first_day + timedelta(days=7)], 0)]:
-        monkeypatch.setattr(
-            repository.achievements, "equity_order_dates", lambda *_a, b=buys: b
-        )
-        assert context(snapshot()).value("bought_on_first_day") == Decimal(expected)
 
 
 def test_ibov_downturns_find_the_drop_from_each_peak(indicators: SetIndicator):

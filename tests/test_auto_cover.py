@@ -72,6 +72,7 @@ class CoverEngine(FakeSimulationEngine):
         quantity=None,
         covered_type=None,
         property_detail=None,
+        profession_detail=None,
     ) -> None:
         self.cash[client_id] += delta
 

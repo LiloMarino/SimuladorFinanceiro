@@ -277,7 +277,7 @@ class _RecordingEngine:
     def tax_policy_on(self, _day: date):
         return DEFAULT_TAX_POLICY
 
-    def pay_salary(self, _client, amount: Decimal) -> None:
+    def pay_salary(self, _client, amount: Decimal, commission_capped=None) -> None:
         self.calls.append(("salary", amount))
 
     def pay_expense(self, _client, amount: Decimal) -> None:

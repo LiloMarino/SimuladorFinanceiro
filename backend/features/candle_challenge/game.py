@@ -350,16 +350,17 @@ class CandleGame:
         self, scorers: list[_Player], record_user: UserDTO | None, streak: int
     ) -> None:
         """Os acertos e o recorde são extras: um erro ao gravá-los não derruba a rodada."""
-        for player in scorers:
-            try:
-                self._store.hit(player.user)
-            except Exception:
-                logger.exception("Erro ao gravar o acerto do desafio da vela")
+        # O recorde é gravado antes dos acertos: a avaliação das conquistas que acompanha cada acerto já lê o recorde novo.
         if record_user is not None:
             try:
                 self._store.save_record(record_user, streak)
             except Exception:
                 logger.exception("Erro ao gravar o recorde do desafio da vela")
+        for player in scorers:
+            try:
+                self._store.hit(player.user)
+            except Exception:
+                logger.exception("Erro ao gravar o acerto do desafio da vela")
 
     def _finish(self, rnd: _Round) -> None:
         with self._lock:

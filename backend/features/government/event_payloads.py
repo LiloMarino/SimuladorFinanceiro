@@ -224,6 +224,13 @@ class ApprovalMeasuredPayload(TypedDict):
     month: str
 
 
+class BudgetMeasuredPayload(TypedDict):
+    # O fim do mês fechado, a dívida bruta em fração do PIB e o resultado primário (fração do PIB por ano)
+    month: str
+    debt: str
+    primary: str
+
+
 class ImpeachedPayload(TypedDict):
     successor_id: int | None
     party_id: int | None

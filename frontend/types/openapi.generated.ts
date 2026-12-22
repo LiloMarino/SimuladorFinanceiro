@@ -5694,13 +5694,13 @@ export interface components {
          * AchievementCategory
          * @enum {string}
          */
-        AchievementCategory: "FIRST_STEPS" | "WEALTH" | "MARKET" | "MATCH" | "SECRET";
+        AchievementCategory: "FIRST_STEPS" | "WEALTH" | "MARKET" | "MATCH" | "CAREER" | "GOVERNMENT" | "FUNDS" | "SECRET";
         /**
          * AchievementCode
-         * @description O código de cada conquista do catálogo, gravado no banco e nunca alterado; a conquista nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta o código dela ao tipo do banco.
+         * @description O código de cada conquista do catálogo, gravado no banco e nunca alterado; a conquista nova nasce com uma migration que acrescenta o código dela ao tipo do banco, na mesma ordem desta lista.
          * @enum {string}
          */
-        AchievementCode: "first_buy" | "first_fixed_income" | "first_sale" | "hands_on" | "first_candle_read" | "doubled_capital" | "networth_100k" | "networth_1m" | "networth_1b" | "many_baskets" | "every_sector" | "outperformed_storm" | "cold_blood" | "bought_the_dip" | "above_cdi" | "beat_ibov_year" | "candle_reader" | "within_exemption" | "day_trader" | "moved_the_market" | "first_win" | "full_room" | "finished_match" | "goal_race_win" | "financial_independence" | "no_crutches" | "winning_team" | "beyond_the_horizon" | "ace_score" | "monk_patience" | "punctual" | "empty_cash";
+        AchievementCode: "first_buy" | "first_fixed_income" | "first_sale" | "hands_on" | "first_candle_read" | "doubled_capital" | "networth_100k" | "networth_1m" | "networth_1b" | "many_baskets" | "every_sector" | "outperformed_storm" | "cold_blood" | "bought_the_dip" | "above_cdi" | "beat_ibov_year" | "candle_reader" | "within_exemption" | "day_trader" | "moved_the_market" | "first_win" | "full_room" | "finished_match" | "goal_race_win" | "financial_independence" | "no_crutches" | "winning_team" | "beyond_the_horizon" | "ace_score" | "monk_patience" | "empty_cash" | "fisherman" | "seat_belt" | "elon_musk" | "stonks" | "wolf_of_wall_street" | "barsi_disciple" | "oracle_of_omaha" | "clairvoyant" | "big_short" | "rock_bottom_comeback" | "clean_record" | "slow_and_steady" | "excellency" | "re_elected" | "own_party" | "steamroller" | "promises_kept" | "nine_lives" | "hated_by_all" | "house_of_cards" | "beloved_by_people" | "garage_fund" | "fan_club" | "faria_limer" | "too_big_to_fail" | "high_demand" | "fund_merger" | "mutiny" | "barbarians_at_the_gate" | "chameleon" | "call_me_doctor" | "signed_card" | "margin_call" | "living_on_the_edge" | "nepo_baby" | "archimedes" | "on_the_tightrope" | "deep_in_debt" | "rags_to_riches" | "work_while_they_sleep" | "long_and_prosperous" | "sound_of_cannons" | "street_owner" | "house_silver" | "blessed_inheritance" | "did_the_homework" | "crown_jewel" | "kings_friend" | "taking_a_cut" | "unicorn" | "value_your_work" | "over_and_out" | "employee_of_the_month";
         /** AchievementDTO */
         AchievementDTO: {
             code: components["schemas"]["AchievementCode"];
@@ -5720,7 +5720,7 @@ export interface components {
          * @description Nomes dos ícones do `lucide-react`; o front tem um ícone para cada valor.
          * @enum {string}
          */
-        AchievementIcon: "SHOPPING_CART" | "LANDMARK" | "HAND_COINS" | "HAMMER" | "TRENDING_UP" | "PIGGY_BANK" | "GEM" | "CROWN" | "EGG" | "CLOUD_LIGHTNING" | "SNOWFLAKE" | "PERCENT" | "TARGET" | "SHIELD_CHECK" | "TROPHY" | "USERS" | "FLAG" | "ROCKET" | "HOURGLASS" | "SUNRISE" | "WALLET" | "FLAME" | "CHART_CANDLESTICK" | "RECEIPT" | "ZAP" | "LAYERS" | "ACTIVITY" | "MOUNTAIN" | "HANDSHAKE" | "TELESCOPE" | "MEDAL";
+        AchievementIcon: "SHOPPING_CART" | "LANDMARK" | "HAND_COINS" | "HAMMER" | "TRENDING_UP" | "PIGGY_BANK" | "GEM" | "CROWN" | "EGG" | "CLOUD_LIGHTNING" | "SNOWFLAKE" | "PERCENT" | "TARGET" | "SHIELD_CHECK" | "TROPHY" | "USERS" | "FLAG" | "ROCKET" | "HOURGLASS" | "SUNRISE" | "WALLET" | "FLAME" | "CHART_CANDLESTICK" | "RECEIPT" | "ZAP" | "LAYERS" | "ACTIVITY" | "MOUNTAIN" | "HANDSHAKE" | "TELESCOPE" | "MEDAL" | "FISH" | "SHIELD" | "BANKNOTE" | "EYE" | "SPARKLES" | "TRENDING_DOWN" | "SNAIL" | "VOTE" | "SKULL" | "HEART" | "BUILDING" | "BRIEFCASE" | "SWORDS" | "PALETTE" | "GRADUATION_CAP" | "TRIANGLE_ALERT" | "BABY" | "SCALE" | "MOON";
         /**
          * AchievementProgressDTO
          * @description Onde a conquista com meta numérica está: `current` de `goal`, na unidade `unit`.

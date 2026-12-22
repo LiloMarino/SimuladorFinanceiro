@@ -16,12 +16,23 @@ const firstBuy: Unlocked = {
   unit: null,
 };
 
-const punctual: Unlocked = {
-  code: "punctual",
-  name: "Pontual",
-  description: "Pague uma parcela em dia.",
-  icon: "HOURGLASS",
-  category: "MATCH",
+const fixedIncome: Unlocked = {
+  code: "first_fixed_income",
+  name: "Seguro morreu de velho",
+  description: "Invista pela primeira vez num título de renda fixa.",
+  icon: "LANDMARK",
+  category: "FIRST_STEPS",
+  secret: false,
+  goal: null,
+  unit: null,
+};
+
+const mandate: Unlocked = {
+  code: "excellency",
+  name: "Excelentíssimo",
+  description: "Seja eleito presidente.",
+  icon: "VOTE",
+  category: "GOVERNMENT",
   secret: false,
   goal: null,
   unit: null,
@@ -87,11 +98,11 @@ describe("AchievementToast", () => {
   });
 
   it("junta duas conquistas num aviso, com o botão no feminino plural", () => {
-    const html = render([firstBuy, punctual]);
+    const html = render([firstBuy, fixedIncome]);
 
     expect(html).toContain("2 conquistas desbloqueadas");
     expect(html).toContain("Primeira compra");
-    expect(html).toContain("Pontual");
+    expect(html).toContain("Seguro morreu de velho");
     expect(html).toContain("Ver as duas");
     expect(html).not.toContain(" e mais ");
   });
@@ -99,7 +110,7 @@ describe("AchievementToast", () => {
   it("lista os três primeiros nomes e conta o resto", () => {
     const html = render([
       firstBuy,
-      punctual,
+      fixedIncome,
       million,
       hidden,
       { ...firstBuy, code: "first_sale", name: "Primeira venda" },
@@ -113,9 +124,20 @@ describe("AchievementToast", () => {
   });
 
   it("mostra cada categoria uma vez só", () => {
-    const html = render([firstBuy, { ...firstBuy, code: "first_sale", name: "Primeira venda" }, punctual]);
+    const html = render([firstBuy, { ...firstBuy, code: "first_sale", name: "Primeira venda" }, million]);
 
     expect(html.match(/Primeiros passos/g)).toHaveLength(1);
-    expect(html.match(/Partida/g)).toHaveLength(1);
+    expect(html.match(/Patrimônio/g)).toHaveLength(1);
+  });
+
+  it("põe o emblema da expansão na categoria de expansão", () => {
+    const html = render([mandate]);
+
+    expect(html).toContain("Governo &amp; Política");
+    expect(html).toContain("bg-expansion-government");
+  });
+
+  it("não põe emblema na categoria do jogo base", () => {
+    expect(render([firstBuy])).not.toContain("bg-expansion-government");
   });
 });

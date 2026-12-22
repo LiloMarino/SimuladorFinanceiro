@@ -11,21 +11,62 @@ from backend.core.enum import (
     NON_TRADE_EQUITY_TYPES,
     AchievementCode,
     AssetClass,
+    CashflowEventType,
+    CreditEventType,
     DataOrigin,
     EquityEventType,
     FixedIncomeEventType,
+    FundAssemblyAgenda,
+    FundAssemblyStatus,
+    LifeEventKey,
+    OrderType,
+    PlayerKind,
 )
 from backend.core.models.models import (
     AchievementProgress,
     Achievements,
+    EventCashflow,
+    EventCredit,
     EventEquity,
     EventFixedIncome,
+    FixedIncomeAsset,
+    FundAssemblies,
+    FundAssemblyVotes,
+    FundDays,
+    FundIssuances,
+    FundOfferSales,
+    Funds,
+    Players,
     Segments,
-    Simulations,
     Stock,
     StockPriceHistory,
 )
 from backend.core.repository.series_version import series_view
+
+
+@dataclass(frozen=True)
+class LifeLogRow:
+    """Um lançamento do histórico da vida: a ação da profissão ou a troca de profissão."""
+
+    event_type: CashflowEventType
+    day: date
+    # O nome da ação (`profession_action`) ou a nova profissão, conforme o tipo
+    key: str
+    # O que a ação deixou no caixa (negativo quando tirou)
+    amount: Decimal = Decimal(0)
+    # O dado que só a ação dele grava; o lançamento antigo da ação fica sem ele
+    sold_share: Decimal | None = None
+    price_deviation: Decimal | None = None
+    locked_dollar: Decimal | None = None
+    spot_dollar: Decimal | None = None
+
+
+@dataclass(frozen=True)
+class PayrollLoanRow:
+    """Um consignado do Servidor: o dia da contratação e o da quitação de uma vez, se houve."""
+
+    contracted_on: date
+    paid_off_on: date | None
 
 
 @dataclass(frozen=True)
@@ -56,8 +97,9 @@ class AchievementsRepository:
         codes: list[AchievementCode],
         simulation_id: int | None,
         game_date: date,
+        simulation_name: str | None = None,
     ) -> list[AchievementCode]:
-        """Grava as conquistas; devolve só as que não existiam, que são as que saíram agora."""
+        """Grava as conquistas com a partida em que saíram (id e nome; nulos no lobby); devolve só as que não existiam, que são as que saíram agora."""
         if not codes:
             return []
         stmt = (
@@ -68,6 +110,7 @@ class AchievementsRepository:
                         "user_id": user_id,
                         "code": code.value,
                         "simulation_id": simulation_id,
+                        "simulation_name": simulation_name,
                         "unlocked_at": datetime.now(UTC),
                         "game_date": game_date,
                     }
@@ -81,21 +124,19 @@ class AchievementsRepository:
 
     @transactional
     def unlocks(self, session: Session, user_id: int) -> list[UnlockRow]:
-        rows = session.execute(
-            select(Achievements, Simulations.name)
-            .outerjoin(Simulations, Simulations.id == Achievements.simulation_id)
-            .where(Achievements.user_id == user_id)
-        ).all()
+        rows = session.scalars(
+            select(Achievements).where(Achievements.user_id == user_id)
+        )
         return [
             UnlockRow(
                 code=AchievementCode(a.code),
                 simulation_id=a.simulation_id,
-                simulation_name=name,
+                simulation_name=a.simulation_name,
                 unlocked_at=a.unlocked_at,
                 game_date=a.game_date,
                 seen_at=a.seen_at,
             )
-            for a, name in rows
+            for a in rows
         ]
 
     @transactional
@@ -209,7 +250,12 @@ class AchievementsRepository:
 
         signed_amount = case(
             (
-                EventFixedIncome.event_type == FixedIncomeEventType.BUY.value,
+                EventFixedIncome.event_type.in_(
+                    [
+                        FixedIncomeEventType.BUY.value,
+                        FixedIncomeEventType.TRANSFER_IN.value,
+                    ]
+                ),
                 EventFixedIncome.amount,
             ),
             else_=-EventFixedIncome.amount,
@@ -290,6 +336,404 @@ class AchievementsRepository:
             select(func.max(StockPriceHistory.price_date)).where(
                 StockPriceHistory.origin == DataOrigin.REAL.value, seen
             )
+        )
+
+    @transactional
+    def equity_orders_executed_as(
+        self,
+        session: Session,
+        simulation_id: int,
+        player_id: int,
+        order_types: tuple[OrderType, ...],
+    ) -> int:
+        """Execuções de ações cuja ordem de origem é de um dos tipos; a linha antiga, sem tipo, não conta."""
+        return (
+            session.scalar(
+                select(func.count()).where(
+                    EventEquity.simulation_id == simulation_id,
+                    EventEquity.player_id == player_id,
+                    EventEquity.order_type.in_([t.value for t in order_types]),
+                )
+            )
+            or 0
+        )
+
+    @transactional
+    def cashflow_total(
+        self,
+        session: Session,
+        simulation_id: int,
+        player_id: int,
+        event_type: CashflowEventType,
+    ) -> Decimal:
+        """A soma dos lançamentos de um tipo no caixa do jogador."""
+        return session.scalar(
+            select(func.coalesce(func.sum(EventCashflow.amount), 0)).where(
+                EventCashflow.simulation_id == simulation_id,
+                EventCashflow.player_id == player_id,
+                EventCashflow.event_type == event_type.value,
+            )
+        ) or Decimal(0)
+
+    @transactional
+    def cashflow_count(
+        self,
+        session: Session,
+        simulation_id: int,
+        player_id: int,
+        event_types: tuple[CashflowEventType, ...],
+    ) -> int:
+        """Quantos lançamentos de valor não zero dos tipos o caixa do jogador tem."""
+        return (
+            session.scalar(
+                select(func.count()).where(
+                    EventCashflow.simulation_id == simulation_id,
+                    EventCashflow.player_id == player_id,
+                    EventCashflow.event_type.in_([t.value for t in event_types]),
+                    EventCashflow.amount != 0,
+                )
+            )
+            or 0
+        )
+
+    @transactional
+    def cashflow_dates(
+        self,
+        session: Session,
+        simulation_id: int,
+        player_id: int,
+        event_types: tuple[CashflowEventType, ...],
+    ) -> list[date]:
+        """Os dias dos lançamentos dos tipos no caixa do jogador, do mais antigo ao mais novo."""
+        return list(
+            session.scalars(
+                select(EventCashflow.event_date)
+                .where(
+                    EventCashflow.simulation_id == simulation_id,
+                    EventCashflow.player_id == player_id,
+                    EventCashflow.event_type.in_([t.value for t in event_types]),
+                )
+                .order_by(EventCashflow.event_date)
+            )
+        )
+
+    @transactional
+    def payroll_loans(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> list[PayrollLoanRow]:
+        """Os consignados do jogador, em ordem de contratação, cada um com o dia em que foi quitado de uma vez."""
+        rows = session.execute(
+            select(EventCredit.loan_id, EventCredit.event_type, EventCredit.event_date)
+            .where(
+                EventCredit.simulation_id == simulation_id,
+                EventCredit.player_id == player_id,
+                EventCredit.event_type.in_(
+                    [
+                        CreditEventType.PAYROLL_CONTRACT.value,
+                        CreditEventType.PAYOFF.value,
+                    ]
+                ),
+            )
+            .order_by(EventCredit.event_date, EventCredit.id)
+        ).all()
+        contracted = {
+            loan_id: day
+            for loan_id, kind, day in rows
+            if kind == CreditEventType.PAYROLL_CONTRACT.value
+        }
+        paid_off = {
+            loan_id: day
+            for loan_id, kind, day in rows
+            if kind == CreditEventType.PAYOFF.value and loan_id in contracted
+        }
+        return [
+            PayrollLoanRow(day, paid_off.get(loan_id))
+            for loan_id, day in contracted.items()
+        ]
+
+    @transactional
+    def fixed_income_balance_of_issuer(
+        self, session: Session, simulation_id: int, player_id: int, issuer: str
+    ) -> Decimal:
+        """O quanto o jogador tem aplicado em títulos do emissor: compras e transferências que entram menos o que sai, título a título."""
+        signed_amount = case(
+            (
+                EventFixedIncome.event_type.in_(
+                    [
+                        FixedIncomeEventType.BUY.value,
+                        FixedIncomeEventType.TRANSFER_IN.value,
+                    ]
+                ),
+                EventFixedIncome.amount,
+            ),
+            else_=-EventFixedIncome.amount,
+        )
+        balances = session.scalars(
+            select(func.sum(signed_amount))
+            .select_from(EventFixedIncome)
+            .join(
+                FixedIncomeAsset,
+                (FixedIncomeAsset.simulation_id == EventFixedIncome.simulation_id)
+                & (FixedIncomeAsset.id == EventFixedIncome.asset_id),
+            )
+            .where(
+                EventFixedIncome.simulation_id == simulation_id,
+                EventFixedIncome.player_id == player_id,
+                FixedIncomeAsset.issuer == issuer,
+            )
+            .group_by(EventFixedIncome.asset_id)
+        ).all()
+        return sum((max(balance, Decimal(0)) for balance in balances), Decimal(0))
+
+    @transactional
+    def life_log(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> list[LifeLogRow]:
+        """As ações de profissão (as que custaram e as que não) e as trocas de profissão do jogador, em ordem."""
+        rows = session.execute(
+            select(
+                EventCashflow.event_type,
+                EventCashflow.event_date,
+                EventCashflow.profession,
+                EventCashflow.profession_action,
+                EventCashflow.amount,
+                EventCashflow.sold_share,
+                EventCashflow.price_deviation,
+                EventCashflow.locked_dollar,
+                EventCashflow.spot_dollar,
+            )
+            .where(
+                EventCashflow.simulation_id == simulation_id,
+                EventCashflow.player_id == player_id,
+                EventCashflow.event_type.in_(
+                    [
+                        CashflowEventType.PROFESSION_ACTION.value,
+                        CashflowEventType.PROFESSION_EXPENSE.value,
+                        CashflowEventType.PROFESSION_SWITCHED.value,
+                    ]
+                ),
+            )
+            .order_by(EventCashflow.event_date, EventCashflow.id)
+        ).all()
+        return [
+            LifeLogRow(
+                CashflowEventType(kind),
+                day,
+                str(profession or action or ""),
+                amount,
+                sold_share,
+                price_deviation,
+                locked_dollar,
+                spot_dollar,
+            )
+            for (
+                kind,
+                day,
+                profession,
+                action,
+                amount,
+                sold_share,
+                price_deviation,
+                locked_dollar,
+                spot_dollar,
+            ) in rows
+        ]
+
+    @transactional
+    def layoff_dates(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> list[date]:
+        """Os dias dos meses sem renda do jogador (a demissão e o mês sem clientes do Autônomo), do mais antigo ao mais novo."""
+        return list(
+            session.scalars(
+                select(EventCashflow.event_date)
+                .where(
+                    EventCashflow.simulation_id == simulation_id,
+                    EventCashflow.player_id == player_id,
+                    EventCashflow.event_type
+                    == CashflowEventType.UNEXPECTED_EXPENSE.value,
+                    EventCashflow.life_event == LifeEventKey.LAYOFF.value,
+                )
+                .order_by(EventCashflow.event_date)
+            )
+        )
+
+    @transactional
+    def capped_commission_months(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> int:
+        """Os meses em que a comissão do Corretor bateu o teto; o salário antigo, sem o dado, não conta."""
+        return (
+            session.scalar(
+                select(func.count())
+                .select_from(EventCashflow)
+                .where(
+                    EventCashflow.simulation_id == simulation_id,
+                    EventCashflow.player_id == player_id,
+                    EventCashflow.event_type == CashflowEventType.SALARY.value,
+                    EventCashflow.commission_capped.is_(True),
+                )
+            )
+            or 0
+        )
+
+    @transactional
+    def credit_payoffs(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> int:
+        """Empréstimos que o jogador quitou de uma vez, antes do prazo."""
+        return (
+            session.scalar(
+                select(func.count()).where(
+                    EventCredit.simulation_id == simulation_id,
+                    EventCredit.player_id == player_id,
+                    EventCredit.event_type == CreditEventType.PAYOFF.value,
+                )
+            )
+            or 0
+        )
+
+    @transactional
+    def founded_funds(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> int:
+        return (
+            session.scalar(
+                select(func.count()).where(
+                    Funds.simulation_id == simulation_id,
+                    Funds.founder_player_id == player_id,
+                )
+            )
+            or 0
+        )
+
+    @transactional
+    def fund_holder_counts(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> list[int]:
+        """Por gestora que o jogador fundou ou gere: quantos jogadores e bots, fora o gestor, têm cotas dela."""
+        position = (
+            select(
+                Funds.id.label("fund_id"),
+                EventEquity.player_id.label("holder_id"),
+            )
+            .select_from(Funds)
+            .join(
+                EventEquity,
+                (EventEquity.simulation_id == Funds.simulation_id)
+                & (EventEquity.stock_id == Funds.stock_id),
+            )
+            .join(
+                Players,
+                (Players.simulation_id == EventEquity.simulation_id)
+                & (Players.id == EventEquity.player_id),
+            )
+            .where(
+                Funds.simulation_id == simulation_id,
+                (Funds.founder_player_id == player_id)
+                | (Funds.manager_player_id == player_id),
+                EventEquity.player_id != Funds.manager_player_id,
+                Players.kind.in_([PlayerKind.HUMAN.value, PlayerKind.BOT.value]),
+            )
+            .group_by(Funds.id, EventEquity.player_id)
+            .having(func.sum(_signed_quantity()) > 0)
+            .subquery()
+        )
+        rows = session.execute(
+            select(position.c.fund_id, func.count()).group_by(position.c.fund_id)
+        ).all()
+        return [count for _, count in rows]
+
+    @transactional
+    def fund_net_assets(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> Decimal:
+        """O maior patrimônio líquido (PL por cota vezes cotas) que uma gestora do jogador já fechou."""
+        return session.scalar(
+            select(func.coalesce(func.max(FundDays.nav * FundDays.quotas), 0))
+            .join(Funds, Funds.id == FundDays.fund_id)
+            .where(
+                Funds.simulation_id == simulation_id,
+                (Funds.founder_player_id == player_id)
+                | (Funds.manager_player_id == player_id),
+            )
+        ) or Decimal(0)
+
+    @transactional
+    def sold_out_offers(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> int:
+        """Ofertas de cotas de gestoras do jogador que jogadores e bots compraram por inteiro."""
+        sold = (
+            select(
+                FundIssuances.id,
+                FundIssuances.quotas,
+                func.coalesce(func.sum(FundOfferSales.quotas), 0).label("sold"),
+            )
+            .join(Funds, Funds.id == FundIssuances.fund_id)
+            .outerjoin(
+                FundOfferSales,
+                (FundOfferSales.simulation_id == FundIssuances.simulation_id)
+                & (FundOfferSales.issuance_id == FundIssuances.id)
+                & FundOfferSales.buyer_player_id.is_not(None),
+            )
+            .where(
+                FundIssuances.simulation_id == simulation_id,
+                (Funds.founder_player_id == player_id)
+                | (Funds.manager_player_id == player_id),
+            )
+            .group_by(FundIssuances.id, FundIssuances.quotas)
+            .subquery()
+        )
+        return (
+            session.scalar(
+                select(func.count())
+                .select_from(sold)
+                .where(sold.c.sold >= sold.c.quotas)
+            )
+            or 0
+        )
+
+    @transactional
+    def approved_merger_votes(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> int:
+        """Votos a favor do jogador em fusões que a assembleia aprovou."""
+        return (
+            session.scalar(
+                select(func.count())
+                .select_from(FundAssemblyVotes)
+                .join(
+                    FundAssemblies,
+                    (FundAssemblies.simulation_id == FundAssemblyVotes.simulation_id)
+                    & (FundAssemblies.id == FundAssemblyVotes.assembly_id),
+                )
+                .where(
+                    FundAssemblyVotes.simulation_id == simulation_id,
+                    FundAssemblyVotes.player_id == player_id,
+                    FundAssemblyVotes.in_favor.is_(True),
+                    FundAssemblies.agenda == FundAssemblyAgenda.MERGE.value,
+                    FundAssemblies.status == FundAssemblyStatus.APPROVED.value,
+                )
+            )
+            or 0
+        )
+
+    @transactional
+    def deposed_as_manager(
+        self, session: Session, simulation_id: int, player_id: int
+    ) -> int:
+        """Assembleias que aprovaram a troca de gestor tirando o jogador do comando."""
+        return (
+            session.scalar(
+                select(func.count()).where(
+                    FundAssemblies.simulation_id == simulation_id,
+                    FundAssemblies.previous_manager_player_id == player_id,
+                    FundAssemblies.agenda == FundAssemblyAgenda.REPLACE_MANAGER.value,
+                    FundAssemblies.status == FundAssemblyStatus.REPLACED.value,
+                )
+            )
+            or 0
         )
 
 

@@ -208,3 +208,92 @@ def test_the_last_migration_goes_back_and_forth(scratch_url: URL) -> None:
         assert schema_diff(engine) == []
     finally:
         engine.dispose()
+
+
+def test_the_new_catalog_migration_drops_the_removed_achievement_and_keeps_the_rest(
+    scratch_url: URL,
+) -> None:
+    """A conquista que saiu do catálogo some de quem a tinha, com o progresso; as demais ficam."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "9390a12cb641")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO users (client_id, nickname, created_at)"
+                " VALUES (gen_random_uuid(), 'ana', now())"
+            )
+        )
+        for code in ("punctual", "first_buy"):
+            connection.execute(
+                text(
+                    "INSERT INTO achievements (user_id, code, unlocked_at, game_date)"
+                    " SELECT id, CAST(:code AS achievement_code), now(), current_date"
+                    " FROM users"
+                ),
+                {"code": code},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO achievement_progress (user_id, code, best)"
+                    " SELECT id, CAST(:code AS achievement_code), 1 FROM users"
+                ),
+                {"code": code},
+            )
+    engine.dispose()
+
+    command.upgrade(config, "head")
+
+    for query in (
+        "SELECT string_agg(code::text, ',') FROM achievements",
+        "SELECT string_agg(code::text, ',') FROM achievement_progress",
+    ):
+        assert _scalar(scratch_url, query) == "first_buy"
+
+
+def test_the_new_catalog_migration_names_the_existing_match_of_each_achievement(
+    scratch_url: URL,
+) -> None:
+    """A conquista de partida que ainda existe ganha o nome dela; a do lobby fica sem."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "9390a12cb641")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO users (client_id, nickname, created_at)"
+                " VALUES (gen_random_uuid(), 'ana', now())"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO simulations (name, random_seed, rules, created_at, last_simulated_at)"
+                " VALUES ('Liga', 1, '{}'::jsonb, now(), now())"
+            )
+        )
+        # A do lobby aponta para um nome que não existe, e fica sem partida
+        for code, simulation in (("first_buy", "Liga"), ("hands_on", "Lobby")):
+            connection.execute(
+                text(
+                    "INSERT INTO achievements (user_id, code, simulation_id, unlocked_at, game_date)"
+                    " SELECT users.id, CAST(:code AS achievement_code), simulations.id, now(), current_date"
+                    " FROM users LEFT JOIN simulations ON simulations.name = :simulation"
+                ),
+                {"code": code, "simulation": simulation},
+            )
+    engine.dispose()
+
+    command.upgrade(config, "head")
+
+    assert (
+        _scalar(
+            scratch_url,
+            "SELECT string_agg(code::text || ':' || coalesce(simulation_name, '-'), ',' ORDER BY code::text)"
+            " FROM achievements",
+        )
+        == "first_buy:Liga,hands_on:-"
+    )

@@ -45,6 +45,7 @@ from backend.core.dto.credit import (
 from backend.core.dto.dividends import AssetCorporateEventsDTO, PortfolioDividendsDTO
 from backend.core.dto.economic_indicators import EconomicIndicatorsDTO
 from backend.core.dto.economy import EconomyPanelDTO
+from backend.core.dto.events.cashflow import ProfessionDetailDTO
 from backend.core.dto.fixed_income_asset import FixedIncomeAssetDTO, FixedIncomeOfferDTO
 from backend.core.dto.fixed_income_projection import (
     FixedIncomeQuoteDTO,
@@ -258,6 +259,7 @@ from backend.core.exporter import (
     LOCK_TERMS_MONTHS,
     forward_dollar,
 )
+from backend.core.freelancer import price_deviation
 from backend.core.fund_reference import FundReference
 from backend.core.graduate import concluded as step_concluded
 from backend.core.graduate import lives_with_parents
@@ -3918,7 +3920,13 @@ class Simulation:
                 salary = budget.net_salary_on(day, income_lost=loses_income)
                 self._run_welfare_month(player, budget, day)
                 if salary > 0 or not loses_income:
-                    self._engine.pay_salary(player.client_id, salary)
+                    self._engine.pay_salary(
+                        player.client_id,
+                        salary,
+                        budget.broker_commission_on(day).capped
+                        if budget.profession is Profession.BROKER
+                        else None,
+                    )
                 self._run_capital_month(player, budget, day, profit=salary)
                 self._run_pension_month(player, day)
                 # A parcela do consignado sai do salário que acabou de entrar
@@ -4353,12 +4361,16 @@ class Simulation:
 
     @synchronized
     def apply_profession_action(
-        self, player: PlayerDTO, action: MechanicAction, payout: Decimal = Decimal(0)
+        self,
+        player: PlayerDTO,
+        action: MechanicAction,
+        payout: Decimal = Decimal(0),
+        detail: ProfessionDetailDTO | None = None,
     ) -> MechanicState:
         """
         Aplica a ação de `player` na mecânica da profissão dele: valida pela regra da
         mecânica, guarda o estado novo e lança a ação no histórico da vida, com o
-        `payout` que a ação deixa no caixa. É o único caminho das ações: as rotas dos
+        `payout` que a ação deixa no caixa e o `detail` que ela grava junto. É o único caminho das ações: as rotas dos
         jogadores e a política dos bots passam por ele.
         """
         if not self.settings.uses_professions:
@@ -4372,7 +4384,9 @@ class Simulation:
             self._macro.latest(self._current_date),
         )
         self._profession_book.save_state(player.id, state)
-        self._engine.record_profession_action(player.client_id, action.kind, payout)
+        self._engine.record_profession_action(
+            player.client_id, action.kind, payout, profession_detail=detail
+        )
         return state
 
     def _exchange_quotes(self, day: date) -> dict[int, Decimal]:
@@ -4421,7 +4435,13 @@ class Simulation:
             self._current_date
         )
         return self.apply_profession_action(
-            player, SetPrice(price=price, reference=reference)
+            player,
+            SetPrice(price=price, reference=reference),
+            detail=ProfessionDetailDTO(
+                price_deviation=price_deviation(
+                    round_cents(price, ROUND_HALF_EVEN), reference
+                )
+            ),
         )
 
     @synchronized
@@ -4442,7 +4462,12 @@ class Simulation:
             if isinstance(state, EntrepreneurState)
             else Decimal(0)
         )
-        return self.apply_profession_action(player, SellCapital(share=share), payout)
+        return self.apply_profession_action(
+            player,
+            SellCapital(share=share),
+            payout,
+            ProfessionDetailDTO(sold_share=share),
+        )
 
     def _pension_real_rate(self, day: date) -> tuple[Decimal, Decimal, bool]:
         """
@@ -5347,10 +5372,18 @@ class Simulation:
         state = self._state_of(player.id, ExporterState)
         if state is None or state.lock is None or not salary_paid:
             return
+        lock = state.lock
         state, ended = after_payment(state, budget.lock_gain_on(day))
         self._profession_book.save_state(player.id, state)
         if ended:
-            self._engine.record_profession_action(player.client_id, EXCHANGE_LOCK_ENDED)
+            self._engine.record_profession_action(
+                player.client_id,
+                EXCHANGE_LOCK_ENDED,
+                profession_detail=ProfessionDetailDTO(
+                    locked_dollar=lock.locked_dollar,
+                    spot_dollar=self._engine.dollar_on(day),
+                ),
+            )
 
     def _house_cdb_caps(self, day: date) -> dict[UUID, Decimal]:
         """O teto do CDB da casa de cada Bancário da partida: um salário líquido do mês de `day`."""

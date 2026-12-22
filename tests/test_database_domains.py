@@ -549,6 +549,37 @@ RULES: dict[str, Rule] = {
             ),
         ],
     ),
+    "event_cashflow_profession_detail_by_action_check": Rule(
+        EventCashflow,
+        lambda c: _cashflow(
+            c,
+            event_type=CashflowEventType.PROFESSION_ACTION.value,
+            profession_action=ProfessionAction.SET_PRICE.value,
+            price_deviation=Decimal("0.5"),
+        ),
+        [
+            lambda c: _cashflow(
+                c,
+                event_type=CashflowEventType.PROFESSION_ACTION.value,
+                profession_action=ProfessionAction.SET_PRICE.value,
+                sold_share=Decimal(1),
+            ),
+            lambda c: _cashflow(
+                c,
+                event_type=CashflowEventType.PROFESSION_ACTION.value,
+                profession_action=ProfessionAction.SELL_CAPITAL.value,
+                price_deviation=Decimal("0.5"),
+            ),
+            lambda c: _cashflow(
+                c,
+                event_type=CashflowEventType.PROFESSION_ACTION.value,
+                profession_action=ProfessionAction.SET_PRICE.value,
+                locked_dollar=Decimal(5),
+                spot_dollar=Decimal(4),
+            ),
+            lambda c: _cashflow(c, commission_capped=True),
+        ],
+    ),
     "event_equity_quantity_by_type_check": Rule(
         EventEquity,
         _equity,

@@ -32,7 +32,7 @@ export default function AchievementsPage() {
         Objetivos para buscar além de vencer a partida. Cada uma sai uma vez só, na partida em que você chegou lá.
       </span>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <AchievementsList
           key={location.key}
           highlightCodes={highlightCodes}
@@ -40,7 +40,7 @@ export default function AchievementsPage() {
           error={error}
           onRetry={() => void refetch()}
           guestOf={guestOf}
-          canPlay={simulationActive}
+          simulationActive={simulationActive}
         />
         {/* O painel acompanha a lista: sem lista, sem contadores */}
         {achievements ? (

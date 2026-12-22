@@ -8,6 +8,7 @@ from decimal import Decimal
 
 import pytest
 
+from backend.core import repository
 from backend.core.dates import add_months
 from backend.core.dto.profession import (
     EXCHANGE_LOCK,
@@ -318,6 +319,9 @@ def test_the_lock_expires_after_its_last_payment_and_the_history_records_the_end
     sim.switch_profession(in_match(ana), Profession.EXPORTER)
     with_exchange_market(sim, monkeypatch)
     sim.lock_exchange(in_match(ana), Decimal("0.5"), 6)
+    started_lock = exporter_state_of(sim, ana).lock
+    assert started_lock is not None
+    locked_dollar = started_lock.locked_dollar
 
     for month in range(6):
         turn_of_month(sim)
@@ -327,6 +331,12 @@ def test_the_lock_expires_after_its_last_payment_and_the_history_records_the_end
             assert lock.paid_months == month + 1
 
     assert exporter_keys(sim, ana) == [EXCHANGE_LOCK, EXCHANGE_LOCK_ENDED]
+    [ended] = [
+        r
+        for r in repository.achievements.life_log(sim.settings.id, in_match(ana).id)
+        if r.key == EXCHANGE_LOCK_ENDED
+    ]
+    assert (ended.locked_dollar, ended.spot_dollar) == (locked_dollar, Decimal("2.0"))
     sim.lock_exchange(in_match(ana), Decimal("0.5"), 6)
     assert exporter_state_of(sim, ana).lock is not None
 

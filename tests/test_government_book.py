@@ -2510,3 +2510,33 @@ def test_impeachment_makes_the_president_leave_before_the_vice_takes_the_office(
     assert close_months(book, 7, date(2023, 1, 31)) == PauseReason.IMPEACHMENT
 
     assert handovers == [("leave", ALICE.id), ("office", BOB.id)]
+
+
+def test_each_month_close_records_the_public_accounts_once(
+    book: GovernmentBook, engine, market, bleak, stored
+):
+    govern(book, engine)
+    recorded_at_term_start = [
+        e for e in stored if e.event_type is GovernmentEventType.BUDGET_MEASURED
+    ]
+    for day in (date(2022, 3, 1), date(2022, 3, 2), date(2022, 4, 1)):
+        book.on_tick(USERS, day, True)
+
+    measured = [
+        e for e in stored if e.event_type is GovernmentEventType.BUDGET_MEASURED
+    ][len(recorded_at_term_start) :]
+
+    assert [e.payload["month"] for e in measured] == ["2022-02-28", "2022-03-31"]
+    assert all(Decimal(e.payload["debt"]) > 0 for e in measured)
+    assert replay(stored).last_budget_month == date(2022, 3, 31)
+
+
+def test_the_first_record_is_the_starting_point_of_the_public_accounts(
+    book: GovernmentBook, stored
+):
+    book.on_tick(USERS, date(2020, 1, 2), True)
+
+    [first] = [e for e in stored if e.event_type is GovernmentEventType.BUDGET_MEASURED]
+
+    assert first.payload["month"] == "2019-12-31"
+    assert Decimal(first.payload["debt"]) > 0

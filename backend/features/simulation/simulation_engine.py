@@ -10,7 +10,7 @@ from backend.core import repository
 from backend.core.dates import add_months
 from backend.core.dto.candle import CandleDTO
 from backend.core.dto.corporate_event import CorporateEventDTO
-from backend.core.dto.events.cashflow import CashflowEventDTO
+from backend.core.dto.events.cashflow import CashflowEventDTO, ProfessionDetailDTO
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.fixed_income_position import FixedIncomePositionDTO
 from backend.core.dto.order_preview import LeveragePreviewDTO, OrderPreviewDTO
@@ -445,6 +445,7 @@ class SimulationEngine:
         quantity: Decimal | None = None,
         covered_type: CashflowEventType | None = None,
         property_detail: PropertyDetailDTO | None = None,
+        profession_detail: ProfessionDetailDTO | None = None,
     ) -> None:
         with self._lock:
             self._cash[client_id] += delta
@@ -463,6 +464,7 @@ class SimulationEngine:
                 quantity=quantity,
                 covered_type=covered_type,
                 property_detail=property_detail,
+                profession_detail=profession_detail,
             )
         )
         audience, account = self.audience(client_id)
@@ -680,8 +682,18 @@ class SimulationEngine:
         self.cover_before_debit(client_id, amount, CashflowEventType.TAX)
         self._move_cash(client_id, -amount, CashflowEventType.TAX)
 
-    def pay_salary(self, client_id: UUID, amount: Decimal) -> None:
-        self._move_cash(client_id, amount, CashflowEventType.SALARY)
+    def pay_salary(
+        self, client_id: UUID, amount: Decimal, commission_capped: bool | None = None
+    ) -> None:
+        """Credita o salário do mês; o do Corretor leva se a comissão do mês bateu o teto."""
+        detail = (
+            None
+            if commission_capped is None
+            else ProfessionDetailDTO(commission_capped=commission_capped)
+        )
+        self._move_cash(
+            client_id, amount, CashflowEventType.SALARY, profession_detail=detail
+        )
 
     def pay_legacy(self, client_id: UUID, amount: Decimal) -> None:
         """Credita o legado do presidente que deixou o cargo ao fim do mandato."""
@@ -718,8 +730,9 @@ class SimulationEngine:
         kind: str,
         payout: Decimal = Decimal(0),
         property_detail: PropertyDetailDTO | None = None,
+        profession_detail: ProfessionDetailDTO | None = None,
     ) -> None:
-        """Lança a ação da mecânica da profissão no histórico da vida: a chave do evento é o nome da ação e o valor é o que ela deixou no caixa (negativo quando tirou), zero na ação sem dinheiro; a ação sobre um imóvel leva o imóvel e o aluguel do contrato depois dela."""
+        """Lança a ação da mecânica da profissão no histórico da vida: a chave do evento é o nome da ação e o valor é o que ela deixou no caixa (negativo quando tirou), zero na ação sem dinheiro; a ação sobre um imóvel leva o imóvel e o aluguel do contrato depois dela; a venda do Empreendedor, a troca de preço do Autônomo e o fim da trava do Exportador levam o dado da ação."""
         event_type = (
             CashflowEventType.PROFESSION_EXPENSE
             if payout < 0
@@ -731,6 +744,7 @@ class SimulationEngine:
             event_type,
             ProfessionAction(kind).value,
             property_detail=property_detail,
+            profession_detail=profession_detail,
         )
 
     def pay_capital_income(self, client_id: UUID, amount: Decimal) -> None:

@@ -14,6 +14,7 @@ from backend.core.dto.snapshot import SnapshotDTO
 from backend.core.enum import AchievementCode, GameType
 from backend.core.runtime.event_manager import EventManager
 from backend.features.achievements.catalog import CATALOG, Achievement
+from backend.features.achievements.government_facts import GovernmentFactsCache
 from backend.features.achievements.metrics import (
     METRICS,
     Context,
@@ -46,6 +47,7 @@ class AchievementEvaluator:
         self._sources = Sources(
             income_tax=income_tax or no_income_tax,
             starting_cash=starting_cash,
+            government_facts=GovernmentFactsCache(),
             market_real_end=cache(
                 lambda: repository.achievements.real_market_end(settings.id)
             ),
@@ -110,6 +112,7 @@ class AchievementEvaluator:
             [a.code for a in reached],
             self._settings.id,
             context.today,
+            self._settings.name,
         )
         unlocked.update(new_codes)
         return [a for a in reached if a.code in new_codes]
@@ -121,7 +124,11 @@ class AchievementEvaluator:
         quando o jogador já a tinha. A falha da gravação sobe para quem chamou.
         """
         new_codes = repository.achievements.unlock(
-            user_id, [achievement.code], self._settings.id, game_date
+            user_id,
+            [achievement.code],
+            self._settings.id,
+            game_date,
+            self._settings.name,
         )
         self._unlocked_by(user_id).update(new_codes)
         return bool(new_codes)
@@ -134,22 +141,26 @@ class AchievementEvaluator:
 
 def unlock_from_lobby(user_id: int) -> list[Achievement]:
     """
-    Avalia as conquistas do desafio da vela, que se ganham no lobby, fora de uma partida:
-    o progresso é guardado e só as que ainda estavam bloqueadas e chegaram à meta saem.
+    Avalia as conquistas do desafio da vela (acertos e melhor sequência), que se ganham no
+    lobby, fora de uma partida: o progresso é guardado e só as que ainda estavam
+    bloqueadas e chegaram à meta saem.
     """
-    hits = Decimal(repository.candle_challenge.total_hits(user_id))
+    values = {
+        "candle_challenge_hits": Decimal(
+            repository.candle_challenge.total_hits(user_id)
+        ),
+        "candle_challenge_best_streak": Decimal(
+            repository.candle_challenge.record(user_id)[0]
+        ),
+    }
     unlocked = repository.achievements.unlocked_codes(user_id)
-    locked = [
-        a
-        for a in CATALOG
-        if a.metric == "candle_challenge_hits" and a.code not in unlocked
-    ]
+    locked = [a for a in CATALOG if a.metric in values and a.code not in unlocked]
     repository.achievements.save_progress(
-        user_id, {a.code: hits for a in locked if a.unit is not None}
+        user_id, {a.code: values[a.metric] for a in locked if a.unit is not None}
     )
     new_codes = repository.achievements.unlock(
         user_id,
-        [a.code for a in locked if hits >= a.goal],
+        [a.code for a in locked if values[a.metric] >= a.goal],
         None,
         datetime.now(UTC).date(),
     )

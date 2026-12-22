@@ -943,6 +943,8 @@ class GovernmentBook:
         self._people = people
         # O apoio de campanha chega ao dia de hoje com a queda do tempo aplicada
         self.state.advance(today)
+        if month_changed:
+            self._record_budget_month(today)
         previous, self._previous_day = self._previous_day, today
         # A casa apura no fim do dia de votação: o primeiro tick depois dele conta os votos,
         # datados nesse dia, com as orientações que o líder deu até a meia-noite.
@@ -1618,12 +1620,7 @@ class GovernmentBook:
 
     def is_aligned(self, abbr: str, day: date) -> bool:
         """O partido da sigla governa ou tem acordo de apoio em vigor no dia; a posse do dia só vale a partir do seguinte."""
-        governing_id = self.state.governing_party_on(day)
-        governing = self.state.parties.get(governing_id) if governing_id else None
-        if governing is not None and governing.abbr == abbr:
-            return True
-        bloc = next((b for b in self.state.house_on(day).blocs if b.abbr == abbr), None)
-        return bloc is not None and self.state.deal_of(bloc.key, day) is not None
+        return self.state.is_aligned(abbr, day)
 
     def base_seats(self, day: date) -> int:
         """As cadeiras da base: a bancada do governo mais as dos acordos em vigor."""
@@ -4033,6 +4030,24 @@ class GovernmentBook:
         self._notice(GovernmentNoticeKind.UPDATED)
 
     # Fechamento do mês do governo: aprovação, voto do Congresso e impeachment
+
+    def _record_budget_month(self, today: date) -> None:
+        """
+        Grava no log o fechamento das contas públicas do mês que acabou: a dívida bruta e
+        o resultado primário. O mês de dezembro entra antes da posse do dia, no mandato
+        que acaba. O primeiro registro é o ponto de partida da partida, a dívida com que
+        o primeiro mandato começa.
+        """
+        month = self._budget.latest(today)
+        if self.state.last_budget_month == month.month_end:
+            return
+        self._emit(
+            GovernmentEventType.BUDGET_MEASURED,
+            today,
+            month=month.month_end.isoformat(),
+            debt=str(month.debt),
+            primary=str(month.primary),
+        )
 
     def _close_month(self, today: date) -> None:
         """

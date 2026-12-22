@@ -9,12 +9,15 @@ from typing import cast
 
 import pytest
 
+from backend.core import repository
 from backend.core.dto.profession import SET_PRICE, FreelancerState, SetPrice
 from backend.core.dto.profession_page import FreelancerMechanicDTO
 from backend.core.enum import LifeHistoryKind, MechanicStatus, Profession
 from backend.core.exceptions.http_exceptions import ConflictError
 from backend.core.freelancer import (
+    PRICE_DEVIATION_TOLERANCE,
     REFERENCE_EMPTY_MONTH,
+    at_max_price,
     clients_on,
     curve_clients,
     empty_month_chance,
@@ -243,6 +246,33 @@ def test_the_player_saves_the_price_and_the_history_records_the_action(monkeypat
         if row.kind is LifeHistoryKind.PROFESSION_ACTION
     ]
     assert keys == [SET_PRICE]
+    [recorded] = [
+        r
+        for r in repository.achievements.life_log(sim.settings.id, in_match(ana).id)
+        if r.key == SET_PRICE
+    ]
+    # O preço em centavos afasta o desvio do pedido por menos que a tolerância
+    assert recorded.price_deviation == pytest.approx(
+        Decimal("0.09"), abs=PRICE_DEVIATION_TOLERANCE
+    )
+
+
+def test_the_maximum_price_is_recorded_as_the_maximum_deviation(monkeypatch):
+    ana = person("Ana")
+    sim = match(monkeypatch, inflation_adjusted=True)
+    sim.switch_profession(in_match(ana), Profession.FREELANCER)
+    reference = freelancer_page(sim, ana).reference
+
+    sim.set_price(in_match(ana), price_range(reference)[1])
+
+    life_history(sim, ana.client_id)
+    [recorded] = [
+        r
+        for r in repository.achievements.life_log(sim.settings.id, in_match(ana).id)
+        if r.key == SET_PRICE
+    ]
+    assert recorded.price_deviation is not None
+    assert at_max_price(recorded.price_deviation)
 
 
 def test_the_player_price_is_refused_out_of_the_range_and_before_the_next_month(

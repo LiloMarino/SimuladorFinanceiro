@@ -655,6 +655,15 @@ class EventCashflow(Base):
             f" AND ((igpm_rate IS NOT NULL) = {_filled_in('profession_action', [ProfessionAction.PROPERTY_READJUSTED])})",
             name="event_cashflow_property_by_action_check",
         ),
+        # O dado de cada ação só vem nela, e o do teto da comissão só no salário; o lançamento antigo fica sem ele
+        CheckConstraint(
+            f"(sold_share IS NULL OR {_filled_in('profession_action', [ProfessionAction.SELL_CAPITAL])})"
+            f" AND (price_deviation IS NULL OR {_filled_in('profession_action', [ProfessionAction.SET_PRICE])})"
+            f" AND ((locked_dollar IS NULL AND spot_dollar IS NULL)"
+            f" OR {_filled_in('profession_action', [ProfessionAction.EXCHANGE_LOCK_ENDED])})"
+            f" AND (commission_capped IS NULL OR {_in('event_type', [CashflowEventType.SALARY])})",
+            name="event_cashflow_profession_detail_by_action_check",
+        ),
         Index(
             "event_cashflow_simulation_player_idx",
             "simulation_id",
@@ -697,6 +706,15 @@ class EventCashflow(Base):
     property_rent: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
     # A taxa de 12 meses do IGP-M que reajustou o aluguel; só no reajuste
     igpm_rate: Mapped[decimal.Decimal | None] = mapped_column(Numeric(10, 6))
+    # A fração do capital que a venda do Empreendedor tirou; só na venda
+    sold_share: Mapped[decimal.Decimal | None] = mapped_column(Numeric(6, 4))
+    # O preço salvo contra a referência do dia da troca; só na troca de preço do Autônomo
+    price_deviation: Mapped[decimal.Decimal | None] = mapped_column(Numeric(10, 6))
+    # O dólar combinado e o dólar do dia em que a trava do Exportador acabou; só no fim da trava
+    locked_dollar: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    spot_dollar: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
+    # Se a comissão do Corretor bateu o teto no mês; só no salário do Corretor
+    commission_capped: Mapped[bool | None] = mapped_column(Boolean)
 
     simulation: Mapped["Simulations"] = relationship(
         "Simulations", back_populates="event_cashflow"
@@ -768,6 +786,10 @@ class EventEquity(Base):
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
     event_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     impact_factor: Mapped[decimal.Decimal] = mapped_column(Numeric, nullable=False)
+    # O tipo da ordem de origem da execução; nulo fora das ordens e nas linhas antigas
+    order_type: Mapped[str | None] = mapped_column(
+        _native_enum(OrderType, "order_type"), nullable=True
+    )
 
     stock: Mapped["Stock"] = relationship("Stock", back_populates="event_equity")
     simulation: Mapped["Simulations"] = relationship(
@@ -1391,8 +1413,10 @@ class Achievements(Base):
     code: Mapped[str] = mapped_column(
         _native_enum(AchievementCode, "achievement_code"), primary_key=True
     )
-    # Nulo quando a partida em que saiu foi excluída: a conquista é do jogador
+    # Nulo quando a conquista saiu no lobby ou quando a partida em que saiu foi excluída: a conquista é do jogador
     simulation_id: Mapped[int | None] = mapped_column(BigInteger)
+    # O nome da partida no dia em que a conquista saiu; nulo no lobby. Com a partida excluída, é o que resta dela
+    simulation_name: Mapped[str | None] = mapped_column(Text)
     unlocked_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(True), nullable=False
     )

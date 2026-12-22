@@ -7,6 +7,7 @@ from decimal import Decimal
 
 import pytest
 
+from backend.core import repository
 from backend.core.dto.profession import (
     SELL_CAPITAL,
     SET_REINVEST_SHARE,
@@ -209,6 +210,12 @@ def test_the_sale_takes_the_part_from_the_capital_and_puts_the_proceeds_in_the_c
     ]
     assert row.kind is LifeHistoryKind.PROFESSION_ACTION
     assert row.amount == sold * Decimal("0.8")
+    [recorded] = [
+        r
+        for r in repository.achievements.life_log(sim.settings.id, in_match(ana).id)
+        if r.key == SELL_CAPITAL
+    ]
+    assert recorded.sold_share == Decimal(share)
 
 
 def test_the_sale_is_refused_without_capital_out_of_the_options_and_outside_the_profession(

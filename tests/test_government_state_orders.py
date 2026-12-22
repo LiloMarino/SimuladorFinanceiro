@@ -196,8 +196,16 @@ def test_an_unknown_company_is_not_found(state_book: GovernmentBook, engine, mar
 
 
 def test_a_company_in_privatization_takes_no_order(
-    engine, stored, notices, captured_events, office, headlines, market
+    monkeypatch: pytest.MonkeyPatch,
+    engine,
+    stored,
+    notices,
+    captured_events,
+    office,
+    headlines,
+    market,
 ):
+    monkeypatch.setattr(repository.corporate_event, "get_for_stock", lambda *_: [])
     privatizing = new_state_book(
         engine,
         office,

@@ -151,10 +151,21 @@
   --color-toast-well: var(--toast-well);
   --color-toast-well-glow: var(--toast-well-glow);
   --color-cat-first: var(--cat-first);
+  --color-cat-first-ink: var(--cat-first-ink);
   --color-cat-wealth: var(--cat-wealth);
+  --color-cat-wealth-ink: var(--cat-wealth-ink);
   --color-cat-market: var(--cat-market);
+  --color-cat-market-ink: var(--cat-market-ink);
   --color-cat-match: var(--cat-match);
+  --color-cat-match-ink: var(--cat-match-ink);
+  --color-cat-career: var(--cat-career);
+  --color-cat-career-ink: var(--cat-career-ink);
+  --color-cat-government: var(--cat-government);
+  --color-cat-government-ink: var(--cat-government-ink);
+  --color-cat-funds: var(--cat-funds);
+  --color-cat-funds-ink: var(--cat-funds-ink);
   --color-cat-secret: var(--cat-secret);
+  --color-cat-secret-ink: var(--cat-secret-ink);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-muted: var(--sidebar-muted);
@@ -333,12 +344,23 @@
   /* Disco do selo de conquista: o fundo escuro do ícone, mais claro no alto */
   --toast-well: #151f36;
   --toast-well-glow: #1a2540;
-  /* Cor de cada categoria de conquista, sobre o fundo escuro do aviso */
-  --cat-first: #6fd6c4;
+  /* Cor de cada categoria de conquista: o tom claro (selo, aviso escuro) e o tom escuro (`-ink`, texto e barra sobre o cartão claro) */
+  --cat-first: #b4e07a;
+  --cat-first-ink: #3f6b12;
   --cat-wealth: #f7d37a;
+  --cat-wealth-ink: #7a5600;
   --cat-market: #8fb0ff;
-  --cat-match: #c9a8ff;
-  --cat-secret: #ff9fc0;
+  --cat-market-ink: #1a3da8;
+  --cat-match: #ff9fc0;
+  --cat-match-ink: #a8326a;
+  --cat-career: #ff8f80;
+  --cat-career-ink: #b42318;
+  --cat-government: #ffab85;
+  --cat-government-ink: #9a3412;
+  --cat-funds: #6fd6c4;
+  --cat-funds-ink: #0f766e;
+  --cat-secret: #c9a8ff;
+  --cat-secret-ink: #6b3fc4;
   --sidebar: #0f1729;
   --sidebar-foreground: #c9d1e0;
   --sidebar-muted: #7d879b;

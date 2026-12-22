@@ -1,51 +1,52 @@
 import { Link } from "react-router-dom";
-import { AchievementIcon } from "@/shared/components/achievement-icon";
+import { AchievementSeal } from "@/shared/components/achievement-seal";
 import { Badge } from "@/shared/components/ui/badge";
 import { Progress } from "@/shared/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
-import { displayShortDate } from "@/shared/lib/utils/display";
+import { CATEGORY_INK, displayProgress } from "@/shared/lib/achievements";
 import { cn } from "@/shared/lib/utils";
+import { displayShortDate } from "@/shared/lib/utils/display";
 import type { Achievement } from "@/types";
-import { CATEGORY_LABELS, displayProgress } from "@/shared/lib/achievements";
 import { achievementRowId, displayUnlockedAt, displayUnlockedMoment, progressFraction } from "../lib/format";
-
-export const ROW_GRID = "grid grid-cols-[56px_minmax(0,1fr)_180px_200px] items-center gap-4 px-4.5";
 
 type AchievementRowProps = {
   achievement: Achievement;
+  /** Durante a partida o fechamento ainda não existe: o nome da partida é só texto */
+  simulationActive: boolean;
   /** Conquista do aviso que levou até a lista: um anel dourado acende e some */
   highlighted?: boolean;
 };
 
-/** Uma conquista da lista: desbloqueada com a data e a partida, bloqueada em cinza com a barra de progresso. */
-export function AchievementRow({ achievement, highlighted = false }: AchievementRowProps) {
-  const { unlock, progress } = achievement;
+/** Uma conquista da seção: selo, nome e descrição à esquerda; a data e a partida (ou o progresso) à direita. */
+export function AchievementRow({ achievement, simulationActive, highlighted = false }: AchievementRowProps) {
+  const { unlock, progress, category } = achievement;
   // A secreta bloqueada chega sem nome e sem descrição
   const hidden = achievement.name === null;
   const state = unlock ? "unlocked" : hidden ? "secret" : "locked";
-  // A conquista sobrevive à exclusão da partida em que saiu
-  const simulationName = unlock?.simulation_name ?? "Partida excluída";
 
   return (
     <li
       id={achievementRowId(achievement.code)}
       data-highlighted={highlighted || undefined}
       className={cn(
-        ROW_GRID,
-        "border-b border-muted py-3 last:border-b-0",
-        !unlock && "bg-subtle",
+        "grid grid-cols-[44px_minmax(0,1fr)_200px] items-center gap-4 border-t border-muted px-5 py-3",
         highlighted && "achievement-highlight",
       )}
     >
-      <AchievementIcon name={achievement.icon} state={state} />
+      <AchievementSeal
+        icon={achievement.icon}
+        category={category}
+        size="sm"
+        state={state}
+        progress={progress ? progressFraction(progress) : 0}
+        animated={false}
+        label={unlock ? "Desbloqueada" : "Bloqueada"}
+      />
 
-      {/* Nome, etiquetas e descrição, em uma linha cada; o texto inteiro vem na dica do mouse */}
+      {/* Nome, etiquetas e descrição */}
       <div className="grid min-w-0 gap-0.5">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <strong
-            className={cn("truncate text-sm leading-[1.3] font-semibold", !unlock && "text-secondary-foreground")}
-            title={achievement.name ?? undefined}
-          >
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <strong className={cn("text-sm leading-[1.3] font-semibold", !unlock && "text-secondary-foreground")}>
             {hidden ? "Conquista secreta" : achievement.name}
           </strong>
           {unlock?.is_new && (
@@ -53,68 +54,74 @@ export function AchievementRow({ achievement, highlighted = false }: Achievement
               Nova
             </Badge>
           )}
-          {achievement.secret && (
+          {unlock && achievement.secret && (
             <Badge variant="secret" size="tag">
               Secreta
             </Badge>
           )}
         </div>
-        <span
-          className="truncate text-[13px] leading-[1.4] text-muted-foreground"
-          title={achievement.description ?? undefined}
-        >
+        <span className="text-[13px] leading-[1.4] text-muted-foreground">
           {hidden ? "O que pede só aparece quando você desbloquear." : achievement.description}
         </span>
       </div>
 
-      <span className="text-[13px] text-muted-foreground">{CATEGORY_LABELS[achievement.category]}</span>
-
       {/* Desbloqueio ou progresso */}
       {unlock ? (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              unlock.simulation_id === null ? (
-                <div className="min-w-0 text-right" />
-              ) : (
-                <Link to={`/match-result/${unlock.simulation_id}`} className="min-w-0 text-right" />
-              )
-            }
-          >
-            <div className="grid gap-0.5">
-              <span className="text-[13px]">{displayUnlockedAt(unlock)}</span>
-              <span
-                className={cn(
-                  "truncate text-xs",
-                  unlock.simulation_id === null ? "text-muted-foreground" : "text-primary",
-                )}
-              >
-                {simulationName}
-              </span>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="left">
-            <div className="grid gap-0.5">
-              <span>
-                {simulationName} · {displayUnlockedMoment(unlock)}
-              </span>
-              <span className="opacity-70">No jogo: {displayShortDate(unlock.game_date)}</span>
-              {unlock.simulation_id !== null && (
-                <span className="opacity-70">Clique para abrir o fechamento da partida</span>
-              )}
-            </div>
-          </TooltipContent>
-        </Tooltip>
-      ) : progress ? (
-        <div className="grid gap-1">
-          <Progress value={progressFraction(progress) * 100} size="sm" />
-          <span className="truncate text-right font-mono text-xs text-muted-foreground tabular-nums">
-            {displayProgress(progress)}
-          </span>
-        </div>
+        <UnlockInfo unlock={unlock} simulationActive={simulationActive} />
       ) : (
-        <span className="text-right text-[13px] text-faint-foreground">Bloqueada</span>
+        progress && (
+          <div className="grid gap-1.5">
+            <span className="truncate text-right font-mono text-xs text-muted-foreground tabular-nums">
+              {displayProgress(progress)}
+            </span>
+            <Progress value={progressFraction(progress) * 100} color={CATEGORY_INK[category]} aria-label="Progresso" />
+          </div>
+        )
       )}
     </li>
+  );
+}
+
+type UnlockInfoProps = {
+  unlock: NonNullable<Achievement["unlock"]>;
+  simulationActive: boolean;
+};
+
+/** A data do desbloqueio e onde saiu: partida que existe (nome, com link no lobby), partida excluída ("nome (excluída)", só texto) ou sem partida, que é o lobby. */
+function UnlockInfo({ unlock, simulationActive }: UnlockInfoProps) {
+  const { simulation_id: simulationId, simulation_name: simulationName } = unlock;
+  const place =
+    simulationName === null ? "no lobby" : simulationId === null ? `${simulationName} (excluída)` : simulationName;
+  // Fora da partida o nome leva ao fechamento dela
+  const linked = simulationId !== null && !simulationActive;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          linked ? (
+            <Link to={`/match-result/${simulationId}`} className="min-w-0 text-right" />
+          ) : (
+            <div className="min-w-0 text-right" />
+          )
+        }
+      >
+        <div className="grid gap-0.5">
+          <span className="text-[13px]">{displayUnlockedAt(unlock)}</span>
+          <span className={cn("truncate text-xs", linked ? "text-primary" : "text-muted-foreground")} title={place}>
+            {place}
+          </span>
+        </div>
+      </TooltipTrigger>
+      <TooltipContent side="left">
+        <div className="grid gap-0.5">
+          <span>
+            {place} · {displayUnlockedMoment(unlock)}
+          </span>
+          <span className="opacity-70">No jogo: {displayShortDate(unlock.game_date)}</span>
+          {linked && <span className="opacity-70">Clique para abrir o fechamento da partida</span>}
+        </div>
+      </TooltipContent>
+    </Tooltip>
   );
 }

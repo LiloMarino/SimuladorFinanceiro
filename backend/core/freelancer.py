@@ -26,6 +26,8 @@ MAX_UNEMPLOYMENT_FACTOR = Decimal(2)
 # A faixa do novo preço, em fração da referência do dia
 MIN_PRICE_DEVIATION = Decimal("-0.2")
 MAX_PRICE_DEVIATION = Decimal("0.5")
+# O desvio do preço do lançamento vale em milionésimos; o preço em centavos o afasta do teto por menos que isto
+PRICE_DEVIATION_TOLERANCE = Decimal("0.0001")
 # Os desvios que a tabela do bloco mostra, além da referência
 TABLE_DEVIATIONS = (Decimal("0.09"), Decimal("0.21"), Decimal("0.33"))
 # A partir deste atraso do preço contra a referência o bloco avisa que a inflação come a renda
@@ -87,6 +89,16 @@ def clients_on(deviation: Decimal, unemployment_ratio: Decimal) -> Decimal:
         max(unemployment_ratio, MIN_UNEMPLOYMENT_FACTOR), MAX_UNEMPLOYMENT_FACTOR
     )
     return max(REFERENCE_CLIENTS - (REFERENCE_CLIENTS - curve) * factor, Decimal(0))
+
+
+def price_deviation(price: Decimal, reference: Decimal) -> Decimal:
+    """O preço sobre a referência, menos 1, em milionésimos: 0,5 é 50% acima do mercado."""
+    return (price / reference - 1).quantize(Decimal("0.000001"), ROUND_HALF_EVEN)
+
+
+def at_max_price(deviation: Decimal) -> bool:
+    """Se o desvio do preço é o teto da faixa, o preço mais alto que o Autônomo salva."""
+    return deviation >= MAX_PRICE_DEVIATION - PRICE_DEVIATION_TOLERANCE
 
 
 def price_range(reference: Decimal) -> tuple[Decimal, Decimal]:

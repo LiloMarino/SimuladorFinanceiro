@@ -507,6 +507,9 @@ class AchievementCategory(Enum):
     WEALTH = "WEALTH"
     MARKET = "MARKET"
     MATCH = "MATCH"
+    CAREER = "CAREER"
+    GOVERNMENT = "GOVERNMENT"
+    FUNDS = "FUNDS"
     SECRET = "SECRET"  # noqa: S105
 
 
@@ -544,6 +547,25 @@ class AchievementIcon(Enum):
     HANDSHAKE = "HANDSHAKE"
     TELESCOPE = "TELESCOPE"
     MEDAL = "MEDAL"
+    FISH = "FISH"
+    SHIELD = "SHIELD"
+    BANKNOTE = "BANKNOTE"
+    EYE = "EYE"
+    SPARKLES = "SPARKLES"
+    TRENDING_DOWN = "TRENDING_DOWN"
+    SNAIL = "SNAIL"
+    VOTE = "VOTE"
+    SKULL = "SKULL"
+    HEART = "HEART"
+    BUILDING = "BUILDING"
+    BRIEFCASE = "BRIEFCASE"
+    SWORDS = "SWORDS"
+    PALETTE = "PALETTE"
+    GRADUATION_CAP = "GRADUATION_CAP"
+    TRIANGLE_ALERT = "TRIANGLE_ALERT"
+    BABY = "BABY"
+    SCALE = "SCALE"
+    MOON = "MOON"
 
 
 class AchievementUnit(Enum):
@@ -1183,6 +1205,8 @@ class GovernmentEventType(Enum):
     FEDERATION_LEFT = "FEDERATION_LEFT"
     # O mandato da federação acaba na posse
     FEDERATION_ENDED = "FEDERATION_ENDED"
+    # O fechamento do mês das contas públicas: dívida bruta e resultado primário
+    BUDGET_MEASURED = "BUDGET_MEASURED"
 
 
 class ElectionPhase(Enum):
@@ -1873,7 +1897,7 @@ class StrategyKey(Enum):
 
 
 class AchievementCode(Enum):
-    """O código de cada conquista do catálogo, gravado no banco e nunca alterado; a conquista nova nasce com uma migration `ALTER TYPE ... ADD VALUE` que acrescenta o código dela ao tipo do banco."""
+    """O código de cada conquista do catálogo, gravado no banco e nunca alterado; a conquista nova nasce com uma migration que acrescenta o código dela ao tipo do banco, na mesma ordem desta lista."""
 
     FIRST_BUY = "first_buy"
     FIRST_FIXED_INCOME = "first_fixed_income"
@@ -1905,8 +1929,60 @@ class AchievementCode(Enum):
     BEYOND_THE_HORIZON = "beyond_the_horizon"
     ACE_SCORE = "ace_score"
     MONK_PATIENCE = "monk_patience"
-    PUNCTUAL = "punctual"
     EMPTY_CASH = "empty_cash"
+    FISHERMAN = "fisherman"
+    SEAT_BELT = "seat_belt"
+    ELON_MUSK = "elon_musk"
+    STONKS = "stonks"
+    WOLF_OF_WALL_STREET = "wolf_of_wall_street"
+    BARSI_DISCIPLE = "barsi_disciple"
+    ORACLE_OF_OMAHA = "oracle_of_omaha"
+    CLAIRVOYANT = "clairvoyant"
+    BIG_SHORT = "big_short"
+    ROCK_BOTTOM_COMEBACK = "rock_bottom_comeback"
+    CLEAN_RECORD = "clean_record"
+    SLOW_AND_STEADY = "slow_and_steady"
+    EXCELLENCY = "excellency"
+    RE_ELECTED = "re_elected"
+    OWN_PARTY = "own_party"
+    STEAMROLLER = "steamroller"
+    PROMISES_KEPT = "promises_kept"
+    NINE_LIVES = "nine_lives"
+    HATED_BY_ALL = "hated_by_all"
+    HOUSE_OF_CARDS = "house_of_cards"
+    BELOVED_BY_PEOPLE = "beloved_by_people"
+    GARAGE_FUND = "garage_fund"
+    FAN_CLUB = "fan_club"
+    FARIA_LIMER = "faria_limer"
+    TOO_BIG_TO_FAIL = "too_big_to_fail"
+    HIGH_DEMAND = "high_demand"
+    FUND_MERGER = "fund_merger"
+    MUTINY = "mutiny"
+    BARBARIANS_AT_THE_GATE = "barbarians_at_the_gate"
+    CHAMELEON = "chameleon"
+    CALL_ME_DOCTOR = "call_me_doctor"
+    SIGNED_CARD = "signed_card"
+    MARGIN_CALL = "margin_call"
+    LIVING_ON_THE_EDGE = "living_on_the_edge"
+    NEPO_BABY = "nepo_baby"
+    ARCHIMEDES = "archimedes"
+    ON_THE_TIGHTROPE = "on_the_tightrope"
+    DEEP_IN_DEBT = "deep_in_debt"
+    RAGS_TO_RICHES = "rags_to_riches"
+    WORK_WHILE_THEY_SLEEP = "work_while_they_sleep"
+    LONG_AND_PROSPEROUS = "long_and_prosperous"
+    SOUND_OF_CANNONS = "sound_of_cannons"
+    STREET_OWNER = "street_owner"
+    HOUSE_SILVER = "house_silver"
+    BLESSED_INHERITANCE = "blessed_inheritance"
+    DID_THE_HOMEWORK = "did_the_homework"
+    CROWN_JEWEL = "crown_jewel"
+    KINGS_FRIEND = "kings_friend"
+    TAKING_A_CUT = "taking_a_cut"
+    UNICORN = "unicorn"
+    VALUE_YOUR_WORK = "value_your_work"
+    OVER_AND_OUT = "over_and_out"
+    EMPLOYEE_OF_THE_MONTH = "employee_of_the_month"
 
 
 class DrawingKind(Enum):

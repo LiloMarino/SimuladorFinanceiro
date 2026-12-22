@@ -307,7 +307,9 @@ def test_the_deposit_does_not_come_out_of_the_salary(monkeypatch):
 
     turn_of_month(sim)
 
-    budget = sim._life_budget(LifeBudget.of(sim.settings), ana.id)
+    budget = sim._life_budget(
+        LifeBudget.of(sim.settings), SimulationManager.get_player_id(ana.id)
+    )
     day = sim.get_current_date()
     assert sim.get_cash(ana.client_id) == (
         cash + budget.net_salary_on(day) - budget.expense_on(day)
@@ -325,7 +327,9 @@ def test_the_deposit_counts_the_overtime_in_the_gross(monkeypatch):
     turn_of_month(sim)
 
     life = LifeBudget.of(sim.settings)
-    gross = sim._life_budget(life, ana.id).salary_on(sim.get_current_date())
+    gross = sim._life_budget(life, SimulationManager.get_player_id(ana.id)).salary_on(
+        sim.get_current_date()
+    )
     assert gross == LifeBudget.of(sim.settings).salary_on(DAY) * Decimal("1.25")
     assert state_of(sim, ana).fgts_balance == (
         before + fgts_yield(before, Decimal(0)) + fgts_deposit(gross)
@@ -637,7 +641,9 @@ def test_the_overtime_ends_before_the_income_of_the_month_is_paid(monkeypatch):
 
     turn_of_month(sim)
 
-    budget = sim._life_budget(LifeBudget.of(sim.settings), ana.id)
+    budget = sim._life_budget(
+        LifeBudget.of(sim.settings), SimulationManager.get_player_id(ana.id)
+    )
     day = sim.get_current_date()
     assert sim.get_cash(ana.client_id) == (
         cash + budget.net_salary_on(day) - budget.expense_on(day)

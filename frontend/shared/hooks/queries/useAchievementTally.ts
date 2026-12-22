@@ -1,13 +1,13 @@
+import { tallyAchievements } from "@/shared/lib/achievements";
 import { useAchievements } from "./useAchievements";
 
-/** O placar do jogador ("9 de 24") e se há conquista que ele ainda não viu. */
+/** O placar do jogo base ("12 de 62") e se há conquista, de qualquer categoria, que o jogador ainda não viu. */
 export function useAchievementTally() {
   const { data } = useAchievements();
   if (!data) return undefined;
 
   return {
-    unlocked: data.filter((a) => a.unlock).length,
-    total: data.length,
+    ...tallyAchievements(data).base,
     hasNew: data.some((a) => a.unlock?.is_new),
   };
 }

@@ -12,6 +12,8 @@ LOCK_TERMS_MONTHS = (6, 12)
 # A fração da receita exportada que a trava cobre
 MIN_LOCK_SHARE = Decimal("0.01")
 MAX_LOCK_SHARE = Decimal(1)
+# A queda do dólar durante a trava, contra o dólar combinado, que mostra que a trava salvou a receita
+LOCK_SAVED_DROP = Decimal("0.10")
 # O dólar travado e a fração do mix andam em passos fixos
 DOLLAR_STEP = Decimal("0.0001")
 SHARE_STEP = Decimal("0.01")

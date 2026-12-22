@@ -16,6 +16,7 @@ from backend.core.enum import (
     AssetClass,
     CashflowEventType,
     EquityEventType,
+    OrderType,
 )
 from backend.core.models.models import (
     EventCashflow,
@@ -221,6 +222,9 @@ class PortfolioRepository:
                 price=event.price,
                 event_date=event.event_date,
                 impact_factor=event.impact_factor,
+                order_type=None
+                if event.order_type is None
+                else OrderType(event.order_type),
             )
             for event, ticker in rows
         ]

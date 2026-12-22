@@ -641,6 +641,7 @@ class MatchingEngine:
             leveraged=stop.leveraged,
             held_shares=stop.held_shares,
             reserved_cash=stop.reserved_cash,
+            origin_type=stop.order_type,
         )
         if target is not None:
             self._hold_again(limit)
@@ -669,6 +670,7 @@ class MatchingEngine:
             budget=to_decimal(stop.trigger_price) * stop.size
             if stop.action is OrderAction.BUY
             else None,
+            origin_type=stop.order_type,
         )
         has_counter = self._has_counter(market)
         try:

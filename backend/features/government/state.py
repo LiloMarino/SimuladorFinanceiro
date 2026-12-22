@@ -588,6 +588,8 @@ class GovernmentState:
     # A bancada só cobra de novo depois que a aprovação fecha um mês acima de 45
     demand_armed: bool = True
     last_measured: date | None = None
+    # O último mês cujo fechamento das contas públicas já está no log (o fim do mês)
+    last_budget_month: date | None = None
     impeachments: list[Impeachment] = field(default_factory=list)
     # Os fechamentos de mês dos governos de partidos de jogador, de todos os mandatos
     governed_months: list[GovernedMonth] = field(default_factory=list)
@@ -644,6 +646,15 @@ class GovernmentState:
         """O partido no governo no dia: vale a posse ou sucessão de dias antes dele, a do próprio dia entra no seguinte."""
         governing = [party for since, party in self.governing_since if since < day]
         return governing[-1] if governing else None
+
+    def is_aligned(self, abbr: str, day: date) -> bool:
+        """O partido da sigla governa ou tem acordo de apoio em vigor no dia; a posse do dia só vale a partir do seguinte."""
+        governing_id = self.governing_party_on(day)
+        governing = self.parties.get(governing_id) if governing_id else None
+        if governing is not None and governing.abbr == abbr:
+            return True
+        bloc = next((b for b in self.house_on(day).blocs if b.abbr == abbr), None)
+        return bloc is not None and self.deal_of(bloc.key, day) is not None
 
     def deals_in_force(self, day: date) -> list[Deal]:
         """Os acordos que valem no dia, na ordem em que foram propostos."""
@@ -931,6 +942,8 @@ def apply(state: GovernmentState, event: GovernmentEventDTO) -> None:
             _apply_federation_left(state, day, p)
         case Event.FEDERATION_ENDED:
             _apply_federation_ended(state, p)
+        case Event.BUDGET_MEASURED:
+            state.last_budget_month = date.fromisoformat(p["month"])
         case _:
             assert_never(event.event_type)
     _link_partners(state)

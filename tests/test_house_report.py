@@ -14,10 +14,11 @@ from sqlalchemy.orm import Session
 from backend.core import repository
 from backend.core.dto.events.equity import EquityEventDTO
 from backend.core.dto.house_report import HouseRecommendationDTO
-from backend.core.dto.profession import BrokerState
+from backend.core.dto.profession import AdministratorState, BrokerState
 from backend.core.dto.profession_page import BrokerMechanicDTO
 from backend.core.enum import (
     AssetClass,
+    CashflowEventType,
     EquityEventType,
     HouseResult,
     MechanicStatus,
@@ -44,6 +45,7 @@ from backend.core.house_report import (
 )
 from backend.core.life_budget import LifeBudget
 from backend.core.repository.player import add_account_player
+from backend.core.runtime.event_manager import EventManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.profession.broker import (
     bot_budget_each,
@@ -60,6 +62,7 @@ from tests.test_bots import (  # noqa: F401
     room,
     started,
 )
+from tests.test_clt import turn_of_month
 from tests.test_profession_mechanics import match
 
 SALARY = Decimal(5000)
@@ -948,3 +951,75 @@ def test_the_bot_buys_on_the_report_day_and_sells_at_the_deadline(monkeypatch):
     assert isinstance(after, BrokerState)
     assert after.bought == {}
     assert sim._engine.broker.get_available_position(bot.client_id, "POWER") < free
+
+
+# --- O salário do mês grava se a comissão bateu o teto
+
+
+def salary_flags(sim, user) -> list[bool | None]:
+    """O dado do teto de cada salário pago ao jogador, do mais antigo ao mais novo."""
+    EventManager.flush()
+    return [
+        None if e.profession_detail is None else e.profession_detail.commission_capped
+        for e in repository.event.get_cashflow_events(
+            sim.settings.id, UserManager.get_player_id(user.client_id)
+        )
+        if e.event_type is CashflowEventType.SALARY
+    ]
+
+
+@pytest.mark.usefixtures("room")
+def test_the_brokers_salary_records_that_the_commission_hit_the_cap(monkeypatch):
+    sim, (ana,) = broker_match(monkeypatch)
+    monkeypatch.setattr(
+        repository.event, "get_traded_volume", lambda *_: Decimal(10**10)
+    )
+
+    turn_of_month(sim)
+    turn_of_month(sim)
+
+    assert salary_flags(sim, ana)[-1] is True
+
+
+@pytest.mark.usefixtures("room")
+def test_the_brokers_salary_records_a_commission_below_the_cap(monkeypatch):
+    sim, (ana,) = broker_match(monkeypatch)
+    monkeypatch.setattr(repository.event, "get_traded_volume", lambda *_: Decimal(0))
+
+    turn_of_month(sim)
+    turn_of_month(sim)
+
+    assert salary_flags(sim, ana)[-1] is False
+
+
+@pytest.mark.usefixtures("room")
+def test_the_salary_of_the_others_carries_no_cap_datum(monkeypatch):
+    sim, (_, bia) = broker_match(monkeypatch, "Bia")
+    monkeypatch.setattr(
+        repository.event, "get_traded_volume", lambda *_: Decimal(10**10)
+    )
+
+    turn_of_month(sim)
+    turn_of_month(sim)
+
+    flags = salary_flags(sim, bia)
+    assert flags and set(flags) == {None}
+
+
+@pytest.mark.usefixtures("room")
+def test_the_administrator_in_the_broker_sector_records_no_cap_datum(monkeypatch):
+    sim, people = broker_match(monkeypatch, "Bia")
+    bia = people[1]
+    sim.switch_profession(in_match(bia), Profession.ADMINISTRATOR)
+    sim._profession_book.save_state(
+        in_match(bia).id, AdministratorState(sector=Profession.BROKER)
+    )
+    monkeypatch.setattr(
+        repository.event, "get_traded_volume", lambda *_: Decimal(10**10)
+    )
+
+    turn_of_month(sim)
+    turn_of_month(sim)
+
+    flags = salary_flags(sim, bia)
+    assert flags and set(flags) == {None}

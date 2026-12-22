@@ -69,6 +69,9 @@ class Order(ABC):
     exit_armed: Decimal = Decimal(0)
     # O par de saída que a ordem armou, enquanto ele viver no livro
     exit_pair: "tuple[LimitOrder, StopOrder] | None" = None
+    # O tipo da ordem que originou esta: o stop que dispara vira ordem a mercado ou limitada e
+    # leva o tipo dele; nula nas ordens que nascem como são
+    origin_type: OrderType | None = None
 
     def __post_init__(self):
         self.remaining = self.size
@@ -96,6 +99,11 @@ class Order(ABC):
     @property
     def order_type(self) -> OrderType:
         return OrderType.MARKET
+
+    @property
+    def executed_as(self) -> OrderType:
+        """O tipo que a execução grava: o da ordem de origem quando há, senão o da própria."""
+        return self.origin_type or self.order_type
 
     def _listed_price(self) -> float | None:
         """O preço limite que a ordem mostra; a mercado não tem."""

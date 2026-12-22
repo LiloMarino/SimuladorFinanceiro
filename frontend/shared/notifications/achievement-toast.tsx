@@ -2,8 +2,9 @@ import { ChevronRight, X } from "lucide-react";
 import { AchievementSeal } from "@/shared/components/achievement-seal";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
+import { ExpansionEmblem } from "@/shared/components/expansion-emblem";
 import { Progress } from "@/shared/components/ui/progress";
-import { CATEGORY_COLORS, CATEGORY_LABELS, displayProgress } from "@/shared/lib/achievements";
+import { CATEGORY_COLORS, CATEGORY_EXPANSION, CATEGORY_LABELS, displayProgress } from "@/shared/lib/achievements";
 import type { AchievementUnlockedEvent } from "@/types";
 
 type UnlockedAchievement = AchievementUnlockedEvent["achievements"][number];
@@ -98,7 +99,7 @@ function SeveralAchievements({ achievements, onSee }: SeveralAchievementsProps) 
         <div className="flex shrink-0">
           {achievements.slice(0, SEALS_SHOWN).map((a, index) => (
             <span key={a.code} className={index > 0 ? "-ml-4" : undefined}>
-              <AchievementSeal icon={a.icon} category={a.category} size="sm" order={index} reveal={a.secret} />
+              <AchievementSeal icon={a.icon} category={a.category} size="sm" order={index} reveal={a.secret} stacked />
             </span>
           ))}
         </div>
@@ -129,10 +130,15 @@ function SeveralAchievements({ achievements, onSee }: SeveralAchievementsProps) 
 }
 
 function CategoryTag({ category }: { category: UnlockedAchievement["category"] }) {
+  const expansion = CATEGORY_EXPANSION[category];
+
   return (
-    <Badge variant="category" style={{ "--tint": CATEGORY_COLORS[category] } as React.CSSProperties}>
-      {CATEGORY_LABELS[category]}
-    </Badge>
+    <span className="inline-flex items-center gap-1.5">
+      {expansion && <ExpansionEmblem expansion={expansion} size="sm" />}
+      <Badge variant="category" style={{ "--tint": CATEGORY_COLORS[category] } as React.CSSProperties}>
+        {CATEGORY_LABELS[category]}
+      </Badge>
+    </span>
   );
 }
 
