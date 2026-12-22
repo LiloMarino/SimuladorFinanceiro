@@ -2314,7 +2314,7 @@ const registry = {
     steps: [
       "Fundar uma estatal dá um **empurrão ao PIB**: uma média soma cerca de **0,1%** ao ano ao crescimento enquanto existir.",
       "Na **oferta** de uma estatal, as ações saem pelo **valor justo**: R$ 7,84 contra R$ 7,31 na bolsa, **7% acima**.",
-      "**Desde a fundação** compara a fatia de hoje com o que o governo pôs: R$ 15,3 bi que valem R$ 17,1 bi são **+12%**. Vender tira o empurrão ao PIB.",
+      "**Desde a fundação** compara a fatia de hoje com o custo da fundação: uma fatia de R$ 17,1 bi que custou R$ 30 bi está em **−43%**. Vender tira o empurrão ao PIB.",
       "O **Fundo Soberano** pode ter até **20%** de cada ativo: com 1.000 ações em circulação e 150 no fundo, a **folga** é de 50.",
     ],
     verdict: {

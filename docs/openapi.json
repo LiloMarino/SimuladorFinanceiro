@@ -52163,21 +52163,16 @@
           "capital": {
             "type": "string",
             "title": "Capital"
-          },
-          "government_debt": {
-            "type": "string",
-            "title": "Government Debt"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "size",
-          "capital",
-          "government_debt"
+          "capital"
         ],
         "title": "StateSizeRuleDTO",
-        "description": "Um porte de estatal: o capital que a fundação põe e a dívida que cabe ao governo."
+        "description": "Um porte de estatal: o capital que a fundação põe, pago inteiro pelo Tesouro."
       },
       "StateStepEffectDTO": {
         "properties": {

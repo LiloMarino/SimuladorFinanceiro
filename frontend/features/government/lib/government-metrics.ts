@@ -432,10 +432,11 @@ export const FAIR_VALUE: MetricInfo = {
 
 export const SINCE_FOUNDING: MetricInfo = {
   label: "Desde a fundação",
-  description: "Quanto a fatia do governo na estatal fundada ganhou ou perdeu sobre o que ele pagou",
-  definition: "A fatia do governo hoje contra o que ele pôs na fundação.",
-  example: "Ex.: R$ 15,3 bi postos que valem R$ 17,1 bi → +12%.",
-  reading: "Positivo, a estatal valorizou desde que nasceu.",
+  description: "Quanto a fatia do governo vale a mais ou a menos que o custo da fundação",
+  definition:
+    "A fatia do governo hoje contra o custo total da fundação, que o Tesouro paga em 12 parcelas. O governo fica com parte das ações, então a estatal começa no negativo.",
+  example: "Ex.: custo de R$ 30 bi e fatia que vale R$ 15,3 bi → −49%.",
+  reading: "Negativo no começo é o esperado; positivo, a fatia já vale mais do que custou.",
   format: (value) => `${value}`,
   topic: "sovereign-fund",
 };

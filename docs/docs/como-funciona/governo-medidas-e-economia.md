@@ -43,7 +43,7 @@ Estatal é uma empresa que o governo funda e controla, com ações negociadas na
 
 ### A fundação
 
-Fundar uma estatal é uma medida: vai ao Congresso e, se aprovada, o governo paga o porte inteiro em 12 parcelas mensais, a partir do mês em que ela passa a valer, com dívida pública. O governo fica com 51% das ações e os outros 49% vão à bolsa, vendidos pelo formador de mercado, a R$ 10 por ação. Ex.: uma estatal de R$ 100 bi nasce com 10 bilhões de ações; o governo fica com 5,1 bilhões e 4,9 bilhões chegam ao mercado. A estatal também empurra o PIB para cima de forma permanente: 0,000075 × √(bilhões) ao ano. Uma de R$ 300 bi soma cerca de 0,13 ponto de PIB por ano; uma de R$ 100 bi, cerca de 0,075.
+Fundar uma estatal é uma medida: vai ao Congresso e, se aprovada, o governo paga o porte inteiro em 12 parcelas mensais, a partir do mês em que ela passa a valer, com dívida pública. O governo fica com 51% das ações e os outros 49% vão à bolsa, vendidos pelo formador de mercado, a R$ 10 por ação. Ex.: uma estatal de R$ 100 bi nasce com 10 bilhões de ações; o governo fica com 5,1 bilhões e 4,9 bilhões chegam ao mercado. A dívida é dos R$ 100 bi inteiros, e os 51% do governo valem R$ 51 bi no dia em que a estatal nasce: por isso a coluna **Desde a fundação**, que compara a fatia com o custo total, começa em −49%. A estatal também empurra o PIB para cima de forma permanente: 0,000075 × √(bilhões) ao ano. Uma de R$ 300 bi soma cerca de 0,13 ponto de PIB por ano; uma de R$ 100 bi, cerca de 0,075.
 
 ### Comandar a estatal
 

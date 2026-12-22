@@ -131,7 +131,7 @@ export function companyValue(company: StateCompany) {
   return share > 0 ? Number(company.government_value) / share : 0;
 }
 
-/** O que a fatia ganhou ou perdeu desde a fundação, sobre o que o governo pagou; None na importada. */
+/** O que a fatia ganhou ou perdeu desde a fundação, sobre o custo total dela; None na importada. */
 export function sinceFounding(company: StateCompany) {
   return company.invested === null ? null : Number(company.government_value) / Number(company.invested) - 1;
 }

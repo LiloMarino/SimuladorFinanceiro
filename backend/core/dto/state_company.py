@@ -97,7 +97,7 @@ class StateCompanyRowDTO(BaseDTO):
     price: Decimal | None
     # O que a fatia do governo vale a esse preço, em reais
     government_value: Decimal
-    # O que o governo pagou pela fatia dele na fundação, em reais; None na importada
+    # O custo total da fundação, que o Tesouro paga em parcelas, em reais; None na importada
     invested: Decimal | None
     # O preço por ação que a oferta de privatização usaria hoje: o valor justo na fundada,
     # o preço de mercado na importada; None sem preço ou depois da venda
@@ -163,11 +163,10 @@ class StateSummaryDTO(BaseDTO):
 
 
 class StateSizeRuleDTO(BaseDTO):
-    """Um porte de estatal: o capital que a fundação põe e a dívida que cabe ao governo."""
+    """Um porte de estatal: o capital que a fundação põe, pago inteiro pelo Tesouro."""
 
     size: StateCompanySize
     capital: Decimal
-    government_debt: Decimal
 
 
 class StateLeverNameDTO(BaseDTO):

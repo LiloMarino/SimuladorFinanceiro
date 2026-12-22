@@ -164,7 +164,6 @@ def test_the_panel_delivers_the_rules_the_screen_reads(
     assert rules["offer_sessions"] == 5
     small = next(size for size in rules["sizes"] if size["size"] == "SMALL")
     assert Decimal(small["capital"]) == 30 * 10**9
-    assert Decimal(small["government_debt"]) == D("15.3") * 10**9
     fuel = next(lever for lever in rules["levers"] if lever["lever"] == "FUEL")
     assert Decimal(fuel["ipca_weight"]) == D("0.05")
     assert Decimal(fuel["credit_weight"]) == 0
@@ -567,9 +566,9 @@ def test_the_panel_shows_the_offer_and_the_reservation_of_who_looks(
     assert Decimal(offer["reserved"]) == 150
     assert Decimal(offer["your_reservation"]) == 150
     assert offer["shares"] > 0
-    # A fundada mostra o que o governo pagou pela fatia e o preço que a oferta usa
+    # A fundada mostra o custo inteiro da fundação e o preço que a oferta usa
     pnov = _row(panel, "PNOV3")
-    assert Decimal(pnov["invested"]) == D("15.3") * 10**9
+    assert Decimal(pnov["invested"]) == 30 * 10**9
     assert Decimal(pnov["fair_price"]) == Decimal(offer["price"])
 
 

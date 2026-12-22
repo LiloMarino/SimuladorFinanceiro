@@ -11,7 +11,7 @@ export default function SovereignFundIllustration({ step }: IllustrationProps) {
         rows={[
           { label: "Empurrão ao PIB", value: "+0,1% ao ano", note: "Por estatal média, enquanto existir" },
           { label: "Valor justo", value: "R$ 7,84", note: "Na oferta, 7% acima dos R$ 7,31 da bolsa" },
-          { label: "Desde a fundação", value: "+12%", note: "R$ 15,3 bi postos, R$ 17,1 bi hoje" },
+          { label: "Desde a fundação", value: "−43%", note: "Custo de R$ 30 bi, fatia de R$ 17,1 bi hoje" },
           { label: "Fundo Soberano", value: "Até 20% do ativo", note: "Com 150 de 1.000 ações, folga de 50" },
         ]}
       />

@@ -89,7 +89,7 @@ export function PrivatizeDialog({ company, offerSessions, onClose }: PrivatizeDi
                 <Fact label={`Fatia do governo à venda (${displayPercent(company.government_share, 0)})`}>
                   {displayMoneyLarge(proceeds)}
                 </Fact>
-                {paid !== null && <Fact label="Pago na fundação">{displayMoneyLarge(paid)}</Fact>}
+                {paid !== null && <Fact label="Custo da fundação">{displayMoneyLarge(paid)}</Fact>}
               </dl>
 
               {gap !== null && (
@@ -99,9 +99,9 @@ export function PrivatizeDialog({ company, offerSessions, onClose }: PrivatizeDi
                     <b className="font-semibold">
                       {gap < 0 ? "Prejuízo" : "Ganho"} de {displayMoneyLarge(Math.abs(gap))}.
                     </b>{" "}
-                    {gap < 0
-                      ? `A estatal vale menos do que o governo pagou: a venda arrecada ${displayMoneyLarge(proceeds)} para abater uma dívida de ${displayMoneyLarge(paid ?? 0)}.`
-                      : `A estatal vale mais do que o governo pagou: a venda arrecada ${displayMoneyLarge(proceeds)} para abater a dívida de ${displayMoneyLarge(paid ?? 0)}.`}
+                    O custo da fundação foi de {displayMoneyLarge(paid ?? 0)} e os{" "}
+                    {displayPercent(company.government_share, 0)} do governo valem {displayMoneyLarge(proceeds)}, que a
+                    venda usa para abater a dívida.
                   </AlertDescription>
                 </Alert>
               )}

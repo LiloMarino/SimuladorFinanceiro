@@ -17654,14 +17654,12 @@ export interface components {
         };
         /**
          * StateSizeRuleDTO
-         * @description Um porte de estatal: o capital que a fundação põe e a dívida que cabe ao governo.
+         * @description Um porte de estatal: o capital que a fundação põe, pago inteiro pelo Tesouro.
          */
         StateSizeRuleDTO: {
             size: components["schemas"]["StateCompanySize"];
             /** Capital */
             capital: string;
-            /** Government Debt */
-            government_debt: string;
         };
         /**
          * StateStepEffectDTO

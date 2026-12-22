@@ -83,11 +83,7 @@ def _rules(
         founding_share=FOUNDING_GOVERNMENT_SHARE,
         offer_sessions=PRIVATIZATION_SESSIONS,
         sizes=[
-            StateSizeRuleDTO(
-                size=size,
-                capital=invested_by(size),
-                government_debt=invested_by(size) * FOUNDING_GOVERNMENT_SHARE,
-            )
+            StateSizeRuleDTO(size=size, capital=invested_by(size))
             for size in StateCompanySize
         ],
         levers=[
@@ -241,7 +237,7 @@ def build_panel(
                     else unit * government_shares(company)
                 ),
                 invested=(
-                    company.invested * FOUNDING_GOVERNMENT_SHARE
+                    company.invested
                     if company.origin is StateCompanyOrigin.FOUNDED
                     else None
                 ),

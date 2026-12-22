@@ -121,7 +121,7 @@ function FoundStateCompanyForm({ companies, rules, vigenceDays, onClose }: Found
   const data = preview.data;
   const sizeRule = rules.sizes.find((rule) => rule.size === values.size);
   const capital = Number(sizeRule?.capital ?? 0);
-  const governmentPart = Number(sizeRule?.government_debt ?? 0);
+  const governmentPart = capital * Number(rules.founding_share);
   const sharePercent = displayPercent(rules.founding_share, 0);
   const marketPercent = displayPercent(1 - Number(rules.founding_share), 0);
 
@@ -232,7 +232,7 @@ function FoundStateCompanyForm({ companies, rules, vigenceDays, onClose }: Found
                             {SIZE_LABEL[rule.size]}
                             <span className="font-mono text-xs">{displayMoneyLarge(rule.capital)}</span>
                           </FieldTitle>
-                          <FieldDescription>Dívida +{displayMoneyLarge(rule.government_debt)}</FieldDescription>
+                          <FieldDescription>Dívida +{displayMoneyLarge(rule.capital)}</FieldDescription>
                         </FieldContent>
                       </Field>
                     </FieldLabel>

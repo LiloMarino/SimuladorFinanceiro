@@ -44,7 +44,7 @@ const company = (partial: Partial<StateCompany>): StateCompany => ({
   shares: 1_000_000_000,
   price: "30",
   government_value: "15300000000",
-  invested: "15300000000",
+  invested: "30000000000",
   fair_price: "30",
   order: { control: "NONE", dividend_policy: "NORMAL" },
   in_force: { control: "NONE", dividend_policy: "NORMAL" },
@@ -158,11 +158,11 @@ describe("valor da empresa e ganho desde a fundação", () => {
     expect(companyValue(company({ government_share: "0", government_value: "0" }))).toBe(0);
   });
 
-  it("a fundada compara a fatia com o que o governo pagou por ela", () => {
-    // 17,136 bi sobre os 15,3 bi pagos: +12%
-    expect(sinceFounding(company({ government_value: "17136000000" }))).toBeCloseTo(0.12);
-    // 12,24 bi sobre os 15,3 bi pagos: −20%
-    expect(sinceFounding(company({ government_value: "12240000000" }))).toBeCloseTo(-0.2);
+  it("a fundada compara a fatia com o custo total da fundação", () => {
+    // No dia da fundação, 15,3 bi de fatia sobre os 30 bi de custo: −49%
+    expect(sinceFounding(company({}))).toBeCloseTo(-0.49);
+    // 33,6 bi sobre os 30 bi: +12%
+    expect(sinceFounding(company({ government_value: "33600000000" }))).toBeCloseTo(0.12);
   });
 
   it("a importada não tem fundação para comparar", () => {
