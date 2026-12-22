@@ -146,7 +146,7 @@ A **pesquisa de intenção de voto** sai todo dia 1º do mês de campanha. Ela m
 
 Pesquisa tem **margem de erro**, e o jogo a mostra: o total do país tem margem de ±3 pontos, e cada grupo tem a dele, maior nos grupos pequenos, que têm menos entrevistas (Investidores ±11, Servidores ±10, Empreendedores ±9, Quem depende de auxílio ±8, Aposentados ±7, Trabalhadores com carteira ±5). A margem de cada lugar é calculada logo abaixo.
 
-Dois partidos estão em **empate técnico** quando as faixas de erro deles se cruzam: a pesquisa não consegue dizer quem lidera. Ex.: com margem de ±3, um partido com 36% e outro com 33% estão empatados tecnicamente (a faixa do primeiro vai de 33% a 39% e a do segundo, de 30% a 36%, e as duas se cruzam). No mapa, a regra é a de lugar por lugar, logo abaixo.
+Dois partidos estão em **empate técnico** quando as faixas de erro deles se cruzam: a pesquisa não consegue dizer quem lidera. Ex.: com margem de ±3, um partido com 36% e outro com 33% estão empatados tecnicamente (a faixa do primeiro vai de 33% a 39% e a do segundo, de 30% a 36%, e as duas se cruzam). O mapa usa a mesma regra lugar por lugar, com a margem de cada um.
 
 ## Por estado e por região
 
@@ -177,7 +177,7 @@ Exemplo: um estado com 4% do eleitorado recebe 192 entrevistas (4% de 4.800); 98
 
 ### Empate técnico no mapa
 
-O lugar fica **listrado** quando a diferença entre o 1º e o 2º é **menor ou igual à margem do lugar**: a pesquisa não consegue dizer quem lidera. Se o 3º também cabe na margem do 1º, o empate é entre três. Ex.: um partido com 36% e outro com 33% num estado de margem ±4 têm diferença de 3, então o estado é listrado; com 41% contra 33%, a diferença é 8 e o primeiro lidera. Na **apuração não existe margem**: vence quem tem mais voto, e a cor é cheia.
+O lugar fica **listrado** quando as faixas de erro do 1º e do 2º se cruzam, ou seja, a diferença entre eles é de **até duas margens do lugar**: a pesquisa não consegue dizer quem lidera. Se a faixa do 3º também alcança a do 1º, o empate é entre três. Ex.: num estado de margem ±4, 41% contra 33% têm diferença de 8 (a faixa do primeiro vai de 37% a 45% e a do segundo, de 29% a 37%), então o estado é listrado; com 42% contra 33%, a diferença é 9, as faixas não se cruzam e o primeiro lidera. Na **apuração não existe margem**: vence quem tem mais voto, e a cor é cheia.
 
 ## O Congresso eleito
 

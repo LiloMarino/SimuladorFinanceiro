@@ -297,8 +297,8 @@ def _poll_leaders(poll: MapPollDTO, margin: int) -> list[int]:
     ranked = sorted(totals, key=lambda pid: (-totals[pid], pid))
     if len(ranked) < 2:
         return ranked
-    gap = totals[ranked[0]] - totals[ranked[1]]
-    tied = gap <= margin if margin > 0 else gap == 0
+    # Empate técnico quando as faixas de erro se cruzam: até duas margens de distância
+    tied = totals[ranked[0]] - totals[ranked[1]] <= 2 * margin
     return ranked[:2] if tied else ranked[:1]
 
 

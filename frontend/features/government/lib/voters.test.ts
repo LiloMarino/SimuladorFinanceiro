@@ -4,6 +4,7 @@ import {
   distanceWord,
   foundingAffinity,
   inTechnicalTie,
+  rangesCross,
   marginRange,
   nextPollDate,
   pollPercent,
@@ -67,6 +68,11 @@ describe("margem de erro", () => {
     expect(inTechnicalTie(30, [32, 22], 3)).toBe(true);
     expect(inTechnicalTie(30, [37], 3)).toBe(false);
     expect(inTechnicalTie(30, [30], 0)).toBe(false);
+  });
+
+  it("no limite, duas margens exatas cruzam e um pouco acima não", () => {
+    expect(rangesCross(36.2, 30.2, 3)).toBe(true);
+    expect(rangesCross(36.3, 30.2, 3)).toBe(false);
   });
 
   it("mostra inteiro com margem e uma casa sem ela", () => {

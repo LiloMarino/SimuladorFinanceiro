@@ -12,11 +12,11 @@ export const PLACE_MARGIN: MetricInfo = {
 
 export const TECHNICAL_TIE: MetricInfo = {
   label: "Empate técnico",
-  description: "A diferença entre o 1º e o 2º cabe na margem de erro: a pesquisa não diz quem lidera",
+  description: "As faixas de erro do 1º e do 2º se cruzam: a pesquisa não diz quem lidera",
   definition:
-    "No mapa, o lugar fica listrado quando o 1º está a no máximo a margem do lugar de distância do 2º. Se o 3º também cabe na margem do 1º, o empate é entre três.",
+    "No mapa, o lugar fica listrado quando a diferença entre o 1º e o 2º é de até duas margens do lugar. Se a faixa do 3º também alcança a do 1º, o empate é entre três.",
   example:
-    "Ex.: PTD com 36% e UPR com 33% num estado de margem ±4: a diferença é 3, menor que 4, então o estado é listrado. Com 41% contra 33%, a diferença é 8 e o PTD lidera.",
+    "Ex.: num estado de margem ±4, PTD com 41% (de 37% a 45%) e UPR com 33% (de 29% a 37%): as faixas se encontram em 37% e o estado é listrado. Com 42% contra 33%, elas não se cruzam e o PTD lidera.",
   reading:
     "Listrado não quer dizer que os dois têm a mesma votação, e sim que a pesquisa não consegue separá-los. Só a apuração decide.",
   format: (value) => `±${value}`,

@@ -75,11 +75,16 @@ export function marginRange(points: number, margin: number): [number, number] {
 }
 
 /**
- * Empate técnico: as faixas de dois partidos se cobrem, ou seja, a distância entre eles é de até duas
- * margens. Com margem zero, só o empate exato.
+ * As faixas de dois partidos se alcançam: a distância entre eles é de até duas margens. Com margem zero,
+ * só pontos iguais. O arredondamento mantém o limite exato apesar das casas decimais.
  */
+export function rangesCross(points: number, other: number, margin: number) {
+  return Math.round(Math.abs(points - other) * 1e6) / 1e6 <= 2 * margin;
+}
+
+/** Empate técnico: a pesquisa tem margem e a faixa do partido alcança a de algum outro. */
 export function inTechnicalTie(points: number, others: number[], margin: number) {
-  return margin > 0 && others.some((other) => Math.abs(points - other) <= 2 * margin);
+  return margin > 0 && others.some((other) => rangesCross(points, other, margin));
 }
 
 /** Os pontos de cada partido numa pesquisa, por id. */

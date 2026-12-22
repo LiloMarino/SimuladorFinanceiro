@@ -63,7 +63,7 @@ function legend(map: ElectionMap, places: MapPlace[], source: MomentSource, divi
   const sample = `${label}, ${formatPercent(duel.first.value, digits)} − ${formatPercent(second.value, digits)} = ${duel.gap.toLocaleString("pt-BR", { maximumFractionDigits: digits })} p.p.`;
   const ties =
     source === "poll"
-      ? ` Empate: a diferença cabe na margem de erro ${division === "state" ? "do estado" : "da região"} (em ${label}, ±${example.place.margin} p.p.).`
+      ? ` Empate: as faixas de erro se cruzam, com diferença de até duas margens ${division === "state" ? "do estado" : "da região"} (em ${label}, ±${example.place.margin} p.p.).`
       : "";
   return `Dif.: distância em pontos percentuais (p.p.) entre o 1º e o 2º; em ${sample}${ties}`;
 }

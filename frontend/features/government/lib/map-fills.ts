@@ -90,7 +90,7 @@ function lensTitle(lens: MapLensId, abbr: string, group: VoterGroup, since: stri
 function leadsExplanation(map: ElectionMap, unit: string) {
   if (map.poll) {
     const finalists = map.poll.runoff ? ", só os dois finalistas" : "";
-    return `Pesquisa de ${pollDateLabel(map.poll.date)}${finalists}. Listrado: a diferença cabe na margem do ${unit}.`;
+    return `Pesquisa de ${pollDateLabel(map.poll.date)}${finalists}. Listrado: as faixas de erro do 1º e do 2º se cruzam no ${unit}.`;
   }
   const winner = nationalWinner(map);
   return `Cor cheia: resultado não tem margem.${winner ? ` ${winner.abbr} venceu com ${formatPercent(winner.share)} no país.` : ""}`;

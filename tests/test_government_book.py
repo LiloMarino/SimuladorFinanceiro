@@ -10,6 +10,7 @@ import pytest
 
 from backend.core import repository
 from backend.core.dto.events.government import GovernmentEventDTO
+from backend.core.dto.government import MapPollDTO, MapPollPlaceDTO, PollEntryDTO
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.sector import StockSegmentDTO
 from backend.core.dto.simulation import SimulationDTO
@@ -27,6 +28,7 @@ from backend.core.enum import (
     NewsType,
     PauseReason,
     PlayerKind,
+    Region,
     TimelinePointKind,
     TimelineYearStatus,
     VicePhase,
@@ -58,7 +60,7 @@ from backend.features.government.capital import party_capital
 from backend.features.government.governance import build_governance
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.map_panel import build_map
-from backend.features.government.map_timeline import build_timeline
+from backend.features.government.map_timeline import _poll_leaders, build_timeline
 from backend.features.government.panel import build_panel
 from backend.features.government.state import Party, Term, replay
 from backend.features.notifications.news import Headline
@@ -2540,3 +2542,27 @@ def test_the_first_record_is_the_starting_point_of_the_public_accounts(
 
     assert first.payload["month"] == "2019-12-31"
     assert Decimal(first.payload["debt"]) > 0
+
+
+@pytest.mark.parametrize(("first", "leaders"), [("36", [1, 2]), ("36.1", [1])])
+def test_the_timeline_calls_a_technical_tie_up_to_two_margins(first, leaders):
+    poll = MapPollDTO(
+        previous_date=None,
+        next_date=None,
+        date=date(2016, 9, 1),
+        runoff=False,
+        places=[
+            MapPollPlaceDTO(
+                code=region.value,
+                entries=[
+                    PollEntryDTO(party_id=1, points=Decimal(first)),
+                    PollEntryDTO(party_id=2, points=Decimal(30)),
+                ],
+                undecided=Decimal(0),
+                previous_entries=[],
+            )
+            for region in Region
+        ],
+    )
+
+    assert _poll_leaders(poll, 3) == leaders

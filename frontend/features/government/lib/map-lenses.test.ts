@@ -147,21 +147,22 @@ const map = {
 const withoutPoll = { ...map, poll: null, approval: null } as ElectionMap;
 
 describe("classifyPlace", () => {
-  it("lidera quando a diferença passa da margem", () => {
-    // 45 − 30 = 15 > margem 5
+  it("lidera quando a diferença passa de duas margens", () => {
+    // 45 − 30 = 15 > duas margens de 5
     expect(classifyPlace(standings(map, "BA", "poll"), 5)).toEqual({ kind: "leads", leader: 1, lead: 15 });
   });
 
-  it("empata quando a diferença é igual à margem", () => {
-    const ranked = [
-      { partyId: 1, points: 30 },
+  it("empata com exatamente duas margens e lidera um pouco acima", () => {
+    const ranked = (first: number) => [
+      { partyId: 1, points: first },
       { partyId: 2, points: 25 },
     ];
-    expect(classifyPlace(ranked, 5)).toEqual({ kind: "tie", leaders: [1, 2], lead: 5, of: 2 });
+    expect(classifyPlace(ranked(35), 5)).toEqual({ kind: "tie", leaders: [1, 2], lead: 10, of: 2 });
+    expect(classifyPlace(ranked(35.1), 5)).toMatchObject({ kind: "leads", leader: 1 });
   });
 
-  it("empata entre 3 quando o 3º também cabe na margem do 1º", () => {
-    // SC: 24, 22, 20 com margem 7: 24 − 20 = 4 ≤ 7
+  it("empata entre 3 quando a faixa do 3º também alcança a do 1º", () => {
+    // SC: 24, 22, 20 com margem 7: 24 − 20 = 4 ≤ 14
     expect(classifyPlace(standings(map, "SC", "poll"), 7)).toEqual({
       kind: "tie",
       leaders: [2, 3],
@@ -208,7 +209,7 @@ describe("duelOf", () => {
     });
   });
 
-  it("empate técnico quando a distância cabe na margem", () => {
+  it("empate técnico quando as faixas se cruzam", () => {
     // SC: 24 contra 22, margem 7
     expect(duelOf(standings(map, "SC", "poll"), "poll", 7)).toMatchObject({ gap: 2, tie: true });
   });

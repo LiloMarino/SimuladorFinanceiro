@@ -119,7 +119,7 @@ function Legend({ map, lens, view }: { map: ElectionMap; lens: MapLensId; view: 
                 .join(" 0 3px, ")} 3px 6px)`,
             }}
           />
-          Empate técnico: a diferença cabe na margem
+          Empate técnico: as faixas de erro se cruzam
           <MetricHint metric={TECHNICAL_TIE} />
         </li>
       )}
@@ -173,9 +173,9 @@ function PlaceTip({ map, code, lens, view }: { map: ElectionMap; code: string; l
   const lead = verdict?.lead.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
   const detail =
     verdict?.kind === "leads"
-      ? `empate? não: +${lead} > ±${margin}`
+      ? `+${lead}, as faixas não se cruzam`
       : verdict
-        ? `${verdict.of === 3 ? "empate entre 3" : "empate"}: +${lead} ≤ ±${margin}`
+        ? `${verdict.of === 3 ? "empate entre 3" : "empate"}: +${lead}, as faixas se cruzam`
         : "";
   return (
     <>

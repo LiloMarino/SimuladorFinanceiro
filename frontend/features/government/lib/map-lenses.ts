@@ -1,5 +1,6 @@
 import type { ElectionMap, MapParty, MapPlace, VoterGroup } from "@/types";
 import { displayMonthShort, parseLocalDate } from "@/shared/lib/utils/display";
+import { rangesCross } from "./voters";
 
 /** "2027-03-01" → "1 mar": o dia sem zero à esquerda e o mês curto. */
 export function dayMonth(isoDate: string) {
@@ -150,18 +151,16 @@ export type PlaceClass =
   | { kind: "tie"; leaders: [number, number]; lead: number; of: 2 | 3 };
 
 /**
- * Quem lidera o lugar. Empate técnico: o 1º e o 2º estão a no máximo a margem do lugar; com 3 partidos
- * na margem do 1º, o empate é entre 3. Com margem 0 só o empate exato é empate.
+ * Quem lidera o lugar. Empate técnico: as faixas do 1º e do 2º se alcançam; quando a do 3º também alcança
+ * a do 1º, o empate é entre 3. Com margem 0 só o empate exato é empate.
  */
 export function classifyPlace(ranked: Standing[], margin: number): PlaceClass | null {
   const [first, second, third] = ranked;
   if (!first) return null;
   if (!second) return { kind: "leads", leader: first.partyId, lead: first.points };
   const lead = first.points - second.points;
-  const tied = margin > 0 ? lead <= margin : lead === 0;
-  if (!tied) return { kind: "leads", leader: first.partyId, lead };
-  const triple =
-    third !== undefined && (margin > 0 ? first.points - third.points <= margin : first.points === third.points);
+  if (!rangesCross(first.points, second.points, margin)) return { kind: "leads", leader: first.partyId, lead };
+  const triple = third !== undefined && rangesCross(first.points, third.points, margin);
   return { kind: "tie", leaders: [first.partyId, second.partyId], lead, of: triple ? 3 : 2 };
 }
 
@@ -176,7 +175,7 @@ export type PlaceDuel = {
   second: { partyId: number; value: number } | undefined;
   /** A distância em pontos percentuais entre o 1º e o 2º. */
   gap: number;
-  /** A diferença cabe na margem do lugar. */
+  /** As faixas do 1º e do 2º se cruzam. */
   tie: boolean;
 };
 
@@ -379,7 +378,7 @@ function leadsSentence(map: ElectionMap, division: MapDivision) {
   if (all.every((place) => place.margin === 0)) return "Sem margem de erro na partida: nenhum lugar fica listrado.";
   const tied = all.filter((place) => classifyPlace(standings(map, place.code, "poll"), place.margin)?.kind === "tie");
   if (tied.length === 0)
-    return `Nenhum ${division === "state" ? "estado" : "região"} listrado: o líder de cada um está além da margem.`;
+    return `Nenhum ${division === "state" ? "estado" : "região"} listrado: a faixa de erro do líder não se cruza com a do 2º.`;
   const margins = tied.map((place) => place.margin);
   const low = Math.min(...margins);
   const high = Math.max(...margins);

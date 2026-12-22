@@ -65,7 +65,7 @@ Dois partidos podem se unir numa federação: uma chapa só na eleição e uma l
 
 ## Onde ver a pesquisa
 
-Com a campanha aberta, a aba **Corrida** mostra a pesquisa de intenção de voto, com a margem de erro, e os perfis dos partidos. O resultado só vale na apuração: a pesquisa traz uma margem de erro, e uma diferença menor que a margem é um empate técnico. Entre os dois turnos, a aba mostra o resultado do 1º turno e a pesquisa semanal do 2º. Os filiados de partidos que ficaram de fora podem usar **Doar a um finalista**, a favor de quem lidera ou contra: a doação é pública, sai do patrimônio de quem doa e vale até a véspera do 2º turno.
+Com a campanha aberta, a aba **Corrida** mostra a pesquisa de intenção de voto, com a margem de erro, e os perfis dos partidos. O resultado só vale na apuração: a pesquisa traz uma margem de erro, e uma diferença de até duas margens é um empate técnico. Entre os dois turnos, a aba mostra o resultado do 1º turno e a pesquisa semanal do 2º. Os filiados de partidos que ficaram de fora podem usar **Doar a um finalista**, a favor de quem lidera ou contra: a doação é pública, sai do patrimônio de quem doa e vale até a véspera do 2º turno.
 
 ## O Mapa
 
@@ -82,7 +82,7 @@ A tela **Mapa** divide o Brasil em 27 estados e 5 regiões e pinta cada lugar co
 
 Desempenho, Variação e Rejeição usam um partido em foco, que você escolhe no próprio cartão. A lente que ainda não tem dados aparece com um cadeado, com o motivo escrito ("abre em 7 out", "precisa de 2 pesquisas"), e o cartão **Indisponíveis agora** lista todas. As teclas 1 a 6 trocam de lente e as setas esquerda e direita percorrem a linha do tempo das pesquisas.
 
-Um lugar listrado é um empate técnico: a diferença entre o 1º e o 2º cabe na margem de erro dele, e a pesquisa não consegue dizer quem lidera. Ex.: com 36% e 33% num estado de margem de ±4, a diferença de 3 pontos é menor que 4, então o estado é listrado; com 41% contra 33%, o 1º lidera. Lugar pequeno recebe menos entrevistas e tem margem maior. Na apuração não existe margem: vence quem tem mais voto, e a cor é cheia. De onde vêm a mistura de eleitores por estado e a conta da margem está em [Por estado e por região](/como-funciona/governo-eleicao#por-estado-e-por-região).
+Um lugar listrado é um empate técnico: as faixas de erro do 1º e do 2º se cruzam (a diferença é de até duas margens), e a pesquisa não consegue dizer quem lidera. Ex.: num estado de margem de ±4, 41% contra 33% têm diferença de 8 pontos e o estado é listrado; com 42% contra 33%, o 1º lidera. Lugar pequeno recebe menos entrevistas e tem margem maior. Na apuração não existe margem: vence quem tem mais voto, e a cor é cheia. De onde vêm a mistura de eleitores por estado e a conta da margem está em [Por estado e por região](/como-funciona/governo-eleicao#por-estado-e-por-região).
 
 ## O ranking
 

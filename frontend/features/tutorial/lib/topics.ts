@@ -2196,7 +2196,7 @@ const registry = {
       "Se as faixas de dois partidos se cobrem, é **empate técnico**: 36% (33 a 39) contra 33% (30 a 36), com margem de ±3. No **2º turno**, os votos de quem saiu se dividem pela afinidade, e uma parte fica indecisa.",
     ],
     verdict: {
-      good: "liderar por mais que a margem.",
+      good: "liderar por mais que duas margens.",
       bad: "comemorar 3 pontos de vantagem com margem de ±3: as faixas se cobrem, é empate.",
     },
     duration: 15.5,
