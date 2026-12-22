@@ -43,6 +43,16 @@ import {
   optionValue,
   overdraftCost,
   overdraftMonthlyRate,
+  lateFee,
+  lateInterest,
+  LATE_TIMELINE,
+  LOAN_RATE,
+  LOAN_RATE_TIMELINE,
+  loanAnnualRate,
+  OVERDRAFT_EXTRA,
+  payrollExample,
+  PAYROLL_TIMELINE,
+  priceSchedule,
   pilesTotal,
   REAL,
   REAL_TIMELINE,
@@ -613,5 +623,46 @@ describe("cenas da renda variável", () => {
 
   it("os rótulos dos pregões pulam o fim de semana", () => {
     expect(tradingDayLabels("2026-03-06", 2)).toEqual(["sex, 06/03", "seg, 09/03"]);
+  });
+});
+
+describe("crédito", () => {
+  it("juro do empréstimo: 15% ou o piso de 16%, parcela de R$ 2.402 em 24 vezes e R$ 1.368 em 48", () => {
+    const { principal, fixedIncome, richFixedIncome, term, longTerm } = LOAN_RATE;
+    expect(loanAnnualRate(fixedIncome)).toBeCloseTo(0.15, 10);
+    expect(loanAnnualRate(richFixedIncome)).toBeCloseTo(0.16, 10);
+
+    const short = priceSchedule(principal, 0.15, term);
+    const long = priceSchedule(principal, 0.15, longTerm);
+    expect(Math.round(short.installment)).toBe(2402);
+    expect(Math.round(short.interest[0] ?? 0)).toBe(586);
+    expect(Math.round(short.interest.at(-1) ?? 0)).toBe(28);
+    expect(Math.round(short.totalInterest)).toBe(7648);
+    expect(Math.round(long.installment)).toBe(1368);
+    expect(Math.round(long.totalInterest)).toBe(15653);
+    expect(short.balance.at(-1)).toBeCloseTo(0, 6);
+  });
+
+  it("consignado: margem de R$ 2.100, parcela de R$ 936 e R$ 1.164 livres", () => {
+    const { limit, installment, free, signedRate } = payrollExample();
+    expect(limit).toBe(2100);
+    expect(Math.round(installment)).toBe(936);
+    expect(free).toBe(1164);
+    expect(signedRate).toBeCloseTo(0.12, 10);
+  });
+
+  it("atraso: R$ 40, 60, 80 e 100 contra R$ 0, 164, 333 e 516 no cheque especial", () => {
+    const days = [0, 30, 60, 90];
+    expect(days.map((day) => lateFee() + lateInterest(day))).toEqual([40, 60, 80, 100]);
+    expect(days.map((day) => Math.round(OVERDRAFT_EXTRA[day] ?? 0))).toEqual([0, 164, 333, 516]);
+  });
+
+  it.each([
+    ["juro do empréstimo", LOAN_RATE_TIMELINE, 27.5, [0, 5, 10.5, 19.5]],
+    ["consignado", PAYROLL_TIMELINE, 25, [0, 4.5, 9, 16.5]],
+    ["atraso", LATE_TIMELINE, 28, [0, 5, 12.5, 18.5]],
+  ] as const)("%s: cada passo começa na hora do roteiro", (_name, timeline, duration, starts) => {
+    expect(starts.map((_, step) => timeline.find((beat) => beat.step === step)?.start)).toEqual(starts);
+    expect(timeline.at(-1)?.start).toBeLessThan(duration);
   });
 });

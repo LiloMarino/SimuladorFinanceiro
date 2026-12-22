@@ -66,8 +66,8 @@ export function PayrollOffer({ overview, currentDate }: PayrollOfferProps) {
   return (
     <div className="grid gap-4">
       <p className="text-[13px] text-muted-foreground">
-        <b className="font-semibold text-foreground">Exclusivo da profissão.</b> Selic + 2 · a parcela sai do salário
-        antes de cair no caixa
+        <b className="font-semibold text-foreground">Exclusivo da profissão.</b> Selic + 2 · a parcela sai junto com o
+        salário
       </p>
 
       {/* Valor e prazo */}

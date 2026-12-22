@@ -87,7 +87,7 @@ export const PAYROLL_MARGIN: MetricInfo = {
   label: "Margem consignável",
   description: "O máximo que as parcelas dos consignados podem somar por mês",
   definition:
-    "35% do salário líquido. A parcela do consignado sai do salário antes de ele cair no caixa, e a soma de todas as parcelas não passa dessa margem.",
+    "35% do salário líquido. A parcela do consignado sai junto com o salário, e a soma de todas as parcelas não passa dessa margem.",
   example:
     "Ex.: salário líquido de R$ 4.850,00 → as parcelas somam até R$ 1.697,50 por mês. Com R$ 483,56 já usados, sobram R$ 1.213,94 para um novo contrato.",
   reading:

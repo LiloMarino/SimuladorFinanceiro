@@ -43,7 +43,7 @@ As parcelas seguem a **Tabela Price**: o valor é sempre o mesmo, mas no começo
 
 ### Consignado do Servidor
 
-Quem tem a profissão Servidor ganha, ao lado do empréstimo **Comum**, a opção **Consignado**, exclusiva da conta pessoal. O consignado paga a Selic mais 2 pontos ao ano, sem depender da nota, e a parcela sai do salário antes de cair no caixa, então nunca atrasa. A primeira parcela vem na primeira virada de mês depois de 30 dias da assinatura.
+Quem tem a profissão Servidor ganha, ao lado do empréstimo **Comum**, a opção **Consignado**, exclusiva da conta pessoal. O consignado paga a Selic mais 2 pontos ao ano, sem depender da nota, e a parcela sai junto com o salário, na virada do mês, então nunca atrasa. A primeira parcela vem na primeira virada de mês depois de 30 dias da assinatura.
 
 O limite é a margem consignável: as parcelas de todos os seus consignados somam no máximo 35% do salário líquido. Ex.: com salário líquido de R$ 6.000, as parcelas somam até R$ 2.100 por mês. O consignado usa o mesmo limite de dívida do empréstimo comum. O diálogo **Assinar o consignado** mostra o custo e o efeito na margem antes de você confirmar, e a tela diz quanto de juro o consignado poupa em relação ao comum.
 

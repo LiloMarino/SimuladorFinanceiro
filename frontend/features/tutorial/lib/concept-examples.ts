@@ -1406,3 +1406,317 @@ export function barAt(path: readonly (readonly [number, number])[], time: number
   }
   return { open, high, low, close };
 }
+
+// Crédito
+
+/** O empréstimo do exemplo: R$ 50.000 com a Selic a 10% e nota A; a segunda taxa de renda fixa é a que puxa o piso para cima. */
+export const LOAN_RATE = {
+  principal: 50_000,
+  selic: 0.1,
+  spread: 0.05,
+  floorMargin: 0.005,
+  fixedIncome: 0.12,
+  richFixedIncome: 0.155,
+  term: 24,
+  longTerm: 48,
+} as const;
+
+const cents = (value: number) => Math.round(value * 100) / 100;
+
+/** A taxa mensal equivalente à anual. */
+const monthlyRate = (annual: number) => (1 + annual) ** (1 / 12) - 1;
+
+/** O juro do empréstimo: a Selic mais o acréscimo da nota, com a renda fixa mais cara do dia mais 0,5 ponto como piso. */
+export const loanAnnualRate = (fixedIncome: number) =>
+  Math.max(LOAN_RATE.selic + LOAN_RATE.spread, fixedIncome + LOAN_RATE.floorMargin);
+
+/** A Tabela Price: parcela fixa, juro sobre o que falta e o resto da parcela abatendo a dívida. `balance[n]` é a dívida depois de n parcelas. */
+export function priceSchedule(principal: number, annual: number, term: number) {
+  const rate = monthlyRate(annual);
+  const installment = cents((principal * rate) / (1 - (1 + rate) ** -term));
+  const interest: number[] = [];
+  const amortization: number[] = [];
+  const balance: number[] = [principal];
+  let owed = principal;
+  let paid = 0;
+  for (let number = 1; number <= term; number += 1) {
+    const charge = owed * rate;
+    const payment = number === term ? owed + charge : installment;
+    interest.push(charge);
+    amortization.push(payment - charge);
+    owed += charge - payment;
+    paid += cents(payment);
+    balance.push(Math.max(0, owed));
+  }
+  return { installment, interest, amortization, balance, totalInterest: cents(paid - principal) };
+}
+
+/**
+ * Linha do tempo do juro do empréstimo. `floor`: a linha da renda fixa entrou na conta; `rich`: o título caro está no dia;
+ * `lifted`: o juro subiu até o piso; `interest`: o juro do 1º mês em cena; `cursor`: até qual parcela o calendário andou;
+ * `long`: quantas parcelas de 48 vezes apareceram. Cada valor chega lá em `move` segundos.
+ */
+export const LOAN_RATE_TIMELINE = (() => {
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{
+      outline: boolean;
+      rate: boolean;
+      interest: boolean;
+      floor: boolean;
+      rich: boolean;
+      lifted: boolean;
+      cursor: number;
+      compare: boolean;
+      long: number;
+      badge: "higher" | "shrinking" | "double" | "none";
+      move: number;
+    }>,
+  ) => ({
+    start,
+    step,
+    outline: true,
+    rate: true,
+    interest: true,
+    floor: false,
+    rich: false,
+    lifted: false,
+    cursor: 0,
+    compare: false,
+    long: 0,
+    badge: "none" as const,
+    move: 0,
+    ...state,
+  });
+  const { term, longTerm } = LOAN_RATE;
+  const floor = { floor: true };
+  const done = { floor: true, cursor: term };
+  return timeline(
+    at(0, 0, { outline: false, rate: false, interest: false }),
+    at(0.3, 0, { rate: false, interest: false }),
+    at(0.7, 0, { interest: false, move: 0.9 }),
+    at(2.5, 0, { move: 0.8 }),
+    at(5, 1, floor),
+    at(7.4, 1, { ...floor, rich: true, move: 1 }),
+    at(8.4, 1, { ...floor, rich: true, lifted: true, move: 0.7 }),
+    at(9.1, 1, { ...floor, rich: true, lifted: true, badge: "higher" }),
+    at(10.5, 2, { ...floor, move: 0.5 }),
+    at(11, 2, { ...floor, cursor: 1, move: 0.6 }),
+    at(11.9, 2, { ...floor, cursor: 2, move: 1.5 }),
+    at(13.4, 2, { ...floor, cursor: term, move: 4.2 }),
+    at(15.4, 2, { ...done, badge: "shrinking", move: 2.2 }),
+    at(19.5, 3, { ...done, compare: true }),
+    at(20.9, 3, { ...done, compare: true, long: longTerm, move: 4 }),
+    at(25.2, 3, { ...done, compare: true, long: longTerm, badge: "double" }),
+  );
+})();
+
+/** O consignado do exemplo: assinado em 10 de março com a Selic a 10%; a Selic de cada mês sobe depois disso. */
+export const PAYROLL = {
+  salary: 6_000,
+  margin: 0.35,
+  principal: 20_000,
+  term: 24,
+  spread: 0.02,
+  months: ["mar", "abr", "mai", "jun", "jul", "ago", "set", "out"],
+  /** Carência de 30 dias: a primeira parcela sai na virada de maio. */
+  firstMonth: 2,
+  selic: [10, 10, 11, 11, 12, 12, 13, 14],
+} as const;
+
+export function payrollExample() {
+  const { salary, margin, principal, term, spread, selic } = PAYROLL;
+  const signedRate = selic[0] / 100 + spread;
+  const laterRate = (selic.at(-1) ?? 0) / 100 + spread;
+  const limit = salary * margin;
+  const { installment } = priceSchedule(principal, signedRate, term);
+  return {
+    limit,
+    installment,
+    free: limit - Math.round(installment),
+    signedRate,
+    laterRate,
+    laterInstallment: priceSchedule(principal, laterRate, term).installment,
+  };
+}
+
+/**
+ * Linha do tempo do consignado. `salary`: o salário na folha; `margin`: a faixa de 35% riscada; `loan`: o bloco da parcela na
+ * faixa; `month`: o mês do calendário (índice de `PAYROLL.months`); `signed`: o contrato assinado, com a linha das parcelas na
+ * tabela; `deducted`: a parcela saiu do contracheque; `rates`: as linhas de Selic e do seu juro; `rate`: a célula do juro (0 o
+ * número, 1 a conta, 2 travado); `later`: o juro de quem assina depois.
+ */
+export const PAYROLL_TIMELINE = (() => {
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{
+      salary: boolean;
+      margin: boolean;
+      loan: boolean;
+      signed: boolean;
+      month: number;
+      deducted: boolean;
+      rates: boolean;
+      rate: 0 | 1 | 2;
+      later: boolean;
+      move: number;
+    }>,
+  ) => ({
+    start,
+    step,
+    salary: true,
+    margin: true,
+    loan: false,
+    signed: false,
+    month: 0,
+    deducted: false,
+    rates: false,
+    rate: 0 as const,
+    later: false,
+    move: 0,
+    ...state,
+  });
+  const fitted = { loan: true };
+  const walking = { ...fitted, signed: true };
+  const paying = { ...walking, deducted: true };
+  const last = PAYROLL.months.length - 1;
+  return timeline(
+    at(0, 0, { salary: false, margin: false }),
+    at(0.3, 0, { margin: false, move: 1 }),
+    at(2, 0, {}),
+    at(4.5, 1, {}),
+    at(5.9, 1, fitted),
+    at(9, 2, fitted),
+    at(9.4, 2, { ...fitted, signed: true }),
+    at(9.5, 2, { ...walking, month: 1, move: 0.8 }),
+    at(11, 2, { ...walking, month: PAYROLL.firstMonth, move: 0.8 }),
+    at(11.3, 2, { ...paying, month: PAYROLL.firstMonth }),
+    at(12.8, 2, { ...paying, month: last, move: 2.5 }),
+    at(16.5, 3, { ...walking }),
+    at(17, 3, { ...walking, rate: 1 }),
+    at(17.9, 3, { ...walking, rate: 2 }),
+    at(18.9, 3, { ...paying, rate: 2, rates: true, month: last, move: 3.2 }),
+    at(22.6, 3, { ...paying, rate: 2, rates: true, month: last, later: true }),
+  );
+})();
+
+/** O atraso do exemplo: a parcela de R$ 2.000 vence numa terça, 10 de março, e o mesmo valor entra no cheque especial. */
+export const LATE_PAYMENT = {
+  amount: 2_000,
+  fee: 0.02,
+  interestPerMonth: 0.01,
+  due: "2026-03-10",
+  days: 90,
+  selic: 0.1,
+  overdraftSpread: 0.0702,
+  score: 85,
+  penalty: 10,
+  spreadBefore: 0.04,
+  spreadAfter: 0.05,
+} as const;
+
+/** O dia `day`, contado em dias corridos a partir do vencimento. */
+export function lateDate(day: number) {
+  const date = parseLocalDate(LATE_PAYMENT.due);
+  date.setDate(date.getDate() + day);
+  return date;
+}
+
+export const isWeekday = (date: Date) => date.getDay() !== 0 && date.getDay() !== 6;
+
+/** A multa, cobrada uma vez. */
+export const lateFee = () => cents(LATE_PAYMENT.amount * LATE_PAYMENT.fee);
+
+/** A mora: simples, por dia corrido, sempre sobre a parcela. */
+export const lateInterest = (days: number) =>
+  cents((LATE_PAYMENT.amount * LATE_PAYMENT.interestPerMonth * Math.max(0, days)) / 30);
+
+/**
+ * O juro a mais no cheque especial ao fim de cada dia, de 0 a 90: Selic ao mês mais 7,02 pontos, cobrado a cada pregão sobre o
+ * saldo negativo, que já traz o juro anterior. O exemplo ignora feriados.
+ */
+export const OVERDRAFT_EXTRA: readonly number[] = (() => {
+  const daily = (1 + monthlyRate(LATE_PAYMENT.selic) + LATE_PAYMENT.overdraftSpread) ** (12 / 252) - 1;
+  const extra = [0];
+  let owed: number = LATE_PAYMENT.amount;
+  for (let day = 1; day <= LATE_PAYMENT.days; day += 1) {
+    if (isWeekday(lateDate(day))) owed = cents(owed + cents(owed * daily));
+    extra.push(cents(owed - LATE_PAYMENT.amount));
+  }
+  return extra;
+})();
+
+/**
+ * Linha do tempo do atraso. `due`: a parcela venceu; `fee`: a multa caiu; `day`: o dia do calendário (0 a 90), que anda em
+ * `move` segundos; `bars` e `overdraftBars`: os meses já fechados em cada coluna; `dock`: o painel da nota; `penalized`: os
+ * 10 pontos saíram; `repriced`: o próximo empréstimo; `year`: meses passados depois do 3º (0 a 9); `overdraft`: a comparação.
+ */
+export const LATE_TIMELINE = (() => {
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{
+      due: boolean;
+      fee: boolean;
+      day: number;
+      bars: number;
+      overdraft: boolean;
+      overdraftDay: number;
+      overdraftBars: number;
+      dock: boolean;
+      penalized: boolean;
+      repriced: boolean;
+      year: number;
+      badge: "late" | "fee" | "same" | "points" | "compound" | "times" | "none";
+      move: number;
+    }>,
+  ) => ({
+    start,
+    step,
+    due: true,
+    fee: true,
+    day: 0,
+    bars: 0,
+    overdraft: false,
+    overdraftDay: 0,
+    overdraftBars: 0,
+    dock: false,
+    penalized: false,
+    repriced: false,
+    year: 0,
+    badge: "none" as const,
+    move: 0,
+    ...state,
+  });
+  const end = { day: LATE_PAYMENT.days, bars: 3 };
+  const noted = { ...end, dock: true };
+  const dropped = { ...noted, penalized: true };
+  const compare = { ...end, overdraft: true };
+  return timeline(
+    at(0, 0, { due: false, fee: false }),
+    at(1.2, 0, { fee: false, badge: "late" }),
+    at(2.6, 0, { badge: "fee" }),
+    at(5, 1, {}),
+    at(5.6, 1, { day: 30, move: 1.6 }),
+    at(7.2, 1, { day: 30, bars: 1 }),
+    at(7.6, 1, { day: 60, bars: 1, move: 1.6 }),
+    at(9.2, 1, { day: 60, bars: 2, badge: "same" }),
+    at(9.6, 1, { day: 90, bars: 2, badge: "same", move: 1.6 }),
+    at(11.2, 1, { ...end, badge: "same" }),
+    at(12.5, 2, noted),
+    at(13.8, 2, { ...dropped, badge: "points" }),
+    at(15.3, 2, { ...dropped, badge: "points", repriced: true }),
+    at(15.4, 2, { ...dropped, badge: "points", repriced: true, year: 9, move: 1.5 }),
+    at(18.5, 3, { ...end }),
+    at(19.9, 3, compare),
+    at(20.5, 3, { ...compare, overdraftDay: 30, move: 1.6 }),
+    at(22.1, 3, { ...compare, overdraftDay: 30, overdraftBars: 1, badge: "compound" }),
+    at(22.5, 3, { ...compare, overdraftDay: 60, overdraftBars: 1, badge: "compound", move: 1.6 }),
+    at(24.1, 3, { ...compare, overdraftDay: 60, overdraftBars: 2, badge: "compound" }),
+    at(24.5, 3, { ...compare, overdraftDay: 90, overdraftBars: 2, badge: "compound", move: 1.6 }),
+    at(26.1, 3, { ...compare, overdraftDay: 90, overdraftBars: 3, badge: "compound" }),
+    at(26.4, 3, { ...compare, overdraftDay: 90, overdraftBars: 3, badge: "times" }),
+  );
+})();

@@ -12,6 +12,7 @@ import { Rates } from "./rates";
 import { Readout } from "./readout";
 import { Reveal } from "./reveal";
 import { Rows } from "./rows";
+import { Schedule } from "./schedule";
 import { ScoreBar } from "./score-bar";
 import { Thermometer } from "./thermometer";
 import { Ticket } from "./ticket";
@@ -23,6 +24,7 @@ export const Figure = {
   Part,
   Legend,
   Columns,
+  Schedule,
   ScoreBar,
   Parts,
   Lines,
