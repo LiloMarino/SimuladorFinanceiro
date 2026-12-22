@@ -92,7 +92,7 @@ export const DIVIDEND_YIELD: MetricInfo = {
     "É a soma dos rendimentos por cota dos últimos 12 meses dividida pelo preço no mercado. Mede a renda que a cota gera, sem contar a variação do preço.",
   example: "Ex.: R$ 12,00 de rendimentos em 12 meses para uma cota de R$ 100,00 = 12% ao ano.",
   reading:
-    "Quanto maior, mais renda para quem compra hoje. Compare com o CDI: yield abaixo dele só compensa se o patrimônio por cota crescer. Yield muito alto com a cota caindo pode ser sinal de que a gestora paga o próprio patrimônio.",
+    "Quanto maior, mais renda para quem compra hoje. Compare com o CDI: yield abaixo dele só compensa se o patrimônio por cota crescer. Se a cota cai mais do que o yield paga, o resto da carteira está perdendo.",
   format: (value) => `${value}%`,
   topic: "fund-income",
 };
@@ -203,7 +203,7 @@ export const ISSUANCE_ESTIMATE: MetricInfo = {
   description: "Quanto os bots cotistas e o Mercado devem comprar da sobra",
   definition: "O que bots cotistas e o Mercado devem comprar da sobra, no último pregão dela, já sem a comissão.",
   example: "Ex.: sobra de 200 cotas a R$ 100 com ágio de 10% → cerca de R$ 11.470.",
-  reading: "Faixa em zero é emissão sem apelo: rende menos que o CDI e sem ágio.",
+  reading: "Faixa em zero: nenhum bot acha o preço justo, e o Mercado não vê ágio nem lucro acima do CDI.",
   format: (value) => `${value}`,
   topic: "fund-issuance",
 };

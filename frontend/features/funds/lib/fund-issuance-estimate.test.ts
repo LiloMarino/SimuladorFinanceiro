@@ -60,7 +60,7 @@ describe("estimateNote", () => {
 describe("emptyEstimateReason", () => {
   it("gestora abaixo do CDI e sem ágio: diz os dois motivos", () => {
     expect(emptyEstimateReason(empty({ performance: -0.02, premium: 0 }))).toBe(
-      "Bots e Mercado só compram quando a gestora rende acima do CDI ou a cota tem ágio: a gestora rende 2 pontos abaixo do CDI e a cota não tem ágio.",
+      "Nenhum bot acha o preço justo, e o Mercado só compra com a gestora acima do CDI ou a cota em ágio: a gestora rende 2 pontos abaixo do CDI e a cota não tem ágio.",
     );
   });
 

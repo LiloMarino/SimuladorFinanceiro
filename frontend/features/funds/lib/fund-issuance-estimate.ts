@@ -41,5 +41,5 @@ export function emptyEstimateReason(estimate: FundIssuanceEstimate) {
   }
   const premium =
     estimate.premium > 0 ? `a cota tem ${displayPercent(estimate.premium, 1)} de ágio` : "a cota não tem ágio";
-  return `Bots e Mercado só compram quando a gestora rende acima do CDI ou a cota tem ágio: ${performanceText(estimate.performance)} e ${premium}.`;
+  return `Nenhum bot acha o preço justo, e o Mercado só compra com a gestora acima do CDI ou a cota em ágio: ${performanceText(estimate.performance)} e ${premium}.`;
 }

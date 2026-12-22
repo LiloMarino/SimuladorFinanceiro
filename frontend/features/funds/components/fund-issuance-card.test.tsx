@@ -91,7 +91,7 @@ describe("FundIssuanceCard", () => {
 
     expect(content).toContain("R$ 0,00");
     expect(content).toContain(
-      "Bots e Mercado só compram quando a gestora rende acima do CDI ou a cota tem ágio: a gestora rende 2 pontos abaixo do CDI e a cota não tem ágio.",
+      "Nenhum bot acha o preço justo, e o Mercado só compra com a gestora acima do CDI ou a cota em ágio: a gestora rende 2 pontos abaixo do CDI e a cota não tem ágio.",
     );
   });
 

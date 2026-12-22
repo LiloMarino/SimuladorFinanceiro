@@ -19,6 +19,8 @@ export const SWATCH = {
   danger: "bg-destructive",
   fee: "bg-warning/45",
   late: "bg-destructive/35",
+  bot: "bg-chart-4",
+  market: "bg-chart-2",
 } as const;
 
 export type Swatch = keyof typeof SWATCH;

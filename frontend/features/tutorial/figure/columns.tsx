@@ -6,7 +6,7 @@ import { SWATCH } from "./tones";
 interface ColumnSegment {
   value: number;
   tone: "base" | "soft" | "strong" | "lost" | "danger" | "fee" | "late";
-  text?: string | undefined;
+  text?: ReactNode;
 }
 
 interface ColumnStack {
