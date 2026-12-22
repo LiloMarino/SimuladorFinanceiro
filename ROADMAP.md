@@ -57,7 +57,6 @@
 | [**F141**](#f141) | Docs | README com as features de hoje | M28 · 5.1 | — | Baixo | Excelente | ⏳ |
 | [**F176**](#f176) | Feature | Cadeiras do Congresso por região | — | — | Médio | Médio | 💤 |
 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 5.1 | — | Alto | Bom | ⏳ |
-| [**F227**](#f227) | Feature | Intensidade do efeito do governo | M28 · 5.1 | — | Médio | Médio | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 | — | — | — | 🔍 |
@@ -74,7 +73,7 @@
 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (60 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (61 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -112,6 +111,7 @@
 | [**F158**](#f158) | Melhoria | Animações do Como jogar revistas | M28 · 5.1 | — | — | — | ✅ |
 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 5.1 | — | — | — | ✅ |
 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | M28 · 5.1 | — | — | — | ✅ |
+| [**F227**](#f227) | Feature | Intensidade do efeito do governo | M28 · 5.1 | — | — | — | ✅ |
 | [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | M28 · 5.1 | — | — | — | ✅ |
 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | M28 · 5.1 | — | — | — | ✅ |
@@ -153,7 +153,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 29/43 concluídos
+> **Progresso:** 30/43 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -188,7 +188,7 @@
 | 29 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | [F431](#f431), [F432](#f432), [F433](#f433) | ⏳ Pendente |
 | 30 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | — | ✅ Concluído |
 | 31 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | — | ✅ Concluído |
-| 32 | [**F227**](#f227) | Feature | Intensidade do efeito do governo | — | ⏳ Pendente |
+| 32 | [**F227**](#f227) | Feature | Intensidade do efeito do governo | — | ✅ Concluído |
 | 33 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
 | 34 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | [F140](#f140) | ⏳ Pendente |
 | 35 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
@@ -239,7 +239,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | M28 · 5.1 · 28º | 0 | Alto | Bom | ⏳ |
 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 · 29º | 0 | Alto | Bom | ⏳ |
-| [**F227**](#f227) | Feature | Intensidade do efeito do governo | M28 · 5.1 · 32º | 0 | Médio | Médio | ⏳ |
 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 33º | 2 | Alto | Bom | ⏳ |
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 36º | 1 | Médio | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 38º | 0 | — | — | 🔍 |
@@ -271,7 +270,6 @@
 | **F140** | Docs | Docs reorganizada por tipo de leitor | N25 | D21 | M28 · 5.1 | — | Alto | Baixo | Alto | Bom |
 | **F141** | Docs | README com as features de hoje | N25 | — | M28 · 5.1 | [F139](#f139) | Baixo | Baixo | Alto | Excelente |
 | **F225** | Docs | Conceitos de economia real na docs e nomeados na tela | N41, N25 | D21, D27 | M28 · 5.1 | [F140](#f140) | Alto | Baixo | Alto | Bom |
-| **F227** | Feature | Intensidade do efeito do governo | N41, N34 | D20 | M28 · 5.1 | — | Médio | Médio | Médio | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
@@ -307,26 +305,6 @@
 
 <a id="f225"></a>
 **F225 — Conceitos de economia real na docs e nomeados na tela.** Serve N41 e N25; condicionado por D21. **Para quem:** quem joga e quer entender por que a economia da partida reagiu como reagiu, e quem lê a docs sem jogar. **O que cobre:** uma página por conceito na categoria de explicação que a reorganização da docs cria: juro real e juro real neutro, curva IS, lei de Okun, curva de Phillips, princípio de Taylor e a reação do Banco Central, defasagem da política monetária, meta de inflação e tolerância, credibilidade e expectativas, prêmio de risco, dinâmica da dívida (r − g) e espiral da dívida, primário que estabiliza a dívida e dominância fiscal. Cada página diz o que o conceito mede, um exemplo numérico, o que é valor bom e ruim, a fonte (relatório do Banco Central, artigo ou livro-texto) e como o jogo o implementa, com a fórmula e os coeficientes: é o lugar único dos números do modelo (D21), e a seção de economia interligada de `docs/docs/como-usar/governo.md` passa a apontar para as páginas. Cada página fecha com o que o jogo simplifica em relação à economia real, e uma página própria reúne as simplificações do modelo inteiro: as defasagens comprimidas, os coeficientes fixos em todas as épocas, o Banco Central que reage só à inflação (e não ao hiato do PIB) e o câmbio representado pelo prêmio de risco enquanto o dólar não entra na partida. O conteúdo parte dos conceitos e das explicações do [EconomicStatistics](https://github.com/LiloMarino/EconomicStatistics) (`frontend/shared/concepts/concepts.tsx` e `frontend/features/explainers/`), adaptado ao que o jogo faz, e as fórmulas entram com KaTeX no Docusaurus (`remark-math` e `rehype-katex`). **Na tela:** onde um texto do jogo cita um conceito ("segue o princípio de Taylor"), o nome dele vem com o sublinhado pontilhado do app e o cursor de interrogação, o mesmo `HoverCardTrigger term` de `frontend/shared/components/ui/hover-card.tsx` que o nome do padrão de candle usa no desafio. Passar o mouse ou focar abre um cartão no molde de `pattern-hint.tsx`, com três blocos. Primeiro, o nome e uma frase do que o conceito é, sem fórmula. Depois, "Na partida agora": o conceito aplicado ao estado da partida, como "IPCA 6,2% contra meta de 3,0%: o Copom tende a subir a SELIC na próxima reunião". Por fim, o "Saiba mais" para a página da docs. Os dois primeiros funcionam sem rede, e só o link depende dela. **Mecanismo:** um componente `ConceptTerm` em `frontend/shared/components/` e um catálogo dos conceitos em `frontend/shared/lib/` (chave, nome, frase e caminho da página da docs). Cada tela que cita o conceito passa o trecho da partida que o cartão lê, já resolvido pela tela, e o "Na partida agora" é montado a partir desse trecho. No mesmo bloco de texto, só a primeira menção ao conceito leva o sublinhado. Um teste confere que o caminho de cada conceito do catálogo existe em `docs/docs/`. Os pontos de partida são o painel da Economia (cada parcela leva o nome do conceito), a decisão do Copom, o prêmio de risco do Tesouro e o card da dívida. **Onde mora:** `docs/docs/`, na categoria de explicação. **Com os tópicos de conceito:** o cartão do termo leva ao tópico do Como jogar quando o conceito tiver um (D27), e os tópicos do governo e da economia (F415) apontam o "Saiba mais" para as páginas daqui. **Gatilho:** depois da reorganização da docs.
-
-<a id="f227"></a>
-**F227 — Intensidade do efeito do governo.** Serve N41 e N34; condicionado por D20. Pede um plano de implementação em Opus antes do Sonnet, porque toca o núcleo da economia e as conquistas.
-
-**O que o jogador passa a poder fazer.** Escolher, nas configurações da expansão de governo no lobby (ao lado de quem decide a SELIC e da conta inicial), o tamanho do efeito que o governo tem na economia: Suave, Real ou Exagerada. Real é o padrão e é a partida de hoje.
-
-**A regra.** Suave, Real e Exagerada multiplicam por 0,5, 1 e 2 o efeito de cada medida do governo na economia, na hora em que ele entra: o gasto, os impostos, o resultado primário escolhido e as estatais. O resto da economia (Banco Central, dívida, desemprego, bolsa) reage normalmente a esse impulso, e por isso todos os números contam a mesma história. Exemplo: um gasto que deixa a inflação 1 ponto acima da história passa a deixá-la cerca de 2 pontos acima na Exagerada, e o Banco Central sobe o juro reagindo a esses 2. O ×2 do resultado é aproximado, porque a economia não responde em linha reta (a dívida, por exemplo, pode disparar mais que o dobro). O dinheiro do orçamento não muda: o gasto custa o mesmo, o que muda é o efeito dele na economia (D20). A SELIC que o presidente escolhe vale como ele escolheu. Sem governo não há medida, e a partida continua sendo a história em qualquer intensidade. A Exagerada serve para ver o efeito com clareza num mandato curto; a Suave, para quem quer errar sem quebrar o país.
-
-**Placar e conquistas.** O placar da partida vale sempre. As conquistas só destravam com intensidade Real: a Suave facilita, e a Exagerada dobra também o ganho (bolsa 10% acima da história vira cerca de 21%), o que permitiria farmar conquistas de retorno (repetir a partida fácil até acumular). A partida fora do Real mostra o aviso "intensidade fora do Real: não destrava conquistas" no lobby e no painel da Economia.
-
-**Plano.**
-
-1. **Configuração.** A intensidade é configuração da partida da expansão de governo, no mesmo caminho de `selic_control`: DTO em `backend/core/dto/simulation.py` e `backend/core/dto/preset.py`, livro do governo em `backend/features/government/government_book.py`, campo em `frontend/features/lobby/components/expansion-fields.tsx` com as opções em `frontend/features/lobby/lib/government-rules.ts` (rótulo, descrição e exemplo, como `SELIC_CONTROLS`). Sem a expansão de governo, o campo não aparece.
-2. **Multiplicador.** O fator entra nas portas de entrada das medidas: os efeitos diretos do gasto em `backend/features/government/spending_effects.py` (`SpendingEconomy`), e, em `LinkedEconomy._close` (`backend/features/government/linked_economy.py`), os desvios que são decisão do governo antes de irem para `link_month` (`backend/features/economy/links.py`): primário escolhido, impostos sobre consumo, empresas e folha, e os pontos das estatais. Os desvios que são reação da economia (desemprego, prêmio, crescimento, juro real) seguem sem fator, e o orçamento em reais não muda.
-3. **Conquistas.** Em `backend/features/achievements/` (`evaluator.py`, `catalog.py`, `service.py`) hoje nenhuma partida é excluída; nasce aqui a marca de partida fora do padrão (intensidade diferente de Real), e com ela nenhuma conquista da partida destrava.
-4. **Telas e docs.** Aviso no lobby e no painel da Economia; a página da docs explica o multiplicador. Mudou DTO e rota: `pnpm openapi`. As regras da partida são JSON no banco: campo novo com padrão dispensa migration.
-
-**Pendências para o plano.** Calibrar a Exagerada: a calibragem de 10 anos foi só em ×1, a bolsa segue a exponencial das forças (dobrar o desvio mais que dobra o efeito) e a espiral da dívida não tem teto (D20).
-
-**Aceite:** a partida sem governo é idêntica à história nas três intensidades; ×1 não muda nada; ×0,5 e ×2 multiplicam o efeito direto de cada medida (o primeiro mês depois da medida, antes da reação da economia); a partida fora do Real não destrava conquista; a rodada de calibragem da Exagerada fica registrada.
 
 <a id="f284"></a>
 **F284 — Ministério para o partido da base.** Serve N34.
@@ -459,6 +437,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F158** | Melhoria | Animações do Como jogar revistas | N25 | — | M28 · 5.1 |
 | **F159** | Feature | Rodada de novas conquistas e revisão das existentes | N22 | D1 | M28 · 5.1 |
 | **F193** | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | N25, N19 | D21, D27 | M28 · 5.1 |
+| **F227** | Feature | Intensidade do efeito do governo | N41, N34 | D20 | M28 · 5.1 |
 | **F410** | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | N25 | D27, D21 | M28 · 5.1 |
 | **F411** | Feature | Tópicos de conceito da boleta e da renda variável | N25, N19 | D27, D21 | M28 · 5.1 |
 | **F412** | Feature | Tópicos de conceito das estatísticas e do backtest | N25 | D27, D21 | M28 · 5.1 |
@@ -553,6 +532,24 @@ A documentação das conquistas (`docs/docs/como-usar/conquistas.md`) e as recei
 
 <a id="f193"></a>
 **F193 — Indicadores técnicos e padrões de vela explicados no Como jogar.** Serve N25 e N19. Hoje cada indicador técnico diz Compra, Venda ou Neutro, com um "i" de texto curto que não ensina a ler, e o "i" dos padrões de vela nem abre. A ideia do playtest de 31/out: um tópico por indicador no Como jogar, em fases: o que é e como se calcula; por que ele aponta compra ou venda; um caso em que acerta; as ressalvas, quando ele engana. O "i" do indicador abre o tópico na aba dele. O mesmo molde serve aos padrões de vela, junto do catálogo (F131). As ordens a mercado e limitada ganham conceito e passo a passo próprios (F426), e as médias móveis se dividem em o que é e como ler (F427).
+
+<a id="f227"></a>
+**F227 — Intensidade do efeito do governo.** Serve N41 e N34; condicionado por D20. Pede um plano de implementação em Opus antes do Sonnet, porque toca o núcleo da economia e as conquistas.
+
+**O que o jogador passa a poder fazer.** Escolher, nas configurações da expansão de governo no lobby (ao lado de quem decide a SELIC e da conta inicial), o tamanho do efeito que o governo tem na economia: Suave, Real ou Exagerada. Real é o padrão e é a partida de hoje.
+
+**A regra.** Suave, Real e Exagerada multiplicam por 0,5, 1 e 2 o efeito de cada medida do governo na economia, na hora em que ele entra: o gasto, os impostos, o resultado primário escolhido e as estatais. O resto da economia (Banco Central, dívida, desemprego, bolsa) reage normalmente a esse impulso, e por isso todos os números contam a mesma história. Exemplo: um gasto que deixa a inflação 1 ponto acima da história passa a deixá-la cerca de 2 pontos acima na Exagerada, e o Banco Central sobe o juro reagindo a esses 2. O ×2 do resultado é aproximado, porque a economia não responde em linha reta (a dívida, por exemplo, pode disparar mais que o dobro). O dinheiro do orçamento não muda: o gasto custa o mesmo, o que muda é o efeito dele na economia (D20). A SELIC que o presidente escolhe vale como ele escolheu. Sem governo não há medida, e a partida continua sendo a história em qualquer intensidade. A Exagerada serve para ver o efeito com clareza num mandato curto; a Suave, para quem quer errar sem quebrar o país.
+
+**Placar e conquistas.** O placar da partida vale sempre. As conquistas só destravam com intensidade Real: a Suave facilita, e a Exagerada dobra também o ganho (bolsa 10% acima da história vira cerca de 21%), o que permitiria farmar conquistas de retorno (repetir a partida fácil até acumular). A partida fora do Real mostra o aviso "intensidade fora do Real: não destrava conquistas" no lobby e no painel da Economia.
+
+**Plano.**
+
+1. **Configuração.** A intensidade é configuração da partida da expansão de governo, no mesmo caminho de `selic_control`: DTO em `backend/core/dto/simulation.py` e `backend/core/dto/preset.py`, livro do governo em `backend/features/government/government_book.py`, campo em `frontend/features/lobby/components/expansion-fields.tsx` com as opções em `frontend/features/lobby/lib/government-rules.ts` (rótulo, descrição e exemplo, como `SELIC_CONTROLS`). Sem a expansão de governo, o campo não aparece.
+2. **Multiplicador.** O fator entra nas portas de entrada das medidas: os efeitos diretos do gasto em `backend/features/government/spending_effects.py` (`SpendingEconomy`), e, em `LinkedEconomy._close` (`backend/features/government/linked_economy.py`), os desvios que são decisão do governo antes de irem para `link_month` (`backend/features/economy/links.py`): primário escolhido, impostos sobre consumo, empresas e folha, e os pontos das estatais. Os desvios que são reação da economia (desemprego, prêmio, crescimento, juro real) seguem sem fator, e o orçamento em reais não muda.
+3. **Conquistas.** Em `backend/features/achievements/` (`evaluator.py`, `catalog.py`, `service.py`) hoje nenhuma partida é excluída; nasce aqui a marca de partida fora do padrão (intensidade diferente de Real), e com ela nenhuma conquista da partida destrava.
+4. **Telas e docs.** Aviso no lobby e no painel da Economia; a página da docs explica o multiplicador. Mudou DTO e rota: `pnpm openapi`. As regras da partida são JSON no banco: campo novo com padrão dispensa migration.
+
+**Aceite:** a partida sem governo é idêntica à história nas três intensidades; ×1 não muda nada; ×0,5 e ×2 multiplicam o efeito direto de cada medida (o primeiro mês depois da medida, antes da reação da economia); a partida fora do Real não destrava conquista.
 
 <a id="f410"></a>
 **F410 — ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar.** Serve N25; condicionado por D27 e D21. **Hoje:** o ⓘ (`shared/components/info-hint.tsx`) abre a dica ao passar o mouse, e o clique só a mantém aberta (`keepOpenOnTriggerPress`). O `MetricHint` (`shared/components/metric-hint.tsx`) mostra o "Saiba mais no Como jogar" dentro da dica quando o `MetricInfo` tem `topic`, e o `InfoHint` avulso não tem como apontar para um tópico. Das ~265 dicas do jogo, só Alavancagem aponta. **O que muda:** o `InfoHint` ganha a prop `topic?: TopicId`, e o `MetricHint` repassa o `metric.topic`. Com `topic`, o clique no ⓘ (e o Enter com o foco nele) chama `useTutorial().open(topic, rótulo)` e abre a janela direto no tópico, e a dica, que continua no mouse, termina com uma linha curta dizendo que o clique abre o tópico, no lugar do botão "Saiba mais" de hoje. O popover deixa de ser interativo, porque o link sai de dentro dele. Sem `topic`, o ⓘ fica como está. O ícone com tópico ganha um sinal visual de que leva a algum lugar (cursor de link e uma variante do ícone no componente, sem `className` avulso), para o jogador distinguir os dois. **Por quê:** a D27 põe a dica curta no mouse e o tópico no clique; abrir o Como jogar pausa a partida solo (`hooks/useTutorialPause.ts`), então só o clique, que é intenção, pode abri-lo. **Módulos:** `info-hint.tsx`, `metric-hint.tsx`, `learn-more-link.tsx` (sai ou vira a linha da dica) e o teste do componente (clique com `topic` abre o tópico, clique sem `topic` mantém a dica). Alavancagem é o primeiro caso e serve de conferência. **Gatilho:** antes dos cards de tópicos de conceito por área, que usam o `topic` em todas as dicas.
