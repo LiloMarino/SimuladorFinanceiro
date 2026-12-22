@@ -68,6 +68,37 @@ import {
   todayFixedRate,
   TREASURY_BONDS_TIMELINE,
   treasuryEquivalents,
+  AVERAGE_LOTS,
+  AVERAGE_SALE,
+  AVERAGE_TIMELINE,
+  averagePrice,
+  barAt,
+  DIVIDEND_EXAMPLE,
+  DIVIDEND_PRICES,
+  DIVIDEND_TIMELINE,
+  exitPrice,
+  FIB_BOTTOM,
+  FIB_FAILURE,
+  FIB_PULLBACK,
+  FIB_RISE,
+  FIB_TIMELINE,
+  MARGIN_CLOSES,
+  MARGIN_SALE,
+  MARGIN_TIMELINE,
+  PATTERN_FALL,
+  PATTERN_NEXT,
+  PATTERN_RISE,
+  PATTERN_TIMELINE,
+  retracement,
+  STOP_CANDLES,
+  STOP_EXAMPLE,
+  STOP_PATH,
+  STOP_TIMELINE,
+  STOP_TRIGGER_DAY,
+  TARGET_FALL,
+  TARGET_RISE,
+  TARGET_TIMELINE,
+  tradingDayLabels,
 } from "./concept-examples";
 import { findTopic } from "./topics";
 
@@ -513,5 +544,74 @@ describe("marcação a mercado, cena animada", () => {
     expect(years.at(-1)).toBe(5);
     expect(years).toEqual([...years].sort((a, b) => a - b));
     expect(MARK_TIMELINE.at(-1)).toMatchObject({ wait: true, markdown: true });
+  });
+});
+
+describe("cenas da renda variável", () => {
+  it("o preço médio pesa as quantidades e a venda a R$ 25 lucra R$ 800", () => {
+    const { size, average } = averagePrice(AVERAGE_LOTS);
+
+    expect(average).toBe(23);
+    expect((AVERAGE_SALE - average) * size).toBe(800);
+    expect(AVERAGE_TIMELINE.at(-1)).toMatchObject({ step: 3, merge: 1, gain: 1 });
+  });
+
+  it("o gatilho só é tocado no pregão do disparo", () => {
+    const lows = STOP_CANDLES.map(([, , low]) => low);
+    const bar = barAt(STOP_PATH, 1);
+
+    expect(lows.findIndex((low) => low <= STOP_EXAMPLE.trigger)).toBe(STOP_TRIGGER_DAY);
+    expect([bar.open, bar.high, bar.low, bar.close]).toEqual([...STOP_CANDLES[STOP_TRIGGER_DAY]]);
+    expect(barAt(STOP_PATH, 0.65).close).toBeCloseTo(17.8);
+    expect(STOP_CANDLES.at(-1)?.[3]).toBe(STOP_EXAMPLE.floor);
+    expect(STOP_TIMELINE.at(-1)).toMatchObject({ step: 3, sold: true, saved: true });
+  });
+
+  it("alvo e proteção saem do preço médio, e o alvo cancela a proteção", () => {
+    expect(exitPrice(0.1)).toBeCloseTo(22);
+    expect(exitPrice(-0.05)).toBeCloseTo(19);
+    expect(exitPrice(0.1, 20.6)).toBeCloseTo(22.66);
+    expect(TARGET_RISE.at(-1)).toBeCloseTo(exitPrice(0.1));
+    expect(TARGET_FALL.at(-1)).toBeCloseTo(exitPrice(-0.05));
+    expect(TARGET_TIMELINE.at(-1)).toMatchObject({ step: 3, hit: true, canceled: true, fell: true });
+  });
+
+  it("a correção para perto de 38,2%, e a que falha passa de 61,8%", () => {
+    expect(FIB_PULLBACK[FIB_BOTTOM]).toBeCloseTo(retracement(0.382), 1);
+    expect(Math.min(...FIB_PULLBACK)).toBe(FIB_PULLBACK[FIB_BOTTOM]);
+    expect(FIB_FAILURE[0]).toBe(FIB_PULLBACK[FIB_BOTTOM]);
+    expect(FIB_FAILURE.at(-1)).toBeLessThan(retracement(0.618));
+    expect(FIB_RISE[0]).toBe(10);
+    expect(FIB_RISE.at(-1)).toBe(20);
+    expect(FIB_TIMELINE.at(-1)).toMatchObject({ step: 3, lines: 5, warned: true });
+  });
+
+  it("só o último fechamento cai abaixo da chamada de margem", () => {
+    expect(MARGIN_CLOSES.findIndex((price) => price < callPrice())).toBe(MARGIN_CLOSES.length - 1);
+    expect(leftAfterSale(MARGIN_SALE)).toBe(700);
+    expect(MARGIN_TIMELINE.at(-1)).toMatchObject({ step: 3, sold: true, left: true });
+  });
+
+  it("as velas do padrão têm máxima e mínima em volta da abertura e do fechamento", () => {
+    for (const [open, high, low, close] of [...PATTERN_FALL, ...PATTERN_RISE, ...PATTERN_NEXT]) {
+      expect(high).toBeGreaterThanOrEqual(Math.max(open, close));
+      expect(low).toBeLessThanOrEqual(Math.min(open, close));
+    }
+    expect(PATTERN_RISE).toHaveLength(PATTERN_FALL.length);
+    expect(PATTERN_TIMELINE.at(-1)).toMatchObject({ step: 3, hanged: true, card: true });
+  });
+
+  it("o mesmo provento rende mais sobre o preço menor", () => {
+    const { perShare, price, average, drop } = DIVIDEND_EXAMPLE;
+
+    expect(perShare / price).toBeCloseTo(0.047, 3);
+    expect(perShare / average).toBeCloseTo(0.058, 3);
+    expect(perShare / drop).toBeCloseTo(0.07);
+    expect(DIVIDEND_PRICES.at(-1)).toBe(price);
+    expect(DIVIDEND_TIMELINE.at(-1)).toMatchObject({ step: 3, month: 12, yoc: 1, reinvest: true });
+  });
+
+  it("os rótulos dos pregões pulam o fim de semana", () => {
+    expect(tradingDayLabels("2026-03-06", 2)).toEqual(["sex, 06/03", "seg, 09/03"]);
   });
 });

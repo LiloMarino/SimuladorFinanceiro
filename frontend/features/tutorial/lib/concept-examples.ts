@@ -1,6 +1,7 @@
 /** Contas dos exemplos fixos dos tópicos de conceito: a cena e os testes leem os mesmos números. */
 
 import { crossovers, type SeriesPoint } from "@/features/variable-income/lib/crossovers";
+import { displayNumericDayMonth, parseLocalDate } from "@/shared/lib/utils/display";
 
 // Alavancagem
 
@@ -41,11 +42,6 @@ export const CALL_FLOOR = 0.3;
 export const MARGIN_EXAMPLE = {
   size: 100,
   debt: 2_000,
-  /** Fechamento de cada dia; o último é a abertura em que a operação é vendida. */
-  prices: [40, 37, 34, 31, 28, 27],
-  /** Dia (índice de `prices`) do primeiro fechamento abaixo do preço da chamada. */
-  callDay: 4,
-  saleDay: 5,
 } as const;
 
 /** Parte do jogador na operação a esse preço: (valor − dívida) ÷ valor. */
@@ -426,8 +422,9 @@ export const typicalPrice = ({ high, low, close }: { high: number; low: number; 
 /** Preço médio: duas compras da mesma ação a preços diferentes. */
 export const AVERAGE_LOTS = [
   { size: 100, price: 20 },
-  { size: 100, price: 24 },
+  { size: 300, price: 24 },
 ] as const;
+export const AVERAGE_SALE = 25;
 
 export function averagePrice(lots: readonly { size: number; price: number }[]) {
   const size = lots.reduce((sum, lot) => sum + lot.size, 0);
@@ -437,6 +434,16 @@ export function averagePrice(lots: readonly { size: number; price: number }[]) {
 
 /** Os níveis que o desenho de Fibonacci traça entre a mínima e a máxima de uma subida. */
 export const FIB_SWING = { low: 10, high: 20, levels: [0.236, 0.382, 0.5, 0.618] } as const;
+/** Fechamentos da subida, da mínima à máxima. */
+export const FIB_RISE = [
+  10, 10.6, 10.3, 11.2, 11.8, 11.4, 12.5, 13.1, 12.8, 13.9, 14.6, 14.2, 15.4, 16.1, 15.8, 17, 17.6, 17.3, 18.6, 19.3,
+  20,
+] as const;
+/** A queda até o nível de 38,2% e a volta, a partir da máxima; `FIB_BOTTOM` é o índice do fundo. */
+export const FIB_PULLBACK = [20, 19.4, 19.7, 18.6, 18, 17.4, 16.7, 16.18, 16.6, 17.2, 17, 17.9, 18.5] as const;
+export const FIB_BOTTOM = 7;
+/** O outro caminho a partir do fundo: a queda que atravessa todos os níveis. */
+export const FIB_FAILURE = [16.18, 15.8, 15, 14.4, 13.6, 13.1, 12.8] as const;
 
 /** O preço de um nível de correção da subida: a máxima menos a fração do caminho. */
 export const retracement = (level: number) => FIB_SWING.high - (FIB_SWING.high - FIB_SWING.low) * level;
@@ -1024,3 +1031,378 @@ export const MARK_TIMELINE = (() => {
     at(23.6, 3, { ...marked, year: term, wait: true }),
   );
 })();
+
+// Trilha Renda variável: linhas do tempo das cenas
+
+type Cue<S> = readonly [start: number, step: number, change?: Partial<S> & { move?: number }];
+
+/**
+ * Linha do tempo em que cada trecho diz só o que muda: o resto continua como estava. `move` são os
+ * segundos do movimento que o trecho dispara e vale só para ele.
+ */
+function storyline<S extends object>(initial: S, ...cues: [Cue<S>, ...Cue<S>[]]) {
+  let state: S = initial;
+  const frames = cues.map(([start, step, change]) => {
+    const changes: Partial<S> & { move?: number } = change ?? {};
+    const { move = 0, ...rest } = changes;
+    state = { ...state, ...rest };
+    return { ...state, start, step, move };
+  });
+  const [first, ...rest] = frames;
+  return timeline(first!, ...rest);
+}
+
+/** Preço médio. `lot1` e `lot2`: a compra em cena; `merge`: a fatia de cima desce até as duas alturas se igualarem. */
+export const AVERAGE_TIMELINE = storyline(
+  { lot1: 0, lot2: 0, merging: false, merge: 0, notes: 0, sale: 0, gain: 0 },
+  [0, 0],
+  [0.3, 0, { lot1: 1, move: 1.2 }],
+  [3, 1],
+  [3.3, 1, { lot2: 1, move: 1.3 }],
+  [7, 2, { merging: true }],
+  [7.3, 2, { merge: 1, move: 1.6 }],
+  [9.1, 2, { notes: 1 }],
+  [9.8, 2, { notes: 2 }],
+  [10.5, 3],
+  [10.8, 3, { sale: 1, move: 0.8 }],
+  [11.8, 3, { gain: 1, move: 1.2 }],
+);
+
+/** Ordem com gatilho: preço médio de compra e o gatilho da venda. */
+export const STOP_EXAMPLE = { size: 100, buy: 20, trigger: 18, floor: 15 } as const;
+
+/** Pregões do exemplo do gatilho: [abertura, máxima, mínima, fechamento]. */
+export const STOP_CANDLES = [
+  [19.8, 20.3, 19.6, 20],
+  [20, 20.6, 19.7, 20.4],
+  [20.4, 20.5, 19.5, 19.6],
+  [19.6, 19.8, 18.9, 19.1],
+  [19.1, 19.4, 18.4, 18.9],
+  [18.9, 19.7, 18.8, 19.5],
+  [19.5, 19.6, 18.9, 19],
+  [19, 19.1, 17.8, 18.6],
+  [18.6, 18.7, 17.4, 17.6],
+  [17.6, 17.8, 16.6, 16.8],
+  [16.8, 17, 16, 16.2],
+  [16.2, 16.4, 15.3, 15.5],
+  [15.5, 15.7, 14.8, 15],
+] as const;
+/** Índice do pregão que dispara a ordem. */
+export const STOP_TRIGGER_DAY = 7;
+/** Caminho do preço dentro do pregão do disparo: fração do tempo e preço. */
+export const STOP_PATH = [
+  [0, 19],
+  [0.15, 19.1],
+  [0.65, 17.8],
+  [1, 18.6],
+] as const;
+
+/** `day`: pregões fechados em cena; `live`: quanto do pregão do disparo já passou; `ghost`: pregões sem o gatilho. */
+export const STOP_TIMELINE = storyline(
+  {
+    day: 1,
+    live: 0,
+    ghost: 0,
+    mode: false,
+    line: false,
+    ticket: false,
+    loss: false,
+    low: false,
+    touched: false,
+    sold: false,
+    saved: false,
+  },
+  [0, 0],
+  [1.2, 0, { mode: true }],
+  [1.6, 0, { line: true }],
+  [2.4, 0, { ticket: true }],
+  [3, 0, { loss: true }],
+  [4.5, 1, { loss: false }],
+  [4.8, 1, { day: 5, move: 2.9 }],
+  [7.7, 1, { low: true, day: 7, move: 1.4 }],
+  [9.5, 2, { low: false }],
+  [9.9, 2, { live: 1, move: 3 }],
+  [11.6, 2, { touched: true }],
+  [12.6, 2, { sold: true }],
+  [15, 3, { touched: false }],
+  [15.5, 3, { ghost: 5, move: 3 }],
+  [19.6, 3, { saved: true }],
+);
+
+/** Alvo e proteção: as duas saídas em % sobre o preço médio e o preço de hoje. */
+export const TARGET_EXAMPLE = { size: 100, average: 20, today: 20.6, target: 0.1, protection: 0.05 } as const;
+
+/** Preço de uma saída em % sobre um preço de referência; negativo na proteção. */
+export const exitPrice = (percent: number, base: number = TARGET_EXAMPLE.average) => base * (1 + percent);
+
+export const TARGET_HISTORY = [20.1, 19.9, 20.3, 20, 20.5, 20.2, 20.4, 20.8, 20.6] as const;
+export const TARGET_RISE = [20.6, 20.9, 21.2, 21, 21.5, 21.8, 22] as const;
+export const TARGET_FALL = [20.6, 20.3, 19.9, 20.1, 19.6, 19.3, 19] as const;
+
+export const TARGET_TIMELINE = storyline(
+  {
+    hist: 0,
+    up: 0,
+    down: 0,
+    today: false,
+    mode: false,
+    gain: false,
+    targetLine: false,
+    targetTicket: false,
+    onToday: false,
+    loss: false,
+    stopLine: false,
+    stopTicket: false,
+    pair: false,
+    hit: false,
+    broken: false,
+    canceled: false,
+    fell: false,
+  },
+  [0, 0],
+  [0.3, 0, { hist: 8, move: 1.9 }],
+  [2.3, 0, { today: true }],
+  [2.9, 0, { mode: true }],
+  [4, 1],
+  [4.4, 1, { gain: true }],
+  [5.2, 1, { targetLine: true }],
+  [5.8, 1, { targetTicket: true }],
+  [6.8, 1, { onToday: true }],
+  [9, 2, { onToday: false }],
+  [9.4, 2, { loss: true }],
+  [10, 2, { stopLine: true }],
+  [10.6, 2, { stopTicket: true }],
+  [11.8, 2, { pair: true }],
+  [14, 3, { gain: false, loss: false }],
+  [14.4, 3, { up: 6, move: 3 }],
+  [17.4, 3, { hit: true }],
+  [17.9, 3, { broken: true }],
+  [18.1, 3, { canceled: true }],
+  [18.8, 3, { down: 6, move: 1.6 }],
+  [20.6, 3, { fell: true }],
+);
+
+/** `rise` e `pullback`: índice do pregão em cena; `lines`: quantos níveis já correram (0% e 100%, 23,6%, 38,2%, 50%, 61,8%). */
+export const FIB_TIMELINE = storyline(
+  {
+    rise: 0,
+    pullback: 0,
+    failure: 0,
+    clicks: 0,
+    lines: 0,
+    math: false,
+    held: false,
+    marked: false,
+    stopped: false,
+    faded: false,
+    warned: false,
+  },
+  [0, 0],
+  [0.2, 0, { rise: 20, move: 2 }],
+  [2.4, 0, { clicks: 1 }],
+  [3.1, 0, { clicks: 2 }],
+  [4, 1],
+  [4.3, 1, { lines: 1 }],
+  [4.7, 1, { lines: 2, math: true }],
+  [5.6, 1, { lines: 3 }],
+  [6.1, 1, { lines: 4 }],
+  [6.8, 1, { lines: 5 }],
+  [8, 2, { math: false }],
+  [8.2, 2, { pullback: FIB_BOTTOM, move: 1.4 }],
+  [9.6, 2, { held: true, marked: true }],
+  [10.2, 2, { pullback: 12, move: 1.2 }],
+  [11.4, 2, { stopped: true }],
+  [12, 3, { stopped: false, marked: false }],
+  [12.2, 3, { faded: true }],
+  [12.4, 3, { failure: 6, move: 2.2 }],
+  [14.8, 3, { warned: true }],
+);
+
+/** Pregões do exemplo da chamada de margem, do dia da compra ao fechamento que dispara; `MARGIN_SALE` é a abertura seguinte. */
+export const MARGIN_CLOSES = [40, 39.2, 37.5, 36.1, 34, 32.4, 31, 29.6, 28] as const;
+export const MARGIN_SALE = 27;
+
+/** `day`: índice de `MARGIN_CLOSES`; `open`: quanto da abertura seguinte já passou. */
+export const MARGIN_TIMELINE = storyline(
+  {
+    bar: 0,
+    day: 0,
+    open: 0,
+    shrunk: false,
+    call: false,
+    zone: false,
+    closed: false,
+    sold: false,
+    split: false,
+    left: false,
+  },
+  [0, 0],
+  [1, 0, { bar: 1, move: 1 }],
+  [4.5, 1],
+  [4.9, 1, { day: 6, move: 3.2 }],
+  [8.3, 1, { shrunk: true }],
+  [10, 2, { shrunk: false }],
+  [10.3, 2, { call: true }],
+  [11.2, 2, { zone: true }],
+  [11.8, 2, { day: 8, move: 1.8 }],
+  [13.8, 2, { closed: true }],
+  [16.5, 3, { closed: false }],
+  [16.9, 3, { open: 1, move: 0.8 }],
+  [17.7, 3, { sold: true }],
+  [18.5, 3, { split: true }],
+  [20, 3, { left: true }],
+);
+
+/** Velas do tópico de padrão: [abertura, máxima, mínima, fechamento]. */
+export const PATTERN_FALL = [
+  [28.6, 28.8, 28, 28.2],
+  [28.2, 28.4, 27.4, 27.6],
+  [27.6, 27.9, 27.1, 27.3],
+  [27.3, 27.4, 26.4, 26.6],
+  [26.6, 26.9, 26, 26.2],
+  [26.2, 26.3, 25.4, 25.6],
+  [25.6, 25.8, 24.95, 25.1],
+] as const;
+export const PATTERN_RISE = [
+  [22.8, 23.3, 22.6, 23.1],
+  [23.1, 23.6, 23, 23.4],
+  [23.4, 24, 23.3, 23.8],
+  [23.8, 24.1, 23.6, 24],
+  [24, 24.5, 23.9, 24.3],
+  [24.3, 24.7, 24.2, 24.5],
+  [24.5, 24.9, 24.4, 24.7],
+] as const;
+export const PATTERN_NEXT = [
+  [25, 25.9, 24.9, 25.7],
+  [25.7, 26.2, 25.3, 25.5],
+  [25.5, 26.6, 25.4, 26.4],
+  [26.4, 27.2, 26.2, 27],
+  [27, 27.8, 26.8, 27.6],
+] as const;
+/** Placar ilustrativo do card do padrão. */
+export const PATTERN_SCORE = { hits: 4, total: 9 } as const;
+
+/** `draw`: quanto do pregão do martelo já passou; `shrink`: a vela grande indo para o gráfico; `morph`: a queda virando alta. */
+export const PATTERN_TIMELINE = storyline(
+  {
+    draw: 0,
+    shrink: 0,
+    fall: 0,
+    next: 0,
+    morph: 0,
+    anatomy: false,
+    green: false,
+    measures: false,
+    sellers: false,
+    buyers: false,
+    hammer: false,
+    hit: false,
+    hanged: false,
+    card: false,
+  },
+  [0, 0],
+  [0.6, 0, { draw: 1, move: 3 }],
+  [4.2, 0, { anatomy: true }],
+  [4.7, 0, { green: true }],
+  [6, 1, { anatomy: false, green: false }],
+  [6.1, 1, { shrink: 1, move: 1.2 }],
+  [7.1, 1, { fall: 7, move: 0.9 }],
+  [9, 1, { measures: true }],
+  [9.6, 1, { sellers: true }],
+  [10.2, 1, { buyers: true }],
+  [10.8, 1, { hammer: true }],
+  [11.5, 2, { measures: false, sellers: false, buyers: false, hammer: false }],
+  [12, 2, { next: 5, move: 3.3 }],
+  [15.5, 2, { hit: true }],
+  [16, 3, { hit: false }],
+  [16.3, 3, { morph: 1, move: 1.2 }],
+  [17.8, 3, { hanged: true }],
+  [18.9, 3, { card: true }],
+);
+
+/** Proventos: R$ 1,40 por ação em 12 meses, em quatro pagamentos; `drop` é o preço do "e se caísse". */
+export const DIVIDEND_EXAMPLE = {
+  size: 100,
+  average: 24.1,
+  price: 29.85,
+  drop: 20,
+  perShare: 1.4,
+  /** Índices dos meses que pagam: março, junho, setembro e dezembro. */
+  payMonths: [2, 5, 8, 11],
+} as const;
+export const DIVIDEND_PRICES = [27.2, 27.8, 28.6, 28.1, 27.4, 28, 28.9, 29.4, 28.7, 29.2, 29.6, 30.1, 29.85] as const;
+
+/** `month`: meses do ano em cena; `dy` e `yoc`: quanto de cada barra subiu; `quote`: o preço da barra do DY. */
+export const DIVIDEND_TIMELINE = storyline<{
+  month: number;
+  dy: number;
+  yoc: number;
+  quote: number;
+  chips: boolean;
+  yield: boolean;
+  dropped: boolean;
+  onCost: boolean;
+  exempt: boolean;
+  reinvest: boolean;
+}>(
+  {
+    month: 0,
+    dy: 0,
+    yoc: 0,
+    quote: DIVIDEND_EXAMPLE.price,
+    chips: true,
+    yield: false,
+    dropped: false,
+    onCost: false,
+    exempt: false,
+    reinvest: false,
+  },
+  [0, 0],
+  [0.4, 0, { month: 12, move: 5 }],
+  [6, 1, { chips: false }],
+  [6.4, 1, { dy: 1, move: 0.8 }],
+  [7.6, 1, { yield: true }],
+  [8.6, 1, { quote: DIVIDEND_EXAMPLE.drop, move: 0.6 }],
+  [9.4, 1, { dropped: true }],
+  [10.2, 1, { quote: DIVIDEND_EXAMPLE.price, move: 0.6 }],
+  [11, 2, { yield: false, dropped: false }],
+  [11.4, 2, { yoc: 1, move: 0.8 }],
+  [12.4, 2, { onCost: true }],
+  [16, 3, { onCost: false }],
+  [16.6, 3, { exempt: true }],
+  [18.4, 3, { reinvest: true }],
+);
+
+const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"] as const;
+
+/** Os `count` pregões a partir de `start` ("2026-03-02"), pulando fins de semana, como "seg, 02/03". */
+export function tradingDayLabels(start: string, count: number) {
+  const date = parseLocalDate(start);
+  const labels: string[] = [];
+  while (labels.length < count) {
+    const weekday = date.getDay();
+    if (weekday !== 0 && weekday !== 6) {
+      const iso = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+      labels.push(`${WEEKDAYS[weekday]}, ${displayNumericDayMonth(iso)}`);
+    }
+    date.setDate(date.getDate() + 1);
+  }
+  return labels;
+}
+
+/** A vela de um pregão em andamento: `path` são pares de fração do pregão e preço, e `time` é quanto já passou. */
+export function barAt(path: readonly (readonly [number, number])[], time: number) {
+  const open = path[0]?.[1] ?? 0;
+  let close = open;
+  let high = open;
+  let low = open;
+  for (let index = 1; index < path.length; index += 1) {
+    const [from, start] = path[index - 1]!;
+    const [to, end] = path[index]!;
+    if (time <= from) break;
+    close = start + (end - start) * Math.min(1, (time - from) / (to - from));
+    high = Math.max(high, close);
+    low = Math.min(low, close);
+  }
+  return { open, high, low, close };
+}

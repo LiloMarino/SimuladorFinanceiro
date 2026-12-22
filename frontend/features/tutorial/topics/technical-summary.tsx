@@ -47,7 +47,7 @@ export default function TechnicalSummaryIllustration({ step }: IllustrationProps
           reveal={1}
           marks={[
             closeMark(RALLY_DAY, `dia ${RALLY_DAY}`, step !== MISS, { anchor: "end" }),
-            closeMark(PHASES.top + 1, "R$ 38,50", step === HIT, { anchor: "end", lift: 4 }),
+            closeMark(PHASES.top + 1, "R$ 38,50", step === HIT, { anchor: "start" }),
             closeMark(BOTTOM_DAY, `dia ${BOTTOM_DAY}`, step === MISS, { below: true }),
           ]}
         />

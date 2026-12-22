@@ -65,3 +65,24 @@ export function MonthChip({ month }: { month: MotionValue<number> }) {
     </Badge>
   );
 }
+
+/** Chip do calendário em pregões: a data do dia em que o relógio está, contando enquanto ele anda. */
+export function DayChip({
+  day,
+  labels,
+  suffix = "",
+}: {
+  day: MotionValue<number>;
+  labels: readonly string[];
+  suffix?: string;
+}) {
+  return (
+    <Badge variant="inverse" size="chip" numeric>
+      <CalendarDays />
+      <Live
+        of={[day]}
+        format={(value) => `${labels[Math.min(labels.length - 1, Math.max(0, Math.floor(value + 0.001)))]}${suffix}`}
+      />
+    </Badge>
+  );
+}

@@ -1,12 +1,13 @@
+import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import { Part } from "./frame";
 
 interface ReadoutItem {
   label: string;
-  value: string;
+  value: ReactNode;
   /** Leitura curta sob o número. */
   note?: string;
-  tone?: "default" | "danger";
+  tone?: "default" | "danger" | "success";
   lit?: boolean;
 }
 
@@ -17,7 +18,13 @@ export function Readout({ items }: { items: readonly ReadoutItem[] }) {
       {items.map((item) => (
         <Part key={item.label} lit={item.lit} className="grid gap-0.5 rounded-lg border bg-card px-3 py-2">
           <span className="text-xs text-muted-foreground">{item.label}</span>
-          <b className={cn("font-mono text-[17px] font-semibold", item.tone === "danger" && "text-destructive")}>
+          <b
+            className={cn(
+              "font-mono text-[17px] font-semibold",
+              item.tone === "danger" && "text-destructive",
+              item.tone === "success" && "text-success",
+            )}
+          >
             {item.value}
           </b>
           {item.note && <span className="text-xs text-secondary-foreground">{item.note}</span>}

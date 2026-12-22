@@ -26,3 +26,20 @@ export function sample(
 export function useRevealClip(progress: MotionValue<number>) {
   return useTransform(progress, (value) => `inset(-8px ${(1 - Math.min(1, Math.max(0, value))) * 100}% -8px 0)`);
 }
+
+/** O ponto em que a linha está no índice fracionário `at`: o último ponto inteiro e a cabeça interpolada. */
+export function indexAt(points: readonly Point[], at: number) {
+  const last = points.length - 1;
+  const clamped = Math.min(last, Math.max(0, at));
+  const whole = Math.floor(clamped);
+  const [x0, y0] = points[whole] ?? [0, 0];
+  const [x1, y1] = points[Math.min(whole + 1, last)] ?? [x0, y0];
+  const part = clamped - whole;
+  return { whole, head: [x0 + (x1 - x0) * part, y0 + (y1 - y0) * part] as const };
+}
+
+/** O valor de uma série no índice fracionário `at`, interpolado entre os vizinhos. */
+export function valueAtIndex(values: readonly number[], at: number) {
+  const points = values.map((value, index) => [index, value] as const);
+  return indexAt(points, at).head[1];
+}
