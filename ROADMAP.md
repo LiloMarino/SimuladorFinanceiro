@@ -30,7 +30,7 @@
 | **N12** | — | Continuar jogando depois do último dia com dado real | — | — | — | — | — |
 | **N13** | — | Saber que dados a base tem e mantê-los atualizados, fora da partida | — | — | — | — | — |
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
-| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F123](#f123), [F431](#f431), [F434](#f434) | — | — | — |
+| **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F123](#f123), [F431](#f431), [F434](#f434), [F438](#f438) | — | — | — |
 | **N19** | — | Analisar um ativo com as ferramentas de um trader | — | [F131](#f131), [F193](#f193), [F411](#f411), [F426](#f426), [F427](#f427), [F436](#f436) | — | — | — |
 | **N20** | — | Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar | — | — | — | — | — |
 | **N21** | — | Jogar "na unha", sem a interface apontar a melhor escolha | — | — | — | — | — |
@@ -41,7 +41,7 @@
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F428](#f428), [F429](#f429), [F430](#f430) | — | — | — |
-| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F431](#f431) | — | — | — |
+| **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F431](#f431), [F438](#f438) | — | — | — |
 | **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
 | **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | — | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227), [F415](#f415) | — | — | — |
@@ -66,13 +66,14 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, medidas de imposto e gasto, juros compostos e cenas do Como jogar | M28 · 5.1 | — | Médio | Bom | ⏳ |
+| [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
+| [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 | — | — | — | 🔍 |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (53 itens — clique pra expandir)</strong></summary>
@@ -147,7 +148,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 22/37 concluídos
+> **Progresso:** 22/38 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -173,21 +174,22 @@
 | 20 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | — | ✅ Concluído |
 | 21 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | — | ✅ Concluído |
 | 22 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | — | ✅ Concluído |
-| 23 | [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, medidas de imposto e gasto, juros compostos e cenas do Como jogar | — | ⏳ Pendente |
-| 24 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | — | ⏳ Pendente |
-| 25 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | — | ⏳ Pendente |
-| 26 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | — | ⏳ Pendente |
-| 27 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | [F432](#f432), [F433](#f433) | ⏳ Pendente |
-| 28 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | [F431](#f431), [F432](#f432), [F433](#f433) | ⏳ Pendente |
-| 29 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | [F432](#f432), [F433](#f433) | ⏳ Pendente |
-| 30 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | [F123](#f123) | 🔍 Em avaliação |
-| 31 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | — | ⏳ Pendente |
-| 32 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
-| 33 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | [F140](#f140) | ⏳ Pendente |
-| 34 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
-| 35 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
-| 36 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
-| 37 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
+| 23 | [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | — | ⏳ Pendente |
+| 24 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | — | 🔍 Em avaliação |
+| 25 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | — | ⏳ Pendente |
+| 26 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | — | ⏳ Pendente |
+| 27 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | — | ⏳ Pendente |
+| 28 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | [F432](#f432), [F433](#f433) | ⏳ Pendente |
+| 29 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | [F431](#f431), [F432](#f432), [F433](#f433) | ⏳ Pendente |
+| 30 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | [F432](#f432), [F433](#f433) | ⏳ Pendente |
+| 31 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | [F123](#f123) | 🔍 Em avaliação |
+| 32 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | — | ⏳ Pendente |
+| 33 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
+| 34 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | [F140](#f140) | ⏳ Pendente |
+| 35 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
+| 36 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
+| 37 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
+| 38 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
 
 ### 5.2 — Jogo pela internet e servidor (M27)
 
@@ -225,15 +227,16 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, medidas de imposto e gasto, juros compostos e cenas do Como jogar | M28 · 5.1 · 23º | 1 | Médio | Bom | ⏳ |
-| [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 · 24º | 3 | Baixo | Bom | ⏳ |
-| [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | M28 · 5.1 · 25º | 3 | Médio | Bom | ⏳ |
-| [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 · 26º | 0 | Baixo | Bom | ⏳ |
-| [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 5.1 · 30º | 0 | — | — | 🔍 |
-| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 31º | 0 | Alto | Médio | ⏳ |
-| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 32º | 2 | Alto | Bom | ⏳ |
-| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 35º | 1 | Médio | Bom | ⏳ |
-| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 37º | 0 | — | — | 🔍 |
+| [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | M28 · 5.1 · 23º | 1 | Médio | Bom | ⏳ |
+| [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 · 24º | 0 | — | — | 🔍 |
+| [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 · 25º | 3 | Baixo | Bom | ⏳ |
+| [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | M28 · 5.1 · 26º | 3 | Médio | Bom | ⏳ |
+| [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 · 27º | 0 | Baixo | Bom | ⏳ |
+| [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 5.1 · 31º | 0 | — | — | 🔍 |
+| [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 32º | 0 | Alto | Médio | ⏳ |
+| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 33º | 2 | Alto | Bom | ⏳ |
+| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 36º | 1 | Médio | Bom | ⏳ |
+| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 38º | 0 | — | — | 🔍 |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -261,7 +264,7 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
-| **F431** | Correção | Correções do playtest de 21/12: sorteio pela nota, medidas de imposto e gasto, juros compostos e cenas do Como jogar | N25, N15, N34 | — | M28 · 5.1 | — | Médio | Baixo | Alto | Bom |
+| **F431** | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | N25, N15, N34 | — | M28 · 5.1 | — | Médio | Baixo | Alto | Bom |
 | **F432** | Spike | Varredura das animações do Como jogar | N25 | — | M28 · 5.1 | — | Baixo | Baixo | Alto | Bom |
 | **F433** | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | N25 | — | M28 · 5.1 | — | Médio | Médio | Alto | Bom |
 | **F434** | Melhoria | "Bom e ruim" com o bom separado do ruim | N25, N15 | — | M28 · 5.1 | — | Baixo | Baixo | Médio | Bom |
@@ -362,19 +365,18 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **F417 — Versão da docs por versão do jogo.** Serve N25; condicionado por D21. **Para quem:** quem lê a docs, dentro e fora do jogo, e precisa saber se ela descreve a versão que tem instalada. **Hoje:** a docs é uma só (`docs/`, sem `versions.json`) e muda junto com a `dev`, então quem joga a 5.1 lê o que ainda vai sair, e quando a docs fica para trás do jogo nada avisa. **O que cobre:** (1) **Versões do Docusaurus:** a cada versão menor do jogo (5.1, 5.2; os patches não geram versão), `docusaurus docs:version X.Y` congela a docs em `versioned_docs/version-X.Y/`. A última congelada é a padrão (`lastVersion`), a pasta `docs/docs/` passa a ser a "Próxima", com a faixa nativa de versão não lançada, e as versões antigas ganham a faixa nativa de versão antiga com o link para a atual. A barra superior ganha o seletor de versão (`docsVersionDropdown`). (2) **Docs atrás do jogo:** o `docusaurus.config.ts` lê a versão do jogo (`pyproject.toml`) e a última versão da docs (`versions.json`) no build. Se o jogo estiver numa versão menor mais nova, todas as páginas mostram a barra de aviso (`announcementBar`) "O jogo está na 5.2; esta documentação cobre até a 5.1. O que mudou está nas Novidades". A docs só é congelada quando a versão dela estiver escrita, e o aviso é o que diz a verdade enquanto isso. (3) **O link do jogo:** um helper só em `frontend/shared/lib/` monta o link da docs com a versão do executável (`/X.Y/caminho`) e cai na última versão quando a do jogo ainda não tem docs. Os três links que hoje têm o endereço escrito à mão (`lobby-header.tsx`, `future-readings.ts` e `pyspy-card.tsx`) e o "Saiba mais" dos tópicos passam por ele. (4) **Release:** o `scripts/release.py` avisa, sem bloquear, quando a versão menor que sai não tem docs congelada, e a página de versionamento (`docs/docs/desenvolvimento/versionamento.md`) ganha o passo. O build confere os links entre versões (`onBrokenLinks`). **Onde mora:** `docs/` e o helper do front. **Gatilho:** depois da reorganização da docs (F140), para a primeira versão congelada já nascer na estrutura nova.
 
 <a id="f431"></a>
-**F431 — Correções do playtest de 21/12: sorteio pela nota, medidas de imposto e de gasto, juros compostos e cenas do Como jogar que não aparecem.** Achados na partida de 21/12/2026, quase toda no Como jogar. Decidido em 21/12/2026:
+**F431 — Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar que não aparecem.** Achados na partida de 21/12/2026, quase toda no Como jogar. A régua única do imposto do setor saiu deste card e virou a [F438](#f438), porque pede alíquota própria no motor. Decidido em 21/12/2026:
 
 - **Linha preta no sorteio pela nota:** no "Sortear · Pela nota" dos bots, a faixa entre as duas alças é um contorno escuro de 2px (`RangeSlider` com `variant="outline"`, `frontend/shared/components/preset-draw-field.tsx:168-178`; o contorno é o `RangeBar` em `frontend/shared/components/ui/slider.tsx:124-128`). O contorno sai: as alças ficam, e o trecho escolhido das faixas coloridas (Fácil a Lendário) aparece mais vivo que o resto, que fica esmaecido. O destaque nasce como variante do `RangeSlider`.
-- **Taxar a mais e Isentar numa régua só:** no diálogo de nova medida de imposto do setor, o seletor "Taxar a mais | Isentar" e o controle "Quanto (pontos)" (`frontend/features/government/components/new-measure-dialog.tsx:338-370`) viram um controle só: a ponta esquerda é "Isento (0%)" e o resto vai de +0,1 a +20 pontos. A descrição embaixo acompanha a posição ("0% nas vendas com lucro" na ponta, "pontos somados à alíquota das vendas com lucro" no resto). O pedido continua o mesmo (`SECTOR_EXEMPT` na ponta, `SECTOR_TAX` com os pontos, em `:515-520`); o motor não muda.
 - **Ordem do formulário do gasto:** em `frontend/features/government/components/spending-form.tsx:85-109`, o "Novo valor" vem antes do nome do programa e do setor da obra. A ordem passa a ser nome do programa, setor da obra e, por último, o novo valor, logo acima dos efeitos da medida (a curva do IPCA e os outros quadros, `new-measure-dialog.tsx:401-415`), para ver o efeito enquanto se mexe na barra.
-- **Juros compostos como no desenho aprovado:** a cena (`frontend/features/tutorial/topics/compound-interest.tsx`) mostra os juros sobre juros hachurados e quase invisíveis, sem a linha dos juros simples e sem a leitura do ano. Ela passa a seguir a variante 1 de `.claude/trabalho/desenho-conceito/index.html` (modo foto `index.html?v=1&foto=1&estado=compostos&passo=4`): coluna em três cores fortes (os R$ 10.000, os juros sobre os R$ 10.000 e os juros sobre juros), linha tracejada dos juros simples na divisa das duas cores de cima, "Ano N" com o valor de cada jeito e o ganho do ano acima do gráfico, e a chave "R$ 5.937 sobre juros" na última coluna.
+- **Juros compostos como no desenho aprovado:** com os 4 passos e os textos do desenho, e as colunas crescendo ano a ano enquanto a cena toca, a cena (`frontend/features/tutorial/topics/compound-interest.tsx`) mostra os juros sobre juros hachurados e quase invisíveis, sem a linha dos juros simples e sem a leitura do ano. Ela passa a seguir a variante 1 de `.claude/trabalho/desenho-conceito/index.html` (modo foto `index.html?v=1&foto=1&estado=compostos&passo=4`): coluna em três cores fortes (os R$ 10.000, os juros sobre os R$ 10.000 e os juros sobre juros), linha tracejada dos juros simples na divisa das duas cores de cima, "Ano N" com o valor de cada jeito e o ganho do ano acima do gráfico, e a chave "R$ 5.937 sobre juros" na última coluna.
 - **Cartão do passo cortado:** o cartão azul do passo atual (`frontend/features/tutorial/components/step-list.tsx:53-56`, `ring-1`) tem as bordas laterais cortadas pela coluna com rolagem (`frontend/features/tutorial/components/topic-view.tsx:31`, `overflow-y-auto` sem respiro lateral). Visto em "Inflação e retorno real". O anel aparece inteiro.
 - **Comprar com margem e Vender a descoberto não abrem:** as duas mostram "A animação não carregou", o aviso do `IllustrationBoundary` (`frontend/features/tutorial/components/illustration-boundary.tsx`) quando a cena dá erro. São as duas únicas cenas que montam o gráfico real da ação (`StockChart`, em `topics/margin-buy.tsx:47-57` e `topics/short-sell.tsx`), que chama consultas da tela da ação (catálogo de padrões, eventos, notícias) fora dela. A causa é achada pelo erro no console e corrigida; as duas tocam até o fim.
 - **Gráfico de linhas vazio:** "Risco e retorno" saiu com o gráfico vazio no passo 4 e "Níveis de Fibonacci" não mostra a animação. As duas usam o `Figure.Lines` (`frontend/features/tutorial/figure/lines.tsx`), que revela as linhas por um recorte com a largura medida (`:74-76` e `:161-169`; antes de medir, a largura é negativa). A causa é achada no navegador; o conserto vale para as 18 cenas que usam o `Figure.Lines`, conferidas uma a uma.
 - **Passo 5 de "Comprar com ordem limitada":** o destaque do passo da ordem pendente passa a acender também a linha da ordem no livro de ofertas embaixo, para ver que ela entrou na fila, e o contorno do cartão com o Cancelar fica igual ao das outras peças do palco.
 - **Barra de rolagem em "Comprar uma ação":** a tabela de ações dentro da cena (`frontend/features/tutorial/topics/buy-stock.tsx:36-38`, `MarketTable` com o `overflow-x-auto` do `Table` em `frontend/shared/components/ui/table.tsx:24`) mostra a barra horizontal. Ela some na cena; a tabela do app não muda.
 
-**Testes:** a régua do imposto monta `SECTOR_EXEMPT` na ponta e `SECTOR_TAX` com os pontos no resto; `margin-buy` e `short-sell` montam sem cair no aviso de erro (teste de render no vitest, se o ambiente do gráfico permitir).
+**Testes:** `margin-buy` e `short-sell` montam sem cair no aviso de erro (teste de render no vitest, se o ambiente do gráfico permitir).
 
 <a id="f432"></a>
 **F432 — Varredura das animações do Como jogar.** Pedido no playtest de 21/12/2026: boa parte dos 88 tópicos foi feita sem a impeccable e ficou abstrata, mostrando só números e cartões, o que quase não ensina. A Lilo apontou os que viu (os cards de refazer de cada trilha) e pediu uma passada geral nos outros. **Como:** Haikus assistem cada tópico no navegador (app de teste, foto por passo) e leem a cena, e classificam cada um: figura própria que mostra o mecanismo (bom), abstrato ou parecido com os outros (números e cartões, sem a causa), quebrado, ou em dúvida. O caso em dúvida vai a um Opus, e se a dúvida continuar, à Lilo. **Referência do que é bom:** "Nota de risco" e "Correlação" (figura dedicada ao conceito; se a varredura acusar essas duas, é falso positivo) e o desenho aprovado dos juros compostos. **Entrega:** uma tabela por trilha (tópico · o que a cena mostra · veredito · o que falta ensinar), e só o que a Lilo escolher pelo nome entra num card de refazer. Os tópicos já listados nos cards de refazer ficam de fora.
@@ -383,7 +385,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **F433 — Skill de animação para o Como jogar: pesquisa e teste com e sem.** Pedido no playtest de 21/12/2026: as animações de conceito feitas sem a impeccable ficaram abstratas (números e cartões na tela), e a pergunta é se existe uma skill ou plugin de animação que melhore o resultado, como a impeccable melhorou o desenho de tela no experimento de 07/12 (`.claude/trabalho/experimento/gabarito.md`). **Passos:** (1) Pesquisa geral, sem citar Instagram: skills e plugins do Claude Code para animação e ilustração didática na web (SVG, Motion, Remotion, Lottie e o que mais aparecer), feita por Haikus em buscas separadas. (2) Só depois, a pesquisa das animações do Instagram "feitas com Claude": o que estão usando. (3) Uma ferramenta só entra no teste se as duas pesquisas, feitas sem saber uma da outra, chegarem nela. (4) Teste cego no molde do experimento de 07/12: o mesmo tópico (um dos que a Lilo apontou como ruins, por exemplo "Prêmio de risco do Tesouro") desenhado pela impeccable sozinha e pela impeccable com a skill nova, duas variantes cada, fotos e vídeo rotulados só por letra, com o custo de cada rodada medido. (5) O resultado decide se as rodadas de refazer as animações usam a skill. **Liberdade da cena:** a cena não precisa ser só gráfico animado; pode ter objetos, ícones, calendário, outros tipos de gráfico, desde que deixe o conceito mais didático.
 
 <a id="f434"></a>
-**F434 — "Bom e ruim" com o bom separado do ruim.** Pedido no playtest de 21/12/2026: o aviso "Bom e ruim" dos tópicos de conceito é um bloco azul com "Bom: … Ruim: …" num parágrafo só (`frontend/features/tutorial/components/topic-view.tsx:44-58`, campo `callout: string` em `frontend/features/tutorial/lib/topics.ts:59-60`), e os dois lados se confundem. A ideia dela: o bom em verde e o ruim em vermelho, ou em seções. **Antes do código:** o desenho pela impeccable, com o "Juros compostos" de hoje e duas variantes. O `callout` vira dois campos (`good` e `bad`) nos 82 tópicos de conceito; os três que não têm o aviso (ordem a mercado e limitada, médias móveis, como ler as médias móveis) continuam sem ele.
+**F434 — "Bom e ruim" com o bom separado do ruim.** Pedido no playtest de 21/12/2026: o aviso "Bom e ruim" dos tópicos de conceito é um bloco azul com "Bom: … Ruim: …" num parágrafo só (`frontend/features/tutorial/components/topic-view.tsx:44-58`, campo `callout: string` em `frontend/features/tutorial/lib/topics.ts:59-60`), e os dois lados se confundem. A ideia dela: o bom em verde e o ruim em vermelho, ou em seções. **Antes do código:** o desenho pela impeccable, com o "Juros compostos" de hoje e duas variantes. O `callout` vira dois campos (`good` e `bad`) nos 79 tópicos de conceito que têm o aviso; os três sem ele (ordem a mercado e limitada, médias móveis, como ler as médias móveis) continuam sem. Decidido em 21/12/2026: 76 avisos seguem "Bom: … Ruim: …" e se dividem por script; os três em prosa corrida (Onde pôr o dinheiro, Alavancagem e Nota de risco) são reescritos em bom e ruim, e a Lilo confere os textos antes do commit.
 
 <a id="f435"></a>
 **F435 — Animações dos Fundamentos refeitas pela impeccable.** Pedido no playtest de 21/12/2026: os tópicos de "Antes de investir" feitos sem a impeccable ficaram abstratos e destoam dos bons. **Tópicos:** "Onde pôr o dinheiro"; "Risco e retorno" (ocupa espaço e ilustra pouco); "Diversificação"; "Inflação e retorno real" (talvez esteja bom: rever se dá para melhorar); "Liquidez e prazo"; "A previsão da meta". **Como (igual nos três cards de refazer):** a impeccable desenha cada tópico na sessão principal, com a cena de hoje ao lado e duas variantes, e com a skill de animação se o teste dela der vantagem. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não só os números e cartões (o exemplo da Lilo é o prêmio de risco do Tesouro, que só faz sentido com a dívida subindo e descendo ao lado). A cena pode ter objetos, ícones, calendário e outros gráficos além da animação. O roteiro dos passos fica onde está bom e muda onde a cena nova pedir. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos. Tópicos que a varredura achar e a Lilo escolher entram no card da trilha deles.
@@ -406,6 +408,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.1 | [F411](#f411) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
+| **F438** | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | N34, N15 | — | M28 · 5.1 | — | Onde o benefício parcial fica na régua de 1 a 5 da marca do governo (hoje a isenção setorial é 2 e taxar um setor é 4); a reação dos eleitores e das promessas a uma alíquota abaixo da geral (`backend/features/government/voters.py`, `promises.py`); se o impulso do setor isento (`sector_boost.py`) vale também para o benefício parcial, em proporção; o que acontece com as medidas já aprovadas e com saves que têm SECTOR_TAX e SECTOR_EXEMPT. |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -442,6 +445,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
+
+<a id="f438"></a>
+**F438 — Alíquota própria do setor, de 0% ao teto, numa régua só.** Pedido no playtest de 21/12/2026. No diálogo de nova medida de imposto do setor, o seletor "Taxar a mais | Isentar" e a barra "Quanto (pontos)" (`frontend/features/government/components/new-measure-dialog.tsx:332-370`) complicam o que no imposto geral é uma régua só. **Decidido em 21/12/2026:** o seletor sai e fica uma régua em %, igual à da alíquota geral: vai de 0% (Isento) até a alíquota geral mais 20 pontos, nasce na alíquota de hoje do setor com a marca "Hoje X%", e a descrição embaixo acompanha a posição. Abaixo da geral, a régua dá um benefício fiscal: o setor paga menos que a média (com a geral em 15%, um setor em 10%). Hoje o motor só aceita isentar (0%) ou somar de 0,1 a 20 pontos à geral (`backend/features/government/government_book.py:3566-3570`), porque a expansão de governo nasceu com esses dois exemplos de medida; o pedido do setor passa a ser a alíquota própria dele, e voltar à geral também é uma escolha da régua.
 
 ---
 
