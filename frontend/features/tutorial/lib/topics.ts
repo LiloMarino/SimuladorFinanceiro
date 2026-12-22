@@ -1595,7 +1595,7 @@ const registry = {
       "O jogo mede o retorno pela cota, como num fundo: só o que os investimentos renderam move o número; o aporte entra como dinheiro novo, não como ganho.",
     steps: [
       "Você começa com **R$ 10.000** e a cota vale **1,00**.",
-      "Em três meses a carteira rende **2%** e a cota vai a **1,02**. Você aportou R$ 3.000 no caminho: o patrimônio passa de R$ 13.000, mas o aporte não é ganho.",
+      "Em três meses a carteira rende **2%** e a cota vai a **1,02**. Você aportou R$ 3.000 no caminho: o patrimônio vai a R$ 13.200, mas o aporte não é ganho.",
       "O **retorno acumulado** é a variação da cota desde o começo: **+2%**.",
       "O **retorno anual** leva esse ritmo a um ano: 2% em 63 pregões, composto até 252, dá **~8,2% ao ano**.",
     ],

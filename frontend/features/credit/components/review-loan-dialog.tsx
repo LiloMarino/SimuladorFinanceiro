@@ -107,7 +107,9 @@ export function ReviewLoanDialog({ open, onOpenChange, quote, rating, container 
             <Alert variant="warning">
               <TriangleAlert />
               <AlertTitle>Sem caixa no dia {quote.due_day}, a parcela atrasa</AlertTitle>
-              <AlertDescription>Multa de 2%, mora de 1% ao mês e nota menor. Nada é vendido sozinho.</AlertDescription>
+              <AlertDescription>
+                Multa de 2%, mora de 1% ao mês e nota menor. Antes, o jogo vende a renda fixa que puder.
+              </AlertDescription>
             </Alert>
           </div>
         </DialogBody>
