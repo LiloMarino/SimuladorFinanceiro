@@ -278,6 +278,47 @@ export const COMPOUND_TIMELINE = [
   { start: 14.6, step: 3, year: COMPOUND.years },
 ] as const;
 
+/** Onde pôr o dinheiro: R$ 10.000 por 12 meses em cada lugar, na mesma régua de R$ 7.600 a R$ 13.000. */
+export const OPTIONS = {
+  start: 10_000,
+  months: 12,
+  cdi: 0.1,
+  stockUp: 12_500,
+  stockDown: 8_000,
+  fundGrossRate: 0.12,
+  fundFeeRate: 0.02,
+  sellMonth: 7,
+  min: 7_600,
+  max: 13_000,
+} as const;
+
+// Oscilação ilustrativa do dia a dia: some no mês 0 e no mês 12, onde cada curva chega ao valor combinado
+const wiggle = (month: number, seed: number) =>
+  0.6 * Math.sin(2.3 * month + seed) + 0.4 * Math.sin(5.7 * month + 2 * seed);
+const swing = (month: number) => Math.sin((Math.PI * month) / OPTIONS.months);
+
+/** O valor, mês a mês, de cada lugar: ações (o ano bom e o ruim), renda fixa, o preço do dia do Tesouro e a cota do fundo. */
+export const optionValue = {
+  stockUp: (month: number) =>
+    OPTIONS.start +
+    ((OPTIONS.stockUp - OPTIONS.start) * month) / OPTIONS.months +
+    650 * swing(month) * wiggle(month, 1),
+  stockDown: (month: number) =>
+    OPTIONS.start -
+    ((OPTIONS.start - OPTIONS.stockDown) * month) / OPTIONS.months +
+    650 * swing(month) * wiggle(month, 2.4),
+  fixed: (month: number) => OPTIONS.start * (1 + OPTIONS.cdi) ** (month / OPTIONS.months),
+  treasuryPrice: (month: number) =>
+    optionValue.fixed(month) +
+    ((OPTIONS.months - month) / OPTIONS.months) * Math.min(1, month / 1.5) * (480 * Math.sin(1.7 * month) - 300),
+  fundGross: (month: number) =>
+    OPTIONS.start * (1 + OPTIONS.fundGrossRate) ** (month / OPTIONS.months) + 420 * swing(month) * wiggle(month, 4.1),
+  fundNet: (month: number) => optionValue.fundGross(month) * (1 - (OPTIONS.fundFeeRate * month) / OPTIONS.months),
+};
+
+/** O que a taxa do fundo tirou da carteira da gestora ao fim dos 12 meses. */
+export const fundFee = () => optionValue.fundGross(OPTIONS.months) - optionValue.fundNet(OPTIONS.months);
+
 /** Risco e retorno: o retorno de cada ano dos dois ativos. */
 export const RISK_RETURNS = {
   steady: [0.1, 0.1, 0.1, 0.1, 0.1],
@@ -300,8 +341,30 @@ export function diversifiedResult() {
   return { share, parts, concentrated, spread };
 }
 
+/** O dinheiro em quadrados de R$ 100: a ação única tem 100 e cada uma das cinco pilhas tem 20. */
+export const SQUARE = 100;
+
+/** As cinco ações, com quantos quadrados cada uma ganha (+) ou perde (−) no ano. */
+export const DIVERSIFIED_PILES = ["Varejo", "Banco", "Energia", "Mineração", "Saúde"].map((name, index) => ({
+  name,
+  squares: DIVERSIFIED.total / DIVERSIFIED.returns.length / SQUARE,
+  change: Math.round(((DIVERSIFIED.total / DIVERSIFIED.returns.length) * (DIVERSIFIED.returns[index] ?? 0)) / SQUARE),
+  rate: DIVERSIFIED.returns[index] ?? 0,
+}));
+
+/** O total em reais das cinco pilhas depois de `changed` delas terem mudado, na ordem em que entram. */
+export function pilesTotal(changed: number) {
+  return DIVERSIFIED_PILES.reduce(
+    (sum, pile, index) => sum + (pile.squares + (index < changed ? pile.change : 0)) * SQUARE,
+    0,
+  );
+}
+
 /** Retorno real: o rendimento descontada a inflação, (1 + rendimento) / (1 + inflação) − 1. */
 export const realReturn = (nominal: number, inflation: number) => (1 + nominal) / (1 + inflation) - 1;
+
+/** Inflação e retorno real: R$ 10.000 por um ano, com a inflação a 6% e o rendimento a 5% ou a 8%. */
+export const REAL = { start: 10_000, inflation: 0.06, low: 0.05, high: 0.08 } as const;
 
 /** Liquidez: dois CDBs com o CDI a 10% ao ano, por 24 meses. */
 export const LIQUIDITY = {
@@ -312,13 +375,39 @@ export const LIQUIDITY = {
   months: 24,
   needMonth: 8,
   need: 3_000,
+  businessDaysPerMonth: 21,
+  overdraftSpread: 0.0702,
 } as const;
 
-/** O saldo de um CDB mês a mês, rendendo `share` do CDI. */
-export function cdbPath(share: number) {
-  const annual = LIQUIDITY.cdi * share;
-  return Array.from({ length: LIQUIDITY.months + 1 }, (_, month) => LIQUIDITY.start * (1 + annual) ** (month / 12));
+const CDI_DAILY = (1 + LIQUIDITY.cdi) ** (1 / (LIQUIDITY.businessDaysPerMonth * 12)) - 1;
+
+/** O saldo de um CDB depois de `months` meses, rendendo `share` do CDI: o motor rende por dia útil. */
+export function cdbValue(share: number, months: number) {
+  return LIQUIDITY.start * (1 + CDI_DAILY * share) ** (LIQUIDITY.businessDaysPerMonth * months);
 }
+
+/** A taxa diária do CDI e a do CDB que paga `share` dele. */
+export const cdbDailyRate = (share: number) => CDI_DAILY * share;
+
+/** Quanto o CDB de prazo rende a mais que o de liquidez diária até o vencimento. */
+export const lockedAdvantage = () =>
+  cdbValue(LIQUIDITY.locked, LIQUIDITY.months) - cdbValue(LIQUIDITY.daily, LIQUIDITY.months);
+
+/** Cheque especial: a SELIC do mês mais o spread do jogo. */
+export const overdraftMonthlyRate = () => (1 + LIQUIDITY.cdi) ** (1 / 12) - 1 + LIQUIDITY.overdraftSpread;
+
+/** O juro do cheque especial sobre a conta de R$ 3.000 depois de `months` meses de caixa negativo. */
+export function overdraftCost(months: number) {
+  const daily = (1 + overdraftMonthlyRate()) ** (1 / LIQUIDITY.businessDaysPerMonth) - 1;
+  return LIQUIDITY.need * ((1 + daily) ** (LIQUIDITY.businessDaysPerMonth * months) - 1);
+}
+
+/** A previsão da meta: R$ 930.000 de patrimônio numa meta de R$ 1.500.000, com R$ 120.000 de ganho nos últimos 12 meses. */
+export const GOAL = { target: 1_500_000, worth: 930_000, gain12: 120_000, window: 12 } as const;
+
+/** O ritmo é o ganho médio por mês da janela; os meses até a meta são o que falta dividido pelo ritmo. */
+export const goalPace = (gain: number = GOAL.gain12) => gain / GOAL.window;
+export const monthsToGoal = (pace: number) => (GOAL.target - GOAL.worth) / pace;
 
 // Boleta e renda variável
 
@@ -553,6 +642,206 @@ export const DOLLAR_TIMELINE = (() => {
     at(20.4, 3, { ...exit, exit: 5 }),
     at(21.2, 3, { ...exit, exit: 6 }),
     at(21.8, 3, { ...exit, exit: 7 }),
+  );
+})();
+
+/**
+ * Linha do tempo de Onde pôr o dinheiro. `lane`: o lugar em cena (1 ações, 2 renda fixa, 3 Tesouro, 4 fundos); os de antes
+ * já estão completos. `month`: o calendário do lugar em cena, que chega lá em `move` segundos; `end`: os valores de chegada.
+ */
+export const OPTIONS_TIMELINE = (() => {
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{ lane: number; month: number; end: boolean; move: number }>,
+  ) => ({
+    start,
+    step,
+    lane: 1,
+    month: 0,
+    end: false,
+    move: 0,
+    ...state,
+  });
+  type Beat = ReturnType<typeof at>;
+  const lane = (number: number, step: number, from: number, run: number): [Beat, Beat, Beat] => [
+    at(from, step, { lane: number }),
+    at(from + 0.3, step, { lane: number, month: OPTIONS.months, move: run }),
+    at(from + 0.5 + run, step, { lane: number, month: OPTIONS.months, end: true }),
+  ];
+  return timeline(...lane(1, 0, 0, 3), ...lane(2, 1, 4.2, 3), ...lane(3, 2, 8.4, 3.4), ...lane(4, 3, 12.8, 3));
+})();
+
+/** O retorno de cada ano dos dois ativos e o valor de cada um (R$ 10.000 de partida). */
+export const RISK_PATHS = { steady: growth(RISK_RETURNS.steady), bumpy: growth(RISK_RETURNS.bumpy) };
+
+/**
+ * Linha do tempo de Risco e retorno. `a` e `b`: até que ano a linha de cada ativo está desenhada (chega lá em `move`
+ * segundos); `note`: o selo do momento (1 o B à frente, 2 a queda e o saque, 3 a chegada).
+ */
+export const RISK_TIMELINE = (() => {
+  const at = (start: number, step: number, state: Partial<{ a: number; b: number; note: number; move: number }>) => ({
+    start,
+    step,
+    a: 0,
+    b: 0,
+    note: 0,
+    move: 0,
+    ...state,
+  });
+  const years = RISK_RETURNS.steady.length;
+  return timeline(
+    at(0, 0, {}),
+    at(0.4, 0, { a: years, move: 2.4 }),
+    at(3, 1, { a: years }),
+    at(3.3, 1, { a: years, b: 2, move: 2.6 }),
+    at(6.2, 1, { a: years, b: 2, note: 1 }),
+    at(7, 2, { a: years, b: 3, move: 1.6 }),
+    at(8.8, 2, { a: years, b: 3, note: 2 }),
+    at(11, 3, { a: years, b: years, move: 3 }),
+    at(14.2, 3, { a: years, b: years, note: 3 }),
+  );
+})();
+
+/**
+ * Linha do tempo de Diversificação. `left`: a ação única (1 inteira, 2 depois da queda); `piles`: as cinco ações em
+ * cena; `changed`: quantas já mudaram, na ordem das pilhas; `compare`: 1 as barras, 2 a conta da perda.
+ */
+export const DIVERSIFICATION_TIMELINE = (() => {
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{ left: number; piles: boolean; changed: number; compare: number }>,
+  ) => ({ start, step, left: 0, piles: false, changed: 0, compare: 0, ...state });
+  const fall = { left: 2 };
+  const piles = { ...fall, piles: true };
+  return timeline(
+    at(0, 0, {}),
+    at(0.3, 0, { left: 1 }),
+    at(2, 0, fall),
+    at(3.5, 1, piles),
+    at(5.2, 1, { ...piles, changed: 1 }),
+    at(7, 2, { ...piles, changed: 2 }),
+    at(8.2, 2, { ...piles, changed: 3 }),
+    at(9.2, 2, { ...piles, changed: 4 }),
+    at(10.2, 2, { ...piles, changed: 5 }),
+    at(11, 3, { ...piles, changed: 5, compare: 1 }),
+    at(12.4, 3, { ...piles, changed: 5, compare: 2 }),
+  );
+})();
+
+/**
+ * Linha do tempo de Inflação e retorno real. `saldo` e `price`: o valor do saldo e da compra, que chegam lá em `move`
+ * segundos junto do calendário de 12 meses (`month`); `grid`: os 100 quadrados da compra (1 com 5%, 2 com 8%);
+ * `result`: a conta do retorno real.
+ */
+export const REAL_TIMELINE = (() => {
+  const priceEnd = REAL.start * (1 + REAL.inflation);
+  const lowEnd = REAL.start * (1 + REAL.low);
+  const highEnd = REAL.start * (1 + REAL.high);
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{ saldo: number; price: number; month: number; grid: number; result: boolean; move: number }>,
+  ) => ({
+    start,
+    step,
+    saldo: REAL.start,
+    price: REAL.start,
+    month: 0,
+    grid: 0,
+    result: false,
+    move: 0,
+    ...state,
+  });
+  const low = { saldo: lowEnd, price: priceEnd, month: 12 };
+  return timeline(
+    at(0, 0, {}),
+    at(0.4, 0, { saldo: lowEnd, month: 12, move: 2.8 }),
+    at(3.5, 1, { saldo: lowEnd }),
+    at(3.9, 1, { saldo: lowEnd, price: priceEnd, month: 12, move: 2.8 }),
+    at(7, 2, { ...low, grid: 1 }),
+    at(8.8, 2, { ...low, grid: 1, result: true }),
+    at(11, 3, { price: priceEnd }),
+    at(11.4, 3, { saldo: highEnd, price: priceEnd, month: 12, move: 2.6 }),
+    at(14.2, 3, { saldo: highEnd, price: priceEnd, month: 12, grid: 2 }),
+    at(15, 3, { saldo: highEnd, price: priceEnd, month: 12, grid: 2, result: true }),
+  );
+})();
+
+/**
+ * Linha do tempo de Liquidez e prazo. `month`: o calendário (0 a 24); `rates`: 1 as taxas diárias, 2 a nota da diferença;
+ * `bill`: a conta de R$ 3.000 (1 chegou, 2 o caixa ficou negativo); `paid`: o CDB diário pagou a conta; `overdraft`: meses
+ * de cheque especial. Cada valor chega lá em `move` segundos.
+ */
+export const LIQUIDITY_TIMELINE = (() => {
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{ month: number; rates: number; bill: number; paid: boolean; overdraft: number; move: number }>,
+  ) => ({ start, step, month: 0, rates: 0, bill: 0, paid: false, overdraft: 0, move: 0, ...state });
+  const { months, needMonth } = LIQUIDITY;
+  const back = { month: needMonth, rates: 2 };
+  const paid = { ...back, bill: 1, paid: true };
+  return timeline(
+    at(0, 0, {}),
+    at(1.4, 0, { rates: 1 }),
+    at(3.5, 1, { rates: 2 }),
+    at(4.2, 1, { rates: 2, month: months, move: 3.6 }),
+    at(8, 2, { ...back, move: 1 }),
+    at(9.4, 2, { ...back, bill: 1 }),
+    at(10.6, 2, paid),
+    at(11.6, 2, { ...paid, bill: 2 }),
+    at(12.5, 3, { ...paid, bill: 2 }),
+    at(13, 3, { ...paid, bill: 2, month: needMonth + 2, overdraft: 2, move: 3 }),
+  );
+})();
+
+/**
+ * Linha do tempo de A previsão da meta. `road`: até onde a barra da meta enche (fração); `hist`: o último ano de patrimônio;
+ * `stairs`: os 12 ganhos mensais; `bracket`: a soma deles; `l1`, `l2` e `l3`: as previsões a R$ 10.000, R$ 12.000 e R$ 8.000
+ * por mês, desenhadas em `move` segundos.
+ */
+export const GOAL_TIMELINE = (() => {
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{
+      road: number;
+      hist: boolean;
+      stairs: boolean;
+      bracket: boolean;
+      l1: boolean;
+      l2: boolean;
+      l3: boolean;
+      move: number;
+    }>,
+  ) => ({
+    start,
+    step,
+    road: 0,
+    hist: false,
+    stairs: false,
+    bracket: false,
+    l1: false,
+    l2: false,
+    l3: false,
+    move: 0,
+    ...state,
+  });
+  const road = Math.floor((GOAL.worth / GOAL.target) * 100) / 100;
+  const year = { road, hist: true, stairs: true, bracket: true };
+  return timeline(
+    at(0, 0, {}),
+    at(0.4, 0, { road, move: 2 }),
+    at(4, 1, { road }),
+    at(4.3, 1, { road, hist: true, move: 1.5 }),
+    at(6.2, 1, { road, hist: true, stairs: true }),
+    at(7.4, 1, year),
+    at(8, 2, year),
+    at(8.3, 2, { ...year, l1: true, move: 2.6 }),
+    at(11.9, 2, { ...year, l1: true, l2: true, move: 1.3 }),
+    at(13.5, 2, { ...year, l1: true, l2: true, l3: true, move: 1.5 }),
   );
 })();
 

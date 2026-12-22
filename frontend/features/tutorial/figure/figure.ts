@@ -3,6 +3,7 @@ import { Candles } from "./candles";
 import { Columns } from "./columns";
 import { Frame, Heading, Legend, Part } from "./frame";
 import { Lines } from "./lines";
+import { Months, MonthChip } from "./months";
 import { Counting, Live } from "./motion";
 import { Impacts } from "./impacts";
 import { Parts } from "./parts";
@@ -33,4 +34,6 @@ export const Figure = {
   Reveal,
   Counting,
   Live,
+  Months,
+  MonthChip,
 };
