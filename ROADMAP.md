@@ -64,12 +64,11 @@
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F444**](#f444) | Docs | Visual da docs com a identidade do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (66 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (67 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -139,6 +138,7 @@
 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 | — | — | — | ✅ |
 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
+| [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
 
 </details>
 
@@ -154,7 +154,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 35/44 concluídos
+> **Progresso:** 36/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -200,7 +200,7 @@
 | 40 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | — | ✅ Concluído |
 | 41 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
 | 42 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | — | ✅ Concluído |
-| 43 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
+| 43 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | — | ✅ Concluído |
 | 44 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
 
 ### 5.2 — Jogo pela internet e servidor (M27)
@@ -245,7 +245,6 @@
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 37º | 1 | Médio | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 39º | 0 | — | — | 🔍 |
 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 · 41º | 0 | Médio | Bom | ⏳ |
-| [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | M28 · 5.1 · 43º | 0 | Alto | Bom | ⏳ |
 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 · 44º | 0 | Alto | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
@@ -273,7 +272,6 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
 | **F440** | Melhoria | Animações da Análise refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
-| **F442** | Melhoria | Animações de Governo e economia refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Alto | Médio | Alto | Bom |
 | **F443** | Melhoria | Animações de Sua profissão refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Alto | Médio | Alto | Bom |
 | **F444** | Docs | Visual da docs com a identidade do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Alto | Bom |
 
@@ -343,9 +341,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f440"></a>
 **F440 — Animações da Análise refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. Aqui a cena só acende cartões com os números do texto, sem figura do que eles explicam. **Tópico de teste:** "Giro e custo de impacto" (nenhuma figura mostra a compra que empurra o preço). **Os outros:** "Retorno sobre o aportado" (falta o aporte contra o ganho); "Ler o backtest". **Junto, fora da rodada de teste:** no "Retorno anual e acumulado", o passo 2 diz que o patrimônio "passa de R$ 13.000"; o texto passa a dizer o valor que a barra mostra, R$ 13.200. **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
-
-<a id="f442"></a>
-**F442 — Animações de Governo e economia refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. Vale para os 14 tópicos da trilha. **Tópico de teste:** "As ligações da economia" (quatro efeitos em cadeia, Phillips, hiato, impulso fiscal e efeito expulsão, que hoje são quatro cartões soltos). **Os outros:** A SELIC e o Copom; Juro real e inflação; O dólar e a bolsa; A conta do governo; Impostos, gastos e a fila das medidas; A base do governo; Emendas e favorecimento; Como os votos viram cadeiras; Pesquisas: intenção, válidos e margem; Apoio, rejeição e afinidade; Promessas, capital político e legado; Estatais; Fundar, vender e o Fundo Soberano. Em alguns deles o cartão aceso não é o que o texto do passo cita; a cena nova acerta a ordem. **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
 
 <a id="f443"></a>
 **F443 — Animações de Sua profissão refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. Vale para os 13 tópicos da trilha. **Tópico de teste:** "O Bancário e o Tesouro prefixado" (junta a profissão a um título, e a ligação entre os dois só existe no texto). **Os outros:** A renda da profissão; Demissão e imprevisto de saúde; Experiência no setor; O regime CLT; A sala do Corretor; O capital da empresa; O preço do Autônomo; O dólar travado do Exportador; O aluguel do Locador; O primeiro emprego; O Auxílio e o Pé-de-Meia; A previdência do Aposentado. **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
@@ -450,6 +445,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F438** | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | N34, N15 | — | M28 · 5.1 |
 | **F439** | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | N25 | — | M28 · 5.1 |
 | **F441** | Melhoria | Animações do Crédito refeitas pela impeccable | N25 | — | M28 · 5.1 |
+| **F442** | Melhoria | Animações de Governo e economia refeitas pela impeccable | N25 | — | M28 · 5.1 |
 
 <a id="f123"></a>
 **F123 — Redesenhar o aviso de conquista desbloqueada.** Hoje o aviso (`achievement-toast.tsx`, aberto com `toast.custom` do sonner) é um cartão escuro de 380 px com uma faixa amarela de 3 px à esquerda, o ícone, o rótulo amarelo em maiúsculas ("Conquista desbloqueada"), o nome e a descrição; quando várias saem no mesmo dia, vira uma lista com "Ver todas". **Decidido em 21/12/2026:** no desenho da skill impeccable (`.claude/trabalho/desenho-aviso-conquista/index.html`, variante 4 "Selo com a cor da categoria", fotos em `index.html?foto=1&v=4&estado=<uma|duas|cinco|secreta|meta>&w=<1920|1366>&h=<1080|768>`, mais `&anim=1` para a entrada). A crítica do aviso atual deu 14 de 28 nas heurísticas: o aviso de recompensa está vestido de aviso de sistema (mesmo cartão navy, mesmo amarelo do alerta, rótulo em caixa alta acima do nome), some na pilha de compras e vendas no ritmo rápido e não leva a lugar nenhum. As outras variantes ficaram de fora: o cartão escuro com selo (com a barra de ouro recusada e as duas versões de quadrado com poço) continuava se misturando na pilha, o cartão claro destoava do tema e o compacto ficou discreto demais. O aviso passa a ser assim:
@@ -644,6 +640,9 @@ A documentação das conquistas (`docs/docs/como-usar/conquistas.md`) e as recei
 
 <a id="f441"></a>
 **F441 — Animações do Crédito refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. **Tópico de teste:** "Atraso e cheque especial" (o juro que se acumula com o tempo não aparece). **Os outros:** "Consignado"; "Juro do empréstimo e Tabela Price" (o gráfico das parcelas fica vazio nos passos 1 e 2, que falam do juro, e só aparece no 3). **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
+
+<a id="f442"></a>
+**F442 — Animações de Governo e economia refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. Vale para os 14 tópicos da trilha. **Tópico de teste:** "As ligações da economia" (quatro efeitos em cadeia, Phillips, hiato, impulso fiscal e efeito expulsão, que hoje são quatro cartões soltos). **Os outros:** A SELIC e o Copom; Juro real e inflação; O dólar e a bolsa; A conta do governo; Impostos, gastos e a fila das medidas; A base do governo; Emendas e favorecimento; Como os votos viram cadeiras; Pesquisas: intenção, válidos e margem; Apoio, rejeição e afinidade; Promessas, capital político e legado; Estatais; Fundar, vender e o Fundo Soberano. Em alguns deles o cartão aceso não é o que o texto do passo cita; a cena nova acerta a ordem. **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
 
 ---
 
