@@ -23,6 +23,7 @@ from backend.core.exceptions.http_exceptions import (
     UnprocessableEntityError,
 )
 from backend.features.government import governance, house
+from backend.features.government.federations import Federation
 from backend.features.government.governance import build_governance
 from backend.features.government.government_book import GovernmentBook
 from backend.features.government.state import replay
@@ -169,6 +170,56 @@ def test_the_panel_offers_the_guide_until_the_vote_day_ends(
     vote = leader.queue[0].vote
     assert vote is not None and vote.guide is not None
     assert vote.guide.deadline == FIRST_VOTE
+
+
+@pytest.mark.parametrize("orientation", [True, False])
+def test_the_scenario_of_a_federation_leader_matches_the_vote_after_the_guidance(
+    book: GovernmentBook,
+    engine,
+    market,
+    monkeypatch: pytest.MonkeyPatch,
+    orientation: bool,
+):
+    monkeypatch.setattr(governance, "_portfolio", lambda *_: None)
+    govern(book, engine)
+    propose(book)
+    mine = alice_bloc(book)
+    partner = next(
+        b
+        for b in book.state.house_on(QUEUED_DAY).seated
+        if b.party_id not in (None, mine.party_id)
+    )
+    assert mine.party_id is not None and partner.party_id is not None
+    book.state.federations[1] = Federation(
+        id=1,
+        parties=(mine.party_id, partner.party_id),
+        candidate_party_id=mine.party_id,
+        candidate_id=ALICE.id,
+        name="Federação",
+        cycle=1,
+        formed_on=CAMPAIGN_OPEN,
+        in_force_from=CAMPAIGN_OPEN,
+        ends_on=date(2026, 1, 1),
+    )
+    monkeypatch.setattr(
+        "backend.features.government.federations.orientation_party",
+        lambda *_: mine.party_id,
+    )
+
+    def vote():
+        panel = build_governance(book, engine, USERS, ALICE, QUEUED_DAY, no_pay)
+        assert panel.queue[0].vote is not None
+        return panel.queue[0].vote
+
+    guide = vote().guide
+    assert guide is not None
+    [scenario] = [s for s in guide.scenarios if s.orientation is orientation]
+    book.guide(ALICE, QUEUED_DAY, 1, orientation)
+    after = vote()
+
+    assert [b.orientation for b in after.blocs if b.key == partner.key] == [orientation]
+    assert (scenario.low, scenario.high) == (after.low, after.high)
+    assert scenario.pass_chance == after.pass_chance
 
 
 def test_a_guided_bloc_follows_the_leader_and_an_unguided_one_follows_the_default(

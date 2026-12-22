@@ -88,7 +88,17 @@ describe("nextStep", () => {
   });
 
   it("lembra o placar da votação que derrubou a medida", () => {
-    const vote = { blocs: [], needed: 51, yes: 44, no: 57, defected: 2, low: null, high: null, guide: null };
+    const vote = {
+      blocs: [],
+      needed: 51,
+      yes: 44,
+      no: 57,
+      defected: 2,
+      low: null,
+      high: null,
+      guide: null,
+      pass_chance: null,
+    };
     expect(nextStep(measure({ status: "REJECTED", vote }), "2020-03-14")).toBe("Rejeitada por 57 a 44");
   });
 });

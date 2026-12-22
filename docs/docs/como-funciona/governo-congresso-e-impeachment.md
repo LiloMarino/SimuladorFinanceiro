@@ -17,9 +17,9 @@ Cada partido com cadeiras forma uma bancada, e a bancada tem uma orientação, S
 - Sim, se for a bancada do partido que propôs a medida ou a de um partido com acordo de apoio com o governo (o acordo orienta Sim em tudo o que o governo propõe).
 - A orientação padrão do partido, nos demais casos: uma lista de Sim ou Não para cada valor que a medida pode puxar (por exemplo, mercado livre ou justiça social). A medida vale pelo valor que ela mais avança, e Não se ela não puxa nenhum. Os partidos do computador seguem as bandeiras deles.
 
-Nem todo deputado obedece. Cada bancada tem eleitores com opiniões sobre a medida, e quanto mais a orientação contraria o que esses eleitores querem, maior a fatia da bancada que vota contra o líder. A fatia nunca passa de um terço. Ex.: numa bancada de 15 deputados cujos eleitores rejeitam por completo a medida que o líder orientou Sim, até 5 deputados podem votar Não (um terço de 15). Se os eleitores só se incomodam um pouco, a fatia é proporcionalmente menor. O sorteio de quem desobedece é feito deputado a deputado, e a mesma partida sempre sorteia igual.
+Nem todo deputado obedece. Cada bancada tem eleitores com opiniões sobre a medida, e quanto mais a orientação contraria o que esses eleitores querem, maior a chance de cada deputado votar contra o líder. Essa chance nunca passa de 1 em 3. Ex.: numa bancada de 15 deputados cujos eleitores rejeitam por completo a medida que o líder orientou Sim, devem votar Não cerca de 5 (um terço de 15); no dia podem ser mais ou menos. Se os eleitores só se incomodam um pouco, a fatia é proporcionalmente menor. O sorteio de quem desobedece é feito deputado a deputado, e a mesma partida sempre sorteia igual.
 
-Por isso a tela mostra o placar previsto em faixa: o menor Sim, se todos que podem desobedecer votarem contra, e o maior, se ninguém desobedecer. Ex.: placar de Sim 52 a 57: a medida passa mesmo no pior caso, porque 52 é maior que 51. Com o pior caso abaixo de 51 e o melhor acima, o resultado depende do sorteio.
+Por isso a tela mostra o placar provável em faixa e a chance de passar. A faixa vai do Sim com os deputados que devem desobedecer votando contra até o Sim sem nenhum desobediente; é o provável, não uma garantia. A chance se lê assim: passa em 80 de cada 100 quer dizer que, em 80 de cada 100 votações como essa, a medida passa e, nas outras 20, cai. A tela só diz “Passa” ou “Cai”, sem número, quando o resultado é certo.
 
 A aprovação do governo não decide o voto de cada medida. Ela pesa de outro jeito: governo fraco encarece o apoio da base e, abaixo de 25, abre o caminho do impeachment.
 
@@ -107,7 +107,7 @@ Apontar a obra para um setor em que o próprio presidente tem ações custa apro
 
 ## A base do governo e as emendas
 
-O presidente monta a base propondo um acordo a um partido com bancada: o governo paga uma emenda todo mês e, em troca, o líder do partido orienta Sim em tudo o que o governo propuser (até um terço da bancada ainda pode desobedecer, como em qualquer votação). A emenda custa 0,005% do PIB por ano por cadeira (a UPR, o centrão, cobra uma vez e meia), entra no gasto do governo. Ex.: uma bancada de 20 cadeiras custa 20 × 0,005% = 0,1% do PIB por ano. O acordo vale até o fim do mandato.
+O presidente monta a base propondo um acordo a um partido com bancada: o governo paga uma emenda todo mês e, em troca, o líder do partido orienta Sim em tudo o que o governo propuser (parte da bancada ainda pode desobedecer, como em qualquer votação). A emenda custa 0,005% do PIB por ano por cadeira (a UPR, o centrão, cobra uma vez e meia), entra no gasto do governo. Ex.: uma bancada de 20 cadeiras custa 20 × 0,005% = 0,1% do PIB por ano. O acordo vale até o fim do mandato.
 
 O partido de jogador tem 15 dias para responder, e o partido do computador aceita quando tem ao menos 2 das 3 bandeiras em comum com o governo. Depois de uma recusa, nova proposta ao mesmo partido só em 30 dias. Com o governo fraco (aprovação abaixo de 35), a bancada passa a cobrar 50% a mais do que já recebe, uma vez por queda: ela só cobra de novo depois que a aprovação fecha um mês acima de 45.
 

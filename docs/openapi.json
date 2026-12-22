@@ -20231,9 +20231,9 @@
             "type": "boolean",
             "title": "Guided"
           },
-          "may_defect": {
+          "expected_defectors": {
             "type": "integer",
-            "title": "May Defect"
+            "title": "Expected Defectors"
           },
           "yes": {
             "anyOf": [
@@ -20303,7 +20303,7 @@
           "seats",
           "orientation",
           "guided",
-          "may_defect",
+          "expected_defectors",
           "yes",
           "no",
           "defected",
@@ -34833,9 +34833,13 @@
             "type": "integer",
             "title": "High"
           },
-          "may_defect": {
+          "expected_defectors": {
             "type": "integer",
-            "title": "May Defect"
+            "title": "Expected Defectors"
+          },
+          "pass_chance": {
+            "type": "number",
+            "title": "Pass Chance"
           },
           "cause": {
             "anyOf": [
@@ -34865,7 +34869,8 @@
           "orientation",
           "low",
           "high",
-          "may_defect",
+          "expected_defectors",
+          "pass_chance",
           "cause",
           "cause_share"
         ],
@@ -57350,6 +57355,17 @@
             ],
             "title": "High"
           },
+          "pass_chance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pass Chance"
+          },
           "guide": {
             "anyOf": [
               {
@@ -57371,6 +57387,7 @@
           "defected",
           "low",
           "high",
+          "pass_chance",
           "guide"
         ],
         "title": "VoteDTO",

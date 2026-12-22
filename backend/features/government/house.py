@@ -393,8 +393,8 @@ def count(
     return Tally(yes, no, blocs)
 
 
-def may_defect(seats: int, orientation: bool, want: Decimal) -> int:
-    """Até quantos deputados da bancada podem votar contra a orientação."""
+def expected_defectors(seats: int, orientation: bool, want: Decimal) -> int:
+    """Quantos deputados da bancada devem votar contra a orientação: o esperado, arredondado para cima."""
     return min(seats, math.ceil(seats * defection(contrariety(orientation, want))))
 
 
@@ -403,17 +403,49 @@ def forecast(
     orientations: Mapping[int, bool],
     wanted: Mapping[int, Decimal],
 ) -> tuple[int, int]:
-    """O placar previsto em faixa: do Sim com todos que podem desobedecer votando contra até o Sim sem nenhum."""
+    """O placar provável em faixa: do Sim com os que devem desobedecer votando contra até o Sim sem nenhum."""
     low = high = 0
     for bloc in house.seated:
         orientation = orientations.get(bloc.key, False)
-        risk = may_defect(bloc.seats, orientation, wanted.get(bloc.key, ZERO))
+        risk = expected_defectors(bloc.seats, orientation, wanted.get(bloc.key, ZERO))
         if orientation:
             low += bloc.seats - risk
             high += bloc.seats
         else:
             high += risk
     return low, high
+
+
+def pass_chance(
+    house: House,
+    orientations: Mapping[int, bool],
+    wanted: Mapping[int, Decimal],
+    needed: int,
+) -> float:
+    """
+    A chance, de 0 a 1, de a votação chegar a `needed` votos Sim. Sai só das taxas de
+    desobediência: a semente da votação fica com o `count`. O 0 e o 1 exatos são só dos
+    resultados certos.
+    """
+    # odds[n]: a chance de exatamente n votos Sim entre os deputados já somados
+    odds = [1.0]
+    sure = possible = 0
+    for bloc in house.seated:
+        orientation = orientations.get(bloc.key, False)
+        rate = float(defection(contrariety(orientation, wanted.get(bloc.key, ZERO))))
+        yes = 1 - rate if orientation else rate
+        sure += bloc.seats if yes == 1 else 0
+        possible += bloc.seats if yes > 0 else 0
+        for _ in range(bloc.seats):
+            stay = [chance * (1 - yes) for chance in odds] + [0.0]
+            move = [0.0] + [chance * yes for chance in odds]
+            odds = [a + b for a, b in zip(stay, move, strict=True)]
+    if sure >= needed:
+        return 1.0
+    if possible < needed:
+        return 0.0
+    # O arredondamento do float fica do lado de dentro: nem certeza de passar, nem de cair
+    return min(max(sum(odds[needed:]), 1e-12), 1 - 1e-12)
 
 
 # Impeachment

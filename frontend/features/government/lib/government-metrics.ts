@@ -40,20 +40,21 @@ export const TARGET: MetricInfo = {
 
 export const FORECAST: MetricInfo = {
   label: "Placar previsto",
-  description: "Quantos votos Sim a medida deve ter, em faixa",
-  definition: "Os votos Sim se cada bancada seguir o líder, menos os que podem desobedecer.",
-  example: "Ex.: Sim 52 a 57 → 57 se ninguém desobedecer, 52 se os 5 votarem Não.",
-  reading: "Com o pior caso acima de 51, a medida passa.",
+  description: "Os votos Sim prováveis e a chance de passar",
+  definition:
+    "A faixa vai do Sim com os deputados que devem desobedecer até o Sim sem nenhum. É o provável: cada deputado decide por si e o resultado pode sair dela.",
+  example: "Ex.: passa em 80 de cada 100 quer dizer que, em 80 de cada 100 votações assim, a medida passa.",
+  reading: "Perto de 100 é quase certo passar, perto de 0 é quase certo cair, perto de 50 é cara ou coroa.",
   format: (value) => `${value}`,
   topic: "congress-base",
 };
 
 export const DEFIANCE: MetricInfo = {
-  label: "Pode desobedecer",
-  description: "Deputados que podem votar contra a orientação do líder",
+  label: "Deve desobedecer",
+  description: "Quantos deputados devem votar contra a orientação do líder",
   definition: "A chance de votar contra o líder cresce quando a medida contraria quem elegeu a bancada.",
-  example: "Ex.: até 4 dos 16 deputados podem votar Não.",
-  reading: "Nunca passa de um terço da bancada.",
+  example: "Ex.: cerca de 4 dos 16 deputados devem votar Não; no dia podem ser mais ou menos.",
+  reading: "Quanto mais a medida contraria quem elegeu a bancada, maior o número.",
   format: (value) => `${value}`,
   topic: "congress-base",
 };
@@ -86,7 +87,7 @@ export const BASE_SEATS: MetricInfo = {
   description: "Cadeiras que orientam Sim em tudo o que o governo propõe",
   definition: "A bancada do presidente mais as aliadas: 51 de 101 aprovam uma medida e 68 derrubam o presidente.",
   example: "Ex.: 33 + 24 de aliados = base de 57.",
-  reading: "Folga acima de 51 aguenta a desobediência.",
+  reading: "Quanto maior a folga acima de 51, melhor a base aguenta a desobediência.",
   format: (value) => `${value}`,
   topic: "congress-base",
 };
@@ -95,7 +96,7 @@ export const BASE_DEFECTION: MetricInfo = {
   label: "Desobediência",
   description: "Deputados da base que votaram contra a orientação na última medida",
   definition:
-    "Mesmo com acordo, o líder não manda em todos: até um terço de cada bancada da base ainda pode votar contra a orientação Sim.",
+    "Mesmo com acordo, o líder não manda em todos: em média até um terço de cada bancada da base ainda pode votar contra a orientação Sim.",
   example: "Ex.: 3 deputados da base votaram Não numa medida que a base orientou Sim.",
   reading:
     "Poucos deputados não mudam o resultado quando a folga sobre a maioria é grande. Com a base perto de 51, três votos contra podem derrubar a medida.",

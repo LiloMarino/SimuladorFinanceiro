@@ -6638,8 +6638,8 @@ export interface components {
             orientation: boolean;
             /** Guided */
             guided: boolean;
-            /** May Defect */
-            may_defect: number;
+            /** Expected Defectors */
+            expected_defectors: number;
             /** Yes */
             yes: number | null;
             /** No */
@@ -11395,8 +11395,10 @@ export interface components {
             low: number;
             /** High */
             high: number;
-            /** May Defect */
-            may_defect: number;
+            /** Expected Defectors */
+            expected_defectors: number;
+            /** Pass Chance */
+            pass_chance: number;
             cause: components["schemas"]["VoterGroup"] | null;
             /** Cause Share */
             cause_share: string | null;
@@ -19336,6 +19338,8 @@ export interface components {
             low: number | null;
             /** High */
             high: number | null;
+            /** Pass Chance */
+            pass_chance: number | null;
             guide: components["schemas"]["GuideDTO"] | null;
         };
         /**

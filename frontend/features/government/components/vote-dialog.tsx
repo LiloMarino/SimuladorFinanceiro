@@ -82,7 +82,9 @@ export function VoteDialog({
                 <Legend tone="light" label={voted ? "clara: votou Não" : "clara: Não"} />
               </div>
               <span className="text-xs text-muted-foreground">
-                {voted ? "Com anel: votou contra a orientação do líder" : "Com anel: pode votar contra a orientação"}
+                {voted
+                  ? "Com anel: votou contra a orientação do líder"
+                  : "Com anel: quantos devem votar contra a orientação"}
               </span>
             </div>
 

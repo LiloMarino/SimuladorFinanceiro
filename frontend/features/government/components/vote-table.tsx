@@ -18,6 +18,7 @@ type VoteTableProps = {
 /** A tabela das bancadas: a orientação e o Sim previsto antes da votação, o resultado depois dela. */
 export function VoteTable({ vote, subject, mineKey }: VoteTableProps) {
   const voted = vote.yes !== null;
+  const defectors = vote.blocs.reduce((sum, bloc) => sum + bloc.expected_defectors, 0);
   const rows = [...vote.blocs].sort((a, b) => b.seats - a.seats || a.key - b.key);
 
   return (
@@ -84,7 +85,9 @@ export function VoteTable({ vote, subject, mineKey }: VoteTableProps) {
               <TableCell />
               <TableCell>
                 <span className="text-xs text-muted-foreground">
-                  até {vote.blocs.reduce((sum, bloc) => sum + bloc.may_defect, 0)} podem votar contra
+                  {defectors === 0
+                    ? "ninguém deve votar contra"
+                    : `cerca de ${defectors} ${defectors === 1 ? "deve" : "devem"} votar contra`}
                 </span>
               </TableCell>
               <TableCell numeric>
@@ -99,9 +102,9 @@ export function VoteTable({ vote, subject, mineKey }: VoteTableProps) {
 }
 
 function OpenCells({ bloc, subject }: { bloc: BlocVote; subject: string }) {
-  // Sim previsto da bancada: do pior caso (todos que podem desobedecer votam contra) ao melhor
-  const low = bloc.orientation ? bloc.seats - bloc.may_defect : 0;
-  const high = bloc.orientation ? bloc.seats : bloc.may_defect;
+  // Sim provável da bancada: dos que devem desobedecer votando contra até nenhum
+  const low = bloc.orientation ? bloc.seats - bloc.expected_defectors : 0;
+  const high = bloc.orientation ? bloc.seats : bloc.expected_defectors;
   const why = causeLabel(bloc, subject);
   return (
     <>
@@ -126,7 +129,7 @@ function OpenCells({ bloc, subject }: { bloc: BlocVote; subject: string }) {
         </div>
       </TableCell>
       <TableCell className="whitespace-normal">
-        <b className="font-mono">{bloc.may_defect === 0 ? "0" : `até ${bloc.may_defect}`}</b>
+        <b className="font-mono">{bloc.expected_defectors === 0 ? "0" : `cerca de ${bloc.expected_defectors}`}</b>
         {why && <div className="text-xs leading-4 text-muted-foreground">{why}</div>}
       </TableCell>
       <TableCell numeric>

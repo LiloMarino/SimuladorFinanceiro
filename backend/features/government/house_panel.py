@@ -147,6 +147,7 @@ def _open_vote(
 ) -> VoteDTO:
     current = book.state.house_on(today)
     low, high = house.forecast(current, orientations, wanted)
+    chance = house.pass_chance(current, orientations, wanted, needed)
     mine = book.state.party_of(viewer.id)
     leading = _leading_bloc(book, mine, viewer, today) if mine is not None else None
     blocs = []
@@ -161,7 +162,7 @@ def _open_vote(
                 seats=bloc.seats,
                 orientation=orientations[bloc.key],
                 guided=guided[bloc.key],
-                may_defect=house.may_defect(
+                expected_defectors=house.expected_defectors(
                     bloc.seats, orientations[bloc.key], wanted[bloc.key]
                 ),
                 yes=None,
@@ -175,6 +176,14 @@ def _open_vote(
     guide = None
     if leading is not None and today <= vote_day:
         lead = book.orienting_party(leading, today)
+        # A orientação vale para todas as bancadas que seguem este líder: na federação, a parceira também
+        led = {leading.key} | {
+            bloc.key
+            for bloc in current.seated
+            if lead is not None
+            and book.orienting_party(bloc, today) == lead
+            and not (with_deals and book.state.deal_of(bloc.key, today) is not None)
+        }
         guide = GuideDTO(
             bloc_key=leading.key,
             abbr=leading.abbr,
@@ -189,7 +198,14 @@ def _open_vote(
             pulled_value=pulled,
             scenarios=[
                 _scenario(
-                    current, leading, orientations, wanted, reactions, orientation
+                    current,
+                    leading,
+                    led,
+                    orientations,
+                    wanted,
+                    reactions,
+                    orientation,
+                    needed,
                 )
                 for orientation in (True, False)
             ],
@@ -204,6 +220,7 @@ def _open_vote(
         defected=None,
         low=low,
         high=high,
+        pass_chance=chance,
         guide=guide,
     )
 
@@ -235,19 +252,24 @@ def _default(
 def _scenario(
     current: house.House,
     bloc: house.Bloc,
+    led: set[int],
     orientations: dict[int, bool],
     wanted: dict[int, Decimal],
     reactions: dict[VoterGroup, Decimal],
     orientation: bool,
+    needed: int,
 ) -> GuideScenarioDTO:
-    changed = {**orientations, bloc.key: orientation}
+    changed = {**orientations, **dict.fromkeys(led, orientation)}
     low, high = house.forecast(current, changed, wanted)
     cause, share = _cause(bloc, reactions, orientation)
     return GuideScenarioDTO(
         orientation=orientation,
         low=low,
         high=high,
-        may_defect=house.may_defect(bloc.seats, orientation, wanted[bloc.key]),
+        expected_defectors=house.expected_defectors(
+            bloc.seats, orientation, wanted[bloc.key]
+        ),
+        pass_chance=house.pass_chance(current, changed, wanted, needed),
         cause=cause,
         cause_share=share,
     )
@@ -276,7 +298,7 @@ def _closed_vote(
                 seats=vote.seats,
                 orientation=vote.orientation,
                 guided=True,
-                may_defect=vote.defected,
+                expected_defectors=vote.defected,
                 yes=vote.yes,
                 no=vote.no,
                 defected=vote.defected,
@@ -296,6 +318,7 @@ def _closed_vote(
         defected=tally.defected,
         low=None,
         high=None,
+        pass_chance=None,
         guide=None,
     )
 

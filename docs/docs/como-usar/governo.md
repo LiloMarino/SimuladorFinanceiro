@@ -39,7 +39,7 @@ Antes de enviar, o diálogo mostra a prévia: o que a medida faz na carteira de 
 
 ## Acompanhar o Congresso e a aprovação
 
-Na aba **Congresso**, o cartão **Medidas a caminho** lista a fila, com a etapa de cada medida e a data da próxima votação, e **Ver votações anteriores** abre o histórico. O hemiciclo mostra as 101 cadeiras por partido, com marcas nos 51 votos que aprovam uma medida e nos 68 que derrubam um presidente. Em cada votação, o placar previsto vem em faixa, do pior ao melhor caso, e mostra até quantos deputados do partido podem desobedecer. "Com o governo" é a fatia de votos Sim que o governo teve nas votações passadas, ao lado do número de votações.
+Na aba **Congresso**, o cartão **Medidas a caminho** lista a fila, com a etapa de cada medida e a data da próxima votação, e **Ver votações anteriores** abre o histórico. O hemiciclo mostra as 101 cadeiras por partido, com marcas nos 51 votos que aprovam uma medida e nos 68 que derrubam um presidente. Em cada votação, a tela mostra a chance de passar (80 de cada 100: em 80 de cada 100 votações assim, a medida passa), o placar provável em faixa e quantos deputados de cada partido devem desobedecer. Quem lidera um partido compara a chance dos dois caminhos antes de orientar. "Com o governo" é a fatia de votos Sim que o governo teve nas votações passadas, ao lado do número de votações.
 
 A aba **Mandato** mostra a aprovação do governo de 0 a 100, em geral e por grupo de eleitores, e o que a puxa para cima ou para baixo no mês. Num grupo, acima de 55 conta como aprovação; abaixo de 45, como reprovação. Como a conta é feita está em [A aprovação](/como-funciona/governo-congresso-e-impeachment#a-aprovação).
 

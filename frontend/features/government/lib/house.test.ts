@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bySeats,
   causeLabel,
+  chanceLabel,
   followsPartner,
   outlook,
   outlookLabel,
@@ -45,7 +46,7 @@ const blocVote = (overrides: Partial<Vote["blocs"][number]>): Vote["blocs"][numb
   seats: 4,
   orientation: true,
   guided: false,
-  may_defect: 1,
+  expected_defectors: 1,
   yes: null,
   no: null,
   defected: null,
@@ -63,6 +64,7 @@ const vote = (blocs: Vote["blocs"], overrides: Partial<Vote> = {}): Vote => ({
   defected: null,
   low: null,
   high: null,
+  pass_chance: null,
   guide: null,
   ...overrides,
 });
@@ -76,23 +78,30 @@ describe("rangeLabel", () => {
 });
 
 describe("outlook", () => {
-  it("passa quando a faixa toda está em 51 ou mais", () => {
-    expect(outlook({ low: 53, high: 60, needed: 51 })).toBe("passes");
-    expect(outlookLabel({ low: 53, high: 60, needed: 51 })).toBe("Passa com 53 a 60");
+  it("passa a partir de 90 em cada 100 e cai até 10", () => {
+    expect(outlook({ pass_chance: 0.9 })).toBe("passes");
+    expect(outlook({ pass_chance: 0.89 })).toBe("open");
+    expect(outlook({ pass_chance: 0.11 })).toBe("open");
+    expect(outlook({ pass_chance: 0.1 })).toBe("falls");
+    expect(outlook({ pass_chance: null })).toBe("open");
+  });
+});
+
+describe("chanceLabel", () => {
+  it("diz a chance em cada 100", () => {
+    expect(chanceLabel(0.8)).toBe("Passa em 80 de cada 100");
+    expect(chanceLabel(0.99)).toBe("Passa em 99 de cada 100");
+    expect(chanceLabel(0.01)).toBe("Passa em 1 de cada 100");
+    expect(outlookLabel({ pass_chance: 0.8 })).toBe("Passa em 80 de cada 100");
   });
 
-  it("cai quando a faixa toda está abaixo", () => {
-    expect(outlook({ low: 40, high: 46, needed: 51 })).toBe("falls");
-    expect(outlookLabel({ low: 40, high: 46, needed: 51 })).toBe("Cai com 40 a 46");
-  });
-
-  it("fica aberta quando a faixa cruza a linha", () => {
-    expect(outlook({ low: 47, high: 55, needed: 51 })).toBe("open");
-  });
-
-  it("passa com exatamente 51 e cai com 50", () => {
-    expect(outlook({ low: 51, high: 51, needed: 51 })).toBe("passes");
-    expect(outlook({ low: 50, high: 50, needed: 51 })).toBe("falls");
+  it("só diz que passa ou cai com a chance exata", () => {
+    expect(chanceLabel(1)).toBe("Passa");
+    expect(chanceLabel(0)).toBe("Cai");
+    expect(chanceLabel(0.999999999999)).toBe("Passa em mais de 99 de cada 100");
+    expect(chanceLabel(0.991)).toBe("Passa em mais de 99 de cada 100");
+    expect(chanceLabel(1e-12)).toBe("Passa em menos de 1 de cada 100");
+    expect(chanceLabel(0.009)).toBe("Passa em menos de 1 de cada 100");
   });
 });
 
@@ -154,8 +163,8 @@ describe("partySeats", () => {
 });
 
 describe("voteSeats", () => {
-  it("antes da votação, enche a bancada que orienta Sim e põe anel em quem pode desobedecer", () => {
-    const seats = voteSeats(vote([blocVote({ seats: 4, orientation: true, may_defect: 1 })]));
+  it("antes da votação, enche a bancada que orienta Sim e põe anel em quem deve desobedecer", () => {
+    const seats = voteSeats(vote([blocVote({ seats: 4, orientation: true, expected_defectors: 1 })]));
     expect(seats.slice(0, 4).map((seat) => seat.tone)).toEqual(["solid", "solid", "solid", "solid"]);
     expect(seats.slice(0, 4).map((seat) => seat.ring)).toEqual([false, false, false, true]);
   });

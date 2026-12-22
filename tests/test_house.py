@@ -233,7 +233,7 @@ def test_the_forecast_band_holds_most_drawn_results():
 
     low, high = house.forecast(current, orientations, wanted)
 
-    # A faixa usa o teto esperado de desobedientes; o sorteio deputado a deputado a respeita na média
+    # A faixa usa o esperado de desobedientes; o sorteio deputado a deputado cai nela quase sempre
     results = [
         house.count(f"v{n}", SEED, current, orientations, wanted).yes
         for n in range(200)
@@ -243,10 +243,54 @@ def test_the_forecast_band_holds_most_drawn_results():
     assert sum(low <= yes <= high for yes in results) >= 0.8 * len(results)
 
 
-def test_the_may_defect_ceiling_rounds_up_and_never_passes_the_bloc():
-    assert house.may_defect(10, True, Decimal(0)) == 0
-    assert house.may_defect(10, True, Decimal(-1)) == 4
-    assert house.may_defect(2, True, Decimal(-9)) == 1
+def test_the_expected_defectors_round_up_and_never_pass_the_bloc():
+    assert house.expected_defectors(10, True, Decimal(0)) == 0
+    assert house.expected_defectors(10, True, Decimal(-1)) == 4
+    assert house.expected_defectors(2, True, Decimal(-9)) == 1
+
+
+def test_the_pass_chance_matches_the_share_of_draws_that_pass():
+    current = chamber(50, 30, 21)
+    orientations = {1: True, 2: False, 3: True}
+    wanted = {1: Decimal("-0.6"), 2: Decimal("0.3"), 3: Decimal(1)}
+
+    for needed in (58, 63):
+        chance = house.pass_chance(current, orientations, wanted, needed)
+        passed = sum(
+            house.count(f"v{n}", SEED, current, orientations, wanted).yes >= needed
+            for n in range(4000)
+        )
+        assert passed / 4000 == pytest.approx(chance, abs=0.03)
+
+
+def test_one_in_twelve_of_57_deputies_leaves_about_80_in_100_at_51():
+    current = chamber(57, 44)
+    # Contrariedade 0,25: um terço disso é 1 em 12
+    wanted = {1: Decimal("-0.25")}
+
+    chance = house.pass_chance(current, {1: True, 2: False}, wanted, house.MAJORITY)
+
+    assert chance == pytest.approx(0.8, abs=0.03)
+
+
+def test_the_pass_chance_is_exact_when_the_result_is_certain():
+    current = chamber(68, 33)
+
+    assert house.pass_chance(current, {1: True, 2: False}, {}, 68) == 1
+    assert house.pass_chance(current, {1: True, 2: False}, {}, 69) == 0
+    # Certo apesar dos rebeldes: 33 votos firmes já bastam
+    wanted = {1: Decimal(-1)}
+    assert house.pass_chance(current, {1: True, 2: True}, wanted, 33) == 1
+
+
+def test_the_pass_chance_of_the_impeachment_counts_up_to_68():
+    current = chamber(75, 26)
+    orientations = {1: True, 2: False}
+    wanted = {1: Decimal("-0.3")}
+
+    chance = house.pass_chance(current, orientations, wanted, house.IMPEACHMENT_VOTES)
+
+    assert 0 < chance < house.pass_chance(current, orientations, wanted, 51) < 1
 
 
 def test_the_group_that_most_wants_the_opposite_is_named():

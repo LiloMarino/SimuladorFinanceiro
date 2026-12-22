@@ -4,14 +4,17 @@ import { toast } from "sonner";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { cn } from "@/shared/lib/utils";
 import { displayDayMonth } from "@/shared/lib/utils/display";
 import { useGuideBloc } from "../hooks/mutations/useGuideBloc";
 import { useBase } from "../hooks/queries/useBase";
 import { groupsLabel } from "../lib/base";
-import { causeLabel, orientationLabel, rangeLabel, type Vote } from "../lib/house";
+import { causeLabel, chanceLabel, orientationLabel, outlook, rangeLabel, type Vote } from "../lib/house";
 import { VALUE_INFO } from "@/shared/lib/party-flags";
 
 type Guide = NonNullable<Vote["guide"]>;
+
+const CHANCE_TONE = { passes: "text-success", falls: "text-destructive", open: "text-warning" } as const;
 
 type GuideTileProps = {
   guide: Guide;
@@ -23,7 +26,7 @@ type GuideTileProps = {
   subject: string;
 };
 
-/** "Você orienta o PRL": o líder escolhe Sim ou Não vendo o placar de cada cenário. */
+/** "Você orienta o PRL": o líder escolhe Sim ou Não vendo a chance de passar em cada cenário. */
 export function GuideTile({ guide, measureId, current, subject }: GuideTileProps) {
   const orient = useGuideBloc();
   const [confirming, setConfirming] = useState(false);
@@ -126,11 +129,11 @@ export function GuideTile({ guide, measureId, current, subject }: GuideTileProps
           return (
             <div key={String(scenario.orientation)} className="rounded-md bg-card px-3 py-2 text-[13px] leading-normal">
               <b>Se {scenario.orientation ? "orientar Sim" : "ficar Não"}</b>
-              <br />
+              <b className={cn("block text-lg", CHANCE_TONE[outlook(scenario)])}>{chanceLabel(scenario.pass_chance)}</b>
               Sim {rangeLabel(scenario.low, scenario.high)}.{" "}
-              {scenario.may_defect === 0
-                ? `Ninguém do ${guide.abbr} desobedece.`
-                : `Até ${scenario.may_defect} do ${guide.abbr} votariam ${orientationLabel(!scenario.orientation)}${why ? `: ${why}` : ""}.`}
+              {scenario.expected_defectors === 0
+                ? `Ninguém do ${guide.abbr} deve desobedecer.`
+                : `Cerca de ${scenario.expected_defectors} do ${guide.abbr} ${scenario.expected_defectors === 1 ? "deve" : "devem"} votar ${orientationLabel(!scenario.orientation)}${why ? `: ${why}` : ""}.`}
             </div>
           );
         })}

@@ -109,8 +109,8 @@ export function DealProposalDialog({ open, onOpenChange }: DealProposalDialogPro
 
             <ul className="grid rounded-lg border px-3 py-1 text-[13px]">
               <Line icon={CircleCheck}>
-                Você, como líder, orienta <b>Sim</b> em tudo o que o governo propuser. Até um terço da bancada ainda
-                pode desobedecer, como em qualquer votação.
+                Você, como líder, orienta <b>Sim</b> em tudo o que o governo propuser. Parte da bancada ainda pode
+                desobedecer, como em qualquer votação.
               </Line>
               <Line icon={TrendingUp}>
                 <span className="inline-flex flex-wrap items-center gap-1">

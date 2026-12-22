@@ -8,7 +8,7 @@ export type Bloc = House["blocs"][number];
 export type Vote = NonNullable<GovernmentPanel["queue"][number]["vote"]>;
 export type BlocVote = Vote["blocs"][number];
 
-/** Uma cadeira do hemiciclo: a cor (do partido; nula é a cor do texto), o tom e o anel de quem pode desobedecer. */
+/** Uma cadeira do hemiciclo: a cor (do partido; nula é a cor do texto), o tom e o anel de quem deve desobedecer. */
 export type HemicycleSeat = {
   color: string | null;
   tone: "solid" | "light" | "empty";
@@ -27,24 +27,25 @@ export function rangeLabel(low: number | null, high: number | null): string {
   return low === high ? `${low}` : `${low} a ${high}`;
 }
 
-/** Onde a faixa prevista cai em relação ao mínimo para passar. */
-export function outlook(vote: Pick<Vote, "low" | "high" | "needed">): "passes" | "falls" | "open" {
-  if (vote.low === null || vote.high === null) return "open";
-  if (vote.low >= vote.needed) return "passes";
-  return vote.high < vote.needed ? "falls" : "open";
+/** A leitura da chance de passar: 90 em cada 100 ou mais passa, 10 ou menos cai, o resto está em aberto. */
+export function outlook(vote: Pick<Vote, "pass_chance">): "passes" | "falls" | "open" {
+  if (vote.pass_chance === null) return "open";
+  const inHundred = Math.round(vote.pass_chance * 100);
+  if (inHundred >= 90) return "passes";
+  return inHundred <= 10 ? "falls" : "open";
 }
 
-/** "Passa com 53 a 60", "Cai com 40 a 46", "Decidida por quem desobedecer: 48 a 55" */
-export function outlookLabel(vote: Pick<Vote, "low" | "high" | "needed">): string {
-  const range = rangeLabel(vote.low, vote.high);
-  switch (outlook(vote)) {
-    case "passes":
-      return `Passa com ${range}`;
-    case "falls":
-      return `Cai com ${range}`;
-    default:
-      return `Aberta: ${range}`;
-  }
+/** "Passa em 80 de cada 100"; "Passa" e "Cai" ficam para a chance exata de 1 e de 0. */
+export function chanceLabel(chance: number): string {
+  if (chance === 1) return "Passa";
+  if (chance === 0) return "Cai";
+  const inHundred = chance > 0.99 ? "mais de 99" : chance < 0.01 ? "menos de 1" : `${Math.round(chance * 100)}`;
+  return `Passa em ${inHundred} de cada 100`;
+}
+
+/** A chance da votação na fila; votada, "—". */
+export function outlookLabel(vote: Pick<Vote, "pass_chance">): string {
+  return vote.pass_chance === null ? "—" : chanceLabel(vote.pass_chance);
 }
 
 /** O resultado de uma votação feita: "Aprovada por 54 a 47". */
@@ -52,7 +53,7 @@ export function resultLabel(vote: Pick<Vote, "yes" | "no">, approved: boolean): 
   return `${approved ? "Aprovada" : "Rejeitada"} por ${approved ? vote.yes : vote.no} a ${approved ? vote.no : vote.yes}`;
 }
 
-/** Por que a bancada pode desobedecer: "aposentados, 18% dos eleitores do FDS, perdem com a medida". */
+/** Por que a bancada deve desobedecer: "aposentados, 18% dos eleitores do FDS, perdem com a medida". */
 export function causeLabel(bloc: Pick<BlocVote, "abbr" | "cause" | "cause_share" | "orientation">, subject: string) {
   if (!bloc.cause || bloc.cause_share === null) return null;
   const group = GROUP_INFO[bloc.cause].short.toLowerCase();
@@ -107,8 +108,8 @@ export function partySeats(blocs: Bloc[]): HemicycleSeat[] {
 }
 
 /**
- * O hemiciclo de uma votação. Antes de votar: cheia a bancada orientada a Sim, clara a que vota Não, com anel nos que
- * podem desobedecer. Depois: cheio quem votou Sim, claro quem votou Não, com anel em quem votou contra o líder.
+ * O hemiciclo de uma votação. Antes de votar: cheia a bancada orientada a Sim, clara a que vota Não, com anel em quantos
+ * devem desobedecer. Depois: cheio quem votou Sim, claro quem votou Não, com anel em quem votou contra o líder.
  */
 export function voteSeats(vote: Vote): HemicycleSeat[] {
   const seats = [...vote.blocs]
@@ -116,7 +117,7 @@ export function voteSeats(vote: Vote): HemicycleSeat[] {
     .flatMap((bloc) => {
       const voted = bloc.yes !== null && bloc.defected !== null;
       const yes = voted ? bloc.yes! : bloc.orientation ? bloc.seats : 0;
-      const rebels = voted ? bloc.defected! : bloc.may_defect;
+      const rebels = voted ? bloc.defected! : bloc.expected_defectors;
       return Array.from({ length: bloc.seats }, (_, index): HemicycleSeat => ({
         color: null,
         tone: index < yes ? "solid" : "light",

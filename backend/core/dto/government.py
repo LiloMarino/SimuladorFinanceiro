@@ -593,8 +593,8 @@ class BlocVoteDTO(BaseDTO):
     orientation: bool
     # O líder orientou; falso quando vale a orientação padrão
     guided: bool
-    # Na fila: até quantos deputados podem votar contra a orientação
-    may_defect: int
+    # Na fila: quantos deputados devem votar contra a orientação (o esperado, arredondado para cima); o sorteio pode dar mais ou menos
+    expected_defectors: int
     # Votada: o Sim, o Não e quantos foram contra a orientação
     yes: int | None
     no: int | None
@@ -610,9 +610,12 @@ class GuideScenarioDTO(BaseDTO):
     """O que muda no placar se o líder orientar a bancada dele assim."""
 
     orientation: bool
+    # A faixa provável do Sim
     low: int
     high: int
-    may_defect: int
+    expected_defectors: int
+    # A chance de a votação passar, de 0 a 1
+    pass_chance: float
     cause: VoterGroup | None
     cause_share: Decimal | None
 
@@ -646,9 +649,11 @@ class VoteDTO(BaseDTO):
     yes: int | None
     no: int | None
     defected: int | None
-    # Na fila: do Sim com todos os que podem desobedecer votando contra até o Sim sem nenhum
+    # Na fila: a faixa provável, do Sim com os que devem desobedecer votando contra até o Sim sem nenhum
     low: int | None
     high: int | None
+    # Na fila: a chance de a votação chegar aos votos necessários, de 0 a 1
+    pass_chance: float | None
     # Presente quando quem vê é o líder de uma bancada e ainda dá tempo de orientar
     guide: GuideDTO | None
 
