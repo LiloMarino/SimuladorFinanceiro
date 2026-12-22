@@ -7,12 +7,16 @@ o diff é revisado e vai num `chore: Versão X`.
 Com `--message-file PATH` a versão ganha nome e resumo: a 1ª linha do arquivo entra
 no título da seção do changelog e as demais viram o parágrafo que a abre.
 
+Ao preparar e ao conferir, avisa quando a versão menor que sai não tem a
+documentação congelada em `docs/versions.json`; o aviso não muda o código de saída.
+
 Com `--check` (usado pelo workflow de release) só confere que a versão do
 `pyproject.toml` não ficou abaixo da calculada dos commits; com `--notes` imprime
 a seção da versão atual do `CHANGELOG.md`, que vira a descrição da release; com
 `--title` imprime o título da release: `v3.0.0 Nome` ou só `v3.0.0` sem nome.
 """
 
+import json
 import re
 import subprocess
 import sys
@@ -21,6 +25,7 @@ from pathlib import Path
 
 PYPROJECT_PATH = Path("pyproject.toml")
 CHANGELOG_PATH = Path("CHANGELOG.md")
+DOCS_VERSIONS_PATH = Path("docs/versions.json")
 
 Version = tuple[int, int, int]
 
@@ -30,7 +35,7 @@ def parse_version(text: str) -> Version:
     return int(major), int(minor), int(patch)
 
 
-def format_version(version: Version) -> str:
+def format_version(version: tuple[int, ...]) -> str:
     return ".".join(str(part) for part in version)
 
 
@@ -100,6 +105,24 @@ def keep_single_header() -> None:
     )
 
 
+def warn_missing_docs_version(version: Version) -> None:
+    """A documentação congela por versão menor: a correção usa a da menor dela."""
+    minor = format_version(version[:2])
+    versions = (
+        json.loads(DOCS_VERSIONS_PATH.read_text(encoding="utf-8"))
+        if DOCS_VERSIONS_PATH.exists()
+        else []
+    )
+    if minor not in versions:
+        print(
+            f"Aviso: a documentação da {minor} não está congelada. "
+            f"Congele com `pnpm --dir docs docusaurus docs:version {minor}`, "
+            "depois de gerar as páginas (passo a passo em "
+            "docs/docs/desenvolvimento/versionamento.md).",
+            file=sys.stderr,
+        )
+
+
 def notes() -> int:
     """Imprime a seção da versão atual do CHANGELOG.md, sem o título, para a descrição da release."""
     version = current_version()
@@ -140,6 +163,7 @@ def check() -> int:
     current, bumped = current_version(), bumped_version()
     print(f"Versão no pyproject.toml: {format_version(current)}")
     print(f"Versão pedida pelos commits: {format_version(bumped)}")
+    warn_missing_docs_version(max(current, bumped))
     if current < bumped:
         print(
             "A versão do pyproject.toml está abaixo da que os commits pedem. "
@@ -189,6 +213,7 @@ def prepare(message_file: Path | None) -> int:
 
     print(f"Versão {format_version(version)} preparada.")
     print("Revise o diff e commite: `chore: Versão " + format_version(version) + "`.")
+    warn_missing_docs_version(version)
     return 0
 
 

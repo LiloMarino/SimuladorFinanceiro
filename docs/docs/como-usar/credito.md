@@ -31,7 +31,7 @@ A alavancagem e a volatilidade são recalculadas no fim de cada mês. Uma parcel
 | CCC | 30 a 39 | Selic + 13 | 10% |
 | D | 0 a 29 | sem crédito novo | 0% |
 
-A **Selic** é a taxa básica de juros da economia, definida pelo Banco Central ([como ela se move](/como-funciona/governo-medidas-e-economia#a-selic-no-copom)). O "+ 3", "+ 5" e os demais são pontos percentuais por ano somados a ela. Ex.: nota A com a Selic em 4,25% paga 4,25% + 5 = **9,25% ao ano**. Se a renda fixa mais cara do dia rende mais que isso, o juro sobe para essa taxa mais 0,5 ponto, para que pegar emprestado e aplicar em renda fixa nunca seja ganho garantido.
+A **Selic** é a taxa básica de juros da economia, definida pelo Banco Central ([como ela se move](../como-funciona/governo-medidas-e-economia.md#a-selic-no-copom)). O "+ 3", "+ 5" e os demais são pontos percentuais por ano somados a ela. Ex.: nota A com a Selic em 4,25% paga 4,25% + 5 = **9,25% ao ano**. Se a renda fixa mais cara do dia rende mais que isso, o juro sobe para essa taxa mais 0,5 ponto, para que pegar emprestado e aplicar em renda fixa nunca seja ganho garantido.
 
 ## Contratar um empréstimo
 
@@ -65,7 +65,7 @@ Em **Seus empréstimos**, **Amortizar** paga uma parte e **Quitar** paga tudo. C
 
 ## Parcela atrasada
 
-Na data da parcela, se o caixa não cobre, a conta vende renda fixa por conta própria para completar o valor, como descreve o [resgate automático](/como-funciona/renda-fixa-e-tesouro#resgate-automático). O cheque especial não entra nessa conta. Só quando nem isso basta a parcela fica **em atraso**: cobra-se uma multa única de 2% e uma mora de 1% ao mês (simples, por dia corrido) sobre a parcela. Ex.: uma parcela de R$ 1.000 paga com 30 dias de atraso custa R$ 20 de multa e R$ 10 de mora.
+Na data da parcela, se o caixa não cobre, a conta vende renda fixa por conta própria para completar o valor, como descreve o [resgate automático](../como-funciona/renda-fixa-e-tesouro.md#resgate-automático). O cheque especial não entra nessa conta. Só quando nem isso basta a parcela fica **em atraso**: cobra-se uma multa única de 2% e uma mora de 1% ao mês (simples, por dia corrido) sobre a parcela. Ex.: uma parcela de R$ 1.000 paga com 30 dias de atraso custa R$ 20 de multa e R$ 10 de mora.
 
 A linha do empréstimo fica destacada com o botão **Pagar**, e a nota cai na hora. Um aviso chega 7 dias antes de uma parcela sem caixa. Quando o patrimônio líquido fica negativo, ou seja, a dívida passa do que você tem, você aparece como **Negativado** nas estatísticas e no ranking.
 
@@ -73,8 +73,8 @@ A linha do empréstimo fica destacada com o botão **Pagar**, e a nota cai na ho
 
 Estratégias e bots que suportam alavancagem têm o parâmetro **Alavancar**. Ligado, a conta toma empréstimo sozinha quando o Ibovespa sobe 2% acima da média dos últimos 200 pregões, até a **Dívida-alvo**, que por padrão é 20% do patrimônio (aceita de 5% a 50%) e respeita o teto da sua nota. Quando o Ibovespa cai 2% abaixo da média, a conta vende ações e quita a dívida. Entre os dois pontos ela fica como estava, para não entrar e sair por uma oscilação perto da média. O caixa parado amortiza o empréstimo mais caro, e o atraso é pago assim que há caixa.
 
-Cada contratação, amortização, quitação e pagamento de atraso vira uma linha no registro da estratégia, com o motivo, e as parcelas cobradas todo mês ficam de fora. Para a estratégia, o caixa já vem sem as parcelas dos próximos 30 dias, em toda conta que tem empréstimo. Os parâmetros estão no [Catálogo de estratégias](/referencia/catalogo-de-estrategias#alavancagem). No lobby, a aba **Em lote** tem o botão **Alavancar os bots que suportam**: os bots sorteados nascem com a alavancagem ligada e a dívida-alvo padrão.
+Cada contratação, amortização, quitação e pagamento de atraso vira uma linha no registro da estratégia, com o motivo, e as parcelas cobradas todo mês ficam de fora. Para a estratégia, o caixa já vem sem as parcelas dos próximos 30 dias, em toda conta que tem empréstimo. Os parâmetros estão no [Catálogo de estratégias](../referencia/catalogo-de-estrategias.md#alavancagem). No lobby, a aba **Em lote** tem o botão **Alavancar os bots que suportam**: os bots sorteados nascem com a alavancagem ligada e a dívida-alvo padrão.
 
 ## Onde a dívida aparece
 
-Na [Carteira](/como-usar/carteira), o patrimônio vira **Patrimônio líquido**, com o detalhe de ativos, dívida e quanto dos ativos é financiado. Nas [Estatísticas](/como-usar/estatisticas), a aba Risco tem a tabela **Dívida na sala**, e a aba Rentabilidade mostra o juro pago e o custo da dívida, o juro médio dos seus empréstimos com mais peso para os de maior saldo, ao lado do retorno do período. No menu, o item **Crédito** ganha um ponto vermelho quando há parcela em atraso.
+Na [Carteira](./carteira.md), o patrimônio vira **Patrimônio líquido**, com o detalhe de ativos, dívida e quanto dos ativos é financiado. Nas [Estatísticas](./estatisticas.md), a aba Risco tem a tabela **Dívida na sala**, e a aba Rentabilidade mostra o juro pago e o custo da dívida, o juro médio dos seus empréstimos com mais peso para os de maior saldo, ao lado do retorno do período. No menu, o item **Crédito** ganha um ponto vermelho quando há parcela em atraso.

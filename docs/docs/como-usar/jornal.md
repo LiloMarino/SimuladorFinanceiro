@@ -4,7 +4,7 @@ description: O Jornal conta o que acontece no mercado e no país; aqui estão os
 
 # Jornal
 
-O **Jornal** conta o que acontece no mercado e no país: movimento de ações, decisões do Copom, eleição, medidas do governo, vida dos partidos. Cada manchete tem um **tipo**, e você escolhe, por tipo, como ela chega até você, em [Configurações](/como-usar/configuracoes), no cartão **Jornal**.
+O **Jornal** conta o que acontece no mercado e no país: movimento de ações, decisões do Copom, eleição, medidas do governo, vida dos partidos. Cada manchete tem um **tipo**, e você escolhe, por tipo, como ela chega até você, em [Configurações](./configuracoes.md), no cartão **Jornal**.
 
 | Nível | O que faz |
 | --- | --- |
@@ -50,7 +50,7 @@ A manchete só sai no **rompimento**: o preço fecha acima da máxima do último
 
 ## Rumores
 
-Com a opção **Rumores** ligada nas [regras da partida](/referencia/regras-da-partida), o Jornal avisa antes de alguns fatos, com **3 a 10 pregões de antecedência**. O rumor sai na seção **Rumores** do Jornal e chega à sala inteira ao mesmo tempo. Cada rumor diz onde ou diz para onde, nunca os dois:
+Com a opção **Rumores** ligada nas [regras da partida](../referencia/regras-da-partida.md), o Jornal avisa antes de alguns fatos, com **3 a 10 pregões de antecedência**. O rumor sai na seção **Rumores** do Jornal e chega à sala inteira ao mesmo tempo. Cada rumor diz onde ou diz para onde, nunca os dois:
 
 - **Um setor, com direção**: "analistas veem espaço para alta no setor". Se cumpre quando uma ação do setor tem um movimento forte nessa direção.
 - **Uma empresa, sem direção**: "mercado comenta possível anúncio da empresa". Se cumpre quando a ação tem um movimento forte.
@@ -74,7 +74,7 @@ O rumor lê o futuro guardado, e o governo muda o preço da partida em relação
 
 ## O Fundo Soberano no jornal
 
-Quatro tipos de manchete contam o fundo do governo: o **aporte** que chegou ao caixa dele, cada **compra**, cada **venda** (que devolve o dinheiro ao Tesouro) e o **favorecimento**, quando o fundo compra uma gestora de aliado do governo. Cada uma leva a sigla do partido do presidente. As compras e vendas de um mesmo ativo no dia viram uma manchete só, no fim do pregão. O fundo está explicado em [Governo, medidas e economia](/como-funciona/governo-medidas-e-economia).
+Quatro tipos de manchete contam o fundo do governo: o **aporte** que chegou ao caixa dele, cada **compra**, cada **venda** (que devolve o dinheiro ao Tesouro) e o **favorecimento**, quando o fundo compra uma gestora de aliado do governo. Cada uma leva a sigla do partido do presidente. As compras e vendas de um mesmo ativo no dia viram uma manchete só, no fim do pregão. O fundo está explicado em [Governo, medidas e economia](../como-funciona/governo-medidas-e-economia.md).
 
 ## Textos que variam
 

@@ -4,7 +4,7 @@ description: "Ordem a mercado, limitada, stop, alvo e proteção (OCO), venda a 
 
 # Tipos de ordem
 
-A boleta (o card **Nova ordem** na página de cada ativo) aceita os tipos abaixo. Como usá-la, passo a passo, está em [Renda variável](/como-usar/renda-variavel).
+A boleta (o card **Nova ordem** na página de cada ativo) aceita os tipos abaixo. Como usá-la, passo a passo, está em [Renda variável](../como-usar/renda-variavel.md).
 
 | Tipo | Quando executa | Você controla o preço | Execução garantida |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ A boleta (o card **Nova ordem** na página de cada ativo) aceita os tipos abaixo
 
 ## Ordem a mercado
 
-A ordem a mercado executa na hora pela melhor oferta do [livro](/como-funciona/preco-e-ofertas). Serve quando a execução importa mais que o preço exato, em ativos com muita negociação.
+A ordem a mercado executa na hora pela melhor oferta do [livro](../como-funciona/preco-e-ofertas.md). Serve quando a execução importa mais que o preço exato, em ativos com muita negociação.
 
 Ex.: a melhor oferta de venda de VALE3 está em R$ 65,50 e você manda comprar 100 a mercado. A compra sai a R$ 65,50, ou perto disso se a oferta não cobrir as 100.
 
@@ -67,7 +67,7 @@ Na boleta de **ações, FIIs, ETFs e BDRs**, a conta pessoal pode operar com din
 
 A **venda a descoberto** é vender ações que você não tem, esperando recomprá-las mais baratas. Com **Vender** e quantidade acima do que você possui, a boleta troca o botão para **Vender a descoberto**. A posição passa a ser **negativa** (ex.: -100 PETR4), e o ganho é a diferença entre o preço da venda e o da recompra.
 
-A **compra com margem** é comprar com dinheiro emprestado. Ligue **Comprar com margem** na compra: metade do valor é seu e o resto é emprestado, com juro da Selic do dia mais um acréscimo definido no [lobby](/referencia/regras-da-partida#alavancagem). O botão vira **Comprar com margem**, e o resumo mostra o caixa agora e depois, o empréstimo, os juros de um mês e o preço da chamada de margem.
+A **compra com margem** é comprar com dinheiro emprestado. Ligue **Comprar com margem** na compra: metade do valor é seu e o resto é emprestado, com juro da Selic do dia mais um acréscimo definido no [lobby](./regras-da-partida.md#alavancagem). O botão vira **Comprar com margem**, e o resumo mostra o caixa agora e depois, o empréstimo, os juros de um mês e o preço da chamada de margem.
 
 As duas só vão com a confirmação explícita da boleta, que mostra a garantia, o custo por mês e o preço da chamada de margem antes de você enviar.
 
@@ -132,10 +132,10 @@ Os 3% e os 4 pontos são os valores padrão; o host os muda no lobby. Os juros s
 
 ### Imposto de renda
 
-Venda e recompra no mesmo dia são day trade, com 20% sobre o lucro. Recompra em outro dia entra no mês da recompra e paga 15%. Mais em [Impostos](/referencia/impostos#renda-variável).
+Venda e recompra no mesmo dia são day trade, com 20% sobre o lucro. Recompra em outro dia entra no mês da recompra e paga 15%. Mais em [Impostos](./impostos.md#renda-variável).
 
 ### Comprar o que está vendido
 
 Uma compra do ativo que você tem vendido recompra primeiro; o que passar da posição vendida abre uma compra normal. Numa venda de uma posição comprada com margem, o dinheiro paga o empréstimo antes de cair no caixa.
 
-Para ganhar um aluguel emprestando as suas ações a quem vende a descoberto, veja [Carteira](/como-usar/carteira#emprestar-minhas-ações).
+Para ganhar um aluguel emprestando as suas ações a quem vende a descoberto, veja [Carteira](../como-usar/carteira.md#emprestar-minhas-ações).

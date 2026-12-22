@@ -4,7 +4,7 @@ description: Como o simulador calcula o rendimento da renda fixa, a taxa e o pr�
 
 # Renda fixa e Tesouro
 
-Esta página explica as contas por trás da [Renda fixa](/como-usar/renda-fixa) e do [Tesouro](/como-usar/tesouro). Os impostos estão em [Impostos](/referencia/impostos).
+Esta página explica as contas por trás da [Renda fixa](../como-usar/renda-fixa.md) e do [Tesouro](../como-usar/tesouro.md). Os impostos estão em [Impostos](../referencia/impostos.md).
 
 ## Como o rendimento é calculado
 
@@ -119,14 +119,14 @@ empate = (1 + CDI) ÷ (1 + juro do Fed) − 1
 
 Ex.: com CDI de 13% e Fed de 5%, o empate é 7,6%. R$ 10.000 aplicados a R$ 5,00 viram US$ 1.978,00 (depois do IOF de 1,1%); em um ano, com o Fed a 5%, são US$ 2.076,90. Com o dólar a R$ 5,50 (alta de 10%), valem R$ 11.422,95, contra os R$ 11.300 de um CDB de 100% do CDI, antes do IR. Com o dólar a R$ 5,20, valem R$ 10.799,88 e o CDI ganha. O IOF soma uns 1,1 ponto ao empate, e o IR de 15% corta o ganho dos dois lados.
 
-**O juro americano na partida.** A história é a série do Fed publicada pelo FRED (veja [Indicadores econômicos](/como-usar/central-de-dados#indicadores-econômicos)). Depois do último dado real, o juro volta para 3% ao ano, a projeção de longo prazo do próprio Fed, perdendo metade da distância a cada 2 anos: com o Fed a 5%, ele passa a uns 4% em 2 anos e a uns 3,5% em 4. O juro americano não depende do governo da partida.
+**O juro americano na partida.** A história é a série do Fed publicada pelo FRED (veja [Indicadores econômicos](../como-usar/central-de-dados.md#indicadores-econômicos)). Depois do último dado real, o juro volta para 3% ao ano, a projeção de longo prazo do próprio Fed, perdendo metade da distância a cada 2 anos: com o Fed a 5%, ele passa a uns 4% em 2 anos e a uns 3,5% em 4. O juro americano não depende do governo da partida.
 
 ## Resgate automático
 
 Quando o caixa não cobre uma despesa, o imposto, a parcela de um empréstimo ou outro débito automático (veja os motivos na lista abaixo), o simulador resgata renda fixa antes de recorrer ao cheque especial ou atrasar a parcela. A ordem é:
 
 1. Primeiro, os títulos que resgatam **sem perda**: os de liquidez diária e o Tesouro Selic, do que rende menos para o que rende mais, para você abrir mão antes do que paga menos.
-2. Só se a chave **Cobrir despesas também com Prefixado e IPCA+** do [Tesouro](/como-usar/tesouro) estiver ligada, o Prefixado e o IPCA+, a preço de mercado, pela menor perda por real obtido. Isso pode realizar perda de marcação.
+2. Só se a chave **Cobrir despesas também com Prefixado e IPCA+** do [Tesouro](../como-usar/tesouro.md) estiver ligada, o Prefixado e o IPCA+, a preço de mercado, pela menor perda por real obtido. Isso pode realizar perda de marcação.
 
 Cada resgate vira um aviso: "Resgatado R$ X de \{título\}", com "Para cobrir \{motivo\}". Dá para desligar o aviso nas preferências de notificação; o resgate acontece de qualquer jeito.
 
@@ -134,4 +134,4 @@ Os débitos cobertos são: despesa mensal, imprevisto, imposto de renda, parcela
 
 ## CDB da casa
 
-Quem tem a profissão **Bancário** recebe todo mês três CDBs prefixados exclusivos, de 1, 2 e 3 anos, que pagam 1 ponto acima do Tesouro Prefixado do mesmo prazo, sem liquidez diária e com teto de um salário líquido mensal por CDB. Mais em [Profissão](/como-usar/profissao).
+Quem tem a profissão **Bancário** recebe todo mês três CDBs prefixados exclusivos, de 1, 2 e 3 anos, que pagam 1 ponto acima do Tesouro Prefixado do mesmo prazo, sem liquidez diária e com teto de um salário líquido mensal por CDB. Mais em [Profissão](../como-usar/profissao.md).

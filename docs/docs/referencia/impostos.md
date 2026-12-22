@@ -4,7 +4,7 @@ description: Alíquotas, isenções e prazos de cada imposto do simulador, da re
 
 # Impostos
 
-Esta página reúne todas as alíquotas do jogo num lugar só. Os valores abaixo são os padrão; uma medida do Congresso, na partida com a expansão Governo & Política, pode mudar algumas alíquotas e isenções (veja [Governo](/como-usar/governo)).
+Esta página reúne todas as alíquotas do jogo num lugar só. Os valores abaixo são os padrão; uma medida do Congresso, na partida com a expansão Governo & Política, pode mudar algumas alíquotas e isenções (veja [Governo](../como-usar/governo.md)).
 
 ## Renda variável
 
@@ -27,9 +27,9 @@ A isenção olha o **valor vendido** no mês, não o lucro. Vender pouco e vári
 
 **Prejuízo.** Uma venda com prejuízo não paga imposto e abate o lucro dos meses seguintes. Ex.: um prejuízo de R$ 2.000 em março reduz em R$ 2.000 o lucro tributável de abril.
 
-**Quando sai o dinheiro.** O imposto de um mês sai do caixa no último dia útil do mês seguinte, como um lançamento de **Imposto de renda** no [Extrato](/como-usar/extrato). Se o valor devido é menor que R$ 10, ele se soma ao do mês seguinte. O card **Imposto de renda** da [Carteira](/como-usar/carteira) mostra o que já foi pago e o que está a pagar.
+**Quando sai o dinheiro.** O imposto de um mês sai do caixa no último dia útil do mês seguinte, como um lançamento de **Imposto de renda** no [Extrato](../como-usar/extrato.md). Se o valor devido é menor que R$ 10, ele se soma ao do mês seguinte. O card **Imposto de renda** da [Carteira](../como-usar/carteira.md) mostra o que já foi pago e o que está a pagar.
 
-**Venda a descoberto.** Vender e recomprar no mesmo dia é day trade (20%). Recomprar em outro dia leva o resultado para o mês da recompra, onde o volume conta para a isenção de R$ 20.000 e a alíquota é 15%. Mais em [Tipos de ordem](/referencia/tipos-de-ordem#venda-a-descoberto-e-compra-com-margem).
+**Venda a descoberto.** Vender e recomprar no mesmo dia é day trade (20%). Recomprar em outro dia leva o resultado para o mês da recompra, onde o volume conta para a isenção de R$ 20.000 e a alíquota é 15%. Mais em [Tipos de ordem](./tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem).
 
 **Proventos.** Dividendos e outros proventos são isentos no simulador. O JCP (juros sobre capital próprio) é tratado como dividendo; na vida real ele paga 15% retidos na fonte, e o simulador não cobra.
 
@@ -48,7 +48,7 @@ Ex.: R$ 10.000 rendem R$ 1.000. Resgatados com 100 dias, pagam 22,5% de IR (R$ 2
 
 - **LCI e LCA** são isentas: não pagam IR de pessoa física. Por isso uma LCI com taxa nominal menor pode render mais, depois do imposto, que um CDB.
 - **Perda não paga imposto:** se o título rendeu menos que zero, não há IR a pagar.
-- **Tesouro Direto** segue a mesma tabela regressiva; veja [Tesouro](/como-usar/tesouro).
+- **Tesouro Direto** segue a mesma tabela regressiva; veja [Tesouro](../como-usar/tesouro.md).
 
 ### IOF
 
@@ -72,7 +72,7 @@ Ex.: um título que rendeu R$ 10 e é resgatado no 1º dia perde R$ 9,60 de IOF.
 - **IOF de câmbio:** 1,1% do valor aplicado, descontado na entrada, antes de comprar os dólares. No resgate não há IOF.
 - **IR:** 15% sobre o **ganho em reais**, que junta o juro americano e a variação do dólar, retido na hora do resgate. Se o valor em reais está abaixo do que você aplicou, não há imposto.
 
-Como ler o empate entre a conta em dólar e o CDI está em [Renda fixa](/como-usar/renda-fixa#conta-em-dólar).
+Como ler o empate entre a conta em dólar e o CDI está em [Renda fixa](../como-usar/renda-fixa.md#conta-em-dólar).
 
 ## Onde o imposto aparece
 

@@ -4,7 +4,7 @@ description: Como aplicar e resgatar em CDB, LCI, LCA e na conta em dólar, ler 
 
 # Renda fixa
 
-Na renda fixa você empresta dinheiro e recebe de volta o valor aplicado mais juros, com a regra de remuneração conhecida desde o dia da aplicação. O preço não oscila como o de uma ação, e por isso o resultado é mais previsível. Esta página mostra os títulos da tela **Renda fixa**, como aplicar, como resgatar e o que muda no bolso. Os títulos do governo ficam na tela própria, descrita em [Tesouro](/como-usar/tesouro).
+Na renda fixa você empresta dinheiro e recebe de volta o valor aplicado mais juros, com a regra de remuneração conhecida desde o dia da aplicação. O preço não oscila como o de uma ação, e por isso o resultado é mais previsível. Esta página mostra os títulos da tela **Renda fixa**, como aplicar, como resgatar e o que muda no bolso. Os títulos do governo ficam na tela própria, descrita em [Tesouro](./tesouro.md).
 
 ![A lista de títulos de renda fixa](/demo/screens/fixed-income.png)
 
@@ -14,11 +14,11 @@ Os três títulos desta tela são emitidos por bancos, que usam o seu dinheiro p
 
 O **CDB** (Certificado de Depósito Bancário) é o empréstimo mais direto ao banco. Pode ser prefixado, pós-fixado ou híbrido, pode ter liquidez diária ou prazo fixo, e paga Imposto de Renda sobre o rendimento.
 
-A **LCI** (Letra de Crédito Imobiliário) e a **LCA** (Letra de Crédito do Agronegócio) funcionam como o CDB, mas financiam o crédito imobiliário e o agrícola. A diferença que pesa para o jogador é que não pagam IR. Por isso uma letra com taxa nominal menor pode render mais, depois do imposto, que um CDB com taxa maior. A tabela do imposto e um exemplo com os dois lado a lado estão em [Impostos](/referencia/impostos#renda-fixa).
+A **LCI** (Letra de Crédito Imobiliário) e a **LCA** (Letra de Crédito do Agronegócio) funcionam como o CDB, mas financiam o crédito imobiliário e o agrícola. A diferença que pesa para o jogador é que não pagam IR. Por isso uma letra com taxa nominal menor pode render mais, depois do imposto, que um CDB com taxa maior. A tabela do imposto e um exemplo com os dois lado a lado estão em [Impostos](../referencia/impostos.md#renda-fixa).
 
 Na vida real os três têm a proteção do FGC (Fundo Garantidor de Créditos) até R$ 250.000 por CPF e por instituição.
 
-Quem joga com a profissão **Bancário** recebe todo mês CDBs exclusivos, os CDBs da casa, descritos em [Renda fixa e Tesouro](/como-funciona/renda-fixa-e-tesouro#cdb-da-casa).
+Quem joga com a profissão **Bancário** recebe todo mês CDBs exclusivos, os CDBs da casa, descritos em [Renda fixa e Tesouro](../como-funciona/renda-fixa-e-tesouro.md#cdb-da-casa).
 
 ## Como o título rende
 
@@ -30,7 +30,7 @@ No **pós-fixado** a taxa acompanha um indicador. O CDI é a taxa de juros dos e
 
 No **IPCA+** o título paga a inflação do período mais uma taxa fixa. Com IPCA + 5% ao ano, uma inflação de 4% rende 9% e uma de 6% rende 11%. O ganho acima da inflação é o que sobra de poder de compra.
 
-Como esses indicadores são lidos dia a dia e quais são os valores da partida está em [Renda fixa e Tesouro](/como-funciona/renda-fixa-e-tesouro#como-o-rendimento-é-calculado). Os indicadores e as séries de cada um estão na [Central de dados](/como-usar/central-de-dados#indicadores-econômicos).
+Como esses indicadores são lidos dia a dia e quais são os valores da partida está em [Renda fixa e Tesouro](../como-funciona/renda-fixa-e-tesouro.md#como-o-rendimento-é-calculado). Os indicadores e as séries de cada um estão na [Central de dados](./central-de-dados.md#indicadores-econômicos).
 
 ### Juros compostos
 
@@ -53,7 +53,7 @@ A inflação encarece o que você compra, então um rendimento de 10% ao ano com
 
 Na tela do título você acompanha o caminho do dinheiro (valor aplicado, rendimento, imposto e valor de resgate projetado), a **Rentabilidade**, o **Vencimento**, o **IR nesse prazo** e o **Equivale hoje**. O card **IR cai com o tempo** mostra a alíquota em cada faixa, para você ver quanto vale esperar. A projeção na compra supõe que o indicador fica onde está no dia da compra; como ele muda, o resultado real pode ser diferente.
 
-Depois da aplicação, o título aparece na [Carteira](/como-usar/carteira) e, na própria tela dele, em cards com o **Aplicado**, o **Valor hoje** (bruto, antes do IR), o **Rendimento** e o **Vence em**.
+Depois da aplicação, o título aparece na [Carteira](./carteira.md) e, na própria tela dele, em cards com o **Aplicado**, o **Valor hoje** (bruto, antes do IR), o **Rendimento** e o **Vence em**.
 
 ## Liquidez diária
 
@@ -63,11 +63,11 @@ Os títulos com liquidez diária se resgatam em qualquer pregão, pelo valor cor
 2. Informe quanto quer receber no caixa. O controle **R$ | %** funciona como na aplicação; em **%**, **25%**, **50%**, **75%** e **Tudo** preenchem uma fração do que dá para receber hoje, já sem o imposto.
 3. Confira a conta: quanto sai do título, o rendimento dessa parte, o IR e, nos primeiros 30 dias, o IOF. Depois clique em **Receber R$ valor no caixa**.
 
-O IOF cobra de quem resgata antes de 30 dias, sobre o rendimento: começa em 96% no 1º dia e cai até 3% no 29º. Um título que rendeu R$ 10 e é resgatado no 1º dia perde R$ 9,60. Do 30º dia em diante é zero. O IR vem depois, sobre o que sobrou, com o prazo contado desde a primeira aplicação. As tabelas estão em [Impostos](/referencia/impostos#renda-fixa).
+O IOF cobra de quem resgata antes de 30 dias, sobre o rendimento: começa em 96% no 1º dia e cai até 3% no 29º. Um título que rendeu R$ 10 e é resgatado no 1º dia perde R$ 9,60. Do 30º dia em diante é zero. O IR vem depois, sobre o que sobrou, com o prazo contado desde a primeira aplicação. As tabelas estão em [Impostos](../referencia/impostos.md#renda-fixa).
 
 De vez em quando o catálogo do mês traz uma oferta rara: liquidez diária acima de 100% do CDI, com um teto por jogador. Quando o mês vira ela sai da lista, e quem já tem segue resgatando. Já o CDB de 100% do CDI, o primeiro de **Sempre disponíveis**, fica aberto a partida inteira, como a reserva que rende.
 
-A reserva de emergência da [Meta](/como-usar/meta) soma o caixa e a liquidez diária, porque os dois saem no mesmo dia. Quando o caixa não cobre uma despesa, o imposto ou a parcela de um empréstimo, o simulador resgata sozinho a liquidez diária antes de recorrer ao cheque especial; a ordem dos resgates está em [Renda fixa e Tesouro](/como-funciona/renda-fixa-e-tesouro#resgate-automático). Quem prende o dinheiro das próximas contas num título sem liquidez corre o risco de cair no cheque especial.
+A reserva de emergência da [Meta](./meta.md) soma o caixa e a liquidez diária, porque os dois saem no mesmo dia. Quando o caixa não cobre uma despesa, o imposto ou a parcela de um empréstimo, o simulador resgata sozinho a liquidez diária antes de recorrer ao cheque especial; a ordem dos resgates está em [Renda fixa e Tesouro](../como-funciona/renda-fixa-e-tesouro.md#resgate-automático). Quem prende o dinheiro das próximas contas num título sem liquidez corre o risco de cair no cheque especial.
 
 ## Conta em dólar
 
@@ -77,12 +77,12 @@ O saldo é em dólar e só cresce com o juro; o valor em reais é o saldo vezes 
 
 Na entrada há IOF de câmbio de 1,1% do valor aplicado, descontado antes de comprar os dólares: R$ 10.000 a R$ 5,00 pagam R$ 110 e compram US$ 1.978,00. No resgate não há IOF, mas há IR de 15% sobre o ganho em reais (juro do Fed mais a variação do dólar), retido na hora; se o valor em reais está abaixo do que você aplicou, não há imposto. A alíquota é fixa e não muda com medida do governo.
 
-Para decidir, olhe o **empate** da linha: ele diz quanto o dólar precisa subir em 12 meses para a conta render o mesmo que um CDB de 100% do CDI. Com o empate em 7,6%, um dólar que sobe 10% faz a conta ganhar do CDI; um dólar que sobe 3% faz o CDI ganhar. O IOF soma uns 1,1 ponto ao empate. A conta e o exemplo completo estão em [Conta em dólar](/como-funciona/renda-fixa-e-tesouro#conta-em-dólar).
+Para decidir, olhe o **empate** da linha: ele diz quanto o dólar precisa subir em 12 meses para a conta render o mesmo que um CDB de 100% do CDI. Com o empate em 7,6%, um dólar que sobe 10% faz a conta ganhar do CDI; um dólar que sobe 3% faz o CDI ganhar. O IOF soma uns 1,1 ponto ao empate. A conta e o exemplo completo estão em [Conta em dólar](../como-funciona/renda-fixa-e-tesouro.md#conta-em-dólar).
 
 Algumas regras práticas: o resgate leva o valor do dia, parcial ou total; o resgate automático da reserva também vende a conta em dólar quando o caixa não cobre uma despesa; a conta não serve de garantia nem se empresta em dólar.
 
 ## Imposto de renda
 
-O IR da renda fixa é regressivo: quanto mais tempo o dinheiro fica aplicado, menor a alíquota, de 22,5% até 180 dias a 15% acima de 720 dias. Incide só sobre o rendimento, e perda não paga imposto. A tabela, o IOF e o exemplo estão em [Impostos](/referencia/impostos#renda-fixa).
+O IR da renda fixa é regressivo: quanto mais tempo o dinheiro fica aplicado, menor a alíquota, de 22,5% até 180 dias a 15% acima de 720 dias. Incide só sobre o rendimento, e perda não paga imposto. A tabela, o IOF e o exemplo estão em [Impostos](../referencia/impostos.md#renda-fixa).
 
 O simulador desconta o IR sozinho no resgate e mostra o valor na conta antes de você confirmar.

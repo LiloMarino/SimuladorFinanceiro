@@ -49,7 +49,7 @@ Acima da lista ficam os botões **Corrigir erros de dado** e **Atualizar desatua
 
 Todo ativo é **Nacional** ou **Internacional**. Na importação, o ativo cotado em dólar (`AAPL`, `BTC-USD`) ou da classe BDR nasce Internacional, e o resto nasce Nacional. O Yahoo Finance não separa um ETF de índice de fora (`IVVB11`, que replica o S&P 500) de um de índice daqui (`BOVA11`), então a Central deixa trocar: o selo de origem da linha abre um menu com a bandeira de cada lado, e a escolha vale na hora. Uma origem escolhida à mão não é trocada nas próximas atualizações do ativo.
 
-Sem a expansão Governo, a origem não muda nada nos preços: eles são os da história. Com ela, o ativo internacional anda só com o dólar da partida e o nacional com a bolsa daqui (veja [A economia interligada](/como-funciona/governo-medidas-e-economia)). Na listagem de [Renda variável](/como-usar/renda-variavel), a bandeira aparece ao lado do código e um filtro separa os dois grupos.
+Sem a expansão Governo, a origem não muda nada nos preços: eles são os da história. Com ela, o ativo internacional anda só com o dólar da partida e o nacional com a bolsa daqui (veja [A economia interligada](../como-funciona/governo-medidas-e-economia.md)). Na listagem de [Renda variável](./renda-variavel.md), a bandeira aparece ao lado do código e um filtro separa os dois grupos.
 
 ## Setor e segmento das ações
 
@@ -59,7 +59,7 @@ Ao importar uma ação pelo Yahoo Finance, ou ao atualizar uma que ainda não te
 
 Para editar, use o botão **Classificar** (numa ação ainda sem setor) ou clique no setor e segmento da linha, e a edição abre ali mesmo. Escolha um setor e, se quiser, um segmento da lista, ou digite nomes novos, e use **Salvar**. **Tirar classificação** deixa a ação como "Sem setor", e **Cancelar** fecha sem mudar nada.
 
-A mesma edição tem o campo **Controle**, que marca a empresa como estatal. Ele mostra "Sem participação estatal" ou "Estatal · 51%", e abre o painel **Empresa estatal**: o governo da partida passa a ser dono dessa fatia da empresa, que paga dividendo ao Tesouro e, com a alavanca, deixa o presidente segurar o preço dela (veja [Governo](/como-usar/governo)). O painel pede a **Fatia do governo (%)** (51 por padrão), as **Ações da empresa** e a **Alavanca do preço**, que pode ser Combustíveis, Energia ou Banco. Sem alavanca, a estatal paga dividendo mas não tem preço a segurar. **Tirar marcação** desfaz a marca, e **Salvar** grava.
+A mesma edição tem o campo **Controle**, que marca a empresa como estatal. Ele mostra "Sem participação estatal" ou "Estatal · 51%", e abre o painel **Empresa estatal**: o governo da partida passa a ser dono dessa fatia da empresa, que paga dividendo ao Tesouro e, com a alavanca, deixa o presidente segurar o preço dela (veja [Governo](./governo.md)). O painel pede a **Fatia do governo (%)** (51 por padrão), as **Ações da empresa** e a **Alavanca do preço**, que pode ser Combustíveis, Energia ou Banco. Sem alavanca, a estatal paga dividendo mas não tem preço a segurar. **Tirar marcação** desfaz a marca, e **Salvar** grava.
 
 ## Indicadores econômicos
 
@@ -69,11 +69,11 @@ A economia do país aparece num grupo próprio.
 
 A **PTAX** é a cotação oficial do dólar em reais, publicada pelo Banco Central por dia útil, desde 1º de julho de 1994 (o nascimento do real). PTAX de 5,50 quer dizer que US$ 1 custa R$ 5,50. Ela converte para real o preço dos ativos cotados em dólar (veja [Yahoo Finance](#1-yahoo-finance-yfinance)) e é a história do dólar da partida. Depois do último dado real a partida a calcula mês a mês pela paridade do poder de compra: o dólar sobe pela diferença entre o IPCA da história e os 2,5% ao ano de inflação dos Estados Unidos. Com IPCA de 6%, o dólar sobe uns 3,5% ao ano, e R$ 5,00 viram R$ 5,17 em um ano. Como o crescimento do PIB e o desemprego, ela não tem futuro gerado.
 
-O **Fed Funds** é o juro básico dos Estados Unidos, o que a [conta em dólar](/como-usar/renda-fixa) rende, publicado por dia e guardado em % ao ano como o FRED o publica, desde 1º de julho de 1994 para cobrir o mesmo período da PTAX. Um valor de 5,25% quer dizer que US$ 1.000 rendem uns US$ 52,50 em um ano. Depois do último dado real a série ganha futuro gerado: volta para 3% ao ano, a projeção de longo prazo do Fed, perdendo metade da distância a cada 2 anos. Ela não limita o período da partida.
+O **Fed Funds** é o juro básico dos Estados Unidos, o que a [conta em dólar](./renda-fixa.md) rende, publicado por dia e guardado em % ao ano como o FRED o publica, desde 1º de julho de 1994 para cobrir o mesmo período da PTAX. Um valor de 5,25% quer dizer que US$ 1.000 rendem uns US$ 52,50 em um ano. Depois do último dado real a série ganha futuro gerado: volta para 3% ao ano, a projeção de longo prazo do Fed, perdendo metade da distância a cada 2 anos. Ela não limita o período da partida.
 
 O **Crescimento do PIB** mostra quanto o país produziu a mais nos últimos 4 trimestres, contra os 4 trimestres anteriores, já descontada a inflação, com um valor por trimestre desde o fim de 1997. Um valor de 2% quer dizer que a economia produziu 2% a mais do que no ano anterior; 2020 marca −3,3% (a pandemia) e 2021, +4,8%. Perto de 2% é o ritmo normal do Brasil, e abaixo de zero é recessão. O **Desemprego** é a parcela de quem procura trabalho e não acha, pela PNAD Contínua do IBGE, com um valor por mês desde março de 2012. Um valor de 8% quer dizer que, de cada 100 pessoas que querem trabalhar, 8 estão sem vaga. Até uns 8% é um bom nível, e acima de 12% é ruim.
 
-Na partida, essas duas séries são a história do crescimento e do desemprego: a página **Economia** parte delas e soma o que o governo muda (veja [A economia interligada](/como-funciona/governo-medidas-e-economia)). Onde não há dado real (o PIB antes de 1997, o desemprego antes de 2012 e as duas depois do último dado), a partida segue o modelo do jogo, que anda com o juro real e a bolsa. Elas não limitam o período da partida, não entram no aviso de "dado acaba antes do fim" do lobby e não ganham futuro gerado.
+Na partida, essas duas séries são a história do crescimento e do desemprego: a página **Economia** parte delas e soma o que o governo muda (veja [A economia interligada](../como-funciona/governo-medidas-e-economia.md)). Onde não há dado real (o PIB antes de 1997, o desemprego antes de 2012 e as duas depois do último dado), a partida segue o modelo do jogo, que anda com o juro real e a bolsa. Elas não limitam o período da partida, não entram no aviso de "dado acaba antes do fim" do lobby e não ganham futuro gerado.
 
 Três índices do mercado imobiliário e da poupança completam o grupo, todos mensais e vindos do Banco Central:
 
@@ -85,7 +85,7 @@ Os três ganham futuro gerado: o valor de cada mês futuro segue o mesmo mês da
 
 **Expectativas do mercado (Focus).** O Focus é a pesquisa semanal em que o Banco Central pergunta a bancos e consultorias o que eles esperam da economia. Cada série guarda a **mediana**, o valor do meio: metade das projeções passa dele e metade fica aquém, então um palpite fora da curva não a puxa. É um valor por dia de pesquisa, em % como publicada.
 
-- **Focus: SELIC da próxima reunião**, desde 18 de nov. de 2004. Um valor de 13,25% quer dizer que o mercado espera a Selic a 13,25% ao ano depois da próxima reunião do Copom. É a base do **Mercado espera** do cartão de [Selic no Copom](/como-funciona/governo-medidas-e-economia).
+- **Focus: SELIC da próxima reunião**, desde 18 de nov. de 2004. Um valor de 13,25% quer dizer que o mercado espera a Selic a 13,25% ao ano depois da próxima reunião do Copom. É a base do **Mercado espera** do cartão de [Selic no Copom](../como-funciona/governo-medidas-e-economia.md).
 - **Focus: IPCA dos próximos 12 meses**, desde 7 de nov. de 2001. Um valor de 4,50% quer dizer que o mercado espera os preços 4,5% mais altos em um ano; perto da meta (3%) é tranquilo, e acima de 6% o mercado teme perder o controle da inflação.
 - **Focus: PIB do ano**, desde 1999. Um valor de 2,00% é o crescimento que o mercado espera para o ano da pesquisa.
 - **Focus: câmbio do fim do ano**, desde 2000. Um valor de 5,20 quer dizer R$ 5,20 por dólar esperados para dezembro do ano da pesquisa.
@@ -96,7 +96,7 @@ Cada linha da tabela mostra uma dica com isso. As quatro séries são só inform
 
 ## Gerar dados futuros
 
-Serve para continuar jogando depois do último dia com dado real. O futuro é montado com trechos reais da bolsa desde 2000 e fica gravado como dado gerado; as partidas o leem como leem o histórico. A explicação completa de como ele é montado está em [Como o futuro é gerado](/como-funciona/futuro-gerado).
+Serve para continuar jogando depois do último dia com dado real. O futuro é montado com trechos reais da bolsa desde 2000 e fica gravado como dado gerado; as partidas o leem como leem o histórico. A explicação completa de como ele é montado está em [Como o futuro é gerado](../como-funciona/futuro-gerado.md).
 
 O botão **Gerar dados futuros** (depois da primeira geração, **Gerar outro futuro**) abre um diálogo com os controles à esquerda e a prévia à direita.
 
@@ -144,7 +144,7 @@ A chave **Corrigir erros de dado ao importar**, no topo da tabela, vem ligada: a
 
 A importação pelo Yahoo Finance guarda o **preço que o mercado negociou na época**, e não o preço ajustado que o Yahoo devolve por padrão. O Yahoo desfaz os desdobramentos no passado: depois de um desdobramento de 2 para 1, ele divide por dois todos os preços anteriores. A série fica contínua, mas mostra preços que nunca existiram. O simulador desfaz esse ajuste.
 
-Os desdobramentos e os dividendos viram **eventos** da ação, cada um na sua **data ex**, o primeiro dia em que quem compra a ação já não tem direito ao provento. Na partida, o desdobramento muda a quantidade da posição e o dividendo cai no caixa (veja [Dividendos e desdobramentos](/como-usar/renda-variavel)).
+Os desdobramentos e os dividendos viram **eventos** da ação, cada um na sua **data ex**, o primeiro dia em que quem compra a ação já não tem direito ao provento. Na partida, o desdobramento muda a quantidade da posição e o dividendo cai no caixa (veja [Dividendos e desdobramentos](./renda-variavel.md)).
 
 Num **desdobramento**, a razão é de novos para antigos. Um 2 para 1 vale `2`: quem tinha 100 ações passa a ter 200, e o preço cai pela metade. Um agrupamento de 10 para 1 vale `0,1`: 100 ações viram 10, e o preço sobe dez vezes. O **dividendo** é o valor bruto pago por ação: R$ 0,45 por ação, com 150 ações, são R$ 67,50 no caixa.
 

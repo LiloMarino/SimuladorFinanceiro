@@ -4,7 +4,7 @@ description: "A página Profissão da partida Viver de renda: renda do mês, ris
 
 # Profissão
 
-A página **Profissão** mostra o que a sua profissão rende, o que ameaça essa renda e o que você pode fazer com ela. Ela existe só em partidas do tipo **Viver de renda** com o salário no modo **Uma profissão por jogador**. No modo **Salário igual**, todos recebem o mesmo e o item não aparece no menu; se você abrir o endereço da página mesmo assim, o jogo leva para a [Carteira](/como-usar/carteira).
+A página **Profissão** mostra o que a sua profissão rende, o que ameaça essa renda e o que você pode fazer com ela. Ela existe só em partidas do tipo **Viver de renda** com o salário no modo **Uma profissão por jogador**. No modo **Salário igual**, todos recebem o mesmo e o item não aparece no menu; se você abrir o endereço da página mesmo assim, o jogo leva para a [Carteira](./carteira.md).
 
 ## Escolher a profissão
 
@@ -12,7 +12,7 @@ A escolha acontece no lobby, em **Minha preparação**, na aba **Profissão**. A
 
 Algumas profissões pedem uma escolha a mais. O Comissionado precisa de um partido, o que só existe com **Governo & Política** ligado, e o Banqueiro de ofertas precisa das **Gestoras** ligadas. A profissão fica no seu perfil e vale nas próximas salas; numa partida salva, vale a que foi guardada nela.
 
-Como cada uma das profissões rende e quais regras ela traz estão em [Profissões](/como-funciona/profissoes). O lobby está em [Lobby](/como-usar/lobby).
+Como cada uma das profissões rende e quais regras ela traz estão em [Profissões](../como-funciona/profissoes.md). O lobby está em [Lobby](./lobby.md).
 
 ## O topo da página
 

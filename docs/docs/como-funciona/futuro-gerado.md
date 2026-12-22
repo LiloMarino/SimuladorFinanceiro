@@ -6,7 +6,7 @@ description: Como o simulador gera o futuro depois do último dado real, com tre
 
 Os dados reais acabam no último pregão importado. Para a partida ir além do presente, o simulador gera um futuro plausível: preços das ações, Ibovespa, Selic, CDI e IPCA para os dias seguintes. Esse futuro é gravado na base como dado comum, marcado como "gerado", e a partida o lê como lê o histórico.
 
-Esta página explica como ele é montado, de onde vem cada regra e o quanto ele se parece com o mercado de verdade. Para gerar e gravar um futuro, veja a [Central de dados](/como-usar/central-de-dados); para medir estratégias em muitos futuros, o [backtest](/como-usar/backtest).
+Esta página explica como ele é montado, de onde vem cada regra e o quanto ele se parece com o mercado de verdade. Para gerar e gravar um futuro, veja a [Central de dados](../como-usar/central-de-dados.md); para medir estratégias em muitos futuros, o [backtest](../como-usar/backtest.md).
 
 ---
 
@@ -62,7 +62,7 @@ A oscilação, os tombos, as crises e o andar junto dos ativos não mudam: só a
 
 ## Os controles da geração
 
-Os controles ficam no diálogo **Gerar dados futuros** da [Central de dados](/como-usar/central-de-dados), à esquerda; a prévia fica à direita.
+Os controles ficam no diálogo **Gerar dados futuros** da [Central de dados](../como-usar/central-de-dados.md), à esquerda; a prévia fica à direita.
 
 **Até quando.** O fim do futuro, sempre num 31 de dezembro, com atalhos de +1, +2, +5 e +10 anos; o gerador aceita até 30 anos depois do último dado real. Cada série continua do dia útil seguinte ao seu último dado real.
 
@@ -139,7 +139,7 @@ Para cada critério, o histórico real (2000 a 2026, 37 ações e fundos imobili
 
 **Memória da agitação.** Correlação entre o tamanho do movimento de hoje e o de daqui a 20 pregões: 0 quer dizer que um dia agitado não diz nada sobre o mês seguinte. Real: 0,08. Gerado: 0,07. Passeio aleatório: 0.
 
-**Ativos andando juntos.** Correlação média entre os retornos diários de dois ativos: 1 é andar idêntico, 0 é não ter relação. A tela de [Correlação entre Ativos](/como-usar/correlacao) explica a leitura. Real: 0,38 entre ativos do mesmo setor e 0,25 entre setores diferentes. Gerado: 0,35 e 0,20.
+**Ativos andando juntos.** Correlação média entre os retornos diários de dois ativos: 1 é andar idêntico, 0 é não ter relação. A tela de [Correlação entre Ativos](../como-usar/correlacao.md) explica a leitura. Real: 0,38 entre ativos do mesmo setor e 0,25 entre setores diferentes. Gerado: 0,35 e 0,20.
 
 **Queda máxima no ano.** A maior queda do Ibovespa de um pico até o fundo dentro de um ano. Real: mediana de −20%, pior ano −60% (2008), e queda acima de 30% em 6 de 26 anos (23%). Gerado: −20%, pior −71%, e 28% de 500 anos.
 

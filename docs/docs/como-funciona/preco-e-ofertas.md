@@ -4,7 +4,7 @@ description: Como o livro de ofertas se forma a cada pregão, de onde vem o pre�
 
 # Preço e ofertas
 
-Cada ativo de renda variável tem um **livro de ofertas**: a lista de quem quer comprar (ofertas de compra, ou "bids") e de quem quer vender (ofertas de venda, ou "asks"), cada um com preço e quantidade. Uma ordem executa quando encontra do outro lado alguém que aceita o seu preço. Esta página explica de onde vêm essas ofertas e como o preço se forma. Para enviar ordens, veja [Renda variável](/como-usar/renda-variavel); para os tipos de ordem, [Tipos de ordem](/referencia/tipos-de-ordem).
+Cada ativo de renda variável tem um **livro de ofertas**: a lista de quem quer comprar (ofertas de compra, ou "bids") e de quem quer vender (ofertas de venda, ou "asks"), cada um com preço e quantidade. Uma ordem executa quando encontra do outro lado alguém que aceita o seu preço. Esta página explica de onde vêm essas ofertas e como o preço se forma. Para enviar ordens, veja [Renda variável](../como-usar/renda-variavel.md); para os tipos de ordem, [Tipos de ordem](../referencia/tipos-de-ordem.md).
 
 ## Quem põe as ofertas no livro
 
@@ -38,7 +38,7 @@ Cotas de gestora e ações de empresas estatais não vêm de um histórico de ca
 
 ## Impacto de preço
 
-Com o **Impacto de preço das ordens** ligado no [lobby](/referencia/regras-da-partida#impacto-de-preço-das-ordens), o que os jogadores compram e vendem passa a mover o preço dos pregões seguintes, como no mercado real: comprar muito de um ativo pouco negociado encarece esse ativo. Desligado, os preços seguem exatamente o histórico.
+Com o **Impacto de preço das ordens** ligado no [lobby](../referencia/regras-da-partida.md#impacto-de-preço-das-ordens), o que os jogadores compram e vendem passa a mover o preço dos pregões seguintes, como no mercado real: comprar muito de um ativo pouco negociado encarece esse ativo. Desligado, os preços seguem exatamente o histórico.
 
 ### Quanto o preço se move
 

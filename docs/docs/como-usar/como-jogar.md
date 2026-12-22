@@ -8,7 +8,7 @@ O **Como jogar** é a janela de tópicos do próprio jogo: explica cada tela e c
 
 ## Abrir a janela
 
-O acesso muda conforme o estilo escolhido em [Configurações](/como-usar/configuracoes#tutorial): uma aba na borda da tela (o padrão), um item no menu lateral, um botão na barra do topo, ou nenhum. No lobby, o botão **Como jogar** fica sempre disponível e mostra quantos tópicos você ainda não viu.
+O acesso muda conforme o estilo escolhido em [Configurações](./configuracoes.md#tutorial): uma aba na borda da tela (o padrão), um item no menu lateral, um botão na barra do topo, ou nenhum. No lobby, o botão **Como jogar** fica sempre disponível e mostra quantos tópicos você ainda não viu.
 
 Perto de uma tela que tem tópico, o jogo pode oferecer um aviso curto, **Tópico sobre esta tela**, com os botões **Ver tópico** e **Agora não**. Ele aparece uma vez por tópico. O ícone ⓘ ao lado de um número ou de um termo abre direto o tópico que o explica.
 
@@ -20,4 +20,4 @@ No rodapé de cada tópico, **Saiba mais na documentação** abre a página corr
 
 ## Tutoriais jogáveis
 
-O botão **Tutoriais jogáveis** leva às partidas gravadas do lobby, como a [primeira partida](/primeiros-passos/primeira-partida). Dentro de uma partida ele fica desligado, porque os tutoriais só abrem no lobby.
+O botão **Tutoriais jogáveis** leva às partidas gravadas do lobby, como a [primeira partida](../primeiros-passos/primeira-partida.md). Dentro de uma partida ele fica desligado, porque os tutoriais só abrem no lobby.

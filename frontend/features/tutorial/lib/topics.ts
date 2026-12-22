@@ -2664,8 +2664,3 @@ export function groupTopics(list: readonly RegisteredTopic[]) {
 
 /** O trecho que fica na tela quando a animação falha: o pôster do passo a passo, ou o fim da cena do conceito. */
 export const posterBeat = (topic: Topic) => (topic.kind === "howto" ? topic.poster : topic.beats.length - 1);
-
-const DOCS_BASE = "https://lilomarino.github.io/SimuladorFinanceiro/";
-
-/** Endereço da página da documentação de um tópico. */
-export const docsUrl = (path: string) => `${DOCS_BASE}${path}`;

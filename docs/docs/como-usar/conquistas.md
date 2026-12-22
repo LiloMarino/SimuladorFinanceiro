@@ -3,7 +3,7 @@
 As **Conquistas** são objetivos para buscar além de vencer a partida. São 84: 62 do jogo base e 22 das expansões. Cada uma sai uma vez só, na partida em que você chegou lá.
 
 :::tip[Procurando outra coisa?]
-A lista completa, com o que cada conquista pede, está em [Catálogo de conquistas](/referencia/catalogo-de-conquistas).
+A lista completa, com o que cada conquista pede, está em [Catálogo de conquistas](../referencia/catalogo-de-conquistas.md).
 :::
 
 ![A tela de conquistas, com as seções e o painel lateral](/demo/screens/achievements.png)
@@ -14,7 +14,7 @@ Elas ficam salvas no computador do host e valem em todas as partidas da sala. Du
 
 Quando uma conquista sai, um aviso "Conquista desbloqueada" aparece por alguns segundos, com o botão **Ver conquista**, que abre a tela já com ela destacada. Se saírem várias de uma vez, o aviso conta quantas foram.
 
-Partida com a intensidade do governo fora do Real não destrava conquistas, e a partida guiada também não; o placar delas conta normalmente. Veja [A intensidade do governo](/como-funciona/governo-medidas-e-economia#a-intensidade-do-governo).
+Partida com a intensidade do governo fora do Real não destrava conquistas, e a partida guiada também não; o placar delas conta normalmente. Veja [A intensidade do governo](../como-funciona/governo-medidas-e-economia.md#a-intensidade-do-governo).
 
 ## A lista
 
@@ -47,5 +47,5 @@ As categorias do jogo base são Primeiros passos, Patrimônio, Mercado, Partida,
 
 ## Ver também
 
-- [Estatísticas](/como-usar/estatisticas): o fechamento da partida mostra as conquistas que saíram nela.
-- [Meta](/como-usar/meta): a corrida que libera as conquistas de meta e de independência financeira.
+- [Estatísticas](./estatisticas.md): o fechamento da partida mostra as conquistas que saíram nela.
+- [Meta](./meta.md): a corrida que libera as conquistas de meta e de independência financeira.

@@ -5,6 +5,7 @@ import { Copy, Medal, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { BrandMark } from "@/shared/components/brand-mark";
+import { docsUrl } from "@/shared/lib/docs-url";
 import { useAchievementTally } from "@/shared/hooks/queries/useAchievementTally";
 import { useTunnelStatus } from "../hooks/queries/useTunnelStatus";
 import { useStartTunnel } from "../hooks/mutations/useStartTunnel";
@@ -12,8 +13,7 @@ import { LobbyTutorialButton } from "@/features/lobby/components/lobby-button";
 import type { SimulationSettings } from "@/types";
 import { PreparationButton } from "./preparation/preparation-button";
 
-const FIREWALL_DOCS_URL =
-  "https://lilomarino.github.io/SimuladorFinanceiro/como-usar/multiplayer#amigos-não-conseguem-entrar";
+const FIREWALL_DOCS_URL = docsUrl("como-usar/multiplayer#amigos-não-conseguem-entrar");
 
 type LobbyHeaderProps = {
   isHost: boolean;

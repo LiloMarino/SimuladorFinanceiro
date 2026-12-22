@@ -1,12 +1,12 @@
 # Estatísticas da simulação
 
 :::tip[Procurando outra coisa?]
-Como a nota geral é calculada está em [Nota da partida](/como-funciona/nota-da-partida). O que cada métrica mede, com exemplos e valores bons e ruins, está em [Métricas das Estatísticas](/referencia/metricas).
+Como a nota geral é calculada está em [Nota da partida](../como-funciona/nota-da-partida.md). O que cada métrica mede, com exemplos e valores bons e ruins, está em [Métricas das Estatísticas](../referencia/metricas.md).
 :::
 
 A tela de **Estatísticas** mostra o desempenho de cada jogador por assunto, como a tela de fim de partida de um jogo de estratégia: uma aba por dimensão, cada uma com gráficos ao longo do tempo e uma tabela por jogador.
 
-Enquanto a [Carteira](/como-usar/carteira) mostra os seus ativos, as Estatísticas respondem quem está indo melhor, quanto risco cada um correu para chegar lá e de onde veio o resultado.
+Enquanto a [Carteira](./carteira.md) mostra os seus ativos, as Estatísticas respondem quem está indo melhor, quanto risco cada um correu para chegar lá e de onde veio o resultado.
 
 ![A aba Geral das estatísticas, com o resumo da partida e o ranking](/demo/screens/statistics.png)
 
@@ -19,7 +19,7 @@ O mesmo relatório aparece em três lugares:
 Cada métrica tem um ícone ⓘ com a definição, um exemplo e como ler o número. As abas são Geral, Rentabilidade, Risco, Composição e Operações; durante a partida há também a aba Retrospectivas.
 
 :::info A cota: retorno sem contar aportes
-Várias métricas usam a cota, como a de um fundo de investimento: um valor que começa em 1 e só se move com o que os investimentos renderam. O aporte mensal entra como capital, não como ganho. Se o patrimônio foi de R$ 10.000 para R$ 22.000, mas R$ 12.000 vieram de aportes, a cota continua em 1,00 e o retorno é zero. Detalhes em [Métricas](/referencia/metricas#cota).
+Várias métricas usam a cota, como a de um fundo de investimento: um valor que começa em 1 e só se move com o que os investimentos renderam. O aporte mensal entra como capital, não como ganho. Se o patrimônio foi de R$ 10.000 para R$ 22.000, mas R$ 12.000 vieram de aportes, a cota continua em 1,00 e o retorno é zero. Detalhes em [Métricas](../referencia/metricas.md#cota).
 :::
 
 ---
@@ -28,9 +28,9 @@ Várias métricas usam a cota, como a de um fundo de investimento: um valor que 
 
 Quando a partida chega à data final ou o host a encerra, todos os jogadores vão para a tela **Fim de partida**:
 
-- O pódio traz os três primeiros pelo critério de vitória escolhido no [lobby](/como-usar/lobby) e o valor que decidiu cada posição (ex.: "212 pts" pela nota geral). Na Corrida à meta e no Viver de renda, o pódio vai pelo % da meta (ex.: "91% · R$ 1,37 mi").
+- O pódio traz os três primeiros pelo critério de vitória escolhido no [lobby](./lobby.md) e o valor que decidiu cada posição (ex.: "212 pts" pela nota geral). Na Corrida à meta e no Viver de renda, o pódio vai pelo % da meta (ex.: "91% · R$ 1,37 mi").
 - Uma faixa de destaques mostra seis cards: maior retorno, menor queda, mais negócios, mais IR pago, mais proventos (com a fatia do resultado dele, ex.: R$ 5.610,20, ou 61%) e o seu melhor mês.
-- As conquistas que saíram na partida aparecem na mesma tela. A lista está em [Conquistas](/como-usar/conquistas).
+- As conquistas que saíram na partida aparecem na mesma tela. A lista está em [Conquistas](./conquistas.md).
 - O **Relatório da partida** vem em abas, sobre a partida toda.
 - **Voltar ao lobby** leva de volta ao lobby, para a próxima partida, e **Comparar com outras partidas** abre a comparação entre simulações.
 
@@ -43,7 +43,7 @@ O conteúdo do fechamento depende do tipo de partida:
 - Aquisição hostil: vence quem sobrou depois das assembleias. Se a data final chegar com mais de um de pé, vence o maior patrimônio.
 - Viver de renda: mostra quem alcançou a meta de independência financeira.
 
-A mesma tela abre depois, para qualquer partida salva, pelo botão **Resultado** na lista de simulações salvas do lobby. O backtest de estratégias tem um resultado próprio, descrito em [Backtest](/como-usar/backtest).
+A mesma tela abre depois, para qualquer partida salva, pelo botão **Resultado** na lista de simulações salvas do lobby. O backtest de estratégias tem um resultado próprio, descrito em [Backtest](./backtest.md).
 
 ---
 
@@ -62,7 +62,7 @@ Quando a partida é em equipes, as telas agrupam os jogadores por equipe e mostr
 
 - O resumo da partida mostra a sua posição, o seu retorno, a média da sala e o melhor e o pior retorno.
 - O card Ranking ordena os jogadores pela nota geral. As colunas são a posição, o jogador, a nota, o patrimônio, o retorno sobre o capital aportado (saldo inicial mais aportes), quantos pregões foram simulados e a distância do líder. Quem ainda não tem nota vem depois, e o retorno desempata. Os cabeçalhos ordenam a tabela. Quando há bots na partida, o botão **Só pessoas** tira os bots do ranking. Na comparação entre simulações, os botões **Nota**, **Retorno** e **Patrimônio** mudam a ordem.
-- O card Nota mostra a decomposição da nota de cada jogador, eixo por eixo e métrica por métrica (ex.: "Queda máxima 13,65% → 72,7 pts"), ou seja, o que puxou a nota para baixo. Como ela é calculada está em [Nota da partida](/como-funciona/nota-da-partida).
+- O card Nota mostra a decomposição da nota de cada jogador, eixo por eixo e métrica por métrica (ex.: "Queda máxima 13,65% → 72,7 pts"), ou seja, o que puxou a nota para baixo. Como ela é calculada está em [Nota da partida](../como-funciona/nota-da-partida.md).
 - O card Nota ao longo da partida mostra a nota de cada jogador no fim de cada mês. As linhas se cruzam quando alguém ultrapassa alguém.
 - O card Você contra você, na comparação entre simulações, mostra os seus eixos da nota em cada partida, com a diferença contra a partida usada como base.
 
@@ -83,10 +83,10 @@ Nesse ranking, a coluna de retorno aparece como Rentabilidade, e as colunas de p
 - Patrimônio: caixa mais investimentos, dia a dia, com os aportes. Na Corrida à meta e no Viver de renda, uma linha tracejada mostra a meta, e quando a linha do patrimônio encosta nela, o jogador chegou. Se a meta sobe pelo IPCA, a linha tracejada sobe em degraus, a cada reajuste anual.
 - De onde veio o retorno: uma cascata que parte o retorno em valorização, proventos, juro da renda fixa e IR pago, com juro de dívida e gastos de campanha para quem teve. O botão **R$ / % do aporte** troca o valor pela fração do capital aportado.
 - Origem do retorno por jogador: a mesma divisão, uma barra por jogador, para ver quem ganhou com preço e quem ganhou com proventos. Nas partidas em equipes ela continua mostrando jogadores.
-- O custo do crédito aparece num card próprio para quem tomou empréstimo (veja [Crédito](/como-usar/credito)).
+- O custo do crédito aparece num card próprio para quem tomou empréstimo (veja [Crédito](./credito.md)).
 - A tabela traz o capital aportado, o retorno anual, os meses acima do CDI e os meses no positivo (ex.: "9 de 12"). As linhas do CDI e do Ibovespa trazem o retorno anual de cada referência para comparar.
 
-O que cada número significa está em [Métricas](/referencia/metricas#cota), a partir de Cota e Retorno acumulado.
+O que cada número significa está em [Métricas](../referencia/metricas.md#cota), a partir de Cota e Retorno acumulado.
 
 ---
 
@@ -97,7 +97,7 @@ O que cada número significa está em [Métricas](/referencia/metricas#cota), a 
 - Risco × retorno: um ponto por jogador. Para a direita é mais oscilação; para cima, mais retorno. Quanto mais para cima e para a esquerda, melhor. O ponto CDI marca o retorno de quem ficou sem oscilar.
 - A tabela traz queda máxima, volatilidade anual, Sharpe, Sortino, maior tempo abaixo do pico, pior mês e a amostra (quantos pregões entraram na conta).
 
-Cada uma dessas métricas está explicada do zero, com exemplo, em [Métricas](/referencia/metricas#queda-máxima). Abaixo de cerca de 63 pregões, as métricas de risco mudam muito de um dia para o outro.
+Cada uma dessas métricas está explicada do zero, com exemplo, em [Métricas](../referencia/metricas.md#queda-máxima). Abaixo de cerca de 63 pregões, as métricas de risco mudam muito de um dia para o outro.
 
 ---
 
@@ -107,7 +107,7 @@ Cada uma dessas métricas está explicada do zero, com exemplo, em [Métricas](/
 - Em que setores cada um apostou: uma barra por jogador, dividida pela fração da renda variável em cada setor no último dia. Ao lado, o número efetivo de setores: quanto maior, mais espalhada a carteira, e abaixo de 2 é uma carteira concentrada.
 - De onde veio o resultado em ações: o resultado da renda variável de cada jogador, setor a setor, antes do IR. Verde é lucro, vermelho é prejuízo.
 
-O setor e o segmento de cada ação vêm da [Central de dados](/como-usar/central-de-dados). A conta do número efetivo de setores e do lucro por setor está em [Métricas](/referencia/metricas#número-efetivo-de-setores).
+O setor e o segmento de cada ação vêm da [Central de dados](./central-de-dados.md). A conta do número efetivo de setores e do lucro por setor está em [Métricas](../referencia/metricas.md#número-efetivo-de-setores).
 
 ---
 
@@ -116,7 +116,7 @@ O setor e o segmento de cada ação vêm da [Central de dados](/como-usar/centra
 - Quando cada um negociou: uma grade de jogador por mês. Quanto mais escura a célula, mais dinheiro girou naquele mês; cinza é um mês só segurando.
 - Como cada um operou: a tabela com compras e vendas (cada execução conta uma vez; uma ordem preenchida em partes conta várias), volume negociado, giro, IR pago e custo de impacto. O giro vem com um selo de estilo: Segura, Moderado, Ativo ou Muito ativo.
 
-As definições e os exemplos estão em [Métricas](/referencia/metricas#giro).
+As definições e os exemplos estão em [Métricas](../referencia/metricas.md#giro).
 
 ### Bots
 

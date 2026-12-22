@@ -14,24 +14,24 @@ O Simulador Financeiro é um jogo de investimentos inspirado em jogos de estrat�
 
 | Você quer | Vá para |
 | --- | --- |
-| Instalar e jogar a primeira vez | [Primeiros passos](/primeiros-passos/instalacao): a instalação e uma [primeira partida](/primeiros-passos/primeira-partida) passo a passo |
-| Aprender uma tela | [Como usar](/como-usar/lobby): um guia por tela, agrupado em partida, investir, governo, carreira e ferramentas |
-| Consultar um valor, uma regra ou um catálogo | [Referência](/referencia/regras-da-partida): regras da partida, tipos de ordem, impostos, métricas, conquistas e atalhos |
-| Entender por que o jogo faz o que faz | [Como funciona](/como-funciona/nota-da-partida): a nota da partida, o governo, a renda fixa, as gestoras e o preço |
-| Mexer no código | [Desenvolvimento](/desenvolvimento/intro-dev): setup, estrutura de pastas, convenções e contribuição |
-| Ver o que mudou em cada versão | [Novidades](/novidades) |
+| Instalar e jogar a primeira vez | [Primeiros passos](./primeiros-passos/instalacao.md): a instalação e uma [primeira partida](./primeiros-passos/primeira-partida.md) passo a passo |
+| Aprender uma tela | [Como usar](./como-usar/lobby.md): um guia por tela, agrupado em partida, investir, governo, carreira e ferramentas |
+| Consultar um valor, uma regra ou um catálogo | [Referência](./referencia/regras-da-partida.md): regras da partida, tipos de ordem, impostos, métricas, conquistas e atalhos |
+| Entender por que o jogo faz o que faz | [Como funciona](./como-funciona/nota-da-partida.md): a nota da partida, o governo, a renda fixa, as gestoras e o preço |
+| Mexer no código | [Desenvolvimento](./desenvolvimento/intro-dev.md): setup, estrutura de pastas, convenções e contribuição |
+| Ver o que mudou em cada versão | [Novidades](./novidades.md) |
 
 ## Como usar, por assunto
 
-- **Partida**: [lobby](/como-usar/lobby), [multiplayer](/como-usar/multiplayer), [configurações](/como-usar/configuracoes), [Como jogar](/como-usar/como-jogar) e [bot pela API](/como-usar/bot-pela-api).
-- **Investir**: [carteira](/como-usar/carteira), [renda variável](/como-usar/renda-variavel), [renda fixa](/como-usar/renda-fixa), [Tesouro](/como-usar/tesouro), [gestoras](/como-usar/gestoras), [crédito](/como-usar/credito) e [extrato](/como-usar/extrato).
-- **Governo**: [governo](/como-usar/governo), [eleição e mapa](/como-usar/eleicao-e-mapa) e [economia](/como-usar/economia).
-- **Carreira**: [profissão](/como-usar/profissao), [meta](/como-usar/meta), [conquistas](/como-usar/conquistas) e [estatísticas](/como-usar/estatisticas).
-- **Ferramentas**: [estratégias automáticas](/como-usar/estrategias), [backtest](/como-usar/backtest), [correlação](/como-usar/correlacao), [central de dados](/como-usar/central-de-dados) e [jornal](/como-usar/jornal).
+- **Partida**: [lobby](./como-usar/lobby.md), [multiplayer](./como-usar/multiplayer.md), [configurações](./como-usar/configuracoes.md), [Como jogar](./como-usar/como-jogar.md) e [bot pela API](./como-usar/bot-pela-api.md).
+- **Investir**: [carteira](./como-usar/carteira.md), [renda variável](./como-usar/renda-variavel.md), [renda fixa](./como-usar/renda-fixa.md), [Tesouro](./como-usar/tesouro.md), [gestoras](./como-usar/gestoras.md), [crédito](./como-usar/credito.md) e [extrato](./como-usar/extrato.md).
+- **Governo**: [governo](./como-usar/governo.md), [eleição e mapa](./como-usar/eleicao-e-mapa.md) e [economia](./como-usar/economia.md).
+- **Carreira**: [profissão](./como-usar/profissao.md), [meta](./como-usar/meta.md), [conquistas](./como-usar/conquistas.md) e [estatísticas](./como-usar/estatisticas.md).
+- **Ferramentas**: [estratégias automáticas](./como-usar/estrategias.md), [backtest](./como-usar/backtest.md), [correlação](./como-usar/correlacao.md), [central de dados](./como-usar/central-de-dados.md) e [jornal](./como-usar/jornal.md).
 
 ## Tipos de partida
 
-O host escolhe o tipo no lobby ([detalhes de cada tipo](/referencia/tipos-de-partida)):
+O host escolhe o tipo no lobby ([detalhes de cada tipo](./referencia/tipos-de-partida.md)):
 
 - **Clássica**: joga até a data final, e o critério escolhido diz quem vence.
 - **Corrida à meta**: vence quem chegar primeiro a um patrimônio-alvo.

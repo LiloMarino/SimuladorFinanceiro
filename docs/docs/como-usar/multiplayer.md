@@ -10,7 +10,7 @@ No multiplayer você compete com amigos em tempo real, testando suas estratégia
 4. A simulação acontece em tempo real, e as mesmas variações de mercado valem para todos.
 
 :::warning Atenção
-O host não é quem hospeda o servidor por padrão, nem é escolhido pelo sistema. Ele é um papel de administrador definido no `config.toml`, e essa configuração vale também para quem joga sozinho. Ver [Configurar o host](/como-usar/lobby#configurar-o-host).
+O host não é quem hospeda o servidor por padrão, nem é escolhido pelo sistema. Ele é um papel de administrador definido no `config.toml`, e essa configuração vale também para quem joga sozinho. Ver [Configurar o host](./lobby.md#configurar-o-host).
 :::
 
 ## Entrar com a partida em andamento
@@ -96,4 +96,4 @@ Ao abrir a sala, a interface mostra um link copiável para facilitar o convite.
 3. Mande o link por Discord, WhatsApp ou onde preferir.
 4. Os jogadores abrem o link no navegador para entrar na sala.
 
-Para a tela inteira do lobby, ver [Lobby](/como-usar/lobby).
+Para a tela inteira do lobby, ver [Lobby](./lobby.md).

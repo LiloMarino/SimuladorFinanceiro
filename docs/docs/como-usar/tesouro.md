@@ -4,7 +4,7 @@ description: Como comprar e vender os títulos do Tesouro (Selic, Prefixado e IP
 
 # Tesouro
 
-O **Tesouro** reúne os títulos do governo: dinheiro que você empresta ao país em troca de juros. Fica no menu **Mercado**, em **Tesouro**, e também no link **Tesouro →** da tela de [Renda fixa](/como-usar/renda-fixa). São seis títulos, sempre à venda:
+O **Tesouro** reúne os títulos do governo: dinheiro que você empresta ao país em troca de juros. Fica no menu **Mercado**, em **Tesouro**, e também no link **Tesouro →** da tela de [Renda fixa](./renda-fixa.md). São seis títulos, sempre à venda:
 
 | Tipo | Quanto rende | Títulos |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ O **Tesouro** reúne os títulos do governo: dinheiro que você empresta ao paí
 | **Prefixado** | Uma taxa fixa, travada na compra | 2 títulos, de 3 e 7 anos |
 | **IPCA+** | A inflação do período, mais uma taxa fixa travada na compra | 3 títulos, de 5, 10 e 20 anos |
 
-A **Selic** é a taxa básica de juros do país, e o **IPCA** é a inflação oficial. Como cada uma é calculada, e por que a taxa de um título de 20 anos muda menos que a de um de 3, está em [Renda fixa e Tesouro](/como-funciona/renda-fixa-e-tesouro).
+A **Selic** é a taxa básica de juros do país, e o **IPCA** é a inflação oficial. Como cada uma é calculada, e por que a taxa de um título de 20 anos muda menos que a de um de 3, está em [Renda fixa e Tesouro](../como-funciona/renda-fixa-e-tesouro.md).
 
 ## Ler a lista de títulos
 
@@ -45,14 +45,14 @@ Dá para vender em qualquer dia, inteiro ou em parte, pelo **preço de hoje**. O
 - Se a taxa do mercado **subiu** desde a sua compra, o título que você tem, de taxa menor, vale **menos** que a curva (o valor que teria até o vencimento). A venda antecipada realiza essa perda.
 - Se a taxa **caiu**, o seu título vale **mais** que a curva.
 
-Esse efeito se chama **marcação a mercado**. Ex.: você comprou um Prefixado a 10% e hoje o mercado paga 12% pelo mesmo prazo: se vender agora, recebe uns 3,5% a menos do que a curva indica. Se segurar até o vencimento, recebe a curva inteira. O **Tesouro Selic** não tem esse efeito: vale sempre o que acumulou. A conta completa está em [Renda fixa e Tesouro](/como-funciona/renda-fixa-e-tesouro#marcação-a-mercado).
+Esse efeito se chama **marcação a mercado**. Ex.: você comprou um Prefixado a 10% e hoje o mercado paga 12% pelo mesmo prazo: se vender agora, recebe uns 3,5% a menos do que a curva indica. Se segurar até o vencimento, recebe a curva inteira. O **Tesouro Selic** não tem esse efeito: vale sempre o que acumulou. A conta completa está em [Renda fixa e Tesouro](../como-funciona/renda-fixa-e-tesouro.md#marcação-a-mercado).
 
 Para vender, clique em **Vender** na linha do título. O diálogo de venda pede **Quanto vender**, com os mesmos atalhos da compra (as frações valem sobre o que você tem no título) e, se for só uma parte, avisa quanto fica. No Tesouro Selic, o diálogo mostra o valor vendido, o IR sobre o ganho dessa parte e **Você recebe**. Nos demais, ele compara os dois caminhos lado a lado:
 
 - **Vender hoje:** o aplicado, o rendimento, a marcação, o IOF, o IR e o que você recebe.
 - **Esperar até \{data\}:** o valor no vencimento, o IR e o que você recebe, com o prazo que falta.
 
-O botão confirma com o valor: **Vender por R$ X**. O IR segue a tabela regressiva (veja [Impostos](/referencia/impostos#renda-fixa)).
+O botão confirma com o valor: **Vender por R$ X**. O IR segue a tabela regressiva (veja [Impostos](../referencia/impostos.md#renda-fixa)).
 
 ### Cobrir despesas com o Tesouro
 
@@ -66,4 +66,4 @@ Dois cards mostram o que move as taxas.
 
 **Termômetro do risco** responde a uma pergunta: quanto o país deve decide o juro extra que o Tesouro paga. Ele mostra o **Prêmio de risco hoje** (com a faixa: Sem prêmio, Moderado, Alto ou Crítico), a régua com as marcas de 50%, 80% e 100% da dívida, a **Dívida ÷ PIB** de hoje e a **Próxima faixa**.
 
-Enquanto a dívida fica abaixo de 50% do PIB (tudo o que o país produz num ano), não há prêmio. Na prática, um governo que gasta demais encarece o crédito para todos: o prêmio sobe, os títulos novos pagam mais e os títulos prefixados que você já tem valem menos. Sem a expansão Governo & Política, o termômetro avisa "Sem prêmio nesta partida": não há governo nem dívida no jogo, e as taxas seguem só a Selic e o IPCA. Mais sobre o governo em [Governo](/como-usar/governo).
+Enquanto a dívida fica abaixo de 50% do PIB (tudo o que o país produz num ano), não há prêmio. Na prática, um governo que gasta demais encarece o crédito para todos: o prêmio sobe, os títulos novos pagam mais e os títulos prefixados que você já tem valem menos. Sem a expansão Governo & Política, o termômetro avisa "Sem prêmio nesta partida": não há governo nem dívida no jogo, e as taxas seguem só a Selic e o IPCA. Mais sobre o governo em [Governo](./governo.md).

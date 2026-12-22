@@ -31,7 +31,7 @@ Você entra com um apelido, configura as regras e inicia a simulação. Quem jog
 
 ![Entrando no lobby e iniciando uma nova simulação](/demo/gifs/lobby.gif)
 
-Detalhes em [Lobby](/como-usar/lobby) e [Multiplayer](/como-usar/multiplayer).
+Detalhes em [Lobby](../como-usar/lobby.md) e [Multiplayer](../como-usar/multiplayer.md).
 
 ### 2. Comprando ações
 
@@ -39,7 +39,7 @@ Em **Renda variável** você escolhe um ativo, informa a quantidade e compra. O 
 
 ![Comprando 300 ações de PETR4 na renda variável](/demo/gifs/stocks.gif)
 
-Detalhes em [Renda variável](/como-usar/renda-variavel).
+Detalhes em [Renda variável](../como-usar/renda-variavel.md).
 
 ### 3. Aplicando em renda fixa
 
@@ -47,7 +47,7 @@ Em **Renda fixa** cada título mostra o que rende e por quanto tempo prende o di
 
 ![Aplicando em um título de renda fixa](/demo/gifs/fixed-income.gif)
 
-Detalhes em [Renda fixa](/como-usar/renda-fixa).
+Detalhes em [Renda fixa](../como-usar/renda-fixa.md).
 
 ### 4. O tempo passa
 
@@ -55,7 +55,7 @@ A simulação avança em dias. Você pausa, retoma e escolhe a velocidade (de 1�
 
 ![A carteira acompanhando o tempo da simulação a 100×](/demo/gifs/time.gif)
 
-Detalhes em [Carteira](/como-usar/carteira).
+Detalhes em [Carteira](../como-usar/carteira.md).
 
 ### 5. Estatísticas
 
@@ -63,7 +63,7 @@ As **Estatísticas** resumem como a carteira foi: rentabilidade, risco e a nota 
 
 ![Abas Geral, Rentabilidade e Risco das estatísticas](/demo/gifs/statistics.gif)
 
-Detalhes em [Estatísticas](/como-usar/estatisticas).
+Detalhes em [Estatísticas](../como-usar/estatisticas.md).
 
 ### 6. Fechamento
 
@@ -71,4 +71,4 @@ Em **Configurações** o host encerra a partida, e a tela de resultado mostra co
 
 ![Encerrando a partida e vendo o resultado](/demo/gifs/closing.gif)
 
-O que fazer depois do resultado está em [Lobby](/como-usar/lobby). Durante a partida, o **Como jogar** explica cada tela sem sair dela: veja [Como jogar](/como-usar/como-jogar).
+O que fazer depois do resultado está em [Lobby](../como-usar/lobby.md). Durante a partida, o **Como jogar** explica cada tela sem sair dela: veja [Como jogar](../como-usar/como-jogar.md).

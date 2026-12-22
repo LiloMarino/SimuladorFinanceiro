@@ -4,15 +4,15 @@ description: Como rodar estratégias automáticas sobre anos de mercado sem espe
 
 # Backtest
 
-O **backtest** põe várias [estratégias](/como-usar/estrategias) para jogar o mesmo mercado, dia a dia, sem esperar o relógio da partida. Cada estratégia vira um jogador sem pessoa, com carteira própria, e no fim você vê qual terminou com mais dinheiro. É a forma de descobrir se uma regra funciona antes de ligá-la na sua conta.
+O **backtest** põe várias [estratégias](./estrategias.md) para jogar o mesmo mercado, dia a dia, sem esperar o relógio da partida. Cada estratégia vira um jogador sem pessoa, com carteira própria, e no fim você vê qual terminou com mais dinheiro. É a forma de descobrir se uma regra funciona antes de ligá-la na sua conta.
 
-Só o host da sala roda backtest. Os parâmetros e as configurações de cada estratégia estão no [catálogo de estratégias](/referencia/catalogo-de-estrategias).
+Só o host da sala roda backtest. Os parâmetros e as configurações de cada estratégia estão no [catálogo de estratégias](../referencia/catalogo-de-estrategias.md).
 
 ## Onde abrir
 
-No [lobby](/como-usar/lobby), fora de uma partida, o cartão **Testar estratégias** (etiqueta **Backtest**) leva à tela **Novo backtest**. Em **Simulações salvas**, a aba **Backtests** guarda os resultados e traz o botão **Configurar** para um novo.
+No [lobby](./lobby.md), fora de uma partida, o cartão **Testar estratégias** (etiqueta **Backtest**) leva à tela **Novo backtest**. Em **Simulações salvas**, a aba **Backtests** guarda os resultados e traz o botão **Configurar** para um novo.
 
-Para quem não é o host, o cartão fica travado com **Só o host roda backtest**. Com uma partida em andamento, o aviso é **Há uma partida em andamento**. Enquanto um backtest roda, o lobby mostra **\{host\} está rodando um backtest** com a porcentagem concluída: a sala fica parada, ninguém inicia partida e a [Central de dados](/como-usar/central-de-dados) fica indisponível até o fim. Dá para entrar e sair da sala nesse tempo.
+Para quem não é o host, o cartão fica travado com **Só o host roda backtest**. Com uma partida em andamento, o aviso é **Há uma partida em andamento**. Enquanto um backtest roda, o lobby mostra **\{host\} está rodando um backtest** com a porcentagem concluída: a sala fica parada, ninguém inicia partida e a [Central de dados](./central-de-dados.md) fica indisponível até o fim. Dá para entrar e sair da sala nesse tempo.
 
 ## Dois modos
 
@@ -43,7 +43,7 @@ O cartão **Período e dinheiro** pede:
 
 Todas jogam sem salário, despesas nem imprevistos, nas mesmas condições, e rodar de novo dá o mesmo resultado. O CDI (tracejado) e o Ibovespa (pontilhado) aparecem como **linhas de referência**, sem vaga.
 
-Se o período passa dos dados reais, a tela avisa **\{duração\} de futuro gerado**: nessa parte o mercado é sorteado de trechos do histórico, como descreve [Futuro gerado](/como-funciona/futuro-gerado). O gráfico e o resultado marcam o trecho que não aconteceu de verdade. A tela explica o motivo: uma estratégia que só ganha no passado real e perde no gerado pode ter tido sorte, e não mérito.
+Se o período passa dos dados reais, a tela avisa **\{duração\} de futuro gerado**: nessa parte o mercado é sorteado de trechos do histórico, como descreve [Futuro gerado](../como-funciona/futuro-gerado.md). O gráfico e o resultado marcam o trecho que não aconteceu de verdade. A tela explica o motivo: uma estratégia que só ganha no passado real e perde no gerado pode ter tido sorte, e não mérito.
 
 O botão **Rodar backtest** inicia, e o rodapé da tela dá a estimativa de tempo.
 
@@ -95,9 +95,9 @@ Para muitos futuros, a tela mostra **Futuro X de N**, a barra de progresso e **N
 
 ## Resultado de um período
 
-Ao terminar, o jogo abre o relatório do backtest, que é a tela de [Estatísticas](/como-usar/estatisticas) com as abas de Geral, Rentabilidade, Risco, Composição e Operações de cada estratégia, lado a lado. O cabeçalho traz a etiqueta **Backtest**, o estado (**Concluído** ou **Parado em \{data\}**) e uma linha como **mm/aaaa → mm/aaaa · N pregões · R$ X + R$ Y por mês**, com o impacto de preço usado.
+Ao terminar, o jogo abre o relatório do backtest, que é a tela de [Estatísticas](./estatisticas.md) com as abas de Geral, Rentabilidade, Risco, Composição e Operações de cada estratégia, lado a lado. O cabeçalho traz a etiqueta **Backtest**, o estado (**Concluído** ou **Parado em \{data\}**) e uma linha como **mm/aaaa → mm/aaaa · N pregões · R$ X + R$ Y por mês**, com o impacto de preço usado.
 
-Os botões são **Voltar ao lobby**, **Comparar com outras** (para comparar com outras simulações salvas) e **Rodar de novo**, que reabre o formulário com a mesma configuração. O resultado fica em **Simulações salvas**, na aba **Backtests**. O significado de cada número está em [Métricas das Estatísticas](/referencia/metricas), e o da nota em [Nota da partida](/como-funciona/nota-da-partida).
+Os botões são **Voltar ao lobby**, **Comparar com outras** (para comparar com outras simulações salvas) e **Rodar de novo**, que reabre o formulário com a mesma configuração. O resultado fica em **Simulações salvas**, na aba **Backtests**. O significado de cada número está em [Métricas das Estatísticas](../referencia/metricas.md), e o da nota em [Nota da partida](../como-funciona/nota-da-partida.md).
 
 ## Resultado de muitos futuros
 

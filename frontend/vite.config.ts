@@ -21,8 +21,25 @@ function readBackendPort(): number {
 
 const backendUrl = `http://localhost:${readBackendPort()}`;
 
+// Os links para a documentação levam a versão do jogo e as versões congeladas dela,
+// gravadas no build. O versions.json nasce na primeira versão congelada.
+function readGameVersion(): string {
+  const pyprojectPath = path.resolve(import.meta.dirname, "../pyproject.toml");
+  const { project } = parse(readFileSync(pyprojectPath, "utf-8")) as { project: { version: string } };
+  return project.version;
+}
+
+function readDocsVersions(): string[] {
+  const versionsPath = path.resolve(import.meta.dirname, "../docs/versions.json");
+  return existsSync(versionsPath) ? (JSON.parse(readFileSync(versionsPath, "utf-8")) as string[]) : [];
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  define: {
+    __GAME_VERSION__: JSON.stringify(readGameVersion()),
+    __DOCS_VERSIONS__: JSON.stringify(readDocsVersions()),
+  },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "."),

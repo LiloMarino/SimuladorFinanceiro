@@ -4,7 +4,7 @@ description: As doze estratégias automáticas, os parâmetros com padrão e lim
 
 # Catálogo de estratégias
 
-Consulta rápida das estratégias do modo automático. Como ligar e acompanhar uma está em [Estratégias](/como-usar/estrategias), e como comparar várias sobre anos de mercado está em [Backtest](/como-usar/backtest). Os mesmos nomes valem para os bots da sala e para o [bot pela API](/como-usar/bot-pela-api).
+Consulta rápida das estratégias do modo automático. Como ligar e acompanhar uma está em [Estratégias](../como-usar/estrategias.md), e como comparar várias sobre anos de mercado está em [Backtest](../como-usar/backtest.md). Os mesmos nomes valem para os bots da sala e para o [bot pela API](../como-usar/bot-pela-api.md).
 
 ## As doze estratégias
 
@@ -23,7 +23,7 @@ Consulta rápida das estratégias do modo automático. Como ligar e acompanhar u
 | Cotas de gestoras | Tática, exige as Gestoras | Compra cotas de gestoras negociadas abaixo do valor justo |
 | Estatais | Tática, exige o Governo | Compra estatais negociadas abaixo do valor justo |
 
-Referências são a régua de comparação, e táticas reagem ao preço. Todas, menos a Renda fixa, aceitam [alavancagem](#alavancagem). **Cotas de gestoras** não opera uma conta de gestora e só existe em sala com as Gestoras ligadas; **Estatais** só existe com o Governo ligado. Nenhuma das duas entra no [backtest](/como-usar/backtest).
+Referências são a régua de comparação, e táticas reagem ao preço. Todas, menos a Renda fixa, aceitam [alavancagem](#alavancagem). **Cotas de gestoras** não opera uma conta de gestora e só existe em sala com as Gestoras ligadas; **Estatais** só existe com o Governo ligado. Nenhuma das duas entra no [backtest](../como-usar/backtest.md).
 
 ## Parâmetros
 
@@ -80,7 +80,7 @@ Compra no cruzamento para cima e vende tudo daquele ativo no cruzamento para bai
 | Vender acima de | 70 | 50 a 95, maior que o nível de compra |
 | Quanto do caixa por compra | 20% | 5% a 100% |
 
-O IFR vai de 0 a 100 e mede quanto do movimento recente foi de alta. Perto de 25 houve uma queda forte (compra); perto de 75, uma alta forte (venda). A explicação completa está em [indicadores técnicos](/referencia/indicadores-tecnicos).
+O IFR vai de 0 a 100 e mede quanto do movimento recente foi de alta. Perto de 25 houve uma queda forte (compra); perto de 75, uma alta forte (venda). A explicação completa está em [indicadores técnicos](./indicadores-tecnicos.md).
 
 ### Bandas de Bollinger
 
@@ -137,7 +137,7 @@ Fica, em partes iguais, com as ações de maior rendimento de proventos em 12 me
 | Parte do patrimônio em cotas | 40% | 5% a 100% |
 | Teto por gestora | 15% | 1% a 100% |
 
-Opera até um quarto do teto por dia, e o resto vai para renda fixa de liquidez diária. Estima o valor da cota pelo patrimônio por cota mais ou menos um prêmio (o dobro do que a gestora rendeu acima do CDI nos últimos 126 pregões, limitado a 20%, mais uma opinião do dia de até 5%) e nunca paga mais de 1,2 vez o patrimônio por cota. P/VP de 1,10 quer dizer ágio de 10% sobre o patrimônio por cota. Veja [Gestoras](/como-usar/gestoras).
+Opera até um quarto do teto por dia, e o resto vai para renda fixa de liquidez diária. Estima o valor da cota pelo patrimônio por cota mais ou menos um prêmio (o dobro do que a gestora rendeu acima do CDI nos últimos 126 pregões, limitado a 20%, mais uma opinião do dia de até 5%) e nunca paga mais de 1,2 vez o patrimônio por cota. P/VP de 1,10 quer dizer ágio de 10% sobre o patrimônio por cota. Veja [Gestoras](../como-usar/gestoras.md).
 
 ### Estatais
 
@@ -146,7 +146,7 @@ Opera até um quarto do teto por dia, e o resto vai para renda fixa de liquidez 
 | Parte do patrimônio em estatais | 30% | 5% a 100% |
 | Teto por estatal | 10% | 1% a 100% |
 
-Opera até um quarto do teto por dia e compara o preço com o valor justo por ação, mais ou menos uma opinião do dia de até 5%. Ex.: valor justo de R$ 25,10 e preço de R$ 23,00 é um desconto de 8%: compra. O resto vai para renda fixa de liquidez diária. Veja [Governo & Política](/como-usar/governo).
+Opera até um quarto do teto por dia e compara o preço com o valor justo por ação, mais ou menos uma opinião do dia de até 5%. Ex.: valor justo de R$ 25,10 e preço de R$ 23,00 é um desconto de 8%: compra. O resto vai para renda fixa de liquidez diária. Veja [Governo & Política](../como-usar/governo.md).
 
 ## Regras de escolha de ações
 
@@ -178,7 +178,7 @@ As regras só escolhem ações: FIIs, ETFs, BDRs e cripto ficam de fora. A lista
 
 A estratégia toma crédito até a dívida-alvo quando o Ibovespa está 2% acima da média de 200 pregões, sai da dívida quando ele cai 2% abaixo dela, e entre os dois mantém a decisão anterior. O empréstimo é de 60 meses, a dívida só aumenta quando falta mais de 20% da meta, a operação mínima é de R$ 500 e o limite de crédito da conta também vale.
 
-Alavancar amplia ganhos e perdas. Ex.: com patrimônio de R$ 100.000 e dívida de R$ 20.000, a carteira vale R$ 120.000. Uma queda de 10% na carteira tira R$ 12.000, e o patrimônio cai 12%, para R$ 88.000. Contas de gestora não alavancam. Veja [Crédito](/como-usar/credito).
+Alavancar amplia ganhos e perdas. Ex.: com patrimônio de R$ 100.000 e dívida de R$ 20.000, a carteira vale R$ 120.000. Uma queda de 10% na carteira tira R$ 12.000, e o patrimônio cai 12%, para R$ 88.000. Contas de gestora não alavancam. Veja [Crédito](../como-usar/credito.md).
 
 ## Configurações prontas
 
@@ -186,7 +186,7 @@ No diálogo de bot da sala e do backtest, o campo **Configuração** oferece con
 
 ### Como ler a nota
 
-A nota compara a configuração com deixar o dinheiro no 100% CDI. Cada configuração foi medida em **100 futuros de 5 anos**, gerados pelo [gerador de futuros](/como-funciona/futuro-gerado) com temperatura 1 e sem impacto de preço, e em cada futuro se dividiu o patrimônio final dela pelo do 100% CDI. A **razão mediana** é a do futuro do meio dessa fila de 100: 1,42 quer dizer que, no futuro do meio, terminou com 42% a mais que o CDI. A **nota** é a razão vezes 10, então 10 é render igual ao CDI e 18 é terminar com 80% a mais.
+A nota compara a configuração com deixar o dinheiro no 100% CDI. Cada configuração foi medida em **100 futuros de 5 anos**, gerados pelo [gerador de futuros](../como-funciona/futuro-gerado.md) com temperatura 1 e sem impacto de preço, e em cada futuro se dividiu o patrimônio final dela pelo do 100% CDI. A **razão mediana** é a do futuro do meio dessa fila de 100: 1,42 quer dizer que, no futuro do meio, terminou com 42% a mais que o CDI. A **nota** é a razão vezes 10, então 10 é render igual ao CDI e 18 é terminar com 80% a mais.
 
 A **faixa de 95%** diz o quanto a nota pode oscilar só pela sorte dos 100 futuros sorteados: em 95 de 100 novas medições, a nota cai dentro dela. Ex.: nota 9,1, faixa de 8,2 a 9,7. Faixa larga é bot que arrisca mais, porque o resultado depende muito do futuro sorteado. As configurações "Melhor nos testes" foram ajustadas em futuros de treino e medidas em futuros diferentes, de teste, para a nota não ser fruto de ajuste ao mesmo futuro.
 

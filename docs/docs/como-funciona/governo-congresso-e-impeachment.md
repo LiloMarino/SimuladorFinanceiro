@@ -4,7 +4,7 @@ description: Como o Congresso vota cada medida, o que move a aprovação do gove
 
 # Congresso, aprovação e impeachment
 
-Quem governa precisa de duas coisas: votos no Congresso para as medidas valerem e aprovação dos eleitores para não cair. Esta página explica as duas contas, o que acontece no impeachment e o que o cargo paga. Para usar as telas, veja o guia do [Governo](/como-usar/governo); o que cada medida faz com a economia está em [Medidas e economia](/como-funciona/governo-medidas-e-economia).
+Quem governa precisa de duas coisas: votos no Congresso para as medidas valerem e aprovação dos eleitores para não cair. Esta página explica as duas contas, o que acontece no impeachment e o que o cargo paga. Para usar as telas, veja o guia do [Governo](../como-usar/governo.md); o que cada medida faz com a economia está em [Medidas e economia](./governo-medidas-e-economia.md).
 
 ## O Congresso
 
@@ -25,7 +25,7 @@ A aprovação do governo não decide o voto de cada medida. Ela pesa de outro je
 
 ## A aprovação
 
-A aprovação é quantos eleitores, em cada 100, aprovam o governo. O jogo guarda a satisfação de cada um dos seis grupos de eleitores (os mesmos da [eleição](/como-funciona/governo-eleicao)) e a aprovação geral é a média das seis, pesada pelo tamanho de cada grupo e arredondada. Ela só existe enquanto um jogador governa.
+A aprovação é quantos eleitores, em cada 100, aprovam o governo. O jogo guarda a satisfação de cada um dos seis grupos de eleitores (os mesmos da [eleição](./governo-eleicao.md)) e a aprovação geral é a média das seis, pesada pelo tamanho de cada grupo e arredondada. Ela só existe enquanto um jogador governa.
 
 ### A satisfação anda um terço do caminho por mês
 
@@ -65,11 +65,11 @@ A votação segue a mesma conta das medidas, com 68 votos Sim para derrubar. O p
 
 ### Quem assume
 
-Com o pedido aprovado, o presidente sofre o impeachment. Quem assume é o vice, se ainda estiver na partida, e governa até o fim do mandato. Sem vice, assume o partido do computador com mais cadeiras na casa, que governa até o fim do mandato propondo medidas pelos grupos de eleitores dele. A carteira de quem saiu volta a operar, e o impeachment perde o legado (veja abaixo). O efeito no capital político do partido está em [O capital político](/como-funciona/governo-eleicao#o-capital-político).
+Com o pedido aprovado, o presidente sofre o impeachment. Quem assume é o vice, se ainda estiver na partida, e governa até o fim do mandato. Sem vice, assume o partido do computador com mais cadeiras na casa, que governa até o fim do mandato propondo medidas pelos grupos de eleitores dele. A carteira de quem saiu volta a operar, e o impeachment perde o legado (veja abaixo). O efeito no capital político do partido está em [O capital político](./governo-eleicao.md#o-capital-político).
 
 ## A carteira do presidente
 
-Enquanto governa, o presidente não compra nem vende: a carteira fica congelada até o fim do mandato, e a boleta mostra o aviso. A única conta em que ele opera é a do [Fundo Soberano](/como-funciona/governo-medidas-e-economia#o-fundo-soberano). A carteira é pública: todos os jogadores veem os ativos que o presidente tem e a fatia de cada um, para que ninguém governe em causa própria sem a sala saber. A prévia de uma medida setorial também mostra quanto cada jogador tem naquele setor.
+Enquanto governa, o presidente não compra nem vende: a carteira fica congelada até o fim do mandato, e a boleta mostra o aviso. A única conta em que ele opera é a do [Fundo Soberano](./governo-medidas-e-economia.md#o-fundo-soberano). A carteira é pública: todos os jogadores veem os ativos que o presidente tem e a fatia de cada um, para que ninguém governe em causa própria sem a sala saber. A prévia de uma medida setorial também mostra quanto cada jogador tem naquele setor.
 
 ## O que o presidente ganha
 
@@ -99,7 +99,7 @@ A medida de obras públicas aceita um setor (e um segmento) como endereço. As a
 - A alta sobe em linha reta por 6 meses a partir do dia em que a obra passa a valer. Ex.: uma alta de +3% está em +1,5% no 3º mês e em +3% do 6º em diante.
 - Se uma obra nova apontar para outro setor (ou para nenhum), o setor antigo perde a alta no mesmo dia.
 
-A alta vale para todo mundo que tem ações do setor, e a sala vê o endereço na manchete da proposta. A intensidade do governo multiplica essa alta ([A intensidade do governo](/como-funciona/governo-medidas-e-economia#a-intensidade-do-governo)).
+A alta vale para todo mundo que tem ações do setor, e a sala vê o endereço na manchete da proposta. A intensidade do governo multiplica essa alta ([A intensidade do governo](./governo-medidas-e-economia.md#a-intensidade-do-governo)).
 
 ### Favorecimento
 
@@ -115,7 +115,7 @@ O partido que entra na base ganha duas coisas.
 
 ### Apoio
 
-O acordo soma cerca de 1 ponto de apoio por mês ao aliado no grupo de eleitores em que ele é mais forte, e menos nos outros, na proporção da força dele em cada um. Pela conta de [Como a verba vira votos](/como-funciona/governo-eleicao#como-a-verba-vira-votos), 1 ponto num mês custaria (1 × 64)² = R$ 4.096 de verba de campanha. O apoio cai pela metade em 3 meses, como o do mandato, então 12 meses seguidos de acordo deixam cerca de 4,5 pontos, e não 12. Nenhum dinheiro entra no caixa do partido: a tela mostra o valor para dar o tamanho do ganho.
+O acordo soma cerca de 1 ponto de apoio por mês ao aliado no grupo de eleitores em que ele é mais forte, e menos nos outros, na proporção da força dele em cada um. Pela conta de [Como a verba vira votos](./governo-eleicao.md#como-a-verba-vira-votos), 1 ponto num mês custaria (1 × 64)² = R$ 4.096 de verba de campanha. O apoio cai pela metade em 3 meses, como o do mandato, então 12 meses seguidos de acordo deixam cerca de 4,5 pontos, e não 12. Nenhum dinheiro entra no caixa do partido: a tela mostra o valor para dar o tamanho do ganho.
 
 ### Emenda com endereço
 

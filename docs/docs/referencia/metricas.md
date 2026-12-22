@@ -4,9 +4,9 @@ description: O que cada número das Estatísticas mede, como ler com um exemplo 
 
 # Métricas das Estatísticas
 
-Consulta rápida das métricas das abas Rentabilidade, Risco, Composição e Operações da tela de [Estatísticas](/como-usar/estatisticas). Cada uma traz o que mede, um exemplo com números, o que conta como valor bom ou ruim e, quando o número é um percentual, o tamanho da amostra que o sustenta. Um "100%" vindo de 3 meses não vale o mesmo que um "100%" vindo de 80.
+Consulta rápida das métricas das abas Rentabilidade, Risco, Composição e Operações da tela de [Estatísticas](../como-usar/estatisticas.md). Cada uma traz o que mede, um exemplo com números, o que conta como valor bom ou ruim e, quando o número é um percentual, o tamanho da amostra que o sustenta. Um "100%" vindo de 3 meses não vale o mesmo que um "100%" vindo de 80.
 
-A nota geral, que junta várias destas métricas num número só, está em [Nota da partida](/como-funciona/nota-da-partida).
+A nota geral, que junta várias destas métricas num número só, está em [Nota da partida](../como-funciona/nota-da-partida.md).
 
 Todas as métricas partem do patrimônio de cada dia útil (pregão) da partida. Dentro do jogo, cada uma tem um ícone ⓘ com esta mesma definição.
 
@@ -247,7 +247,7 @@ Não há giro certo ou errado: o que importa é se o estilo se pagou. Giro alto 
 
 ### IR pago
 
-O imposto de renda pago sobre a renda variável durante a partida. Na renda variável, as ações pagam 15% sobre o lucro das vendas quando o total vendido no mês passa de R$ 20 mil; FIIs e day trade pagam 20%. Exemplo: R$ 5.000 de lucro num mês com R$ 30.000 vendidos em ações dá R$ 750 de IR. As regras completas estão em [Impostos](/referencia/impostos).
+O imposto de renda pago sobre a renda variável durante a partida. Na renda variável, as ações pagam 15% sobre o lucro das vendas quando o total vendido no mês passa de R$ 20 mil; FIIs e day trade pagam 20%. Exemplo: R$ 5.000 de lucro num mês com R$ 30.000 vendidos em ações dá R$ 750 de IR. As regras completas estão em [Impostos](./impostos.md).
 
 ### Custo de impacto
 

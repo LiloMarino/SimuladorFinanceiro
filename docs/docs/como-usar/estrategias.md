@@ -6,7 +6,7 @@ description: Como ligar uma estratégia automática que compra e vende por você
 
 Uma **estratégia** é um jogador automático: uma regra que, a cada dia da partida, olha o mercado e manda as ordens de compra e venda no seu lugar. Você escolhe a regra, ajusta os parâmetros e liga. A tela **Estratégias**, no grupo **Ferramentas** do menu, reúne a lista, o ajuste e o registro do que ela fez.
 
-Quem prefere programar a própria regra fora do jogo usa o [bot pela API](/como-usar/bot-pela-api). Para saber qual estratégia rende mais antes de ligar uma na partida, o [backtest](/como-usar/backtest) roda várias sobre anos de mercado sem esperar o relógio. Cada estratégia, com os parâmetros, os padrões e os limites, está no [catálogo de estratégias](/referencia/catalogo-de-estrategias).
+Quem prefere programar a própria regra fora do jogo usa o [bot pela API](./bot-pela-api.md). Para saber qual estratégia rende mais antes de ligar uma na partida, o [backtest](./backtest.md) roda várias sobre anos de mercado sem esperar o relógio. Cada estratégia, com os parâmetros, os padrões e os limites, está no [catálogo de estratégias](../referencia/catalogo-de-estrategias.md).
 
 ## Manual e automático
 
@@ -54,7 +54,7 @@ Ao escolher uma estratégia, o painel da direita mostra o estado dela (**Desliga
 Cada estratégia mostra o que está usando para decidir, e o que aparece muda com a regra:
 
 - O **Comprar e segurar** e as táticas de sinal (cruzamento de médias, IFR, Bollinger, rompimento) mostram o gráfico do ativo com as compras (▲) e vendas (▼) que a regra teria feito. A lista **Ação do gráfico** troca o ativo. Se o ativo tem menos dias de histórico na partida do que a estratégia precisa, um aviso diz quantos tem e quantos faltam.
-- O **Termômetro do mercado** mostra uma tabela com a nota de cada ação e os quatro indicadores que a compõem (IFR, média de 200 dias, Bollinger e MACD). Veja o significado deles em [indicadores técnicos](/referencia/indicadores-tecnicos).
+- O **Termômetro do mercado** mostra uma tabela com a nota de cada ação e os quatro indicadores que a compõem (IFR, média de 200 dias, Bollinger e MACD). Veja o significado deles em [indicadores técnicos](../referencia/indicadores-tecnicos.md).
 - O **Momentum de 12 meses** mostra o ranking das ações pelo **Retorno em 12 meses**.
 - O **Rebalanceamento por meta** mostra, para cada item, a fatia **Atual** e a **Meta**, e o quanto a carteira está desbalanceada.
 
@@ -68,7 +68,7 @@ O formulário traz os parâmetros da estratégia com o padrão de cada um, e aju
 
 Com a estratégia ligada, o aviso **Vale a partir do próximo dia da partida** lembra que o ajuste salvo só vale daqui para a frente: o que ela já fez não muda. Se um ticker salvo nos parâmetros não existe na partida, a tela avisa qual é.
 
-Toda estratégia de ações escolhe os ativos por uma regra (as mais negociadas, a maior alta em 12 meses e outras) ou por uma lista sua, e pode **Alavancar**, tomando crédito para investir mais do que o patrimônio. Essas opções estão descritas no [catálogo](/referencia/catalogo-de-estrategias).
+Toda estratégia de ações escolhe os ativos por uma regra (as mais negociadas, a maior alta em 12 meses e outras) ou por uma lista sua, e pode **Alavancar**, tomando crédito para investir mais do que o patrimônio. Essas opções estão descritas no [catálogo](../referencia/catalogo-de-estrategias.md).
 
 ## O que a estratégia fez
 
@@ -78,10 +78,10 @@ A coluna **Por quê** é a que mais ajuda a entender a estratégia: diz, por exe
 
 ## Contas de gestora e Fundo Soberano
 
-O automático vale para a conta ativa. Quem gere uma [gestora](/como-usar/gestoras) escolhe, no topo da tela, qual carteira opera: a pessoal (**Automático da sua conta pessoal**) ou a da gestora (**Automático da \{gestora\}**, com o aviso de que a estratégia opera a carteira dela, não a sua). A gestora tem a estratégia dela, independente da conta pessoal, e a tela também abre pelo botão **Abrir em Estratégias**, na aba de configurações da gestora.
+O automático vale para a conta ativa. Quem gere uma [gestora](./gestoras.md) escolhe, no topo da tela, qual carteira opera: a pessoal (**Automático da sua conta pessoal**) ou a da gestora (**Automático da \{gestora\}**, com o aviso de que a estratégia opera a carteira dela, não a sua). A gestora tem a estratégia dela, independente da conta pessoal, e a tela também abre pelo botão **Abrir em Estratégias**, na aba de configurações da gestora.
 
-Na conta da gestora a lista não traz as estratégias que ela não pode usar, como as **Cotas de gestoras**, e a estratégia não alavanca. Quando o gestor é presidente, voltar ao manual **congela a carteira até o fim do mandato**: o aviso aparece no cartão e na confirmação. O Fundo Soberano, a carteira do governo descrita em [Governo & Política](/como-usar/governo), não tem automático: a tela oferece o botão **Usar minha carteira**.
+Na conta da gestora a lista não traz as estratégias que ela não pode usar, como as **Cotas de gestoras**, e a estratégia não alavanca. Quando o gestor é presidente, voltar ao manual **congela a carteira até o fim do mandato**: o aviso aparece no cartão e na confirmação. O Fundo Soberano, a carteira do governo descrita em [Governo & Política](./governo.md), não tem automático: a tela oferece o botão **Usar minha carteira**.
 
 ## Preparar as estratégias no lobby
 
-Antes da partida, a aba **Estratégias** de **Minha preparação**, no [lobby](/como-usar/lobby), mostra a mesma lista e o mesmo formulário para deixar os parâmetros prontos. Eles valem para o automático em toda partida, e a aba mostra quantas estratégias estão **ajustadas**. O ajuste é salvo sozinho. Se um ticker salvo não existe nas ações cadastradas da partida, o campo volta ao padrão e a tela avisa.
+Antes da partida, a aba **Estratégias** de **Minha preparação**, no [lobby](./lobby.md), mostra a mesma lista e o mesmo formulário para deixar os parâmetros prontos. Eles valem para o automático em toda partida, e a aba mostra quantas estratégias estão **ajustadas**. O ajuste é salvo sozinho. Se um ticker salvo não existe nas ações cadastradas da partida, o campo volta ao padrão e a tela avisa.

@@ -4,7 +4,7 @@ description: "Todos os campos da janela Regras da partida: o que cada um faz, os
 
 # Regras da partida
 
-As regras da partida ficam na janela **Regras da partida**, aberta pelo botão **Editar regras** do [lobby](/como-usar/lobby). Esta página é a consulta de cada campo: o que ele faz, os valores aceitos, o padrão, quem muda e quando ele trava. Para como cada tipo de partida se decide, veja [Tipos de partida](/referencia/tipos-de-partida); para a mecânica das profissões, veja [Profissões](/como-funciona/profissoes).
+As regras da partida ficam na janela **Regras da partida**, aberta pelo botão **Editar regras** do [lobby](../como-usar/lobby.md). Esta página é a consulta de cada campo: o que ele faz, os valores aceitos, o padrão, quem muda e quando ele trava. Para como cada tipo de partida se decide, veja [Tipos de partida](./tipos-de-partida.md); para a mecânica das profissões, veja [Profissões](../como-funciona/profissoes.md).
 
 A janela tem duas abas, **Regras** e **Expansões**. Na aba Regras, as seções seguem a ordem desta página: Básico, Modo de jogo, Tipo de partida, Vida real, Quem vence, Assistências, Mercado e Alavancagem.
 
@@ -37,7 +37,7 @@ Para usar um preset:
 - Depois de carregar, qualquer mudança faz o seletor mostrar **Modificado**, com a lista do que mudou. Num preset seu, **Salvar alterações** grava por cima e **Salvar como novo** cria outro. Nos prontos, só **Salvar como novo**.
 - **Renomear ou apagar meus presets…** fica no fim da lista do seletor. Apagar um preset não muda nenhuma partida já criada.
 
-Entram no preset o período (as datas, não a duração), o saldo e o aporte, o modo de jogo, o tipo de partida e as regras dele, quem vence, as assistências, o impacto de preço, os rumores, a alavancagem, as regras de vida real e as expansões. Não entram o nome da partida (gerado a cada uma), quem está em cada equipe e o futuro gerado, que continua na [Central de dados](/como-usar/central-de-dados). Com uma partida salva selecionada, o seletor fica desabilitado, mas **Salvar como preset** continua disponível.
+Entram no preset o período (as datas, não a duração), o saldo e o aporte, o modo de jogo, o tipo de partida e as regras dele, quem vence, as assistências, o impacto de preço, os rumores, a alavancagem, as regras de vida real e as expansões. Não entram o nome da partida (gerado a cada uma), quem está em cada equipe e o futuro gerado, que continua na [Central de dados](../como-usar/central-de-dados.md). Com uma partida salva selecionada, o seletor fica desabilitado, mas **Salvar como preset** continua disponível.
 
 ## Básico
 
@@ -79,7 +79,7 @@ Em **Todos contra todos** (o padrão), cada um joga por si. Em **Em equipes**, c
 
 Ao ligar o modo, todos começam sem equipe e o botão **Iniciar** fica travado até todos escolherem. O host tem o botão **Distribuir quem falta**, que põe cada um sem equipe na equipe com menos gente. Equipes desiguais valem, com um aviso: a equipe maior não ganha por somar mais, porque o que conta é a média. Voltar para Todos contra todos apaga as equipes. Numa partida salva, quem já jogou não troca de equipe; quem é novo escolhe a sua antes de entrar.
 
-O valor da equipe em cada critério é a média simples dos membros. Quem ainda não tem o valor (a nota antes de 63 pregões, por exemplo) fica fora daquela média, e a equipe mostra "2 de 3". Duas equipes empatadas se decidem pelo maior patrimônio médio, e uma equipe de uma pessoa vale o valor dela. A Política não aceita equipes, porque lá a equipe é o partido. A Aquisição hostil aceita, e então a equipe é a gestora (veja [Aquisição hostil](/referencia/tipos-de-partida#aquisição-hostil)).
+O valor da equipe em cada critério é a média simples dos membros. Quem ainda não tem o valor (a nota antes de 63 pregões, por exemplo) fica fora daquela média, e a equipe mostra "2 de 3". Duas equipes empatadas se decidem pelo maior patrimônio médio, e uma equipe de uma pessoa vale o valor dela. A Política não aceita equipes, porque lá a equipe é o partido. A Aquisição hostil aceita, e então a equipe é a gestora (veja [Aquisição hostil](./tipos-de-partida.md#aquisição-hostil)).
 
 ### Nome das equipes
 
@@ -89,7 +89,7 @@ Muda só o rótulo das equipes: pelo nome da cor (Índigo, Carmim, Floresta e as
 
 ### Tipo de partida
 
-Como a partida se decide: **Clássica** (o padrão), **Corrida à meta** ou **Viver de renda**. **Política** e **Aquisição hostil** aparecem sempre, mas só se escolhem com a expansão correspondente ligada na aba Expansões. Cada tipo está explicado em [Tipos de partida](/referencia/tipos-de-partida). A escolha fica gravada na simulação.
+Como a partida se decide: **Clássica** (o padrão), **Corrida à meta** ou **Viver de renda**. **Política** e **Aquisição hostil** aparecem sempre, mas só se escolhem com a expansão correspondente ligada na aba Expansões. Cada tipo está explicado em [Tipos de partida](./tipos-de-partida.md). A escolha fica gravada na simulação.
 
 ### Meta de patrimônio
 
@@ -121,7 +121,7 @@ O que sai no primeiro pregão de cada mês. O padrão é R$ 5.000, e precisa ser
 
 ### Modo de salário
 
-Define quem ganha o quê. **Salário igual** (o padrão) faz todos ganharem o salário acima, como CLT. **Uma profissão por jogador** deixa cada um escolher a sua: ela muda o que entra por mês e o que o governo e a economia fazem com a renda. A meta e a despesa continuam as do host. A mecânica de cada profissão está em [Profissões](/como-funciona/profissoes), e a escolha da sua, em [Minha preparação](/como-usar/lobby#minha-preparação).
+Define quem ganha o quê. **Salário igual** (o padrão) faz todos ganharem o salário acima, como CLT. **Uma profissão por jogador** deixa cada um escolher a sua: ela muda o que entra por mês e o que o governo e a economia fazem com a renda. A meta e a despesa continuam as do host. A mecânica de cada profissão está em [Profissões](../como-funciona/profissoes.md), e a escolha da sua, em [Minha preparação](../como-usar/lobby.md#minha-preparação).
 
 Ao adicionar um bot, o host escolhe a profissão dele ou deixa em **Sortear**. Num lote de bots, a profissão escolhida vale para todos, e **Sortear para cada bot** dá uma a cada um.
 
@@ -144,7 +144,7 @@ O catálogo tem 21 tipos, em três famílias.
 
 **Eventos bons (7 tipos).** Restituição do imposto de renda, bônus do trabalho, prêmio de sorteio, herança pequena, venda de um bem usado, presente de família e a boa fase da profissão. Põem dinheiro no caixa de 0,5× a 3× a despesa mensal. O bônus e a boa fase têm o texto da profissão (PLR para o CLT, gratificação para o Servidor, cliente que pagou adiantado para o Empreendedor, 13º adiantado para o Aposentado, bico extra para o Auxílio, reajuste do aluguel para o Locador, bônus por metas de gestão para o Administrador). Com tudo em Normal, 1 em cada 4 imprevistos é bom.
 
-O sorteio é um só para a partida: o mesmo dia traz o mesmo tipo para todos, e cada jogador lê o texto da própria profissão. Cada imprevisto aparece num aviso na tela, e o bom aparece em verde. O que a demissão faz em cada profissão está em [Profissões](/como-funciona/profissoes#demissão-e-imprevistos-da-profissão).
+O sorteio é um só para a partida: o mesmo dia traz o mesmo tipo para todos, e cada jogador lê o texto da própria profissão. Cada imprevisto aparece num aviso na tela, e o bom aparece em verde. O que a demissão faz em cada profissão está em [Profissões](../como-funciona/profissoes.md#demissão-e-imprevistos-da-profissão).
 
 ### Tipos de imprevisto
 
@@ -167,13 +167,13 @@ A meta da Corrida à meta não acompanha a inflação: ela é um valor em reais 
 
 ### Meta mínima com Herdeiro
 
-Com um Herdeiro na sala, jogador ou bot, a meta do Viver de renda precisa passar do capital com que ele começa; abaixo disso ele venceria no primeiro dia. Se o Herdeiro começa com R$ 1.580.000 e a despesa de R$ 5.000 com taxa de retirada de 5% dá uma meta de R$ 1.200.000, o lobby avisa "Meta mínima de R$ 1.580.000 por causa do Herdeiro", sugere subir a despesa para R$ 6.600 ou baixar a taxa de retirada para 3,7%, e o botão de iniciar fica travado até a meta passar. Sem Herdeiro, a meta só precisa passar do saldo inicial. O servidor confere a mesma regra ao iniciar a partida, e ela vale para a sala toda: se o Herdeiro entra depois, a meta é conferida de novo. Como a herança é calculada está em [Profissões](/como-funciona/profissoes#herdeiro).
+Com um Herdeiro na sala, jogador ou bot, a meta do Viver de renda precisa passar do capital com que ele começa; abaixo disso ele venceria no primeiro dia. Se o Herdeiro começa com R$ 1.580.000 e a despesa de R$ 5.000 com taxa de retirada de 5% dá uma meta de R$ 1.200.000, o lobby avisa "Meta mínima de R$ 1.580.000 por causa do Herdeiro", sugere subir a despesa para R$ 6.600 ou baixar a taxa de retirada para 3,7%, e o botão de iniciar fica travado até a meta passar. Sem Herdeiro, a meta só precisa passar do saldo inicial. O servidor confere a mesma regra ao iniciar a partida, e ela vale para a sala toda: se o Herdeiro entra depois, a meta é conferida de novo. Como a herança é calculada está em [Profissões](../como-funciona/profissoes.md#herdeiro).
 
 ## Quem vence
 
 ### Critério de vitória
 
-Aparece só na Clássica. As quatro opções (Nota geral, Rentabilidade, Patrimônio final e Índice de Sharpe) estão em [Critério de vitória](/referencia/tipos-de-partida#critério-de-vitória). O padrão é Nota geral. O critério fica gravado na simulação. Em equipes, o título da seção diz "Quem vence (em equipes: a média dos membros)".
+Aparece só na Clássica. As quatro opções (Nota geral, Rentabilidade, Patrimônio final e Índice de Sharpe) estão em [Critério de vitória](./tipos-de-partida.md#critério-de-vitória). O padrão é Nota geral. O critério fica gravado na simulação. Em equipes, o título da seção diz "Quem vence (em equipes: a média dos membros)".
 
 ## Assistências (Modo Especialista)
 
@@ -183,9 +183,9 @@ O interruptor **Modo Especialista** esconde todas as ajudas de uma vez. Em **Aju
 
 | Ajuda | O que some |
 | --- | --- |
-| Esconder taxa equivalente | A coluna e o card **Equivale hoje** (a taxa por ano de cada título, combinada com o CDI e o IPCA do dia). A lista de [Renda fixa](/como-usar/renda-fixa) passa a ser ordenada por vencimento. |
+| Esconder taxa equivalente | A coluna e o card **Equivale hoje** (a taxa por ano de cada título, combinada com o CDI e o IPCA do dia). A lista de [Renda fixa](../como-usar/renda-fixa.md) passa a ser ordenada por vencimento. |
 | Esconder projeção no vencimento | O bloco **Quanto R$ X viram no vencimento** e o **Resgate líquido** da boleta de investimento. Ficam a rentabilidade, o vencimento, o imposto de renda e a tabela de IR por prazo. |
-| Esconder dicas de análise técnica | Os [padrões de vela](/referencia/indicadores-tecnicos#padrões-de-vela) e as legendas dos indicadores. Ficam o gráfico, os indicadores e o Resumo técnico. O [Desafio da vela](/como-usar/lobby#desafio-da-vela) do lobby não é ajuda de partida e continua disponível. |
+| Esconder dicas de análise técnica | Os [padrões de vela](./indicadores-tecnicos.md#padrões-de-vela) e as legendas dos indicadores. Ficam o gráfico, os indicadores e o Resumo técnico. O [Desafio da vela](../como-usar/lobby.md#desafio-da-vela) do lobby não é ajuda de partida e continua disponível. |
 
 Durante a partida, o menu lateral mostra o selo **Especialista** sob o nome da partida. Os números escondidos não saem do servidor, então abrir as ferramentas do navegador não os revela. As ajudas ficam gravadas na simulação, que é retomada com a mesma configuração.
 
@@ -202,15 +202,15 @@ Liga o deslocamento de preço causado pelas ordens dos jogadores. Desligado (o p
 | Forte | 0,05 | 40 pregões |
 | Personalizado | você escolhe (0 ou mais) | você escolhe (1 pregão ou mais) |
 
-No modo Personalizado aparecem dois campos. **Intensidade (k)** é quanto uma ordem move o preço: com 0,02, comprar 10% do volume médio diário do ativo sobe o preço cerca de 0,63%. **Volta ao histórico (T, em pregões)** é em quantos pregões o desvio some: com 20, o desvio some em cerca de um mês. O cálculo está detalhado em [Impacto de preço](/como-funciona/preco-e-ofertas#impacto-de-preço).
+No modo Personalizado aparecem dois campos. **Intensidade (k)** é quanto uma ordem move o preço: com 0,02, comprar 10% do volume médio diário do ativo sobe o preço cerca de 0,63%. **Volta ao histórico (T, em pregões)** é em quantos pregões o desvio some: com 20, o desvio some em cerca de um mês. O cálculo está detalhado em [Impacto de preço](../como-funciona/preco-e-ofertas.md#impacto-de-preço).
 
 ### Rumores
 
-Desligado por padrão. Ligado, o [Jornal](/como-usar/jornal#rumores) avisa de 3 a 10 pregões antes de um movimento forte de uma ação ou de uma decisão do Copom fora do esperado. O rumor não é uma promessa: pode se cumprir, ser alarme falso ou virar para o outro lado. A opção vale para a sala inteira, fica gravada na partida e independe das assistências e do Modo Especialista.
+Desligado por padrão. Ligado, o [Jornal](../como-usar/jornal.md#rumores) avisa de 3 a 10 pregões antes de um movimento forte de uma ação ou de uma decisão do Copom fora do esperado. O rumor não é uma promessa: pode se cumprir, ser alarme falso ou virar para o outro lado. A opção vale para a sala inteira, fica gravada na partida e independe das assistências e do Modo Especialista.
 
 ## Alavancagem
 
-As três taxas da [venda a descoberto e da compra com margem](/referencia/tipos-de-ordem#venda-a-descoberto-e-compra-com-margem). Ficam em **Editar regras**, na seção Alavancagem, valem para todos da sala, entram no preset e ficam gravadas na simulação.
+As três taxas da [venda a descoberto e da compra com margem](./tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem). Ficam em **Editar regras**, na seção Alavancagem, valem para todos da sala, entram no preset e ficam gravadas na simulação.
 
 ### Aluguel da venda a descoberto
 
@@ -230,7 +230,7 @@ A aba **Expansões** liga as duas expansões do jogo. Ambas começam desligadas 
 
 ### Governo & Política
 
-O interruptor **Ligar Governo & Política** adiciona o governo, as eleições, os partidos e a economia que responde às medidas. A expansão exige uma partida de pelo menos 5 anos: a campanha abre 1 ano antes da eleição e o mandato dura 4. Com menos, a janela alerta "A partida tem N anos; o Governo & Política pede 5". Ao ligar, a janela sugere a primeira eleição. Os efeitos estão em [Governo](/como-usar/governo).
+O interruptor **Ligar Governo & Política** adiciona o governo, as eleições, os partidos e a economia que responde às medidas. A expansão exige uma partida de pelo menos 5 anos: a campanha abre 1 ano antes da eleição e o mandato dura 4. Com menos, a janela alerta "A partida tem N anos; o Governo & Política pede 5". Ao ligar, a janela sugere a primeira eleição. Os efeitos estão em [Governo](../como-usar/governo.md).
 
 #### Primeira eleição
 
@@ -250,19 +250,19 @@ Interruptor ligado por padrão. Com ele ligado, as pesquisas eleitorais mostram 
 
 #### Conta inicial do governo
 
-Define como o orçamento começa. **Jogável** (o padrão) parte de receita igual ao gasto, e o déficit só aparece quando alguém mexe nos impostos. **Realista** parte do déficit que o Brasil tinha no ano de início, com dados anuais do Banco Central; o [futuro gerado](/como-funciona/futuro-gerado) usa o último ano com dado.
+Define como o orçamento começa. **Jogável** (o padrão) parte de receita igual ao gasto, e o déficit só aparece quando alguém mexe nos impostos. **Realista** parte do déficit que o Brasil tinha no ano de início, com dados anuais do Banco Central; o [futuro gerado](../como-funciona/futuro-gerado.md) usa o último ano com dado.
 
 #### Quem decide a Selic
 
-**Banco Central autônomo** (o padrão) deixa a Selic seguir a história mais a reação do Banco Central à inflação que o governo soma. **Nas mãos do governo** passa a decisão ao presidente, nas oito reuniões do Copom por ano. As duas regras completas estão em [A Selic no Copom](/como-usar/governo#a-selic-no-copom). Nas mãos do governo exige a expansão ligada.
+**Banco Central autônomo** (o padrão) deixa a Selic seguir a história mais a reação do Banco Central à inflação que o governo soma. **Nas mãos do governo** passa a decisão ao presidente, nas oito reuniões do Copom por ano. As duas regras completas estão em [A Selic no Copom](../como-usar/governo.md#a-selic-no-copom). Nas mãos do governo exige a expansão ligada.
 
 #### Intensidade do governo
 
-Multiplica o efeito das medidas do governo na economia: **Suave** (×0,5), **Real** (×1, o padrão) ou **Exagerada** (×2). O fator vale para o gasto, os impostos e as estatais; a resposta da economia e o orçamento em reais não são multiplicados. Fora do Real, a partida não destrava conquistas, e o placar conta normalmente. A explicação completa está em [A intensidade do governo](/como-funciona/governo-medidas-e-economia#a-intensidade-do-governo). Uma intensidade diferente de Real exige a expansão ligada.
+Multiplica o efeito das medidas do governo na economia: **Suave** (×0,5), **Real** (×1, o padrão) ou **Exagerada** (×2). O fator vale para o gasto, os impostos e as estatais; a resposta da economia e o orçamento em reais não são multiplicados. Fora do Real, a partida não destrava conquistas, e o placar conta normalmente. A explicação completa está em [A intensidade do governo](../como-funciona/governo-medidas-e-economia.md#a-intensidade-do-governo). Uma intensidade diferente de Real exige a expansão ligada.
 
 ### Gestoras
 
-O interruptor **Ligar Gestoras** adiciona os fundos geridos por jogadores. Os efeitos estão em [Gestoras](/como-usar/gestoras).
+O interruptor **Ligar Gestoras** adiciona os fundos geridos por jogadores. Os efeitos estão em [Gestoras](../como-usar/gestoras.md).
 
 #### Taxa de administração máx.
 

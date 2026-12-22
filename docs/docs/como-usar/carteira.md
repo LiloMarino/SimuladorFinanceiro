@@ -12,13 +12,13 @@ A **Carteira** é a tela inicial da partida. Ela reúne tudo o que você tem, qu
 
 O card do topo mostra o patrimônio, com um selo verde ou vermelho com o retorno total e a linha "sobre R$ X aportados". O aportado é o dinheiro inicial mais os aportes que você fez. Ex.: aportou R$ 95.000 e tem R$ 123.255, então o ganho é de R$ 28.255, ou 29,7% sobre o aportado.
 
-O rótulo é **Patrimônio total** quando você não deve nada e **Patrimônio líquido** quando há dívida, porque aí o que você deve em [Crédito](/como-usar/credito) já foi descontado. Nas partidas de corrida à meta e de viver de renda, o card mostra também quanto da meta você já cumpriu, por exemplo "42% da meta de R$ 1.000.000". A tela [Meta](/como-usar/meta) detalha essa corrida.
+O rótulo é **Patrimônio total** quando você não deve nada e **Patrimônio líquido** quando há dívida, porque aí o que você deve em [Crédito](./credito.md) já foi descontado. Nas partidas de corrida à meta e de viver de renda, o card mostra também quanto da meta você já cumpriu, por exemplo "42% da meta de R$ 1.000.000". A tela [Meta](./meta.md) detalha essa corrida.
 
-A faixa **Alocação** divide o patrimônio em **Renda variável**, **Renda fixa** e **Caixa**, cada uma com o valor e o percentual, e mostra quanto está fora do caixa. Se você tem patrimônio travado (FGTS, capital da empresa, previdência, Pé-de-Meia ou imóveis), ele ganha uma linha própria com a regra de saída: dinheiro que conta no patrimônio, mas que só vira caixa nas condições daquele ativo. O link **Ver extrato →** abre o [Extrato](/como-usar/extrato), com cada movimentação do caixa.
+A faixa **Alocação** divide o patrimônio em **Renda variável**, **Renda fixa** e **Caixa**, cada uma com o valor e o percentual, e mostra quanto está fora do caixa. Se você tem patrimônio travado (FGTS, capital da empresa, previdência, Pé-de-Meia ou imóveis), ele ganha uma linha própria com a regra de saída: dinheiro que conta no patrimônio, mas que só vira caixa nas condições daquele ativo. O link **Ver extrato →** abre o [Extrato](./extrato.md), com cada movimentação do caixa.
 
-Nas [operações alavancadas](/referencia/tipos-de-ordem#venda-a-descoberto-e-compra-com-margem), o patrimônio conta cada parte pelo que ela vale: a venda a descoberto subtrai o valor das ações que você deve, a garantia soma e a compra com margem entra pelo valor da posição menos o empréstimo. A posição vendida aparece nas tabelas com quantidade negativa.
+Nas [operações alavancadas](../referencia/tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem), o patrimônio conta cada parte pelo que ela vale: a venda a descoberto subtrai o valor das ações que você deve, a garantia soma e a compra com margem entra pelo valor da posição menos o empréstimo. A posição vendida aparece nas tabelas com quantidade negativa.
 
-Com dívida, o card ganha dois blocos, **Ativos** (ações, renda fixa e caixa) e **Dívida** (empréstimos em aberto), e uma barra que mostra quanto do que você tem é seu e quanto é financiado por dívida. O link **Ver crédito →** leva à tela de [Crédito](/como-usar/credito).
+Com dívida, o card ganha dois blocos, **Ativos** (ações, renda fixa e caixa) e **Dívida** (empréstimos em aberto), e uma barra que mostra quanto do que você tem é seu e quanto é financiado por dívida. O link **Ver crédito →** leva à tela de [Crédito](./credito.md).
 
 ### Indicadores hoje
 
@@ -26,7 +26,7 @@ Três taxas de referência do dia simulado. Cada uma tem um ícone **i** com a e
 
 O **CDI** é a taxa dos empréstimos entre bancos e a base de muitos CDBs. O card mostra a taxa anual equivalente, que é quanto o CDI renderia em um ano se a taxa do dia se repetisse nos 252 dias úteis, com os ganhos rendendo também no dia seguinte. Ex.: a taxa diária de 0,0551% equivale a 14,9% ao ano. A **Selic** é a taxa básica de juros da economia, definida pelo Banco Central, e aparece do mesmo jeito. O **IPCA 12m** é a inflação dos últimos 12 meses até o mês simulado. Ex.: 4,5% significa que o que custava R$ 100 doze meses antes passou a custar R$ 104,50.
 
-Em 02/01/2020, por exemplo, o card mostra CDI 4,40%, Selic 4,40% e IPCA 12m 4,19%. Para o jogador, o que importa é a comparação: um título que rende menos que o CDI perde para deixar o dinheiro no CDI, e um que rende menos que o IPCA perde para a inflação. A tela [Central de dados](/como-usar/central-de-dados#indicadores-econômicos) mostra a série de cada indicador.
+Em 02/01/2020, por exemplo, o card mostra CDI 4,40%, Selic 4,40% e IPCA 12m 4,19%. Para o jogador, o que importa é a comparação: um título que rende menos que o CDI perde para deixar o dinheiro no CDI, e um que rende menos que o IPCA perde para a inflação. A tela [Central de dados](./central-de-dados.md#indicadores-econômicos) mostra a série de cada indicador.
 
 ### Proventos recebidos
 
@@ -58,13 +58,13 @@ Uma rosca com o que você tem hoje por classe, ao lado da lista dos **Maiores at
 
 Barras com a fração da renda variável em cada setor, e uma tabela com o valor e a fração de cada setor e de cada segmento dentro dele. Ex.: R$ 10.000 em bancos, num total de R$ 40.000 em ações, são 25% da renda variável. Concentrar tudo num setor deixa a carteira exposta ao que acontece só com ele.
 
-Ações sem classificação aparecem como **Sem setor**, e a classificação se edita na [Central de dados](/como-usar/central-de-dados#setor-e-segmento-das-ações). Sem nenhuma ação, o card diz "Nenhuma ação na carteira ainda."
+Ações sem classificação aparecem como **Sem setor**, e a classificação se edita na [Central de dados](./central-de-dados.md#setor-e-segmento-das-ações). Sem nenhuma ação, o card diz "Nenhuma ação na carteira ainda."
 
 ## Imposto de renda
 
 O card **Imposto de renda** acompanha o imposto sobre o lucro das suas vendas em renda variável. **Já pago** é o que já saiu do seu caixa, e **A pagar** é o que ainda vai sair, com o dia da cobrança e o mês das vendas. O imposto sai no último dia útil do mês seguinte à venda, e um valor abaixo de R$ 10 soma ao mês seguinte. O prejuízo de um mês abate o lucro dos meses seguintes.
 
-Duas réguas mostram o quanto você vendeu no mês, porque o lucro é isento enquanto as vendas ficam abaixo do limite: **Vendas de ações no mês** (R$ 20.000) e **Vendas de cripto no mês** (R$ 35.000, que aparece no mês em que você vendeu cripto). O botão **Como funciona** abre o resumo das alíquotas. A tabela completa, por tipo de ativo, está em [Impostos](/referencia/impostos#renda-variável).
+Duas réguas mostram o quanto você vendeu no mês, porque o lucro é isento enquanto as vendas ficam abaixo do limite: **Vendas de ações no mês** (R$ 20.000) e **Vendas de cripto no mês** (R$ 35.000, que aparece no mês em que você vendeu cripto). O botão **Como funciona** abre o resumo das alíquotas. A tabela completa, por tipo de ativo, está em [Impostos](../referencia/impostos.md#renda-variável).
 
 ## Posições
 
@@ -101,9 +101,9 @@ A tabela lista cada título aplicado.
 | **Taxa** | A rentabilidade contratada |
 | **% do investido** | A participação no total investido |
 | **Resultado** | O ganho ou a perda em R$ e em % |
-| **Marcação** | Só aparece quando há Tesouro: o efeito, em R$ e com sinal, da [marcação a mercado](/como-funciona/renda-fixa-e-tesouro#marcação-a-mercado) sobre o título. Nos demais, "—" |
+| **Marcação** | Só aparece quando há Tesouro: o efeito, em R$ e com sinal, da [marcação a mercado](../como-funciona/renda-fixa-e-tesouro.md#marcação-a-mercado) sobre o título. Nos demais, "—" |
 
-Acima da tabela, o card diz quanto está resgatável hoje, a soma dos títulos de liquidez diária. Sem nenhuma aplicação, a aba mostra "Nenhum título na carteira". Os detalhes de cada tipo estão em [Renda fixa](/como-usar/renda-fixa) e [Tesouro](/como-usar/tesouro).
+Acima da tabela, o card diz quanto está resgatável hoje, a soma dos títulos de liquidez diária. Sem nenhuma aplicação, a aba mostra "Nenhum título na carteira". Os detalhes de cada tipo estão em [Renda fixa](./renda-fixa.md) e [Tesouro](./tesouro.md).
 
 ## Emprestar minhas ações
 

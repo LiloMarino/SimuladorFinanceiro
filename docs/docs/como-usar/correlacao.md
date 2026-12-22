@@ -3,7 +3,7 @@
 A tela de **Correlação** mostra o quanto os ativos andam juntos, antes de você montar uma carteira ou uma estratégia. Duas posições "diferentes" podem ser a mesma aposta, e é isso que a tela revela.
 
 :::tip[Procurando outra coisa?]
-O que é a correlação, como ela é calculada e por que ela importa para diversificar está em [Correlação e diversificação](/como-funciona/correlacao).
+O que é a correlação, como ela é calculada e por que ela importa para diversificar está em [Correlação e diversificação](../como-funciona/correlacao.md).
 :::
 
 ![A matriz de correlação entre um ativo de cada setor](/demo/screens/correlation.png)
@@ -13,7 +13,7 @@ O que é a correlação, como ela é calculada e por que ela importa para divers
 - Durante a partida, pelo menu **Correlação**, no grupo Ferramentas. A janela termina sempre na data da simulação, e um selo no alto mostra "até \{data\} · data da simulação".
 - Fora da partida, pelo card **Correlação entre ativos**, na seção "Fora da partida" do lobby. Aqui a janela pode terminar em qualquer dia: o campo **Data final da janela** começa no último pregão importado e não passa dele.
 
-Sem preços importados, a tela mostra um aviso e, fora da partida, o botão **Abrir Central de dados** (veja [Central de dados](/como-usar/central-de-dados)).
+Sem preços importados, a tela mostra um aviso e, fora da partida, o botão **Abrir Central de dados** (veja [Central de dados](./central-de-dados.md)).
 
 ## Escolher os ativos
 
@@ -47,5 +47,5 @@ Clique numa célula para fixar o par no painel ao lado: o valor, a faixa de leit
 
 ## Ver também
 
-- [Correlação e diversificação](/como-funciona/correlacao): a conta e a leitura do número.
-- [Carteira](/como-usar/carteira): as posições que você já tem.
+- [Correlação e diversificação](../como-funciona/correlacao.md): a conta e a leitura do número.
+- [Carteira](./carteira.md): as posições que você já tem.

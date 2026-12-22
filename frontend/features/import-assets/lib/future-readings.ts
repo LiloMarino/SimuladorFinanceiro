@@ -1,7 +1,8 @@
 import { format } from "date-fns";
+import { docsUrl } from "@/shared/lib/docs-url";
 import { displayNumber } from "@/shared/lib/utils/display";
 
-export const FUTURE_DOCS_URL = "https://lilomarino.github.io/SimuladorFinanceiro/como-funciona/futuro-gerado";
+export const FUTURE_DOCS_URL = docsUrl("como-funciona/futuro-gerado");
 
 export const TEMPERATURE = { min: 0, max: 3, step: 0.1, default: 1 } as const;
 export const INFLATION_LEVEL = { min: -5, max: 20, step: 1, default: 0 } as const;

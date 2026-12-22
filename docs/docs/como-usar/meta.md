@@ -1,6 +1,6 @@
 # Meta
 
-A tela **Meta** existe nas partidas de corrida à meta e de viver de renda, tipos de partida escolhidos no [lobby](/como-usar/lobby). Na partida Clássica não há meta, e o menu não mostra a tela.
+A tela **Meta** existe nas partidas de corrida à meta e de viver de renda, tipos de partida escolhidos no [lobby](./lobby.md). Na partida Clássica não há meta, e o menu não mostra a tela.
 
 Ela responde a três perguntas: quanto falta, quem está na frente e, no viver de renda, como está a sua vida financeira.
 
@@ -37,5 +37,5 @@ As colunas são Data na partida, Tipo, O que foi, Valor e Seu caixa depois, e ca
 
 ## Ver também
 
-- [Lobby](/como-usar/lobby): como escolher o tipo de partida, a meta e as regras de vida financeira.
-- [Estatísticas](/como-usar/estatisticas): o ranking com **% da meta** e **Falta para a meta**.
+- [Lobby](./lobby.md): como escolher o tipo de partida, a meta e as regras de vida financeira.
+- [Estatísticas](./estatisticas.md): o ranking com **% da meta** e **Falta para a meta**.

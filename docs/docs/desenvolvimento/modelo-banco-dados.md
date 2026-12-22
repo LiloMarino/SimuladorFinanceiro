@@ -50,7 +50,7 @@ Cada enum do domínio é um tipo `ENUM` do Postgres (`player_kind`, `cashflow_ev
 
 ## Cópias derivadas, gravadas pelo motor
 
-O motor grava, junto da fonte, o que seria caro de recalcular (princípio em [Dados derivados](./notas-internas/dados-derivados)):
+O motor grava, junto da fonte, o que seria caro de recalcular (princípio em [Dados derivados](./notas-internas/dados-derivados.md)):
 
 - **`player_daily_stats`** tem a mesma chave do snapshot, `(simulation_id, player_id, day)`, e a chave composta para `snapshots` com `ON DELETE CASCADE`. O repositório do snapshot grava as duas linhas na mesma transação (`upsert_many` e `create_many`), e `backend/features/statistics/score.py::rebuild` as refaz a partir dos snapshots, pelo mesmo passo do motor.
 - **Totais do snapshot** são colunas geradas pelo Postgres, somas inteiras das parcelas:

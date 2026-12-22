@@ -1,6 +1,6 @@
 # Instalação
 
-Esta página explica como baixar e executar o Simulador Financeiro no seu sistema. Com o jogo aberto, siga para a [primeira partida](/primeiros-passos/primeira-partida).
+Esta página explica como baixar e executar o Simulador Financeiro no seu sistema. Com o jogo aberto, siga para a [primeira partida](./primeira-partida.md).
 
 ## Resumo Rápido
 
@@ -54,7 +54,7 @@ Os dados e as configurações ficam em `%LOCALAPPDATA%\SimuladorFinanceiro`, e n
 - **Backup:** com o jogo fechado, copie a pasta `%LOCALAPPDATA%\SimuladorFinanceiro`.
 - **Começar do zero:** com o jogo fechado, apague essa pasta. A próxima abertura cria tudo de novo, **sem as partidas salvas**.
 - **Usar um PostgreSQL seu em vez do embutido:** crie um arquivo `.env` em `%LOCALAPPDATA%\SimuladorFinanceiro` com `POSTGRES_DATABASE_URL=...` (veja o formato na seção de Linux e macOS). Com a variável definida, o servidor embutido não sobe.
-- **Atualizações:** as partidas salvas passam para a versão nova sozinhas na primeira abertura. A página [Novidades](/novidades) diz, a cada versão, o que mudou e se as partidas salvas continuam valendo.
+- **Atualizações:** as partidas salvas passam para a versão nova sozinhas na primeira abertura. A página [Novidades](../novidades.md) diz, a cada versão, o que mudou e se as partidas salvas continuam valendo.
 
 O PostgreSQL é distribuído sob a [licença do PostgreSQL](https://www.postgresql.org/about/licence/), e os textos de licença acompanham os programas em `postgres\<versão>\licenses`.
 
@@ -144,4 +144,4 @@ O executável desses sistemas não leva o banco. Instale o PostgreSQL e configur
 
 ## Rodar a partir do código-fonte
 
-Quem desenvolve, ou prefere executar o código em vez do executável, segue o [setup do ambiente](/desenvolvimento/setup).
+Quem desenvolve, ou prefere executar o código em vez do executável, segue o [setup do ambiente](../desenvolvimento/setup.md).

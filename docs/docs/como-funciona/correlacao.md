@@ -4,7 +4,7 @@ description: O que é a correlação entre ativos, como o simulador a calcula e 
 
 # Correlação e diversificação
 
-Diversificar é não pôr tudo no mesmo lugar: quando um ativo cai, os outros seguram a carteira. Só que isso depende de os ativos não caírem ao mesmo tempo. Cinco ações que sobem e descem juntas valem quase como uma só. A correlação é a medida que separa uma coisa da outra, e a tela de [Correlação](/como-usar/correlacao) a calcula para os ativos que você escolher.
+Diversificar é não pôr tudo no mesmo lugar: quando um ativo cai, os outros seguram a carteira. Só que isso depende de os ativos não caírem ao mesmo tempo. Cinco ações que sobem e descem juntas valem quase como uma só. A correlação é a medida que separa uma coisa da outra, e a tela de [Correlação](../como-usar/correlacao.md) a calcula para os ativos que você escolher.
 
 ## Por que diversificar funciona
 
@@ -40,7 +40,7 @@ Correlação 1 não quer dizer que os dois sobem o mesmo tanto, e sim que sobem 
 
 ## O que a correlação faz com o risco da carteira
 
-O risco de uma carteira de dois ativos depende da oscilação de cada um e, principalmente, da correlação entre eles. Com metade do dinheiro em cada ativo e volatilidade de 20% ao ano para os dois (a volatilidade é explicada em [Métricas](/referencia/metricas)):
+O risco de uma carteira de dois ativos depende da oscilação de cada um e, principalmente, da correlação entre eles. Com metade do dinheiro em cada ativo e volatilidade de 20% ao ano para os dois (a volatilidade é explicada em [Métricas](../referencia/metricas.md)):
 
 | Correlação | Volatilidade da carteira |
 | --- | --- |

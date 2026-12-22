@@ -6,13 +6,13 @@ description: Como escrever um bot que joga uma partida pelas mesmas rotas HTTP e
 
 Quer testar uma ideia que não está entre as estratégias prontas do app? Escreva um **bot**: um programa na sua máquina que entra na partida como um jogador qualquer, usando as mesmas rotas HTTP e o mesmo Socket.IO que a interface usa. Ele pode ser escrito em qualquer linguagem; o exemplo desta página é em Python.
 
-Se o que você quer é um modo automático sem programar, as [estratégias do app](/como-usar/estrategias) operam a sua carteira pelas mesmas regras, e o [backtest](/como-usar/backtest) mede o resultado delas em anos de mercado sem esperar o jogo.
+Se o que você quer é um modo automático sem programar, as [estratégias do app](./estrategias.md) operam a sua carteira pelas mesmas regras, e o [backtest](./backtest.md) mede o resultado delas em anos de mercado sem esperar o jogo.
 
 O simulador não executa o seu código: o bot roda no seu computador e só manda ordens. Por isso ele funciona com o executável, sem instalar nada no servidor e sem mexer no código do app.
 
 ## O caminho de um bot
 
-Todas as rotas começam em `/api` e estão descritas na [referência da API](/api/simulador-financeiro). O endereço é o do host: `http://localhost:8000` no próprio computador, ou o IP da rede local ou da VPN, como descrito em [Multiplayer](/como-usar/multiplayer), para jogar de outra máquina.
+Todas as rotas começam em `/api` e estão descritas na [referência da API](/api/simulador-financeiro). O endereço é o do host: `http://localhost:8000` no próprio computador, ou o IP da rede local ou da VPN, como descrito em [Multiplayer](./multiplayer.md), para jogar de outra máquina.
 
 ### 1. Sessão
 
@@ -26,7 +26,7 @@ Todas as rotas começam em `/api` e estão descritas na [referência da API](/ap
 
 `GET /api/session/me` traz `pending_join: true` quando há uma partida em andamento e o bot ainda não joga nela. Sem partida em andamento, as rotas de jogo (carteira, mercado, ordens) respondem 403 com "Não existe uma simulação ativa"; o bot espera e pergunta de novo. Com `pending_join`:
 
-`POST /api/simulation/join` com `{"color": "chart-1"}`. A cor vai de `chart-1` a `chart-12`; se já tem dono, a resposta é 409 e o bot tenta a próxima. Em partida em equipes, mande também `"team"`; `"profession"` e `"party"` são opcionais. A partida comporta até 12 jogadores; lotada, a resposta é 423. Ao entrar, o bot recebe o saldo inicial no dia corrente, como qualquer jogador que chega depois do início (veja [Multiplayer](/como-usar/multiplayer)).
+`POST /api/simulation/join` com `{"color": "chart-1"}`. A cor vai de `chart-1` a `chart-12`; se já tem dono, a resposta é 409 e o bot tenta a próxima. Em partida em equipes, mande também `"team"`; `"profession"` e `"party"` são opcionais. A partida comporta até 12 jogadores; lotada, a resposta é 423. Ao entrar, o bot recebe o saldo inicial no dia corrente, como qualquer jogador que chega depois do início (veja [Multiplayer](./multiplayer.md)).
 
 ### 4. O tick
 
@@ -62,7 +62,7 @@ Na ordem de ações, `type` é `market` (ao preço do mercado) ou `limit` (só e
 
 ## Exemplo completo: cruzamento de médias
 
-O bot abaixo segue a estratégia pronta Cruzamento de médias 50/200, descrita no [catálogo de estratégias](/referencia/catalogo-de-estrategias). A média móvel é o preço médio dos últimos N dias; quando a média de 50 dias passa por cima da de 200, a alta recente ficou mais forte que a tendência longa, e o bot compra. Quando ela cruza para baixo, vende tudo do ativo. Cada compra gasta 20% do caixa.
+O bot abaixo segue a estratégia pronta Cruzamento de médias 50/200, descrita no [catálogo de estratégias](../referencia/catalogo-de-estrategias.md). A média móvel é o preço médio dos últimos N dias; quando a média de 50 dias passa por cima da de 200, a alta recente ficou mais forte que a tendência longa, e o bot compra. Quando ela cruza para baixo, vende tudo do ativo. Cada compra gasta 20% do caixa.
 
 [Baixar bot_cruzamento_medias.py](/exemplos/bot_cruzamento_medias.py). Instale as bibliotecas e rode com a partida em andamento:
 

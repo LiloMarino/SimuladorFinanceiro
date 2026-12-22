@@ -88,6 +88,66 @@ def test_missing_section_is_reported(
     assert release.notes() == 1
 
 
+DOCS_WARNING = "a documentação da 5.1 não está congelada"
+
+
+@pytest.fixture
+def docs_versions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    path = tmp_path / "versions.json"
+    monkeypatch.setattr(release, "DOCS_VERSIONS_PATH", path)
+    return path
+
+
+@pytest.mark.parametrize(
+    ("content", "warns"),
+    [('["5.1", "5.0"]', False), ('["5.0"]', True), (None, True)],
+)
+@pytest.mark.parametrize(
+    ("bumped", "exit_code"), [((5, 1, 2), 0), ((5, 1, 3), 1)], ids=["ok", "behind"]
+)
+def test_check_warns_about_docs_without_changing_the_exit_code(
+    docs_versions: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    content: str | None,
+    warns: bool,
+    bumped: release.Version,
+    exit_code: int,
+) -> None:
+    if content is not None:
+        docs_versions.write_text(content, encoding="utf-8")
+    at_version(monkeypatch, (5, 1, 2))
+    monkeypatch.setattr(release, "bumped_version", lambda: bumped)
+
+    assert release.check() == exit_code
+    assert (DOCS_WARNING in capsys.readouterr().err) is warns
+
+
+@pytest.mark.parametrize(
+    ("content", "warns"),
+    [('["5.1"]', False), ('["5.0"]', True), (None, True)],
+)
+def test_prepare_warns_about_docs_without_changing_the_exit_code(
+    changelog: Path,
+    docs_versions: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    content: str | None,
+    warns: bool,
+) -> None:
+    if content is not None:
+        docs_versions.write_text(content, encoding="utf-8")
+    # Versão já gravada e com seção no changelog: o preparo só lê o repositório
+    changelog.write_text("## 5.1.0 (22/12/2026)\n", encoding="utf-8")
+    at_version(monkeypatch, (5, 1, 0))
+    monkeypatch.setattr(release, "bumped_version", lambda: (5, 1, 0))
+    monkeypatch.setattr(release, "last_tag_version", lambda: (5, 0, 0))
+    monkeypatch.setattr(release, "run", lambda *command: "")
+
+    assert release.prepare(None) == 0
+    assert (DOCS_WARNING in capsys.readouterr().err) is warns
+
+
 def test_prepending_keeps_one_header_and_a_blank_line_between_sections(
     changelog: Path,
 ) -> None:

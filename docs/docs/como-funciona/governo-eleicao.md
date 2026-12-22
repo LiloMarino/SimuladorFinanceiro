@@ -4,7 +4,7 @@ description: Como o jogo transforma bandeiras, verba e ações de campanha em vo
 
 # A eleição por dentro
 
-Esta página explica as regras da eleição presidencial da expansão **Governo & Política**: de onde vêm os votos, como a verba e as ações de campanha mexem neles, como funcionam as promessas, as federações e os dois turnos, como a pesquisa erra e como o jogo conta o capital político. Para saber o que clicar em cada tela, veja [Eleição e Mapa](/como-usar/eleicao-e-mapa); para o que acontece depois da posse, veja [Medidas e economia](/como-funciona/governo-medidas-e-economia) e [Congresso e impeachment](/como-funciona/governo-congresso-e-impeachment).
+Esta página explica as regras da eleição presidencial da expansão **Governo & Política**: de onde vêm os votos, como a verba e as ações de campanha mexem neles, como funcionam as promessas, as federações e os dois turnos, como a pesquisa erra e como o jogo conta o capital político. Para saber o que clicar em cada tela, veja [Eleição e Mapa](../como-usar/eleicao-e-mapa.md); para o que acontece depois da posse, veja [Medidas e economia](./governo-medidas-e-economia.md) e [Congresso e impeachment](./governo-congresso-e-impeachment.md).
 
 ## Os eleitores e as bandeiras
 

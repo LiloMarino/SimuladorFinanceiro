@@ -89,7 +89,7 @@ O console existe só para o host, com o servidor em modo debug.
 | Diálogos de gestora (recompra, emissão, emissão dirigida e preferência) | **Enter** | Confirma |
 | Renomear um preset no lobby | **Enter** | Confirma |
 | Campo do indicador, no seletor de indicadores do gráfico | **Enter** | Confirma |
-| Campo de ativo da [Central de dados](/como-usar/central-de-dados) | **Enter** | Escolhe a sugestão destacada |
+| Campo de ativo da [Central de dados](../como-usar/central-de-dados.md) | **Enter** | Escolhe a sugestão destacada |
 | Campo de ativo da Central de dados | **Esc** | Fecha a lista de sugestões |
 | Seletor de cor | **←**, **→**, **Home**, **End** | Movem o foco entre as cores |
 | Cartões de profissão | **←** e **→** | Movem o foco entre as profissões |

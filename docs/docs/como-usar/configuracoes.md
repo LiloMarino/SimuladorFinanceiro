@@ -4,7 +4,7 @@ description: "A tela de Configurações: jornal, avisos, perfil, estilo do Como 
 
 # Configurações
 
-**Configurações** fica no grupo **Ferramentas** do menu lateral e reúne o que é seu: como o jornal e os avisos chegam até você, como você aparece para a sala e como o [Como jogar](/como-usar/como-jogar) se oferece. Quem é o host vê, além disso, os cartões **Partida** e **Pastas do app**. O menu mostra, embaixo, se você está como **Host** ou **Jogador**.
+**Configurações** fica no grupo **Ferramentas** do menu lateral e reúne o que é seu: como o jornal e os avisos chegam até você, como você aparece para a sala e como o [Como jogar](./como-jogar.md) se oferece. Quem é o host vê, além disso, os cartões **Partida** e **Pastas do app**. O menu mostra, embaixo, se você está como **Host** ou **Jogador**.
 
 Tudo se grava na hora que você muda; não há botão de salvar. Se o servidor não aceita a mudança, o campo volta ao valor anterior e um aviso diz qual.
 
@@ -14,10 +14,10 @@ O cartão **Jornal** diz, para cada tipo de manchete, como ela chega até você:
 
 - **Janela**: a manchete abre no centro da tela, sem pausar a partida, e fecha sozinha.
 - **Jornal**: vira um cartão no canto.
-- **Só no histórico**: fica apenas na página do [jornal](/como-usar/jornal).
+- **Só no histórico**: fica apenas na página do [jornal](./jornal.md).
 - **Desligado**: não chega.
 
-Os tipos que mudam a partida de forma grave, como o resultado do turno e a abertura da campanha, ficam com o selo **Janela com pausa** e não se configuram. A chave **Só ativos da minha carteira** limita as manchetes de empresas ao que você tem. **Restaurar padrão** devolve todos os tipos ao nível de fábrica. A explicação de cada tipo e dos níveis está na página [Jornal](/como-usar/jornal).
+Os tipos que mudam a partida de forma grave, como o resultado do turno e a abertura da campanha, ficam com o selo **Janela com pausa** e não se configuram. A chave **Só ativos da minha carteira** limita as manchetes de empresas ao que você tem. **Restaurar padrão** devolve todos os tipos ao nível de fábrica. A explicação de cada tipo e dos níveis está na página [Jornal](./jornal.md).
 
 ## Posição do jornal
 
@@ -33,7 +33,7 @@ Mostra o avatar e o nickname com que você aparece para a sala. O nickname não 
 
 ## Tutorial
 
-Escolhe como o [Como jogar](/como-usar/como-jogar) se oferece durante a partida. A escolha vale só para você e só neste navegador.
+Escolhe como o [Como jogar](./como-jogar.md) se oferece durante a partida. A escolha vale só para você e só neste navegador.
 
 | Estilo | Como aparece |
 |---|---|

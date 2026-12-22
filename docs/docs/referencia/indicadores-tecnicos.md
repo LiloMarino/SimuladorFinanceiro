@@ -157,7 +157,7 @@ No card do gráfico, embaixo dele, a seção **Padrões neste período** lista c
 
 ### Desafio da vela
 
-O desafio da vela é um minijogo do [lobby](/como-usar/lobby), para jogar enquanto a partida não começa. Dentro da partida ficam os marcadores de padrão, o card **E se ele acertou?** e a lista de padrões.
+O desafio da vela é um minijogo do [lobby](../como-usar/lobby.md), para jogar enquanto a partida não começa. Dentro da partida ficam os marcadores de padrão, o card **E se ele acertou?** e a lista de padrões.
 
 ## Legendas nos indicadores
 
@@ -166,8 +166,8 @@ Com as dicas ligadas, os indicadores ganham legendas curtas sobre o gráfico:
 - **IFR:** "Sobrecomprado" na linha de 70 e "Sobrevendido" na de 30, com o que cada um costuma significar.
 - **MACD e médias móveis:** um círculo em cada cruzamento (a linha do MACD cruzando o sinal; uma média cruzando outra) e uma frase só no último, dizendo o que o cruzamento costuma indicar. Nas médias, só com 2 ou mais ligadas.
 
-As dicas de análise técnica (padrões, desafio, avisos, legendas e o cartão do fim da partida) somem no **Modo Especialista** ou com **Esconder dicas de análise técnica** ligado em [Assistências](/referencia/regras-da-partida).
+As dicas de análise técnica (padrões, desafio, avisos, legendas e o cartão do fim da partida) somem no **Modo Especialista** ou com **Esconder dicas de análise técnica** ligado em [Assistências](./regras-da-partida.md).
 
 ## Os mesmos números das estratégias
 
-As estratégias automáticas usam as mesmas contas do gráfico: a estratégia de IFR decide pelo mesmo IFR que aparece no painel, a de Bandas de Bollinger compra abaixo da banda de baixo e vende acima da banda de cima, e o Termômetro do mercado junta IFR, média de 200 dias, Bollinger e MACD numa nota só. Os parâmetros de cada uma estão no [catálogo de estratégias](/referencia/catalogo-de-estrategias), e como montar e ligar uma está em [Estratégias](/como-usar/estrategias).
+As estratégias automáticas usam as mesmas contas do gráfico: a estratégia de IFR decide pelo mesmo IFR que aparece no painel, a de Bandas de Bollinger compra abaixo da banda de baixo e vende acima da banda de cima, e o Termômetro do mercado junta IFR, média de 200 dias, Bollinger e MACD numa nota só. Os parâmetros de cada uma estão no [catálogo de estratégias](./catalogo-de-estrategias.md), e como montar e ligar uma está em [Estratégias](../como-usar/estrategias.md).

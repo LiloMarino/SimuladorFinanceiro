@@ -4,7 +4,7 @@ Quando a partida trava ou o tempo anda mais devagar que o pedido, o caminho é: 
 
 ## 1. Ligar o modo debug
 
-O painel só existe com o servidor em modo debug, decidido ao subir (veja [Modo debug](../setup#modo-debug)). Feche o app e abra de novo com `--debug`, ou ponha `enabled = true` em `[debug]` no `config.toml`. Só o host vê o item **Desempenho** no menu: as medições são do servidor dele.
+O painel só existe com o servidor em modo debug, decidido ao subir (veja [Modo debug](../setup.md#modo-debug)). Feche o app e abra de novo com `--debug`, ou ponha `enabled = true` em `[debug]` no `config.toml`. Só o host vê o item **Desempenho** no menu: as medições são do servidor dele.
 
 ## 2. Ler o painel Desempenho
 
@@ -48,7 +48,7 @@ Cada evento que o servidor envia pesa em três lugares: no servidor, que monta a
 
 - **`Server-Timing`**: com o debug ligado, toda resposta HTTP traz esse cabeçalho com o tempo do servidor. Abra a aba **Rede** (F12) do navegador e veja a coluna de tempo da resposta. Um 500 tratado pelo servidor não traz o cabeçalho, mas entra na medição.
 - **`logs/slow.log`**: qualquer chamada acima de 500 ms (HTTP, evento ou dia do motor) vai para esse arquivo, com a rota e o tempo.
-- **`logs/app.log`** e os arquivos por área ganham o `DEBUG` do app no modo debug (veja [Logs](../logs)). O SQL só entra com `sql = true` em `[debug]`, no `database.log`.
+- **`logs/app.log`** e os arquivos por área ganham o `DEBUG` do app no modo debug (veja [Logs](../logs.md)). O SQL só entra com `sql = true` em `[debug]`, no `database.log`.
 
 ## 4. Olhando dentro do ponto caro
 

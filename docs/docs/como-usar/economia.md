@@ -4,9 +4,9 @@ description: Como ler a tela Economia, com os números de juros, inflação, cre
 
 # Economia
 
-A tela **Economia** (grupo Mercado do menu) mostra os números do país ao longo da partida. Ela não depende de expansão: vale na história real e no [futuro gerado](/como-funciona/futuro-gerado), onde o PIB e o desemprego seguem as séries do IBGE (o instituto de estatística do país). Com a expansão Governo, a partida soma a essas séries o que as medidas aprovadas e a dívida mudam, e a tela passa a mostrar também o que veio do governo e o que veio da história.
+A tela **Economia** (grupo Mercado do menu) mostra os números do país ao longo da partida. Ela não depende de expansão: vale na história real e no [futuro gerado](../como-funciona/futuro-gerado.md), onde o PIB e o desemprego seguem as séries do IBGE (o instituto de estatística do país). Com a expansão Governo, a partida soma a essas séries o que as medidas aprovadas e a dívida mudam, e a tela passa a mostrar também o que veio do governo e o que veio da história.
 
-Se a intensidade do governo da partida não for Real, um aviso no topo lembra o fator; ele multiplica o efeito das medidas na economia (veja [a intensidade do governo](/como-funciona/governo-medidas-e-economia#a-intensidade-do-governo)).
+Se a intensidade do governo da partida não for Real, um aviso no topo lembra o fator; ele multiplica o efeito das medidas na economia (veja [a intensidade do governo](../como-funciona/governo-medidas-e-economia.md#a-intensidade-do-governo)).
 
 ## Os números de hoje
 
@@ -34,7 +34,7 @@ Esse cartão só existe com a expansão Governo. Ele soma o que cada medida apro
 
 Um exemplo de leitura: se a tabela soma +0,55 ponto à inflação, um IPCA de 2,40% na história aparece como 2,95% na partida, e a Selic sobe junto para responder a isso. Quando o governo soma pontos demais à inflação, um aviso amarelo no topo do cartão diz quanto.
 
-Sem nenhum efeito, o cartão mostra "Nada do governo mexe na economia agora", com o atalho **Propor no Governo ›** para a tela de [Governo](/como-usar/governo). Como cada efeito nasce de uma medida ou de uma ligação está em [a economia interligada](/como-funciona/governo-medidas-e-economia#a-economia-interligada).
+Sem nenhum efeito, o cartão mostra "Nada do governo mexe na economia agora", com o atalho **Propor no Governo ›** para a tela de [Governo](./governo.md). Como cada efeito nasce de uma medida ou de uma ligação está em [a economia interligada](../como-funciona/governo-medidas-e-economia.md#a-economia-interligada).
 
 ## Crescimento, desemprego e dólar
 
@@ -58,4 +58,4 @@ O link **Ver o orçamento no Governo ›** leva à aba Contas, onde estão as re
 
 ## Onde isso entra nas decisões
 
-A Selic e o IPCA mexem no rendimento da [renda fixa](/como-usar/renda-fixa) e do [Tesouro](/como-usar/tesouro); o Ibovespa, o dólar e o prêmio de risco mexem na [renda variável](/como-usar/renda-variavel). As séries de PIB e desemprego da história vêm da [Central de dados](/como-usar/central-de-dados). A expectativa do mercado para a Selic (o relatório Focus) fica no cartão "SELIC no Copom" da aba Contas do [Governo](/como-usar/governo).
+A Selic e o IPCA mexem no rendimento da [renda fixa](./renda-fixa.md) e do [Tesouro](./tesouro.md); o Ibovespa, o dólar e o prêmio de risco mexem na [renda variável](./renda-variavel.md). As séries de PIB e desemprego da história vêm da [Central de dados](./central-de-dados.md). A expectativa do mercado para a Selic (o relatório Focus) fica no cartão "SELIC no Copom" da aba Contas do [Governo](./governo.md).

@@ -38,7 +38,7 @@ O `!` é a única marca de quebra de compatibilidade, e quem faz o commit que qu
 
 ## Changelog
 
-O `CHANGELOG.md` da raiz é gerado pelo mesmo `git-cliff`, sem edição manual: `feat:` vira "Novidades", `fix:` vira "Correções", e os outros tipos ficam de fora. Cada seção diz se as partidas salvas e o `config.toml` continuam valendo. A seção da versão vira a descrição da release no GitHub e a página [Novidades](/novidades) destes docs.
+O `CHANGELOG.md` da raiz é gerado pelo mesmo `git-cliff`, sem edição manual: `feat:` vira "Novidades", `fix:` vira "Correções", e os outros tipos ficam de fora. Cada seção diz se as partidas salvas e o `config.toml` continuam valendo. A seção da versão vira a descrição da release no GitHub e a página [Novidades](../novidades.md) destes docs.
 
 ### Nome e resumo da versão
 
@@ -56,5 +56,27 @@ Passe o arquivo ao `pnpm release --message-file CAMINHO`. O título da seção v
 ## Publicando uma versão
 
 1. `pnpm release` (ou `pnpm release --message-file CAMINHO`, para dar nome e resumo à versão) calcula a versão pelos commits, grava no `pyproject.toml` (a fonte única do número) e no `uv.lock`, regenera o `docs/openapi.json` e acrescenta a seção ao `CHANGELOG.md`. Se o `pyproject.toml` já estiver acima do calculado, o número fica como está.
-2. Revise o diff e commite como `chore: Versão X.Y.Z`.
-3. Dispare o workflow **Release Multi-Plataforma** no GitHub. Ele lê a versão do `pyproject.toml`, confere que não está abaixo da pedida pelos commits, gera os executáveis e cria a tag e a release.
+2. Se a versão que sai é menor ou maior, congele a documentação dela (veja [abaixo](#a-documentação-de-cada-versão)). Sem isso, o `pnpm release` avisa e segue.
+3. Revise o diff e commite como `chore: Versão X.Y.Z`.
+4. Dispare o workflow **Release Multi-Plataforma** no GitHub. Ele lê a versão do `pyproject.toml`, confere que não está abaixo da pedida pelos commits, gera os executáveis e cria a tag e a release.
+
+## A documentação de cada versão
+
+A documentação guarda uma cópia para cada versão menor do jogo (5.1, 5.2); uma correção (5.1.1) usa a da menor dela. A última cópia é a que o site abre, a pasta `docs/docs/` aparece como **Próxima** e um seletor na barra do topo troca de versão.
+
+Um link entre páginas da documentação é o caminho relativo do arquivo, com a extensão (`../como-usar/lobby.md`), e assim cada cópia aponta para as páginas da própria versão.
+
+Congele quando a documentação da versão estiver escrita, depois do `pnpm release`, para as Novidades da cópia já incluírem a versão. Parte das páginas é gerada e não fica no git, então gere antes de congelar:
+
+```bash
+pnpm --dir docs generate:erd
+pnpm --dir docs generate:changelog
+pnpm --dir docs generate:api
+pnpm --dir docs docusaurus docs:version X.Y
+```
+
+Commite o `versions.json`, a pasta `versioned_docs/` e a pasta `versioned_sidebars/`.
+
+Se o jogo sair numa versão mais nova que a última congelada, todas as páginas mostram um aviso de que a documentação está atrás, com um link para as Novidades. O aviso some quando a versão é congelada.
+
+O link que o jogo abre leva a versão dele (`/5.1/como-usar/lobby`) quando ela está congelada na hora em que o executável é gerado. Esse endereço continua valendo depois que sair uma versão mais nova.

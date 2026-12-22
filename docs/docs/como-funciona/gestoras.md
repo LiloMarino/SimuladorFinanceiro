@@ -4,7 +4,7 @@ description: Como a gestora calcula o valor da cota, emite e recompra cotas, pag
 
 # Gestoras
 
-Esta página explica as contas e as regras por trás das gestoras. O passo a passo de fundar, emitir cotas, convocar assembleia e convidar co-gestores está em [Gestoras](/como-usar/gestoras).
+Esta página explica as contas e as regras por trás das gestoras. O passo a passo de fundar, emitir cotas, convocar assembleia e convidar co-gestores está em [Gestoras](../como-usar/gestoras.md).
 
 ## Patrimônio por cota
 
@@ -32,7 +32,7 @@ Na emissão dirigida, o dinheiro novo vem do gestor principal ou de um co-gestor
 
 O dinheiro quita primeiro a taxa que a gestora deve ao gestor ("taxa a pagar") e o resto vai para o caixa. Ex.: R$ 110.440,00 numa gestora com R$ 18.420,00 de taxa a pagar: R$ 18.420,00 quitam a taxa e R$ 92.020,00 ficam no caixa.
 
-O teto de cotas novas é o total que já existe (com 10.000 cotas, até 10.000 novas). Na partida de [aquisição hostil](/referencia/tipos-de-partida#aquisição-hostil), o gestor principal e os co-gestores, somados, não passam da fatia que a regra de mínimo de cotas no mercado permite.
+O teto de cotas novas é o total que já existe (com 10.000 cotas, até 10.000 novas). Na partida de [aquisição hostil](../referencia/tipos-de-partida.md#aquisição-hostil), o gestor principal e os co-gestores, somados, não passam da fatia que a regra de mínimo de cotas no mercado permite.
 
 ## Recompra
 

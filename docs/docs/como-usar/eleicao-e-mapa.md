@@ -4,7 +4,7 @@ description: Guia da eleição dentro da partida, com o calendário, os partidos
 
 # Eleição e Mapa
 
-Com a expansão Governo & Política ligada (veja [Governo & Política](/como-usar/governo)), os jogadores fundam partidos, montam chapas e disputam a presidência. Esta página é o guia das telas **Eleição** e **Mapa**: o que você decide e quando. Como os votos são contados, o que cada ação de campanha rende e como funcionam o 2º turno e a margem de erro está em [A eleição por dentro](/como-funciona/governo-eleicao).
+Com a expansão Governo & Política ligada (veja [Governo & Política](./governo.md)), os jogadores fundam partidos, montam chapas e disputam a presidência. Esta página é o guia das telas **Eleição** e **Mapa**: o que você decide e quando. Como os votos são contados, o que cada ação de campanha rende e como funcionam o 2º turno e a margem de erro está em [A eleição por dentro](../como-funciona/governo-eleicao.md).
 
 ## O calendário da eleição
 
@@ -57,11 +57,11 @@ Um jogador pode receber convites de vice de várias chapas ao mesmo tempo e comp
 
 ## As promessas
 
-A promessa é uma medida concreta com alvo que a chapa anuncia na campanha, como "imposto geral até 12%" ou "isentar o setor de energia". O fundador a monta em **Escolher promessas** (depois, **Editar promessas**), com até 3 por chapa na campanha e 4 no 2º turno. Quem promete só acrescenta: não retira nem troca depois, e voltar atrás custa rejeição. Como cada promessa atrai votos e o que acontece quando o governo cumpre ou descumpre está em [As promessas](/como-funciona/governo-eleicao#as-promessas); depois da posse, o andamento aparece na aba Mandato do [Governo](/como-usar/governo).
+A promessa é uma medida concreta com alvo que a chapa anuncia na campanha, como "imposto geral até 12%" ou "isentar o setor de energia". O fundador a monta em **Escolher promessas** (depois, **Editar promessas**), com até 3 por chapa na campanha e 4 no 2º turno. Quem promete só acrescenta: não retira nem troca depois, e voltar atrás custa rejeição. Como cada promessa atrai votos e o que acontece quando o governo cumpre ou descumpre está em [As promessas](../como-funciona/governo-eleicao.md#as-promessas); depois da posse, o andamento aparece na aba Mandato do [Governo](./governo.md).
 
 ## Federações
 
-Dois partidos podem se unir numa federação: uma chapa só na eleição e uma lista só no Congresso. Serve para quem, sozinho, ficaria abaixo da barreira de votos para ter cadeira. O fundador propõe a federação pelo diálogo **Propor federação** (de Suas ações), escolhendo o partido, o candidato da chapa e o nome; o fundador do partido convidado responde, e os dois lados recebem avisos em tempo real. A proposta vence em 7 dias. A federação também pode ser proposta no lobby: veja [Lobby](/como-usar/lobby). Como a federação soma votos, divide cadeiras e orienta a bancada está em [Federações](/como-funciona/governo-eleicao#federações).
+Dois partidos podem se unir numa federação: uma chapa só na eleição e uma lista só no Congresso. Serve para quem, sozinho, ficaria abaixo da barreira de votos para ter cadeira. O fundador propõe a federação pelo diálogo **Propor federação** (de Suas ações), escolhendo o partido, o candidato da chapa e o nome; o fundador do partido convidado responde, e os dois lados recebem avisos em tempo real. A proposta vence em 7 dias. A federação também pode ser proposta no lobby: veja [Lobby](./lobby.md). Como a federação soma votos, divide cadeiras e orienta a bancada está em [Federações](../como-funciona/governo-eleicao.md#federações).
 
 ## Onde ver a pesquisa
 
@@ -82,16 +82,16 @@ A tela **Mapa** divide o Brasil em 27 estados e 5 regiões e pinta cada lugar co
 
 Desempenho, Variação e Rejeição usam um partido em foco, que você escolhe no próprio cartão. A lente que ainda não tem dados aparece com um cadeado, com o motivo escrito ("abre em 7 out", "precisa de 2 pesquisas"), e o cartão **Indisponíveis agora** lista todas. As teclas 1 a 6 trocam de lente e as setas esquerda e direita percorrem a linha do tempo das pesquisas.
 
-Um lugar listrado é um empate técnico: as faixas de erro do 1º e do 2º se cruzam (a diferença é de até duas margens), e a pesquisa não consegue dizer quem lidera. Ex.: num estado de margem de ±4, 41% contra 33% têm diferença de 8 pontos e o estado é listrado; com 42% contra 33%, o 1º lidera. Lugar pequeno recebe menos entrevistas e tem margem maior. Na apuração não existe margem: vence quem tem mais voto, e a cor é cheia. De onde vêm a mistura de eleitores por estado e a conta da margem está em [Por estado e por região](/como-funciona/governo-eleicao#por-estado-e-por-região).
+Um lugar listrado é um empate técnico: as faixas de erro do 1º e do 2º se cruzam (a diferença é de até duas margens), e a pesquisa não consegue dizer quem lidera. Ex.: num estado de margem de ±4, 41% contra 33% têm diferença de 8 pontos e o estado é listrado; com 42% contra 33%, o 1º lidera. Lugar pequeno recebe menos entrevistas e tem margem maior. Na apuração não existe margem: vence quem tem mais voto, e a cor é cheia. De onde vêm a mistura de eleitores por estado e a conta da margem está em [Por estado e por região](../como-funciona/governo-eleicao.md#por-estado-e-por-região).
 
 ## O ranking
 
-A tela **Eleição** traz o ranking: o patrimônio de cada jogador e o capital político de cada partido, em pontos, com as parcelas (cadeiras, presidência, promessas e, quando houve, impeachment) logo abaixo do total. Quem não é de partido fica fora do ranking de partidos, e o patrimônio dos filiados não entra na conta do partido. Como os pontos são somados está em [O capital político](/como-funciona/governo-eleicao#o-capital-político).
+A tela **Eleição** traz o ranking: o patrimônio de cada jogador e o capital político de cada partido, em pontos, com as parcelas (cadeiras, presidência, promessas e, quando houve, impeachment) logo abaixo do total. Quem não é de partido fica fora do ranking de partidos, e o patrimônio dos filiados não entra na conta do partido. Como os pontos são somados está em [O capital político](../como-funciona/governo-eleicao.md#o-capital-político).
 
 ## Partidos do computador
 
-Três partidos do computador estão sempre na disputa, ao lado dos de jogadores. A dificuldade do computador, nas regras da partida, define o quanto cada um gasta na campanha. O que eles fazem na eleição está em [Partidos do computador](/como-funciona/governo-eleicao#partidos-do-computador).
+Três partidos do computador estão sempre na disputa, ao lado dos de jogadores. A dificuldade do computador, nas regras da partida, define o quanto cada um gasta na campanha. O que eles fazem na eleição está em [Partidos do computador](../como-funciona/governo-eleicao.md#partidos-do-computador).
 
 ## Tipo de partida Política
 
-No tipo de partida Política, vence o partido com mais capital político, e não o critério de vitória das outras partidas. Ela só aparece quando a expansão está ligada. A conta está em [O capital político](/como-funciona/governo-eleicao#o-capital-político), e os tipos de partida, em [Tipos de partida](/referencia/tipos-de-partida).
+No tipo de partida Política, vence o partido com mais capital político, e não o critério de vitória das outras partidas. Ela só aparece quando a expansão está ligada. A conta está em [O capital político](../como-funciona/governo-eleicao.md#o-capital-político), e os tipos de partida, em [Tipos de partida](../referencia/tipos-de-partida.md).

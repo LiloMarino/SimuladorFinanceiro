@@ -4,9 +4,9 @@ description: "Como a nota geral de cada jogador é calculada: os quatro eixos, o
 
 # Nota da partida
 
-A nota resume num número só o desempenho de um jogador: retorno, risco, regularidade e eficiência. É o número que ordena o ranking da aba Geral das [Estatísticas](/como-usar/estatisticas) e, no critério de vitória "Nota geral", decide o pódio.
+A nota resume num número só o desempenho de um jogador: retorno, risco, regularidade e eficiência. É o número que ordena o ranking da aba Geral das [Estatísticas](../como-usar/estatisticas.md) e, no critério de vitória "Nota geral", decide o pódio.
 
-Cada eixo junta métricas que olham o desempenho por ângulos diferentes, e os quatro eixos pesam igual. Assim nenhum lado conta em dobro: ter quatro métricas de risco não faz o risco valer mais que o retorno. O que cada métrica mede, com exemplos, está em [Métricas das Estatísticas](/referencia/metricas).
+Cada eixo junta métricas que olham o desempenho por ângulos diferentes, e os quatro eixos pesam igual. Assim nenhum lado conta em dobro: ter quatro métricas de risco não faz o risco valer mais que o retorno. O que cada métrica mede, com exemplos, está em [Métricas das Estatísticas](../referencia/metricas.md).
 
 ## O cálculo
 

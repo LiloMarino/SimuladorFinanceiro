@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
@@ -6,6 +8,18 @@ import rehypeKatex from "rehype-katex";
 
 const organizationName = "LiloMarino";
 const projectName = "SimuladorFinanceiro";
+const baseUrl = `/${projectName}/`;
+
+const readJson = (file: string) => JSON.parse(readFileSync(path.join(__dirname, file), "utf-8"));
+
+// Versões congeladas da documentação, da mais nova para a mais antiga; o arquivo nasce na primeira.
+const docsVersions: string[] = existsSync(path.join(__dirname, "versions.json")) ? readJson("versions.json") : [];
+const lastVersion = docsVersions.at(0);
+// O openapi.json leva a versão do jogo, a mesma do pyproject.toml
+const [gameMajor, gameMinor] = (readJson("openapi.json").info.version as string).split(".").map(Number);
+const [docsMajor, docsMinor] = (lastVersion ?? "").split(".").map(Number);
+const docsBehindGame =
+  lastVersion !== undefined && (gameMajor > docsMajor || (gameMajor === docsMajor && gameMinor > docsMinor));
 
 const config: Config = {
   title: "Simulador Financeiro",
@@ -17,7 +31,7 @@ const config: Config = {
     v4: true,
   },
 
-  baseUrl: `/${projectName}/`,
+  baseUrl,
   organizationName,
   trailingSlash: false,
   projectName,
@@ -44,6 +58,7 @@ const config: Config = {
           sidebarPath: "./sidebars.ts",
           editUrl: `https://github.com/${organizationName}/${projectName}/tree/main/docs/`,
           routeBasePath: "/",
+          versions: { current: { label: "Próxima" } },
           docItemComponent: "@theme/ApiItem",
           // Fórmulas em LaTeX entre $$...$$, na linha ou em bloco: o $ sozinho é o de "R$"
           remarkPlugins: [[remarkMath, { singleDollarTextMath: false }]],
@@ -80,6 +95,15 @@ const config: Config = {
           { from: "/desenvolvimento/calibrando-profissoes", to: "/desenvolvimento/notas-internas/calibrando-profissoes" },
           { from: "/desenvolvimento/dados-derivados", to: "/desenvolvimento/notas-internas/dados-derivados" },
         ],
+        // O executável grava o link em /X.Y/caminho, que vale para sempre: a última versão
+        // congelada mora na raiz até a seguinte sair, e o endereço com o número leva até lá.
+        createRedirects: (routePath: string) => {
+          const isOtherVersion = ["next", ...docsVersions.slice(1)].some(
+            (version) => routePath === `/${version}` || routePath.startsWith(`/${version}/`),
+          );
+          if (!lastVersion || isOtherVersion) return undefined;
+          return routePath === "/" ? `/${lastVersion}` : `/${lastVersion}${routePath}`;
+        },
       },
     ],
     [
@@ -103,6 +127,15 @@ const config: Config = {
 
   themeConfig: {
     image: "img/social-card.png",
+
+    announcementBar: docsBehindGame
+      ? {
+          id: "docs-behind-game",
+          // As Novidades da versão congelada param nela: as da próxima é que contam a versão do jogo
+          content: `O jogo está na ${gameMajor}.${gameMinor}; esta documentação cobre até a ${lastVersion}. O que mudou está nas <a href="${baseUrl}next/novidades">Novidades</a>.`,
+          isCloseable: false,
+        }
+      : undefined,
 
     colorMode: {
       respectPrefersColorScheme: true,
@@ -128,6 +161,7 @@ const config: Config = {
           label: "API",
         },
         { to: "/novidades", label: "Novidades", position: "left" },
+        ...(lastVersion ? [{ type: "docsVersionDropdown", position: "right" as const }] : []),
         {
           href: `https://github.com/${organizationName}/${projectName}`,
           label: "GitHub",

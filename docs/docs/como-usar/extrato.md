@@ -6,7 +6,7 @@ description: O histórico do caixa da partida, com cada entrada e saída de dinh
 
 O **Extrato** é o histórico do seu caixa: cada vez que o dinheiro entrou ou saiu da sua conta aparece como uma linha, com a data do pregão, o que aconteceu e quanto sobrou no caixa depois. Ele mostra só a sua carteira pessoal, e o caixa de uma gestora que você administra fica de fora.
 
-Abra pelo item **Extrato** do menu lateral, na seção **Você**, ou pelo link **Ver extrato →** da [Carteira](/como-usar/carteira).
+Abra pelo item **Extrato** do menu lateral, na seção **Você**, ou pelo link **Ver extrato →** da [Carteira](./carteira.md).
 
 ## Como ler a tabela
 
@@ -36,7 +36,7 @@ Os lançamentos se dividem em grupos, que são também as opções do filtro de 
 | **Gestora e profissão** | Taxas, ofertas e fusões de gestora, e o que vem da profissão, da campanha e do capital da empresa |
 | **Outros** | Ajustes do modo debug e movimentos do fundo soberano |
 
-O imposto de renda sobre as vendas aparece como um lançamento mensal, **Imposto de renda**, no grupo Vida, no dia em que sai do caixa. A regra de cálculo está em [Impostos](/referencia/impostos).
+O imposto de renda sobre as vendas aparece como um lançamento mensal, **Imposto de renda**, no grupo Vida, no dia em que sai do caixa. A regra de cálculo está em [Impostos](../referencia/impostos.md).
 
 ### Encargos somados por mês
 
@@ -48,7 +48,7 @@ Alguns lançamentos só registram uma mudança de situação e não mexem no din
 
 ### Corte forçado
 
-Quando a corretora zera uma posição por falta de garantia, a compra ou a venda que ela fez leva o selo **corte forçado**, para você separar o que foi decisão sua do que foi imposto. A [chamada de margem](/referencia/tipos-de-ordem#venda-a-descoberto-e-compra-com-margem) explica quando isso acontece.
+Quando a corretora zera uma posição por falta de garantia, a compra ou a venda que ela fez leva o selo **corte forçado**, para você separar o que foi decisão sua do que foi imposto. A [chamada de margem](../referencia/tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem) explica quando isso acontece.
 
 ## Resumo
 

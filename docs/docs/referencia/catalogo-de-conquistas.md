@@ -4,7 +4,7 @@ description: A lista completa das 84 conquistas, por categoria, com o que cada u
 
 # Catálogo de conquistas
 
-São 84 conquistas: 62 do jogo base (Primeiros passos, Patrimônio, Mercado, Partida, Carreira e Secretas) e 22 das expansões (Governo & Política e Gestoras). Como ver o progresso, as notificações e a busca está em [Conquistas](/como-usar/conquistas).
+São 84 conquistas: 62 do jogo base (Primeiros passos, Patrimônio, Mercado, Partida, Carreira e Secretas) e 22 das expansões (Governo & Política e Gestoras). Como ver o progresso, as notificações e a busca está em [Conquistas](../como-usar/conquistas.md).
 
 | Categoria | Conquistas |
 | --- | --- |

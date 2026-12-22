@@ -23,7 +23,7 @@ Ficam na pasta de logs (`logs_path` em `[logging]` do `config.toml`). Cada linha
 | `realtime.log` | WebSocket e Socket.IO |
 | `import.log` | Importação de dados (yfinance, CSV, indicadores) |
 | `database.log` | Banco, migrations e, com `[debug] sql = true`, o SQL |
-| `slow.log` | Chamadas acima de 500 ms (só com o modo debug; veja [Investigando lentidão](./notas-internas/investigando-lentidao)) |
+| `slow.log` | Chamadas acima de 500 ms (só com o modo debug; veja [Investigando lentidão](./notas-internas/investigando-lentidao.md)) |
 
 Área nova é uma linha em `AREA_LOGGERS`, em `backend/core/logger.py`. Os logs do túnel/rede, do login e entrada de jogadores e das ordens foram avaliados para ganhar arquivo próprio e ficaram de fora: depois da limpeza somam poucas linhas, e as ordens já caem no `simulation.log`.
 

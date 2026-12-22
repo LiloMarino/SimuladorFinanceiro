@@ -4,7 +4,7 @@ description: Os cinco tipos de partida (Clássica, Corrida à meta, Viver de ren
 
 # Tipos de partida
 
-O tipo de partida define como a partida se decide: na data final, pelo critério de vitória, ou quando alguém chega a uma meta de patrimônio, a uma maioria política ou ao fim de uma disputa por gestoras. O host escolhe o tipo na janela de [regras da partida](/referencia/regras-da-partida#tipo-de-partida), antes de começar, e a escolha fica gravada na simulação.
+O tipo de partida define como a partida se decide: na data final, pelo critério de vitória, ou quando alguém chega a uma meta de patrimônio, a uma maioria política ou ao fim de uma disputa por gestoras. O host escolhe o tipo na janela de [regras da partida](./regras-da-partida.md#tipo-de-partida), antes de começar, e a escolha fica gravada na simulação.
 
 | Tipo | Como termina | Quem vence | Equipes |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ A partida termina sozinha no dia em que alguém chega à meta, e esse dia é pro
 
 Em equipes, conta a média do patrimônio dos membros: a equipe chega à meta quando a média chega. O aporte mensal continua valendo.
 
-Na barra do topo aparece a trilha da corrida, com um marcador por jogador (ou um escudo por equipe) e o seu percentual. Clicar nela abre a lista. A página [Meta](/como-usar/meta) mostra o seu progresso e a corrida de todos.
+Na barra do topo aparece a trilha da corrida, com um marcador por jogador (ou um escudo por equipe) e o seu percentual. Clicar nela abre a lista. A página [Meta](../como-usar/meta.md) mostra o seu progresso e a corrida de todos.
 
 A meta não acompanha a inflação: ela é um valor em reais do dia em que a partida começa, mesmo com a correção pelo IPCA ligada.
 
@@ -48,23 +48,23 @@ Ela vem do estudo Trinity, feito com dados dos Estados Unidos. O estudo viu que 
 
 No primeiro pregão de cada mês o salário entra e a despesa sai, e a sobra é o que dá para investir. O padrão é salário de R$ 8.000 e despesa de R$ 5.000, e a despesa maior que o salário é permitida, só com um aviso na janela de regras.
 
-O modo de salário da sala decide se todos ganham o mesmo salário ou se cada um tem uma profissão. A mecânica das profissões está em [Profissões](/como-funciona/profissoes), e as regras de imprevistos e correção pelo IPCA estão em [Regras da partida](/referencia/regras-da-partida#vida-real).
+O modo de salário da sala decide se todos ganham o mesmo salário ou se cada um tem uma profissão. A mecânica das profissões está em [Profissões](../como-funciona/profissoes.md), e as regras de imprevistos e correção pelo IPCA estão em [Regras da partida](./regras-da-partida.md#vida-real).
 
 ## Política
 
-Tipo da expansão [Governo & Política](/como-usar/governo), disponível só com ela ligada. Os jogadores se organizam em partidos e disputam eleições. A partida acaba na data final, e vence o partido com mais [capital político](/como-funciona/governo-eleicao#o-capital-político), que soma as cadeiras, a presidência e as promessas cumpridas. Em caso de empate em pontos, vence o partido com mais cadeiras.
+Tipo da expansão [Governo & Política](../como-usar/governo.md), disponível só com ela ligada. Os jogadores se organizam em partidos e disputam eleições. A partida acaba na data final, e vence o partido com mais [capital político](../como-funciona/governo-eleicao.md#o-capital-político), que soma as cadeiras, a presidência e as promessas cumpridas. Em caso de empate em pontos, vence o partido com mais cadeiras.
 
 O critério de vitória não se aplica, e o modo de jogo é individual: na Política a equipe é o partido. O ranking individual da partida continua aparecendo, mas só informa o patrimônio de cada um; quem decide é o partido. Desligar a expansão volta o tipo para Clássica.
 
 ## Aquisição hostil
 
-Tipo da expansão [Gestoras](/como-usar/gestoras), disponível só com ela ligada. Ao escolher o tipo, a chave da expansão fica ligada e travada até você escolher outro.
+Tipo da expansão [Gestoras](../como-usar/gestoras.md), disponível só com ela ligada. Ao escolher o tipo, a chave da expansão fica ligada e travada até você escolher outro.
 
-Todos começam com a carteira dentro da própria gestora. Quem perde para a [assembleia](/como-usar/gestoras#troca-de-gestor-pela-assembleia) a gestora que fundou sai da partida e passa a assistir. Quando resta só um jogador de pé, a partida acaba no dia seguinte e ele vence. Se a data final chegar com mais de um de pé, vence o maior patrimônio. A partida precisa de pelo menos dois jogadores, e o critério de vitória não se aplica.
+Todos começam com a carteira dentro da própria gestora. Quem perde para a [assembleia](../como-usar/gestoras.md#troca-de-gestor-pela-assembleia) a gestora que fundou sai da partida e passa a assistir. Quando resta só um jogador de pé, a partida acaba no dia seguinte e ele vence. Se a data final chegar com mais de um de pé, vence o maior patrimônio. A partida precisa de pelo menos dois jogadores, e o critério de vitória não se aplica.
 
 Em equipes, a equipe é a gestora: cada jogador funda uma gestora ou é co-gestor de uma, e a equipe leva o nome dela. Tomar a gestora de outra equipe elimina a equipe inteira. Vence a última de pé, ou a de maior patrimônio médio na data final, e a sala precisa de pelo menos duas gestoras.
 
-Duas regras aparecem embaixo do tipo, e as duas estão detalhadas em [Regras da partida](/referencia/regras-da-partida#carência):
+Duas regras aparecem embaixo do tipo, e as duas estão detalhadas em [Regras da partida](./regras-da-partida.md#carência):
 
 - A Carência (padrão de 12 meses) é o tempo, desde o início, em que ninguém pode convocar a assembleia. Com início em 01/01 e carência de 12 meses, a primeira assembleia abre em 01/01 do ano seguinte.
 - O Mínimo de cotas no mercado (padrão de 50%) é a fatia que o gestor não pode passar. Com 50%, o gestor de 1.000 cotas fica com até 500, e se tinha 800, as 300 a mais vão à venda.
@@ -80,7 +80,7 @@ O critério decide quem vence a partida Clássica. Ele ordena o ranking durante 
 | Patrimônio final | O maior patrimônio no último dia. |
 | Índice de Sharpe | O maior retorno acima do CDI por unidade de oscilação. |
 
-A Nota geral está explicada em [Nota da partida](/como-funciona/nota-da-partida). Quem ainda não tem nota, nos primeiros 63 pregões, fica atrás de quem já tem. O Patrimônio final, com aportes iguais para todos, dá o mesmo resultado que a Rentabilidade.
+A Nota geral está explicada em [Nota da partida](../como-funciona/nota-da-partida.md). Quem ainda não tem nota, nos primeiros 63 pregões, fica atrás de quem já tem. O Patrimônio final, com aportes iguais para todos, dá o mesmo resultado que a Rentabilidade.
 
 O Índice de Sharpe mede quanto o jogador ganhou acima do CDI para cada ponto de oscilação que aguentou no caminho. Um jogador que rendeu 4 pontos acima do CDI oscilando 8 pontos tem Sharpe de 0,5; outro que rendeu os mesmos 4 pontos oscilando 4 tem Sharpe de 1,0 e leva a melhor. Acima de 1 já é bom, e abaixo de 0 quer dizer que o CDI rendeu mais que a carteira. Premia ganhar sem sobressaltos.
 

@@ -25,7 +25,7 @@ Cada ativo é **Nacional** ou **Internacional**, e a lista mostra a bandeira dos
 
 Na partida com a expansão Governo, a origem pesa no preço. O ativo nacional anda com a bolsa daqui, que sofre com a Selic, o prêmio de risco, o PIB e os impostos. O internacional anda só com o dólar da partida: quando um governo irresponsável faz o prêmio de risco subir, o dólar sobe, o ativo de fora se valoriza em reais e a bolsa daqui cai. Com o dólar 20% acima da história, um ativo internacional vale 20% mais em reais do que valeria sem o governo. Sem a expansão Governo, o preço é o da história e a origem serve só de rótulo.
 
-O encadeamento entre governo, dólar e bolsa está em [Medidas e economia](/como-funciona/governo-medidas-e-economia). O host troca a origem de um ativo na [Central de dados](/como-usar/central-de-dados#origem-do-ativo).
+O encadeamento entre governo, dólar e bolsa está em [Medidas e economia](../como-funciona/governo-medidas-e-economia.md). O host troca a origem de um ativo na [Central de dados](./central-de-dados.md#origem-do-ativo).
 
 ## Enviar uma ordem
 
@@ -33,7 +33,7 @@ O encadeamento entre governo, dólar e bolsa está em [Medidas e economia](/como
 
 1. Abra **Renda Variável** e clique na linha do ticker.
 2. Na tela do ativo, use o card **Nova ordem** e escolha **Comprar** ou **Vender**.
-3. Escolha o tipo: **A mercado** executa já, ao melhor preço do livro; **Limitada** espera o preço que você fixou. A explicação de cada tipo, com exemplos, está em [Tipos de ordem](/referencia/tipos-de-ordem).
+3. Escolha o tipo: **A mercado** executa já, ao melhor preço do livro; **Limitada** espera o preço que você fixou. A explicação de cada tipo, com exemplos, está em [Tipos de ordem](../referencia/tipos-de-ordem.md).
 4. Informe a **Quantidade**. O atalho **Máx** preenche o que o caixa paga ou, na venda, o que você tem na posição.
 5. Na ordem **Limitada**, informe o **Preço limite**.
 6. Clique no botão de confirmação, que já traz a conta: **Comprar 300 PETR4** ou **Vender 300 PETR4**.
@@ -45,13 +45,13 @@ Alguns detalhes da compra a mercado:
 
 Para a ordem só ir ao livro quando o preço tocar um nível, ligue **Esperar um gatilho (stop)** e informe o **Preço do gatilho**. Com a ordem **Limitada**, o **Preço limite depois do gatilho** vale a partir daí. O cabeçalho do card mostra o selo **Stop** ou **Stop limitada**, e a ordem fica no livro até executar ou ser cancelada.
 
-Na compra pela conta pessoal, **Comprar com margem** faz a corretora emprestar o que o caixa não cobre. O botão vira **Comprar com margem**, e o resumo mostra o caixa agora e depois, o empréstimo, os juros de um mês e o preço da chamada de margem. Como a margem e a venda a descoberto funcionam, e o que custam, está em [Venda a descoberto e compra com margem](/referencia/tipos-de-ordem#venda-a-descoberto-e-compra-com-margem); o acréscimo de juro sobre a Selic é definido no [lobby](/referencia/regras-da-partida#alavancagem).
+Na compra pela conta pessoal, **Comprar com margem** faz a corretora emprestar o que o caixa não cobre. O botão vira **Comprar com margem**, e o resumo mostra o caixa agora e depois, o empréstimo, os juros de um mês e o preço da chamada de margem. Como a margem e a venda a descoberto funcionam, e o que custam, está em [Venda a descoberto e compra com margem](../referencia/tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem); o acréscimo de juro sobre a Selic é definido no [lobby](../referencia/regras-da-partida.md#alavancagem).
 
 ## Vender
 
-A venda usa o mesmo card **Nova ordem**. Com **Vender** selecionado, o **Máx** considera só a quantidade que você tem na posição, e o card mostra o **IR estimado nessa venda**. As regras do imposto estão em [Impostos](/referencia/impostos#renda-variável).
+A venda usa o mesmo card **Nova ordem**. Com **Vender** selecionado, o **Máx** considera só a quantidade que você tem na posição, e o card mostra o **IR estimado nessa venda**. As regras do imposto estão em [Impostos](../referencia/impostos.md#renda-variável).
 
-Ações que você emprestou na Carteira não saem enquanto não voltarem: a boleta recusa com "N ações estão emprestadas; peça a devolução". O empréstimo está em [Emprestar minhas ações](/como-usar/carteira#emprestar-minhas-ações).
+Ações que você emprestou na Carteira não saem enquanto não voltarem: a boleta recusa com "N ações estão emprestadas; peça a devolução". O empréstimo está em [Emprestar minhas ações](./carteira.md#emprestar-minhas-ações).
 
 ### Alvo e proteção
 
@@ -59,25 +59,25 @@ Quem tem ações livres encontra no card a terceira opção de tipo, **Alvo e pr
 
 Há dois atalhos para chegar a esse par. Na compra e na venda a descoberto, o interruptor **Com alvo e proteção** arma o par assim que a ordem de entrada executar. E, logo depois de comprar, a faixa **Comprou N TICKER a R$ X** traz o botão **Programar saída**, que leva a boleta direto à opção. Quem está vendido a descoberto vê a mesma opção na aba **Comprar**, com a escada invertida, e a faixa **Vendeu N TICKER a R$ X** traz o mesmo atalho. Na lista **Suas ordens**, o par aparece como uma entrada só, com o selo **OCO** e o botão **Cancelar par**; o par de recompra leva o selo **Compra**.
 
-As regras do par (reserva única das ações, o que acontece no pregão que toca os dois preços, execução parcial) estão em [Alvo e proteção](/referencia/tipos-de-ordem#alvo-e-proteção-oco).
+As regras do par (reserva única das ações, o que acontece no pregão que toca os dois preços, execução parcial) estão em [Alvo e proteção](../referencia/tipos-de-ordem.md#alvo-e-proteção-oco).
 
 ## Acompanhar a posição e as ordens
 
 Na tela do ativo, os cards que mais importam depois de comprar são:
 
 - **Sua posição**, com a quantidade em carteira, o preço médio e o resultado. Quando a operação usa margem, o card mostra a **Chamada de margem** assim que ela chega.
-- **Livro de ofertas**, com as ofertas de compra e de venda abertas e o spread. Quem põe as ofertas ali e o que o spread significa estão em [Preço e ofertas](/como-funciona/preco-e-ofertas).
+- **Livro de ofertas**, com as ofertas de compra e de venda abertas e o spread. Quem põe as ofertas ali e o que o spread significa estão em [Preço e ofertas](../como-funciona/preco-e-ofertas.md).
 - **Suas ordens**, com as abas **Abertas** e **Histórico**, o status de cada ordem e o botão de cancelar as que ainda estão pendentes.
 
-Ativos de empresa estatal e cotas de gestora ganham cards próprios. A estatal mostra a política de dividendos (quem escolhe é o presidente), os acionistas e o resultado mês a mês. A cota mostra a gestora, os rendimentos pagos e, quando há emissão aberta, a oferta pública em andamento; os detalhes estão em [Gestoras](/como-usar/gestoras).
+Ativos de empresa estatal e cotas de gestora ganham cards próprios. A estatal mostra a política de dividendos (quem escolhe é o presidente), os acionistas e o resultado mês a mês. A cota mostra a gestora, os rendimentos pagos e, quando há emissão aberta, a oferta pública em andamento; os detalhes estão em [Gestoras](./gestoras.md).
 
-Quando o host liga o impacto de preço no lobby, as ordens dos jogadores movem os preços dos pregões seguintes. Como isso funciona está em [Impacto de preço](/como-funciona/preco-e-ofertas#impacto-de-preço).
+Quando o host liga o impacto de preço no lobby, as ordens dos jogadores movem os preços dos pregões seguintes. Como isso funciona está em [Impacto de preço](../como-funciona/preco-e-ofertas.md#impacto-de-preço).
 
 ## Gráfico em tela cheia
 
 No card **Histórico de Preços**, o botão **Tela cheia** abre o gráfico ocupando a janela, com a boleta numa coluna estreita ao lado: dá para analisar e enviar a ordem sem sair do gráfico. **Esc** fecha a tela cheia.
 
-No topo ficam o ativo, com nome, cotação e variação do dia, e a legenda da vela sob o cursor (dia, abertura, máxima, mínima, fechamento com a variação contra o pregão anterior e volume; sem o cursor, mostra o último pregão). Abaixo, a faixa de controles reúne o período, **Linha | Velas**, **Normal | Log** e a comparação, mais os botões **Padrões de vela** e **Indicadores**, cada um com a contagem de itens ligados. **Ir pro dia de hoje** volta o gráfico ao pregão atual. Os indicadores e o **Resumo técnico** estão em [Indicadores técnicos](/referencia/indicadores-tecnicos).
+No topo ficam o ativo, com nome, cotação e variação do dia, e a legenda da vela sob o cursor (dia, abertura, máxima, mínima, fechamento com a variação contra o pregão anterior e volume; sem o cursor, mostra o último pregão). Abaixo, a faixa de controles reúne o período, **Linha | Velas**, **Normal | Log** e a comparação, mais os botões **Padrões de vela** e **Indicadores**, cada um com a contagem de itens ligados. **Ir pro dia de hoje** volta o gráfico ao pregão atual. Os indicadores e o **Resumo técnico** estão em [Indicadores técnicos](../referencia/indicadores-tecnicos.md).
 
 O grupo **Normal | Log** troca o eixo de preço entre a escala comum e a logarítmica, em que variações iguais em % têm a mesma altura. O seletor **Comparar com** coloca outro ativo ou o Ibovespa no mesmo gráfico, em escala de %; a escala fica travada enquanto a comparação estiver ligada e volta ao que era com **Sem comparação**.
 
@@ -107,7 +107,7 @@ O dividendo é a parte do lucro que a empresa reparte entre os acionistas. Na da
 
 O dividendo acompanha o preço da partida. Com a bolsa na metade da história, a ação vale metade e o provento também, e o rendimento continua o mesmo: um dividendo de R$ 0,44 numa ação que o governo levou de R$ 4,40 a R$ 2,20 paga R$ 0,22.
 
-Na data ex, o preço da ação cai mais ou menos o valor pago. Por isso receber dividendo não é ganho de graça: o patrimônio sobe no caixa e desce na ação. O valor entra no [Extrato](/como-usar/extrato) com o nome do ativo.
+Na data ex, o preço da ação cai mais ou menos o valor pago. Por isso receber dividendo não é ganho de graça: o patrimônio sobe no caixa e desce na ação. O valor entra no [Extrato](./extrato.md) com o nome do ativo.
 
 Todo provento é isento de IR no simulador. O JCP (juros sobre capital próprio) é tratado como dividendo, embora na vida real pague 15% retidos na fonte; é uma simplificação.
 
@@ -118,7 +118,7 @@ Dois números ajudam a comparar pagadores:
 
 Na tela do ativo, o card **Proventos e eventos** lista cada provento e desdobramento até hoje da partida, com as ações que você tinha e o que caiu no caixa. Eventos de antes da partida aparecem com "—", porque você ainda não podia receber. O gráfico marca cada data com **P** (provento) e **D** (desdobramento ou grupamento). A cada pregão com proventos, você recebe um aviso só, somando tudo; ele e o aviso de desdobramento se ligam e desligam em **Proventos e desdobramentos**, nas preferências de avisos.
 
-As manchetes do [Jornal](/como-usar/jornal) que citam o ativo aparecem como um selo **N** na base do gráfico, no pregão em que saíram. Verde é manchete de alta, vermelho é de queda e cinza é sem variação. Com mais de uma manchete no dia, o selo mostra quantas são, e ao passar o mouse uma caixa lista até 3 e resume o resto em "mais N". O selo segue as preferências do Jornal: o tipo de manchete desligado não aparece.
+As manchetes do [Jornal](./jornal.md) que citam o ativo aparecem como um selo **N** na base do gráfico, no pregão em que saíram. Verde é manchete de alta, vermelho é de queda e cinza é sem variação. Com mais de uma manchete no dia, o selo mostra quantas são, e ao passar o mouse uma caixa lista até 3 e resume o resto em "mais N". O selo segue as preferências do Jornal: o tipo de manchete desligado não aparece.
 
 ### Desdobramentos
 
@@ -130,4 +130,4 @@ No dia do desdobramento, as ordens abertas da ação são canceladas, porque o p
 
 ## Estratégias automáticas
 
-Quem prefere que o jogo opere por regra, e não ordem a ordem, encontra a página **Estratégias**, descrita em [Estratégias](/como-usar/estrategias). Para ver o que cada ativo rende ao longo do tempo, use a [Carteira](/como-usar/carteira); para guardar o caixa com risco menor, veja a [Renda fixa](/como-usar/renda-fixa).
+Quem prefere que o jogo opere por regra, e não ordem a ordem, encontra a página **Estratégias**, descrita em [Estratégias](./estrategias.md). Para ver o que cada ativo rende ao longo do tempo, use a [Carteira](./carteira.md); para guardar o caixa com risco menor, veja a [Renda fixa](./renda-fixa.md).
