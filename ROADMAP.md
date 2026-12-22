@@ -63,14 +63,13 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F444**](#f444) | Docs | Visual da docs com a identidade do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (65 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (66 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -138,6 +137,7 @@
 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 | — | — | — | ✅ |
+| [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
 
 </details>
@@ -154,7 +154,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 34/44 concluídos
+> **Progresso:** 35/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -197,7 +197,7 @@
 | 37 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
 | 38 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
 | 39 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
-| 40 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
+| 40 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | — | ✅ Concluído |
 | 41 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
 | 42 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | — | ✅ Concluído |
 | 43 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
@@ -244,7 +244,6 @@
 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 5.1 · 36º | 0 | Alto | Bom | ⏳ |
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 37º | 1 | Médio | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 39º | 0 | — | — | 🔍 |
-| [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | M28 · 5.1 · 40º | 0 | Médio | Bom | ⏳ |
 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 · 41º | 0 | Médio | Bom | ⏳ |
 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | M28 · 5.1 · 43º | 0 | Alto | Bom | ⏳ |
 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 · 44º | 0 | Alto | Bom | ⏳ |
@@ -273,7 +272,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
-| **F439** | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
 | **F440** | Melhoria | Animações da Análise refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
 | **F442** | Melhoria | Animações de Governo e economia refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Alto | Médio | Alto | Bom |
 | **F443** | Melhoria | Animações de Sua profissão refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Alto | Médio | Alto | Bom |
@@ -342,9 +340,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f417"></a>
 **F417 — Versão da docs por versão do jogo.** Serve N25; condicionado por D21. **Para quem:** quem lê a docs, dentro e fora do jogo, e precisa saber se ela descreve a versão que tem instalada. **Hoje:** a docs é uma só (`docs/`, sem `versions.json`) e muda junto com a `dev`, então quem joga a 5.1 lê o que ainda vai sair, e quando a docs fica para trás do jogo nada avisa. **O que cobre:** (1) **Versões do Docusaurus:** a cada versão menor do jogo (5.1, 5.2; os patches não geram versão), `docusaurus docs:version X.Y` congela a docs em `versioned_docs/version-X.Y/`. A última congelada é a padrão (`lastVersion`), a pasta `docs/docs/` passa a ser a "Próxima", com a faixa nativa de versão não lançada, e as versões antigas ganham a faixa nativa de versão antiga com o link para a atual. A barra superior ganha o seletor de versão (`docsVersionDropdown`). (2) **Docs atrás do jogo:** o `docusaurus.config.ts` lê a versão do jogo (`pyproject.toml`) e a última versão da docs (`versions.json`) no build. Se o jogo estiver numa versão menor mais nova, todas as páginas mostram a barra de aviso (`announcementBar`) "O jogo está na 5.2; esta documentação cobre até a 5.1. O que mudou está nas Novidades". A docs só é congelada quando a versão dela estiver escrita, e o aviso é o que diz a verdade enquanto isso. (3) **O link do jogo:** um helper só em `frontend/shared/lib/` monta o link da docs com a versão do executável (`/X.Y/caminho`) e cai na última versão quando a do jogo ainda não tem docs. Os três links que hoje têm o endereço escrito à mão (`lobby-header.tsx`, `future-readings.ts` e `pyspy-card.tsx`) e o "Saiba mais" dos tópicos passam por ele. (4) **Release:** o `scripts/release.py` avisa, sem bloquear, quando a versão menor que sai não tem docs congelada, e a página de versionamento (`docs/docs/desenvolvimento/versionamento.md`) ganha o passo. O build confere os links entre versões (`onBrokenLinks`). **Onde mora:** `docs/` e o helper do front. **Gatilho:** depois da reorganização da docs (F140), para a primeira versão congelada já nascer na estrutura nova.
-
-<a id="f439"></a>
-**F439 — Animações de Fundos e gestoras refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. **Tópico de teste:** "Taxas da gestora e marca d'água" (a taxa de performance só incide sobre o que passa do pico anterior, e hoje isso é só número). **Os outros:** "Ágio, P/VP e preço de ranking" (a diferença entre o valor da cota e o preço nunca é desenhada); "Rendimento da gestora"; "Emissão de cotas"; "Controle e fusão". **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
 
 <a id="f440"></a>
 **F440 — Animações da Análise refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. Aqui a cena só acende cartões com os números do texto, sem figura do que eles explicam. **Tópico de teste:** "Giro e custo de impacto" (nenhuma figura mostra a compra que empurra o preço). **Os outros:** "Retorno sobre o aportado" (falta o aporte contra o ganho); "Ler o backtest". **Junto, fora da rodada de teste:** no "Retorno anual e acumulado", o passo 2 diz que o patrimônio "passa de R$ 13.000"; o texto passa a dizer o valor que a barra mostra, R$ 13.200. **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
@@ -453,6 +448,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F436** | Melhoria | Animações da Renda variável refeitas pela impeccable | N25, N19 | — | M28 · 5.1 |
 | **F437** | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | N25 | — | M28 · 5.1 |
 | **F438** | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | N34, N15 | — | M28 · 5.1 |
+| **F439** | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | N25 | — | M28 · 5.1 |
 | **F441** | Melhoria | Animações do Crédito refeitas pela impeccable | N25 | — | M28 · 5.1 |
 
 <a id="f123"></a>
@@ -642,6 +638,9 @@ A documentação das conquistas (`docs/docs/como-usar/conquistas.md`) e as recei
 
 <a id="f438"></a>
 **F438 — Alíquota própria do setor, de 0% ao teto, numa régua só.** Pedido no playtest de 21/12/2026. No diálogo de nova medida de imposto do setor, o seletor "Taxar a mais | Isentar" e a barra "Quanto (pontos)" (`frontend/features/government/components/new-measure-dialog.tsx:332-370`) complicam o que no imposto geral é uma régua só. **Decidido em 21/12/2026:** o seletor sai e fica uma régua em %, igual à da alíquota geral: vai de 0% (Isento) até a alíquota geral mais 20 pontos, nasce na alíquota de hoje do setor com a marca "Hoje X%", e a descrição embaixo acompanha a posição. Abaixo da geral, a régua dá um benefício fiscal: o setor paga menos que a média (com a geral em 15%, um setor em 10%). Hoje o motor só aceita isentar (0%) ou somar de 0,1 a 20 pontos à geral (`backend/features/government/government_book.py:3564-3571`), porque a expansão de governo nasceu com esses dois exemplos de medida. **O motor guarda a distância da geral:** a régua mostra a alíquota em %, e a medida grava quantos pontos o setor fica acima ou abaixo da geral (de −geral a +20; 0% continua a isenção). Com a geral em 15%, "Energia 10%" grava −5 pontos; se a geral for a 20%, a energia vai a 15%, e o day trade do setor anda os mesmos pontos (20% − 5 = 15%), como os pontos de hoje (`backend/features/variable_income/income_tax.py:219-230`, `:329-342`). Os saves da 5.0 abrem sem conversão. Se a geral cair abaixo da distância, a alíquota do setor para em 0%. Voltar à geral também é uma escolha da régua. **Efeitos do benefício parcial, pela fração do desconto:** a parte do imposto que o setor deixou de pagar (desconto ÷ geral) pesa no preço e nos eleitores. Com a geral em 15%, um setor a 7,5% tem metade do desconto: as ações sobem 5% em 6 meses, em vez dos 10% da isenção (`backend/features/government/sector_boost.py:20,46-48`), e os eleitores reagem a meio passo da isenção (`backend/features/government/voters.py:535-563`). A isenção total e o acima da geral ficam como hoje: a isenção vale 1 passo e +10% no preço, e cada 5 pontos acima vale 1 passo ao contrário, sem mexer no preço. **Promessa:** a de setor continua só isentar, cumprida com a régua em 0% (`backend/features/government/promises.py:88-90`, `frontend/features/government/components/promise-editor.tsx`). **Também muda:** a tabela "Medidas por setor" (`frontend/features/government/components/taxes-card.tsx:130-164`) e o orçamento (`backend/features/government/budget.py:137-154`) mostram a alíquota do setor; o guia do governo (`docs/docs/como-usar/governo.md:196-201`) passa a descrever a régua. **Testes:** pytest do pedido (0%, abaixo da geral, igual à geral, no teto, acima do teto recusado), do IR com setor abaixo da geral no comum e no day trade, do impulso e dos eleitores pela fração do desconto, e do save com as medidas de hoje; vitest da régua.
+
+<a id="f439"></a>
+**F439 — Animações de Fundos e gestoras refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. **Tópico de teste:** "Taxas da gestora e marca d'água" (a taxa de performance só incide sobre o que passa do pico anterior, e hoje isso é só número). **Os outros:** "Ágio, P/VP e preço de ranking" (a diferença entre o valor da cota e o preço nunca é desenhada); "Rendimento da gestora"; "Emissão de cotas"; "Controle e fusão". **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
 
 <a id="f441"></a>
 **F441 — Animações do Crédito refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. **Tópico de teste:** "Atraso e cheque especial" (o juro que se acumula com o tempo não aparece). **Os outros:** "Consignado"; "Juro do empréstimo e Tabela Price" (o gráfico das parcelas fica vazio nos passos 1 e 2, que falam do juro, e só aparece no 3). **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
