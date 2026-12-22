@@ -37,7 +37,7 @@
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F123](#f123), [F159](#f159) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380), [F395](#f395), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422), [F423](#f423), [F424](#f424), [F425](#f425), [F426](#f426), [F427](#f427), [F430](#f430), [F431](#f431), [F432](#f432), [F433](#f433), [F434](#f434), [F435](#f435), [F436](#f436), [F437](#f437), [F439](#f439), [F440](#f440), [F441](#f441), [F442](#f442), [F443](#f443) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380), [F395](#f395), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422), [F423](#f423), [F424](#f424), [F425](#f425), [F426](#f426), [F427](#f427), [F430](#f430), [F431](#f431), [F432](#f432), [F433](#f433), [F434](#f434), [F435](#f435), [F436](#f436), [F437](#f437), [F439](#f439), [F440](#f440), [F441](#f441), [F442](#f442), [F443](#f443), [F444](#f444) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F428](#f428), [F429](#f429), [F430](#f430) | — | — | — |
@@ -70,6 +70,7 @@
 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
+| [**F444**](#f444) | Docs | Visual da docs com a identidade do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (62 itens — clique pra expandir)</strong></summary>
@@ -95,7 +96,7 @@
 | **D18** | — | Uma migration por versão; caminho antigo só cai numa major | — | — | — | — | ✅ |
 | **D19** | — | O eleitorado são grupos, cada um com apoio e rejeição por partido | — | [F176](#f176) | — | — | ✅ |
 | **D20** | — | A economia da partida é a história mais o desvio que o governo causa | — | [F227](#f227) | — | — | ✅ |
-| **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422) | — | — | ✅ |
+| **D21** | — | O jogo ensina a jogar, a docs explica o modelo | — | [F133](#f133), [F140](#f140), [F193](#f193), [F225](#f225), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422), [F444](#f444) | — | — | ✅ |
 | **D22** | — | O k do impacto de preço fica sem teto, avisa acima de 0,10, e o impacto vale só do pregão seguinte | — | — | — | — | ✅ |
 | **D23** | — | A profissão é uma classe: cada uma tem uma ação própria ligada à macroeconomia | — | — | — | — | ✅ |
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | — | — | — | ✅ |
@@ -153,7 +154,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 31/43 concluídos
+> **Progresso:** 31/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -190,16 +191,17 @@
 | 31 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | — | ✅ Concluído |
 | 32 | [**F227**](#f227) | Feature | Intensidade do efeito do governo | — | ✅ Concluído |
 | 33 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
-| 34 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | [F140](#f140) | ⏳ Pendente |
-| 35 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
-| 36 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
-| 37 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
-| 38 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
-| 39 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
-| 40 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
-| 41 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
-| 42 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
-| 43 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
+| 34 | [**F444**](#f444) | Docs | Visual da docs com a identidade do jogo | [F140](#f140) | ⏳ Pendente |
+| 35 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | [F140](#f140) | ⏳ Pendente |
+| 36 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
+| 37 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
+| 38 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
+| 39 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
+| 40 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
+| 41 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
+| 42 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
+| 43 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
+| 44 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
 
 ### 5.2 — Jogo pela internet e servidor (M27)
 
@@ -238,14 +240,14 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 · 29º | 0 | Alto | Bom | ⏳ |
-| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 33º | 2 | Alto | Bom | ⏳ |
-| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 36º | 1 | Médio | Bom | ⏳ |
-| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 38º | 0 | — | — | 🔍 |
-| [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | M28 · 5.1 · 39º | 0 | Médio | Bom | ⏳ |
-| [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 · 40º | 0 | Médio | Bom | ⏳ |
-| [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | M28 · 5.1 · 41º | 0 | Médio | Bom | ⏳ |
-| [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | M28 · 5.1 · 42º | 0 | Alto | Bom | ⏳ |
-| [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 · 43º | 0 | Alto | Bom | ⏳ |
+| [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 33º | 3 | Alto | Bom | ⏳ |
+| [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 37º | 1 | Médio | Bom | ⏳ |
+| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 39º | 0 | — | — | 🔍 |
+| [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | M28 · 5.1 · 40º | 0 | Médio | Bom | ⏳ |
+| [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 · 41º | 0 | Médio | Bom | ⏳ |
+| [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | M28 · 5.1 · 42º | 0 | Médio | Bom | ⏳ |
+| [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | M28 · 5.1 · 43º | 0 | Alto | Bom | ⏳ |
+| [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 · 44º | 0 | Alto | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -278,6 +280,7 @@
 | **F441** | Melhoria | Animações do Crédito refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
 | **F442** | Melhoria | Animações de Governo e economia refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Alto | Médio | Alto | Bom |
 | **F443** | Melhoria | Animações de Sua profissão refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Alto | Médio | Alto | Bom |
+| **F444** | Docs | Visual da docs com a identidade do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -363,6 +366,9 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f443"></a>
 **F443 — Animações de Sua profissão refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. Vale para os 13 tópicos da trilha. **Tópico de teste:** "O Bancário e o Tesouro prefixado" (junta a profissão a um título, e a ligação entre os dois só existe no texto). **Os outros:** A renda da profissão; Demissão e imprevisto de saúde; Experiência no setor; O regime CLT; A sala do Corretor; O capital da empresa; O preço do Autônomo; O dólar travado do Exportador; O aluguel do Locador; O primeiro emprego; O Auxílio e o Pé-de-Meia; A previdência do Aposentado. **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
+
+<a id="f444"></a>
+**F444 — Visual da docs com a identidade do jogo.** Serve N25; condicionado por D21. **Para quem:** quem lê a docs, dentro e fora do jogo. **Hoje:** a docs é o tema padrão do Docusaurus (`docs/src/css/custom.css` é o do template, só com o azul trocado) e não usa nada do `DESIGN.md` do jogo. A referência da API tem defeitos próprios: o rodapé cobre a barra lateral quando a página é curta, os rótulos ("Responses", "REQUIRED", "Possible values") e as tags dos routers ("Achievements", "Simulation Control") estão em inglês, as rotas sem tag caem num grupo "Operations" gigante, e o exemplo de código abre em C#. **Plano:** (1) **Desenho pela impeccable**, sobre a docs já reorganizada (F140): crítica da docs de hoje e 2 variantes em HTML local, com o "Hoje" ao lado, cada uma com a introdução, uma página de guia e uma rota da API. A variante A mantém o docusaurus-openapi-docs com o tema novo; a variante B troca a referência da API pelo Scalar (`@scalar/docusaurus`), em três colunas, com busca e "testar". Fotos em 1920 e em 1366, e o usuário escolhe. (2) **Tema:** os tokens do `DESIGN.md` (cores, fontes, raios) entram no `custom.css`, nos dois modos de cor, com swizzle só onde o tema exigir. (3) **Consertos da API, em qualquer variante:** as tags dos routers (`backend/routes/*.py`) em português, toda rota com tag, o curl como primeiro exemplo, o rodapé fora da barra lateral e os rótulos em português onde o plugin deixar; mudou o OpenAPI, `pnpm openapi`. (4) Com a variante B, a API fica fora das versões congeladas da docs (F417) e mostra sempre a da `dev`. Gatilho: depois da reorganização da docs.
 
 ---
 
