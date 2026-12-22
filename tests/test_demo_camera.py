@@ -3,6 +3,8 @@ import pytest
 from scripts.demo.camera import (
     MAX_ZOOM,
     MERGE_GAP,
+    SAME_VIEW_GAP,
+    ZOOM_OUT,
     Action,
     Rect,
     group_shots,
@@ -23,12 +25,42 @@ def sample(frames, start: float, end: float, step: float = 0.05):
 
 def test_actions_close_in_time_share_a_shot():
     actions = [Action(1.0, BUTTON), Action(1.0 + MERGE_GAP, BUTTON)]
-    assert len(group_shots(actions)) == 1
+    assert len(group_shots(actions, VIEWPORT)) == 1
 
 
 def test_actions_far_apart_get_their_own_shots():
-    actions = [Action(1.0, BUTTON), Action(1.0 + MERGE_GAP + 0.1, BUTTON)]
-    assert len(group_shots(actions)) == 2
+    actions = [Action(1.0, BUTTON), Action(1.1 + SAME_VIEW_GAP, BUTTON)]
+    assert len(group_shots(actions, VIEWPORT)) == 2
+
+
+def test_the_same_framing_holds_one_shot_through_a_longer_pause():
+    actions = [Action(1.0, BUTTON), Action(1.0 + SAME_VIEW_GAP, BUTTON)]
+    frames = keyframes(actions, VIEWPORT)
+    assert len(group_shots(actions, VIEWPORT)) == 1
+    assert all(
+        view == view_at(frames, 1.0) for _, view in sample(frames, 1.0, SAME_VIEW_GAP)
+    )
+
+
+def test_different_framings_after_the_merge_gap_get_their_own_shots():
+    corner = Rect(100, 100, 120, 40)
+    actions = [Action(1.0, BUTTON), Action(1.1 + MERGE_GAP, corner)]
+    assert len(group_shots(actions, VIEWPORT)) == 2
+
+
+def test_close_actions_too_far_apart_to_zoom_together_keep_their_zooms():
+    corner = Rect(0, 0, 120, 40)
+    frames = keyframes([Action(2.0, corner), Action(3.0, BUTTON)], VIEWPORT)
+    assert view_at(frames, 2.0).width < VIEWPORT.width
+    assert view_at(frames, 3.0).width < VIEWPORT.width
+
+
+def test_a_framed_target_is_shown_whole_with_a_small_margin():
+    dialog = Rect(500, 150, 600, 600)
+    view = view_at(keyframes([Action(2.0, dialog, padding=24)], VIEWPORT), 2.0)
+    assert view.width < VIEWPORT.width
+    assert view.x <= dialog.x and view.right >= dialog.right
+    assert view.y <= dialog.y and view.bottom >= dialog.bottom
 
 
 def test_view_stays_inside_the_screen_with_the_screen_proportion():
@@ -63,3 +95,8 @@ def test_close_shots_pan_without_passing_through_full_screen():
     second = Rect(100, 100, 120, 40)
     frames = keyframes([Action(2.0, BUTTON), Action(4.0, second)], VIEWPORT)
     assert all(view != VIEWPORT for _, view in sample(frames, 2.0, 4.0))
+
+
+def test_a_click_that_closes_its_target_starts_leaving_right_away():
+    frames = keyframes([Action(2.0, BUTTON, hold=0)], VIEWPORT)
+    assert view_at(frames, 2.0 + ZOOM_OUT) == VIEWPORT

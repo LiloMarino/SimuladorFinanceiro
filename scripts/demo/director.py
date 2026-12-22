@@ -16,7 +16,7 @@ from pathlib import Path
 
 from playwright.sync_api import CDPSession, Locator, Page
 
-from scripts.demo.camera import Action, Rect
+from scripts.demo.camera import HOLD, PADDING, Action, Rect
 
 VIEWPORT = Rect(0, 0, 1600, 900)
 DEVICE_SCALE = 2
@@ -26,6 +26,29 @@ CURSOR_SPEED = 1400
 GLIDE_MIN, GLIDE_MAX = 0.35, 0.9
 GLIDE_STEP_MS = 16
 TYPING_DELAY_MS = 70
+# Folga em volta de um diálogo ou cartão enquadrado inteiro
+FRAME_PADDING = 24
+# Intervalo entre as leituras que dizem se a rolagem parou
+SCROLL_POLL = 0.15
+# O topo fixo da partida cobre o que passa por baixo dele, fora dele e dos diálogos
+IS_WHOLE_ON_SCREEN = """el => new Promise(resolve => {
+    new IntersectionObserver(([entry], observer) => {
+        observer.disconnect();
+        const header = [...document.querySelectorAll('header')].find(
+            node => getComputedStyle(node).position === 'sticky'
+        );
+        const uncovered =
+            !header ||
+            header.contains(el) ||
+            el.closest('[role=dialog], [role=alertdialog]') ||
+            entry.boundingClientRect.top >= header.getBoundingClientRect().bottom;
+        resolve(entry.intersectionRatio >= 0.99 && Boolean(uncovered));
+    }).observe(el);
+})"""
+SMOOTH_SCROLL = (
+    "el => el.scrollIntoView("
+    "{ behavior: 'smooth', block: 'center', inline: 'nearest' })"
+)
 
 
 @dataclass(frozen=True)
@@ -116,7 +139,7 @@ class Director:
         try:
             yield scene
         finally:
-            self.wait(1.4)
+            self.wait(1.5)
             scene.end = time.time()
             self.scenes.append(scene)
             self._scene = None
@@ -130,20 +153,66 @@ class Director:
     def wait(self, seconds: float) -> None:
         self.page.wait_for_timeout(seconds * 1000)
 
-    def click(self, target: Locator, zoom: bool = True) -> None:
+    def click(
+        self, target: Locator, zoom: bool = False, frame: Locator | None = None
+    ) -> None:
+        """
+        Com `zoom`, a câmera aproxima do alvo; `frame` é o diálogo ou cartão em volta
+        dele, que o plano mostra inteiro.
+        """
         box = self._reach(target)
+        area = self._area(box, frame) if zoom else None
         self.page.mouse.down()
         self.page.mouse.up()
-        if self._scene is not None and zoom:
-            self._scene.actions.append(Action(time.time(), box))
+        clicked = time.time()
         self.wait(0.3)
+        # O diálogo que fecha no clique leva o plano junto
+        closed = area is not None and frame is not None and not frame.is_visible()
+        self._note(area, clicked, hold=0 if closed else HOLD)
 
-    def fill(self, target: Locator, text: str, zoom: bool = True) -> None:
-        self.click(target, zoom)
+    def fill(
+        self,
+        target: Locator,
+        text: str,
+        zoom: bool = False,
+        frame: Locator | None = None,
+    ) -> None:
+        self.click(target, zoom, frame)
+        # O texto digitado substitui o que o campo já traz
+        target.select_text()
         target.press_sequentially(text, delay=TYPING_DELAY_MS)
-        if self._scene is not None and zoom:
+        if zoom:
             # A digitação estende o plano do clique até a última tecla
-            self._scene.actions.append(Action(time.time(), self._box(target)))
+            self._note(self._area(self._box(target), frame), time.time())
+
+    def reveal(self, target: Locator) -> None:
+        """
+        Rola até o alvo num movimento que o vídeo acompanha; o alvo que já está inteiro
+        na tela fica onde está.
+        """
+        target.wait_for(state="visible")
+        if target.evaluate(IS_WHOLE_ON_SCREEN):
+            return
+        target.evaluate(SMOOTH_SCROLL)
+        previous = None
+        while True:
+            self.wait(SCROLL_POLL)
+            box = self._box(target)
+            if box == previous:
+                return
+            previous = box
+
+    def _area(self, box: Rect, frame: Locator | None) -> tuple[Rect, float]:
+        """O retângulo que o plano mostra e a folga em volta dele."""
+        if frame is None:
+            return box, PADDING
+        return box.union(self._box(frame)), FRAME_PADDING
+
+    def _note(
+        self, area: tuple[Rect, float] | None, moment: float, hold: float = HOLD
+    ) -> None:
+        if self._scene is not None and area is not None:
+            self._scene.actions.append(Action(moment, *area, hold))
 
     def hover(self, target: Locator) -> None:
         self._reach(target)
@@ -168,8 +237,7 @@ class Director:
 
     def _reach(self, target: Locator) -> Rect:
         """Leva o cursor ao centro do alvo, acelerando e freando como uma mão."""
-        target.wait_for(state="visible")
-        target.scroll_into_view_if_needed()
+        self.reveal(target)
         box = self._box(target)
         goal = (box.x + box.width / 2, box.y + box.height / 2)
         start = self._mouse

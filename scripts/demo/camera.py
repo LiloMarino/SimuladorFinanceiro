@@ -17,6 +17,10 @@ MIN_ZOOM = 1.15
 PADDING = 160
 # Ações com até este intervalo entre si ficam no mesmo plano
 MERGE_GAP = 1.5
+# Ações que pedem o mesmo enquadramento seguram o plano por um intervalo maior
+SAME_VIEW_GAP = 10.0
+# Diferença, em pixels, em que dois enquadramentos contam como o mesmo
+SAME_VIEW_TOLERANCE = 40
 ZOOM_IN = 0.8
 # A aproximação termina um pouco antes do clique, com o cursor chegando
 ZOOM_IN_LEAD = 0.1
@@ -45,11 +49,38 @@ class Rect:
             x, y, max(self.right, other.right) - x, max(self.bottom, other.bottom) - y
         )
 
+    def inflate(self, margin: float) -> "Rect":
+        return Rect(
+            self.x - margin,
+            self.y - margin,
+            self.width + 2 * margin,
+            self.height + 2 * margin,
+        )
+
+    def close_to(self, other: "Rect", tolerance: float) -> bool:
+        return all(
+            abs(mine - theirs) <= tolerance
+            for mine, theirs in (
+                (self.x, other.x),
+                (self.y, other.y),
+                (self.right, other.right),
+                (self.bottom, other.bottom),
+            )
+        )
+
 
 @dataclass(frozen=True)
 class Action:
     time: float
     box: Rect
+    padding: float = PADDING
+    # Quanto o plano fica depois desta ação; zero quando o clique fecha o que ele mostrava
+    hold: float = HOLD
+
+    @property
+    def area(self) -> Rect:
+        """O que o plano precisa mostrar: o alvo e a folga em volta dele."""
+        return self.box.inflate(self.padding)
 
 
 @dataclass(frozen=True)
@@ -58,28 +89,50 @@ class Keyframe:
     view: Rect
 
 
-def group_shots(actions: list[Action]) -> list[list[Action]]:
-    """Ações em sequência, com intervalos de até `MERGE_GAP`, formam um plano."""
+def group_shots(actions: list[Action], viewport: Rect) -> list[list[Action]]:
+    """
+    Um plano junta as ações em sequência: as que vêm até `MERGE_GAP` depois e cabem
+    num zoom só, e as que pedem o mesmo enquadramento até `SAME_VIEW_GAP` depois.
+    """
     shots: list[list[Action]] = []
     for action in sorted(actions, key=lambda a: a.time):
-        if shots and action.time - shots[-1][-1].time <= MERGE_GAP:
+        if shots and _continues(shots[-1], action, viewport):
             shots[-1].append(action)
         else:
             shots.append([action])
     return shots
 
 
-def framing(box: Rect, viewport: Rect) -> Rect | None:
-    """O retângulo, na proporção da tela e dentro dela, que mostra `box` com folga."""
-    zoom = min(
-        viewport.width / (box.width + 2 * PADDING),
-        viewport.height / (box.height + 2 * PADDING),
-        MAX_ZOOM,
+def _continues(shot: list[Action], action: Action, viewport: Rect) -> bool:
+    gap = action.time - shot[-1].time
+    joined = framing(_bounds([*shot, action]), viewport)
+    if joined is None or gap > SAME_VIEW_GAP:
+        return False
+    if gap <= MERGE_GAP:
+        return True
+    return all(
+        view is not None and view.close_to(joined, SAME_VIEW_TOLERANCE)
+        for view in (
+            framing(_bounds(shot), viewport),
+            framing(action.area, viewport),
+        )
     )
+
+
+def _bounds(shot: list[Action]) -> Rect:
+    box = shot[0].area
+    for action in shot[1:]:
+        box = box.union(action.area)
+    return box
+
+
+def framing(area: Rect, viewport: Rect) -> Rect | None:
+    """O retângulo, na proporção da tela e dentro dela, que mostra `area` inteira."""
+    zoom = min(viewport.width / area.width, viewport.height / area.height, MAX_ZOOM)
     if zoom < MIN_ZOOM:
         return None
     width, height = viewport.width / zoom, viewport.height / zoom
-    center_x, center_y = box.x + box.width / 2, box.y + box.height / 2
+    center_x, center_y = area.x + area.width / 2, area.y + area.height / 2
     x = min(max(center_x - width / 2, 0), viewport.width - width)
     y = min(max(center_y - height / 2, 0), viewport.height - height)
     return Rect(x, y, width, height)
@@ -92,15 +145,12 @@ def keyframes(actions: list[Action], viewport: Rect) -> list[Keyframe]:
     câmera vai direto de um enquadramento ao outro, sem voltar à tela inteira.
     """
     frames = [Keyframe(float("-inf"), viewport)]
-    for shot in group_shots(actions):
-        box = shot[0].box
-        for action in shot[1:]:
-            box = box.union(action.box)
-        view = framing(box, viewport)
+    for shot in group_shots(actions, viewport):
+        view = framing(_bounds(shot), viewport)
         if view is None:
             continue
         arrive = shot[0].time - ZOOM_IN_LEAD
-        depart = shot[-1].time + HOLD
+        depart = shot[-1].time + shot[-1].hold
         start = arrive - ZOOM_IN
         if len(frames) > 1 and frames[-1].time > start:
             # O afastamento do plano anterior dá lugar ao movimento até este

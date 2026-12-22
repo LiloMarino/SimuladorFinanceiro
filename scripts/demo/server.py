@@ -119,10 +119,13 @@ def stop(process: subprocess.Popen) -> None:
 
 
 @contextmanager
-def demo_server(workdir: Path, database_url: str) -> Generator[str]:
+def demo_server(
+    workdir: Path, database_url: str, debug: bool = False
+) -> Generator[str]:
     """
     Sobe o backend no banco `database_url`, com `workdir` como diretório de trabalho,
-    e devolve a URL do app. O log fica em `workdir/<banco>.log`.
+    e devolve a URL do app. O log fica em `workdir/<banco>.log`;
+    `debug` sobe o app com o console de debug.
     """
     port = demo_settings()["server"]["port"]
     with socket.socket() as probe:
@@ -137,7 +140,11 @@ def demo_server(workdir: Path, database_url: str) -> Generator[str]:
     log_path = workdir / f"{make_url(database_url).database}.log"
     with log_path.open("w", encoding="utf-8") as log:
         process = subprocess.Popen(
-            [sys.executable, str(PROJECT_ROOT / "main.py")],
+            [
+                sys.executable,
+                str(PROJECT_ROOT / "main.py"),
+                *(["--debug"] if debug else []),
+            ],
             cwd=workdir,
             env={
                 **os.environ,

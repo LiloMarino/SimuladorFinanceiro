@@ -137,6 +137,17 @@ def mask_invite(route: Route) -> None:
     route.fulfill(response=response, body=json.dumps(status))
 
 
+def mask_debug(route: Route) -> None:
+    """O debug serve aos comandos do roteiro; a tela grava como sem ele."""
+    if route.request.method != "GET":
+        route.fallback()
+        return
+    response = route.fetch()
+    settings = response.json()
+    settings["debug"] = False
+    route.fulfill(response=response, body=json.dumps(settings))
+
+
 def mask_folders(route: Route) -> None:
     route.fulfill(json=APP_FOLDERS)
 
@@ -150,7 +161,7 @@ def record(only: str | None = None) -> Director:
             seed(playwright, app_url)
         with (
             recording_database() as database_url,
-            demo_server(WORK_DIR, database_url) as app_url,
+            demo_server(WORK_DIR, database_url, debug=True) as app_url,
         ):
             return film(playwright, app_url, only)
 
@@ -169,6 +180,7 @@ def film(playwright: Playwright, app_url: str, only: str | None) -> Director:
     context.add_init_script(TUTORIAL_OFF)
     context.route("**/api/tunnel/status", mask_invite)
     context.route("**/api/settings/folders", mask_folders)
+    context.route("**/api/settings", mask_debug)
     page = context.new_page()
     director = Director(
         page,
