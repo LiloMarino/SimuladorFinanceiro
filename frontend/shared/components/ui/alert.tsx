@@ -7,9 +7,12 @@ function Alert({
   className,
   variant,
   size,
+  tone,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  return <div data-slot="alert" role="alert" className={cn(alertVariants({ variant, size }), className)} {...props} />;
+  return (
+    <div data-slot="alert" role="alert" className={cn(alertVariants({ variant, size, tone }), className)} {...props} />
+  );
 }
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {

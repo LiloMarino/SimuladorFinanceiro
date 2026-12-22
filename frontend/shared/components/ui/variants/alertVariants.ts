@@ -19,10 +19,15 @@ export const alertVariants = cva(
         default: "px-3.5 py-2.5",
         sm: "px-3 py-1.5",
       },
+      tone: {
+        muted: "",
+        strong: "*:data-[slot=alert-description]:text-foreground",
+      },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
+      tone: "muted",
     },
   },
 );

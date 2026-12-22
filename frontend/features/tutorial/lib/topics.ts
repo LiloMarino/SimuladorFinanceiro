@@ -57,8 +57,8 @@ type HowToTopic = TopicBase &
 type ConceptTopic = TopicBase &
   Placement & {
     kind: "concept";
-    /** O bom e o ruim do conceito, com os números do exemplo; sem ele, a própria cena mostra os dois lados. */
-    callout?: string;
+    /** O bom e o ruim do conceito; sem ele, a própria cena mostra os dois lados. */
+    verdict?: { good: string; bad: string };
   };
 
 export type Topic = HowToTopic | ConceptTopic;
@@ -160,8 +160,10 @@ const registry = {
       "Nos **Fundos** uma gestora escolhe os ativos por você e cobra taxas: a cota sobe e desce com o que ela compra.",
       "O **Crédito** é o caminho contrário: você pega dinheiro emprestado e paga juro. A 15% ao ano, R$ 10.000 custam **R$ 1.500** em um ano.",
     ],
-    callout:
-      "Ações e fundos podem render mais e também perder; renda fixa e Tesouro até o vencimento rendem o combinado. O crédito só compensa se o dinheiro emprestado render mais que o juro.",
+    verdict: {
+      good: "pôr no Tesouro e na renda fixa o que precisa render o combinado, e em ações e fundos só o que aguenta uma queda.",
+      bad: "pegar crédito para investir em algo que rende menos que o juro do empréstimo.",
+    },
     duration: 17,
     beats: [
       { start: 0, step: 0 },
@@ -189,8 +191,10 @@ const registry = {
       "**Anos 3 a 10:** cada ano rende sobre um valor maior, e os **juros sobre juros** crescem.",
       "**Ano 10:** R$ 25.937 contra R$ 20.000. A diferença, **R$ 5.937**, é juros sobre juros.",
     ],
-    callout:
-      "Bom: deixar o dinheiro render por muito tempo, sem resgatar os rendimentos. Ruim: resgatar cedo, ou dever em juros compostos: numa dívida, o mesmo efeito trabalha contra você.",
+    verdict: {
+      good: "deixar o dinheiro render por muito tempo, sem resgatar os rendimentos.",
+      bad: "resgatar cedo, ou dever em juros compostos: numa dívida, o mesmo efeito trabalha contra você.",
+    },
     duration: 19,
     beats: COMPOUND_TIMELINE,
     docs: "como-usar/investimentos/renda-fixa",
@@ -213,8 +217,10 @@ const registry = {
       "No terceiro ano o B **cai 30%** e volta a **R$ 11.830**, abaixo dos R$ 13.310 do A.",
       "Nos anos 4 e 5 o B sobe **20%** em cada: vai a R$ 14.196 e termina em **R$ 17.035**, contra **R$ 16.105** do A. Rendeu mais, mas passou por uma queda de 30%.",
     ],
-    callout:
-      "Bom: só correr risco com dinheiro que pode esperar a volta. Ruim: precisar do dinheiro logo depois da queda, ou escolher pelo retorno sem olhar quanto o ativo cai.",
+    verdict: {
+      good: "só correr risco com dinheiro que pode esperar a volta.",
+      bad: "precisar do dinheiro logo depois da queda, ou escolher pelo retorno sem olhar quanto o ativo cai.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -241,8 +247,10 @@ const registry = {
       "As outras quatro vão de −10% a +15%: viram R$ 1.800, R$ 2.100, R$ 2.200 e R$ 2.300.",
       "No total, **R$ 9.600**: uma perda de **4%**, contra **40%** com tudo numa ação só.",
     ],
-    callout:
-      "Bom: ativos de setores diferentes, que não caem juntos. Ruim: cinco ações que sobem e descem juntas valem quase como uma só; o tópico Correlação mostra quais andam juntas.",
+    verdict: {
+      good: "ativos de setores diferentes, que não caem juntos.",
+      bad: "cinco ações que sobem e descem juntas valem quase como uma só; o tópico Correlação mostra quais andam juntas.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -270,8 +278,10 @@ const registry = {
       "Com R$ 10.500 você compra menos que antes: o **retorno real** foi de **−0,94%**, mesmo com 5% a mais na conta.",
       "Para ganhar de verdade, o rendimento precisa passar da inflação: **8%** com inflação de 6% dá **1,89%** de retorno real.",
     ],
-    callout:
-      "Bom: rendimento acima da inflação, ou seja, retorno real positivo. Ruim: dinheiro parado ou rendendo abaixo da inflação: o saldo cresce e o que ele compra encolhe.",
+    verdict: {
+      good: "rendimento acima da inflação, ou seja, retorno real positivo.",
+      bad: "dinheiro parado ou rendendo abaixo da inflação: o saldo cresce e o que ele compra encolhe.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -299,8 +309,10 @@ const registry = {
       "A carteira **B** rendeu **5%**. Está no positivo, mas **1 ponto abaixo do CDI**: o CDB teria rendido mais, sem risco.",
       "Por isso a **nota** e o **ranking** medem o retorno acima do CDI e contam os **meses acima do CDI**.",
     ],
-    callout:
-      "Bom: render acima do CDI na maior parte dos meses. Ruim: ficar abaixo dele: o risco que você correu não pagou nem o que a renda fixa daria sem risco.",
+    verdict: {
+      good: "render acima do CDI na maior parte dos meses.",
+      bad: "ficar abaixo dele: o risco que você correu não pagou nem o que a renda fixa daria sem risco.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -327,8 +339,10 @@ const registry = {
       "Em 2 anos o de prazo rende mais: **R$ 12.432** contra **R$ 12.100**, antes do IR.",
       "No 8º mês você precisa de **R$ 3.000**. O de liquidez diária devolve no mesmo pregão; o de prazo **só no vencimento**.",
     ],
-    callout:
-      "Bom: deixar na liquidez diária o que pode faltar logo, como a reserva de emergência, e pôr no prazo o que pode esperar. Ruim: prender no prazo o dinheiro das próximas contas e cair no cheque especial.",
+    verdict: {
+      good: "deixar na liquidez diária o que pode faltar logo, como a reserva de emergência, e pôr no prazo o que pode esperar.",
+      bad: "prender no prazo o dinheiro das próximas contas e cair no cheque especial.",
+    },
     duration: 13,
     beats: [
       { start: 0, step: 0 },
@@ -355,8 +369,10 @@ const registry = {
       "A **diferença** é a distância entre a melhor venda e a melhor compra: R$ 12,35 − R$ 12,33 = **R$ 0,02**, 0,16% do preço.",
       "Comprar e vender na hora custa essa diferença: você compra a **R$ 12,35** e, se vender em seguida, recebe **R$ 12,33**.",
     ],
-    callout:
-      "Bom: diferença abaixo de 0,5% do preço, em que entrar e sair é barato. Ruim: acima de 2%, comprar e vender na hora já custa caro.",
+    verdict: {
+      good: "diferença abaixo de 0,5% do preço, em que entrar e sair é barato.",
+      bad: "acima de 2%, comprar e vender na hora já custa caro.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -384,8 +400,10 @@ const registry = {
       "O **preço médio** é R$ 4.400 ÷ 200 = **R$ 22,00**.",
       "Vendendo a **R$ 25,00**, cada ação dá R$ 3,00 de lucro sobre o preço médio: **R$ 600** nas 200. Na venda a descoberto vale o **preço médio de venda**, e o lucro vem da queda.",
     ],
-    callout:
-      "Bom: comparar o preço de hoje com o preço médio para saber de relance se a posição está no lucro. Ruim: comprar mais só para baixar o preço médio de uma ação que só cai: a perda cresce junto.",
+    verdict: {
+      good: "comparar o preço de hoje com o preço médio para saber de relance se a posição está no lucro.",
+      bad: "comprar mais só para baixar o preço médio de uma ação que só cai: a perda cresce junto.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -413,8 +431,10 @@ const registry = {
       "Passou dos R$ 20.000: o lucro do mês inteiro, R$ 600 + R$ 1.000, paga **15%**: **R$ 240**, no último dia útil do mês seguinte.",
       "**FII, ETF, BDR e day trade** não têm isenção: o lucro paga sempre, e no FII e no day trade a alíquota é **20%**.",
     ],
-    callout:
-      "Bom: espalhar vendas grandes por meses diferentes para ficar dentro dos R$ 20.000. Ruim: esquecer que o IR sai do caixa no mês seguinte: sem caixa, ele cai no cheque especial.",
+    verdict: {
+      good: "espalhar vendas grandes por meses diferentes para ficar dentro dos R$ 20.000.",
+      bad: "esquecer que o IR sai do caixa no mês seguinte: sem caixa, ele cai no cheque especial.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -442,8 +462,10 @@ const registry = {
       "O preço **toca R$ 18,00**: a venda vai ao livro, a mercado, ou no preço limite se a ordem for **Limitada** (stop limitada). A perda para em 10%: é o **stop loss**.",
       "Sem o gatilho, a ação seguiria caindo até **R$ 15,00** com você dentro: uma perda de **25%**.",
     ],
-    callout:
-      "Bom: um gatilho com folga para o sobe e desce normal do ativo. Ruim: um gatilho colado no preço de hoje, que dispara num tremor e vende antes da volta.",
+    verdict: {
+      good: "um gatilho com folga para o sobe e desce normal do ativo.",
+      bad: "um gatilho colado no preço de hoje, que dispara num tremor e vende antes da volta.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -472,8 +494,10 @@ const registry = {
       "A **proteção** em **−5%** fica em **R$ 19,00**: se o preço cair até ela, vira venda a mercado.",
       "O preço sobe e toca R$ 22,00: o alvo vende as 100 ações com **R$ 200 de lucro**, e a proteção **cancela sozinha**.",
     ],
-    callout:
-      "Bom: um alvo e uma proteção que você aceitaria antes de entrar, como ganhar 10% ou perder 5%. Ruim: uma proteção perto demais do preço, que dispara no sobe e desce normal e realiza a perda.",
+    verdict: {
+      good: "um alvo e uma proteção que você aceitaria antes de entrar, como ganhar 10% ou perder 5%.",
+      bad: "uma proteção perto demais do preço, que dispara no sobe e desce normal e realiza a perda.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -501,8 +525,10 @@ const registry = {
       "Na correção, o preço desce e **para perto de R$ 16,18**, o nível de 38,2%, e volta a subir.",
       "Os níveis não são regra: muita gente olha para eles, por isso às vezes o preço reage ali. Abaixo de 61,8%, a subida inteira pode estar se desfazendo.",
     ],
-    callout:
-      "Bom: usar os níveis como lugares para observar, junto com outros sinais. Ruim: comprar só porque o preço tocou um nível: ele pode atravessar todos.",
+    verdict: {
+      good: "usar os níveis como lugares para observar, junto com outros sinais.",
+      bad: "comprar só porque o preço tocou um nível: ele pode atravessar todos.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -529,8 +555,10 @@ const registry = {
       "Na alta firme, do dia 41 ao 55, cada pregão teve **19,2 milhões** de ações, perto do dobro do normal, e o preço subiu 15 pregões seguidos, de **R$ 28,60 a R$ 38,50**.",
       "No dia 63 foram **40 milhões** de ações numa alta de R$ 0,80, e nada veio depois: o preço seguiu de lado. Um pregão isolado de volume alto não é o começo de uma tendência.",
     ],
-    callout:
-      "Bom: desconfiar de alta com volume fraco e dar mais peso à que vem com volume forte. Ruim: tratar um pregão de volume alto como sinal sozinho: sem os dias seguintes, ele não diz nada.",
+    verdict: {
+      good: "desconfiar de alta com volume fraco e dar mais peso à que vem com volume forte.",
+      bad: "tratar um pregão de volume alto como sinal sozinho: sem os dias seguintes, ele não diz nada.",
+    },
     duration: 17,
     beats: [
       { start: 0, step: 0 },
@@ -558,8 +586,10 @@ const registry = {
       "No dia 29 o fechamento, **R$ 24,60**, ainda está abaixo da banda de baixo. Lê-se compra, e onze pregões depois o preço está em **R$ 28,60**.",
       "Mas o voto de compra vinha desde o dia 21, a R$ 29,40: quem comprou ali viu o preço cair mais **17%**. Na alta, o fechamento passou da banda de cima do dia 42 ao 46 (venda), e o preço continuou subindo até R$ 38,50.",
     ],
-    callout:
-      "Bom: ver quando o preço está longe do normal dele e quando a faixa abre. Ruim: comprar na primeira vez que o preço fura a banda: numa queda ou numa alta forte, ele anda colado nela por dias.",
+    verdict: {
+      good: "ver quando o preço está longe do normal dele e quando a faixa abre.",
+      bad: "comprar na primeira vez que o preço fura a banda: numa queda ou numa alta forte, ele anda colado nela por dias.",
+    },
     duration: 18,
     beats: [
       { start: 0, step: 0 },
@@ -586,8 +616,10 @@ const registry = {
       "O IFR fica abaixo de 30 do dia 27 ao 31. Quem comprou no dia 30, a **R$ 24,30**, viu o preço em **R$ 28,60** dez pregões depois.",
       "Na alta firme, ele passa de 70 no dia 43, a R$ 30,90, e fica lá por 13 pregões. Quem vendeu no primeiro sinal deixou de ganhar **24,6%**: o preço foi até R$ 38,50.",
     ],
-    callout:
-      "Bom: perceber quando o preço andou rápido demais para um lado. Ruim: vender só porque passou de 70: numa tendência forte o IFR fica sobrecomprado por semanas.",
+    verdict: {
+      good: "perceber quando o preço andou rápido demais para um lado.",
+      bad: "vender só porque passou de 70: numa tendência forte o IFR fica sobrecomprado por semanas.",
+    },
     duration: 17,
     beats: [
       { start: 0, step: 0 },
@@ -614,8 +646,10 @@ const registry = {
       "No dia 30, com o %K em 4,5, lê-se compra, e dez pregões depois o preço está em **R$ 28,60**.",
       "De lado, no fim, ele pula de um lado para o outro: **14,3** no dia 66 (compra), **52,4** no dia 67 e **13,6** no dia 68, com o preço entre R$ 36,90 e R$ 37,80. Numa faixa estreita, qualquer centavo muda a leitura.",
     ],
-    callout:
-      "Bom: ver onde o fechamento ficou dentro da faixa recente. Ruim: seguir cada virada dele num mercado de lado: a leitura muda quase todo dia e os sinais se anulam.",
+    verdict: {
+      good: "ver onde o fechamento ficou dentro da faixa recente.",
+      bad: "seguir cada virada dele num mercado de lado: a leitura muda quase todo dia e os sinais se anulam.",
+    },
     duration: 17.5,
     beats: [
       { start: 0, step: 0 },
@@ -643,8 +677,10 @@ const registry = {
       "O sinal nasce no dia 34 com a linha acima dele: compra a **R$ 26,20**. A linha fica acima do sinal por 27 pregões, e o preço vai até **R$ 38,50**.",
       "O sinal vem atrasado: no dia 34 o preço já tinha subido **7,8%** desde a mínima. E no dia 61 a linha passa para baixo do sinal (venda), mas o preço só anda de lado entre R$ 36,90 e R$ 38,30: a alta perdeu velocidade, sem virar queda.",
     ],
-    callout:
-      "Bom: acompanhar uma tendência longa sem se assustar com o sobe e desce do dia. Ruim: esperar que ele avise o topo ou o fundo: as médias atrasam, e o sinal chega depois que o preço já andou.",
+    verdict: {
+      good: "acompanhar uma tendência longa sem se assustar com o sobe e desce do dia.",
+      bad: "esperar que ele avise o topo ou o fundo: as médias atrasam, e o sinal chega depois que o preço já andou.",
+    },
     duration: 18,
     beats: [
       { start: 0, step: 0 },
@@ -671,8 +707,10 @@ const registry = {
       "Você compra no dia 55 a R$ 38,50. Um stop a **R$ 38,00**, 50 centavos abaixo, é atingido no dia seguinte, com a mínima em R$ 37,30. Um stop a **2 ATR**, em R$ 36,10, aguenta todo o vai e vem até o dia 70.",
       "O ATR olha para trás: depois de dias calmos ele fica baixo, e uma notícia pode andar mais que ele num pregão só. E ele não diz para que lado o preço vai.",
     ],
-    callout:
-      "Bom: dar ao stop uma folga do tamanho do vai e vem normal da ação. Ruim: usar o ATR para escolher o lado da operação: ele só mede o tamanho do movimento.",
+    verdict: {
+      good: "dar ao stop uma folga do tamanho do vai e vem normal da ação.",
+      bad: "usar o ATR para escolher o lado da operação: ele só mede o tamanho do movimento.",
+    },
     duration: 17,
     beats: [
       { start: 0, step: 0 },
@@ -699,8 +737,10 @@ const registry = {
       "Na alta firme os dias de alta trazem mais volume, e o saldo sobe de **−15 milhões** a **273 milhões** do dia 40 ao 55, junto com o preço: o OBV confirma a alta.",
       "Um pregão só pode pesar demais. No dia 63, uma alta de R$ 0,80 veio com **40 milhões** de ações, quase 4 vezes o normal. O saldo salta e vota compra por 5 pregões, enquanto o preço segue de lado.",
     ],
-    callout:
-      "Bom: conferir se o volume acompanha o movimento do preço. Ruim: confiar no voto dele depois de um pregão de volume fora do normal: um dia só move o saldo de 5 dias.",
+    verdict: {
+      good: "conferir se o volume acompanha o movimento do preço.",
+      bad: "confiar no voto dele depois de um pregão de volume fora do normal: um dia só move o saldo de 5 dias.",
+    },
     duration: 16.5,
     beats: [
       { start: 0, step: 0 },
@@ -727,8 +767,10 @@ const registry = {
       "Depois do dia 50, a R$ 35,70, o preço sobe até **R$ 38,50** em 5 pregões.",
       "No fundo, no dia 30, a R$ 24,30, o resumo dá **Neutro**: o IFR e o estocástico votam compra, a MMS e o OBV votam venda, e a MME 50 e o MACD ainda não têm pregões. O melhor ponto de compra do exemplo saiu empatado. E alguns votos se repetem: as médias e o MACD leem a mesma tendência.",
     ],
-    callout:
-      "Bom: ver num relance para que lado a maioria das regras aponta. Ruim: tratar a nota como previsão: é um retrato do dia, e numa alta forte o IFR e o estocástico puxam a nota para baixo.",
+    verdict: {
+      good: "ver num relance para que lado a maioria das regras aponta.",
+      bad: "tratar a nota como previsão: é um retrato do dia, e numa alta forte o IFR e o estocástico puxam a nota para baixo.",
+    },
     duration: 18,
     beats: [
       { start: 0, step: 0 },
@@ -756,8 +798,10 @@ const registry = {
       "Nos 5 pregões seguintes, o preço vai de R$ 25,00 a **R$ 27,60**, alta de 10,4%. São esses 5 pregões que o jogo olha para conferir se o padrão acertou.",
       "A forma é uma regra, não uma promessa. A mesma vela depois de uma alta é o **enforcado**, que sugere baixa. O card de cada padrão no gráfico conta quantas vezes ele acertou no histórico da ação, e o **catálogo**, na camada Padrões de vela, mostra os 11 que o jogo reconhece.",
     ],
-    callout:
-      "Bom: ler quem ganhou a briga do pregão e onde ela aconteceu. Ruim: operar só pela forma, sem olhar quantas vezes o padrão acertou naquela ação.",
+    verdict: {
+      good: "ler quem ganhou a briga do pregão e onde ela aconteceu.",
+      bad: "operar só pela forma, sem olhar quantas vezes o padrão acertou naquela ação.",
+    },
     duration: 18,
     beats: [
       { start: 0, step: 0 },
@@ -785,8 +829,10 @@ const registry = {
       "O **YoC** divide pelo seu preço médio, R$ 24,10: 1,40 ÷ 24,10 = **5,8%**. É o rendimento sobre o dinheiro que você pôs.",
       "Os proventos são **isentos de IR** e ficam no caixa: só rendem de novo se você reinvestir.",
     ],
-    callout:
-      "Bom: DY acima do CDI, em que só os proventos já rendem mais que a renda fixa. Ruim: escolher só pelo DY alto: um preço que despencou também faz o DY subir.",
+    verdict: {
+      good: "DY acima do CDI, em que só os proventos já rendem mais que a renda fixa.",
+      bad: "escolher só pelo DY alto: um preço que despencou também faz o DY subir.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -908,8 +954,10 @@ const registry = {
       "Seu patrimônio (o que você tem menos o que deve) cai para **R$ 8.000** e a alavancagem sobe para **125%**.",
       "O exemplo usou um **empréstimo**. Os outros dois jeitos têm passo a passo: na **compra com margem** a corretora empresta parte da compra, e na **venda a descoberto** você vende ações emprestadas de outros jogadores.",
     ],
-    callout:
-      "Sem dívida é 0%, o melhor. Na nota de risco entram os três jeitos: o empréstimo, o empréstimo da compra com margem e o valor das ações vendidas a descoberto. Cada 10% de alavancagem tira 4 dos 40 pontos que ela vale na nota: em 25% você perde 10 pontos, e em 100% perde os 40. Acima de 100% você deve mais do que tem.",
+    verdict: {
+      good: "alavancar pouco, e só quando o que você compra deve render mais que o juro da dívida.",
+      bad: "passar de 100%: você passa a dever mais do que tem, e cada 10% de alavancagem tira 4 pontos da nota de risco.",
+    },
     duration: 17,
     beats: [
       { start: 0, step: 0 },
@@ -1052,8 +1100,10 @@ const registry = {
       "Em **R$ 28,57** a sua parte chega a 30%: é a linha da chamada, e abaixo dela fica a **zona hachurada**. O pregão fechou a R$ 28, dentro da zona: é a **chamada de margem**, e você tem até a abertura do pregão seguinte para reduzir ou fechar.",
       "Sem cobrir, a operação é **vendida na abertura**, a R$ 27: dos seus R$ 2.000 sobram **R$ 700**, sem contar os juros.",
     ],
-    callout:
-      "Bom: a venda interrompe a perda antes de a dívida passar do que a ação vale. Ruim: você perde R$ 1.300 dos R$ 2.000 (65%) com a ação 32,5% mais barata, e a venda não espera um possível retorno do preço.",
+    verdict: {
+      good: "a venda interrompe a perda antes de a dívida passar do que a ação vale.",
+      bad: "você perde R$ 1.300 dos R$ 2.000 (65%) com a ação 32,5% mais barata, e a venda não espera um possível retorno do preço.",
+    },
     duration: 14,
     beats: [
       { start: 0, step: 0 },
@@ -1080,8 +1130,10 @@ const registry = {
       "Pela **Tabela Price**, R$ 50.000 em 24 vezes dão parcelas iguais de **R$ 2.281,48**. Na primeira, **R$ 369,98** são juro; na última, só R$ 16,76.",
       "No prazo todo você paga **cerca de R$ 4.755** de juro. O **limite** de dívida também vem da nota: na A, até 60% do patrimônio.",
     ],
-    callout:
-      "Bom: nota alta, que baixa o acréscimo sobre a SELIC e aumenta o limite. Ruim: prazo longo sem necessidade: a parcela cai, mas o juro no prazo todo cresce.",
+    verdict: {
+      good: "nota alta, que baixa o acréscimo sobre a SELIC e aumenta o limite.",
+      bad: "prazo longo sem necessidade: a parcela cai, mas o juro no prazo todo cresce.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1109,8 +1161,10 @@ const registry = {
       "O juro é a **SELIC do dia da assinatura mais 2 pontos**: assinado com a SELIC a 13,76%, fica em **15,76% ao ano**.",
       "Se a SELIC subir para 18% depois, o contrato **continua em 15,76%** até a última parcela: o juro está travado.",
     ],
-    callout:
-      "Bom: contratar com a SELIC baixa, que trava um juro baixo pelo prazo todo. Ruim: contratar com a SELIC alta, que trava um juro caro até o fim.",
+    verdict: {
+      good: "contratar com a SELIC baixa, que trava um juro baixo pelo prazo todo.",
+      bad: "contratar com a SELIC alta, que trava um juro caro até o fim.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1138,8 +1192,10 @@ const registry = {
       "Cada atraso tira **10 dos 30 pontos** de pagamentos em dia da nota de risco, e pesa por 12 meses: três atrasos zeram essa parte.",
       "Despesa sem caixa vira **cheque especial**: a SELIC mais **7,02 pontos ao mês**. Com a SELIC a 10% ao ano, são quase **7,8% ao mês**.",
     ],
-    callout:
-      "Bom: deixar caixa ou liquidez diária para as parcelas e despesas do mês. Ruim: ficar no cheque especial: em um mês ele cobra mais do que a maioria dos investimentos rende num ano.",
+    verdict: {
+      good: "deixar caixa ou liquidez diária para as parcelas e despesas do mês.",
+      bad: "ficar no cheque especial: em um mês ele cobra mais do que a maioria dos investimentos rende num ano.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1167,8 +1223,10 @@ const registry = {
       "O **custo da dívida** é o juro médio dos seus empréstimos, pesando mais os de maior saldo: R$ 80 mil a 9,5% e R$ 20 mil a 12% dão **perto de 10% ao ano**.",
       "Compare com o que a carteira rende: se ela rende **mais** que o custo da dívida, o empréstimo trabalha a seu favor; se rende **menos**, quitar é o melhor investimento.",
     ],
-    callout:
-      "Bom: quitar primeiro o empréstimo de juro mais alto quando sobra caixa. Ruim: manter dívida cara com a carteira rendendo menos que ela: o empréstimo come patrimônio.",
+    verdict: {
+      good: "quitar primeiro o empréstimo de juro mais alto quando sobra caixa.",
+      bad: "manter dívida cara com a carteira rendendo menos que ela: o empréstimo come patrimônio.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1230,8 +1288,10 @@ const registry = {
       "Deixado mais de 720 dias, o mesmo rendimento pagaria só **15%**.",
       "Antes de 30 dias ainda há **IOF** sobre o rendimento: 96% no 1º dia, caindo até 3% no 29º; do 30º em diante, zero.",
     ],
-    callout:
-      "Bom: deixar render mais tempo, que baixa o IR, e não resgatar antes de 30 dias. Ruim: resgatar logo depois de aplicar: o IOF leva quase todo o rendimento.",
+    verdict: {
+      good: "deixar render mais tempo, que baixa o IR, e não resgatar antes de 30 dias.",
+      bad: "resgatar logo depois de aplicar: o IOF leva quase todo o rendimento.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1259,8 +1319,10 @@ const registry = {
       "Na entrada, o **IOF do câmbio** leva **1,1%** do valor aplicado.",
       "No resgate, o **IR é 15%** do ganho em reais: R$ 10.000 que viram R$ 11.000 pagam R$ 150. Se o valor em reais caiu, não há IR.",
     ],
-    callout:
-      "Bom: esperar uma alta do dólar maior que o empate, ou querer proteção contra o real cair. Ruim: dólar subindo menos que o empate, ou caindo: o CDI rende mais.",
+    verdict: {
+      good: "esperar uma alta do dólar maior que o empate, ou querer proteção contra o real cair.",
+      bad: "dólar subindo menos que o empate, ou caindo: o CDI rende mais.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1288,8 +1350,10 @@ const registry = {
       "O **IPCA+** paga a inflação mais uma taxa: IPCA + 9,45% com o IPCA a 4,60% **equivale a 14,48%**.",
       "A **taxa de hoje** soma a **base**, que segue juros e inflação, e o **prêmio de risco** do país: 11,18% + 2,34 pontos = 13,52%.",
     ],
-    callout:
-      "Bom: escolher pelo que você espera dos juros e da inflação, comparando no Equivale hoje. Ruim: tratar a taxa do Selic e do IPCA+ como certa: se o indicador mudar, o rendimento muda junto.",
+    verdict: {
+      good: "escolher pelo que você espera dos juros e da inflação, comparando no Equivale hoje.",
+      bad: "tratar a taxa do Selic e do IPCA+ como certa: se o indicador mudar, o rendimento muda junto.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1317,8 +1381,10 @@ const registry = {
       "A **marcação** é a diferença: **−R$ 1.119,16**. Vender hoje realiza essa perda.",
       "Esperando até o **vencimento**, a marcação **zera**: o título paga a curva inteira. O Tesouro Selic quase não marca, porque segue a taxa do dia.",
     ],
-    callout:
-      "Bom: marcação positiva, quando a taxa caiu desde a sua compra: vender antes rende mais que a curva. Ruim: vender com a marcação negativa sem precisar: esperar o vencimento a zera.",
+    verdict: {
+      good: "marcação positiva, quando a taxa caiu desde a sua compra: vender antes rende mais que a curva.",
+      bad: "vender com a marcação negativa sem precisar: esperar o vencimento a zera.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1346,8 +1412,10 @@ const registry = {
       "O prêmio deixa o título mais rentável para quem compra, mas o governo paga mais juros e perde aprovação.",
       "Sem caixa, uma despesa vende sozinha a liquidez diária e o Tesouro Selic. Ligando a **cobertura**, vende também Prefixado e IPCA+, a preço de mercado, e pode realizar marcação negativa.",
     ],
-    callout:
-      "Bom: aproveitar um prêmio alto sabendo que ele vem do risco do país. Ruim: ligar a cobertura com títulos marcando negativo: uma despesa pode vender com perda.",
+    verdict: {
+      good: "aproveitar um prêmio alto sabendo que ele vem do risco do país.",
+      bad: "ligar a cobertura com títulos marcando negativo: uma despesa pode vender com perda.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1375,8 +1443,10 @@ const registry = {
       "O **ágio** é quanto o preço passa do valor justo: R$ 141,20 ÷ R$ 128,40 = **P/VP 1,10**, ou **+10%**. Quem compra paga R$ 12,80 a mais.",
       "O **preço de ranking** é a média dos negócios de 20 pregões, presa a **30%** para cima ou para baixo do valor justo: aqui, entre R$ 89,88 e R$ 166,92.",
     ],
-    callout:
-      "Bom: comprar perto do valor justo ou com deságio. Ruim: pagar ágio alto sem a gestora render acima do CDI: o preço volta para o valor justo e o ágio some.",
+    verdict: {
+      good: "comprar perto do valor justo ou com deságio.",
+      bad: "pagar ágio alto sem a gestora render acima do CDI: o preço volta para o valor justo e o ágio some.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1404,8 +1474,10 @@ const registry = {
       "A **marca d'água** é a cota depois da cobrança: R$ 110,00 − R$ 1,20 = **R$ 108,80**. No semestre seguinte, o corte é essa marca corrigida pelo CDI do período: se a cota cai a R$ 105 e volta a R$ 108, **nada** é cobrado.",
       "Sem caixa para pagar a taxa, a gestora fica com **taxa a pagar**: o próximo dinheiro que entra quita essa dívida antes de qualquer rendimento.",
     ],
-    callout:
-      "Bom: administração até 1% ao ano e performance até 20%. Ruim: taxa de administração acima de 2% sem um gestor bem acima do CDI: ela come o rendimento todo mês.",
+    verdict: {
+      good: "administração até 1% ao ano e performance até 20%.",
+      bad: "taxa de administração acima de 2% sem um gestor bem acima do CDI: ela come o rendimento todo mês.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1432,8 +1504,10 @@ const registry = {
       "O **rendimento por cota** é R$ 9.500 ÷ 1.000 cotas = **R$ 9,50**. Quem tem 40 cotas recebe R$ 380.",
       "O **retorno total** soma a cota e os rendimentos: de R$ 100 a R$ 108 com R$ 6 pagos é **14%**, e não só os 8% da cota.",
     ],
-    callout:
-      "Bom: comparar gestoras pelo retorno total, que conta o que foi pago. Ruim: rendimento alto com a cota caindo: a gestora pode estar pagando com o próprio patrimônio.",
+    verdict: {
+      good: "comparar gestoras pelo retorno total, que conta o que foi pago.",
+      bad: "rendimento alto com a cota caindo: a gestora pode estar pagando com o próprio patrimônio.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1461,8 +1535,10 @@ const registry = {
       "A **captação estimada** é o que bots e Mercado devem comprar. Numa sobra de 200 cotas a R$ 100 com ágio de 10%, os bots levam 30 e o Mercado, metade do resto (ágio de 10% é metade do limite de 20%): 85. São **115 cotas**, R$ 11.500, menos R$ 30 de comissão: **R$ 11.470** no caixa.",
       "A **comissão** é de **1%** do que bots e jogadores pagam (R$ 3.000 dos bots, R$ 30) e vai aos jogadores **Banqueiros de ofertas** da sala. A compra do Mercado não paga comissão, e sem nenhum Banqueiro o caixa recebe tudo.",
     ],
-    callout:
-      "Bom: emitir com a cota em ágio e a gestora rendendo acima do CDI, que atrai compradores. Ruim: emitir sem apelo: a captação estimada fica em zero e a emissão não sai.",
+    verdict: {
+      good: "emitir com a cota em ágio e a gestora rendendo acima do CDI, que atrai compradores.",
+      bad: "emitir sem apelo: a captação estimada fica em zero e a emissão não sai.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1490,8 +1566,10 @@ const registry = {
       "Na **fusão**, a **relação de troca** sai do patrimônio por cota do dia da aprovação: R$ 50 na incorporada e R$ 100 na incorporadora, **2 cotas viram 1**.",
       "Quem vota contra pode sair pelo valor justo, pago pelo caixa e pela liquidez diária das duas gestoras.",
     ],
-    callout:
-      "Bom: folga acima de 50% antes de vender ou emitir cotas. Ruim: ficar colado na marca: uma compra de outro cotista no mercado já ameaça o controle.",
+    verdict: {
+      good: "folga acima de 50% antes de vender ou emitir cotas.",
+      bad: "ficar colado na marca: uma compra de outro cotista no mercado já ameaça o controle.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1518,8 +1596,10 @@ const registry = {
       "Nos últimos 12 meses o patrimônio cresceu **R$ 120.000**: um ritmo de **R$ 10.000 por mês**.",
       "Nesse ritmo, os R$ 570.000 que faltam levam **57 meses**, quase 5 anos. A previsão muda a cada mês, junto com o ritmo.",
     ],
-    callout:
-      "Bom: um ritmo que cresce com aportes e rendimento. Ruim: confiar numa previsão de um ano atípico: com menos de 12 meses de histórico, ou sem crescimento, não há previsão.",
+    verdict: {
+      good: "um ritmo que cresce com aportes e rendimento.",
+      bad: "confiar numa previsão de um ano atípico: com menos de 12 meses de histórico, ou sem crescimento, não há previsão.",
+    },
     duration: 11.5,
     beats: [
       { start: 0, step: 0 },
@@ -1580,8 +1660,10 @@ const registry = {
       "**Pagamentos em dia**, até 30. Nenhuma parcela atrasada em 12 meses: **30**.",
       "Soma: **78 pontos**, nota **A**. Juro de SELIC + 5% ao ano e dívida até 60% do patrimônio.",
     ],
-    callout:
-      "De 90 pontos para cima é AAA, o juro mais baixo (SELIC + 3%). Abaixo de 30 é D: o banco não empresta. Neste exemplo faltaram 22 pontos para os 100: 10 da dívida e 12 da volatilidade.",
+    verdict: {
+      good: "dever pouco, manter a carteira estável e pagar as parcelas em dia: de 90 pontos para cima a nota é AAA, com o juro mais baixo (SELIC + 3%).",
+      bad: "atrasar parcelas ou dever demais: abaixo de 30 pontos a nota é D, e o banco não empresta.",
+    },
     duration: 14,
     beats: [
       { start: 0, step: 0 },
@@ -1608,8 +1690,10 @@ const registry = {
       "O **retorno acumulado** é a variação da cota desde o começo: **+2%**.",
       "O **retorno anual** leva esse ritmo a um ano: 2% em 63 pregões, composto até 252, dá **~8,2% ao ano**.",
     ],
-    callout:
-      "Bom: retorno anual acima do CDI do mesmo período. Ruim: olhar só o patrimônio para saber se foi bem: com aportes, ele sobe mesmo sem render nada.",
+    verdict: {
+      good: "retorno anual acima do CDI do mesmo período.",
+      bad: "olhar só o patrimônio para saber se foi bem: com aportes, ele sobe mesmo sem render nada.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -1637,8 +1721,10 @@ const registry = {
       "No **ranking**, aportes feitos depois do último pregão registrado ainda não contam: por isso o número pode diferir do da Carteira.",
       "No **backtest** a conta é a mesma, com todos os aportes: entraram R$ 304.000 e a carteira vale R$ 889.720, **+192,7%**. Não é anualizado: o retorno anual da nota é outra conta.",
     ],
-    callout:
-      "Bom: acima do CDI com os mesmos aportes. Ruim: comparar com o retorno anual: um conta o dinheiro que entrou, o outro mede o ritmo da cota.",
+    verdict: {
+      good: "acima do CDI com os mesmos aportes.",
+      bad: "comparar com o retorno anual: um conta o dinheiro que entrou, o outro mede o ritmo da cota.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -1666,8 +1752,10 @@ const registry = {
       "Saíram **R$ 1.460** em IR, juro de dívida e campanha. A **valorização** das ações, FIIs e cripto é o resto: **R$ 8.500**.",
       "Os proventos explicam **19%** do resultado (2.340 ÷ 12.480) e valem 2,3 pontos dos 12,5% de retorno.",
     ],
-    callout:
-      "Bom: saber se o resultado veio de acertar preços ou de renda recebida, que é mais estável. Ruim: uma fatia grande de imposto e juro de dívida: é o custo de investir comendo o ganho.",
+    verdict: {
+      good: "saber se o resultado veio de acertar preços ou de renda recebida, que é mais estável.",
+      bad: "uma fatia grande de imposto e juro de dívida: é o custo de investir comendo o ganho.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -1695,8 +1783,10 @@ const registry = {
       "A **distância do pico** é quanto a carteira está abaixo do topo a cada dia: zero no topo, **−20%** no fundo.",
       "Ela só volta aos R$ 15.000 **126 pregões** depois: é o **maior tempo abaixo do pico**, meio ano.",
     ],
-    callout:
-      "Bom: quedas pequenas e curtas. Ruim: acima de ~30% é uma queda que a maioria não aguenta sem vender, e 252 pregões abaixo do pico é um ano inteiro sem voltar ao topo.",
+    verdict: {
+      good: "quedas pequenas e curtas.",
+      bad: "acima de ~30% é uma queda que a maioria não aguenta sem vender, e 252 pregões abaixo do pico é um ano inteiro sem voltar ao topo.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -1724,8 +1814,10 @@ const registry = {
       "A **B**, só de ações, sobe e desce todo dia: volatilidade de **~25% ao ano**.",
       "A **volatilidade em janela móvel** usa só os últimos 63 pregões: mostra os meses agitados e os calmos, que a do período inteiro mistura.",
     ],
-    callout:
-      "Bom: uma volatilidade que você aguenta ver sem vender no susto. Ruim: confiar no número com pouca amostra: abaixo de ~63 pregões ele muda muito de um dia para o outro.",
+    verdict: {
+      good: "uma volatilidade que você aguenta ver sem vender no susto.",
+      bad: "confiar no número com pouca amostra: abaixo de ~63 pregões ele muda muito de um dia para o outro.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -1753,8 +1845,10 @@ const registry = {
       "O **Sortino** conta como risco só a oscilação **para baixo**. Se ela foi de **10%**, o Sortino é 8 ÷ 10 = **0,80**: as oscilações foram mais para cima.",
       "Abaixo de 0 perdeu para o CDI; perto de **1** é bom; acima de **2** é raro.",
     ],
-    callout:
-      "Bom: Sharpe perto de 1 ou mais. Ruim: abaixo de 0, em que todo o risco corrido rendeu menos que deixar o dinheiro no CDI.",
+    verdict: {
+      good: "Sharpe perto de 1 ou mais.",
+      bad: "abaixo de 0, em que todo o risco corrido rendeu menos que deixar o dinheiro no CDI.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -1782,8 +1876,10 @@ const registry = {
       "Você compra 100 ações a **R$ 11,00** com o preço histórico do dia em R$ 10,00: **R$ 100 de custo de impacto**.",
       "Cada venda com lucro também paga IR, e o **IR pago** já sai do patrimônio. Giro alto não é ruim sozinho, mas cada negócio cobra o seu preço.",
     ],
-    callout:
-      "Bom: um giro que combina com a estratégia, sem negociar à toa. Ruim: girar muito com ordens grandes numa sala com impacto ligado: o custo come o retorno.",
+    verdict: {
+      good: "um giro que combina com a estratégia, sem negociar à toa.",
+      bad: "girar muito com ordens grandes numa sala com impacto ligado: o custo come o retorno.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -1811,8 +1907,10 @@ const registry = {
       "A nota não tem teto: **~100 por eixo** é bom, então ~400 é bom em tudo. Risco e consistência param perto de 100; retorno e eficiência passam disso.",
       "A **nota ao longo da partida** recalcula a nota em cada fim de mês: 280 em março, **310** em abril e 295 em maio. Ela aparece a partir de 63 pregões.",
     ],
-    callout:
-      "Bom: eixos equilibrados, perto de 100 ou mais. Ruim: um eixo muito baixo, como o Risco de uma carteira que caiu 40%, que puxa a nota toda.",
+    verdict: {
+      good: "eixos equilibrados, perto de 100 ou mais.",
+      bad: "um eixo muito baixo, como o Risco de uma carteira que caiu 40%, que puxa a nota toda.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -1840,7 +1938,10 @@ const registry = {
       "Com **70%** num setor e 10% em cada um dos outros três: **~1,9**. Quatro setores no papel, perto de dois na prática.",
       "O **lucro por setor** mostra de onde veio o resultado: o que entrou nas vendas, menos as compras, mais o que ainda está na carteira.",
     ],
-    callout: "Bom: 3 ou 4 setores efetivos ou mais. Ruim: abaixo de 2, em que um setor ruim leva a carteira junto.",
+    verdict: {
+      good: "3 ou 4 setores efetivos ou mais.",
+      bad: "abaixo de 2, em que um setor ruim leva a carteira junto.",
+    },
     duration: 15,
     beats: [
       { start: 0, step: 0 },
@@ -1867,8 +1968,10 @@ const registry = {
       "O **pior futuro** terminou com R$ 180.000 (+20%), o **do meio** com R$ 240.000 (+60%) e o **melhor** com R$ 390.000 (+160%).",
       "Com 100 futuros, o 77% pode errar até **±10 pontos** só pela sorte dos futuros: o de verdade fica entre 67% e 87%. Com 400 futuros, a margem cai para ±5.",
     ],
-    callout:
-      "Bom: bem acima de 50% dos futuros, com um pior futuro que você aguentaria. Ruim: perto de 50%, que é quase cara ou coroa, ou concluir com poucos futuros, em que a margem é grande.",
+    verdict: {
+      good: "bem acima de 50% dos futuros, com um pior futuro que você aguentaria.",
+      bad: "perto de 50%, que é quase cara ou coroa, ou concluir com poucos futuros, em que a margem é grande.",
+    },
     duration: 16,
     beats: [
       { start: 0, step: 0 },
@@ -1895,8 +1998,10 @@ const registry = {
       "O ativo D faz o contrário do A: cai quando ele sobe. Correlação de **−0,95**: um amortece a queda do outro.",
       "Na régua de −1 a +1, quanto mais para a esquerda, mais o ativo ajuda a **diversificar** a carteira.",
     ],
-    callout:
-      "Bom: perto de 0 ou negativa espalha o risco. Ruim: perto de +1 junta o mesmo risco duas vezes. Com 8 pregões o número oscila muito; no app ele usa todos os dias em comum dos dois ativos, e a tela mostra quantos foram.",
+    verdict: {
+      good: "perto de 0 ou negativa espalha o risco.",
+      bad: "perto de +1 junta o mesmo risco duas vezes. Com 8 pregões o número oscila muito; no app ele usa todos os dias em comum dos dois ativos, e a tela mostra quantos foram.",
+    },
     duration: 14,
     beats: [
       { start: 0, step: 0 },
@@ -1923,8 +2028,10 @@ const registry = {
       "Cada reunião anda em passos de 0,25 ponto, até **3 pontos** para cima ou para baixo: de 10,75%, a reunião vai de **7,75% a 13,75%**.",
       "A **credibilidade** começa em 100. Juro real abaixo da história com a inflação acima da meta tira pontos a cada reunião: 4 pontos abaixo tiram **16**.",
     ],
-    callout:
-      "Bom: decidir perto do que o mercado espera e manter o juro real perto da história. Ruim: baixar o juro com a inflação alta: a credibilidade cai e a inflação sobe meses depois.",
+    verdict: {
+      good: "decidir perto do que o mercado espera e manter o juro real perto da história.",
+      bad: "baixar o juro com a inflação alta: a credibilidade cai e a inflação sobe meses depois.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1951,8 +2058,10 @@ const registry = {
       "Abaixo da história, o crédito barato aquece a economia e a inflação sobe com até um ano de atraso: **3 pontos abaixo** por um ano somam uns **0,9 ponto** ao IPCA.",
       "Acima de **12% ao ano**, a inflação passa a **frear** a economia: cada ponto acima dos 12% tira **1,2 ponto** do crescimento.",
     ],
-    callout:
-      "Bom: juro real perto da história, que segura a inflação sem frear demais. Ruim: juro real baixo por muito tempo: a inflação volta mais forte depois.",
+    verdict: {
+      good: "juro real perto da história, que segura a inflação sem frear demais.",
+      bad: "juro real baixo por muito tempo: a inflação volta mais forte depois.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -1981,8 +2090,10 @@ const registry = {
       "**Impulso fiscal**: cortar imposto em **1% do PIB** soma **0,5 ponto** ao crescimento durante um ano.",
       "**Efeito expulsão**: com a dívida subindo, o prêmio de risco encarece o crédito de todos: **4 pontos** acima da história tiram **3 pontos** do crescimento.",
     ],
-    callout:
-      "Bom: ler o painel como causa e efeito, contando o atraso de cada ligação. Ruim: gastar para crescer agora sem olhar a dívida: o prêmio sobe e devolve o crescimento.",
+    verdict: {
+      good: "ler o painel como causa e efeito, contando o atraso de cada ligação.",
+      bad: "gastar para crescer agora sem olhar a dívida: o prêmio sobe e devolve o crescimento.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2010,8 +2121,10 @@ const registry = {
       "Dólar **10% mais caro** em 12 meses soma **0,7 ponto** ao IPCA: o importado e o combustível encarecem.",
       "Na **bolsa**, cada ponto de SELIC ou de prêmio a mais tira **2,9%** no trimestre. A conta em dólar rende o **Fed Funds**, o juro americano.",
     ],
-    callout:
-      "Bom: prêmio de risco baixo, que segura o dólar e a inflação. Ruim: dívida subindo sem controle: o dólar dispara e a inflação vem junto.",
+    verdict: {
+      good: "prêmio de risco baixo, que segura o dólar e a inflação.",
+      bad: "dívida subindo sem controle: o dólar dispara e a inflação vem junto.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2038,8 +2151,10 @@ const registry = {
       "O **resultado** é o primário menos os juros. Negativo, vira dívida, e a **dívida sobre o PIB** sobe.",
       "O **primário que estabiliza** deixa a dívida parada: com dívida de 80%, taxa de 12% e PIB nominal crescendo 8%, é preciso **3% do PIB** de superávit.",
     ],
-    callout:
-      "Bom: primário acima do que estabiliza, que faz a dívida cair. Ruim: dívida acima de 50% do PIB subindo: o prêmio de risco cresce e os juros pesam mais.",
+    verdict: {
+      good: "primário acima do que estabiliza, que faz a dívida cair.",
+      bad: "dívida acima de 50% do PIB subindo: o prêmio de risco cresce e os juros pesam mais.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2067,8 +2182,10 @@ const registry = {
       "Um gasto novo de **1,40% do PIB** custa uns **R$ 104 bi** por ano e põe dinheiro nas mãos de quem consome.",
       "Na **fila das medidas**, o efeito do gasto na inflação enche em **6 meses**, vale cheio no pico e cai pela metade a cada 12 meses.",
     ],
-    callout:
-      "Bom: olhar o efeito no orçamento e na inflação antes de aprovar. Ruim: aprovar gasto com a inflação já alta: o IPCA sobe meses depois e a SELIC precisa subir.",
+    verdict: {
+      good: "olhar o efeito no orçamento e na inflação antes de aprovar.",
+      bad: "aprovar gasto com a inflação já alta: o IPCA sobe meses depois e a SELIC precisa subir.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2095,8 +2212,10 @@ const registry = {
       "O líder orienta o voto, mas parte de cada bancada pode **desobedecer**, quando a medida contraria quem a elegeu: quanto mais contraria, maior a parte, até **um terço**. Contrariando um pouco, é 1 em 12: 3 dos 33 e 2 dos 24.",
       "O **placar previsto** mostra a faixa: Sim **52 a 57** é 57 votos se ninguém desobedecer e 52 se os 5 que podem desobedecer votarem Não.",
     ],
-    callout:
-      "Bom: base com folga acima de 51 para aguentar a desobediência. Ruim: base colada na maioria: alguns votos contra derrubam a medida.",
+    verdict: {
+      good: "base com folga acima de 51 para aguentar a desobediência.",
+      bad: "base colada na maioria: alguns votos contra derrubam a medida.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2124,8 +2243,10 @@ const registry = {
       "Uma obra de **1,2% do PIB** em Energia empurra as ações do setor em **+3%**, subindo em linha reta por 6 meses.",
       "Com **30%** da carteira do presidente no setor da obra, cada grupo de eleitores perde **1,8 ponto** de alvo de aprovação: é o **favorecimento**.",
     ],
-    callout:
-      "Bom: pagar só a base que a pauta precisa. Ruim: obra no setor onde está a sua carteira: o ganho nas ações custa aprovação.",
+    verdict: {
+      good: "pagar só a base que a pauta precisa.",
+      bad: "obra no setor onde está a sua carteira: o ganho nas ações custa aprovação.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2152,8 +2273,10 @@ const registry = {
       "Com 40, 35 e 25 votos: a 1ª cadeira vai ao primeiro (40), a 2ª ao segundo (35), a 3ª ao terceiro (25) e a 4ª volta ao primeiro (**40 ÷ 2 = 20**).",
       "Por isso a cadeira seguinte de um partido sempre custa mais votos que a anterior.",
     ],
-    callout:
-      "Bom: passar com folga dos 5%. Ruim: ficar perto da barreira: se o partido não passa, os votos dele se perdem.",
+    verdict: {
+      good: "passar com folga dos 5%.",
+      bad: "ficar perto da barreira: se o partido não passa, os votos dele se perdem.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2180,8 +2303,10 @@ const registry = {
       "Cada número tem **margem de erro**: 30% com margem de 3 pontos é algo entre 27% e 33%. Lugar pequeno tem margem maior.",
       "Se as faixas de dois partidos se cobrem, é **empate técnico**: 36% (33 a 39) contra 33% (30 a 36), com margem de ±3. No **2º turno**, os votos de quem saiu se dividem pela afinidade, e uma parte fica indecisa.",
     ],
-    callout:
-      "Bom: liderar por mais que a margem. Ruim: comemorar 3 pontos de vantagem com margem de ±3: as faixas se cobrem, é empate.",
+    verdict: {
+      good: "liderar por mais que a margem.",
+      bad: "comemorar 3 pontos de vantagem com margem de ±3: as faixas se cobrem, é empate.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2208,8 +2333,10 @@ const registry = {
       "A **rejeição** sobe com promessa descumprida e mês de governo reprovado, e não cai com o tempo: apoio 18 com rejeição 41 é **saldo −23**.",
       "A fatia de cada partido no grupo é proporcional ao **saldo** positivo, e os indecisos entram como um saldo fixo de **15**: com saldos de 30 e 25, a divisão é por 70 e dá **43%** e **36%**; os indecisos ficam com **21%**.",
     ],
-    callout:
-      "Bom: bandeiras que os grupos grandes querem, e rejeição baixa. Ruim: rejeição alta num grupo: nenhuma verba compra voto ali.",
+    verdict: {
+      good: "bandeiras que os grupos grandes querem, e rejeição baixa.",
+      bad: "rejeição alta num grupo: nenhuma verba compra voto ali.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2237,8 +2364,10 @@ const registry = {
       "O **capital político** soma por mês 1 ponto por cadeira e, para o partido do presidente, a aprovação: 28 cadeiras e aprovação 62 rendem **90**.",
       "O **legado** soma a cada mês 0,05 salário por ponto de aprovação acima de 40: com 60, **1 salário**. O **impeachment** perde o legado e tira do partido metade do que a presidência rendeu.",
     ],
-    callout:
-      "Bom: prometer o que dá para cumprir e sustentar a aprovação até o fim. Ruim: promessa que o país não cumpre: a rejeição fica e não cai com o tempo.",
+    verdict: {
+      good: "prometer o que dá para cumprir e sustentar a aprovação até o fim.",
+      bad: "promessa que o país não cumpre: a rejeição fica e não cai com o tempo.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2266,8 +2395,10 @@ const registry = {
       "O **controle de preço** segura gasolina, luz ou juro do banco e baixa o IPCA: 10% numa distribuidora tiram uns **0,5 ponto**, mas cortam uns **20%** do dividendo. O teto somado é 1,5 ponto.",
       "O desconto **não some**: fica represado e volta aos preços, de uma vez, no mês seguinte ao fim do controle.",
     ],
-    callout:
-      "Bom: controle curto e dividendos que reforçam a receita. Ruim: segurar o preço por muito tempo: a inflação represada volta de uma vez e o lucro da estatal cai.",
+    verdict: {
+      good: "controle curto e dividendos que reforçam a receita.",
+      bad: "segurar o preço por muito tempo: a inflação represada volta de uma vez e o lucro da estatal cai.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2294,8 +2425,10 @@ const registry = {
       "**Desde a fundação** compara a fatia de hoje com o que o governo pôs: R$ 15,3 bi que valem R$ 17,1 bi são **+12%**. Vender tira o empurrão ao PIB.",
       "O **Fundo Soberano** pode ter até **20%** de cada ativo: com 1.000 ações em circulação e 150 no fundo, a **folga** é de 50.",
     ],
-    callout:
-      "Bom: vender acima do que o governo pôs, com ágio sobre a bolsa. Ruim: vender barato só para fechar a conta do ano: o empurrão ao PIB vai junto.",
+    verdict: {
+      good: "vender acima do que o governo pôs, com ágio sobre a bolsa.",
+      bad: "vender barato só para fechar a conta do ano: o empurrão ao PIB vai junto.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2323,8 +2456,10 @@ const registry = {
       "O **governo** mexe no aumento dos servidores e dos aposentados, no imposto e no auxílio: 5 pontos a mais de imposto tiram **5%** da renda líquida.",
       "Zero de reajuste acima do IPCA quer dizer que a renda só repõe a inflação, sem ganhar poder de compra.",
     ],
-    callout:
-      "Bom: reajuste acima do IPCA, que faz a renda comprar mais a cada ano. Ruim: achar que existe profissão melhor: a de renda maior sente mais a economia, e a de renda menor é mais protegida.",
+    verdict: {
+      good: "reajuste acima do IPCA, que faz a renda comprar mais a cada ano.",
+      bad: "achar que existe profissão melhor: a de renda maior sente mais a economia, e a de renda menor é mais protegida.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2352,8 +2487,10 @@ const registry = {
       "O **imprevisto de saúde** custa um valor normal do caixa, e algumas escolhas o multiplicam: com a hora extra do CLT, um de R$ 3.000 custa **R$ 6.000**.",
       "O Servidor, o Empreendedor, o Aposentado e o Locador ignoram a demissão.",
     ],
-    callout:
-      "Bom: desemprego abaixo do neutro e uma reserva de emergência que aguenta meses sem renda. Ruim: caixa curto com imprevisto multiplicado: um sorteio só leva ao cheque especial.",
+    verdict: {
+      good: "desemprego abaixo do neutro e uma reserva de emergência que aguenta meses sem renda.",
+      bad: "caixa curto com imprevisto multiplicado: um sorteio só leva ao cheque especial.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2381,8 +2518,10 @@ const registry = {
       "Trocar de setor zera a subida: quem troca toda hora fica júnior em tudo.",
       "O **concurso** tem uma chance por inscrição: com **18%**, em 5 tentativas são cerca de **63%** de passar ao menos uma vez.",
     ],
-    callout:
-      "Bom: ficar no setor até chegar a sênior. Ruim: trocar de setor a cada alta passageira: a experiência volta a 0,85× a cada troca.",
+    verdict: {
+      good: "ficar no setor até chegar a sênior.",
+      bad: "trocar de setor a cada alta passageira: a experiência volta a 0,85× a cada troca.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2410,8 +2549,10 @@ const registry = {
       "Ligada, a **hora extra** soma **25%** à renda bruta e dobra o custo do imprevisto de saúde.",
       "Ela só existe com o **PIB de 12 meses** em zero ou mais: na recessão a empresa corta e ela fica desligada.",
     ],
-    callout:
-      "Bom: o FGTS cresce sozinho e cai no caixa com multa de 40% na demissão. Ruim: contar o FGTS como reserva de emergência: ele é dinheiro preso até a demissão.",
+    verdict: {
+      good: "o FGTS cresce sozinho e cai no caixa com multa de 40% na demissão.",
+      bad: "contar o FGTS como reserva de emergência: ele é dinheiro preso até a demissão.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2439,8 +2580,10 @@ const registry = {
       "No **Tesouro prefixado** você sabe a taxa desde o começo: a **11,84%**, R$ 1.000 viram **R$ 1.118,40** em 1 ano.",
       "O **CDB da casa** paga **1 ponto** acima do prefixado do mesmo prazo: a vantagem de trabalhar no banco.",
     ],
-    callout:
-      "Bom: SELIC alta, que aumenta a renda e o que o CDB da casa paga. Ruim: SELIC caindo: a renda acompanha a queda.",
+    verdict: {
+      good: "SELIC alta, que aumenta a renda e o que o CDB da casa paga.",
+      bad: "SELIC caindo: a renda acompanha a queda.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2468,8 +2611,10 @@ const registry = {
       "O **preço-alvo** é onde a casa espera a ação até o prazo: compra a R$ 40 com alvo de **R$ 46** acerta se algum pregão chegar lá.",
       "O **placar da casa** conta os acertos entre as recomendações vencidas: **14 de 22** (64%), contra uns 50% no chute.",
     ],
-    callout:
-      "Bom: sala movimentada e placar acima de 50%. Ruim: ler o placar com poucas recomendações vencidas: 3 de 4 ainda diz pouco.",
+    verdict: {
+      good: "sala movimentada e placar acima de 50%.",
+      bad: "ler o placar com poucas recomendações vencidas: 3 de 4 ainda diz pouco.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2497,8 +2642,10 @@ const registry = {
       "Com PIB de **−1,2%**, rende **−1,4%** ao mês: o capital perde **R$ 532**.",
       "**Vender** tira do capital com desconto de **20%**: 25% de R$ 38.000 são R$ 9.500, e **R$ 7.600** caem no caixa.",
     ],
-    callout:
-      "Bom: reinvestir com o PIB acima de 2%, quando o capital rende mais que o caixa parado. Ruim: reinvestir na recessão: o capital encolhe, e vender custa 20% certos.",
+    verdict: {
+      good: "reinvestir com o PIB acima de 2%, quando o capital rende mais que o caixa parado.",
+      bad: "reinvestir na recessão: o capital encolhe, e vender custa 20% certos.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2526,8 +2673,10 @@ const registry = {
       "Preço **acima** da referência rende mais por cliente e perde clientes; **abaixo**, ganha clientes.",
       "Você muda o preço uma vez por mês: preço parado perde para a inflação.",
     ],
-    callout:
-      "Bom: acompanhar a referência e reajustar o preço com a inflação. Ruim: preço muito acima da referência: menos clientes e mais chance de um mês sem nenhum.",
+    verdict: {
+      good: "acompanhar a referência e reajustar o preço com a inflação.",
+      bad: "preço muito acima da referência: menos clientes e mais chance de um mês sem nenhum.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2555,8 +2704,10 @@ const registry = {
       "Dólar a R$ 1,79, CDI a 13,66% e Fed Funds a 0,25%: em 12 meses, 1,79 × 1,1366 ÷ 1,0025 = **R$ 2,0294**.",
       "Se o dólar do dia cair abaixo do travado, a trava ganhou; se subir, perdeu.",
     ],
-    callout:
-      "Bom: travar quando teme a queda do dólar e mais exportação com o dólar subindo. Ruim: travar tudo e ver o dólar disparar: a trava abre mão da alta.",
+    verdict: {
+      good: "travar quando teme a queda do dólar e mais exportação com o dólar subindo.",
+      bad: "travar tudo e ver o dólar disparar: a trava abre mão da alta.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2583,8 +2734,10 @@ const registry = {
       "A **vacância** parte de **5%** por imóvel no mês, sobe com o desemprego e soma 1 ponto por ponto de queda do PIB.",
       "Desemprego de 10,8% e PIB de −1%: **7%** por imóvel. Vago, ele tem 60% de chance de voltar a ser alugado no mês.",
     ],
-    callout:
-      "Bom: rendimento perto do CDI e economia aquecida, com vacância perto de 2%. Ruim: aluguel abaixo do CDI menos 5 pontos: o dinheiro rende mais fora do imóvel.",
+    verdict: {
+      good: "rendimento perto do CDI e economia aquecida, com vacância perto de 2%.",
+      bad: "aluguel abaixo do CDI menos 5 pontos: o dinheiro rende mais fora do imóvel.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2612,8 +2765,10 @@ const registry = {
       "Cada degrau custa tempo: a mensalidade da especialização, o salário trocado pela bolsa no mestrado e no doutorado.",
       "**Morando com os pais**, nos 3 primeiros anos a despesa sai **40%** mais barata: R$ 1.600 viram **R$ 960**.",
     ],
-    callout:
-      "Bom: investir o que sobra enquanto mora com os pais e subir de degrau numa partida longa. Ruim: começar um degrau numa partida curta: ele não chega a se pagar.",
+    verdict: {
+      good: "investir o que sobra enquanto mora com os pais e subir de degrau numa partida longa.",
+      bad: "começar um degrau numa partida curta: ele não chega a se pagar.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2641,8 +2796,10 @@ const registry = {
       "O saldo cai no caixa a cada **2 anos**, se o caixa não ficou negativo em nenhum dia; um dia só adia a liberação.",
       "O **curso técnico** dura 12 meses com o bico pela metade. Concluído, você vira **CLT**, com salário de R$ 2.300, e o Pé-de-Meia cai no caixa.",
     ],
-    callout:
-      "Bom: manter o caixa sempre positivo e fazer o curso numa partida longa. Ruim: um dia de caixa negativo: a liberação do Pé-de-Meia pula 2 anos.",
+    verdict: {
+      good: "manter o caixa sempre positivo e fazer o curso numa partida longa.",
+      bad: "um dia de caixa negativo: a liberação do Pé-de-Meia pula 2 anos.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },
@@ -2670,8 +2827,10 @@ const registry = {
       "A conversão não volta e não paga IR. Com juro real zerado ou negativo, não dá para converter.",
       "O **resgate** paga **IR regressivo**: quanto mais tempo no plano, menor. Na faixa de 30%, R$ 20.000 deixam **R$ 14.000** no caixa.",
     ],
-    callout:
-      "Bom: converter com o juro real alto e esperar a próxima faixa de IR antes de resgatar. Ruim: resgatar cedo na faixa alta: o IR leva uma fatia grande.",
+    verdict: {
+      good: "converter com o juro real alto e esperar a próxima faixa de IR antes de resgatar.",
+      bad: "resgatar cedo na faixa alta: o IR leva uma fatia grande.",
+    },
     duration: 15.5,
     beats: [
       { start: 0, step: 0 },

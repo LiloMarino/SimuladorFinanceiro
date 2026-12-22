@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { BookOpen, Lightbulb, Scale } from "lucide-react";
+import { BookOpen, Lightbulb } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { usePlayer } from "../hooks/usePlayer";
 import { docsUrl, type Topic } from "../lib/topics";
 import { StepList } from "./step-list";
 import { TopicIllustration } from "./topic-illustration";
+import { TopicVerdict } from "./topic-verdict";
 
 /** Palco ao lado do texto e dos passos: o passo a passo e o conceito rodam no mesmo reprodutor. */
 export function TopicView({ topic }: { topic: Topic }) {
@@ -48,13 +49,7 @@ export function TopicView({ topic }: { topic: Topic }) {
             <AlertDescription>{topic.tip}</AlertDescription>
           </Alert>
         ) : (
-          topic.callout && (
-            <Alert variant="info" className="mt-auto">
-              <Scale />
-              <AlertTitle>Bom e ruim</AlertTitle>
-              <AlertDescription>{topic.callout}</AlertDescription>
-            </Alert>
-          )
+          topic.verdict && <TopicVerdict verdict={topic.verdict} />
         )}
         {topic.docs && (
           <a

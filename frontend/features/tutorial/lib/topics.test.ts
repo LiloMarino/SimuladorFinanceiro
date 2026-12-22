@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groups, groupTopics, posterBeat, topicList } from "./topics";
+import { groups, groupTopics, posterBeat, topicList, type Topic } from "./topics";
 
 const topics = topicList.map((topic) => [topic.id, topic] as const);
 
@@ -51,6 +51,30 @@ describe("trilhas da lista", () => {
   it("não lista trilha sem tópico", () => {
     for (const { tracks } of groupTopics(topicList)) {
       for (const track of tracks) expect(track.topics.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("bom e ruim dos conceitos", () => {
+  // Siglas e nomes próprios mantêm a maiúscula depois do rótulo
+  const capitalizedStarts = ["DY", "SELIC", "Sharpe"];
+
+  const withVerdict = topicList.flatMap((registered) => {
+    const topic: Topic = registered;
+    return topic.kind === "concept" && topic.verdict ? [[topic.id, topic.verdict] as const] : [];
+  });
+
+  it("cobre os 79 tópicos de conceito que têm o aviso", () => {
+    expect(withVerdict).toHaveLength(79);
+  });
+
+  it.each(withVerdict)("%s traz bom e ruim em texto que segue o rótulo", (_, verdict) => {
+    for (const text of [verdict.good, verdict.bad]) {
+      expect(text.trim()).not.toBe("");
+      expect(text).not.toMatch(/^(bom|ruim)/i);
+      if (!capitalizedStarts.some((start) => text.startsWith(`${start} `) || text.startsWith(`${start}.`))) {
+        expect(text[0]).toBe(text[0]?.toLowerCase());
+      }
     }
   });
 });
