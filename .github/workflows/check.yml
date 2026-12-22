@@ -74,6 +74,10 @@ jobs:
       - name: Rodar a checagem do projeto
         run: pnpm run check
 
+      # Os testes que jogam partidas inteiras ficam fora do check do dia a dia
+      - name: Rodar os testes lentos
+        run: pnpm run test:slow
+
   frontend:
     if: inputs.area == 'frontend'
     runs-on: ubuntu-latest

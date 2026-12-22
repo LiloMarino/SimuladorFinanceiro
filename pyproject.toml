@@ -40,6 +40,9 @@ DEP004 = ["playwright", "matplotlib", "optuna", "yaml", "PIL", "httpx2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "slow: joga partidas inteiras; roda no `pnpm run test:slow` e na checagem antes do release",
+]
 
 [tool.alembic]
 script_location = "%(here)s/backend/migrations"

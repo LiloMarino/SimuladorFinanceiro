@@ -83,6 +83,8 @@ Dois casos pedem um passo a mais:
 
 Os testes que usam banco precisam do `POSTGRES_DATABASE_URL` configurado; sem ele, são pulados.
 
+Os testes que jogam partidas inteiras levam a marca `slow` e rodam à parte, com `pnpm run test:slow`. A checagem das Actions, que roda antes de cada release, inclui os dois.
+
 ```bash
 git add .
 git commit -m "feat: Adicionada a descrição curta da mudança"

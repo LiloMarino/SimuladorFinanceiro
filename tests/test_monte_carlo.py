@@ -1012,6 +1012,7 @@ def test_the_round_keeps_the_expansions_off_unless_asked(
     assert len(outcomes[0].groups[0].net_worths) == len(two_participants()) + 1
 
 
+@pytest.mark.slow
 def test_a_round_with_expansions_opens_the_government_and_the_three_manager_funds(
     events,  # noqa: F811
     seen_at_drop: list[dict[str, Any]],
@@ -1035,6 +1036,7 @@ def test_a_round_with_expansions_opens_the_government_and_the_three_manager_fund
     assert len(outcomes[0].groups[0].net_worths) == len(expansion_participants()) + 1
 
 
+@pytest.mark.slow
 def test_a_round_with_expansions_founds_two_state_companies_on_the_first_session(
     events,  # noqa: F811
     seen_at_drop: list[dict[str, Any]],
@@ -1055,6 +1057,7 @@ def test_a_round_with_expansions_founds_two_state_companies_on_the_first_session
     assert {c.ticker for c in founded} <= seen_at_drop[0]["maker_tickers"]
 
 
+@pytest.mark.slow
 def test_the_same_seed_founds_the_same_state_companies(
     events,  # noqa: F811
     seen_at_drop: list[dict[str, Any]],
@@ -1074,6 +1077,7 @@ def test_the_same_seed_founds_the_same_state_companies(
     assert first == second
 
 
+@pytest.mark.slow
 def test_the_fund_quotas_bot_ends_holding_quotas_of_the_manager_funds(
     events,  # noqa: F811
     seen_at_drop: list[dict[str, Any]],
