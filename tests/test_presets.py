@@ -89,6 +89,33 @@ def test_a_preset_stores_the_rumors_option_in_the_market_group(api: TestClient) 
     assert by_name(api, "Clássico")["config"].get("rumors_enabled", False) is False
 
 
+def test_a_preset_stores_the_government_intensity_in_the_expansions_group(
+    api: TestClient,
+) -> None:
+    government = {
+        "start_date": "2001-01-01",
+        "end_date": "2006-12-31",
+        "government_enabled": True,
+        "first_election": "2001-10-07",
+    }
+    saved = api.post(
+        "/api/presets",
+        json={
+            "name": "Governo exagerado",
+            "rules": rules(**government, government_intensity="EXAGGERATED"),
+        },
+    ).json()
+
+    assert saved["config"]["government_intensity"] == "EXAGGERATED"
+    assert "government_intensity" in RULE_GROUP_FIELDS[PresetRuleGroup.EXPANSIONS]
+
+    loaded = api.post(f"/api/presets/{saved['id']}/load").json()
+    assert loaded["settings"]["government_intensity"] == "EXAGGERATED"
+    assert by_name(api, "Clássico")["config"].get("government_intensity", "REAL") == (
+        "REAL"
+    )
+
+
 def test_names_are_unique_ignoring_case_and_up_to_sixty_letters(
     api: TestClient,
 ) -> None:

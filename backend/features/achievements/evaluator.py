@@ -11,7 +11,7 @@ from backend.core.dto.achievements import (
 from backend.core.dto.player import PlayerDTO
 from backend.core.dto.simulation import SimulationDTO
 from backend.core.dto.snapshot import SnapshotDTO
-from backend.core.enum import AchievementCode, GameType
+from backend.core.enum import AchievementCode, GameType, GovernmentIntensity
 from backend.core.runtime.event_manager import EventManager
 from backend.features.achievements.catalog import CATALOG, Achievement
 from backend.features.achievements.government_facts import GovernmentFactsCache
@@ -34,6 +34,8 @@ class AchievementEvaluator:
     """
     Avalia o catálogo para os jogadores de uma partida. Só as conquistas ainda
     bloqueadas são testadas, e cada métrica é calculada uma vez por jogador e pregão.
+    A partida com a intensidade do governo fora do Real não pontua conquista nem
+    progresso: o avaliador dela não avalia nada.
     """
 
     def __init__(
@@ -43,6 +45,7 @@ class AchievementEvaluator:
         starting_cash: Callable[[int], Decimal] = no_starting_cash,
     ):
         self._settings = settings
+        self._counts = settings.government_intensity is GovernmentIntensity.REAL
         # O mercado real da partida não muda durante ela: lido uma vez
         self._sources = Sources(
             income_tax=income_tax or no_income_tax,
@@ -63,6 +66,8 @@ class AchievementEvaluator:
         deu ordens e as do histórico na virada do mês, quando o progresso também é guardado.
         """
         touched = EventManager.pop_touched_players()
+        if not self._counts:
+            return {}
         unlocked = {}
         for user_id, snapshot in snapshots.items():
             triggers = {Trigger.TICK}
@@ -79,6 +84,8 @@ class AchievementEvaluator:
         self, snapshots: dict[int, SnapshotDTO], result: MatchResult
     ) -> dict[int, list[Achievement]]:
         """Roda todas as métricas com o resultado da partida na mão."""
+        if not self._counts:
+            return {}
         unlocked = {}
         for user_id, snapshot in snapshots.items():
             context = Context(user_id, self._settings, snapshot, result, self._sources)

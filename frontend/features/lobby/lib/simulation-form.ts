@@ -11,6 +11,7 @@ import type {
   ComputerDifficulty,
   CreateSimulationRequest,
   GameType,
+  GovernmentIntensity,
   InitialAccount,
   LifeEventEffect,
   LifeEventFamily,
@@ -187,6 +188,9 @@ export const createSimulationFormSchema = (heir: RoomHeir | null) =>
       rumorsEnabled: z.boolean(),
       initialAccount: z.custom<InitialAccount>((value) => value === "PLAYABLE" || value === "REALISTIC"),
       selicControl: z.custom<SelicControl>((value) => value === "AUTONOMOUS" || value === "GOVERNMENT"),
+      governmentIntensity: z.custom<GovernmentIntensity>(
+        (value) => value === "SOFT" || value === "REAL" || value === "EXAGGERATED",
+      ),
     })
     .refine((data) => !isIsoDate(data.startDate) || !isIsoDate(data.endDate) || data.endDate > data.startDate, {
       message: "O fim precisa ser depois do início.",
@@ -304,6 +308,7 @@ export function toFormValues(settings: SimulationSettingsData): SimulationFormVa
     pollMargin: settings.poll_margin,
     initialAccount: settings.initial_account,
     selicControl: settings.selic_control,
+    governmentIntensity: settings.government_intensity,
   };
 }
 
@@ -362,5 +367,7 @@ export function toSettingsBody(values: SimulationFormValues): CreateSimulationRe
     initial_account: values.initialAccount,
     // A SELIC do governo depende da expansão; desligada, a partida volta ao Banco Central autônomo
     selic_control: values.governmentEnabled ? values.selicControl : "AUTONOMOUS",
+    // A intensidade age nas medidas do governo; sem a expansão a partida fica no Real
+    government_intensity: values.governmentEnabled ? values.governmentIntensity : "REAL",
   };
 }

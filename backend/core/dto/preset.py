@@ -53,6 +53,7 @@ RULE_GROUP_FIELDS: dict[PresetRuleGroup, tuple[str, ...]] = {
         "poll_margin",
         "initial_account",
         "selic_control",
+        "government_intensity",
     ),
 }
 

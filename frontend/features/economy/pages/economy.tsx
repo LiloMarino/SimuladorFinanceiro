@@ -1,6 +1,8 @@
 import { CardState } from "@/shared/components/card-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { IntensityAlert } from "@/shared/components/intensity-alert";
 import usePageLabel from "@/shared/hooks/usePageLabel";
+import { useSimulation } from "@/shared/hooks/useSimulation";
 import type { EconomyPanel } from "@/types";
 import { DebtCard } from "../components/debt-card";
 import { DollarCard } from "../components/dollar-card";
@@ -38,8 +40,11 @@ export default function EconomyPage() {
 }
 
 function EconomyContent({ panel }: { panel: EconomyPanel }) {
+  const intensity = useSimulation().simulation?.simulation?.government_intensity;
+
   return (
     <div className="grid gap-5">
+      {intensity && <IntensityAlert intensity={intensity} />}
       <p className="-mt-1 text-[13px] text-muted-foreground">
         Os números da economia ao longo da partida. Valem na história real e no futuro gerado: o PIB e o desemprego são
         as séries do IBGE, mais o que o governo muda.

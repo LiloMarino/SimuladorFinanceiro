@@ -19,6 +19,7 @@ import {
   COMPUTER_DIFFICULTIES,
   defaultFirstElection,
   difficultyExample,
+  GOVERNMENT_INTENSITIES,
   GOVERNMENT_MIN_YEARS,
   INITIAL_ACCOUNTS,
   initialAccountDescription,
@@ -360,6 +361,54 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
                       {(["AUTONOMOUS", "GOVERNMENT"] as const).map((value) => (
                         <ToggleGroupItem key={value} value={value} className="flex-1">
                           {SELIC_CONTROLS[value].label}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                    <span className="text-xs leading-normal text-muted-foreground">{option.description}</span>
+                    <span className="rounded-md bg-card px-2.5 py-1.5 text-xs text-muted-foreground">
+                      {option.example}
+                    </span>
+                  </div>
+                );
+              }}
+            />
+
+            {/* Intensidade do governo */}
+            <Controller
+              control={form.control}
+              name="governmentIntensity"
+              render={({ field }) => {
+                const option = GOVERNMENT_INTENSITIES[field.value];
+                return (
+                  <div className="grid gap-2 rounded-lg border border-info-border bg-info-soft/40 p-3">
+                    <span className="inline-flex items-center gap-1 text-sm font-medium">
+                      Intensidade do governo
+                      <InfoHint label="O que é a intensidade do governo">
+                        <div className="space-y-1 text-left">
+                          <p>
+                            Multiplica o efeito de cada medida do governo quando ela entra na economia: o gasto, os
+                            impostos e as estatais. A Suave vale metade (×0,5), a Real vale como está (×1) e a Exagerada
+                            vale o dobro (×2).
+                          </p>
+                          <p>
+                            O que a economia faz em resposta (desemprego, prêmio de risco, a SELIC que o presidente
+                            escolhe) não é multiplicado, e o orçamento em reais não muda.
+                          </p>
+                          <p>Fora do Real a partida não destrava conquistas; o placar conta normalmente.</p>
+                        </div>
+                      </InfoHint>
+                    </span>
+                    <ToggleGroup
+                      variant="segmented"
+                      aria-label="Intensidade do governo"
+                      value={[field.value]}
+                      onValueChange={(values) => values[0] && field.onChange(values[0])}
+                      disabled={readOnly}
+                      className="w-full"
+                    >
+                      {(["SOFT", "REAL", "EXAGGERATED"] as const).map((value) => (
+                        <ToggleGroupItem key={value} value={value} className="flex-1">
+                          {GOVERNMENT_INTENSITIES[value].label} {GOVERNMENT_INTENSITIES[value].factor}
                         </ToggleGroupItem>
                       ))}
                     </ToggleGroup>

@@ -221,6 +221,8 @@ def link_effects(linked: LinkedEconomy, today: date) -> list[LinkEffectDTO]:
     do Copom (o afastamento da última reunião, inteira desde o dia em que vale).
     """
     link = linked.links_on(today)
+    # As alíquotas que o governo pôs no mês da ligação, sem o fator da intensidade
+    consumption_rate, corporate_rate, payroll_rate = linked.tax_gaps_on(link.month_end)
     stocks = linked.layer.stocks_parts(today)
     reacts = linked.layer.reacts(today)
     country = linked.macro.latest(today)
@@ -306,20 +308,20 @@ def link_effects(linked: LinkedEconomy, today: date) -> list[LinkEffectDTO]:
         ),
         effect(
             EconomyLink.CONSUMPTION_TAX,
-            link.consumption_gap,
+            consumption_rate,
             link.consumption_points,
             0.0,
             read_by_bank=False,
         ),
         effect(
             EconomyLink.CORPORATE_TAX,
-            link.corporate_gap,
+            corporate_rate,
             0.0,
             stocks.corporate,
         ),
         effect(
             EconomyLink.PAYROLL_TAX,
-            link.payroll_gap,
+            payroll_rate,
             0.0,
             0.0,
             unemployment=link.payroll_jobs,

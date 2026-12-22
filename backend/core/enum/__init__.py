@@ -1017,6 +1017,22 @@ class SelicControl(Enum):
     GOVERNMENT = "GOVERNMENT"
 
 
+class GovernmentIntensity(Enum):
+    """O tamanho do efeito que cada medida do governo tem na economia: metade, o real ou o dobro."""
+
+    SOFT = "SOFT"
+    REAL = "REAL"
+    EXAGGERATED = "EXAGGERATED"
+
+    @property
+    def factor(self) -> Decimal:
+        return {
+            GovernmentIntensity.SOFT: Decimal("0.5"),
+            GovernmentIntensity.REAL: Decimal(1),
+            GovernmentIntensity.EXAGGERATED: Decimal(2),
+        }[self]
+
+
 class StateLever(Enum):
     """O preço que o governo segura numa estatal: combustível, energia ou o crédito dos bancos."""
 

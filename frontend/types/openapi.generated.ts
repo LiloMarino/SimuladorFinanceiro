@@ -7801,6 +7801,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** @default REAL */
+            government_intensity: components["schemas"]["GovernmentIntensity"];
         };
         /**
          * CreditCostDTO
@@ -10974,6 +10976,12 @@ export interface components {
             /** Networth */
             networth: string;
         };
+        /**
+         * GovernmentIntensity
+         * @description O tamanho do efeito que cada medida do governo tem na economia: metade, o real ou o dobro.
+         * @enum {string}
+         */
+        GovernmentIntensity: "SOFT" | "REAL" | "EXAGGERATED";
         /**
          * GovernmentNoticeKind
          * @description O que o aviso em tempo real conta; o front escolhe o toast pelo tipo.
@@ -16184,6 +16192,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** @default REAL */
+            government_intensity: components["schemas"]["GovernmentIntensity"];
             /** Id */
             id: number;
             /** Is Backtest */
@@ -16697,6 +16707,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** @default REAL */
+            government_intensity: components["schemas"]["GovernmentIntensity"];
             /** Id */
             id: number;
         };
@@ -16863,6 +16875,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** @default REAL */
+            government_intensity: components["schemas"]["GovernmentIntensity"];
         };
         /** SimulationSelectedEventDTO */
         SimulationSelectedEventDTO: {
@@ -16994,6 +17008,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** @default REAL */
+            government_intensity: components["schemas"]["GovernmentIntensity"];
         };
         /** SimulationSettingsResponse */
         SimulationSettingsResponse: {
@@ -19187,6 +19203,8 @@ export interface components {
             initial_account: components["schemas"]["InitialAccount"];
             /** @default AUTONOMOUS */
             selic_control: components["schemas"]["SelicControl"];
+            /** @default REAL */
+            government_intensity: components["schemas"]["GovernmentIntensity"];
         };
         /** UserClaimRequest */
         UserClaimRequest: {

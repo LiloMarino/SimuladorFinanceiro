@@ -108,7 +108,11 @@ def build_preview(
         ratio=ratio,
         monthly=book.monthly(ratio, today),
         sector=book.computer_sector(bloc.abbr) if likely is not None else None,
-        sector_boost=sector_boost.as_fraction(sector_boost.amendment_peak(ratio)),
+        sector_boost=sector_boost.as_fraction(
+            sector_boost.with_intensity(
+                sector_boost.amendment_peak(ratio), book.economy().intensity
+            )
+        ),
         campaign_equivalent=CAMPAIGN_EQUIVALENT,
         start=today,
         end=required(book.term_end()),
@@ -186,7 +190,11 @@ def _deal(
             else deal.sector
         ),
         segment=deal.segment,
-        sector_boost=sector_boost.as_fraction(sector_boost.amendment_peak(deal.ratio)),
+        sector_boost=sector_boost.as_fraction(
+            sector_boost.with_intensity(
+                sector_boost.amendment_peak(deal.ratio), book.economy().intensity
+            )
+        ),
         campaign_equivalent=CAMPAIGN_EQUIVALENT,
         answer_by=deal.answer_by,
         start=deal.start,
@@ -237,7 +245,11 @@ def _bloc(
         ratio=ratio,
         monthly=book.monthly(ratio, today),
         sector=book.computer_sector(bloc.abbr) if bloc.is_computer else None,
-        sector_boost=sector_boost.as_fraction(sector_boost.amendment_peak(ratio)),
+        sector_boost=sector_boost.as_fraction(
+            sector_boost.with_intensity(
+                sector_boost.amendment_peak(ratio), book.economy().intensity
+            )
+        ),
         blocker=blocker[0] if blocker else None,
         retry_from=blocker[1] if blocker else None,
         declined_on=state.last_refusal(bloc.key),

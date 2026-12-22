@@ -24,15 +24,19 @@ HUNDRED = Decimal(100)
 
 
 def inflation_effect(
-    measure: Measure, today: date, *, reacts: bool = True
+    measure: Measure, today: date, *, reacts: bool = True, intensity: float = 1.0
 ) -> InflationEffectDTO | None:
     """
     A inflação, a SELIC e a bolsa esperadas da medida de gasto, se ela passar; nulo nos
     impostos. Com a SELIC do governo (`reacts` falso), a medida põe só inflação.
+    A previsão leva a intensidade do governo da partida, como o efeito de verdade.
     """
     if not measure.kind.is_spending:
         return None
-    steps = float(spending.steps_of(measure.kind, measure.value, measure.before))
+    steps = (
+        float(spending.steps_of(measure.kind, measure.value, measure.before))
+        * intensity
+    )
     peak = spending_effects.peak_inflation(measure.kind, steps)
     ipca = annual_index_rate(IndicatorSeries.IPCA, today)
     selic = annual_index_rate(IndicatorSeries.SELIC, today)
@@ -67,11 +71,14 @@ def reactions(measure: Measure) -> list[GroupReactionDTO]:
     ]
 
 
-def peak_inflation(measure: Measure) -> Decimal:
-    """Os pontos de IPCA que a medida soma quando o efeito vale cheio; zero nos impostos."""
+def peak_inflation(measure: Measure, intensity: float = 1.0) -> Decimal:
+    """Os pontos de IPCA que a medida soma quando o efeito vale cheio, na intensidade da partida; zero nos impostos."""
     if not measure.kind.is_spending:
         return Decimal(0)
-    steps = float(spending.steps_of(measure.kind, measure.value, measure.before))
+    steps = (
+        float(spending.steps_of(measure.kind, measure.value, measure.before))
+        * intensity
+    )
     return points(spending_effects.peak_inflation(measure.kind, steps))
 
 

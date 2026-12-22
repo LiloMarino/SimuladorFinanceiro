@@ -17,6 +17,7 @@ from backend.core import repository
 from backend.core.dto.economy import LinkEffectDTO
 from backend.core.enum import (
     EconomyLink,
+    GovernmentIntensity,
     IndicatorSeries,
     InitialAccount,
     MeasureKind,
@@ -106,8 +107,9 @@ def economy(
     extra_spending: Callable[[date], Decimal] = lambda _day: Decimal(0),
     monetary: Monetary | None = None,
     policy_on: Callable[[date], TaxPolicy] = lambda _day: DEFAULT_TAX_POLICY,
+    intensity: GovernmentIntensity = GovernmentIntensity.REAL,
 ) -> LinkedEconomy:
-    spending = SpendingEconomy()
+    spending = SpendingEconomy(intensity=float(intensity.factor))
     linked = LinkedEconomy(
         SIMULATION,
         START,
@@ -118,6 +120,7 @@ def economy(
         lambda _day: Decimal(0),
         spending,
         monetary or SelicBoard(),
+        intensity=intensity.factor,
     )
     spending.update(measures or [])
     return linked
@@ -444,3 +447,133 @@ def test_the_personal_income_tax_changes_the_primary_but_no_link(stored_series: 
     last = linked.links_on(end + timedelta(days=1))
     assert last.primary_gap > 0
     assert last.consumption_gap == last.corporate_gap == last.payroll_gap == 0
+
+
+# A intensidade do governo: multiplica o efeito de cada medida, não a reação da economia
+
+
+INTENSITIES = (
+    GovernmentIntensity.SOFT,
+    GovernmentIntensity.REAL,
+    GovernmentIntensity.EXAGGERATED,
+)
+APRIL = date(2020, 4, 1)
+
+
+def raise_taxes(day: date) -> TaxPolicy:
+    return (
+        replace(
+            DEFAULT_TAX_POLICY,
+            consumption_rate=DEFAULT_TAX_POLICY.consumption_rate + Decimal("0.02"),
+            corporate_rate=DEFAULT_TAX_POLICY.corporate_rate + Decimal("0.04"),
+            payroll_rate=DEFAULT_TAX_POLICY.payroll_rate + Decimal("0.01"),
+        )
+        if day >= APRIL
+        else DEFAULT_TAX_POLICY
+    )
+
+
+def spend_more(day: date) -> Decimal:
+    return Decimal("0.02") if day >= APRIL else Decimal(0)
+
+
+@pytest.mark.parametrize("intensity", INTENSITIES)
+def test_without_the_government_every_intensity_is_the_history(
+    stored_series: None, intensity: GovernmentIntensity
+):
+    linked = economy(intensity=intensity)
+    end = date(2022, 12, 31)
+
+    linked.close_until(end)
+
+    assert all(link.is_zero for link in closed_links(linked, end))
+    assert linked.layer.first_day() is None
+    assert annual_index_rate(IndicatorSeries.SELIC, end) == annual_index_rate(
+        IndicatorSeries.SELIC, end, stored=True
+    )
+
+
+def test_real_intensity_changes_nothing_in_the_economy(stored_series: None):
+    end = date(2022, 12, 31)
+    plain = spender()
+    plain.close_until(end)
+    plain_links = closed_links(plain, end)
+
+    real = economy([aux("0.03", APRIL)], spend_more, intensity=GovernmentIntensity.REAL)
+    real.close_until(end)
+
+    assert closed_links(real, end) == plain_links
+
+
+@pytest.mark.parametrize("intensity", INTENSITIES)
+def test_the_factor_multiplies_the_taxes_in_the_first_month(
+    stored_series: None, intensity: GovernmentIntensity
+):
+    april = date(2020, 4, 30)
+    after = april + timedelta(days=1)
+    real = economy(policy_on=raise_taxes)
+    real.close_until(april)
+    expected = real.links_on(after)
+
+    scaled = economy(policy_on=raise_taxes, intensity=intensity)
+    scaled.close_until(april)
+    link = scaled.links_on(after)
+    factor = intensity.factor
+
+    assert link.consumption_gap == expected.consumption_gap * factor
+    assert link.corporate_gap == expected.corporate_gap * factor
+    assert link.payroll_gap == expected.payroll_gap * factor
+    assert link.primary_gap == expected.primary_gap * factor
+    # O painel mostra a alíquota que o governo pôs, em qualquer intensidade
+    shown = effects_of_links(scaled, after)[EconomyLink.CONSUMPTION_TAX].gap
+    assert shown == Decimal("0.02")
+
+
+@pytest.mark.parametrize("intensity", INTENSITIES)
+def test_the_factor_multiplies_the_spending_effect_and_leaves_the_money_alone(
+    stored_series: None, intensity: GovernmentIntensity
+):
+    month = date(2020, 4, 30)
+    peak = date(2020, 12, 31)
+    measures = [aux("0.03", APRIL)]
+    real = economy(measures, spend_more)
+    real.close_until(month)
+    expected_points = real.layer.spending_points(peak)
+    expected_money = real.budget.latest(month)
+    expected_link = real.links_on(month + timedelta(days=1))
+
+    scaled = economy(measures, spend_more, intensity=intensity)
+    scaled.close_until(month)
+    factor = intensity.factor
+
+    # O efeito direto do gasto na inflação cresce com o fator, na mesma curva
+    assert scaled.layer.spending_points(peak) == pytest.approx(
+        expected_points * float(factor)
+    )
+    # O gasto e a receita do mês da medida custam o mesmo: o fator age no efeito, nunca no dinheiro
+    money = scaled.budget.latest(month)
+    assert (money.revenue, money.spending, money.debt) == (
+        expected_money.revenue,
+        expected_money.spending,
+        expected_money.debt,
+    )
+    assert scaled.links_on(month + timedelta(days=1)).primary_gap == (
+        expected_link.primary_gap * factor
+    )
+
+
+def test_the_reaction_of_the_economy_has_no_factor(stored_series: None):
+    end = date(2021, 12, 31)
+    scaled = economy(
+        [aux("0.03", APRIL)], spend_more, intensity=GovernmentIntensity.EXAGGERATED
+    )
+    scaled.close_until(end)
+
+    link = scaled.links_on(end + timedelta(days=1))
+    country = scaled.macro.latest(end)
+
+    # O desemprego e o prêmio são o que a economia fez: a ligação os guarda como saíram
+    assert link.unemployment_gap == country.unemployment - country.base_unemployment
+    assert link.premium_gap == (
+        scaled.budget.latest(end).premium - scaled.base_budget().latest(end).premium
+    )

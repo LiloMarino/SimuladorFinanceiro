@@ -135,6 +135,22 @@ def test_the_exemption_alone_is_not_changed_by_the_combination():
     assert sector_boost.combined(0.07, 0.0, 0.0) == pytest.approx(0.07)
 
 
+def test_the_intensity_doubles_a_boost_under_the_cap_and_halves_it():
+    assert sector_boost.combined(0.04, 0.02, 0.0, 2.0) == pytest.approx(0.12)
+    assert sector_boost.combined(0.04, 0.02, 0.0, 0.5) == pytest.approx(0.03)
+
+
+def test_the_cap_still_holds_after_the_intensity():
+    assert sector_boost.combined(0.06, 0.04, 0.02, 2.0) == pytest.approx(0.20)
+    assert sector_boost.with_intensity(0.15, 2.0) == pytest.approx(0.20)
+
+
+def test_the_real_intensity_leaves_the_boost_as_it_is():
+    assert sector_boost.combined(0.10, 0.03, 0.03, 1.0) == sector_boost.combined(
+        0.10, 0.03, 0.03
+    )
+
+
 # O favorecimento
 
 

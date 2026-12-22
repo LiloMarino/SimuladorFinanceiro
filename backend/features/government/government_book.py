@@ -257,7 +257,8 @@ class GovernmentBook:
         # As séries e os preços da partida levam o efeito das medidas de gasto aprovadas
         # e das ligações da economia; o orçamento lê a política e o gasto de cada dia e a
         # conta de largada da sala
-        self._economy = SpendingEconomy()
+        intensity = settings.government_intensity.factor
+        self._economy = SpendingEconomy(intensity=float(intensity))
         self._linked = LinkedEconomy(
             settings.id,
             settings.start_date,
@@ -283,6 +284,7 @@ class GovernmentBook:
                 credit_on=lambda day: self._state_companies.credit_points(day),
                 gdp_push_on=lambda day: self._state_companies.gdp_push(day),
             ),
+            intensity,
         )
         self._economy.update(self.state.measures.values())
         self._linked.layer.use_sector_boost(self.sector_boost_on)
@@ -885,6 +887,7 @@ class GovernmentBook:
             sector_boost.amendment_boost(
                 list(self.state.deals.values()), sector, segment, day
             ),
+            self._economy.intensity,
         )
 
     def sector_names(self) -> list[str]:
@@ -3462,7 +3465,12 @@ class GovernmentBook:
             effective=vote + timedelta(days=VIGENCE_DAYS),
             assets=len(tickers) if draft.sector is not None else None,
             sector_boost=(
-                sector_boost.as_fraction(sector_boost.works_peak(required(draft.value)))
+                sector_boost.as_fraction(
+                    sector_boost.with_intensity(
+                        sector_boost.works_peak(required(draft.value)),
+                        self._economy.intensity,
+                    )
+                )
                 if located_works
                 else None
             ),
@@ -3484,7 +3492,10 @@ class GovernmentBook:
                 one_off=self._one_off(draft),
             ),
             inflation=spending_panel.inflation_effect(
-                draft, today, reacts=not self.selic_by_government()
+                draft,
+                today,
+                reacts=not self.selic_by_government(),
+                intensity=self._economy.intensity,
             ),
             reactions=spending_panel.reactions(draft),
         )
@@ -4326,7 +4337,7 @@ class GovernmentBook:
                 rules.title(measure),
                 approved,
                 measure.effective,
-                spending_panel.peak_inflation(measure),
+                spending_panel.peak_inflation(measure, self._economy.intensity),
                 int(spending_effects.DELAY_MONTHS),
                 tally.yes,
                 tally.no,
@@ -4556,7 +4567,7 @@ class GovernmentBook:
                 if measure.kind.is_spending:
                     news = headlines.spending_in_force(
                         rules.title(measure),
-                        spending_panel.peak_inflation(measure),
+                        spending_panel.peak_inflation(measure, self._economy.intensity),
                         int(spending_effects.DELAY_MONTHS),
                         headlines.program_event(
                             self._spending.name_on(

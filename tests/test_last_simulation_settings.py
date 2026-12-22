@@ -174,3 +174,69 @@ def test_settings_read_carries_the_factory_life_events_apart_from_the_room_rules
         event.to_json() for event in DEFAULT_LIFE_EVENTS
     ]
     assert body["simulation"]["life_events"][0]["enabled"] is False
+
+
+@pytest.fixture
+def host_api(
+    database: None, team_room: Join, monkeypatch: pytest.MonkeyPatch
+) -> TestClient:
+    team_room("Ana")
+    SettingsManager._settings = None
+    monkeypatch.setattr(SettingsManager, "_selected_simulation_id", None)
+    app = FastAPI()
+    app.include_router(simulation_router)
+    app.dependency_overrides[get_client_id] = lambda: client("Ana")
+    app.dependency_overrides[verify_host] = lambda: None
+    monkeypatch.setattr(simulation_routes, "notify", lambda *_args, **_kwargs: None)
+    return TestClient(app)
+
+
+def government_rules(**changes: object) -> dict[str, object]:
+    body = simulation_settings().model_dump(mode="json")
+    body.update(
+        start_date="2001-01-01",
+        end_date="2006-12-31",
+        government_enabled=True,
+        first_election="2001-10-07",
+    )
+    body.update(changes)
+    return body
+
+
+def test_the_government_intensity_goes_and_comes_back_through_the_settings(
+    host_api: TestClient,
+) -> None:
+    put = host_api.put(
+        "/api/simulation/settings",
+        json=government_rules(government_intensity="SOFT"),
+    )
+
+    assert put.status_code == 200
+    assert put.json()["government_intensity"] == "SOFT"
+    body = host_api.get("/api/simulation/settings").json()
+    assert body["simulation"]["government_intensity"] == "SOFT"
+
+
+def test_the_government_intensity_is_real_by_default(host_api: TestClient) -> None:
+    body = host_api.get("/api/simulation/settings").json()
+
+    assert body["simulation"]["government_intensity"] == "REAL"
+
+
+def test_an_intensity_outside_the_real_needs_the_government_expansion(
+    host_api: TestClient,
+) -> None:
+    refused = host_api.put(
+        "/api/simulation/settings",
+        json=government_rules(
+            government_enabled=False, government_intensity="EXAGGERATED"
+        ),
+    )
+    accepted = host_api.put(
+        "/api/simulation/settings",
+        json=government_rules(government_enabled=False, government_intensity="REAL"),
+    )
+
+    assert refused.status_code == 422
+    assert accepted.status_code == 200
+    assert accepted.json()["government_intensity"] == "REAL"

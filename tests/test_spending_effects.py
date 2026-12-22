@@ -150,6 +150,30 @@ def test_the_phase_goes_from_waiting_to_faded():
 # A reação da SELIC e da bolsa
 
 
+def test_the_intensity_scales_the_steps_and_so_every_reaction():
+    value = str(spending.DEFAULTS[AUX] + spending.STEPS[AUX])
+    base = [measure(AUX, value, str(spending.DEFAULTS[AUX]))]
+    day = after_months(6)
+
+    real = fx.effects_of(base)
+    soft = fx.effects_of(base, 0.5)
+    exaggerated = fx.effects_of(base, 2.0)
+
+    assert soft[0].steps == pytest.approx(0.5 * real[0].steps)
+    assert exaggerated[0].steps == pytest.approx(2 * real[0].steps)
+    assert fx.inflation_points(exaggerated, day) == pytest.approx(
+        2 * fx.inflation_points(real, day)
+    )
+    assert fx.selic_points(soft, day) == pytest.approx(0.5 * fx.selic_points(real, day))
+
+
+def test_the_real_intensity_leaves_the_steps_as_they_are():
+    value = str(spending.DEFAULTS[AUX] + spending.STEPS[AUX])
+    base = [measure(AUX, value, str(spending.DEFAULTS[AUX]))]
+
+    assert fx.effects_of(base, 1.0) == fx.effects_of(base)
+
+
 def test_selic_reacts_one_and_a_half_times_the_inflation():
     effect = one_step_up()
     day = after_months(6)

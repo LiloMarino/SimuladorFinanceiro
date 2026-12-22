@@ -29,6 +29,8 @@ Em cada linha:
 
 Sem nenhuma conquista ainda, a tela mostra "Nenhuma conquista ainda" e um atalho, **Ir para Renda variável**, para dar o primeiro passo.
 
+Partida com a intensidade do governo fora do Real não destrava conquistas; o placar dela conta normalmente (veja [A intensidade do governo](governo.md#a-intensidade-do-governo)).
+
 ## O painel lateral
 
 - **O resumo:** o número de conquistas do jogo base que você já tem ("12 de 62"), quantas saíram na partida atual (de qualquer categoria) e, ao lado dos emblemas das expansões, o que já saiu nelas ("+2 de 22 nas expansões").

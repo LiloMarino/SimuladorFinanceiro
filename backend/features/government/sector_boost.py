@@ -88,9 +88,17 @@ def as_fraction(boost: float) -> Decimal:
     return Decimal(str(round(boost, 4)))
 
 
-def combined(exemption: float, works: float, amendments: float) -> float:
-    """A alta total do setor: as três fontes somadas, limitadas a 20%."""
-    return min(SECTOR_BOOST_CAP, exemption + works + amendments)
+def with_intensity(boost: float, intensity: float = 1.0) -> float:
+    """A alta vezes o fator da intensidade do governo, limitada a 20%; no Real ela sai como veio."""
+    scaled = boost if intensity == 1.0 else boost * intensity
+    return min(SECTOR_BOOST_CAP, scaled)
+
+
+def combined(
+    exemption: float, works: float, amendments: float, intensity: float = 1.0
+) -> float:
+    """A alta total do setor: as três fontes somadas, vezes a intensidade do governo, limitadas a 20%."""
+    return with_intensity(exemption + works + amendments, intensity)
 
 
 def favoritism_points(stake: Decimal) -> Decimal:

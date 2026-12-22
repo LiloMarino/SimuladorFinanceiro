@@ -813,6 +813,22 @@ def test_approved_directed_works_lift_the_sector_stocks_from_the_day_they_bind(
     assert book.sector_boost_on("Bancos", "Bancos", full) == 0
 
 
+@pytest.mark.parametrize(
+    ("intensity", "expected"), [(0.5, 0.015), (1.0, 0.03), (2.0, 0.06)]
+)
+def test_the_government_intensity_scales_the_sector_lift(
+    book: GovernmentBook, engine, market, monkeypatch, intensity: float, expected: float
+):
+    govern(book, engine)
+    holds_energy(monkeypatch, engine)
+    propose_works(book)
+    effective = approve_first(book, monkeypatch)
+    full = effective + timedelta(days=months_to_days(sector_boost.RAMP_MONTHS))
+    book.economy().intensity = intensity
+
+    assert book.sector_boost_on("Energia", "Geração", full) == pytest.approx(expected)
+
+
 def test_the_favoritism_enters_every_group_target_while_the_directed_works_are_in_force(
     book: GovernmentBook, engine, market, monkeypatch
 ):

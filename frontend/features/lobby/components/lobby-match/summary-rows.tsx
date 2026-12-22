@@ -12,7 +12,7 @@ import { isIsoDate } from "@/shared/lib/utils/date-field";
 import { displayDate, displayMoneyCompact, displayMoneyWhole, parseLocalDate } from "@/shared/lib/utils/display";
 import { VICTORY_CRITERIA } from "@/shared/lib/victory-criteria";
 import type { SimulationSettings } from "@/types";
-import { COMPUTER_DIFFICULTIES } from "../../lib/government-rules";
+import { COMPUTER_DIFFICULTIES, GOVERNMENT_INTENSITIES } from "../../lib/government-rules";
 import { calculatedGoal, withdrawalRateFraction } from "../../lib/life-rules";
 import type { SimulationFormValues } from "../../lib/simulation-form";
 
@@ -148,6 +148,19 @@ export function summaryRows(rules: SimulationFormValues, preset: SimulationSetti
                 <span className="font-mono">{displayDate(parseLocalDate(rules.firstElection))}</span> · computador{" "}
                 {COMPUTER_DIFFICULTIES.find((d) => d.value === rules.computerDifficulty)?.label.toLowerCase()}
               </span>
+            ),
+          },
+        ]
+      : []),
+    ...(rules.governmentEnabled
+      ? [
+          {
+            label: "Intensidade do governo",
+            value: (
+              <Badge variant={rules.governmentIntensity === "REAL" ? "secondary" : "warning"}>
+                {GOVERNMENT_INTENSITIES[rules.governmentIntensity].label}{" "}
+                {GOVERNMENT_INTENSITIES[rules.governmentIntensity].factor}
+              </Badge>
             ),
           },
         ]

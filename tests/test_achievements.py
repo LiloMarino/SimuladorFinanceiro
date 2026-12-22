@@ -15,6 +15,7 @@ from backend.core.enum import (
     AchievementIcon,
     EquityEventType,
     GameType,
+    GovernmentIntensity,
     IndicatorSeries,
     PlayerGrouping,
 )
@@ -346,6 +347,43 @@ def test_loser_does_not_win_anything_at_match_end(fake: FakeAchievements):
         and AchievementCode.FULL_ROOM not in codes
     )
     assert AchievementCode.FINISHED_MATCH in codes
+
+
+@pytest.mark.parametrize(
+    "intensity", [GovernmentIntensity.SOFT, GovernmentIntensity.EXAGGERATED]
+)
+def test_a_match_outside_the_real_intensity_unlocks_and_saves_nothing(
+    fake: FakeAchievements, intensity: GovernmentIntensity
+):
+    settings = SETTINGS.model_copy(update={"government_intensity": intensity})
+    evaluator = AchievementEvaluator(settings, starting_cash=room_cash)
+    result = MatchResult(frozenset({1}), players_count=8, ended_by_goal=False)
+
+    ticked = evaluator.on_tick({1: snapshot("150000")}, month_changed=True)
+    ended = evaluator.on_match_end({1: snapshot("150000")}, result)
+
+    assert ticked == {} and ended == {}
+    assert fake.progress == {}
+
+
+def test_a_match_in_the_real_intensity_unlocks_as_always(fake: FakeAchievements):
+    settings = SETTINGS.model_copy(
+        update={"government_intensity": GovernmentIntensity.REAL}
+    )
+    evaluator = AchievementEvaluator(settings, starting_cash=room_cash)
+
+    ticked = evaluator.on_tick({1: snapshot("150000")}, month_changed=False)
+
+    assert AchievementCode.NETWORTH_100K in {a.code for a in ticked[1]}
+
+
+def test_the_debug_unlock_works_in_any_intensity(fake: FakeAchievements):
+    settings = SETTINGS.model_copy(
+        update={"government_intensity": GovernmentIntensity.EXAGGERATED}
+    )
+    evaluator = AchievementEvaluator(settings, starting_cash=room_cash)
+
+    assert evaluator.unlock(1, BY_CODE[AchievementCode.FIRST_BUY], START) is True
 
 
 # --------------------------------------------------

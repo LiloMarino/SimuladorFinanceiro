@@ -259,6 +259,16 @@ O Banco Central reage à inflação que as medidas e as ligações somam juntas:
 
 O painel da **Economia** abre tudo isso. O cartão de efeitos lista cada medida e cada ligação com o que somam ao IPCA, à SELIC e à bolsa. O do crescimento mostra a série do IBGE mais as seis parcelas, e o do desemprego, a história mais o que a partida somou. O do dólar mostra a PTAX, o que o prêmio de risco e o juro real somam a ela e quantos pontos de IPCA o dólar repassa hoje. O da dívida mostra a taxa média, o resultado primário ao lado do primário que estabiliza a dívida (o da partida e o da história) e de onde veio a variação dos últimos 12 meses: o juro a aumenta; o crescimento e a inflação a encolhem, porque aumentam o PIB que a divide; e o resultado primário a abate quando sobra e a aumenta quando falta. Ex.: juro +8,0 pontos, crescimento −1,3, inflação −3,0 e déficit primário +1,5 dão +5,2 pontos: a dívida foi de 70% para 75,2% do PIB.
 
+### A intensidade do governo
+
+Com a expansão ligada, as regras da partida têm a **Intensidade do governo**: **Suave** (×0,5), **Real** (×1, o padrão) ou **Exagerada** (×2). O fator multiplica cada medida do governo quando ela entra na economia: o efeito direto do gasto (inflação, crescimento, a reação da SELIC e da bolsa) e, nas ligações, os impostos sobre o consumo, a empresa e a folha, o que o governo decide no gasto primário, e as estatais (inflação, crédito e empurrão ao PIB). Ex.: um gasto que soma 1 ponto à inflação soma 0,5 na Suave e 2 na Exagerada; o Banco Central, que reage à inflação somada, sobe a SELIC 0,75 ponto na Suave e 3 pontos na Exagerada, em vez de 1,5.
+
+A alta das ações do setor que recebe a medida (isenção de IR, obra e emenda com endereço) também segue a intensidade, e o teto de 20% vale depois do fator: uma obra que sobe o setor 6% sobe 12% na Exagerada e 3% na Suave.
+
+O que a economia faz em resposta não é multiplicado: o desemprego, o prêmio de risco, o crescimento e o juro real seguem as contas de sempre, e a SELIC que o presidente escolhe vale como foi escolhida. O orçamento em reais também não muda: a mesma medida custa e rende o mesmo nos três. Sem nenhuma medida, a partida segue a história exata em qualquer intensidade, e no Real ela é igual à de antes da opção existir.
+
+Partida fora do Real **não destrava conquistas**, e o placar conta normalmente. O lobby e o painel da **Economia** avisam quando a intensidade não é a Real.
+
 ### A SELIC no Copom
 
 Na preparação da partida com governo, o campo **Juros** escolhe quem decide a SELIC:

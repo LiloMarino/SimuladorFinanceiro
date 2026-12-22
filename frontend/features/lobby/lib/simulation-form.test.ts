@@ -1,89 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { SimulationSettingsData } from "@/types";
 import { NAME_MAX_LENGTH } from "@/shared/lib/name-limit";
+import { settings } from "./settings.fixture";
 import { createSimulationFormSchema, toFormValues, toSettingsBody } from "./simulation-form";
 
 const simulationFormSchema = createSimulationFormSchema(null);
-
-// Regras como a API devolve: dinheiro com duas casas e a taxa com quatro
-const settings: SimulationSettingsData = {
-  name: "Simulação #2",
-  start_date: "2000-01-01",
-  end_date: "2026-01-01",
-  starting_cash: "10000.00",
-  monthly_contribution: "500.00",
-  price_impact_enabled: true,
-  price_impact_k: 0.02,
-  price_impact_decay_days: 20,
-  rumors_enabled: false,
-  victory_criterion: "SHARPE",
-  game_type: "FINANCIAL_INDEPENDENCE",
-  goal_net_worth: "100000.00",
-  monthly_salary: "8000.00",
-  monthly_expense: "5000.00",
-  unexpected_per_year: 3,
-  life_events: [
-    {
-      key: "REPAIR",
-      label: "Conserto do carro",
-      effect: "CASH_OUT",
-      family: "EXPENSES",
-      weight: 3,
-      expense_multiple: "2",
-      enabled: true,
-    },
-    {
-      key: "HEALTH",
-      label: "Despesa de saúde",
-      effect: "CASH_OUT",
-      family: "EXPENSES",
-      weight: 2,
-      expense_multiple: "2",
-      enabled: false,
-    },
-    {
-      key: "LAYOFF",
-      label: "Demissão",
-      effect: "SKIP_NEXT_SALARY",
-      family: "INCOME",
-      weight: 1,
-      expense_multiple: "0",
-      enabled: true,
-    },
-    {
-      key: "TAX_REFUND",
-      label: "Restituição do imposto de renda",
-      effect: "CASH_IN",
-      family: "GOOD",
-      weight: 2,
-      expense_multiple: "0.5",
-      enabled: true,
-    },
-  ],
-  life_frequencies: { expenses: "NORMAL", income: "RARE", good: "FREQUENT" },
-  withdrawal_rate: "0.0400",
-  inflation_adjusted: true,
-  salary_mode: "PROFESSIONS",
-  player_grouping: "TEAMS",
-  team_naming: "NUMBER",
-  show_equivalent_rate: false,
-  show_maturity_projection: true,
-  show_chart_hints: false,
-  short_rental_rate: "0.0300",
-  lending_income_rate: "0.0100",
-  margin_spread: "0.0400",
-  government_enabled: false,
-  funds_enabled: false,
-  fund_max_management_fee: "0.0200",
-  fund_max_performance_fee: "0.2000",
-  fund_grace_months: 12,
-  fund_min_market_share: "0.5000",
-  first_election: null,
-  computer_difficulty: "NORMAL",
-  poll_margin: false,
-  initial_account: "REALISTIC",
-  selic_control: "AUTONOMOUS",
-};
 
 describe("regras da partida ↔ formulário do lobby", () => {
   it("ida e volta devolve as mesmas regras, na mesma ordem de chaves", () => {
@@ -142,6 +62,21 @@ describe("regras da partida ↔ formulário do lobby", () => {
     const values = { ...toFormValues(settings), governmentEnabled: false, firstElection: "2010-10-07" };
     expect(toSettingsBody(values).first_election).toBeNull();
     expect(toSettingsBody({ ...values, governmentEnabled: true }).first_election).toBe("2010-10-07");
+  });
+
+  it("a intensidade do governo faz a ida e volta e sem a expansão fica no Real", () => {
+    const values = { ...toFormValues(settings), governmentEnabled: true };
+    expect(toFormValues({ ...settings, government_intensity: "SOFT" }).governmentIntensity).toBe("SOFT");
+    expect(toSettingsBody({ ...values, governmentIntensity: "EXAGGERATED" }).government_intensity).toBe("EXAGGERATED");
+    expect(
+      toSettingsBody({ ...values, governmentEnabled: false, governmentIntensity: "EXAGGERATED" }).government_intensity,
+    ).toBe("REAL");
+  });
+
+  it("o formulário recusa uma intensidade que não existe", () => {
+    const values = toFormValues(settings);
+    expect(simulationFormSchema.safeParse({ ...values, governmentIntensity: "REAL" }).success).toBe(true);
+    expect(simulationFormSchema.safeParse({ ...values, governmentIntensity: "DOUBLE" }).success).toBe(false);
   });
 
   it("a aquisição hostil segue no corpo como tipo de partida", () => {

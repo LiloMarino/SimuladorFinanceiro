@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { IntensityAlert } from "@/shared/components/intensity-alert";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -239,6 +240,9 @@ export function LobbyMatch({
                 onChangeDate={isHost ? () => setRulesOpen(true) : undefined}
               />
             )}
+
+            {/* Intensidade fora do Real: sem conquistas */}
+            {rules.governmentEnabled && <IntensityAlert intensity={rules.governmentIntensity} />}
 
             {/* Quem nunca jogou a partida selecionada entra ao continuar */}
             {selectedSimulation && newcomers.length > 0 && (

@@ -13,6 +13,7 @@ from backend.core.dto.life import (
 from backend.core.enum import (
     ComputerDifficulty,
     GameType,
+    GovernmentIntensity,
     InitialAccount,
     PlayerGrouping,
     SalaryMode,
@@ -65,6 +66,7 @@ def validate_government(
     end_date: date,
     first_election: date | None,
     selic_control: SelicControl = SelicControl.AUTONOMOUS,
+    government_intensity: GovernmentIntensity = GovernmentIntensity.REAL,
 ) -> None:
     """As regras da expansão Governo & Política; valem igual para o DTO e para a requisição."""
     if game_type is GameType.POLITICAL and not government_enabled:
@@ -72,6 +74,10 @@ def validate_government(
     if selic_control is SelicControl.GOVERNMENT and not government_enabled:
         raise ValueError(
             "A SELIC nas mãos do governo exige a expansão Governo & Política."
+        )
+    if government_intensity is not GovernmentIntensity.REAL and not government_enabled:
+        raise ValueError(
+            "A intensidade do governo exige a expansão Governo & Política."
         )
     if not government_enabled:
         return
@@ -216,6 +222,8 @@ class SimulationSettingsDTO(BaseDTO):
     initial_account: InitialAccount = InitialAccount.PLAYABLE
     # Quem decide a SELIC: o Banco Central autônomo ou o presidente, nas reuniões do Copom
     selic_control: SelicControl = SelicControl.AUTONOMOUS
+    # O tamanho do efeito de cada medida do governo na economia; só a Real destrava conquistas
+    government_intensity: GovernmentIntensity = GovernmentIntensity.REAL
 
     @property
     def is_fund_takeover(self) -> bool:
@@ -256,6 +264,7 @@ class SimulationSettingsDTO(BaseDTO):
             end_date=self.end_date,
             first_election=self.first_election,
             selic_control=self.selic_control,
+            government_intensity=self.government_intensity,
         )
         validate_funds(
             game_type=self.game_type,

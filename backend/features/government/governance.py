@@ -160,7 +160,7 @@ def build_governance(
             measures,
             promised_keys,
             budget_panel.result_change(book.policy_before(measure), measure),
-            spending_panel.peak_inflation(measure),
+            spending_panel.peak_inflation(measure, book.economy().intensity),
         )
 
     pending = [

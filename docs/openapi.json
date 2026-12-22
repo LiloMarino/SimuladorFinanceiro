@@ -23661,6 +23661,10 @@
           "selic_control": {
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
+          },
+          "government_intensity": {
+            "$ref": "#/components/schemas/GovernmentIntensity",
+            "default": "REAL"
           }
         },
         "type": "object",
@@ -33282,6 +33286,16 @@
           "networth"
         ],
         "title": "GoalRunnerDTO"
+      },
+      "GovernmentIntensity": {
+        "type": "string",
+        "enum": [
+          "SOFT",
+          "REAL",
+          "EXAGGERATED"
+        ],
+        "title": "GovernmentIntensity",
+        "description": "O tamanho do efeito que cada medida do governo tem na economia: metade, o real ou o dobro."
       },
       "GovernmentNoticeKind": {
         "type": "string",
@@ -48291,6 +48305,10 @@
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
           },
+          "government_intensity": {
+            "$ref": "#/components/schemas/GovernmentIntensity",
+            "default": "REAL"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -48411,6 +48429,7 @@
           "poll_margin",
           "initial_account",
           "selic_control",
+          "government_intensity",
           "id",
           "is_backtest",
           "created_at",
@@ -49589,6 +49608,10 @@
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
           },
+          "government_intensity": {
+            "$ref": "#/components/schemas/GovernmentIntensity",
+            "default": "REAL"
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -49636,6 +49659,7 @@
           "poll_margin",
           "initial_account",
           "selic_control",
+          "government_intensity",
           "id"
         ],
         "title": "SimulationDTO"
@@ -49979,6 +50003,10 @@
           "selic_control": {
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
+          },
+          "government_intensity": {
+            "$ref": "#/components/schemas/GovernmentIntensity",
+            "default": "REAL"
           }
         },
         "type": "object",
@@ -50201,6 +50229,10 @@
           "selic_control": {
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
+          },
+          "government_intensity": {
+            "$ref": "#/components/schemas/GovernmentIntensity",
+            "default": "REAL"
           }
         },
         "additionalProperties": false,
@@ -50244,7 +50276,8 @@
           "computer_difficulty",
           "poll_margin",
           "initial_account",
-          "selic_control"
+          "selic_control",
+          "government_intensity"
         ],
         "title": "SimulationSettingsDTO"
       },
@@ -56939,6 +56972,10 @@
           "selic_control": {
             "$ref": "#/components/schemas/SelicControl",
             "default": "AUTONOMOUS"
+          },
+          "government_intensity": {
+            "$ref": "#/components/schemas/GovernmentIntensity",
+            "default": "REAL"
           }
         },
         "type": "object",

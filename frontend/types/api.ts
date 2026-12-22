@@ -350,6 +350,7 @@ export type GroupReaction = MeasurePreview["reactions"][number];
 export type EffectPhase = components["schemas"]["EffectPhase"];
 export type InitialAccount = components["schemas"]["InitialAccount"];
 export type SelicControl = components["schemas"]["SelicControl"];
+export type GovernmentIntensity = components["schemas"]["GovernmentIntensity"];
 export type InitialAccountPreview = components["schemas"]["InitialAccountDTO"];
 export type StateCompaniesPanel = components["schemas"]["StateCompaniesPanelDTO"];
 export type StateRules = StateCompaniesPanel["rules"];

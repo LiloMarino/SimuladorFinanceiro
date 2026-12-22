@@ -89,13 +89,18 @@ class LinkedEconomy:
         spending: SpendingEconomy,
         monetary: Monetary,
         state_feed: StateFeed = NO_STATE_FEED,
+        intensity: Decimal = Decimal(1),
     ):
         """
         `state_feed` é o que as estatais dão ao orçamento e às ligações em cada mês.
         `works_on` é o gasto a mais com obras no dia: as obras têm efeito próprio no
         crescimento e ficam fora do impulso. `monetary` traz a SELIC das reuniões do
         governo e a credibilidade, que pesam só na partida; a base é a história.
+        `intensity` multiplica o efeito de cada medida do governo (primário escolhido,
+        impostos e estatais) antes de entrar nas ligações; a reação da economia e o
+        orçamento em reais ficam como são.
         """
+        self._intensity = intensity
         self._macro = macro
         self._policy_on = policy_on
         self._monetary = monetary
@@ -147,6 +152,21 @@ class LinkedEconomy:
                     self._close(month_end)
                 self._closed_through = month_end
 
+    def _scaled(self, effect: Decimal) -> Decimal:
+        """O efeito de uma medida do governo no tamanho que a intensidade da partida dá."""
+        return effect if self._intensity == 1 else effect * self._intensity
+
+    def tax_gaps_on(self, month_end: date) -> tuple[Decimal, Decimal, Decimal]:
+        """As alíquotas em vigor no mês contra as padrão (consumo, empresas, folha), como o governo as pôs, sem a intensidade; antes da partida, zero."""
+        if month_end == date.min:
+            return ZERO, ZERO, ZERO
+        policy = self._policy_on(month_end)
+        return (
+            policy.consumption_rate - DEFAULT_TAX_POLICY.consumption_rate,
+            policy.corporate_rate - DEFAULT_TAX_POLICY.corporate_rate,
+            policy.payroll_rate - DEFAULT_TAX_POLICY.payroll_rate,
+        )
+
     def _close(self, month_end: date) -> None:
         country = self._macro.latest(month_end)
         game = self.budget.latest(month_end)
@@ -171,8 +191,8 @@ class LinkedEconomy:
         )
         # Cada imposto do país pesa pela alíquota em vigor contra a padrão; o consumo repassa
         # aos preços pela mudança em 12 meses
-        policy = self._policy_on(month_end)
-        consumption_gap = policy.consumption_rate - DEFAULT_TAX_POLICY.consumption_rate
+        consumption_rate, corporate_rate, payroll_rate = self.tax_gaps_on(month_end)
+        consumption_gap = self._scaled(consumption_rate)
         consumption_year_ago = (
             self._links[-IMPULSE_MONTHS].consumption_gap
             if len(self._links) >= IMPULSE_MONTHS
@@ -190,18 +210,18 @@ class LinkedEconomy:
             unemployment_gap=country.unemployment - country.base_unemployment,
             premium_gap=game.premium - base.premium,
             growth_gap=country.growth - country.base_growth,
-            primary_gap=chosen - base.primary,
+            primary_gap=self._scaled(chosen - base.primary),
             primary_gap_year_ago=year_ago,
             real_rate_gap=real_rate_gap,
             rate_points=rate_points,
             consumption_gap=consumption_gap,
             consumption_gap_year_ago=consumption_year_ago,
-            corporate_gap=policy.corporate_rate - DEFAULT_TAX_POLICY.corporate_rate,
-            payroll_gap=policy.payroll_rate - DEFAULT_TAX_POLICY.payroll_rate,
+            corporate_gap=self._scaled(corporate_rate),
+            payroll_gap=self._scaled(payroll_rate),
             dollar_gap_year_ago=dollar_year_ago,
-            state_inflation_points=self._state.inflation_on(month_end),
-            state_credit_points=self._state.credit_on(month_end),
-            state_gdp_push=self._state.gdp_push_on(month_end),
+            state_inflation_points=self._scaled(self._state.inflation_on(month_end)),
+            state_credit_points=self._scaled(self._state.credit_on(month_end)),
+            state_gdp_push=self._scaled(self._state.gdp_push_on(month_end)),
         )
         # A lista das ligações cresce antes da dos dias: quem lê sem a trava acha as duas coerentes
         self._links.append(link)

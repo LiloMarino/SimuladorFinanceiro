@@ -86,13 +86,16 @@ def shape(months: float) -> float:
     return 0.5 ** ((months - DELAY_MONTHS) / HALF_LIFE_MONTHS)
 
 
-def effects_of(measures: Iterable[Measure]) -> tuple[Effect, ...]:
+def effects_of(
+    measures: Iterable[Measure], intensity: float = 1.0
+) -> tuple[Effect, ...]:
+    """Os efeitos das medidas de gasto aprovadas; a intensidade multiplica os passos, o tamanho do efeito de cada medida."""
     return tuple(
         Effect(
             measure_id=m.id,
             kind=m.kind,
             start=required(m.effective),
-            steps=float(spending.steps_of(m.kind, m.value, m.before)),
+            steps=float(spending.steps_of(m.kind, m.value, m.before)) * intensity,
         )
         for m in sorted(measures, key=lambda m: m.id)
         if m.kind.is_spending
@@ -197,9 +200,14 @@ class SpendingEconomy:
     """
     Os efeitos das medidas de gasto aprovadas na partida. `on_change` roda quando o
     conjunto muda, para as séries da partida serem lidas de novo com o efeito novo.
+    `intensity` é o fator da intensidade do governo: cada efeito nasce já com o tamanho
+    que ele tem na economia da partida.
     """
 
-    def __init__(self, on_change: Callable[[], None] = lambda: None):
+    def __init__(
+        self, on_change: Callable[[], None] = lambda: None, intensity: float = 1.0
+    ):
+        self.intensity = intensity
         self._effects: tuple[Effect, ...] = ()
         self._first: date | None = None
         self._on_change = on_change
@@ -213,7 +221,7 @@ class SpendingEconomy:
 
     def update(self, measures: Iterable[Measure]) -> None:
         """Passa a valer o conjunto de medidas aprovadas."""
-        self._effects = effects_of(measures)
+        self._effects = effects_of(measures, self.intensity)
         self._first = min((e.start for e in self._effects), default=None)
         self._on_change()
 
