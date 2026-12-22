@@ -36,10 +36,28 @@ function render(
   );
 }
 
+const renderScrollable = (scrollable: boolean) =>
+  renderToStaticMarkup(
+    <MemoryRouter>
+      <MarketTable
+        quotes={[quote("PETR4")]}
+        holdings={new Map()}
+        housePicks={new Map()}
+        message={null}
+        scrollable={scrollable}
+      />
+    </MemoryRouter>,
+  );
+
 const NBSP = String.fromCharCode(160);
 const BRL = `R$${NBSP}`;
 
 describe("MarketTable", () => {
+  it("na tela do app a tabela rola na horizontal, e sem rolagem ela fica na largura do pai", () => {
+    expect(render(new Map())).toContain("overflow-x-auto");
+    expect(renderScrollable(false)).toContain("overflow-x-clip");
+  });
+
   it("preço a partir de R$ 10.000 sai curto, e abaixo disso completo", () => {
     const expensive = { ...quote("BTC"), close: 342190, high: 345000, low: 330000 };
     const html = render(new Map(), [expensive, quote("VALE3")]);

@@ -71,7 +71,22 @@ describe("passo a passo de comprar com ordem limitada", () => {
   it("o passo 5 confirma e acompanha a ordem pendente até executar", () => {
     expect(TARGETS[CONFIRM]?.click).toBe(true);
     expect(TARGETS[WAITING]?.spotlight).not.toBe(false);
+    expect(TARGETS[WAITING]?.also).toBeDefined();
     expect(TARGETS[FILLED]?.spotlight).toBe(false);
+  });
+
+  it("a ordem pendente acende o cartão Suas ordens e a linha dela no corpo do livro, e não a primeira linha que a cita", () => {
+    const row = (textContent: string) => ({ textContent }) as HTMLElement;
+    const strip = row("Lilo (você) Compra 100 a R$ 37,50");
+    const bodyRow = row("Lilo 100 R$ 37,50");
+    const other = row("Mercado 400 R$ 37,90");
+    const root = {
+      querySelectorAll: (selector: string) => (selector === "[data-book-row]" ? [strip, other, bodyRow] : []),
+      querySelector: (selector: string) => (selector === 'section[aria-label="Suas ordens"]' ? strip : null),
+    } as unknown as HTMLElement;
+
+    expect(TARGETS[WAITING]?.finder(root)).toBe(strip);
+    expect(TARGETS[WAITING]?.also?.(root)).toBe(bodyRow);
   });
 
   it("todo trecho da linha do tempo tem alvo", () => {

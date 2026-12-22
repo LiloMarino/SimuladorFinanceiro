@@ -89,8 +89,8 @@ type RangeSliderProps = Omit<
   /** Nome de cada alça para leitores de tela: início e fim */
   thumbLabels: readonly [string, string];
   getThumbValueText?: (value: number, index: number) => string;
-  /** `outline`: a seleção é um contorno sobre a trilha, sem preenchimento, com as alças na cor do texto */
-  variant?: "default" | "outline";
+  /** `highlight`: a seleção é só o trecho vivo das faixas de cor, sem barra desenhada, com as alças na cor do texto */
+  variant?: "default" | "highlight";
   /** Fundo da trilha em trechos de cor; a parte de cada trecho dentro da seleção usa a cor cheia */
   segments?: readonly RangeSegment[];
   /** Pintura da trilha atrás da barra: faixas de cor */
@@ -104,13 +104,13 @@ function RangeBar({
   onDrag,
   disabled,
   span,
-  outline,
+  highlight,
 }: {
   onDrag?: ((drag: RangeBarDrag) => void) | undefined;
   disabled?: boolean | undefined;
   /** Quantos passos a trilha inteira tem */
   span: number;
-  outline: boolean;
+  highlight: boolean;
 }) {
   const gesture = useRef<{ originX: number; pxPerStep: number } | null>(null);
   const draggable = !disabled && onDrag !== undefined;
@@ -123,12 +123,12 @@ function RangeBar({
       data-slot="range-slider-bar"
       className={cn(
         "relative touch-none",
-        outline
-          ? "-top-1 h-[22px] rounded-[7px] border-2 border-foreground data-disabled:border-faint-foreground"
+        highlight
+          ? "-top-1 h-[22px] rounded-[7px]"
           : "top-px h-3 rounded-md bg-primary data-disabled:bg-faint-foreground",
         draggable && "cursor-grab active:cursor-grabbing active:ring-4 active:ring-ring/20",
-        draggable && !outline && "active:bg-primary-hover",
-        draggable && outline && "active:bg-foreground/10",
+        draggable && !highlight && "active:bg-primary-hover",
+        draggable && highlight && "active:bg-foreground/10",
       )}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
         if (!draggable || event.button !== 0) return;
@@ -154,7 +154,7 @@ function RangeBar({
         onDrag?.({ steps: 0, phase: "end" });
       }}
     >
-      {!outline && (
+      {!highlight && (
         <span className="pointer-events-none flex h-full items-center justify-center gap-[3px]">
           {[0, 1, 2].map((dot) => (
             <i key={dot} className="h-2 w-0.5 rounded-[1px] bg-primary-foreground/75" />
@@ -215,7 +215,7 @@ function RangeSlider({
   max = 100,
   ...props
 }: RangeSliderProps) {
-  const outline = variant === "outline";
+  const highlight = variant === "highlight";
   const step = props.step ?? 1;
 
   return (
@@ -235,7 +235,7 @@ function RangeSlider({
         <SliderPrimitive.Track data-slot="range-slider-track" className="relative h-full w-full rounded-full">
           {segments && <RangeSegments segments={segments} min={min} max={max} value={value} />}
           {track}
-          <RangeBar onDrag={onBarDrag} disabled={props.disabled} span={(max - min) / step} outline={outline} />
+          <RangeBar onDrag={onBarDrag} disabled={props.disabled} span={(max - min) / step} highlight={highlight} />
           {([0, 1] as const).map((index) => (
             <SliderPrimitive.Thumb
               key={index}
@@ -245,7 +245,7 @@ function RangeSlider({
               getAriaValueText={getThumbValueText && ((_, thumbValue) => getThumbValueText(thumbValue, index))}
               className={cn(
                 "z-10 size-5 rounded-full border-2 bg-card shadow-sm transition-shadow outline-none",
-                outline ? "border-foreground" : "border-primary",
+                highlight ? "border-foreground" : "border-primary",
                 "has-focus-visible:ring-4 has-focus-visible:ring-ring/30 data-disabled:border-input data-disabled:bg-muted data-disabled:shadow-none data-dragging:ring-4 data-dragging:ring-ring/30",
               )}
             />

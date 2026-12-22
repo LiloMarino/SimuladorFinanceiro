@@ -166,7 +166,7 @@ export function PresetDrawField({ draw, strategies, problem, onChange }: PresetD
           {/* Faixa de nota */}
           <div className="px-2.5" style={{ paddingTop: 8 + dotRows * DOT_STEP + 4 }}>
             <RangeSlider
-              variant="outline"
+              variant="highlight"
               segments={SEGMENTS}
               min={0}
               max={SCORE_MAX}

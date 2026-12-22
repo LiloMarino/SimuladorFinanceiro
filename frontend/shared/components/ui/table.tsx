@@ -13,15 +13,20 @@ const sidePaddingOf = (density: TableDensity) =>
 
 /**
  * `density`: `compact` aperta o espaço lateral das células de `TableHead` e `TableCell` para caber mais colunas.
+ * `scrollable`: sem ele a tabela fica na largura do pai, sem barra de rolagem horizontal; o que passa da borda é cortado.
  */
 function Table({
   className,
   density = "default",
+  scrollable = true,
   ...props
-}: React.ComponentProps<"table"> & { density?: TableDensity | undefined }) {
+}: React.ComponentProps<"table"> & { density?: TableDensity | undefined; scrollable?: boolean | undefined }) {
   return (
     <TableDensityContext.Provider value={density}>
-      <div data-slot="table-container" className="relative w-full overflow-x-auto">
+      <div
+        data-slot="table-container"
+        className={cn("relative w-full", scrollable ? "overflow-x-auto" : "overflow-x-clip")}
+      >
         <table data-slot="table" className={cn("w-full caption-bottom text-sm", className)} {...props} />
       </div>
     </TableDensityContext.Provider>

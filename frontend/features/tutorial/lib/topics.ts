@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { Briefcase, Building2, ChartLine, CreditCard, Landmark, Sprout, TrendingUp, UserRound } from "lucide-react";
 import { TOPIC_IDS, type TopicId } from "@/shared/lib/tutorial-topic-ids";
+import { COMPOUND_TIMELINE } from "./concept-examples";
 
 /** Parte da linha do tempo da animação: a partir de `start` (s) vale o passo `step` do texto. */
 interface Beat {
@@ -181,25 +182,17 @@ const registry = {
     minutes: 1,
     summary: "Os juros de hoje também rendem amanhã: R$ 10.000 a 10% viram R$ 25.937 em 10 anos.",
     screens: [],
-    intro:
-      "Nos juros compostos, o rendimento de cada ano entra na conta e passa a render junto. Quanto mais tempo, maior a diferença.",
+    intro: "O que rendeu num ano entra na conta e também passa a render. Exemplo: R$ 10.000 a 10% ao ano, por 10 anos.",
     steps: [
-      "Você aplica **R$ 10.000** a **10% ao ano**.",
-      "No ano 1 rende **R$ 1.000**: o saldo vai a R$ 11.000.",
-      "No ano 2 rende 10% de R$ 11.000, **R$ 1.100**: os R$ 100 a mais são **juros sobre juros**, e o saldo vai a R$ 12.100.",
-      "Em 10 anos são **R$ 25.937**. Se rendesse só sobre os R$ 10.000 (**juros simples**), seriam R$ 20.000.",
-      "A diferença, **R$ 5.937**, vem toda dos juros sobre juros, e cresce mais a cada ano que o dinheiro fica.",
+      "**Ano 1:** 10% de R$ 10.000 rendem **R$ 1.000**. Os dois jeitos chegam a R$ 11.000.",
+      "**Ano 2:** o composto rende 10% de R$ 11.000, **R$ 1.100**. O simples rende R$ 1.000 de novo.",
+      "**Anos 3 a 10:** cada ano rende sobre um valor maior, e os **juros sobre juros** crescem.",
+      "**Ano 10:** R$ 25.937 contra R$ 20.000. A diferença, **R$ 5.937**, é juros sobre juros.",
     ],
     callout:
       "Bom: deixar o dinheiro render por muito tempo, sem resgatar os rendimentos. Ruim: resgatar cedo, ou dever em juros compostos: numa dívida, o mesmo efeito trabalha contra você.",
-    duration: 18,
-    beats: [
-      { start: 0, step: 0 },
-      { start: 2.5, step: 1 },
-      { start: 5.5, step: 2 },
-      { start: 9.5, step: 3 },
-      { start: 14, step: 4 },
-    ],
+    duration: 19,
+    beats: COMPOUND_TIMELINE,
     docs: "como-usar/investimentos/renda-fixa",
     loadIllustration: () => import("../topics/compound-interest"),
   },

@@ -82,16 +82,6 @@ export function SpendingForm({
         </div>
       </Field>
 
-      {row && !row.pending && (
-        <ValueField
-          kind={kind}
-          row={row}
-          label={raise ? "Novo ganho real" : "Novo valor"}
-          valueText={valueText}
-          onValueTextChange={onValueTextChange}
-        />
-      )}
-
       {row && !row.pending && isNameable(kind) && (
         <ProgramNameField kind={kind} row={row} nameText={nameText} onNameTextChange={onNameTextChange} />
       )}
@@ -105,6 +95,16 @@ export function SpendingForm({
           label="Setor da obra"
           noneLabel="Sem endereço"
           segmentScope="recebem a obra"
+        />
+      )}
+
+      {row && !row.pending && (
+        <ValueField
+          kind={kind}
+          row={row}
+          label={raise ? "Novo ganho real" : "Novo valor"}
+          valueText={valueText}
+          onValueTextChange={onValueTextChange}
         />
       )}
 

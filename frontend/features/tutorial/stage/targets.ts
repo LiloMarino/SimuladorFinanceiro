@@ -17,6 +17,14 @@ export const bookRow =
   (root) =>
     all(root, "[data-book-row]").find((row) => normalize(row.textContent).includes(text)) ?? null;
 
+/** Última linha do livro de ofertas que contém o texto: a do corpo do livro, depois da faixa "Suas ordens". */
+export const lastBookRow =
+  (text: string): Finder =>
+  (root) =>
+    all(root, "[data-book-row]")
+      .filter((row) => normalize(row.textContent).includes(text))
+      .at(-1) ?? null;
+
 export const tableHeader =
   (text: string): Finder =>
   (root) =>

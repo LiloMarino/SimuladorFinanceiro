@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { motion } from "motion/react";
 import { CircleCheck } from "lucide-react";
-import { Highlight } from "@/shared/components/ui/highlight";
+import { Highlight, HighlightVeil } from "@/shared/components/ui/highlight";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { useStage } from "./stage-context";
 import { measureOnce, measureRect, type Rect } from "./measure";
@@ -127,13 +127,27 @@ interface StageHighlightProps {
   id: string;
   variant?: "ring" | "spotlight";
   className?: string;
+  /** Segundo alvo aceso junto com o primeiro, sob o mesmo véu. */
+  also?: Finder | undefined;
 }
 
+const NO_TARGET: Finder = () => null;
+
 /** Destaque no alvo: faz o papel do foco e do mouse em cima, que o palco sem interação não tem. */
-export function StageHighlight({ finder, id, variant, className }: StageHighlightProps) {
+export function StageHighlight({ finder, id, variant, className, also }: StageHighlightProps) {
   const rect = useTargetRect(finder, id);
+  const alsoRect = useTargetRect(also ?? NO_TARGET, `${id}:also`);
   // Só vale a medida do próprio alvo: a do alvo anterior some até a nova chegar
   if (!rect || rect.id !== id) return null;
+  if (also && alsoRect?.id === `${id}:also`) {
+    return (
+      <>
+        <HighlightVeil holes={[rect, alsoRect]} />
+        <Highlight key={id} rect={rect} variant="focus" placement="stage" className={className ?? ""} />
+        <Highlight key={`${id}:also`} rect={alsoRect} variant="focus" placement="stage" className={className ?? ""} />
+      </>
+    );
+  }
   return <Highlight key={id} rect={rect} variant={variant} placement="stage" className={className ?? ""} />;
 }
 
@@ -143,6 +157,8 @@ export interface Target {
   finder: Finder;
   at?: readonly [number, number] | undefined;
   click?: boolean | undefined;
+  /** Segundo alvo que o holofote acende junto com o primeiro. */
+  also?: Finder | undefined;
   /** Holofote no alvo; o padrão é ligado. */
   spotlight?: boolean | undefined;
   /** Cursor no alvo; o padrão é ligado. */
@@ -154,7 +170,9 @@ export function Guide({ target, beat }: { target: Target | undefined; beat: numb
   if (!target) return null;
   return (
     <>
-      {target.spotlight !== false && <StageHighlight variant="spotlight" finder={target.finder} id={target.id} />}
+      {target.spotlight !== false && (
+        <StageHighlight variant="spotlight" finder={target.finder} id={target.id} also={target.also} />
+      )}
       {target.cursor !== false && (
         <Cursor finder={target.finder} id={`${target.id}:${beat}`} at={target.at} click={target.click} />
       )}

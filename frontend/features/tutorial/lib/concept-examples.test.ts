@@ -19,6 +19,7 @@ import {
   sidewaysSignals,
   signalLag,
   simpleAverage,
+  COMPOUND_TIMELINE,
   compoundYear,
   growth,
   RISK_RETURNS,
@@ -211,6 +212,18 @@ describe("fundamentos de investir", () => {
     expect(end.simple).toBe(20_000);
     expect(Math.round(end.interestOnInterest)).toBe(5_937);
     expect(Math.round(compoundYear(2).interestOnInterest)).toBe(100);
+  });
+
+  it("juros compostos: a linha do tempo tem 4 passos, avança um ano por vez e termina no ano 10", () => {
+    expect(new Set(COMPOUND_TIMELINE.map((beat) => beat.step))).toEqual(new Set([0, 1, 2, 3]));
+    const years: number[] = COMPOUND_TIMELINE.map((beat) => beat.year);
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+    years.forEach((year, index) => {
+      if (index > 0) expect(year - (years[index - 1] ?? 0)).toBeLessThanOrEqual(1);
+    });
+    expect(years[0]).toBe(0);
+    expect(years.at(-1)).toBe(10);
+    expect(findTopic("compound-interest").steps.join(" ")).toContain("R$ 5.937");
   });
 
   it("risco e retorno: o B passa à frente, cai abaixo do A no terceiro ano e termina na frente", () => {

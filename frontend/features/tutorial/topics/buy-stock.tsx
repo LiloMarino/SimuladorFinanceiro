@@ -34,7 +34,13 @@ export default function BuyStockIllustration({ beat, still = false }: Illustrati
         className="w-[calc(100%-2rem)]"
       >
         <Card size="flush">
-          <MarketTable quotes={STAGE_QUOTES} holdings={NO_HOLDINGS} housePicks={NO_HOUSE_PICKS} message={null} />
+          <MarketTable
+            quotes={STAGE_QUOTES}
+            holdings={NO_HOLDINGS}
+            housePicks={NO_HOUSE_PICKS}
+            message={null}
+            scrollable={false}
+          />
         </Card>
         {onTable && <Guide target={target} beat={beat} />}
       </StagePiece>

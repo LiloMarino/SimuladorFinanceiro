@@ -30,13 +30,17 @@ export function Part({
   );
 }
 
-/** Legenda: um quadradinho da cor da peça e o que ela é. */
-export function Legend({ items }: { items: readonly { swatch: Swatch; label: string }[] }) {
+/** Legenda: um quadradinho da cor da peça (ou um traço, para as linhas tracejadas) e o que ela é. */
+export function Legend({ items }: { items: readonly { swatch: Swatch | "dash"; label: string }[] }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-secondary-foreground">
       {items.map((item) => (
         <li key={item.label} className="inline-flex items-center gap-1.5">
-          <span className={cn("size-3 shrink-0 rounded-[3px]", SWATCH[item.swatch])} />
+          {item.swatch === "dash" ? (
+            <span className="w-3.5 shrink-0 border-t-2 border-dashed border-foreground" />
+          ) : (
+            <span className={cn("size-3 shrink-0 rounded-[3px]", SWATCH[item.swatch])} />
+          )}
           {item.label}
         </li>
       ))}

@@ -104,9 +104,11 @@ type MarketTableProps = {
   housePicks: ReadonlyMap<string, HousePick["side"]>;
   /** Erro, base vazia ou filtro sem resultado: ocupa uma linha, com o cabeçalho mantido */
   message: ReactNode;
+  /** Sem a barra de rolagem horizontal: a tabela fica na largura do pai (a cena do Como jogar). */
+  scrollable?: boolean;
 };
 
-export function MarketTable({ quotes, holdings, housePicks, message }: MarketTableProps) {
+export function MarketTable({ quotes, holdings, housePicks, message, scrollable = true }: MarketTableProps) {
   const navigate = useNavigate();
   const sorting = useTableSort(quotes, {
     ticker: (q) => q.ticker,
@@ -131,7 +133,11 @@ export function MarketTable({ quotes, holdings, housePicks, message }: MarketTab
   );
 
   return (
-    <Table density="compact" className={virtualized ? "min-w-[700px] table-fixed 2xl:min-w-[860px]" : undefined}>
+    <Table
+      density="compact"
+      scrollable={scrollable}
+      className={virtualized ? "min-w-[700px] table-fixed 2xl:min-w-[860px]" : undefined}
+    >
       {virtualized && (
         <colgroup>
           {Object.entries(COLUMN_WIDTHS).map(([column, width]) => (

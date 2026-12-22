@@ -15,6 +15,8 @@ const highlightVariants = cva("pointer-events-none rounded-lg", {
       // Anel no alvo e um véu claro sobre o resto
       spotlight:
         "shadow-[0_0_0_2px_var(--color-primary),0_0_0_9999px_color-mix(in_oklab,var(--color-background)_40%,transparent)]",
+      // Só o anel do holofote: o véu vem de `HighlightVeil`, com um furo para cada alvo
+      focus: "shadow-[0_0_0_2px_var(--color-primary)]",
       // Anel no alvo e um véu escuro que cobre o resto da tela
       veil: "shadow-[0_0_0_2px_var(--color-primary),0_0_0_9999px_color-mix(in_oklab,var(--color-foreground)_55%,transparent)]",
     },
@@ -31,6 +33,7 @@ const highlightVariants = cva("pointer-events-none rounded-lg", {
 const PAD: Record<NonNullable<VariantProps<typeof highlightVariants>["variant"]>, number> = {
   ring: 0,
   outline: 3,
+  focus: 4,
   spotlight: 4,
   veil: 4,
 };
@@ -62,6 +65,43 @@ export function Highlight({ rect, variant = "ring", placement, pulse = false, cl
       initial={{ opacity: 0 }}
       animate={{ opacity: pulsing ? [1, 0.35, 1] : 1 }}
       transition={pulsing ? { duration: PULSE_S, repeat: PULSE_PLAYS - 1 } : { duration: 0.2 }}
+    />
+  );
+}
+
+// Alcance do véu, em px, para além do palco
+const VEIL_REACH = 9999;
+const HOLE_RADIUS = 8;
+
+/** Contorno de um retângulo arredondado no caminho do recorte, a partir de (x, y). */
+const holePath = ({ x, y, width, height }: HighlightRect) =>
+  `M${x + HOLE_RADIUS} ${y}h${width - 2 * HOLE_RADIUS}a${HOLE_RADIUS} ${HOLE_RADIUS} 0 0 1 ${HOLE_RADIUS} ${HOLE_RADIUS}v${height - 2 * HOLE_RADIUS}a${HOLE_RADIUS} ${HOLE_RADIUS} 0 0 1 -${HOLE_RADIUS} ${HOLE_RADIUS}h-${width - 2 * HOLE_RADIUS}a${HOLE_RADIUS} ${HOLE_RADIUS} 0 0 1 -${HOLE_RADIUS} -${HOLE_RADIUS}v-${height - 2 * HOLE_RADIUS}a${HOLE_RADIUS} ${HOLE_RADIUS} 0 0 1 ${HOLE_RADIUS} -${HOLE_RADIUS}Z`;
+
+/** Véu claro sobre o palco com um furo em cada alvo: vários alvos acesos ao mesmo tempo, sem que o véu de um cubra o outro. */
+export function HighlightVeil({ holes }: { holes: readonly HighlightRect[] }) {
+  const reduced = usePrefersReducedMotion();
+  const reach = 2 * VEIL_REACH;
+  const shifted = holes.map((hole) =>
+    holePath({
+      x: hole.x - PAD.focus + VEIL_REACH,
+      y: hole.y - PAD.focus + VEIL_REACH,
+      width: hole.width + PAD.focus * 2,
+      height: hole.height + PAD.focus * 2,
+    }),
+  );
+  return (
+    <motion.div
+      className="pointer-events-none absolute z-20 bg-background/40"
+      style={{
+        left: -VEIL_REACH,
+        top: -VEIL_REACH,
+        width: reach,
+        height: reach,
+        clipPath: `path(evenodd, 'M0 0H${reach}V${reach}H0Z${shifted.join("")}')`,
+      }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduced ? 0 : 0.2 }}
     />
   );
 }

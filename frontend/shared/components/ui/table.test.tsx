@@ -45,3 +45,26 @@ describe("Table density", () => {
     expect(html.match(/px-3/g)).toHaveLength(4);
   });
 });
+
+describe("Table scrollable", () => {
+  const html = (scrollable?: boolean) =>
+    renderToStaticMarkup(
+      <Table {...(scrollable === undefined ? {} : { scrollable })}>
+        <TableBody>
+          <TableRow>
+            <TableCell>PETR4</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+
+  it("por padrão a tabela rola na horizontal quando passa da largura do pai", () => {
+    expect(html()).toContain("overflow-x-auto");
+  });
+
+  it("sem rolagem, o que passa da borda é cortado e a barra não aparece", () => {
+    const withoutScroll = html(false);
+    expect(withoutScroll).toContain("overflow-x-clip");
+    expect(withoutScroll).not.toContain("overflow-x-auto");
+  });
+});

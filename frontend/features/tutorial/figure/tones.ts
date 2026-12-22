@@ -4,6 +4,7 @@ export const HATCH = "bg-[repeating-linear-gradient(135deg,var(--muted)_0_6px,va
 /** Cores das peças da figura, todas dos tokens do projeto. */
 export const SWATCH = {
   base: "bg-muted-foreground/30",
+  soft: "bg-primary/40",
   strong: "bg-primary",
   lost: HATCH,
   ink: "bg-foreground",

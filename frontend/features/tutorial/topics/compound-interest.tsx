@@ -1,51 +1,68 @@
 import { displayMoneyWhole } from "@/shared/lib/utils/display";
 import { Figure } from "../figure/figure";
-import { COMPOUND, compoundYear } from "../lib/concept-examples";
+import { COMPOUND, COMPOUND_TIMELINE, compoundYear } from "../lib/concept-examples";
 import type { IllustrationProps } from "../lib/topics";
 
 const YEARS = Array.from({ length: COMPOUND.years + 1 }, (_, year) => year);
-/** Até que ano cada passo mostra as colunas. */
-const SHOWN_UNTIL = [0, 1, 2, COMPOUND.years, COMPOUND.years];
 const MAX = 30_000;
 const TICKS = [0, 10_000, 20_000, 30_000];
 
 const thousands = (value: number) => (value === 0 ? "0" : `${value / 1000} mil`);
 
-/** Uma coluna por ano: os R$ 10.000 do começo, os juros sobre eles e os juros sobre juros, que crescem cada vez mais. */
-export default function CompoundInterestIllustration({ step }: IllustrationProps) {
-  const until = SHOWN_UNTIL[step] ?? COMPOUND.years;
-  const last = compoundYear(until);
+/** Uma coluna por ano, que cresce enquanto a cena toca: os R$ 10.000 do começo, os juros sobre eles e os juros sobre juros. */
+export default function CompoundInterestIllustration({ beat, step }: IllustrationProps) {
+  const year = COMPOUND_TIMELINE[beat]?.year ?? COMPOUND.years;
+  const now = compoundYear(year);
+  const gain = year > 0 ? now.total - compoundYear(year - 1).total : 0;
+  const final = compoundYear(COMPOUND.years);
 
   return (
     <Figure.Frame>
       <Figure.Heading>R$ 10.000 a 10% ao ano</Figure.Heading>
       <Figure.Readout
         items={[
-          { label: `Ano ${until}, juros compostos`, value: displayMoneyWhole(last.total) },
-          { label: "Só juros simples", value: displayMoneyWhole(last.simple), lit: step >= 3 },
+          {
+            label: year > 0 ? `Ano ${year} de ${COMPOUND.years}, juros compostos` : "Começo, R$ 10.000 aplicados",
+            value: displayMoneyWhole(now.total),
+            ...(year > 0 && { note: `+${displayMoneyWhole(gain)} no ano` }),
+          },
+          {
+            label: "Juros simples",
+            value: displayMoneyWhole(now.simple),
+            ...(year > 0 && { note: `+${displayMoneyWhole(COMPOUND.start * COMPOUND.rate)} no ano` }),
+          },
           {
             label: "Juros sobre juros",
-            value: displayMoneyWhole(last.interestOnInterest),
+            value: displayMoneyWhole(now.interestOnInterest),
             tone: "default",
-            lit: step === 2 || step === 4,
+            lit: step === 3,
           },
         ]}
       />
       <Figure.Columns
+        dense
         max={MAX}
         ticks={TICKS}
         format={thousands}
-        columns={YEARS.map((year) => {
-          const parts = compoundYear(year);
+        guide={{ values: YEARS.map((column) => (column <= year ? compoundYear(column).simple : undefined)) }}
+        brace={{
+          from: final.simple,
+          to: final.total,
+          label: displayMoneyWhole(final.interestOnInterest),
+          detail: "sobre juros",
+          below: displayMoneyWhole(final.simple),
+          shown: step === 3,
+        }}
+        columns={YEARS.map((column) => {
+          const reached = column <= year;
+          const parts = compoundYear(column);
           return {
-            id: String(year),
-            label: String(year),
-            shown: year <= until,
-            lit: year === until || step === 4,
+            id: String(column),
+            label: String(column),
             segments: [
-              { value: COMPOUND.start, tone: "base" as const },
-              { value: parts.simpleInterest, tone: "strong" as const },
-              { value: parts.interestOnInterest, tone: "lost" as const },
+              { value: reached ? COMPOUND.start : 0, tone: "base" as const },
+              { value: reached ? parts.simpleInterest : 0, tone: "soft" as const },
+              { value: reached ? parts.interestOnInterest : 0, tone: "strong" as const },
             ],
           };
         })}
@@ -53,8 +70,9 @@ export default function CompoundInterestIllustration({ step }: IllustrationProps
       <Figure.Legend
         items={[
           { swatch: "base", label: "Os R$ 10.000 do começo" },
-          { swatch: "strong", label: "Juros sobre os R$ 10.000" },
-          { swatch: "lost", label: "Juros sobre juros" },
+          { swatch: "soft", label: "Juros sobre os R$ 10.000" },
+          { swatch: "strong", label: "Juros sobre juros" },
+          { swatch: "dash", label: "Total nos juros simples" },
         ]}
       />
     </Figure.Frame>

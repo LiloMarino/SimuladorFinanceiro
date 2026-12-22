@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthContext, type AuthContextValue } from "@/shared/context/auth/AuthContext";
+import { PatternCatalogContext } from "@/shared/context/pattern-catalog";
 import { RealtimeContext } from "@/shared/context/realtime";
 import { SimulationContext } from "@/shared/context/simulation";
 import { BaseSubscriberRealtime } from "@/shared/lib/realtime/BaseSubscriberRealtime";
@@ -30,6 +31,9 @@ const auth: AuthContextValue = {
 };
 
 const simulation = { simulation: null, simulationActive: true, loading: false, failed: false, retry: () => {} };
+
+/** O palco não abre o catálogo de padrões: o gráfico do exemplo só precisa do contexto para montar. */
+const patternCatalog = { open: () => {} };
 
 const manualStrategy: MyStrategy = { active: null, error: null, resumed: false, open_orders: 0, panel: null };
 
@@ -72,7 +76,9 @@ export function TutorialStage({ children, seed }: { children: ReactNode; seed?: 
         <AuthContext.Provider value={auth}>
           <RealtimeContext.Provider value={realtime}>
             <SimulationContext.Provider value={simulation}>
-              <StageContext.Provider value={{ root }}>{children}</StageContext.Provider>
+              <PatternCatalogContext.Provider value={patternCatalog}>
+                <StageContext.Provider value={{ root }}>{children}</StageContext.Provider>
+              </PatternCatalogContext.Provider>
             </SimulationContext.Provider>
           </RealtimeContext.Provider>
         </AuthContext.Provider>

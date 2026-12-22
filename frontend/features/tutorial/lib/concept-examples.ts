@@ -260,6 +260,24 @@ export function compoundYear(year: number) {
   };
 }
 
+/**
+ * Linha do tempo dos juros compostos: cada trecho começa num instante, pertence a um passo do texto e
+ * mostra o exemplo até o ano `year`. O ano 1 e o ano 2 entram um de cada vez; do 3 ao 10 correm seguidos.
+ */
+export const COMPOUND_TIMELINE = [
+  { start: 0, step: 0, year: 0 },
+  { start: 0.6, step: 0, year: 1 },
+  { start: 4.2, step: 1, year: 1 },
+  { start: 4.8, step: 1, year: 2 },
+  { start: 8.4, step: 2, year: 2 },
+  ...Array.from({ length: COMPOUND.years - 2 }, (_, index) => ({
+    start: Math.round((9 + index * 0.65) * 100) / 100,
+    step: 2,
+    year: index + 3,
+  })),
+  { start: 14.6, step: 3, year: COMPOUND.years },
+] as const;
+
 /** Risco e retorno: o retorno de cada ano dos dois ativos. */
 export const RISK_RETURNS = {
   steady: [0.1, 0.1, 0.1, 0.1, 0.1],

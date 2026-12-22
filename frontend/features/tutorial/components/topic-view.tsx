@@ -28,7 +28,7 @@ export function TopicView({ topic }: { topic: Topic }) {
       </div>
 
       {/* Texto */}
-      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
+      <div className="-mx-1 flex min-h-0 flex-col gap-4 overflow-y-auto px-1">
         <div className="grid gap-1.5">
           <div className="flex items-center gap-2.5">
             <h2 className="text-[22px] font-bold">{topic.title}</h2>
