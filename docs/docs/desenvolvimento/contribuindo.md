@@ -1,7 +1,3 @@
----
-sidebar_position: 7
----
-
 # Contribuindo
 
 Este é um projeto **pessoal e em evolução**, mas contribuições são bem-vindas 🙂

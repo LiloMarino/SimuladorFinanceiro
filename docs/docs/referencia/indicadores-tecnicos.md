@@ -1,8 +1,8 @@
 ---
-sidebar_position: 1.5
+description: Os indicadores técnicos do gráfico da ação, o Resumo técnico e os padrões de vela, com parâmetros padrão e como ler cada um.
 ---
 
-# Análise técnica
+# Indicadores técnicos
 
 O gráfico do detalhe da ação mostra, além do preço, os **indicadores técnicos**: linhas e painéis que resumem a tendência e a força do preço a partir do próprio histórico. Embaixo do gráfico, o **Resumo técnico** lê todos eles no fechamento do dia e diz para que lado a maioria aponta.
 
@@ -85,7 +85,7 @@ Mostra onde o fechamento ficou entre a mínima e a máxima dos últimos 14 preg�
 
 ### ATR
 
-Quanto o preço anda por dia, em reais, na média dos últimos 14 pregões. Ex.: ATR de R$ 0,14 significa que a ação costuma variar uns 14 centavos entre a mínima e a máxima do dia.
+Quanto o preço anda por dia, em reais, na média dos últimos 14 pregões. Cada dia entra pelo maior de três tamanhos: a distância entre a máxima e a mínima, entre a máxima e o fechamento anterior, ou entre a mínima e o fechamento anterior; assim um salto de um dia para o outro também conta. Ex.: ATR de R$ 0,14 significa que a ação costuma variar uns 14 centavos por dia.
 
 O ATR mede o tamanho do movimento, não a direção. Por isso aparece no resumo como **Sem lado** e fica fora da conta.
 
@@ -103,7 +103,7 @@ As leituras ficam em duas colunas: **Médias e faixa** e **Osciladores**. Cada l
 
 ### Como sai o veredito
 
-A nota é o número de compras menos o de vendas, dividido pelo número de indicadores lidos:
+A nota é o número de compras menos o de vendas, dividido pelo número de indicadores que já têm valor (os "lidos"):
 
 > nota = (compras − vendas) ÷ indicadores lidos
 
@@ -153,11 +153,11 @@ No gráfico de **Linha**, os marcadores não aparecem; um aviso conta quantos pa
 
 ### Lista dos padrões
 
-No card do gráfico, embaixo dele, a seção **Padrões neste período** lista cada padrão com a data, o lado, o nome, a variação do preço em 5 pregões e ✓ ou ✕. Fechada, ela mostra só a contagem e quantos acertaram ("X de Y"); o doji não aposta em lado e fica fora dessa conta. Clicar numa linha leva o gráfico até o padrão e abre o card. A seção lembra se você a deixou aberta. Na tela cheia a lista mora no painel do botão **Padrões de vela**, junto do interruptor, e fica sempre aberta.
+No card do gráfico, embaixo dele, a seção **Padrões neste período** lista cada padrão com a data, o lado, o nome, a variação do preço em 5 pregões e o resultado (acertou ou errou). Fechada, ela mostra só a contagem e quantos acertaram ("X de Y"); o doji não aposta em lado e fica fora dessa conta. Clicar numa linha leva o gráfico até o padrão e abre o card. A seção lembra se você a deixou aberta. Na tela cheia a lista mora no painel do botão **Padrões de vela**, junto do interruptor, e fica sempre aberta.
 
 ### Desafio da vela
 
-O desafio da vela virou um minijogo do [lobby](../lobby#desafio-da-vela), para jogar enquanto a partida não começa. Dentro da partida ficam os marcadores de padrão, o card **E se ele acertou?** e a lista de padrões.
+O desafio da vela é um minijogo do [lobby](/como-usar/lobby), para jogar enquanto a partida não começa. Dentro da partida ficam os marcadores de padrão, o card **E se ele acertou?** e a lista de padrões.
 
 ## Legendas nos indicadores
 
@@ -166,14 +166,8 @@ Com as dicas ligadas, os indicadores ganham legendas curtas sobre o gráfico:
 - **IFR:** "Sobrecomprado" na linha de 70 e "Sobrevendido" na de 30, com o que cada um costuma significar.
 - **MACD e médias móveis:** um círculo em cada cruzamento (a linha do MACD cruzando o sinal; uma média cruzando outra) e uma frase só no último, dizendo o que o cruzamento costuma indicar. Nas médias, só com 2 ou mais ligadas.
 
-As dicas de análise técnica (padrões, desafio, avisos, legendas e o cartão do fim da partida) somem no **Modo Especialista** ou com **Esconder dicas de análise técnica** ligado em [Assistências](../lobby#assistências-modo-especialista).
+As dicas de análise técnica (padrões, desafio, avisos, legendas e o cartão do fim da partida) somem no **Modo Especialista** ou com **Esconder dicas de análise técnica** ligado em [Assistências](/referencia/regras-da-partida).
 
 ## Os mesmos números das estratégias
 
-As estratégias automáticas usam as mesmas contas do gráfico. A estratégia de IFR, por exemplo, decide pelo mesmo IFR que aparece no painel.
-
-A estratégia de **Bandas de Bollinger** compra quando o preço fecha abaixo da banda de baixo e vende tudo quando fecha acima da banda de cima. Ex.: com média de R$ 20, desvio de R$ 1 e largura de 2,0 desvios, a faixa vai de R$ 18 a R$ 22. Você escolhe a janela da média (de 10 a 60 pregões) e a largura da faixa (de 1,0 a 3,0 desvios).
-
-O **Termômetro do mercado** junta quatro indicadores do gráfico (IFR, média de 200 dias, Bollinger e MACD). Cada um dá um voto de -1 (vender) a +1 (comprar) e a média dos quatro é a nota da ação. Ex.: votos +1, +0,5, 0 e -0,5 dão nota +0,25. Ele compra quando a nota passa do limite de compra (padrão +0,30) e vende tudo quando cai abaixo do limite de venda (padrão -0,30). Ação com menos de 200 pregões de histórico não recebe nota e não é negociada.
-
-A estratégia de **Dividendos** compra, em partes iguais, as ações que mais pagaram proventos nos últimos 12 meses em relação ao preço (de 3 a 10 ações, padrão 5). A lista é refeita a cada semestre ou ano, contado do dia em que a estratégia foi ligada, e entre as revisões o dinheiro dos proventos compra a ação de menor peso da carteira.
+As estratégias automáticas usam as mesmas contas do gráfico: a estratégia de IFR decide pelo mesmo IFR que aparece no painel, a de Bandas de Bollinger compra abaixo da banda de baixo e vende acima da banda de cima, e o Termômetro do mercado junta IFR, média de 200 dias, Bollinger e MACD numa nota só. Os parâmetros de cada uma estão no [catálogo de estratégias](/referencia/catalogo-de-estrategias), e como montar e ligar uma está em [Estratégias](/como-usar/estrategias).

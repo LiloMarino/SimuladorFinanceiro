@@ -1,7 +1,3 @@
----
-sidebar_position: 10
----
-
 # Logs
 
 O app escreve em dois lugares com papéis diferentes: o **terminal**, que é a tela de status de quem roda o servidor, e os **arquivos de log**, que guardam o histórico para investigar depois. Uma mensagem só aparece no terminal se foi escrita para ele; todo o resto fica nos arquivos.
@@ -27,7 +23,7 @@ Ficam na pasta de logs (`logs_path` em `[logging]` do `config.toml`). Cada linha
 | `realtime.log` | WebSocket e Socket.IO |
 | `import.log` | Importação de dados (yfinance, CSV, indicadores) |
 | `database.log` | Banco, migrations e, com `[debug] sql = true`, o SQL |
-| `slow.log` | Chamadas acima de 500 ms (só com o modo debug; veja [Investigando lentidão](./investigando-lentidao.md)) |
+| `slow.log` | Chamadas acima de 500 ms (só com o modo debug; veja [Investigando lentidão](./notas-internas/investigando-lentidao)) |
 
 Área nova é uma linha em `AREA_LOGGERS`, em `backend/core/logger.py`. Os logs do túnel/rede, do login e entrada de jogadores e das ordens foram avaliados para ganhar arquivo próprio e ficaram de fora: depois da limpeza somam poucas linhas, e as ordens já caem no `simulation.log`.
 

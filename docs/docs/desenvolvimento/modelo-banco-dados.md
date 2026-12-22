@@ -1,7 +1,3 @@
----
-sidebar_position: 4.5
----
-
 # Modelo do banco
 
 O schema nasce dos models em `backend/core/models/models.py` e vive numa migration inicial só (`backend/migrations/versions`). Este guia mostra as regras que o próprio banco garante, para quem for mexer nele. O desenho completo das tabelas está no [Diagrama do Banco de Dados](./diagrama-banco-dados.mdx).
@@ -54,7 +50,7 @@ Cada enum do domínio é um tipo `ENUM` do Postgres (`player_kind`, `cashflow_ev
 
 ## Cópias derivadas, gravadas pelo motor
 
-O motor grava, junto da fonte, o que seria caro de recalcular (princípio em [Dados derivados](./dados-derivados.md)):
+O motor grava, junto da fonte, o que seria caro de recalcular (princípio em [Dados derivados](./notas-internas/dados-derivados)):
 
 - **`player_daily_stats`** tem a mesma chave do snapshot, `(simulation_id, player_id, day)`, e a chave composta para `snapshots` com `ON DELETE CASCADE`. O repositório do snapshot grava as duas linhas na mesma transação (`upsert_many` e `create_many`), e `backend/features/statistics/score.py::rebuild` as refaz a partir dos snapshots, pelo mesmo passo do motor.
 - **Totais do snapshot** são colunas geradas pelo Postgres, somas inteiras das parcelas:

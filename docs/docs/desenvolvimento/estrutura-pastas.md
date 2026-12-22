@@ -1,7 +1,3 @@
----
-sidebar_position: 3
----
-
 # Estrutura de Pastas
 
 Como o código é organizado no projeto.
@@ -176,11 +172,3 @@ export const useAuth = () => { ... }
 // frontend/shared/lib/utils/display.ts
 export function displayMoney(value: number) { ... }
 ```
-
----
-
-## Próximos Passos
-
-- [Ciclo de Desenvolvimento com BD](./ciclo-banco-dados) — Como trabalhar com banco de dados
-- [Diretrizes Async vs Sync](./async-vs-sync) — Padrões de código assíncrono
-- [Contribuindo](./contribuindo) — Como enviar suas mudanças

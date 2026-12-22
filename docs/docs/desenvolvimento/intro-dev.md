@@ -1,7 +1,3 @@
----
-sidebar_position: 1
----
-
 # Introdução para Devs
 
 Bem-vindo ao guia de desenvolvimento do Simulador Financeiro!
@@ -45,12 +41,6 @@ SimuladorFinanceiro/
 - **TailwindCSS** — Estilização
 - **Recharts** — Gráficos
 
-## Próximos Passos
-
-- [Setup do Ambiente](./setup.md) — Configure sua máquina para desenvolvimento
-- [Estrutura de Pastas](./estrutura-pastas.md) — Entenda como o projeto é organizado
-- [Convenções do Frontend](./convencoes-frontend.md) — Como o frontend busca dados e monta formulários
-- [Contribuindo](./contribuindo.md) — Aprenda como enviar suas primeiras contribuições
 
 ## Recursos Úteis
 

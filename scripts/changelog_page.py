@@ -8,15 +8,11 @@ import re
 from pathlib import Path
 
 CHANGELOG_PATH = Path("CHANGELOG.md")
-PAGE_PATH = Path("docs/docs/como-usar/novidades.md")
+PAGE_PATH = Path("docs/docs/novidades.md")
 
-PAGE_HEADER = """---
-sidebar_position: 10
----
+PAGE_HEADER = """# Novidades
 
-# Novidades
-
-O que mudou em cada versão do Simulador Financeiro, da mais nova para a mais antiga. Cada versão diz se as partidas salvas e o `config.toml` continuam valendo. Como o número é escolhido: [Versionamento](../desenvolvimento/versionamento.md).
+O que mudou em cada versão do Simulador Financeiro, da mais nova para a mais antiga. Cada versão diz se as partidas salvas e o `config.toml` continuam valendo. Como o número é escolhido: [Versionamento](./desenvolvimento/versionamento.md).
 
 """
 

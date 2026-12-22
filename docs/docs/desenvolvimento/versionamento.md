@@ -1,7 +1,3 @@
----
-sidebar_position: 8
----
-
 # Versionamento
 
 O projeto segue o [SemVer](https://semver.org/lang/pt-BR/): `MAIOR.MENOR.CORREÇÃO`, como em `2.1.3`. O número responde a uma pergunta sobre quem já tem o app instalado: **atualizar vai quebrar alguma coisa?**
@@ -42,7 +38,7 @@ O `!` é a única marca de quebra de compatibilidade, e quem faz o commit que qu
 
 ## Changelog
 
-O `CHANGELOG.md` da raiz é gerado pelo mesmo `git-cliff`, sem edição manual: `feat:` vira "Novidades", `fix:` vira "Correções", e os outros tipos ficam de fora. Cada seção diz se as partidas salvas e o `config.toml` continuam valendo. A seção da versão vira a descrição da release no GitHub e a página [Novidades](../como-usar/novidades.md) destes docs.
+O `CHANGELOG.md` da raiz é gerado pelo mesmo `git-cliff`, sem edição manual: `feat:` vira "Novidades", `fix:` vira "Correções", e os outros tipos ficam de fora. Cada seção diz se as partidas salvas e o `config.toml` continuam valendo. A seção da versão vira a descrição da release no GitHub e a página [Novidades](/novidades) destes docs.
 
 ### Nome e resumo da versão
 

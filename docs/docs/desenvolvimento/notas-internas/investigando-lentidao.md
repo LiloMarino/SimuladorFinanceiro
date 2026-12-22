@@ -1,14 +1,10 @@
----
-sidebar_position: 9
----
-
 # Investigando lentidão
 
 Quando a partida trava ou o tempo anda mais devagar que o pedido, o caminho é: **ligar o modo debug**, achar **qual ponto** gasta o tempo no painel Desempenho e, só então, olhar **dentro** dele com um perfil (rota, motor ou `py-spy`). Nada disso muda código nem manda dados para fora da máquina.
 
 ## 1. Ligar o modo debug
 
-O painel só existe com o servidor em modo debug, decidido ao subir (veja [Modo debug](./setup#modo-debug)). Feche o app e abra de novo com `--debug`, ou ponha `enabled = true` em `[debug]` no `config.toml`. Só o host vê o item **Desempenho** no menu: as medições são do servidor dele.
+O painel só existe com o servidor em modo debug, decidido ao subir (veja [Modo debug](../setup#modo-debug)). Feche o app e abra de novo com `--debug`, ou ponha `enabled = true` em `[debug]` no `config.toml`. Só o host vê o item **Desempenho** no menu: as medições são do servidor dele.
 
 ## 2. Ler o painel Desempenho
 
@@ -52,7 +48,7 @@ Cada evento que o servidor envia pesa em três lugares: no servidor, que monta a
 
 - **`Server-Timing`**: com o debug ligado, toda resposta HTTP traz esse cabeçalho com o tempo do servidor. Abra a aba **Rede** (F12) do navegador e veja a coluna de tempo da resposta. Um 500 tratado pelo servidor não traz o cabeçalho, mas entra na medição.
 - **`logs/slow.log`**: qualquer chamada acima de 500 ms (HTTP, evento ou dia do motor) vai para esse arquivo, com a rota e o tempo.
-- **`logs/app.log`** e os arquivos por área ganham o `DEBUG` do app no modo debug (veja [Logs](./logs.md)). O SQL só entra com `sql = true` em `[debug]`, no `database.log`.
+- **`logs/app.log`** e os arquivos por área ganham o `DEBUG` do app no modo debug (veja [Logs](../logs)). O SQL só entra com `sql = true` em `[debug]`, no `database.log`.
 
 ## 4. Olhando dentro do ponto caro
 
@@ -111,8 +107,3 @@ A saída traz, para cada etapa do dia, a **mediana** e o **p95** dos primeiros e
 - **Mediana**: o valor do meio. Com dias de 10, 11, 12, 900 e 10,5 ms, a mediana é 11 ms: o dia travado de 900 ms não a distorce, ao contrário da média.
 - **p95**: o tempo que 95% dos dias não passam (veja [O que é o p95](#o-que-é-o-p95)).
 - **Razão**: mediana do fim dividida pela do começo. Perto de **1,0** o dia custa o mesmo no dia 1.000 que no dia 1: bom. **3,0** quer dizer que o dia ficou três vezes mais lento com o passar da partida, e é o sinal de que alguma etapa cresce com o histórico.
-
-## Próximos Passos
-
-- [Configuração TOML e modo debug](./setup#modo-debug)
-- [Diretrizes Async vs Sync](./async-vs-sync.md): onde costuma estar o gargalo de uma rota lenta

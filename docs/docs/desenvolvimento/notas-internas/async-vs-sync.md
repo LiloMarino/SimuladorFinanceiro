@@ -1,7 +1,3 @@
----
-sidebar_position: 6
----
-
 # Diretrizes Async vs Sync
 
 Este projeto adota **deliberadamente** um modelo híbrido (**sync + async**).

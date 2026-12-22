@@ -23,5 +23,5 @@ yarn-error.log*
 # e `generate:api` (do openapi.json)
 /src/generated
 /docs/desenvolvimento/_enums.md
-/docs/como-usar/novidades.md
+/docs/novidades.md
 /docs/api

@@ -1,7 +1,3 @@
----
-sidebar_position: 4
----
-
 # Ciclo de Desenvolvimento com Banco de Dados
 
 
@@ -122,11 +118,3 @@ ou, em consultas mais complexas:
 stmt = select(User).where(User.id == 1)
 session.execute(stmt).scalar_one_or_none()
 ```
-
----
-
-## Próximos Passos
-
-* [Diretrizes Async vs Sync](./async-vs-sync.md)
-* [Estrutura de Pastas](./estrutura-pastas.md)
-

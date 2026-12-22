@@ -1,7 +1,3 @@
----
-sidebar_position: 12
----
-
 # Dados derivados: a fonte e as cópias
 
 O que aconteceu na partida mora nos **eventos**: operações, fluxos de caixa, eventos do governo e do crédito. Todo o resto se calcula a partir deles. Quando refazer essa conta custa caro, o resultado vira uma **cópia derivada**, gravada aos poucos e reconstruível a qualquer hora a partir da fonte.

@@ -1,9 +1,8 @@
 ---
 slug: /
-sidebar_position: 1
 ---
 
-# Introdução
+# Simulador Financeiro
 
 **Invista no mercado brasileiro com preços reais, numa sala com seus amigos.**
 
@@ -11,37 +10,34 @@ O Simulador Financeiro é um jogo de investimentos inspirado em jogos de estrat�
 
 ![O jogo rodando: o tempo da simulação avança e a carteira acompanha](/demo/gifs/time.gif)
 
-As [novidades de cada versão](./como-usar/novidades.md) ficam numa página só.
+## Para onde ir
 
-## O que ele faz
+| Você quer | Vá para |
+| --- | --- |
+| Instalar e jogar a primeira vez | [Primeiros passos](/primeiros-passos/instalacao): a instalação e uma [primeira partida](/primeiros-passos/primeira-partida) passo a passo |
+| Aprender uma tela | [Como usar](/como-usar/lobby): um guia por tela, agrupado em partida, investir, governo, carreira e ferramentas |
+| Consultar um valor, uma regra ou um catálogo | [Referência](/referencia/regras-da-partida): regras da partida, tipos de ordem, impostos, métricas, conquistas e atalhos |
+| Entender por que o jogo faz o que faz | [Como funciona](/como-funciona/nota-da-partida): a nota da partida, o governo, a renda fixa, as gestoras e o preço |
+| Mexer no código | [Desenvolvimento](/desenvolvimento/intro-dev): setup, estrutura de pastas, convenções e contribuição |
+| Ver o que mudou em cada versão | [Novidades](/novidades) |
 
-- **Renda variável**: compre e venda ações, FIIs e ETFs com cotações históricas reais.
-- **Renda fixa**: aplique em CDB, LCI, LCA e Tesouro Direto, que rendem sobre CDI, SELIC e IPCA.
-- **Estatísticas**: acompanhe a evolução do patrimônio, o retorno e o risco da carteira.
-- **Multiplayer**: um jogador abre a sala e os amigos entram pelo endereço dele, todos com o mesmo capital.
-- **Carteira**: patrimônio, alocação por classe e imposto de renda num só lugar.
-- **Meta**: nas partidas de corrida à meta e de viver de renda, o seu progresso até a meta e a distância para os outros jogadores.
-- **Conquistas**: objetivos que a partida vai liberando enquanto você joga.
-- **Correlação**: o quanto os ativos andam juntos, para diversificar de verdade.
-- **Futuro gerado**: depois do último pregão real, o simulador gera um futuro plausível para a partida seguir.
-- **Importação de ativos**: traga o histórico de outros ativos para jogar com eles.
-- **Estratégias automáticas**: em breve.
+## Como usar, por assunto
 
-O [Tour pelo jogo](./tour.md) mostra uma partida inteira em seis cenas.
+- **Partida**: [lobby](/como-usar/lobby), [multiplayer](/como-usar/multiplayer), [configurações](/como-usar/configuracoes), [Como jogar](/como-usar/como-jogar) e [bot pela API](/como-usar/bot-pela-api).
+- **Investir**: [carteira](/como-usar/carteira), [renda variável](/como-usar/renda-variavel), [renda fixa](/como-usar/renda-fixa), [Tesouro](/como-usar/tesouro), [gestoras](/como-usar/gestoras), [crédito](/como-usar/credito) e [extrato](/como-usar/extrato).
+- **Governo**: [governo](/como-usar/governo), [eleição e mapa](/como-usar/eleicao-e-mapa) e [economia](/como-usar/economia).
+- **Carreira**: [profissão](/como-usar/profissao), [meta](/como-usar/meta), [conquistas](/como-usar/conquistas) e [estatísticas](/como-usar/estatisticas).
+- **Ferramentas**: [estratégias automáticas](/como-usar/estrategias), [backtest](/como-usar/backtest), [correlação](/como-usar/correlacao), [central de dados](/como-usar/central-de-dados) e [jornal](/como-usar/jornal).
 
 ## Tipos de partida
 
-O host escolhe o tipo no lobby:
+O host escolhe o tipo no lobby ([detalhes de cada tipo](/referencia/tipos-de-partida)):
 
 - **Clássica**: joga até a data final, e o critério escolhido diz quem vence.
 - **Corrida à meta**: vence quem chegar primeiro a um patrimônio-alvo.
 - **Viver de renda**: com salário, despesa e imprevistos, vence quem chegar à independência financeira.
+- **Política** (com a expansão Governo & Política): vence o partido com mais capital político na data final.
 - **Aquisição hostil** (com a expansão Gestoras): vence o último jogador de pé na disputa pelo controle das gestoras.
-
-## Por onde começar
-
-- Para jogar, comece pela [instalação](./como-usar/instalacao.md) e siga para o [lobby](./como-usar/lobby.md).
-- Para desenvolver, veja o [setup do ambiente](./desenvolvimento/setup.md) e como [contribuir](./desenvolvimento/contribuindo.md).
 
 ## Licença
 

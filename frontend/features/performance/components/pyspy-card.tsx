@@ -2,7 +2,8 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { CopyButton } from "./copy-button";
 
-const DOCS_URL = "https://lilomarino.github.io/SimuladorFinanceiro/desenvolvimento/investigando-lentidao";
+const DOCS_URL =
+  "https://lilomarino.github.io/SimuladorFinanceiro/desenvolvimento/notas-internas/investigando-lentidao";
 
 interface PySpyCardProps {
   pid: number;

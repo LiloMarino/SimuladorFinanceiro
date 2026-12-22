@@ -1,7 +1,3 @@
----
-sidebar_position: 2
----
-
 # Setup do Ambiente
 
 Configure seu ambiente de desenvolvimento para contribuir com o projeto.
@@ -202,7 +198,7 @@ Ligado, o modo debug:
 - grava o `DEBUG` do código do app (ordem recebida e casada, dia simulado, importação por ticker, cada requisição HTTP) no `app.log` e nos arquivos por área (`simulation.log`, `realtime.log`, `import.log`). As bibliotecas (`sqlalchemy`, `engineio`, `socketio`, `urllib3`, `asyncio`) continuam em `WARNING`, o `error.log` segue só com `ERROR` e `CRITICAL`, e o terminal não muda;
 - com `sql = true`, grava as consultas SQL no `database.log` (e só nele);
 - mostra as ferramentas do TanStack Query (o botão no canto da tela) e libera os logs `debug` e `log` do console do navegador, inclusive no executável. Desligado, o front se comporta igual em desenvolvimento e no executável;
-- libera o painel **Desempenho** (só para o host), que mede onde o tempo vai na partida. Veja [Investigando lentidão](./investigando-lentidao.md).
+- libera o painel **Desempenho** (só para o host), que mede onde o tempo vai na partida. Veja [Investigando lentidão](./notas-internas/investigando-lentidao).
 
 O servidor informa o modo em `GET /api/settings` (campo `debug`, somente leitura).
 
@@ -222,9 +218,10 @@ Os comandos valem para a partida em andamento (sem partida, o console recusa), l
 | `give_event <jogador> <evento>` | Aplica um imprevisto como se tivesse sido sorteado. A demissão grava o dia e vale como a sorteada: paga o FGTS, corta o salário do mês seguinte e aparece no resumo e no histórico da vida. |
 | `give_presidency <jogador>` | O jogador assume hoje a presidência pelo partido dele, até a próxima posse do calendário. |
 | `start_impeachment` | Abre o pedido de impeachment do presidente em exercício. |
-| `set_selic <taxa>` | Decide a SELIC de amanhã até a próxima reunião do Copom (só com a SELIC do governo). |
+| `set_selic <taxa>` | Decide a Selic de amanhã até a próxima reunião do Copom (só com a Selic do governo). |
 | `join_party <jogador> <sigla>` | Filia o jogador a um partido, já valendo para a próxima eleição. |
 | `pass_exam <jogador>` | Garante a aprovação do Administrador inscrito no concurso. |
+| `unlock_achievement <jogador> <código>` | Desbloqueia a conquista e dispara o aviso na tela do jogador, como se ele a tivesse ganhado. |
 | `unban_fund <jogador>` | Encerra a quarentena de 6 meses para fundar uma gestora. |
 
 Dá para chamar sem a interface, com o cookie `client_id` do host (porta 8000, ou a de `[server] port`):
@@ -238,14 +235,3 @@ curl -b "client_id=<id do host>" -H "Content-Type: application/json"   -d '{"lin
 ```
 
 As duas rotas respondem 404 com o modo debug desligado e 403 para quem não é o host.
-
-
----
-
-## Próximos Passos
-
-Agora que seu ambiente está configurado:
-
-- [Estrutura de Pastas](./estrutura-pastas) — Entenda como o código está organizado
-- [Contribuindo](./contribuindo) — Saiba como enviar suas mudanças
-- [Ciclo de Desenvolvimento com BD](./ciclo-banco-dados) — Como trabalhar com o banco de dados

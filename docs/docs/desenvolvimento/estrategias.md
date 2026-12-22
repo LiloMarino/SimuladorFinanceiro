@@ -1,7 +1,3 @@
----
-sidebar_position: 3.7
----
-
 # Escrevendo uma estratégia
 
 Como acrescentar ao app uma estratégia de investimento própria: a classe base, o que ela recebe a cada dia, como declarar nome e parâmetros e onde registrá-la. Quem prefere não mexer no código do app pode jogar como um bot, escrito em qualquer linguagem, pelas rotas HTTP e pelo Socket.IO que a própria interface usa: veja [Bot pela API](../como-usar/bot-pela-api.md).

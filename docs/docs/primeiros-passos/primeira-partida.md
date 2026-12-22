@@ -1,0 +1,74 @@
+---
+description: A partida guiada de cinco minutos e, depois dela, uma partida de verdade do lobby ao resultado.
+---
+
+# Primeira partida
+
+Dois passos: uma partida guiada de uns cinco minutos, que ensina os gestos básicos sozinho no seu navegador, e depois uma partida de verdade, contada aqui em seis cenas.
+
+## A partida guiada
+
+No lobby, a seção **Fora da partida** tem o cartão **Tutoriais**. Ele abre uma janela com as partidas gravadas, e a **Primeira partida** (5 min) ensina a comprar uma ação, aplicar em renda fixa, deixar o mês virar e comparar com o CDI. O botão **Jogar** começa.
+
+A partida roda de 1º de janeiro a 31 de dezembro de 2019, sempre com os mesmos preços, e fica só no seu navegador: a sala do lobby não é tocada e a partida não destrava conquistas. Você começa com R$ 10.000 e um painel de **Objetivos da partida guiada** acompanha o progresso ("N de 4"). O tempo só anda quando você aperta o play, e a partida pausa sozinha a cada objetivo cumprido. Os quatro objetivos, em ordem:
+
+1. **Comprar uma ação.** Em **Renda variável**, abra a PETR4 e compre 10 pela boleta.
+2. **Aplicar parte do caixa em renda fixa.** Em **Renda fixa**, escolha o CDB indicado e aplique R$ 5.000.
+3. **Avançar o tempo até virar o mês.** Aperte o play no topo e deixe os dias passarem até fevereiro.
+4. **Ver se a carteira rendeu mais que o CDI.** Em **Estatísticas**, abra **Rentabilidade** e compare a carteira com o CDI.
+
+O botão **Mostrar onde** de cada objetivo aponta para o lugar na tela. A partida guiada usa só quatro telas (carteira, renda variável, renda fixa e estatísticas); o resto do menu fica com um cadeado. No fim, o painel mostra quanto a carteira rendeu em janeiro contra o CDI, e **Encerrar** volta ao lobby. **Sair**, no painel, abandona a partida a qualquer momento.
+
+A janela marca com **Concluído** o que você já fez, e o botão passa a ser **Jogar de novo**. Esse registro fica no navegador: em outro navegador ou depois de limpar os dados do site, a lista recomeça.
+
+## Uma partida de verdade
+
+Com os gestos na mão, é hora de uma partida de verdade. As seis cenas abaixo mostram uma do começo ao fim, e cada uma aponta a página de **Como usar** que explica a tela por inteiro.
+
+### 1. O lobby
+
+Você entra com um apelido, configura as regras e inicia a simulação. Quem joga em grupo convida os amigos pelo link da sala.
+
+![Entrando no lobby e iniciando uma nova simulação](/demo/gifs/lobby.gif)
+
+Detalhes em [Lobby](/como-usar/lobby) e [Multiplayer](/como-usar/multiplayer).
+
+### 2. Comprando ações
+
+Em **Renda variável** você escolhe um ativo, informa a quantidade e compra. O preço é o do pregão que a simulação está vivendo.
+
+![Comprando 300 ações de PETR4 na renda variável](/demo/gifs/stocks.gif)
+
+Detalhes em [Renda variável](/como-usar/renda-variavel).
+
+### 3. Aplicando em renda fixa
+
+Em **Renda fixa** cada título mostra o que rende e por quanto tempo prende o dinheiro. Você informa o valor e aplica.
+
+![Aplicando em um título de renda fixa](/demo/gifs/fixed-income.gif)
+
+Detalhes em [Renda fixa](/como-usar/renda-fixa).
+
+### 4. O tempo passa
+
+A simulação avança em dias. Você pausa, retoma e escolhe a velocidade (de 1× a 100×), e a **Carteira** acompanha o valor de tudo o que você tem.
+
+![A carteira acompanhando o tempo da simulação a 100×](/demo/gifs/time.gif)
+
+Detalhes em [Carteira](/como-usar/carteira).
+
+### 5. Estatísticas
+
+As **Estatísticas** resumem como a carteira foi: rentabilidade, risco e a nota geral da partida.
+
+![Abas Geral, Rentabilidade e Risco das estatísticas](/demo/gifs/statistics.gif)
+
+Detalhes em [Estatísticas](/como-usar/estatisticas).
+
+### 6. Fechamento
+
+Em **Configurações** o host encerra a partida, e a tela de resultado mostra como cada jogador terminou.
+
+![Encerrando a partida e vendo o resultado](/demo/gifs/closing.gif)
+
+O que fazer depois do resultado está em [Lobby](/como-usar/lobby). Durante a partida, o **Como jogar** explica cada tela sem sair dela: veja [Como jogar](/como-usar/como-jogar).

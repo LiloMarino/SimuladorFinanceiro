@@ -23,6 +23,7 @@ const config: Config = {
   projectName,
   deploymentBranch: "gh-pages",
   onBrokenLinks: "throw",
+  onBrokenAnchors: "throw",
 
   i18n: {
     defaultLocale: "pt-BR",
@@ -57,6 +58,30 @@ const config: Config = {
   ],
 
   plugins: [
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        // Caminhos que o executável já distribuído e links de fora ainda usam levam à página que tem o conteúdo.
+        redirects: [
+          { from: "/intro", to: "/" },
+          { from: "/tour", to: "/primeiros-passos/primeira-partida" },
+          { from: "/como-usar/instalacao", to: "/primeiros-passos/instalacao" },
+          { from: "/como-usar/futuro-gerado", to: "/como-funciona/futuro-gerado" },
+          { from: "/como-usar/importacao-ativos", to: "/como-usar/central-de-dados" },
+          { from: "/como-usar/novidades", to: "/novidades" },
+          { from: "/como-usar/investimentos/renda-variavel", to: "/como-usar/renda-variavel" },
+          { from: "/como-usar/investimentos/renda-fixa", to: "/como-usar/renda-fixa" },
+          { from: "/como-usar/investimentos/analise-tecnica", to: "/referencia/indicadores-tecnicos" },
+          { from: "/desenvolvimento/async-vs-sync", to: "/desenvolvimento/notas-internas/async-vs-sync" },
+          { from: "/desenvolvimento/investigando-lentidao", to: "/desenvolvimento/notas-internas/investigando-lentidao" },
+          { from: "/desenvolvimento/cotacoes-em-lote", to: "/desenvolvimento/notas-internas/cotacoes-em-lote" },
+          { from: "/desenvolvimento/ordenacao-tabelas", to: "/desenvolvimento/notas-internas/ordenacao-tabelas" },
+          { from: "/desenvolvimento/pausa-e-negociacao", to: "/desenvolvimento/notas-internas/pausa-e-negociacao" },
+          { from: "/desenvolvimento/calibrando-profissoes", to: "/desenvolvimento/notas-internas/calibrando-profissoes" },
+          { from: "/desenvolvimento/dados-derivados", to: "/desenvolvimento/notas-internas/dados-derivados" },
+        ],
+      },
+    ],
     [
       "docusaurus-plugin-openapi-docs",
       {
@@ -102,6 +127,7 @@ const config: Config = {
           position: "left",
           label: "API",
         },
+        { to: "/novidades", label: "Novidades", position: "left" },
         {
           href: `https://github.com/${organizationName}/${projectName}`,
           label: "GitHub",
@@ -116,8 +142,9 @@ const config: Config = {
         {
           title: "Documentação",
           items: [
-            { label: "Introdução", to: "/" },
-            { label: "Como Usar", to: "/como-usar/instalacao" },
+            { label: "Início", to: "/" },
+            { label: "Primeiros passos", to: "/primeiros-passos/instalacao" },
+            { label: "Como usar", to: "/como-usar/lobby" },
             { label: "Desenvolvimento", to: "/desenvolvimento/intro-dev" },
           ],
         },

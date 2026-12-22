@@ -66,11 +66,11 @@ Baixe o arquivo do seu sistema na página de [Releases](https://github.com/LiloM
 | Linux | `SimuladorFinanceiro-linux` | PostgreSQL instalado e um arquivo `.env` configurado. |
 | macOS | `SimuladorFinanceiro-macos` | PostgreSQL instalado e um arquivo `.env` configurado. |
 
-O passo a passo de cada sistema está na [página de instalação](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/instalacao).
+O passo a passo de cada sistema está na [página de instalação](https://lilomarino.github.io/SimuladorFinanceiro/primeiros-passos/instalacao).
 
 ## Documentação
 
-O [site da documentação](https://lilomarino.github.io/SimuladorFinanceiro/) tem um tour pelo jogo, um guia de cada tela e a documentação para quem desenvolve.
+O [site da documentação](https://lilomarino.github.io/SimuladorFinanceiro/) tem a primeira partida passo a passo, um guia de cada tela, a referência das regras e a documentação para quem desenvolve.
 
 ## Desenvolvimento
 

@@ -202,7 +202,7 @@ const registry = {
     },
     duration: 19,
     beats: COMPOUND_TIMELINE,
-    docs: "como-usar/investimentos/renda-fixa",
+    docs: "como-usar/renda-fixa",
     loadIllustration: () => import("../topics/compound-interest"),
   },
   "risk-return": {
@@ -228,7 +228,7 @@ const registry = {
     },
     duration: 16,
     beats: RISK_TIMELINE,
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/risk-return"),
   },
   diversification: {
@@ -253,7 +253,7 @@ const registry = {
     },
     duration: 15,
     beats: DIVERSIFICATION_TIMELINE,
-    docs: "como-usar/correlacao",
+    docs: "como-funciona/correlacao",
     loadIllustration: () => import("../topics/diversification"),
   },
   "real-return": {
@@ -279,7 +279,7 @@ const registry = {
     },
     duration: 16,
     beats: REAL_TIMELINE,
-    docs: "como-usar/investimentos/renda-fixa",
+    docs: "como-usar/renda-fixa",
     loadIllustration: () => import("../topics/real-return"),
   },
   "cdi-benchmark": {
@@ -310,7 +310,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/cdi-benchmark"),
   },
   liquidity: {
@@ -336,7 +336,7 @@ const registry = {
     },
     duration: 17,
     beats: LIQUIDITY_TIMELINE,
-    docs: "como-usar/investimentos/renda-fixa",
+    docs: "como-usar/renda-fixa",
     loadIllustration: () => import("../topics/liquidity"),
   },
   "order-book-offers": {
@@ -367,7 +367,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/investimentos/renda-variavel",
+    docs: "como-funciona/preco-e-ofertas",
     loadIllustration: () => import("../topics/order-book-offers"),
   },
   "average-price": {
@@ -429,7 +429,7 @@ const registry = {
       { start: 7.5, step: 2 },
       { start: 12, step: 3 },
     ],
-    docs: "como-usar/extrato",
+    docs: "referencia/impostos",
     loadIllustration: () => import("../topics/sale-tax"),
   },
   "stop-order": {
@@ -460,7 +460,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 12, step: 3 },
     ],
-    docs: "como-usar/investimentos/renda-variavel",
+    docs: "referencia/tipos-de-ordem",
     loadIllustration: () => import("../topics/stop-order"),
   },
   "target-and-stop": {
@@ -492,7 +492,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/investimentos/renda-variavel",
+    docs: "referencia/tipos-de-ordem",
     loadIllustration: () => import("../topics/target-and-stop"),
   },
   fibonacci: {
@@ -523,7 +523,7 @@ const registry = {
       { start: 7.5, step: 2 },
       { start: 11.5, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/fibonacci"),
   },
   volume: {
@@ -553,7 +553,7 @@ const registry = {
       { start: 8, step: 2 },
       { start: 12.5, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/volume"),
   },
   "bollinger-bands": {
@@ -584,7 +584,7 @@ const registry = {
       { start: 9, step: 2 },
       { start: 13, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/bollinger-bands"),
   },
   rsi: {
@@ -614,7 +614,7 @@ const registry = {
       { start: 8.5, step: 2 },
       { start: 12.5, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/rsi"),
   },
   stochastic: {
@@ -644,7 +644,7 @@ const registry = {
       { start: 9, step: 2 },
       { start: 12.5, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/stochastic"),
   },
   macd: {
@@ -675,7 +675,7 @@ const registry = {
       { start: 9, step: 2 },
       { start: 13, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/macd"),
   },
   atr: {
@@ -705,7 +705,7 @@ const registry = {
       { start: 8.5, step: 2 },
       { start: 13, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/atr"),
   },
   obv: {
@@ -735,7 +735,7 @@ const registry = {
       { start: 7.5, step: 2 },
       { start: 12, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/obv"),
   },
   "technical-summary": {
@@ -765,7 +765,7 @@ const registry = {
       { start: 9.5, step: 2 },
       { start: 12.5, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/technical-summary"),
   },
   "reading-candles": {
@@ -796,7 +796,7 @@ const registry = {
       { start: 10, step: 2 },
       { start: 13.5, step: 3 },
     ],
-    docs: "como-usar/investimentos/analise-tecnica",
+    docs: "referencia/indicadores-tecnicos",
     loadIllustration: () => import("../topics/reading-candles"),
   },
   dividends: {
@@ -1275,7 +1275,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/investimentos/renda-fixa",
+    docs: "referencia/impostos",
     loadIllustration: () => import("../topics/fixed-income-tax"),
   },
   "dollar-account": {
@@ -1301,7 +1301,7 @@ const registry = {
     },
     duration: 23,
     beats: DOLLAR_TIMELINE,
-    docs: "como-usar/investimentos/renda-fixa",
+    docs: "como-funciona/renda-fixa-e-tesouro",
     loadIllustration: () => import("../topics/dollar-account"),
   },
   "treasury-bonds": {
@@ -1327,7 +1327,7 @@ const registry = {
     },
     duration: 24,
     beats: TREASURY_BONDS_TIMELINE,
-    docs: "como-usar/investimentos/renda-fixa",
+    docs: "como-funciona/renda-fixa-e-tesouro",
     loadIllustration: () => import("../topics/treasury-bonds"),
   },
   "mark-to-market": {
@@ -1353,7 +1353,7 @@ const registry = {
     },
     duration: 25,
     beats: MARK_TIMELINE,
-    docs: "como-usar/investimentos/renda-fixa",
+    docs: "como-funciona/renda-fixa-e-tesouro",
     loadIllustration: () => import("../topics/mark-to-market"),
   },
   "treasury-risk": {
@@ -1379,7 +1379,7 @@ const registry = {
     },
     duration: 20.5,
     beats: TREASURY_TIMELINE,
-    docs: "como-usar/investimentos/renda-fixa",
+    docs: "como-funciona/renda-fixa-e-tesouro",
     loadIllustration: () => import("../topics/treasury-risk"),
   },
   "fund-premium": {
@@ -1410,7 +1410,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/gestoras",
+    docs: "como-funciona/gestoras",
     loadIllustration: () => import("../topics/fund-premium"),
   },
   "fund-fees": {
@@ -1441,7 +1441,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/gestoras",
+    docs: "como-funciona/gestoras",
     loadIllustration: () => import("../topics/fund-fees"),
   },
   "fund-income": {
@@ -1471,7 +1471,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/gestoras",
+    docs: "como-funciona/gestoras",
     loadIllustration: () => import("../topics/fund-income"),
   },
   "fund-issuance": {
@@ -1653,7 +1653,7 @@ const registry = {
       { start: 8, step: 2 },
       { start: 11.5, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/portfolio-returns"),
   },
   "return-on-contributions": {
@@ -1684,7 +1684,7 @@ const registry = {
       { start: 6.5, step: 2 },
       { start: 10.5, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/return-on-contributions"),
   },
   "return-sources": {
@@ -1715,7 +1715,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11.5, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/return-sources"),
   },
   drawdown: {
@@ -1746,7 +1746,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 10.5, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/drawdown"),
   },
   volatility: {
@@ -1777,7 +1777,7 @@ const registry = {
       { start: 6.5, step: 2 },
       { start: 10, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/volatility"),
   },
   "sharpe-sortino": {
@@ -1808,7 +1808,7 @@ const registry = {
       { start: 6.5, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/sharpe-sortino"),
   },
   "turnover-impact": {
@@ -1839,7 +1839,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/turnover-impact"),
   },
   score: {
@@ -1870,7 +1870,7 @@ const registry = {
       { start: 7.5, step: 2 },
       { start: 11.5, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "como-funciona/nota-da-partida",
     loadIllustration: () => import("../topics/score"),
   },
   "sector-spread": {
@@ -1901,7 +1901,7 @@ const registry = {
       { start: 5.5, step: 2 },
       { start: 10, step: 3 },
     ],
-    docs: "como-usar/estatisticas",
+    docs: "referencia/metricas",
     loadIllustration: () => import("../topics/sector-spread"),
   },
   "backtest-futures": {
@@ -1931,7 +1931,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/futuro-gerado",
+    docs: "como-usar/backtest",
     loadIllustration: () => import("../topics/backtest-futures"),
   },
   correlation: {
@@ -1991,7 +1991,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-medidas-e-economia",
     loadIllustration: () => import("../topics/selic-copom"),
   },
   "real-rate": {
@@ -2021,7 +2021,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-medidas-e-economia",
     loadIllustration: () => import("../topics/real-rate"),
   },
   "economy-links": {
@@ -2053,7 +2053,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-medidas-e-economia",
     loadIllustration: () => import("../topics/economy-links"),
   },
   dollar: {
@@ -2084,7 +2084,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-medidas-e-economia",
     loadIllustration: () => import("../topics/dollar"),
   },
   "public-debt": {
@@ -2114,7 +2114,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-medidas-e-economia",
     loadIllustration: () => import("../topics/public-debt"),
   },
   "taxes-spending": {
@@ -2145,7 +2145,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-medidas-e-economia",
     loadIllustration: () => import("../topics/taxes-spending"),
   },
   "congress-base": {
@@ -2175,7 +2175,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-congresso-e-impeachment",
     loadIllustration: () => import("../topics/congress-base"),
   },
   amendments: {
@@ -2206,7 +2206,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-congresso-e-impeachment",
     loadIllustration: () => import("../topics/amendments"),
   },
   seats: {
@@ -2236,7 +2236,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-eleicao",
     loadIllustration: () => import("../topics/seats"),
   },
   polls: {
@@ -2266,7 +2266,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-eleicao",
     loadIllustration: () => import("../topics/polls"),
   },
   "voter-affinity": {
@@ -2296,7 +2296,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-eleicao",
     loadIllustration: () => import("../topics/voter-affinity"),
   },
   "promises-capital": {
@@ -2327,7 +2327,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-eleicao",
     loadIllustration: () => import("../topics/promises-capital"),
   },
   "state-companies": {
@@ -2358,7 +2358,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-medidas-e-economia",
     loadIllustration: () => import("../topics/state-companies"),
   },
   "sovereign-fund": {
@@ -2388,7 +2388,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/governo",
+    docs: "como-funciona/governo-medidas-e-economia",
     loadIllustration: () => import("../topics/sovereign-fund"),
   },
   "profession-income": {
@@ -2419,7 +2419,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/profession-income"),
   },
   "life-risks": {
@@ -2450,7 +2450,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/life-risks"),
   },
   "sector-experience": {
@@ -2481,7 +2481,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/sector-experience"),
   },
   "clt-regime": {
@@ -2512,7 +2512,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/clt-regime"),
   },
   "bank-employee": {
@@ -2543,7 +2543,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/bank-employee"),
   },
   "broker-room": {
@@ -2574,7 +2574,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/broker-room"),
   },
   "company-capital": {
@@ -2605,7 +2605,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/company-capital"),
   },
   "service-price": {
@@ -2636,7 +2636,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/service-price"),
   },
   "locked-dollar": {
@@ -2667,7 +2667,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/locked-dollar"),
   },
   "rental-income": {
@@ -2697,7 +2697,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/rental-income"),
   },
   "first-job": {
@@ -2728,7 +2728,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/first-job"),
   },
   welfare: {
@@ -2759,7 +2759,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/welfare"),
   },
   pension: {
@@ -2790,7 +2790,7 @@ const registry = {
       { start: 7, step: 2 },
       { start: 11, step: 3 },
     ],
-    docs: "como-usar/lobby",
+    docs: "como-funciona/profissoes",
     loadIllustration: () => import("../topics/pension"),
   },
 } as const satisfies { [K in TopicId]: Topic & { id: K } };

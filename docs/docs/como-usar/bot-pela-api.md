@@ -1,16 +1,18 @@
 ---
-sidebar_position: 12
+description: Como escrever um bot que joga uma partida pelas mesmas rotas HTTP e pelo mesmo Socket.IO da interface, com um exemplo completo em Python.
 ---
 
 # Bot pela API
 
-Quer testar uma estratégia que não está entre as estratégias prontas do app? Escreva um **bot**: um programa na sua máquina que entra na partida como um jogador qualquer, usando as mesmas rotas HTTP e o mesmo Socket.IO que a interface usa. Ele pode ser escrito em qualquer linguagem; o exemplo desta página é em Python.
+Quer testar uma ideia que não está entre as estratégias prontas do app? Escreva um **bot**: um programa na sua máquina que entra na partida como um jogador qualquer, usando as mesmas rotas HTTP e o mesmo Socket.IO que a interface usa. Ele pode ser escrito em qualquer linguagem; o exemplo desta página é em Python.
+
+Se o que você quer é um modo automático sem programar, as [estratégias do app](/como-usar/estrategias) operam a sua carteira pelas mesmas regras, e o [backtest](/como-usar/backtest) mede o resultado delas em anos de mercado sem esperar o jogo.
 
 O simulador não executa o seu código: o bot roda no seu computador e só manda ordens. Por isso ele funciona com o executável, sem instalar nada no servidor e sem mexer no código do app.
 
 ## O caminho de um bot
 
-Todas as rotas começam em `/api` e estão descritas na [referência da API](/api/simulador-financeiro). O endereço é o do host: `http://localhost:8000` no próprio computador, ou o IP da [rede local ou da VPN](./multiplayer.md#configuração-de-rede) para jogar de outra máquina.
+Todas as rotas começam em `/api` e estão descritas na [referência da API](/api/simulador-financeiro). O endereço é o do host: `http://localhost:8000` no próprio computador, ou o IP da rede local ou da VPN, como descrito em [Multiplayer](/como-usar/multiplayer), para jogar de outra máquina.
 
 ### 1. Sessão
 
@@ -18,13 +20,13 @@ Todas as rotas começam em `/api` e estão descritas na [referência da API](/ap
 
 ### 2. Nickname
 
-`POST /api/user/register` com `{"nickname": "MeuBot"}`. Se o nickname já existe, a resposta é 409; para voltar a ser o mesmo jogador de uma execução anterior, use `POST /api/user/claim` com o mesmo nickname. O `claim` responde 409 enquanto a conexão da execução anterior ainda está aberta; espere alguns segundos e tente de novo.
+`POST /api/user/register` com `{"nickname": "MeuBot"}`; o nickname tem de 1 a 20 caracteres e não aceita `#`. Se o nickname já existe, a resposta é 409; para voltar a ser o mesmo jogador de uma execução anterior, use `POST /api/user/claim` com o mesmo nickname. O `claim` responde 409 enquanto a conexão da execução anterior ainda está aberta; espere alguns segundos e tente de novo.
 
 ### 3. Entrar na partida
 
 `GET /api/session/me` traz `pending_join: true` quando há uma partida em andamento e o bot ainda não joga nela. Sem partida em andamento, as rotas de jogo (carteira, mercado, ordens) respondem 403 com "Não existe uma simulação ativa"; o bot espera e pergunta de novo. Com `pending_join`:
 
-`POST /api/simulation/join` com `{"color": "chart-1"}`. A cor vai de `chart-1` a `chart-12`; se já tem dono, a resposta é 409 e o bot tenta a próxima. Em partida em equipes, mande também `"team"`. A partida comporta até 12 jogadores; lotada, a resposta é 423. Ao entrar, o bot recebe o saldo inicial no dia corrente, como qualquer jogador que chega depois do início (veja [Multiplayer](./multiplayer.md#entrar-com-a-partida-em-andamento)).
+`POST /api/simulation/join` com `{"color": "chart-1"}`. A cor vai de `chart-1` a `chart-12`; se já tem dono, a resposta é 409 e o bot tenta a próxima. Em partida em equipes, mande também `"team"`; `"profession"` e `"party"` são opcionais. A partida comporta até 12 jogadores; lotada, a resposta é 423. Ao entrar, o bot recebe o saldo inicial no dia corrente, como qualquer jogador que chega depois do início (veja [Multiplayer](/como-usar/multiplayer)).
 
 ### 4. O tick
 
@@ -60,7 +62,7 @@ Na ordem de ações, `type` é `market` (ao preço do mercado) ou `limit` (só e
 
 ## Exemplo completo: cruzamento de médias
 
-O bot abaixo segue a estratégia pronta **Cruzamento de médias 50/200**. A média móvel é o preço médio dos últimos N dias; quando a média de 50 dias passa por cima da de 200, a alta recente ficou mais forte que a tendência longa, e o bot compra. Quando ela cruza para baixo, vende tudo do ativo. Cada compra gasta 20% do caixa.
+O bot abaixo segue a estratégia pronta Cruzamento de médias 50/200, descrita no [catálogo de estratégias](/referencia/catalogo-de-estrategias). A média móvel é o preço médio dos últimos N dias; quando a média de 50 dias passa por cima da de 200, a alta recente ficou mais forte que a tendência longa, e o bot compra. Quando ela cruza para baixo, vende tudo do ativo. Cada compra gasta 20% do caixa.
 
 [Baixar bot_cruzamento_medias.py](/exemplos/bot_cruzamento_medias.py). Instale as bibliotecas e rode com a partida em andamento:
 
@@ -271,10 +273,13 @@ A decisão está na função `decide`, separada do resto: para trocar de estrat�
 
 ## Limitações
 
-- **O bot fica fora do backtest.** O backtest roda sem esperar entre um dia e outro, e um bot externo não tem como acompanhar. Para comparar estratégias no backtest, use as estratégias do app.
-- **Reação lenta custa dias.** A ordem do bot vale para o dia em que o simulador estiver quando ela chegar. Com o tick mais rápido que o bot, a ordem pensada para o dia analisado cai dias depois. Medido no app, com o mercado de teste (4 ativos, 2 jogadores) e o bot na mesma máquina do servidor:
-  - nas velocidades ×1, ×10 e ×100, a ordem foi aceita de 6 a 9 ms depois do tick, em todos os dias testados;
-  - com 80 ms de atraso simulado (rede ou cálculo pesado), ×1 e ×10 seguiram sem perder dias; a ×100, com um tick a cada 36 ms, o bot agiu em 73 de 210 dias (35%), e 72 dessas 73 ordens caíram num dia posterior ao que ele analisou.
+O bot fica fora do backtest. O backtest roda sem esperar entre um dia e outro, e um bot externo não tem como acompanhar; para comparar estratégias nele, use as do app.
 
-  No mercado real o tick leva de 0,6 a 0,9 s, então um bot com rede abaixo de 100 ms acompanha a velocidade normal. O exemplo pula o dia quando ainda está decidindo o anterior, em vez de empilhar ordens atrasadas.
-- **Sem proteção entre o bot e o seu computador.** O bot é um programa seu, com os mesmos acessos que você tem. Rode só código em que você confia.
+Reação lenta custa dias. A ordem do bot vale para o dia em que o simulador estiver quando ela chegar, então, com o tick mais rápido que o bot, a ordem pensada para o dia analisado cai dias depois. Medido no app, com o mercado de teste (4 ativos, 2 jogadores) e o bot na mesma máquina do servidor:
+
+- nas velocidades ×1, ×10 e ×100, a ordem foi aceita de 6 a 9 ms depois do tick, em todos os dias testados;
+- com 80 ms de atraso simulado (rede ou cálculo pesado), ×1 e ×10 seguiram sem perder dias; a ×100, com um tick a cada 36 ms, o bot agiu em 73 de 210 dias (35%), e 72 dessas 73 ordens caíram num dia posterior ao que ele analisou.
+
+No mercado real o tick leva de 0,6 a 0,9 s, então um bot com rede abaixo de 100 ms acompanha a velocidade normal. O exemplo pula o dia quando ainda está decidindo o anterior, em vez de empilhar ordens atrasadas.
+
+O bot é um programa seu, com os mesmos acessos que você tem, e nada o isola do seu computador. Rode só código em que você confia.

@@ -1,114 +1,103 @@
 ---
-sidebar_position: 8.6
+description: Fundar e gerir uma gestora, emitir e recomprar cotas, levar propostas à assembleia, dividir a gestão com co-gestores e comprar cotas de outras gestoras.
 ---
 
 # Gestoras
 
-Uma **gestora** é um fundo da sala: o gestor investe o dinheiro dela e os cotistas compram **cotas**. O valor de uma cota é o **patrimônio por cota**: tudo o que a gestora tem (caixa, ações e renda fixa), menos o que ela deve, dividido pelo número de cotas.
+Uma **gestora** é um fundo da sala: o gestor investe o dinheiro dela e os cotistas compram **cotas**. O valor de uma cota é o patrimônio por cota, que é tudo o que a gestora tem menos o que ela deve, dividido pelo número de cotas. Ex.: R$ 1.000.000 de patrimônio e 10.000 cotas dão R$ 100,00 por cota. A conta completa, com o preço de ranking, as taxas e as regras de voto, está em [Gestoras, por dentro](/como-funciona/gestoras).
 
-Ex.: uma gestora com R$ 1.000.000 de patrimônio e 10.000 cotas tem patrimônio por cota de R$ 100,00.
+Cada gestora tem uma página com abas: **Suas ações**, **Visão geral**, **Carteira**, **Cotas**, **Rendimento**, **Assembleia**, **Relatório** e **Configurações**. O que cada jogador pode fazer fica na aba **Suas ações**, em grupos como **Como gestor**, **Como co-gestor** e **Como cotista**, e as pendências (um convite, uma votação, uma preferência de compra) aparecem no topo, em **Para decidir agora**.
 
-## Emissão de novas cotas
+## Fundar uma gestora
 
-Depois da oferta pública inicial, o gestor pode **emitir cotas novas** pelo botão **Emitir cotas** da página da gestora. Ele escolhe a quantidade, até o total de cotas que existem hoje, e a tela mostra antes de confirmar quanto entra no caixa e o que acontece com o controle.
+Só funda quem não tem gestora: quem já gere uma não funda outra, e a gestora em licença pela presidência conta como dele. Quem perdeu a gestora numa assembleia pode fundar outra, mas só depois de 6 meses. O botão **Fundar minha gestora** fica no topo do menu **Gestoras**, e quem perdeu a gestora vê **Fundar outra gestora**. Ser co-gestor não conta como ter uma.
 
-- **Preço fixo:** as cotas novas custam o patrimônio por cota do dia do anúncio, e o preço não muda até o fim da emissão, mesmo que o patrimônio por cota ande.
-- **Preferência (10 pregões):** só quem já tem cotas compra, até a proporção que tinha no anúncio. Ex.: com 20% das cotas numa emissão de 1.000, o direito é de 200 cotas. Comprar cotas no mercado depois do anúncio não dá direito.
-- **Sobra (5 pregões):** o que ninguém comprou na preferência abre a todos, pelo livro de ofertas, ao mesmo preço fixo. Cada bot compra no máximo 20% da gestora.
-- **O que não vende não nasce:** ao fim dos 15 pregões, as cotas que sobraram deixam de existir.
-- **O dinheiro vai para o caixa da gestora**, menos a comissão dos Banqueiros de ofertas, se a sala tiver algum.
+A gestora nasce sem caixa e sem cotas, e a aba **Suas ações** mostra três passos, nesta ordem:
 
-**Comissão dos Banqueiros de ofertas.** Cada oferta pública e cada emissão paga **1% do valor captado** aos jogadores com a profissão [Banqueiro de ofertas](lobby.md), em partes iguais, e o 1% sai do caixa da gestora: o comprador paga o mesmo. Ex.: uma captação de R$ 100.000,00 deixa R$ 99.000,00 na gestora e paga R$ 1.000,00 ao Banqueiro; com dois Banqueiros, cada um recebe R$ 500,00. Sem Banqueiro na sala, nada é descontado. O diálogo de emissão mostra a comissão antes de confirmar.
+1. **Levar da carteira.** Você leva caixa e ações da sua carteira em troca de cotas, a R$ 100,00 cada na primeira vez. O botão vira **Levar mais** depois.
+2. **Conferir as taxas.** A administração e a performance (a parte do lucro que passa do CDI) saem do patrimônio da gestora, e o diálogo mostra o teto que a sala permite.
+3. **Abrir a oferta.** Qualquer investidor compra cotas ao patrimônio por cota enquanto a oferta durar. Quando ela fecha, a cota passa a ser negociada no mercado.
 
-Quem não compra não perde: como o preço é o patrimônio por cota do dia, o patrimônio por cota de quem não comprou fica igual antes e depois da emissão. O que muda é a parte dele no total, que diminui. Por isso o gestor vê o aviso de controle: com menos de 50%, os outros cotistas podem juntar mais votos que ele numa assembleia.
+Quem funda na aba **Gestora** da preparação do [lobby](/como-usar/lobby) já começa a partida com a gestora pronta, e pode convidar até 3 co-gestores entre os jogadores da sala, cada um com a sua parte das taxas. Ex.: Ana funda a Aurora Gestão e convida o Caio com 20%; ele aceita na preparação e, no 1º dia, já opera a carteira da Aurora. O convidado aceita ou recusa na própria preparação; aceitar não impede de fundar a sua gestora. Convite sem resposta quando a partida começa cai.
 
-## Emissão dirigida
+## Operar pela gestora
 
-Depois da oferta pública, o gestor principal também pode pôr **dinheiro novo** na gestora sem abrir a emissão para a sala, pelo botão **Emissão dirigida**. As cotas novas vão para **ele mesmo** ou para **um co-gestor ativo**, e o dinheiro sai do **caixa pessoal** de quem compra e entra no caixa da gestora.
+Ao escolher a gestora no seletor de caixa da barra de cima, a boleta de renda variável inteira troca para a cor da expansão Gestoras: o cabeçalho passa a dizer **Operando pela** e o nome da gestora, e o botão diz **Comprar** ou **Vender** o ativo **pela gestora**. A conta pessoal não muda. Quem é co-gestor vê o papel dele no cabeçalho.
 
-- **Preço:** o maior entre o patrimônio por cota e o preço de ranking (o que o mercado paga pela cota hoje). Ex.: com patrimônio por cota de R$ 100,00 e ranking de R$ 120,00, a cota sai a R$ 120,00; com ranking de R$ 90,00, sai a R$ 100,00. Quem já tem cota não perde valor, porque ninguém entra abaixo do patrimônio por cota.
-- **Teto:** o diálogo mostra o máximo de cotas antes de confirmar. Fora da partida de [aquisição hostil](./lobby.md#aquisição-hostil), uma emissão vai até o total de cotas que já existem (com 10.000 cotas, até 10.000 novas). Na aquisição hostil, o gestor principal e os co-gestores, somados, ficam com no máximo a fatia que a regra de mínimo de cotas no mercado permite, e o resto fica com o mercado. Ex.: com 35.740 cotas, 19.590 delas com os gestores e o mercado ficando com pelo menos 30%, o teto é de 18.093 cotas novas: depois delas, os gestores teriam 37.683 de 53.833 cotas, exatamente 70%.
-- **Para onde vai o dinheiro:** primeiro quita a **taxa a pagar** que a gestora deve ao gestor, e o resto vai para o caixa. Ex.: R$ 110.440,00 numa gestora com R$ 18.420,00 de taxa a pagar: R$ 18.420,00 quitam a taxa e R$ 92.020,00 ficam no caixa.
-- **Para si:** a compra liquida na hora, se o caixa pessoal cobrir o valor.
-- **Para um co-gestor:** ele recebe uma **oferta** na página da gestora e em **Pendências**, válida por **7 dias**. Ao **aceitar**, o preço e o teto são os do dia do aceite, e o dinheiro sai do caixa pessoal dele naquele momento; ao **recusar** ou deixar vencer, nada acontece. O gestor pode **cancelar** a oferta enquanto ela espera, e só existe uma oferta por vez.
+## Emitir cotas
 
-## Recompra
+Depois da oferta pública, o gestor pode pôr dinheiro novo na gestora de dois jeitos. O botão **Abrir emissão** (cartão **Emissão pública**) oferece cotas novas à sala, e o **Emitir cotas** (cartão **Emissão dirigida**) vende cotas só a um co-gestor.
 
-Pelo botão **Recomprar**, o gestor informa a **quantidade** de cotas e o **preço máximo** por cota. A gestora põe uma ordem de compra no livro, paga com o próprio caixa, e as cotas compradas **deixam de existir**.
+### Emissão pública
 
-- **Deságio** (preço abaixo do patrimônio por cota): o patrimônio por cota de quem ficou **sobe**. Ex.: a gestora com patrimônio por cota de R$ 100,00 recompra uma cota a R$ 90,00; o que sobrou do patrimônio se divide em menos cotas.
-- **Ágio** (preço acima do patrimônio por cota): é permitido, e o diálogo mostra o **custo do ágio** em reais, o quanto a gestora paga acima do valor justo, antes de confirmar. Esse custo sai do patrimônio dos cotistas que ficam.
-- Quem vende para a recompra recebe o preço da ordem. A gestora não compra cotas do próprio gestor: negócio entre contas do mesmo dono não existe.
-- O gestor pode **cancelar o resto** da recompra; o que já foi comprado continua queimado.
+No diálogo, o gestor escolhe a quantidade, até o total de cotas que existem hoje, e vê antes de confirmar quanto entra no caixa e o que acontece com o controle. O preço é o patrimônio por cota do dia do anúncio e não muda até o fim. Nos 10 primeiros pregões só compra quem já é cotista, até a proporção que tinha; nos 5 seguintes a sobra abre a todos, pelo livro de ofertas. Ao fim dos 15 pregões, o que ninguém comprou deixa de existir. O dinheiro entra no caixa da gestora, menos a comissão de 1% dos [Banqueiros de ofertas](/como-usar/lobby), se a sala tiver algum; o diálogo mostra a comissão antes de confirmar.
 
-A emissão e a recompra não acontecem ao mesmo tempo: enquanto uma está aberta, a outra espera.
+Quem não compra não perde valor, mas perde peso: a parte dele no total diminui. Por isso o gestor vê um aviso de controle: com menos de 50% das cotas, os outros cotistas podem juntar mais votos que ele numa assembleia.
+
+### Emissão dirigida
+
+Na emissão dirigida, as cotas novas vão para o próprio gestor principal ou para um co-gestor ativo, e o dinheiro sai do caixa pessoal de quem compra e entra no caixa da gestora. O diálogo mostra o preço e o máximo de cotas antes de confirmar. Se o comprador é o gestor, a compra liquida na hora, desde que o caixa pessoal cubra. Se é um co-gestor, ele recebe uma oferta na aba **Suas ações** e em **Pendências**, válida por 7 dias: ao aceitar, o preço e o teto são os do dia do aceite e o dinheiro sai do caixa pessoal dele naquele momento; ao recusar ou deixar vencer, nada acontece. O gestor pode cancelar a oferta enquanto ela espera, e só existe uma por vez. O preço e o teto estão em [Gestoras, por dentro](/como-funciona/gestoras#emissão-dirigida).
+
+## Recomprar cotas
+
+Pelo botão **Recomprar**, o gestor informa a **quantidade** de cotas e o **preço máximo** por cota. A gestora põe uma ordem de compra no livro, paga com o próprio caixa, e as cotas compradas deixam de existir. O diálogo mostra o **custo do ágio** (o quanto a gestora paga acima do valor justo da cota) antes de confirmar. Quem vende para a recompra recebe o preço da ordem, e a gestora não compra cotas do próprio gestor. O gestor pode cancelar o resto da recompra; o que já foi comprado continua cancelado. Emissão e recompra não correm juntas: enquanto uma está aberta, a outra espera. O efeito do deságio e do ágio no valor da cota está em [Gestoras, por dentro](/como-funciona/gestoras#recompra).
 
 ## Rendimento e taxas
 
-No último pregão do mês, a gestora apura o **lucro realizado**: dividendos recebidos + juros da renda fixa resgatada + ganho nas vendas de ações - taxas pagas ao gestor. A valorização do que segue na carteira fica na cota e não entra. O gestor escolhe a **parte distribuída** desse lucro, e o rendimento é pago no primeiro pregão do mês seguinte, saindo do caixa da gestora.
+No último pregão do mês, a gestora apura o lucro realizado, e o gestor escolhe a **parte distribuída** dele; o rendimento cai no primeiro pregão do mês seguinte, igual por cota para todos os cotistas. A aba **Rendimento** mostra o que foi pago e o que está por vir, e a aba **Relatório** compara a gestora com o CDI mês a mês.
 
-**Rendimento por cota = parte distribuída x lucro realizado / todas as cotas em circulação.** O valor por cota é o mesmo para todos os cotistas, e o **Mercado** (o formador de mercado) é um cotista como os outros: ele recebe pelas cotas que tem, e esse dinheiro fica no caixa dele, não vai para jogador nenhum. A parte do lucro que não se distribui fica no patrimônio da gestora, de todos os cotistas.
+Para mudar as taxas, use **Mudar taxas** (ou **Conferir taxas**, antes de abrir a oferta), que abre o diálogo **Taxas de** e o nome da gestora. Baixar uma taxa vale a partir do mês seguinte, sem votação. Subir uma taxa vai à assembleia: o diálogo avisa **Subir a taxa vai à assembleia**, e o botão vira **Levar à assembleia**. Os cartões da aba **Configurações** mostram quanto a gestora rende por mês em média, a performance que seria cobrada se o semestre fechasse hoje, a data da próxima cobrança e o total recebido em 12 meses. As fórmulas das duas taxas estão em [Gestoras, por dentro](/como-funciona/gestoras#taxas).
 
-Ex.: lucro realizado de R$ 100.000, 50% distribuído e 10.000 cotas: R$ 50.000 viram rendimento, R$ 5,00 por cota. Quem tem 200 cotas recebe R$ 1.000,00, e o Mercado, com 9.000 cotas, recebe R$ 45.000,00. Mesmo com o Mercado dono de quase todas as cotas, o cotista de fora recebe só a fatia dele.
+## Assembleia
 
-Quando o caixa da gestora não cobre o rendimento, o valor por cota é o **caixa dividido por todas as cotas**; o que faltou não é devido nos meses seguintes. Antes de limitar o pagamento, a gestora vende a renda fixa de liquidez diária para cobrir.
+A aba **Assembleia** reúne as votações e o cartão **Convocar uma votação**, com as três pautas: **Trocar o gestor**, **Fusão** e **Aumento de taxa**. Cada pauta mostra o motivo quando você não pode convocá-la (por exemplo, "Convocar exige 10% das cotas da gestora"). Cada votação dura 5 pregões, o placar aparece ao vivo, e cada cotista pode mudar o voto até o fim. As cotas que você tem no fechamento do último pregão são o peso do seu voto, e vence quem tem mais cotas a favor que contra. Quem ainda não votou vê a linha **Votação** em **Para decidir agora**, com o botão **Votar**. Os cotistas recebem um aviso quando a votação abre e quando sai o resultado, e a assembleia vira manchete no [Jornal](/como-usar/jornal).
 
-**As taxas também incidem sobre o patrimônio inteiro**, as cotas do Mercado inclusive:
+### Troca de gestor pela assembleia
 
-- **Administração:** todo mês, taxa anual / 12 x patrimônio por cota x todas as cotas.
-- **Performance:** a cada semestre, a taxa sobre o que o retorno total por cota passou do CDI, vezes todas as cotas. O rendimento pago conta como parte do retorno, então distribuir mais ou menos lucro não muda a taxa.
+Quem tem 10% das cotas ou mais convoca pelo botão **Convocar**, indicando quem assume: ele mesmo ou um aliado jogador (bots não entram). Se for um aliado, ele tem 5 pregões para aceitar o convite. O gestor não vota, e as cotas dele contam contra. O gestor afastado vira cotista comum, perde a operação e as taxas futuras, e só pode fundar outra gestora depois de 6 meses. Cada gestora tem no máximo uma assembleia de troca a cada 3 meses. Do convite ao resultado a gestora não emite cotas, e a recompra segue liberada: é a defesa do gestor, porque as cotas recompradas saem do total e do placar.
 
-## Troca de gestor pela assembleia
+### Aumento de taxa
 
-Quem tem **10% das cotas ou mais** pode **convocar uma assembleia** pelo botão **Convocar assembleia** da página da gestora. O convocador indica quem assume: ele mesmo ou um aliado jogador (bots não entram).
+Só o gestor principal leva a proposta, pelo diálogo de taxas. Ele e os co-gestores não votam; os bots e o Mercado votam a favor se a gestora rendeu mais que o CDI nos últimos 126 pregões. A taxa nova vale a partir do mês seguinte à aprovação.
 
-- **Convite:** se a indicação for um aliado, ele precisa **aceitar** em até 5 pregões. Recusa, silêncio ou cancelamento pelo convocador encerram o convite, e isso **não conta** no intervalo entre assembleias.
-- **Votação (5 pregões):** abre no dia em que o convite é aceito, e o dia da abertura conta. Os votos são abertos, o placar aparece ao vivo e cada um pode mudar o voto até o fim.
-- **Peso do voto:** as cotas que o votante tem no fechamento do 5º pregão. Ex.: quem tem 300 cotas e vota a favor soma 300 ao lado da troca.
-- **Quem entra no placar:** o convocador já começa a favor. Só vota quem tem cota. O gestor não vota: as cotas dele contam **contra**. Quem não votou, os bots e o Mercado **abstêm**.
-- **Resultado:** a troca acontece se as cotas a favor passam das cotas contra. **Empate mantém o gestor.**
-- **Quem sai:** o gestor afastado vira cotista comum, perde a operação e as taxas futuras, e só pode fundar outra gestora depois de **6 meses**. A recompra aberta dele é cancelada.
-- **Intervalo:** cada gestora tem no máximo **uma assembleia a cada 3 meses**, aberta ou concluída.
+### Fusão
 
-Do convite ao resultado a gestora **não emite cotas**. A **recompra segue liberada** e é a defesa do gestor: as cotas recompradas saem do total e do placar. Os cotistas recebem um aviso quando a votação abre e quando sai o resultado, e a assembleia vira manchete.
+Só o gestor principal das duas gestoras propõe, pelo botão **Propor fusão** (o cartão **Propor fusão** só aparece quando ele gere outra gestora). No diálogo **Propor fusão** ele escolhe **Com qual das suas gestoras** e **Qual gestora incorpora**, e vê a **Relação de troca**, a **Votação** (5 pregões em cada assembleia, e a fusão sai só se as duas aprovam), o que acontece com **Quem votar contra** na incorporada (sai pelo patrimônio por cota) e a gestora que incorpora **depois** da fusão. Só cotista da incorporada pode sair, e, se o caixa e a renda fixa de liquidez diária das duas não pagarem as saídas, a fusão trava e o placar mostra quanto falta. As contas estão em [Gestoras, por dentro](/como-funciona/gestoras#assembleias).
 
 ## Co-gestores
 
-O gestor principal pode chamar até **3 co-gestores** pelo botão **Convidar co-gestor**, no cartão **Gestores** da página da gestora. O co-gestor **opera a carteira** (compra e vende ações e renda fixa em nome da gestora) e **divide as taxas** com o principal. Taxas, ofertas, emissões, recompras e a escolha de co-gestores seguem só com o principal. Bots não são convidados.
+O gestor principal pode chamar até 3 co-gestores pelo botão **Convidar co-gestor** (cartão **Convidar co-gestor**, botão **Convidar**). O co-gestor opera a carteira (compra e vende ações e renda fixa em nome da gestora) e divide as taxas com o principal. Taxas, ofertas, emissões, recompras e a escolha de co-gestores seguem só com o principal. Bots não são convidados.
 
-- **Parte nas taxas:** o principal escolhe quantos por cento das taxas de administração e de performance vão para cada co-gestor. Ex.: com a administração rendendo R$ 1.666,67 por mês e 20% para um co-gestor, ele recebe R$ 333,33 e o principal fica com R$ 1.333,34. A parte do principal é o que sobra, e ele sempre fica com pelo menos 1%.
-- **Convite:** vale **7 dias** e já **reserva a parte** oferecida, então os convites pendentes contam na soma. O convidado responde pelo aviso da página ou pelas pendências. Ao aceitar, o acesso à carteira abre na hora.
-- **Convite no lobby:** quem funda a gestora na aba **Gestora** da preparação também convida até **3 co-gestores** entre os jogadores da sala, e o convite já leva a **parte das taxas** (a soma deixa ao menos 1% ao principal, como na partida). O convidado aceita ou recusa na própria preparação; aceitar não impede de fundar a sua gestora nem de aceitar o convite de outra. Quem aceitou começa a partida como co-gestor ativo, com a parte valendo já nas taxas do **1º mês**; convite sem resposta quando a partida começa cai. Ex.: Ana funda a Aurora Gestão e convida o Caio com 20%; ele aceita no lobby e, no 1º dia, já opera a carteira da Aurora.
-- **Quando a parte vale:** a parte nova, ou a parte mudada de quem já opera, entra nas taxas do **mês seguinte**. O cartão mostra a mudança agendada.
-- **Saída:** o co-gestor pode **sair da gestão** e o principal pode **remover** um co-gestor. O acesso à carteira acaba no mesmo pregão, e a parte volta ao principal na próxima divisão de taxas.
-- **Afastamento do principal:** se uma assembleia troca o gestor, o **co-gestor de maior parte** (no empate, o mais antigo) assume como principal e herda a parte de quem saiu. Sem co-gestor, a gestora fica congelada. Qualquer troca do gestor principal desliga a estratégia da carteira, e quem assume volta ao manual.
-- **Presidência:** o gestor que vira presidente tem a gestora **em licença**. O co-gestor de maior parte assume enquanto durar o mandato e a gestora continua sendo do presidente: ele **não pode fundar outra**. Sem co-gestor, a carteira segue a **estratégia ligada** (veja **Automático da carteira**) e, sem estratégia, fica **congelada**: ela só volta a receber ordens quando o presidente liga uma estratégia ou convida um co-gestor, que assume na hora ao aceitar. No fim do mandato sem reeleição o automático desliga e o ex-presidente retoma a carteira. No fim do mandato sem reeleição, ou no impeachment, a gestora **volta** ao ex-presidente, desde que o gestor atual ainda seja quem assumiu na posse; o co-gestor que assumiu volta como co-gestor, com a parte que tinha antes, **se houver vaga**: com a lista cheia (3 co-gestores) ou sem parte sobrando ao principal (a soma das partes chegaria a 100%), ele não volta. Se uma assembleia trocou o gestor nesse meio-tempo, a gestora fica com quem assumiu e o ex-presidente pode fundar outra, no mesmo prazo. Na reeleição nada volta.
+O principal escolhe quantos por cento das taxas de administração e de performance vão para cada co-gestor, e fica sempre com pelo menos 1%. Ex.: com a administração rendendo R$ 2.000,00 por mês e 20% para um co-gestor, ele recebe R$ 400,00 e o principal fica com R$ 1.600,00. O convite vale 7 dias e já reserva a parte oferecida; o convidado responde pelo aviso da página ou pelas pendências, e ao aceitar o acesso à carteira abre na hora. A parte nova, ou a parte mudada de quem já opera, entra nas taxas do mês seguinte, e o cartão mostra a mudança agendada.
+
+O co-gestor pode sair da gestão e o principal pode remover um co-gestor: o acesso à carteira acaba no mesmo pregão, e a parte volta ao principal na próxima divisão de taxas.
+
+Se uma assembleia troca o gestor, o co-gestor de maior parte (no empate, o mais antigo) assume como principal e herda a parte de quem saiu. Sem co-gestor, a gestora fica congelada. Qualquer troca do gestor principal desliga a estratégia da carteira, e quem assume volta ao manual.
+
+### Gestor que vira presidente
+
+O gestor que vira presidente deixa a gestora em licença, e ela continua sendo dele: ele não pode fundar outra. O co-gestor de maior parte assume enquanto durar o mandato. Sem co-gestor, a carteira segue a estratégia ligada e, sem estratégia, fica congelada, até o presidente ligar uma estratégia ou convidar um co-gestor, que assume na hora ao aceitar. Contribuição, oferta, taxas e convocação de assembleia seguem congeladas durante o mandato, e as taxas não correm.
+
+No fim do mandato sem reeleição, ou no impeachment, a gestora volta ao ex-presidente, desde que o gestor atual ainda seja quem assumiu na posse. O co-gestor que assumiu volta como co-gestor, com a parte que tinha, se houver vaga: com a lista cheia (3 co-gestores) ou sem parte sobrando ao principal, ele não volta. Se uma assembleia trocou o gestor nesse meio-tempo, a gestora fica com quem assumiu, e o ex-presidente pode fundar outra, no mesmo prazo. Na reeleição nada volta. O papel do presidente está em [Governo & Política](/como-usar/governo).
 
 ## Automático da carteira
 
-O gestor principal, e os co-gestores ativos, podem pôr uma **estratégia** para operar a carteira da gestora: página **Estratégias**, com a gestora como conta ativa no topo (a aba **Configurações** da gestora traz um resumo e o botão **Abrir em Estratégias**, que troca a conta ativa). A página mostra qual conta está sendo operada, e a lista é a mesma da conta pessoal, sem as estratégias que a gestora não pode usar. Cada gestora tem a estratégia dela, **independente da conta pessoal**: ela opera só a carteira da gestora, e sua conta pessoal segue à mão. Ao ligar na gestora, os parâmetros também ficam salvos no seu perfil, e o formulário da gestora abre com os últimos parâmetros usados.
+O gestor principal e os co-gestores ativos podem pôr uma estratégia para operar a carteira da gestora, na página [Estratégias](/como-usar/estrategias), com a gestora como conta ativa no topo. A aba **Configurações** traz um resumo e o botão **Abrir em Estratégias**, que troca a conta ativa. A lista é a mesma da conta pessoal, sem as estratégias que a gestora não pode usar. Cada gestora tem a estratégia dela, independente da conta pessoal, e ao ligar na gestora os parâmetros também ficam salvos no seu perfil.
 
-- **Ligado:** as boletas da gestora travam e a estratégia opera a cada pregão. Na página **Estratégias**, o registro mostra as últimas ordens da gestora, cada uma com o motivo.
-- **Desligado:** a carteira volta ao manual. Trocar o gestor principal também desliga a estratégia.
-- **Na presidência:** o automático solta só a **carteira**. Contribuição, oferta, taxas e convocação de assembleia seguem congeladas, e as taxas não correm até o fim do mandato. Desligar o automático congela a carteira até o fim do mandato.
+Com o automático ligado, as boletas da gestora travam e a estratégia opera a cada pregão, e o registro da página **Estratégias** mostra as últimas ordens, cada uma com o motivo. Desligado, a carteira volta ao manual. Na presidência, o automático solta só a carteira, e desligá-lo congela a carteira até o fim do mandato.
 
-## Fundar e gerir mais de uma
+## Comprar cotas de uma gestora
 
-Só funda quem **não tem gestora**: quem já tem uma não funda outra, e a gestora em licença pela presidência conta como dele. Gerir mais de uma é normal no jogo: o co-gestor que assume a gestora de um presidente, ou que ganha uma em assembleia, passa a gerir as duas. Quem perde a gestora pode fundar outra, respeitando o prazo de 6 meses depois de afastado por assembleia.
+O menu **Ofertas públicas**, logo depois de **Gestoras**, reúne as vendas de cotas novas a preço fixo e por tempo limitado. O número ao lado do nome é a quantidade de ofertas abertas agora. A página tem três blocos:
 
-**Operar pela gestora.** Ao escolher a gestora no caixa da barra de cima, a boleta de renda variável inteira troca para a cor da expansão Gestoras: a borda, o cabeçalho **Operando pela** seguido do nome da gestora e o botão, que diz **Comprar** ou **Vender** *nome do ativo* **pela gestora**. Comprar e vender usam a mesma cor; o lado da ordem se lê no seletor **Comprar | Vender** e no texto do botão. Quem é co-gestor vê o papel dele no cabeçalho. A faixa do alto e o seletor de conta seguem como estão, e a conta pessoal não muda.
+- **Sua preferência** lista as emissões em que você já é cotista e ainda pode comprar antes dos outros, com a quantidade a que você tem direito, o custo, o prazo e quanto dos cotistas já comprou. Só aparece quando você tem direito. O botão **Comprar até N cotas** abre o diálogo de compra: você escolhe a quantidade (com os atalhos 25%, 50% e Máx, o menor entre o seu direito e o que o caixa paga), vê o preço fixo, o total e o prazo, e a compra sai direto da gestora, fora do livro. A sobra da emissão se compra depois, pelo livro.
+- **Abertas a qualquer investidor** traz a oferta pública inicial de uma gestora nova e a sobra de uma emissão, com o preço fixo, quantas cotas ainda estão à venda, até quando vai e as taxas. Se o seu caixa compra menos do que resta, o cartão avisa quantas cotas ele alcança. Com uma gestora ativa, o cartão avisa que a compra sai da carteira pessoal e oferece voltar para ela.
+- **Encerradas** mostra as ofertas que já fecharam, com o preço pago na oferta ao lado do preço da cota hoje e a diferença. Ex.: uma oferta a R$ 100,00 com a cota hoje a R$ 101,80 aparece como "1,8% acima da oferta".
 
-## Ofertas públicas
-
-O menu **Ofertas públicas**, logo depois de Gestoras, reúne as vendas de cotas novas a preço fixo e por tempo limitado. O número ao lado do nome é a quantidade de ofertas abertas agora. A página tem três blocos:
-
-- **Sua preferência:** as emissões em que você já é cotista e ainda pode comprar antes dos outros, com a quantidade a que você tem direito, o custo, o prazo e quanto dos cotistas já comprou. Só aparece quando você tem direito a comprar. O botão **Comprar até N cotas** abre o diálogo de compra: você escolhe a quantidade (com os atalhos 25%, 50% e Máx, o menor entre o seu direito e o que o caixa paga), vê o preço fixo, o total e o prazo, e a compra sai direto da gestora, fora do livro de ofertas. A sobra da emissão se compra depois, pelo livro.
-- **Abertas a qualquer investidor:** a oferta pública inicial de uma gestora nova e a sobra de uma emissão, depois da preferência dos cotistas. Cada cartão mostra o preço fixo, quantas cotas ainda estão à venda, até quando vai e as taxas. Se o seu caixa compra menos do que resta, o cartão avisa quantas cotas ele alcança. Com uma gestora ativa, o cartão avisa que a compra sai da carteira pessoal e oferece voltar para ela.
-- **Encerradas:** as ofertas que já fecharam, com o preço pago na oferta ao lado do preço da cota hoje no mercado e a diferença entre os dois. Ex.: uma oferta a R$ 100,00 com a cota hoje a R$ 101,80 aparece como "1,8% acima da oferta".
-
-A compra sai pelo detalhe da cota, na renda variável: os botões **Comprar na oferta** e **Ver cota** levam até lá. Quando uma gestora abre oferta pública, o [Jornal](jornal.md) mostra a manchete numa janela central, com o botão **Comprar cotas**.
+A compra sai pelo detalhe da cota, na renda variável: os botões **Comprar na oferta** e **Ver cota** levam até lá. Quando uma gestora abre oferta pública, o [Jornal](/como-usar/jornal) mostra a manchete numa janela central, com o botão **Comprar cotas**.
 
 ## A lista da sala
 
-O menu **Gestoras** abre a lista da sala em três blocos: **Você gere** (as que você gere, as em licença e as de que você é co-gestor ativo), **Você tem cotas** e **Outras da sala**. Na linha da gestora que você opera aparecem os co-gestores, o selo "N para decidir" quando há convite, votação ou oferta esperando você, e o aviso de quando a gestora foi ganha em assembleia. O botão **Fundar minha gestora** fica no topo só para quem não tem gestora; ser co-gestor não conta como ter uma. Quem perdeu a gestora para a assembleia vê o aviso da troca e o botão **Fundar outra gestora**. A gestora em licença aparece no bloco **Você gere** com o aviso de que volta no fim do mandato.
+O menu **Gestoras** abre a lista da sala em três blocos: **Você gere** (as que você gere, as em licença e as de que você é co-gestor ativo), **Você tem cotas** e **Outras da sala**. Na linha da gestora que você opera aparecem os co-gestores e o selo "N para decidir", quando há convite, votação ou oferta esperando você, e o aviso de quando a gestora foi ganha em assembleia. A gestora em licença aparece em **Você gere** com o aviso de que volta no fim do mandato.
 
+Nas partidas de [aquisição hostil](/referencia/tipos-de-partida#aquisição-hostil), a gestora tem regras próprias de carência e de mínimo de cotas no mercado, descritas lá.

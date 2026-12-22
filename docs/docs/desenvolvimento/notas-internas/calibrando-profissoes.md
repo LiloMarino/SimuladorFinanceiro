@@ -1,7 +1,3 @@
----
-sidebar_position: 11
----
-
 # Calibrando as profissões
 
 O script `scripts/calibrate_professions.py` mede se cada profissão rende o que deveria, sem subir a partida: a cada mês a renda líquida menos a despesa entra num caixa que rende o CDI, e a mecânica da profissão age pela política do bot dela. O patrimônio final é comparado ao do **poupador da sala** (o mesmo salário, com o mesmo reajuste, sem demissão nem mecânica, com a sobra no CDI). A razão 1,20 quer dizer 20% a mais de patrimônio que o poupador, e 0,80, 20% a menos. A **mediana** é o valor do meio entre os cenários (ano de início e semente do sorteio), e o **n** é quantos cenários ela resume.

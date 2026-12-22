@@ -1,7 +1,3 @@
----
-sidebar_position: 3.5
----
-
 # Convenções do Frontend
 
 Como o frontend busca dados da API e monta formulários. Cada seção traz a regra e um

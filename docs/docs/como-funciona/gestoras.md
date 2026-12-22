@@ -1,0 +1,99 @@
+---
+description: Como a gestora calcula o valor da cota, emite e recompra cotas, paga rendimento, cobra taxas e decide em assembleia.
+---
+
+# Gestoras
+
+Esta página explica as contas e as regras por trás das gestoras. O passo a passo de fundar, emitir cotas, convocar assembleia e convidar co-gestores está em [Gestoras](/como-usar/gestoras).
+
+## Patrimônio por cota
+
+O valor de uma cota é o **patrimônio por cota**: tudo o que a gestora tem (caixa, ações e renda fixa), menos o que ela deve, dividido pelo número de cotas em circulação. Ex.: uma gestora com R$ 1.000.000 de patrimônio e 10.000 cotas tem patrimônio por cota de R$ 100,00.
+
+A cota também negocia no livro de ofertas, e o preço do livro pode ficar acima do patrimônio por cota (**ágio**) ou abaixo (**deságio**). Um ágio de 5% quer dizer que o mercado paga R$ 105,00 por uma cota que vale R$ 100,00 de patrimônio.
+
+### Preço de ranking
+
+O **preço de ranking** é o que o mercado paga pela cota hoje, sem depender de um único negócio. É a média dos preços dos últimos 20 pregões, ponderada pela quantidade negociada (cada negócio pesa pelo número de cotas que trocou de mãos). Essa média nunca sai de uma faixa de 30% para cima ou para baixo do patrimônio por cota do dia: com patrimônio por cota de R$ 100,00, o preço de ranking fica entre R$ 70,00 e R$ 130,00. Sem negócio nos 20 pregões, a cota vale o patrimônio por cota.
+
+## Emissão de cotas
+
+O gestor pode emitir cotas novas depois da oferta pública inicial. A emissão tem três regras de preço e de prazo.
+
+O preço é fixo: é o patrimônio por cota do dia do anúncio e não muda até o fim, mesmo que o patrimônio por cota ande. Nos 10 primeiros pregões só compra quem já é cotista, até a proporção que tinha no anúncio: com 20% das cotas numa emissão de 1.000, o direito é de 200 cotas, e comprar cotas no mercado depois do anúncio não aumenta esse direito. Nos 5 pregões seguintes, a sobra abre a todos pelo livro de ofertas, ao mesmo preço, e cada bot compra no máximo 20% da gestora. Ao fim dos 15 pregões, as cotas que ninguém comprou deixam de existir.
+
+O dinheiro entra no caixa da gestora, menos a comissão dos Banqueiros de ofertas: cada oferta pública e cada emissão paga **1% do valor captado**, em partes iguais, aos jogadores com a profissão Banqueiro de ofertas, e o 1% sai do caixa da gestora, não de quem compra. Ex.: uma captação de R$ 100.000,00 deixa R$ 99.000,00 na gestora e paga R$ 1.000,00 ao Banqueiro; com dois, cada um recebe R$ 500,00. Sem Banqueiro na sala, nada é descontado.
+
+Quem não compra não perde valor: como o preço é o patrimônio por cota do dia, o patrimônio por cota de quem ficou de fora é o mesmo antes e depois. O que diminui é a parte dele no total, e com ela o peso do voto em assembleia.
+
+### Emissão dirigida
+
+Na emissão dirigida, o dinheiro novo vem do gestor principal ou de um co-gestor, sem abrir a emissão à sala. O preço é o **maior entre o patrimônio por cota e o preço de ranking**. Ex.: com patrimônio por cota de R$ 100,00 e ranking de R$ 120,00, a cota sai a R$ 120,00; com ranking de R$ 90,00, sai a R$ 100,00. Como ninguém entra abaixo do patrimônio por cota, quem já tem cota não perde valor.
+
+O dinheiro quita primeiro a taxa que a gestora deve ao gestor ("taxa a pagar") e o resto vai para o caixa. Ex.: R$ 110.440,00 numa gestora com R$ 18.420,00 de taxa a pagar: R$ 18.420,00 quitam a taxa e R$ 92.020,00 ficam no caixa.
+
+O teto de cotas novas é o total que já existe (com 10.000 cotas, até 10.000 novas). Na partida de [aquisição hostil](/referencia/tipos-de-partida#aquisição-hostil), o gestor principal e os co-gestores, somados, não passam da fatia que a regra de mínimo de cotas no mercado permite.
+
+## Recompra
+
+Na recompra, a gestora põe uma ordem de compra das próprias cotas no livro, paga com o caixa dela, e as cotas compradas deixam de existir. O efeito depende do preço pago.
+
+Com **deságio**, o patrimônio por cota de quem ficou sobe. Ex.: com patrimônio de R$ 1.000.000 e 10.000 cotas (R$ 100,00 cada), recomprar 1.000 cotas a R$ 90,00 gasta R$ 90.000,00; sobram R$ 910.000,00 para 9.000 cotas, ou R$ 101,11 por cota.
+
+Com **ágio**, o patrimônio por cota de quem ficou cai, e o **custo do ágio** é o quanto a gestora pagou acima do valor justo: quantidade x (preço máximo - patrimônio por cota). Ex.: recomprar 1.000 cotas a R$ 110,00, com patrimônio por cota de R$ 100,00, custa R$ 10.000,00 de ágio. Esse valor sai do patrimônio dos cotistas que ficam.
+
+A gestora não compra cotas do próprio gestor, porque negócio entre contas do mesmo dono não existe. Emissão e recompra não correm juntas: enquanto uma está aberta, a outra espera.
+
+## Rendimento mensal
+
+No último pregão do mês, a gestora apura o **lucro realizado**: dividendos recebidos, mais juros da renda fixa resgatada, mais o ganho nas vendas de ações, menos as taxas pagas ao gestor. A valorização do que segue na carteira fica na cota e não entra na conta. O gestor escolhe a **parte distribuída** desse lucro, e o rendimento é pago no primeiro pregão do mês seguinte, saindo do caixa da gestora.
+
+O valor por cota é a parte distribuída do lucro dividida por **todas** as cotas em circulação, e é o mesmo para todos os cotistas. O Mercado (o formador de mercado) é um cotista como os outros: recebe pelas cotas que tem, e esse dinheiro fica no caixa dele. A parte que não se distribui fica no patrimônio da gestora.
+
+Ex.: lucro realizado de R$ 100.000, 50% distribuído e 10.000 cotas: R$ 50.000 viram rendimento, R$ 5,00 por cota. Quem tem 200 cotas recebe R$ 1.000,00; o Mercado, com 9.000 cotas, recebe R$ 45.000,00, e o cotista de fora recebe só a fatia dele.
+
+Quando o caixa não cobre o rendimento, a gestora vende renda fixa de liquidez diária para cobrir. Se ainda faltar, o valor por cota é o caixa dividido por todas as cotas, e o que faltou não é devido nos meses seguintes.
+
+## Taxas
+
+As duas taxas incidem sobre o patrimônio inteiro, as cotas do Mercado inclusive. O limite que o anfitrião da sala permite é, por padrão, 2% ao ano para a administração e 20% para a performance.
+
+A **taxa de administração** é cobrada todo mês: taxa anual / 12 x patrimônio por cota x todas as cotas, arredondada para baixo no centavo. Ex.: 2% ao ano, patrimônio por cota de R$ 120,00 e 10.000 cotas: 0,02 / 12 x 120 x 10.000 = R$ 2.000,00 por mês. O que o caixa não alcança vira **taxa a pagar**, uma dívida da gestora com o gestor.
+
+A **taxa de performance** é cobrada a cada semestre, e só sobre o que a gestora rendeu **acima do CDI** (a taxa de juros de referência da renda fixa, que é a régua do que dá para ganhar sem risco). O cálculo segue três passos:
+
+1. O retorno total por cota é o patrimônio por cota mais o que os rendimentos já tiraram da cota. Por isso, distribuir mais ou menos lucro não muda a taxa.
+2. A **linha d'água** é a **marca d'água** (o retorno total por cota logo depois da última cobrança) corrigida pelo CDI acumulado desde então.
+3. A taxa é a alíquota x o quanto o retorno total passou da linha d'água x todas as cotas.
+
+Ex.: a marca d'água é R$ 100,00 e o CDI acumulou 6% no semestre, então a linha d'água é R$ 106,00. O retorno total por cota chegou a R$ 112,00: passou R$ 6,00. Com 20% de alíquota e 10.000 cotas, a taxa é 0,20 x 6 x 10.000 = R$ 12.000,00. Depois da cobrança, a marca d'água passa a ser o retorno por cota já descontada a taxa (R$ 110,80). Quem rendeu menos que o CDI não paga performance, e a marca d'água só muda quando há cobrança.
+
+## Assembleias
+
+Há três pautas que vão a voto. Em todas, o peso do voto é o número de cotas, a votação dura 5 pregões e vence quem tem **mais cotas a favor que contra**: empate mantém tudo como está.
+
+**Troca de gestor.** Convoca quem tem 10% das cotas ou mais, indicando quem assume (ele mesmo ou um aliado jogador). Se o indicado é um aliado, ele tem 5 pregões para aceitar; recusa, silêncio ou cancelamento encerram o convite, sem contar no intervalo entre assembleias. O convocador começa a favor; o gestor não vota e as cotas dele contam contra; quem não votou, os bots e o Mercado abstêm. Cada gestora tem no máximo uma assembleia de troca a cada 3 meses. O gestor afastado vira cotista comum, perde a operação e as taxas futuras, e só funda outra gestora depois de 6 meses.
+
+**Aumento de taxa.** Só o gestor principal propõe, e só quando alguma taxa sobe: baixar vale sem votação. O gestor e os co-gestores não votam. Os bots cotistas e o Mercado votam todos juntos, com todas as suas cotas: a favor se a gestora rendeu mais que o CDI nos últimos 126 pregões (cerca de 6 meses), contra se rendeu igual ou menos. Esse voto acompanha o desempenho até o fechamento. A taxa nova vale a partir do mês seguinte.
+
+**Fusão.** Só o gestor principal das duas gestoras propõe. Uma delas **incorpora** a outra (a incorporada deixa o mercado, e tudo o que ela tem passa à incorporadora). A proposta abre nas duas assembleias no mesmo dia, o proponente já vota a favor nas duas, e as duas fecham no mesmo pregão. O gestor e os co-gestores votam como qualquer cotista; bots e Mercado abstêm. A fusão só passa se **as duas aprovam**.
+
+A troca de cotas segue o patrimônio por cota de cada lado: a razão de troca é o patrimônio por cota da incorporada dividido pelo da incorporadora, calculado no dia da aprovação. Ex.: incorporada a R$ 50,00 e incorporadora a R$ 100,00 dão razão 0,5, e 2 cotas da primeira viram 1 da segunda. Só entram cotas inteiras: o que não fecha uma cota vem em dinheiro. Ex.: 5 cotas a R$ 50,00 valem R$ 250,00 e rendem 2 cotas a R$ 100,00 (R$ 200,00), com R$ 50,00 pagos em dinheiro.
+
+Quem votou contra na incorporada pode sair, vendendo as cotas ao patrimônio por cota do dia. O caixa da incorporada paga primeiro e a incorporadora completa o que faltar. Se o caixa das duas, somado à renda fixa de liquidez diária que a cobertura venderia, não paga todas as saídas, a fusão não acontece, e o placar mostra quanto faltou. Quando uma gestora tem cotas da outra na carteira, a fusão as cancela, uma de cada lado.
+
+## Valores em vigor
+
+| Regra | Valor |
+| --- | --- |
+| Cotas para convocar a troca de gestor | 10% do total |
+| Votação de cada assembleia | 5 pregões |
+| Convite a um aliado para a troca de gestor | 5 pregões |
+| Intervalo entre assembleias de troca de gestor | 3 meses |
+| Espera para fundar de novo depois de afastado | 6 meses |
+| Desempenho que decide o voto automático do aumento de taxa | 126 pregões |
+| Convite de co-gestor e oferta da emissão dirigida | 7 dias |
+| Co-gestores por gestora | até 3 |
+| Preferência da emissão, e depois a sobra | 10 e 5 pregões |
+| Janela e faixa do preço de ranking | 20 pregões, 30% do patrimônio por cota |
+| Comissão do Banqueiro de ofertas | 1% do captado |
