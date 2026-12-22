@@ -4934,6 +4934,19 @@ def how_to_play_correlation(page: Page) -> None:
     how_to_play_topic(page, "Correlação")
 
 
+def how_to_play_compound_interest(page: Page) -> None:
+    how_to_play_topic(page, "Juros compostos")
+
+
+def how_to_play_margin_buy(page: Page) -> None:
+    how_to_play_topic(page, "Comprar com margem")
+
+
+def how_to_play_risk_return(page: Page) -> None:
+    """Risco e retorno no último passo: o gráfico de linhas desenhado e o cartão do passo atual com o anel inteiro."""
+    how_to_play_topic(page, "Risco e retorno")
+
+
 def achievement_toast(page: Page) -> None:
     """
     O aviso de "Primeira compra": a compra de 100 PETR4 a mercado destrava a conquista no
@@ -5167,6 +5180,9 @@ STATES: dict[str, Callable[[Page], None]] = {
     "como-jogar/medias-moveis": how_to_play_moving_averages,
     "como-jogar/corte-de-perdas": how_to_play_forced_loss_cut,
     "como-jogar/correlacao": how_to_play_correlation,
+    "como-jogar/juros-compostos": how_to_play_compound_interest,
+    "como-jogar/comprar-com-margem": how_to_play_margin_buy,
+    "como-jogar/risco-e-retorno": how_to_play_risk_return,
     "conquista/aviso": achievement_toast,
     "conquista/destaque": achievement_highlight,
 }
