@@ -532,6 +532,20 @@ def published(
     return clamp(exact + Decimal(str(round(error, 2))))
 
 
+def sector_tax_steps(distance: Decimal, general: Decimal | None) -> Decimal:
+    """
+    Os passos de uma medida de alíquota de setor, na direção da isenção (1 passo): acima
+    da geral anda `distância ÷ 0,05` passos ao contrário; abaixo, anda a fração do IR
+    geral que o desconto tira (geral de 15% e setor a 7,5% são 0,5 passo). `general` é a
+    alíquota geral do dia da proposta.
+    """
+    if distance > 0:
+        return -distance / EFFECT_STEPS[MeasureKind.SECTOR_TAX]
+    if distance == 0 or not general:
+        return ZERO
+    return min(-distance, general) / general
+
+
 def measure_steps(
     kind: MeasureKind, value: Decimal | None, before: Decimal | None
 ) -> Decimal:
@@ -541,11 +555,10 @@ def measure_steps(
         return ZERO
     if kind is MeasureKind.SECTOR_EXEMPT:
         return Decimal(1)
-    reference = EFFECT_STEPS[kind]
     if kind is MeasureKind.SECTOR_TAX:
-        return (value or ZERO) / reference
+        return sector_tax_steps(value or ZERO, before)
     change = (value or ZERO) - (before or ZERO)
-    return (-change if kind in _CUT_IS_POSITIVE else change) / reference
+    return (-change if kind in _CUT_IS_POSITIVE else change) / EFFECT_STEPS[kind]
 
 
 def measure_effects(
@@ -555,12 +568,11 @@ def measure_effects(
     if kind.is_state_measure:
         return {}
     steps = measure_steps(kind, value, before)
-    # Taxar um setor é o inverso de isentá-lo
+    # A alíquota do setor anda pela tabela da isenção: para a frente abaixo da geral, ao contrário acima dela
     table = EFFECTS[
         MeasureKind.SECTOR_EXEMPT if kind is MeasureKind.SECTOR_TAX else kind
     ]
-    sign = Decimal(-1) if kind is MeasureKind.SECTOR_TAX else Decimal(1)
-    return {v: sign * effect * steps for v, effect in table.items()}
+    return {v: effect * steps for v, effect in table.items()}
 
 
 def reaction(group: VoterGroup, effects: Mapping[VoterValue, Decimal]) -> Decimal:

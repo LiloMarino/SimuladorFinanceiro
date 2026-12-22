@@ -189,7 +189,7 @@ def measure_ref(measure_id: int | None) -> str:
     return IMPEACHMENT_REF if measure_id is None else f"measure:{measure_id}"
 
 
-# Pontos somados a um setor vão até 20 pontos
+# A alíquota de um setor fica até 20 pontos acima da geral; abaixo, vai até 0%
 SECTOR_EXTRA_LIMIT = Decimal("0.2")
 
 
@@ -868,13 +868,16 @@ class GovernmentBook:
 
     def sector_boost_on(self, sector: str, segment: str, day: date) -> float:
         """
-        A alta do preço das ações do (setor, segmento) em `day`: isenção, obra e emendas
-        com endereço somadas, com o teto do conjunto. As emendas contam enquanto o acordo
-        cobria o dia, então o histórico dos preços não muda quando o acordo acaba.
+        A alta do preço das ações do (setor, segmento) em `day`: desconto de IR (isenção
+        ou alíquota abaixo da geral), obra e emendas com endereço somadas, com o teto do
+        conjunto. As emendas contam enquanto o acordo cobria o dia, então o histórico dos
+        preços não muda quando o acordo acaba.
         """
         return sector_boost.combined(
             sector_boost.exemption_boost(
-                self._timeline.exempt_since(sector, segment, day), day
+                self._timeline.benefit_since(sector, segment, day),
+                day,
+                float(self.policy(day).sector_discount(sector, segment)),
             ),
             sector_boost.works_boost(
                 self._spending.works_since(sector, segment, day), day
@@ -3565,10 +3568,15 @@ class GovernmentBook:
             self._ensure_located(sector, segment)
             if kind is MeasureKind.SECTOR_EXEMPT:
                 value = None
-            elif value is None or not 0 < value <= SECTOR_EXTRA_LIMIT:
-                raise UnprocessableEntityError(
-                    "Os pontos somados ao IR do setor vão de 0,1 a 20."
-                )
+            else:
+                # A medida guarda a alíquota geral do dia da proposta: a distância negativa vale por ela
+                general = self.value_in_force(MeasureKind.STOCK_PROFIT_RATE, today)
+                before = required(general)
+                if value is None or not -before <= value <= SECTOR_EXTRA_LIMIT:
+                    raise UnprocessableEntityError(
+                        "A alíquota do setor vai de 0% a "
+                        f"{rules.percent(before + SECTOR_EXTRA_LIMIT)}, a geral mais 20 pontos."
+                    )
         else:
             if kind is not MeasureKind.PUBLIC_WORKS and (
                 sector is not None or segment is not None

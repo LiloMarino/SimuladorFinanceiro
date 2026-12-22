@@ -234,7 +234,7 @@ def build_governance(
             if president is not None
             else None
         ),
-        sectors=sector_options(engine),
+        sectors=sector_options(engine, policy),
         sector_extra_limit=SECTOR_EXTRA_LIMIT,
         last_impeachment=(
             ImpeachmentDTO(
@@ -658,7 +658,9 @@ def _interests(
     return interests
 
 
-def sector_options(engine: SimulationEngine) -> list[SectorOptionDTO]:
+def sector_options(
+    engine: SimulationEngine, policy: TaxPolicy
+) -> list[SectorOptionDTO]:
     by_sector: dict[str, dict[str, list[str]]] = {}
     for ticker, located in engine.classification.items():
         by_sector.setdefault(located.sector, {}).setdefault(located.segment, []).append(
@@ -668,9 +670,14 @@ def sector_options(engine: SimulationEngine) -> list[SectorOptionDTO]:
         SectorOptionDTO(
             name=name,
             assets=sum(len(t) for t in segments.values()),
+            rate=policy.sector_rate(name, None),
             tickers=sorted(t for tickers in segments.values() for t in tickers),
             segments=[
-                SegmentOptionDTO(name=seg, assets=len(tickers))
+                SegmentOptionDTO(
+                    name=seg,
+                    assets=len(tickers),
+                    rate=policy.sector_rate(name, seg),
+                )
                 for seg, tickers in sorted(segments.items())
             ],
         )

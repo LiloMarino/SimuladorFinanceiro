@@ -50,6 +50,17 @@ def test_the_exemption_gives_ten_percent_at_the_end_of_the_ramp():
     assert sector_boost.exemption_boost(None, after(6)) == 0
 
 
+def test_a_rate_below_the_general_gives_the_boost_by_the_share_of_the_rate_waived():
+    # Geral de 15% e setor a 5%: tira dois terços do IR e dá dois terços dos 10%
+    assert sector_boost.exemption_boost(SINCE, after(6), 2 / 3) == pytest.approx(
+        0.10 * 2 / 3
+    )
+    assert sector_boost.exemption_boost(SINCE, after(3), 0.5) == pytest.approx(
+        0.10 * 0.5 * 0.5, abs=0.002
+    )
+    assert sector_boost.exemption_boost(SINCE, after(6), 0) == 0
+
+
 # A obra com endereço
 
 

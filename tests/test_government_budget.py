@@ -155,6 +155,43 @@ def test_each_sector_counts_once_by_its_newest_rule():
     assert not sectors[0].exempt
 
 
+def test_a_sector_below_the_general_rate_collects_less_than_a_taxed_one_and_more_than_an_exempt_one():
+    def adjustment(rule: SectorRule) -> Decimal:
+        policy = replace(DEFAULT_TAX_POLICY, sector_rules=(rule,))
+        [sector] = budget.sector_taxes(policy)
+        return sector.adjustment
+
+    lower = adjustment(SectorRule("Energia", None, False, Decimal("-0.05")))
+    exempt = adjustment(SectorRule("Energia", None, True))
+    higher = adjustment(SectorRule("Energia", None, False, Decimal("0.05")))
+
+    assert exempt < lower < 0 < higher
+    expected = (
+        budget.SECTOR_SHARE
+        * (
+            budget.COMMON.revenue(Decimal("0.10"))
+            - budget.COMMON.revenue(Decimal("0.15"))
+        )
+        * budget.taxed_share(DEFAULT_TAX_POLICY.stock_exemption_limit)
+    )
+    assert lower == expected
+
+
+def test_the_sector_discount_stops_at_the_zero_rate_in_the_budget():
+    policy = replace(
+        DEFAULT_TAX_POLICY,
+        sector_rules=(SectorRule("Energia", None, False, Decimal("-0.40")),),
+    )
+
+    [sector] = budget.sector_taxes(policy)
+
+    assert sector.extra == Decimal("-0.15")
+    assert not sector.exempt
+    assert sector.adjustment == -budget.SECTOR_SHARE * budget.COMMON.revenue(
+        Decimal("0.15")
+    ) * budget.taxed_share(DEFAULT_TAX_POLICY.stock_exemption_limit)
+
+
 def test_premium_is_zero_up_to_half_of_gdp():
     assert budget.premium(Decimal("0.50")) == 0
     assert budget.premium(Decimal("0.30")) == 0

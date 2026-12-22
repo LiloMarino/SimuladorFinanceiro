@@ -1082,11 +1082,15 @@ class PresidencyDTO(BaseDTO):
 class SegmentOptionDTO(BaseDTO):
     name: str
     assets: int
+    # A alíquota de IR das vendas com lucro dele hoje: a geral, a da regra do setor ou 0 se isento
+    rate: Decimal
 
 
 class SectorOptionDTO(BaseDTO):
     name: str
     assets: int
+    # A alíquota de IR das vendas com lucro do setor inteiro hoje, como em `SegmentOptionDTO.rate`
+    rate: Decimal
     tickers: list[str]
     segments: list[SegmentOptionDTO]
 
@@ -1159,7 +1163,7 @@ class GovernmentPanelDTO(BaseDTO):
     # Nulo sem presidente jogador
     presidency: PresidencyDTO | None
     sectors: list[SectorOptionDTO]
-    # O máximo de pontos que uma medida soma ao IR de um setor, em fração
+    # O máximo de pontos que a alíquota de um setor fica acima da geral, em fração
     sector_extra_limit: Decimal
     last_impeachment: ImpeachmentDTO | None
     # Quantos dias a medida aprovada espera para valer

@@ -311,6 +311,53 @@ def test_a_tax_cut_pleases_who_pays_it_and_a_hike_displeases(
     assert cut == -hike
 
 
+@pytest.mark.parametrize(
+    ("distance", "general", "steps"),
+    [
+        # Acima da geral: cada 5 pontos é um passo ao contrário
+        ("0.05", "0.15", "-1"),
+        ("0.20", "0.15", "-4"),
+        # Zero é a alíquota geral: nenhum passo
+        ("0", "0.15", "0"),
+        # Abaixo: a fração do IR geral que o desconto tira, de 0 a 1 passo
+        ("-0.075", "0.15", "0.5"),
+        ("-0.05", "0.15", "0.3333333333333333333333333333"),
+        ("-0.15", "0.15", "1"),
+        # A isenção vale um passo, e o desconto não passa dela
+        ("-0.30", "0.15", "1"),
+    ],
+)
+def test_a_sector_rate_walks_the_exemption_table_by_the_share_of_the_rate_waived(
+    distance: str, general: str, steps: str
+):
+    kind = MeasureKind.SECTOR_TAX
+
+    assert voters.measure_steps(
+        kind, Decimal(distance), Decimal(general)
+    ) == pytest.approx(Decimal(steps))
+
+
+def test_a_sector_rate_at_zero_percent_moves_like_the_exemption():
+    exempt = voters.measure_effects(MeasureKind.SECTOR_EXEMPT, None, None)
+    zero = voters.measure_effects(
+        MeasureKind.SECTOR_TAX, Decimal("-0.15"), Decimal("0.15")
+    )
+    half = voters.measure_effects(
+        MeasureKind.SECTOR_TAX, Decimal("-0.075"), Decimal("0.15")
+    )
+
+    assert zero == exempt
+    assert half == {v: effect / 2 for v, effect in exempt.items()}
+
+
+def test_a_sector_measure_without_the_general_rate_on_file_keeps_the_old_reading():
+    # A medida salva antes da alíquota própria não guarda a geral
+    assert voters.measure_steps(MeasureKind.SECTOR_TAX, Decimal("0.05"), None) == -1
+    assert voters.radar_moves(MeasureKind.SECTOR_TAX, Decimal("0.05"), None) == (
+        voters.radar_moves(MeasureKind.SECTOR_TAX, Decimal("0.05"), Decimal("0.15"))
+    )
+
+
 def test_cutting_the_operating_cost_displeases_the_public_servants():
     kind = MeasureKind.OPERATING_COST
     step = voters.EFFECT_STEPS[kind]

@@ -48589,6 +48589,10 @@
             "type": "integer",
             "title": "Assets"
           },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
           "tickers": {
             "items": {
               "type": "string"
@@ -48609,6 +48613,7 @@
         "required": [
           "name",
           "assets",
+          "rate",
           "tickers",
           "segments"
         ],
@@ -48680,13 +48685,18 @@
           "assets": {
             "type": "integer",
             "title": "Assets"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "assets"
+          "assets",
+          "rate"
         ],
         "title": "SegmentOptionDTO"
       },

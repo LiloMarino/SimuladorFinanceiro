@@ -8,6 +8,7 @@ import type {
   MeasurePreview,
   MeasureStatus,
   PartyCandidate,
+  ProposeMeasureRequest,
 } from "@/types";
 import type { SpendingKind } from "@/shared/lib/spending-kinds";
 
@@ -132,10 +133,14 @@ export function nextStep(measure: GovernmentMeasure, today: string) {
   }
 }
 
+/** A medida de setor que dá desconto de IR: a isenção ou a alíquota abaixo da geral. */
+export const isSectorBenefit = (measure: GovernmentMeasure) =>
+  measure.kind === "SECTOR_EXEMPT" || Number(measure.value ?? 0) < 0;
+
 /** A frase da linha de uma medida de setor: a alíquota nova e quando vale. */
 export function sectorEffect(measure: GovernmentMeasure, baseRate: string, today: string) {
   if (measure.kind === "SECTOR_EXEMPT") return "IR 0% (isento)";
-  const raised = Number(baseRate) + Number(measure.value ?? 0);
+  const raised = Math.max(Number(baseRate) + Number(measure.value ?? 0), 0);
   const waiting = measure.effective !== null && measure.effective > today;
   if (waiting && measure.effective) {
     return `${percentLabel(baseRate)} → ${percentLabel(raised)} em ${displayDayMonth(measure.effective)}`;
@@ -188,8 +193,6 @@ export function rateToFraction(text: string) {
 
 // Metade de um ponto percentual por passo da barra de alíquota
 export const RATE_SLIDER_STEP = 0.5;
-// Um décimo de ponto por passo da barra de pontos do IR de um setor
-const SECTOR_POINTS_STEP = 0.1;
 
 /** A barra de uma medida: do piso ao teto, em pontos percentuais, no passo da barra. */
 export type SliderRange = { min: number; max: number; step: number };
@@ -203,9 +206,13 @@ export function rateRange(row: Pick<GovernmentPanel["taxes"][number], "floor" | 
   return { min: fractionToPoints(row.floor), max: fractionToPoints(row.limit), step: RATE_SLIDER_STEP };
 }
 
-/** A barra dos pontos somados ao IR de um setor: do primeiro passo ao teto que o servidor aceita. */
-export function sectorPointsRange(limit: string): SliderRange {
-  return { min: SECTOR_POINTS_STEP, max: fractionToPoints(limit), step: SECTOR_POINTS_STEP };
+/** A régua da alíquota de um setor: de 0% (isento) à geral mais o teto de pontos que o servidor aceita. */
+export function sectorRateRange(generalPoints: number, extraLimit: string): SliderRange {
+  return {
+    min: 0,
+    max: Math.round((generalPoints + fractionToPoints(extraLimit)) * 100) / 100,
+    step: RATE_SLIDER_STEP,
+  };
 }
 
 /** O valor de hoje do imposto em pontos percentuais; na renda fixa, o topo da tabela. */
@@ -215,6 +222,25 @@ export function todayRatePoints(row: Pick<GovernmentPanel["taxes"][number], "kin
 
 /** Os pontos da barra como a fração que o servidor recebe: 12.5 → "0.125". */
 export const pointsToFraction = (points: number) => String(Math.round(points * 100) / 10000);
+
+/** O pedido da régua do setor: 0% isenta e qualquer outro ponto vira a distância da alíquota geral (geral 15% e régua 10% são -0.05). */
+export function sectorRateRequest(
+  points: number,
+  generalPoints: number,
+): Pick<ProposeMeasureRequest, "kind" | "value"> {
+  if (points === 0) return { kind: "SECTOR_EXEMPT" };
+  return { kind: "SECTOR_TAX", value: pointsToFraction(points - generalPoints) };
+}
+
+/** O que a posição da régua faz com o setor, em uma frase: isento, benefício abaixo da geral, a geral ou acima dela. */
+export function sectorRateReading(points: number, generalPoints: number) {
+  const general = percentLabel(generalPoints / 100);
+  if (points === 0) return `${general} → 0% nas vendas com lucro: o setor fica isento.`;
+  if (points < generalPoints)
+    return `Benefício fiscal: o setor paga ${percentLabel(points / 100)} e os demais, ${general}.`;
+  if (points === generalPoints) return `Igual à alíquota geral: o setor paga ${general} como os demais.`;
+  return `O setor paga ${percentLabel(points / 100)}, ${percentLabel((points - generalPoints) / 100).replace("%", "")} pontos acima da geral (${general}).`;
+}
 
 /** O que a medida rascunhada faz no alvo da aprovação, em uma frase. */
 export function impactSentence(preview: Pick<MeasurePreview, "impact">) {

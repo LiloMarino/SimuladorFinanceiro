@@ -140,16 +140,18 @@ def sector_taxes(policy: TaxPolicy) -> list[SectorTax]:
     taxed = taxed_share(policy.stock_exemption_limit)
     common = policy.rates[LossPool.COMMON]
     for rule in policy.sector_rules:
+        # O desconto para na alíquota zero: o setor abaixo da geral arrecada menos, o isento arrecada zero
+        extra = rule.extra_over(common)
         if rule.exempt:
             adjustment = -SECTOR_SHARE * COMMON.revenue(common) * taxed
         else:
             adjustment = (
                 SECTOR_SHARE
-                * (COMMON.revenue(common + rule.extra) - COMMON.revenue(common))
+                * (COMMON.revenue(common + extra) - COMMON.revenue(common))
                 * taxed
             )
         newest[(rule.sector, rule.segment)] = SectorTax(
-            rule.sector, rule.segment, rule.exempt, rule.extra, adjustment
+            rule.sector, rule.segment, rule.exempt, extra, adjustment
         )
     return list(newest.values())
 

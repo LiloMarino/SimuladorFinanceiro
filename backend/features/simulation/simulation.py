@@ -1279,11 +1279,12 @@ class Simulation:
 
     @synchronized
     def get_promises(self, player: PlayerDTO) -> PromisesPanelDTO:
+        book = self._ensure_government()
         return build_promises_panel(
-            self._ensure_government(),
+            book,
             player,
             self._current_date,
-            sector_options(self._engine),
+            sector_options(self._engine, book.policy(self._current_date)),
         )
 
     @synchronized

@@ -17,7 +17,7 @@ import { OptionSelect } from "@/shared/components/option-select";
 import { Slider } from "@/shared/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { normalizeNumberString } from "@/shared/lib/utils";
-import { displayDayMonth, displayDecimal, displayMoney } from "@/shared/lib/utils/display";
+import { displayDayMonth, displayMoney } from "@/shared/lib/utils/display";
 import { formatMoney } from "@/shared/lib/utils/format";
 import type { GovernmentPanel, MeasureKind, ProposeMeasureRequest } from "@/types";
 import { useProposeMeasure } from "../hooks/mutations/useProposeMeasure";
@@ -39,7 +39,9 @@ import {
   percentLabel,
   pointsToFraction,
   rateRange,
-  sectorPointsRange,
+  sectorRateRange,
+  sectorRateReading,
+  sectorRateRequest,
   signedPoints,
   todayRatePoints,
 } from "../lib/government";
@@ -51,7 +53,6 @@ import { DisabledHint } from "@/shared/components/disabled-hint";
 
 type Mode = "general" | "sector" | "spending";
 type ExemptionRule = "keep" | "end" | "change";
-type SectorChange = "tax" | "exempt";
 
 /** Escolhe a opção de um grupo de uma só opção: soltar a marcada não muda nada. */
 const pick =
@@ -114,13 +115,24 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
   const [segment, setSegment] = useState(WHOLE_SECTOR);
   const [worksSector, setWorksSector] = useState(NO_SECTOR);
   const [worksSegment, setWorksSegment] = useState(WHOLE_SECTOR);
-  const [change, setChange] = useState<SectorChange>("tax");
-  const [sectorPoints, setSectorPoints] = useState<number | null>(null);
+  // Pontos da régua do setor; nulos até o jogador mexer nela
+  const [sectorRatePoints, setSectorRatePoints] = useState<number | null>(null);
 
   const generalRows = panel.taxes.filter((tax): tax is typeof tax & { kind: GeneralKind } => isGeneral(tax.kind));
   const row = generalRows.find((candidate) => candidate.kind === kind);
   const range = row && rateRange(row);
-  const pointsRange = sectorPointsRange(panel.sector_extra_limit);
+  const generalRow = generalRows.find((candidate) => candidate.kind === "STOCK_PROFIT_RATE");
+  const generalPoints = generalRow ? todayRatePoints(generalRow) : 0;
+  const sectorRange = sectorRateRange(generalPoints, panel.sector_extra_limit);
+  const sectorOption = panel.sectors.find((candidate) => candidate.name === sector);
+  const sectorRate =
+    segment === WHOLE_SECTOR
+      ? sectorOption?.rate
+      : sectorOption?.segments.find((candidate) => candidate.name === segment)?.rate;
+  // Sem setor escolhido a régua parte da alíquota geral
+  const sectorTodayPoints = sectorRate === undefined ? generalPoints : Math.round(Number(sectorRate) * 10000) / 100;
+  // A régua parada na alíquota de hoje do setor não muda nada
+  const sectorChosen = sectorRatePoints !== null && sectorRatePoints !== sectorTodayPoints ? sectorRatePoints : null;
 
   const spendingRow = panel.spending.rows.find((candidate) => candidate.kind === spendingKind);
   const spendingRenaming = !!spendingRow && isNameable(spendingKind) && isRenaming(spendingRow, spendingName);
@@ -134,8 +146,8 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
     ratePoints,
     sector,
     segment,
-    change,
-    sectorPoints,
+    sectorRatePoints: sectorChosen,
+    generalPoints,
     spendingKind,
     spendingFraction: spendingCheck?.status === "ok" ? spendingCheck.fraction : null,
     spendingName: isNameable(spendingKind) ? spendingName.trim() : "",
@@ -161,8 +173,10 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
       : mode === "sector"
         ? !sector
           ? "Escolha um setor."
-          : change === "tax" && sectorPoints === null
-            ? "Escolha quantos pontos a mais na barra."
+          : sectorChosen === null
+            ? sectorRatePoints === null
+              ? "Mova a barra para a nova alíquota do setor."
+              : "Essa já é a alíquota de hoje do setor."
             : null
         : kind === "STOCK_EXEMPTION"
           ? rule === "keep"
@@ -323,53 +337,36 @@ function MeasureForm({ panel, initialKind, onClose }: MeasureFormProps) {
                 onChange={(nextSector, nextSegment) => {
                   setSector(nextSector);
                   setSegment(nextSegment);
+                  setSectorRatePoints(null);
                 }}
               />
 
-              <div className="grid grid-cols-2 gap-3">
-                <Field>
-                  <FieldLabel>Mudança</FieldLabel>
-                  <ToggleGroup
-                    variant="segmented"
-                    aria-label="Mudança"
-                    className="w-full"
-                    value={[change]}
-                    onValueChange={pick<SectorChange>(setChange)}
-                  >
-                    <ToggleGroupItem value="tax" className="flex-1">
-                      Taxar a mais
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="exempt" className="flex-1">
-                      Isentar
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-                </Field>
-                <Field>
-                  <FieldLabel>Quanto (pontos)</FieldLabel>
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5">
-                    <Slider
-                      aria-label="Pontos somados ao IR do setor"
-                      min={pointsRange.min}
-                      max={pointsRange.max}
-                      step={pointsRange.step}
-                      disabled={change === "exempt"}
-                      value={change === "exempt" ? pointsRange.min : (sectorPoints ?? pointsRange.min)}
-                      onValueChange={setSectorPoints}
-                    />
-                    <span className="min-w-12 text-right font-mono text-[15px] font-semibold">
-                      {change === "exempt" || sectorPoints === null ? "—" : displayDecimal(sectorPoints)}
-                    </span>
-                  </div>
-                  <div className="flex justify-end font-mono text-xs text-muted-foreground">
-                    <span>teto {displayDecimal(pointsRange.max)} pontos</span>
-                  </div>
-                  <FieldDescription>
-                    {change === "exempt"
-                      ? `${percentLabel(panel.taxes.find((tax) => tax.kind === "STOCK_PROFIT_RATE")?.value ?? 0)} → 0% nas vendas com lucro.`
-                      : "Pontos somados à alíquota das vendas com lucro."}
-                  </FieldDescription>
-                </Field>
-              </div>
+              <Field>
+                <FieldLabel>Alíquota do setor (%)</FieldLabel>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5">
+                  <Slider
+                    aria-label="Alíquota do setor"
+                    min={sectorRange.min}
+                    max={sectorRange.max}
+                    step={sectorRange.step}
+                    marker={{ value: sectorTodayPoints, label: `Hoje ${percentLabel(sectorTodayPoints / 100)}` }}
+                    value={sectorRatePoints ?? Math.min(Math.max(sectorTodayPoints, sectorRange.min), sectorRange.max)}
+                    onValueChange={setSectorRatePoints}
+                  />
+                  <span className="min-w-14 text-right font-mono text-[15px] font-semibold">
+                    {percentLabel((sectorRatePoints ?? sectorTodayPoints) / 100)}
+                  </span>
+                </div>
+                <div className="flex justify-between font-mono text-xs text-muted-foreground">
+                  <span>Isento</span>
+                  <span>teto {percentLabel(sectorRange.max / 100)}</span>
+                </div>
+                <FieldDescription>
+                  {sectorRatePoints === null
+                    ? `Hoje o setor paga ${percentLabel(sectorTodayPoints / 100)} nas vendas com lucro.`
+                    : sectorRateReading(sectorRatePoints, generalPoints)}
+                </FieldDescription>
+              </Field>
             </>
           )}
 
@@ -482,9 +479,10 @@ type Draft = {
   ratePoints: number | null;
   sector: string;
   segment: string;
-  change: SectorChange;
-  /** Os pontos da barra do IR do setor; nulos até o jogador mexer nela */
-  sectorPoints: number | null;
+  /** Os pontos da régua do setor; nulos enquanto ela está parada na alíquota de hoje */
+  sectorRatePoints: number | null;
+  /** A alíquota geral de hoje em pontos, de onde sai a distância que a régua envia */
+  generalPoints: number;
   spendingKind: SpendingKind;
   /** O valor novo da medida de gasto, em fração; nulo enquanto o campo não está pronto */
   spendingFraction: string | null;
@@ -514,9 +512,8 @@ function buildRequest(draft: Draft): ProposeMeasureRequest | null {
   if (draft.mode === "sector") {
     if (!draft.sector) return null;
     const { sector, segment } = addressOf(draft.sector, draft.segment);
-    if (draft.change === "exempt") return { kind: "SECTOR_EXEMPT", sector, segment };
-    if (draft.sectorPoints === null) return null;
-    return { kind: "SECTOR_TAX", value: pointsToFraction(draft.sectorPoints), sector, segment };
+    if (draft.sectorRatePoints === null) return null;
+    return { ...sectorRateRequest(draft.sectorRatePoints, draft.generalPoints), sector, segment };
   }
   if (draft.kind === "STOCK_EXEMPTION") {
     if (draft.rule === "end") return { kind: draft.kind, value: "0" };

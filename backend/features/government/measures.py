@@ -133,12 +133,11 @@ class PolicyTimeline:
         """A política depois de todas as medidas aprovadas valerem."""
         return self._policies[-1] if self._policies else DEFAULT_TAX_POLICY
 
-    def exempt_since(self, sector: str, segment: str, day: date) -> date | None:
-        """O dia em que a isenção que cobre o ativo passou a valer, sem interrupção, até `day`; nulo sem isenção no dia."""
+    def benefit_since(self, sector: str, segment: str, day: date) -> date | None:
+        """O dia em que o desconto de IR que cobre o ativo (isenção ou alíquota abaixo da geral) passou a valer, sem interrupção, até `day`; nulo sem desconto no dia."""
         since = None
         for index in range(bisect_right(self._days, day) - 1, -1, -1):
-            rule = self._policies[index].sector_rule(sector, segment)
-            if rule is None or not rule.exempt:
+            if not self._policies[index].sector_discount(sector, segment):
                 break
             since = self._days[index]
         return since
@@ -172,8 +171,12 @@ def title(measure: Measure) -> str:
         case MeasureKind.SECTOR_EXEMPT:
             return f"{target_name(measure)}: IR isento"
         case MeasureKind.SECTOR_TAX:
+            distance = required(value)
+            if not distance:
+                return f"{target_name(measure)}: IR volta à alíquota geral"
+            sign = "+" if distance > 0 else "\N{MINUS SIGN}"
             return (
-                f"{target_name(measure)}: +{number(required(value) * HUNDRED)} pontos no IR "
+                f"{target_name(measure)}: {sign}{number(abs(distance) * HUNDRED)} pontos no IR "
                 "das vendas com lucro"
             )
         case MeasureKind.WELFARE_SPENDING:

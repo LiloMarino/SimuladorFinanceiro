@@ -131,6 +131,92 @@ def test_taxed_sector_adds_points_to_the_rate_of_its_gain_only():
     assert march_tax(policy, "TAEE11") == Decimal("750.00")
 
 
+def day_trade_tax(policy: TaxPolicy, ticker: str) -> Decimal:
+    """O IR de março de quem comprou a 25 e vendeu a 30 no mesmo dia (R$ 5.000 de lucro no day trade)."""
+    events = [
+        trade(EquityEventType.BUY, ticker, date(2022, 3, 10), "25"),
+        trade(EquityEventType.SELL, ticker, date(2022, 3, 10), "30"),
+    ]
+    months = assess(events, CLASSES, date(2022, 3, 31), lambda _day: policy, SECTORS)
+    return next(m.tax for m in months if (m.year, m.month) == (2022, 3))
+
+
+def sector_policy(distance: str, base: TaxPolicy = DEFAULT_TAX_POLICY) -> TaxPolicy:
+    return rules.apply_measure(
+        base, measure(MeasureKind.SECTOR_TAX, distance, "0.15", sector="Bancos")
+    )
+
+
+def test_a_sector_measure_saved_before_the_own_rate_reads_the_same():
+    # O save antigo guarda a soma de pontos sem a alíquota geral do dia da proposta
+    saved = measure(MeasureKind.SECTOR_TAX, "0.05", sector="Bancos")
+    policy = rules.apply_measure(DEFAULT_TAX_POLICY, saved)
+
+    assert saved.before is None
+    assert policy.sector_rate("Bancos", None) == Decimal("0.20")
+    assert policy.sector_discount("Bancos", None) == 0
+    assert march_tax(policy, "ITUB4") == Decimal("1000.00")
+    assert rules.PolicyTimeline([saved]).benefit_since("Bancos", "Bancos", DAY) is None
+
+
+def test_sector_below_the_general_rate_pays_the_lower_rate_in_common_and_day_trade():
+    policy = sector_policy("-0.05")
+
+    # Comum: 15% - 5 pontos = 10% de R$ 5.000; day trade: 20% - 5 pontos = 15%
+    assert march_tax(policy, "ITUB4") == Decimal("500.00")
+    assert day_trade_tax(policy, "ITUB4") == Decimal("750.00")
+    assert march_tax(policy, "TAEE11") == Decimal("750.00")
+    assert day_trade_tax(policy, "TAEE11") == Decimal("1000.00")
+
+
+def test_sector_at_the_general_rate_pays_like_everyone_else():
+    policy = sector_policy("0")
+
+    assert march_tax(policy, "ITUB4") == march_tax(policy, "TAEE11")
+    assert day_trade_tax(policy, "ITUB4") == day_trade_tax(policy, "TAEE11")
+
+
+def test_sector_discount_follows_the_general_rate_when_it_changes():
+    policy = rules.apply_measure(
+        sector_policy("-0.05"),
+        measure(MeasureKind.STOCK_PROFIT_RATE, "0.20", "0.15", id=2),
+    )
+
+    # A distância fica: 20% - 5 pontos = 15%
+    assert march_tax(policy, "ITUB4") == Decimal("750.00")
+    assert policy.sector_rate("Bancos", None) == Decimal("0.15")
+
+
+def test_sector_rate_never_goes_below_zero_and_is_not_an_exemption():
+    policy = rules.apply_measure(
+        sector_policy("-0.10"),
+        measure(MeasureKind.STOCK_PROFIT_RATE, "0.05", "0.15", id=2),
+    )
+    policy = rules.apply_measure(
+        policy, measure(MeasureKind.DAY_TRADE_RATE, "0.05", "0.20", id=3)
+    )
+
+    # Geral de 5% com distância de -10 pontos: o setor paga 0%, em comum e day trade
+    assert policy.sector_rate("Bancos", None) == 0
+    assert march_tax(policy, "ITUB4") == 0
+    assert day_trade_tax(policy, "ITUB4") == 0
+    assert march_tax(policy, "TAEE11") == Decimal("250.00")
+    assert policy.sector_discount("Bancos", None) == 1
+    # A regra continua sendo de alíquota, não de isenção
+    [rule] = policy.sector_rules
+    assert not rule.exempt
+
+
+def test_sector_discount_is_the_share_of_the_general_rate_that_is_waived():
+    assert sector_policy("-0.05").sector_discount("Bancos", None) == Decimal(1) / 3
+    assert sector_policy("0.05").sector_discount("Bancos", None) == 0
+    exempt = rules.apply_measure(
+        DEFAULT_TAX_POLICY, measure(MeasureKind.SECTOR_EXEMPT, sector="Bancos")
+    )
+    assert exempt.sector_discount("Bancos", None) == 1
+    assert DEFAULT_TAX_POLICY.sector_discount("Bancos", None) == 0
+
+
 def test_segment_rule_beats_the_sector_rule():
     policy = rules.apply_measure(
         DEFAULT_TAX_POLICY, measure(MeasureKind.SECTOR_EXEMPT, sector="Energia")
@@ -219,15 +305,15 @@ def test_exemption_runs_from_the_day_it_starts_until_a_rule_ends_it():
         ]
     )
 
-    assert timeline.exempt_since("Energia", "Transmissão", date(2022, 4, 30)) is None
-    assert timeline.exempt_since("Energia", "Transmissão", date(2022, 5, 1)) == date(
+    assert timeline.benefit_since("Energia", "Transmissão", date(2022, 4, 30)) is None
+    assert timeline.benefit_since("Energia", "Transmissão", date(2022, 5, 1)) == date(
         2022, 5, 1
     )
-    assert timeline.exempt_since("Energia", "Transmissão", date(2022, 8, 31)) == date(
+    assert timeline.benefit_since("Energia", "Transmissão", date(2022, 8, 31)) == date(
         2022, 5, 1
     )
-    assert timeline.exempt_since("Energia", "Transmissão", date(2022, 9, 1)) is None
-    assert timeline.exempt_since("Bancos", "Bancos", date(2022, 8, 31)) is None
+    assert timeline.benefit_since("Energia", "Transmissão", date(2022, 9, 1)) is None
+    assert timeline.benefit_since("Bancos", "Bancos", date(2022, 8, 31)) is None
     assert timeline.on(date(2022, 9, 1)).rates[LossPool.DAY_TRADE] == Decimal("0.20")
 
 
@@ -638,3 +724,30 @@ def test_titles_read_in_portuguese():
         rules.title(measure(MeasureKind.SECTOR_TAX, "0.05", sector="Bancos"))
         == "Bancos: +5 pontos no IR das vendas com lucro"
     )
+    assert (
+        rules.title(measure(MeasureKind.SECTOR_TAX, "-0.05", "0.15", sector="Bancos"))
+        == "Bancos: \N{MINUS SIGN}5 pontos no IR das vendas com lucro"
+    )
+    assert (
+        rules.title(measure(MeasureKind.SECTOR_TAX, "0", "0.15", sector="Bancos"))
+        == "Bancos: IR volta à alíquota geral"
+    )
+
+
+def test_pool_tax_never_goes_negative_when_a_zero_rate_sector_gain_meets_a_loss_elsewhere():
+    # Bancos a 0% (distância de -15 pontos) lucra R$ 5.000 e Energia perde R$ 3.000 no mesmo mês:
+    # a base do conjunto é R$ 2.000 e o desconto sobre o lucro do setor (R$ 750) passaria os R$ 300 da alíquota
+    policy = sector_policy("-0.15")
+    events = [
+        trade(EquityEventType.BUY, "ITUB4", date(2022, 2, 10), "25"),
+        trade(EquityEventType.SELL, "ITUB4", date(2022, 3, 10), "30"),
+        trade(EquityEventType.BUY, "TAEE11", date(2022, 2, 10), "25"),
+        trade(EquityEventType.SELL, "TAEE11", date(2022, 3, 10), "22"),
+    ]
+
+    months = assess(events, CLASSES, date(2022, 3, 31), lambda _day: policy, SECTORS)
+
+    march = next(m for m in months if (m.year, m.month) == (2022, 3))
+    assert march.pools[LossPool.COMMON].taxable == Decimal("2000")
+    assert march.pools[LossPool.COMMON].tax == 0
+    assert march.tax == 0

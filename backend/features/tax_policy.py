@@ -33,7 +33,8 @@ FIXED_INCOME_AVERAGE_DAYS = 540
 class SectorRule:
     """
     O que o governo decidiu para um setor, ou para um segmento dele. Isento tira a venda
-    do cálculo do mês; `extra` soma pontos (0.05 = 5 pontos) à alíquota do ganho.
+    do cálculo do mês; `extra` é a distância da alíquota geral (0.05 = 5 pontos acima,
+    -0.05 = 5 pontos abaixo) e acompanha a geral quando ela muda.
     """
 
     sector: str
@@ -43,6 +44,10 @@ class SectorRule:
 
     def covers(self, sector: str, segment: str) -> bool:
         return self.sector == sector and self.segment in (None, segment)
+
+    def extra_over(self, base: Decimal) -> Decimal:
+        """A distância que vale sobre a alíquota `base`: o desconto para na alíquota zero."""
+        return max(self.extra, -base)
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,6 +108,25 @@ class TaxPolicy:
         by_segment = [r for r in covering if r.segment is not None]
         pool = by_segment or covering
         return pool[-1] if pool else None
+
+    def sector_rate(self, sector: str | None, segment: str | None) -> Decimal:
+        """A alíquota do ganho comum que o ativo paga: a geral mais a distância da regra, nunca abaixo de zero."""
+        base = self.rates[LossPool.COMMON]
+        rule = self.sector_rule(sector, segment)
+        if rule is None:
+            return base
+        return Decimal(0) if rule.exempt else base + rule.extra_over(base)
+
+    def sector_discount(self, sector: str | None, segment: str | None) -> Decimal:
+        """
+        A fração do IR geral que a regra do ativo tira, de 0 a 1: a isenção tira tudo e
+        uma alíquota de metade da geral tira 0,5. Sem desconto (regra acima da geral, na
+        geral ou sem regra), 0.
+        """
+        base = self.rates[LossPool.COMMON]
+        if base <= 0:
+            return Decimal(0)
+        return (base - self.sector_rate(sector, segment)).max(Decimal(0)) / base
 
 
 DEFAULT_TAX_POLICY = TaxPolicy(

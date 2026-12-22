@@ -1317,7 +1317,7 @@ class MeasureKind(Enum):
     PERSONAL_INCOME_TAX_RATE = "PERSONAL_INCOME_TAX_RATE"
     PAYROLL_TAX_RATE = "PAYROLL_TAX_RATE"
     SECTOR_EXEMPT = "SECTOR_EXEMPT"
-    # Soma pontos à alíquota do ganho do setor
+    # A alíquota do ganho do setor, guardada como a distância da geral (negativa abaixo dela)
     SECTOR_TAX = "SECTOR_TAX"
     # Gasto público: o auxílio, as obras e o custeio em fração do PIB por ano, os reajustes em fração ao ano
     WELFARE_SPENDING = "WELFARE_SPENDING"

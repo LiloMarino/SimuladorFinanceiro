@@ -16,7 +16,8 @@ from backend.features.government.deals import Deal
 # Cada fonte chega ao valor cheio em 6 meses, em linha reta
 RAMP_MONTHS = 6.0
 
-# A isenção do IR do setor levanta o preço das ações dele em 10%
+# A isenção do IR do setor levanta o preço das ações dele em 10%; a alíquota abaixo da
+# geral levanta a fração dessa alta que é a fração do IR que ela tira
 SECTOR_EXEMPT_BOOST = 0.10
 
 # Obras com endereço: a alta é o gasto em fração do PIB vezes 2,5, até 7,5% (obras de
@@ -43,9 +44,9 @@ def ramp(since: date, day: date) -> float:
     return max(0.0, min(1.0, months / RAMP_MONTHS))
 
 
-def exemption_boost(since: date | None, day: date) -> float:
-    """A alta da isenção que vale desde `since`; sem isenção no dia, zero."""
-    return 0.0 if since is None else SECTOR_EXEMPT_BOOST * ramp(since, day)
+def exemption_boost(since: date | None, day: date, discount: float = 1.0) -> float:
+    """A alta do desconto de IR que vale desde `since`: a isenção (`discount` 1) ou a fração do IR que a alíquota abaixo da geral tira; sem desconto no dia, zero."""
+    return 0.0 if since is None else SECTOR_EXEMPT_BOOST * discount * ramp(since, day)
 
 
 def works_peak(value: Decimal) -> float:

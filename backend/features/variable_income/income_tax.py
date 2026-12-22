@@ -216,18 +216,21 @@ def darf_due_date(year: int, month: int) -> date:
     return day
 
 
-def _surcharge(members: Sequence[_Category], taxable: Decimal, net: Decimal) -> Decimal:
-    """Os pontos de setor taxado sobre o ganho dele, na mesma fração em que a
-    compensação de prejuízo reduziu a base do conjunto."""
+def _surcharge(
+    members: Sequence[_Category], taxable: Decimal, net: Decimal, base: Decimal
+) -> Decimal:
+    """Os pontos de setor sobre o ganho dele (negativos no setor abaixo da geral), na
+    mesma fração em que a compensação de prejuízo reduziu a base do conjunto. A
+    alíquota `base` do conjunto é o piso: o desconto leva o setor a 0%, nunca a menos."""
     if taxable <= ZERO:
         return ZERO
     by_extra: defaultdict[Decimal, Decimal] = defaultdict(Decimal)
     for item in members:
         for extra, result in item.taxed.items():
             by_extra[extra] += result
-    return sum((max(gain, ZERO) * extra for extra, gain in by_extra.items()), ZERO) * (
-        taxable / net
-    )
+    return sum(
+        (max(gain, ZERO) * max(extra, -base) for extra, gain in by_extra.items()), ZERO
+    ) * (taxable / net)
 
 
 @dataclass(frozen=True, slots=True)
@@ -397,9 +400,14 @@ def _run(
             else:
                 taxable = ZERO
                 losses[pool] -= net
+            # O imposto do conjunto nunca é negativo: o desconto de setor abate só o que a alíquota cobraria
+            base_rate = policy.rates[pool]
             pools[pool] = PoolResult(
                 taxable=taxable,
-                tax=taxable * policy.rates[pool] + _surcharge(members, taxable, net),
+                tax=max(
+                    ZERO,
+                    taxable * base_rate + _surcharge(members, taxable, net, base_rate),
+                ),
                 loss_after=losses[pool],
             )
 

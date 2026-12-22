@@ -7,7 +7,7 @@ import type { Budget, GovernmentPanel, MeasureKind } from "@/types";
 import { displayMonthYear } from "@/shared/lib/utils/display";
 import { useToday } from "../hooks/useToday";
 import { shareLabel, signedShareLabel } from "../lib/budget";
-import { generalLabel, generalToday, isGeneral, measureTarget, sectorEffect } from "../lib/government";
+import { generalLabel, generalToday, isGeneral, isSectorBenefit, measureTarget, sectorEffect } from "../lib/government";
 import { REVENUE, TAX_PRICE, type TaxPrice } from "../lib/government-metrics";
 import { MeasureAction } from "./measure-action";
 import { PromisedBadge } from "./promised-badge";
@@ -136,7 +136,7 @@ export function TaxesCard({ panel, budget, onPropose }: TaxesCardProps) {
               {panel.sector_measures.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} variant="note">
-                    Nenhum setor com regra própria. O presidente pode taxar ou isentar um setor ou segmento.
+                    Nenhum setor com regra própria. O presidente pode definir a alíquota de um setor ou segmento.
                   </TableCell>
                 </TableRow>
               )}
@@ -148,10 +148,7 @@ export function TaxesCard({ panel, budget, onPropose }: TaxesCardProps) {
                       {measureTarget(measure)}
                       <span className="text-xs text-muted-foreground"> · {assets} ativos</span>
                     </TableCell>
-                    <TableCell
-                      numeric
-                      tone={waiting ? "warning" : measure.kind === "SECTOR_EXEMPT" ? "success" : undefined}
-                    >
+                    <TableCell numeric tone={waiting ? "warning" : isSectorBenefit(measure) ? "success" : undefined}>
                       {sectorEffect(measure, baseRate, today)}
                     </TableCell>
                     <TableCell colSpan={4} numeric variant="note">

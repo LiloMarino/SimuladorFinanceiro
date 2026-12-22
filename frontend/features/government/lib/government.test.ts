@@ -6,6 +6,7 @@ import {
   daysUntil,
   generalToday,
   impactSentence,
+  isSectorBenefit,
   lowStreakLabel,
   nextStep,
   percentLabel,
@@ -13,7 +14,9 @@ import {
   rateRange,
   rateToFraction,
   sectorEffect,
-  sectorPointsRange,
+  sectorRateRange,
+  sectorRateReading,
+  sectorRateRequest,
   signedPoints,
   todayRatePoints,
 } from "./government";
@@ -101,6 +104,13 @@ describe("sectorEffect", () => {
     expect(sectorEffect(taxed, "0.15", "2020-06-01")).toBe("IR 20%");
   });
 
+  it("mostra a alíquota abaixo da geral e não passa de zero", () => {
+    const below = measure({ kind: "SECTOR_TAX", value: "-0.05", effective: "2020-05-29" });
+    expect(sectorEffect(below, "0.15", "2020-06-01")).toBe("IR 10%");
+    const floor = measure({ kind: "SECTOR_TAX", value: "-0.3", effective: "2020-05-29" });
+    expect(sectorEffect(floor, "0.15", "2020-06-01")).toBe("IR 0%");
+  });
+
   it("escreve a isenção do setor", () => {
     expect(sectorEffect(measure({ kind: "SECTOR_EXEMPT" }), "0.15", "2020-03-14")).toBe("IR 0% (isento)");
   });
@@ -158,9 +168,48 @@ describe("rateRange", () => {
   });
 });
 
-describe("sectorPointsRange", () => {
-  it("vai de um décimo de ponto ao teto do servidor", () => {
-    expect(sectorPointsRange("0.2")).toEqual({ min: 0.1, max: 20, step: 0.1 });
+describe("sectorRateRange", () => {
+  it("vai de 0% (isento) à geral mais o teto de pontos do servidor", () => {
+    expect(sectorRateRange(15, "0.2")).toEqual({ min: 0, max: 35, step: 0.5 });
+    expect(sectorRateRange(22.5, "0.2")).toEqual({ min: 0, max: 42.5, step: 0.5 });
+  });
+});
+
+describe("sectorRateRequest", () => {
+  it("0% pede a isenção", () => {
+    expect(sectorRateRequest(0, 15)).toEqual({ kind: "SECTOR_EXEMPT" });
+  });
+
+  it("abaixo da geral manda a distância negativa", () => {
+    expect(sectorRateRequest(10, 15)).toEqual({ kind: "SECTOR_TAX", value: "-0.05" });
+    expect(sectorRateRequest(12.5, 15)).toEqual({ kind: "SECTOR_TAX", value: "-0.025" });
+  });
+
+  it("igual à geral manda distância zero", () => {
+    expect(sectorRateRequest(15, 15)).toEqual({ kind: "SECTOR_TAX", value: "0" });
+  });
+
+  it("acima da geral, até o teto, manda a distância positiva", () => {
+    expect(sectorRateRequest(20, 15)).toEqual({ kind: "SECTOR_TAX", value: "0.05" });
+    expect(sectorRateRequest(35, 15)).toEqual({ kind: "SECTOR_TAX", value: "0.2" });
+  });
+});
+
+describe("sectorRateReading", () => {
+  it("descreve cada faixa da régua", () => {
+    expect(sectorRateReading(0, 15)).toContain("isento");
+    expect(sectorRateReading(10, 15)).toBe("Benefício fiscal: o setor paga 10% e os demais, 15%.");
+    expect(sectorRateReading(15, 15)).toContain("Igual à alíquota geral");
+    expect(sectorRateReading(20, 15)).toBe("O setor paga 20%, 5 pontos acima da geral (15%).");
+  });
+});
+
+describe("isSectorBenefit", () => {
+  it("é benefício a isenção e a distância negativa", () => {
+    expect(isSectorBenefit(measure({ kind: "SECTOR_EXEMPT" }))).toBe(true);
+    expect(isSectorBenefit(measure({ kind: "SECTOR_TAX", value: "-0.05" }))).toBe(true);
+    expect(isSectorBenefit(measure({ kind: "SECTOR_TAX", value: "0" }))).toBe(false);
+    expect(isSectorBenefit(measure({ kind: "SECTOR_TAX", value: "0.05" }))).toBe(false);
   });
 });
 

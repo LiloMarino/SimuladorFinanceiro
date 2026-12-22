@@ -16278,6 +16278,8 @@ export interface components {
             name: string;
             /** Assets */
             assets: number;
+            /** Rate */
+            rate: string;
             /** Tickers */
             tickers: string[];
             /** Segments */
@@ -16305,6 +16307,8 @@ export interface components {
             name: string;
             /** Assets */
             assets: number;
+            /** Rate */
+            rate: string;
         };
         /** SelectSimulationRequest */
         SelectSimulationRequest: {
