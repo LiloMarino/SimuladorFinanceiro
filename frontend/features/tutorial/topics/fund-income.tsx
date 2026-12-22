@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayMoneyWhole, displayNumber, displayPercent } from "@/shared/lib/utils/display";
+import { MONTHS } from "../figure/format";
 import { Figure } from "../figure/figure";
 import { SPRING_SOFT, useInstantMotion } from "../figure/motion-core";
 import { SWATCH, type Swatch } from "../figure/tones";
@@ -10,7 +11,6 @@ import type { IllustrationProps } from "../lib/topics";
 
 const { initial, statement, payoutRate, paid, yearEnd } = FUND_INCOME;
 const INCOME = fundIncomeExample();
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const DATES = MONTHS.map((month) => `${month}/2026`);
 // A escala do extrato passa um pouco do maior acumulado, para a barra não encostar no valor
 const SCALE = 115;

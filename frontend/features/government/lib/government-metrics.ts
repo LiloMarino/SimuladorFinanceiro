@@ -344,8 +344,9 @@ export const LEGACY: MetricInfo = {
 export const CAMPAIGN_EQUIVALENT: MetricInfo = {
   label: "Verba equivalente",
   description: "Quanto o apoio que o acordo dá custaria em verba de campanha",
-  definition: "O acordo soma cerca de 1 ponto de apoio por mês ao aliado; este é o preço desses pontos na campanha.",
-  example: "Ex.: 12 meses de acordo → 12 pontos, uns R$ 49.152 de campanha.",
+  definition:
+    "O acordo soma cerca de 1 ponto de apoio por mês ao aliado; este é o preço, por mês, desse apoio na campanha.",
+  example: "Ex.: 1 ponto num mês → R$ 4.096 de campanha.",
   reading: "Compara o acordo com o que o aliado gastaria sozinho.",
   format: (value) => displayMoneyWhole(value),
   topic: "amendments",
@@ -447,7 +448,7 @@ export const PRICE_CONTROL: MetricInfo = {
   definition:
     "Segurar o preço (gasolina, conta de luz ou juro do banco) baixa o IPCA, mas tira lucro da empresa e, com ele, o dividendo. Cada degrau (5%, 10%, 15% e 20%) segura mais.",
   example:
-    "Ex.: 10% de controle numa distribuidora de combustíveis tira cerca de 0,5 ponto do IPCA e corta uns 20% do dividendo dela.",
+    "Ex.: 10% de controle numa distribuidora de combustíveis tira cerca de 0,5 ponto do IPCA e corta uns 15% do dividendo dela.",
   reading:
     "Bom para o presidente: IPCA menor e aprovação maior. Ruim: o desconto fica represado e volta de uma vez quando o controle sai, e a soma de todas as estatais não passa de 1,5 ponto.",
   format: (value) => `${value}`,
@@ -470,7 +471,7 @@ export const FOUNDING_GDP_PUSH: MetricInfo = {
   definition:
     "A estatal investe e emprega, e isso acelera a economia um pouco a cada ano enquanto ela existir. A segunda estatal do mesmo setor soma menos que a primeira, e a venda tira o empurrão.",
   example:
-    "Ex.: uma estatal média soma cerca de 0,1% ao ano: com o PIB crescendo 2,0% ao ano, ele passa a crescer 2,1%.",
+    "Ex.: uma estatal média, de R$ 100 bi, soma cerca de 0,075% ao ano: com o PIB crescendo 2,0% ao ano, ele passa a crescer 2,075%.",
   reading:
     "Quanto maior, mais a economia cresce, o que ajuda a aprovação. O efeito é pequeno por ano e só aparece somado ao longo de vários anos.",
   format: (value) => displayPercent(value, 2),

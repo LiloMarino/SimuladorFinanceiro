@@ -3,6 +3,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Card } from "@/shared/components/ui/card";
 import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayNumber, displaySignedMoney } from "@/shared/lib/utils/display";
+import { MONTHS } from "../figure/format";
 import {
   STAGE_FI_MONTHS,
   stageBusinessDays,
@@ -13,7 +14,6 @@ import {
 } from "../stage/fake-fixed-income";
 
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 /** O calendário de dez dias mostra o dia anterior à aplicação e os dois seguintes ao último: duas semanas de sete células. */
 const FIRST_CELL = -1;
 const LAST_CELL = 12;

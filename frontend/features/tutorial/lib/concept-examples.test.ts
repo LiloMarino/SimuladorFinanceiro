@@ -120,6 +120,31 @@ import {
   fundIncomeExample,
   fundIssuanceExample,
   fundPremiumExample,
+  ECONOMY_TIMELINE,
+  EXCHANGE_TIMELINE,
+  MEASURES_TIMELINE,
+  PUBLIC_DEBT_TIMELINE,
+  REAL_RATE_TIMELINE,
+  SELIC_TIMELINE,
+  debtPocket,
+  economyAt,
+  economyStocks,
+  exchangeAt,
+  measuresExample,
+  publicDebtExample,
+  realRateExample,
+  selicExample,
+  pollsExample,
+  seatOrder,
+  voterAffinityShares,
+  promisesExample,
+  promisesTotals,
+  votesPerSeat,
+  congressExample,
+  amendmentsExample,
+  stateCompanyExample,
+  sovereignExample,
+  SEATS,
 } from "./concept-examples";
 import { findTopic } from "./topics";
 
@@ -732,5 +757,134 @@ describe("fundos e gestoras", () => {
     expect(starts.map((_, step) => timeline.find((beat) => beat.step === step)?.start)).toEqual(starts);
     expect(timeline.every((beat, index) => beat.start >= (timeline[index - 1]?.start ?? 0))).toBe(true);
     expect(timeline.at(-1)?.start).toBeLessThan(duration);
+  });
+});
+
+describe("governo e economia", () => {
+  it("Selic: R$ 1.300 viram R$ 1.200, a bolsa sobe R$ 294 e as compras custam R$ 40 a mais", () => {
+    const { fixedBefore, fixedAfter, stocks, credibility, purchases } = selicExample();
+    expect([fixedBefore, fixedAfter, stocks, purchases]).toEqual([1300, 1200, 294, 40]);
+    expect(credibility.at(-1)).toBe(68);
+  });
+
+  it("juro real: sobram R$ 60 hoje, R$ 21 com a Selic a 7% e R$ 99 a 13%", () => {
+    const { today, low, high } = realRateExample();
+    expect(today.interest - today.inflation).toBe(60);
+    expect([low.left, high.left].map(Math.round)).toEqual([21, 99]);
+    expect(high.growth).toBeCloseTo(-1.2, 10);
+  });
+
+  it("ligações: o corte dá R$ 64 bi de PIB em 18 meses e R$ 654 bi de dívida em 48", () => {
+    const half = economyAt(18);
+    const end = economyAt(48);
+    expect(Math.round(half.gdp * 74)).toBe(64);
+    expect(Math.round(economyStocks(half))).toBe(155);
+    expect(half.unemployment).toBeCloseTo(-0.36, 2);
+    expect(half.inflation).toBeCloseTo(0.13, 2);
+    expect(Math.round(end.debt * 74)).toBe(654);
+    expect(end.premium).toBeCloseTo(0.7, 1);
+    expect(Math.round(economyStocks(end))).toBe(-160);
+  });
+
+  it("dólar: o fone vai a R$ 564, recua a R$ 542 e as compras sobem R$ 58", () => {
+    expect([0, 6, 9].map((month) => Math.round(exchangeAt(month).price))).toEqual([500, 564, 542]);
+    const end = exchangeAt(21);
+    expect([end.purchases, end.stocks, end.dollar].map(Math.round)).toEqual([58, -833, 833]);
+  });
+
+  it("conta do governo: faltam R$ 50 por R$ 100 de imposto e o prêmio tira R$ 765 do Prefixado", () => {
+    const { spent, interest, premium, pocket } = publicDebtExample();
+    expect([spent, interest.before, interest.after]).toEqual([103, 47, 62]);
+    expect(interest.before + spent - 100).toBe(50);
+    expect(premium.before).toBeCloseTo(1.6, 1);
+    expect(premium.after).toBeCloseTo(3.4, 1);
+    expect([10_000 - pocket.fixed, 10_000 - pocket.stocks].map(Math.round)).toEqual([765, 506]);
+    expect([pocket.loanExtra, pocket.treasury].map(Math.round)).toEqual([179, 1344]);
+    expect(debtPocket(premium.before).fixed).toBe(10_000);
+  });
+
+  it("medidas: as ações caem R$ 582, as compras sobem R$ 117 e o governo fecha com R$ 35 bi", () => {
+    expect(measuresExample()).toEqual({ revenue: 35, stocks: -582, firstYear: 117 });
+  });
+
+  it.each([
+    ["Selic e Copom", SELIC_TIMELINE, 27, [0, 6, 12.5, 19]],
+    ["juro real", REAL_RATE_TIMELINE, 27, [0, 5.5, 12, 19]],
+    ["ligações da economia", ECONOMY_TIMELINE, 26, [0, 6.5, 12.5, 18]],
+    ["dólar", EXCHANGE_TIMELINE, 26.5, [0, 5.5, 12, 18.5]],
+    ["conta do governo", PUBLIC_DEBT_TIMELINE, 27, [0, 6, 12.5, 19]],
+    ["medidas", MEASURES_TIMELINE, 27.5, [0, 6, 12, 19.5]],
+  ] as const)("%s: cada passo começa na hora do roteiro", (_name, timeline, duration, starts) => {
+    expect(starts.map((_, step) => timeline.find((beat) => beat.step === step)?.start)).toEqual(starts);
+    expect(timeline.every((beat, index) => beat.start >= (timeline[index - 1]?.start ?? 0))).toBe(true);
+    expect(timeline.at(-1)?.start).toBeLessThan(duration);
+  });
+});
+
+describe("governo: eleição e estatais", () => {
+  it("tira os indecisos e separa o empate das faixas que se cobrem", () => {
+    const { valid, tie, second } = pollsExample();
+    expect(valid.upr).toBeCloseTo(37.5);
+    expect(tie.upr[0]).toBeLessThan(tie.fds[1]);
+    expect(second).toEqual({ upr: 43, fds: 40, undecided: 17 });
+  });
+
+  it("entrega as 101 cadeiras pela maior fatia, sem quem fica abaixo da barreira", () => {
+    const order = seatOrder();
+    expect(order.slice(0, 7)).toEqual(["own", "mnv", "aci", "own", "mnv", "own", "aci"]);
+    const won = (party: string) => order.filter((owner) => owner === party).length;
+    expect([won("own"), won("mnv"), won("aci"), won("upr")]).toEqual([42, 32, 27, 0]);
+    expect(order).toHaveLength(SEATS.chairs);
+    expect(votesPerSeat()).toBeCloseTo(96 / 101);
+  });
+
+  it("reparte os 100 investidores pelo saldo", () => {
+    const votes = (rejection: number, campaign: number) => voterAffinityShares(3, rejection, campaign).voters;
+    expect(votes(0, 0)).toEqual({ own: 44, rival: 41, undecided: 15 });
+    expect(votes(16, 0)).toEqual({ own: 33, rival: 49, undecided: 18 });
+    expect(votes(16, 2)).toEqual({ own: 35, rival: 48, undecided: 17 });
+    expect(votes(52, 2)).toEqual({ own: 0, rival: 73, undecided: 27 });
+    expect(votes(16, 0).own - votes(0, 0).own).toBe(-11);
+    expect(votes(16, 2).own - votes(16, 0).own).toBe(2);
+  });
+
+  it("soma capital e legado do mandato e cobra a promessa", () => {
+    const result = promisesExample();
+    expect(result.support).toBeCloseTo(5.46);
+    expect([result.capital, result.impeached, result.salaries, result.legacy]).toEqual([3984, 2664, 36, 288_000]);
+    expect(result.kept.rejection).toBe(0);
+    expect(result.broken.next).toBeCloseTo(4.74);
+    expect(promisesTotals(36)).toEqual({ capital: 3168, salaries: 36 });
+    expect(promisesTotals(48, true)).toEqual({ capital: 2664, salaries: 0 });
+  });
+
+  it("separa as 100 votações em dentro da faixa, por um voto e rejeitadas", () => {
+    const result = congressExample();
+    expect([result.base, result.slack, result.expected, result.low]).toEqual([57, 6, 5, 52]);
+    expect(result.passChance).toBeCloseTo(0.8055, 3);
+    expect([result.inRange, result.narrow, result.failed, result.passed]).toEqual([66, 15, 19, 81]);
+  });
+
+  it("cobra a emenda por mês, sobe Energia e desconta a obra da meta", () => {
+    const result = amendmentsExample();
+    expect(result.monthly).toBeCloseTo(740e6, 0);
+    expect(result.amendment).toBeCloseTo(108);
+    expect(result.work).toBeCloseTo(90);
+    expect(result.penalty).toBeCloseTo(1.8);
+  });
+
+  it("corta ações e dividendo quando o preço é segurado", () => {
+    expect(stateCompanyExample(0).dividends.map(Math.round)).toEqual([200, 400, 640]);
+    const held = stateCompanyExample(10);
+    expect(held.stake).toBeCloseTo(8500);
+    expect(held.inflation).toBeCloseTo(0.5);
+    expect(held.treasury / 1e9).toBeCloseTo(1.734);
+  });
+
+  it("conta a dívida desde antes da fundação", () => {
+    const result = sovereignExample();
+    expect(result.debt.map((value) => Math.round(value * 10) / 10)).toEqual([0, 100, 44, 54, 53.6]);
+    expect(result.boost).toBeCloseTo(0.075);
+    expect(Math.round(result.premium * 100)).toBe(7);
   });
 });

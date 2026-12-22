@@ -1,20 +1,24 @@
 import { Bars } from "./bars";
 import { Candles } from "./candles";
+import { Cause } from "./cause";
 import { Canvas, Dot, Grid, Level, MovingCandle, Pin, Ruler, Tag, Trace } from "./chart";
 import { Columns } from "./columns";
 import { Frame, Heading, Legend, Part } from "./frame";
 import { Lines } from "./lines";
 import { Hemicycle } from "./hemicycle";
-import { DayChip, Months, MonthChip } from "./months";
+import { DateChip, DayChip, Months, MonthChip } from "./months";
 import { Counting, Live } from "./motion";
 import { Impacts } from "./impacts";
 import { Parts } from "./parts";
+import { People } from "./people";
 import { Rates } from "./rates";
 import { Readout } from "./readout";
 import { Reveal } from "./reveal";
 import { Rows } from "./rows";
 import { Schedule } from "./schedule";
 import { ScoreBar } from "./score-bar";
+import { Seal } from "./seal";
+import { SvgText } from "./svg-text";
 import { Thermometer } from "./thermometer";
 import { Ticket } from "./ticket";
 
@@ -28,10 +32,12 @@ export const Figure = {
   Schedule,
   ScoreBar,
   Parts,
+  People,
   Lines,
   Bars,
   Candles,
   Readout,
+  Cause,
   Rows,
   Thermometer,
   Rates,
@@ -41,7 +47,10 @@ export const Figure = {
   Live,
   Months,
   MonthChip,
+  DateChip,
   DayChip,
+  Seal,
+  SvgText,
   Grid,
   Canvas,
   Trace,

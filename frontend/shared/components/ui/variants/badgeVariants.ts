@@ -15,6 +15,9 @@ export const badgeVariants = cva(
         // Nível Lendário dos bots: quase preto, com texto branco
         legendary: "bg-legendary font-semibold text-legendary-foreground",
         info: "bg-info-soft text-info",
+        // Rótulo sobre uma linha de diagrama: a borda separa o selo do traço que passa por baixo
+        "info-outline": "border-info-border bg-info-soft text-info",
+        "destructive-outline": "border-destructive/30 bg-destructive-soft text-destructive",
         secret: "bg-secret-soft text-secret",
         dividend: "bg-dividend-soft text-dividend",
         split: "bg-split-soft text-split",
@@ -70,6 +73,9 @@ export const badgeVariants = cva(
         "tag-fit": "inline-block h-5 max-w-full shrink truncate rounded-md px-[7px] text-xs leading-5 font-semibold",
         // Nota de uma frase que quebra linha, alinhada à esquerda
         note: "h-auto min-h-6 justify-start rounded-md px-2.5 py-1 text-left whitespace-normal",
+        // Rótulo curto de diagrama que quebra linha, justo no texto
+        "note-tight":
+          "h-auto justify-start rounded-md px-1.5 py-0.5 text-left leading-tight font-semibold whitespace-normal",
         // Círculo numerado de um passo
         step: "size-5.5 px-0 font-semibold",
       },

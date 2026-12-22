@@ -115,7 +115,7 @@ O partido que entra na base ganha duas coisas.
 
 ### Apoio
 
-O acordo soma cerca de 1 ponto de apoio por mês ao aliado no grupo de eleitores em que ele é mais forte, e menos nos outros, na proporção da força dele em cada um. Pela conta de [Como a verba vira votos](/como-funciona/governo-eleicao#como-a-verba-vira-votos), 1 ponto num mês custaria (1 × 64)² = R$ 4.096 de verba de campanha. Ex.: 12 meses de acordo dão 12 pontos, que na campanha custariam 12 × R$ 4.096 = R$ 49.152. Nenhum dinheiro entra no caixa do partido: a tela mostra o valor para dar o tamanho do ganho.
+O acordo soma cerca de 1 ponto de apoio por mês ao aliado no grupo de eleitores em que ele é mais forte, e menos nos outros, na proporção da força dele em cada um. Pela conta de [Como a verba vira votos](/como-funciona/governo-eleicao#como-a-verba-vira-votos), 1 ponto num mês custaria (1 × 64)² = R$ 4.096 de verba de campanha. O apoio cai pela metade em 3 meses, como o do mandato, então 12 meses seguidos de acordo deixam cerca de 4,5 pontos, e não 12. Nenhum dinheiro entra no caixa do partido: a tela mostra o valor para dar o tamanho do ganho.
 
 ### Emenda com endereço
 

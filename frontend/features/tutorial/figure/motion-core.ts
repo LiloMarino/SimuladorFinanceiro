@@ -49,3 +49,15 @@ export function useMotionFlag(value: MotionValue<number>, test: (value: number) 
   useMotionValueEvent(value, "change", (latest) => setFlag(test(latest)));
   return flag;
 }
+
+/** O valor em movimento como número, para a figura que se redesenha inteira a cada quadro. */
+function useMotionNumber(value: MotionValue<number>) {
+  const [number, setNumber] = useState(() => value.get());
+  useMotionValueEvent(value, "change", setNumber);
+  return number;
+}
+
+/** `useTween` já lido como número. */
+export function useTweenNumber(target: number, seconds: number, ease: TweenEase = "easeInOut") {
+  return useMotionNumber(useTween(target, seconds, ease));
+}

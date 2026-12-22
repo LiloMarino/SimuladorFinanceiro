@@ -1,5 +1,6 @@
 import { CalendarDays } from "lucide-react";
 import { motion, useTransform, type MotionValue } from "motion/react";
+import type { ReactNode } from "react";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { Live } from "./motion";
@@ -56,6 +57,16 @@ export function Months({
   );
 }
 
+/** Chip escuro do calendário, com a data em cena. */
+export function DateChip({ children }: { children: ReactNode }) {
+  return (
+    <Badge variant="inverse" size="chip" numeric>
+      <CalendarDays />
+      {children}
+    </Badge>
+  );
+}
+
 /** Chip do calendário: o mês em que o relógio está, contando enquanto ele anda. */
 export function MonthChip({ month }: { month: MotionValue<number> }) {
   return (
@@ -77,12 +88,11 @@ export function DayChip({
   suffix?: string;
 }) {
   return (
-    <Badge variant="inverse" size="chip" numeric>
-      <CalendarDays />
+    <DateChip>
       <Live
         of={[day]}
         format={(value) => `${labels[Math.min(labels.length - 1, Math.max(0, Math.floor(value + 0.001)))]}${suffix}`}
       />
-    </Badge>
+    </DateChip>
   );
 }

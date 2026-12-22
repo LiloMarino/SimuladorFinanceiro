@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayMoneyWhole } from "@/shared/lib/utils/display";
+import { MONTHS as MONTH_NAMES } from "../figure/format";
 import { Figure } from "../figure/figure";
 import { SPRING_SOFT, useInstantMotion, useMotionFlag, useTween } from "../figure/motion-core";
 import { SWATCH } from "../figure/tones";
@@ -22,7 +23,6 @@ const { amount, days, score, penalty, spreadBefore, spreadAfter } = LATE_PAYMENT
 const FEE = lateFee();
 const PER_MONTH = lateInterest(30);
 const MONTHS = [0, 1, 2, 3] as const;
-const MONTH_NAMES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const dateLabel = (date: Date) => `${date.getDate()} de ${MONTH_NAMES[date.getMonth()]} de ${date.getFullYear()}`;
 const DAY_LABELS = Array.from({ length: days + 1 }, (_, day) => dateLabel(lateDate(day)));
 const WEEKDAYS = Array.from({ length: days + 1 }, (_, day) => isWeekday(lateDate(day)));

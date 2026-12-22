@@ -2116,3 +2116,849 @@ export const FUND_ISSUANCE_TIMELINE = (() => {
     at(23.3, 4, { ...closed, bars: 3 }),
   );
 })();
+
+// Trilha Governo e economia: exemplos e linhas do tempo das cenas
+
+export const clampUnit = (value: number) => Math.min(1, Math.max(0, value));
+
+/** Interpolação por trechos: entre pontos vizinhos é linear; fora deles, segura a ponta. */
+function piecewise(xs: readonly number[], ys: readonly number[], x: number) {
+  const next = xs.findIndex((point) => point >= x);
+  if (next === 0) return ys[0]!;
+  if (next < 0) return ys.at(-1)!;
+  const [x0, x1, y0, y1] = [xs[next - 1]!, xs[next]!, ys[next - 1]!, ys[next]!];
+  return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+}
+
+/** Selic e Copom: o corte de 13% para 12% contra 13% esperados, com a inflação acima do teto da meta. */
+export const SELIC_COPOM = {
+  amount: 10_000,
+  selic: 13,
+  cut: 12,
+  /** Quanto a bolsa sobe por ponto de corte abaixo do esperado. */
+  stocksPerPoint: 0.029,
+  /** Datas das reuniões de um ano. */
+  meetings: ["15/fev", "31/mar", "17/mai", "29/jun", "13/ago", "27/set", "11/nov", "27/dez"],
+  credibilityLoss: 4,
+  /** Pontos de IPCA por ponto de juro real abaixo da história, antes do peso da credibilidade. */
+  inflationPerPoint: 0.3,
+} as const;
+
+export function selicExample() {
+  const { amount, selic, cut, stocksPerPoint, meetings, credibilityLoss, inflationPerPoint } = SELIC_COPOM;
+  const credibility = meetings.map((_, index) => 100 - credibilityLoss * (index + 1));
+  const weight = 1 + (100 - credibility.at(-1)!) / 100;
+  return {
+    fixedBefore: (amount * selic) / 100,
+    fixedAfter: (amount * cut) / 100,
+    stocks: Math.round(amount * (Math.exp(stocksPerPoint * (selic - cut)) - 1)),
+    credibility,
+    purchases: Math.round((amount * inflationPerPoint * (selic - cut) * weight) / 100),
+  };
+}
+
+/** A Selic em cena, que a linha do tempo move. */
+const SELIC_START: number = SELIC_COPOM.selic;
+
+/**
+ * `fixed`, `stocks` e `shop`: os três efeitos crescendo (0 a 1). `pulse*`: o corte percorrendo o fio de cada efeito.
+ * `sweep`: a passada pelas 8 reuniões do passo 2. `held`: quantas reuniões o ano já teve em 12%.
+ */
+export const SELIC_TIMELINE = storyline(
+  {
+    rate: SELIC_START,
+    fixed: 0,
+    expected: false,
+    reach: false,
+    sweep: -1,
+    pulseFixed: 0,
+    pulseStocks: 0,
+    pulseShop: 0,
+    stocks: 0,
+    shop: 0,
+    held: 0,
+    seal: 0,
+  },
+  [0, 0],
+  [0.3, 0, { fixed: 1, move: 1 }],
+  [1.2, 0, { expected: true }],
+  [6, 1],
+  [6.4, 1, { reach: true, seal: 1 }],
+  [7, 1, { sweep: 8, move: 3.8 }],
+  [12.5, 2, { seal: 0 }],
+  [12.9, 2, { reach: false, rate: SELIC_COPOM.cut, move: 1 }],
+  [13, 2, { pulseFixed: 1, move: 0.8 }],
+  [13.5, 2, { pulseStocks: 1, move: 0.8 }],
+  [14.1, 2, { seal: 2 }],
+  [14.2, 2, { stocks: 1, move: 0.9 }],
+  [19, 3, { seal: 0 }],
+  [19.8, 3, { held: 8, pulseShop: 1, move: 4 }],
+  [19.9, 3, { seal: 3 }],
+  [23.9, 3, { shop: 1, move: 1.6 }],
+);
+
+/** Juro real: o juro de R$ 1.000 em um ano e o que os preços levam dele. */
+export const REAL_RATE = {
+  amount: 1_000,
+  selic: 10,
+  low: 7,
+  high: 13,
+  ipca: 4,
+  /** Pontos de IPCA que a Selic 3 pontos fora do lugar soma ou tira em um ano. */
+  push: 0.9,
+  /** Pontos de crescimento ao ano por ponto de juro real. */
+  growthPerPoint: 0.4,
+} as const;
+
+/** Parte do efeito do juro que já chegou aos preços depois de `month` meses. */
+const realRateReach = (month: number) => piecewise([0, 3, 6, 9, 12], [0, 0.15, 0.5, 0.85, 1], month);
+
+/** Reais que sobem os preços das compras de R$ 1.000: `direction` é 1 com o juro baixo e −1 com o juro alto. */
+export const realRateInflation = (month: number, direction: number) =>
+  ((REAL_RATE.ipca + direction * REAL_RATE.push * realRateReach(month)) * REAL_RATE.amount) / 100;
+
+export function realRateExample() {
+  const interest = (selic: number) => (REAL_RATE.amount * selic) / 100;
+  const scenario = (selic: number, direction: number) => ({
+    interest: interest(selic),
+    inflation: realRateInflation(12, direction),
+    left: interest(selic) - realRateInflation(12, direction),
+    growth: -REAL_RATE.growthPerPoint * (selic - REAL_RATE.selic),
+  });
+  return {
+    today: { interest: interest(REAL_RATE.selic), inflation: realRateInflation(0, 0) },
+    low: scenario(REAL_RATE.low, 1),
+    high: scenario(REAL_RATE.high, -1),
+  };
+}
+
+/** A Selic em cena, que a linha do tempo move. */
+const REAL_RATE_START: number = REAL_RATE.selic;
+
+/** `drop`: notas caindo na pilha. `split`: as compras levando as de baixo. Os passos 3 e 4 partem do mês 0. */
+export const REAL_RATE_TIMELINE = storyline(
+  { rate: REAL_RATE_START, drop: 0, split: 0, month: 0, direction: 0, seal: false },
+  [0, 0],
+  [0.3, 0, { drop: 1, move: 1.6 }],
+  [5.5, 1],
+  [6.1, 1, { split: 1, move: 1.4 }],
+  [12, 2, { direction: 1 }],
+  [12.2, 2, { rate: REAL_RATE.low, move: 1 }],
+  [13.6, 2, { month: 12, seal: true, move: 3.6 }],
+  [19, 3, { month: 0, direction: -1, seal: false }],
+  [19.2, 3, { rate: REAL_RATE.high, move: 1 }],
+  [20.6, 3, { month: 12, seal: true, move: 4 }],
+);
+
+/** Dívida, em % do PIB, a partir da qual o mercado cobra prêmio de risco. */
+const RISK_PREMIUM_FLOOR = 50;
+
+/** Prêmio de risco em pontos para uma dívida em % do PIB. */
+export const riskPremium = (ratio: number) => 2 * (Math.exp(0.02 * Math.max(0, ratio - RISK_PREMIUM_FLOOR)) - 1);
+
+/** Ligações da economia: um corte de imposto de 2% do PIB que vale para sempre, com a dívida em 80% do PIB. */
+export const ECONOMY_LINKS = {
+  /** Corte de imposto, em % do PIB. */
+  cut: 2,
+  /** 1% do PIB, em R$ bilhões. */
+  gdpPercent: 74,
+  /** Dívida de partida, em % do PIB. */
+  debt: 80,
+  impulse: 0.5,
+  crowdingOut: 0.75,
+  okun: 0.5,
+  phillips: 0.35,
+  stocksPerGdp: 2.5,
+  stocksPerPremium: 2.9,
+  months: 48,
+} as const;
+
+interface EconomyState {
+  /** Crescimento a mais, em pontos ao ano. */
+  growth: number;
+  /** PIB acima da história, em %. */
+  gdp: number;
+  /** Desemprego contra a história, em pontos. */
+  unemployment: number;
+  /** IPCA a mais, em pontos. */
+  inflation: number;
+  /** Dívida a mais, em pontos do PIB. */
+  debt: number;
+  /** Prêmio de risco a mais, em pontos. */
+  premium: number;
+}
+
+const ECONOMY_PATH: readonly EconomyState[] = (() => {
+  const { cut, debt, impulse, crowdingOut, okun, phillips, months } = ECONOMY_LINKS;
+  const unemploymentKept = 0.5 ** (1 / 36);
+  let growth = 0;
+  let gdp = 0;
+  let unemployment = 0;
+  let extra = 0;
+  const path: EconomyState[] = [{ growth: 0, gdp: 0, unemployment: 0, inflation: 0, debt: 0, premium: 0 }];
+  for (let month = 1; month <= months; month++) {
+    // O empurrão vem da piora do resultado em 12 meses; depois o imposto menor é o novo normal
+    const push = month <= 12 ? impulse * cut : 0;
+    const premium = riskPremium(debt + extra * 100) - riskPremium(debt);
+    // O crescimento anda um quarto do caminho até o alvo a cada mês, e o PIB acumula o que ele rende
+    growth += 0.25 * (push - crowdingOut * Math.max(0, premium) - growth);
+    gdp += growth / 12;
+    unemployment = unemployment * unemploymentKept - (okun * growth) / 12;
+    // O corte vira dívida, que paga juros
+    extra += cut / 100 / 12 + (extra * 0.05) / 12;
+    path.push({ growth, gdp, unemployment, inflation: -phillips * unemployment, debt: extra * 100, premium });
+  }
+  return path;
+})();
+
+/** O painel da economia no mês pedido (0 a 48), interpolado entre os meses inteiros. */
+export function economyAt(month: number): EconomyState {
+  const clamped = Math.min(ECONOMY_LINKS.months, Math.max(0, month));
+  const before = ECONOMY_PATH[Math.floor(clamped)]!;
+  const after = ECONOMY_PATH[Math.ceil(clamped)]!;
+  const part = clamped - Math.floor(clamped);
+  const mix = (key: keyof EconomyState) => before[key] + (after[key] - before[key]) * part;
+  return {
+    growth: mix("growth"),
+    gdp: mix("gdp"),
+    unemployment: mix("unemployment"),
+    inflation: mix("inflation"),
+    debt: mix("debt"),
+    premium: mix("premium"),
+  };
+}
+
+/** Quanto R$ 10 mil em ações ganham ou perdem com o PIB e o prêmio de risco do painel. */
+export function economyStocks({ gdp, premium }: Pick<EconomyState, "gdp" | "premium">) {
+  const { stocksPerGdp, stocksPerPremium } = ECONOMY_LINKS;
+  return 10_000 * (Math.exp((stocksPerGdp * gdp - stocksPerPremium * premium) / 100) - 1);
+}
+
+/** Crescimento a mais do ano `year` (0 é o primeiro), somado mês a mês até o mês do relógio. */
+export function economyYearGrowth(year: number, month: number) {
+  const months = ECONOMY_PATH.slice(12 * year + 1, Math.min(12 * year + 12, Math.floor(month)) + 1);
+  return months.reduce((total, state) => total + state.growth, 0) / 12;
+}
+
+/** `drawn`: quantas setas do mapa já foram percorridas, na ordem em que acendem. */
+export const ECONOMY_TIMELINE = storyline(
+  { month: 0, drawn: 0, ended: false },
+  [0, 0],
+  [0.8, 0, { drawn: 1, month: 12, move: 5.2 }],
+  [6, 0, { ended: true }],
+  [6.5, 1],
+  [6.9, 1, { drawn: 2, move: 0.8 }],
+  [7, 1, { month: 18, move: 4.4 }],
+  [7.7, 1, { ended: false }],
+  [8.1, 1, { drawn: 3, move: 0.8 }],
+  [12.5, 2],
+  [12.9, 2, { drawn: 4, move: 0.8 }],
+  [14.1, 2, { drawn: 5, move: 0.8 }],
+  [18, 3],
+  [18.3, 3, { month: ECONOMY_LINKS.months, move: 6.2 }],
+  [18.4, 3, { drawn: 6, move: 0.8 }],
+  [19.6, 3, { drawn: 7, move: 0.8 }],
+  [20.8, 3, { drawn: 8, move: 0.8 }],
+  [21.6, 3, { drawn: 9, move: 0.8 }],
+);
+
+/** O dólar da partida: um fone de US$ 100 com o prêmio de risco 3 pontos acima e o juro real 2 pontos acima. */
+export const EXCHANGE = {
+  price: 500,
+  premium: 3,
+  realRate: 2,
+  dollarPerPremium: 0.04,
+  dollarPerRealRate: 0.02,
+  /** Pontos de IPCA por ponto de alta do dólar em 12 meses. */
+  passThrough: 0.07,
+  stocksPerPremium: 0.029,
+  amount: 10_000,
+} as const;
+
+/** Tudo o que a cena mostra num mês: o risco sobe do mês 3 ao 6, o juro real age até o 9 e as compras sentem até o 21. */
+export function exchangeAt(month: number) {
+  const premium = clampUnit((month - 3) / 3) * EXCHANGE.premium;
+  const realRate = clampUnit((month - 6) / 3) * EXCHANGE.realRate;
+  // O vaivém da história, que passa por R$ 500 a cada três meses
+  const history =
+    EXCHANGE.price + (8 * Math.sin(month * 1.5) + 4 * Math.sin(month * 3.7)) * Math.sin((Math.PI * month) / 3) ** 2;
+  const move = EXCHANGE.dollarPerPremium * premium - EXCHANGE.dollarPerRealRate * realRate;
+  const dollar = EXCHANGE.amount * (Math.exp(move) - 1);
+  const passed = piecewise([9, 12, 15, 18, 21], [0, 0.15, 0.5, 0.85, 1], month);
+  return {
+    premium,
+    realRate,
+    history,
+    price: history * Math.exp(move),
+    stocks: EXCHANGE.amount * (Math.exp(-EXCHANGE.stocksPerPremium * premium) - 1),
+    dollar,
+    purchases: EXCHANGE.passThrough * dollar * passed,
+  };
+}
+
+/** `force`: a seta que age na etiqueta, 1 para cima e −1 para baixo. `seal`: a frase em cena. */
+export const EXCHANGE_TIMELINE = storyline(
+  { month: 0, force: 0, seal: 0 },
+  [0, 0],
+  [0.2, 0, { month: 3, move: 4.5 }],
+  [5.5, 1],
+  [6.1, 1, { force: 1 }],
+  [6.3, 1, { month: 6, move: 2.8 }],
+  [8.9, 1, { seal: 1 }],
+  [12, 2, { force: 0, seal: 0 }],
+  [12.6, 2, { force: -1 }],
+  [12.8, 2, { month: 9, move: 2.8 }],
+  [15.4, 2, { seal: 2 }],
+  [18.5, 3, { force: 0, seal: 0 }],
+  [19.1, 3, { month: 21, move: 4 }],
+  [19.7, 3, { seal: 3 }],
+);
+
+/** A conta do governo: a dívida de 80% para 100% do PIB em quatro anos, contada para cada R$ 100 de imposto. */
+export const PUBLIC_DEBT = {
+  /** R$ bilhões por mês. */
+  taxes: 113,
+  spending: 117,
+  interest: { before: 53, after: 70 },
+  firstYear: 2024,
+  /** Dívida em % do PIB no fim de cada ano; o quarto é o de hoje. */
+  ratios: [75, 76.7, 78.3, 80, 84.6, 89.5, 94.7, 100],
+  today: 3,
+  limit: RISK_PREMIUM_FLOOR,
+  amount: 10_000,
+  /** Taxa do Prefixado novo sem o prêmio de risco. */
+  rate: 0.1,
+  fixedYears: 5,
+  stocksPerPremium: 0.029,
+} as const;
+
+/** A conta de R$ 10 mil quando o prêmio vai do de hoje até `premium`. */
+export function debtPocket(premium: number) {
+  const { amount, rate, fixedYears, stocksPerPremium, ratios, today } = PUBLIC_DEBT;
+  const now = riskPremium(ratios[today]);
+  return {
+    fixed: amount * ((1 + rate + now / 100) / (1 + rate + premium / 100)) ** fixedYears,
+    stocks: amount * Math.exp(-stocksPerPremium * (premium - now)),
+    loanExtra: (amount * (premium - now)) / 100,
+    treasury: amount * (rate + premium / 100),
+  };
+}
+
+export function publicDebtExample() {
+  const { taxes, spending, interest, ratios, today } = PUBLIC_DEBT;
+  const per100 = (value: number) => Math.round((value / taxes) * 100);
+  // O gasto fecha a soma da conta: o total de saídas é arredondado junto
+  const spent = per100(spending + interest.before) - per100(interest.before);
+  return {
+    spent,
+    interest: { before: per100(interest.before), after: per100(interest.after) },
+    premium: { before: riskPremium(ratios[today]), after: riskPremium(ratios.at(-1)!) },
+    pocket: debtPocket(riskPremium(ratios.at(-1)!)),
+  };
+}
+
+/**
+ * `lines`: linhas da conta do governo na tela. `years`: colunas em pé. `premiums`: colunas com o prêmio escrito.
+ * `interest`: os juros subindo (0 a 1). `flight`: o prêmio subindo até a sua conta. `pocket`: linhas já recalculadas.
+ */
+export const PUBLIC_DEBT_TIMELINE = storyline(
+  { lines: 0, years: 0, premiums: 0, interest: 0, flight: 0, pocket: 0, seal: 0 },
+  [0, 0],
+  [0.2, 0, { years: 1 }],
+  [0.4, 0, { years: 2, lines: 1 }],
+  [0.7, 0, { years: 3 }],
+  [0.95, 0, { years: 4 }],
+  [1.35, 0, { lines: 2 }],
+  [2.3, 0, { lines: 3 }],
+  [3.25, 0, { lines: 4 }],
+  [6, 1],
+  [6.5, 1, { years: 5 }],
+  [6.8, 1, { seal: 1 }],
+  [7.65, 1, { years: 6 }],
+  [8.8, 1, { years: 7 }],
+  [9.95, 1, { years: 8 }],
+  [12.5, 2, { seal: 0 }],
+  [13, 2, { premiums: 1 }],
+  [13.1, 2, { seal: 2, interest: 1, move: 4 }],
+  [13.45, 2, { premiums: 2 }],
+  [13.9, 2, { premiums: 3 }],
+  [14.35, 2, { premiums: 4 }],
+  [14.8, 2, { premiums: 5 }],
+  [15.25, 2, { premiums: 6 }],
+  [15.7, 2, { premiums: 7 }],
+  [16.15, 2, { premiums: 8 }],
+  [19, 3, { seal: 0 }],
+  [19.6, 3, { flight: 1, move: 1.1 }],
+  [20.8, 3, { flight: 2, pocket: 4, move: 3.6 }],
+);
+
+/** Três medidas enviadas em março de 2027. Os tempos são meses contados de 1º de março. */
+export const MEASURES = {
+  sent: 0.3,
+  voted: 0.98,
+  live: 3.95,
+  /** Arrecadação a mais (ou a menos) por ano, em R$ bilhões. */
+  consumption: 60,
+  corporate: 12,
+  welfare: -37,
+  /** Quanto a bolsa cai com 5 pontos a mais no imposto das empresas. */
+  stocksDrop: 0.06,
+  amount: 10_000,
+} as const;
+
+/** Quanto R$ 10 mil de compras já encareceram com o imposto do consumo, `month` meses depois de ele valer. */
+export const consumptionCost = (month: number) => 100 * clampUnit(month / 12);
+
+/** O mesmo para o auxílio: enche em 6 meses e perde metade da força a cada 12. */
+export function welfareCost(month: number) {
+  if (month <= 0) return 0;
+  if (month < 6) return ((25 / 12) * month * month) / 12;
+  return 6.25 + (25 / Math.LN2) * (1 - 0.5 ** ((month - 6) / 12));
+}
+
+export function measuresExample() {
+  const { consumption, corporate, welfare, stocksDrop, amount } = MEASURES;
+  return {
+    revenue: consumption + corporate + welfare,
+    stocks: Math.round(amount * (Math.exp(-stocksDrop) - 1)),
+    firstYear: Math.round(consumptionCost(12) + welfareCost(12)),
+  };
+}
+
+/**
+ * `papers`: medidas na mesa. `stamp`: 1 enviada, 2 aprovada, 3 valendo. `month`: o dia no calendário.
+ * `span`: quantos meses o calendário mostra. `effect`: a queda das ações quando a medida vale (0 a 1).
+ */
+export const MEASURES_TIMELINE = storyline(
+  { papers: 0, stamp: 0, month: 0, span: 6, effect: 0, seal: false },
+  [0, 0],
+  [0.2, 0, { papers: 1 }],
+  [0.55, 0, { papers: 2 }],
+  [0.6, 0, { month: MEASURES.sent, move: 1.8 }],
+  [0.9, 0, { papers: 3 }],
+  [2.3, 0, { stamp: 1 }],
+  [3.2, 0, { month: MEASURES.voted, move: 1.2 }],
+  [4.5, 0, { stamp: 2 }],
+  [6, 1],
+  [6.4, 1, { month: MEASURES.live, move: 3.6 }],
+  [7.4, 1, { seal: true }],
+  [9.9, 1, { effect: 1, move: 0.7 }],
+  [10.1, 1, { stamp: 3 }],
+  [12, 2, { seal: false, span: 34, move: 1.3 }],
+  [13.4, 2, { month: MEASURES.live + 12, move: 4.2 }],
+  [19.5, 3],
+  [19.9, 3, { month: 34, move: 4.6 }],
+);
+
+/** Pesquisas: a intenção em 100 entrevistados, a margem e o 2º turno sem a PRL. */
+export const POLLS = {
+  shares: { upr: 33, fds: 32, prl: 23 },
+  undecided: 12,
+  margin: 3,
+  /** O número achado no trecho da margem. */
+  found: 30,
+  /** Os dois partidos do empate técnico. */
+  tie: { upr: 36, fds: 33 },
+  /** Para onde vão os votos da PRL no 2º turno. */
+  transfer: { upr: 10, fds: 8, undecided: 5 },
+} as const;
+
+export function pollsExample() {
+  const { shares, undecided, margin, found, tie, transfer } = POLLS;
+  const decided = 100 - undecided;
+  const range = (share: number) => [share - margin, share + margin] as const;
+  return {
+    decided,
+    valid: {
+      upr: (shares.upr / decided) * 100,
+      fds: (shares.fds / decided) * 100,
+      prl: (shares.prl / decided) * 100,
+    },
+    found: range(found),
+    tie: { upr: range(tie.upr), fds: range(tie.fds) },
+    second: {
+      upr: shares.upr + transfer.upr,
+      fds: shares.fds + transfer.fds,
+      undecided: undecided + transfer.undecided,
+    },
+  };
+}
+
+/** `shown`: entrevistados na tela. `valid`: os indecisos saem da conta. `split`: os votos da PRL se dividem. */
+export const POLLS_TIMELINE = storyline(
+  { shown: 0, valid: false, band: false, split: false, seal: false },
+  [0, 0],
+  [0.3, 0, { shown: 100, move: 2.4 }],
+  [6, 1],
+  [7, 1, { valid: true }],
+  [11.5, 2, { valid: false }],
+  [13, 2, { band: true }],
+  [18.5, 3],
+  [20.4, 3, { seal: true }],
+  [25, 4, { seal: false }],
+  [26.2, 4, { split: true }],
+  [28.6, 4, { seal: true }],
+);
+
+/** Cadeiras: 100 votos, quatro partidos e a barreira de 5 em 100. */
+export const SEATS = {
+  chairs: 101,
+  barrier: 5,
+  votes: { own: 40, mnv: 30, aci: 26, upr: 4 },
+} as const;
+
+export type SeatParty = keyof typeof SEATS.votes;
+
+/** A ordem de entrega: cada cadeira vai para a maior fatia, votos ÷ (cadeiras + 1), entre quem passou da barreira. */
+export function seatOrder() {
+  const { chairs, barrier, votes } = SEATS;
+  const parties = Object.keys(votes) as SeatParty[];
+  const total = parties.reduce((sum, party) => sum + votes[party], 0);
+  const eligible = parties.filter((party) => (votes[party] / total) * 100 >= barrier);
+  const won: Record<SeatParty, number> = { own: 0, mnv: 0, aci: 0, upr: 0 };
+  return Array.from({ length: chairs }, () => {
+    const next = eligible.reduce((best, party) =>
+      votes[party] / (won[party] + 1) > votes[best] / (won[best] + 1) ? party : best,
+    );
+    won[next] += 1;
+    return next;
+  });
+}
+
+/** Quantos votos cada cadeira custou no fim, somados os partidos que passaram da barreira. */
+export function votesPerSeat() {
+  const order = new Set(seatOrder());
+  const counted = [...order].reduce((sum, party) => sum + SEATS.votes[party], 0);
+  return counted / SEATS.chairs;
+}
+
+/** `given`: cadeiras entregues. `ask`: a cadeira em pergunta. `barrier`: a régua da barreira em cena. */
+export const SEATS_TIMELINE = storyline(
+  { given: 0, ask: 0, barrier: false },
+  [0, 0],
+  [1.2, 0, { barrier: true }],
+  [6.5, 1],
+  [9.1, 1, { given: 1 }],
+  [11.6, 1, { given: 2 }],
+  [13.9, 1, { given: 3 }],
+  [15.3, 1, { ask: 4 }],
+  [16.2, 2],
+  [19.6, 2, { given: 4, ask: 0 }],
+  [21.4, 2, { ask: 5 }],
+  [23, 3],
+  [27.6, 3, { given: 5, ask: 0 }],
+  [29.4, 3, { given: SEATS.chairs, move: 4.4 }],
+);
+
+/** Afinidade: o voto dos investidores entre o seu partido e o rival, pelo saldo de cada um. */
+export const VOTER_AFFINITY = {
+  start: 20,
+  flags: [
+    { label: "Mercado livre", points: 12 },
+    { label: "Estabilidade", points: 6 },
+    { label: "Poupador", points: 6 },
+  ],
+  /** Rejeição de cada promessa quebrada, e a do trecho em que ela passa do apoio. */
+  broken: 8,
+  sunk: 52,
+  /** Apoio somado por R$ 8 mil e, depois, pelo dobro da verba. */
+  campaign: [1.4, 0.6],
+  undecided: 15,
+  rival: { support: 43, rejection: 2 },
+} as const;
+
+export function voterAffinityShares(flags: number, rejection: number, campaign: number) {
+  const { start, undecided, rival } = VOTER_AFFINITY;
+  const support =
+    VOTER_AFFINITY.flags.slice(0, flags).reduce<number>((sum, flag) => sum + flag.points, start) +
+    VOTER_AFFINITY.campaign.slice(0, campaign).reduce<number>((sum, points) => sum + points, 0);
+  const own = Math.max(0, support - rejection);
+  const other = rival.support - rival.rejection;
+  const total = own + other + undecided;
+  const voters = { own: Math.round((own / total) * 100), rival: Math.round((other / total) * 100) };
+  return {
+    support,
+    own: support - rejection,
+    other,
+    voters: { ...voters, undecided: 100 - voters.own - voters.rival },
+  };
+}
+
+/** `flags`: bandeiras na coluna. `rejection`: pontos sobre o apoio. `campaign`: parcelas de verba somadas. */
+export const VOTER_AFFINITY_TIMELINE = storyline(
+  { shown: false, flags: 0, rejection: 0, campaign: 0 },
+  [0, 0],
+  [1.6, 0, { shown: true }],
+  [3.4, 0, { flags: 1 }],
+  [4.9, 0, { flags: 2 }],
+  [6.2, 0, { flags: 3 }],
+  [8.6, 1],
+  [9.8, 1, { rejection: VOTER_AFFINITY.broken, move: 0.8 }],
+  [11.8, 1, { rejection: 2 * VOTER_AFFINITY.broken, move: 0.8 }],
+  [15.8, 2],
+  [17.4, 2, { campaign: 1 }],
+  [20, 2, { campaign: 2 }],
+  [23, 3],
+  [24.4, 3, { rejection: VOTER_AFFINITY.sunk, move: 2.2 }],
+);
+
+/** Promessas, capital e legado: 28 cadeiras num mandato de 48 meses. */
+export const PROMISES_CAPITAL = {
+  seats: 28,
+  months: 48,
+  approval: 60,
+  lateApproval: 40,
+  lateFrom: 36,
+  floor: 40,
+  legacyPerPoint: 0.05,
+  salary: 8_000,
+  /** Apoio prometido, rejeição de partida e o que a promessa vale no fim. */
+  gain: 6,
+  rejection: 9,
+  loyalty: 4.5,
+  swing: 12,
+  keptCapital: 100,
+} as const;
+
+const promisesApprovals = () =>
+  Array.from({ length: PROMISES_CAPITAL.months }, (_, month) =>
+    month < PROMISES_CAPITAL.lateFrom ? PROMISES_CAPITAL.approval : PROMISES_CAPITAL.lateApproval,
+  );
+
+/** Capital e legado somados até o mês `months`; no impeachment a presidência rende metade e o legado se perde. */
+export function promisesTotals(months: number, fallen = false) {
+  const data = PROMISES_CAPITAL;
+  const elapsed = promisesApprovals().slice(0, months);
+  const presidency = elapsed.reduce((sum, value) => sum + value, 0) * (fallen ? 0.5 : 1);
+  const legacy = elapsed.reduce((sum, value) => sum + data.legacyPerPoint * Math.max(0, value - data.floor), 0);
+  return { capital: data.seats * elapsed.length + presidency, salaries: fallen ? 0 : Math.round(legacy) };
+}
+
+export function promisesExample() {
+  const data = PROMISES_CAPITAL;
+  const { capital, salaries } = promisesTotals(data.months);
+  const yieldWith = (rejection: number) => data.gain * (1 - rejection / 100);
+  const broken = data.rejection + data.swing;
+  const kept = Math.max(0, data.rejection - data.swing);
+  return {
+    approvals: promisesApprovals(),
+    support: yieldWith(data.rejection),
+    capital,
+    impeached: promisesTotals(data.months, true).capital,
+    salaries,
+    legacy: salaries * data.salary,
+    kept: { rejection: kept, next: yieldWith(kept) },
+    broken: { rejection: broken, next: yieldWith(broken) },
+  };
+}
+
+/** `months`: meses de mandato desenhados. `settle`: o balanço da promessa. `fallen`: o impeachment. */
+export const PROMISES_TIMELINE = storyline(
+  { months: 0, promise: false, settle: false, fallen: false, floor: false },
+  [0, 0],
+  [0.4, 0, { promise: true }],
+  [6, 1],
+  [6.4, 1, { months: PROMISES_CAPITAL.months, move: 5.6 }],
+  [12.2, 1, { floor: true }],
+  [14.5, 2, { floor: false }],
+  [15.2, 2, { settle: true }],
+  [21.5, 3],
+  [22.4, 3, { fallen: true }],
+);
+
+/** A base do governo: a bancada própria, a aliada e a chance de cada deputado dela desobedecer. */
+export const CONGRESS = {
+  seats: 101,
+  majority: 51,
+  impeachment: 68,
+  own: 33,
+  ally: 24,
+  defection: 1 / 12,
+  /** Cadeiras que desobedecem em cada votação mostrada no último passo, e a ordem em que se levantam. */
+  samples: { kept: 2, narrow: 6, lost: 8 },
+  defectors: [5, 38, 17, 50, 28, 11, 23, 44],
+} as const;
+
+export function congressExample() {
+  const { majority, own, ally, defection } = CONGRESS;
+  const base = own + ally;
+  // Os que devem desobedecer, arredondados para cima em cada bancada
+  const expected = Math.ceil(own * defection) + Math.ceil(ally * defection);
+  // Cada deputado decide sozinho: a chance de `count` desobedecerem é binomial
+  const exactly: number[] = [];
+  for (let count = 0, odds = (1 - defection) ** base; count <= base; count++) {
+    exactly.push(odds);
+    odds *= ((base - count) / (count + 1)) * (defection / (1 - defection));
+  }
+  const atMost = (count: number) => exactly.slice(0, count + 1).reduce((sum, odds) => sum + odds, 0);
+  const passChance = atMost(base - majority);
+  // De cada 100 votações: as que ficam na faixa prevista, as que passam e as que caem
+  const inRange = Math.round(atMost(expected) * 100);
+  const passed = Math.round(passChance * 100);
+  return {
+    base,
+    slack: base - majority,
+    expected,
+    low: base - expected,
+    passChance,
+    inRange,
+    narrow: passed - inRange,
+    passed,
+    failed: 100 - passed,
+  };
+}
+
+/**
+ * `lit`: bancadas acesas (1 a própria, 2 com os aliados). `out`: desobedientes. `forecast`: o placar
+ * previsto. `grid` e `tally`: as 100 votações em cena e quantas já caíram.
+ */
+export const CONGRESS_TIMELINE = storyline(
+  { lit: 0, slack: false, vote: false, out: 0, forecast: false, grid: false, tally: 0 },
+  [0, 0],
+  [5, 1],
+  [5.5, 1, { lit: 1 }],
+  [7, 1, { lit: 2 }],
+  [8.2, 1, { slack: true }],
+  [10.5, 2, { vote: true, slack: false }],
+  [11.5, 2, { out: 5, move: 1.1 }],
+  [16.5, 3],
+  [17.3, 3, { forecast: true }],
+  [22, 4, { forecast: false, out: CONGRESS.samples.kept }],
+  [24.6, 4, { out: CONGRESS.samples.narrow }],
+  [26.4, 4, { out: CONGRESS.samples.lost }],
+  [28.2, 4, { grid: true }],
+  [28.4, 4, { tally: 100, move: 2 }],
+);
+
+/** Emendas: um aliado de 24 deputados, a emenda e a obra em Energia e a carteira do presidente. */
+export const AMENDMENTS = {
+  deputies: 24,
+  /** Preço anual de um deputado aliado, em fração do PIB. */
+  pricePerDeputy: 0.00005,
+  gdp: 7.4e12,
+  campaignPerPoint: 4_096,
+  months: 6,
+  amendmentGain: 0.036,
+  workGain: 0.03,
+  portfolio: 10_000,
+  sectorShare: 0.3,
+  penaltyPerShare: 6,
+  /** Mês em que o acordo começa, contado de janeiro. */
+  startMonth: 2,
+} as const;
+
+export function amendmentsExample() {
+  const data = AMENDMENTS;
+  const invested = data.portfolio * data.sectorShare;
+  return {
+    monthly: (data.deputies * data.pricePerDeputy * data.gdp) / 12,
+    invested,
+    amendment: invested * data.amendmentGain,
+    work: invested * data.workGain,
+    penalty: data.sectorShare * data.penaltyPerShare,
+  };
+}
+
+/** `paid`: a emenda contada. `yes`, `support`, `campaign`: o que o aliado dá e ganha. `months` e `work`: meses de alta. */
+export const AMENDMENTS_TIMELINE = storyline(
+  { paid: 0, yes: false, support: false, campaign: false, months: 0, work: 0, hit: 0, favored: false },
+  [0, 0],
+  [0.8, 0, { paid: 1, move: 1.4 }],
+  [5.5, 1],
+  [6.1, 1, { yes: true }],
+  [7.2, 1, { support: true }],
+  [8.4, 1, { campaign: true }],
+  [11.5, 2],
+  [12.5, 2, { months: AMENDMENTS.months, move: 3.6 }],
+  [18.5, 3],
+  [19.5, 3, { work: AMENDMENTS.months, move: 2.6 }],
+  [20.9, 3, { hit: 1, move: 1.2 }],
+  [22.2, 3, { favored: true }],
+);
+
+/** Estatais: uma distribuidora de combustível de R$ 100 bi, em que o jogador tem R$ 10 mil. */
+export const STATE_COMPANY = {
+  value: 100e9,
+  profit: 8e9,
+  government: 0.51,
+  stake: 10_000,
+  payouts: [
+    { label: "Reinvestir", share: 0.25 },
+    { label: "Normal", share: 0.5 },
+    { label: "Espremer", share: 0.8 },
+  ],
+  /** Preço segurado, em %, e o que cada 1% corta do lucro e tira do índice. */
+  hold: 10,
+  profitPerPoint: 1.5,
+  indexWeight: 0.05,
+  months: 12,
+  /** Preço da ação depois de 4 anos na política Espremer, sobre o de antes. */
+  squeezed: 0.9613,
+} as const;
+
+export function stateCompanyExample(hold: number) {
+  const { value, profit, government, stake, payouts, profitPerPoint, indexWeight, months } = STATE_COMPANY;
+  const factor = 1 - (hold * profitPerPoint) / 100;
+  const normal = payouts[1].share;
+  return {
+    stake: stake * factor,
+    dividends: payouts.map(({ share }) => (stake / value) * profit * share * factor),
+    treasury: profit * factor * normal * government,
+    inflation: hold * indexWeight,
+    monthly: (hold * indexWeight) / months,
+  };
+}
+
+/** `policies`: as três políticas em cena. `hold`: o preço segurado. `months`: meses na inflação. */
+export const STATE_COMPANY_TIMELINE = storyline(
+  { policies: false, seal: false, hold: 0, months: 0, released: false },
+  [0, 0],
+  [5.5, 1],
+  [6.2, 1, { policies: true }],
+  [9, 1, { seal: true }],
+  [12, 2, { seal: false, policies: false }],
+  [12.8, 2, { hold: STATE_COMPANY.hold, move: 1.4 }],
+  [14.4, 2, { months: STATE_COMPANY.months, move: 3.6 }],
+  [19, 3],
+  [20.2, 3, { hold: 0, move: 1.2, released: true }],
+);
+
+/** Fundar, vender e aportar: a dívida contada desde antes da fundação, em R$ bi. */
+export const SOVEREIGN = {
+  size: 100,
+  government: 0.51,
+  market: 10.3,
+  offer: 11,
+  sale: 56,
+  deposit: 10,
+  /** Retorno ilustrativo do fundo ao Tesouro. */
+  returned: 0.4,
+  /** Empurrão ao PIB, em fração ao ano por raiz do bilhão. */
+  boostPerRoot: 0.000075,
+  ceiling: 0.2,
+  waitDays: 90,
+} as const;
+
+export function sovereignExample() {
+  const { size, market, offer, sale, deposit, returned, boostPerRoot } = SOVEREIGN;
+  return {
+    boost: boostPerRoot * Math.sqrt(size) * 100,
+    premium: offer / market - 1,
+    debt: [0, size, size - sale, size - sale + deposit, size - sale + deposit - returned] as const,
+  };
+}
+
+/** `stage`: 0 antes, 1 fundada, 2 vendida, 3 aporte no fundo, 4 retorno ao Tesouro. `vote`: o Congresso em cena. */
+export const SOVEREIGN_TIMELINE = storyline(
+  { stage: 0, vote: false, seal: false },
+  [0, 0],
+  [0.6, 0, { stage: 1 }],
+  [6.5, 1],
+  [6.9, 1, { vote: true }],
+  [8.2, 1, { stage: 2 }],
+  [12.5, 2],
+  [15.4, 2, { stage: 3 }],
+  [17, 2, { seal: true }],
+  [20, 3, { seal: false }],
+  [21, 3, { stage: 4 }],
+);

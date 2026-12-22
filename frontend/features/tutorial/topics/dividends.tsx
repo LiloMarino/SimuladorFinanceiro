@@ -2,6 +2,7 @@ import { motion, useMotionValue, useTransform, type MotionValue } from "motion/r
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayMoneyWhole, displayNumber, displayPercent } from "@/shared/lib/utils/display";
+import { MONTHS } from "../figure/format";
 import { Figure } from "../figure/figure";
 import { useInstantMotion, useMotionFlag, useTween } from "../figure/motion-core";
 import type { Point } from "../figure/plot";
@@ -12,7 +13,6 @@ const { size: SIZE, average: AVERAGE, price: PRICE, drop: DROP, perShare: PER_SH
 const PAY_MONTHS: readonly number[] = DIVIDEND_EXAMPLE.payMonths;
 const PAYMENT = (PER_SHARE * SIZE) / PAY_MONTHS.length;
 const TOTAL = PER_SHARE * SIZE;
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const TOP = 33;
 const TICKS = [0, 10, 20, 30];
 

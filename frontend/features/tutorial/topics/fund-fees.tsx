@@ -2,6 +2,7 @@ import { motion, useTransform, type MotionValue } from "motion/react";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayMoneyWhole } from "@/shared/lib/utils/display";
+import { MONTHS } from "../figure/format";
 import { Figure } from "../figure/figure";
 import { useTween } from "../figure/motion-core";
 import { valueAtIndex } from "../figure/plot";
@@ -11,7 +12,6 @@ import type { IllustrationProps } from "../lib/topics";
 
 const FEES = fundFeesExample();
 const { initial, firstSemester, secondSemester, thirdSemester, cash, income, cdiPerSemester } = FUND_FEES;
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const DATES = Array.from({ length: 19 }, (_, index) => `${MONTHS[index % 12]}/${2026 + Math.floor(index / 12)}`);
 const TICKS = [10_000, 10_500, 11_000, 11_500, 12_000, 12_500];
 // O tanque vai de R$ 9.750 a R$ 12.500; abaixo disso ele aparece resumido, sob o corte
