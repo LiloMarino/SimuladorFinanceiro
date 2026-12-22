@@ -4949,7 +4949,7 @@ def how_to_play_risk_return(page: Page) -> None:
 
 def achievement_toast(page: Page) -> None:
     """
-    O aviso de "Primeira compra": a compra de 100 PETR4 a mercado destrava a conquista no
+    O aviso de "Agora sou sócio": a compra de 100 PETR4 a mercado destrava a conquista no
     pregão seguinte, e o mouse em cima do aviso segura a contagem para o retrato.
     """
     stock_detail(page)
@@ -4957,7 +4957,7 @@ def achievement_toast(page: Page) -> None:
     page.get_by_role("button", name=re.compile(r"^Comprar 100 PETR4")).click()
     expect(page.get_by_text(re.compile(r"Comprou"))).to_be_visible()
     api_send(page, "POST", "/api/set-speed", {"speed": 10})
-    toast = page.locator("[data-sonner-toast]").filter(has_text="Primeira compra")
+    toast = page.locator("[data-sonner-toast]").filter(has_text="Agora sou sócio")
     toast.wait_for(timeout=60_000)
     toast.hover()
     page.get_by_role("button", name="Pausar simulação").click()
@@ -4967,18 +4967,32 @@ def achievement_toast(page: Page) -> None:
 
 def achievement_highlight(page: Page) -> None:
     """
-    O "Ver as duas" do aviso da primeira compra: a tela de Conquistas abre com as conquistas
+    O botão de ver do aviso da primeira compra: a tela de Conquistas abre com as conquistas
     do aviso marcadas por um anel dourado.
     """
     achievement_toast(page)
     page.locator("[data-sonner-toast]").get_by_role(
-        "button", name="Ver as duas"
+        "button", name=re.compile(r"^Ver (conquista|as )")
     ).click()
     row = page.locator("#achievement-first_buy")
     row.wait_for()
     expect(row).to_be_in_viewport()
     # O anel dourado some em 1,5 s e o retrato congela a animação no fim: a marca fica no atributo
     expect(row).to_have_attribute("data-highlighted", "true")
+
+
+def achievements_default(page: Page) -> None:
+    """
+    A tela de Conquistas com a primeira compra desbloqueada: uma seção por categoria,
+    desbloqueadas primeiro, e o painel com o resumo do jogo base e as expansões.
+    """
+    achievement_toast(page)
+    page.get_by_role("link", name=re.compile(r"^Conquistas")).first.click()
+    page.locator("#achievement-first_buy").wait_for()
+    page.wait_for_load_state("networkidle")
+    # A tela é retratada sem os avisos de cima: o de conquista fecha pelo X e o da compra some sozinho
+    page.get_by_role("button", name="Fechar aviso").click()
+    expect(page.locator("[data-sonner-toast]")).to_have_count(0, timeout=30_000)
 
 
 STATES: dict[str, Callable[[Page], None]] = {
@@ -5185,4 +5199,5 @@ STATES: dict[str, Callable[[Page], None]] = {
     "como-jogar/risco-e-retorno": how_to_play_risk_return,
     "conquista/aviso": achievement_toast,
     "conquista/destaque": achievement_highlight,
+    "conquistas/padrao": achievements_default,
 }
