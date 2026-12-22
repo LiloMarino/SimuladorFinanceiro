@@ -66,7 +66,6 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
@@ -77,7 +76,7 @@
 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (57 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (58 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -137,6 +136,7 @@
 | [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | M28 · 5.1 | — | — | — | ✅ |
+| [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 | — | — | — | ✅ |
 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 | — | — | — | ✅ |
 
 </details>
@@ -153,7 +153,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 26/43 concluídos
+> **Progresso:** 27/43 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -183,7 +183,7 @@
 | 24 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | — | ✅ Concluído |
 | 25 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | — | ✅ Concluído |
 | 26 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | — | ✅ Concluído |
-| 27 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | — | ⏳ Pendente |
+| 27 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | — | ✅ Concluído |
 | 28 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | [F432](#f432), [F433](#f433) | ⏳ Pendente |
 | 29 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | [F431](#f431), [F432](#f432), [F433](#f433) | ⏳ Pendente |
 | 30 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | [F432](#f432), [F433](#f433) | ⏳ Pendente |
@@ -237,7 +237,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 · 27º | 0 | Baixo | Bom | ⏳ |
 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | M28 · 5.1 · 28º | 0 | Alto | Bom | ⏳ |
 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 · 29º | 0 | Alto | Bom | ⏳ |
 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | M28 · 5.1 · 30º | 5 | Médio | Bom | ⏳ |
@@ -273,7 +272,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
-| **F434** | Melhoria | "Bom e ruim" com o bom separado do ruim | N25, N15 | — | M28 · 5.1 | — | Baixo | Baixo | Médio | Bom |
 | **F435** | Melhoria | Animações dos Fundamentos refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F433](#f433) | Alto | Médio | Alto | Bom |
 | **F436** | Melhoria | Animações da Renda variável refeitas pela impeccable | N25, N19 | — | M28 · 5.1 | [F431](#f431), [F432](#f432), [F433](#f433) | Alto | Médio | Alto | Bom |
 | **F437** | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F433](#f433) | Médio | Médio | Alto | Bom |
@@ -374,9 +372,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f417"></a>
 **F417 — Versão da docs por versão do jogo.** Serve N25; condicionado por D21. **Para quem:** quem lê a docs, dentro e fora do jogo, e precisa saber se ela descreve a versão que tem instalada. **Hoje:** a docs é uma só (`docs/`, sem `versions.json`) e muda junto com a `dev`, então quem joga a 5.1 lê o que ainda vai sair, e quando a docs fica para trás do jogo nada avisa. **O que cobre:** (1) **Versões do Docusaurus:** a cada versão menor do jogo (5.1, 5.2; os patches não geram versão), `docusaurus docs:version X.Y` congela a docs em `versioned_docs/version-X.Y/`. A última congelada é a padrão (`lastVersion`), a pasta `docs/docs/` passa a ser a "Próxima", com a faixa nativa de versão não lançada, e as versões antigas ganham a faixa nativa de versão antiga com o link para a atual. A barra superior ganha o seletor de versão (`docsVersionDropdown`). (2) **Docs atrás do jogo:** o `docusaurus.config.ts` lê a versão do jogo (`pyproject.toml`) e a última versão da docs (`versions.json`) no build. Se o jogo estiver numa versão menor mais nova, todas as páginas mostram a barra de aviso (`announcementBar`) "O jogo está na 5.2; esta documentação cobre até a 5.1. O que mudou está nas Novidades". A docs só é congelada quando a versão dela estiver escrita, e o aviso é o que diz a verdade enquanto isso. (3) **O link do jogo:** um helper só em `frontend/shared/lib/` monta o link da docs com a versão do executável (`/X.Y/caminho`) e cai na última versão quando a do jogo ainda não tem docs. Os três links que hoje têm o endereço escrito à mão (`lobby-header.tsx`, `future-readings.ts` e `pyspy-card.tsx`) e o "Saiba mais" dos tópicos passam por ele. (4) **Release:** o `scripts/release.py` avisa, sem bloquear, quando a versão menor que sai não tem docs congelada, e a página de versionamento (`docs/docs/desenvolvimento/versionamento.md`) ganha o passo. O build confere os links entre versões (`onBrokenLinks`). **Onde mora:** `docs/` e o helper do front. **Gatilho:** depois da reorganização da docs (F140), para a primeira versão congelada já nascer na estrutura nova.
-
-<a id="f434"></a>
-**F434 — "Bom e ruim" com o bom separado do ruim.** Pedido no playtest de 21/12/2026: o aviso "Bom e ruim" dos tópicos de conceito é um bloco azul com "Bom: … Ruim: …" num parágrafo só (`frontend/features/tutorial/components/topic-view.tsx:44-58`, campo `callout: string` em `frontend/features/tutorial/lib/topics.ts:59-60`), e os dois lados se confundem. A ideia dela: o bom em verde e o ruim em vermelho, ou em seções. **Antes do código:** o desenho pela impeccable, com o "Juros compostos" de hoje e duas variantes. O `callout` vira dois campos (`good` e `bad`) nos 79 tópicos de conceito que têm o aviso; os três sem ele (ordem a mercado e limitada, médias móveis, como ler as médias móveis) continuam sem. Decidido em 21/12/2026: 76 avisos seguem "Bom: … Ruim: …" e se dividem por script; os três em prosa corrida (Onde pôr o dinheiro, Alavancagem e Nota de risco) são reescritos em bom e ruim, e a Lilo confere os textos antes do commit.
 
 <a id="f435"></a>
 **F435 — Animações dos Fundamentos refeitas pela impeccable.** Pedido no playtest de 21/12/2026: os tópicos de "Antes de investir" feitos sem a impeccable ficaram abstratos e destoam dos bons. **Tópicos:** "Onde pôr o dinheiro"; "Risco e retorno" (ocupa espaço e ilustra pouco); "Diversificação"; "Inflação e retorno real" (talvez esteja bom: rever se dá para melhorar); "Liquidez e prazo"; "A previsão da meta". **Como (igual nos três cards de refazer):** a impeccable desenha cada tópico na sessão principal, com a cena de hoje ao lado e duas variantes, e com a skill de animação se o teste dela der vantagem. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não só os números e cartões (o exemplo da Lilo é o prêmio de risco do Tesouro, que só faz sentido com a dívida subindo e descendo ao lado). A cena pode ter objetos, ícones, calendário e outros gráficos além da animação. O roteiro dos passos fica onde está bom e muda onde a cena nova pedir. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos. Tópicos que a varredura achar e a Lilo escolher entram no card da trilha deles.
@@ -493,6 +488,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F431** | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | N25, N15, N34 | — | M28 · 5.1 |
 | **F432** | Spike | Varredura das animações do Como jogar | N25 | — | M28 · 5.1 |
 | **F433** | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | N25 | — | M28 · 5.1 |
+| **F434** | Melhoria | "Bom e ruim" com o bom separado do ruim | N25, N15 | — | M28 · 5.1 |
 | **F438** | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | N34, N15 | — | M28 · 5.1 |
 
 <a id="f123"></a>
@@ -615,6 +611,9 @@ O que ainda deixa ruim: cria 5 cores de categoria que o app não tinha; no alto,
 
 <a id="f433"></a>
 **F433 — Skill de animação para o Como jogar: pesquisa e teste com e sem.** Pedido no playtest de 21/12/2026: as animações de conceito feitas sem a impeccable ficaram abstratas (números e cartões na tela), e a pergunta é se existe uma skill ou plugin de animação que melhore o resultado, como a impeccable melhorou o desenho de tela no experimento de 07/12 (`.claude/trabalho/experimento/gabarito.md`). **Passos:** (1) Pesquisa geral, sem citar Instagram: skills e plugins do Claude Code para animação e ilustração didática na web (SVG, Motion, Remotion, Lottie e o que mais aparecer), feita por Haikus em buscas separadas. (2) Só depois, a pesquisa das animações do Instagram "feitas com Claude": o que estão usando. (3) Uma ferramenta só entra no teste se as duas pesquisas, feitas sem saber uma da outra, chegarem nela. (4) Teste cego no molde do experimento de 07/12: o mesmo tópico (um dos que a Lilo apontou como ruins, por exemplo "Prêmio de risco do Tesouro") desenhado pela impeccable sozinha e pela impeccable com a skill nova, duas variantes cada, fotos e vídeo rotulados só por letra, com o custo de cada rodada medido. (5) O resultado decide se as rodadas de refazer as animações usam a skill. **Liberdade da cena:** a cena não precisa ser só gráfico animado; pode ter objetos, ícones, calendário, outros tipos de gráfico, desde que deixe o conceito mais didático.
+
+<a id="f434"></a>
+**F434 — "Bom e ruim" com o bom separado do ruim.** Pedido no playtest de 21/12/2026: o aviso "Bom e ruim" dos tópicos de conceito é um bloco azul com "Bom: … Ruim: …" num parágrafo só (`frontend/features/tutorial/components/topic-view.tsx:44-58`, campo `callout: string` em `frontend/features/tutorial/lib/topics.ts:59-60`), e os dois lados se confundem. A ideia dela: o bom em verde e o ruim em vermelho, ou em seções. **Antes do código:** o desenho pela impeccable, com o "Juros compostos" de hoje e duas variantes. O `callout` vira dois campos (`good` e `bad`) nos 79 tópicos de conceito que têm o aviso; os três sem ele (ordem a mercado e limitada, médias móveis, como ler as médias móveis) continuam sem. Decidido em 21/12/2026: 76 avisos seguem "Bom: … Ruim: …" e se dividem por script; os três em prosa corrida (Onde pôr o dinheiro, Alavancagem e Nota de risco) são reescritos em bom e ruim, e a Lilo confere os textos antes do commit.
 
 <a id="f438"></a>
 **F438 — Alíquota própria do setor, de 0% ao teto, numa régua só.** Pedido no playtest de 21/12/2026. No diálogo de nova medida de imposto do setor, o seletor "Taxar a mais | Isentar" e a barra "Quanto (pontos)" (`frontend/features/government/components/new-measure-dialog.tsx:332-370`) complicam o que no imposto geral é uma régua só. **Decidido em 21/12/2026:** o seletor sai e fica uma régua em %, igual à da alíquota geral: vai de 0% (Isento) até a alíquota geral mais 20 pontos, nasce na alíquota de hoje do setor com a marca "Hoje X%", e a descrição embaixo acompanha a posição. Abaixo da geral, a régua dá um benefício fiscal: o setor paga menos que a média (com a geral em 15%, um setor em 10%). Hoje o motor só aceita isentar (0%) ou somar de 0,1 a 20 pontos à geral (`backend/features/government/government_book.py:3564-3571`), porque a expansão de governo nasceu com esses dois exemplos de medida. **O motor guarda a distância da geral:** a régua mostra a alíquota em %, e a medida grava quantos pontos o setor fica acima ou abaixo da geral (de −geral a +20; 0% continua a isenção). Com a geral em 15%, "Energia 10%" grava −5 pontos; se a geral for a 20%, a energia vai a 15%, e o day trade do setor anda os mesmos pontos (20% − 5 = 15%), como os pontos de hoje (`backend/features/variable_income/income_tax.py:219-230`, `:329-342`). Os saves da 5.0 abrem sem conversão. Se a geral cair abaixo da distância, a alíquota do setor para em 0%. Voltar à geral também é uma escolha da régua. **Efeitos do benefício parcial, pela fração do desconto:** a parte do imposto que o setor deixou de pagar (desconto ÷ geral) pesa no preço e nos eleitores. Com a geral em 15%, um setor a 7,5% tem metade do desconto: as ações sobem 5% em 6 meses, em vez dos 10% da isenção (`backend/features/government/sector_boost.py:20,46-48`), e os eleitores reagem a meio passo da isenção (`backend/features/government/voters.py:535-563`). A isenção total e o acima da geral ficam como hoje: a isenção vale 1 passo e +10% no preço, e cada 5 pontos acima vale 1 passo ao contrário, sem mexer no preço. **Promessa:** a de setor continua só isentar, cumprida com a régua em 0% (`backend/features/government/promises.py:88-90`, `frontend/features/government/components/promise-editor.tsx`). **Também muda:** a tabela "Medidas por setor" (`frontend/features/government/components/taxes-card.tsx:130-164`) e o orçamento (`backend/features/government/budget.py:137-154`) mostram a alíquota do setor; o guia do governo (`docs/docs/como-usar/governo.md:196-201`) passa a descrever a régua. **Testes:** pytest do pedido (0%, abaixo da geral, igual à geral, no teto, acima do teto recusado), do IR com setor abaixo da geral no comum e no day trade, do impulso e dos eleitores pela fração do desconto, e do save com as medidas de hoje; vitest da régua.
