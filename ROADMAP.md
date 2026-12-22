@@ -63,7 +63,6 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
@@ -72,7 +71,7 @@
 | [**F444**](#f444) | Docs | Visual da docs com a identidade do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (63 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (64 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -137,6 +136,7 @@
 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | M28 · 5.1 | — | — | — | ✅ |
 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 | — | — | — | ✅ |
 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
+| [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 | — | — | — | ✅ |
 
@@ -154,7 +154,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 32/44 concluídos
+> **Progresso:** 33/44 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -186,7 +186,7 @@
 | 26 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | — | ✅ Concluído |
 | 27 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | — | ✅ Concluído |
 | 28 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | — | ✅ Concluído |
-| 29 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | [F431](#f431), [F432](#f432), [F433](#f433) | ⏳ Pendente |
+| 29 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | — | ✅ Concluído |
 | 30 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | — | ✅ Concluído |
 | 31 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | — | ✅ Concluído |
 | 32 | [**F227**](#f227) | Feature | Intensidade do efeito do governo | — | ✅ Concluído |
@@ -239,7 +239,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 · 29º | 0 | Alto | Bom | ⏳ |
 | [**F444**](#f444) | Docs | Visual da docs com a identidade do jogo | M28 · 5.1 · 34º | 0 | Médio | Bom | ⏳ |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 · 35º | 0 | Médio | Bom | ⏳ |
 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 5.1 · 36º | 0 | Alto | Bom | ⏳ |
@@ -275,7 +274,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
-| **F436** | Melhoria | Animações da Renda variável refeitas pela impeccable | N25, N19 | — | M28 · 5.1 | [F431](#f431), [F432](#f432), [F433](#f433) | Alto | Médio | Alto | Bom |
 | **F439** | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
 | **F440** | Melhoria | Animações da Análise refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
 | **F441** | Melhoria | Animações do Crédito refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
@@ -346,9 +344,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f417"></a>
 **F417 — Versão da docs por versão do jogo.** Serve N25; condicionado por D21. **Para quem:** quem lê a docs, dentro e fora do jogo, e precisa saber se ela descreve a versão que tem instalada. **Hoje:** a docs é uma só (`docs/`, sem `versions.json`) e muda junto com a `dev`, então quem joga a 5.1 lê o que ainda vai sair, e quando a docs fica para trás do jogo nada avisa. **O que cobre:** (1) **Versões do Docusaurus:** a cada versão menor do jogo (5.1, 5.2; os patches não geram versão), `docusaurus docs:version X.Y` congela a docs em `versioned_docs/version-X.Y/`. A última congelada é a padrão (`lastVersion`), a pasta `docs/docs/` passa a ser a "Próxima", com a faixa nativa de versão não lançada, e as versões antigas ganham a faixa nativa de versão antiga com o link para a atual. A barra superior ganha o seletor de versão (`docsVersionDropdown`). (2) **Docs atrás do jogo:** o `docusaurus.config.ts` lê a versão do jogo (`pyproject.toml`) e a última versão da docs (`versions.json`) no build. Se o jogo estiver numa versão menor mais nova, todas as páginas mostram a barra de aviso (`announcementBar`) "O jogo está na 5.2; esta documentação cobre até a 5.1. O que mudou está nas Novidades". A docs só é congelada quando a versão dela estiver escrita, e o aviso é o que diz a verdade enquanto isso. (3) **O link do jogo:** um helper só em `frontend/shared/lib/` monta o link da docs com a versão do executável (`/X.Y/caminho`) e cai na última versão quando a do jogo ainda não tem docs. Os três links que hoje têm o endereço escrito à mão (`lobby-header.tsx`, `future-readings.ts` e `pyspy-card.tsx`) e o "Saiba mais" dos tópicos passam por ele. (4) **Release:** o `scripts/release.py` avisa, sem bloquear, quando a versão menor que sai não tem docs congelada, e a página de versionamento (`docs/docs/desenvolvimento/versionamento.md`) ganha o passo. O build confere os links entre versões (`onBrokenLinks`). **Onde mora:** `docs/` e o helper do front. **Gatilho:** depois da reorganização da docs (F140), para a primeira versão congelada já nascer na estrutura nova.
-
-<a id="f436"></a>
-**F436 — Animações da Renda variável refeitas pela impeccable.** Pedido no playtest de 21/12/2026: os tópicos de conceito da renda variável feitos sem a impeccable ficaram abstratos ou quebrados. **Tópicos:** "Preço médio" (o roteiro está bom; melhorar a ilustração e o exemplo); "Ordem com gatilho (stop)"; "Alvo e proteção"; "Corte de perdas forçado" (a linha de corte aparece desde o começo, e a cena mostra o lucro ou o prejuízo da posição); "Como ler um padrão de vela" (completamente quebrado); "Proventos, DY e YoC" (por exemplo, um calendário com os meses passando e os proventos caindo); e "Níveis de Fibonacci", conferido depois que o conserto do gráfico de linhas fizer a cena aparecer. **Junto, achado na varredura:** no "Resumo técnico", o passo 3 põe os rótulos "dia 50" e "R$ 38,50" um em cima do outro no gráfico. "Comprar com margem" e "Vender a descoberto" só voltam aqui se, depois do conserto, ainda estiverem ruins. **Como (igual nos três cards de refazer):** a impeccable desenha cada tópico na sessão principal, com a cena de hoje ao lado e duas variantes, e com a skill de animação se o teste dela der vantagem. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não só os números e cartões (o exemplo da Lilo é o prêmio de risco do Tesouro, que só faz sentido com a dívida subindo e descendo ao lado). A cena pode ter objetos, ícones, calendário e outros gráficos além da animação. O roteiro dos passos fica onde está bom e muda onde a cena nova pedir. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos. Tópicos que a varredura achar e a Lilo escolher entram no card da trilha deles.
 
 <a id="f439"></a>
 **F439 — Animações de Fundos e gestoras refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. **Tópico de teste:** "Taxas da gestora e marca d'água" (a taxa de performance só incide sobre o que passa do pico anterior, e hoje isso é só número). **Os outros:** "Ágio, P/VP e preço de ranking" (a diferença entre o valor da cota e o preço nunca é desenhada); "Rendimento da gestora"; "Emissão de cotas"; "Controle e fusão". **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
@@ -460,6 +455,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F433** | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | N25 | — | M28 · 5.1 |
 | **F434** | Melhoria | "Bom e ruim" com o bom separado do ruim | N25, N15 | — | M28 · 5.1 |
 | **F435** | Melhoria | Animações dos Fundamentos refeitas pela impeccable | N25 | — | M28 · 5.1 |
+| **F436** | Melhoria | Animações da Renda variável refeitas pela impeccable | N25, N19 | — | M28 · 5.1 |
 | **F437** | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | N25 | — | M28 · 5.1 |
 | **F438** | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | N34, N15 | — | M28 · 5.1 |
 
@@ -641,6 +637,9 @@ A documentação das conquistas (`docs/docs/como-usar/conquistas.md`) e as recei
 
 <a id="f435"></a>
 **F435 — Animações dos Fundamentos refeitas pela impeccable.** Pedido no playtest de 21/12/2026: os tópicos de "Antes de investir" feitos sem a impeccable ficaram abstratos e destoam dos bons. **Tópicos:** "Onde pôr o dinheiro"; "Risco e retorno" (ocupa espaço e ilustra pouco); "Diversificação"; "Inflação e retorno real" (talvez esteja bom: rever se dá para melhorar); "Liquidez e prazo"; "A previsão da meta". **Como (igual nos três cards de refazer):** a impeccable desenha cada tópico na sessão principal, com a cena de hoje ao lado e duas variantes, e com a skill de animação se o teste dela der vantagem. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não só os números e cartões (o exemplo da Lilo é o prêmio de risco do Tesouro, que só faz sentido com a dívida subindo e descendo ao lado). A cena pode ter objetos, ícones, calendário e outros gráficos além da animação. O roteiro dos passos fica onde está bom e muda onde a cena nova pedir. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos. Tópicos que a varredura achar e a Lilo escolher entram no card da trilha deles.
+
+<a id="f436"></a>
+**F436 — Animações da Renda variável refeitas pela impeccable.** Pedido no playtest de 21/12/2026: os tópicos de conceito da renda variável feitos sem a impeccable ficaram abstratos ou quebrados. **Tópicos:** "Preço médio" (o roteiro está bom; melhorar a ilustração e o exemplo); "Ordem com gatilho (stop)"; "Alvo e proteção"; "Corte de perdas forçado" (a linha de corte aparece desde o começo, e a cena mostra o lucro ou o prejuízo da posição); "Como ler um padrão de vela" (completamente quebrado); "Proventos, DY e YoC" (por exemplo, um calendário com os meses passando e os proventos caindo); e "Níveis de Fibonacci", conferido depois que o conserto do gráfico de linhas fizer a cena aparecer. **Junto, achado na varredura:** no "Resumo técnico", o passo 3 põe os rótulos "dia 50" e "R$ 38,50" um em cima do outro no gráfico. "Comprar com margem" e "Vender a descoberto" só voltam aqui se, depois do conserto, ainda estiverem ruins. **Como (igual nos três cards de refazer):** a impeccable desenha cada tópico na sessão principal, com a cena de hoje ao lado e duas variantes, e com a skill de animação se o teste dela der vantagem. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não só os números e cartões (o exemplo da Lilo é o prêmio de risco do Tesouro, que só faz sentido com a dívida subindo e descendo ao lado). A cena pode ter objetos, ícones, calendário e outros gráficos além da animação. O roteiro dos passos fica onde está bom e muda onde a cena nova pedir. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos. Tópicos que a varredura achar e a Lilo escolher entram no card da trilha deles.
 
 <a id="f437"></a>
 **F437 — Animações da Renda fixa e do Tesouro refeitas pela impeccable.** Pedido no playtest de 21/12/2026. **Tópicos:** "Aplicar em renda fixa" (entre o passo 2 e o 3 o tempo passa, mas a cena salta direto do depósito para o resgate e parece que o dinheiro entra e sai na hora: falta mostrar o tempo correndo e o dinheiro rendendo); "Marcação a mercado"; "Conta em dólar" e "Selic, Prefixado e IPCA+" (achados na varredura: a cena é uma pilha de cartões que acende um por passo, sem desenhar o dólar contra o CDI nem a régua que compara os três títulos); "Prêmio de risco do Tesouro" (abstrato demais: o jogador não vê que o prêmio vem da dívida, e a cena precisa da dívida subindo e descendo ligada ao prêmio). **Como (igual nos três cards de refazer):** a impeccable desenha cada tópico na sessão principal, com a cena de hoje ao lado e duas variantes, e com a skill de animação se o teste dela der vantagem. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não só os números e cartões (o exemplo da Lilo é o prêmio de risco do Tesouro, que só faz sentido com a dívida subindo e descendo ao lado). A cena pode ter objetos, ícones, calendário e outros gráficos além da animação. O roteiro dos passos fica onde está bom e muda onde a cena nova pedir. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos. Tópicos que a varredura achar e a Lilo escolher entram no card da trilha deles. **Decidido em 21/12/2026, no teste da skill de animação:** o "Prêmio de risco do Tesouro" parte do desenho do termômetro da dívida (a dívida de 0 a 120% do PIB ao lado dos três títulos novos, com a barra base e o prêmio por cima), e a cobertura automática sai do tópico. O passo 3 diz que quem compra ganha a taxa maior e que, se a dívida cai, o prêmio cai junto; o passo 4 mostra o governo pagando mais juros em cada título novo e perdendo aprovação, mais entre investidores e aposentados. O aviso fica: bom, aproveitar um prêmio alto sabendo que ele vem do risco do país; ruim, como presidente, deixar a dívida passar de 50% do PIB faz cada título novo sair mais caro para o governo e derruba a aprovação. A "Marcação a mercado" passa a contar que a perda se realiza na venda, seja o jogador vendendo, seja a cobertura vendendo para pagar uma despesa, e que quem compra com a taxa alta leva vantagem. **Método dos tópicos refeitos (aqui e nas outras duas trilhas):** em cada tópico, uma variante sai da impeccable sozinha e a outra da impeccable com o Motion, embaralhadas e às cegas; depois de 3 ou 4 tópicos, o placar decide o método dos restantes.
