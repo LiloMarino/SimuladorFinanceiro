@@ -67,7 +67,6 @@
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
-| [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | M28 · 5.1 | — | Médio | Bom | ⏳ |
@@ -75,7 +74,7 @@
 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (59 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (60 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -137,6 +136,7 @@
 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | M28 · 5.1 | — | — | — | ✅ |
 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 | — | — | — | ✅ |
+| [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | M28 · 5.1 | — | — | — | ✅ |
 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 | — | — | — | ✅ |
 
 </details>
@@ -153,7 +153,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 28/43 concluídos
+> **Progresso:** 29/43 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -186,7 +186,7 @@
 | 27 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | — | ✅ Concluído |
 | 28 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | [F432](#f432), [F433](#f433) | ⏳ Pendente |
 | 29 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | [F431](#f431), [F432](#f432), [F433](#f433) | ⏳ Pendente |
-| 30 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | [F432](#f432), [F433](#f433) | ⏳ Pendente |
+| 30 | [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | — | ✅ Concluído |
 | 31 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | — | ✅ Concluído |
 | 32 | [**F227**](#f227) | Feature | Intensidade do efeito do governo | — | ⏳ Pendente |
 | 33 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | — | ⏳ Pendente |
@@ -239,11 +239,15 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | M28 · 5.1 · 28º | 0 | Alto | Bom | ⏳ |
 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 · 29º | 0 | Alto | Bom | ⏳ |
-| [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | M28 · 5.1 · 30º | 5 | Médio | Bom | ⏳ |
 | [**F227**](#f227) | Feature | Intensidade do efeito do governo | M28 · 5.1 · 32º | 0 | Médio | Médio | ⏳ |
 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 33º | 2 | Alto | Bom | ⏳ |
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 36º | 1 | Médio | Bom | ⏳ |
 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 38º | 0 | — | — | 🔍 |
+| [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | M28 · 5.1 · 39º | 0 | Médio | Bom | ⏳ |
+| [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 · 40º | 0 | Médio | Bom | ⏳ |
+| [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | M28 · 5.1 · 41º | 0 | Médio | Bom | ⏳ |
+| [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | M28 · 5.1 · 42º | 0 | Alto | Bom | ⏳ |
+| [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 · 43º | 0 | Alto | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -273,7 +277,6 @@
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
 | **F435** | Melhoria | Animações dos Fundamentos refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F433](#f433) | Alto | Médio | Alto | Bom |
 | **F436** | Melhoria | Animações da Renda variável refeitas pela impeccable | N25, N19 | — | M28 · 5.1 | [F431](#f431), [F432](#f432), [F433](#f433) | Alto | Médio | Alto | Bom |
-| **F437** | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F433](#f433) | Médio | Médio | Alto | Bom |
 | **F439** | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
 | **F440** | Melhoria | Animações da Análise refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
 | **F441** | Melhoria | Animações do Crédito refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F437](#f437) | Médio | Médio | Alto | Bom |
@@ -372,9 +375,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f436"></a>
 **F436 — Animações da Renda variável refeitas pela impeccable.** Pedido no playtest de 21/12/2026: os tópicos de conceito da renda variável feitos sem a impeccable ficaram abstratos ou quebrados. **Tópicos:** "Preço médio" (o roteiro está bom; melhorar a ilustração e o exemplo); "Ordem com gatilho (stop)"; "Alvo e proteção"; "Corte de perdas forçado" (a linha de corte aparece desde o começo, e a cena mostra o lucro ou o prejuízo da posição); "Como ler um padrão de vela" (completamente quebrado); "Proventos, DY e YoC" (por exemplo, um calendário com os meses passando e os proventos caindo); e "Níveis de Fibonacci", conferido depois que o conserto do gráfico de linhas fizer a cena aparecer. **Junto, achado na varredura:** no "Resumo técnico", o passo 3 põe os rótulos "dia 50" e "R$ 38,50" um em cima do outro no gráfico. "Comprar com margem" e "Vender a descoberto" só voltam aqui se, depois do conserto, ainda estiverem ruins. **Como (igual nos três cards de refazer):** a impeccable desenha cada tópico na sessão principal, com a cena de hoje ao lado e duas variantes, e com a skill de animação se o teste dela der vantagem. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não só os números e cartões (o exemplo da Lilo é o prêmio de risco do Tesouro, que só faz sentido com a dívida subindo e descendo ao lado). A cena pode ter objetos, ícones, calendário e outros gráficos além da animação. O roteiro dos passos fica onde está bom e muda onde a cena nova pedir. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos. Tópicos que a varredura achar e a Lilo escolher entram no card da trilha deles.
-
-<a id="f437"></a>
-**F437 — Animações da Renda fixa e do Tesouro refeitas pela impeccable.** Pedido no playtest de 21/12/2026. **Tópicos:** "Aplicar em renda fixa" (entre o passo 2 e o 3 o tempo passa, mas a cena salta direto do depósito para o resgate e parece que o dinheiro entra e sai na hora: falta mostrar o tempo correndo e o dinheiro rendendo); "Marcação a mercado"; "Conta em dólar" e "Selic, Prefixado e IPCA+" (achados na varredura: a cena é uma pilha de cartões que acende um por passo, sem desenhar o dólar contra o CDI nem a régua que compara os três títulos); "Prêmio de risco do Tesouro" (abstrato demais: o jogador não vê que o prêmio vem da dívida, e a cena precisa da dívida subindo e descendo ligada ao prêmio). **Como (igual nos três cards de refazer):** a impeccable desenha cada tópico na sessão principal, com a cena de hoje ao lado e duas variantes, e com a skill de animação se o teste dela der vantagem. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não só os números e cartões (o exemplo da Lilo é o prêmio de risco do Tesouro, que só faz sentido com a dívida subindo e descendo ao lado). A cena pode ter objetos, ícones, calendário e outros gráficos além da animação. O roteiro dos passos fica onde está bom e muda onde a cena nova pedir. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos. Tópicos que a varredura achar e a Lilo escolher entram no card da trilha deles. **Decidido em 21/12/2026, no teste da skill de animação:** o "Prêmio de risco do Tesouro" parte do desenho do termômetro da dívida (a dívida de 0 a 120% do PIB ao lado dos três títulos novos, com a barra base e o prêmio por cima), e a cobertura automática sai do tópico. O passo 3 diz que quem compra ganha a taxa maior e que, se a dívida cai, o prêmio cai junto; o passo 4 mostra o governo pagando mais juros em cada título novo e perdendo aprovação, mais entre investidores e aposentados. O aviso fica: bom, aproveitar um prêmio alto sabendo que ele vem do risco do país; ruim, como presidente, deixar a dívida passar de 50% do PIB faz cada título novo sair mais caro para o governo e derruba a aprovação. A "Marcação a mercado" passa a contar que a perda se realiza na venda, seja o jogador vendendo, seja a cobertura vendendo para pagar uma despesa, e que quem compra com a taxa alta leva vantagem. **Método dos tópicos refeitos (aqui e nas outras duas trilhas):** em cada tópico, uma variante sai da impeccable sozinha e a outra da impeccable com o Motion, embaralhadas e às cegas; depois de 3 ou 4 tópicos, o placar decide o método dos restantes.
 
 <a id="f439"></a>
 **F439 — Animações de Fundos e gestoras refeitas pela impeccable.** Achado na varredura das animações do Como jogar, em 22/12/2026: a cena de todos estes tópicos é uma pilha de cartões de texto que acende um por passo, com a metade de cima do palco vazia, e a Lilo julgou que isso quase não ensina. **Tópico de teste:** "Taxas da gestora e marca d'água" (a taxa de performance só incide sobre o que passa do pico anterior, e hoje isso é só número). **Os outros:** "Ágio, P/VP e preço de ranking" (a diferença entre o valor da cota e o preço nunca é desenhada); "Rendimento da gestora"; "Emissão de cotas"; "Controle e fusão". **Como:** primeiro uma rodada de teste só com o tópico de teste: a impeccable desenha a cena com a de hoje ao lado, pelo método que o placar dos cards de refazer já decidiu, e a Lilo julga se ficou bem mais fácil de entender. Se ficou, os outros tópicos da trilha seguem do mesmo jeito; se não, o card fecha só com o tópico de teste. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não uma pilha de cartões que acende um por passo. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos.
@@ -480,6 +480,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F432** | Spike | Varredura das animações do Como jogar | N25 | — | M28 · 5.1 |
 | **F433** | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | N25 | — | M28 · 5.1 |
 | **F434** | Melhoria | "Bom e ruim" com o bom separado do ruim | N25, N15 | — | M28 · 5.1 |
+| **F437** | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | N25 | — | M28 · 5.1 |
 | **F438** | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | N34, N15 | — | M28 · 5.1 |
 
 <a id="f123"></a>
@@ -636,6 +637,9 @@ A documentação das conquistas (`docs/docs/como-usar/conquistas.md`) e as recei
 
 <a id="f434"></a>
 **F434 — "Bom e ruim" com o bom separado do ruim.** Pedido no playtest de 21/12/2026: o aviso "Bom e ruim" dos tópicos de conceito é um bloco azul com "Bom: … Ruim: …" num parágrafo só (`frontend/features/tutorial/components/topic-view.tsx:44-58`, campo `callout: string` em `frontend/features/tutorial/lib/topics.ts:59-60`), e os dois lados se confundem. A ideia dela: o bom em verde e o ruim em vermelho, ou em seções. **Antes do código:** o desenho pela impeccable, com o "Juros compostos" de hoje e duas variantes. O `callout` vira dois campos (`good` e `bad`) nos 79 tópicos de conceito que têm o aviso; os três sem ele (ordem a mercado e limitada, médias móveis, como ler as médias móveis) continuam sem. Decidido em 21/12/2026: 76 avisos seguem "Bom: … Ruim: …" e se dividem por script; os três em prosa corrida (Onde pôr o dinheiro, Alavancagem e Nota de risco) são reescritos em bom e ruim, e a Lilo confere os textos antes do commit.
+
+<a id="f437"></a>
+**F437 — Animações da Renda fixa e do Tesouro refeitas pela impeccable.** Pedido no playtest de 21/12/2026. **Tópicos:** "Aplicar em renda fixa" (entre o passo 2 e o 3 o tempo passa, mas a cena salta direto do depósito para o resgate e parece que o dinheiro entra e sai na hora: falta mostrar o tempo correndo e o dinheiro rendendo); "Marcação a mercado"; "Conta em dólar" e "Selic, Prefixado e IPCA+" (achados na varredura: a cena é uma pilha de cartões que acende um por passo, sem desenhar o dólar contra o CDI nem a régua que compara os três títulos); "Prêmio de risco do Tesouro" (abstrato demais: o jogador não vê que o prêmio vem da dívida, e a cena precisa da dívida subindo e descendo ligada ao prêmio). **Como (igual nos três cards de refazer):** a impeccable desenha cada tópico na sessão principal, com a cena de hoje ao lado e duas variantes, e com a skill de animação se o teste dela der vantagem. A cena ensina o mecanismo: mostra a causa ligada ao efeito, e não só os números e cartões (o exemplo da Lilo é o prêmio de risco do Tesouro, que só faz sentido com a dívida subindo e descendo ao lado). A cena pode ter objetos, ícones, calendário e outros gráficos além da animação. O roteiro dos passos fica onde está bom e muda onde a cena nova pedir. Referência do que é bom: "Nota de risco", "Correlação" e o desenho aprovado dos juros compostos. Tópicos que a varredura achar e a Lilo escolher entram no card da trilha deles. **Decidido em 21/12/2026, no teste da skill de animação:** o "Prêmio de risco do Tesouro" parte do desenho do termômetro da dívida (a dívida de 0 a 120% do PIB ao lado dos três títulos novos, com a barra base e o prêmio por cima), e a cobertura automática sai do tópico. O passo 3 diz que quem compra ganha a taxa maior e que, se a dívida cai, o prêmio cai junto; o passo 4 mostra o governo pagando mais juros em cada título novo e perdendo aprovação, mais entre investidores e aposentados. O aviso fica: bom, aproveitar um prêmio alto sabendo que ele vem do risco do país; ruim, como presidente, deixar a dívida passar de 50% do PIB faz cada título novo sair mais caro para o governo e derruba a aprovação. A "Marcação a mercado" passa a contar que a perda se realiza na venda, seja o jogador vendendo, seja a cobertura vendendo para pagar uma despesa, e que quem compra com a taxa alta leva vantagem. **Método dos tópicos refeitos (aqui e nas outras duas trilhas):** em cada tópico, uma variante sai da impeccable sozinha e a outra da impeccable com o Motion, embaralhadas e às cegas; depois de 3 ou 4 tópicos, o placar decide o método dos restantes.
 
 <a id="f438"></a>
 **F438 — Alíquota própria do setor, de 0% ao teto, numa régua só.** Pedido no playtest de 21/12/2026. No diálogo de nova medida de imposto do setor, o seletor "Taxar a mais | Isentar" e a barra "Quanto (pontos)" (`frontend/features/government/components/new-measure-dialog.tsx:332-370`) complicam o que no imposto geral é uma régua só. **Decidido em 21/12/2026:** o seletor sai e fica uma régua em %, igual à da alíquota geral: vai de 0% (Isento) até a alíquota geral mais 20 pontos, nasce na alíquota de hoje do setor com a marca "Hoje X%", e a descrição embaixo acompanha a posição. Abaixo da geral, a régua dá um benefício fiscal: o setor paga menos que a média (com a geral em 15%, um setor em 10%). Hoje o motor só aceita isentar (0%) ou somar de 0,1 a 20 pontos à geral (`backend/features/government/government_book.py:3564-3571`), porque a expansão de governo nasceu com esses dois exemplos de medida. **O motor guarda a distância da geral:** a régua mostra a alíquota em %, e a medida grava quantos pontos o setor fica acima ou abaixo da geral (de −geral a +20; 0% continua a isenção). Com a geral em 15%, "Energia 10%" grava −5 pontos; se a geral for a 20%, a energia vai a 15%, e o day trade do setor anda os mesmos pontos (20% − 5 = 15%), como os pontos de hoje (`backend/features/variable_income/income_tax.py:219-230`, `:329-342`). Os saves da 5.0 abrem sem conversão. Se a geral cair abaixo da distância, a alíquota do setor para em 0%. Voltar à geral também é uma escolha da régua. **Efeitos do benefício parcial, pela fração do desconto:** a parte do imposto que o setor deixou de pagar (desconto ÷ geral) pesa no preço e nos eleitores. Com a geral em 15%, um setor a 7,5% tem metade do desconto: as ações sobem 5% em 6 meses, em vez dos 10% da isenção (`backend/features/government/sector_boost.py:20,46-48`), e os eleitores reagem a meio passo da isenção (`backend/features/government/voters.py:535-563`). A isenção total e o acima da geral ficam como hoje: a isenção vale 1 passo e +10% no preço, e cada 5 pontos acima vale 1 passo ao contrário, sem mexer no preço. **Promessa:** a de setor continua só isentar, cumprida com a régua em 0% (`backend/features/government/promises.py:88-90`, `frontend/features/government/components/promise-editor.tsx`). **Também muda:** a tabela "Medidas por setor" (`frontend/features/government/components/taxes-card.tsx:130-164`) e o orçamento (`backend/features/government/budget.py:137-154`) mostram a alíquota do setor; o guia do governo (`docs/docs/como-usar/governo.md:196-201`) passa a descrever a régua. **Testes:** pytest do pedido (0%, abaixo da geral, igual à geral, no teto, acima do teto recusado), do IR com setor abaixo da geral no comum e no day trade, do impulso e dos eleitores pela fração do desconto, e do save com as medidas de hoje; vitest da régua.
