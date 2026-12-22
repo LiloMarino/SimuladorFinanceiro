@@ -150,7 +150,7 @@ function ClosedMonth({ budget, unit }: { budget: Budget; unit: BudgetUnit }) {
             </>
           }
           value={amountLabel(unit, -Number(month.interest), -Number(amounts.interest))}
-          note={`${shareLabel(month.debt)} do PIB × juro de ${displayPercent(rate, 2)} (SELIC mais o prêmio).`}
+          note={`${shareLabel(month.debt)} do PIB × juro de ${displayPercent(rate, 2)} (Selic mais o prêmio).`}
           tone="warning"
         />
 

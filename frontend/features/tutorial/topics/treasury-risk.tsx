@@ -77,10 +77,10 @@ export default function TreasuryRiskIllustration({ beat, step }: IllustrationPro
               },
               {
                 name: "Selic",
-                total: `SELIC + ${percent(TREASURY_BASES.selic + premium)}`,
+                total: `Selic + ${percent(TREASURY_BASES.selic + premium)}`,
                 base: TREASURY_BASES.selic,
                 premium,
-                baseLabel: `SELIC + ${percent(TREASURY_BASES.selic)}`,
+                baseLabel: `Selic + ${percent(TREASURY_BASES.selic)}`,
                 premiumLabel: spread,
               },
             ]}

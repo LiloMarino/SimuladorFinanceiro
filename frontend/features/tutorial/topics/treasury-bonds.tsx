@@ -43,7 +43,7 @@ interface Lane {
   text: string;
   stroke: string;
   ring: string;
-  indicator: "SELIC" | "IPCA";
+  indicator: "Selic" | "IPCA";
   indicatorAt: (month: number) => number;
   rateAt: (month: number) => number;
   how: ReactNode;
@@ -57,10 +57,10 @@ const LANES: readonly Lane[] = [
     text: "text-chart-1",
     stroke: "stroke-chart-1",
     ring: "border-chart-1",
-    indicator: "SELIC",
+    indicator: "Selic",
     indicatorAt: selicAt,
     rateAt: (month) => selicAt(month) + TREASURY_BONDS.selicSpread,
-    how: "SELIC + 0,10%",
+    how: "Selic + 0,10%",
   },
   {
     key: "fixed",
@@ -69,7 +69,7 @@ const LANES: readonly Lane[] = [
     text: "text-chart-7",
     stroke: "stroke-chart-7",
     ring: "border-chart-7",
-    indicator: "SELIC",
+    indicator: "Selic",
     indicatorAt: selicAt,
     rateAt: () => TREASURY_BONDS.fixedRate,
     how: (
@@ -187,7 +187,7 @@ function LaneRow({ lane, index, now, month }: { lane: Lane; index: number; now: 
             className="absolute ml-1.5 -translate-y-1/2 font-mono text-xs text-secondary-foreground"
             style={{ left, top: selicTop, opacity: selicOpacity }}
           >
-            SELIC
+            Selic
           </motion.span>
         )}
         <motion.span

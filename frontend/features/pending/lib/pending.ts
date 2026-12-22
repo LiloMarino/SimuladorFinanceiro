@@ -20,7 +20,7 @@ const TARGETS: Record<PendingType, (item: Pending) => PendingTarget> = {
   // A chave da chamada é "MARGIN_CALL:<ticker>"
   MARGIN_CALL: (item) => ({ label: "Ver ativo", to: `/variable-income/${item.key.split(":")[1]}` }),
   IMPEACHMENT_RISK: () => ({ label: "Ver governo", to: "/government" }),
-  SELIC_MEETING: () => ({ label: "Marcar a SELIC", to: "/government?tab=accounts" }),
+  SELIC_MEETING: () => ({ label: "Marcar a Selic", to: "/government?tab=accounts" }),
   CASH_SHORT: (item) => ({ label: "Ver crédito", to: fundLink(item, "/credit") }),
   STRATEGY_ERROR: () => ({ label: "Religar", to: "/strategies" }),
   UNGUIDED_VOTE: () => ({ label: "Orientar", to: "/government?tab=congress" }),

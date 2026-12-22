@@ -18,7 +18,7 @@ export const EQUIVALENT_TODAY: MetricInfo = {
   label: "Equivale hoje",
   description: "A taxa ao ano que o título rende, para comparar com os outros",
   definition:
-    "Converte a taxa do título (um percentual do CDI, SELIC + algo ou IPCA + algo) em uma taxa fixa ao ano, usando os indicadores de hoje. Assim dá para pôr Selic, Prefixado e IPCA+ na mesma régua.",
+    "Converte a taxa do título (um percentual do CDI, Selic + algo ou IPCA + algo) em uma taxa fixa ao ano, usando os indicadores de hoje. Assim dá para pôr Selic, Prefixado e IPCA+ na mesma régua.",
   example:
     "Ex.: no IPCA+ soma o IPCA dos últimos 12 meses: IPCA + 9,45% com o IPCA a 4,60% equivale a 14,48%. O Prefixado já é uma taxa ao ano: 12,92% equivale a 12,92%.",
   reading:

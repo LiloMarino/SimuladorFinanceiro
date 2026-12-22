@@ -5,12 +5,12 @@ import type { IllustrationProps } from "../lib/topics";
 export default function RealRateIllustration({ step }: IllustrationProps) {
   return (
     <Figure.Frame>
-      <Figure.Heading>SELIC, inflação e juro real</Figure.Heading>
+      <Figure.Heading>Selic, inflação e juro real</Figure.Heading>
       <Figure.Rows
         step={step}
         rows={[
           { label: "IPCA em 12 meses", value: "5%", note: "O que custava R$ 100 custa R$ 105" },
-          { label: "Juro real", value: "10% − 4% = 6%", note: "A SELIC menos a inflação" },
+          { label: "Juro real", value: "10% − 4% = 6%", note: "A Selic menos a inflação" },
           {
             label: "3 pontos abaixo da história por um ano",
             value: "+0,9 no IPCA",

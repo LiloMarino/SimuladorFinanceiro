@@ -1,15 +1,11 @@
 import { Lock } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Button } from "@/shared/components/ui/button";
-import { Spinner } from "@/shared/components/ui/spinner";
-import { useSetMyStrategy } from "@/shared/hooks/mutations/useSetMyStrategy";
+import { TurnOffAutomaticButton } from "@/shared/components/turn-off-automatic-button";
 import type { TradeLock } from "@/shared/hooks/useTradeLock";
 import { displayShortDate } from "@/shared/lib/utils/display";
 
-/** Aviso das boletas travadas: o automático da conta ativa, a pessoal ou a da gestora, se desliga aqui mesmo (ou se troca em Estratégias); o presidente e a gestora dele esperam o fim do mandato; o eliminado só assiste. */
+/** Aviso das boletas travadas: o automático da conta ativa, a pessoal ou a da gestora, se desliga aqui mesmo, depois de confirmar (ou se troca em Estratégias); o presidente e a gestora dele esperam o fim do mandato; o eliminado só assiste. */
 export function TradeLockNotice({ lock }: { lock: TradeLock }) {
-  const setStrategy = useSetMyStrategy();
-
   if (lock.reason === "eliminated") {
     return (
       <div className="flex items-center gap-2.5 rounded-[10px] bg-destructive-soft px-3 py-2.5 text-[13px]">
@@ -68,14 +64,7 @@ export function TradeLockNotice({ lock }: { lock: TradeLock }) {
             </span>
           </span>
           <span className="ml-auto grid justify-items-end gap-1.5">
-            <Button
-              size="sm"
-              disabled={setStrategy.isPending}
-              onClick={() => setStrategy.mutate({ key: null, params: {} })}
-            >
-              {setStrategy.isPending && <Spinner />}
-              Desligar o automático
-            </Button>
+            <TurnOffAutomaticButton mandateEnd={lock.reason === "fund-automatic" ? lock.until : null} />
             <Link
               to="/strategies"
               className="text-xs font-medium whitespace-nowrap text-primary hover:text-primary-hover"

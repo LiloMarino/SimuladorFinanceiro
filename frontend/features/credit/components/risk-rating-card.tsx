@@ -83,7 +83,7 @@ export function RiskRatingCard({ rating, loans }: RiskRatingCardProps) {
               ))}
             </ol>
             <span className="text-xs text-muted-foreground">
-              Spread sobre a SELIC, em pontos ao ano, e o limite da dívida em % do patrimônio. D não recebe crédito
+              Spread sobre a Selic, em pontos ao ano, e o limite da dívida em % do patrimônio. D não recebe crédito
               novo.
             </span>
           </div>

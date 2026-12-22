@@ -1110,15 +1110,15 @@ const registry = {
     summary: "De onde vem o juro do empréstimo e por que a parcela é fixa enquanto o juro cai.",
     screens: [],
     intro:
-      "O juro do empréstimo é a SELIC mais um acréscimo que depende da sua nota. A Tabela Price divide a dívida em parcelas iguais.",
+      "O juro do empréstimo é a Selic mais um acréscimo que depende da sua nota. A Tabela Price divide a dívida em parcelas iguais.",
     steps: [
-      "Com nota **A**, o banco soma **5 pontos** à SELIC: com a SELIC a 4,25%, o juro é **9,25% ao ano**.",
+      "Com nota **A**, o banco soma **5 pontos** à Selic: com a Selic a 4,25%, o juro é **9,25% ao ano**.",
       "Se a renda fixa mais cara do dia render mais que isso, o juro sobe para essa taxa **mais 0,5 ponto**: o banco não empresta abaixo do que ele mesmo ganharia.",
       "Pela **Tabela Price**, R$ 50.000 em 24 vezes dão parcelas iguais de **R$ 2.281,48**. Na primeira, **R$ 369,98** são juro; na última, só R$ 16,76.",
       "No prazo todo você paga **cerca de R$ 4.755** de juro. O **limite** de dívida também vem da nota: na A, até 60% do patrimônio.",
     ],
     verdict: {
-      good: "nota alta, que baixa o acréscimo sobre a SELIC e aumenta o limite.",
+      good: "nota alta, que baixa o acréscimo sobre a Selic e aumenta o limite.",
       bad: "prazo longo sem necessidade: a parcela cai, mas o juro no prazo todo cresce.",
     },
     duration: 15.5,
@@ -1145,12 +1145,12 @@ const registry = {
     steps: [
       "A **margem consignável** é **35% do salário líquido**: com R$ 4.850,00, as parcelas somam até **R$ 1.697,50** por mês.",
       "Com R$ 483,56 já usados num contrato, sobram **R$ 1.213,94** para um novo.",
-      "O juro é a **SELIC do dia da assinatura mais 2 pontos**: assinado com a SELIC a 13,76%, fica em **15,76% ao ano**.",
-      "Se a SELIC subir para 18% depois, o contrato **continua em 15,76%** até a última parcela: o juro está travado.",
+      "O juro é a **Selic do dia da assinatura mais 2 pontos**: assinado com a Selic a 13,76%, fica em **15,76% ao ano**.",
+      "Se a Selic subir para 18% depois, o contrato **continua em 15,76%** até a última parcela: o juro está travado.",
     ],
     verdict: {
-      good: "contratar com a SELIC baixa, que trava um juro baixo pelo prazo todo.",
-      bad: "contratar com a SELIC alta, que trava um juro caro até o fim.",
+      good: "contratar com a Selic baixa, que trava um juro baixo pelo prazo todo.",
+      bad: "contratar com a Selic alta, que trava um juro caro até o fim.",
     },
     duration: 15.5,
     beats: [
@@ -1177,7 +1177,7 @@ const registry = {
       "A parcela atrasada paga **multa de 2%**: numa parcela de R$ 2.000, **R$ 40**.",
       "Enquanto não paga, corre a **mora de 1% ao mês** sobre o valor atrasado.",
       "Cada atraso tira **10 dos 30 pontos** de pagamentos em dia da nota de risco, e pesa por 12 meses: três atrasos zeram essa parte.",
-      "Despesa sem caixa vira **cheque especial**: a SELIC mais **7,02 pontos ao mês**. Com a SELIC a 10% ao ano, são quase **7,8% ao mês**.",
+      "Despesa sem caixa vira **cheque especial**: a Selic mais **7,02 pontos ao mês**. Com a Selic a 10% ao ano, são quase **7,8% ao mês**.",
     ],
     verdict: {
       good: "deixar caixa ou liquidez diária para as parcelas e despesas do mês.",
@@ -1316,8 +1316,8 @@ const registry = {
     intro:
       "O Tesouro vende três tipos de título. O Equivale hoje põe os três na mesma régua: a taxa ao ano que cada um rende com os indicadores de hoje.",
     steps: [
-      "O **Tesouro Selic** rende a SELIC do dia mais 0,10%: se a SELIC sobe, ele rende mais; se cai, rende menos. O preço quase não muda.",
-      "O **Prefixado** trava a taxa na compra: **12,92% ao ano** até o vencimento, suba ou caia a SELIC.",
+      "O **Tesouro Selic** rende a Selic do dia mais 0,10%: se a Selic sobe, ele rende mais; se cai, rende menos. O preço quase não muda.",
+      "O **Prefixado** trava a taxa na compra: **12,92% ao ano** até o vencimento, suba ou caia a Selic.",
       "O **IPCA+** paga a inflação mais uma taxa: IPCA + 9,45% com o IPCA a 4,60% **equivale a 14,48%**. Se a inflação sobe, ele rende mais. O **Equivale hoje** põe os três na mesma régua, em % ao ano.",
       "A **taxa de hoje** de um Prefixado novo soma a **base**, que segue juros e inflação, e o **prêmio de risco** do país: 11,18% + 2,34 pontos = 13,52%. Quem compra hoje trava essa taxa.",
     ],
@@ -1573,7 +1573,7 @@ const registry = {
       "Pegar crédito põe dinheiro no caixa hoje, e você devolve em parcelas fixas, com juro. Só compensa se a carteira render mais que o juro.",
     screens: ["/credit"],
     steps: [
-      "Abra **Crédito**: o cartão **Novo empréstimo** mostra a sua nota e o juro dela, **SELIC + 5**: 15% ao ano, travado no contrato.",
+      "Abra **Crédito**: o cartão **Novo empréstimo** mostra a sua nota e o juro dela, **Selic + 5**: 15% ao ano, travado no contrato.",
       "Clique em **Valor** e digite quanto quer pegar, **R$ 50.000**, até o seu limite. O **prazo** começa em 24 meses.",
       "Em 24 meses a **parcela mensal** é de **R$ 2.402,01** e o **juro no prazo todo**, **R$ 7.648,30**. Com **12 meses** a parcela sobe para R$ 4.490,72 e o juro cai para R$ 3.888,62.",
       "O aviso compara: **a carteira precisa render mais de 15% ao ano** para o empréstimo compensar. A do exemplo rendeu 18,2% em 12 meses.",
@@ -1610,10 +1610,10 @@ const registry = {
       "**Alavancagem**, até 40 pontos. Sua dívida é 25% do patrimônio, e cada 10% tira 4: **30**.",
       "**Volatilidade**, até 30: o quanto a carteira sobe e desce num ano. A sua, 18%: **18**.",
       "**Pagamentos em dia**, até 30. Nenhuma parcela atrasada em 12 meses: **30**.",
-      "Soma: **78 pontos**, nota **A**. Juro de SELIC + 5% ao ano e dívida até 60% do patrimônio.",
+      "Soma: **78 pontos**, nota **A**. Juro de Selic + 5% ao ano e dívida até 60% do patrimônio.",
     ],
     verdict: {
-      good: "dever pouco, manter a carteira estável e pagar as parcelas em dia: de 90 pontos para cima a nota é AAA, com o juro mais baixo (SELIC + 3%).",
+      good: "dever pouco, manter a carteira estável e pagar as parcelas em dia: de 90 pontos para cima a nota é AAA, com o juro mais baixo (Selic + 3%).",
       bad: "atrasar parcelas ou dever demais: abaixo de 30 pontos a nota é D, e o banco não empresta.",
     },
     duration: 14,
@@ -1918,7 +1918,7 @@ const registry = {
       "A estratégia rodou em **100 futuros**. Em **77** terminou com mais dinheiro que o CDI: **ganhou do CDI em 77%**.",
       "A **razão mediana** divide o patrimônio pelo do CDI no futuro do meio: **1,24** é terminar com 24% a mais.",
       "O **pior futuro** terminou com R$ 180.000 (+20%), o **do meio** com R$ 240.000 (+60%) e o **melhor** com R$ 390.000 (+160%).",
-      "Com 100 futuros, o 77% pode errar até **±10 pontos** só pela sorte dos futuros: o de verdade fica entre 67% e 87%. Com 400 futuros, a margem cai para ±5.",
+      "Com 100 futuros, o 77% pode errar até **±10 pontos** só pela sorte dos futuros: o de verdade fica entre 67% e 87%. Com 200 futuros, o máximo da rodada, a margem cai para ±7.",
     ],
     verdict: {
       good: "bem acima de 50% dos futuros, com um pior futuro que você aguentaria.",
@@ -1968,15 +1968,15 @@ const registry = {
     group: "government",
     track: "economy",
     kind: "concept",
-    title: "A SELIC e o Copom",
+    title: "A Selic e o Copom",
     minutes: 1,
-    summary: "Quem decide a SELIC, o que o mercado espera e o que a decisão custa em credibilidade.",
+    summary: "Quem decide a Selic, o que o mercado espera e o que a decisão custa em credibilidade.",
     screens: [],
     intro:
-      "A SELIC é a base de todos os juros do jogo. Com o Governo ligado, quem decide é o presidente, nas 8 reuniões do Copom do ano.",
+      "A Selic é a base de todos os juros do jogo. Com o Governo ligado, quem decide é o presidente, nas 8 reuniões do Copom do ano.",
     steps: [
-      "Com a SELIC a **10,75%**, R$ 100 parados nela viram R$ 110,75 em um ano: ela move o CDI, o Tesouro, o crédito e o juro da dívida.",
-      "O **Focus** é a pesquisa em que bancos dizem a SELIC que esperam. Esperando **13,25%** e vindo **12,25%**, é **1 ponto de surpresa** para baixo: a bolsa sobe uns **3%** no dia.",
+      "Com a Selic a **10,75%**, R$ 100 parados nela viram R$ 110,75 em um ano: ela move o CDI, o Tesouro, o crédito e o juro da dívida.",
+      "O **Focus** é a pesquisa em que bancos dizem a Selic que esperam. Esperando **13,25%** e vindo **12,25%**, é **1 ponto de surpresa** para baixo: a bolsa sobe uns **3%** no dia.",
       "Cada reunião anda em passos de 0,25 ponto, até **3 pontos** para cima ou para baixo: de 10,75%, a reunião vai de **7,75% a 13,75%**.",
       "A **credibilidade** começa em 100. Juro real abaixo da história com a inflação acima da meta tira pontos a cada reunião: 4 pontos abaixo tiram **16**.",
     ],
@@ -2001,12 +2001,12 @@ const registry = {
     kind: "concept",
     title: "Juro real e inflação",
     minutes: 1,
-    summary: "A SELIC menos a inflação: o número que esfria ou aquece a economia.",
+    summary: "A Selic menos a inflação: o número que esfria ou aquece a economia.",
     screens: [],
-    intro: "O juro real é a SELIC menos a inflação. É ele, e não a SELIC sozinha, que esfria ou aquece a economia.",
+    intro: "O juro real é a Selic menos a inflação. É ele, e não a Selic sozinha, que esfria ou aquece a economia.",
     steps: [
       "O **IPCA** mede quanto os preços subiram em 12 meses: com **5%**, o que custava R$ 100 custa R$ 105.",
-      "O **juro real** é a SELIC menos o IPCA: SELIC de **10%** com inflação de **4%** dá **6%**.",
+      "O **juro real** é a Selic menos o IPCA: Selic de **10%** com inflação de **4%** dá **6%**.",
       "Abaixo da história, o crédito barato aquece a economia e a inflação sobe com até um ano de atraso: **3 pontos abaixo** por um ano somam uns **0,9 ponto** ao IPCA.",
       "Acima de **12% ao ano**, a inflação passa a **frear** a economia: cada ponto acima dos 12% tira **1,2 ponto** do crescimento.",
     ],
@@ -2071,7 +2071,7 @@ const registry = {
       "Cada ponto de **prêmio de risco** acima da história soma **4%** ao dólar: com 3 pontos a mais, de R$ 5,00 vai a uns **R$ 5,64**.",
       "Cada ponto de **juro real** acima da história tira **2%**: o dinheiro de fora vem atrás do juro e o real se valoriza.",
       "Dólar **10% mais caro** em 12 meses soma **0,7 ponto** ao IPCA: o importado e o combustível encarecem.",
-      "Na **bolsa**, cada ponto de SELIC ou de prêmio a mais tira **2,9%** no trimestre. A conta em dólar rende o **Fed Funds**, o juro americano.",
+      "Na **bolsa**, cada ponto de Selic ou de prêmio a mais tira **2,9%** no trimestre. A conta em dólar rende o **Fed Funds**, o juro americano.",
     ],
     verdict: {
       good: "prêmio de risco baixo, que segura o dólar e a inflação.",
@@ -2136,7 +2136,7 @@ const registry = {
     ],
     verdict: {
       good: "olhar o efeito no orçamento e na inflação antes de aprovar.",
-      bad: "aprovar gasto com a inflação já alta: o IPCA sobe meses depois e a SELIC precisa subir.",
+      bad: "aprovar gasto com a inflação já alta: o IPCA sobe meses depois e a Selic precisa subir.",
     },
     duration: 15.5,
     beats: [
@@ -2403,8 +2403,8 @@ const registry = {
     intro:
       "Cada profissão paga um múltiplo do salário do host e sente a economia do seu jeito. A despesa e a meta são as mesmas para todos.",
     steps: [
-      "Com salário do host de **R$ 5.000**, o Servidor, a **0,9×**, recebe **R$ 4.500** no 1º mês.",
-      "Todo ano a renda é corrigida pelo **IPCA** e ganha o **reajuste acima dele**: com IPCA de 4% e +1,5%, ela sobe **5,5%** na virada do ano.",
+      "Com salário do host de **R$ 5.000**, o Servidor, a **0,95×**, recebe **R$ 4.750** no 1º mês.",
+      "Todo ano a renda é corrigida pelo **IPCA** e ganha o **reajuste acima dele**: com IPCA de 4% e +1%, ela sobe **5%** na virada do ano.",
       "O **governo** mexe no aumento dos servidores e dos aposentados, no imposto e no auxílio: 5 pontos a mais de imposto tiram **5%** da renda líquida.",
       "Zero de reajuste acima do IPCA quer dizer que a renda só repõe a inflação, sem ganhar poder de compra.",
     ],
@@ -2522,19 +2522,19 @@ const registry = {
     kind: "concept",
     title: "O Bancário e o Tesouro prefixado",
     minutes: 1,
-    summary: "Por que o Bancário ganha com a SELIC alta e o que o CDB da casa paga.",
+    summary: "Por que o Bancário ganha com a Selic alta e o que o CDB da casa paga.",
     screens: [],
     intro:
-      "A renda do Bancário sobe com a SELIC, e trabalhar no banco dá acesso a um CDB que paga mais que o Tesouro prefixado.",
+      "A renda do Bancário sobe com a Selic, e trabalhar no banco dá acesso a um CDB que paga mais que o Tesouro prefixado.",
     steps: [
-      "A **SELIC** é o juro base do país: a **13,76%**, um pós-fixado rende cerca de 13,76% ao ano.",
-      "A renda do Bancário sobe com ela: com a SELIC em **16%** e neutro em 12%, o fator é **1,16** e R$ 8.800 viram **R$ 10.208**.",
+      "A **Selic** é o juro base do país: a **13,76%**, um pós-fixado rende cerca de 13,76% ao ano.",
+      "A renda do Bancário sobe com ela: com a Selic em **16%** e neutro em 12%, o fator é **1,16** e R$ 8.800 viram **R$ 10.208**.",
       "No **Tesouro prefixado** você sabe a taxa desde o começo: a **11,84%**, R$ 1.000 viram **R$ 1.118,40** em 1 ano.",
       "O **CDB da casa** paga **1 ponto** acima do prefixado do mesmo prazo: a vantagem de trabalhar no banco.",
     ],
     verdict: {
-      good: "SELIC alta, que aumenta a renda e o que o CDB da casa paga.",
-      bad: "SELIC caindo: a renda acompanha a queda.",
+      good: "Selic alta, que aumenta a renda e o que o CDB da casa paga.",
+      bad: "Selic caindo: a renda acompanha a queda.",
     },
     duration: 15.5,
     beats: [
@@ -2591,7 +2591,7 @@ const registry = {
     steps: [
       "Com lucro de **R$ 7.200** e **30%** reinvestidos, **R$ 2.160** viram capital e **R$ 5.040** caem no caixa.",
       "O capital rende com o **PIB de 12 meses**: com PIB de **1,4%**, **0,9% ao mês**, +R$ 342 sobre R$ 38.000.",
-      "Com PIB de **−1,2%**, rende **−1,4%** ao mês: o capital perde **R$ 532**.",
+      "Com PIB de **−1,2%**, rende **−1,2%** ao mês: o capital perde **R$ 456**.",
       "**Vender** tira do capital com desconto de **20%**: 25% de R$ 38.000 são R$ 9.500, e **R$ 7.600** caem no caixa.",
     ],
     verdict: {
@@ -2775,7 +2775,7 @@ const registry = {
       "O Aposentado começa com um saldo de previdência. Ele pode converter parte em renda para sempre ou resgatar pagando IR.",
     steps: [
       "O saldo entra com **24 vezes** a renda do mês e rende o **CDI menos 1%**: renda de R$ 5.000 dá **R$ 120.000**.",
-      "**Converter** fixa o **juro real** do dia: SELIC de 13,76% e IPCA esperado de 5,2% dão **8,1%**, e R$ 20.000 pagam **R$ 130,81** por mês.",
+      "**Converter** fixa o **juro real** do dia: Selic de 13,76% e IPCA esperado de 5,2% dão **8,1%**, e R$ 20.000 pagam **R$ 130,81** por mês.",
       "A conversão não volta e não paga IR. Com juro real zerado ou negativo, não dá para converter.",
       "O **resgate** paga **IR regressivo**: quanto mais tempo no plano, menor. Na faixa de 30%, R$ 20.000 deixam **R$ 14.000** no caixa.",
     ],

@@ -73,8 +73,8 @@ NEWS: tuple[NewsSpec, ...] = (
     NewsSpec(
         NewsType.COPOM_DECISION,
         NewsSection.ECONOMY,
-        "Copom decide a SELIC",
-        "“Copom sobe a SELIC em 0,5 ponto, para 14,25%”",
+        "Copom decide a Selic",
+        "“Copom sobe a Selic em 0,5 ponto, para 14,25%”",
         NewsLevel.JOURNAL,
     ),
     NewsSpec(
@@ -482,8 +482,8 @@ PENDING: tuple[PendingSpec, ...] = (
     PendingSpec(
         PendingType.SELIC_MEETING,
         PendingSeverity.WARNING,
-        "Reunião do Copom sem SELIC marcada",
-        "Só para o presidente; some ao marcar a SELIC ou quando a reunião acontece",
+        "Reunião do Copom sem Selic marcada",
+        "Só para o presidente; some ao marcar a Selic ou quando a reunião acontece",
     ),
     PendingSpec(
         PendingType.FUND_ASSEMBLY_INVITE,

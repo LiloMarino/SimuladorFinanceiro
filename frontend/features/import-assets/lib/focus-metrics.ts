@@ -9,18 +9,18 @@ const MEDIAN_DEFINITION =
 
 /** Como a partida trata o Focus: a série é importada e não ganha futuro gerado. */
 export const FOCUS_IMPORT_NOTE =
-  "Importada do Banco Central: não ganha futuro gerado. Sem pesquisa dos últimos 30 dias, a partida usa a SELIC da história.";
+  "Importada do Banco Central: não ganha futuro gerado. Sem pesquisa dos últimos 30 dias, a partida usa a Selic da história.";
 
 /** O que cada série do Focus mede, na dica ao lado do nome, pela chave da série. */
 export const FOCUS_HINTS: Record<string, MetricInfo> = {
   FOCUS_SELIC: {
-    label: "Focus: SELIC",
-    description: "A SELIC que o mercado espera para a próxima reunião do Copom",
-    definition: `${MEDIAN_DEFINITION} Aqui é a SELIC esperada para a primeira reunião do Copom ainda por vir. Na partida, a bolsa já tem esse valor no preço e reage só à surpresa: a decisão menos o esperado.`,
+    label: "Focus: Selic",
+    description: "A Selic que o mercado espera para a próxima reunião do Copom",
+    definition: `${MEDIAN_DEFINITION} Aqui é a Selic esperada para a primeira reunião do Copom ainda por vir. Na partida, a bolsa já tem esse valor no preço e reage só à surpresa: a decisão menos o esperado.`,
     example:
       "Ex.: o Focus espera 13,25% e o Copom decide 12,25%: foi 1 ponto abaixo do esperado, e a bolsa sobe uns 3% no dia em que a decisão passa a valer.",
     reading:
-      "Decisão igual ao Focus não mexe na bolsa; acima do esperado ela cai, abaixo ela sobe. Os 3% do exemplo vêm de 2,9% por ponto de surpresa. Antes de nov/2004 a série não existe, e a partida usa a SELIC da história.",
+      "Decisão igual ao Focus não mexe na bolsa; acima do esperado ela cai, abaixo ela sobe. Os 3% do exemplo vêm de 2,9% por ponto de surpresa. Antes de nov/2004 a série não existe, e a partida usa a Selic da história.",
     format: publishedPercent,
   },
   FOCUS_IPCA: {

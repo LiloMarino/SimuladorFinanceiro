@@ -55,7 +55,7 @@ const LINK_ROW: Record<EconomyLinkEffect["link"], { icon: LucideIcon; subject: s
   DOLLAR: { icon: DollarSign, subject: "Dólar" },
   GDP: { icon: TrendingUp, subject: "PIB" },
   REAL_RATE: { icon: Percent, subject: "Juro real" },
-  SELIC: { icon: Landmark, subject: "SELIC" },
+  SELIC: { icon: Landmark, subject: "Selic" },
   INFLATION_BRAKE: { icon: Flame, subject: "IPCA acima de 12%" },
   CROWDING_OUT: { icon: CreditCard, subject: "Prêmio de risco" },
   CONSUMPTION_TAX: { icon: ShoppingCart, subject: "Alíquota do consumo" },
@@ -77,7 +77,7 @@ export function EffectsCard({ panel, effects, links }: EffectsCardProps) {
           <div className="grid gap-1">
             <h2 className="text-[15px] font-semibold">Efeitos do governo na economia</h2>
             <span className="text-[13px] text-muted-foreground">
-              Quanto cada medida aprovada e cada ligação da economia somam hoje à inflação, à SELIC e à bolsa. O efeito
+              Quanto cada medida aprovada e cada ligação da economia somam hoje à inflação, à Selic e à bolsa. O efeito
               da medida chega depois de ela valer, fica cheio por um tempo e cai pela metade a cada 12 meses; o da
               ligação segue o quanto a partida se afastou da história no último mês fechado.
             </span>
@@ -100,7 +100,7 @@ function NoEffects() {
       <EmptyHeader>
         <EmptyTitle>Nada do governo mexe na economia agora</EmptyTitle>
         <EmptyDescription>
-          A inflação, a SELIC e a bolsa da partida são as da história. Quando o Congresso aprovar uma medida de gasto,
+          A inflação, a Selic e a bolsa da partida são as da história. Quando o Congresso aprovar uma medida de gasto,
           ou a dívida e o desemprego se afastarem da história, o efeito aparece aqui.
         </EmptyDescription>
       </EmptyHeader>
@@ -133,7 +133,7 @@ function EffectsBody({ panel, effects, links, byGovernment }: EffectsBodyProps) 
           <AlertTitle>O governo soma {signedIpca(ipcaShift).replace("+", "")} pontos à inflação</AlertTitle>
           <AlertDescription>
             IPCA de {displayPercent(today.ipca, 1)}
-            {today.stored_ipca !== null && `, contra ${displayPercent(today.stored_ipca, 1)} na história`}, e a SELIC{" "}
+            {today.stored_ipca !== null && `, contra ${displayPercent(today.stored_ipca, 1)} na história`}, e a Selic{" "}
             {signedIpca(selicShift).replace("+", "")} pontos acima. Cortar gasto tira inflação na mesma medida, com
             meses de atraso.
           </AlertDescription>
@@ -151,7 +151,7 @@ function EffectsBody({ panel, effects, links, byGovernment }: EffectsBodyProps) 
               <HeadHint label="IPCA" info={EFFECT_IPCA} />
             </TableHead>
             <TableHead numeric>
-              <HeadHint label="SELIC" info={EFFECT_SELIC} />
+              <HeadHint label="Selic" info={EFFECT_SELIC} />
             </TableHead>
             <TableHead numeric>
               <HeadHint label="Bolsa no trimestre" info={EFFECT_STOCKS} />
@@ -183,9 +183,9 @@ function EffectsBody({ panel, effects, links, byGovernment }: EffectsBodyProps) 
 
       <p className="rounded-lg bg-subtle px-2.5 py-2 text-xs leading-normal text-muted-foreground">
         {byGovernment
-          ? "A SELIC é a que o presidente fixou no Copom: o Banco Central não reage ao que as medidas e as ligações somam à inflação."
-          : "O Banco Central sobe a SELIC 1,5 vez o que as medidas e as ligações somam à inflação."}{" "}
-        Cada ponto de SELIC ou de prêmio de risco tira 2,9% da bolsa no trimestre, mais nas ações de beta alto (as que
+          ? "A Selic é a que o presidente fixou no Copom: o Banco Central não reage ao que as medidas e as ligações somam à inflação."
+          : "O Banco Central sobe a Selic 1,5 vez o que as medidas e as ligações somam à inflação."}{" "}
+        Cada ponto de Selic ou de prêmio de risco tira 2,9% da bolsa no trimestre, mais nas ações de beta alto (as que
         se mexem mais que o Ibovespa); o PIB acima da história a levanta. A inflação acima de 12% e o prêmio de risco
         acima da história tiram crescimento do PIB, e o PIB menor sobe a dívida. A ligação de um mês vale a partir do
         seguinte. Cortar gasto faz o caminho inverso.

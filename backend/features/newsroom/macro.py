@@ -56,7 +56,7 @@ def copom_decision(market: MarketDay) -> list[Headline]:
     return [
         Headline(
             NewsType.COPOM_DECISION,
-            f"Copom {verb} a SELIC em {number(points)} {unit}, para {number(level * 100)}%",
+            f"Copom {verb} a Selic em {number(points)} {unit}, para {number(level * 100)}%",
             f"A taxa básica passa de {number(previous_level * 100)}% para "
             f"{number(level * 100)}% ao ano.",
         )

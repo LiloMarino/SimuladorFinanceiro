@@ -86,7 +86,7 @@ export const TR: MetricInfo = {
 export const TREASURY_FIXED: MetricInfo = {
   label: "Tesouro prefixado",
   description: "Título do governo com a taxa travada no dia da compra",
-  definition: "Você sabe a taxa desde o começo e ela não muda, qualquer que seja o rumo da SELIC depois.",
+  definition: "Você sabe a taxa desde o começo e ela não muda, qualquer que seja o rumo da Selic depois.",
   example: "Ex.: prefixado de 1 ano a 11,84% → R$ 1.000 viram R$ 1.118,40 no vencimento.",
   reading: "O CDB da casa paga 1 ponto acima do prefixado do mesmo prazo: é a vantagem de trabalhar no banco.",
   format: (value) => displayPercent(value, 2),
@@ -116,11 +116,11 @@ export const DOLLAR_CHANGE: MetricInfo = {
 };
 
 export const SELIC_RATE: MetricInfo = {
-  label: "SELIC ao ano",
+  label: "Selic ao ano",
   description: "A taxa básica de juros da economia",
   definition: "O juro que o governo paga em seus títulos e que serve de base para todos os outros juros do país.",
-  example: "Ex.: SELIC a 13,76% → um título de renda fixa pós-fixado rende cerca de 13,76% ao ano.",
-  reading: "Para quem vive de renda de aluguel financeiro ou de juros, SELIC alta ajuda; para quem deve, pesa.",
+  example: "Ex.: Selic a 13,76% → um título de renda fixa pós-fixado rende cerca de 13,76% ao ano.",
+  reading: "Para quem vive de renda de aluguel financeiro ou de juros, Selic alta ajuda; para quem deve, pesa.",
   format: (value) => displayPercent(value, 2),
   topic: "bank-employee",
 };
@@ -290,9 +290,9 @@ export const CONVERTED_INCOME: MetricInfo = {
 
 export const REAL_RATE: MetricInfo = {
   label: "Juro real",
-  description: "Quanto a SELIC rende acima da inflação esperada",
+  description: "Quanto a Selic rende acima da inflação esperada",
   definition: "O juro que sobra depois da inflação esperada.",
-  example: "Ex.: SELIC de 13,76% e IPCA esperado de 5,2% → 8,1% ao ano.",
+  example: "Ex.: Selic de 13,76% e IPCA esperado de 5,2% → 8,1% ao ano.",
   reading: "Mais alto, mais renda por real convertido. Zerado ou negativo, não dá para converter.",
   format: (value) => displayPercent(value, 2),
   topic: "pension",

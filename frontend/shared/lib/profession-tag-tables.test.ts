@@ -82,7 +82,7 @@ describe("tagTable", () => {
     ]);
   });
 
-  it("SELIC do Bancário: fator 1 + 4 × (SELIC − 12%)", () => {
+  it("Selic do Bancário: fator 1 + 4 × (Selic − 12%)", () => {
     // Renda de 5.500 (1,1 × 5.000): 16% → 1,16; 8% → 0,84; 20% → 1,32; 4% → 0,68
     expect(rows(tagTable("selic", "BANKER", 5000))).toEqual([
       ["20%", "R$ 7.260 (+32%)"],

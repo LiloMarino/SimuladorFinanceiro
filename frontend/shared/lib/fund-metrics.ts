@@ -275,8 +275,8 @@ export const CREDIT_RATING: MetricInfo = {
   label: "Nota de crédito da gestora",
   description: "De AAA a D: define os juros do empréstimo",
   definition:
-    "Soma até 100 pontos: 40 pela alavancagem (quanto da gestora é dívida), 30 pela volatilidade da cota e 30 pelo histórico de pagamentos em dia. Quanto maior a nota, menor o juro sobre a SELIC.",
-  example: "Ex.: 32 de alavancagem + 14 de volatilidade + 30 de pagamentos = 76, nota A: SELIC + 5%.",
+    "Soma até 100 pontos: 40 pela alavancagem (quanto da gestora é dívida), 30 pela volatilidade da cota e 30 pelo histórico de pagamentos em dia. Quanto maior a nota, menor o juro sobre a Selic.",
+  example: "Ex.: 32 de alavancagem + 14 de volatilidade + 30 de pagamentos = 76, nota A: Selic + 5%.",
   reading: "Abaixo de 30 pontos a nota é D e o empréstimo some.",
   format: (value) => `${value}`,
   topic: "risk-rating",

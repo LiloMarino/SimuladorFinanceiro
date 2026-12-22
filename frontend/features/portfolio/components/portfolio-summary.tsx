@@ -142,7 +142,7 @@ function EconomicIndicators() {
   const items = data
     ? [
         { label: "CDI", value: `${displayPercent(data.cdi)} a.a.`, hint: INDICATOR_HINTS.CDI },
-        { label: "SELIC", value: `${displayPercent(data.selic)} a.a.`, hint: INDICATOR_HINTS.SELIC },
+        { label: "Selic", value: `${displayPercent(data.selic)} a.a.`, hint: INDICATOR_HINTS.SELIC },
         { label: "IPCA 12m", value: displayPercent(data.ipca), hint: INDICATOR_HINTS.IPCA },
       ]
     : [];
@@ -153,7 +153,7 @@ function EconomicIndicators() {
       {isLoading && <Skeleton className="h-20" />}
       {isError && (
         <div className="grid justify-items-start gap-2 text-[13px] text-muted-foreground">
-          Não deu pra carregar CDI, SELIC e IPCA.
+          Não deu pra carregar CDI, Selic e IPCA.
           <Button variant="outline" size="sm" onClick={() => void refetch()}>
             Tentar de novo
           </Button>

@@ -22,14 +22,14 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 /** Quem responde à inflação da medida: o Banco Central autônomo ou o presidente, no Copom. */
 const REACTION = {
   bank: {
-    raising: "O Banco Central responde subindo a SELIC, e a bolsa tende a cair no trimestre da alta.",
-    cutting: "O Banco Central responde cortando a SELIC, e a bolsa tende a subir no trimestre do corte.",
+    raising: "O Banco Central responde subindo a Selic, e a bolsa tende a cair no trimestre da alta.",
+    cutting: "O Banco Central responde cortando a Selic, e a bolsa tende a subir no trimestre do corte.",
   },
   government: {
     raising:
-      "Com a SELIC nas mãos do governo, a inflação maior baixa o juro real, e isso puxa mais inflação até o presidente subir a SELIC no Copom.",
+      "Com a Selic nas mãos do governo, a inflação maior baixa o juro real, e isso puxa mais inflação até o presidente subir a Selic no Copom.",
     cutting:
-      "Com a SELIC nas mãos do governo, a inflação menor sobe o juro real, e isso tira mais inflação até o presidente cortar a SELIC no Copom.",
+      "Com a Selic nas mãos do governo, a inflação menor sobe o juro real, e isso tira mais inflação até o presidente cortar a Selic no Copom.",
   },
 } as const;
 
@@ -99,16 +99,16 @@ export function MeasureInflationEffect({ effect }: MeasureInflationEffectProps) 
         </Line>
         {effect.central_bank_reacts ? (
           <>
-            <Line label={`SELIC, que o Banco Central ${raising ? "sobe" : "corta"} 1,5 vez o tanto`}>
+            <Line label={`Selic, que o Banco Central ${raising ? "sobe" : "corta"} 1,5 vez o tanto`}>
               {displayPercent(effect.selic_before)} → {displayPercent(effect.selic_after)}
             </Line>
-            <Line label={`Bolsa no trimestre ${raising ? "da alta" : "do corte"} da SELIC`}>
+            <Line label={`Bolsa no trimestre ${raising ? "da alta" : "do corte"} da Selic`}>
               {signedStocks(effect.stocks)}
               <span className="font-normal text-muted-foreground">, mais nas ações de beta alto</span>
             </Line>
           </>
         ) : (
-          <Line label="SELIC, que só muda quando o presidente decide no Copom">
+          <Line label="Selic, que só muda quando o presidente decide no Copom">
             {displayPercent(effect.selic_before)}
           </Line>
         )}

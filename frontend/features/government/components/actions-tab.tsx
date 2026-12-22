@@ -198,11 +198,11 @@ function ActionsContent({ panel, election, onPropose, onGo }: ActionsContentProp
           )}
           <ActionRow
             icon={Landmark}
-            title="Decidir a SELIC no Copom"
-            description="Marca a SELIC da próxima reunião do Copom."
-            alsoIn="Contas › SELIC"
+            title="Decidir a Selic no Copom"
+            description="Marca a Selic da próxima reunião do Copom."
+            alsoIn="Contas › Selic"
             actionLabel="Decidir"
-            blockedReason={panel.monetary?.by_government ? undefined : "A SELIC está com o Banco Central neste mandato"}
+            blockedReason={panel.monetary?.by_government ? undefined : "A Selic está com o Banco Central neste mandato"}
             onAction={() => onGo("accounts")}
           />
           <ActionRow

@@ -159,22 +159,22 @@ const DIRECT_REASON: Partial<Record<SpendingKind, Partial<Record<VoterGroup, Rea
 
 /** O que a inflação e a SELIC mais altas tiram de cada grupo que não recebe o gasto. */
 const INDIRECT_LOSS: Partial<Record<VoterGroup, string>> = {
-  INVESTORS: "inflação, dívida e SELIC mais altas",
+  INVESTORS: "inflação, dívida e Selic mais altas",
   RETIREES: "a inflação come o benefício",
-  ENTREPRENEURS: "crédito mais caro com a SELIC",
+  ENTREPRENEURS: "crédito mais caro com a Selic",
 };
 
 /** O que a inflação e a SELIC mais baixas dão a cada grupo que não recebe o gasto. */
 const INDIRECT_GAIN: Partial<Record<VoterGroup, string>> = {
   RETIREES: "o benefício rende mais",
-  ENTREPRENEURS: "crédito mais barato com a SELIC",
+  ENTREPRENEURS: "crédito mais barato com a Selic",
 };
 
 /** Por que o grupo reage: o ganho ou a perda direta do grupo, ou o que a inflação e o consumo fazem com ele. */
 export function reasonOf(kind: SpendingKind, group: VoterGroup, points: number, raising: boolean) {
   const direct = DIRECT_REASON[kind]?.[group];
   if (direct) return points > 0 ? direct.gain : direct.loss;
-  if (raising) return points > 0 ? "mais consumo, mais vaga" : (INDIRECT_LOSS[group] ?? "inflação e SELIC mais altas");
+  if (raising) return points > 0 ? "mais consumo, mais vaga" : (INDIRECT_LOSS[group] ?? "inflação e Selic mais altas");
   return points > 0 ? (INDIRECT_GAIN[group] ?? "inflação e dívida mais baixas") : "menos consumo, menos vaga";
 }
 

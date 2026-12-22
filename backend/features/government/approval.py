@@ -250,7 +250,7 @@ def real_rate_factor(group: VoterGroup, market: Market) -> Factor:
     return Factor(
         ApprovalFactorKind.REAL_RATE,
         points,
-        f"Juro real de {shown} (SELIC menos inflação), {where} faixa de {band}",
+        f"Juro real de {shown} (Selic menos inflação), {where} faixa de {band}",
     )
 
 

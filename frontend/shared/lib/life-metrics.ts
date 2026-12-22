@@ -73,7 +73,7 @@ export const PROFESSION_INCOME: MetricInfo = {
   label: "Renda da profissão",
   description: "O que a sua profissão rende por mês sobre o salário que o host definiu",
   definition: "Cada profissão paga um múltiplo do salário do host e sente a economia do seu jeito.",
-  example: "Ex.: salário do host de R$ 5.000 e Servidor (0,9×) → R$ 4.500.",
+  example: "Ex.: salário do host de R$ 5.000 e Servidor (0,95×) → R$ 4.750.",
   reading: "Renda maior sente mais a economia; a menor é mais protegida.",
   format: (value) => displayMoney(value),
   topic: "profession-income",

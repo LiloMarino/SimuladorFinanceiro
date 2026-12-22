@@ -71,15 +71,15 @@ export function PreviewNumbers({ preview }: { preview: FuturePreview }) {
         }
       />
       <NumberTile
-        label="SELIC no pico"
+        label="Selic no pico"
         number={selicPeakNumber(preview.selic_peak)}
         hint={
           <>
             <p>
-              A SELIC é a taxa básica de juros, em % ao ano. O pico é o valor mais alto que ela atinge no futuro gerado,
+              A Selic é a taxa básica de juros, em % ao ano. O pico é o valor mais alto que ela atinge no futuro gerado,
               ao lado do valor de hoje para comparar.
             </p>
-            <p>Juro alto encarece o crédito e costuma derrubar a bolsa. Desde 2000 a SELIC ficou entre 1,9% e 26,4%.</p>
+            <p>Juro alto encarece o crédito e costuma derrubar a bolsa. Desde 2000 a Selic ficou entre 1,9% e 26,4%.</p>
           </>
         }
       />

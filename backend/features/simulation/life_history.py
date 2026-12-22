@@ -122,7 +122,7 @@ _LOSS_NAMES = {
 _DRIVER_NAMES = {
     IncomeDriver.GDP: "o PIB a {}",
     IncomeDriver.DOLLAR: "o dólar variando {} em 12 meses",
-    IncomeDriver.SELIC: "a SELIC a {} ao ano",
+    IncomeDriver.SELIC: "a Selic a {} ao ano",
 }
 
 _TAX_NAMES = {
@@ -190,7 +190,7 @@ def budget_changes(
                 BudgetChange(
                     day,
                     LifeHistoryKind.OVERDRAFT_RATE_CHANGED,
-                    f"Juro do cheque especial a {format_percent_one_decimal(rate)} ao mês: SELIC de {format_percent_one_decimal(selic)} ao ano",
+                    f"Juro do cheque especial a {format_percent_one_decimal(rate)} ao mês: Selic de {format_percent_one_decimal(selic)} ao ano",
                 )
             )
         current = life.tax_rate_on(day)

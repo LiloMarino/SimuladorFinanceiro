@@ -80,7 +80,7 @@ const DRIVER_TABLES: Record<
   },
   selic: {
     subtitle: "A taxa básica de juros ao ano",
-    header: ["SELIC ao ano", "Sua renda"],
+    header: ["Selic ao ano", "Sua renda"],
     samples: [
       [0.2, "20%"],
       [0.16, "16%"],
@@ -88,7 +88,7 @@ const DRIVER_TABLES: Record<
       [0.08, "8%"],
       [0.04, "4%"],
     ],
-    footnote: "Cada ponto da SELIC longe de 12% move 4% da renda.",
+    footnote: "Cada ponto da Selic longe de 12% move 4% da renda.",
   },
 };
 

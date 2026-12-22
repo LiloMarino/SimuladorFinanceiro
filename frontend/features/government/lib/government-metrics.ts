@@ -152,7 +152,7 @@ export const TAX_PRICE: Partial<Record<GeneralKind, TaxPrice>> = {
     definition:
       "Imposto embutido no preço do que as famílias compram. É a maior fonte de receita e a que menos reage à alíquota: aumentar arrecada quase na mesma proporção.",
     example:
-      "Ex.: subir a alíquota de 18% para 22% em um ano soma uns 2 pontos ao IPCA (a inflação em 12 meses); a SELIC sobe com ela e a bolsa cai.",
+      "Ex.: subir a alíquota de 18% para 22% em um ano soma uns 2 pontos ao IPCA (a inflação em 12 meses); a Selic sobe com ela e a bolsa cai.",
     reading:
       "Cortar o imposto tira inflação e levanta a bolsa, mas abre um buraco na receita. Beneficiários, trabalhadores formais e aposentados são os que mais reclamam do aumento.",
   },
@@ -195,10 +195,10 @@ export const INTEREST: MetricInfo = {
   label: "Juros da dívida",
   description: "Quanto o governo paga só para carregar a dívida",
   definition:
-    "A dívida vezes o juro que ela paga: a SELIC mais o prêmio de risco. Sai da conta todo mês, mesmo que o governo não gaste nada de novo.",
+    "A dívida vezes o juro que ela paga: a Selic mais o prêmio de risco. Sai da conta todo mês, mesmo que o governo não gaste nada de novo.",
   example: "Ex.: dívida de 77,8% do PIB com juro de 5,7% ao ano custa 4,4% do PIB por ano em juros.",
   reading:
-    "Quanto menor, melhor. SELIC alta e dívida alta se somam, e o prêmio faz o juro subir justamente quando a dívida cresce.",
+    "Quanto menor, melhor. Selic alta e dívida alta se somam, e o prêmio faz o juro subir justamente quando a dívida cresce.",
   format: (value) => displayPercent(value, 2),
   topic: "public-debt",
 };
@@ -240,7 +240,7 @@ export const INFLATION_EXPECTED: MetricInfo = {
   description: "Quanto a medida muda o IPCA de 12 meses, no pico",
   definition: "O gasto põe dinheiro nas mãos de quem consome, e os preços reagem meses depois.",
   example: "Ex.: +0,55 com o IPCA em 3,3% → 3,85% no pico.",
-  reading: "Com o Banco Central autônomo, a SELIC sobe 1,5 vez o tanto.",
+  reading: "Com o Banco Central autônomo, a Selic sobe 1,5 vez o tanto.",
   format: (value) => `${signedIpca(value)} ponto`,
   topic: "taxes-spending",
 };
@@ -269,7 +269,7 @@ export const SPENDING_INFLATION_NOW: MetricInfo = {
 };
 
 export const COPOM_SELIC: MetricInfo = {
-  label: "SELIC",
+  label: "Selic",
   description: "O juro básico do país, ao ano; muda só nas reuniões do Copom",
   definition: "A taxa base de todos os juros, decidida pelo presidente nas 8 reuniões do Copom do ano.",
   example: "Ex.: a 10,75%, R$ 100 viram R$ 110,75 em um ano.",
@@ -280,8 +280,8 @@ export const COPOM_SELIC: MetricInfo = {
 
 export const COPOM_FOCUS: MetricInfo = {
   label: "Mercado espera",
-  description: "A SELIC que o mercado espera para a próxima reunião do Copom",
-  definition: "A SELIC que bancos e consultorias esperam, pela pesquisa Focus.",
+  description: "A Selic que o mercado espera para a próxima reunião do Copom",
+  definition: "A Selic que bancos e consultorias esperam, pela pesquisa Focus.",
   example: "Ex.: esperam 13,25% e vem 12,25% → 1 ponto de surpresa; a bolsa sobe uns 3%.",
   reading: "Decidir o esperado não mexe na bolsa.",
   format: (value) => displayPercent(value, 2),
@@ -290,8 +290,8 @@ export const COPOM_FOCUS: MetricInfo = {
 
 export const POLICY_REAL_RATE: MetricInfo = {
   label: "Juro real",
-  description: "A SELIC menos a inflação: quanto o dinheiro rende de verdade",
-  definition: "A SELIC menos o IPCA de 12 meses: é ele que mexe na inflação.",
+  description: "A Selic menos a inflação: quanto o dinheiro rende de verdade",
+  definition: "A Selic menos o IPCA de 12 meses: é ele que mexe na inflação.",
   example: "Ex.: 10,75% com IPCA de 4,5% → 6,25%.",
   reading: "Abaixo da história aquece a economia; a inflação sobe até um ano depois.",
   format: (value) => displayPercent(value, 2),
@@ -300,17 +300,17 @@ export const POLICY_REAL_RATE: MetricInfo = {
 
 export const MEETING_CAP: MetricInfo = {
   label: "Teto da reunião",
-  description: "O quanto a SELIC pode andar numa reunião, para cima ou para baixo",
+  description: "O quanto a Selic pode andar numa reunião, para cima ou para baixo",
   definition: "Cada reunião anda em passos de 0,25 ponto, até 3 pontos para cima ou para baixo.",
   example: "Ex.: de 10,75%, a reunião vai de 7,75% a 13,75%.",
-  reading: "A janela sempre alcança a SELIC da história no dia.",
+  reading: "A janela sempre alcança a Selic da história no dia.",
   format: (value) => displayPoints(Number(value) * 100, 2),
   topic: "selic-copom",
 };
 
 export const CREDIBILITY: MetricInfo = {
   label: "Credibilidade",
-  description: "O quanto o mercado confia que a SELIC vai segurar a inflação, de 0 a 100",
+  description: "O quanto o mercado confia que a Selic vai segurar a inflação, de 0 a 100",
   definition: "Começa em 100 e cai a cada reunião com juro real abaixo da história e inflação acima da meta.",
   example: "Ex.: 4 pontos abaixo da história tiram 16: vai a 84.",
   reading: "Credibilidade baixa faz a inflação esperada subir.",

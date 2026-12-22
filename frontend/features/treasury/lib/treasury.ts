@@ -4,6 +4,7 @@ import {
   displayMoneyLarge,
   displayMonthName,
   displayPercent,
+  displayRateIndex,
   displayRateLabel,
   parseLocalDate,
 } from "@/shared/lib/utils/display";
@@ -70,7 +71,7 @@ export function treasuryRateLabel(rateIndex: RateIndex, rate: string | number) {
 /** A parte base da taxa na legenda da barra: "SELIC + 0,10 base +", "IPCA + 7,11 base +" e "10,58 base +". */
 export function baseRateCaption(rateIndex: RateIndex, base: string | number) {
   const points = pointsOf(base);
-  return rateIndex === "Prefixado" ? `${points} base +` : `${rateIndex} + ${points} base +`;
+  return rateIndex === "Prefixado" ? `${points} base +` : `${displayRateIndex(rateIndex)} + ${points} base +`;
 }
 
 /** Quanto da taxa é base, de 0 a 100: a barra cinza cobre essa parte e o prêmio ocupa o resto. */

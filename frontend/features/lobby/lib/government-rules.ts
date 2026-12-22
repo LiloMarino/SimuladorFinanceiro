@@ -31,16 +31,16 @@ export const SELIC_CONTROLS: Record<SelicControl, { label: string; description: 
   AUTONOMOUS: {
     label: "Banco Central autônomo",
     description:
-      "Como no Brasil desde 2021: o Banco Central decide sozinho nas reuniões do Copom, em passos de 0,25 e até 1 ponto por reunião, e leva a SELIC 1,5 vez a inflação que o governo soma. O degrau de preço do imposto sobre o consumo ele não segue. O presidente mexe nos impostos e no gasto, não nos juros.",
+      "Como no Brasil desde 2021: o Banco Central decide sozinho nas reuniões do Copom, em passos de 0,25 e até 1 ponto por reunião, e leva a Selic 1,5 vez a inflação que o governo soma. O degrau de preço do imposto sobre o consumo ele não segue. O presidente mexe nos impostos e no gasto, não nos juros.",
     example:
-      "Uma medida que soma 1 ponto à inflação leva a SELIC 1,5 ponto acima da história, a partir da reunião seguinte.",
+      "Uma medida que soma 1 ponto à inflação leva a Selic 1,5 ponto acima da história, a partir da reunião seguinte.",
   },
   GOVERNMENT: {
     label: "Nas mãos do governo",
     description:
-      "O presidente decide a SELIC nas 8 reuniões do Copom do ano, até 0,75 ponto por reunião (1,5 com a inflação acima da meta). Juro real abaixo da história sobe a inflação com até um ano de atraso, e cortar o juro abaixo da história com a inflação fora da meta custa credibilidade ao Banco Central.",
+      "O presidente decide a Selic nas 8 reuniões do Copom do ano, até 0,75 ponto por reunião (1,5 com a inflação acima da meta). Juro real abaixo da história sobe a inflação com até um ano de atraso, e cortar o juro abaixo da história com a inflação fora da meta custa credibilidade ao Banco Central.",
     example:
-      "SELIC de 10,75% com inflação de 4,5% dá juro real de 6,25%. Cortar para 8,75% leva o juro real a 4,25%: 2 pontos abaixo, por um ano, somam uns 0,6 ponto à inflação do ano seguinte.",
+      "Selic de 10,75% com inflação de 4,5% dá juro real de 6,25%. Cortar para 8,75% leva o juro real a 4,25%: 2 pontos abaixo, por um ano, somam uns 0,6 ponto à inflação do ano seguinte.",
   },
 };
 

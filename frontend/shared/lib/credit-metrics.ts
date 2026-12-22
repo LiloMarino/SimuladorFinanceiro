@@ -44,9 +44,9 @@ export const LATE_PAYMENTS: MetricInfo = {
 
 export const SPREAD: MetricInfo = {
   label: "Spread da nota",
-  description: "O que o banco soma à SELIC para você",
-  definition: "Pontos percentuais por ano acrescentados à SELIC. Quanto melhor a nota, menor o acréscimo.",
-  example: "Ex.: nota A paga SELIC + 5. Com a SELIC em 4,25%, o juro é 4,25% + 5,00 = 9,25% ao ano.",
+  description: "O que o banco soma à Selic para você",
+  definition: "Pontos percentuais por ano acrescentados à Selic. Quanto melhor a nota, menor o acréscimo.",
+  example: "Ex.: nota A paga Selic + 5. Com a Selic em 4,25%, o juro é 4,25% + 5,00 = 9,25% ao ano.",
   reading: "Se a renda fixa mais cara do dia rende mais que isso, o juro sobe para essa taxa mais 0,5 ponto.",
   format: displaySpread,
   topic: "loan-rate",
@@ -67,7 +67,7 @@ export const RISK_RATING: MetricInfo = {
   label: "Nota de risco",
   description: "Sua confiabilidade como devedor",
   definition: "Uma nota de 0 a 100, de alavancagem, volatilidade e pagamentos em dia, que vira uma letra de AAA a D.",
-  example: "Ex.: 78 pontos é a nota A: juro de SELIC + 5% e dívida até 60% do patrimônio.",
+  example: "Ex.: 78 pontos é a nota A: juro de Selic + 5% e dívida até 60% do patrimônio.",
   reading: "Quanto mais alta, mais barato e mais amplo o crédito; abaixo de 30 pontos (nota D) não há empréstimo.",
   format: (value) => `${value} de 100`,
   topic: "risk-rating",
@@ -100,10 +100,10 @@ export const LOCKED_RATE: MetricInfo = {
   label: "Juro travado no contrato",
   description: "A taxa que vale até a última parcela",
   definition:
-    "A taxa do consignado é a SELIC do dia da assinatura mais 2 pontos ao ano. Ela fica fixa no contrato, mesmo que a SELIC mude depois.",
-  example: "Ex.: assinado com a SELIC a 13,76% → 15,76% ao ano até o fim, mesmo que a SELIC suba para 18%.",
+    "A taxa do consignado é a Selic do dia da assinatura mais 2 pontos ao ano. Ela fica fixa no contrato, mesmo que a Selic mude depois.",
+  example: "Ex.: assinado com a Selic a 13,76% → 15,76% ao ano até o fim, mesmo que a Selic suba para 18%.",
   reading:
-    "Contratar com a SELIC baixa é bom: o juro fica baixo pelo prazo todo. Contratar com a SELIC alta trava um juro caro.",
+    "Contratar com a Selic baixa é bom: o juro fica baixo pelo prazo todo. Contratar com a Selic alta trava um juro caro.",
   format: (value) => displayPercent(value, 2),
   topic: "payroll-loan",
 };

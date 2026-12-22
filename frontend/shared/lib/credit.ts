@@ -39,7 +39,7 @@ export function displaySpread(spread: string | number): string {
 /** Spread somado à SELIC, com espaço em volta do "+" ("0.05" → "SELIC + 5"). */
 export function displaySelicSpread(spread: string | number): string {
   const points = Number(spread) * 100;
-  return `SELIC + ${points.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`;
+  return `Selic + ${points.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`;
 }
 
 /** Fração inteira em percentual sem casas ("0.6" → "60%"). */

@@ -26,9 +26,9 @@ describe("displaySpread", () => {
 });
 
 describe("displaySelicSpread", () => {
-  it("escreve o spread somado à SELIC, com espaço em volta do +", () => {
-    expect(displaySelicSpread("0.05")).toBe("SELIC + 5");
-    expect(displaySelicSpread("0.065")).toBe("SELIC + 6,5");
+  it("escreve o spread somado à Selic, com espaço em volta do +", () => {
+    expect(displaySelicSpread("0.05")).toBe("Selic + 5");
+    expect(displaySelicSpread("0.065")).toBe("Selic + 6,5");
   });
 });
 

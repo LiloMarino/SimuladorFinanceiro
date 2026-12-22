@@ -20,7 +20,7 @@ export function PublicServantBlock({ mechanic }: PublicServantBlockProps) {
   return (
     <MechanicBlock
       title="Sua mecânica: consignado"
-      description="Empréstimo com a parcela descontada do salário: SELIC + 2 ao ano, 1 ponto abaixo do seu comum."
+      description="Empréstimo com a parcela descontada do salário: Selic + 2 ao ano, 1 ponto abaixo do seu comum."
       status={mechanic.status}
       links={[{ label: "Crédito, cartão e linha do consignado", to: "/credit" }]}
     >
@@ -96,7 +96,7 @@ export function PublicServantBlock({ mechanic }: PublicServantBlockProps) {
 
       <KeyValueRow
         label="Juro para um novo hoje"
-        note={`SELIC de ${displayPercent(mechanic.selic, 2)} + 2, travado no contrato`}
+        note={`Selic de ${displayPercent(mechanic.selic, 2)} + 2, travado no contrato`}
         value={`${displayPercent(mechanic.annual_rate, 2)} ao ano`}
       />
     </MechanicBlock>

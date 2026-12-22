@@ -149,7 +149,7 @@ function LoanCard({ fund }: { fund: FundDetails }) {
           note={
             credit.offer.spread === null
               ? undefined
-              : `SELIC de ${displayPercent(credit.offer.selic, 2)} + ${displaySelicSpread(credit.offer.spread).replace("SELIC + ", "")} pontos, pela nota ${credit.rating.grade}`
+              : `Selic de ${displayPercent(credit.offer.selic, 2)} + ${displaySelicSpread(credit.offer.spread).replace("Selic + ", "")} pontos, pela nota ${credit.rating.grade}`
           }
         />
         <KeyValueRow label="Próxima parcela" value={displayMoney(credit.next_installments_total)} />

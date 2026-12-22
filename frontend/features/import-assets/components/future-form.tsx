@@ -459,7 +459,7 @@ export function FutureForm({ future, coverage, redrawSeed, onClose, onRecordingC
                     <Alert variant={field.value === 0 ? "info" : "warning"} role="status">
                       <p>
                         <b>{field.value === 0 ? "Sem nível extra." : `${displayLevel(field.value)}.`}</b> A inflação
-                        média fica em uns <b>{levelReading.inflation}% ao ano</b> e a SELIC em{" "}
+                        média fica em uns <b>{levelReading.inflation}% ao ano</b> e a Selic em{" "}
                         <b>{levelReading.selic}%</b>.{" "}
                         {levelReading.stocksSwing !== 0 && (
                           <>
@@ -546,7 +546,7 @@ export function FutureForm({ future, coverage, redrawSeed, onClose, onRecordingC
                         <p>
                           Cada surto soma em média <b>{displayIntensity(field.value)}</b> à inflação anual no pico, de{" "}
                           {displayNumber(field.value / 2, 1)} a {displayNumber(field.value * 1.5, 1)} conforme o
-                          sorteio. A SELIC sobe 1,5 vez isso, e o surto perde metade da força a cada ano.
+                          sorteio. A Selic sobe 1,5 vez isso, e o surto perde metade da força a cada ano.
                         </p>
                       )}
                     </Alert>

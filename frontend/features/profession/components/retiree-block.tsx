@@ -146,7 +146,7 @@ function PensionActions({ mechanic }: RetireeBlockProps) {
                   metric={REAL_RATE}
                   extra={
                     <p>
-                      Hoje: SELIC {displayPercent(mechanic.selic)} e {expected}.
+                      Hoje: Selic {displayPercent(mechanic.selic)} e {expected}.
                     </p>
                   }
                 />

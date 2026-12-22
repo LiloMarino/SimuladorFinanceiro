@@ -42,7 +42,7 @@ const INDEX_FILTERS: { value: IndexFilter; label: string }[] = [
   { value: "ALL", label: "Todos" },
   { value: "CDI", label: "CDI" },
   { value: "IPCA", label: "IPCA" },
-  { value: "SELIC", label: "SELIC" },
+  { value: "SELIC", label: "Selic" },
   { value: "Prefixado", label: "Prefixado" },
 ];
 const TYPE_FILTERS: SelectOption<TypeFilter>[] = [

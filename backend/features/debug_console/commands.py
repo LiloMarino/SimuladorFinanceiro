@@ -83,7 +83,7 @@ def _start_impeachment(context: ConsoleContext) -> str:
 def _set_selic(context: ConsoleContext, rate: Decimal) -> str:
     context.simulation.debug_set_selic(rate)
     return (
-        f"SELIC em {measures.percent(rate)} ao ano a partir de amanhã, "
+        f"Selic em {measures.percent(rate)} ao ano a partir de amanhã, "
         "até a próxima reunião do Copom."
     )
 
@@ -181,7 +181,7 @@ COMMANDS: dict[str, Command] = {
         ),
         Command(
             "set_selic",
-            "decide a SELIC de amanhã até a próxima reunião (só com a SELIC do governo)",
+            "decide a Selic de amanhã até a próxima reunião (só com a Selic do governo)",
             (
                 Argument(
                     "taxa",

@@ -80,19 +80,19 @@ export function InflationLevelHint() {
       <div className="space-y-1.5 text-left">
         <p className="font-semibold">Nível da inflação</p>
         <p>
-          Soma pontos à inflação anual do futuro inteiro: a alta leva seis meses e fica. A SELIC sobe 1,5 vez o que a
+          Soma pontos à inflação anual do futuro inteiro: a alta leva seis meses e fica. A Selic sobe 1,5 vez o que a
           inflação subiu, como o Banco Central faz para conter a alta, e depois assenta em 1 vez, de modo que o juro
-          real volta ao de antes. A bolsa cai enquanto o juro real está alto e recupera quando a SELIC assenta: no longo
+          real volta ao de antes. A bolsa cai enquanto o juro real está alto e recupera quando a Selic assenta: no longo
           prazo a inflação só infla os preços, e a bolsa acompanha.
         </p>
         <p>
-          <b>Juro real</b> é a SELIC descontada a inflação: SELIC de 14% com inflação de 6% rende uns 8% acima dos
+          <b>Juro real</b> é a Selic descontada a inflação: Selic de 14% com inflação de 6% rende uns 8% acima dos
           preços. <b>Tombo da bolsa</b> é o quanto o Ibovespa, descontada a inflação, chega a ficar abaixo do mesmo
           futuro sem nível: −13% quer dizer que, no pior momento, o dinheiro na bolsa compra 13% a menos do que
           compraria sem a inflação extra.
         </p>
         <HintTable
-          head={["Nível", "Inflação média", "SELIC média", "Tombo da bolsa", "Volta em"]}
+          head={["Nível", "Inflação média", "Selic média", "Tombo da bolsa", "Volta em"]}
           rows={INFLATION_LEVEL_TABLE.map((row) => ({
             values: [row.level, row.inflation, row.selic, row.stocksSwing, row.recoveryYears],
             cells: [
@@ -120,7 +120,7 @@ export function SurgeFrequencyHint() {
       <div className="space-y-1.5 text-left">
         <p className="font-semibold">Frequência dos surtos</p>
         <p>
-          Surto é uma alta de inflação que sobe em seis meses e perde metade da força a cada ano, com a SELIC subindo
+          Surto é uma alta de inflação que sobe em seis meses e perde metade da força a cada ano, com a Selic subindo
           1,5 vez o que a inflação subiu. Cada ano da série tem a própria chance de começar um: 3 surtos por década são
           3 chances em 10.
         </p>

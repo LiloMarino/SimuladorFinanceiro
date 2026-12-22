@@ -73,7 +73,7 @@ def validate_government(
         raise ValueError("A vitória política exige a expansão Governo & Política.")
     if selic_control is SelicControl.GOVERNMENT and not government_enabled:
         raise ValueError(
-            "A SELIC nas mãos do governo exige a expansão Governo & Política."
+            "A Selic nas mãos do governo exige a expansão Governo & Política."
         )
     if government_intensity is not GovernmentIntensity.REAL and not government_enabled:
         raise ValueError(

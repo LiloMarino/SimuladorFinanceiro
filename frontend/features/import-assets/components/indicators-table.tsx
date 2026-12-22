@@ -47,7 +47,7 @@ const GROUPS: Group[] = [
     kind: "MACRO",
     label: "Economia do país e do exterior",
     rule: {
-      text: "Sem futuro gerado, a partida calcula a partir da SELIC, do IPCA e da bolsa",
+      text: "Sem futuro gerado, a partida calcula a partir da Selic, do IPCA e da bolsa",
       swatch: "computed",
     },
   },
@@ -133,7 +133,7 @@ export function IndicatorsTable({ series, range }: IndicatorsTableProps) {
                         <span>
                           <b className="font-semibold">Importadas da pesquisa Focus do Banco Central.</b> Não ganham
                           futuro gerado: a barra termina na última pesquisa. Com pesquisa de até 30 dias, a partida a
-                          usa; passado isso, usa a SELIC da história como o que o mercado espera.
+                          usa; passado isso, usa a Selic da história como o que o mercado espera.
                         </span>
                       </span>
                     </TableCell>

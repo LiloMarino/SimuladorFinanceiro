@@ -107,10 +107,10 @@ export function ApprovalCard({ panel }: ApprovalCardProps) {
 
           <p className="text-xs leading-normal text-muted-foreground">
             {group
-              ? `De cada 100 ${subject}, ${series.value} aprovam o governo. A aprovação geral (${approval.value}%) é a média dos 6 grupos pelo tamanho de cada um e é a chance de cada medida passar no Congresso.`
+              ? `De cada 100 ${subject}, ${series.value} aprovam o governo. A aprovação geral (${approval.value}%) é a média dos 6 grupos pelo tamanho de cada um. As medidas são votadas por bancada, e cada bancada segue o líder do partido.`
               : atInauguration
                 ? `Posse em ${displayDayMonth(closedMonth)}: cada grupo começa satisfeito na proporção em que votou em ${president ?? "quem governa"} no 2º turno. O alvo de cada grupo sai no fechamento de ${displayDayMonth(approval.closes_on)}.`
-                : `De cada 100 eleitores, ${approval.value} aprovam o governo. É a média dos 6 grupos pelo tamanho de cada um e a chance de cada medida passar no Congresso.`}
+                : `De cada 100 eleitores, ${approval.value} aprovam o governo. É a média dos 6 grupos pelo tamanho de cada um. As medidas são votadas por bancada, e cada bancada segue o líder do partido.`}
           </p>
 
           <ApprovalChart approval={approval} selection={selection} />

@@ -88,12 +88,12 @@ describe("economyRows", () => {
 
 describe("copomLabel", () => {
   it("diz o tamanho e o novo nível quando sobe", () => {
-    expect(copomLabel(rise)).toBe("Copom subiu a SELIC em 0,75 p.p., para 10,75%");
+    expect(copomLabel(rise)).toBe("Copom subiu a Selic em 0,75 p.p., para 10,75%");
   });
 
   it("diz baixou quando a mudança é negativa", () => {
     expect(copomLabel({ date: "2022-05-04", change: "-0.005", selic: "0.1025" })).toBe(
-      "Copom baixou a SELIC em 0,50 p.p., para 10,25%",
+      "Copom baixou a Selic em 0,50 p.p., para 10,25%",
     );
   });
 });
@@ -126,7 +126,7 @@ describe("economyRows", () => {
 });
 
 describe("lastCopomNote", () => {
-  it("avisa quando a SELIC ainda não mudou", () => {
+  it("avisa quando a Selic ainda não mudou", () => {
     expect(lastCopomNote([])).toBe("Sem mudança do Copom ainda");
   });
 
@@ -136,7 +136,7 @@ describe("lastCopomNote", () => {
 });
 
 describe("exemplos em reais", () => {
-  it("a SELIC de 10,75% rende R$ 10,75 em R$ 100", () => {
+  it("a Selic de 10,75% rende R$ 10,75 em R$ 100", () => {
     const text = selicExample(point("2022-03-16", "0.1075", "0.06"));
     expect(text).toContain("110,75");
   });
@@ -248,7 +248,7 @@ describe("efeitos das medidas", () => {
     effect("WELFARE_SPENDING", "0.25"),
   ];
 
-  it("soma os pontos de IPCA e de SELIC", () => {
+  it("soma os pontos de IPCA e de Selic", () => {
     expect(sumEffects(effects, "inflation")).toBeCloseTo(0.9, 6);
     expect(sumEffects(effects, "selic")).toBeCloseTo(1.35, 6);
   });
@@ -284,7 +284,7 @@ describe("efeitos das medidas", () => {
     expect(activeLinks(links).map((item) => item.link)).toEqual(["CROWDING_OUT"]);
   });
 
-  it("vê a SELIC do governo pela ligação que só existe com ela", () => {
+  it("vê a Selic do governo pela ligação que só existe com ela", () => {
     expect(selicByGovernment([link("PHILLIPS", "0.2")])).toBe(false);
     expect(selicByGovernment([link("SELIC", "0", "-0.02"), link("REAL_RATE", "0.1")])).toBe(true);
   });

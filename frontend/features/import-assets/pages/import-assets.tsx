@@ -104,7 +104,7 @@ export default function ImportAssetsPage() {
                 <EmptyTitle>A base está vazia</EmptyTitle>
                 <EmptyDescription>
                   Baixe os indicadores (juros, inflação, Ibovespa e as expectativas do Focus) e adicione pelo menos um
-                  ativo. Sem CDI, SELIC, IPCA e Ibovespa na data inicial, a partida não começa.
+                  ativo. Sem CDI, Selic, IPCA e Ibovespa na data inicial, a partida não começa.
                 </EmptyDescription>
               </EmptyHeader>
               <EmptyContent className="flex-row justify-center">

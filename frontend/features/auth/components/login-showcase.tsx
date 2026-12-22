@@ -3,7 +3,7 @@ import { BrandMark } from "@/shared/components/brand-mark";
 
 const FEATURES: { icon: LucideIcon; text: string }[] = [
   { icon: TrendingUp, text: "Preços históricos da bolsa, pregão a pregão" },
-  { icon: CircleDollarSign, text: "Renda fixa atrelada a CDI, SELIC e IPCA" },
+  { icon: CircleDollarSign, text: "Renda fixa atrelada a CDI, Selic e IPCA" },
   { icon: Trophy, text: "Ranking com nota de risco e retorno" },
 ];
 

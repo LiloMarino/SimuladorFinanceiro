@@ -29,11 +29,11 @@ describe("toPoints", () => {
 });
 
 describe("selicWindow", () => {
-  it("vai da SELIC menos o teto à SELIC mais o teto, em passos de 0,25", () => {
+  it("vai da Selic menos o teto à Selic mais o teto, em passos de 0,25", () => {
     expect(selicWindow(monetary)).toEqual({ min: 7.75, max: 13.75, step: 0.25, selic: 10.75, nearest: 10.75 });
   });
 
-  it("fica na grade de 0,25 quando a SELIC de hoje é a efetiva, fora dela", () => {
+  it("fica na grade de 0,25 quando a Selic de hoje é a efetiva, fora dela", () => {
     expect(selicWindow({ ...monetary, selic: "0.2365", history_selic: "0.2365" })).toEqual({
       min: 20.75,
       max: 26.5,
@@ -53,17 +53,17 @@ describe("selicWindow", () => {
     expect(selicWindow({ ...deflation, floor: "0" }).min).toBe(0);
   });
 
-  it("alcança a SELIC da história acima da janela", () => {
+  it("alcança a Selic da história acima da janela", () => {
     expect(selicWindow({ ...monetary, selic: "0.21", history_selic: "0.25" }).max).toBe(25);
   });
 
-  it("alcança a SELIC da história abaixo da janela", () => {
+  it("alcança a Selic da história abaixo da janela", () => {
     expect(selicWindow({ ...monetary, selic: "0.21", history_selic: "0.165" }).min).toBe(16.5);
   });
 });
 
 describe("moveLabel", () => {
-  it("diz o quanto a decisão mexe na SELIC de hoje", () => {
+  it("diz o quanto a decisão mexe na Selic de hoje", () => {
     expect(moveLabel(11.5, 10.75)).toBe("+0,75 ponto");
     expect(moveLabel(10.75, 10.75)).toBe("mantém");
     expect(moveLabel(9.25, 10.75)).toBe("−1,50 ponto");

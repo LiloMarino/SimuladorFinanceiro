@@ -22,7 +22,7 @@ export default function DollarIllustration({ step }: IllustrationProps) {
             note: "Importados e combustível encarecem",
             tone: "danger",
           },
-          { label: "Bolsa", value: "−2,9% por ponto", note: "De SELIC ou prêmio a mais, no trimestre" },
+          { label: "Bolsa", value: "−2,9% por ponto", note: "De Selic ou prêmio a mais, no trimestre" },
         ]}
       />
     </Figure.Frame>

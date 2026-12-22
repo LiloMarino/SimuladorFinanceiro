@@ -57,7 +57,7 @@ describe("trilhas da lista", () => {
 
 describe("bom e ruim dos conceitos", () => {
   // Siglas e nomes próprios mantêm a maiúscula depois do rótulo
-  const capitalizedStarts = ["DY", "SELIC", "Sharpe"];
+  const capitalizedStarts = ["DY", "Selic", "Sharpe"];
 
   const withVerdict = topicList.flatMap((registered) => {
     const topic: Topic = registered;

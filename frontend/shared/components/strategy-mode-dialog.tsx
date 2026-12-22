@@ -19,7 +19,7 @@ export type ModeChange =
   | { kind: "switch"; key: string; params: ParamValues }
   | { kind: "manual" };
 
-type ConfirmDialogProps = {
+type StrategyModeDialogProps = {
   change: ModeChange | null;
   strategies: StrategyInfo[];
   /** A estratégia ligada agora, se houver */
@@ -35,8 +35,8 @@ type ConfirmDialogProps = {
   onConfirm: (change: ModeChange) => void;
 };
 
-/** Confirma ligar, trocar ou desligar: avisa das ordens abertas que serão canceladas. */
-export function ConfirmDialog({
+/** Confirma ligar, trocar ou desligar o automático, em Estratégias e nos avisos de boleta travada: avisa das ordens abertas que serão canceladas. */
+export function StrategyModeDialog({
   change,
   strategies,
   activeKey,
@@ -46,7 +46,7 @@ export function ConfirmDialog({
   pending,
   onCancel,
   onConfirm,
-}: ConfirmDialogProps) {
+}: StrategyModeDialogProps) {
   const nameOf = (key: string | undefined) =>
     strategies.find((strategy) => strategy.key === key)?.name ?? "A estratégia";
   const operated = fund ? `a carteira da ${fund.name}` : "por você";

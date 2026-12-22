@@ -175,7 +175,7 @@ IMPEACHMENT_REF = "impeachment"
 SELIC_REMINDER_DAYS = 7
 # O passo da SELIC dito em pontos percentuais
 SELIC_STEP_MESSAGE = (
-    f"A SELIC anda em passos de {format_quantity(SELIC_STEP * 100)} ponto."
+    f"A Selic anda em passos de {format_quantity(SELIC_STEP * 100)} ponto."
 )
 # As regras do texto livre que o jogador digita, ditas com os mesmos limites que as validam
 PARTY_ABBR_MESSAGE = (
@@ -760,7 +760,7 @@ class GovernmentBook:
             return None
         return registry.pending(
             PendingType.SELIC_MEETING,
-            f"O Copom se reúne em {meeting:%d/%m}: sem decisão, a SELIC fica em "
+            f"O Copom se reúne em {meeting:%d/%m}: sem decisão, a Selic fica em "
             f"{rules.percent(self.selic_now(today))}",
         )
 
@@ -1419,7 +1419,7 @@ class GovernmentBook:
         """
         if self._settings.selic_control is not SelicControl.GOVERNMENT:
             raise ConflictError(
-                "Nesta partida a SELIC é do Banco Central autônomo: o Copom do "
+                "Nesta partida a Selic é do Banco Central autônomo: o Copom do "
                 "governo não decide."
             )
         if selic != to_step(selic):
@@ -1427,7 +1427,7 @@ class GovernmentBook:
         floor = self.selic_floor(today)
         if selic < floor:
             raise UnprocessableEntityError(
-                f"A SELIC não desce de {rules.percent(floor)} hoje."
+                f"A Selic não desce de {rules.percent(floor)} hoje."
             )
         tomorrow = today + timedelta(days=1)
         upcoming = next_meeting(tomorrow)
@@ -3796,10 +3796,10 @@ class GovernmentBook:
         da reunião (3 pontos de cada lado, e sempre até a SELIC da história). Nula desmarca.
         """
         if self._settings.selic_control is not SelicControl.GOVERNMENT:
-            raise ConflictError("Nesta partida a SELIC é do Banco Central autônomo.")
+            raise ConflictError("Nesta partida a Selic é do Banco Central autônomo.")
         president = self.president()
         if president is None or president.id != player.id:
-            raise ForbiddenError("Só o presidente marca a SELIC.")
+            raise ForbiddenError("Só o presidente marca a Selic.")
         if selic is not None:
             if selic != to_step(selic):
                 raise UnprocessableEntityError(SELIC_STEP_MESSAGE)
@@ -3810,7 +3810,7 @@ class GovernmentBook:
             low, high = monetary.cap_window(current, cap, history, floor)
             if not low <= selic <= high:
                 raise UnprocessableEntityError(
-                    f"Nesta reunião a SELIC anda até {rules.number(cap * 100)} pontos "
+                    f"Nesta reunião a Selic anda até {rules.number(cap * 100)} pontos "
                     f"a partir de {rules.percent(current)}, ou até a da história "
                     f"({rules.percent(history)}), e não desce de {rules.percent(floor)}."
                 )

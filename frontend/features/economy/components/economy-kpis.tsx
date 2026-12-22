@@ -126,7 +126,7 @@ export function EconomyKpis({ panel }: EconomyKpisProps) {
       <Tile
         metric={REAL_RATE}
         value={REAL_RATE.format(today.real_rate)}
-        note="SELIC − IPCA"
+        note="Selic − IPCA"
         description={`${REAL_RATE.description}.`}
         tone={realRateTone(today)}
       />

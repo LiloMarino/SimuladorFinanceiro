@@ -70,7 +70,7 @@ def test_copom_cut_names_the_size_and_the_new_level():
     [headline] = macro.copom_decision(market(selic=selic))
 
     assert headline.news_type is NewsType.COPOM_DECISION
-    assert headline.text.endswith("a SELIC em 0,5 ponto, para 14,25%")
+    assert headline.text.endswith("a Selic em 0,5 ponto, para 14,25%")
     assert headline.text.startswith(("Copom baixa", "Copom corta"))
     assert headline.dek == "A taxa básica passa de 14,75% para 14,25% ao ano."
 

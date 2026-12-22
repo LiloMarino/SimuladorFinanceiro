@@ -154,7 +154,7 @@ INDICATOR_SOURCES: dict[IndicatorSeries, IndicatorSource] = {
         "PTAX (dólar)", date(1994, 7, 1), partial(fetch_sgs, PTAX_SGS), "Banco Central"
     ),
     IndicatorSeries.FOCUS_SELIC: IndicatorSource(
-        "Focus: SELIC da próxima reunião",
+        "Focus: Selic da próxima reunião",
         date(2004, 11, 18),
         fetch_focus_selic,
         "Focus do Banco Central",

@@ -20,7 +20,7 @@ export default function LoanRateIllustration({ step }: IllustrationProps) {
       <Figure.Heading>R$ 50.000 em 24 vezes, nota A</Figure.Heading>
       <Figure.Readout
         items={[
-          { label: "Juro", value: "9,25% ao ano", note: "SELIC 4,25% + 5 da nota A", lit: step <= 1 },
+          { label: "Juro", value: "9,25% ao ano", note: "Selic 4,25% + 5 da nota A", lit: step <= 1 },
           { label: "Parcela fixa", value: "R$ 2.281,48", lit: step === 2 },
           { label: "Juro no prazo todo", value: "~R$ 4.755", lit: step === 3 },
         ]}

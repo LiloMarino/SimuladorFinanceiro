@@ -32,7 +32,7 @@ function Legend({ measured }: { measured: boolean }) {
     <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
       <li className="flex items-center gap-1.5">
         <span className="h-0.5 w-5 rounded-full" style={{ background: SELIC_COLOR }} />
-        SELIC (juro básico)
+        Selic (juro básico)
       </li>
       <li className="flex items-center gap-1.5">
         <span className="h-0.5 w-5 rounded-full" style={{ background: IPCA_COLOR }} />
@@ -50,7 +50,7 @@ function Legend({ measured }: { measured: boolean }) {
       </li>
       <li className="flex items-center gap-1.5">
         <span className="size-2 rounded-full ring-2 ring-card" style={{ background: SELIC_COLOR }} />
-        Mudança da SELIC pelo Copom
+        Mudança da Selic pelo Copom
       </li>
       {measured && (
         <li className="flex items-center gap-1.5">
@@ -79,12 +79,12 @@ function EconomyTooltip({
     <div className="grid gap-1 rounded-lg border bg-popover px-2.5 py-2 text-xs shadow-md">
       <span className="text-muted-foreground">{displayDate(new Date(row.time))}</span>
       <span className="flex items-center justify-between gap-6">
-        <span>SELIC</span>
+        <span>Selic</span>
         <span className="font-mono font-semibold">{displayPercent(row.selic, 2)}</span>
       </span>
       {row.storedSelic !== null && (
         <span className="flex items-center justify-between gap-6 text-muted-foreground">
-          <span>SELIC na história</span>
+          <span>Selic na história</span>
           <span className="font-mono">{displayPercent(row.storedSelic, 2)}</span>
         </span>
       )}
@@ -144,11 +144,11 @@ export function EconomyChart({ panel }: EconomyChartProps) {
                     {SELIC.description}: a linha azul. {IPCA.description}: a linha verde.
                   </p>
                   <p>
-                    A distância entre as duas é o {REAL_RATE.label.toLowerCase()}: SELIC de 10% com IPCA de 4% deixa 6%
+                    A distância entre as duas é o {REAL_RATE.label.toLowerCase()}: Selic de 10% com IPCA de 4% deixa 6%
                     de rendimento de verdade.
                   </p>
                   <p>
-                    Com a SELIC bem acima da inflação, o dinheiro parado rende de verdade; com a inflação acima dela,
+                    Com a Selic bem acima da inflação, o dinheiro parado rende de verdade; com a inflação acima dela,
                     perde. A linha tracejada é a meta de inflação do ano, e a faixa em volta dela é a tolerância.
                   </p>
                 </div>
@@ -281,7 +281,7 @@ export function EconomyChart({ panel }: EconomyChartProps) {
 
           {today && (
             <p className="text-[12.5px] text-muted-foreground">
-              O Banco Central sobe a SELIC quando o IPCA passa da meta e corta quando fica abaixo. Juro real de hoje:{" "}
+              O Banco Central sobe a Selic quando o IPCA passa da meta e corta quando fica abaixo. Juro real de hoje:{" "}
               {displayPercent(today.selic, 2)} − {displayPercent(today.ipca, 2)} = {displayPercent(today.real_rate, 2)}.
             </p>
           )}

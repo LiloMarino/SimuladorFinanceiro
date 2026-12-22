@@ -462,7 +462,7 @@ describe("conta em dólar", () => {
 });
 
 describe("Selic, Prefixado e IPCA+", () => {
-  it("a SELIC e o IPCA sobem, caem e voltam ao de hoje", () => {
+  it("a Selic e o IPCA sobem, caem e voltam ao de hoje", () => {
     expect([0, 4, 8, 12].map((month) => selicAt(month))).toEqual([11.25, 13, 10, 11.25]);
     expect([0, 4, 8, 12].map((month) => ipcaAt(month))).toEqual([4.6, 6.5, 3, 4.6]);
     expect(selicAt(2)).toBeGreaterThan(11.25);

@@ -334,14 +334,14 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
                 return (
                   <div className="grid gap-2 rounded-lg border border-info-border bg-info-soft/40 p-3">
                     <span className="inline-flex items-center gap-1 text-sm font-medium">
-                      Quem decide a SELIC
-                      <InfoHint label="O que é decidir a SELIC">
+                      Quem decide a Selic
+                      <InfoHint label="O que é decidir a Selic">
                         <div className="space-y-1 text-left">
                           <p>
-                            A SELIC é o juro básico do país. Juro real é a SELIC menos a inflação dos últimos 12 meses:
+                            A Selic é o juro básico do país. Juro real é a Selic menos a inflação dos últimos 12 meses:
                             o quanto o dinheiro rende de verdade.
                           </p>
-                          <p>Ex.: SELIC de 10% com inflação de 4% dá juro real de 6%.</p>
+                          <p>Ex.: Selic de 10% com inflação de 4% dá juro real de 6%.</p>
                           <p>
                             Juro real alto segura a inflação e esfria o crédito; baixo aquece a economia e puxa a
                             inflação meses depois. Os grupos de eleitores ficam satisfeitos com o juro real entre 2% e
@@ -352,7 +352,7 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
                     </span>
                     <ToggleGroup
                       variant="segmented"
-                      aria-label="Quem decide a SELIC"
+                      aria-label="Quem decide a Selic"
                       value={[field.value]}
                       onValueChange={(values) => values[0] && field.onChange(values[0])}
                       disabled={readOnly}
@@ -391,7 +391,7 @@ export function ExpansionFields({ form, readOnly, locked, electionNotice, onExpa
                             vale o dobro (×2).
                           </p>
                           <p>
-                            O que a economia faz em resposta (desemprego, prêmio de risco, a SELIC que o presidente
+                            O que a economia faz em resposta (desemprego, prêmio de risco, a Selic que o presidente
                             escolhe) não é multiplicado, e o orçamento em reais não muda.
                           </p>
                           <p>Fora do Real a partida não destrava conquistas; o placar conta normalmente.</p>

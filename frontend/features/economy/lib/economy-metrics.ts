@@ -4,7 +4,7 @@ import { displayMoney, displayPercent } from "@/shared/lib/utils/display";
 const percent = (value: string | number) => displayPercent(value, 2);
 
 export const SELIC: MetricInfo = {
-  label: "SELIC",
+  label: "Selic",
   description: "O juro básico da economia, ao ano",
   definition: "A taxa base de todos os juros: CDI, Tesouro e crédito. Só muda nas reuniões do Copom.",
   example: "Ex.: a 10% ao ano, R$ 100 viram R$ 110 em um ano.",
@@ -27,8 +27,8 @@ export const IPCA: MetricInfo = {
 export const REAL_RATE: MetricInfo = {
   label: "Juro real",
   description: "Quanto o dinheiro rende de verdade, descontada a inflação",
-  definition: "A SELIC menos o IPCA de 12 meses: o rendimento que sobra depois de a inflação comer parte dele.",
-  example: "Ex.: SELIC de 10% com inflação de 4% dá juro real de 6%; R$ 100 viram R$ 106 em poder de compra.",
+  definition: "A Selic menos o IPCA de 12 meses: o rendimento que sobra depois de a inflação comer parte dele.",
+  example: "Ex.: Selic de 10% com inflação de 4% dá juro real de 6%; R$ 100 viram R$ 106 em poder de compra.",
   reading:
     "Positivo, guardar dinheiro na renda fixa ganha da inflação; negativo, perde. Acima de uns 7% esfria a economia; perto de zero ou negativo, aquece e puxa a inflação.",
   format: percent,
@@ -40,7 +40,7 @@ export const IBOVESPA: MetricInfo = {
   description: "O índice das ações mais negociadas da bolsa, em pontos",
   definition: "Uma média do preço das maiores ações da bolsa, em pontos, já com o efeito do governo.",
   example: "Ex.: de 78.800 para 75.700 pontos é uma queda de 3,9%.",
-  reading: "Cada ponto de SELIC ou de prêmio de risco a mais tira 2,9% no trimestre.",
+  reading: "Cada ponto de Selic ou de prêmio de risco a mais tira 2,9% no trimestre.",
   format: (value) => Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 0 }),
   topic: "dollar",
 };
@@ -55,15 +55,15 @@ export const EFFECT_IPCA = {
 
 export const EFFECT_SELIC = {
   definition:
-    "O quanto a SELIC da partida se afasta da história por causa da medida ou da ligação. Com o Banco Central autônomo, ele sobe (ou corta) a SELIC 1,5 vez a inflação que cada uma soma, nas reuniões do Copom e em passos de 0,25 (o imposto sobre o consumo não entra nessa conta); com a SELIC nas mãos do governo, só a linha da SELIC do governo mexe nela.",
-  example: "Ex.: com o Banco Central autônomo, +0,55 ponto de inflação leva a +0,83 ponto de SELIC (0,55 × 1,5).",
-  reading: "SELIC mais alta encarece o crédito e faz a renda fixa render mais; menos crescimento no curto prazo.",
+    "O quanto a Selic da partida se afasta da história por causa da medida ou da ligação. Com o Banco Central autônomo, ele sobe (ou corta) a Selic 1,5 vez a inflação que cada uma soma, nas reuniões do Copom e em passos de 0,25 (o imposto sobre o consumo não entra nessa conta); com a Selic nas mãos do governo, só a linha da Selic do governo mexe nela.",
+  example: "Ex.: com o Banco Central autônomo, +0,55 ponto de inflação leva a +0,83 ponto de Selic (0,55 × 1,5).",
+  reading: "Selic mais alta encarece o crédito e faz a renda fixa render mais; menos crescimento no curto prazo.",
 };
 
 export const EFFECT_STOCKS = {
   definition:
-    "Quanto a bolsa anda no trimestre por causa da medida ou da ligação: cada ponto de SELIC ou de prêmio de risco a mais tira 2,9% da bolsa, e ações de beta alto (que se mexem mais que o Ibovespa) sentem mais.",
-  example: "Ex.: +0,83 ponto de SELIC tira uns 2,4% do Ibovespa no trimestre.",
+    "Quanto a bolsa anda no trimestre por causa da medida ou da ligação: cada ponto de Selic ou de prêmio de risco a mais tira 2,9% da bolsa, e ações de beta alto (que se mexem mais que o Ibovespa) sentem mais.",
+  example: "Ex.: +0,83 ponto de Selic tira uns 2,4% do Ibovespa no trimestre.",
   reading: "Negativo, a bolsa cai por causa dela; positivo, sobe. Vale para toda ação, ajustada pelo beta dela.",
 };
 
@@ -164,9 +164,9 @@ export const REAL_RATE_GAP: MetricInfo = {
 };
 
 export const GOVERNMENT_SELIC: MetricInfo = {
-  label: "SELIC do governo",
-  description: "A SELIC que o presidente fixou no Copom contra a da história",
-  definition: "Com a SELIC nas mãos do governo, vale a taxa que o presidente fixou na última reunião do Copom.",
+  label: "Selic do governo",
+  description: "A Selic que o presidente fixou no Copom contra a da história",
+  definition: "Com a Selic nas mãos do governo, vale a taxa que o presidente fixou na última reunião do Copom.",
   example: "Ex.: 1,5 ponto acima da história tira uns 4% da bolsa no trimestre.",
   reading: "Acima da história encarece o crédito e esfria a inflação.",
   format: gapPoints,
@@ -176,9 +176,9 @@ export const GOVERNMENT_SELIC: MetricInfo = {
 export const DEBT_RATE: MetricInfo = {
   label: "Taxa média da dívida",
   description: "O juro que a dívida inteira paga, ao ano",
-  definition: "45% da dívida segue a SELIC do dia; o resto paga o que os títulos travaram nos últimos 36 meses.",
-  example: "Ex.: SELIC de 10% e títulos a 12% dão 11,1% ao ano.",
-  reading: "Uma alta da SELIC chega em parte na hora e o resto em 3 anos.",
+  definition: "45% da dívida segue a Selic do dia; o resto paga o que os títulos travaram nos últimos 36 meses.",
+  example: "Ex.: Selic de 10% e títulos a 12% dão 11,1% ao ano.",
+  reading: "Uma alta da Selic chega em parte na hora e o resto em 3 anos.",
   format: percent,
   topic: "public-debt",
 };

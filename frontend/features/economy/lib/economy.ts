@@ -116,7 +116,7 @@ export function economyRows(panel: EconomyPanel, range: EconomyRange = "all"): E
 export function copomLabel(change: CopomChange): string {
   const rose = Number(change.change) > 0;
   const size = displayPercentagePoints(Math.abs(Number(change.change))).replace("+", "");
-  return `Copom ${rose ? "subiu" : "baixou"} a SELIC em ${size}, para ${displayPercent(change.selic, 2)}`;
+  return `Copom ${rose ? "subiu" : "baixou"} a Selic em ${size}, para ${displayPercent(change.selic, 2)}`;
 }
 
 /** A última mudança da SELIC ("▼ 0,50 p.p. em mar/25"), ou o aviso de que ela ainda não mudou. */

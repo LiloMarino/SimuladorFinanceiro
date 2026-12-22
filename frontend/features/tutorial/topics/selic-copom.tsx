@@ -5,12 +5,12 @@ import type { IllustrationProps } from "../lib/topics";
 export default function SelicCopomIllustration({ step }: IllustrationProps) {
   return (
     <Figure.Frame>
-      <Figure.Heading>A SELIC nas reuniões do Copom</Figure.Heading>
+      <Figure.Heading>A Selic nas reuniões do Copom</Figure.Heading>
       <Figure.Rows
         step={step}
         rows={[
           {
-            label: "SELIC de 10,75%",
+            label: "Selic de 10,75%",
             value: "R$ 100 → R$ 110,75",
             note: "Base do CDI, do Tesouro, do crédito e da dívida",
           },

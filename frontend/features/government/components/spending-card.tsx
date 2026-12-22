@@ -49,8 +49,8 @@ export function SpendingCard({ panel, onPropose }: SpendingCardProps) {
               <span className="text-[13px] text-muted-foreground">
                 Gasto mexe em preço: o dinheiro a mais vira consumo e a inflação sobe uns meses depois.{" "}
                 {panel.monetary?.by_government
-                  ? "A SELIC só responde quando o presidente decide no Copom."
-                  : "O Banco Central responde com a SELIC."}
+                  ? "A Selic só responde quando o presidente decide no Copom."
+                  : "O Banco Central responde com a Selic."}
               </span>
             </div>
             <Link to="/economy" className="mt-4.5 text-[13px] whitespace-nowrap text-info hover:underline">

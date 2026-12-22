@@ -32,13 +32,13 @@ export function SelicCard({ monetary, today, isPresident }: SelicCardProps) {
           <div className="grid gap-1">
             <span className="text-xs font-semibold tracking-[.06em] text-faint-foreground uppercase">Juros</span>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[15px] font-semibold">SELIC no Copom</h2>
+              <h2 className="text-[15px] font-semibold">Selic no Copom</h2>
               {plan !== null && <Badge variant="info">decisão marcada: {displayPercent(plan)}</Badge>}
             </div>
             <span className="text-[13px] text-muted-foreground">
               {monetary.by_government
-                ? "O presidente decide a SELIC nas reuniões do Copom. A decisão é marcada antes e vale do dia seguinte à reunião; sem decisão, a SELIC fica."
-                : "Até o primeiro presidente de jogador tomar posse, o Banco Central decide a SELIC como na história."}
+                ? "O presidente decide a Selic nas reuniões do Copom. A decisão é marcada antes e vale do dia seguinte à reunião; sem decisão, a Selic fica."
+                : "Até o primeiro presidente de jogador tomar posse, o Banco Central decide a Selic como na história."}
             </span>
           </div>
 
@@ -117,8 +117,8 @@ function focusNote({ focus, selic }: GovernmentMonetary) {
   const gap = (Number(focus) - Number(selic)) * 100;
   const reading =
     Math.abs(gap) < 0.005
-      ? "Igual à SELIC de hoje."
-      : `${displayPoints(Math.abs(gap), 2)} ${gap > 0 ? "acima" : "abaixo"} da SELIC de hoje.`;
+      ? "Igual à Selic de hoje."
+      : `${displayPoints(Math.abs(gap), 2)} ${gap > 0 ? "acima" : "abaixo"} da Selic de hoje.`;
   return `${reading} Decidir diferente move a bolsa no dia.`;
 }
 
@@ -140,7 +140,7 @@ function SelicPlanner({ monetary }: { monetary: GovernmentMonetary }) {
         </span>
       </div>
       <MarkedSlider
-        aria-label="SELIC da próxima reunião"
+        aria-label="Selic da próxima reunião"
         value={planned}
         onValueChange={setPlanned}
         min={range.min}

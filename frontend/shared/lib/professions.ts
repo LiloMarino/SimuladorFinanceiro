@@ -286,7 +286,7 @@ export const PROFESSIONS: Record<Profession, ProfessionInfo> = {
     name: "Bancário",
     icon: Banknote,
     description:
-      "Banco: renda maior que a do CLT, que acompanha a SELIC, com risco de demissão quando o desemprego sobe.",
+      "Banco: renda maior que a do CLT, que acompanha a Selic, com risco de demissão quando o desemprego sobe.",
     incomeMultiple: 1.1,
     gains: [
       {
@@ -294,15 +294,15 @@ export const PROFESSIONS: Record<Profession, ProfessionInfo> = {
         hint: "A renda é 1,1× o salário da sala: com salário de R$ 8.000, são R$ 8.800 por mês.",
       },
       {
-        text: "A renda sobe quando a SELIC passa de 12% ao ano",
-        hint: "Cada ponto de SELIC acima de 12% soma 4 pontos à renda, até o dobro. Com SELIC de 16%, a renda vira 1,16× a base (1 + 4 × 4%): de R$ 8.800 para R$ 10.208.",
+        text: "A renda sobe quando a Selic passa de 12% ao ano",
+        hint: "Cada ponto de Selic acima de 12% soma 4 pontos à renda, até o dobro. Com Selic de 16%, a renda vira 1,16× a base (1 + 4 × 4%): de R$ 8.800 para R$ 10.208.",
       },
     ],
     losses: [
       { text: "Pode ser demitido e ficar um mês sem salário, mais quando o desemprego sobe" },
       {
-        text: "A renda cai quando a SELIC fica abaixo de 12% ao ano",
-        hint: "Cada ponto de SELIC abaixo de 12% tira 4 pontos da renda, até a metade. Com SELIC de 8%, a renda vira 0,84× a base: de R$ 8.800 para R$ 7.392.",
+        text: "A renda cai quando a Selic fica abaixo de 12% ao ano",
+        hint: "Cada ponto de Selic abaixo de 12% tira 4 pontos da renda, até a metade. Com Selic de 8%, a renda vira 0,84× a base: de R$ 8.800 para R$ 7.392.",
       },
     ],
     tags: [{ key: "unemployment" }, { key: "selic" }, { key: "personalTax", requires: GOVERNMENT }],
@@ -493,7 +493,7 @@ export const TAG_NAMES: Record<TagKey, string> = {
   unemployment: "Desemprego",
   gdp: "PIB",
   dollar: "Dólar",
-  selic: "SELIC",
+  selic: "Selic",
   personalTax: "IR das pessoas",
   corporateTax: "IR das empresas",
   consumptionTax: "Imposto sobre consumo",

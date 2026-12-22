@@ -69,7 +69,8 @@ export function GameTypeFields({ form, readOnly, expansions, grouping, onSelect 
               >
                 {EXPANSION_GAME_TYPE_OPTIONS.map(([value, type]) => {
                   const expansionOn = expansions[type.expansion];
-                  const teamsBlock = grouping === "TEAMS";
+                  // Na Política a equipe é o partido; na aquisição hostil a equipe é a gestora e o tipo vale em equipes
+                  const teamsBlock = grouping === "TEAMS" && value === "POLITICAL";
                   return (
                     <FieldLabel key={value} htmlFor={`game-type-${value}`}>
                       <Field>
@@ -105,8 +106,7 @@ export function GameTypeFields({ form, readOnly, expansions, grouping, onSelect 
                 <Alert variant="muted">
                   <Info />
                   <AlertDescription>
-                    Em equipes o time já está definido. Para disputar por partidos ou por aquisição hostil, volte a
-                    Todos contra todos.
+                    Em equipes o time já está definido. Para disputar por partidos, volte a Todos contra todos.
                   </AlertDescription>
                 </Alert>
               )}

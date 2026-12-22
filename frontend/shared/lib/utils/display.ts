@@ -196,6 +196,11 @@ export function isLoss(value: string) {
   return value.trim().startsWith("-");
 }
 
+/** O indexador como o jogador lê: a chave "SELIC" aparece como "Selic"; os demais valem como vêm. */
+export function displayRateIndex(rateIndex: RateIndex) {
+  return rateIndex === "SELIC" ? "Selic" : rateIndex;
+}
+
 /** Taxa do título como o mercado escreve: "110,00% do CDI", "IPCA + 6,00%", "12,00% a.a.", "100,00% do juro americano". */
 export function displayRateLabel(rateIndex: RateIndex, interestRate: string) {
   switch (rateIndex) {
@@ -204,7 +209,7 @@ export function displayRateLabel(rateIndex: RateIndex, interestRate: string) {
     case "IPCA":
       return `IPCA + ${displayPercent(interestRate)}`;
     case "SELIC":
-      return `SELIC + ${displayPercent(interestRate)}`;
+      return `Selic + ${displayPercent(interestRate)}`;
     case "Prefixado":
       return `${displayPercent(interestRate)} a.a.`;
     case "Fed Funds":

@@ -36,7 +36,7 @@ export function maxDrawdownNumber(drawdown: FuturePreview["max_drawdown"]): Prev
 }
 
 export function selicPeakNumber(peak: FuturePreview["selic_peak"]): PreviewNumber {
-  if (!peak) return { value: "—", detail: "sem dado de SELIC", tone: "neutral" };
+  if (!peak) return { value: "—", detail: "sem dado de Selic", tone: "neutral" };
   return {
     value: `${displayNumber(peak.value, 1)}%`,
     detail: `ao ano, em ${displayMonthSlashYear(peak.on)} · hoje ${displayRate(peak.today, 2)}%`,

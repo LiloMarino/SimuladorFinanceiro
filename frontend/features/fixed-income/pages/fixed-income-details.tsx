@@ -21,6 +21,7 @@ import {
   displayDollars,
   displayMoney,
   displayPercent,
+  displayRateIndex,
   displayRateLabel,
   displaySignedMoney,
   displaySignedPercent,
@@ -122,7 +123,7 @@ function FixedIncomeDetail({ id, offer, today }: { id: string; offer: FixedIncom
               value: `${displayPercent(offer.effective_annual_rate)} a.a.`,
               detail:
                 offer.rate_index !== "Prefixado"
-                  ? `${offer.rate_index} ${displayPercent(offer.index_rate)} · Banco Central`
+                  ? `${displayRateIndex(offer.rate_index)} ${displayPercent(offer.index_rate)} · Banco Central`
                   : null,
             },
           ]),

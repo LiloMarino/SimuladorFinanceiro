@@ -19,7 +19,7 @@ export default function LatePaymentIllustration({ step }: IllustrationProps) {
           {
             label: "Cheque especial",
             value: "~7,8% ao mês",
-            note: "SELIC + 7,02 pontos ao mês, com a SELIC a 10% ao ano",
+            note: "Selic + 7,02 pontos ao mês, com a Selic a 10% ao ano",
             tone: "danger",
           },
         ]}

@@ -554,7 +554,7 @@ def test_inside_the_real_rate_band_nobody_minds():
 
     assert factor.points == 0
     assert factor.description == (
-        "Juro real de 6% (SELIC menos inflação), dentro da faixa de 2% a 7%"
+        "Juro real de 6% (Selic menos inflação), dentro da faixa de 2% a 7%"
     )
 
 

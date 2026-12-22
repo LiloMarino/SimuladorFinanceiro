@@ -138,7 +138,8 @@ export const INDICATORS: IndicatorInfo[] = [
     hint: {
       label: "ATR · amplitude média",
       description: "Quanto o preço anda por dia, em reais",
-      definition: "A média de 14 pregões da distância entre a máxima e a mínima do dia.",
+      definition:
+        "A média de 14 pregões da maior distância entre a máxima, a mínima e o fechamento do dia anterior: um salto de um dia para o outro também conta.",
       example: "Ex.: ATR de R$ 0,64 numa ação de R$ 32: ela anda uns 2% por dia.",
       reading: "Mede o tamanho do movimento, não a direção: não vota compra nem venda.",
       format: text,

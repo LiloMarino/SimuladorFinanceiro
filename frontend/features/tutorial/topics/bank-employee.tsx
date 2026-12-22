@@ -5,7 +5,7 @@ import type { IllustrationProps } from "../lib/topics";
 export default function BankEmployeeIllustration({ step }: IllustrationProps) {
   return (
     <Figure.Frame>
-      <Figure.Heading>O Bancário com a SELIC a 16%</Figure.Heading>
+      <Figure.Heading>O Bancário com a Selic a 16%</Figure.Heading>
       <Figure.Rows
         step={step}
         rows={[

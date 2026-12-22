@@ -12,7 +12,7 @@ from backend.features.state_companies.book import TICKER_PATTERN
 
 
 def test_the_selic_step_message_says_the_step() -> None:
-    assert SELIC_STEP_MESSAGE == "A SELIC anda em passos de 0,25 ponto."
+    assert SELIC_STEP_MESSAGE == "A Selic anda em passos de 0,25 ponto."
 
 
 def test_the_party_abbr_message_matches_the_pattern() -> None:

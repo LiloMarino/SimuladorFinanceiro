@@ -23,7 +23,7 @@ const GROUPS: { rateIndex: RateIndex; label: string; hint: string }[] = [
   {
     rateIndex: "SELIC",
     label: "Selic",
-    hint: "Rende a SELIC do dia, mais a taxa. O preço quase não oscila: serve para a reserva.",
+    hint: "Rende a Selic do dia, mais a taxa. O preço quase não oscila: serve para a reserva.",
   },
   {
     rateIndex: "Prefixado",

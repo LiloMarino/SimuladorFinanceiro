@@ -24,12 +24,12 @@ import { useSimulationState } from "@/shared/hooks/queries/useSimulationState";
 import { useVariableIncomeStocks } from "@/shared/hooks/queries/useVariableIncomeStocks";
 import type { BotTicker, FundAccount, MyStrategy, SavedStrategyParams, StrategyInfo } from "@/types";
 import { AccountHeader } from "../components/account-header";
-import { ConfirmDialog, type ModeChange } from "../components/confirm-dialog";
 import { ErrorBanner } from "../components/error-banner";
 import { ModeCard, type Mode } from "../components/mode-card";
 import { StrategiesSkeleton } from "../components/strategies-skeleton";
 import { StrategyDetail } from "../components/strategy-detail";
 import { StrategyList } from "@/shared/components/strategy-list";
+import { StrategyModeDialog, type ModeChange } from "@/shared/components/strategy-mode-dialog";
 import { StrategyLog } from "../components/strategy-log";
 import { useMarkStrategyErrorSeen } from "../hooks/mutations/useMarkStrategyErrorSeen";
 import { useSetMyStrategy } from "@/shared/hooks/mutations/useSetMyStrategy";
@@ -300,7 +300,7 @@ function StrategiesWorkspace({
 
       <StrategyLog />
 
-      <ConfirmDialog
+      <StrategyModeDialog
         change={change}
         strategies={strategies}
         activeKey={mine.active?.key}

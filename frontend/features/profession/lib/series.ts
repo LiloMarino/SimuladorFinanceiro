@@ -42,7 +42,7 @@ export const SERIES_INFO: Record<IncomeSeries["key"], SeriesInfo> = {
     display: (value) => displaySignedPercent(value, 1),
   },
   SELIC: {
-    title: "SELIC",
+    title: "Selic",
     subtitle: "Taxa ao ano",
     metric: SELIC_RATE,
     display: (value) => displayPercent(value, 2),

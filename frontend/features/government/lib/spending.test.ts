@@ -120,9 +120,9 @@ describe("quem gosta e quem não gosta", () => {
     expect(reasonOf("WELFARE_SPENDING", "WELFARE", -6, false)).toBe("recebem menos quando a medida vale");
     expect(reasonOf("WELFARE_SPENDING", "WELFARE", 6, true)).toBe("recebem mais quando a medida vale");
     expect(reasonOf("WELFARE_SPENDING", "INVESTORS", 2, false)).toBe("inflação e dívida mais baixas");
-    expect(reasonOf("WELFARE_SPENDING", "INVESTORS", -1, true)).toBe("inflação, dívida e SELIC mais altas");
+    expect(reasonOf("WELFARE_SPENDING", "INVESTORS", -1, true)).toBe("inflação, dívida e Selic mais altas");
     expect(reasonOf("WELFARE_SPENDING", "RETIREES", -1, true)).toBe("a inflação come o benefício");
-    expect(reasonOf("WELFARE_SPENDING", "ENTREPRENEURS", 1, false)).toBe("crédito mais barato com a SELIC");
+    expect(reasonOf("WELFARE_SPENDING", "ENTREPRENEURS", 1, false)).toBe("crédito mais barato com a Selic");
     expect(reasonOf("WELFARE_SPENDING", "FORMAL_WORKERS", -1, false)).toBe("menos consumo, menos vaga");
   });
 });

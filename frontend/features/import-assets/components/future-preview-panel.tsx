@@ -107,7 +107,7 @@ export function FuturePreviewPanel({ query, tickers, ticker, onTickerChange }: F
 
         <div className="grid grid-cols-1 gap-4 min-[1100px]:grid-cols-2">
           <div className="grid gap-1">
-            <span className="text-xs font-medium text-muted-foreground">SELIC · % ao ano</span>
+            <span className="text-xs font-medium text-muted-foreground">Selic · % ao ano</span>
             <PreviewChart
               series={preview.selic}
               height={120}

@@ -36,13 +36,13 @@ describe("gaugePosition", () => {
 
 describe("taxa em base e prêmio", () => {
   it("escreve a taxa de cada indexador", () => {
-    expect(treasuryRateLabel("SELIC", "0.0244")).toBe("SELIC + 2,44%");
+    expect(treasuryRateLabel("SELIC", "0.0244")).toBe("Selic + 2,44%");
     expect(treasuryRateLabel("IPCA", "0.0945")).toBe("IPCA + 9,45%");
     expect(treasuryRateLabel("Prefixado", "0.1292")).toBe("12,92% ao ano");
   });
 
   it("a legenda da barra abre a parte base em pontos", () => {
-    expect(baseRateCaption("SELIC", "0.001")).toBe("SELIC + 0,10 base +");
+    expect(baseRateCaption("SELIC", "0.001")).toBe("Selic + 0,10 base +");
     expect(baseRateCaption("Prefixado", "0.1058")).toBe("10,58 base +");
   });
 
