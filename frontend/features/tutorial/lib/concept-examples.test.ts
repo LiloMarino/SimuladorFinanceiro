@@ -28,6 +28,26 @@ import {
   cdbPath,
   LIQUIDITY,
   markToMarketExample,
+  approvalLoss,
+  PREMIUM_APPROVAL_WEIGHTS,
+  TREASURY_BASES,
+  TREASURY_TIMELINE,
+  treasuryPremium,
+  DOLLAR_EXIT_VALUES,
+  DOLLAR_TIMELINE,
+  dollarAccountExample,
+  dollarExit,
+  dollarOutcome,
+  ipcaAt,
+  ipcaPlusRate,
+  MARK_COVER,
+  MARK_TIMELINE,
+  markCoverLoss,
+  markToMarketAt,
+  selicAt,
+  todayFixedRate,
+  TREASURY_BONDS_TIMELINE,
+  treasuryEquivalents,
 } from "./concept-examples";
 import { findTopic } from "./topics";
 
@@ -258,5 +278,141 @@ describe("fundamentos de investir", () => {
     expect(maturity.toFixed(2)).toBe("34933.25");
     expect(markdown.toFixed(2)).toBe("-1119.16");
     expect(market.at(-1)).toBeCloseTo(curve.at(-1) ?? 0, 6);
+  });
+});
+
+describe("prêmio de risco do Tesouro", () => {
+  it("não há prêmio até 50% do PIB e ele cresce cada vez mais rápido acima disso", () => {
+    expect(treasuryPremium(40)).toBe(0);
+    expect(treasuryPremium(50)).toBe(0);
+    expect([60, 70, 80, 100].map((debt) => treasuryPremium(debt).toFixed(2))).toEqual(["0.44", "0.98", "1.64", "3.44"]);
+    expect(treasuryPremium(80) - treasuryPremium(70)).toBeGreaterThan(treasuryPremium(70) - treasuryPremium(60));
+  });
+
+  it("um Prefixado de 11,80% paga 15,24% com 100% do PIB e 12,78% com 70%", () => {
+    expect((TREASURY_BASES.prefixed + treasuryPremium(100)).toFixed(2)).toBe("15.24");
+    expect((TREASURY_BASES.prefixed + treasuryPremium(70)).toFixed(2)).toBe("12.78");
+    expect((TREASURY_BASES.ipca + treasuryPremium(100)).toFixed(2)).toBe("9.64");
+    expect((TREASURY_BASES.selic + treasuryPremium(100)).toFixed(2)).toBe("3.54");
+  });
+
+  it("com 100% do PIB o prêmio tira 6,9 de investidores, 3,4 de aposentados e 1,7 dos outros dois grupos", () => {
+    const losses = PREMIUM_APPROVAL_WEIGHTS.map(({ weight }) => approvalLoss(treasuryPremium(100), weight).toFixed(1));
+
+    expect(losses).toEqual(["6.9", "3.4", "1.7", "1.7"]);
+    expect(approvalLoss(10, 2)).toBe(12);
+  });
+
+  it("a linha do tempo sobe a 100%, desce a 70% no passo 3 e volta a 100% no passo 4", () => {
+    const stepDebt = (step: number) => TREASURY_TIMELINE.filter((beat) => beat.step === step).map((beat) => beat.debt);
+
+    expect(stepDebt(1).at(-1)).toBe(100);
+    expect(stepDebt(2).at(-1)).toBe(70);
+    expect(stepDebt(3)).toEqual([100]);
+    expect(findTopic("treasury-risk").steps.join(" ")).toContain("**15,24%**");
+    expect(findTopic("treasury-risk").steps.join(" ")).toContain("**+0,98**");
+  });
+});
+
+describe("conta em dólar", () => {
+  it("R$ 10.000 a R$ 5,00 viram US$ 2.000 e US$ 2.100 com o Fed a 5%, e o CDI a 13% paga R$ 11.300", () => {
+    const { dollars, grown, base, cdiEnd } = dollarAccountExample();
+
+    expect([dollars, grown, base]).toEqual([2000, 2100, 10_500]);
+    expect(cdiEnd).toBeCloseTo(11_300, 6);
+  });
+
+  it("o dólar precisa subir 7,6% para empatar com o CDI, e 8,8% com o IOF do câmbio", () => {
+    const { breakEven, breakEvenIof, exchangeLost, dollarsIof, grownIof, baseIof } = dollarAccountExample();
+
+    expect((breakEven * 100).toFixed(1)).toBe("7.6");
+    expect(exchangeLost).toBeCloseTo(110);
+    expect(dollarsIof).toBeCloseTo(1978);
+    expect(grownIof.toFixed(2)).toBe("2076.90");
+    expect(baseIof.toFixed(2)).toBe("10384.50");
+    expect((breakEvenIof * 100).toFixed(1)).toBe("8.8");
+  });
+
+  it("no empate a conta iguala o CDI; com o IOF o mesmo dólar deixa R$ 124 para trás", () => {
+    const { base, baseIof, breakEven } = dollarAccountExample();
+
+    expect(dollarOutcome(base, breakEven).diff).toBeCloseTo(0);
+    expect(dollarOutcome(base, 0.15).diff.toFixed(2)).toBe("775.00");
+    expect(dollarOutcome(base, -0.05).diff.toFixed(2)).toBe("-1325.00");
+    expect(dollarOutcome(baseIof, breakEven).end.toFixed(0)).toBe("11176");
+    expect(dollarOutcome(baseIof, breakEven).diff.toFixed(0)).toBe("-124");
+  });
+
+  it("o IR é 15% do ganho em reais e não há IR se o valor caiu", () => {
+    const [up, down] = DOLLAR_EXIT_VALUES;
+
+    expect(dollarExit(up)).toEqual({ gain: 1000, tax: 150, cash: 10_850 });
+    expect(dollarExit(down)).toEqual({ gain: 0, tax: 0, cash: 9500 });
+  });
+
+  it("a linha do tempo anda um passo por vez e o cursor termina no empate", () => {
+    const rises = DOLLAR_TIMELINE.filter((beat) => beat.chart).map((beat) => beat.rise);
+
+    expect(rises).toContain(0.15);
+    expect(rises).toContain(-0.05);
+    expect(rises.at(-1)).toBeCloseTo(dollarAccountExample().breakEven);
+    expect(DOLLAR_TIMELINE.at(-1)?.exit).toBe(7);
+    expect(findTopic("dollar-account").steps.join(" ")).toContain("**7,6%**");
+    expect(findTopic("dollar-account").steps.join(" ")).toContain("**8,8%**");
+  });
+});
+
+describe("Selic, Prefixado e IPCA+", () => {
+  it("a SELIC e o IPCA sobem, caem e voltam ao de hoje", () => {
+    expect([0, 4, 8, 12].map((month) => selicAt(month))).toEqual([11.25, 13, 10, 11.25]);
+    expect([0, 4, 8, 12].map((month) => ipcaAt(month))).toEqual([4.6, 6.5, 3, 4.6]);
+    expect(selicAt(2)).toBeGreaterThan(11.25);
+    expect(selicAt(2)).toBeLessThan(13);
+  });
+
+  it("o Equivale hoje põe os três títulos na régua: Selic 11,35%, Prefixado 12,92% e IPCA+ 14,48%", () => {
+    const { selic, fixed, ipca } = treasuryEquivalents();
+
+    expect([selic, fixed, ipca].map((rate) => rate.toFixed(2))).toEqual(["11.35", "12.92", "14.48"]);
+    expect(ipcaPlusRate(0)).toBeCloseTo(9.45);
+  });
+
+  it("a taxa de um Prefixado novo hoje é a base de 11,18% mais 2,34 pontos de prêmio: 13,52%", () => {
+    expect(todayFixedRate().toFixed(2)).toBe("13.52");
+  });
+
+  it("cada título roda um ano de 12 meses e a comparação do passo 4 monta peça por peça", () => {
+    const monthsOf = (lane: number) => TREASURY_BONDS_TIMELINE.map((beat) => beat.months[lane] ?? 0);
+
+    expect(Math.max(...monthsOf(0))).toBe(12);
+    expect(monthsOf(1).at(-1)).toBe(12);
+    expect(monthsOf(2).at(-1)).toBe(12);
+    expect(TREASURY_BONDS_TIMELINE.at(-1)).toMatchObject({ step: 3, compare: 4 });
+    expect(TREASURY_BONDS_TIMELINE.filter((beat) => beat.step === 1).every((beat) => beat.months[0] === 12)).toBe(true);
+  });
+});
+
+describe("marcação a mercado, cena animada", () => {
+  it("nos anos inteiros a curva e o mercado batem com o exemplo", () => {
+    const { curve, market } = markToMarketExample();
+
+    expect(markToMarketAt(2).curve).toBeCloseTo(curve[2] ?? 0, 6);
+    expect(markToMarketAt(2).market).toBeCloseTo(market[2] ?? 0, 6);
+    expect(markToMarketAt(5).market).toBeCloseTo(markToMarketAt(5).curve, 6);
+    expect(markToMarketAt(0).curve).toBe(20_000);
+  });
+
+  it("vender R$ 1.000 de Prefixado na cobertura perde R$ 46,87", () => {
+    expect(markCoverLoss().toFixed(2)).toBe("46.87");
+    expect(MARK_COVER.daily + MARK_COVER.selic + MARK_COVER.fixed).toBe(MARK_COVER.expense);
+  });
+
+  it("o hoje do gráfico anda dos 2 anos aos 5 no passo 4 e termina esperando o vencimento", () => {
+    const years = MARK_TIMELINE.filter((beat) => beat.step === 3).map((beat) => beat.year);
+
+    expect(years[0]).toBe(2);
+    expect(years.at(-1)).toBe(5);
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+    expect(MARK_TIMELINE.at(-1)).toMatchObject({ wait: true, markdown: true });
   });
 });

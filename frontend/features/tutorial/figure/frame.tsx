@@ -1,10 +1,15 @@
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
+import { StillProvider } from "./motion";
 import { SWATCH, type Swatch } from "./tones";
 
 /** Quadro da figura: ocupa o palco inteiro, com o título, o gráfico e a legenda em coluna. */
-export function Frame({ children }: { children: ReactNode }) {
-  return <div className="absolute inset-0 flex flex-col gap-4 px-6 py-5">{children}</div>;
+export function Frame({ still = false, children }: { still?: boolean; children: ReactNode }) {
+  return (
+    <StillProvider still={still}>
+      <div className="absolute inset-0 flex flex-col gap-4 px-6 py-5">{children}</div>
+    </StillProvider>
+  );
 }
 
 export function Heading({ children }: { children: ReactNode }) {

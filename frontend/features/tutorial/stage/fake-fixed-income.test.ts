@@ -4,7 +4,12 @@ import {
   fakeRedemptionQuote,
   scenarioOfAssetId,
   STAGE_FI_IDS,
+  STAGE_FI_MONTHS,
   STAGE_FI_TODAY,
+  stageBusinessDays,
+  stageClockAt,
+  stageIsBusinessDay,
+  stageValueAt,
 } from "./fake-fixed-income";
 
 describe("resgate do exemplo de renda fixa", () => {
@@ -79,5 +84,43 @@ describe("ids de título do palco", () => {
     expect(scenarioOfAssetId(STAGE_FI_IDS.late)).toBe("late");
     expect(scenarioOfAssetId("outro")).toBeNull();
     expect(STAGE_FI_TODAY.early).toBe("2023-03-24");
+  });
+});
+
+describe("relógio do título do exemplo", () => {
+  it("os dias úteis rendem cerca de R$ 2,08 e o fim de semana não rende", () => {
+    // 14/03/2023 é terça: o dia 4 é sábado e o dia 5, domingo
+    expect([1, 4, 5, 6].map(stageIsBusinessDay)).toEqual([true, false, false, true]);
+    expect(stageValueAt(1) - stageValueAt(0)).toBeCloseTo(2.08, 2);
+    expect(stageValueAt(5) - stageValueAt(4)).toBe(0);
+  });
+
+  it("os números do relógio batem com a cotação do resgate de cada momento", () => {
+    expect(stageClockAt(10)).toMatchObject({
+      gross: 5016.67,
+      yieldAmount: 16.67,
+      iof: 11,
+      incomeTax: 1.28,
+      net: 5004.39,
+    });
+    expect(stageClockAt(366)).toMatchObject({
+      gross: 5575.81,
+      yieldAmount: 575.81,
+      iof: 0,
+      incomeTax: 100.77,
+      net: 5475.04,
+    });
+  });
+
+  it("no primeiro dia o título ainda não rendeu e depois de um ano são 262 dias úteis", () => {
+    expect(stageClockAt(0)).toMatchObject({ gross: 5000, yieldAmount: 0, net: 5000 });
+    expect(stageBusinessDays(366)).toBe(262);
+  });
+
+  it("o ano de aplicação tem 13 meses, de março a março, e o último acaba no dia 366", () => {
+    expect(STAGE_FI_MONTHS).toHaveLength(13);
+    expect(STAGE_FI_MONTHS[0]).toMatchObject({ month: 2, from: 0, to: 17 });
+    expect(STAGE_FI_MONTHS[12]).toMatchObject({ month: 2, year: 2024, to: 366 });
+    STAGE_FI_MONTHS.slice(1).forEach(({ from }, index) => expect(from).toBe(STAGE_FI_MONTHS[index]?.to));
   });
 });

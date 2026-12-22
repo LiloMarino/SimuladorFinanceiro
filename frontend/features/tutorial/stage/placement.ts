@@ -22,9 +22,12 @@ interface PlacementInput {
   targetY: number | null;
 }
 
+/** A altura que uma peça pode ocupar para aparecer inteira no palco, em px. */
+export const fitHeight = (stageHeight: number) => stageHeight - PATH_BAND - BOTTOM_GAP;
+
 /** Peça que cabe fica centrada abaixo do caminho; a que não cabe sobe até o alvo ficar no terço de cima do palco. */
 export function placePiece({ stageHeight, pieceHeight, targetY }: PlacementInput): Placement {
-  if (pieceHeight <= stageHeight - PATH_BAND - BOTTOM_GAP) {
+  if (pieceHeight <= fitHeight(stageHeight)) {
     return { top: Math.round(PATH_BAND + (stageHeight - PATH_BAND - pieceHeight) / 2), fits: true };
   }
   const resting = PATH_BAND + TOP_GAP;

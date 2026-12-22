@@ -149,7 +149,11 @@ function nextTaxDrop(daysHeld: number): FixedIncomeRedemptionQuote["next_tax_dro
  * valor pedido é o que cai no caixa. Pedir o máximo resgata o título inteiro.
  */
 export function fakeRedemptionQuote(scenario: "early" | "late", amount: number): FixedIncomeRedemptionQuote {
-  const today = STAGE_FI_TODAY[scenario];
+  return redemptionQuoteOn(STAGE_FI_TODAY[scenario], amount);
+}
+
+/** A mesma cotação do resgate para qualquer data de hoje (ISO) depois da compra. */
+function redemptionQuoteOn(today: string, amount: number): FixedIncomeRedemptionQuote {
   const value = stagePositionValue(today);
   const daysHeld = daysBetween(STAGE_FI_PURCHASE_DATE, today);
   const iofRate = iofRateAt(daysHeld);
@@ -223,3 +227,55 @@ export function fakeRedemptionQuote(scenario: "early" | "late", amount: number):
     full: false,
   };
 }
+
+/** A data (ISO) que cai `days` dias corridos depois da compra. */
+export const stageDateAt = (days: number) => addDays(STAGE_FI_PURCHASE_DATE, days);
+
+/** O que o título vale em reais `days` dias corridos depois da compra; sem arredondar. */
+export const stageValueAt = (days: number) => stagePositionValue(stageDateAt(days));
+
+/** O dia em que o título rende: segunda a sexta. */
+export function stageIsBusinessDay(days: number): boolean {
+  const weekday = new Date(timeOf(stageDateAt(days))).getUTCDay();
+  return weekday !== 0 && weekday !== 6;
+}
+
+/** Quantos dias úteis o título já rendeu `days` dias corridos depois da compra. */
+export const stageBusinessDays = (days: number) => businessDaysBetween(STAGE_FI_PURCHASE_DATE, stageDateAt(days));
+
+/** O resgate de tudo `days` dias corridos depois da compra, em números: o que o relógio do título mostra. */
+export function stageClockAt(days: number) {
+  const date = stageDateAt(days);
+  const max = Number(redemptionQuoteOn(date, 0).max_amount);
+  const quote = redemptionQuoteOn(date, max);
+  const yieldAmount = Number(quote.yield_amount);
+  const iof = Number(quote.iof);
+  const incomeTax = Number(quote.income_tax);
+  return {
+    days,
+    date,
+    gross: Number(quote.gross_amount),
+    yieldAmount,
+    iof,
+    incomeTax,
+    kept: roundCents(yieldAmount - iof - incomeTax),
+    net: Number(quote.net_amount),
+    iofRate: Number(quote.iof_rate),
+    incomeTaxRate: Number(quote.income_tax_rate),
+  };
+}
+
+/** Os meses do ano de aplicação: do mês da compra ao mesmo mês do ano seguinte, com os dias corridos em que cada um acaba. */
+export const STAGE_FI_MONTHS = (() => {
+  const [startYear, startMonth] = STAGE_FI_PURCHASE_DATE.split("-").map(Number) as [number, number];
+  const totalDays = daysBetween(STAGE_FI_PURCHASE_DATE, STAGE_FI_TODAY.late);
+  return Array.from({ length: 13 }, (_, index) => {
+    const monthIndex = startMonth - 1 + index;
+    const year = startYear + Math.floor(monthIndex / 12);
+    const month = monthIndex % 12;
+    const lastDay = Date.UTC(year, month + 1, 0);
+    const from = index === 0 ? 0 : daysBetween(STAGE_FI_PURCHASE_DATE, isoOf(Date.UTC(year, month, 0)));
+    const to = index === 12 ? totalDays : daysBetween(STAGE_FI_PURCHASE_DATE, isoOf(lastDay));
+    return { year, month, from, to };
+  });
+})();

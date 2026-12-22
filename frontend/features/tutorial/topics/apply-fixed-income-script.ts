@@ -1,30 +1,24 @@
+import {
+  AMOUNT,
+  CASHOUT,
+  DONE,
+  EARLY_CLOCK,
+  EARLY_CLOCK_DAYS,
+  EARLY_FIELD,
+  EARLY_TAXES,
+  INVEST,
+  LATE_CLOCK,
+  LATE_CLOCK_MONTHS,
+  LATE_FIELD,
+  LATE_TAXES,
+  LIST,
+  OPEN,
+} from "../lib/apply-timeline";
 import { fakeRedemptionQuote } from "../stage/fake-fixed-income";
 import { STAGE_FI_RARE_OFFER } from "../stage/stage-data";
 import { byId, bySelector, lastButtonStartingWith, summaryWithLabel, tableRow } from "../stage/targets";
 import type { Finder } from "../stage/targets";
 import type { Target } from "../stage/stage-kit";
-
-// Trechos da linha do tempo (índices de `beats` da entrada `apply-fixed-income` em topics.ts)
-/** A lista de ofertas, com a taxa e o prazo do título do exemplo em destaque. */
-export const LIST = 0;
-/** Clique em Investir na linha do título. */
-export const OPEN = 1;
-/** Clique no campo de valor e digitação dos R$ 5.000. */
-export const AMOUNT = 2;
-/** Clique em Investir na boleta. */
-export const INVEST = 3;
-/** Dez dias depois: o valor do resgate de tudo é digitado. */
-export const EARLY_FIELD = 4;
-/** Dez dias depois: o IOF e o IR do resgate. */
-export const EARLY_TAXES = 5;
-/** Um ano depois: o valor do resgate de tudo é digitado. */
-export const LATE_FIELD = 6;
-/** Um ano depois: o IOF zerado e o IR menor. */
-export const LATE_TAXES = 7;
-/** Clique em Resgatar tudo. */
-export const CASHOUT = 8;
-/** A confirmação, com o dinheiro no caixa. */
-export const DONE = 9;
 
 /** O campo de valor da aba Investir. */
 export const INVEST_FIELD = byId("invest-amount");
@@ -45,8 +39,18 @@ const OFFER_ROW: Finder = tableRow(STAGE_FI_RARE_OFFER.name);
 const INVEST_BUTTON = bySelector('[data-guided-target="invest-submit"]');
 const TAXES = summaryWithLabel("Sai do título");
 
+/** O relógio do título, sobre a boleta: o calendário e as réguas do imposto se explicam sozinhos, sem cursor. */
+const CLOCK = bySelector('[data-slot="clock"]');
+const CLOCK_TARGET: Target = { id: "clock", finder: CLOCK, cursor: false, spotlight: false };
+
 /** O que o cursor e o holofote apontam em cada trecho; a confirmação se explica sozinha, sem cursor. */
 export const TARGETS: Record<number, Target> = {
+  ...Object.fromEntries(
+    [
+      ...Array.from({ length: EARLY_CLOCK_DAYS + 1 }, (_, day) => EARLY_CLOCK + day),
+      ...Array.from({ length: LATE_CLOCK_MONTHS + 1 }, (_, month) => LATE_CLOCK + month),
+    ].map((beat) => [beat, CLOCK_TARGET]),
+  ),
   [LIST]: { id: "row", finder: OFFER_ROW, at: [0.35, 0.5] },
   [OPEN]: { id: "open", finder: OFFER_ROW, at: [0.2, 0.5], click: true },
   [AMOUNT]: { id: "amount", finder: INVEST_FIELD, at: [0.3, 0.5], click: true },

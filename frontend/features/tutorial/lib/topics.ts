@@ -1,7 +1,14 @@
 import type { ComponentType } from "react";
 import { Briefcase, Building2, ChartLine, CreditCard, Landmark, Sprout, TrendingUp, UserRound } from "lucide-react";
 import { TOPIC_IDS, type TopicId } from "@/shared/lib/tutorial-topic-ids";
-import { COMPOUND_TIMELINE } from "./concept-examples";
+import { APPLY_TIMELINE, LATE_TAXES } from "./apply-timeline";
+import {
+  COMPOUND_TIMELINE,
+  DOLLAR_TIMELINE,
+  MARK_TIMELINE,
+  TREASURY_BONDS_TIMELINE,
+  TREASURY_TIMELINE,
+} from "./concept-examples";
 
 /** Parte da linha do tempo da animação: a partir de `start` (s) vale o passo `step` do texto. */
 interface Beat {
@@ -1251,25 +1258,14 @@ const registry = {
     steps: [
       "Abra **Renda fixa** e compare **taxa e prazo**: o **CDB de 110% do CDI** rende 10% a mais que o CDI (veja “O CDI como régua”) e sai em qualquer dia, a **liquidez diária**. Por ser oferta rara, aceita até **R$ 20.000** por jogador.",
       "Clique na linha do título e digite **R$ 5.000**. A boleta mostra o caixa antes e depois, e **Investir** aplica.",
-      "Dez dias depois, **Resgatar** tudo: o título valia **R$ 5.016,67** e rendeu **R$ 16,67**. O **IOF de 66%** leva **R$ 11,00** e o **IR de 22,5%** leva **R$ 1,28** do que sobra: caem **R$ 5.004,39** no caixa, ganho de R$ 4,39. (Os dois impostos estão em “IR e IOF da renda fixa”.)",
-      "Com **um ano** de aplicação o IOF é zero e o IR cai para **17,5%**: o título valia **R$ 5.575,81**, rendeu **R$ 575,81**, o IR leva **R$ 100,77** e caem **R$ 5.475,04** no caixa.",
+      "O título rende só nos **dias úteis**, cerca de **R$ 2,08** por dia. Dez dias depois, a aba **Resgatar** mostra que ele vale **R$ 5.016,67** e rendeu **R$ 16,67**: o **IOF de 66%** leva **R$ 11,00** e o **IR de 22,5%** leva **R$ 1,28** do que sobra. Caem **R$ 5.004,39** no caixa. (Os dois impostos estão em “IR e IOF da renda fixa”.)",
+      "Com **um ano**, ou **262 dias úteis**, o IOF é zero e o IR cai para **17,5%**: o título vale **R$ 5.575,81**, rendeu **R$ 575,81**, o IR leva **R$ 100,77** e caem **R$ 5.475,04** no caixa.",
       "**Resgatar tudo** devolve o dinheiro ao caixa e tira o título da carteira.",
     ],
     tip: "O IR cai com o tempo de aplicação: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% depois. Resgatar logo depois de aplicar custa caro por causa do IOF dos primeiros 30 dias.",
-    duration: 30,
-    beats: [
-      { start: 0, step: 0 },
-      { start: 2.8, step: 1 },
-      { start: 5.4, step: 1 },
-      { start: 8.8, step: 1 },
-      { start: 11.4, step: 2 },
-      { start: 14.6, step: 2 },
-      { start: 18.2, step: 3 },
-      { start: 21.2, step: 3 },
-      { start: 24.2, step: 4 },
-      { start: 26.6, step: 4 },
-    ],
-    poster: 7,
+    duration: 39.5,
+    beats: APPLY_TIMELINE,
+    poster: LATE_TAXES,
     loadIllustration: () => import("../topics/apply-fixed-income"),
   },
   "fixed-income-tax": {
@@ -1314,22 +1310,17 @@ const registry = {
     intro:
       "A conta em dólar rende o juro dos Estados Unidos em dólar. O resultado em reais depende também do dólar subir ou cair.",
     steps: [
-      "A conta rende **100% do juro do Fed**: com ele a **5% ao ano**, US$ 1.000 viram US$ 1.050 em um ano.",
-      "O juro americano costuma ser menor que o CDI. Com o CDI a **13%**, o dólar precisa subir **7,6%** no ano para a conta **empatar**: (1,13 ÷ 1,05) − 1.",
-      "Na entrada, o **IOF do câmbio** leva **1,1%** do valor aplicado.",
+      "A conta rende **100% do juro do Fed**, em dólar: com o dólar a R$ 5,00, R$ 10.000 viram US$ 2.000, e com o juro a **5% ao ano** viram **US$ 2.100** em um ano.",
+      "O juro americano costuma ser menor que o CDI. Com o CDI a **13%**, os mesmos R$ 10.000 viram **R$ 11.300**. A conta em dólar só empata se o dólar subir **7,6%** no ano: (1,13 ÷ 1,05) − 1. Subindo mais, ela ganha; subindo menos ou caindo, perde.",
+      "Na entrada, o **IOF do câmbio** leva **1,1%** do valor aplicado: dos R$ 10.000, R$ 110 ficam no caminho e entram US$ 1.978. Com isso, o empate sobe para **8,8%**.",
       "No resgate, o **IR é 15%** do ganho em reais: R$ 10.000 que viram R$ 11.000 pagam R$ 150. Se o valor em reais caiu, não há IR.",
     ],
     verdict: {
       good: "esperar uma alta do dólar maior que o empate, ou querer proteção contra o real cair.",
       bad: "dólar subindo menos que o empate, ou caindo: o CDI rende mais.",
     },
-    duration: 15.5,
-    beats: [
-      { start: 0, step: 0 },
-      { start: 3.5, step: 1 },
-      { start: 7, step: 2 },
-      { start: 11, step: 3 },
-    ],
+    duration: 23,
+    beats: DOLLAR_TIMELINE,
     docs: "como-usar/investimentos/renda-fixa",
     loadIllustration: () => import("../topics/dollar-account"),
   },
@@ -1345,22 +1336,17 @@ const registry = {
     intro:
       "O Tesouro vende três tipos de título. O Equivale hoje põe os três na mesma régua: a taxa ao ano que cada um rende com os indicadores de hoje.",
     steps: [
-      "O **Tesouro Selic** rende a SELIC do dia: acompanha os juros e o preço quase não muda.",
-      "O **Prefixado** trava a taxa na compra: **12,92% ao ano** até o vencimento, aconteça o que acontecer.",
-      "O **IPCA+** paga a inflação mais uma taxa: IPCA + 9,45% com o IPCA a 4,60% **equivale a 14,48%**.",
-      "A **taxa de hoje** soma a **base**, que segue juros e inflação, e o **prêmio de risco** do país: 11,18% + 2,34 pontos = 13,52%.",
+      "O **Tesouro Selic** rende a SELIC do dia mais 0,10%: se a SELIC sobe, ele rende mais; se cai, rende menos. O preço quase não muda.",
+      "O **Prefixado** trava a taxa na compra: **12,92% ao ano** até o vencimento, suba ou caia a SELIC.",
+      "O **IPCA+** paga a inflação mais uma taxa: IPCA + 9,45% com o IPCA a 4,60% **equivale a 14,48%**. Se a inflação sobe, ele rende mais. O **Equivale hoje** põe os três na mesma régua, em % ao ano.",
+      "A **taxa de hoje** de um Prefixado novo soma a **base**, que segue juros e inflação, e o **prêmio de risco** do país: 11,18% + 2,34 pontos = 13,52%. Quem compra hoje trava essa taxa.",
     ],
     verdict: {
       good: "escolher pelo que você espera dos juros e da inflação, comparando no Equivale hoje.",
       bad: "tratar a taxa do Selic e do IPCA+ como certa: se o indicador mudar, o rendimento muda junto.",
     },
-    duration: 15.5,
-    beats: [
-      { start: 0, step: 0 },
-      { start: 3.5, step: 1 },
-      { start: 7, step: 2 },
-      { start: 11, step: 3 },
-    ],
+    duration: 24,
+    beats: TREASURY_BONDS_TIMELINE,
     docs: "como-usar/investimentos/renda-fixa",
     loadIllustration: () => import("../topics/treasury-bonds"),
   },
@@ -1377,21 +1363,16 @@ const registry = {
       "O Tesouro recompra o título pelo preço do dia, que sobe quando a taxa cai e desce quando ela sobe. A diferença para a curva é a marcação.",
     steps: [
       "Você aplicou **R$ 20.000** num Prefixado de **5 anos** a **11,80% ao ano**: no vencimento ele paga **R$ 34.933,25**. Passados 2 anos, pela curva ele vale **R$ 24.998,48**.",
-      "Mas o mesmo título hoje paga **13,52%**: quem compra agora ganha mais que você, então o seu vale menos. Faltam 3 anos, e o mercado paga **R$ 23.879,32**.",
-      "A **marcação** é a diferença: **−R$ 1.119,16**. Vender hoje realiza essa perda.",
-      "Esperando até o **vencimento**, a marcação **zera**: o título paga a curva inteira. O Tesouro Selic quase não marca, porque segue a taxa do dia.",
+      "Hoje o mesmo título paga **13,52%**. Quem compra agora ganha mais que você, então só leva o seu se pagar menos: o preço que faz os **R$ 34.933,25** do vencimento renderem 13,52% nos 3 anos que faltam é **R$ 23.879,32**.",
+      "A **marcação** é a diferença: **−R$ 1.119,16**. Ela só vira perda de verdade na **venda**: quando você vende, ou quando falta caixa para uma despesa e a **cobertura** vende o Prefixado sozinha, a preço de mercado.",
+      "Esperando até o **vencimento**, a marcação **zera**: o título paga a curva inteira, os R$ 34.933,25. Para não depender da cobertura, deixe caixa para as despesas. O Tesouro Selic quase não marca, porque segue a taxa do dia.",
     ],
     verdict: {
-      good: "marcação positiva, quando a taxa caiu desde a sua compra: vender antes rende mais que a curva.",
-      bad: "vender com a marcação negativa sem precisar: esperar o vencimento a zera.",
+      good: "segurar até o vencimento, ou vender quando a marcação está positiva, porque a taxa caiu desde a compra.",
+      bad: "ficar sem caixa com a cobertura ligada e o Prefixado marcando negativo: uma despesa vende o título com perda.",
     },
-    duration: 15.5,
-    beats: [
-      { start: 0, step: 0 },
-      { start: 3.5, step: 1 },
-      { start: 7, step: 2 },
-      { start: 11, step: 3 },
-    ],
+    duration: 25,
+    beats: MARK_TIMELINE,
     docs: "como-usar/investimentos/renda-fixa",
     loadIllustration: () => import("../topics/mark-to-market"),
   },
@@ -1402,27 +1383,22 @@ const registry = {
     kind: "concept",
     title: "Prêmio de risco do Tesouro",
     minutes: 1,
-    summary: "Como a dívida do governo soma um juro extra aos títulos, e a cobertura automática.",
+    summary: "Como a dívida do governo soma um juro extra aos títulos, e quem ganha e quem paga com isso.",
     screens: [],
     intro:
       "Quando o governo deve muito, quem empresta a ele cobra mais. No jogo, o prêmio de risco cresce com a dívida sobre o PIB e entra na taxa de todos os títulos.",
     steps: [
       "Com a dívida do governo até **50% do PIB**, tudo o que o país produz num ano, **não há prêmio**.",
       "Acima disso, o prêmio cresce cada vez mais rápido: **+0,44 ponto** com 60%, **+1,64** com 80% e **+3,44** com 100%.",
-      "O prêmio deixa o título mais rentável para quem compra, mas o governo paga mais juros e perde aprovação.",
-      "Sem caixa, uma despesa vende sozinha a liquidez diária e o Tesouro Selic. Ligando a **cobertura**, vende também Prefixado e IPCA+, a preço de mercado, e pode realizar marcação negativa.",
+      "Quem compra o título novo ganha a taxa maior: um Prefixado de 11,80% com **+3,44** de prêmio paga **15,24%**. Se a dívida cai, o prêmio cai junto: com **70%**, volta a **+0,98**.",
+      "O governo paga o prêmio em cada título novo que vende e **perde aprovação**, mais entre **investidores** e **aposentados**.",
     ],
     verdict: {
       good: "aproveitar um prêmio alto sabendo que ele vem do risco do país.",
-      bad: "ligar a cobertura com títulos marcando negativo: uma despesa pode vender com perda.",
+      bad: "como presidente, deixar a dívida passar de 50% do PIB: cada título novo sai mais caro para o governo e a aprovação cai.",
     },
-    duration: 15.5,
-    beats: [
-      { start: 0, step: 0 },
-      { start: 3.5, step: 1 },
-      { start: 7, step: 2 },
-      { start: 11, step: 3 },
-    ],
+    duration: 20.5,
+    beats: TREASURY_TIMELINE,
     docs: "como-usar/investimentos/renda-fixa",
     loadIllustration: () => import("../topics/treasury-risk"),
   },

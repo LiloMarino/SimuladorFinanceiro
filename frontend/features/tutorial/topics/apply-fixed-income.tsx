@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { Landmark } from "lucide-react";
 import { OfferRow, PinnedOfferRow } from "@/features/fixed-income/components/offer-row";
@@ -9,11 +9,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { normalizeNumberString } from "@/shared/lib/utils";
 import { formatMoney } from "@/shared/lib/utils/format";
+import { AMOUNT, CASHOUT, EARLY_CLOCK, EARLY_FIELD, LATE_CLOCK, LATE_FIELD } from "../lib/apply-timeline";
 import type { IllustrationProps } from "../lib/topics";
 import {
   fakeProjection,
   fakeRedemptionQuote,
   STAGE_FI_IDS,
+  STAGE_FI_MONTHS,
   STAGE_FI_TODAY,
   type FixedIncomeScenario,
 } from "../stage/fake-fixed-income";
@@ -25,16 +27,14 @@ import {
   stageFixedIncomePosition,
 } from "../stage/stage-data";
 import { CURSOR_ARRIVAL_MS, ClickWhen, Guide, TypeInto } from "../stage/stage-kit";
+import { fitHeight } from "../stage/placement";
 import { StagePiece } from "../stage/stage-piece";
 import { TutorialStage } from "../stage/tutorial-stage";
+import { TitleClock } from "./title-clock";
 import {
-  AMOUNT,
-  CASHOUT,
   CASHOUT_FINDER,
-  EARLY_FIELD,
   INVEST_FIELD,
   INVEST_TEXT,
-  LATE_FIELD,
   REDEEM_FIELD,
   REDEEM_TEXT,
   TARGETS,
@@ -44,6 +44,9 @@ const LIST_PATH = ["Renda fixa"];
 const DETAIL_PATH = ["Renda fixa", STAGE_FI_RARE_OFFER.name];
 const PIECE_WIDTH = "w-150 max-w-[calc(100%-2rem)]";
 const PANEL_WIDTH = "w-105 max-w-[calc(100%-2rem)]";
+const WALK_WIDTH = "w-125 max-w-[calc(100%-2rem)]";
+/** A menor escala da pilha do relógio com a boleta: abaixo dela o texto fica pequeno demais, e a peça desliza até o alvo. */
+const MIN_STACK_ZOOM = 0.8;
 
 const ZERO = normalizeNumberString(formatMoney("0"));
 const TOP_RATE = Math.max(
@@ -51,6 +54,7 @@ const TOP_RATE = Math.max(
     Number(offer.effective_annual_rate),
   ),
 );
+const EARLY_DAYS = 10;
 const LIST_TODAY = STAGE_FI_TODAY.invest;
 
 /** A boleta de cada momento abre com o valor zerado: a cotação dele já está no cache do palco. */
@@ -65,24 +69,34 @@ function seedStage(client: QueryClient) {
   });
 }
 
-/** A lista de ofertas, o investimento de R$ 5.000 e o resgate de tudo dez dias e um ano depois. */
+/** Os dias de calendário que o relógio do título mostra no trecho: o dia a dia na primeira semana e o fim de cada mês no ano. */
+function clockDays(beat: number): number {
+  if (beat < LATE_CLOCK) return Math.min(beat - EARLY_CLOCK, EARLY_DAYS);
+  const lastMonth = STAGE_FI_MONTHS.length - 1;
+  const month = STAGE_FI_MONTHS[Math.min(beat - LATE_CLOCK - 1, lastMonth)];
+  return month && beat > LATE_CLOCK ? month.to : EARLY_DAYS;
+}
+
+/** A lista de ofertas, o investimento de R$ 5.000, o título rendendo dia a dia e o resgate de tudo dez dias e um ano depois. */
 export default function ApplyFixedIncomeIllustration({ beat, still = false }: IllustrationProps) {
-  const scenario: FixedIncomeScenario | null =
-    beat >= LATE_FIELD ? "late" : beat >= EARLY_FIELD ? "early" : beat >= AMOUNT ? "invest" : null;
+  const walkEarly = beat >= EARLY_CLOCK && beat < LATE_CLOCK;
+  const walkLate = beat >= LATE_CLOCK;
+  const investing = beat >= AMOUNT && beat < EARLY_CLOCK;
+  const listing = beat < AMOUNT;
   const target = still ? undefined : TARGETS[beat];
   const guide = <Guide target={target} beat={beat} />;
 
   return (
     <TutorialStage seed={seedStage}>
       {/* Lista de ofertas */}
-      <StagePiece active={scenario === null} path={LIST_PATH} icon={Landmark} focus={null} className={PIECE_WIDTH}>
+      <StagePiece active={listing} path={LIST_PATH} icon={Landmark} focus={null} className={PIECE_WIDTH}>
         <StageOfferList />
-        {scenario === null && guide}
+        {listing && guide}
       </StagePiece>
 
       {/* Investir */}
       <StagePiece
-        active={scenario === "invest"}
+        active={investing}
         path={DETAIL_PATH}
         icon={Landmark}
         focus={target?.finder ?? null}
@@ -98,19 +112,21 @@ export default function ApplyFixedIncomeIllustration({ beat, still = false }: Il
             interval={150}
           />
         )}
-        {scenario === "invest" && guide}
+        {investing && guide}
       </StagePiece>
 
-      {/* Resgate dez dias depois */}
+      {/* Dez dias depois: o relógio do título sobre a boleta de resgate */}
       <StagePiece
-        active={scenario === "early"}
+        active={walkEarly}
         path={DETAIL_PATH}
         icon={Landmark}
         focus={target?.finder ?? null}
-        className={PANEL_WIDTH}
+        className={WALK_WIDTH}
       >
-        <StageTradePanel scenario="early" />
-        {beat >= EARLY_FIELD && (
+        <ClockOverTicket days={clockDays(beat)} view="days">
+          <StageTradePanel scenario="early" />
+        </ClockOverTicket>
+        {beat >= EARLY_FIELD && beat < LATE_CLOCK && (
           <TypeInto
             finder={REDEEM_FIELD}
             text={REDEEM_TEXT.early}
@@ -119,18 +135,20 @@ export default function ApplyFixedIncomeIllustration({ beat, still = false }: Il
             interval={150}
           />
         )}
-        {scenario === "early" && guide}
+        {walkEarly && guide}
       </StagePiece>
 
-      {/* Resgate um ano depois */}
+      {/* Um ano depois: o relógio do título, mês a mês, sobre a boleta de resgate */}
       <StagePiece
-        active={scenario === "late"}
+        active={walkLate}
         path={DETAIL_PATH}
         icon={Landmark}
         focus={target?.finder ?? null}
-        className={PANEL_WIDTH}
+        className={WALK_WIDTH}
       >
-        <StageTradePanel scenario="late" />
+        <ClockOverTicket days={clockDays(beat)} view="year">
+          <StageTradePanel scenario="late" />
+        </ClockOverTicket>
         {beat >= LATE_FIELD && (
           <TypeInto
             finder={REDEEM_FIELD}
@@ -141,9 +159,43 @@ export default function ApplyFixedIncomeIllustration({ beat, still = false }: Il
           />
         )}
         {beat >= CASHOUT && !still && <ClickWhen finder={CASHOUT_FINDER} id="cashout" delay={CURSOR_ARRIVAL_MS} />}
-        {scenario === "late" && guide}
+        {walkLate && guide}
       </StagePiece>
     </TutorialStage>
+  );
+}
+
+/**
+ * O relógio do título sobre a boleta real: a pilha encolhe até caber na altura do palco, sem passar da escala
+ * mínima; o que sobra da altura a peça resolve deslizando até o alvo do trecho.
+ */
+function ClockOverTicket({ days, view, children }: { days: number; view: "days" | "year"; children: ReactNode }) {
+  const content = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+
+  // A escala segue a altura do palco (o pai da peça posicionada) e a altura natural da pilha
+  useLayoutEffect(() => {
+    const body = content.current;
+    const stageElement = body?.offsetParent?.parentElement;
+    if (!body || !stageElement) return;
+    const fit = () => {
+      const next = Math.min(1, Math.max(MIN_STACK_ZOOM, fitHeight(stageElement.clientHeight) / body.offsetHeight));
+      setZoom((current) => (Math.abs(current - next) < 0.005 ? current : next));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(stageElement);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div style={{ zoom }}>
+      <div ref={content} className="grid gap-3">
+        <TitleClock days={days} view={view} />
+        {children}
+      </div>
+    </div>
   );
 }
 

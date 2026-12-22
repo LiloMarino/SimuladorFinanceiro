@@ -376,3 +376,362 @@ export function markToMarketExample() {
     markdown: (market[elapsed] ?? 0) - (curve[elapsed] ?? 0),
   };
 }
+
+// Prêmio de risco do Tesouro
+
+/** Dívida ÷ PIB (em %) a partir da qual o Tesouro cobra prêmio, e o ritmo da curva (backend: budget.premium). */
+const PREMIUM_FLOOR = 50;
+const PREMIUM_PACE = 0.02;
+const PREMIUM_SCALE = 2;
+
+/** O prêmio, em pontos percentuais ao ano, que a dívida (em % do PIB) soma à taxa dos títulos novos: 2 × (e^(0,02 × pontos acima de 50) − 1). */
+export const treasuryPremium = (debt: number) =>
+  debt <= PREMIUM_FLOOR ? 0 : PREMIUM_SCALE * (Math.exp(PREMIUM_PACE * (debt - PREMIUM_FLOOR)) - 1);
+
+/** A taxa-base de cada título novo, em % ao ano (a base muda com a SELIC; o prêmio é o do jogo). */
+export const TREASURY_BASES = { prefixed: 11.8, ipca: 6.2, selic: 0.1 } as const;
+
+/** O prêmio conta até 6 pontos na aprovação (backend: PREMIUM_CAP). */
+const APPROVAL_PREMIUM_CAP = 6;
+
+/** Pontos de aprovação que cada ponto de prêmio tira de cada grupo; os grupos sem efeito (servidores e Bolsa Família) ficam de fora. */
+export const PREMIUM_APPROVAL_WEIGHTS = [
+  { group: "Investidores", weight: 2 },
+  { group: "Aposentados", weight: 1 },
+  { group: "Empresários", weight: 0.5 },
+  { group: "Trabalhadores", weight: 0.5 },
+] as const;
+
+/** Pontos de aprovação que o prêmio tira de um grupo de peso `weight`. */
+export const approvalLoss = (premium: number, weight: number) => weight * Math.min(premium, APPROVAL_PREMIUM_CAP);
+
+/** Dívida ÷ PIB (em %) em que o termômetro termina, e a de cada degrau da régua de prêmios. */
+export const TREASURY_DEBT_MAX = 120;
+export const TREASURY_RUNGS = [60, 70, 80, 90, 100, 110, 120] as const;
+
+/**
+ * Linha do tempo do prêmio do Tesouro: o mercúrio vai a `debt` em `move` segundos a partir do começo do trecho.
+ * Sobe a 50%, para em 60, 80 e 100%, desce a 70% e volta a 100%.
+ */
+export const TREASURY_TIMELINE = [
+  { start: 0, step: 0, debt: 40, move: 0 },
+  { start: 0.5, step: 0, debt: 50, move: 2.5 },
+  { start: 3.5, step: 1, debt: 50, move: 0 },
+  { start: 4, step: 1, debt: 60, move: 1 },
+  { start: 5.8, step: 1, debt: 80, move: 1.1 },
+  { start: 7.7, step: 1, debt: 100, move: 1.1 },
+  { start: 9.5, step: 2, debt: 100, move: 0 },
+  { start: 12, step: 2, debt: 70, move: 2.2 },
+  { start: 15, step: 3, debt: 100, move: 1.5 },
+] as const;
+
+// Conta em dólar
+
+/** R$ 10.000 por um ano: no CDI a 13% ou na conta em dólar, com o dólar a R$ 5,00, o juro do Fed a 5%, o IOF do câmbio de 1,1% na entrada e o IR de 15% sobre o ganho em reais. */
+export const DOLLAR_ACCOUNT = {
+  applied: 10_000,
+  exchange: 5,
+  fedRate: 0.05,
+  cdiRate: 0.13,
+  exchangeIof: 0.011,
+  incomeTax: 0.15,
+} as const;
+
+/** Os eixos do gráfico de empate: a alta do dólar no ano e o valor em reais ao fim dele. */
+export const DOLLAR_CHART = { rise: [-0.1, 0.2], value: [9200, 12_800], ticks: [10_000, 11_000, 12_000] } as const;
+
+/** Resgate de exemplo: o valor em reais da conta quando o dólar subiu e quando caiu. */
+export const DOLLAR_EXIT_VALUES = [11_000, 9500] as const;
+
+/**
+ * Os dois caminhos de R$ 10.000: o CDI paga `cdiEnd`; a conta troca por dólar, rende o juro do Fed e volta
+ * a reais com o câmbio do fim do ano. `base` é o valor em reais com o dólar parado, e o dólar precisa
+ * subir `breakEven` para empatar com o CDI. O IOF da entrada tira `exchangeLost` e sobe o empate.
+ */
+export function dollarAccountExample() {
+  const { applied, exchange, fedRate, cdiRate, exchangeIof } = DOLLAR_ACCOUNT;
+  const cdiEnd = applied * (1 + cdiRate);
+  const dollars = applied / exchange;
+  const grown = dollars * (1 + fedRate);
+  const base = grown * exchange;
+  const dollarsIof = (applied * (1 - exchangeIof)) / exchange;
+  const grownIof = dollarsIof * (1 + fedRate);
+  const baseIof = grownIof * exchange;
+  return {
+    cdiEnd,
+    dollars,
+    grown,
+    base,
+    breakEven: cdiEnd / base - 1,
+    exchangeLost: applied * exchangeIof,
+    dollarsIof,
+    grownIof,
+    baseIof,
+    breakEvenIof: cdiEnd / baseIof - 1,
+  };
+}
+
+/** Valor em reais da conta com `base` (valor com o dólar parado) e o dólar `rise` mais alto, e a diferença para o CDI. */
+export function dollarOutcome(base: number, rise: number) {
+  const end = base * (1 + rise);
+  return { end, diff: end - dollarAccountExample().cdiEnd };
+}
+
+/** Resgate da conta em dólar: o IR é 15% do ganho em reais, e não há IR se o valor em reais caiu. */
+export function dollarExit(value: number) {
+  const { applied, incomeTax } = DOLLAR_ACCOUNT;
+  const gain = Math.max(value - applied, 0);
+  const tax = gain * incomeTax;
+  return { gain, tax, cash: value - tax };
+}
+
+/** Linha do tempo com ao menos um beat: a cena sempre tem um quadro para abrir. */
+function timeline<T>(first: T, ...rest: T[]): [T, ...T[]] {
+  return [first, ...rest];
+}
+
+/**
+ * Linha do tempo da conta em dólar. `usd`: quantas peças do caminho do dólar estão na tela (0 a 6); `cdi`: o CDI aceso;
+ * `chart`: o gráfico de empate no lugar do resgate; `rise`: a alta do dólar no cursor, que chega lá em `move` segundos;
+ * `found`: o empate marcado; `iof`: 1 o portão do IOF, 2 o dólar já sem os R$ 110, 3 o saldo e a linha sem o IOF, 4 a conta
+ * dita com o IOF; `exit`: o resgate (1 o painel, 2 a 7 as linhas dos dois casos, uma a uma).
+ */
+export const DOLLAR_TIMELINE = (() => {
+  const { breakEven } = dollarAccountExample();
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{
+      usd: number;
+      cdi: boolean;
+      chart: boolean;
+      rise: number;
+      found: boolean;
+      iof: number;
+      exit: number;
+      move: number;
+    }>,
+  ) => ({
+    start,
+    step,
+    usd: 0,
+    cdi: false,
+    chart: false,
+    rise: 0,
+    found: false,
+    iof: 0,
+    exit: 0,
+    move: 0,
+    ...state,
+  });
+  const cdi = { cdi: true, usd: 6 };
+  const chart = { ...cdi, chart: true };
+  const tail = { ...chart, found: true, rise: breakEven };
+  const exit = { ...cdi, rise: breakEven, iof: 3 };
+  return timeline(
+    at(0, 0, {}),
+    at(0.4, 0, { usd: 1 }),
+    at(0.9, 0, { usd: 2 }),
+    at(1.3, 0, { usd: 3 }),
+    at(1.9, 0, { usd: 4 }),
+    at(2.3, 0, { usd: 5 }),
+    at(3.7, 0, { usd: 6 }),
+    at(5, 1, cdi),
+    at(6.6, 1, chart),
+    at(7.2, 1, { ...chart, rise: 0.15, move: 1.4 }),
+    at(9, 1, { ...chart, rise: -0.05, move: 1 }),
+    at(10.4, 1, { ...chart, rise: breakEven, move: 1 }),
+    at(11.3, 1, tail),
+    at(12, 2, { ...tail, iof: 1 }),
+    at(13, 2, { ...tail, iof: 2 }),
+    at(14, 2, { ...tail, iof: 3, move: 0.6 }),
+    at(15.2, 2, { ...tail, iof: 4 }),
+    at(17, 3, { ...exit, exit: 1 }),
+    at(17.8, 3, { ...exit, exit: 2 }),
+    at(18.8, 3, { ...exit, exit: 3 }),
+    at(19.6, 3, { ...exit, exit: 4 }),
+    at(20.4, 3, { ...exit, exit: 5 }),
+    at(21.2, 3, { ...exit, exit: 6 }),
+    at(21.8, 3, { ...exit, exit: 7 }),
+  );
+})();
+
+// Selic, Prefixado e IPCA+
+
+/** Os três títulos num ano de exemplo: a taxa do Prefixado travada, o spread do IPCA+, o do Selic e a taxa de hoje (base mais prêmio). */
+export const TREASURY_BONDS = {
+  fixedRate: 12.92,
+  ipcaSpread: 9.45,
+  selicSpread: 0.1,
+  todayBase: 11.18,
+  todayPremium: 2.34,
+} as const;
+
+/** A SELIC e o IPCA, em % ao ano, no mês 0 a 12 do ano de exemplo: sobem, caem e voltam ao de hoje (11,25% e 4,60%). */
+const BOND_KEYS = {
+  months: [0, 4, 8, 12],
+  selic: [11.25, 13, 10, 11.25],
+  ipca: [4.6, 6.5, 3, 4.6],
+} as const;
+
+/** Interpolação suave (cosseno) entre os pontos do ano de exemplo. */
+function smoothAt(values: readonly number[], month: number) {
+  const { months } = BOND_KEYS;
+  const clamped = Math.min(Math.max(month, 0), 12);
+  const segment = Math.min(Math.floor(clamped / 4), months.length - 2);
+  const from = months[segment] ?? 0;
+  const progress = (clamped - from) / ((months[segment + 1] ?? 12) - from);
+  const eased = (1 - Math.cos(Math.PI * progress)) / 2;
+  const start = values[segment] ?? 0;
+  return start + ((values[segment + 1] ?? start) - start) * eased;
+}
+
+export const selicAt = (month: number) => smoothAt(BOND_KEYS.selic, month);
+export const ipcaAt = (month: number) => smoothAt(BOND_KEYS.ipca, month);
+
+/** A taxa ao ano do IPCA+ com o IPCA de `ipca` (% ao ano): a inflação composta com o spread. */
+export const ipcaPlusRate = (ipca: number) => ((1 + ipca / 100) * (1 + TREASURY_BONDS.ipcaSpread / 100) - 1) * 100;
+
+/** As três taxas do Equivale hoje, na mesma régua, com a SELIC e o IPCA de hoje. */
+export function treasuryEquivalents() {
+  return {
+    selic: selicAt(0) + TREASURY_BONDS.selicSpread,
+    fixed: TREASURY_BONDS.fixedRate,
+    ipca: ipcaPlusRate(ipcaAt(0)),
+  };
+}
+
+/** A taxa de um Prefixado novo hoje: a base, que segue juros e inflação, mais o prêmio de risco do país. */
+export const todayFixedRate = () => TREASURY_BONDS.todayBase + TREASURY_BONDS.todayPremium;
+
+/** A régua do Equivale hoje, em % ao ano. */
+export const TREASURY_RULER = { min: 10, max: 16 } as const;
+
+/**
+ * Linha do tempo dos títulos. Cada título roda o seu ano de 12 meses num trecho só: `months` é o mês a que cada lane
+ * (Selic, Prefixado, IPCA+) chega e a linha anda até ele, em ritmo constante, em `move` segundos. `focus` é a lane acesa
+ * ("all" acende as três, "compare" deixa só o Prefixado);
+ * `ruler`: quantos marcadores do Equivale hoje já caíram (0 a 3); `compare`: as peças da comparação do passo 4 (0 a 4).
+ */
+export const TREASURY_BONDS_TIMELINE = (() => {
+  type Lane = "selic" | "fixed" | "ipca" | "all" | "compare";
+  const at = (
+    start: number,
+    step: number,
+    focus: Lane,
+    months: readonly [number, number, number],
+    extra: Partial<{ move: number; ruler: number; compare: number }> = {},
+  ) => ({ start, step, focus, months, move: 0, ruler: 0, compare: 0, ...extra });
+  const done: [number, number, number] = [12, 12, 12];
+  return timeline(
+    at(0, 0, "selic", [0, 0, 0]),
+    at(0.8, 0, "selic", [12, 0, 0], { move: 3.8 }),
+    at(5.5, 1, "fixed", [12, 0, 0]),
+    at(6.2, 1, "fixed", [12, 12, 0], { move: 4.2 }),
+    at(11.5, 2, "ipca", [12, 12, 0]),
+    at(12.2, 2, "ipca", [12, 12, 12], { move: 3.2 }),
+    at(15.8, 2, "all", done),
+    at(16.1, 2, "all", done, { ruler: 1 }),
+    at(16.45, 2, "all", done, { ruler: 2 }),
+    at(16.8, 2, "all", done, { ruler: 3 }),
+    at(18, 3, "compare", done, { ruler: 3 }),
+    at(18.4, 3, "compare", done, { compare: 1 }),
+    at(19.2, 3, "compare", done, { compare: 2 }),
+    at(20.2, 3, "compare", done, { compare: 3 }),
+    at(21.3, 3, "compare", done, { compare: 4 }),
+  );
+})();
+
+// Marcação a mercado, cena animada
+
+/** O valor pela curva e o preço de mercado do título no ano `year` (fracionário) do exemplo: o preço é o vencimento descontado à taxa de hoje. */
+export function markToMarketAt(year: number) {
+  const { start, term, rate, marketRate } = MARK_TO_MARKET;
+  const maturity = start * (1 + rate) ** term;
+  return {
+    curve: start * (1 + rate) ** year,
+    market: maturity / (1 + marketRate) ** (term - year),
+  };
+}
+
+/** Despesa de R$ 3.000 sem caixa com a cobertura ligada: vende a liquidez diária, o Tesouro Selic e, por último, o Prefixado, que vende com perda. */
+export const MARK_COVER = { expense: 3000, daily: 1200, selic: 800, fixed: 1000 } as const;
+
+/** Perda de vender `MARK_COVER.fixed` de Prefixado a preço de mercado em vez do valor pela curva. */
+export function markCoverLoss() {
+  const { elapsed } = MARK_TO_MARKET;
+  const { curve, market } = markToMarketAt(elapsed);
+  return (MARK_COVER.fixed * curve) / market - MARK_COVER.fixed;
+}
+
+/**
+ * Linha do tempo da marcação. `year` é o dia de hoje no gráfico, que anda até ele em `move` segundos, acelerando e freando; `now`: a linha de hoje;
+ * `proj`: a projeção da curva até o vencimento; `maturity`: o ponto do vencimento; `back`: até que ano o preço de mercado
+ * já foi descontado de trás para a frente (5 = ainda não); `comparison`: as caixas do passo 2 (0 a 2); `why`: o texto
+ * da conta de mercado; `market` e `markdown`: as células e o colchete de preço e de marcação; `cards`: as peças do passo 3
+ * (0 a 2) e `rows` as linhas da cobertura (0 a 3); `wait`: o aviso do Tesouro Selic no passo 4.
+ */
+export const MARK_TIMELINE = (() => {
+  const at = (
+    start: number,
+    step: number,
+    state: Partial<{
+      year: number;
+      move: number;
+      now: boolean;
+      proj: boolean;
+      maturity: boolean;
+      back: number;
+      comparison: number;
+      why: boolean;
+      market: boolean;
+      markdown: boolean;
+      cards: number;
+      rows: number;
+      wait: boolean;
+    }>,
+  ) => ({
+    start,
+    step,
+    year: 0,
+    move: 0,
+    now: false,
+    proj: false,
+    maturity: false,
+    back: 5,
+    comparison: 0,
+    why: false,
+    market: false,
+    markdown: false,
+    cards: 0,
+    rows: 0,
+    wait: false,
+    ...state,
+  });
+  const { elapsed, term } = MARK_TO_MARKET;
+  const reached = { year: elapsed, now: true, proj: true, maturity: true };
+  const priced = { ...reached, back: elapsed, comparison: 2, why: true, market: true };
+  const marked = { ...priced, markdown: true };
+  return timeline(
+    at(0, 0, {}),
+    at(0.6, 0, { year: elapsed, move: 2 }),
+    at(2.6, 0, { year: elapsed, now: true }),
+    at(2.8, 0, { year: elapsed, now: true, proj: true, move: 1.4 }),
+    at(4.2, 0, reached),
+    at(5.5, 1, reached),
+    at(5.9, 1, { ...reached, comparison: 1 }),
+    at(6.5, 1, { ...reached, comparison: 2 }),
+    at(7.6, 1, { ...reached, comparison: 2, back: elapsed, move: 2 }),
+    at(9.6, 1, priced),
+    at(12, 2, priced),
+    at(12.3, 2, marked),
+    at(13.2, 2, { ...marked, cards: 1 }),
+    at(14.4, 2, { ...marked, cards: 2 }),
+    at(15, 2, { ...marked, cards: 2, rows: 1 }),
+    at(15.6, 2, { ...marked, cards: 2, rows: 2 }),
+    at(16.4, 2, { ...marked, cards: 2, rows: 3 }),
+    at(18.5, 3, marked),
+    at(19, 3, { ...marked, year: term, move: 4 }),
+    at(23.6, 3, { ...marked, year: term, wait: true }),
+  );
+})();

@@ -5,16 +5,19 @@ import {
   AMOUNT,
   CASHOUT,
   DONE,
+  EARLY_CLOCK,
+  EARLY_CLOCK_DAYS,
   EARLY_FIELD,
   EARLY_TAXES,
   INVEST,
+  LATE_CLOCK,
+  LATE_CLOCK_MONTHS,
   LATE_FIELD,
   LATE_TAXES,
   LIST,
   OPEN,
-  REDEEM_TEXT,
-  TARGETS,
-} from "./apply-fixed-income-script";
+} from "../lib/apply-timeline";
+import { REDEEM_TEXT, TARGETS } from "./apply-fixed-income-script";
 
 const topic = topicList.find((item) => item.id === "apply-fixed-income");
 const stepOf = (beat: number) => topic?.beats[beat]?.step;
@@ -25,8 +28,8 @@ describe("passo a passo de aplicar em renda fixa", () => {
   it("cada trecho da animação pertence ao passo do texto que ele mostra", () => {
     expect([LIST].map(stepOf)).toEqual([0]);
     expect([OPEN, AMOUNT, INVEST].map(stepOf)).toEqual([1, 1, 1]);
-    expect([EARLY_FIELD, EARLY_TAXES].map(stepOf)).toEqual([2, 2]);
-    expect([LATE_FIELD, LATE_TAXES].map(stepOf)).toEqual([3, 3]);
+    expect([EARLY_CLOCK, EARLY_CLOCK + EARLY_CLOCK_DAYS, EARLY_FIELD, EARLY_TAXES].map(stepOf)).toEqual([2, 2, 2, 2]);
+    expect([LATE_CLOCK, LATE_CLOCK + LATE_CLOCK_MONTHS, LATE_FIELD, LATE_TAXES].map(stepOf)).toEqual([3, 3, 3, 3]);
     expect([CASHOUT, DONE].map(stepOf)).toEqual([4, 4]);
   });
 
