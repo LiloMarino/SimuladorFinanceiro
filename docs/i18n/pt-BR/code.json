@@ -1,0 +1,38 @@
+{
+  "theme.SearchBar.label": {
+    "message": "Buscar na documentação"
+  },
+  "theme.SearchBar.noResultsText": {
+    "message": "Nenhum resultado"
+  },
+  "theme.SearchBar.seeAll": {
+    "message": "Ver todos os resultados"
+  },
+  "theme.SearchBar.searchInContext": {
+    "message": "Ver todos os resultados em \"{context}\""
+  },
+  "theme.SearchBar.seeAllOutsideContext": {
+    "message": "Ver todos os resultados fora de \"{context}\""
+  },
+  "theme.SearchPage.emptyResultsTitle": {
+    "message": "Buscar na documentação"
+  },
+  "theme.SearchPage.existingResultsTitle": {
+    "message": "Resultados para \"{query}\""
+  },
+  "theme.SearchPage.documentsFound.plurals": {
+    "message": "1 página encontrada|{count} páginas encontradas"
+  },
+  "theme.SearchPage.noResultsText": {
+    "message": "Nenhuma página encontrada"
+  },
+  "theme.SearchPage.searchContext.everywhere": {
+    "message": "Em tudo"
+  },
+  "theme.NotFound.p1": {
+    "message": "Este endereço não existe na documentação."
+  },
+  "theme.NotFound.p2": {
+    "message": "A página pode ter mudado de lugar. Procure pelo assunto na busca ou volte ao início."
+  }
+}

@@ -6,9 +6,10 @@ from fastapi import APIRouter, Query
 from backend.core import repository
 from backend.core.dto.news import NewsDTO
 from backend.routes.dependencies import ActiveSimulation
+from backend.routes.tags import ApiTag
 
-news_router = APIRouter(prefix="/api/news", tags=["News"])
-asset_news_router = APIRouter(prefix="/api/variable-income", tags=["News"])
+news_router = APIRouter(prefix="/api/news", tags=[ApiTag.NEWS])
+asset_news_router = APIRouter(prefix="/api/variable-income", tags=[ApiTag.NEWS])
 
 
 @news_router.get(

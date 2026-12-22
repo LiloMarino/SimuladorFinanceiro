@@ -12,7 +12,7 @@ O lobby é a sala de espera da partida. Nele você vê quem entrou, convida os a
 
 Antes de qualquer simulação, sozinho ou com amigos, o jogo precisa saber quem é o host. O host é o administrador da sala: só ele inicia a simulação, edita as regras, adiciona bots, remove jogadores e escolhe a partida salva. Sem um host reconhecido, a simulação não inicia, mesmo jogando sozinho.
 
-:::warning Atenção
+:::warning[Atenção]
 O host não é definido automaticamente e não é necessariamente quem roda o servidor. É um papel que você declara no `config.toml`.
 :::
 

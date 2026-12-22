@@ -42,14 +42,14 @@ A inflação encarece o que você compra, então um rendimento de 10% ao ano com
 
 ## Aplicar
 
+![Aplicando R$ 3.000 num título de renda fixa](/demo/screens/fixed-income-bond.png)
+
 1. Abra **Renda fixa** para ver a lista. As duas primeiras linhas, em **Sempre disponíveis**, são o CDB de 100% do CDI e a **Conta em dólar**, abertas a partida inteira e fixas no topo em qualquer ordenação. As outras, em **Ofertas do mês**, mudam com o catálogo de cada mês.
 2. Filtre pelo que interessa: **Indexador** (CDI, IPCA, Selic ou Prefixado), **Tipo de título** (CDB ou LCI/LCA), **Só liquidez diária**, **Só isentos de IR** e **Na carteira**, que mostra só o que você já tem, com a contagem ao lado. Os filtros valem para todas as linhas: **Só isentos de IR**, por exemplo, esconde as duas fixas, que pagam IR.
 3. Leia as colunas: **Título**, **Rentabilidade**, **Equivale hoje** (a taxa por ano, já combinada com o CDI e o IPCA do dia, para comparar títulos de indexadores diferentes), **Vencimento**, **Resgate**, **IR**. A coluna **Equivale hoje** some se o host desligar a taxa equivalente.
 4. Na linha do título, clique em **Investir** para abrir os detalhes.
 5. Em **Quanto investir**, informe o valor. O controle **R$ | %** escolhe os atalhos: em **R$**, **+R$ 1 mil**, **+R$ 5 mil** e **+R$ 10 mil** somam ao campo e **Limpar** o zera; em **%**, **25%**, **50%**, **75%** e **Máx** (ou **Tudo**, quando a oferta não tem teto) preenchem uma fração do que dá para aplicar. Um atalho em R$ que passaria do máximo para no máximo e avisa abaixo do campo.
 6. Confira o **Resgate líquido** na data de vencimento e clique em **Investir R$ valor**.
-
-![Aplicando R$ 3.000 num título de renda fixa](/demo/screens/fixed-income-bond.png)
 
 Na tela do título você acompanha o caminho do dinheiro (valor aplicado, rendimento, imposto e valor de resgate projetado), a **Rentabilidade**, o **Vencimento**, o **IR nesse prazo** e o **Equivale hoje**. O card **IR cai com o tempo** mostra a alíquota em cada faixa, para você ver quanto vale esperar. A projeção na compra supõe que o indicador fica onde está no dia da compra; como ele muda, o resultado real pode ser diferente.
 

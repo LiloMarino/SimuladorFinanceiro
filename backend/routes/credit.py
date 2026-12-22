@@ -14,8 +14,9 @@ from backend.core.dto.credit import (
     PrepaymentPreviewDTO,
 )
 from backend.routes.dependencies import ActingClient, ActiveSimulation, CurrentPlayer
+from backend.routes.tags import ApiTag
 
-credit_router = APIRouter(prefix="/api/credit", tags=["Credit"])
+credit_router = APIRouter(prefix="/api/credit", tags=[ApiTag.CREDIT])
 
 
 @credit_router.get(
@@ -81,7 +82,7 @@ def quote_payroll(
     "/payroll",
     response_model=PayrollLoanDTO,
     summary="Contratar um consignado",
-    description="Assina o consignado com a SELIC do dia mais 2 pontos ao ano, travados até o fim, e credita o valor no caixa. A parcela sai do salário na virada do mês, a partir da primeira virada que vem 30 dias ou mais depois do contrato. Quitar e amortizar usam as rotas dos empréstimos, com o id devolvido.",
+    description="Assina o consignado com a Selic do dia mais 2 pontos ao ano, travados até o fim, e credita o valor no caixa. A parcela sai do salário na virada do mês, a partir da primeira virada que vem 30 dias ou mais depois do contrato. Quitar e amortizar usam as rotas dos empréstimos, com o id devolvido.",
 )
 def contract_payroll(
     simulation: ActiveSimulation,

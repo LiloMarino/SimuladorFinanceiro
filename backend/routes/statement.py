@@ -11,8 +11,9 @@ from backend.core.dto.statement import (
 from backend.core.enum import CashflowEventType, StatementDirection
 from backend.core.repository.statement import StatementFilter
 from backend.routes.dependencies import ActiveSimulation, ClientID
+from backend.routes.tags import ApiTag
 
-statement_router = APIRouter(prefix="/api/statement", tags=["Statement"])
+statement_router = APIRouter(prefix="/api/statement", tags=[ApiTag.STATEMENT])
 
 
 def statement_filter(

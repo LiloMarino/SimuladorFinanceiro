@@ -20,13 +20,20 @@ from backend.routes.operation import (
 
 
 def test_submit_accepts_quantity_or_amount_but_not_both_or_none():
-    assert SubmitOrderRequest(quantity=Decimal(5), type="market", action="buy")
-    assert SubmitOrderRequest(amount=Decimal("100.50"), type="market", action="buy")
+    assert SubmitOrderRequest(
+        quantity=Decimal(5), type=OrderType.MARKET, action=OrderAction.BUY
+    )
+    assert SubmitOrderRequest(
+        amount=Decimal("100.50"), type=OrderType.MARKET, action=OrderAction.BUY
+    )
     with pytest.raises(ValidationError):
-        SubmitOrderRequest(type="market", action="buy")
+        SubmitOrderRequest(type=OrderType.MARKET, action=OrderAction.BUY)
     with pytest.raises(ValidationError):
         SubmitOrderRequest(
-            quantity=Decimal(5), amount=Decimal(100), type="market", action="buy"
+            quantity=Decimal(5),
+            amount=Decimal(100),
+            type=OrderType.MARKET,
+            action=OrderAction.BUY,
         )
 
 
@@ -41,17 +48,25 @@ def test_preview_by_amount_is_only_a_market_buy():
 
 
 def test_submit_accepts_the_max_only_as_the_single_size():
-    assert SubmitOrderRequest(max_size=True, type="limit", action="sell")
+    assert SubmitOrderRequest(
+        max_size=True, type=OrderType.LIMIT, action=OrderAction.SELL
+    )
     with pytest.raises(ValidationError, match="exatamente um tamanho"):
         SubmitOrderRequest(
-            max_size=True, type="market", action="buy", quantity=Decimal(5)
+            max_size=True,
+            type=OrderType.MARKET,
+            action=OrderAction.BUY,
+            quantity=Decimal(5),
         )
     with pytest.raises(ValidationError, match="exatamente um tamanho"):
         SubmitOrderRequest(
-            max_size=True, type="market", action="buy", amount=Decimal(100)
+            max_size=True,
+            type=OrderType.MARKET,
+            action=OrderAction.BUY,
+            amount=Decimal(100),
         )
     with pytest.raises(ValidationError, match="exatamente um tamanho"):
-        SubmitOrderRequest(type="market", action="buy")
+        SubmitOrderRequest(type=OrderType.MARKET, action=OrderAction.BUY)
 
 
 def test_preview_accepts_the_max_only_as_the_single_size():
@@ -77,7 +92,10 @@ def _build(request: SubmitOrderRequest, order_type: OrderType):
 
 def test_build_order_stop_needs_the_trigger_and_stop_limit_needs_the_limit_too():
     only_trigger = SubmitOrderRequest(
-        quantity=Decimal(10), type="stop", action="buy", trigger_price=22
+        quantity=Decimal(10),
+        type=OrderType.STOP,
+        action=OrderAction.BUY,
+        trigger_price=22,
     )
     stop = _build(only_trigger, OrderType.STOP)
     assert isinstance(stop, StopOrder)
@@ -85,7 +103,9 @@ def test_build_order_stop_needs_the_trigger_and_stop_limit_needs_the_limit_too()
 
     with pytest.raises(UnprocessableEntityError, match="trigger_price"):
         _build(
-            SubmitOrderRequest(quantity=Decimal(10), type="stop", action="buy"),
+            SubmitOrderRequest(
+                quantity=Decimal(10), type=OrderType.STOP, action=OrderAction.BUY
+            ),
             OrderType.STOP,
         )
     with pytest.raises(UnprocessableEntityError, match="limit_price"):
@@ -93,8 +113,8 @@ def test_build_order_stop_needs_the_trigger_and_stop_limit_needs_the_limit_too()
     limited = _build(
         SubmitOrderRequest(
             quantity=Decimal(10),
-            type="stop_limit",
-            action="buy",
+            type=OrderType.STOP_LIMIT,
+            action=OrderAction.BUY,
             trigger_price=22,
             limit_price=22.5,
         ),
@@ -107,12 +127,17 @@ def test_build_order_stop_needs_the_trigger_and_stop_limit_needs_the_limit_too()
 def test_submit_request_has_no_validity_and_every_type_builds_without_it():
     assert "validity" not in SubmitOrderRequest.model_fields
     market = _build(
-        SubmitOrderRequest(quantity=Decimal(10), type="market", action="buy"),
+        SubmitOrderRequest(
+            quantity=Decimal(10), type=OrderType.MARKET, action=OrderAction.BUY
+        ),
         OrderType.MARKET,
     )
     limit = _build(
         SubmitOrderRequest(
-            quantity=Decimal(10), type="limit", action="buy", limit_price=22.5
+            quantity=Decimal(10),
+            type=OrderType.LIMIT,
+            action=OrderAction.BUY,
+            limit_price=22.5,
         ),
         OrderType.LIMIT,
     )
@@ -137,8 +162,8 @@ def _build_pair(request: SubmitOrderRequest, order_type: OrderType):
 def test_oco_request_builds_the_target_and_the_protection_in_the_same_group():
     request = SubmitOrderRequest(
         quantity=Decimal(10),
-        type="stop",
-        action="sell",
+        type=OrderType.STOP,
+        action=OrderAction.SELL,
         trigger_price=18,
         target_price=25,
     )
@@ -174,7 +199,7 @@ def test_oco_request_refuses_what_is_not_an_exit_of_a_position(
     fields: dict, order_type: OrderType, message: str
 ):
     request = SubmitOrderRequest(
-        type=order_type.value, action="sell", trigger_price=18, **fields
+        type=order_type, action=OrderAction.SELL, trigger_price=18, **fields
     )
 
     with pytest.raises(UnprocessableEntityError, match=message):
@@ -193,8 +218,8 @@ def _attached(mode: str, target: float, protection: float) -> AttachedExitDTO:
 def test_attached_exit_legs_must_sit_on_their_side_of_the_entry():
     ok = SubmitOrderRequest(
         quantity=Decimal(10),
-        type="market",
-        action="buy",
+        type=OrderType.MARKET,
+        action=OrderAction.BUY,
         attached_exit=_attached("percent", 2, -2),
     )
     assert ok.attached_exit is not None
@@ -207,8 +232,8 @@ def test_attached_exit_legs_must_sit_on_their_side_of_the_entry():
         with pytest.raises(ValidationError):
             SubmitOrderRequest(
                 quantity=Decimal(10),
-                type="market",
-                action="buy",
+                type=OrderType.MARKET,
+                action=OrderAction.BUY,
                 attached_exit=_attached(mode, target, protection),
             )
 
@@ -216,8 +241,8 @@ def test_attached_exit_legs_must_sit_on_their_side_of_the_entry():
 def test_build_order_carries_the_attached_exit_only_in_market_and_limit():
     request = SubmitOrderRequest(
         quantity=Decimal(10),
-        type="limit",
-        action="buy",
+        type=OrderType.LIMIT,
+        action=OrderAction.BUY,
         limit_price=20,
         trigger_price=22,
         attached_exit=_attached("price", 25, 18),

@@ -10,9 +10,10 @@ from backend.core.runtime.simulation_manager import SimulationManager
 from backend.core.runtime.user_manager import UserManager
 from backend.features.candle_challenge.game import candle_game
 from backend.routes.dependencies import ClientID
+from backend.routes.tags import ApiTag
 
 candle_challenge_router = APIRouter(
-    prefix="/api/candle-challenge", tags=["Candle challenge"]
+    prefix="/api/candle-challenge", tags=[ApiTag.CANDLE_CHALLENGE]
 )
 
 

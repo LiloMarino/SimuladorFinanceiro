@@ -51,10 +51,11 @@ from backend.features.import_data.indicators import (
     refresh_series,
 )
 from backend.routes.dependencies.simulation import require_no_active_simulation
+from backend.routes.tags import ApiTag
 
 import_router = APIRouter(
     prefix="/api/import-assets",
-    tags=["Import Assets"],
+    tags=[ApiTag.DATA_CENTER],
     dependencies=[Depends(require_no_active_simulation)],
 )
 
@@ -80,7 +81,7 @@ def fetch_failed(series: list[IndicatorSeries]) -> BadGatewayError:
     "/indicators",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Atualizar todos os indicadores",
-    description="Busca CDI, SELIC, IPCA, PTAX e o Focus no Banco Central e o Ibovespa no yfinance, a partir do último valor guardado.",
+    description="Busca CDI, Selic, IPCA, PTAX e o Focus no Banco Central e o Ibovespa no yfinance, a partir do último valor guardado.",
 )
 def refresh_all_indicators():
     # Série que falhou não desfaz as que já chegaram: o aviso sai de qualquer jeito

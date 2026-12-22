@@ -2,11 +2,11 @@
 
 As **Conquistas** são objetivos para buscar além de vencer a partida. São 84: 62 do jogo base e 22 das expansões. Cada uma sai uma vez só, na partida em que você chegou lá.
 
+![A tela de conquistas, com as seções e o painel lateral](/demo/screens/achievements.png)
+
 :::tip[Procurando outra coisa?]
 A lista completa, com o que cada conquista pede, está em [Catálogo de conquistas](../referencia/catalogo-de-conquistas.md).
 :::
-
-![A tela de conquistas, com as seções e o painel lateral](/demo/screens/achievements.png)
 
 ## Onde ver
 

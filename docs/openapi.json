@@ -8,7 +8,7 @@
     "/api/variable-income": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Listar ativos de renda variável",
         "description": "Retorna os ativos de renda variável com a cotação do dia, os últimos 30 fechamentos e o setor.",
@@ -54,7 +54,7 @@
     "/api/variable-income/{asset}": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Obter detalhes de um ativo",
         "description": "Retorna as informações detalhadas de um ativo de renda variável específico.",
@@ -115,7 +115,7 @@
     "/api/variable-income/{asset}/state-company": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Obter a estatal de um ativo",
         "description": "Retorna o que a tela da ação mostra de uma estatal: origem, preço, valor justo por ação, dividendos por ação, política de dividendos em vigor, beta, os meses (fundação, cada mês fechado e a venda, com preço, lucro, dividendo e o motivo) e quem tem as ações (governo, formador, outros jogadores, bots, gestoras e você). Devolve nulo quando o ativo não é de estatal da partida ou a partida não usa a expansão Governo & Política. A estatal importada traz só o preço, o provento dos 12 últimos meses e a política.",
@@ -181,7 +181,7 @@
     "/api/variable-income/{asset}/corporate-events": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Proventos e desdobramentos de um ativo",
         "description": "O histórico de proventos, desdobramentos e grupamentos do ativo até a data da simulação, com as ações do jogador em cada data ex e o que ele recebeu, além do rendimento de 12 meses e o rendimento sobre o preço médio.",
@@ -239,7 +239,7 @@
     "/api/variable-income/{asset}/indicators": {
       "post": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Indicadores técnicos de um ativo",
         "description": "Calcula os indicadores técnicos sobre o mesmo histórico do gráfico do ativo, que termina na data da simulação, com os parâmetros enviados. Devolve as séries pedidas em `series` e o Resumo técnico do dia, que conta todos os indicadores.",
@@ -307,7 +307,7 @@
     "/api/variable-income/{asset}/patterns": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Padrões de vela de um ativo",
         "description": "Os padrões de vela do histórico do ativo até a data da simulação, cada um com a variação do preço 5 pregões depois e se foi para o lado que o padrão sugere, e quantas vezes cada padrão acertou. Recusa quando as dicas de análise técnica estão desligadas na partida.",
@@ -360,7 +360,7 @@
     "/api/variable-income/{asset}/orders": {
       "post": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Submeter ordem de compra/venda",
         "description": "Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado. Com target_price na ordem stop, envia o par OCO: alvo e proteção da posição, em que a execução de um cancela o outro.",
@@ -444,7 +444,7 @@
       },
       "delete": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Cancelar ordem",
         "description": "Remove uma ordem ativa do livro de ordens para o ativo informado.",
@@ -521,7 +521,7 @@
       },
       "get": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Listar ordens do livro",
         "description": "Lista todas as ordens ativas (BUY + SELL) no livro de ordens para o ativo especificado.",
@@ -578,7 +578,7 @@
     "/api/variable-income/{asset}/order-preview": {
       "post": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Prévia de uma ordem",
         "description": "Preço estimado, total, caixa antes e depois, quantidade máxima e, na venda, o lucro e o IR que a ordem acrescenta ao mês.",
@@ -664,7 +664,7 @@
     "/api/variable-income/{asset}/trades": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda variável"
         ],
         "summary": "Execuções da sala no ativo",
         "description": "As últimas compras e vendas executadas por todos os jogadores da partida no ativo, mais recentes primeiro.",
@@ -721,7 +721,7 @@
     "/api/fixed-income": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda fixa"
         ],
         "summary": "Listar ativos de renda fixa",
         "description": "Retorna os títulos de renda fixa disponíveis com a taxa equivalente do dia, a isenção e a alíquota de IR no vencimento.",
@@ -792,7 +792,7 @@
     "/api/fixed-income/{asset_uuid}": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda fixa"
         ],
         "summary": "Obter detalhes de renda fixa",
         "description": "Retorna o título com a taxa equivalente do dia, a isenção e a alíquota de IR no vencimento.",
@@ -868,7 +868,7 @@
     "/api/fixed-income/{asset_uuid}/projection": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda fixa"
         ],
         "summary": "Projetar investimento em renda fixa",
         "description": "Projeta o valor aplicado hoje até o vencimento: bruto, IR e líquido. Pós-fixados usam o último valor conhecido do indexador.",
@@ -962,7 +962,7 @@
     "/api/fixed-income/{asset_uuid}/buy": {
       "post": {
         "tags": [
-          "Operations"
+          "Renda fixa"
         ],
         "summary": "Comprar ativo de renda fixa",
         "description": "Realiza a compra de um ativo de renda fixa com a quantidade especificada.",
@@ -1041,7 +1041,7 @@
     "/api/fixed-income/{asset_uuid}/redemption": {
       "get": {
         "tags": [
-          "Operations"
+          "Renda fixa"
         ],
         "summary": "Cotar resgate de renda fixa",
         "description": "Cota o resgate hoje de um título de liquidez diária: o bruto que sai do título, o IOF, o IR e o líquido que chega ao caixa.",
@@ -1135,7 +1135,7 @@
     "/api/fixed-income/{asset_uuid}/redeem": {
       "post": {
         "tags": [
-          "Operations"
+          "Renda fixa"
         ],
         "summary": "Resgatar ativo de renda fixa",
         "description": "Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa.",
@@ -1214,7 +1214,7 @@
     "/api/treasury": {
       "get": {
         "tags": [
-          "Operations"
+          "Tesouro"
         ],
         "summary": "Listar os títulos do Tesouro",
         "description": "Os seis títulos à venda no mês, com a taxa aberta em base e prêmio de risco, o que rendem hoje, até quando ficam à venda e a data da próxima revisão. Com a expansão de governo, traz também o termômetro do risco.",
@@ -1256,10 +1256,10 @@
     "/api/treasury/history": {
       "get": {
         "tags": [
-          "Operations"
+          "Tesouro"
         ],
         "summary": "Histórico das taxas do Tesouro",
-        "description": "Um ponto por mês desde a largada: SELIC, IPCA, o prêmio de risco, a dívida ÷ PIB e a taxa de cada título do catálogo do mês.",
+        "description": "Um ponto por mês desde a largada: Selic, IPCA, o prêmio de risco, a dívida ÷ PIB e a taxa de cada título do catálogo do mês.",
         "operationId": "get_treasury_history_api_treasury_history_get",
         "responses": {
           "200": {
@@ -1302,7 +1302,7 @@
     "/api/treasury/positions": {
       "get": {
         "tags": [
-          "Operations"
+          "Tesouro"
         ],
         "summary": "Listar as posições do jogador no Tesouro",
         "description": "Cada título do Tesouro que o jogador tem: a taxa da compra e a de hoje, o aplicado, o rendimento da curva, a marcação a mercado e o valor de venda.",
@@ -1373,7 +1373,7 @@
     "/api/treasury/{asset_uuid}/quote": {
       "get": {
         "tags": [
-          "Operations"
+          "Tesouro"
         ],
         "summary": "Cotar a venda de um título do Tesouro",
         "description": "Cota a venda hoje, a mercado, de um valor bruto do título: IOF, IR, o líquido que chega ao caixa e a comparação com esperar até o vencimento.",
@@ -1468,7 +1468,7 @@
     "/api/treasury/{asset_uuid}/sell": {
       "post": {
         "tags": [
-          "Operations"
+          "Tesouro"
         ],
         "summary": "Vender um título do Tesouro",
         "description": "Vende o título a mercado em qualquer dia útil, inteiro ou em parte, pelo valor bruto informado.",
@@ -1548,7 +1548,7 @@
     "/api/variable-income/{asset}/drawings": {
       "get": {
         "tags": [
-          "Chart"
+          "Gráfico"
         ],
         "summary": "Desenhos do gráfico de um ativo",
         "description": "Os desenhos que o jogador fez no gráfico em tela cheia do ativo, nesta partida, na ordem em que foram feitos. Cada ponto traz a data do pregão e o preço.",
@@ -1604,7 +1604,7 @@
       },
       "put": {
         "tags": [
-          "Chart"
+          "Gráfico"
         ],
         "summary": "Salvar os desenhos do gráfico de um ativo",
         "description": "A lista enviada passa a ser a do jogador no ativo nesta partida: o que não está nela é apagado.",
@@ -1672,7 +1672,7 @@
     "/api/market/ibovespa": {
       "get": {
         "tags": [
-          "Chart"
+          "Gráfico"
         ],
         "summary": "Série diária do Ibovespa",
         "description": "O fechamento do Ibovespa em cada pregão, do começo da série até a data atual da partida. A comparação do gráfico do ativo usa essa série.",
@@ -1718,7 +1718,7 @@
     "/api/portfolio": {
       "get": {
         "tags": [
-          "Portfolio"
+          "Carteira"
         ],
         "summary": "Obter portfólio",
         "description": "Retorna o portfólio atual do cliente com todas as posições, saldos, totais e rentabilidade já calculados.",
@@ -1785,7 +1785,7 @@
     "/api/portfolio/history": {
       "get": {
         "tags": [
-          "Portfolio"
+          "Carteira"
         ],
         "summary": "Obter histórico patrimonial",
         "description": "Retorna os snapshots mensais do patrimônio do cliente, em ordem cronológica.",
@@ -1856,7 +1856,7 @@
     "/api/portfolio/cash": {
       "get": {
         "tags": [
-          "Portfolio"
+          "Carteira"
         ],
         "summary": "Obter saldo em caixa",
         "description": "Retorna o saldo de caixa (dinheiro disponível) do cliente.",
@@ -1923,7 +1923,7 @@
     "/api/portfolio/dividends": {
       "get": {
         "tags": [
-          "Portfolio"
+          "Carteira"
         ],
         "summary": "Proventos recebidos",
         "description": "Os proventos que o jogador recebeu na partida: o total, o dos 12 meses-calendário até hoje, a divisão por mês, por ano e por classe, e quem mais pagou.",
@@ -1990,7 +1990,7 @@
     "/api/portfolio/positions/{ticker}/lending": {
       "put": {
         "tags": [
-          "Portfolio"
+          "Carteira"
         ],
         "summary": "Emprestar as ações de uma posição",
         "description": "Liga o empréstimo das ações da posição na conta pessoal ou pede a devolução. Emprestadas, as ações rendem o ganho de empréstimo da sala e ficam fora das vendas; a devolução pedida vale no pregão seguinte. Devolve a posição de agora.",
@@ -2058,7 +2058,7 @@
     "/api/portfolio/{ticker}": {
       "get": {
         "tags": [
-          "Portfolio"
+          "Carteira"
         ],
         "summary": "Obter posição de um ativo",
         "description": "Retorna as informações de posição (quantidade, preço médio, etc.) de um ativo específico no portfólio.",
@@ -2134,7 +2134,7 @@
     "/api/settings": {
       "get": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Obter configurações do usuário",
         "description": "Retorna as configurações pessoais do usuário (notificações de ordens, etc.) e se o servidor está em modo debug, definido no boot (`--debug` ou config.toml).",
@@ -2179,7 +2179,7 @@
       },
       "put": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Atualizar configurações do usuário",
         "description": "Atualiza as configurações pessoais do usuário.",
@@ -2236,7 +2236,7 @@
     "/api/settings/party": {
       "get": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Obter o Meu partido",
         "description": "A identidade do partido que o jogador funda nas partidas (nome, sigla, cor e 3 bandeiras); nulo enquanto não salvou um.",
@@ -2289,7 +2289,7 @@
       },
       "put": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Salvar o Meu partido",
         "description": "Grava a identidade do partido do jogador no perfil. As bandeiras seguem a regra de fundar um partido: 3 diferentes, sem Mercado livre com Justiça social.",
@@ -2346,7 +2346,7 @@
     "/api/settings/fund": {
       "get": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Obter a Minha gestora",
         "description": "O nome e a sigla da gestora que o jogador funda nas partidas com a expansão Gestoras; nulo enquanto não salvou uma.",
@@ -2399,7 +2399,7 @@
       },
       "put": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Salvar a Minha gestora",
         "description": "Grava o nome (3 a 40 letras) e a sigla (4 letras e 11, como ABCD11) da gestora do jogador no perfil. Valem a partir da próxima sala; na partida, nome e sigla não mudam depois de fundada.",
@@ -2456,7 +2456,7 @@
     "/api/settings/party/contribution": {
       "get": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Obter a contribuição salva",
         "description": "A contribuição mensal que o jogador leva a cada partido em que funda ou entra; zero enquanto não salvou uma.",
@@ -2501,7 +2501,7 @@
       },
       "put": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Salvar a contribuição",
         "description": "Grava no perfil a contribuição mensal ao partido. Mudar a contribuição dentro da partida também grava aqui.",
@@ -2558,7 +2558,7 @@
     "/api/settings/treasury-cover": {
       "get": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Obter a opção de cobertura com o Tesouro",
         "description": "Se o resgate automático também vende Prefixado e IPCA+ (a mercado) para cobrir despesas; desligada até o jogador ligar. Os títulos sem perda (liquidez diária e Tesouro Selic) são sempre vendidos.",
@@ -2603,7 +2603,7 @@
       },
       "put": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Salvar a opção de cobertura com o Tesouro",
         "description": "Liga ou desliga a venda de Prefixado e IPCA+ na cobertura automática de despesas.",
@@ -2660,7 +2660,7 @@
     "/api/settings/strategy-params": {
       "get": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Obter os parâmetros salvos das estratégias",
         "description": "Os últimos parâmetros de cada estratégia, pela chave dela; só as que o jogador já ajustou. O formulário do automático nasce com eles.",
@@ -2714,7 +2714,7 @@
     "/api/settings/strategy-params/{key}": {
       "put": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Salvar os parâmetros de uma estratégia",
         "description": "Grava no perfil os parâmetros de uma estratégia, validados pela faixa de cada um e contra as ações cadastradas. Ligar o automático na partida também grava aqui.",
@@ -2790,7 +2790,7 @@
     "/api/settings/notification-types": {
       "get": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Tipos de notificação",
         "description": "As seções do jornal, os tipos de manchete e os avisos do jogador, com o texto da configuração e o padrão de cada um.",
@@ -2832,7 +2832,7 @@
     "/api/settings/folders": {
       "get": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Caminho das pastas do app",
         "description": "Onde ficam o config.toml e os logs no computador do host.",
@@ -2879,7 +2879,7 @@
     "/api/settings/open-folder": {
       "post": {
         "tags": [
-          "Settings"
+          "Configurações"
         ],
         "summary": "Abrir uma pasta do app no computador do host",
         "description": "Abre a pasta de configurações (`target=config`) ou de logs (`target=logs`) no gerenciador de arquivos. Só atende o próprio computador do host; sem interface gráfica responde 409 com o caminho.",
@@ -2935,7 +2935,7 @@
     "/api/import-assets/coverage": {
       "get": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Cobertura das séries",
         "description": "Retorna cada série da base (indicadores e ações) com o início, o fim do dado real e o fim do dado gerado.",
@@ -2981,10 +2981,10 @@
     "/api/import-assets/indicators": {
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Atualizar todos os indicadores",
-        "description": "Busca CDI, SELIC, IPCA, PTAX e o Focus no Banco Central e o Ibovespa no yfinance, a partir do último valor guardado.",
+        "description": "Busca CDI, Selic, IPCA, PTAX e o Focus no Banco Central e o Ibovespa no yfinance, a partir do último valor guardado.",
         "operationId": "refresh_all_indicators_api_import_assets_indicators_post",
         "responses": {
           "204": {
@@ -3016,7 +3016,7 @@
     "/api/import-assets/indicators/{series}": {
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Atualizar um indicador",
         "description": "Busca um indicador a partir do último valor real guardado e devolve os dias gerados que o real que chegou ocupou.",
@@ -3076,7 +3076,7 @@
     "/api/import-assets/stocks/{ticker}/asset-class": {
       "put": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Alterar a classe de um ativo",
         "description": "Define se o ativo é ação, FII, ETF ou BDR, o que decide a alíquota e a isenção do IR na venda.",
@@ -3132,7 +3132,7 @@
     "/api/import-assets/stocks/{ticker}/origin": {
       "put": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Alterar a origem de um ativo",
         "description": "Define se o ativo é nacional ou internacional: o internacional anda com o dólar da partida, o nacional com a bolsa daqui.",
@@ -3188,7 +3188,7 @@
     "/api/import-assets/stocks/{ticker}/segment": {
       "put": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Classificar um ativo por setor e segmento",
         "description": "Põe o ativo no setor e segmento informados, criando-os pelo nome quando ainda não existem.",
@@ -3242,7 +3242,7 @@
       },
       "delete": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Remover a classificação de um ativo",
         "description": "Tira o ativo do setor e do segmento; ele passa a aparecer como sem setor.",
@@ -3288,7 +3288,7 @@
     "/api/import-assets/stocks/{ticker}": {
       "delete": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Apagar um ativo",
         "description": "Apaga o ativo com o histórico de preços, o perfil e a classificação. A exclusão só é bloqueada pelo ativo citado em uma partida salva, por ordem, desenho, recomendação ou manchete.",
@@ -3334,7 +3334,7 @@
     "/api/import-assets/sectors": {
       "get": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Setores e segmentos",
         "description": "Retorna os setores em uso, cada um com os seus segmentos, para sugerir na classificação.",
@@ -3380,7 +3380,7 @@
     "/api/import-assets/yfinance": {
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Importar dados de yfinance",
         "description": "Importa dados de ativos do yfinance para um ticker especificado e devolve a série como ficou na base e os dias gerados que o real ocupou.",
@@ -3432,7 +3432,7 @@
     "/api/import-assets/yfinance/batch": {
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Importar dados de múltiplos ativos via yfinance",
         "description": "Baixa dados de vários ativos em uma única chamada ao yfinance e devolve o resultado de cada código: importado (com a série como ficou na base), não encontrado ou com falha.",
@@ -3488,7 +3488,7 @@
     "/api/import-assets/csv": {
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Importar dados de CSV",
         "description": "Importa dados de ativos a partir de um arquivo CSV enviado via multipart/form-data e devolve a série como ficou na base e os dias gerados que o real ocupou.",
@@ -3540,7 +3540,7 @@
     "/api/import-assets/correct-price-errors": {
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Corrigir erros de dado do yfinance",
         "description": "Procura nos pregões reais já guardados os dias em que o preço foi a quase zero ou disparou e voltou em poucos pregões, e troca o fechamento deles pela interpolação dos vizinhos. Cripto fica de fora. Devolve quantos dias foram trocados e em quantos ativos.",
@@ -3582,7 +3582,7 @@
     "/api/import-assets/settings": {
       "get": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Configurações da importação",
         "description": "Retorna como o host quer a importação, como corrigir ou não os erros de dado do yfinance.",
@@ -3622,7 +3622,7 @@
       },
       "put": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Atualizar as configurações da importação",
         "description": "Grava como a importação trata os erros de dado do yfinance. Vale para as próximas importações; o que já está na base fica como está.",
@@ -3674,7 +3674,7 @@
     "/api/import-assets/stocks/{ticker}/suggestion": {
       "get": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Sugestão de setor do yfinance",
         "description": "Setor e segmento que o yfinance sugere para o ativo, com as ações em circulação e a alavanca de preço da estatal, ou nada quando ele não sabe.",
@@ -3735,7 +3735,7 @@
     "/api/import-assets/stocks/{ticker}/state": {
       "get": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Obter a marcação de estatal",
         "description": "A fatia do governo, as ações em circulação e a alavanca de preço do ativo marcado como estatal, ou nada quando ele é uma empresa comum.",
@@ -3794,7 +3794,7 @@
       },
       "put": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Marcar um ativo como estatal",
         "description": "Marca o ativo como estatal com a fatia do governo, as ações em circulação e a alavanca de preço. Vale para as partidas criadas depois; a partida em andamento não muda.",
@@ -3848,7 +3848,7 @@
       },
       "delete": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Tirar a marcação de estatal",
         "description": "Tira a marcação de estatal do ativo; ele volta a ser uma empresa comum nas próximas partidas.",
@@ -3894,7 +3894,7 @@
     "/api/import-assets/stocks/{ticker}/profile/refresh": {
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Atualizar o perfil do ativo",
         "description": "Refaz a consulta do perfil (nome, tipo, setor e indústria) ao yfinance e troca o que estava guardado.",
@@ -3940,7 +3940,7 @@
     "/api/import-assets/tickers": {
       "get": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Sugestão de código de ativo",
         "description": "Códigos da B3 que o yfinance acha para o texto digitado, com o nome da empresa. Com menos de 2 caracteres devolve vazio sem consultar a fonte.",
@@ -3999,7 +3999,7 @@
     "/api/import-assets/future": {
       "get": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Futuro gerado",
         "description": "Os controles do futuro gravado, quando há um: semente, temperatura, nível e surtos de inflação, até quando vai, até onde o real já chegou depois dele e quantas partidas salvas jogaram dias dele.",
@@ -4047,7 +4047,7 @@
       },
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Gravar o futuro",
         "description": "Gera todas as séries e troca o futuro gravado pelo novo. As partidas salvas que jogaram dias do futuro anterior guardam a própria cópia. O progresso sai no evento future_recording_progress; cancelar ou falhar não muda nada na base.",
@@ -4099,7 +4099,7 @@
     "/api/import-assets/future/preview": {
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Prévia do futuro",
         "description": "Gera sem gravar o Ibovespa, os indicadores e o ativo pedido com os controles informados, e devolve as curvas e os números da prévia. A primeira chamada lê o histórico; as seguintes só geram.",
@@ -4151,7 +4151,7 @@
     "/api/import-assets/future/cancel": {
       "post": {
         "tags": [
-          "Import Assets"
+          "Central de dados"
         ],
         "summary": "Cancelar a gravação do futuro",
         "description": "Interrompe a gravação em andamento antes da próxima série; a gravação responde 409 e a base fica como estava.",
@@ -4186,7 +4186,7 @@
     "/api/internal/realtime-events-schema": {
       "get": {
         "tags": [
-          "Realtime"
+          "Eventos em tempo real"
         ],
         "summary": "[DEV] Catálogo de payloads de eventos realtime",
         "description": "Existe apenas para expor os schemas dos payloads WebSocket no OpenAPI e alimentar `pnpm run types:generate` (types/events.ts). Nunca deve ser chamada por clientes reais.",
@@ -4228,7 +4228,7 @@
     "/api/set-speed": {
       "post": {
         "tags": [
-          "Simulation Control"
+          "Ritmo da partida"
         ],
         "summary": "Definir velocidade da simulação",
         "description": "Ajusta a velocidade de execução da simulação (0 para pausar, valores maiores para acelerar).",
@@ -4280,7 +4280,7 @@
     "/api/get-simulation-state": {
       "get": {
         "tags": [
-          "Simulation Control"
+          "Ritmo da partida"
         ],
         "summary": "Obter estado da simulação",
         "description": "Retorna o estado atual da simulação incluindo data, velocidade e saldo do cliente.",
@@ -4327,7 +4327,7 @@
     "/api/session/init": {
       "post": {
         "tags": [
-          "Authentication"
+          "Sessão e jogador"
         ],
         "summary": "Inicializa a sessão",
         "description": "Garante que o cliente possua um client_id persistido no cookie. Se já existir, retorna o existente. Se não existir, cria um novo e salva no cookie.",
@@ -4362,7 +4362,7 @@
     "/api/session/me": {
       "get": {
         "tags": [
-          "Authentication"
+          "Sessão e jogador"
         ],
         "summary": "Obter dados da sessão",
         "description": "Retorna as informações da sessão atual do cliente autenticado.",
@@ -4409,7 +4409,7 @@
     "/api/session/logout": {
       "post": {
         "tags": [
-          "Authentication"
+          "Sessão e jogador"
         ],
         "summary": "Logout do cliente",
         "description": "Encerra a sessão removendo a presença do cliente e invalidando o cookie de autenticação.",
@@ -4449,7 +4449,7 @@
     "/api/user/register": {
       "post": {
         "tags": [
-          "Authentication"
+          "Sessão e jogador"
         ],
         "summary": "Registrar novo usuário",
         "description": "Cria um novo usuário com o nickname fornecido para o client_id atual. Com a partida em andamento, o depósito inicial só vem ao entrar nela.",
@@ -4506,7 +4506,7 @@
     "/api/user/claim": {
       "post": {
         "tags": [
-          "Authentication"
+          "Sessão e jogador"
         ],
         "summary": "Recuperar usuário existente",
         "description": "Permite recuperar um usuário existente pelo nickname após limpar o navegador ou trocar de dispositivo.",
@@ -4563,7 +4563,7 @@
     "/api/user": {
       "delete": {
         "tags": [
-          "Authentication"
+          "Sessão e jogador"
         ],
         "summary": "Deletar usuário",
         "description": "Remove permanentemente o usuário atual e todos os dados relacionados (em cascata).",
@@ -4603,7 +4603,7 @@
     "/api/statistics/overview": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: geral",
         "description": "Ranking dos jogadores das simulações informadas pelo retorno sobre o capital aportado, com a média da sala.",
@@ -4660,7 +4660,7 @@
     "/api/statistics/highlights": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: destaques",
         "description": "Quem teve o maior retorno, a menor queda, mais negócios e mais IR pago, e o melhor mês de quem pede.",
@@ -4722,7 +4722,7 @@
     "/api/statistics/returns": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: rentabilidade",
         "description": "Patrimônio e retorno acumulado de cada jogador dia a dia, com o CDI e o Ibovespa do mesmo período como referência. Numa simulação só com mais de um ano, as séries trazem o fechamento de cada semana (até cinco anos) ou de cada mês.",
@@ -4779,7 +4779,7 @@
     "/api/statistics/risk": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: risco",
         "description": "Drawdown e volatilidade em janela móvel de cada jogador dia a dia, com as métricas de risco do período. Numa simulação só com mais de um ano, as séries trazem o fechamento de cada semana (até cinco anos) ou de cada mês.",
@@ -4836,7 +4836,7 @@
     "/api/statistics/score-history": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: nota ao longo da partida",
         "description": "A nota geral de cada jogador (e de cada equipe) no fim de cada mês, a partir do primeiro mês com nota; o último ponto é a nota de hoje.",
@@ -4893,7 +4893,7 @@
     "/api/statistics/composition": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: composição",
         "description": "Caixa, renda variável e renda fixa de cada jogador dia a dia, e a exposição e o lucro por setor. Numa simulação só com mais de um ano, as séries trazem o fechamento de cada semana (até cinco anos) ou de cada mês.",
@@ -4950,7 +4950,7 @@
     "/api/statistics/operations": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: operações",
         "description": "Negócios executados, volume por mês, giro, IR pago e custo de impacto de cada jogador.",
@@ -5007,7 +5007,7 @@
     "/api/statistics/bots": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: bots",
         "description": "Os bots das simulações informadas: a estratégia em que terminaram, os parâmetros com rótulo e unidade, quem os adicionou e se o log de ordens já abriu.",
@@ -5068,7 +5068,7 @@
     "/api/statistics/bots/log": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: log de ordens do bot",
         "description": "As ordens que o bot enviou, da mais recente para a mais antiga. Recusa com 403 enquanto a partida corre e com 404 quem não é bot dela.",
@@ -5153,7 +5153,7 @@
     "/api/statistics/next-update": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Estatísticas: próxima atualização",
         "description": "Dias da partida em que as estatísticas fecharam o mês pela última vez e em que fecham de novo. A última é nula antes da primeira virada; a próxima, quando a partida termina antes.",
@@ -5195,7 +5195,7 @@
     "/api/economic-indicators": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Obter indicadores econômicos",
         "description": "Retorna os indicadores econômicos da simulação atual.",
@@ -5237,10 +5237,10 @@
     "/api/economy": {
       "get": {
         "tags": [
-          "Statistics"
+          "Estatísticas"
         ],
         "summary": "Obter o painel da economia",
-        "description": "A SELIC, o IPCA de 12 meses, o juro real, a meta de inflação, o crescimento do PIB e o desemprego, um ponto por mês desde o início da partida até hoje, os dias em que o Copom mudou a SELIC e o que puxa o crescimento hoje. Nas partidas com a expansão Governo & Política, traz também a dívida em % do PIB e o prêmio de risco de cada ponto e o resumo da dívida.",
+        "description": "A Selic, o IPCA de 12 meses, o juro real, a meta de inflação, o crescimento do PIB e o desemprego, um ponto por mês desde o início da partida até hoje, os dias em que o Copom mudou a Selic e o que puxa o crescimento hoje. Nas partidas com a expansão Governo & Política, traz também a dívida em % do PIB e o prêmio de risco de cada ponto e o resumo da dívida.",
         "operationId": "get_economy_api_economy_get",
         "responses": {
           "200": {
@@ -5279,7 +5279,7 @@
     "/api/statement": {
       "get": {
         "tags": [
-          "Statement"
+          "Extrato"
         ],
         "summary": "Extrato de caixa",
         "description": "Uma página dos lançamentos que mexeram no caixa pessoal do jogador, do mais novo ao mais antigo, com o caixa depois de cada um. O saldo conta todos os lançamentos da carteira, e o filtro só escolhe quais linhas aparecem. Paginado por `offset` e `limit`; a primeira página devolve `as_of_id`, o corte que as seguintes mandam de volta para ler o extrato do mesmo momento. A conta de gestora não entra.",
@@ -5471,7 +5471,7 @@
     "/api/statement/summary": {
       "get": {
         "tags": [
-          "Statement"
+          "Extrato"
         ],
         "summary": "Resumo do extrato",
         "description": "Quanto os lançamentos filtrados puseram e tiraram do caixa, a variação e quantos são, contra o total da carteira.",
@@ -5623,7 +5623,7 @@
     "/api/statement/facets": {
       "get": {
         "tags": [
-          "Statement"
+          "Extrato"
         ],
         "summary": "Contagens dos filtros do extrato",
         "description": "Quantos lançamentos cada tipo e cada ativo têm na carteira, quantos não têm ativo e o primeiro e o último dia do extrato.",
@@ -5670,7 +5670,7 @@
     "/api/achievements": {
       "get": {
         "tags": [
-          "Achievements"
+          "Conquistas"
         ],
         "summary": "Conquistas do jogador",
         "description": "O catálogo inteiro com o que o jogador já desbloqueou e o progresso das que têm meta. Conquista secreta bloqueada não traz nome nem descrição.",
@@ -5721,7 +5721,7 @@
     "/api/achievements/seen": {
       "post": {
         "tags": [
-          "Achievements"
+          "Conquistas"
         ],
         "summary": "Marcar conquistas como vistas",
         "description": "Chamado ao abrir a tela de conquistas: tira o selo de nova das desbloqueadas até aqui.",
@@ -5761,7 +5761,7 @@
     "/api/summaries": {
       "get": {
         "tags": [
-          "Summaries"
+          "Resumos"
         ],
         "summary": "Resumos do jogador",
         "description": "As retrospectivas do ano do jogador na partida em andamento, do mais novo para o mais antigo.",
@@ -5812,7 +5812,7 @@
     "/api/news": {
       "get": {
         "tags": [
-          "News"
+          "Jornal"
         ],
         "summary": "Jornal da partida",
         "description": "As manchetes de um mês da partida em andamento, da mais nova para a mais antiga.",
@@ -5872,7 +5872,7 @@
     "/api/variable-income/{asset}/news": {
       "get": {
         "tags": [
-          "News"
+          "Jornal"
         ],
         "summary": "Manchetes de um ativo",
         "description": "As manchetes da partida em andamento que citam o ativo, da mais antiga para a mais nova. O gráfico do ativo marca nelas os dias com notícia.",
@@ -5929,7 +5929,7 @@
     "/api/pending": {
       "get": {
         "tags": [
-          "Pending"
+          "Pendências"
         ],
         "summary": "Pendências do jogador",
         "description": "O que pede ação do jogador agora, das graves para as de aviso: parcela em atraso, caixa negativo ou curto, estratégia desligada por erro, risco de impeachment, convite de vice e campanha aberta sem filiação.",
@@ -5980,7 +5980,7 @@
     "/api/correlation/assets": {
       "get": {
         "tags": [
-          "Correlation"
+          "Correlação"
         ],
         "summary": "Ativos da correlação",
         "description": "Tickers com preço para a ferramenta de correlação e o último dia que a janela alcança. Na partida, a janela termina na data da simulação.",
@@ -6022,7 +6022,7 @@
     "/api/correlation": {
       "get": {
         "tags": [
-          "Correlation"
+          "Correlação"
         ],
         "summary": "Matriz de correlação",
         "description": "Correlação dos retornos diários de cada par de tickers, com o Ibovespa como referência, na janela que termina em `end`, e os pares que se destacam. Na partida, `end` é sempre a data da simulação e a média da carteira usa as ações de quem pede.",
@@ -6118,7 +6118,7 @@
     "/api/credit": {
       "get": {
         "tags": [
-          "Credit"
+          "Crédito"
         ],
         "summary": "Obter o crédito",
         "description": "Retorna a dívida, a nota de risco, a oferta de empréstimo, os empréstimos, as próximas parcelas, o histórico de 12 meses e as sugestões para subir a nota.",
@@ -6185,7 +6185,7 @@
     "/api/credit/quote": {
       "get": {
         "tags": [
-          "Credit"
+          "Crédito"
         ],
         "summary": "Simular um empréstimo",
         "description": "Calcula parcela, juro no prazo, cronograma completo, alavancagem antes e depois, a nota projetada e quanto passa do limite.",
@@ -6278,7 +6278,7 @@
     "/api/credit/loans": {
       "post": {
         "tags": [
-          "Credit"
+          "Crédito"
         ],
         "summary": "Contratar um empréstimo",
         "description": "Assina o empréstimo com o juro da nota de hoje, travado até o fim, e credita o valor no caixa.",
@@ -6348,7 +6348,7 @@
     "/api/credit/payroll/quote": {
       "get": {
         "tags": [
-          "Credit"
+          "Crédito"
         ],
         "summary": "Simular um consignado",
         "description": "Só para o Servidor, na conta pessoal. Calcula parcela, juro no prazo, a margem consignável (35% do salário líquido do mês) livre e o maior valor que ela sustenta no prazo.",
@@ -6441,10 +6441,10 @@
     "/api/credit/payroll": {
       "post": {
         "tags": [
-          "Credit"
+          "Crédito"
         ],
         "summary": "Contratar um consignado",
-        "description": "Assina o consignado com a SELIC do dia mais 2 pontos ao ano, travados até o fim, e credita o valor no caixa. A parcela sai do salário na virada do mês, a partir da primeira virada que vem 30 dias ou mais depois do contrato. Quitar e amortizar usam as rotas dos empréstimos, com o id devolvido.",
+        "description": "Assina o consignado com a Selic do dia mais 2 pontos ao ano, travados até o fim, e credita o valor no caixa. A parcela sai do salário na virada do mês, a partir da primeira virada que vem 30 dias ou mais depois do contrato. Quitar e amortizar usam as rotas dos empréstimos, com o id devolvido.",
         "operationId": "contract_payroll_api_credit_payroll_post",
         "security": [
           {
@@ -6518,7 +6518,7 @@
     "/api/credit/loans/{loan_id}/prepayment": {
       "get": {
         "tags": [
-          "Credit"
+          "Crédito"
         ],
         "summary": "Prévia de pagar antes",
         "description": "Mostra as duas formas de amortizar (diminuir o prazo ou a parcela) com o juro economizado de cada uma, e o que custa quitar tudo hoje.",
@@ -6611,7 +6611,7 @@
       },
       "post": {
         "tags": [
-          "Credit"
+          "Crédito"
         ],
         "summary": "Amortizar um empréstimo",
         "description": "Paga uma parte do saldo devedor agora e diminui o prazo ou a parcela.",
@@ -6691,7 +6691,7 @@
     "/api/credit/loans/{loan_id}/payoff": {
       "post": {
         "tags": [
-          "Credit"
+          "Crédito"
         ],
         "summary": "Quitar um empréstimo",
         "description": "Paga o saldo devedor do dia, sem os juros que ainda não correram.",
@@ -6761,7 +6761,7 @@
     "/api/credit/loans/{loan_id}/overdue": {
       "post": {
         "tags": [
-          "Credit"
+          "Crédito"
         ],
         "summary": "Pagar a parcela em atraso",
         "description": "Paga as parcelas em atraso do empréstimo com a multa de 2% e a mora até hoje.",
@@ -6831,7 +6831,7 @@
     "/api/government/election": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter a eleição",
         "description": "Retorna as datas, os grupos de eleitores, os partidos com chapa, filiados, verba, bandeiras e perfil, as pesquisas com a margem de erro (no total e por grupo), o apoio e a rejeição do partido de quem vê em cada grupo, a disputa do 2º turno (pesquisa semanal, para onde foram os votos de quem saiu, declarações e contribuições), as doações, o resultado dos turnos, o governo em vigor e o ranking de jogadores e de partidos. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
@@ -6878,7 +6878,7 @@
     "/api/government/map": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter o mapa do Brasil",
         "description": "Retorna os 27 estados e as 5 regiões, cada um com o eleitorado, a margem da pesquisa e a mistura de grupos de eleitores; a pesquisa atual em cada lugar (com a variação desde a anterior; entre os turnos, só os finalistas), o resultado do último turno, a rejeição de cada partido e a aprovação do governo. A região é a soma dos estados pesada pelo eleitorado. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
@@ -6925,7 +6925,7 @@
     "/api/government/map/timeline": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter a linha do tempo do mapa",
         "description": "Retorna os anos de eleição, os pontos da régua do ano escolhido (as pesquisas mensais, o 1º turno, as pesquisas semanais e o 2º turno, com o que cada um mostrou no mapa) e os marcos entre dois pontos (promessas, campanha e alianças). Sem `year`, vale o ciclo em curso. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
@@ -6990,7 +6990,7 @@
     "/api/government/parties": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Fundar um partido",
         "description": "Funda um partido com nome, sigla de 2 a 8 letras, cor, 3 bandeiras diferentes (Mercado livre e Justiça social não andam juntas) e a contribuição mensal de quem funda, que pode ser zero e fica salva no perfil. Desde o 1º dia da partida, menos entre os turnos; um partido por jogador.",
@@ -7040,7 +7040,7 @@
     "/api/government/parties/{party_id}/members": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Filiar-se a um partido",
         "description": "Entra no partido escolhendo quanto contribui por mês, que pode ser zero e fica salva no perfil. Um partido por vez.",
@@ -7101,7 +7101,7 @@
     "/api/government/membership": {
       "delete": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Sair do partido",
         "description": "A contribuição para na hora e o que já saiu do caixa não volta. A fundadora que sai passa o partido ao filiado mais antigo; o último a sair desfaz o partido.",
@@ -7141,7 +7141,7 @@
     "/api/government/membership/contribution": {
       "put": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Mudar a contribuição",
         "description": "Troca a contribuição mensal ao partido; vale a partir do próximo dia 1º e fica salva no perfil. Pode ser zero.",
@@ -7191,7 +7191,7 @@
     "/api/government/congress/guidance": {
       "put": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Orientar a bancada numa votação",
         "description": "O líder do partido (o fundador; se ele sai, o filiado mais antigo) orienta a bancada com Sim ou Não numa medida da fila, ou no pedido de impeachment aberto quando `measure_id` vem nulo. Vale até o fim do dia da votação; sem orientação, a bancada segue a orientação padrão do partido. Com acordo de apoio em vigor, orientar Não numa medida rompe o acordo e exige `break_deal` verdadeiro. Recusa com 403 para quem não é líder e com 409 quando o partido não tem bancada, a votação já fechou ou falta a confirmação da quebra.",
@@ -7241,7 +7241,7 @@
     "/api/government/congress/impeachment": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Pedir o impeachment do presidente",
         "description": "O líder do partido (o fundador; se ele sai, o filiado mais antigo) abre o pedido de impeachment; a casa vota no dia de votação do mês seguinte. Só abre contra o governo de um presidente jogador, com a aprovação abaixo do piso e depois da carência, para um partido com bancada que não seja o do presidente, e cada partido pede uma vez por mandato. Se a casa rejeitar, o partido que pediu ganha rejeição nos grupos que ainda aprovam o presidente. Recusa com 403 para quem não é líder e com 409 quando alguma dessas condições falha.",
@@ -7281,7 +7281,7 @@
     "/api/government/base": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter a base do governo no Congresso",
         "description": "Retorna o partido do governo, as bancadas da casa com a situação de cada uma (na base, esperando resposta, o que impede propor), os acordos de apoio por emenda em vigor ou esperando resposta (preço, prazo, medidas orientadas Sim, cadeiras da base se acabar), o total das emendas e a última votação com a desobediência da base. Pública: a sala inteira vê. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
@@ -7328,7 +7328,7 @@
     "/api/government/deals/preview": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Ver a prévia de uma proposta de acordo",
         "description": "Para a bancada `bloc_key`, retorna a emenda (fração do PIB por ano e reais por mês), o prazo, as cadeiras da base antes e depois, a dívida no fim do mandato sem e com o acordo, os grupos do aliado e, no partido do computador, se ele deve aceitar e quantas bandeiras divide com o governo. Recusa com 404 quando a bancada não tem cadeira.",
@@ -7386,7 +7386,7 @@
     "/api/government/deals": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Propor um acordo de apoio",
         "description": "O presidente propõe à bancada entrar na base até a véspera da posse do novo Congresso: a emenda é 0,005% do PIB por ano por cadeira (o centrão, 1,5 vez; com a aprovação abaixo de 35, mais 50%) e a bancada orienta Sim em tudo o que o governo propuser. O partido de jogador tem 15 dias para responder; o do computador responde no pregão seguinte. Recusa com 403 para quem não preside e com 409 quando o partido já está na base, tem proposta esperando, recusou há menos de 30 dias ou o impeachment está em votação.",
@@ -7436,7 +7436,7 @@
     "/api/government/deals/answer": {
       "put": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Responder a proposta de acordo",
         "description": "O líder do partido aceita ou recusa a proposta que espera resposta; o acordo vale a partir de hoje. Ao aceitar, pode endereçar a emenda a um setor (e segmento), cujas ações sobem enquanto o acordo valer. Recusar não custa nada e não leva endereço (422). Recusa com 404 sem proposta ou setor desconhecido e com 409 depois do prazo.",
@@ -7486,7 +7486,7 @@
     "/api/government/deals/{deal_id}/demand": {
       "put": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Responder a cobrança da bancada",
         "description": "Com a aprovação abaixo de 35 no fechamento do mês, cada bancada da base cobra 50% a mais por 15 dias. O presidente aceita (o acordo segue até o fim do mandato, no preço novo) ou recusa (a bancada sai da base, sem rejeição). Recusa com 403 para quem não preside e com 409 sem cobrança aberta ou depois do prazo.",
@@ -7547,7 +7547,7 @@
     "/api/government/deals/leave": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Sair da base do governo",
         "description": "O líder do partido aliado rompe o acordo: a emenda para e os grupos do governo somam rejeição ao partido dele. Recusa com 403 para quem não lidera o partido e com 409 quando o partido não está na base.",
@@ -7587,7 +7587,7 @@
     "/api/government/deals/{deal_id}": {
       "delete": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Cancelar a proposta de acordo",
         "description": "O presidente cancela a proposta antes da resposta. Recusa com 403 para quem não preside e com 409 quando a proposta já foi respondida.",
@@ -7638,7 +7638,7 @@
     "/api/government/deals/{deal_id}/break": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Romper o acordo de apoio",
         "description": "O presidente para de pagar a emenda: o acordo acaba na hora e os grupos do aliado somam rejeição ao partido do governo. Recusa com 403 para quem não preside e com 409 quando o acordo não está em vigor.",
@@ -7689,7 +7689,7 @@
     "/api/government/parties/guidance": {
       "put": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Mudar a orientação padrão do partido",
         "description": "O líder troca a orientação padrão da bancada para um valor: Sim ou Não nas medidas que mais puxam esse valor. Vale quando o líder não orienta a votação.",
@@ -7739,7 +7739,7 @@
     "/api/government/parties/expel": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Expulsar um filiado",
         "description": "Só a fundadora expulsa. A expulsão é pública; se o expulso era candidato ou vice, a vaga abre.",
@@ -7789,7 +7789,7 @@
     "/api/government/parties/ticket": {
       "put": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Montar a chapa",
         "description": "Só a fundadora inscreve o candidato, entre os filiados, até o fim da inscrição (último dia do mês anterior ao 1º turno). Não vale quem já é vice de outra chapa nem quem é igual ao vice convidado. Inscrever não convida ninguém: o convite do vice é outro comando.",
@@ -7839,7 +7839,7 @@
     "/api/government/parties/vice": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Convidar o vice",
         "description": "Só a fundadora convida um jogador da sala (de outro partido ou sem partido) para vice, na mesma janela da chapa. O mesmo jogador pode receber convites de várias chapas e aceita uma só. A chapa tem uma vaga: o convite novo ocupa o lugar do anterior, que é avisado. Não vale quem já aceitou ser vice de outra chapa nem quem é candidato de outra.",
@@ -7887,7 +7887,7 @@
       },
       "delete": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Retirar o convite de vice",
         "description": "Retira o convite aguardando, o vice já aceito ou a marca de convite recusado; o vice é avisado. Recusa com 409 sem convite.",
@@ -7927,7 +7927,7 @@
     "/api/government/vice/answer": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Responder ao convite de vice",
         "description": "Aceita ou recusa o convite de uma chapa (`party_id`). Aceitar recusa os outros convites abertos de quem responde, e as outras chapas são avisadas. Recusar não muda o partido de quem responde: a vaga volta para a fundadora indicar outro jogador.",
@@ -7977,7 +7977,7 @@
     "/api/government/federations/preview": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Ver o que a federação muda antes de propor",
         "description": "Para o parceiro `partner_id` e o partido do candidato `candidate_party_id`, retorna a fatia de cada um nos votos da casa e a barreira, o partido que orienta a bancada, quantas promessas saem sem custo, a verba de cada um, as datas em que a federação vale e a rejeição de cada grupo hoje, a do parceiro e a federada. Só o fundador. Recusa com 409 quando os dois não podem se federar.",
@@ -8034,7 +8034,7 @@
     "/api/government/federations": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Propor uma federação",
         "description": "O fundador propõe a outro partido que os dois concorram numa lista e numa chapa só: o candidato é de um dos dois, e o partido dele lidera. A federação vale na eleição em curso (ou na seguinte, se um dos dois já tem federação) e até a posse depois da eleição seguinte. A proposta vence em 7 dias, ou antes se o outro partido se federar; o partido do computador responde no pregão seguinte. Recusa com 409 quando o proponente já tem proposta enviada aberta, um dos dois já está federado nas duas eleições, saiu de uma federação ou entre os turnos.",
@@ -8082,7 +8082,7 @@
       },
       "delete": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Sair da federação",
         "description": "Sair antes do prazo desfaz a federação na hora para os dois partidos. Quem saiu fica impedido de se federar até a eleição seguinte. O jornal noticia. Recusa com 404 quando o partido não está numa federação.",
@@ -8122,7 +8122,7 @@
     "/api/government/federations/proposal": {
       "delete": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Retirar a proposta de federação",
         "description": "O fundador retira a proposta que enviou antes da resposta. Recusa com 409 sem proposta enviada.",
@@ -8162,7 +8162,7 @@
     "/api/government/federations/answer": {
       "put": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Responder a proposta de federação",
         "description": "O fundador do partido convidado aceita ou recusa uma das propostas recebidas (`proposal_id`); recusar não custa nada. Aceitar forma a federação na hora, o jornal noticia, e as outras propostas abertas dos dois partidos caem com aviso. Recusa com 404 sem essa proposta e com 409 quando ela deixou de valer.",
@@ -8212,7 +8212,7 @@
     "/api/government/donations": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Doar a um finalista",
         "description": "Entre os turnos, quem ficou de fora doa a um dos finalistas, até a véspera do 2º turno. A doação é pública, sai do caixa de uma vez e vira apoio do finalista.",
@@ -8262,7 +8262,7 @@
     "/api/government/runoff/endorsement": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Declarar apoio no 2º turno",
         "description": "A fundadora do partido que ficou de fora declara apoio a um dos finalistas, ou neutralidade (sem partido no pedido). A declaração é uma só e não se desfaz: os indecisos que vieram do partido seguem o apoio na medida da confiança de cada grupo nele. Vale até a véspera do 2º turno; o partido do computador declara sozinho.",
@@ -8312,7 +8312,7 @@
     "/api/government/runoff/contribution": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Contribuir na campanha do 2º turno",
         "description": "Cada filiado de finalista faz uma contribuição única, paga na hora da própria carteira. O valor rende pela raiz do total do partido, igual em todos os grupos, e sai primeiro dos indecisos de cada grupo. Vale até a véspera do 2º turno.",
@@ -8362,7 +8362,7 @@
     "/api/government/campaign": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter as ações de campanha do meu partido",
         "description": "Retorna, para o partido de quem vê, o preço de cada ação (TV, evento, comício e ataque), o que o dado rola em cada grupo e quanto a ação rende hoje pelo retorno decrescente, o apoio e a rejeição do partido, os rivais, as últimas ações, a verba de base e quanto do apoio de hoje ainda vale no 1º turno. Só os filiados veem; recusa com 409 a quem não tem partido.",
@@ -8409,7 +8409,7 @@
     "/api/government/campaign/history": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter o histórico de campanha do meu partido",
         "description": "Cada ação dos filiados com o dado e o efeito no dia, a verba de base e os ataques recebidos (sem o dado do rival), com quanto cada um vale hoje depois da queda pela metade a cada 3 meses. Só os filiados do partido veem.",
@@ -8456,7 +8456,7 @@
     "/api/government/campaign/actions": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Disparar uma ação de campanha",
         "description": "Qualquer filiado dispara TV, evento com um grupo, comício ou ataque a um rival e paga na hora, da própria carteira. O dado sai da semente da partida e a resposta traz o número tirado, a faixa e o efeito. Vale da abertura da campanha até a véspera do 1º turno; a ação que falha antes do dado não cobra nada.",
@@ -8513,7 +8513,7 @@
     "/api/government/promises": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter as promessas da minha chapa",
         "description": "Retorna, para a fundadora do partido, as promessas anunciadas, as medidas gerais que se prometem com o que valem hoje e o passo de referência, os setores e até quando a lista aceita mudança (o último dia de inscrição das chapas). Recusa com 403 a quem não funda o partido.",
@@ -8558,7 +8558,7 @@
       },
       "put": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Anunciar as promessas da chapa",
         "description": "Só a fundadora define a lista (até 3 medidas), da abertura da campanha até o fim da inscrição das chapas. Medida com valor leva um alvo; medida de setor é sim ou não. A promessa rende apoio desde o anúncio; retirar, trocar ou baixar o alvo depois dele soma rejeição nos grupos que queriam a medida. A lista substitui a anterior.",
@@ -8608,7 +8608,7 @@
     "/api/government/promises/preview": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Simular as promessas da chapa",
         "description": "Mostra a lista de promessas como ficaria, sem anunciá-la: em cada grupo de eleitores, o apoio que cada promessa rende hoje (já descontado pela rejeição do partido), a afinidade e a reparação de rejeição se for cumprida e a rejeição que soma se for descumprida, mais a rejeição que voltar atrás nas já anunciadas custaria.",
@@ -8665,7 +8665,7 @@
     "/api/government/balances": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter os balanços de promessas",
         "description": "O balanço das promessas de cada governo que acabou, do mais recente ao mais antigo: o estado de cada promessa (cumprida, em andamento, descumprida ou na direção contrária) e a fração do caminho andada. Os números por grupo (afinidade somada e rejeição somada ou reparada) só chegam aos filiados do partido da chapa.",
@@ -8716,7 +8716,7 @@
     "/api/government": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter o governo",
         "description": "Retorna o governo em vigor, a aprovação com o histórico e os fatores, os impostos de hoje, as medidas por setor, a fila do Congresso (pública) com o efeito de cada medida no orçamento e o da fila inteira, o próximo voto e a carteira congelada do presidente. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
@@ -8763,7 +8763,7 @@
     "/api/government/status": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter o resumo do governo",
         "description": "Retorna o que as telas de qualquer página leem do governo: quem governa, a aprovação geral com o histórico, quantas medidas esperam o próximo voto e a data dele, e, para o presidente, até quando a carteira fica congelada e o salário do cargo. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
@@ -8810,7 +8810,7 @@
     "/api/government/budget": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter o orçamento",
         "description": "Retorna a conta do governo no último fechamento de mês (receita, gasto, juros, resultado e dívida, em % do PIB por ano e em reais), a receita de cada imposto do jogo contra a política padrão, os fechamentos já feitos, a projeção da dívida até o fim do mandato e a curva do prêmio de risco. Pública: a sala inteira vê. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
@@ -8857,7 +8857,7 @@
     "/api/government/initial-account": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter a conta inicial do governo",
         "description": "Para uma data de início, mostra o que a partida herda nas duas contas iniciais: a dívida do fim do ano anterior em % do PIB, o resultado primário (zero na jogável, o real do ano de início na realista) e o prêmio de risco que a dívida já cobra. Antes de a sala existir, o lobby usa para explicar a escolha.",
@@ -8916,7 +8916,7 @@
     "/api/government/measures": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Propor uma medida",
         "description": "Só o presidente propõe. A medida entra na fila do Congresso na hora, sem pausar a partida; no último dia útil do mês o Congresso vota a fila com chance igual à aprovação, e a aprovada vale 90 dias depois.",
@@ -8966,7 +8966,7 @@
     "/api/government/measures/preview": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Simular uma medida",
         "description": "Mostra o que a medida faria sem propô-la: faixa na régua, marca do governo antes e depois, pontos na aprovação, chance no próximo voto, quando passaria a valer, o efeito estimado no orçamento (imposto atingido, receita, resultado e dívida no fim do mandato) e, nas medidas de setor, quem tem os ativos atingidos.",
@@ -9023,10 +9023,10 @@
     "/api/government/selic": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
-        "summary": "Marcar a SELIC da próxima reunião do Copom",
-        "description": "Só o presidente marca, e só na partida com a SELIC nas mãos do governo. A taxa anda em passos de 0,25 ponto e no máximo o teto de hoje a partir da atual; a reunião re-limita pelo teto do dia dela, e a nova SELIC vale do dia seguinte. Nula desmarca: sem decisão, a SELIC fica.",
+        "summary": "Marcar a Selic da próxima reunião do Copom",
+        "description": "Só o presidente marca, e só na partida com a Selic nas mãos do governo. A taxa anda em passos de 0,25 ponto e no máximo o teto de hoje a partir da atual; a reunião re-limita pelo teto do dia dela, e a nova Selic vale do dia seguinte. Nula desmarca: sem decisão, a Selic fica.",
         "operationId": "set_selic_api_government_selic_post",
         "requestBody": {
           "content": {
@@ -9073,7 +9073,7 @@
     "/api/government/measures/{measure_id}": {
       "delete": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Retirar uma medida da fila",
         "description": "Só o presidente retira, e só antes do voto do Congresso.",
@@ -9124,7 +9124,7 @@
     "/api/government/measures/{measure_id}/repropose": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Propor de novo uma medida rejeitada",
         "description": "A medida rejeitada deste governo volta à fila do Congresso para o próximo voto.",
@@ -9175,7 +9175,7 @@
     "/api/government/state-companies": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter as estatais",
         "description": "Retorna o resumo (o que o governo tem nas estatais, o que elas renderam ao Tesouro em 12 meses, a inflação represada e o teto de pontos de IPCA), uma linha por estatal com a ordem dada e a em vigor, os movimentos recentes e as ofertas de privatização abertas com o pedido de quem vê. A sala inteira lê; `is_president` diz quem comanda. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
@@ -9222,7 +9222,7 @@
     "/api/government/state-companies/found-preview": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Simular a fundação de uma estatal",
         "description": "Só o presidente simula. Retorna a medida de fundar (voto, vigência e efeito na dívida) e os efeitos da empresa: o capital posto, o gasto da fundação por mês, o empurrão permanente no crescimento e o dividendo esperado ao Tesouro por ano.",
@@ -9279,7 +9279,7 @@
     "/api/government/state-companies/{ticker}/order-preview": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Simular as ordens de uma estatal",
         "description": "Mostra o efeito de cada degrau do controle de preço (pontos de IPCA, corte de lucro, fator de preço e de dividendo, dividendo esperado ao Tesouro por mês e o motivo de estar bloqueado pelo teto) e de cada política de dividendos, mais o teto que sobra à estatal. A sala inteira lê.",
@@ -9337,7 +9337,7 @@
     "/api/government/state-companies/{ticker}/order": {
       "put": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Dar a ordem a uma estatal",
         "description": "Só o presidente dá, e só à estatal ativa e sem privatização na fila. A ordem (degrau do controle de preço e política de dividendos) vale do mês seguinte; o degrau que levaria a soma de todas as estatais acima do teto de pontos de IPCA é recusado.",
@@ -9398,7 +9398,7 @@
     "/api/government/state-companies/offer/reservation": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Reservar ações na oferta de privatização",
         "description": "Pede a quantidade de ações na oferta aberta, sem reservar caixa: cada pedido substitui o anterior e o caixa só paga no fechamento. Recusa com 409 fora da janela da oferta.",
@@ -9448,7 +9448,7 @@
     "/api/government/sovereign-fund": {
       "get": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Obter o Fundo Soberano",
         "description": "Retorna o caixa do fundo, o que o Tesouro aportou e o que voltou a ele (vendas e dividendos), o teto de fatia por empresa e por gestora e a carteira com a fatia de cada ativo. A sala inteira lê; `is_president` diz a quem a conta do fundo se abre. Recusa com 409 quando a partida não usa a expansão Governo & Política.",
@@ -9495,7 +9495,7 @@
     "/api/government/sovereign-fund/contribution-preview": {
       "post": {
         "tags": [
-          "Government"
+          "Governo e eleição"
         ],
         "summary": "Simular um aporte no Fundo Soberano",
         "description": "Só o presidente simula. Retorna a medida de aportar (voto, vigência e efeito na dívida) e o caixa do fundo antes e depois. O aporte não move o PIB. Para propor, use a medida `CONTRIBUTE_SOVEREIGN_FUND` com o valor em reais.",
@@ -9552,7 +9552,7 @@
     "/api/funds": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Listar as gestoras da partida",
         "description": "Cada gestora com os termos, o PL por cota de agora, o preço de ranking e as cotas de quem consulta.",
@@ -9601,7 +9601,7 @@
       },
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Fundar uma gestora",
         "description": "O ticker tem quatro letras e o sufixo 11 e fica reservado ao fundador. A gestora nasce sem cotas: o gestor integraliza antes de abrir a oferta.",
@@ -9658,7 +9658,7 @@
     "/api/funds/accounts": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Listar as contas com que o jogador opera",
         "description": "A conta pessoal primeiro e depois cada gestora que o jogador gere, com o caixa de cada uma e o último dia do congelamento, quando o gestor governa o país.",
@@ -9709,7 +9709,7 @@
     "/api/funds/offers": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Listar as ofertas públicas",
         "description": "A preferência de quem consulta nas emissões abertas, as vendas abertas a qualquer investidor (oferta de abertura de gestora nova e sobra de emissão) e as encerradas com o preço da cota hoje ao lado do preço da oferta.",
@@ -9756,7 +9756,7 @@
     "/api/funds/ticker-check": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Conferir a sigla de uma gestora",
         "description": "Diz se a sigla está livre, fora do formato (quatro letras e 11), é de um ativo ou já é de uma gestora (com o nome do dono). Não altera nada.",
@@ -9814,7 +9814,7 @@
     "/api/funds/{fund_id}": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Detalhar uma gestora",
         "description": "Quem tem as cotas, a composição, o desempenho de 12 meses contra o CDI, a série de preço e PL, o último relatório mensal, as taxas, os movimentos, a oferta em andamento e as cotas de quem consulta. A carteira posição a posição e o quanto o gestor vende sem perder o controle só vêm para o gestor.",
@@ -9872,7 +9872,7 @@
     "/api/funds/{fund_id}/reports/{month}": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Ler o relatório de um mês da gestora",
         "description": "O relatório do mês fechado (formato aaaa-mm): as posições do último pregão, o PL por cota contra o CDI, o rendimento, as taxas pagas e as operações do mês. Qualquer jogador da sala lê; o mês só existe depois da virada seguinte à oferta.",
@@ -9940,7 +9940,7 @@
     "/api/funds/{fund_id}/contributions": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Integralizar a gestora",
         "description": "O gestor passa caixa e ações da própria carteira à gestora e recebe cotas ao patrimônio líquido do dia (100 por cota na primeira integralização). Só vale antes da oferta pública.",
@@ -10008,7 +10008,7 @@
     "/api/funds/{fund_id}/offer": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Abrir a oferta pública",
         "description": "Põe à venda, ao patrimônio líquido do dia, a quantidade de cotas informada. A oferta abre uma vez só, lista a cota no mercado e dura cinco pregões, contando o da abertura.",
@@ -10074,7 +10074,7 @@
       },
       "delete": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Encerrar a oferta pública",
         "description": "Retira do mercado as cotas da oferta que ainda não foram vendidas. A oferta também fecha sozinha ao fim do quinto pregão.",
@@ -10125,7 +10125,7 @@
     "/api/funds/{fund_id}/issuance": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Anunciar a emissão de cotas",
         "description": "Emite cotas novas ao patrimônio líquido por cota do dia, com o preço fixo até o fim. Os cotistas jogadores têm dez pregões de preferência, na proporção que tinham no anúncio; depois a sobra abre a todos por cinco pregões e o que não vender não nasce. O dinheiro entra no caixa da gestora.",
@@ -10193,7 +10193,7 @@
     "/api/funds/{fund_id}/issuance/subscriptions": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Comprar na preferência da emissão",
         "description": "O cotista compra cotas novas ao preço fixo da emissão, até o direito que a proporção dele no anúncio deu. Vale só nos pregões da preferência.",
@@ -10254,7 +10254,7 @@
     "/api/funds/{fund_id}/issuance/preview": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Prever uma emissão",
         "description": "Ao PL por cota de hoje: o caixa que a emissão traz, o direito de preferência do gestor e o controle dele se comprar ou não. Só o gestor consulta; não altera nada.",
@@ -10322,7 +10322,7 @@
     "/api/funds/{fund_id}/directed-issuance": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Emitir cotas novas dirigidas",
         "description": "Depois da oferta pública, o gestor principal emite cotas novas a um só comprador, ao maior entre o PL por cota e o preço de ranking, sem comissão. Sem `buyer_nickname` ele compra para si: a emissão liquida na hora e a resposta é 204. Com o apelido de um co-gestor ativo, a oferta guarda só a quantidade, espera a resposta dele por 7 dias (201) e o preço e o teto valem na aceitação. O dinheiro quita primeiro a taxa a pagar da gestora. Vale só com a gestora sem oferta, emissão, recompra ou assembleia em andamento; fora do modo aquisição hostil a emissão vai até o total de cotas, e nele o principal e os co-gestores somados não passam do teto de participação.",
@@ -10391,7 +10391,7 @@
       },
       "delete": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Cancelar a oferta de cotas novas",
         "description": "O gestor principal retira a oferta que espera resposta.",
@@ -10442,7 +10442,7 @@
     "/api/funds/{fund_id}/directed-issuance/acceptance": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Aceitar a oferta de cotas novas",
         "description": "O co-gestor compra as cotas ao preço e dentro do teto de agora, pagando do caixa pessoal. Sem saldo, 409.",
@@ -10493,7 +10493,7 @@
     "/api/funds/{fund_id}/directed-issuance/refusal": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Recusar a oferta de cotas novas",
         "description": "A oferta se encerra sem emitir cotas.",
@@ -10544,7 +10544,7 @@
     "/api/funds/{fund_id}/directed-issuance/preview": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Prever uma emissão dirigida",
         "description": "Vista de quem consulta como comprador: preço (o maior entre o PL por cota e o preço de ranking), custo, caixa pessoal, parte que quita a taxa a pagar e a que fica no caixa, teto de cotas, participação antes e depois e PL por cota depois. Consultam o principal e os co-gestores ativos; não altera nada.",
@@ -10612,7 +10612,7 @@
     "/api/funds/{fund_id}/issuance/subscription-preview": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Prever a compra na preferência",
         "description": "O custo, o caixa pessoal e a parte do jogador depois de comprar a quantidade de cotas informada. Não altera nada.",
@@ -10680,7 +10680,7 @@
     "/api/funds/{fund_id}/buyback": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Abrir a recompra de cotas",
         "description": "Põe no livro uma ordem de compra da gestora pela quantidade e até o preço máximo informados, paga com o caixa dela. As cotas compradas deixam de existir. Uma recompra por vez, e a ordem não casa com cotas do próprio gestor.",
@@ -10746,7 +10746,7 @@
       },
       "delete": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Cancelar o resto da recompra",
         "description": "Tira do livro o que a recompra ainda não comprou e devolve o caixa reservado. O que já foi comprado fica queimado.",
@@ -10797,7 +10797,7 @@
     "/api/funds/{fund_id}/assembly": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Convocar a assembleia de troca de gestor",
         "description": "Quem tem 10% ou mais das cotas convoca, indicando a si mesmo ou um aliado jogador para a gestão. Indicado o próprio convocador, a votação abre já por 5 pregões; um aliado tem 5 pregões para aceitar. Uma assembleia a cada 3 meses por gestora; durante ela a gestora não emite cotas.",
@@ -10856,7 +10856,7 @@
       },
       "delete": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Cancelar o convite da assembleia",
         "description": "Quem convocou cancela o convite que o aliado ainda não respondeu. O cancelamento não conta no intervalo entre assembleias.",
@@ -10907,7 +10907,7 @@
     "/api/funds/{fund_id}/assembly/fee-increase": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Levar um aumento de taxa à assembleia",
         "description": "Só o gestor principal propõe, sem exigir cotas. A votação abre já por 5 pregões entre os cotistas que não operam a gestora; os bots cotistas e o Mercado votam com o peso das cotas, a favor quando a gestora bateu o CDI nos últimos 126 pregões e contra quando não. Vence quem tem mais cotas a favor que contra, e sem voto nenhum a proposta cai. Aprovada, a taxa nova vale no primeiro dia útil do mês seguinte ao resultado. Uma votação aberta por vez, sem intervalo entre propostas.",
@@ -10968,7 +10968,7 @@
     "/api/funds/{fund_id}/assembly/merge": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Levar a fusão de duas gestoras às assembleias",
         "description": "O gestor principal das duas propõe que a gestora do caminho incorpore a outra. A votação abre já nas duas assembleias, por 5 pregões, entre os cotistas jogadores (o gestor e os co-gestores votam; bots e formador de mercado não). Cada assembleia aprova por mais cotas a favor que contra. Aprovada nas duas, a incorporada passa tudo à incorporadora e os cotistas dela trocam as cotas pela relação dos patrimônios por cota; quem votou contra na incorporada sai pelo patrimônio por cota. Se o caixa e a renda fixa de liquidez diária das duas somados não cobrem a saída, a fusão não passa.",
@@ -11029,7 +11029,7 @@
     "/api/funds/{fund_id}/assembly/merge/preview": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Prévia da fusão de duas gestoras",
         "description": "A relação de troca de cotas pelos patrimônios por cota de hoje, e a incorporadora depois da fusão. Só o gestor principal das duas consulta.",
@@ -11096,7 +11096,7 @@
     "/api/funds/{fund_id}/assembly/acceptance": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Aceitar o convite da assembleia",
         "description": "O aliado indicado aceita e a votação abre, com quem convocou a favor.",
@@ -11147,7 +11147,7 @@
     "/api/funds/{fund_id}/assembly/refusal": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Recusar o convite da assembleia",
         "description": "O aliado indicado recusa e a assembleia se encerra, sem contar no intervalo entre assembleias.",
@@ -11198,7 +11198,7 @@
     "/api/funds/{fund_id}/assembly/vote": {
       "put": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Votar na assembleia",
         "description": "O cotista vota a favor ou contra a pauta, e muda o voto até o fim da votação. O peso é o das cotas dele no fechamento do último pregão. Na troca de gestor o gestor não vota e as cotas dele contam contra; no aumento de taxa o gestor e os co-gestores não votam e não pesam, e os bots e o Mercado votam pelo desempenho. Cada pauta tem a sua votação.",
@@ -11259,7 +11259,7 @@
     "/api/funds/{fund_id}/comanagers": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Convidar um co-gestor",
         "description": "O gestor principal convida um jogador (bot não) a operar a carteira e dividir as taxas. O convite reserva a parte, vale por 7 dias e a gestora aceita até 3 co-gestores, contando os convites. O co-gestor só opera a carteira.",
@@ -11320,7 +11320,7 @@
     "/api/funds/{fund_id}/comanagers/acceptance": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Aceitar o convite de co-gestão",
         "description": "O convidado passa a operar a carteira da gestora na hora; a parte dele vale nas taxas do mês seguinte.",
@@ -11371,7 +11371,7 @@
     "/api/funds/{fund_id}/comanagers/refusal": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Recusar o convite de co-gestão",
         "description": "O convite some e a parte reservada volta ao gestor principal.",
@@ -11422,7 +11422,7 @@
     "/api/funds/{fund_id}/comanagers/me": {
       "delete": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Sair da co-gestão",
         "description": "O co-gestor deixa a gestão e o acesso à carteira cai no mesmo pregão. A parte dele volta ao gestor principal na próxima divisão de taxa.",
@@ -11473,7 +11473,7 @@
     "/api/funds/{fund_id}/comanagers/{comanager_player_id}/share": {
       "put": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Mudar a parte de um co-gestor",
         "description": "A parte nova vale nas taxas do mês seguinte; as partes dos co-gestores precisam deixar parte para o gestor principal. Pedir a parte de hoje desfaz a mudança agendada.",
@@ -11543,7 +11543,7 @@
     "/api/funds/{fund_id}/comanagers/{comanager_player_id}": {
       "delete": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Remover um co-gestor ou retirar o convite",
         "description": "O gestor principal tira o co-gestor e o acesso cai no mesmo pregão; a parte volta a ele na próxima divisão de taxa. Num convite pendente, só o retira.",
@@ -11603,7 +11603,7 @@
     "/api/funds/{fund_id}/buyback/preview": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Prever uma recompra",
         "description": "O custo ao preço máximo, quanto dele é ágio sobre o PL por cota, o caixa que sobra, o PL por cota de quem fica e o controle do gestor. Só o gestor consulta; não altera nada.",
@@ -11688,7 +11688,7 @@
     "/api/funds/{fund_id}/distribution": {
       "put": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Mudar a parte do lucro que a gestora distribui",
         "description": "A parte do lucro realizado do mês que vira rendimento aos cotistas, de 0% a 100%. A nova parte fica pendente e vale a partir do primeiro dia útil do mês seguinte, junto das taxas.",
@@ -11756,7 +11756,7 @@
     "/api/funds/{fund_id}/fees": {
       "put": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Mudar as taxas da gestora",
         "description": "As taxas novas ficam pendentes e valem a partir do primeiro dia útil do mês seguinte, dentro dos tetos da partida. Em gestora com cotistas só a baixa passa por aqui: subir taxa vai à assembleia.",
@@ -11824,7 +11824,7 @@
     "/api/funds/{fund_id}/strategy": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Obter o automático da gestora",
         "description": "Retorna a estratégia que opera a carteira da gestora (ou nenhuma, no manual), o erro que a devolveu ao manual e o painel desde que ligou. O principal e os co-gestores ativos consultam.",
@@ -11880,7 +11880,7 @@
       },
       "put": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Ligar, ajustar ou desligar o automático da gestora",
         "description": "Liga a estratégia na carteira da gestora, troca por outra, ajusta os parâmetros ou, sem chave, volta ao manual. Os parâmetros aceitos ficam salvos no perfil do jogador, como no automático pessoal. A estratégia opera pela conta da gestora e não compra cota de gestora. O principal e os co-gestores ativos ligam, inclusive na presidência do principal, quando a estratégia descongela a carteira.",
@@ -11941,7 +11941,7 @@
     "/api/funds/{fund_id}/strategy/{key}/view": {
       "post": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Calcular o que a estratégia faria na carteira da gestora",
         "description": "Valida os parâmetros e devolve o ranking ou a alocação da estratégia sobre a carteira da gestora de hoje, sem salvar nem executar nada.",
@@ -12018,7 +12018,7 @@
     "/api/funds/{fund_id}/strategy/log": {
       "get": {
         "tags": [
-          "Funds"
+          "Gestoras"
         ],
         "summary": "Listar o registro do automático da gestora",
         "description": "Retorna, da mais recente para a mais antiga, as ordens enviadas pela estratégia da gestora e as mudanças de modo dela. Com `before`, devolve as linhas mais antigas que a linha de id `before`.",
@@ -12114,7 +12114,7 @@
     "/api/strategies": {
       "get": {
         "tags": [
-          "Strategy"
+          "Estratégias automáticas"
         ],
         "summary": "Listar as estratégias",
         "description": "Retorna as estratégias do app, com a regra, os parâmetros, a faixa de cada um e o padrão calculado para a partida. Com `fund`, só as que operam a carteira de uma gestora (sem Cotas de gestoras).",
@@ -12172,7 +12172,7 @@
     "/api/strategies/me": {
       "get": {
         "tags": [
-          "Strategy"
+          "Estratégias automáticas"
         ],
         "summary": "Obter a minha estratégia",
         "description": "Retorna a estratégia que o jogador deixou ligada (ou nenhuma, no modo manual), o erro que o devolveu ao manual e o painel desde que ligou.",
@@ -12217,7 +12217,7 @@
       },
       "put": {
         "tags": [
-          "Strategy"
+          "Estratégias automáticas"
         ],
         "summary": "Ligar, ajustar ou desligar a estratégia",
         "description": "Liga a estratégia com os parâmetros, troca por outra, ajusta os parâmetros ou, sem chave, volta ao manual. Ligar, trocar e desligar cancelam as ordens abertas do jogador. Os parâmetros aceitos ficam salvos no perfil e abrem o formulário da estratégia nas próximas partidas.",
@@ -12267,7 +12267,7 @@
     "/api/strategies/me/error-seen": {
       "post": {
         "tags": [
-          "Strategy"
+          "Estratégias automáticas"
         ],
         "summary": "Marcar o erro como visto",
         "description": "Registra que o jogador viu o erro que desligou a estratégia, para o aviso do menu sair.",
@@ -12307,7 +12307,7 @@
     "/api/strategies/{key}/signal": {
       "post": {
         "tags": [
-          "Strategy"
+          "Estratégias automáticas"
         ],
         "summary": "Calcular o sinal de uma estratégia",
         "description": "Valida os parâmetros e devolve as linhas e os marcadores que a estratégia desenha no ativo, sem salvar nada.",
@@ -12370,7 +12370,7 @@
     "/api/strategies/{key}/view": {
       "post": {
         "tags": [
-          "Strategy"
+          "Estratégias automáticas"
         ],
         "summary": "Calcular o ranking ou a alocação de uma estratégia",
         "description": "Valida os parâmetros e devolve o ranking ou a alocação da estratégia sobre a carteira do jogador de hoje, sem salvar nem executar nada.",
@@ -12438,7 +12438,7 @@
     "/api/strategies/me/log": {
       "get": {
         "tags": [
-          "Strategy"
+          "Estratégias automáticas"
         ],
         "summary": "Listar o registro da estratégia",
         "description": "Retorna, da mais recente para a mais antiga, as ordens enviadas pela estratégia e as mudanças de modo do jogador. Com `before`, devolve as linhas mais antigas que a linha de id `before`.",
@@ -12525,7 +12525,7 @@
     "/api/simulation/status": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Obter status da simulação",
         "description": "Retorna o status atual da simulação (ativa ou inativa) e seus parâmetros.",
@@ -12567,7 +12567,7 @@
     "/api/simulation/create": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Criar nova simulação",
         "description": "Cria e inicia uma nova simulação com os parâmetros fornecidos (datas, capital inicial, contribuição mensal).",
@@ -12624,7 +12624,7 @@
     "/api/simulation/continue": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Continuar a simulação selecionada",
         "description": "Retoma a simulação salva que o host selecionou, a partir do dia seguinte ao último evento registrado.",
@@ -12671,7 +12671,7 @@
     "/api/simulation/selection": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Selecionar simulação salva",
         "description": "Escolhe a simulação salva a continuar. As cores e as equipes da sala passam a ser as guardadas nela. Apenas o host pode executar.",
@@ -12719,7 +12719,7 @@
       },
       "delete": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Remover a seleção da simulação salva",
         "description": "Volta ao lobby de partida nova; as cores da sala ficam como estão e podem ser trocadas. Apenas o host pode executar.",
@@ -12759,7 +12759,7 @@
     "/api/simulation/settings": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Obter configurações da simulação",
         "description": "Retorna as configurações da simulação atual e indica se o usuário é o host.",
@@ -12804,7 +12804,7 @@
       },
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Atualizar configurações da simulação",
         "description": "Atualiza os parâmetros da simulação (datas, capital, contribuição mensal). Recusa com 409 enquanto uma partida salva está selecionada: continuar usa as regras gravadas nela. Apenas o host pode executar.",
@@ -12859,7 +12859,7 @@
       },
       "delete": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Restaurar configurações da simulação",
         "description": "Apaga as regras lembradas da próxima partida e volta aos padrões do config.toml. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.",
@@ -12906,7 +12906,7 @@
     "/api/simulation/{simulation_id}": {
       "delete": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Excluir simulação salva",
         "description": "Apaga a partida salva e tudo o que ela guarda; não dá para desfazer. Recusa a partida em andamento e a selecionada no lobby. Apenas o host pode executar.",
@@ -12955,7 +12955,7 @@
       },
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Obter uma simulação salva",
         "description": "Retorna uma simulação salva como a lista a mostra: onde parou, quem venceu e a colocação do jogador.",
@@ -13013,7 +13013,7 @@
     "/api/simulation/list": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Listar simulações salvas",
         "description": "Retorna o histórico de simulações, ordenado pela última vez jogada, com onde cada uma parou e quem venceu as terminadas.",
@@ -13082,7 +13082,7 @@
     "/api/simulation/price-impact-preview": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Prévia do impacto de preço",
         "description": "Quanto uma compra de 10% do volume médio diário move o preço no pregão seguinte e como o efeito some até voltar ao histórico.",
@@ -13147,7 +13147,7 @@
     "/api/simulation/stop": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Parar simulação",
         "description": "Encerra a simulação atual manualmente.",
@@ -13187,7 +13187,7 @@
     "/api/simulation/players": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Listar jogadores ativos",
         "description": "Retorna a lista de todos os usuários ativos na simulação atual, cada um com a sua cor.",
@@ -13233,7 +13233,7 @@
     "/api/simulation/players/{nickname}": {
       "delete": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Remover um jogador da sala",
         "description": "Tira a pessoa da sala no lobby: a vaga e a cor ficam livres e a página dela encerra a sessão com o aviso de que o host a removeu. Recusa com 409 o host e a partida em andamento; com 404, quem não está na sala (para bots, use a rota de bots). Apenas o host pode executar.",
@@ -13284,7 +13284,7 @@
     "/api/simulation/players/me/color": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Escolher a cor do jogador",
         "description": "Troca a cor do jogador na sala. Vale o primeiro pedido: se a cor já tem dono, a resposta é 409 e o jogador fica com a que tinha.",
@@ -13334,7 +13334,7 @@
     "/api/simulation/players/me/team": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Escolher a equipe do jogador",
         "description": "Escolhe a equipe do jogador na sala, quando a partida é em equipes. Equipe não tem dono nem limite de membros; quem já jogou a partida salva selecionada não troca.",
@@ -13384,7 +13384,7 @@
     "/api/simulation/players/me/profession": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Escolher a profissão do jogador",
         "description": "Escolhe a profissão do jogador na sala, quando o viver de renda joga com profissões. Profissão não tem dono nem limite de jogadores; responde 409 fora desse modo, com a partida em andamento e para quem já jogou a partida salva selecionada.",
@@ -13434,7 +13434,7 @@
     "/api/simulation/heir-capital": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Capital inicial do Herdeiro",
         "description": "O caixa com que o Herdeiro entra na sala: o da sala mais a herança, pelas regras da partida salva selecionada ou, sem seleção, pelas da nova partida.",
@@ -13476,7 +13476,7 @@
     "/api/simulation/preparations": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Preparação dos jogadores no lobby",
         "description": "O que cada jogador da sala preparou para a partida (fundar partido, filiar-se, chapa e vice, e fundar gestora com a expansão Gestoras ligada), os conflitos de sigla, nome e cor e o motivo da trava, quando há.",
@@ -13518,7 +13518,7 @@
     "/api/simulation/players/me/preparation": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "O que da preparação só o jogador vê",
         "description": "O convite de vice que o jogador recebeu e o que ele enviou, enquanto sem resposta, e o partido em que ele entrou e que saiu da preparação. Quem fundou na última sala e chega a uma sala nova volta fundando o Meu partido.",
@@ -13563,7 +13563,7 @@
       },
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Preparar a campanha do jogador",
         "description": "Escolhe o que o jogador faz no começo da partida: fundar o Meu partido (com a chapa), convidar ou retirar o vice da chapa que fundou, entrar no partido que outro jogador preparou ou nada. Salvar a fundação não convida ninguém. Só vale em partida nova com a expansão ligada; recusa com 409 fora disso.",
@@ -13620,7 +13620,7 @@
     "/api/simulation/players/me/fund-preparation": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Preparar a gestora do jogador",
         "description": "Escolhe se o jogador funda a Minha gestora no 1º dia da partida ou fica sem gestora; sem escolha salva, é sem gestora. Fundar exige a Minha gestora salva no perfil. Recusa com 409 com a partida em andamento ou salva selecionada; com a expansão Gestoras desligada a escolha fica guardada e é ignorada.",
@@ -13677,7 +13677,7 @@
     "/api/simulation/players/me/fund-preparation/comanagers": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Convidar um co-gestor no lobby",
         "description": "Quem funda a gestora convida um jogador da sala a co-gestor, com a parte das taxas (fração entre 0 e 1). Sem `share`, retira o convite, tira o co-gestor que aceitou ou limpa a marca de recusa. A gestora aceita até 3 co-gestores, contando os convites sem resposta, e as partes deixam ao menos 1% ao principal; recusa com 409 acima do teto. Quem aceitou entra ativo na gestora no 1º dia da partida.",
@@ -13734,7 +13734,7 @@
     "/api/simulation/players/me/fund-preparation/comanagers/answer": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Responder ao convite de co-gestão do lobby",
         "description": "O jogador convidado a co-gestor da gestora de um fundador (`owner`) aceita ou recusa. Aceitar uma gestora não recusa os convites das outras. Recusa com 404 se não há esse convite.",
@@ -13791,7 +13791,7 @@
     "/api/simulation/players/me/preparation/vice": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Responder ao convite de vice",
         "description": "O jogador convidado para vice na chapa de um fundador (`owner`) aceita ou recusa. Aceitar recusa os outros convites abertos dele. Recusa com 404 se não há esse convite.",
@@ -13848,7 +13848,7 @@
     "/api/simulation/players/me/preparation/federation": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Propor federação no lobby",
         "description": "O fundador propõe federação ao fundador de outro partido preparado, nomeando a federação e o candidato da chapa. Sem `partner`, retira a proposta ou desfaz a federação combinada. Cada fundador envia uma proposta por vez e pode receber várias. Recusa com 409 se o proponente já tem proposta enviada ou um dos dois já tem federação combinada.",
@@ -13905,7 +13905,7 @@
     "/api/simulation/players/me/preparation/federation/answer": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Responder à proposta de federação do lobby",
         "description": "O fundador convidado aceita ou recusa a federação que um fundador (`owner`) propôs. Aceitar derruba as outras propostas que envolvem um dos dois. Recusa com 404 se não há essa proposta.",
@@ -13962,7 +13962,7 @@
     "/api/simulation/teams/distribute": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Distribuir quem falta nas equipes",
         "description": "Põe cada jogador sem equipe na equipe com menos gente. Apenas o host pode executar.",
@@ -14002,7 +14002,7 @@
     "/api/simulation/match-players": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Listar jogadores da partida em andamento",
         "description": "Retorna todos que jogam a partida ativa, online ou não, cada um com a sua cor. Serve a quem chega e escolhe uma cor que sobrou.",
@@ -14048,7 +14048,7 @@
     "/api/simulation/match-parties": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Listar os partidos da partida em andamento",
         "description": "Retorna a sigla de cada partido da partida ativa, em ordem alfabética; vazia sem a expansão Governo & Política. Serve a quem chega e escolhe o partido do Comissionado.",
@@ -14094,7 +14094,7 @@
     "/api/simulation/bots/strategies": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Listar as estratégias para os bots",
         "description": "As estratégias do app com os parâmetros, a faixa de cada um e o padrão calculado para a data de início (a informada em `start_date` ou, sem ela, a das regras do lobby), e os nomes sugeridos para o bot. A estratégia que exige uma expansão só vem quando a sala a tem: `funds_enabled` (Gestoras) e `government_enabled` (Governo) informados mandam (o backtest passa falso nos dois), e sem eles valem as regras da sala. Serve também à preparação de cada jogador no lobby.",
@@ -14191,7 +14191,7 @@
     "/api/simulation/bots/tickers": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Listar as ações que um bot pode operar",
         "description": "Os tickers cadastrados com o nome da empresa, em ordem alfabética de ticker, para escolher as ações de uma estratégia antes de a partida começar.",
@@ -14237,7 +14237,7 @@
     "/api/simulation/bots": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Adicionar um bot à sala",
         "description": "Cria um jogador sem pessoa por trás, com a estratégia, a cor e a equipe escolhidas, e o põe na primeira vaga livre. Recusa com 409 o nome repetido na sala, a cor com dono e a partida salva selecionada; com 423, a sala cheia. Apenas o host pode executar.",
@@ -14294,7 +14294,7 @@
     "/api/simulation/bots/batch": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Adicionar vários bots à sala",
         "description": "Cria de uma vez um bot por item, cada um com a próxima cor livre e sem equipe. Ou entram todos ou nenhum: recusa com 409 o nome repetido na sala ou no próprio lote e a partida salva selecionada; com 423, o lote que passa das vagas livres. Apenas o host pode executar.",
@@ -14355,7 +14355,7 @@
     "/api/simulation/bots/{nickname}": {
       "put": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Configurar um bot da sala",
         "description": "Troca a estratégia, os parâmetros, o nome, a cor e a equipe do bot. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. Apenas o host pode executar.",
@@ -14414,7 +14414,7 @@
       },
       "delete": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Remover um bot da sala",
         "description": "Tira o bot da sala: a vaga e a cor ficam livres. Recusa com 409 o bot da partida salva selecionada e a partida em andamento. Apenas o host pode executar.",
@@ -14465,7 +14465,7 @@
     "/api/simulation/goal-progress": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Progresso da corrida à meta",
         "description": "A meta e o patrimônio de cada jogador no último pregão simulado, para a trilha da corrida. Depois disso, o evento `goal_progress_update` traz cada dia. Só existe fora da partida Clássica.",
@@ -14507,7 +14507,7 @@
     "/api/simulation/life": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Vida financeira do jogador",
         "description": "No viver de renda: o salário e a despesa do mês, as demissões que tiram salário, a meta do dia, o juro que o caixa negativo paga por pregão e quantos meses de despesa o caixa cobre.",
@@ -14554,7 +14554,7 @@
     "/api/simulation/profession-state": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Estado da mecânica da profissão do jogador",
         "description": "A profissão de quem pede na partida e o estado da mecânica dela. A profissão sem mecânica devolve o estado vazio.",
@@ -14601,7 +14601,7 @@
     "/api/simulation/profession": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Página Profissão do jogador",
         "description": "O que a página Profissão mostra: o cabeçalho com a renda do mês, o reajuste acima do IPCA, a chance de demissão e o imprevisto de saúde; os indicadores que mexem na renda, com os 12 últimos meses; e o bloco da mecânica da profissão (FGTS e hora extra do CLT, margem do consignado do Servidor, CDBs da casa do Bancário, herança, partido e comissões). Responde 409 sem partida ou com salário igual para todos.",
@@ -14648,7 +14648,7 @@
     "/api/simulation/house-picks": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Ações do relatório da casa do Corretor",
         "description": "A ação e o lado (compra ou venda) de cada recomendação do relatório vigente da casa, para o selo na Renda variável. Só o Corretor vê: para as demais profissões, e antes do primeiro relatório, a lista vem vazia. Não traz preço-alvo nem preço futuro. Responde 409 sem partida.",
@@ -14699,7 +14699,7 @@
     "/api/simulation/overtime": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Ligar ou desligar a hora extra do CLT",
         "description": "Liga (`enabled: true`) ou desliga a hora extra de quem é CLT na partida com profissões: ligada, a renda bruta sobe 25% e o imprevisto de saúde custa o dobro. Só existe com o PIB de 12 meses a partir de zero: ligar com PIB negativo responde 409, e a hora extra ligada desliga sozinha na virada do mês em que o PIB fica negativo. Responde 409 para outra profissão e para o estado que já é o pedido.",
@@ -14756,7 +14756,7 @@
     "/api/simulation/exchange-lock": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Contratar a trava de câmbio do Exportador",
         "description": "Contrata um câmbio futuro para `share` (de 1% a 100%) da receita exportada por `months` (6 ou 12) meses: a parte travada recebe pelo dólar do dia corrigido pelo CDI contra os Fed Funds, suba ou caia o dólar. Vale a partir do próximo pagamento, não se desfaz antes do vencimento e não ajusta o caixa. Responde 409 para outra profissão, para fração ou prazo fora do permitido e com outra trava ativa.",
@@ -14813,7 +14813,7 @@
     "/api/simulation/export-mix": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Mudar o mix de exportação do Exportador",
         "description": "Muda a fração exportada da receita (de 0% a 100%): a parte exportada segue o dólar e a vendida no Brasil segue o PIB. Vale a partir do próximo pagamento. A mudança é livre na primeira vez e depois só no 1º dia do trimestre seguinte: antes disso responde 409, assim como para outra profissão e para a fração que já é a atual.",
@@ -14870,7 +14870,7 @@
     "/api/simulation/price": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Salvar o preço do Autônomo",
         "description": "Salva o preço por atendimento, em reais, de 20% abaixo a 50% acima da referência do mercado do dia. Vale a partir do próximo pagamento. O primeiro ajuste é livre e depois o preço muda uma vez por mês, no 1º dia do mês seguinte ao último ajuste: antes disso responde 409, assim como para o preço fora da faixa e para outra profissão.",
@@ -14927,7 +14927,7 @@
     "/api/simulation/reinvest-share": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Salvar a fração reinvestida do Empreendedor",
         "description": "Salva a fração do lucro do mês que volta para a empresa e vira capital, de 0 a 1 em passos de 0,01. Vale a partir do próximo pagamento e pode mudar quando quiser. Responde 409 para a fração fora da faixa e para outra profissão.",
@@ -14984,7 +14984,7 @@
     "/api/simulation/sell-capital": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Vender parte da empresa do Empreendedor",
         "description": "Vende 10%, 25%, 50% ou 100% do capital da empresa a qualquer momento: a parte vendida sai do capital e entra no caixa com o desconto de 20%. Responde 409 para a fração fora dessas opções, para a empresa sem capital e para outra profissão.",
@@ -15041,7 +15041,7 @@
     "/api/simulation/buy-property": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Comprar a oferta do mês de imóvel do Locador",
         "description": "Compra a oferta do mês do tamanho pedido pelo preço do IVG-R do dia: o caixa paga o preço mais 5% de ITBI e corretagem e o imóvel entra alugado a 0,5% do preço ao mês. Cada oferta se compra uma vez. Responde 409 para o caixa que não cobre a compra, para a oferta já comprada e para outra profissão.",
@@ -15098,7 +15098,7 @@
     "/api/simulation/sell-property": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Vender um imóvel do Locador",
         "description": "Põe o imóvel à venda: a venda conclui em 1 mês, pelo valor do dia da conclusão menos 5% de ITBI e corretagem, e até lá o imóvel segue rendendo. Não se desfaz. Responde 404 para o imóvel que não é do jogador, 409 para o imóvel já à venda e para outra profissão.",
@@ -15155,7 +15155,7 @@
     "/api/simulation/convert-pension": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Converter parte da previdência do Aposentado em renda",
         "description": "Converte parte do saldo da previdência em renda vitalícia: o valor sai do saldo e do patrimônio e passa a render todo mês, para sempre, ao juro real do dia. Responde 409 para o valor fora de R$ 0,01 até o saldo, para o juro real zerado ou negativo e para outra profissão.",
@@ -15212,7 +15212,7 @@
     "/api/simulation/redeem-pension": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Resgatar parte da previdência do Aposentado",
         "description": "Resgata parte do saldo da previdência: o valor sai do saldo e cai no caixa depois do IR regressivo da faixa do tempo no plano (35% até 2 anos, 10% depois de 10). Responde 409 para o valor fora de R$ 0,01 até o saldo e para outra profissão.",
@@ -15269,7 +15269,7 @@
     "/api/simulation/enroll-step": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Matricular o Recém-formado num degrau da escada acadêmica",
         "description": "Matricula o Recém-formado na especialização (1 ano, trabalha junto e paga mensalidade de 10% da renda base), no mestrado (2 anos, bolsa de 35% da renda base no lugar do salário) ou no doutorado (4 anos, bolsa de 50%). Os degraus se sobem na ordem, um por vez: cada um exige o anterior concluído. Matricular com o desemprego acima do neutro fixa, até o degrau acabar, a mensalidade 30% menor e a bolsa 20% maior. Na virada do mês em que o degrau conclui, a curva de carreira ganha um trecho novo até o múltiplo do degrau. Responde 409 para a graduação, para o degrau fora de ordem, para quem já está matriculado e para outra profissão.",
@@ -15326,7 +15326,7 @@
     "/api/simulation/switch-sector": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Trocar o setor do Administrador",
         "description": "O Administrador começa a troca para o setor pedido (CLT, Empreendedor, Exportador, Bancário, Autônomo ou Corretor). A troca leva 1 mês: o setor novo entra na mesma data do mês seguinte e o salário pago no meio é a metade da renda do setor atual. A experiência de cada setor fica guardada e o mês da troca não soma em nenhum. Responde 409 para o setor atual, para troca já em andamento, para quem está estudando para o concurso, para setor que não existe e para outra profissão.",
@@ -15383,7 +15383,7 @@
     "/api/simulation/enroll-exam": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Inscrever o Administrador no concurso para Servidor",
         "description": "Inscreve o Administrador no concurso para Servidor, só no mês de um edital (abril, outubro e, com o gasto do governo acima do normal no dia 1º, julho). Os 6 meses de estudo que se seguem pagam a renda 20% menor e a experiência continua subindo. Na primeira virada depois dos 6 meses sai o resultado, com 18% de aprovação: o aprovado vira Servidor e o reprovado volta ao setor e pode se inscrever no próximo edital. Responde 409 sem edital aberto, com troca de setor em andamento, para quem já está estudando e para outra profissão.",
@@ -15430,7 +15430,7 @@
     "/api/simulation/leave-home": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Sair da casa dos pais",
         "description": "O Recém-formado sai da casa dos pais: a despesa paga deixa de ter o desconto de 40% dos 3 primeiros anos na profissão e volta ao normal, sem volta. Responde 409 para quem já saiu, para quem passou dos 3 anos (o desconto já acabou sozinho) e para outra profissão.",
@@ -15477,7 +15477,7 @@
     "/api/simulation/enroll-course": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Matricular o Auxílio no curso técnico",
         "description": "Matricula quem vive do Auxílio no curso técnico de 12 meses: a renda do bico cai pela metade e o benefício fica inteiro. Na virada do mês em que o curso conclui, o jogador vira CLT, perde a tarifa social e o benefício, e o saldo do Pé-de-Meia cai inteiro no caixa. Responde 409 para quem já está matriculado e para outra profissão.",
@@ -15524,7 +15524,7 @@
     "/api/simulation/life-history": {
       "get": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Histórico do viver de renda",
         "description": "Imprevistos, demissões, entrada e saída do cheque especial, o juro de cada mês e as mudanças de salário, despesa e juro com a origem na economia da partida, com o caixa do jogador depois de cada um. Paginado: `offset` e `limit` (6 por padrão), filtrável por categoria e ordenável por `sort_by` e `sort_direction`. O padrão é data decrescente; a ordenação considera todo o histórico antes da paginação.",
@@ -15635,7 +15635,7 @@
     "/api/simulation/join": {
       "post": {
         "tags": [
-          "Simulation"
+          "Partida"
         ],
         "summary": "Entrar na partida em andamento",
         "description": "Quem chegou depois do início escolhe uma cor livre (e a equipe, em partida em equipes) e passa a jogar: recebe o depósito inicial no dia corrente e entra nas estatísticas e no ranking. Se a cor já tem dono, a resposta é 409.",
@@ -15685,7 +15685,7 @@
     "/api/candle-challenge": {
       "get": {
         "tags": [
-          "Candle challenge"
+          "Desafio de velas"
         ],
         "summary": "Desafio da vela da sala",
         "description": "O estado do desafio da vela do lobby: a pergunta aberta ou a revelação, o placar da rodada e a resposta de quem pergunta à pergunta aberta.",
@@ -15732,7 +15732,7 @@
     "/api/candle-challenge/start": {
       "post": {
         "tags": [
-          "Candle challenge"
+          "Desafio de velas"
         ],
         "summary": "Começar o desafio da vela",
         "description": "Abre uma rodada de 10 perguntas com quem pediu; os outros jogadores da sala recebem o convite. Vale também para jogar de novo depois do fim.",
@@ -15772,7 +15772,7 @@
     "/api/candle-challenge/join": {
       "post": {
         "tags": [
-          "Candle challenge"
+          "Desafio de velas"
         ],
         "summary": "Entrar no desafio da vela",
         "description": "Entra na rodada em andamento; quem entra joga a partir da próxima pergunta.",
@@ -15812,7 +15812,7 @@
     "/api/candle-challenge/answer": {
       "post": {
         "tags": [
-          "Candle challenge"
+          "Desafio de velas"
         ],
         "summary": "Responder ao desafio da vela",
         "description": "Grava sobe ou desce; dá para trocar a resposta até a pergunta fechar.",
@@ -15862,7 +15862,7 @@
     "/api/candle-challenge/leave": {
       "post": {
         "tags": [
-          "Candle challenge"
+          "Desafio de velas"
         ],
         "summary": "Sair do desafio da vela",
         "description": "Sai da rodada; quando não sobra ninguém, ela termina.",
@@ -16573,7 +16573,7 @@
     "/api/presets": {
       "get": {
         "tags": [
-          "Presets"
+          "Tipos de partida salvos"
         ],
         "summary": "Listar os presets",
         "description": "Os prontos do app primeiro, depois os que o host salvou, do mais antigo ao mais novo. Apenas o host pode executar.",
@@ -16622,7 +16622,7 @@
       },
       "post": {
         "tags": [
-          "Presets"
+          "Tipos de partida salvos"
         ],
         "summary": "Salvar as regras como preset",
         "description": "Guarda as regras enviadas com um nome de até 60 letras. Recusa com 409 o nome repetido, sem diferenciar maiúsculas. Sem partida salva selecionada, o novo preset passa a ser o aplicado. Apenas o host pode executar.",
@@ -16679,7 +16679,7 @@
     "/api/presets/{preset_id}": {
       "patch": {
         "tags": [
-          "Presets"
+          "Tipos de partida salvos"
         ],
         "summary": "Renomear um preset",
         "description": "Troca o nome de um preset do host. Recusa com 409 o preset pronto e o nome repetido. Apenas o host pode executar.",
@@ -16745,7 +16745,7 @@
       },
       "delete": {
         "tags": [
-          "Presets"
+          "Tipos de partida salvos"
         ],
         "summary": "Apagar um preset",
         "description": "Apaga um preset do host; as partidas já criadas não mudam. Se era o aplicado, as regras de agora seguem como estão, sem preset. Recusa com 409 o preset pronto. Apenas o host pode executar.",
@@ -16796,7 +16796,7 @@
     "/api/presets/{preset_id}/rules": {
       "put": {
         "tags": [
-          "Presets"
+          "Tipos de partida salvos"
         ],
         "summary": "Gravar as regras por cima de um preset",
         "description": "Troca as regras guardadas num preset do host pelas enviadas. Recusa com 409 o preset pronto. Sem partida salva selecionada, o preset passa a ser o aplicado. Apenas o host pode executar.",
@@ -16864,7 +16864,7 @@
     "/api/presets/{preset_id}/load": {
       "post": {
         "tags": [
-          "Presets"
+          "Tipos de partida salvos"
         ],
         "summary": "Carregar um preset",
         "description": "Troca as regras da nova partida pelas do preset, mantendo o nome da partida; o que o preset não traz vem do padrão. Quem muda de modo perde as equipes. Recusa com 409 enquanto uma partida salva está selecionada. Apenas o host pode executar.",
@@ -16922,7 +16922,7 @@
     "/api/tunnel/start": {
       "post": {
         "tags": [
-          "Tunnel"
+          "Link público"
         ],
         "summary": "Iniciar túnel",
         "description": "Inicia o túnel de rede para exposição da API (apenas o host pode executar).",
@@ -16969,7 +16969,7 @@
     "/api/tunnel/stop": {
       "post": {
         "tags": [
-          "Tunnel"
+          "Link público"
         ],
         "summary": "Parar túnel",
         "description": "Encerra o túnel de rede (apenas o host pode executar).",
@@ -17009,7 +17009,7 @@
     "/api/tunnel/status": {
       "get": {
         "tags": [
-          "Tunnel"
+          "Link público"
         ],
         "summary": "Obter status do túnel",
         "description": "Retorna o status atual do túnel (ativo/inativo, URL, provider configurado).",
@@ -17051,7 +17051,7 @@
     "/api/version": {
       "get": {
         "tags": [
-          "Version"
+          "Versão"
         ],
         "summary": "Obter a versão do app",
         "description": "Retorna a versão do Simulador Financeiro em execução (SemVer).",
@@ -17093,7 +17093,7 @@
     "/api/debug/metrics": {
       "get": {
         "tags": [
-          "Debug"
+          "Depuração"
         ],
         "summary": "Medições de desempenho",
         "description": "Tempo gasto pelas requisições HTTP, pelos eventos Socket.IO recebidos e pelo motor, sobre as últimas 1.000 medições de cada item, e os eventos enviados ao navegador: a taxa recente e a contagem acumulada desde o último reset. Só com o modo debug ligado e só para o host.",
@@ -17140,7 +17140,7 @@
     "/api/debug/metrics/reset": {
       "post": {
         "tags": [
-          "Debug"
+          "Depuração"
         ],
         "summary": "Zerar as medições",
         "description": "Apaga as medições guardadas, para medir só um trecho da partida.",
@@ -17180,7 +17180,7 @@
     "/api/debug/profile/routes": {
       "get": {
         "tags": [
-          "Debug"
+          "Depuração"
         ],
         "summary": "Perfis das rotas",
         "description": "Diz se o perfil das rotas está ligado e lista, por rota da API, os perfis das 3 requisições mais lentas (as rotas do modo debug ficam de fora).",
@@ -17225,7 +17225,7 @@
       },
       "put": {
         "tags": [
-          "Debug"
+          "Depuração"
         ],
         "summary": "Ligar ou desligar o perfil das rotas",
         "description": "Ligado, as requisições às rotas da API gravam um perfil do yappi com só o que cada uma executou, na pasta `profiles/`; cada rota guarda as 3 mais lentas. Enquanto ligado, o servidor fica mais lento.",
@@ -17275,7 +17275,7 @@
     "/api/debug/profile/engine": {
       "get": {
         "tags": [
-          "Debug"
+          "Depuração"
         ],
         "summary": "Estado da gravação do perfil do motor",
         "description": "Diz se o perfil do motor está sendo gravado agora.",
@@ -17322,7 +17322,7 @@
     "/api/debug/profile/engine/start": {
       "post": {
         "tags": [
-          "Debug"
+          "Depuração"
         ],
         "summary": "Começar a gravar o perfil do motor",
         "description": "Liga o yappi para a thread do motor: ele conta o tempo de cada função do dia até a gravação parar, sem as rotas nem o event loop.",
@@ -17362,7 +17362,7 @@
     "/api/debug/profile/engine/stop": {
       "post": {
         "tags": [
-          "Debug"
+          "Depuração"
         ],
         "summary": "Parar e gravar o perfil do motor",
         "description": "Para a gravação e grava o arquivo `.prof` na pasta `profiles/`. Sem arquivo quando nenhum dia rodou durante a gravação (a partida pausada).",
@@ -17409,7 +17409,7 @@
     "/api/debug/commands": {
       "get": {
         "tags": [
-          "Debug"
+          "Depuração"
         ],
         "summary": "Comandos do console",
         "description": "O catálogo dos comandos do console do modo debug, com as escolhas atuais de cada argumento (jogadores, ativos, títulos em oferta, imprevistos, partidos). Só com o modo debug ligado e só para o host.",
@@ -17456,7 +17456,7 @@
     "/api/debug/command": {
       "post": {
         "tags": [
-          "Debug"
+          "Depuração"
         ],
         "summary": "Rodar um comando do console",
         "description": "Interpreta a linha (`add_cash murilo 10000`) e executa o comando na partida em andamento, sob o lock dela. Devolve a mensagem do comando; a recusa volta como erro em português. Só com o modo debug ligado e só para o host.",
@@ -54125,12 +54125,10 @@
             "title": "Max Size"
           },
           "type": {
-            "type": "string",
-            "title": "Type"
+            "$ref": "#/components/schemas/OrderType"
           },
           "action": {
-            "type": "string",
-            "title": "Action"
+            "$ref": "#/components/schemas/OrderAction"
           },
           "limit_price": {
             "anyOf": [
@@ -57717,5 +57715,155 @@
         "name": "client_id"
       }
     }
-  }
+  },
+  "tags": [
+    {
+      "name": "Sessão e jogador"
+    },
+    {
+      "name": "Partida"
+    },
+    {
+      "name": "Ritmo da partida"
+    },
+    {
+      "name": "Configurações"
+    },
+    {
+      "name": "Tipos de partida salvos"
+    },
+    {
+      "name": "Renda variável"
+    },
+    {
+      "name": "Renda fixa"
+    },
+    {
+      "name": "Tesouro"
+    },
+    {
+      "name": "Gráfico"
+    },
+    {
+      "name": "Estratégias automáticas"
+    },
+    {
+      "name": "Backtest"
+    },
+    {
+      "name": "Correlação"
+    },
+    {
+      "name": "Muitos futuros"
+    },
+    {
+      "name": "Desafio de velas"
+    },
+    {
+      "name": "Jornal"
+    },
+    {
+      "name": "Carteira"
+    },
+    {
+      "name": "Extrato"
+    },
+    {
+      "name": "Crédito"
+    },
+    {
+      "name": "Estatísticas"
+    },
+    {
+      "name": "Conquistas"
+    },
+    {
+      "name": "Pendências"
+    },
+    {
+      "name": "Resumos"
+    },
+    {
+      "name": "Governo e eleição"
+    },
+    {
+      "name": "Gestoras"
+    },
+    {
+      "name": "Central de dados"
+    },
+    {
+      "name": "Eventos em tempo real"
+    },
+    {
+      "name": "Versão"
+    },
+    {
+      "name": "Link público"
+    },
+    {
+      "name": "Depuração"
+    }
+  ],
+  "x-tagGroups": [
+    {
+      "name": "Sessão",
+      "tags": [
+        "Sessão e jogador",
+        "Partida",
+        "Ritmo da partida",
+        "Configurações",
+        "Tipos de partida salvos"
+      ]
+    },
+    {
+      "name": "Mercado e ordens",
+      "tags": [
+        "Renda variável",
+        "Renda fixa",
+        "Tesouro",
+        "Gráfico",
+        "Estratégias automáticas",
+        "Backtest",
+        "Correlação",
+        "Muitos futuros",
+        "Desafio de velas",
+        "Jornal"
+      ]
+    },
+    {
+      "name": "Carteira",
+      "tags": [
+        "Carteira",
+        "Extrato",
+        "Crédito",
+        "Estatísticas",
+        "Conquistas",
+        "Pendências",
+        "Resumos"
+      ]
+    },
+    {
+      "name": "Governo",
+      "tags": [
+        "Governo e eleição"
+      ]
+    },
+    {
+      "name": "Gestoras",
+      "tags": [
+        "Gestoras"
+      ]
+    },
+    {
+      "name": "Sistema",
+      "tags": [
+        "Central de dados",
+        "Eventos em tempo real",
+        "Versão",
+        "Link público",
+        "Depuração"
+      ]
+    }
+  ]
 }

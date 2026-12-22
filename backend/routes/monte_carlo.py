@@ -10,8 +10,9 @@ from backend.core.dto.monte_carlo import (
 )
 from backend.features.backtest import monte_carlo_service as service
 from backend.routes.dependencies import HostVerified
+from backend.routes.tags import ApiTag
 
-monte_carlo_router = APIRouter(prefix="/api/monte-carlo", tags=["Muitos futuros"])
+monte_carlo_router = APIRouter(prefix="/api/monte-carlo", tags=[ApiTag.MONTE_CARLO])
 
 
 @monte_carlo_router.get(

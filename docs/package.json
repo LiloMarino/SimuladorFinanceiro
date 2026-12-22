@@ -6,7 +6,7 @@
     "generate:erd": "pnpm --dir .. run db:erd",
     "generate:changelog": "pnpm --dir .. run db:changelog",
     "generate:demo": "pnpm --dir .. demo pull",
-    "generate": "pnpm run generate:erd && pnpm run generate:changelog && pnpm run generate:demo && pnpm run generate:api",
+    "generate": "pnpm run generate:erd && pnpm run generate:changelog && pnpm run generate:demo",
     "prestart": "pnpm run generate",
     "start": "docusaurus start",
     "prebuild": "pnpm run generate",
@@ -18,8 +18,7 @@
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids",
     "pretypecheck": "pnpm run generate",
-    "typecheck": "tsc",
-    "generate:api": "docusaurus clean-api-docs api && docusaurus gen-api-docs api"
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@dineug/erd-editor": "^5.1.0",
@@ -28,10 +27,12 @@
     "@docusaurus/preset-classic": "3.10.2",
     "@docusaurus/theme-common": "3.10.2",
     "@docusaurus/theme-mermaid": "^3.10.2",
+    "@easyops-cn/docusaurus-search-local": "0.55.3",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "@mdx-js/react": "^3.0.0",
+    "@scalar/api-reference": "1.87.0",
     "clsx": "^2.0.0",
-    "docusaurus-plugin-openapi-docs": "^5.2.0",
-    "docusaurus-theme-openapi-docs": "^5.2.0",
     "katex": "^0.19.1",
     "prism-react-renderer": "^2.3.0",
     "react": "^19.3.0",

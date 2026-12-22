@@ -9,8 +9,9 @@ from backend.core.runtime.realtime import notify
 from backend.features.realtime.schemas import SpeedUpdateEventDTO
 from backend.features.simulation.simulation_loop import simulation_controller
 from backend.routes.dependencies import ActiveSimulation, ClientID
+from backend.routes.tags import ApiTag
 
-timespeed_router = APIRouter(prefix="/api", tags=["Simulation Control"])
+timespeed_router = APIRouter(prefix="/api", tags=[ApiTag.MATCH_PACE])
 
 
 class SetSpeedRequest(BaseModel):

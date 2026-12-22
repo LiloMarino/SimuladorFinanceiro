@@ -17,6 +17,7 @@ from backend.core.profiling import profiler
 from backend.core.runtime.user_manager import UserManager
 from backend.features.debug_console import service as console
 from backend.routes.dependencies import ActiveSimulation, HostVerified
+from backend.routes.tags import ApiTag
 
 
 def require_debug() -> None:
@@ -27,7 +28,7 @@ def require_debug() -> None:
 
 DebugOnly = Annotated[None, Depends(require_debug)]
 
-debug_router = APIRouter(prefix="/api/debug", tags=["Debug"])
+debug_router = APIRouter(prefix="/api/debug", tags=[ApiTag.DEBUG])
 
 
 class MetricItem(BaseModel):

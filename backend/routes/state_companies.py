@@ -9,9 +9,10 @@ from backend.core.dto.state_company import (
     StateReservationRequest,
 )
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
+from backend.routes.tags import ApiTag
 
 state_companies_router = APIRouter(
-    prefix="/api/government/state-companies", tags=["Government"]
+    prefix="/api/government/state-companies", tags=[ApiTag.GOVERNMENT]
 )
 
 

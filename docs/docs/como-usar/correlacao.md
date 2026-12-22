@@ -2,11 +2,11 @@
 
 A tela de **Correlação** mostra o quanto os ativos andam juntos, antes de você montar uma carteira ou uma estratégia. Duas posições "diferentes" podem ser a mesma aposta, e é isso que a tela revela.
 
+![A matriz de correlação entre um ativo de cada setor](/demo/screens/correlation.png)
+
 :::tip[Procurando outra coisa?]
 O que é a correlação, como ela é calculada e por que ela importa para diversificar está em [Correlação e diversificação](../como-funciona/correlacao.md).
 :::
-
-![A matriz de correlação entre um ativo de cada setor](/demo/screens/correlation.png)
 
 ## Onde abrir
 

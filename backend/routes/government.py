@@ -44,8 +44,9 @@ from backend.core.dto.government import (
 from backend.core.dto.promises import BalanceDTO, PromisesPreviewDTO, PromisesRequest
 from backend.features.government.budget_panel import build_initial_account
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
+from backend.routes.tags import ApiTag
 
-government_router = APIRouter(prefix="/api/government", tags=["Government"])
+government_router = APIRouter(prefix="/api/government", tags=[ApiTag.GOVERNMENT])
 
 
 @government_router.get(
@@ -571,8 +572,8 @@ def preview_measure(
 @government_router.post(
     "/selic",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Marcar a SELIC da próxima reunião do Copom",
-    description="Só o presidente marca, e só na partida com a SELIC nas mãos do governo. A taxa anda em passos de 0,25 ponto e no máximo o teto de hoje a partir da atual; a reunião re-limita pelo teto do dia dela, e a nova SELIC vale do dia seguinte. Nula desmarca: sem decisão, a SELIC fica.",
+    summary="Marcar a Selic da próxima reunião do Copom",
+    description="Só o presidente marca, e só na partida com a Selic nas mãos do governo. A taxa anda em passos de 0,25 ponto e no máximo o teto de hoje a partir da atual; a reunião re-limita pelo teto do dia dela, e a nova Selic vale do dia seguinte. Nula desmarca: sem decisão, a Selic fica.",
 )
 def set_selic(
     simulation: ActiveSimulation, player: CurrentPlayer, payload: SelicRequest

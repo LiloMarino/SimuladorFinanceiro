@@ -3,8 +3,9 @@ from fastapi import APIRouter
 from backend.core import repository
 from backend.core.dto.summaries import SummaryDTO
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
+from backend.routes.tags import ApiTag
 
-summaries_router = APIRouter(prefix="/api/summaries", tags=["Summaries"])
+summaries_router = APIRouter(prefix="/api/summaries", tags=[ApiTag.SUMMARIES])
 
 
 @summaries_router.get(

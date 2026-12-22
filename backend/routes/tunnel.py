@@ -3,8 +3,9 @@ from fastapi import APIRouter, status
 from backend.core.dto.tunnel_status import TunnelStatusDTO
 from backend.features.tunnel.tunnel_manager import TunnelManager
 from backend.routes.dependencies import HostVerified
+from backend.routes.tags import ApiTag
 
-tunnel_router = APIRouter(prefix="/api/tunnel", tags=["Tunnel"])
+tunnel_router = APIRouter(prefix="/api/tunnel", tags=[ApiTag.PUBLIC_LINK])
 
 
 @tunnel_router.post(

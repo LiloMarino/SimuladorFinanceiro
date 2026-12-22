@@ -9,7 +9,7 @@ No multiplayer você compete com amigos em tempo real, testando suas estratégia
 3. Todos começam com o mesmo capital, sem vantagem inicial.
 4. A simulação acontece em tempo real, e as mesmas variações de mercado valem para todos.
 
-:::warning Atenção
+:::warning[Atenção]
 O host não é quem hospeda o servidor por padrão, nem é escolhido pelo sistema. Ele é um papel de administrador definido no `config.toml`, e essa configuração vale também para quem joga sozinho. Ver [Configurar o host](./lobby.md#configurar-o-host).
 :::
 
@@ -87,9 +87,9 @@ O `preferred_vpn` aceita `"radmin"`, `"hamachi"`, `"tailscale"` ou `"lan"`. Se a
 
 ## Link copiável na interface
 
-Ao abrir a sala, a interface mostra um link copiável para facilitar o convite.
-
 ![O convite da sala, com o link e o botão Copiar](/demo/screens/invite.png)
+
+Ao abrir a sala, a interface mostra um link copiável para facilitar o convite.
 
 1. Clique em **Copiar**, ao lado do endereço em **Convide pelo link**.
 2. O endereço completo é copiado, como `http://26.123.45.67:8000`.

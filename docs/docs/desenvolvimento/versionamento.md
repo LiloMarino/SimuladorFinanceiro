@@ -66,12 +66,13 @@ A documentação guarda uma cópia para cada versão menor do jogo (5.1, 5.2); u
 
 Um link entre páginas da documentação é o caminho relativo do arquivo, com a extensão (`../como-usar/lobby.md`), e assim cada cópia aponta para as páginas da própria versão.
 
+A [referência da API](/api) fica fora das cópias: ela mostra sempre a versão em desenvolvimento.
+
 Congele quando a documentação da versão estiver escrita, depois do `pnpm release`, para as Novidades da cópia já incluírem a versão. Parte das páginas é gerada e não fica no git, então gere antes de congelar:
 
 ```bash
 pnpm --dir docs generate:erd
 pnpm --dir docs generate:changelog
-pnpm --dir docs generate:api
 pnpm --dir docs docusaurus docs:version X.Y
 ```
 

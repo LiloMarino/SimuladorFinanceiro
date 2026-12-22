@@ -32,7 +32,7 @@ Este componente pode ser usado em qualquer feature do projeto.
 
 ### Regra de Ouro
 
-:::tip Regra de Organização
+:::tip[Regra de Organização]
 - **Feature-specific** → `features/nome-feature/components/*`, `features/nome-feature/hooks/*`
 - **Reusable** → `shared/components/*`, `shared/hooks/*`, `shared/context/*`
 :::

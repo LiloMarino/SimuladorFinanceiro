@@ -1,5 +1,4 @@
 import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
-import generatedApiSidebar from './docs/api/sidebar';
 
 const sidebars: SidebarsConfig = {
   tutorialSidebar: [
@@ -140,8 +139,6 @@ const sidebars: SidebarsConfig = {
       ],
     },
   ],
-
-  apisidebar: generatedApiSidebar,
 };
 
 export default sidebars;

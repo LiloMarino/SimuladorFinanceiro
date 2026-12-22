@@ -8,8 +8,9 @@ from backend.core.dto.patrimonial_history import PortfolioHistoryPointDTO
 from backend.core.dto.portfolio import PortfolioDTO
 from backend.core.dto.position import PositionDTO, PositionLendingRequestDTO
 from backend.routes.dependencies import ActingClient, ActiveSimulation, ClientID
+from backend.routes.tags import ApiTag
 
-portfolio_router = APIRouter(prefix="/api/portfolio", tags=["Portfolio"])
+portfolio_router = APIRouter(prefix="/api/portfolio", tags=[ApiTag.PORTFOLIO])
 
 
 class CashResponse(BaseModel):

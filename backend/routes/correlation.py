@@ -14,8 +14,9 @@ from backend.features.correlation.correlation import (
     build_correlation_matrix,
 )
 from backend.routes.dependencies import ClientID
+from backend.routes.tags import ApiTag
 
-correlation_router = APIRouter(prefix="/api/correlation", tags=["Correlation"])
+correlation_router = APIRouter(prefix="/api/correlation", tags=[ApiTag.CORRELATION])
 
 
 @correlation_router.get(

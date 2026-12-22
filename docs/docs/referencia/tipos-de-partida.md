@@ -42,7 +42,7 @@ A meta é
 
 A taxa de retirada é a porcentagem do patrimônio que se tira por ano. O padrão é 4%, e o campo aceita de 1% a 10%. Com despesa de R$ 5.000 por mês (R$ 60.000 por ano) e taxa de 4%, a meta é R$ 1.500.000, ou 25 vezes a despesa anual. Com taxa de 3%, a meta sobe para R$ 2.000.000 (cerca de 33 vezes). Taxa menor deixa a meta maior e mais segura.
 
-:::info A regra dos 4%
+:::info[A regra dos 4%]
 Ela vem do estudo Trinity, feito com dados dos Estados Unidos. O estudo viu que retirar 4% do patrimônio no primeiro ano, e corrigir essa retirada pela inflação nos anos seguintes, durou 30 anos na maior parte dos períodos analisados. É uma referência histórica, não uma garantia.
 :::
 

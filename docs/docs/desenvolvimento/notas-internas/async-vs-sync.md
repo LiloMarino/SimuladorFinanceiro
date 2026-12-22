@@ -8,7 +8,7 @@ A arquitetura é construída de forma que:
 
 Este documento define as **regras oficiais** para essa separação, evitando o vazamento de `async/await` para o domínio e garantindo integração segura com o event loop.
 
-:::note Decisão Arquitetural (ADR)
+:::note[Decisão Arquitetural (ADR)]
 Este documento registra uma **decisão arquitetural explícita** do projeto.
 
 Alterar o modelo sync/async descrito aqui **impacta diretamente o determinismo, o controle de estado e o modelo de execução da simulação** e **não deve ser feito sem reavaliar toda a arquitetura e seus trade-offs**.
@@ -18,7 +18,7 @@ Alterar o modelo sync/async descrito aqui **impacta diretamente o determinismo, 
 
 O objetivo é **conter o código assíncrono na camada de transporte** e impedir que conceitos como `await`, `asyncio` ou event loop contaminem o domínio.
 
-:::info Princípio Chave
+:::info[Princípio Chave]
 **O domínio não conhece `asyncio`, event loop ou `await`.**  
 Async é um detalhe de infraestrutura, não de regra de negócio.
 :::

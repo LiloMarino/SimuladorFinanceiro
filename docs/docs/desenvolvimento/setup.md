@@ -23,7 +23,7 @@ cd SimuladorFinanceiro
 
 ---
 
-:::tip Atalho
+:::tip[Atalho]
 Na raiz, `pnpm run setup` faz os passos 2 e 3 de uma vez: `uv sync --dev` no backend e `pnpm install` no frontend. Falta só configurar o `.env`.
 :::
 
@@ -95,7 +95,7 @@ pnpm dev
 
 Isso usa `concurrently` para iniciar o backend e o frontend simultaneamente em um único terminal.
 
-:::tip Swagger Docs
+:::tip[Swagger Docs]
 Acesse `http://localhost:8000/docs` para ver a documentação interativa da API (Swagger UI).
 :::
 

@@ -3,8 +3,9 @@ from fastapi import APIRouter
 from backend.core.dto.achievements import AchievementDTO
 from backend.features.achievements import service
 from backend.routes.dependencies import CurrentUser
+from backend.routes.tags import ApiTag
 
-achievements_router = APIRouter(prefix="/api", tags=["Achievements"])
+achievements_router = APIRouter(prefix="/api", tags=[ApiTag.ACHIEVEMENTS])
 
 
 @achievements_router.get(

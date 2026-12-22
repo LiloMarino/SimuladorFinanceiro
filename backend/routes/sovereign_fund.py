@@ -6,9 +6,10 @@ from backend.core.dto.sovereign_fund import (
     SovereignFundPanelDTO,
 )
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
+from backend.routes.tags import ApiTag
 
 sovereign_fund_router = APIRouter(
-    prefix="/api/government/sovereign-fund", tags=["Government"]
+    prefix="/api/government/sovereign-fund", tags=[ApiTag.GOVERNMENT]
 )
 
 

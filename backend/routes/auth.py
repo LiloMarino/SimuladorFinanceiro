@@ -10,8 +10,9 @@ from backend.core.dto.user import UserDTO
 from backend.core.exceptions.http_exceptions import ConflictError, NotFoundError
 from backend.core.runtime.user_manager import UserManager
 from backend.routes.dependencies import ClientID
+from backend.routes.tags import ApiTag
 
-auth_router = APIRouter(prefix="/api", tags=["Authentication"])
+auth_router = APIRouter(prefix="/api", tags=[ApiTag.PLAYER])
 
 
 class UserRegisterRequest(BaseModel):

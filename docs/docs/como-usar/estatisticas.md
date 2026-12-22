@@ -6,9 +6,9 @@ Como a nota geral é calculada está em [Nota da partida](../como-funciona/nota-
 
 A tela de **Estatísticas** mostra o desempenho de cada jogador por assunto, como a tela de fim de partida de um jogo de estratégia: uma aba por dimensão, cada uma com gráficos ao longo do tempo e uma tabela por jogador.
 
-Enquanto a [Carteira](./carteira.md) mostra os seus ativos, as Estatísticas respondem quem está indo melhor, quanto risco cada um correu para chegar lá e de onde veio o resultado.
-
 ![A aba Geral das estatísticas, com o resumo da partida e o ranking](/demo/screens/statistics.png)
+
+Enquanto a [Carteira](./carteira.md) mostra os seus ativos, as Estatísticas respondem quem está indo melhor, quanto risco cada um correu para chegar lá e de onde veio o resultado.
 
 O mesmo relatório aparece em três lugares:
 
@@ -18,13 +18,15 @@ O mesmo relatório aparece em três lugares:
 
 Cada métrica tem um ícone ⓘ com a definição, um exemplo e como ler o número. As abas são Geral, Rentabilidade, Risco, Composição e Operações; durante a partida há também a aba Retrospectivas.
 
-:::info A cota: retorno sem contar aportes
+:::info[A cota: retorno sem contar aportes]
 Várias métricas usam a cota, como a de um fundo de investimento: um valor que começa em 1 e só se move com o que os investimentos renderam. O aporte mensal entra como capital, não como ganho. Se o patrimônio foi de R$ 10.000 para R$ 22.000, mas R$ 12.000 vieram de aportes, a cota continua em 1,00 e o retorno é zero. Detalhes em [Métricas](../referencia/metricas.md#cota).
 :::
 
 ---
 
 ## Fechamento da partida
+
+![A tela de fim de partida, com o pódio](/demo/screens/match-result.png)
 
 Quando a partida chega à data final ou o host a encerra, todos os jogadores vão para a tela **Fim de partida**:
 
@@ -33,8 +35,6 @@ Quando a partida chega à data final ou o host a encerra, todos os jogadores vã
 - As conquistas que saíram na partida aparecem na mesma tela. A lista está em [Conquistas](./conquistas.md).
 - O **Relatório da partida** vem em abas, sobre a partida toda.
 - **Voltar ao lobby** leva de volta ao lobby, para a próxima partida, e **Comparar com outras partidas** abre a comparação entre simulações.
-
-![A tela de fim de partida, com o pódio](/demo/screens/match-result.png)
 
 O conteúdo do fechamento depende do tipo de partida:
 

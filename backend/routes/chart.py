@@ -6,8 +6,9 @@ from backend.core.exceptions.http_exceptions import NotFoundError
 from backend.core.runtime.user_manager import UserManager
 from backend.features.simulation.ibovespa import ibovespa_until
 from backend.routes.dependencies import ActiveSimulation, ClientID
+from backend.routes.tags import ApiTag
 
-chart_router = APIRouter(prefix="/api", tags=["Chart"])
+chart_router = APIRouter(prefix="/api", tags=[ApiTag.CHART])
 
 
 def _stock_id_of(simulation_id: int, asset: str) -> int:

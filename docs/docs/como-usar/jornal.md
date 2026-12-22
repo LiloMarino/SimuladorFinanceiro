@@ -68,7 +68,7 @@ Ou seja, de cada 4 rumores que anunciam um fato real, 3 se confirmam e 1 vem ao 
 
 O sorteio nasce da semente da partida: o mesmo fato, na mesma partida, dá sempre o mesmo rumor, e partidas com sementes diferentes têm alarmes falsos diferentes. Os rumores olham o futuro guardado da partida; sem dado à frente, não há fato e não há rumor.
 
-:::warning Com Governo & Política ligado, o rumor acerta menos
+:::warning[Com Governo & Política ligado, o rumor acerta menos]
 O rumor lê o futuro guardado, e o governo muda o preço da partida em relação a ele (o impacto de preço das ordens também): o preço que você vê se afasta da série guardada, e um movimento que existia lá pode não acontecer aqui. Nessa combinação a taxa de rumores confirmados fica abaixo de 60%.
 :::
 

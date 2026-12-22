@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { themes as prismThemes } from "prism-react-renderer";
+import type { PrismTheme } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 import remarkMath from "remark-math";
@@ -20,6 +20,18 @@ const [gameMajor, gameMinor] = (readJson("openapi.json").info.version as string)
 const [docsMajor, docsMinor] = (lastVersion ?? "").split(".").map(Number);
 const docsBehindGame =
   lastVersion !== undefined && (gameMajor > docsMajor || (gameMajor === docsMajor && gameMinor > docsMinor));
+
+// O bloco de código é escuro nos dois modos; cada cor passa de 4,5:1 de contraste sobre o fundo
+const codeTheme = (backgroundColor: string): PrismTheme => ({
+  plain: { color: "#dfe6f3", backgroundColor },
+  styles: [
+    { types: ["comment", "prolog", "doctype", "cdata"], style: { color: "#97a3ba" } },
+    { types: ["string", "char", "attr-value", "inserted"], style: { color: "#8fd6b8" } },
+    { types: ["keyword", "tag", "selector", "builtin", "class-name", "function"], style: { color: "#9db9ff" } },
+    { types: ["number", "boolean", "constant", "symbol"], style: { color: "#efbb62" } },
+    { types: ["deleted"], style: { color: "#ff9d92" } },
+  ],
+});
 
 const config: Config = {
   title: "Simulador Financeiro",
@@ -48,7 +60,19 @@ const config: Config = {
     mermaid: true,
   },
 
-  themes: ["@docusaurus/theme-mermaid", "docusaurus-theme-openapi-docs"],
+  themes: [
+    "@docusaurus/theme-mermaid",
+    [
+      "@easyops-cn/docusaurus-search-local",
+      {
+        hashed: true,
+        language: ["pt"],
+        docsRouteBasePath: "/",
+        indexBlog: false,
+        indexPages: false,
+      },
+    ],
+  ],
 
   presets: [
     [
@@ -59,12 +83,10 @@ const config: Config = {
           editUrl: `https://github.com/${organizationName}/${projectName}/tree/main/docs/`,
           routeBasePath: "/",
           versions: { current: { label: "Próxima" } },
-          docItemComponent: "@theme/ApiItem",
           // Fórmulas em LaTeX entre $$...$$, na linha ou em bloco: o $ sozinho é o de "R$"
           remarkPlugins: [[remarkMath, { singleDollarTextMath: false }]],
           rehypePlugins: [rehypeKatex],
         },
-        pages: false,
         theme: {
           customCss: "./src/css/custom.css",
         },
@@ -79,6 +101,7 @@ const config: Config = {
         // Caminhos que o executável já distribuído e links de fora ainda usam levam à página que tem o conteúdo.
         redirects: [
           { from: "/intro", to: "/" },
+          { from: "/api/simulador-financeiro", to: "/api" },
           { from: "/tour", to: "/primeiros-passos/primeira-partida" },
           { from: "/como-usar/instalacao", to: "/primeiros-passos/instalacao" },
           { from: "/como-usar/futuro-gerado", to: "/como-funciona/futuro-gerado" },
@@ -103,23 +126,6 @@ const config: Config = {
           );
           if (!lastVersion || isOtherVersion) return undefined;
           return routePath === "/" ? `/${lastVersion}` : `/${lastVersion}${routePath}`;
-        },
-      },
-    ],
-    [
-      "docusaurus-plugin-openapi-docs",
-      {
-        id: "api",
-        docsPluginId: "classic",
-        config: {
-          api: {
-            specPath: "openapi.json",
-            outputDir: "docs/api",
-            sidebarOptions: {
-              groupPathsBy: "tag",
-              categoryLinkSource: "tag",
-            },
-          },
         },
       },
     ],
@@ -154,50 +160,31 @@ const config: Config = {
           position: "left",
           label: "Documentação",
         },
-        {
-          type: "docSidebar",
-          sidebarId: "apisidebar",
-          position: "left",
-          label: "API",
-        },
+        { to: "/api", label: "API", position: "left" },
         { to: "/novidades", label: "Novidades", position: "left" },
         ...(lastVersion ? [{ type: "docsVersionDropdown", position: "right" as const }] : []),
+        { type: "search", position: "right" },
         {
           href: `https://github.com/${organizationName}/${projectName}`,
-          label: "GitHub",
           position: "right",
+          className: "navbar-github",
+          "aria-label": "GitHub",
         },
       ],
     },
 
     footer: {
-      style: "dark",
       links: [
-        {
-          title: "Documentação",
-          items: [
-            { label: "Início", to: "/" },
-            { label: "Primeiros passos", to: "/primeiros-passos/instalacao" },
-            { label: "Como usar", to: "/como-usar/lobby" },
-            { label: "Desenvolvimento", to: "/desenvolvimento/intro-dev" },
-          ],
-        },
-        {
-          title: "Projeto",
-          items: [
-            {
-              label: "GitHub",
-              href: `https://github.com/${organizationName}/${projectName}`,
-            },
-          ],
-        },
+        { label: "Primeiros passos", to: "/primeiros-passos/instalacao" },
+        { label: "Desenvolvimento", to: "/desenvolvimento/intro-dev" },
+        { label: "GitHub", href: `https://github.com/${organizationName}/${projectName}` },
       ],
-      copyright: `© ${new Date().getFullYear()} Simulador Financeiro`,
+      copyright: `© ${new Date().getFullYear()} Simulador Financeiro, licença GPL v3`,
     },
 
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: codeTheme("#0f1729"),
+      darkTheme: codeTheme("#0a1120"),
     },
   } satisfies Preset.ThemeConfig,
 };

@@ -23,8 +23,9 @@ from backend.routes.simulation import (
     notify_preset_changed,
     notify_settings_changed,
 )
+from backend.routes.tags import ApiTag
 
-presets_router = APIRouter(prefix="/api/presets", tags=["Presets"])
+presets_router = APIRouter(prefix="/api/presets", tags=[ApiTag.PRESETS])
 
 PresetName = Annotated[
     str,

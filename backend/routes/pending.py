@@ -2,8 +2,9 @@ from fastapi import APIRouter
 
 from backend.core.dto.pending import PendingDTO
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer
+from backend.routes.tags import ApiTag
 
-pending_router = APIRouter(prefix="/api/pending", tags=["Pending"])
+pending_router = APIRouter(prefix="/api/pending", tags=[ApiTag.PENDING])
 
 
 @pending_router.get(

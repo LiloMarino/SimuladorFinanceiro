@@ -23,6 +23,7 @@ from backend import config
 from backend.config.paths import app_files_dir
 from backend.core.logger import TERMINAL, setup_logging
 from backend.core.version import get_version
+from backend.routes.tags import add_tag_groups, openapi_tags
 
 # O modo debug se decide no boot: `--debug` força o que o config.toml deixou desligado
 if __name__ == "__main__":
@@ -158,7 +159,9 @@ def create_api() -> FastAPI:
         title="Simulador Financeiro",
         version=get_version(),
         lifespan=lifespan,
+        openapi_tags=openapi_tags(),
     )
+    add_tag_groups(app)
 
     app.add_middleware(
         CORSMiddleware,

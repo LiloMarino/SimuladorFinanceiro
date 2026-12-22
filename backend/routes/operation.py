@@ -56,10 +56,11 @@ from backend.routes.dependencies import (
     ActiveSimulation,
     ClientID,
 )
+from backend.routes.tags import ApiTag
 
 logger = logging.getLogger(__name__)
 
-operation_router = APIRouter(prefix="/api", tags=["Operations"])
+operation_router = APIRouter(prefix="/api")
 
 
 class SubmitOrderRequest(BaseModel):
@@ -68,8 +69,8 @@ class SubmitOrderRequest(BaseModel):
     quantity: Decimal | None = Field(default=None, gt=0, decimal_places=8)
     amount: Decimal | None = Field(default=None, gt=0, decimal_places=2)
     max_size: bool | None = None
-    type: str
-    action: str
+    type: OrderType
+    action: OrderAction
     limit_price: float | None = None
     # Só na ordem stop: o preço que arma a ordem
     trigger_price: float | None = Field(default=None, gt=0)
@@ -125,6 +126,7 @@ class SubmitOrderResponse(BaseModel):
 
 @operation_router.get(
     "/variable-income",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=list[MarketQuoteDTO],
     summary="Listar ativos de renda variável",
     description="Retorna os ativos de renda variável com a cotação do dia, os últimos 30 fechamentos e o setor.",
@@ -138,6 +140,7 @@ def get_variable_income(simulation: ActiveSimulation):
 
 @operation_router.get(
     "/variable-income/{asset}",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=StockDetailsDTO | None,
     summary="Obter detalhes de um ativo",
     description="Retorna as informações detalhadas de um ativo de renda variável específico.",
@@ -154,6 +157,7 @@ def get_variable_income_details(simulation: ActiveSimulation, asset: str):
 
 @operation_router.get(
     "/variable-income/{asset}/state-company",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=StateCompanyDetailDTO | None,
     summary="Obter a estatal de um ativo",
     description="Retorna o que a tela da ação mostra de uma estatal: origem, preço, valor justo por ação, dividendos por ação, política de dividendos em vigor, beta, os meses (fundação, cada mês fechado e a venda, com preço, lucro, dividendo e o motivo) e quem tem as ações (governo, formador, outros jogadores, bots, gestoras e você). Devolve nulo quando o ativo não é de estatal da partida ou a partida não usa a expansão Governo & Política. A estatal importada traz só o preço, o provento dos 12 últimos meses e a política.",
@@ -167,6 +171,7 @@ def get_variable_income_state_company(
 
 @operation_router.get(
     "/variable-income/{asset}/corporate-events",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=AssetCorporateEventsDTO,
     summary="Proventos e desdobramentos de um ativo",
     description=(
@@ -186,6 +191,7 @@ def get_variable_income_corporate_events(
 
 @operation_router.post(
     "/variable-income/{asset}/indicators",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=TechnicalIndicatorsDTO,
     summary="Indicadores técnicos de um ativo",
     description=(
@@ -209,6 +215,7 @@ def get_variable_income_indicators(
 
 @operation_router.get(
     "/variable-income/{asset}/patterns",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=CandlePatternsDTO,
     summary="Padrões de vela de um ativo",
     description=(
@@ -355,6 +362,7 @@ def _build_exit_pair(
 
 @operation_router.post(
     "/variable-income/{asset}/orders",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=SubmitOrderResponse,
     summary="Submeter ordem de compra/venda",
     description="Cria e submete uma nova ordem (a mercado, limitada, stop ou stop limitada) para o ativo especificado. Com target_price na ordem stop, envia o par OCO: alvo e proteção da posição, em que a execução de um cancela o outro.",
@@ -368,18 +376,8 @@ def submit_order(
     """
     Submete uma nova ordem para o ativo.
     """
-    order_type: str = payload.type.lower()
-    action: str = payload.action.lower()
-
-    # Valida os parâmetros
-    try:
-        action_enum = OrderAction(action.lower())
-    except ValueError as e:
-        raise UnprocessableEntityError("Ação inválida") from e
-    try:
-        order_type_enum = OrderType(order_type.lower())
-    except ValueError as e:
-        raise UnprocessableEntityError("Tipo de ordem inválido") from e
+    order_type_enum = payload.type
+    action_enum = payload.action
 
     if payload.amount is not None and not (
         order_type_enum == OrderType.MARKET and action_enum == OrderAction.BUY
@@ -447,6 +445,7 @@ def submit_order(
 
 @operation_router.delete(
     "/variable-income/{asset}/orders",
+    tags=[ApiTag.VARIABLE_INCOME],
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Cancelar ordem",
     description="Remove uma ordem ativa do livro de ordens para o ativo informado.",
@@ -470,6 +469,7 @@ def cancel_order(
 
 @operation_router.post(
     "/variable-income/{asset}/order-preview",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=OrderPreviewDTO,
     summary="Prévia de uma ordem",
     description="Preço estimado, total, caixa antes e depois, quantidade máxima e, na venda, o lucro e o IR que a ordem acrescenta ao mês.",
@@ -490,6 +490,7 @@ TRADES_LIMIT = 50
 
 @operation_router.get(
     "/variable-income/{asset}/trades",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=list[TradeDTO],
     summary="Execuções da sala no ativo",
     description="As últimas compras e vendas executadas por todos os jogadores da partida no ativo, mais recentes primeiro.",
@@ -500,6 +501,7 @@ def list_trades(simulation: ActiveSimulation, asset: str):
 
 @operation_router.get(
     "/variable-income/{asset}/orders",
+    tags=[ApiTag.VARIABLE_INCOME],
     response_model=list[OrderDTO],
     summary="Listar ordens do livro",
     description="Lista todas as ordens ativas (BUY + SELL) no livro de ordens para o ativo especificado.",
@@ -514,6 +516,7 @@ def list_order_book(simulation: ActiveSimulation, asset: str):
 
 @operation_router.get(
     "/fixed-income",
+    tags=[ApiTag.FIXED_INCOME],
     response_model=list[FixedIncomeOfferDTO],
     summary="Listar ativos de renda fixa",
     description="Retorna os títulos de renda fixa disponíveis com a taxa equivalente do dia, a isenção e a alíquota de IR no vencimento.",
@@ -527,6 +530,7 @@ def get_fixed_income(simulation: ActiveSimulation, client_id: ActingClient):
 
 @operation_router.get(
     "/fixed-income/{asset_uuid}",
+    tags=[ApiTag.FIXED_INCOME],
     response_model=FixedIncomeOfferDTO,
     summary="Obter detalhes de renda fixa",
     description="Retorna o título com a taxa equivalente do dia, a isenção e a alíquota de IR no vencimento.",
@@ -545,6 +549,7 @@ def get_fixed_income_details(
 
 @operation_router.get(
     "/fixed-income/{asset_uuid}/projection",
+    tags=[ApiTag.FIXED_INCOME],
     response_model=FixedIncomeQuoteDTO,
     summary="Projetar investimento em renda fixa",
     description="Projeta o valor aplicado hoje até o vencimento: bruto, IR e líquido. Pós-fixados usam o último valor conhecido do indexador.",
@@ -566,6 +571,7 @@ def get_fixed_income_projection(
 
 @operation_router.post(
     "/fixed-income/{asset_uuid}/buy",
+    tags=[ApiTag.FIXED_INCOME],
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Comprar ativo de renda fixa",
     description="Realiza a compra de um ativo de renda fixa com a quantidade especificada.",
@@ -590,6 +596,7 @@ def buy_fixed_income(
 
 @operation_router.get(
     "/fixed-income/{asset_uuid}/redemption",
+    tags=[ApiTag.FIXED_INCOME],
     response_model=FixedIncomeRedemptionQuoteDTO,
     summary="Cotar resgate de renda fixa",
     description="Cota o resgate hoje de um título de liquidez diária: o bruto que sai do título, o IOF, o IR e o líquido que chega ao caixa.",
@@ -611,6 +618,7 @@ def get_fixed_income_redemption(
 
 @operation_router.post(
     "/fixed-income/{asset_uuid}/redeem",
+    tags=[ApiTag.FIXED_INCOME],
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Resgatar ativo de renda fixa",
     description="Resgata de um título de liquidez diária o valor líquido que o jogador quer receber no caixa.",
@@ -633,6 +641,7 @@ def redeem_fixed_income(
 
 @operation_router.get(
     "/treasury",
+    tags=[ApiTag.TREASURY],
     response_model=TreasuryCatalogDTO,
     summary="Listar os títulos do Tesouro",
     description="Os seis títulos à venda no mês, com a taxa aberta em base e prêmio de risco, o que rendem hoje, até quando ficam à venda e a data da próxima revisão. Com a expansão de governo, traz também o termômetro do risco.",
@@ -646,9 +655,10 @@ def get_treasury(simulation: ActiveSimulation):
 
 @operation_router.get(
     "/treasury/history",
+    tags=[ApiTag.TREASURY],
     response_model=list[TreasuryHistoryPointDTO],
     summary="Histórico das taxas do Tesouro",
-    description="Um ponto por mês desde a largada: SELIC, IPCA, o prêmio de risco, a dívida ÷ PIB e a taxa de cada título do catálogo do mês.",
+    description="Um ponto por mês desde a largada: Selic, IPCA, o prêmio de risco, a dívida ÷ PIB e a taxa de cada título do catálogo do mês.",
 )
 def get_treasury_history(simulation: ActiveSimulation):
     """
@@ -659,6 +669,7 @@ def get_treasury_history(simulation: ActiveSimulation):
 
 @operation_router.get(
     "/treasury/positions",
+    tags=[ApiTag.TREASURY],
     response_model=list[TreasuryPositionDTO],
     summary="Listar as posições do jogador no Tesouro",
     description="Cada título do Tesouro que o jogador tem: a taxa da compra e a de hoje, o aplicado, o rendimento da curva, a marcação a mercado e o valor de venda.",
@@ -672,6 +683,7 @@ def get_treasury_positions(simulation: ActiveSimulation, client_id: ActingClient
 
 @operation_router.get(
     "/treasury/{asset_uuid}/quote",
+    tags=[ApiTag.TREASURY],
     response_model=TreasurySaleQuoteDTO,
     summary="Cotar a venda de um título do Tesouro",
     description="Cota a venda hoje, a mercado, de um valor bruto do título: IOF, IR, o líquido que chega ao caixa e a comparação com esperar até o vencimento.",
@@ -690,6 +702,7 @@ def get_treasury_sale_quote(
 
 @operation_router.post(
     "/treasury/{asset_uuid}/sell",
+    tags=[ApiTag.TREASURY],
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Vender um título do Tesouro",
     description="Vende o título a mercado em qualquer dia útil, inteiro ou em parte, pelo valor bruto informado.",

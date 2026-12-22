@@ -341,7 +341,7 @@ export interface paths {
         };
         /**
          * Histórico das taxas do Tesouro
-         * @description Um ponto por mês desde a largada: SELIC, IPCA, o prêmio de risco, a dívida ÷ PIB e a taxa de cada título do catálogo do mês.
+         * @description Um ponto por mês desde a largada: Selic, IPCA, o prêmio de risco, a dívida ÷ PIB e a taxa de cada título do catálogo do mês.
          */
         get: operations["get_treasury_history_api_treasury_history_get"];
         put?: never;
@@ -827,7 +827,7 @@ export interface paths {
         put?: never;
         /**
          * Atualizar todos os indicadores
-         * @description Busca CDI, SELIC, IPCA, PTAX e o Focus no Banco Central e o Ibovespa no yfinance, a partir do último valor guardado.
+         * @description Busca CDI, Selic, IPCA, PTAX e o Focus no Banco Central e o Ibovespa no yfinance, a partir do último valor guardado.
          */
         post: operations["refresh_all_indicators_api_import_assets_indicators_post"];
         delete?: never;
@@ -1625,7 +1625,7 @@ export interface paths {
         };
         /**
          * Obter o painel da economia
-         * @description A SELIC, o IPCA de 12 meses, o juro real, a meta de inflação, o crescimento do PIB e o desemprego, um ponto por mês desde o início da partida até hoje, os dias em que o Copom mudou a SELIC e o que puxa o crescimento hoje. Nas partidas com a expansão Governo & Política, traz também a dívida em % do PIB e o prêmio de risco de cada ponto e o resumo da dívida.
+         * @description A Selic, o IPCA de 12 meses, o juro real, a meta de inflação, o crescimento do PIB e o desemprego, um ponto por mês desde o início da partida até hoje, os dias em que o Copom mudou a Selic e o que puxa o crescimento hoje. Nas partidas com a expansão Governo & Política, traz também a dívida em % do PIB e o prêmio de risco de cada ponto e o resumo da dívida.
          */
         get: operations["get_economy_api_economy_get"];
         put?: never;
@@ -1947,7 +1947,7 @@ export interface paths {
         put?: never;
         /**
          * Contratar um consignado
-         * @description Assina o consignado com a SELIC do dia mais 2 pontos ao ano, travados até o fim, e credita o valor no caixa. A parcela sai do salário na virada do mês, a partir da primeira virada que vem 30 dias ou mais depois do contrato. Quitar e amortizar usam as rotas dos empréstimos, com o id devolvido.
+         * @description Assina o consignado com a Selic do dia mais 2 pontos ao ano, travados até o fim, e credita o valor no caixa. A parcela sai do salário na virada do mês, a partir da primeira virada que vem 30 dias ou mais depois do contrato. Quitar e amortizar usam as rotas dos empréstimos, com o id devolvido.
          */
         post: operations["contract_payroll_api_credit_payroll_post"];
         delete?: never;
@@ -2862,8 +2862,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Marcar a SELIC da próxima reunião do Copom
-         * @description Só o presidente marca, e só na partida com a SELIC nas mãos do governo. A taxa anda em passos de 0,25 ponto e no máximo o teto de hoje a partir da atual; a reunião re-limita pelo teto do dia dela, e a nova SELIC vale do dia seguinte. Nula desmarca: sem decisão, a SELIC fica.
+         * Marcar a Selic da próxima reunião do Copom
+         * @description Só o presidente marca, e só na partida com a Selic nas mãos do governo. A taxa anda em passos de 0,25 ponto e no máximo o teto de hoje a partir da atual; a reunião re-limita pelo teto do dia dela, e a nova Selic vale do dia seguinte. Nula desmarca: sem decisão, a Selic fica.
          */
         post: operations["set_selic_api_government_selic_post"];
         delete?: never;
@@ -18246,10 +18246,8 @@ export interface components {
             amount?: number | string | null;
             /** Max Size */
             max_size?: boolean | null;
-            /** Type */
-            type: string;
-            /** Action */
-            action: string;
+            type: components["schemas"]["OrderType"];
+            action: components["schemas"]["OrderAction"];
             /** Limit Price */
             limit_price?: number | null;
             /** Trigger Price */

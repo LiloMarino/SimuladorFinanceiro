@@ -12,8 +12,9 @@ from backend.core.dto.backtest import (
 from backend.features.backtest import config as backtest_config
 from backend.features.backtest import service
 from backend.routes.dependencies import HostVerified
+from backend.routes.tags import ApiTag
 
-backtest_router = APIRouter(prefix="/api/backtest", tags=["Backtest"])
+backtest_router = APIRouter(prefix="/api/backtest", tags=[ApiTag.BACKTEST])
 
 
 @backtest_router.get(

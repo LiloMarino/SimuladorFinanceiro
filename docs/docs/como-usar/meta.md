@@ -2,9 +2,9 @@
 
 A tela **Meta** existe nas partidas de corrida à meta e de viver de renda, tipos de partida escolhidos no [lobby](./lobby.md). Na partida Clássica não há meta, e o menu não mostra a tela.
 
-Ela responde a três perguntas: quanto falta, quem está na frente e, no viver de renda, como está a sua vida financeira.
-
 ![A tela Meta durante uma corrida à meta](/demo/screens/goal.png)
+
+Ela responde a três perguntas: quanto falta, quem está na frente e, no viver de renda, como está a sua vida financeira.
 
 ## O topo: a sua corrida
 

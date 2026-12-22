@@ -12,7 +12,7 @@ O simulador não executa o seu código: o bot roda no seu computador e só manda
 
 ## O caminho de um bot
 
-Todas as rotas começam em `/api` e estão descritas na [referência da API](/api/simulador-financeiro). O endereço é o do host: `http://localhost:8000` no próprio computador, ou o IP da rede local ou da VPN, como descrito em [Multiplayer](./multiplayer.md), para jogar de outra máquina.
+Todas as rotas começam em `/api` e estão descritas na [referência da API](/api). O endereço é o do host: `http://localhost:8000` no próprio computador, ou o IP da rede local ou da VPN, como descrito em [Multiplayer](./multiplayer.md), para jogar de outra máquina.
 
 ### 1. Sessão
 

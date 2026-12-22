@@ -103,8 +103,9 @@ from backend.features.variable_income.price_impact import (
     preview_curve,
 )
 from backend.routes.dependencies import ClientID, HostVerified
+from backend.routes.tags import ApiTag
 
-simulation_router = APIRouter(prefix="/api/simulation", tags=["Simulation"])
+simulation_router = APIRouter(prefix="/api/simulation", tags=[ApiTag.MATCH])
 
 
 class SimulationRulesRequest(BaseModel):

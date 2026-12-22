@@ -68,7 +68,7 @@ pnpm profile:view profiles/get-api-stats-....prof
 
 O cartão **Perfil do motor** grava o motor por quanto tempo você quiser e salva `profiles/motor-<hora>.prof` ao parar. Deixe a partida rodando alguns dias no ritmo que trava e pare. Com a partida pausada nenhum dia roda, e o painel avisa que não há o que gravar.
 
-:::note Cada perfil tem só o que é dele
+:::note[Cada perfil tem só o que é dele]
 O servidor roda o motor, as rotas e o event loop no mesmo processo, e o `yappi` conta as funções de todos eles. Cada chamada sai carimbada com uma etiqueta: a da requisição perfilada, a da thread do motor enquanto grava ou nenhuma. O perfil de uma rota guarda só as chamadas daquela requisição, e o do motor só as do motor. Por isso dá para gravar o motor e as rotas ao mesmo tempo, e duas requisições simultâneas não se misturam.
 :::
 
@@ -88,7 +88,7 @@ O [`py-spy`](https://github.com/benfred/py-spy) grava o que o processo Python es
 3. Repita a lentidão por uns 30 s no jogo e pare com `Ctrl+C`.
 4. Abra o `perfil.svg` no navegador. **Quanto mais larga a barra, mais tempo a função gastou**; o que está em cima chama o que está embaixo.
 
-:::note Permissões
+:::note[Permissões]
 No Windows o `py-spy` anexou a um processo do mesmo usuário sem precisar de administrador. No Linux ele pode pedir `sudo` (ou `kernel.yama.ptrace_scope = 0`). Se ele não reconhecer o interpretador dentro do executável, rode o app pelo código-fonte (`uv run python main.py --debug`) e anexe a esse processo.
 :::
 

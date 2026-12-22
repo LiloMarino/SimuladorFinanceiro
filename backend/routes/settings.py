@@ -36,8 +36,9 @@ from backend.features.notifications import registry
 from backend.features.strategy import catalog
 from backend.features.strategy.registry import get_strategy
 from backend.routes.dependencies import ClientID, HostVerified
+from backend.routes.tags import ApiTag
 
-settings_router = APIRouter(prefix="/api/settings", tags=["Settings"])
+settings_router = APIRouter(prefix="/api/settings", tags=[ApiTag.SETTINGS])
 
 
 class NotificationSettings(BaseModel):

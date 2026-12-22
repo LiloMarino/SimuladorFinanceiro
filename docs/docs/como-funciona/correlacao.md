@@ -53,11 +53,11 @@ Com correlação 1 não há ganho nenhum em dividir o dinheiro. Com correlação
 
 Para diversificar, quanto mais baixa a correlação, melhor. Duas ações com 0,9 somam praticamente o mesmo risco; duas com 0,2 se compensam em parte: quando uma cai, a outra muitas vezes não cai.
 
-:::info Correlação não é causa
+:::info[Correlação não é causa]
 Uma correlação alta diz que os dois ativos se movem juntos, não que um move o outro. Normalmente os dois respondem à mesma coisa: juros, câmbio, o humor da bolsa.
 :::
 
-:::note A correlação muda com o tempo
+:::note[A correlação muda com o tempo]
 O número vale para a janela medida. Em crises, ativos que normalmente andavam separados costumam cair juntos. Por isso a tela deixa escolher a janela (6 meses, 1 ano, 3 anos ou 5 anos): uma correlação baixa num ano calmo não garante proteção no ano seguinte.
 :::
 

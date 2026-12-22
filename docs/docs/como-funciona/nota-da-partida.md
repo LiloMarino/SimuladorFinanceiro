@@ -68,7 +68,7 @@ Um jogador que deixa tudo parado em caixa fica com cerca de 100 pontos, quase to
 
 ## Quando a nota aparece
 
-:::info A nota aparece a partir de 63 pregões
+:::info[A nota aparece a partir de 63 pregões]
 Com pouco tempo de partida, anualizar engana: 10 dias com +2% viram cerca de 64% ao ano. Por isso a nota só aparece depois de 63 pregões (cerca de 3 meses). Antes disso, o ranking ordena pelo retorno.
 :::
 

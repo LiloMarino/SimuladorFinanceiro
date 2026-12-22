@@ -54,8 +54,9 @@ from backend.features.simulation.fund_preview_feed import (
     SUBSCRIPTION,
 )
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
+from backend.routes.tags import ApiTag
 
-funds_router = APIRouter(prefix="/api/funds", tags=["Funds"])
+funds_router = APIRouter(prefix="/api/funds", tags=[ApiTag.FUNDS])
 
 
 @funds_router.get(

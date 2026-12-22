@@ -15,8 +15,9 @@ from backend.core.dto.strategy import (
 )
 from backend.core.repository.strategy import LogFilter
 from backend.routes.dependencies import ActiveSimulation, CurrentPlayer, CurrentUser
+from backend.routes.tags import ApiTag
 
-strategy_router = APIRouter(prefix="/api/strategies", tags=["Strategy"])
+strategy_router = APIRouter(prefix="/api/strategies", tags=[ApiTag.STRATEGIES])
 
 
 @strategy_router.get(

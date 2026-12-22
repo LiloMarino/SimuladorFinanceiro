@@ -6,9 +6,9 @@ description: A Central de dados guarda os preços e os indicadores que as partid
 
 A **Central de dados** é a tela onde você importa ações e outros ativos e acompanha quais séries estão guardadas no banco. Ela é aberta pelo botão **Central de dados** no lobby e só abre **fora de uma partida**: durante uma partida, o sistema leva você de volta para a tela principal.
 
-O simulador usa **dados históricos OHLCV** de cada ativo, que são cinco números por dia: **Open** (abertura), **High** (máxima), **Low** (mínima), **Close** (fechamento) e **Volume** (quantidade negociada no dia). É com eles que a partida reproduz o movimento do mercado.
-
 ![A Central de dados, com as abas de indicadores e de ativos](/demo/screens/import-assets.png)
+
+O simulador usa **dados históricos OHLCV** de cada ativo, que são cinco números por dia: **Open** (abertura), **High** (máxima), **Low** (mínima), **Close** (fechamento) e **Volume** (quantidade negociada no dia). É com eles que a partida reproduz o movimento do mercado.
 
 ## A tela
 

@@ -1,10 +1,10 @@
 """Gera o `docs/openapi.json` a partir das rotas, sem subir o servidor.
 
 Uso: `pnpm openapi`, que também regenera os tipos do frontend
-(`frontend/types/openapi.generated.ts`). As páginas de API dos docs saem deste
-arquivo no build dos docs. O `tests/test_openapi.py` compara o arquivo com o que
-este script geraria, então ele acompanha cada mudança de rota; o `pnpm release`
-o regenera junto com a versão, que vai no `info.version`.
+(`frontend/types/openapi.generated.ts`). A referência da API dos docs lê este
+arquivo. O `tests/test_openapi.py` compara o arquivo com o que este script geraria,
+então ele acompanha cada mudança de rota; o `pnpm release` o regenera junto com a
+versão, que vai no `info.version`.
 """
 
 import json
