@@ -29,7 +29,7 @@ O encadeamento entre governo, dólar e bolsa está em [Medidas e economia](../co
 
 ## Enviar uma ordem
 
-![O card Nova ordem com 300 ações de PETR4](/demo/screens/stock-order.png)
+![O card Nova ordem com uma compra de R$ 3.000 em PETR4](/demo/screens/stock-order.png)
 
 1. Abra **Renda Variável** e clique na linha do ticker.
 2. Na tela do ativo, use o card **Nova ordem** e escolha **Comprar** ou **Vender**.

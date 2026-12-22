@@ -27,27 +27,27 @@ Com os gestos na mão, é hora de uma partida de verdade. As seis cenas abaixo m
 
 ### 1. O lobby
 
-![Entrando no lobby e iniciando uma nova simulação](/demo/gifs/lobby.gif)
+![Entrando no lobby, escolhendo um preset com o período na linha do tempo e iniciando a simulação](/demo/gifs/lobby.gif)
 
-Você entra com um apelido, configura as regras e inicia a simulação. Quem joga em grupo convida os amigos pelo link da sala.
+Você entra com um apelido, configura as regras e inicia a simulação. Um preset aplica um conjunto de regras de uma vez, e a linha do tempo mostra o período que a partida percorre. Quem joga em grupo convida os amigos pelo link da sala.
 
 Detalhes em [Lobby](../como-usar/lobby.md) e [Multiplayer](../como-usar/multiplayer.md).
 
 ### 2. Comprando ações
 
-![Comprando 300 ações de PETR4 na renda variável](/demo/gifs/stocks.gif)
+![Comprando R$ 3.000 em PETR4 e ligando as médias móveis no gráfico](/demo/gifs/stocks.gif)
 
-Em **Renda variável** você escolhe um ativo, informa a quantidade e compra. O preço é o do pregão que a simulação está vivendo.
+Em **Renda variável** você escolhe um ativo e compra informando a quantidade de ações ou o valor em reais. O preço é o do pregão que a simulação está vivendo, e o botão **Indicadores** liga ao gráfico leituras como as médias móveis.
 
 Detalhes em [Renda variável](../como-usar/renda-variavel.md).
 
 ### 3. Aplicando em renda fixa
 
-![Aplicando em um título de renda fixa](/demo/gifs/fixed-income.gif)
+![Da lista da renda fixa ao Tesouro, investindo R$ 3.000 no Tesouro Selic](/demo/gifs/fixed-income.gif)
 
-Em **Renda fixa** cada título mostra o que rende e por quanto tempo prende o dinheiro. Você informa o valor e aplica.
+Em **Renda fixa** e em **Tesouro** cada título mostra o que rende e até quando vai. Você escolhe o título, informa o valor e investe.
 
-Detalhes em [Renda fixa](../como-usar/renda-fixa.md).
+Detalhes em [Renda fixa](../como-usar/renda-fixa.md) e [Tesouro](../como-usar/tesouro.md).
 
 ### 4. O tempo passa
 

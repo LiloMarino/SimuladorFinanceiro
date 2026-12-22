@@ -4,6 +4,7 @@ Grava a demonstração do app: screenshots e um GIF por cena, em `docs/static/de
 Uso:
     pnpm demo                    # builda o front, grava e exporta
     pnpm demo --skip-build       # usa o front já buildado em backend/static
+    pnpm demo --scene stocks     # regrava uma cena só; o resto de docs/static/demo fica
     pnpm demo publish            # publica docs/static/demo no branch `demo`
     pnpm demo pull               # baixa o branch `demo` para docs/static/demo, se a pasta estiver vazia
     pnpm demo fetch-data         # baixa de novo as cotações fixas (muda as imagens)
@@ -26,10 +27,15 @@ from playwright.sync_api import APIRequestContext, Playwright, Route, sync_playw
 
 from backend.core.enum import IndicatorSeries
 from backend.core.utils import PROJECT_ROOT
-from scripts.demo.data import DATA_DIR, STOCKS, fetch_data
-from scripts.demo.director import DEVICE_SCALE, VIEWPORT, Director
+from scripts.demo.data import CRYPTOS, DATA_DIR, ETFS, STOCKS, fetch_data
+from scripts.demo.director import (
+    DEVICE_SCALE,
+    VIEWPORT,
+    Director,
+    SceneRecorded,
+)
 from scripts.demo.render import make_gif, render_scene
-from scripts.demo.script import run
+from scripts.demo.script import SCENES, run
 from scripts.demo.server import (
     DEMO_DIR,
     base_database_url,
@@ -40,8 +46,12 @@ from scripts.demo.server import (
 
 WORK_DIR = PROJECT_ROOT / "build" / "demo"
 OUTPUT_DIR = PROJECT_ROOT / "docs" / "static" / "demo"
+# O aviso "Tópico sobre esta tela" cobriria a cena
+TUTORIAL_OFF = 'localStorage.setItem("tutorial", JSON.stringify({ style: "off" }));'
 # O link de convite mostra o IP da máquina que grava; nas imagens vai um da rede local
 INVITE_URL = "http://192.168.0.10:8000"
+# As telas publicadas mostram pastas de exemplo no lugar das do computador que grava
+APP_FOLDERS = {"config": r"C:\FinSim", "logs": r"C:\FinSim\logs"}
 INDICATOR_ATTEMPTS = 5
 PUBLISH_BRANCH = "demo"
 DOCS_WORKFLOW = "deploy-docs.yml"
@@ -60,37 +70,49 @@ def seed(playwright: Playwright, base_url: str) -> None:
 
 
 def import_stocks(api: APIRequestContext) -> None:
+    """Os ativos da demonstração, importados dos CSVs e classificados."""
     for ticker, (sector, segment) in STOCKS.items():
-        csv = DATA_DIR / f"{ticker}.csv"
-        response = api.post(
-            "/api/import-assets/csv",
-            multipart={
-                "ticker": ticker,
-                "overwrite": "true",
-                "csv_file": {
-                    "name": csv.name,
-                    "mimeType": "text/csv",
-                    "buffer": csv.read_bytes(),
-                },
+        import_csv(api, ticker)
+        classify(api, ticker, "segment", {"sector": sector, "segment": segment})
+    # O código terminado em 11 sugeriria fundo imobiliário: a classe é dita aqui
+    for ticker in ETFS:
+        import_csv(api, ticker)
+        classify(api, ticker, "asset-class", {"asset_class": "ETF"})
+    # A cripto entra como o yfinance a traria: classe cripto e origem internacional
+    for ticker in CRYPTOS:
+        import_csv(api, ticker)
+        classify(api, ticker, "asset-class", {"asset_class": "CRYPTO"})
+        classify(api, ticker, "origin", {"origin": "FOREIGN"})
+
+
+def import_csv(api: APIRequestContext, ticker: str) -> None:
+    csv = DATA_DIR / f"{ticker}.csv"
+    response = api.post(
+        "/api/import-assets/csv",
+        multipart={
+            "ticker": ticker,
+            "overwrite": "true",
+            "csv_file": {
+                "name": csv.name,
+                "mimeType": "text/csv",
+                "buffer": csv.read_bytes(),
             },
-        )
-        if not response.ok:
-            raise RuntimeError(f"Importação de {ticker} falhou: {response.text()}")
-        response = api.put(
-            f"/api/import-assets/stocks/{ticker}/segment",
-            data={"sector": sector, "segment": segment},
-        )
-        if not response.ok:
-            raise RuntimeError(f"Classificação de {ticker} falhou: {response.text()}")
+        },
+    )
+    if not response.ok:
+        raise RuntimeError(f"Importação de {ticker} falhou: {response.text()}")
+
+
+def classify(api: APIRequestContext, ticker: str, field: str, data: dict) -> None:
+    response = api.put(f"/api/import-assets/stocks/{ticker}/{field}", data=data)
+    if not response.ok:
+        raise RuntimeError(f"Classificação de {ticker} falhou: {response.text()}")
 
 
 def missing_indicators(api: APIRequestContext) -> list[str]:
+    """As séries sem histórico na base, de qualquer tipo."""
     coverage = api.get("/api/import-assets/coverage").json()
-    present = {
-        item["key"]
-        for item in coverage
-        if item["kind"] in ("INDICATOR", "MACRO") and item["start"] is not None
-    }
+    present = {item["key"] for item in coverage if item["start"] is not None}
     return [series.value for series in IndicatorSeries if series.value not in present]
 
 
@@ -115,9 +137,14 @@ def mask_invite(route: Route) -> None:
     route.fulfill(response=response, body=json.dumps(status))
 
 
-def record() -> Director:
+def mask_folders(route: Route) -> None:
+    route.fulfill(json=APP_FOLDERS)
+
+
+def record(only: str | None = None) -> Director:
     shutil.rmtree(WORK_DIR / "frames", ignore_errors=True)
-    shutil.rmtree(OUTPUT_DIR, ignore_errors=True)
+    if only is None:
+        shutil.rmtree(OUTPUT_DIR, ignore_errors=True)
     with sync_playwright() as playwright:
         with demo_server(WORK_DIR, base_database_url()) as app_url:
             seed(playwright, app_url)
@@ -125,12 +152,13 @@ def record() -> Director:
             recording_database() as database_url,
             demo_server(WORK_DIR, database_url) as app_url,
         ):
-            return film(playwright, app_url)
+            return film(playwright, app_url, only)
 
 
-def film(playwright: Playwright, app_url: str) -> Director:
+def film(playwright: Playwright, app_url: str, only: str | None) -> Director:
     """Joga a partida do roteiro num navegador gravado pelo screencast."""
-    browser = playwright.chromium.launch()
+    # O idioma do navegador rege os campos nativos, como o de data
+    browser = playwright.chromium.launch(args=["--lang=pt-BR"])
     context = browser.new_context(
         viewport={"width": int(VIEWPORT.width), "height": int(VIEWPORT.height)},
         device_scale_factor=DEVICE_SCALE,
@@ -138,19 +166,24 @@ def film(playwright: Playwright, app_url: str) -> Director:
         color_scheme="light",
     )
     context.add_init_script(path=DEMO_DIR / "cursor.js")
+    context.add_init_script(TUTORIAL_OFF)
     context.route("**/api/tunnel/status", mask_invite)
+    context.route("**/api/settings/folders", mask_folders)
     page = context.new_page()
     director = Director(
         page,
         context.new_cdp_session(page),
         WORK_DIR / "frames",
         OUTPUT_DIR / "screens",
+        only,
     )
     page.goto(f"{app_url}/login")
     page.wait_for_load_state("networkidle")
     director.start_recording()
     try:
         run(director, page)
+    except SceneRecorded:
+        pass
     except Exception:
         page.screenshot(path=WORK_DIR / "failure.png")
         print(f"A tela no momento da falha: {WORK_DIR / 'failure.png'}")
@@ -166,7 +199,7 @@ def export(director: Director) -> None:
     clips, gifs = WORK_DIR / "clips", OUTPUT_DIR / "gifs"
     clips.mkdir(parents=True, exist_ok=True)
     gifs.mkdir(parents=True, exist_ok=True)
-    for scene in director.scenes:
+    for scene in (s for s in director.scenes if director.keeps(s.name)):
         clip = clips / f"{scene.name}.mp4"
         print(f"Exportando {scene.name} ({scene.end - scene.start:.0f} s)")
         render_scene(director.frames, scene, clip)
@@ -242,6 +275,7 @@ def main() -> None:
         "command", nargs="?", choices=["record", "publish", "pull", "fetch-data"]
     )
     parser.add_argument("--skip-build", action="store_true")
+    parser.add_argument("--scene", choices=SCENES, help="regrava só esta cena")
     args = parser.parse_args()
 
     if args.command == "fetch-data":
@@ -255,7 +289,7 @@ def main() -> None:
         return
     if not args.skip_build:
         build_frontend()
-    export(record())
+    export(record(args.scene))
     shutil.rmtree(WORK_DIR / "frames", ignore_errors=True)
     print(f"Demonstração gravada em {OUTPUT_DIR}; publique com `pnpm demo publish`.")
 

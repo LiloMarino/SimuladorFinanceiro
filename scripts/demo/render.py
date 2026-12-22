@@ -115,10 +115,13 @@ def make_gif(clip: Path, output: Path) -> None:
                  str(Path(tmp) / "%05d.png")],
                 check=True,
             )  # fmt: skip
-            pngs = sorted(str(p) for p in Path(tmp).glob("*.png"))
+            # Os quadros entram pelo nome, relativo à pasta deles: a linha de comando
+            # do Windows tem limite de tamanho, e uma cena longa tem centenas deles
+            pngs = sorted(p.name for p in Path(tmp).glob("*.png"))
             subprocess.run(
                 [gifski(), "--quiet", "--fps", str(fps), "--width", str(width),
-                 "--quality", str(quality), "-o", str(output), *pngs],
+                 "--quality", str(quality), "-o", str(output.resolve()), *pngs],
+                cwd=tmp,
                 check=True,
             )  # fmt: skip
         if output.stat().st_size <= GIF_MAX_BYTES:

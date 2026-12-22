@@ -34,6 +34,10 @@ class Frame:
     path: Path
 
 
+class SceneRecorded(Exception):  # noqa: N818 - é sinal de parada, o roteiro terminou bem
+    """A cena pedida terminou: o roteiro para aqui."""
+
+
 @dataclass
 class Scene:
     name: str
@@ -48,7 +52,16 @@ class Director:
     `page.wait_for_timeout`, que mantém o screencast correndo.
     """
 
-    def __init__(self, page: Page, cdp: CDPSession, frames_dir: Path, shots_dir: Path):
+    def __init__(
+        self,
+        page: Page,
+        cdp: CDPSession,
+        frames_dir: Path,
+        shots_dir: Path,
+        only: str | None = None,
+    ):
+        """Com `only`, o roteiro roda até essa cena e só ela grava screenshots."""
+        self.only = only
         self.page = page
         self.cdp = cdp
         self.frames_dir = frames_dir
@@ -107,6 +120,12 @@ class Director:
             scene.end = time.time()
             self.scenes.append(scene)
             self._scene = None
+        if name == self.only:
+            raise SceneRecorded
+
+    def keeps(self, name: str | None) -> bool:
+        """A saída da cena `name` vai para o disco nesta gravação."""
+        return self.only is None or name == self.only
 
     def wait(self, seconds: float) -> None:
         self.page.wait_for_timeout(seconds * 1000)
@@ -131,8 +150,10 @@ class Director:
 
     def shot(self, name: str, target: Locator | None = None) -> Path:
         """Screenshot em pixels CSS, sem o cursor desenhado; com `target`, só dele."""
-        self.shots_dir.mkdir(parents=True, exist_ok=True)
         path = self.shots_dir / f"{name}.png"
+        if not self.keeps(self._scene.name if self._scene else None):
+            return path
+        self.shots_dir.mkdir(parents=True, exist_ok=True)
         cursor = self.page.locator("#demo-cursor")
         cursor.evaluate("el => (el.hidden = true)")
         (target or self.page).screenshot(path=path, scale="css", animations="disabled")
