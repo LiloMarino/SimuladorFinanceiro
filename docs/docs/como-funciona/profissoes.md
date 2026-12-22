@@ -158,7 +158,7 @@ Nos 3 primeiros anos de carreira, ou até sair de casa (sem volta), o Recém-for
 
 ### Bancário e CDB da casa
 
-Todo mês o banco emite, só para o Bancário, CDBs prefixados de 1, 2 e 3 anos que pagam **1 ponto ao ano acima** do prefixado do Tesouro de mesmo prazo. Exemplo: com a Selic a 12%, o Tesouro de 3 anos paga 11,45% e o CDB da casa paga 12,45%. Eles não têm liquidez diária, aceitam no máximo 1 salário líquido do mês por CDB e a oferta some do catálogo no fim do mês. O emissor aparece como "Banco da casa".
+Todo mês o banco emite, só para o Bancário, CDBs prefixados de 1, 2 e 3 anos que pagam **1 ponto ao ano acima** do prefixado do Tesouro de mesmo prazo. Exemplo: com a Selic a 12%, o IPCA a 4,5% e as contas do governo em dia, o Tesouro de 3 anos paga 10,36% e o CDB da casa paga 11,36%. Quando a dívida do governo faz o Tesouro pagar prêmio de risco, o CDB da casa sobe junto. Eles não têm liquidez diária, aceitam no máximo 1 salário líquido do mês por CDB e a oferta some do catálogo no fim do mês. O emissor aparece como "Banco da casa".
 
 ### Corretor e relatório da casa
 

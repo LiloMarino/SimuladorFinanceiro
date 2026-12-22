@@ -787,7 +787,8 @@ class Life:
             return
         first = day.replace(day=1)
         rates = treasury.MarketRates.on(first)
-        rate = house_rate(BOT_HOUSE_CDB_YEARS, rates.selic, rates.ipca)
+        # A calibração roda na economia da história, sem governo: o prêmio de risco é zero
+        rate = house_rate(BOT_HOUSE_CDB_YEARS, rates.selic, rates.ipca, Decimal(0))
         self.cash -= amount
         self.positions.append(
             Position(

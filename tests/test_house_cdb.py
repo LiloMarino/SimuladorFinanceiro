@@ -64,12 +64,12 @@ def test_the_rate_is_the_treasury_prefixed_of_the_same_term_plus_one_point():
     Em 3 anos o peso do dia é 2,5 / 5,5 = 5/11: 5/11 x (12% - 1 ponto) + 6/11 x (4,5% + 4%)
     + 0,15 ponto x 3 = 5% + 4,6364% + 0,45% = 10,0864%; mais 1 ponto, 11,0864%.
     """
-    assert house_cdb.house_rate(3, SELIC, IPCA) == Decimal("0.110864")
+    assert house_cdb.house_rate(3, SELIC, IPCA, Decimal(0)) == Decimal("0.110864")
     for years in house_cdb.HOUSE_CDB_YEARS:
         tesouro = treasury.base_rate(
             RateIndexType.PREFIXADO, Decimal(years), SELIC, IPCA
         )
-        assert house_cdb.house_rate(years, SELIC, IPCA) == (
+        assert house_cdb.house_rate(years, SELIC, IPCA, Decimal(0)) == (
             tesouro + Decimal("0.01")
         ).quantize(STORED_RATE_STEP)
 
@@ -83,7 +83,7 @@ def test_the_issue_has_three_prefixed_cdbs_without_daily_liquidity(
     )
     indicators(IndicatorSeries.IPCA, monthly_series(date(2030, 1, 1), 24, "0.33"))
 
-    assets = house_cdb.issue(1, OWNER, date(2030, 10, 15), CAP)
+    assets = house_cdb.issue(1, OWNER, date(2030, 10, 15), CAP, Decimal(0))
 
     assert set(assets) == {1, 2, 3}
     assert {a.name for a in assets.values()} == HOUSE_NAMES
@@ -105,10 +105,10 @@ def test_the_uuids_are_stable_in_the_month_and_distinct_by_owner_and_month(
     )
     indicators(IndicatorSeries.IPCA, monthly_series(date(2030, 1, 1), 24, "0.33"))
 
-    mine = house_cdb.issue(1, OWNER, date(2030, 10, 1), CAP)
-    again = house_cdb.issue(1, OWNER, date(2030, 10, 20), CAP)
-    other = house_cdb.issue(1, OTHER, date(2030, 10, 1), CAP)
-    next_month = house_cdb.issue(1, OWNER, date(2030, 11, 1), CAP)
+    mine = house_cdb.issue(1, OWNER, date(2030, 10, 1), CAP, Decimal(0))
+    again = house_cdb.issue(1, OWNER, date(2030, 10, 20), CAP, Decimal(0))
+    other = house_cdb.issue(1, OTHER, date(2030, 10, 1), CAP, Decimal(0))
+    next_month = house_cdb.issue(1, OWNER, date(2030, 11, 1), CAP, Decimal(0))
 
     ids = {y: a.asset_uuid for y, a in mine.items()}
     assert ids == {y: a.asset_uuid for y, a in again.items()}
@@ -151,6 +151,40 @@ def test_the_market_issues_the_house_cdbs_only_to_the_owner(
     assert house_market.get_house_assets(OTHER) == []
     public = {a.name for a in house_market.get_available_assets()}
     assert not public & HOUSE_NAMES
+
+
+def test_the_house_cdb_stays_one_point_above_the_treasury_when_the_government_pays_a_premium(
+    monkeypatch: pytest.MonkeyPatch, economy: None, captured_events
+):
+    monkeypatch.setattr(repository.fixed_income, "get_asset_by_uuid", lambda *_: None)
+    premium = Decimal("0.0164")
+
+    def issued(risk_premium: Decimal) -> tuple[Decimal, Decimal]:
+        """A taxa do CDB da casa de 3 anos e a do Tesouro prefixado de mesmo vencimento na vitrine."""
+        market = FixedIncomeMarket(
+            1,
+            date(2040, 1, 1),
+            risk_premium_on=lambda _day: risk_premium,
+            start_date=date(2030, 9, 2),
+            random_seed=1,
+        )
+        market.use_house_cdb(lambda _day: {OWNER: CAP})
+        market.refresh_assets(FIRST)
+        house = market.get_house_asset(OWNER, 3)
+        assert house is not None
+        treasuries = [
+            a
+            for a in market.get_available_assets()
+            if a.issuer == treasury.ISSUER and a.rate_index is RateIndexType.PREFIXADO
+        ]
+        return house.interest_rate, treasuries[0].interest_rate
+
+    calm_house, calm_treasury = issued(Decimal(0))
+    risky_house, risky_treasury = issued(premium)
+
+    treasury_rise = (risky_treasury - calm_treasury).quantize(STORED_RATE_STEP)
+    assert treasury_rise == premium
+    assert risky_house - calm_house == treasury_rise
 
 
 def test_the_market_without_a_banker_issues_nothing(

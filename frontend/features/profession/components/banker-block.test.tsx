@@ -24,17 +24,14 @@ const render = (banker: Banker) =>
   );
 
 describe("BankerBlock", () => {
-  it("com os três tetos cheios, avisa e dá a data do próximo vencimento", () => {
+  it("com os três tetos cheios, avisa que o mês que vem traz ofertas com o teto livre", () => {
     const html = render({
       kind: "banker",
       status: "LOCKED",
       cdbs: [cdb(1, "6000", "2012-03-05"), cdb(2, "6000", "2013-03-05"), cdb(3, "6000", "2014-03-05")],
     });
     expect(html).toContain("Tetos cheios.");
-    expect(html).toContain("Cada CDB aceita até 1 salário líquido.");
-    expect(html).toContain("O de 1 ano vence em");
-    expect(html).toContain("05/03/2012");
-    expect(html).toContain("libera");
+    expect(html).toContain("No dia 1º chegam três ofertas novas");
     expect(html).toContain("Teto cheio");
   });
 

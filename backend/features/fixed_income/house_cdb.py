@@ -1,10 +1,12 @@
 """
 CDB da casa do Bancário: todo mês o banco emite, só para ele, três CDBs prefixados de 1, 2 e
-3 anos pagando um ponto a mais que o prefixado do Tesouro do mesmo prazo. Sem liquidez
-diária, com teto de aplicação de um salário líquido do mês por CDB.
+3 anos pagando um ponto a mais que o prefixado do Tesouro do mesmo prazo, com o prêmio de
+risco do governo somado como na vitrine. Sem liquidez diária, com teto de aplicação de um
+salário líquido do mês por CDB.
 
-A regra não guarda estado: a oferta de um mês sai da SELIC do dia 1º, do salário líquido do
-dono nesse dia e do mês, e o UUID dela é o mesmo em qualquer retomada da partida.
+A regra não guarda estado: a oferta de um mês sai da SELIC e do prêmio de risco do dia 1º, do
+salário líquido do dono nesse dia e do mês, e o UUID dela é o mesmo em qualquer retomada da
+partida.
 """
 
 import calendar
@@ -32,21 +34,23 @@ def house_uuid(simulation_id: int, owner: UUID, years: int, first: date) -> UUID
     return uuid5(NAMESPACE_URL, key)
 
 
-def house_rate(years: int, selic: Decimal, ipca: Decimal) -> Decimal:
-    """A taxa do CDB da casa: o prefixado do Tesouro do prazo mais `HOUSE_CDB_SPREAD`."""
+def house_rate(years: int, selic: Decimal, ipca: Decimal, premium: Decimal) -> Decimal:
+    """A taxa do CDB da casa: o prefixado do Tesouro do prazo, com o prêmio de risco `premium`, mais `HOUSE_CDB_SPREAD`."""
     rate = (
         treasury.base_rate(RateIndexType.PREFIXADO, Decimal(years), selic, ipca)
+        + premium
         + HOUSE_CDB_SPREAD
     )
     return rate.quantize(STORED_RATE_STEP, ROUND_HALF_EVEN)
 
 
 def issue(
-    simulation_id: int, owner: UUID, on: date, cap: Decimal
+    simulation_id: int, owner: UUID, on: date, cap: Decimal, premium: Decimal
 ) -> dict[int, FixedIncomeAssetDTO]:
     """
-    Os CDBs do mês de `on` para `owner`, por prazo em anos, cada um com a taxa travada e o
-    teto `cap`. A oferta vale até o fim do mês; o título comprado vence `years` anos depois.
+    Os CDBs do mês de `on` para `owner`, por prazo em anos, cada um com a taxa travada (com o
+    prêmio de risco `premium`) e o teto `cap`. A oferta vale até o fim do mês; o título
+    comprado vence `years` anos depois.
     """
     first = treasury.month_start(on)
     rates = treasury.MarketRates.on(first)
@@ -59,7 +63,7 @@ def issue(
             investment_type=FixedIncomeType.CDB,
             rate_index=RateIndexType.PREFIXADO,
             maturity_date=first.replace(year=first.year + years),
-            interest_rate=house_rate(years, rates.selic, rates.ipca),
+            interest_rate=house_rate(years, rates.selic, rates.ipca, premium),
             player_cap=cap,
             offered_until=until,
         )

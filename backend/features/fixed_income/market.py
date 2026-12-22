@@ -144,16 +144,14 @@ class FixedIncomeMarket:
             FixedIncomeFactory.generate_assets(current_date, n=10, rng=rng)
         )
         self._start_date = self._start_date or current_date
+        premium = self._risk_premium_on(current_date)
         self._assets.update(
-            treasury.issue(
-                self._simulation_id,
-                self._start_date,
-                current_date,
-                self._risk_premium_on(current_date),
-            )
+            treasury.issue(self._simulation_id, self._start_date, current_date, premium)
         )
         self._house = {
-            owner: house_cdb.issue(self._simulation_id, owner, current_date, cap)
+            owner: house_cdb.issue(
+                self._simulation_id, owner, current_date, cap, premium
+            )
             for owner, cap in self._house_caps_on(current_date).items()
         }
         # A renovação da vitrine não invalida uma oferta ainda aberta no navegador.

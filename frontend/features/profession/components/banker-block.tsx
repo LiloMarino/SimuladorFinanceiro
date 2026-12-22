@@ -18,8 +18,6 @@ const termName = (years: number) => `${years} ${years === 1 ? "ano" : "anos"}`;
 /** "Sua mecânica: CDB da casa" do Bancário: três prazos a 1 ponto acima do Tesouro prefixado, com teto de 1 salário. */
 export function BankerBlock({ mechanic }: BankerBlockProps) {
   const applied = mechanic.cdbs.filter((cdb) => Number(cdb.applied) > 0);
-  // O CDB de menor prazo com dinheiro aplicado é o primeiro a vencer e abrir espaço sob o teto
-  const nextToMature = applied[0];
   const cap = mechanic.cdbs[0]?.cap ?? "0";
 
   return (
@@ -36,9 +34,8 @@ export function BankerBlock({ mechanic }: BankerBlockProps) {
         <Alert variant="warning">
           <AlertTitle>Tetos cheios.</AlertTitle>
           <AlertDescription>
-            Cada CDB aceita até 1 salário líquido.
-            {nextToMature &&
-              ` O de ${termName(nextToMature.years)} vence em ${displayDate(parseLocalDate(nextToMature.maturity_date))} e libera ${displayMoney(nextToMature.applied)}; um reajuste de salário também sobe o teto.`}
+            Você já aplicou 1 salário líquido em cada CDB deste mês. No dia 1º chegam três ofertas novas, com o teto
+            inteiro livre de novo.
           </AlertDescription>
         </Alert>
       )}
