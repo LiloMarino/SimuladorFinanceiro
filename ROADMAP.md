@@ -66,7 +66,6 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | M28 · 5.1 | — | Médio | Bom | ⏳ |
 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 | — | Baixo | Bom | ⏳ |
@@ -76,7 +75,7 @@
 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (53 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -133,6 +132,7 @@
 | [**F428**](#f428) | Correção | Chamada de margem vende ao preço da abertura | M28 · 5.1 | — | — | — | ✅ |
 | [**F429**](#f429) | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | M28 · 5.1 | — | — | — | ✅ |
 | [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | M28 · 5.1 | — | — | — | ✅ |
+| [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 
 </details>
 
@@ -148,7 +148,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 22/38 concluídos
+> **Progresso:** 23/38 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -174,7 +174,7 @@
 | 20 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | — | ✅ Concluído |
 | 21 | [**F131**](#f131) | Feature | Catálogo de padrões de vela | — | ✅ Concluído |
 | 22 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | — | ✅ Concluído |
-| 23 | [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | — | ⏳ Pendente |
+| 23 | [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | — | ✅ Concluído |
 | 24 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | — | ⏳ Pendente |
 | 25 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | — | ⏳ Pendente |
 | 26 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | — | ⏳ Pendente |
@@ -227,7 +227,6 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | M28 · 5.1 · 23º | 1 | Médio | Bom | ⏳ |
 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 · 24º | 0 | Médio | Bom | ⏳ |
 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 · 25º | 3 | Baixo | Bom | ⏳ |
 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | M28 · 5.1 · 26º | 3 | Médio | Bom | ⏳ |
@@ -264,7 +263,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
-| **F431** | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | N25, N15, N34 | — | M28 · 5.1 | — | Médio | Baixo | Alto | Bom |
 | **F432** | Spike | Varredura das animações do Como jogar | N25 | — | M28 · 5.1 | — | Baixo | Baixo | Alto | Bom |
 | **F433** | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | N25 | — | M28 · 5.1 | — | Médio | Médio | Alto | Bom |
 | **F434** | Melhoria | "Bom e ruim" com o bom separado do ruim | N25, N15 | — | M28 · 5.1 | — | Baixo | Baixo | Médio | Bom |
@@ -364,20 +362,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f417"></a>
 **F417 — Versão da docs por versão do jogo.** Serve N25; condicionado por D21. **Para quem:** quem lê a docs, dentro e fora do jogo, e precisa saber se ela descreve a versão que tem instalada. **Hoje:** a docs é uma só (`docs/`, sem `versions.json`) e muda junto com a `dev`, então quem joga a 5.1 lê o que ainda vai sair, e quando a docs fica para trás do jogo nada avisa. **O que cobre:** (1) **Versões do Docusaurus:** a cada versão menor do jogo (5.1, 5.2; os patches não geram versão), `docusaurus docs:version X.Y` congela a docs em `versioned_docs/version-X.Y/`. A última congelada é a padrão (`lastVersion`), a pasta `docs/docs/` passa a ser a "Próxima", com a faixa nativa de versão não lançada, e as versões antigas ganham a faixa nativa de versão antiga com o link para a atual. A barra superior ganha o seletor de versão (`docsVersionDropdown`). (2) **Docs atrás do jogo:** o `docusaurus.config.ts` lê a versão do jogo (`pyproject.toml`) e a última versão da docs (`versions.json`) no build. Se o jogo estiver numa versão menor mais nova, todas as páginas mostram a barra de aviso (`announcementBar`) "O jogo está na 5.2; esta documentação cobre até a 5.1. O que mudou está nas Novidades". A docs só é congelada quando a versão dela estiver escrita, e o aviso é o que diz a verdade enquanto isso. (3) **O link do jogo:** um helper só em `frontend/shared/lib/` monta o link da docs com a versão do executável (`/X.Y/caminho`) e cai na última versão quando a do jogo ainda não tem docs. Os três links que hoje têm o endereço escrito à mão (`lobby-header.tsx`, `future-readings.ts` e `pyspy-card.tsx`) e o "Saiba mais" dos tópicos passam por ele. (4) **Release:** o `scripts/release.py` avisa, sem bloquear, quando a versão menor que sai não tem docs congelada, e a página de versionamento (`docs/docs/desenvolvimento/versionamento.md`) ganha o passo. O build confere os links entre versões (`onBrokenLinks`). **Onde mora:** `docs/` e o helper do front. **Gatilho:** depois da reorganização da docs (F140), para a primeira versão congelada já nascer na estrutura nova.
-
-<a id="f431"></a>
-**F431 — Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar que não aparecem.** Achados na partida de 21/12/2026, quase toda no Como jogar. A régua única do imposto do setor saiu deste card e virou a [F438](#f438), porque pede alíquota própria no motor. Decidido em 21/12/2026:
-
-- **Linha preta no sorteio pela nota:** no "Sortear · Pela nota" dos bots, a faixa entre as duas alças é um contorno escuro de 2px (`RangeSlider` com `variant="outline"`, `frontend/shared/components/preset-draw-field.tsx:168-178`; o contorno é o `RangeBar` em `frontend/shared/components/ui/slider.tsx:124-128`). O contorno sai: as alças ficam, e o trecho escolhido das faixas coloridas (Fácil a Lendário) aparece mais vivo que o resto, que fica esmaecido. O destaque nasce como variante do `RangeSlider`.
-- **Ordem do formulário do gasto:** em `frontend/features/government/components/spending-form.tsx:85-109`, o "Novo valor" vem antes do nome do programa e do setor da obra. A ordem passa a ser nome do programa, setor da obra e, por último, o novo valor, logo acima dos efeitos da medida (a curva do IPCA e os outros quadros, `new-measure-dialog.tsx:401-415`), para ver o efeito enquanto se mexe na barra.
-- **Juros compostos como no desenho aprovado:** com os 4 passos e os textos do desenho, e as colunas crescendo ano a ano enquanto a cena toca, a cena (`frontend/features/tutorial/topics/compound-interest.tsx`) mostra os juros sobre juros hachurados e quase invisíveis, sem a linha dos juros simples e sem a leitura do ano. Ela passa a seguir a variante 1 de `.claude/trabalho/desenho-conceito/index.html` (modo foto `index.html?v=1&foto=1&estado=compostos&passo=4`): coluna em três cores fortes (os R$ 10.000, os juros sobre os R$ 10.000 e os juros sobre juros), linha tracejada dos juros simples na divisa das duas cores de cima, "Ano N" com o valor de cada jeito e o ganho do ano acima do gráfico, e a chave "R$ 5.937 sobre juros" na última coluna.
-- **Cartão do passo cortado:** o cartão azul do passo atual (`frontend/features/tutorial/components/step-list.tsx:53-56`, `ring-1`) tem as bordas laterais cortadas pela coluna com rolagem (`frontend/features/tutorial/components/topic-view.tsx:31`, `overflow-y-auto` sem respiro lateral). Visto em "Inflação e retorno real". O anel aparece inteiro.
-- **Comprar com margem e Vender a descoberto não abrem:** as duas mostram "A animação não carregou", o aviso do `IllustrationBoundary` (`frontend/features/tutorial/components/illustration-boundary.tsx`) quando a cena dá erro. São as duas únicas cenas que montam o gráfico real da ação (`StockChart`, em `topics/margin-buy.tsx:47-57` e `topics/short-sell.tsx`), que chama consultas da tela da ação (catálogo de padrões, eventos, notícias) fora dela. A causa é achada pelo erro no console e corrigida; as duas tocam até o fim.
-- **Gráfico de linhas vazio:** "Risco e retorno" saiu com o gráfico vazio no passo 4 e "Níveis de Fibonacci" não mostra a animação. As duas usam o `Figure.Lines` (`frontend/features/tutorial/figure/lines.tsx`), que revela as linhas por um recorte com a largura medida (`:74-76` e `:161-169`; antes de medir, a largura é negativa). A causa é achada no navegador; o conserto vale para as 18 cenas que usam o `Figure.Lines`, conferidas uma a uma.
-- **Passo 5 de "Comprar com ordem limitada":** o destaque do passo da ordem pendente passa a acender também a linha da ordem no livro de ofertas embaixo, para ver que ela entrou na fila, e o contorno do cartão com o Cancelar fica igual ao das outras peças do palco.
-- **Barra de rolagem em "Comprar uma ação":** a tabela de ações dentro da cena (`frontend/features/tutorial/topics/buy-stock.tsx:36-38`, `MarketTable` com o `overflow-x-auto` do `Table` em `frontend/shared/components/ui/table.tsx:24`) mostra a barra horizontal. Ela some na cena; a tabela do app não muda.
-
-**Testes:** `margin-buy` e `short-sell` montam sem cair no aviso de erro (teste de render no vitest, se o ambiente do gráfico permitir).
 
 <a id="f432"></a>
 **F432 — Varredura das animações do Como jogar.** Pedido no playtest de 21/12/2026: boa parte dos 88 tópicos foi feita sem a impeccable e ficou abstrata, mostrando só números e cartões, o que quase não ensina. A Lilo apontou os que viu (os cards de refazer de cada trilha) e pediu uma passada geral nos outros. **Como:** Haikus assistem cada tópico no navegador (app de teste, foto por passo) e leem a cena, e classificam cada um: figura própria que mostra o mecanismo (bom), abstrato ou parecido com os outros (números e cartões, sem a causa), quebrado, ou em dúvida. O caso em dúvida vai a um Opus, e se a dúvida continuar, à Lilo. **Referência do que é bom:** "Nota de risco" e "Correlação" (figura dedicada ao conceito; se a varredura acusar essas duas, é falso positivo) e o desenho aprovado dos juros compostos. **Entrega:** uma tabela por trilha (tópico · o que a cena mostra · veredito · o que falta ensinar), e só o que a Lilo escolher pelo nome entra num card de refazer. Os tópicos já listados nos cards de refazer ficam de fora.
@@ -488,6 +472,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F428** | Correção | Chamada de margem vende ao preço da abertura | N33, N43 | — | M28 · 5.1 |
 | **F429** | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | N33 | — | M28 · 5.1 |
 | **F430** | Feature | Trilha "Operar alavancado" do Como jogar | N25, N33 | D27, D28 | M28 · 5.1 |
+| **F431** | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | N25, N15, N34 | — | M28 · 5.1 |
 
 <a id="f123"></a>
 **F123 — Redesenhar o aviso de conquista desbloqueada.** Hoje o aviso (`achievement-toast.tsx`, aberto com `toast.custom` do sonner) é um cartão escuro de 380 px com uma faixa amarela de 3 px à esquerda, o ícone, o rótulo amarelo em maiúsculas ("Conquista desbloqueada"), o nome e a descrição; quando várias saem no mesmo dia, vira uma lista com "Ver todas". **Decidido em 21/12/2026:** no desenho da skill impeccable (`.claude/trabalho/desenho-aviso-conquista/index.html`, variante 4 "Selo com a cor da categoria", fotos em `index.html?foto=1&v=4&estado=<uma|duas|cinco|secreta|meta>&w=<1920|1366>&h=<1080|768>`, mais `&anim=1` para a entrada). A crítica do aviso atual deu 14 de 28 nas heurísticas: o aviso de recompensa está vestido de aviso de sistema (mesmo cartão navy, mesmo amarelo do alerta, rótulo em caixa alta acima do nome), some na pilha de compras e vendas no ritmo rápido e não leva a lugar nenhum. As outras variantes ficaram de fora: o cartão escuro com selo (com a barra de ouro recusada e as duas versões de quadrado com poço) continuava se misturando na pilha, o cartão claro destoava do tema e o compacto ficou discreto demais. O aviso passa a ser assim:
@@ -589,6 +574,20 @@ O que ainda deixa ruim: cria 5 cores de categoria que o app não tinha; no alto,
 
 <a id="f430"></a>
 **F430 — Trilha "Operar alavancado" do Como jogar.** Serve N25 e N33; condicionado por D27 e D28. **Hoje:** o corte de perdas forçado só existe na compra com margem e na venda a descoberto, e o Como jogar não ensina nenhuma das duas; a figura do corte não mostra onde fica o gatilho nem a venda terminando em prejuízo, e a Alavancagem fala só do empréstimo. **O que muda:** a trilha "Operar alavancado", na Renda variável, com quatro tópicos em ordem. (1) **Alavancagem**, ampliada para as três formas de operar com mais do que se tem: o empréstimo, a compra com margem e a venda a descoberto, e a nota de risco contando as três. (2) **Compra com margem**, passo a passo na boleta real: escolher a margem, a boleta mostra o valor emprestado e o juro, confirmar, e o gráfico da ação mostra a linha da chamada com a área hachurada embaixo, a faixa de preço em que a posição é encerrada à força. (3) **Venda a descoberto**, passo a passo: vender sem ter a ação, a boleta mostra a garantia presa, o aluguel e os proventos que o vendido paga, e o gráfico mostra a hachura acima da linha da chamada. (4) **Corte de perdas forçado**: a figura ganha a linha do gatilho com a área hachurada, o fechamento entrando nela e a venda na abertura terminando em prejuízo (a R$ 27, dos R$ 2.000 sobram R$ 700). Os conceitos "compra com margem e o juro dela" e "venda a descoberto, o aluguel e os proventos" saem do card da boleta e da renda variável e viram estes passo a passo. **Módulos:** `topics/` (Alavancagem, dois passo a passo novos, o corte), as entradas em `lib/topics.ts`, os IDs em `shared/lib/tutorial-topic-ids.ts`; o passo a passo reusa a hachura de `features/variable-income/lib/order-lines-primitive.ts` no gráfico do palco. Depende da venda na abertura e da nota contando a margem, porque os textos as descrevem.
+
+<a id="f431"></a>
+**F431 — Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar que não aparecem.** Achados na partida de 21/12/2026, quase toda no Como jogar. A régua única do imposto do setor saiu deste card e virou a [F438](#f438), porque pede alíquota própria no motor. Decidido em 21/12/2026:
+
+- **Linha preta no sorteio pela nota:** no "Sortear · Pela nota" dos bots, a faixa entre as duas alças é um contorno escuro de 2px (`RangeSlider` com `variant="outline"`, `frontend/shared/components/preset-draw-field.tsx:168-178`; o contorno é o `RangeBar` em `frontend/shared/components/ui/slider.tsx:124-128`). O contorno sai: as alças ficam, e o trecho escolhido das faixas coloridas (Fácil a Lendário) aparece mais vivo que o resto, que fica esmaecido. O destaque nasce como variante do `RangeSlider`.
+- **Ordem do formulário do gasto:** em `frontend/features/government/components/spending-form.tsx:85-109`, o "Novo valor" vem antes do nome do programa e do setor da obra. A ordem passa a ser nome do programa, setor da obra e, por último, o novo valor, logo acima dos efeitos da medida (a curva do IPCA e os outros quadros, `new-measure-dialog.tsx:401-415`), para ver o efeito enquanto se mexe na barra.
+- **Juros compostos como no desenho aprovado:** com os 4 passos e os textos do desenho, e as colunas crescendo ano a ano enquanto a cena toca, a cena (`frontend/features/tutorial/topics/compound-interest.tsx`) mostra os juros sobre juros hachurados e quase invisíveis, sem a linha dos juros simples e sem a leitura do ano. Ela passa a seguir a variante 1 de `.claude/trabalho/desenho-conceito/index.html` (modo foto `index.html?v=1&foto=1&estado=compostos&passo=4`): coluna em três cores fortes (os R$ 10.000, os juros sobre os R$ 10.000 e os juros sobre juros), linha tracejada dos juros simples na divisa das duas cores de cima, "Ano N" com o valor de cada jeito e o ganho do ano acima do gráfico, e a chave "R$ 5.937 sobre juros" na última coluna.
+- **Cartão do passo cortado:** o cartão azul do passo atual (`frontend/features/tutorial/components/step-list.tsx:53-56`, `ring-1`) tem as bordas laterais cortadas pela coluna com rolagem (`frontend/features/tutorial/components/topic-view.tsx:31`, `overflow-y-auto` sem respiro lateral). Visto em "Inflação e retorno real". O anel aparece inteiro.
+- **Comprar com margem e Vender a descoberto não abrem:** as duas mostram "A animação não carregou", o aviso do `IllustrationBoundary` (`frontend/features/tutorial/components/illustration-boundary.tsx`) quando a cena dá erro. São as duas únicas cenas que montam o gráfico real da ação (`StockChart`, em `topics/margin-buy.tsx:47-57` e `topics/short-sell.tsx`), que chama consultas da tela da ação (catálogo de padrões, eventos, notícias) fora dela. A causa é achada pelo erro no console e corrigida; as duas tocam até o fim.
+- **Gráfico de linhas vazio:** "Risco e retorno" saiu com o gráfico vazio no passo 4 e "Níveis de Fibonacci" não mostra a animação. As duas usam o `Figure.Lines` (`frontend/features/tutorial/figure/lines.tsx`), que revela as linhas por um recorte com a largura medida (`:74-76` e `:161-169`; antes de medir, a largura é negativa). A causa é achada no navegador; o conserto vale para as 18 cenas que usam o `Figure.Lines`, conferidas uma a uma.
+- **Passo 5 de "Comprar com ordem limitada":** o destaque do passo da ordem pendente passa a acender também a linha da ordem no livro de ofertas embaixo, para ver que ela entrou na fila, e o contorno do cartão com o Cancelar fica igual ao das outras peças do palco.
+- **Barra de rolagem em "Comprar uma ação":** a tabela de ações dentro da cena (`frontend/features/tutorial/topics/buy-stock.tsx:36-38`, `MarketTable` com o `overflow-x-auto` do `Table` em `frontend/shared/components/ui/table.tsx:24`) mostra a barra horizontal. Ela some na cena; a tabela do app não muda.
+
+**Testes:** `margin-buy` e `short-sell` montam sem cair no aviso de erro (teste de render no vitest, se o ambiente do gráfico permitir).
 
 ---
 
