@@ -66,7 +66,6 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
-| [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 | — | Baixo | Bom | ⏳ |
 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
@@ -78,7 +77,7 @@
 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 | — | Alto | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (56 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (57 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -136,6 +135,7 @@
 | [**F429**](#f429) | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | M28 · 5.1 | — | — | — | ✅ |
 | [**F430**](#f430) | Feature | Trilha "Operar alavancado" do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | M28 · 5.1 | — | — | — | ✅ |
+| [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | M28 · 5.1 | — | — | — | ✅ |
 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | M28 · 5.1 | — | — | — | ✅ |
 
@@ -153,7 +153,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 25/43 concluídos
+> **Progresso:** 26/43 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -181,7 +181,7 @@
 | 22 | [**F123**](#f123) | Melhoria | Redesenhar o aviso de conquista desbloqueada | — | ✅ Concluído |
 | 23 | [**F431**](#f431) | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | — | ✅ Concluído |
 | 24 | [**F438**](#f438) | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | — | ✅ Concluído |
-| 25 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | — | ⏳ Pendente |
+| 25 | [**F432**](#f432) | Spike | Varredura das animações do Como jogar | — | ✅ Concluído |
 | 26 | [**F433**](#f433) | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | — | ✅ Concluído |
 | 27 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | — | ⏳ Pendente |
 | 28 | [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | [F432](#f432), [F433](#f433) | ⏳ Pendente |
@@ -237,8 +237,10 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F432**](#f432) | Spike | Varredura das animações do Como jogar | M28 · 5.1 · 25º | 8 | Baixo | Bom | ⏳ |
 | [**F434**](#f434) | Melhoria | "Bom e ruim" com o bom separado do ruim | M28 · 5.1 · 27º | 0 | Baixo | Bom | ⏳ |
+| [**F435**](#f435) | Melhoria | Animações dos Fundamentos refeitas pela impeccable | M28 · 5.1 · 28º | 0 | Alto | Bom | ⏳ |
+| [**F436**](#f436) | Melhoria | Animações da Renda variável refeitas pela impeccable | M28 · 5.1 · 29º | 0 | Alto | Bom | ⏳ |
+| [**F437**](#f437) | Melhoria | Animações da Renda fixa e do Tesouro refeitas pela impeccable | M28 · 5.1 · 30º | 5 | Médio | Bom | ⏳ |
 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 5.1 · 31º | 0 | — | — | 🔍 |
 | [**F227**](#f227) | Feature | Intensidade das ligações e laboratório da economia | M28 · 5.1 · 32º | 0 | Alto | Médio | ⏳ |
 | [**F140**](#f140) | Docs | Docs reorganizada por tipo de leitor | M28 · 5.1 · 33º | 2 | Alto | Bom | ⏳ |
@@ -271,7 +273,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 | **F417** | Docs | Versão da docs por versão do jogo | N25 | D21 | M28 · 5.1 | [F140](#f140) | Médio | Baixo | Médio | Bom |
-| **F432** | Spike | Varredura das animações do Como jogar | N25 | — | M28 · 5.1 | — | Baixo | Baixo | Alto | Bom |
 | **F434** | Melhoria | "Bom e ruim" com o bom separado do ruim | N25, N15 | — | M28 · 5.1 | — | Baixo | Baixo | Médio | Bom |
 | **F435** | Melhoria | Animações dos Fundamentos refeitas pela impeccable | N25 | — | M28 · 5.1 | [F432](#f432), [F433](#f433) | Alto | Médio | Alto | Bom |
 | **F436** | Melhoria | Animações da Renda variável refeitas pela impeccable | N25, N19 | — | M28 · 5.1 | [F431](#f431), [F432](#f432), [F433](#f433) | Alto | Médio | Alto | Bom |
@@ -373,9 +374,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f417"></a>
 **F417 — Versão da docs por versão do jogo.** Serve N25; condicionado por D21. **Para quem:** quem lê a docs, dentro e fora do jogo, e precisa saber se ela descreve a versão que tem instalada. **Hoje:** a docs é uma só (`docs/`, sem `versions.json`) e muda junto com a `dev`, então quem joga a 5.1 lê o que ainda vai sair, e quando a docs fica para trás do jogo nada avisa. **O que cobre:** (1) **Versões do Docusaurus:** a cada versão menor do jogo (5.1, 5.2; os patches não geram versão), `docusaurus docs:version X.Y` congela a docs em `versioned_docs/version-X.Y/`. A última congelada é a padrão (`lastVersion`), a pasta `docs/docs/` passa a ser a "Próxima", com a faixa nativa de versão não lançada, e as versões antigas ganham a faixa nativa de versão antiga com o link para a atual. A barra superior ganha o seletor de versão (`docsVersionDropdown`). (2) **Docs atrás do jogo:** o `docusaurus.config.ts` lê a versão do jogo (`pyproject.toml`) e a última versão da docs (`versions.json`) no build. Se o jogo estiver numa versão menor mais nova, todas as páginas mostram a barra de aviso (`announcementBar`) "O jogo está na 5.2; esta documentação cobre até a 5.1. O que mudou está nas Novidades". A docs só é congelada quando a versão dela estiver escrita, e o aviso é o que diz a verdade enquanto isso. (3) **O link do jogo:** um helper só em `frontend/shared/lib/` monta o link da docs com a versão do executável (`/X.Y/caminho`) e cai na última versão quando a do jogo ainda não tem docs. Os três links que hoje têm o endereço escrito à mão (`lobby-header.tsx`, `future-readings.ts` e `pyspy-card.tsx`) e o "Saiba mais" dos tópicos passam por ele. (4) **Release:** o `scripts/release.py` avisa, sem bloquear, quando a versão menor que sai não tem docs congelada, e a página de versionamento (`docs/docs/desenvolvimento/versionamento.md`) ganha o passo. O build confere os links entre versões (`onBrokenLinks`). **Onde mora:** `docs/` e o helper do front. **Gatilho:** depois da reorganização da docs (F140), para a primeira versão congelada já nascer na estrutura nova.
-
-<a id="f432"></a>
-**F432 — Varredura das animações do Como jogar.** Pedido no playtest de 21/12/2026: boa parte dos 88 tópicos foi feita sem a impeccable e ficou abstrata, mostrando só números e cartões, o que quase não ensina. A Lilo apontou os que viu (os cards de refazer de cada trilha) e pediu uma passada geral nos outros. **Como:** Haikus assistem cada tópico no navegador (app de teste, foto por passo) e leem a cena, e classificam cada um: figura própria que mostra o mecanismo (bom), abstrato ou parecido com os outros (números e cartões, sem a causa), quebrado, ou em dúvida. O caso em dúvida vai a um Opus, e se a dúvida continuar, à Lilo. **Referência do que é bom:** "Nota de risco" e "Correlação" (figura dedicada ao conceito; se a varredura acusar essas duas, é falso positivo) e o desenho aprovado dos juros compostos. **Entrega:** uma tabela por trilha (tópico · o que a cena mostra · veredito · o que falta ensinar), e só o que a Lilo escolher pelo nome entra num card de refazer. Os tópicos já listados nos cards de refazer ficam de fora.
 
 <a id="f434"></a>
 **F434 — "Bom e ruim" com o bom separado do ruim.** Pedido no playtest de 21/12/2026: o aviso "Bom e ruim" dos tópicos de conceito é um bloco azul com "Bom: … Ruim: …" num parágrafo só (`frontend/features/tutorial/components/topic-view.tsx:44-58`, campo `callout: string` em `frontend/features/tutorial/lib/topics.ts:59-60`), e os dois lados se confundem. A ideia dela: o bom em verde e o ruim em vermelho, ou em seções. **Antes do código:** o desenho pela impeccable, com o "Juros compostos" de hoje e duas variantes. O `callout` vira dois campos (`good` e `bad`) nos 79 tópicos de conceito que têm o aviso; os três sem ele (ordem a mercado e limitada, médias móveis, como ler as médias móveis) continuam sem. Decidido em 21/12/2026: 76 avisos seguem "Bom: … Ruim: …" e se dividem por script; os três em prosa corrida (Onde pôr o dinheiro, Alavancagem e Nota de risco) são reescritos em bom e ruim, e a Lilo confere os textos antes do commit.
@@ -493,6 +491,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F429** | Melhoria | Nota de risco conta a margem e a venda a descoberto como dívida | N33 | — | M28 · 5.1 |
 | **F430** | Feature | Trilha "Operar alavancado" do Como jogar | N25, N33 | D27, D28 | M28 · 5.1 |
 | **F431** | Correção | Correções do playtest de 21/12: sorteio pela nota, formulário do gasto, juros compostos e cenas do Como jogar | N25, N15, N34 | — | M28 · 5.1 |
+| **F432** | Spike | Varredura das animações do Como jogar | N25 | — | M28 · 5.1 |
 | **F433** | Spike | Skill de animação para o Como jogar: pesquisa e teste com e sem | N25 | — | M28 · 5.1 |
 | **F438** | Feature | Alíquota própria do setor, de 0% ao teto, numa régua só | N34, N15 | — | M28 · 5.1 |
 
@@ -610,6 +609,9 @@ O que ainda deixa ruim: cria 5 cores de categoria que o app não tinha; no alto,
 - **Barra de rolagem em "Comprar uma ação":** a tabela de ações dentro da cena (`frontend/features/tutorial/topics/buy-stock.tsx:36-38`, `MarketTable` com o `overflow-x-auto` do `Table` em `frontend/shared/components/ui/table.tsx:24`) mostra a barra horizontal. Ela some na cena; a tabela do app não muda.
 
 **Testes:** `margin-buy` e `short-sell` montam sem cair no aviso de erro (teste de render no vitest, se o ambiente do gráfico permitir).
+
+<a id="f432"></a>
+**F432 — Varredura das animações do Como jogar.** Pedido no playtest de 21/12/2026: boa parte dos 88 tópicos foi feita sem a impeccable e ficou abstrata, mostrando só números e cartões, o que quase não ensina. A Lilo apontou os que viu (os cards de refazer de cada trilha) e pediu uma passada geral nos outros. **Como:** Haikus assistem cada tópico no navegador (app de teste, foto por passo) e leem a cena, e classificam cada um: figura própria que mostra o mecanismo (bom), abstrato ou parecido com os outros (números e cartões, sem a causa), quebrado, ou em dúvida. O caso em dúvida vai a um Opus, e se a dúvida continuar, à Lilo. **Referência do que é bom:** "Nota de risco" e "Correlação" (figura dedicada ao conceito; se a varredura acusar essas duas, é falso positivo) e o desenho aprovado dos juros compostos. **Entrega:** uma tabela por trilha (tópico · o que a cena mostra · veredito · o que falta ensinar), e só o que a Lilo escolher pelo nome entra num card de refazer. Os tópicos já listados nos cards de refazer ficam de fora.
 
 <a id="f433"></a>
 **F433 — Skill de animação para o Como jogar: pesquisa e teste com e sem.** Pedido no playtest de 21/12/2026: as animações de conceito feitas sem a impeccable ficaram abstratas (números e cartões na tela), e a pergunta é se existe uma skill ou plugin de animação que melhore o resultado, como a impeccable melhorou o desenho de tela no experimento de 07/12 (`.claude/trabalho/experimento/gabarito.md`). **Passos:** (1) Pesquisa geral, sem citar Instagram: skills e plugins do Claude Code para animação e ilustração didática na web (SVG, Motion, Remotion, Lottie e o que mais aparecer), feita por Haikus em buscas separadas. (2) Só depois, a pesquisa das animações do Instagram "feitas com Claude": o que estão usando. (3) Uma ferramenta só entra no teste se as duas pesquisas, feitas sem saber uma da outra, chegarem nela. (4) Teste cego no molde do experimento de 07/12: o mesmo tópico (um dos que a Lilo apontou como ruins, por exemplo "Prêmio de risco do Tesouro") desenhado pela impeccable sozinha e pela impeccable com a skill nova, duas variantes cada, fotos e vídeo rotulados só por letra, com o custo de cada rodada medido. (5) O resultado decide se as rodadas de refazer as animações usam a skill. **Liberdade da cena:** a cena não precisa ser só gráfico animado; pode ter objetos, ícones, calendário, outros tipos de gráfico, desde que deixe o conceito mais didático.
