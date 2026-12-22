@@ -144,7 +144,8 @@ def recommend(
     A recomendação da casa para uma ação, dado até onde o preço sobe e desce até o prazo.
     Com chance `HOUSE_ACCURACY` a casa lê o lado do maior movimento e põe o alvo dentro
     dele; no resto, recomenda o outro lado com o alvo além do que o preço chega ali.
-    Movimento pequeno demais não gera recomendação.
+    Movimento pequeno demais não gera recomendação, nem alvo que, em centavos, cai em
+    zero ou no próprio preço de hoje, como na ação de R$ 0,01.
     """
     right_reach = max(reach_up, reach_down)
     if right_reach < MIN_REACH:
@@ -163,6 +164,8 @@ def recommend(
         distance = min(distance, (1 + reach_down) / 2)
     sign = 1 if side is OrderAction.BUY else -1
     target = cents(price * (1 + sign * Decimal(str(round(distance, 6)))))
+    if target <= 0 or sign * (target - price) <= 0:
+        return None
     return Draft(stock_id, ticker, side, price, target, deadline)
 
 

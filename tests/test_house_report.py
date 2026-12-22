@@ -421,6 +421,52 @@ def test_a_wrong_sell_on_a_stock_that_more_than_doubles_keeps_a_positive_target_
     assert all(Decimal(0) < draft.target < Decimal(80) for draft in sells)
 
 
+def test_a_stock_worth_cents_only_gets_a_target_on_the_recommended_side_above_zero():
+    """A ação de poucos centavos entra só quando o alvo arredondado difere do preço e de zero."""
+    drafts = [
+        draft
+        for cent in range(1, 8)
+        for seed in range(200)
+        for up, down in ((0.0, 0.6), (0.6, 0.0), (0.1, 0.05), (1.5, 0.9))
+        if (
+            draft := recommend(
+                random.Random(seed),
+                1,
+                "CENT3",
+                Decimal(cent) / 100,
+                reach_up=up,
+                reach_down=down,
+                deadline=END,
+            )
+        )
+    ]
+
+    assert {draft.side for draft in drafts} == {OrderAction.BUY, OrderAction.SELL}
+    for draft in drafts:
+        if draft.side is OrderAction.BUY:
+            assert draft.target > draft.price
+        else:
+            assert Decimal(0) < draft.target < draft.price
+
+
+def test_a_stock_without_a_valid_target_gives_its_place_to_the_next():
+    penny = [
+        Candidate(
+            100 + n,
+            f"PO{n}",
+            Decimal("0.01"),
+            [(DAY + timedelta(days=5), Decimal("0.01"), Decimal("0.001"))],
+        )
+        for n in range(6)
+    ]
+
+    for n in range(40):
+        drafts = draw_report(f"seed-{n}", DAY, END, [*penny, *universe(8, DAY)])
+
+        assert 3 <= len(drafts) <= 5
+        assert all(draft.target > 0 for draft in drafts)
+
+
 # --- O placar
 
 
