@@ -1607,6 +1607,7 @@ def fund_match(
     fund_name: str = FUND_NAME,
     ticker: str = FUND_TICKER,
     state_company: bool = False,
+    government_intensity: str = "REAL",
 ) -> None:
     """
     Leva o host a uma partida com as regras pedidas e, com `funds`, a gestora dele na
@@ -1627,6 +1628,7 @@ def fund_match(
         same_rules = (
             running["funds_enabled"] == funds
             and running["government_enabled"] == government
+            and running["government_intensity"] == government_intensity
             and running["game_type"] == game_type
             and (STATE_COMPANY_TICKER in state_owned_tickers(page)) == state_company
         )
@@ -1654,6 +1656,7 @@ def fund_match(
             "game_type": game_type,
             "funds_enabled": funds,
             "government_enabled": government,
+            "government_intensity": government_intensity,
             "first_election": None,
         }
         | (GOVERNMENT_RULES if government else {})
@@ -3397,6 +3400,32 @@ def lobby_expansions(page: Page) -> None:
     page.get_by_role("button", name="Editar regras").click()
     page.get_by_role("tab", name=re.compile(r"^Expansões")).click()
     page.get_by_role("switch", name="Ligar Gestoras").wait_for()
+    page.wait_for_load_state("networkidle")
+
+
+def lobby_intensity_exaggerated(page: Page) -> None:
+    """Regras da sala, aba Expansões, com o Governo ligado na intensidade Exagerada: o campo, a linha do resumo e o aviso de conquistas."""
+    lobby_with_professions(
+        page,
+        rules={
+            "funds_enabled": False,
+            "government_enabled": True,
+            "government_intensity": "EXAGGERATED",
+        }
+        | GOVERNMENT_RULES,
+    )
+    page.get_by_role("button", name="Editar regras").click()
+    page.get_by_role("tab", name=re.compile(r"^Expansões")).click()
+    field = page.get_by_role("dialog").get_by_text("Intensidade do governo").first
+    field.scroll_into_view_if_needed()
+    page.wait_for_load_state("networkidle")
+
+
+def economy_intensity_warning(page: Page) -> None:
+    """Economia numa partida com o Governo na intensidade Exagerada: o aviso de que não destrava conquistas no topo da página."""
+    fund_match(page, funds=False, stage="none", government_intensity="EXAGGERATED")
+    page.goto("/economy")
+    page.get_by_text("Intensidade fora do Real").first.wait_for()
     page.wait_for_load_state("networkidle")
 
 
@@ -5162,6 +5191,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "lobby/cogestao-convidado": lobby_comanagers_guest,
     "lobby/cogestao-vazio": lobby_comanagers_alone,
     "regras/expansoes": lobby_expansions,
+    "lobby/intensidade-exagerada": lobby_intensity_exaggerated,
+    "economia/aviso-intensidade": economy_intensity_warning,
     "lobby/tipo-expansoes-desligadas": lobby_game_type_expansions_off,
     "lobby/tipo-aquisicao-hostil": lobby_game_type_takeover,
     "lobby/equipes-aquisicao-hostil": lobby_takeover_teams,
