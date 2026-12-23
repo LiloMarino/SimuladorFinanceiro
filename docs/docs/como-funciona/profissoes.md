@@ -60,7 +60,7 @@ Exemplo do CLT: inflação de 5% e PIB de 3% levam um salário de R$ 8.000 a R$ 
 
 ### Demissão e imprevistos da profissão
 
-As profissões com demissão pelo desemprego entram no sorteio de imprevistos da partida, que é um só para todos: o mesmo dia que demite o CLT tira o bico do Auxílio e deixa um mês sem cliente para o Autônomo. A chance segue o desemprego do dia, com neutro em 9%: com 5,5% a chance cai a 60% do normal, e com 18% ela dobra. O Servidor, o Empreendedor, o Aposentado, o Locador, o Exportador, o Corretor e o Herdeiro ignoram essa perda.
+As profissões com demissão pelo desemprego entram no sorteio de imprevistos da partida, que é um só para todos: o mesmo dia que demite o CLT tira o bico do Auxílio e deixa um mês sem cliente para o Autônomo. A chance segue o desemprego do dia, com neutro em 9%: com 5,5% a chance cai a 60% do normal, e com 18% ela dobra. O Servidor, o Empreendedor, o Aposentado, o Locador, o Exportador, o Corretor, o Herdeiro e o Comissionado ignoram essa perda.
 
 Cada imprevisto também ganha texto e valor próprios por profissão: o revés (máquina quebrada para o Empreendedor, reforma entre inquilinos para o Locador, curso pago do bolso para o CLT), o bônus do trabalho (PLR para o CLT, gratificação para o Servidor, 13º adiantado para o Aposentado) e a boa fase da profissão. A lista completa e os valores estão em [Imprevistos](/referencia/regras-da-partida#imprevistos).
 
@@ -99,7 +99,7 @@ O Servidor pode contratar o **consignado**, um empréstimo com parcela descontad
 
 O Aposentado entra com uma **previdência** de 24 rendas do mês. O saldo conta no patrimônio como patrimônio travado e rende o CDI menos 1% ao ano (a taxa de administração), sem imposto de renda enquanto está no plano. Dela saem duas ações, em qualquer valor de R$ 0,01 até o saldo:
 
-- **Converter em renda:** o valor sai do saldo e vira uma renda mensal vitalícia, pelo juro real do dia, que é (1 + Selic) ÷ (1 + IPCA esperado) − 1. Com Selic de 13,76% e IPCA esperado de 5,2%, o juro real é 1,1376 ÷ 1,052 − 1 = 8,1% ao ano. A renda convertida não paga imposto de renda e fica fora do reajuste.
+- **Converter em renda:** o valor sai do saldo e vira uma renda mensal vitalícia, pelo juro real do dia, que é (1 + Selic) ÷ (1 + IPCA esperado) − 1. Com Selic de 13,76% e IPCA esperado de 5,2%, o juro real é 1,1376 ÷ 1,052 − 1 = 8,1% ao ano. A renda convertida não paga imposto de renda, sobe com o IPCA na partida que corrige pela inflação e não recebe o reajuste anual do salário.
 - **Resgatar:** o valor vai para o caixa com imposto de renda regressivo sobre o valor inteiro, que cai com o tempo no plano.
 
 | Tempo no plano | Imposto de renda |

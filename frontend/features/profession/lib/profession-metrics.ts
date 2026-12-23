@@ -16,7 +16,7 @@ export const LAYOFF_CHANCE: MetricInfo = {
   label: "Chance de demissão",
   description: "Quantas vezes a chance normal de perder a renda",
   definition: "Quantas vezes a chance normal de demissão do mês está maior ou menor, pelo desemprego do país.",
-  example: "Ex.: 0,6× com o desemprego em 5,5% → 6 em 1.000 em vez de 10.",
+  example: "Ex.: 0,6× com o desemprego em 5,5% → cerca de 4 em 1.000 por mês, em vez de 6.",
   reading: "Abaixo de 1× é melhor que o normal; acima, pior.",
   format: (value) => `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(Number(value))}× a normal`,
   topic: "life-risks",
@@ -27,7 +27,7 @@ export const HEALTH_COST: MetricInfo = {
   description: "Quantas vezes o custo normal de um imprevisto de saúde",
   definition:
     "Um imprevisto de saúde sorteado custa um valor normal do caixa. Algumas escolhas multiplicam esse custo, como a hora extra do CLT.",
-  example: "Ex.: 2× o custo com a hora extra ligada → um imprevisto de R$ 3.000 passa a custar R$ 6.000.",
+  example: "Ex.: 2× o custo com a hora extra ligada → um imprevisto de R$ 10.000 passa a custar R$ 20.000.",
   reading: "1× é o custo normal. Acima disso, mantenha mais caixa de reserva para aguentar o imprevisto.",
   format: (value) => `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(Number(value))}× o custo`,
   topic: "life-risks",

@@ -22,9 +22,9 @@ O cabeçalho traz o nome, o ícone e a descrição da profissão, as marcas **Af
 
 **Reajuste acima do IPCA** diz quanto o seu salário sobe por ano além da inflação. Com IPCA de 4% e reajuste 1,5% acima, o salário sobe 5,5%. Quanto maior, melhor; zero significa que a renda só repõe a inflação. Sem reajuste a mostrar, aparece "—".
 
-**Chance de demissão** compara o seu risco com o normal, em "N× a normal". Com desemprego de 5,5%, o risco de 0,6× equivale a 6 demissões em cada 1.000 pessoas, em vez de 10. Abaixo de 1× é melhor que o normal; profissões sem esse risco mostram "Sem risco".
+**Chance de demissão** compara o seu risco com o normal, em "N× a normal". Com desemprego de 5,5%, o risco de 0,6× equivale a cerca de 4 demissões em cada 1.000 pessoas por mês, em vez de 6. Abaixo de 1× é melhor que o normal; profissões sem esse risco mostram "Sem risco".
 
-**Imprevisto de saúde** diz quanto um imprevisto custa para você em relação ao custo padrão, em "N× o custo". Com 2× (caso de quem faz hora extra), um imprevisto de R$ 3.000 vira R$ 6.000.
+**Imprevisto de saúde** diz quanto um imprevisto custa para você em relação ao custo padrão, em "N× o custo". Com 2× (caso de quem faz hora extra), um imprevisto de R$ 10.000 vira R$ 20.000.
 
 ## A mecânica da profissão
 
