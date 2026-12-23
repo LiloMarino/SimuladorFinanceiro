@@ -89,7 +89,7 @@ export function CorrelationSidePanel({ matrix, pinned }: { matrix: CorrelationMa
                 label="Mais parecidos"
                 names={`${similar.first} e ${similar.second}`}
                 value={similar.correlation}
-                note={`${capitalize(correlationReading(Number(similar.correlation)))}: ter os dois é quase a mesma aposta quanto mais perto de 1.`}
+                note={pairExplanation(Number(similar.correlation))}
               />
             )}
             {diversifier &&
