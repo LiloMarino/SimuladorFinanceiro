@@ -47,7 +47,8 @@ INFLATION_TOLERANCES: dict[int, Decimal] = {
     2002: Decimal("2.0"),
     2003: Decimal("2.5"),
     2004: Decimal("2.5"),
-    **dict.fromkeys(range(2005, 2017), Decimal("2.0")),
+    2005: Decimal("2.5"),
+    **dict.fromkeys(range(2006, 2017), Decimal("2.0")),
 }
 DEFAULT_TOLERANCE = Decimal("1.5")
 

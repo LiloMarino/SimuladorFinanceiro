@@ -112,6 +112,7 @@ def test_panel_leaves_out_the_days_after_today(indicators: SetIndicator):
 def test_tolerance_was_two_points_until_2016_and_follows_the_year():
     assert inflation_tolerance(date(2010, 6, 1)) == Decimal("0.02")
     assert inflation_tolerance(date(2004, 6, 1)) == Decimal("0.025")
+    assert inflation_tolerance(date(2005, 6, 1)) == Decimal("0.025")
     assert inflation_tolerance(date(2031, 6, 1)) == Decimal("0.015")
 
 
