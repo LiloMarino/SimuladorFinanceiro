@@ -4,6 +4,84 @@ Mudanças de cada versão do Simulador Financeiro, da mais nova para a mais anti
 O número segue o [SemVer](https://semver.org/lang/pt-BR/): a versão maior avisa quando algo
 deixa de funcionar para quem atualiza, a menor traz novidade e a de correção conserta bug.
 
+## 5.1.0 Ensino (23/12/2026)
+
+O Como jogar passa a ensinar o jogo em trilhas: tópicos de conceito sobre investir, a boleta, a renda variável e a fixa, o crédito, os fundos, a profissão, o governo e a economia, os indicadores técnicos e os padrões de vela, com as animações refeitas, passo a passo de ordem limitada, de operar alavancado e de pegar crédito, e a partida guiada, o primeiro tutorial jogável. O clique no ⓘ abre o tópico da tela. Os conceitos de economia, como juro real, curva de Phillips e prêmio de risco, aparecem nomeados nas telas, num cartão que mostra o número da partida e leva à página de cada um na documentação. Chegam o catálogo de padrões de vela em cartas, com a página de cada padrão e o atalho no gráfico, e o catálogo de conquistas refeito, com as categorias Carreira, Governo e Gestoras. O lobby ganha a intensidade do governo, que multiplica o efeito das medidas na economia, e cada setor passa a poder ter alíquota própria. A documentação se reorganiza por tipo de leitor, e a demonstração e o README mostram o jogo de hoje.
+
+Suas partidas salvas e o `config.toml` continuam valendo.
+
+
+### Novidades
+
+- Revisto o palco das animações do Como jogar
+- Adicionados os tópicos de conceito do Como jogar: médias móveis, corte de perdas forçado, nota de risco e correlação
+- Adicionados a margem e a venda a descoberto na dívida da nota de risco
+- Adicionada a partida guiada com o primeiro tutorial jogável
+- Adicionadas as trilhas na lista do Como jogar
+- Adicionados o conceito de ordem a mercado e limitada e o passo a passo da limitada
+- Separadas as médias móveis em o que é e como ler
+- Adicionado o botão de sair da partida guiada a qualquer momento
+- Adicionada a trilha de operar alavancado no Como jogar, com a compra com margem e a venda a descoberto passo a passo
+- Adicionado o clique no ⓘ que abre o Como jogar no tópico, com a dica curta no mouse
+- Adicionado o passo a passo de pegar crédito ao Como jogar
+- Adicionados os tópicos de fundamentos de investir ao Como jogar
+- Adicionados os tópicos de conceito da boleta e da renda variável ao Como jogar
+- Adicionados os tópicos de conceito das estatísticas e do backtest ao Como jogar
+- Adicionados os tópicos de conceito da carteira, do crédito, da renda fixa, do Tesouro e dos fundos ao Como jogar
+- Adicionados os tópicos de conceito do governo, da eleição e da economia ao Como jogar
+- Adicionados os tópicos de conceito da profissão ao Como jogar
+- Adicionado o tópico Aplicar em renda fixa ao Como jogar, com o resgate cedo e o de um ano
+- Adicionados ao Como jogar os tópicos dos indicadores técnicos, do Resumo técnico e de como ler um padrão de vela
+- Adicionado o catálogo de padrões de vela, em cartas, com a página de cada padrão e o atalho no gráfico e no desafio da vela
+- Redesenhado o aviso de conquista desbloqueada, com selo por categoria, meta alcançada, atalho que marca as conquistas na lista e comando de console para desbloquear uma conquista
+- Adicionada a alíquota própria do setor numa régua de 0% à geral mais 20 pontos, com benefício fiscal abaixo da geral
+- Separado o aviso de bom e ruim dos conceitos do Como jogar em dois avisos, um verde e um vermelho
+- Refeito o catálogo de conquistas, com 84 conquistas, as categorias Carreira, Governo e Gestoras e a tela de Conquistas em seções por categoria
+- Refeitas as animações da renda fixa e do Tesouro no Como jogar, com o termômetro do prêmio de risco, o relógio do título sobre a boleta e números que contam
+- Adicionada a intensidade do governo no lobby, que multiplica o efeito das medidas na economia e tira as conquistas fora do Real
+- Refeitas as animações dos Fundamentos no Como jogar, com os quatro lugares para investir lado a lado, os selos do risco, os quadrados da diversificação, o cheque especial da liquidez e os ritmos da meta
+- Refeitas as animações da Renda variável no Como jogar, com o preço médio ponderado, o gatilho na mínima do pregão, o alvo e a proteção em par, o Fibonacci em reais, o corte forçado na abertura, a leitura do martelo e os proventos no calendário, e separados os rótulos do Resumo técnico
+- Refeitas as animações do Crédito no Como jogar, com as parcelas em colunas, a comparação entre 24 e 48 vezes, o contracheque do consignado e o atraso contra o cheque especial
+- Refeitas as animações de Fundos no Como jogar, com o tanque das taxas, o ágio, os rendimentos, a emissão de cotas e o controle da gestora
+- Refeitas as animações de Governo e economia no Como jogar, da Selic e do dólar à eleição, às estatais e à base no Congresso
+- Refeitas as animações de Sua profissão no Como jogar, da renda e dos riscos à carreira, aos imóveis e à previdência
+- Refeitas as animações da Análise no Como jogar, com o giro da carteira e o custo de impacto em tópicos separados
+- Adicionadas onze cenas à demonstração, da eleição no mapa à partida guiada
+- Adicionado no Como jogar o botão que abre o catálogo de padrões de vela
+- Adicionadas à demonstração as telas que faltavam para ilustrar as páginas da documentação
+- Adicionados os conceitos de economia à documentação e nomeados nas telas, com o número da partida
+
+### Correções
+
+- Ajustados o gráfico da dívida e o OpenAPI às dependências atualizadas
+- Corrigido o cursor dos passo a passo do Como jogar para andar em reta e digitar a quantidade no passo certo
+- Corrigida a chamada de margem para vender ao preço da abertura
+- Corrigida a tela da ação na partida guiada, que abria com erro na estatal
+- Corrigidos o motivo da recusa do CDB à vista e as leituras recusadas ao sair da partida guiada
+- Corrigidas a rolagem lateral da lista do Como jogar e o aperto das ferramentas de fora da partida, agora em duas linhas de três
+- Corrigidos os números dos exemplos de marca d'água, risco e retorno, juro real, marcação a mercado, emendas, pesquisas, captação, placar e afinidade
+- Trocado o botão do catálogo na lista de padrões pelo botão do design system e corrigidos dois comentários
+- Corrigida a rolagem lateral da aba Geral das Estatísticas com o painel de objetivos aberto, com o topo do relatório seguindo a largura do cartão
+- Corrigidos o Como jogar e o governo do playtest de 21/12, com juros compostos ano a ano, gráficos de linha que sumiam, margem e venda a descoberto que não abriam, destaque duplo da ordem limitada, sorteio pela nota sem contorno e valor do gasto depois do setor
+- Corrigidos os textos do jogo que divergiam das regras, liberada a aquisição hostil em equipes, pedida confirmação para desligar o automático e padronizada a grafia Selic
+- Corrigido o CDB da casa, que passa a acompanhar o prêmio de risco do Tesouro, e o aviso de tetos cheios do Bancário
+- Corrigido o aviso do empréstimo, que nega a venda automática de renda fixa, e o patrimônio do exemplo de retorno da carteira
+- Corrigida a previsão da votação do Congresso, que mostra os votos prováveis e a chance de passar, inclusive para o líder de uma federação
+- Corrigido o empate técnico das pesquisas, que vai até duas margens de erro no cartão e no mapa
+- Corrigida a dívida ao fundar uma estatal, que é o porte inteiro, e o rendimento desde a fundação, contado sobre esse custo
+- Corrigida a queda da partida quando o relatório da casa sorteava uma ação de poucos centavos
+- Corrigidos a chance de demissão e o gasto com saúde nas dicas da profissão, e a previdência convertida e o Comissionado na documentação
+- Corrigida a explicação do impacto de preço nas dicas e na documentação, que vale nos pregões seguintes
+- Corrigido o download do Fed Funds, que o FRED recusava
+- Corrigida a boleta da partida guiada, que acusava erro enquanto a ordem era digitada
+- Corrigida a aba Retrospectivas, que vinha vazia ou com a retrospectiva de outro jogador
+- Corrigida a explicação do par mais parecido na correlação, que dizia ser quase a mesma aposta com qualquer valor
+- Corrigida a tolerância da meta de inflação de 2005
+
+### Desempenho
+
+- Gravada só a cena pedida da demonstração, sem passar pelas anteriores, e gerados os GIFs em paralelo
+
 ## 5.0.0 Futuros e estratégias (19/12/2026)
 
 O backtest passa a rodar muitos futuros de uma vez, com o 100% CDI como régua, o consolidado parcial enquanto a rodada anda, a escolha de quantos processos usar com a estimativa de memória e o rodar de novo com a mesma configuração. Daí nasce o catálogo de presets das estratégias: cada preset tem uma nota medida contra o CDI, com a faixa de 95%, e um nível de Fácil a Lendário, e os bots da sala se escolhem pelo nível ou pela nota. Chegam as estratégias Bandas de Bollinger, Termômetro do mercado e Dividendos e a Renda fixa no lugar do 100% CDI. Na Renda variável, a ordem OCO põe alvo e proteção na posição, em reais ou em porcentagem sobre o preço médio, já na própria ordem de compra ou de venda a descoberto, e o gráfico mostra as linhas das ordens e da posição; a chamada de margem passa a zerar a posição inteira. O jornal ganha os rumores antecipados, a Central de dados importa várias ações de uma vez e busca na aba Ativos, e as medidas do governo se propõem arrastando uma barra.

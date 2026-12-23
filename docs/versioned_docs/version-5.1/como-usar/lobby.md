@@ -1,0 +1,170 @@
+# Lobby
+
+:::tip[Procurando outra coisa?]
+O que cada campo das regras faz está em [Regras da partida](../referencia/regras-da-partida.md). Os modos de jogo e o que decide a vitória estão em [Tipos de partida](../referencia/tipos-de-partida.md). A renda e as regras de cada profissão estão em [Profissões](../como-funciona/profissoes.md).
+:::
+
+O lobby é a sala de espera da partida. Nele você vê quem entrou, convida os amigos, escolhe as regras, prepara a sua profissão e o seu partido e inicia a simulação. Também é a porta para o que não depende de uma partida em andamento: partidas salvas, comparação de resultados, importação de dados e o desafio da vela.
+
+![O lobby, com as regras da partida e o convite para a sala](/demo/screens/lobby.png)
+
+## Configurar o host
+
+Antes de qualquer simulação, sozinho ou com amigos, o jogo precisa saber quem é o host. O host é o administrador da sala: só ele inicia a simulação, edita as regras, adiciona bots, remove jogadores e escolhe a partida salva. Sem um host reconhecido, a simulação não inicia, mesmo jogando sozinho.
+
+:::warning[Atenção]
+O host não é definido automaticamente e não é necessariamente quem roda o servidor. É um papel que você declara no `config.toml`.
+:::
+
+No `config.toml`, informe o nickname do host:
+
+```toml
+[host]
+nickname = "host"
+```
+
+O jogador que entra no lobby com exatamente esse nickname vira o host. Com qualquer outro nickname, as ações de administrador ficam bloqueadas: iniciar, controlar a simulação e alterar as regras. O título da tela, "Sala de \{host\}", mostra quem é o host.
+
+## O que tem na tela
+
+No cabeçalho ficam três botões: **Minha preparação**, **Conquistas** e **Como jogar**. Abaixo deles, a faixa **Convide pelo link** mostra o endereço da sala para você mandar aos amigos (ver [Link compartilhável](#link-compartilhável)).
+
+O restante se divide em três áreas: **Jogadores**, com quem está na sala; **Nova partida**, com as regras e o botão de iniciar; e **Fora da partida**, com os atalhos que não dependem de uma simulação rodando.
+
+### Jogadores
+
+O cartão **Jogadores** lista quem está na sala, até 12 pessoas. Ao lado de cada nome aparece uma etiqueta: **Host** para o administrador, **Novo** para quem não jogou a partida salva que está escolhida e **(você)** para o seu próprio nome.
+
+Em partida nova, o host tem o botão **Adicionar bot**. No menu **⋯** de cada jogador humano, o host escolhe **Remover da sala**, e o jogo pede confirmação antes. Cada bot tem os botões **Configurar** e **Remover da sala**.
+
+![Adicionando um bot e depois um lote de quatro, que aparecem no cartão Jogadores](/demo/gifs/bots.gif)
+
+#### Adicionar bots
+
+O botão **Adicionar bot** abre um diálogo com duas abas:
+
+- **Em lote** cria vários bots de uma vez. Você informa a **Quantidade** e escolhe a **Estratégia** e a **Profissão**; a cor e a equipe são automáticas. Deixando **Sortear para cada bot**, cada um recebe uma combinação diferente. O botão final diz quantos serão criados, como **Adicionar 3 bots**.
+- **Individual** cria um bot só, com nome, estratégia, profissão, cor e saldo inicial escolhidos por você.
+
+As estratégias disponíveis estão no [catálogo de estratégias](../referencia/catalogo-de-estrategias.md). A profissão do bot só aparece quando a sala usa profissões; como elas funcionam está em [Profissões](../como-funciona/profissoes.md).
+
+### Nova partida
+
+O cartão **Nova partida** é onde o host decide como a simulação será. As regras que ele muda aparecem para todos na sala.
+
+![A aba Regras das regras da partida, com nome, período, saldo inicial e aporte](/demo/screens/match-rules.png)
+
+- **Editar regras** (para o host numa partida nova) ou **Ver regras** (para os demais e para partidas salvas) abre a janela com todos os campos. Cada um está explicado em [Regras da partida](../referencia/regras-da-partida.md), que também traz os três presets prontos (Iniciante, Clássico e Realista) para começar sem preencher nada.
+- **Iniciar nova simulação** começa a partida com as regras da tela.
+- **Escolher partida salva** troca a partida nova por uma que você já jogou (ver [Simulações salvas](#simulações-salvas)). Com uma partida escolhida, o botão de iniciar vira **Continuar \{nome\}**, e ao lado fica **Trocar partida**.
+
+![A escolha do tipo de partida: Clássica, Corrida à meta, Viver de renda e os dois tipos bloqueados, com quem vence](/demo/screens/match-types.png)
+
+Nas partidas em equipes, todo jogador precisa estar numa equipe para a partida iniciar. Cada um escolhe a sua no próprio cartão, e o host tem o botão **Distribuir quem falta**, que põe cada um que ainda não escolheu na equipe com menos gente, bots incluídos.
+
+Quando o host roda um backtest, uma faixa avisa "\{host\} está rodando um backtest", com o andamento em %. Ninguém inicia partida até ele terminar, mas dá para entrar e sair da sala, e o resultado aparece em **Simulações salvas**.
+
+### Fora da partida
+
+O cartão **Fora da partida** reúne os atalhos que não precisam de simulação rodando:
+
+- **Simulações salvas**, para rever o resultado de partidas anteriores.
+- **Comparar simulações**, para colocar partidas lado a lado.
+- **Central de dados**, para importar ações e atualizar indicadores. A etiqueta mostra quantas estão desatualizadas.
+- **Testar estratégias**, o backtest, só para o host e bloqueado enquanto há uma partida em andamento. Ver [Backtest](./backtest.md).
+- **Tutoriais**, que jogam uma partida gravada, um objetivo de cada vez.
+- **Correlação entre ativos**, para ver quais ações andam juntas.
+
+![O lobby de um convidado, com Ver regras, o aviso de que espera o host iniciar e Testar estratégias bloqueado](/demo/screens/lobby-guest.png)
+
+## Minha preparação
+
+O botão **Minha preparação**, no topo do lobby, abre o que você deixa pronto antes de a partida começar: a sua profissão, o seu partido, as suas estratégias e a sua gestora. Tudo é salvo sozinho, um instante depois de você mexer. O rodapé diz **Salvando…** e depois **Salvo automaticamente**; se algo falhar, aparece **Tentar de novo**. Não existe botão Salvar.
+
+A janela tem quatro abas: **Profissão**, **Partido**, **Estratégias** e **Gestora**.
+
+### Profissão
+
+Com as profissões ligadas nas regras, a aba mostra a grade com as que valem para a sala. Cada cartão traz a renda em reais por mês, o que a profissão ganha e perde em relação às outras e as etiquetas **Afetado por**, que mostram como o mercado e o governo mexem naquela renda. Clicar numa profissão escolhe e salva na hora.
+
+![A aba Profissão, com os cartões das profissões, a renda de cada uma e o Servidor escolhido](/demo/screens/preparation-profession.png)
+
+Com as profissões desligadas nas regras, a aba fica desabilitada com a etiqueta **desligada nas regras**. Com uma partida salva escolhida, quem já jogou volta com a profissão que tinha, e a escolha fica travada. Quanto cada profissão rende e as regras próprias de cada uma estão em [Profissões](../como-funciona/profissoes.md).
+
+### Partido
+
+Com a expansão Governo & Política ligada numa partida nova, a aba **Partido** diz o que você faz no começo da partida, sem precisar de relógio andando. A mecânica das eleições está em [Governo](./governo.md). Aqui você escolhe entre três caminhos:
+
+- **Fundar o meu partido** usa o cartão **Meu partido**, que fica salvo no seu perfil e é reaproveitado em toda partida nova: nome, sigla, cor e as 3 bandeiras. Nele você também escolhe o candidato (você ou alguém que entrou no seu partido) e o vice. O convite do vice sai pelo botão **Convidar**, e o cartão mostra se está aguardando, aceito ou recusado; **Retirar convite** cancela.
+- **Entrar num partido** lista os partidos que outros jogadores já prepararam. Você se filia ao escolhido no primeiro dia da partida.
+- **Sem partido** deixa tudo como está: as decisões ficam para dentro da partida.
+
+![A aba Partido, com o formulário de fundação do Partido da Poupança](/demo/screens/preparation-party.png)
+
+Quem foi convidado para vice vê "X te convidou para vice", com **Aceitar** e **Recusar**. É possível receber convites de várias chapas, e aceitar um recusa os outros. O vice vale só para aquela partida e não fica no perfil.
+
+O fundador também pode propor uma [federação](./eleicao-e-mapa.md#federações) a outro fundador da sala, escolhendo o partido, o candidato da chapa e o nome da federação. O outro fundador vê "X propõe federação", com **Aceitar** e **Recusar**. Cada fundador envia uma proposta por vez, mas pode receber várias, e aceitar uma recusa as outras. Os dois podem desfazer o combinado até a partida começar.
+
+Os partidos e as filiações valem no primeiro dia da partida, com contribuição zero (dá para ajustar depois). A chapa e o vice entram quando a campanha abre. Quem não estiver na sala quando a partida começa fica sem a preparação aplicada, e bots não têm preparação.
+
+Se dois partidos preparados repetem sigla, nome ou cor, ou usam a sigla ou o nome de um partido do computador, a janela avisa na hora e o botão de iniciar do host fica bloqueado até alguém trocar. Com uma partida salva escolhida, ou com a expansão desligada, a aba fica travada e mostra o motivo.
+
+### Estratégias
+
+A aba **Estratégias** guarda os parâmetros de cada estratégia que o piloto automático usa em toda partida sua. Eles ficam no seu perfil e valem na partida seguinte. As estratégias estão em [Estratégias](./estrategias.md).
+
+### Gestora
+
+A aba **Gestora** serve para fundar a sua gestora no primeiro dia da partida ou ficar sem. Ela só funciona com a expansão Gestoras ligada nas regras; desligada, a aba avisa e a sua gestora salva volta quando o host ligar a expansão. Como a gestora funciona está em [Gestoras](./gestoras.md).
+
+## Simulações salvas
+
+O cartão **Simulações salvas** lista as partidas que você já jogou. Em cada uma:
+
+- **Resultado** abre a tela de fechamento daquela partida, com o pódio e as estatísticas. Qualquer jogador pode abrir.
+- **Selecionar** escolhe a partida para continuar, e depois **Continuar** retoma de onde parou. Só o host faz isso. Se a sala não tem vaga para todos os jogadores da partida, o botão vira **Indisponível**.
+
+Dentro da sala, o host também tem **Escolher partida salva** e, depois de escolher, **Trocar partida**. Como entrar numa partida salva com amigos está em [Multiplayer](./multiplayer.md#entrar-com-a-partida-em-andamento).
+
+## Correlação entre ativos
+
+O cartão **Correlação entre ativos** mede o quanto os ativos importados andam juntos, em qualquer período com dado. Ver [Correlação entre ativos](./correlacao.md).
+
+## Comparar simulações
+
+O cartão **Comparar simulações** coloca partidas lado a lado, com o mesmo relatório das [Estatísticas](./estatisticas.md).
+
+## Central de dados
+
+O cartão **Central de dados** importa ações e atualiza os indicadores. Ver [Central de dados](./central-de-dados.md).
+
+## Desafio da vela
+
+Um minijogo de "sobe ou desce?" para jogar com a sala enquanto a partida não começa. O cartão **Desafio da vela**, entre o cabeçalho e as colunas, deixa qualquer jogador clicar em **Começar**; os outros recebem o convite **Entrar** (ou **Agora não**).
+
+### Como é uma rodada
+
+Cada pergunta mostra um recorte de 30 velas de um ativo e de uma época sorteados da base, terminando num padrão de vela com lado (o doji fica de fora). O ativo, a data e a escala de preço ficam escondidos: o eixo mostra só quanto o preço andou, em %, desde a primeira vela. Passar o mouse sobre o nome do padrão abre o desenho, o que ele significa e quantas vezes acertou na base. Os padrões estão em [Padrões de vela](../referencia/indicadores-tecnicos.md#padrões-de-vela).
+
+![A primeira pergunta do Desafio da vela, com o gráfico de um Engolfo de baixa e os botões Sobe e Desce](/demo/screens/candle-challenge.png)
+
+Uma rodada tem 10 perguntas, cada uma aberta por uns 8 segundos. Você responde com **▲ Sobe** ou **▼ Desce**, ou com as teclas ↑ e ↓, e pode trocar de resposta até a pergunta fechar. Enquanto está aberta, o placar mostra só quem já respondeu. Ao fechar, as 5 velas seguintes entram no gráfico, o resultado aparece em palavras, o ativo e a data são revelados e o voto de cada um surge no placar.
+
+### Pontos e vencedor
+
+Cada acerto vale 1 ponto. Se o preço termina igual ao do padrão, a pergunta é anulada e não conta entre as 10. Quem não responde não perde ponto, mas a pergunta entra no total dele. No fim aparecem o pódio, a tabela com o acerto de cada pergunta e as vitórias da sala; em caso de empate, a vitória é dividida. **Jogar de novo** vale para qualquer jogador.
+
+### Detalhes de uso
+
+- Quem entra com a pergunta aberta assiste e joga a partir da próxima.
+- A janela pode ser minimizada num cartão no canto, onde ainda dá para responder. O host precisa minimizá-la para mexer nas regras.
+- Sozinho na sala, o desafio vira treino, com a sequência de acertos e o recorde.
+- Com um desafio rolando, o host vê um aviso ao lado do botão de iniciar. **Iniciar mesmo assim** encerra a rodada sem vencedor, e os acertos já feitos contam para as conquistas.
+
+## Conquistas
+
+O botão **Conquistas** do cabeçalho abre a lista de [Conquistas](./conquistas.md), com o total já desbloqueado. **Primeira leitura** (1 acerto) e **Leitor de velas** (10 acertos) contam os acertos do desafio da vela, somando todas as rodadas do lobby e as respostas que você já tinha gravadas em partidas.
+
+## Link compartilhável
+
+Em **Convide pelo link**, o cabeçalho mostra o endereço da sala. Ele usa o endereço da sua rede local (`http://seu-ip:8000`) e se copia com o botão **Copiar**. Quem está na mesma rede, ou na mesma VPN, abre o endereço no navegador e cai no lobby. Para amigos que não conseguem entrar, ver [Link copiável na interface](./multiplayer.md#link-copiável-na-interface) e [Amigos não conseguem entrar?](./multiplayer.md#amigos-não-conseguem-entrar).
