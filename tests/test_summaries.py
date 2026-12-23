@@ -9,6 +9,8 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
 from backend.core import repository
@@ -22,6 +24,7 @@ from backend.core.runtime.realtime_broker_manager import RealtimeBrokerManager
 from backend.core.runtime.simulation_manager import SimulationManager
 from backend.features.simulation.simulation import Simulation
 from backend.features.summaries.summary import year_review
+from backend.routes.summaries import summaries_router
 from tests.conftest import SetIndicator
 from tests.fakes import simulation_settings
 
@@ -194,6 +197,11 @@ def test_each_player_sees_only_the_own_reviews(
         simulation_id, players[bia.id], date(2003, 1, 2), content
     )
 
-    summaries = repository.summaries.of_player(simulation_id, players[ana.id])
+    app = FastAPI()
+    app.include_router(summaries_router)
+    with TestClient(app) as http:
+        http.cookies.set("client_id", str(ana.client_id))
+        response = http.get("/api/summaries")
 
-    assert [s.id for s in summaries] == [newer.id, older.id]
+    assert response.status_code == 200, response.text
+    assert [s["id"] for s in response.json()] == [newer.id, older.id]
