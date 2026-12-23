@@ -25,38 +25,17 @@ Simulador de investimentos do mercado brasileiro em formato de jogo (inspirado e
 
 ## Necessidades
 
-**N1. Baixar o executável e jogar, sem instalar nem configurar nada ⭐**
-É a promessa do projeto. Cada pré-requisito (instalar Postgres, criar senha, editar `.env`) é um ponto em que um amigo convidado desiste antes da primeira partida.
-
 **N2. Jogar com amigos pela internet sem que cada um instale uma VPN**
 Hoje o multiplayer fora da rede local depende de todos instalarem a mesma VPN (Radmin). O host deveria conseguir mandar um link e pronto.
-
-**N3. Confiar que os números do simulador são exatos e reprodutíveis**
-O valor mostrado na tela tem que ser o valor guardado, e uma simulação pausada e retomada outro dia tem que chegar ao mesmo resultado que rodada de uma vez. Num simulador, número que não bate invalida o resto.
 
 **N4. Testar uma estratégia de investimento automática e ver como ela se sai**
 Escrever a lógica de decisão (quando comprar, quando vender) e deixar o simulador executá-la enquanto o tempo passa, sem operar na mão.
 
-**N7. Que o simulador cobre os custos de operar do mercado real**
-Uma ordem enorme num ativo pouco negociado move o preço contra quem compra. Sem isso, a estratégia que ganha no simulador pode não valer nada fora dele.
-
 **N8. Jogar contra oponentes controlados pelo computador**
 Ter adversários na sala sem precisar de amigos online, escolhendo o "tipo" de cada um — como o seletor de IA de um jogo de estratégia, ou as IAs baixáveis do OpenTTD, em que cada IA é uma heurística diferente.
 
-**N9. Saber num número só quem jogou melhor, pesando retorno e risco — e entender de onde vem esse número**
-Ranking por patrimônio ignora o risco corrido. Uma nota geral resume, e a decomposição por dimensão (rentabilidade, risco...) mostra por que a nota é aquela, como a tela de fim de partida de um RTS.
-
 **N10. Testar uma hipótese de estratégia num período inteiro sem esperar o tempo do jogo**
 Rodar uma ou mais estratégias automáticas de ponta a ponta, sem interação, e ver o resultado comparado em minutos — o uso de backtest, com a interface do simulador.
-
-**N11. Que o cenário econômico simulado seja o histórico real**
-CDI, SELIC e IPCA de cada dia têm que ser os que de fato vigoravam. Com indicador constante, a renda fixa, o Sharpe e qualquer comparação contra o CDI medem um mundo que não existiu.
-
-**N12. Continuar jogando depois do último dia com dado real**
-Hoje, passado o último pregão importado, o preço congela no último fechamento. O mercado deveria continuar se mexendo de forma plausível, para a partida poder ir além do presente.
-
-**N13. Saber que dados a base tem e mantê-los atualizados, fora da partida**
-Ver de onde vem cada série (ativo, indicador), até quando ela é real e até quando é gerada, e atualizar uma ou todas — antes de jogar, sem que os dados de uma partida mudem por baixo dela.
 
 **N14. Atualizar para uma versão nova sem perder as partidas salvas**
 Hoje toda mudança no banco (F11, F13) obriga a começar de um banco novo: a release nova não abre o banco da anterior. Cada feature que mexe no schema custa os saves de quem já joga.
@@ -64,29 +43,11 @@ Hoje toda mudança no banco (F11, F13) obriga a começar de um banco novo: a rel
 **N15. Usar uma interface agradável e coerente, à altura de um jogo**
 A interface amigável é metade da proposta — é o que separa o simulador de um backtest por código. Cada tela nova (bots, backtest, fechamento, central de dados) precisa nascer no mesmo visual.
 
-**N19. Analisar um ativo com as ferramentas de um trader**
-Quem decide pelo gráfico precisa dos indicadores (MACD, IFR, médias móveis, Bandas de Bollinger) e das ferramentas de desenho (linha de tendência, suporte e resistência, Fibonacci) que sites como o Investing.com oferecem. Sem eles, quem usa análise técnica joga em desvantagem — e a estratégia automática não tem com o que decidir.
-
-**N20. Reconhecer cada jogador, de relance, pela mesma cor e sigla em todo lugar**
-Numa sala com vários jogadores, a cor é o que separa as linhas do gráfico e os nomes do ranking. Para valer como identidade, é do jogador: ele a escolhe, nenhum outro a tem na mesma partida, e é a mesma, junto com uma sigla de duas letras, no lobby, no ranking e nos gráficos.
-
-**N21. Jogar "na unha", sem a interface apontar a melhor escolha**
-Ordenar a renda fixa pela taxa equivalente e mostrar quanto o dinheiro vira no vencimento ensina, mas também decide pelo jogador: ele tende a pegar sempre o primeiro da lista. Quem já entende quer provar o próprio julgamento, fazendo as contas por conta própria.
-
-**N22. Ter objetivos para buscar além de vencer a partida**
-Conquistas dão o que perseguir numa partida perdida ou jogada sozinho, e marcam o que já se aprendeu a fazer, como atravessar uma crise ou bater o CDI um ano inteiro.
-
 **N23. Jogar com os amigos de outras formas além de cada um por si**
 Hoje toda partida é todos contra todos. Equipes, objetivos diferentes e laços econômicos entre os jogadores, como investir no amigo ou disputar o controle da empresa dele, mudam a conversa da sala.
 
-**N24. Saber onde está a lentidão durante uma partida**
-Quando a partida trava, saber qual rota ou evento está custando caro, para depois investigar só aquele ponto.
-
 **N25. Entender o que é o simulador e como se joga, sem ler um manual**
 Quem chega pelo GitHub decide em segundos se baixa, e decide pelo que vê funcionando. Quem abre o jogo pela primeira vez precisa aprender os passos básicos vendo, não lendo.
-
-**N26. Achar a causa de um erro sem vasculhar o log inteiro**
-Quando algo dá errado, na máquina de quem hospeda ou na de um amigo, o erro precisa estar num lugar curto para ler e para mandar, em vez de perdido entre as linhas de uma partida inteira.
 
 **N31. Saber o que está movendo o mercado da partida, como quem lê o noticiário**
 Hoje o preço só se mexe: a SELIC sobe, uma ação despenca, e nada na tela diz que aconteceu algo. Quem investe de verdade decide lendo o que acontece no mundo, e um mercado que conta a própria história também ensina a ligar o fato ao preço.
@@ -97,17 +58,8 @@ Pegar crédito para aproveitar uma oportunidade é uma decisão real de quem inv
 **N34. Disputar o poder de mudar as regras da economia da partida**
 Em vez de só reagir aos impostos e ao cenário, chegar ao governo e mexer neles, como nos jogos em que o empresário vira prefeito. É outro jeito de ganhar e de atrapalhar os amigos, e precisa custar caro o bastante para o governo não virar o jogador mais forte da sala.
 
-**N39. Chegar ao primeiro dia da partida com as próprias escolhas já feitas**
-Na espera do lobby, só o host mexe em alguma coisa: o resto da sala espera. Tudo o que é de cada jogador (partido, campanha, estratégia) só se faz depois do início, com o relógio andando, e quem demora a configurar larga atrás. Pior: boa parte disso é igual de uma partida para a outra (o mesmo partido, os mesmos parâmetros de estratégia, a mesma contribuição) e é refeita do zero a cada vez. O jogador quer usar a espera para se preparar, deixar salvo o que se repete e começar jogando.
-
-**N40. Jogar partidas longas e na velocidade máxima sem a tela travar**
-No playtest, a tela de estatísticas demorou a abrir numa partida longa e o x100 andou quase como o x1. Atravessar anos de mercado depressa é parte do jogo, e uma partida longa não pode ficar mais pesada a cada mês jogado.
-
 **N41. Aprender como a economia real funciona, jogando**
 Na partida com governo, juro, inflação, desemprego, bolsa e dívida reagem pelos mecanismos que os economistas usam: a curva de Phillips, a regra de Taylor, o juro real neutro, a espiral da dívida. Quem joga quer sair da partida sabendo o nome de cada mecanismo e por que a economia reagiu daquele jeito, aprendendo brincando, sem abrir um livro de economia.
-
-**N42. Chegar a um estado da partida sem jogar até ele**
-Para conferir uma tela, desenhar o antes de um redesenho ou testar uma regra, é preciso um jogador com dinheiro, um cargo, uma data ou um imprevisto específico. Hoje isso só se alcança jogando até lá ou mexendo no banco à mão.
 
 **N43. Operar como numa corretora de verdade: proteger a posição e ganhar também na queda**
 A boleta só tem a ordem a mercado e a limitada: não dá para deixar uma venda automática que limita a perda nem lucrar com uma ação que cai. Na corretora real, o stop e a venda a descoberto com aluguel de ações existem para qualquer um, e quem tem ações pode emprestá-las e receber a taxa. O jogador quer essas ferramentas sem que a boleta do dia a dia fique confusa.
