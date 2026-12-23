@@ -5,7 +5,7 @@
 > **IDs:** `N#` necessidade · `D#` decisão transversal · `F#` feature · `M#` marco.
 > **Sincronização:** criar ou alterar um `N#`/`D#` aqui exige espelhar no `ROADMAP.md` (`upsert-ref`) na mesma mudança.
 >
-> **Última mudança (2026-12-19):** Registrada a D28 (o ensino tem quatro camadas: dica, Como jogar, partida guiada e docs, com o critério de onde vai cada coisa).
+> **Última mudança (2026-12-23):** Registrada a D29 (cada conceito real é explicado na docs com a fonte e a data-base) e ajustada a D23: as profissões viram expansão, junto com o salário e as despesas.
 
 ---
 
@@ -375,7 +375,7 @@ Na calibração da 4.3, o único alarme aceito é o teto do Locador na sala sem 
 - Ajustar só o multiplicador nivela a média, mas deixa todas as profissões iguais de jogar; a mecânica própria dá a cada uma um jeito de vencer.
 - A faixa de 0,8× a 1,25× o CLT, pensada quando a profissão era só um multiplicador, amarra as classes com mecânica: uma classe de fim de jogo fica fora dela por definição. Com o CLT ganhando mecânica própria (FGTS e hora extra), ele também deixa de servir de régua fixa.
 
-**Consequências:** a 4.2 saiu com as profissões como estavam, com a meta mínima acima do capital de todos e um ajuste de números só nas muito fora da curva. A versão 4.3 (Profissões) traz a página Profissão (desenhada no canvas antes), uma mecânica por profissão, a profissão nova Administrador, a troca de profissão no meio da partida, as séries do preço de imóvel, do IGP-M e da TR, a política razoável dos bots, o crédito nas estratégias e os comandos de trapaça do modo debug para testar e calibrar. As profissões continuam um modo da sala (mesmo salário ou profissões), sem virar expansão: o modo já é o botão de desligar, e a sala sem profissões fica como era. A venda a descoberto e as ordens novas, pensadas para o Corretor, vão para todos os jogadores na Mesa do trader, porque prender ao modo de profissões uma mecânica do mercado real esconde dela quase todos os jogadores.
+**Consequências:** a 4.2 saiu com as profissões como estavam, com a meta mínima acima do capital de todos e um ajuste de números só nas muito fora da curva. A versão 4.3 (Profissões) traz a página Profissão (desenhada no canvas antes), uma mecânica por profissão, a profissão nova Administrador, a troca de profissão no meio da partida, as séries do preço de imóvel, do IGP-M e da TR, a política razoável dos bots, o crédito nas estratégias e os comandos de trapaça do modo debug para testar e calibrar. As profissões passam a fazer parte de uma expansão, a Vida e profissão, com o salário, as despesas, os imprevistos e a vitória "Viver de renda". Ela liga em qualquer tipo de partida, porque o playtest de 23/12 mostrou que a classe só se joga por inteiro numa partida longa e a meta de renda a encerra cedo. Dentro dela, a sala ainda escolhe entre mesmo salário para todos e profissões; com ela desligada, a partida tem só o aporte mensal fixo. A venda a descoberto e as ordens novas, pensadas para o Corretor, vão para todos os jogadores na Mesa do trader, porque prender ao modo de profissões uma mecânica do mercado real esconde dela quase todos os jogadores.
 
 ### D24 — Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos
 **Status:** ✅ Decidida
@@ -467,3 +467,18 @@ Um mesmo assunto pode ter um pedaço em cada camada, e cada pedaço fica onde o 
 - Sem critério, cada feature nova escolhe a camada pelo que o autor lembrou, e a mesma explicação aparece em duas camadas e diverge.
 
 **Consequências:** a partida guiada nasce como card em avaliação na versão de ensino. Os roteiros dos tópicos de passo a passo passam pelo critério antes de ser aprovados, e o que atravessa meses sai da cena e vai para um cenário. Toda feature que ensina algo diz em que camada cada pedaço mora. Na lista "No jogo" da D21, a partida guiada entra ao lado do Como jogar e das dicas.
+
+### D29 — Cada conceito real é explicado com a fonte e a data-base
+**Status:** ✅ Decidida
+
+**Decisão:** quando o jogo imita uma regra ou um conceito do mundo real (o limite de garantia de um fundo, o IR regressivo, o FGC, a reação do Banco Central), a página da docs que o explica cita a fonte: a norma com o artigo, a publicação oficial, o artigo ou o livro-texto, com link quando houver, e a data-base, que é o dia em que o texto foi conferido.
+- O jogo segue a regra como ela era na data-base. Uma mudança posterior na lei não obriga a mudar o jogo: atualizar é uma escolha, e a data-base muda junto.
+- Onde o jogo simplifica ou se afasta da regra real, a página diz em quê.
+- A fonte e a data-base moram na docs. A tela explica o conceito em palavras e aponta para lá pelo "Saiba mais" (D21).
+
+**Por quê:**
+- O jogo tem viés educativo, e quem aprende uma regra por ele precisa saber de onde ela veio e distinguir o que é lei do que é simplificação.
+- Lei e norma mudam todo ano, e acompanhar a vigente seria trabalho sem fim. A data-base deixa a página correta sobre o dia que ela declara.
+- Só parte das páginas de explicação tem a seção "Referências", e o leitor não sabe se o resto é regra real ou invenção do jogo.
+
+**Consequências:** o limite de alavancagem da gestora parte dos percentuais da norma da CVM, citada na docs. As páginas de explicação sem fonte ganham a seção "Referências" junto com as páginas dos conceitos de economia. Toda feature nova que imita uma regra real já nasce com a fonte na página dela.
