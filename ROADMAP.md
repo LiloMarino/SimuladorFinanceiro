@@ -37,7 +37,7 @@
 | **N22** | — | Ter objetivos para buscar além de vencer a partida | — | [F123](#f123), [F159](#f159) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | — | — | — | — |
 | **N24** | — | Saber onde está a lentidão durante uma partida | — | — | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F380](#f380), [F395](#f395), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422), [F423](#f423), [F424](#f424), [F425](#f425), [F426](#f426), [F427](#f427), [F430](#f430), [F431](#f431), [F432](#f432), [F433](#f433), [F434](#f434), [F435](#f435), [F436](#f436), [F437](#f437), [F439](#f439), [F440](#f440), [F441](#f441), [F442](#f442), [F443](#f443), [F444](#f444) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F395](#f395), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422), [F423](#f423), [F424](#f424), [F425](#f425), [F426](#f426), [F427](#f427), [F430](#f430), [F431](#f431), [F432](#f432), [F433](#f433), [F434](#f434), [F435](#f435), [F436](#f436), [F437](#f437), [F439](#f439), [F440](#f440), [F441](#f441), [F442](#f442), [F443](#f443), [F444](#f444) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F428](#f428), [F429](#f429), [F430](#f430) | — | — | — |
@@ -46,7 +46,7 @@
 | **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | — | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227), [F415](#f415) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F380](#f380), [F396](#f396), [F428](#f428) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F428](#f428) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 | — | Baixo | Bom | ⏳ |
@@ -58,7 +58,6 @@
 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 5.1 | — | Alto | Bom | ⏳ |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | — | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | — | — | — | 🔍 |
-| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 | — | — | — | 🔍 |
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
@@ -68,7 +67,7 @@
 | [**F444**](#f444) | Docs | Visual da docs com a identidade do jogo | M28 · 5.1 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (67 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (68 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -108,6 +107,7 @@
 | [**F159**](#f159) | Feature | Rodada de novas conquistas e revisão das existentes | M28 · 5.1 | — | — | — | ✅ |
 | [**F193**](#f193) | Feature | Indicadores técnicos e padrões de vela explicados no Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F227**](#f227) | Feature | Intensidade do efeito do governo | M28 · 5.1 | — | — | — | ✅ |
+| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | — | — | — | — | 🚫 |
 | [**F410**](#f410) | Melhoria | ⓘ em dois gestos: o mouse mostra a dica, o clique abre o Como jogar | M28 · 5.1 | — | — | — | ✅ |
 | [**F411**](#f411) | Feature | Tópicos de conceito da boleta e da renda variável | M28 · 5.1 | — | — | — | ✅ |
 | [**F412**](#f412) | Feature | Tópicos de conceito das estatísticas e do backtest | M28 · 5.1 | — | — | — | ✅ |
@@ -154,7 +154,7 @@
 >
 > **Serve:** N25, N19, N22, N15, N41
 >
-> **Progresso:** 36/44 concluídos
+> **Progresso:** 36/43 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -196,12 +196,11 @@
 | 36 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | [F140](#f140) | ⏳ Pendente |
 | 37 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | — | ⏳ Pendente |
 | 38 | [**F141**](#f141) | Docs | README com as features de hoje | [F139](#f139) | ⏳ Pendente |
-| 39 | [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | [F411](#f411) | 🔍 Em avaliação |
-| 40 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | — | ✅ Concluído |
-| 41 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
-| 42 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | — | ✅ Concluído |
-| 43 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | — | ✅ Concluído |
-| 44 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
+| 39 | [**F439**](#f439) | Melhoria | Animações de Fundos e gestoras refeitas pela impeccable | — | ✅ Concluído |
+| 40 | [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
+| 41 | [**F441**](#f441) | Melhoria | Animações do Crédito refeitas pela impeccable | — | ✅ Concluído |
+| 42 | [**F442**](#f442) | Melhoria | Animações de Governo e economia refeitas pela impeccable | — | ✅ Concluído |
+| 43 | [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | [F432](#f432), [F437](#f437) | ⏳ Pendente |
 
 ### 5.2 — Jogo pela internet e servidor (M27)
 
@@ -243,9 +242,8 @@
 | [**F417**](#f417) | Docs | Versão da docs por versão do jogo | M28 · 5.1 · 35º | 0 | Médio | Bom | ⏳ |
 | [**F225**](#f225) | Docs | Conceitos de economia real na docs e nomeados na tela | M28 · 5.1 · 36º | 0 | Alto | Bom | ⏳ |
 | [**F139**](#f139) | Docs | Demonstração regravada com o jogo de hoje | M28 · 5.1 · 37º | 1 | Médio | Bom | ⏳ |
-| [**F380**](#f380) | Spike | Reavaliar o stop avulso depois do Como jogar | M28 · 5.1 · 39º | 0 | — | — | 🔍 |
-| [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 · 41º | 0 | Médio | Bom | ⏳ |
-| [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 · 44º | 0 | Alto | Bom | ⏳ |
+| [**F440**](#f440) | Melhoria | Animações da Análise refeitas pela impeccable | M28 · 5.1 · 40º | 0 | Médio | Bom | ⏳ |
+| [**F443**](#f443) | Melhoria | Animações de Sua profissão refeitas pela impeccable | M28 · 5.1 · 43º | 0 | Alto | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.2 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -356,7 +354,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **F5** | Spike | Spike: provider de túnel pela internet | N2 | — | M27 · 5.2 | — | Escolhe o provider da F6 |
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
-| **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 | — | M28 · 5.1 | [F411](#f411) | O tópico do Como jogar que ensina o stop e a OCO, o critério de o stop ter deixado de confundir e o que sai se não resolver (só o controle avulso da boleta). |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
 
@@ -365,15 +362,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f347"></a>
 **F347 — Bot treinado por neuroevolução (NEAT e EvoX).** Serve N8 e N4; segue a D8 e a D16. Uma estratégia nova cuja decisão é uma rede neural evoluída. A cada pregão a rede recebe o que um trader olharia: os indicadores técnicos que o app já calcula (MACD, IFR, médias móveis, Bollinger, estocástico), o preço, o caixa, as posições e o CDI, e devolve as ordens. Os indicadores entram como entradas prontas, então a rede começa sabendo o que um trader sabe e a evolução descobre como combiná-los. A nota de cada rede é o resultado dela num backtest: o patrimônio final ou a nota geral da partida (D10). Essa nota não tem derivada útil: mudar um peso um pouco quase nunca muda a ordem que a rede dá, então o patrimônio fica igual e o ajuste por gradiente (Adam) não tem inclinação para seguir. Sobra a busca sem gradiente, que só precisa da nota: o NEAT, que evolui a estrutura e os pesos da rede, e os algoritmos do EvoX (CMA-ES, PSO), que ajustam os pesos de uma rede de forma fixa e rodam na GPU em JAX. Cada nota é um backtest inteiro, então a rodada de treino depende do backtest rápido (F202). A rede treinada vira um arquivo de pesos carregado por uma classe de estratégia do app, como as prontas (D16).
-
-<a id="f380"></a>
-**F380 — Reavaliar o stop avulso depois do Como jogar.** Serve N43 e N25. O stop está na boleta para o jogador aprender como funciona uma ordem de gatilho, mas no uso ele confundiu: a ordem dorme até o preço tocar o gatilho, e a boleta não diz para que isso serve (a limitada de venda abaixo do preço executa na hora, e o stop é o que espera a queda). A decisão é manter o stop até o Como jogar da versão de ensino estar pronto, e só então julgar se ele ensinou.
-
-**O que falta definir para sair deste estado:**
-
-1. **O tópico do Como jogar.** Os tópicos de conceitos precisam ensinar o stop e a OCO: o que o gatilho faz, a diferença para a limitada, o exemplo de proteger uma posição. Conferir se o tópico de conceitos já cobre isso ou se o stop entra como tópico novo.
-2. **O critério de "resolveu".** Como se julga que o tópico explicou o stop: o jogador entende para que serve ao ler a boleta, sem abrir a docs. É julgamento do usuário numa sessão de jogo, depois do tópico no ar.
-3. **O que sai se não resolver.** O stop continua no motor, porque a proteção da OCO é uma ordem stop. O que pode sair é o controle avulso "Esperar um gatilho (stop)" da boleta: nesse caso o stop passa a existir só dentro da OCO, e a docs e o Como jogar deixam de falar de stop avulso.
 
 <a id="f396"></a>
 **F396 — Bot que opera vendido e com saída programada.** Serve N8 e N43. Hoje nenhum bot usa a venda a descoberto, o stop ou a OCO, e a ordem limitada só aparece no bot das cotas de gestora; o bot alavancado usa só o empréstimo. A interface de pedidos da estratégia (`backend/features/strategy/intents.py` e o `context.py`) só tem compra e venda, com limite opcional, cancelamento, renda fixa e empréstimo.
@@ -651,12 +639,16 @@ A documentação das conquistas (`docs/docs/como-usar/conquistas.md`) e as recei
 | ID | Tipo | Resumo | Serve |
 | --- | --- | --- | --- |
 | **F132** | Feature | Tópico "Entrar na sala" do Como jogar | N25 |
+| **F380** | Spike | Reavaliar o stop avulso depois do Como jogar | N43, N25 |
 | **F414** | Feature | Tópicos de conceito do lobby, dos bots e do modo automático | N25 |
 | **F418** | Feature | Tópico "Avançar o tempo" do Como jogar | N25 |
 | **F420** | Feature | Tópico "Ler as estatísticas" do Como jogar | N25 |
 
 <a id="f132"></a>
 **F132 — Descartado.** 🚫 O Como jogar ensina o que se faz dentro da partida; entrar na sala, ajustar as regras e iniciar acontecem antes dela e se explicam na própria tela do lobby.
+
+<a id="f380"></a>
+**F380 — Descartado.** 🚫 Decidido em 22/12/2026 não reavaliar o stop avulso: ele continua na boleta como está, e quem o explica é o Como jogar.
 
 <a id="f414"></a>
 **F414 — Descartado.** 🚫 O Como jogar ensina o que se faz dentro da partida; as regras da sala, os bots e o modo automático ficam com as dicas curtas de hoje.
