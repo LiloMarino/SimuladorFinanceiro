@@ -30,6 +30,8 @@ O **prêmio de risco** é o juro extra que o mercado cobra do país por desconfi
 
 O gráfico **Juros e inflação** mostra a Selic e o IPCA lado a lado. O seletor escolhe o recorte: **Desde o início** da partida ou os **12 meses** mais recentes. O **(i)** "Como ler o gráfico" explica as linhas. Quando a Selic fica acima da inflação por um bom tempo, o juro real alto esfria o crescimento e o emprego; quando fica abaixo, a economia aquece e a inflação tende a subir.
 
+Saiba mais: [juro real](../como-funciona/conceitos/juro-real.md), [meta de inflação](../como-funciona/conceitos/meta-de-inflacao.md) e [a reação do Banco Central](../como-funciona/conceitos/banco-central.md).
+
 ## Efeitos do governo na economia
 
 Esse cartão só existe com a expansão Governo. Ele soma o que cada medida aprovada e cada ligação da economia (dívida, desemprego, dólar) acrescenta hoje à inflação, à Selic e à bolsa. Uma tabela lista cada medida ou ligação, onde o efeito está e quanto vale. O efeito de uma medida chega depois de ela valer, fica cheio por um tempo e cai pela metade a cada 12 meses.
@@ -38,6 +40,8 @@ Um exemplo de leitura: se a tabela soma +0,55 ponto à inflação, um IPCA de 2,
 
 Sem nenhum efeito, o cartão mostra "Nada do governo mexe na economia agora", com o atalho **Propor no Governo ›** para a tela de [Governo](./governo.md). Como cada efeito nasce de uma medida ou de uma ligação está em [a economia interligada](../como-funciona/governo-medidas-e-economia.md#a-economia-interligada).
 
+Saiba mais: [curva de Phillips](../como-funciona/conceitos/curva-de-phillips.md), [defasagem](../como-funciona/conceitos/defasagem.md) e [prêmio de risco](../como-funciona/conceitos/premio-de-risco.md).
+
 ## Crescimento, desemprego e dólar
 
 Três cartões ficam lado a lado, cada um com um gráfico e uma conta de **"Por que"** o número está onde está.
@@ -45,6 +49,8 @@ Três cartões ficam lado a lado, cada um com um gráfico e uma conta de **"Por 
 - **Crescimento do PIB, em 12 meses.** O quadro "Por que X%" parte do crescimento da história e soma, com a expansão Governo, o que o juro real e a bolsa mudaram contra a história, as obras e o impulso fiscal, e tira o que a inflação acima de 12% e o crédito encarecido pelo prêmio de risco custam. A última linha, "Crescimento hoje", é o resultado.
 - **Desemprego.** Mostra o desemprego da história, o que a partida somou e o desemprego de hoje. Cada ponto de crescimento acima da história baixa o desemprego em cerca de meio ponto em um ano: crescendo 3% contra os 2% da história, o desemprego fica uns 0,5 ponto abaixo do da história em 12 meses.
 - **Dólar, em reais.** "Por que R$ X" parte do dólar da história (a PTAX, a cotação média do dólar que o Banco Central publica) e soma o efeito do prêmio de risco e do juro real: cada ponto de prêmio soma 4% ao dólar, e cada ponto de juro real tira 2%. Com o dólar da história a R$ 5,00 e 3 pontos de prêmio, o dólar vai a cerca de R$ 5,64. O **Repasse ao IPCA** mostra o quanto a alta do dólar contra a história encarece o importado e empurra a inflação.
+
+Saiba mais: [curva IS](../como-funciona/conceitos/curva-is.md) e [lei de Okun](../como-funciona/conceitos/lei-de-okun.md).
 
 ## Dívida ÷ PIB
 
@@ -57,6 +63,8 @@ Ao lado do gráfico, o cartão traz:
 - **De onde veio a dívida**: o que mexeu na dívida nos últimos meses. Os juros a aumentam; o crescimento e a inflação a encolhem (o PIB maior dilui a dívida); o resultado primário a abate, se sobra dinheiro, ou a aumenta, se há déficit. Por exemplo, +8,0 de juro, −1,3 de crescimento, −3,0 de inflação e +1,5 de déficit somam +5,2 pontos do PIB.
 
 O link **Ver o orçamento no Governo ›** leva à aba Contas, onde estão as receitas, as despesas e as medidas que mexem nesse resultado. A taxa média da dívida mistura a Selic do dia (45% da dívida) com títulos travados nos últimos 36 meses: com Selic de 10% e títulos a 12%, a taxa média é 11,1%.
+
+Saiba mais: [dívida, juro e crescimento](../como-funciona/conceitos/divida.md) e [primário que estabiliza a dívida](../como-funciona/conceitos/primario-estabilizador.md).
 
 ## Onde isso entra nas decisões
 

@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { CONCEPTS } from "@/shared/lib/concepts";
 import { cn } from "@/shared/lib/utils";
 import { signedIpca, signedStocks } from "@/shared/lib/effects";
 import { GROWTH, UNEMPLOYMENT } from "@/shared/lib/budget-metrics";
@@ -25,13 +28,15 @@ type EconomyKpisProps = { panel: EconomyPanel };
 
 type TileProps = {
   metric: typeof SELIC;
+  /** O rótulo quando ele é mais que o nome da métrica */
+  label?: ReactNode;
   value: string;
   note: string;
   description: string;
   tone?: "destructive" | "warning" | "default";
 };
 
-function Tile({ metric, value, note, description, tone = "default" }: TileProps) {
+function Tile({ metric, label = metric.label, value, note, description, tone = "default" }: TileProps) {
   return (
     <Card size="sm">
       <CardContent>
@@ -39,7 +44,7 @@ function Tile({ metric, value, note, description, tone = "default" }: TileProps)
           <Kpi
             label={
               <>
-                {metric.label}
+                {label}
                 <MetricHint metric={metric} />
               </>
             }
@@ -125,6 +130,11 @@ export function EconomyKpis({ panel }: EconomyKpisProps) {
       {/* Juro real */}
       <Tile
         metric={REAL_RATE}
+        label={
+          <ConceptTerm concept={CONCEPTS.realRate} game={today}>
+            {REAL_RATE.label}
+          </ConceptTerm>
+        }
         value={REAL_RATE.format(today.real_rate)}
         note="Selic − IPCA"
         description={`${REAL_RATE.description}.`}

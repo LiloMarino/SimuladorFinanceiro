@@ -73,23 +73,7 @@ Por isso a taxa do título longo muda pouco quando a Selic muda, e a marcação 
 
 ### O prêmio de risco do país
 
-Na partida com a expansão Governo & Política, a taxa de todos os títulos soma um **prêmio de risco**, que cresce com a dívida do governo. Abaixo de 50% da dívida sobre o PIB, não há prêmio. Acima disso, o prêmio sobe devagar e depois rápido:
-
-```
-prêmio = 2 pontos × (e^(0,02 × pontos de dívida acima de 50%) − 1)
-```
-
-![O Termômetro do risco, com prêmio de 1,72 ponto, na faixa Alto, e dívida de 81% do PIB](/demo/screens/treasury-risk.png)
-
-| Dívida ÷ PIB | Prêmio por ano | Faixa |
-| --- | --- | --- |
-| Até 50% | 0 | Sem prêmio |
-| 60% | + 0,44 ponto | Moderado |
-| 80% | + 1,64 ponto | Moderado |
-| 100% | + 3,44 pontos | Alto |
-| Acima de 100% | Cresce sem teto | Crítico |
-
-As faixas do termômetro são: até 50% "Sem prêmio", até 80% "Moderado", até 100% "Alto" e acima de 100% "Crítico". Para ler: com a dívida a 80% do PIB e um Prefixado de base 9,2%, a taxa do título vira 9,2% + 1,64 = 10,84% ao ano. Sem a expansão Governo & Política, não há governo nem dívida no jogo e o prêmio é zero: as taxas seguem só a Selic e o IPCA.
+Na partida com a expansão Governo & Política, a taxa de todos os títulos soma o **prêmio de risco** do país, que cresce com a dívida do governo: zero até 50% do PIB (o que o país produz em um ano), 1,64 ponto com 80% e 3,44 pontos com 100%. Ex.: com a dívida a 80% do PIB e um Prefixado de base 9,2%, a taxa do título vira 10,84% ao ano. Sem a expansão, não há governo nem dívida no jogo, e as taxas seguem só a Selic e o IPCA. A conta, as faixas do termômetro e o que mais o prêmio encarece estão em [Prêmio de risco](./conceitos/premio-de-risco.md).
 
 ### Quando um título sai da loja
 
@@ -121,7 +105,7 @@ empate = (1 + CDI) ÷ (1 + juro do Fed) − 1
 
 Ex.: com CDI de 13% e Fed de 5%, o empate é 7,6%. R$ 10.000 aplicados a R$ 5,00 viram US$ 1.978,00 (depois do IOF de 1,1%); em um ano, com o Fed a 5%, são US$ 2.076,90. Com o dólar a R$ 5,50 (alta de 10%), valem R$ 11.422,95, contra os R$ 11.300 de um CDB de 100% do CDI, antes do IR. Com o dólar a R$ 5,20, valem R$ 10.799,88 e o CDI ganha. O IOF soma uns 1,1 ponto ao empate, e o IR de 15% corta o ganho dos dois lados.
 
-**O juro americano na partida.** A história é a série do Fed publicada pelo FRED (veja [Indicadores econômicos](../como-usar/central-de-dados.md#indicadores-econômicos)). Depois do último dado real, o juro volta para 3% ao ano, a projeção de longo prazo do próprio Fed, perdendo metade da distância a cada 2 anos: com o Fed a 5%, ele passa a uns 4% em 2 anos e a uns 3,5% em 4. O juro americano não depende do governo da partida.
+**O juro americano na partida.** A história é a série do Fed publicada pelo FRED (veja [Indicadores econômicos](../como-usar/central-de-dados.md#indicadores-econômicos)). Depois do último dado real, o juro volta para 3% ao ano, o patamar de longo prazo que o jogo adota (a projeção do próprio Fed, em dezembro de 2026, é de 3,4%), perdendo metade da distância a cada 2 anos: com o Fed a 5%, ele passa a uns 4% em 2 anos e a uns 3,5% em 4. O juro americano não depende do governo da partida.
 
 ## Resgate automático
 
@@ -137,3 +121,11 @@ Os débitos cobertos são: despesa mensal, imprevisto, imposto de renda, parcela
 ## CDB da casa
 
 Quem tem a profissão **Bancário** recebe todo mês três CDBs prefixados exclusivos, de 1, 2 e 3 anos, que pagam 1 ponto acima do Tesouro Prefixado do mesmo prazo, sem liquidez diária e com teto de um salário líquido mensal por CDB. Mais em [Profissão](../como-usar/profissao.md).
+
+## Referências
+
+Conferidas em 23/12/2026.
+
+- Banco Central do Brasil. *Calculadora do Cidadão*, correção de valores pelo CDI. [Página](https://www3.bcb.gov.br/CALCIDADAO/publico/exibirFormCorrecaoValores.do?aba=5&method=exibirFormCorrecaoValores). A conta usada no exemplo conferido.
+- Federal Reserve Bank of St. Louis. *Federal Funds Effective Rate (DFF)*. [FRED](https://fred.stlouisfed.org/series/DFF). A série do juro americano.
+- Federal Reserve (2026). *Summary of Economic Projections*, 9 de dezembro. [Página](https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm). A projeção de longo prazo do juro americano.

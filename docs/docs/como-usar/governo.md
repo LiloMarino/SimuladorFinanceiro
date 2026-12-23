@@ -58,7 +58,7 @@ O cartão **SELIC no Copom**, na aba Contas, mostra a Selic de hoje, a data da p
 
 ![O cartão da Selic no Copom, com a Selic de hoje, o que o mercado espera, o juro real e a credibilidade](/demo/screens/selic-copom.png)
 
-A decisão pode ser trocada ou desmarcada até o dia da reunião, e a Selic nova vale a partir do dia seguinte. Sem decisão marcada, a taxa fica onde está. As regras do teto, do piso e da credibilidade estão em [A Selic no Copom](../como-funciona/governo-medidas-e-economia.md#a-selic-no-copom); os números de juro e inflação ao longo da partida estão na tela [Economia](./economia.md).
+A decisão pode ser trocada ou desmarcada até o dia da reunião, e a Selic nova vale a partir do dia seguinte. Sem decisão marcada, a taxa fica onde está. As regras do teto e do piso estão em [A Selic no Copom](../como-funciona/governo-medidas-e-economia.md#a-selic-no-copom), e a [credibilidade](../como-funciona/conceitos/credibilidade.md) tem página própria; os números de juro e inflação ao longo da partida estão na tela [Economia](./economia.md).
 
 ## O Fundo Soberano na tela
 

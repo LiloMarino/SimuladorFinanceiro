@@ -10,13 +10,22 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { InfoHint } from "@/shared/components/info-hint";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { CONCEPTS } from "@/shared/lib/concepts";
 import { displayDate, displayPercent, displayShortMonthYear } from "@/shared/lib/utils/display";
 import { signedIpca } from "@/shared/lib/effects";
 import type { EconomyPanel } from "@/types";
-import { copomLabel, economyRows, effectShares, type EconomyRange, type EconomyRow } from "../lib/economy";
+import {
+  centralBankState,
+  copomLabel,
+  economyRows,
+  effectShares,
+  type EconomyRange,
+  type EconomyRow,
+} from "../lib/economy";
 import { IPCA, REAL_RATE, SELIC } from "../lib/economy-metrics";
 import { CHART_TICK } from "@/shared/lib/chart-text";
 
@@ -26,8 +35,13 @@ const TARGET_COLOR = "var(--muted-foreground)";
 
 type EconomyChartProps = { panel: EconomyPanel };
 
-/** `measured`: a partida tem a expansão Governo, e a linha tracejada mostra a história sem o governo. */
-function Legend({ measured }: { measured: boolean }) {
+type LegendProps = {
+  /** A partida tem a expansão Governo, e a linha tracejada mostra a história sem o governo */
+  measured: boolean;
+  today: EconomyPanel["points"][number];
+};
+
+function Legend({ measured, today }: LegendProps) {
   return (
     <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
       <li className="flex items-center gap-1.5">
@@ -46,7 +60,9 @@ function Legend({ measured }: { measured: boolean }) {
             background: "color-mix(in srgb, var(--muted-foreground) 14%, transparent)",
           }}
         />
-        Meta e tolerância
+        <ConceptTerm concept={CONCEPTS.inflationTarget} game={today}>
+          Meta e tolerância
+        </ConceptTerm>
       </li>
       <li className="flex items-center gap-1.5">
         <span className="size-2 rounded-full ring-2 ring-card" style={{ background: SELIC_COLOR }} />
@@ -123,6 +139,36 @@ function EconomyTooltip({
   );
 }
 
+type TodayNoteProps = { panel: EconomyPanel; today: EconomyPanel["points"][number] };
+
+/** Como a SELIC da partida é decidida, numa frase, e o juro real de hoje. */
+function TodayNote({ panel, today }: TodayNoteProps) {
+  const state = centralBankState(panel.links, today);
+  const bank = (
+    <ConceptTerm concept={CONCEPTS.centralBank} game={state}>
+      Banco Central
+    </ConceptTerm>
+  );
+  // Sem a expansão Governo não há ligações, e a SELIC é só a da história
+  const reaction =
+    panel.links === null ? (
+      <>O {bank} segue a Selic da história.</>
+    ) : (
+      <>O {bank} segue a Selic da história e sobe além dela quando o governo põe mais inflação.</>
+    );
+
+  return (
+    <p className="text-[12.5px] text-muted-foreground">
+      {state.by_government ? <>Quem fixa a Selic é o presidente, no Copom: o {bank} não reage à inflação.</> : reaction}{" "}
+      <ConceptTerm concept={CONCEPTS.realRate} game={today}>
+        Juro real
+      </ConceptTerm>{" "}
+      de hoje: {displayPercent(today.selic, 2)} − {displayPercent(today.ipca, 2)} = {displayPercent(today.real_rate, 2)}
+      .
+    </p>
+  );
+}
+
 /** A SELIC e o IPCA desde o primeiro dia, com a meta de inflação do ano e os dias em que o Copom mexeu na SELIC. */
 export function EconomyChart({ panel }: EconomyChartProps) {
   const [range, setRange] = useState<EconomyRange>("all");
@@ -165,7 +211,7 @@ export function EconomyChart({ panel }: EconomyChartProps) {
             </ToggleGroup>
           </div>
 
-          <Legend measured={measured} />
+          {today && <Legend measured={measured} today={today} />}
 
           {rows.length < 2 ? (
             <div className="flex h-72 items-center justify-center rounded-[10px] border border-dashed border-input text-sm text-muted-foreground">
@@ -279,12 +325,7 @@ export function EconomyChart({ panel }: EconomyChartProps) {
             </p>
           )}
 
-          {today && (
-            <p className="text-[12.5px] text-muted-foreground">
-              O Banco Central sobe a Selic quando o IPCA passa da meta e corta quando fica abaixo. Juro real de hoje:{" "}
-              {displayPercent(today.selic, 2)} − {displayPercent(today.ipca, 2)} = {displayPercent(today.real_rate, 2)}.
-            </p>
-          )}
+          {today && <TodayNote panel={panel} today={today} />}
         </div>
       </CardContent>
     </Card>

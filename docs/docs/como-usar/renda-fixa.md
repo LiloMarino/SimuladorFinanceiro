@@ -16,7 +16,7 @@ O **CDB** (Certificado de Depósito Bancário) é o empréstimo mais direto ao b
 
 A **LCI** (Letra de Crédito Imobiliário) e a **LCA** (Letra de Crédito do Agronegócio) funcionam como o CDB, mas financiam o crédito imobiliário e o agrícola. A diferença que pesa para o jogador é que não pagam IR. Por isso uma letra com taxa nominal menor pode render mais, depois do imposto, que um CDB com taxa maior. A tabela do imposto e um exemplo com os dois lado a lado estão em [Impostos](../referencia/impostos.md#renda-fixa).
 
-Na vida real os três têm a proteção do FGC (Fundo Garantidor de Créditos) até R$ 250.000 por CPF e por instituição.
+Na vida real os três têm a proteção do FGC (Fundo Garantidor de Créditos) até R$ 250.000 por CPF e por instituição, pela regra do [FGC](https://www.fgc.org.br) conferida em 23/12/2026.
 
 Quem joga com a profissão **Bancário** recebe todo mês CDBs exclusivos, os CDBs da casa, descritos em [Renda fixa e Tesouro](../como-funciona/renda-fixa-e-tesouro.md#cdb-da-casa).
 

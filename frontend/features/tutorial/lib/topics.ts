@@ -1375,7 +1375,7 @@ const registry = {
     },
     duration: 20.5,
     beats: TREASURY_TIMELINE,
-    docs: "como-funciona/renda-fixa-e-tesouro",
+    docs: "como-funciona/conceitos/premio-de-risco",
     loadIllustration: () => import("../topics/treasury-risk"),
   },
   "fund-premium": {
@@ -1968,7 +1968,7 @@ const registry = {
     },
     duration: 27,
     beats: SELIC_TIMELINE,
-    docs: "como-funciona/governo-medidas-e-economia",
+    docs: "como-funciona/conceitos/banco-central",
     loadIllustration: () => import("../topics/selic-copom"),
   },
   "real-rate": {
@@ -1994,7 +1994,7 @@ const registry = {
     },
     duration: 27,
     beats: REAL_RATE_TIMELINE,
-    docs: "como-funciona/governo-medidas-e-economia",
+    docs: "como-funciona/conceitos/juro-real",
     loadIllustration: () => import("../topics/real-rate"),
   },
   "economy-links": {
@@ -2072,7 +2072,7 @@ const registry = {
     },
     duration: 27,
     beats: PUBLIC_DEBT_TIMELINE,
-    docs: "como-funciona/governo-medidas-e-economia",
+    docs: "como-funciona/conceitos/divida",
     loadIllustration: () => import("../topics/public-debt"),
   },
   "taxes-spending": {

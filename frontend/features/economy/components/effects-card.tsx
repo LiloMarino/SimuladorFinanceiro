@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { EffectSpark } from "@/shared/components/effect-spark";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
@@ -23,6 +24,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/aler
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
+import { CONCEPTS } from "@/shared/lib/concepts";
 import { inflationTone, phaseText, signedIpca, signedStocks } from "@/shared/lib/effects";
 import { isSpending } from "@/shared/lib/spending-kinds";
 import { cn } from "@/shared/lib/utils";
@@ -30,9 +32,9 @@ import { displayDayMonth, displayPercent } from "@/shared/lib/utils/display";
 import type { EconomyEffect, EconomyLinkEffect, EconomyPanel } from "@/types";
 import {
   activeLinks,
+  centralBankState,
   inflationBreakdown,
   LINK_METRIC,
-  selicByGovernment,
   stocksEffect,
   sumEffects,
   type InflationPart,
@@ -69,6 +71,8 @@ type EffectsCardProps = { panel: EconomyPanel; effects: EconomyEffect[]; links: 
 /** O que cada medida de gasto aprovada e cada ligação da economia somam hoje à inflação, à SELIC e à bolsa. */
 export function EffectsCard({ panel, effects, links }: EffectsCardProps) {
   const active = activeLinks(links);
+  const today = panel.points.at(-1);
+  if (!today) return null;
 
   return (
     <Card>
@@ -86,7 +90,13 @@ export function EffectsCard({ panel, effects, links }: EffectsCardProps) {
           {effects.length === 0 && active.length === 0 ? (
             <NoEffects />
           ) : (
-            <EffectsBody panel={panel} effects={effects} links={active} byGovernment={selicByGovernment(links)} />
+            <EffectsBody
+              panel={panel}
+              today={today}
+              effects={effects}
+              links={active}
+              bank={centralBankState(links, today)}
+            />
           )}
         </div>
       </CardContent>
@@ -113,17 +123,23 @@ function NoEffects() {
 
 type EffectsBodyProps = {
   panel: EconomyPanel;
+  today: EconomyPanel["points"][number];
   effects: EconomyEffect[];
   links: EconomyLinkEffect[];
-  byGovernment: boolean;
+  bank: ReturnType<typeof centralBankState>;
 };
 
-function EffectsBody({ panel, effects, links, byGovernment }: EffectsBodyProps) {
-  const today = panel.points.at(-1);
-  if (!today) return null;
+function EffectsBody({ panel, today, effects, links, bank }: EffectsBodyProps) {
   const ipcaShift = sumEffects(effects, "inflation") + sumEffects(links, "inflation");
   const selicShift = sumEffects(effects, "selic") + sumEffects(links, "selic");
   const stocksShift = stocksEffect(today);
+  // O prêmio de risco aparece em duas ligações, e o sublinhado fica na primeira
+  const premiumLink = links.find((link) => link.link === "FISCAL_RISK" || link.link === "CROWDING_OUT");
+  const bankTerm = (
+    <ConceptTerm concept={CONCEPTS.centralBank} game={bank}>
+      Banco Central
+    </ConceptTerm>
+  );
 
   return (
     <>
@@ -163,7 +179,7 @@ function EffectsBody({ panel, effects, links, byGovernment }: EffectsBodyProps) 
             <EffectRow key={effect.measure_id} effect={effect} />
           ))}
           {links.map((link) => (
-            <LinkRow key={link.link} link={link} />
+            <LinkRow key={link.link} link={link} debt={link === premiumLink ? panel.debt : null} />
           ))}
           <TableRow variant="current">
             <TableCell>Tudo junto</TableCell>
@@ -182,9 +198,14 @@ function EffectsBody({ panel, effects, links, byGovernment }: EffectsBodyProps) 
       </Table>
 
       <p className="rounded-lg bg-subtle px-2.5 py-2 text-xs leading-normal text-muted-foreground">
-        {byGovernment
-          ? "A Selic é a que o presidente fixou no Copom: o Banco Central não reage ao que as medidas e as ligações somam à inflação."
-          : "O Banco Central sobe a Selic 1,5 vez o que as medidas e as ligações somam à inflação."}{" "}
+        {bank.by_government ? (
+          <>
+            A Selic é a que o presidente fixou no Copom: o {bankTerm} não reage ao que as medidas e as ligações somam à
+            inflação.
+          </>
+        ) : (
+          <>O {bankTerm} sobe a Selic 1,5 vez o que as medidas e as ligações somam à inflação.</>
+        )}{" "}
         Cada ponto de Selic ou de prêmio de risco tira 2,9% da bolsa no trimestre, mais nas ações de beta alto (as que
         se mexem mais que o Ibovespa); o PIB acima da história a levanta. A inflação acima de 12% e o prêmio de risco
         acima da história tiram crescimento do PIB, e o PIB menor sobe a dívida. A ligação de um mês vale a partir do
@@ -248,7 +269,39 @@ function EffectRow({ effect }: { effect: EconomyEffect }) {
   );
 }
 
-function LinkRow({ link }: { link: EconomyLinkEffect }) {
+type LinkConceptProps = {
+  link: EconomyLinkEffect;
+  /** A dívida de hoje, na linha que leva o sublinhado do prêmio de risco */
+  debt: EconomyPanel["debt"];
+};
+
+/** O conceito por trás da ligação, ao lado do nome dela. */
+function LinkConcept({ link, debt }: LinkConceptProps) {
+  if (link.link === "PHILLIPS") {
+    return (
+      <ConceptTerm concept={CONCEPTS.phillips} game={link}>
+        curva de Phillips
+      </ConceptTerm>
+    );
+  }
+  if (link.link === "REAL_RATE") {
+    return (
+      <ConceptTerm concept={CONCEPTS.lag} game={link}>
+        defasagem
+      </ConceptTerm>
+    );
+  }
+  if (debt) {
+    return (
+      <ConceptTerm concept={CONCEPTS.riskPremium} game={debt}>
+        prêmio de risco
+      </ConceptTerm>
+    );
+  }
+  return null;
+}
+
+function LinkRow({ link, debt }: LinkConceptProps) {
   const metric = LINK_METRIC[link.link];
   const { icon: Icon, subject } = LINK_ROW[link.link];
   return (
@@ -262,6 +315,11 @@ function LinkRow({ link }: { link: EconomyLinkEffect }) {
             <span className="inline-flex items-center gap-1 font-medium">
               {metric.label}
               <MetricHint metric={metric} />
+              {(link.link === "PHILLIPS" || link.link === "REAL_RATE" || debt) && (
+                <span className="text-xs font-normal text-muted-foreground">
+                  · <LinkConcept link={link} debt={debt} />
+                </span>
+              )}
             </span>
             <span className="text-xs text-muted-foreground">{metric.description}</span>
           </span>

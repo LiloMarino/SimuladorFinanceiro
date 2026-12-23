@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { DEBT_GDP, RISK_PREMIUM } from "@/shared/lib/budget-metrics";
+import { CONCEPTS } from "@/shared/lib/concepts";
 import { cn } from "@/shared/lib/utils";
 import { displayMoneyLarge, displayPercent } from "@/shared/lib/utils/display";
 import type { EconomyPanel } from "@/types";
@@ -57,7 +59,11 @@ export function DebtCard({ panel, debt }: DebtCardProps) {
           <div className="grid gap-2.5">
             <p className="text-[13px] leading-normal">
               A dívida do governo, perto de tudo o que o país produz num ano. Acima de 50%, os títulos novos do Tesouro
-              passam a cobrar o {RISK_PREMIUM.label.toLowerCase()}: {RISK_PREMIUM.description.toLowerCase()}.
+              passam a cobrar o{" "}
+              <ConceptTerm concept={CONCEPTS.riskPremium} game={debt}>
+                {RISK_PREMIUM.label.toLowerCase()}
+              </ConceptTerm>
+              : {RISK_PREMIUM.description.toLowerCase()}.
             </p>
             <div className="grid gap-1.5 text-[13px]">
               <div className="flex items-center justify-between gap-4">
@@ -93,7 +99,7 @@ export function DebtCard({ panel, debt }: DebtCardProps) {
               )}
             </div>
             <StabilizingPrimary debt={debt} />
-            {debt.causes.months > 0 && <DebtCauses causes={debt.causes} />}
+            {debt.causes.months > 0 && <DebtCauses debt={debt} />}
             <Link to="/government?tab=accounts" className="text-[13px] font-medium text-primary hover:underline">
               Ver o orçamento no Governo ›
             </Link>
@@ -114,7 +120,9 @@ function StabilizingPrimary({ debt }: StabilizingPrimaryProps) {
   return (
     <div className="grid gap-1.5 border-t pt-2.5 text-[13px]">
       <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-        {STABILIZING_PRIMARY.label}
+        <ConceptTerm concept={CONCEPTS.stabilizingPrimary} game={debt}>
+          {STABILIZING_PRIMARY.label}
+        </ConceptTerm>
         <MetricHint metric={STABILIZING_PRIMARY} />
       </span>
       <div className="flex items-center justify-between gap-4">
@@ -136,10 +144,11 @@ function StabilizingPrimary({ debt }: StabilizingPrimaryProps) {
   );
 }
 
-type DebtCausesProps = { causes: NonNullable<EconomyPanel["debt"]>["causes"] };
+type DebtCausesProps = { debt: NonNullable<EconomyPanel["debt"]> };
 
 /** A variação da dívida ÷ PIB nos últimos meses fechados, aberta nas quatro causas que a somam. */
-function DebtCauses({ causes }: DebtCausesProps) {
+function DebtCauses({ debt }: DebtCausesProps) {
+  const { causes } = debt;
   const lines = [
     { label: "Juro", points: Number(causes.interest) },
     { label: "Crescimento", points: Number(causes.growth) },
@@ -151,7 +160,12 @@ function DebtCauses({ causes }: DebtCausesProps) {
   return (
     <div className="grid gap-1.5 border-t pt-2.5 text-[13px]">
       <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-        De onde veio a dívida em {causes.months} {causes.months === 1 ? "mês" : "meses"}, em pontos do PIB
+        <span>
+          <ConceptTerm concept={CONCEPTS.debt} game={debt}>
+            De onde veio a dívida
+          </ConceptTerm>{" "}
+          em {causes.months} {causes.months === 1 ? "mês" : "meses"}, em pontos do PIB
+        </span>
         <MetricHint metric={DEBT_CAUSES} />
       </span>
       {lines.map((line) => (

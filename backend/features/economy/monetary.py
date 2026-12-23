@@ -29,8 +29,9 @@ DEFLATION_SELIC_FLOOR = Decimal("-0.005")
 MIN_COPOM_STEP = Decimal("0.001")
 
 # Cada ponto de juro real abaixo da história soma 0,3 ponto ao IPCA em 12 meses, um ano
-# depois (a ordem de grandeza do modelo Samba do Banco Central). O efeito de cada mês se
-# espalha pelos 12 meses seguintes, com o pico no 2º e no 3º trimestres
+# depois. É calibragem do jogo, na ordem da estimativa do Banco Central (0,24 a 0,27 por
+# ponto de SELIC). O efeito de cada mês se espalha pelos 12 meses seguintes, com o pico no
+# 2º e no 3º trimestres
 RATE_INFLATION = 0.3
 LAG_MONTHS = 12
 QUARTER_WEIGHTS = (0.15, 0.35, 0.35, 0.15)

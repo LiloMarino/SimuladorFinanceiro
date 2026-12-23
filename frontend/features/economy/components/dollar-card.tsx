@@ -1,6 +1,8 @@
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { CONCEPTS } from "@/shared/lib/concepts";
 import { cn } from "@/shared/lib/utils";
 import { displayMoney } from "@/shared/lib/utils/display";
 import type { EconomyPanel } from "@/types";
@@ -64,7 +66,7 @@ export function DollarCard({ panel }: DollarCardProps) {
                   <div key={line.label} className="flex items-start justify-between gap-4">
                     <span className="grid">
                       <span className="inline-flex items-center gap-1">
-                        {line.label}
+                        <LineName line={line} panel={panel} />
                         <MetricHint metric={line.metric} />
                       </span>
                       <span className="text-xs text-muted-foreground">{line.detail}</span>
@@ -98,4 +100,26 @@ export function DollarCard({ panel }: DollarCardProps) {
       </CardContent>
     </Card>
   );
+}
+
+type LineNameProps = { line: DollarLine; panel: EconomyPanel };
+
+/** O nome da parcela, que abre o cartão do conceito dela. */
+function LineName({ line, panel }: LineNameProps) {
+  const today = panel.points.at(-1);
+  if (line.key === "premium" && panel.debt) {
+    return (
+      <ConceptTerm concept={CONCEPTS.riskPremium} game={panel.debt}>
+        {line.label}
+      </ConceptTerm>
+    );
+  }
+  if (line.key === "real_rate" && today) {
+    return (
+      <ConceptTerm concept={CONCEPTS.realRate} game={today}>
+        {line.label}
+      </ConceptTerm>
+    );
+  }
+  return line.label;
 }

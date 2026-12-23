@@ -1,6 +1,8 @@
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { InfoHint } from "@/shared/components/info-hint";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { UNEMPLOYMENT } from "@/shared/lib/budget-metrics";
+import { CONCEPTS } from "@/shared/lib/concepts";
 import { cn } from "@/shared/lib/utils";
 import { displayPercent } from "@/shared/lib/utils/display";
 import type { EconomyPanel } from "@/types";
@@ -59,9 +61,12 @@ export function UnemploymentCard({ panel }: UnemploymentCardProps) {
 
           <p className="rounded-md bg-subtle px-2.5 py-1.5 text-xs text-muted-foreground">
             A história é a taxa de desocupação da PNAD Contínua do IBGE. Com a expansão Governo, o desemprego segue o
-            crescimento a mais: cada ponto de crescimento acima da história baixa o desemprego em cerca de meio ponto em
-            um ano. Ex.: crescendo 3% contra os 2% da história, o desemprego fica uns 0,5 ponto abaixo do da história em
-            12 meses.
+            crescimento a mais, pela{" "}
+            <ConceptTerm concept={CONCEPTS.okun} game={parts}>
+              lei de Okun
+            </ConceptTerm>
+            : cada ponto de crescimento acima da história baixa o desemprego em cerca de meio ponto em um ano. Ex.:
+            crescendo 3% contra os 2% da história, o desemprego fica uns 0,5 ponto abaixo do da história em 12 meses.
           </p>
           <span className="text-[12.5px] text-muted-foreground">
             Pesa para quem tem carteira assinada e para quem depende de auxílio.

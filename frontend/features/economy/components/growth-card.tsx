@@ -1,7 +1,9 @@
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { InfoHint } from "@/shared/components/info-hint";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { GROWTH } from "@/shared/lib/budget-metrics";
+import { CONCEPTS } from "@/shared/lib/concepts";
 import { cn } from "@/shared/lib/utils";
 import { displayPercent } from "@/shared/lib/utils/display";
 import type { EconomyPanel } from "@/types";
@@ -58,6 +60,7 @@ export function GrowthCard({ panel }: GrowthCardProps) {
                     <span className="inline-flex items-center gap-1">
                       {line.label}
                       {line.metric && <MetricHint metric={line.metric} />}
+                      <LineConcept line={line} panel={panel} />
                     </span>
                     <span className="text-xs text-muted-foreground">{line.detail}</span>
                   </span>
@@ -73,4 +76,31 @@ export function GrowthCard({ panel }: GrowthCardProps) {
       </CardContent>
     </Card>
   );
+}
+
+type LineConceptProps = { line: GrowthLine; panel: EconomyPanel };
+
+/** O conceito por trás da parcela, ao lado do nome dela. */
+function LineConcept({ line, panel }: LineConceptProps) {
+  if (line.key === "real_rate") {
+    return (
+      <span className="text-xs text-muted-foreground">
+        ·{" "}
+        <ConceptTerm concept={CONCEPTS.isCurve} game={panel.growth_parts}>
+          curva IS
+        </ConceptTerm>
+      </span>
+    );
+  }
+  if (line.key === "crowding_out" && panel.debt) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        ·{" "}
+        <ConceptTerm concept={CONCEPTS.riskPremium} game={panel.debt}>
+          prêmio de risco
+        </ConceptTerm>
+      </span>
+    );
+  }
+  return null;
 }

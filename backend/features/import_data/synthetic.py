@@ -96,7 +96,7 @@ WEEKDAYS_PER_YEAR = 365.25 * 5 / 7
 SELIC_SHOCK_RESPONSE = 1.5
 SELIC_FLOOR = 0.005
 QUARTER_DAYS = 63
-# O juro americano do futuro volta ao patamar de longo prazo do Fed (3% ao ano), perdendo
+# O juro americano do futuro volta ao patamar de longo prazo de 3% ao ano, perdendo
 # metade da distância a cada 2 anos; é um caminho único, sem sorteio
 FED_LONG_RUN = 3.0
 FED_HALF_LIFE_YEARS = 2.0

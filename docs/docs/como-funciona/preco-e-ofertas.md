@@ -73,3 +73,9 @@ A ordem não mexe no preço do próprio dia, onde o custo dela já aparece ao co
 Impactos de dias diferentes se somam, cada um sumindo no seu ritmo. Se ninguém operar mais o ativo, o preço converge de volta ao histórico: o efeito de uma ordem dura T pregões.
 
 O preço com impacto é o mesmo em toda a simulação: na lista de ativos, no gráfico, no livro de ofertas, na carteira e no ranking.
+
+## Referências
+
+Conferidas em 23/12/2026.
+
+- Tóth, B.; Lempérière, Y.; Deremble, C.; de Lataillade, J.; Kockelkoren, J.; Bouchaud, J.-P. (2011). *Anomalous price impact and the critical nature of liquidity in financial markets*. Physical Review X, 1, 021006. [arXiv](https://arxiv.org/abs/1105.1694). O preço se move com a raiz quadrada do tamanho da ordem contra o volume negociado. No jogo, a intensidade e o ritmo da volta ao histórico são calibragem própria.

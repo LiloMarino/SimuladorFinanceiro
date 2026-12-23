@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { Kpi } from "@/shared/components/kpi";
 import { MarkedSlider } from "@/shared/components/marked-slider";
 import { MetricHint } from "@/shared/components/metric-hint";
@@ -6,6 +7,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { displayPoints, displayPremiumPoints } from "@/shared/lib/budget-metrics";
+import { CONCEPTS } from "@/shared/lib/concepts";
 import { displayDayMonth, displayPercent } from "@/shared/lib/utils/display";
 import type { GovernmentMonetary } from "@/types";
 import { useSetSelic } from "../hooks/mutations/useSetSelic";
@@ -36,9 +38,17 @@ export function SelicCard({ monetary, today, isPresident }: SelicCardProps) {
               {plan !== null && <Badge variant="info">decisão marcada: {displayPercent(plan)}</Badge>}
             </div>
             <span className="text-[13px] text-muted-foreground">
-              {monetary.by_government
-                ? "O presidente decide a Selic nas reuniões do Copom. A decisão é marcada antes e vale do dia seguinte à reunião; sem decisão, a Selic fica."
-                : "Até o primeiro presidente de jogador tomar posse, o Banco Central decide a Selic como na história."}
+              {monetary.by_government ? (
+                "O presidente decide a Selic nas reuniões do Copom. A decisão é marcada antes e vale do dia seguinte à reunião; sem decisão, a Selic fica."
+              ) : (
+                <>
+                  Até o primeiro presidente de jogador tomar posse, quem decide é o{" "}
+                  <ConceptTerm concept={CONCEPTS.centralBank} game={monetary}>
+                    Banco Central
+                  </ConceptTerm>
+                  : a Selic da história, mais a reação à inflação que o governo põe.
+                </>
+              )}
             </span>
           </div>
 
@@ -52,7 +62,15 @@ export function SelicCard({ monetary, today, isPresident }: SelicCardProps) {
                 </>
               }
               value={COPOM_SELIC.format(monetary.selic)}
-              note={`IPCA de 12 meses em ${displayPercent(monetary.ipca)}, meta de ${displayPercent(monetary.target, 1)}.`}
+              note={
+                <>
+                  IPCA de 12 meses em {displayPercent(monetary.ipca)},{" "}
+                  <ConceptTerm concept={CONCEPTS.inflationTarget} game={monetary}>
+                    meta
+                  </ConceptTerm>{" "}
+                  de {displayPercent(monetary.target, 1)}.
+                </>
+              }
             />
             <Kpi
               label={
@@ -67,7 +85,9 @@ export function SelicCard({ monetary, today, isPresident }: SelicCardProps) {
             <Kpi
               label={
                 <>
-                  {POLICY_REAL_RATE.label}
+                  <ConceptTerm concept={CONCEPTS.realRate} game={monetary}>
+                    {POLICY_REAL_RATE.label}
+                  </ConceptTerm>
                   <MetricHint metric={POLICY_REAL_RATE} />
                 </>
               }
@@ -88,7 +108,9 @@ export function SelicCard({ monetary, today, isPresident }: SelicCardProps) {
             <Kpi
               label={
                 <>
-                  {CREDIBILITY.label}
+                  <ConceptTerm concept={CONCEPTS.credibility} game={monetary}>
+                    {CREDIBILITY.label}
+                  </ConceptTerm>
                   <MetricHint metric={CREDIBILITY} />
                 </>
               }

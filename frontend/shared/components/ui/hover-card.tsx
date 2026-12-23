@@ -7,19 +7,25 @@ function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
   return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />;
 }
 
-/** `term`: o nome que abre o cartão, sublinhado em pontilhado; `chip`: selo de cartão com borda, como o do governo na topbar. */
+/**
+ * `term`: o nome que abre o cartão, sublinhado em pontilhado. Sozinho, é um nome em destaque, cortado com
+ * reticências; `inline` é o termo no meio de uma frase, inteiro e com o peso do texto em volta.
+ * `chip`: selo de cartão com borda, como o do governo na topbar.
+ */
 function HoverCardTrigger({
   className,
   term = false,
   chip = false,
   ...props
-}: PreviewCardPrimitive.Trigger.Props & { term?: boolean; chip?: boolean }) {
+}: PreviewCardPrimitive.Trigger.Props & { term?: boolean | "inline"; chip?: boolean }) {
   return (
     <PreviewCardPrimitive.Trigger
       data-slot="hover-card-trigger"
       className={cn(
         term &&
-          "max-w-56 cursor-help truncate font-semibold underline decoration-faint-foreground decoration-dotted underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          "cursor-help underline decoration-faint-foreground decoration-dotted underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        term === true && "max-w-56 truncate font-semibold",
+        term === "inline" && "text-left",
         chip &&
           "flex items-center gap-2 rounded-[10px] border bg-card py-[5px] pr-2.5 pl-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         className,

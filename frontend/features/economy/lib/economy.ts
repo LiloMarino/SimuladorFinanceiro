@@ -194,6 +194,7 @@ export function unemploymentExample(point: EconomyPoint): string {
 type GrowthParts = EconomyPanel["growth_parts"];
 
 export type GrowthLine = {
+  key: keyof typeof GROWTH_PARTS;
   label: string;
   detail: string;
   value: string;
@@ -255,7 +256,7 @@ export function growthLines(parts: GrowthParts): GrowthLine[] {
     const text = GROWTH_PARTS[key];
     const part = Number(parts[key]);
     const tone = Math.abs(part) < 0.0005 ? "neutral" : part > 0 ? "up" : "down";
-    return { label: text.label, detail: text[tone], value: signedPoints(part), tone, metric: text.metric ?? null };
+    return { key, label: text.label, detail: text[tone], value: signedPoints(part), tone, metric: text.metric ?? null };
   });
 }
 
@@ -316,6 +317,7 @@ export const activeLinks = (links: readonly EconomyLinkEffect[]) =>
 type DollarParts = EconomyPanel["dollar_parts"];
 
 export type DollarLine = {
+  key: keyof typeof DOLLAR_PARTS;
   label: string;
   detail: string;
   /** Reais a mais ou a menos no dólar, com sinal */
@@ -352,12 +354,21 @@ export function dollarLines(parts: DollarParts): DollarLine[] {
     const text = DOLLAR_PARTS[key];
     const part = Number(parts[key]);
     const tone = Math.abs(part) < 0.005 ? "neutral" : part > 0 ? "up" : "down";
-    return { label: text.label, detail: text[tone], value: signedMoney(part), tone, metric: text.metric };
+    return { key, label: text.label, detail: text[tone], value: signedMoney(part), tone, metric: text.metric };
   });
 }
 
 /** A SELIC é do governo quando a ligação dela aparece: só existe com a taxa decidida no Copom. */
 export const selicByGovernment = (links: readonly EconomyLinkEffect[]) => links.some((link) => link.link === "SELIC");
+
+/** O que o cartão do Banco Central lê: quem decide a SELIC, a de hoje e a da história. */
+export function centralBankState(links: readonly EconomyLinkEffect[] | null, today: EconomyPoint) {
+  return {
+    by_government: selicByGovernment(links ?? []),
+    selic: today.selic,
+    history_selic: today.stored_selic ?? today.selic,
+  };
+}
 
 export type InflationPart = { key: string; label: string; points: number };
 

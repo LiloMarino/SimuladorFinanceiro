@@ -2,10 +2,12 @@ import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { ConceptTerm } from "@/shared/components/concept-term";
 import { InfoHint } from "@/shared/components/info-hint";
 import { Kpi } from "@/shared/components/kpi";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { DEBT_GDP, RISK_PREMIUM } from "@/shared/lib/budget-metrics";
+import { CONCEPTS } from "@/shared/lib/concepts";
 import { displayPercent } from "@/shared/lib/utils/display";
 import type { TreasuryThermometer } from "@/types";
 import { GAUGE_MAX_DEBT, PREMIUM_BANDS, gaugePosition, pointsOf, pointsUnit } from "../lib/treasury";
@@ -68,7 +70,13 @@ function Reading({ thermometer }: { thermometer: TreasuryThermometer }) {
         <Kpi
           label={
             <>
-              Prêmio de risco hoje <MetricHint metric={RISK_PREMIUM} />
+              <span>
+                <ConceptTerm concept={CONCEPTS.riskPremium} game={thermometer}>
+                  Prêmio de risco
+                </ConceptTerm>{" "}
+                hoje
+              </span>
+              <MetricHint metric={RISK_PREMIUM} />
             </>
           }
           size="lg"

@@ -231,3 +231,14 @@ O bot tem profissão própria e segue uma política simples para cada uma:
 - **Administrador:** troca de setor quando o ganho é de pelo menos 20%.
 - **Bancário:** aplica no CDB de 3 anos quando a Selic está acima da média de 24 meses.
 - **Corretor:** põe 20% do patrimônio nas recomendações de compra.
+
+## Referências
+
+Conferidas em 23/12/2026. O que não está na lista é calibragem do jogo.
+
+- Brasil. *Lei 8.036/1990* (FGTS), arts. 13, 15 e 18. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm). Depósito de 8% do salário, multa de 40% na demissão sem justa causa e correção da poupança mais 3% ao ano.
+- Brasil. *Lei 14.509/2022*, art. 2º. [Planalto](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14509.htm). No servidor federal, o desconto em folha vai até 45% do salário, dos quais 10% só para cartões: sobram 35% para empréstimos.
+- Brasil. *Lei 11.053/2004*, art. 1º. [Planalto](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11053.htm). A tabela regressiva da previdência, de 35% a 10% conforme o tempo no plano.
+- Brasil. *Lei 14.818/2024* (Pé-de-Meia). [Planalto](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L14818.htm). Na vida real é um incentivo para o estudante de escola pública de família do Cadastro Único concluir o ensino médio. No jogo, o nome vale para a poupança do Auxílio, com regra própria.
+- Banco Central do Brasil. *IVG-R*, série 21340. [Dados abertos](https://dadosabertos.bcb.gov.br/dataset/21340-indice-de-valores-de-garantia-de-imoveis-residenciais-financiados-ivg-r). O índice do preço dos imóveis que o Locador usa.
+- FGV IBRE. *Metodologia do IGP-M*. [Página](https://portalibre.fgv.br/metodologia/metodologia-igp-m-1). O índice que reajusta os aluguéis do Locador.

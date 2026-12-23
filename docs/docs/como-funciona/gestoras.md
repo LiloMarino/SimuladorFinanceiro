@@ -99,3 +99,12 @@ Quem votou contra na incorporada pode sair, vendendo as cotas ao patrimônio por
 | Preferência da emissão, e depois a sobra | 10 e 5 pregões |
 | Janela e faixa do preço de ranking | 20 pregões, 30% do patrimônio por cota |
 | Comissão do Banqueiro de ofertas | 1% do captado |
+
+## Referências
+
+Conferidas em 23/12/2026. As gestoras do jogo juntam ideias de fundos e de companhias abertas, com regras e prazos próprios.
+
+- Comissão de Valores Mobiliários. *Resolução CVM 175*, Anexo Normativo I, art. 28. [Texto](https://www.legisweb.com.br/legislacao/?id=440511), na reprodução do portal LegisWeb. A taxa de performance dos fundos e a "cota base", que o mercado chama de linha d'água. No jogo, a linha d'água é corrigida pelo CDI.
+- Comissão de Valores Mobiliários. *Resolução CVM 175*, arts. 50 e 70. [Texto](https://www.legisweb.com.br/legislacao/?id=440511). A assembleia de cotistas decide as mudanças no regulamento, a troca de quem administra ou gere o fundo e a fusão.
+- Brasil. *Lei 8.668/1993*, art. 10. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/l8668.htm). O fundo imobiliário distribui no mínimo 95% do lucro, apurado a cada semestre. No jogo, o gestor escolhe a parte distribuída e o pagamento é mensal.
+- Brasil. *Lei 6.404/1976* (Lei das S.A.), art. 171. [Planalto](https://www.planalto.gov.br/ccivil_03/leis/l6404consol.htm). O acionista tem preferência para comprar as ações novas, com prazo de pelo menos 30 dias. No jogo, a preferência da cota dura 10 pregões.
