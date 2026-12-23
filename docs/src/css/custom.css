@@ -618,6 +618,16 @@ main .container > .row:has(.intro) {
   font-size: 14px;
 }
 
+.intro-features {
+  margin-top: 36px;
+}
+
+.intro-features ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 32px;
+}
+
 .intro-readers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -634,27 +644,32 @@ main .container > .row:has(.intro) {
   border-left: 1px solid var(--border);
 }
 
+.intro-features h2,
 .intro-readers h2 {
   margin: 0 0 8px;
   font-size: 20px;
 }
 
+.intro-features ul,
 .intro-readers ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.intro-features li,
 .intro-readers li {
   margin: 0;
   padding: 7px 0;
 }
 
+.intro-features li a,
 .intro-readers li a {
   display: block;
   font-weight: 600;
 }
 
+.intro-features li span,
 .intro-readers li span {
   display: block;
   color: var(--muted-foreground);
@@ -699,6 +714,10 @@ main .container > .row:has(.intro) {
   .intro-readers,
   .intro-columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro-features ul {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
 
   .intro-readers > div + div {

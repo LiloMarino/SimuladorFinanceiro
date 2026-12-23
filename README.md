@@ -16,45 +16,49 @@
 
 </div>
 
-O Simulador Financeiro é um jogo de investimentos inspirado em jogos de estratégia como Capitalism Lab e Victoria 3. Você recebe um capital, escolhe onde aplicar e acompanha o resultado enquanto o tempo da simulação passa, dia a dia, sobre os preços históricos da bolsa brasileira. Pode jogar sozinho ou numa sala com amigos. A partida pode ser clássica (jogar até a data final), uma corrida até uma meta de patrimônio ou uma partida de viver de renda, com salário e despesas.
+O Simulador Financeiro é um jogo de investimentos inspirado em jogos de estratégia como Capitalism Lab e Victoria 3. Você recebe um capital, escolhe onde aplicar e acompanha o resultado enquanto o tempo da simulação passa, dia a dia, sobre os preços históricos da bolsa brasileira. Pode jogar sozinho, contra bots ou numa sala com amigos.
+
+Para começar, escolha um preset (Iniciante, Clássico ou Realista) ou monte as suas regras: o período, o saldo, o aporte e o [tipo de partida](https://lilomarino.github.io/SimuladorFinanceiro/referencia/tipos-de-partida). A partida pode ser clássica, até a data final; uma corrida até uma meta de patrimônio; viver de renda, com salário e despesas; uma disputa política entre partidos; ou uma guerra pelo controle das gestoras.
 
 Em português, voltado ao mercado brasileiro.
 
 ## O que ele faz
 
-### Renda variável
+### Compre e venda com preços reais
 
-Compre e venda ações, FIIs e ETFs com cotações históricas reais. O gráfico de cada ativo avança com o tempo da simulação, e o imposto de renda sobre as vendas é calculado como no Brasil.
+Ações, FIIs, ETFs e cripto com cotações históricas. O gráfico avança com o tempo da simulação e aceita indicadores técnicos, a ordem pode ser em quantidade ou em reais, e o imposto de renda sobre as vendas é calculado como no Brasil. [Renda variável](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/renda-variavel)
 
-![Tela de renda variável com a lista de ativos e o gráfico de preços](https://github.com/LiloMarino/SimuladorFinanceiro/raw/demo/gifs/stocks.gif)
+![Compra de uma ação pela boleta, com o gráfico de preços e um indicador ligado](https://github.com/LiloMarino/SimuladorFinanceiro/raw/demo/gifs/stocks.gif)
 
-### Renda fixa
+### Deixe uma estratégia jogar por você
 
-Aplique em CDB, LCI, LCA e Tesouro Direto. Os títulos rendem sobre CDI, SELIC e IPCA, que também acompanham o tempo da simulação.
+Escolha uma estratégia automática, ajuste os parâmetros e ligue: ela compra e vende a cada dia, e a tela mostra o que ela fez. As mesmas estratégias movem os bots que você põe na sala. [Estratégias](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/estrategias)
 
-![Tela de renda fixa com a lista de títulos e a aplicação em um deles](https://github.com/LiloMarino/SimuladorFinanceiro/raw/demo/gifs/fixed-income.gif)
+![Estratégia automática ligada, comprando e vendendo enquanto o tempo passa](https://github.com/LiloMarino/SimuladorFinanceiro/raw/demo/gifs/strategies.gif)
 
-### Estatísticas
+### Governe o país
 
-Acompanhe a evolução do patrimônio e como cada decisão pesou no resultado: retorno, volatilidade e comparação com os índices do mercado.
+Com a expansão Governo & Política, os jogadores fundam partidos e disputam a presidência. Quem vence propõe medidas, como mudar a alíquota de um imposto; o Congresso vota, e o que passa vale para a economia da partida. [Governo & Política](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/governo)
 
-![Tela de estatísticas com a evolução do patrimônio](https://github.com/LiloMarino/SimuladorFinanceiro/raw/demo/gifs/statistics.gif)
+![Presidente propondo uma medida, com a prévia do efeito e a votação no Congresso](https://github.com/LiloMarino/SimuladorFinanceiro/raw/demo/gifs/president.gif)
 
-### Multiplayer
+### Teste a ideia antes de arriscar
 
-Um jogador abre a sala e os amigos entram pelo endereço dele. Todos começam com o mesmo capital e jogam sobre o mesmo tempo simulado. Quem vence depende da regra escolhida no lobby, como o maior patrimônio ou a melhor nota de retorno e risco.
+O backtest põe várias estratégias para jogar o mesmo mercado sem esperar o relógio, num período da história ou em muitos futuros gerados, e mostra qual terminou com mais dinheiro. [Backtest](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/backtest)
 
-![Lobby da sala, com os jogadores e o convite](https://github.com/LiloMarino/SimuladorFinanceiro/raw/demo/gifs/lobby.gif)
+![Backtest comparando estratégias no mesmo período](https://github.com/LiloMarino/SimuladorFinanceiro/raw/demo/gifs/backtest.gif)
 
 ### E também
 
-- **Carteira**: patrimônio, alocação por classe e imposto de renda num só lugar.
-- **Meta**: nas partidas de corrida à meta e de viver de renda, o seu progresso até a meta e a distância para os outros jogadores.
-- **Conquistas**: objetivos que a partida vai liberando enquanto você joga.
-- **Correlação**: o quanto os ativos andam juntos, para diversificar de verdade.
-- **Futuro gerado**: depois do último pregão real, o simulador gera um futuro plausível para a partida seguir.
-- **Importação de ativos**: traga o histórico de outros ativos para jogar com eles.
-- **Estratégias automáticas**: em breve.
+- **[Multiplayer](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/multiplayer)**: um jogador abre a sala, os amigos entram pelo endereço dele, e todos jogam no mesmo tempo simulado.
+- **[Renda fixa](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/renda-fixa) e [Tesouro](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/tesouro)**: CDB, LCI, LCA e títulos públicos que rendem sobre CDI, Selic e IPCA.
+- **[Crédito](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/credito)**: empréstimos com juros conforme a sua nota de risco.
+- **[Gestoras](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/gestoras)**: funde a sua, venda cotas aos outros jogadores e defenda o controle na assembleia.
+- **[Profissão](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/profissao)**: um salário com regras próprias, que muda o quanto sobra para investir.
+- **[Estatísticas](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/estatisticas) e [correlação](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/correlacao)**: o que pesou no resultado, a comparação com os índices do mercado e o quanto os ativos andam juntos.
+- **[Futuro gerado](https://lilomarino.github.io/SimuladorFinanceiro/como-funciona/futuro-gerado)**: depois do último pregão real, o simulador gera um futuro plausível para a partida seguir.
+- **[Bot pela API](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/bot-pela-api)**: entre na partida com um programa seu.
+- **[Como jogar](https://lilomarino.github.io/SimuladorFinanceiro/como-usar/como-jogar)**: explicações animadas e tutoriais dentro do jogo.
 
 ## Download
 
