@@ -10,7 +10,7 @@ roteiro abre as telas que só pedem screenshot e prepara pela API as partidas se
 import re
 from urllib.parse import urljoin
 
-from playwright.sync_api import APIRequestContext, Locator, Page
+from playwright.sync_api import APIRequestContext, Locator, Page, expect
 
 from scripts.demo.director import Director
 from scripts.demo.server import demo_settings
@@ -25,7 +25,18 @@ SCENES = (
     "statistics",
     "closing",
     "government",
+    "map",
+    "president",
     "backtest",
+    "bots",
+    "future-data",
+    "correlation",
+    "treasury",
+    "credit",
+    "target-stop",
+    "fund",
+    "profession",
+    "guided",
 )
 
 # Os presets que o lobby oferece, como diferença das regras do config.toml. O último
@@ -282,35 +293,27 @@ def run(director: Director, page: Page) -> None:
         director.wait(0.6)
         page.keyboard.press("Escape")
 
-    preload(
-        director,
-        sidebar(page, "Renda fixa"),
-        sidebar(page, "Tesouro"),
-        sidebar(page, "Carteira"),
-    )
+    preload(director, sidebar(page, "Renda fixa"), sidebar(page, "Carteira"))
     with director.scene("fixed-income"):
         director.click(sidebar(page, "Renda fixa"))
-        page.get_by_role("row", name=re.compile(r"^CDB")).first.wait_for()
+        bond = page.get_by_role("row", name=re.compile(r"^CDB")).first
+        bond.wait_for()
         director.wait(1.5)
         director.shot("fixed-income")
-        director.click(sidebar(page, "Tesouro"))
-        title = page.get_by_role("row", name=re.compile(r"^Tesouro Selic"))
-        title.wait_for()
-        director.wait(1.0)
-        director.click(title.get_by_role("button", name="Investir"))
+        director.click(bond.get_by_role("button", name="Investir"))
         amount = page.get_by_label("Quanto investir")
         amount.wait_for()
         director.wait(1.0)
-        dialog = page.get_by_role("dialog")
-        director.fill(amount, "300000", zoom=True, frame=dialog)
+        ticket = card(page, "Quanto investir")
+        director.fill(amount, "300000", zoom=True, frame=ticket)
         director.wait(1.5)
         director.click(
-            page.get_by_role("button", name=re.compile(r"^Investir R\$")),
+            ticket.get_by_role("button", name=re.compile(r"^Investir R\$")),
             zoom=True,
-            frame=dialog,
+            frame=ticket,
         )
+        page.get_by_text(re.compile("aplicados$")).first.wait_for()
         director.wait(2.0)
-        director.reveal(card(page, "Seus títulos do Tesouro"))
 
     to_top(page)
     with director.scene("time"):
@@ -360,7 +363,7 @@ def run(director: Director, page: Page) -> None:
         director.wait(1.0)
         pause(director, page)
         director.reveal(card(page, "O que a estratégia fez"))
-    wait_toasts(page)
+        wait_toasts(page)
 
     preload(
         director,
@@ -395,7 +398,18 @@ def run(director: Director, page: Page) -> None:
 
     lobby_tours(director, page)
     government(director, page)
+    election_map(director, page)
+    president(director, page)
     backtest(director, page)
+    bots(director, page)
+    future_data(director, page)
+    correlation(director, page)
+    treasury(director, page)
+    credit(director, page)
+    target_stop(director, page)
+    fund(director, page)
+    profession(director, page)
+    guided(director, page)
 
 
 def lobby_tours(director: Director, page: Page) -> None:
@@ -438,8 +452,11 @@ def lobby_tours(director: Director, page: Page) -> None:
     page.get_by_role("heading", name="Carteira").wait_for()
     director.click(sidebar(page, "Meta"))
     director.click(speed(page, 100))
-    # A pausa cai no meio do ano, longe dos avisos da virada
-    page.get_by_text(re.compile("jun 2023")).first.wait_for(timeout=60_000)
+    # A pausa cai no meio do ano, longe dos avisos da virada. A 100x o topo passa por um
+    # mês num piscar, e a espera aceita uma faixa deles
+    page.get_by_text(re.compile("(jun|jul|ago|set|out) 2023")).first.wait_for(
+        timeout=60_000
+    )
     pause(director, page)
     director.wait(1.0)
     director.shot("goal")
@@ -544,3 +561,322 @@ def backtest(director: Director, page: Page) -> None:
         page.get_by_text("Concluído").first.wait_for()
         # O gráfico do relatório se desenha depois de a página abrir
         director.wait(1.0)
+
+
+def government_entry(page: Page) -> Locator:
+    """A entrada do menu: o aviso de eleição do topo também é um link "Governo"."""
+    return sidebar(page, re.compile("^Governo")).first
+
+
+def election_map(director: Director, page: Page) -> None:
+    """Na campanha que o governo deixou, três lentes do mapa."""
+    page.keyboard.press("Escape")
+    election = sidebar(page, re.compile("^Eleição")).first
+    preload(director, sidebar(page, "Mapa"), election)
+    with director.scene("map"):
+        director.click(sidebar(page, "Mapa"))
+        page.get_by_role("button", name=re.compile("^Desempenho")).wait_for()
+        director.wait(2.0)
+        for lens in ("Desempenho", "Variação", "Onde vive cada grupo"):
+            director.click(page.get_by_role("button", name=re.compile(f"^{lens}")))
+            director.wait(2.5)
+
+
+def president(director: Director, page: Page) -> None:
+    """O presidente propõe uma medida, lê a prévia e acompanha o voto no Congresso."""
+    debug(page, f"give_presidency {demo_settings()['host']['nickname']}")
+    reload_quietly(director, page)
+    preload(director, government_entry(page), sidebar(page, "Carteira"))
+    with director.scene("president"):
+        director.click(government_entry(page))
+        director.wait(1.0)
+        director.click(page.get_by_role("button", name="Propor").first)
+        dialog = page.get_by_role("dialog")
+        rate = dialog.get_by_role("slider", name="Nova alíquota")
+        director.wait(1.0)
+        # Cortar o IR das empresas agrada a duas das três bancadas do computador
+        director.click(dialog.get_by_label("Imposto", exact=True))
+        director.wait(1.0)
+        director.click(page.get_by_role("option", name="IR das empresas"))
+        director.wait(1.0)
+        director.click(rate)
+        for _ in range(5):
+            page.keyboard.press("ArrowLeft")
+            director.wait(0.15)
+        send_button = dialog.get_by_role("button", name="Enviar ao Congresso")
+        expect(send_button).to_be_enabled()
+        director.wait(1.0)
+        director.reveal(dialog.get_by_text(re.compile("^Passa com 51 votos")))
+        director.wait(2.5)
+        director.click(send_button, zoom=True, frame=dialog)
+        dialog.wait_for(state="hidden")
+        director.wait(1.5)
+        director.click(page.get_by_role("tab", name="Congresso"))
+        director.wait(1.5)
+        director.click(page.get_by_role("button", name="Ver a votação").first)
+        director.wait(4.0)
+
+
+def back_to_lobby(director: Director, page: Page) -> None:
+    page.goto(urljoin(page.url, "/lobby"))
+    page.get_by_role("button", name="Iniciar nova simulação").wait_for()
+    director.wait(1.0)
+
+
+def bots(director: Director, page: Page) -> None:
+    """Quatro bots de uma vez na sala; saem depois, e a sala volta a ter só o host."""
+    back_to_lobby(director, page)
+    with director.scene("bots"):
+        director.click(page.get_by_role("button", name="Adicionar bot").first)
+        dialog = page.get_by_role("dialog")
+        director.wait(1.0)
+        director.click(dialog.get_by_role("tab", name="Em lote"))
+        director.click(dialog.get_by_text("Sortear para cada bot", exact=True))
+        director.fill(dialog.get_by_label("Quantidade"), "4", zoom=True, frame=dialog)
+        director.wait(0.8)
+        director.click(dialog.get_by_role("button", name="Adicionar 4 bots"))
+        dialog.wait_for(state="hidden")
+        wait_toasts(page)
+        director.wait(1.5)
+    players = page.request.get(urljoin(page.url, "/api/simulation/players")).json()
+    for player in players:
+        if player["bot"]:
+            path = f"/api/simulation/bots/{player['nickname']}"
+            send(page.request, page, "DELETE", path)
+
+
+def future_data(director: Director, page: Page) -> None:
+    """A prévia do futuro inventado responde ao controle; nada é gravado."""
+    back_to_lobby(director, page)
+    tool = page.get_by_role("button", name=re.compile(r"^Central de dados"))
+    director.click(tool)
+    page.get_by_role("button", name=re.compile("^Gerar (dados|outro) ")).wait_for()
+    director.wait(1.0)
+    page.go_back()
+    page.wait_for_url("**/lobby")
+    with director.scene("future-data"):
+        director.click(tool)
+        page.wait_for_url("**/import-assets")
+        director.click(
+            page.get_by_role("button", name=re.compile("^Gerar (dados|outro) "))
+        )
+        dialog = page.get_by_role("dialog", name="Gerar dados futuros")
+        slider = dialog.get_by_role("slider", name="Temperatura")
+        slider.wait_for()
+        director.wait(2.5)
+        # O clique cai no meio da régua, em 1,5; daí as setas levam ao "2 ≈ 2008"
+        director.click(slider)
+        for _ in range(5):
+            page.keyboard.press("ArrowRight")
+            director.wait(0.15)
+        director.wait(3.5)
+    page.keyboard.press("Escape")
+
+
+def correlation(director: Director, page: Page) -> None:
+    """Um papel de cada setor, um par fixado e o painel lateral dele."""
+    back_to_lobby(director, page)
+    with director.scene("correlation"):
+        director.click(
+            page.get_by_role("button", name=re.compile(r"^Correlação entre ativos"))
+        )
+        page.wait_for_url("**/correlation")
+        director.wait(1.0)
+        director.click(page.get_by_role("button", name="Um de cada setor").first)
+        cells = page.get_by_role("button", name=re.compile(" \u00d7 "))
+        cells.first.wait_for()
+        director.wait(2.0)
+        director.click(page.get_by_role("button", name="PETR4 \u00d7 BBAS3"))
+        director.wait(3.5)
+
+
+def treasury(director: Director, page: Page) -> None:
+    """Título do Tesouro: a taxa travada e quanto volta no vencimento."""
+    restart_match(page, {})
+    director.wait(1.0)
+    page.goto(urljoin(page.url, "/portfolio"))
+    page.get_by_role("heading", name="Carteira").wait_for()
+    preload(director, sidebar(page, "Tesouro"), sidebar(page, "Carteira"))
+    with director.scene("treasury"):
+        director.click(sidebar(page, "Tesouro"))
+        title = page.get_by_role("row", name=re.compile(r"^Tesouro Prefixado")).first
+        title.wait_for()
+        director.wait(1.0)
+        director.click(title.get_by_role("button", name="Investir"))
+        amount = page.get_by_label("Quanto investir")
+        amount.wait_for()
+        dialog = page.get_by_role("dialog")
+        director.wait(0.8)
+        director.fill(amount, "300000", zoom=True, frame=dialog)
+        director.wait(2.5)
+        director.click(
+            dialog.get_by_role("button", name=re.compile(r"^Investir R\$")),
+            zoom=True,
+            frame=dialog,
+        )
+        dialog.wait_for(state="hidden")
+        director.wait(1.0)
+        director.reveal(card(page, "Seus títulos do Tesouro"))
+        wait_toasts(page)
+        director.wait(1.0)
+
+
+def credit(director: Director, page: Page) -> None:
+    """Do simulador do empréstimo ao contrato assinado."""
+    to_top(page)
+    preload(director, sidebar(page, "Crédito"), sidebar(page, "Carteira"))
+    with director.scene("credit"):
+        director.click(sidebar(page, "Crédito"))
+        offer = card(page, "Novo empréstimo")
+        offer.wait_for()
+        director.fill(page.locator("#loan-amount"), "500000", zoom=True, frame=offer)
+        director.wait(2.0)
+        director.click(page.get_by_role("button", name="Revisar e assinar"))
+        dialog = page.get_by_role("dialog")
+        dialog.wait_for()
+        director.wait(2.0)
+        director.click(
+            dialog.get_by_role("button", name="Assinar contrato"),
+            zoom=True,
+            frame=dialog,
+        )
+        dialog.wait_for(state="hidden")
+        wait_toasts(page)
+        director.wait(2.0)
+
+
+def target_stop(director: Director, page: Page) -> None:
+    """Saída programada de PETR4: o ganho no alvo e a perda na proteção."""
+    to_top(page)
+    director.click(sidebar(page, "Renda variável"))
+    director.click(page.get_by_role("row", name=re.compile(r"^PETR4")))
+    page.locator("#order-size").fill("100")
+    director.click(page.get_by_role("button", name=re.compile(r"^Comprar 100 PETR4")))
+    expect(page.locator("#order-size")).to_have_value("")
+    wait_toasts(page)
+    to_top(page)
+    with director.scene("target-stop"):
+        side = page.get_by_label("Comprar ou vender")
+        director.click(side.get_by_text("Vender", exact=True))
+        kind = page.get_by_label("Tipo de ordem")
+        director.click(kind.get_by_text("Alvo e proteção", exact=True))
+        quote = page.get_by_text(re.compile(r"^Hoje R\$")).inner_text()
+        match = re.search(r"([\d.]+,\d+)", quote)
+        assert match, f"o preço de hoje não veio na escada: {quote!r}"
+        today = float(match.group(1).replace(".", "").replace(",", "."))
+        order = card(page, "Nova ordem")
+        for field, factor in (("#order-target", 1.10), ("#order-protection", 0.93)):
+            price = f"{today * factor:.2f}".replace(".", ",")
+            director.fill(page.locator(field), price, zoom=True, frame=order)
+        director.wait(1.0)
+        director.reveal(page.get_by_text("Se o alvo executar"))
+        director.wait(2.0)
+        director.click(
+            page.get_by_role(
+                "button", name=re.compile(r"^Programar saída de 100 PETR4")
+            )
+        )
+        director.reveal(page.get_by_role("button", name="Cancelar par"))
+        # O cursor sai do botão desligado, que abre dica quando apontado
+        director.hover(page.get_by_text("Livro de ofertas").first)
+        wait_toasts(page)
+        director.wait(1.0)
+
+
+def fund(director: Director, page: Page) -> None:
+    """A gestora fundada, com nome, sigla e taxas, e listada na sala."""
+    restart_match(page, {"funds_enabled": True})
+    director.wait(1.0)
+    page.goto(urljoin(page.url, "/portfolio"))
+    page.get_by_role("heading", name="Carteira").wait_for()
+    preload(director, sidebar(page, "Gestoras"), sidebar(page, "Carteira"))
+    with director.scene("fund"):
+        director.click(sidebar(page, "Gestoras"))
+        director.click(
+            page.get_by_role("button", name="Fundar minha gestora")
+            .or_(page.get_by_role("link", name="Fundar minha gestora"))
+            .first
+        )
+        director.fill(page.get_by_label("Nome da gestora"), "Aurora Gestão")
+        director.fill(page.locator("#found-letters"), "AURO")
+        page.get_by_text("AURO11 está livre").wait_for()
+        director.fill(page.locator("#found-cash"), "500000", zoom=True)
+        fee = page.get_by_role("slider", name=re.compile("administração", re.I))
+        director.click(fee)
+        page.keyboard.press("ArrowRight")
+        director.wait(0.8)
+        director.click(
+            page.get_by_role("button", name="Fundar a Aurora Gestão"),
+            zoom=True,
+            frame=card(page, "Como a Aurora Gestão nasce"),
+        )
+        page.wait_for_url(re.compile(r"/funds/\d+"))
+        director.wait(2.5)
+        director.click(sidebar(page, "Gestoras"))
+        wait_toasts(page)
+        director.wait(2.0)
+
+
+def profession(director: Director, page: Page) -> None:
+    """O Locador compra um imóvel da oferta do mês."""
+    rules = stop_match(
+        page,
+        {
+            "funds_enabled": False,
+            "game_type": "FINANCIAL_INDEPENDENCE",
+            "salary_mode": "PROFESSIONS",
+            "monthly_salary": "5000",
+        },
+    )
+    path = "/api/simulation/players/me/profession"
+    send(page.request, page, "PUT", path, {"profession": "LANDLORD"})
+    send(page.request, page, "POST", "/api/simulation/create", rules)
+    debug(page, f"set_cash {demo_settings()['host']['nickname']} 600000")
+    director.wait(1.0)
+    page.goto(urljoin(page.url, "/portfolio"))
+    page.get_by_role("heading", name="Carteira").wait_for()
+    preload(director, sidebar(page, "Profissão"), sidebar(page, "Renda variável"))
+    with director.scene("profession"):
+        director.click(sidebar(page, "Profissão"))
+        director.wait(2.0)
+        offer = page.get_by_text("Pequeno · kitnet", exact=True).locator("..")
+        director.reveal(offer)
+        director.wait(2.0)
+        director.click(
+            offer.get_by_role("button", name="Comprar"), zoom=True, frame=offer
+        )
+        offer.get_by_text("Comprado este mês").wait_for()
+        director.wait(1.0)
+        director.reveal(page.get_by_text("Seus imóveis").first)
+        wait_toasts(page)
+        director.wait(2.0)
+
+
+def guided(director: Director, page: Page) -> None:
+    """A partida guiada começa e o primeiro objetivo se cumpre."""
+    stop_match(page, {"game_type": "CLASSIC", "salary_mode": "EQUAL"})
+    back_to_lobby(director, page)
+    with director.scene("guided"):
+        director.click(page.get_by_role("button", name=re.compile("^Tutoriais")))
+        director.wait(1.0)
+        director.click(page.get_by_role("button", name="Jogar").first)
+        aside = page.get_by_role("complementary", name="Objetivos da partida guiada")
+        aside.wait_for()
+        director.wait(3.0)
+        hint = aside.get_by_text(re.compile("abra a .* e compre")).inner_text()
+        match = re.search(r"abra a (\w+) e compre (\d+)", hint)
+        assert match, f"o objetivo não diz a ação e a quantidade: {hint!r}"
+        ticker, quantity = match.groups()
+        director.click(sidebar(page, "Renda variável"))
+        director.click(page.get_by_role("row", name=re.compile(f"^{ticker}")))
+        order = card(page, "Nova ordem")
+        director.fill(page.locator("#order-size"), quantity, zoom=True, frame=order)
+        buy = page.get_by_role(
+            "button", name=re.compile(f"^Comprar {quantity} {ticker}")
+        )
+        # A prévia da ordem muda a altura da boleta: o clique espera ela assentar
+        expect(buy).to_be_enabled()
+        director.wait(1.5)
+        director.click(buy)
+        aside.get_by_text("A partida pausou aqui").wait_for()
+        director.wait(2.5)
