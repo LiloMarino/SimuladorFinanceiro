@@ -29,6 +29,8 @@ const MONEY_COMPACT_FORMAT = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
   notation: "compact",
+  // Sem o mínimo declarado, o número redondo sai "1 mi" ou "1,0 mi" conforme a versão do motor
+  minimumFractionDigits: 0,
   maximumFractionDigits: 1,
 });
 

@@ -86,7 +86,7 @@ describe("AchievementToast", () => {
     const html = render([million]);
 
     expect(html).toContain("Meta");
-    expect(html).toMatch(/R\$\s1,0\smi de R\$\s1,0\smi/);
+    expect(html).toMatch(/R\$\s1\smi de R\$\s1\smi/);
     expect(html).toContain('aria-valuenow="100"');
   });
 
