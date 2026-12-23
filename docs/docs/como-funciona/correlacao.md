@@ -27,6 +27,8 @@ $$
 
 em que $$r_A$$ e $$r_B$$ são os retornos diários dos dois ativos, $$\operatorname{cov}$$ é a covariância (o quanto os dois se movem na mesma direção) e $$\sigma$$ é o desvio-padrão de cada um (o tamanho típico da oscilação). Dividir por $$\sigma_A \sigma_B$$ tira o tamanho da oscilação da conta e deixa só a direção comum. O simulador usa a correlação de Pearson, a mais comum.
 
+![O par VALE3 e WEGE3 fixado, com correlação 0,16, na faixa Quase independentes](/demo/screens/correlation-pinned.png)
+
 | Valor | Leitura |
 | --- | --- |
 | 0,7 a 1 | Andam muito juntos |

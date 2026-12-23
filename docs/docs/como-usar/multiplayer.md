@@ -17,6 +17,8 @@ O host não é quem hospeda o servidor por padrão, nem é escolhido pelo sistem
 
 Quem chega depois do início não precisa esperar a próxima partida. Ao entrar com o nickname, uma tela mostra quem já joga, as cores que sobraram e o saldo inicial; basta escolher uma cor e clicar em **Entrar na partida**.
 
+![A tela de entrar numa partida em andamento, com o saldo inicial, quem está jogando e a escolha da cor](/demo/screens/join-in-progress.png)
+
 - Quem entra recebe o mesmo capital inicial dos outros, no dia em que a simulação está, e passa a aparecer no ranking e nas estatísticas.
 - O aporte mensal vale só dali em diante: quem chega no dia 20 não recebe os aportes dos meses anteriores. O ranking por retorno continua comparável; o ranking por patrimônio absoluto reflete a data de chegada.
 - A vaga é de quem jogou, esteja online ou não. A partida comporta até 12 jogadores, e quem saiu continua dono da vaga e da cor, então uma partida com 12 jogadores, online ou não, está lotada e ninguém novo entra.

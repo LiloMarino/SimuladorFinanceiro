@@ -6,6 +6,8 @@ description: Como rodar estratégias automáticas sobre anos de mercado sem espe
 
 O **backtest** põe várias [estratégias](./estrategias.md) para jogar o mesmo mercado, dia a dia, sem esperar o relógio da partida. Cada estratégia vira um jogador sem pessoa, com carteira própria, e no fim você vê qual terminou com mais dinheiro. É a forma de descobrir se uma regra funciona antes de ligá-la na sua conta.
 
+![Montando um backtest no lobby, somando estratégias, rodando e abrindo o relatório](/demo/gifs/backtest.gif)
+
 Só o host da sala roda backtest. Os parâmetros e as configurações de cada estratégia estão no [catálogo de estratégias](../referencia/catalogo-de-estrategias.md).
 
 ## Onde abrir
@@ -97,11 +99,15 @@ Para muitos futuros, a tela mostra **Futuro X de N**, a barra de progresso e **N
 
 Ao terminar, o jogo abre o relatório do backtest, que é a tela de [Estatísticas](./estatisticas.md) com as abas de Geral, Rentabilidade, Risco, Composição e Operações de cada estratégia, lado a lado. O cabeçalho traz a etiqueta **Backtest**, o estado (**Concluído** ou **Parado em \{data\}**) e uma linha como **mm/aaaa → mm/aaaa · N pregões · R$ X + R$ Y por mês**, com o impacto de preço usado.
 
+![O relatório de um backtest, com o aviso de que nenhuma estratégia bateu o CDI, o gráfico e o ranking](/demo/screens/backtest-period.png)
+
 Os botões são **Voltar ao lobby**, **Comparar com outras** (para comparar com outras simulações salvas) e **Rodar de novo**, que reabre o formulário com a mesma configuração. O resultado fica em **Simulações salvas**, na aba **Backtests**. O significado de cada número está em [Métricas das Estatísticas](../referencia/metricas.md), e o da nota em [Nota da partida](../como-funciona/nota-da-partida.md).
 
 ## Resultado de muitos futuros
 
 Ao fim da rodada, a tela **Rodadas de futuros salvas** abre com o consolidado. Cada rodada guarda a configuração (data, anos por futuro, quantidade e tipo dos futuros, saldo, aporte e impacto de preço) e o consolidado por estratégia contra o 100% CDI. **Ver o consolidado** e **Esconder o consolidado** abrem e fecham a tabela, **Rodar de novo com esta configuração** reabre o formulário preenchido, **Nova rodada** começa do zero e **Apagar** remove. Só o host vê as rodadas.
+
+![Rodadas de futuros salvas, com 20 futuros de 5 anos e cada estratégia contra o 100% CDI no pior, no meio e no melhor caso](/demo/screens/backtest-futures.png)
 
 ### Como ler o consolidado
 

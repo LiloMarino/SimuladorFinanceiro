@@ -110,7 +110,9 @@ Exemplo: o patrimônio subiu a R$ 15.000 e depois caiu a R$ 12.000. A queda foi 
 
 Como ler: quanto menor, melhor. Acima de ~30% é uma queda que a maioria das pessoas não aguenta sem vender, e vender no fundo transforma a perda em definitiva. Zero é estar sempre no topo.
 
-No gráfico Distância do pico, a mesma conta é feita dia a dia: zero é estar no topo e, quanto mais negativo, mais fundo na queda.
+No gráfico Distância do pico, a mesma conta é feita dia a dia: zero é estar no topo e, quanto maior o número, mais fundo na queda.
+
+![O gráfico Distância do pico de seis jogadores, em que o zero é o topo](/demo/screens/drawdown.png)
 
 Na nota, 50% de queda vale 0 ponto e 0% vale 100 pontos.
 

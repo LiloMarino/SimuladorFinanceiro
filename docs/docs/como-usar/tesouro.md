@@ -12,6 +12,8 @@ O **Tesouro** reúne os títulos do governo: dinheiro que você empresta ao paí
 | **Prefixado** | Uma taxa fixa, travada na compra | 2 títulos, de 3 e 7 anos |
 | **IPCA+** | A inflação do período, mais uma taxa fixa travada na compra | 3 títulos, de 5, 10 e 20 anos |
 
+![A tela do Tesouro, com os seis títulos em Selic, Prefixado e IPCA+](/demo/screens/treasury.png)
+
 A **Selic** é a taxa básica de juros do país, e o **IPCA** é a inflação oficial. Como cada uma é calculada, e por que a taxa de um título de 20 anos muda menos que a de um de 3, está em [Renda fixa e Tesouro](../como-funciona/renda-fixa-e-tesouro.md).
 
 ## Ler a lista de títulos
@@ -32,7 +34,11 @@ A taxa de todos é revista no fechamento de cada mês; o card mostra a data das 
 3. Confira o bloco **Taxa travada na compra** e, no bloco **Se esperar até \{data\}**, o **Valor no vencimento**, o **IR** e quanto **você recebe** no fim.
 4. Clique em **Investir R$ valor**.
 
+![Investindo R$ 3.000 no Tesouro Prefixado 2026, que aparece em Seus títulos do Tesouro](/demo/gifs/treasury.gif)
+
 O diálogo avisa que **dá para vender antes, pelo preço do dia**. A compra sai do caixa; com uma gestora ativa, sai do caixa dela.
+
+![O diálogo de compra do Tesouro Prefixado 2030, com R$ 5.000 a 9,65% ao ano e o valor a receber](/demo/screens/treasury-buy-dialog.png)
 
 ## Seus títulos
 
@@ -61,6 +67,8 @@ Quando o caixa não cobre uma despesa, um imposto ou uma parcela, o simulador re
 ## O risco do país
 
 Dois cards mostram o que move as taxas.
+
+![O Termômetro do risco, com o prêmio de risco na faixa Alto e a dívida sobre o PIB](/demo/screens/treasury-risk.png)
 
 **A taxa e a dívida** é o gráfico dos fechamentos de mês: as linhas coloridas são as taxas dos títulos mais curtos, na versão "equivale hoje" e, com um governo na partida, a linha de baixo mostra a dívida do governo sobre o PIB, sobre as faixas do prêmio. O gráfico começa no fim do primeiro mês.
 

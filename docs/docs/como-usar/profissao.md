@@ -18,6 +18,8 @@ Como cada uma das profissões rende e quais regras ela traz estão em [Profissõ
 
 O cabeçalho traz o nome, o ícone e a descrição da profissão, as marcas **Afetado por** (os indicadores da economia que mexem na sua renda) e quatro números.
 
+![A página do Servidor, com a renda, o reajuste ao ano, o risco e a margem do consignado](/demo/screens/profession.png)
+
 **Renda do mês** é o que entrou este mês. Para o CLT e o Servidor é o salário já reajustado; para quem tem hora extra ou comissão, o valor inclui essa parte; para o Aposentado, a renda vitalícia; para o Empreendedor, o lucro e o quanto dele volta para a empresa.
 
 **Reajuste acima do IPCA** diz quanto o seu salário sobe por ano além da inflação. Com IPCA de 4% e reajuste 1,5% acima, o salário sobe 5,5%. Quanto maior, melhor; zero significa que a renda só repõe a inflação. Sem reajuste a mostrar, aparece "—".
@@ -29,6 +31,8 @@ O cabeçalho traz o nome, o ícone e a descrição da profissão, as marcas **Af
 ## A mecânica da profissão
 
 Logo abaixo do cabeçalho há um bloco com o título "Sua mecânica", seguido do nome do que é próprio da sua profissão: FGTS e hora extra no CLT, consignado no Servidor, reinvestimento no Empreendedor, previdência no Aposentado, imóveis no Locador, trava de câmbio e mix no Exportador, e assim por diante. É ali que ficam as ações da profissão, como matricular num curso, vender um imóvel, mudar o mix de produtos ou aplicar o que sobrou na Renda fixa. Cada profissão tem o seu bloco, com os botões que ela usa.
+
+![O Locador comprando um kitnet, com o aluguel e a renda do mês subindo](/demo/gifs/profession.gif)
 
 Mudar de profissão no meio da partida converte o que estava preso à anterior. O FGTS do CLT cai inteiro, sem multa; o capital do Empreendedor é vendido com desconto de 20%; a previdência do Aposentado é resgatada com Imposto de Renda regressivo.
 

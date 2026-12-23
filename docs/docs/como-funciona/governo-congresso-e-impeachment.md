@@ -10,6 +10,8 @@ Quem governa precisa de duas coisas: votos no Congresso para as medidas valerem 
 
 A casa tem 101 cadeiras. Ela vota todas as medidas da fila no último dia útil de cada mês. Uma medida precisa de 51 votos Sim para passar; um pedido de impeachment precisa de 68, dois terços da casa. Se a medida for aprovada, ela passa a valer 90 dias depois da votação. Se for rejeitada, nada muda e o presidente pode propor de novo. Todos os jogadores recebem aviso da votação e de quando a medida passa a valer.
 
+![A aba Congresso, com as 101 cadeiras, as bancadas e a medida a caminho](/demo/screens/government-congress.png)
+
 ### Como cada bancada vota
 
 Cada partido com cadeiras forma uma bancada, e a bancada tem uma orientação, Sim ou Não. O líder do partido pode orientar a bancada em cada votação, até o dia da votação; numa federação, quem orienta é o líder do partido com mais cadeiras. Sem orientação do líder, a bancada segue:

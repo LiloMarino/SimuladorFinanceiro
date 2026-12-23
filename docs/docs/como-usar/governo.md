@@ -12,6 +12,8 @@ Quem vence a eleição toma posse em 1º de janeiro e governa por 4 anos. Até a
 
 Cinco regras do lobby mudam como o governo joga: a intensidade do governo, a dificuldade do computador, a margem de erro na pesquisa, a conta inicial do governo e quem decide a Selic. Cada uma está descrita em [Regras da partida](../referencia/regras-da-partida.md).
 
+![A aba Expansões das regras, com Governo & Política ligado, a data da primeira eleição e a dificuldade](/demo/screens/lobby-expansions.png)
+
 ## As abas do Governo
 
 A tela tem cinco abas. **Suas ações** reúne o que você pode fazer agora, cada linha abrindo o diálogo certo ou levando à aba onde a ação mora; um selo amarelo conta as decisões com prazo. As outras abas servem para acompanhar:
@@ -19,9 +21,9 @@ A tela tem cinco abas. **Suas ações** reúne o que você pode fazer agora, cad
 | Aba | O que mostra |
 | --- | --- |
 | Mandato | A aprovação do governo (geral e por grupo de eleitores), as promessas da chapa, o que o presidente ganha e a carteira congelada dele |
-| Contas | Impostos e receita, gasto público, dívida e o cartão da Selic no Copom |
+| Contas | Impostos e receita, gasto público, dívida, a base do governo e o cartão da Selic no Copom |
 | Estatais | As empresas do governo e o Fundo Soberano |
-| Congresso | A fila de medidas, o placar de cada votação e a base do governo |
+| Congresso | A fila de medidas e o placar de cada votação |
 
 A aba Suas ações organiza as ações pelo seu papel: **Como presidente** (Nova medida, Mudar um imposto, Mudar um gasto, Cumprir as promessas da chapa, Decidir a Selic no Copom, Negociar apoio no Congresso), **Como filiado** do seu partido, **Como líder** do seu partido (orientar uma votação, orientação padrão da bancada, pedir o impeachment, propor federação) e **Estatais** (fundar, comandar, privatizar e aportar no Fundo Soberano).
 
@@ -33,6 +35,8 @@ O presidente propõe medidas pelo botão **Nova medida**, e a medida vai para a 
 - Por setor ou segmento: define uma alíquota própria para os ativos de um setor, numa régua que vai de 0% (isento) até a alíquota geral mais 20 pontos. A régua começa na alíquota de hoje do setor.
 - Gasto público: muda o auxílio, as obras e o custeio (em % do PIB por ano) ou o reajuste dos servidores e o das aposentadorias.
 
+![Propondo uma medida sobre o IR das empresas e acompanhando a votação no Congresso](/demo/gifs/president.gif)
+
 As obras aceitam um setor como endereço, e o auxílio e as obras aceitam um nome de programa. Os limites de cada passo, a memória dos programas (extinguir, rebatizar, manter o nome) e as contas por trás estão em [O que cada medida faz](../como-funciona/governo-medidas-e-economia.md#o-que-cada-medida-faz).
 
 Antes de enviar, o diálogo mostra a prévia: o que a medida faz na carteira de cada jogador e o efeito esperado na aprovação. Só pode haver uma medida igual na fila por vez, e o presidente pode retirar uma medida enquanto ela espera a votação.
@@ -40,6 +44,8 @@ Antes de enviar, o diálogo mostra a prévia: o que a medida faz na carteira de 
 ## Acompanhar o Congresso e a aprovação
 
 Na aba **Congresso**, o cartão **Medidas a caminho** lista a fila, com a etapa de cada medida e a data da próxima votação, e **Ver votações anteriores** abre o histórico. O hemiciclo mostra as 101 cadeiras por partido, com marcas nos 51 votos que aprovam uma medida e nos 68 que derrubam um presidente. Em cada votação, a tela mostra a chance de passar (80 de cada 100: em 80 de cada 100 votações assim, a medida passa), o placar provável em faixa e quantos deputados de cada partido devem desobedecer. Quem lidera um partido compara a chance dos dois caminhos antes de orientar. "Com o governo" é a fatia de votos Sim que o governo teve nas votações passadas, ao lado do número de votações.
+
+![A aba Congresso, com as 101 cadeiras, as bancadas e a medida a caminho](/demo/screens/government-congress.png)
 
 A aba **Mandato** mostra a aprovação do governo de 0 a 100, em geral e por grupo de eleitores, e o que a puxa para cima ou para baixo no mês. Num grupo, acima de 55 conta como aprovação; abaixo de 45, como reprovação. Como a conta é feita está em [A aprovação](../como-funciona/governo-congresso-e-impeachment.md#a-aprovação).
 
@@ -49,6 +55,8 @@ O cartão **SELIC no Copom**, na aba Contas, mostra a Selic de hoje, a data da p
 
 - Mercado espera: a Selic que bancos e consultorias esperam para a próxima reunião, segundo a pesquisa Focus do Banco Central. A bolsa já tem esse número no preço; o que mexe nela é a decisão contra o esperado. Ex.: o mercado espera 13,25% e o Copom decide 12,25%. A decisão veio 1 ponto abaixo e a bolsa sobe uns 3% no dia seguinte.
 - Credibilidade do Banco Central, de 0 a 100: acima de 80 é boa; abaixo de 50, a dívida e a inflação já sentem.
+
+![O cartão da Selic no Copom, com a Selic de hoje, o que o mercado espera, o juro real e a credibilidade](/demo/screens/selic-copom.png)
 
 A decisão pode ser trocada ou desmarcada até o dia da reunião, e a Selic nova vale a partir do dia seguinte. Sem decisão marcada, a taxa fica onde está. As regras do teto, do piso e da credibilidade estão em [A Selic no Copom](../como-funciona/governo-medidas-e-economia.md#a-selic-no-copom); os números de juro e inflação ao longo da partida estão na tela [Economia](./economia.md).
 
@@ -78,7 +86,7 @@ Sem orientação sua, a bancada vota pela **Orientação padrão da bancada**, u
 
 ## A base do governo e as emendas
 
-O presidente propõe um acordo a um partido com bancada pelo cartão da base, na aba Congresso, e negocia o valor da emenda no diálogo. O cartão mostra em alertas quando só um partido sustenta o governo e quando um partido sozinho tem maioria. O partido de jogador responde ao acordo em 15 dias. Preço, apoio, emenda com endereço e o que acontece ao romper estão em [A base do governo e as emendas](../como-funciona/governo-congresso-e-impeachment.md#a-base-do-governo-e-as-emendas).
+O presidente propõe um acordo a um partido com bancada pelo cartão da base, na aba Contas, e negocia o valor da emenda no diálogo. O cartão mostra em alertas quando só um partido sustenta o governo e quando um partido sozinho tem maioria. O partido de jogador responde ao acordo em 15 dias. Preço, apoio, emenda com endereço e o que acontece ao romper estão em [A base do governo e as emendas](../como-funciona/governo-congresso-e-impeachment.md#a-base-do-governo-e-as-emendas).
 
 ## O impeachment
 

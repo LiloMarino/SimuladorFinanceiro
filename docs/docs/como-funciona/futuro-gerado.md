@@ -64,6 +64,8 @@ A oscilação, os tombos, as crises e o andar junto dos ativos não mudam: só a
 
 Os controles ficam no diálogo **Gerar dados futuros** da [Central de dados](../como-usar/central-de-dados.md), à esquerda; a prévia fica à direita.
 
+![O diálogo Gerar dados futuros, com a prévia dos preços e a escolha da temperatura](/demo/gifs/future-data.gif)
+
 **Até quando.** O fim do futuro, sempre num 31 de dezembro, com atalhos de +1, +2, +5 e +10 anos; o gerador aceita até 30 anos depois do último dado real. Cada série continua do dia útil seguinte ao seu último dado real.
 
 **Semente.** Um número que fixa o sorteio. A mesma semente com os mesmos controles gera sempre o mesmo futuro, e outra semente gera outro futuro igualmente plausível.

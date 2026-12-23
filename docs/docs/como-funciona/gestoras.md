@@ -10,6 +10,8 @@ Esta página explica as contas e as regras por trás das gestoras. O passo a pas
 
 O valor de uma cota é o **patrimônio por cota**: tudo o que a gestora tem (caixa, ações e renda fixa), menos o que ela deve, dividido pelo número de cotas em circulação. Ex.: uma gestora com R$ 1.000.000 de patrimônio e 10.000 cotas tem patrimônio por cota de R$ 100,00.
 
+![A página da gestora Aurora Gestão, com patrimônio por cota de R$ 126,96, preço de R$ 99,56 e ágio de -21,6%](/demo/screens/fund-details.png)
+
 A cota também negocia no livro de ofertas, e o preço do livro pode ficar acima do patrimônio por cota (**ágio**) ou abaixo (**deságio**). Um ágio de 5% quer dizer que o mercado paga R$ 105,00 por uma cota que vale R$ 100,00 de patrimônio.
 
 ### Preço de ranking

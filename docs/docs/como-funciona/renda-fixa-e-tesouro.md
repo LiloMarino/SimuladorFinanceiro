@@ -79,6 +79,8 @@ Na partida com a expansão Governo & Política, a taxa de todos os títulos soma
 prêmio = 2 pontos × (e^(0,02 × pontos de dívida acima de 50%) − 1)
 ```
 
+![O Termômetro do risco, com prêmio de 1,72 ponto, na faixa Alto, e dívida de 81% do PIB](/demo/screens/treasury-risk.png)
+
 | Dívida ÷ PIB | Prêmio por ano | Faixa |
 | --- | --- | --- |
 | Até 50% | 0 | Sem prêmio |

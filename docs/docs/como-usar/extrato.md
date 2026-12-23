@@ -6,6 +6,8 @@ description: O histórico do caixa da partida, com cada entrada e saída de dinh
 
 O **Extrato** é o histórico do seu caixa: cada vez que o dinheiro entrou ou saiu da sua conta aparece como uma linha, com a data do pregão, o que aconteceu e quanto sobrou no caixa depois. Ele mostra só a sua carteira pessoal, e o caixa de uma gestora que você administra fica de fora.
 
+![O Extrato, com o total que entrou e saiu, os filtros e a tabela de lançamentos](/demo/screens/statement.png)
+
 Abra pelo item **Extrato** do menu lateral, na seção **Você**, ou pelo link **Ver extrato →** da [Carteira](./carteira.md).
 
 ## Como ler a tabela

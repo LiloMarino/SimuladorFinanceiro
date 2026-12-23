@@ -8,11 +8,17 @@ Uma **gestora** é um fundo da sala: o gestor investe o dinheiro dela e os cotis
 
 Cada gestora tem uma página com abas: **Suas ações**, **Visão geral**, **Carteira**, **Cotas**, **Rendimento**, **Assembleia**, **Relatório** e **Configurações**. O que cada jogador pode fazer fica na aba **Suas ações**, em grupos como **Como gestor**, **Como co-gestor** e **Como cotista**, e as pendências (um convite, uma votação, uma preferência de compra) aparecem no topo, em **Para decidir agora**.
 
+![A página da gestora Aurora Gestão vista pelo gestor, com patrimônio, patrimônio por cota, preço, ágio e o gráfico do preço](/demo/screens/fund-details.png)
+
 ## Fundar uma gestora
 
 Só funda quem não tem gestora: quem já gere uma não funda outra, e a gestora em licença pela presidência conta como dele. Quem perdeu a gestora numa assembleia pode fundar outra, mas só depois de 6 meses. O botão **Fundar minha gestora** fica no topo do menu **Gestoras**, e quem perdeu a gestora vê **Fundar outra gestora**. Ser co-gestor não conta como ter uma.
 
-A gestora nasce sem caixa e sem cotas, e a aba **Suas ações** mostra três passos, nesta ordem:
+A página **Fundar uma gestora** pede três coisas: o **nome e a sigla** da cota, que não mudam depois; **o que sai da carteira**, em caixa e ações, que você também pode levar mais tarde; e as **taxas**, até o teto da partida. O cartão **Como a gestora nasce** mostra quantas cotas você recebe.
+
+![Fundando a Aurora Gestão em três passos e vendo a gestora na lista da sala](/demo/gifs/fund.gif)
+
+A gestora nasce fechada: só você é cotista. Para a sala poder comprar, a aba **Suas ações** mostra três passos, nesta ordem:
 
 1. **Levar da carteira.** Você leva caixa e ações da sua carteira em troca de cotas, a R$ 100,00 cada na primeira vez. O botão vira **Levar mais** depois.
 2. **Conferir as taxas.** A administração e a performance (a parte do lucro que passa do CDI) saem do patrimônio da gestora, e o diálogo mostra o teto que a sala permite.
@@ -99,5 +105,7 @@ A compra sai pelo detalhe da cota, na renda variável: os botões **Comprar na o
 ## A lista da sala
 
 O menu **Gestoras** abre a lista da sala em três blocos: **Você gere** (as que você gere, as em licença e as de que você é co-gestor ativo), **Você tem cotas** e **Outras da sala**. Na linha da gestora que você opera aparecem os co-gestores e o selo "N para decidir", quando há convite, votação ou oferta esperando você, e o aviso de quando a gestora foi ganha em assembleia. A gestora em licença aparece em **Você gere** com o aviso de que volta no fim do mandato.
+
+![Gestoras da sala, com a que você gere e a gestora em que você tem cotas](/demo/screens/funds-room.png)
 
 Nas partidas de [aquisição hostil](../referencia/tipos-de-partida.md#aquisição-hostil), a gestora tem regras próprias de carência e de mínimo de cotas no mercado, descritas lá.

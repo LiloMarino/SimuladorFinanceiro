@@ -98,6 +98,8 @@ Cada linha da tabela mostra uma dica com isso. As quatro séries são só inform
 
 Serve para continuar jogando depois do último dia com dado real. O futuro é montado com trechos reais da bolsa desde 2000 e fica gravado como dado gerado; as partidas o leem como leem o histórico. A explicação completa de como ele é montado está em [Como o futuro é gerado](../como-funciona/futuro-gerado.md).
 
+![O diálogo Gerar dados futuros, com a prévia dos preços e a escolha da temperatura](/demo/gifs/future-data.gif)
+
 O botão **Gerar dados futuros** (depois da primeira geração, **Gerar outro futuro**) abre um diálogo com os controles à esquerda e a prévia à direita.
 
 **Controles:**

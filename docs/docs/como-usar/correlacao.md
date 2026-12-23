@@ -45,6 +45,8 @@ Clique numa célula para fixar o par no painel ao lado: o valor, a faixa de leit
 - **Melhor par pra diversificar:** o par com a menor correlação.
 - **Sua carteira:** a correlação média entre as ações que você tem, na partida. Um número alto diz que a carteira tem várias posições que, na prática, são uma aposta só.
 
+![Escolhendo ativos na Correlação, abrindo a matriz e clicando numa célula para fixar o par](/demo/gifs/correlation.gif)
+
 ## Ver também
 
 - [Correlação e diversificação](../como-funciona/correlacao.md): a conta e a leitura do número.

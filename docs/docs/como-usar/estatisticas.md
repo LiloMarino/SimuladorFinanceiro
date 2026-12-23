@@ -43,6 +43,8 @@ O conteúdo do fechamento depende do tipo de partida:
 - Aquisição hostil: vence quem sobrou depois das assembleias. Se a data final chegar com mais de um de pé, vence o maior patrimônio.
 - Viver de renda: mostra quem alcançou a meta de independência financeira.
 
+![A nota de 292 pontos, com as partes de retorno, risco, consistência e eficiência](/demo/screens/match-score.png)
+
 A mesma tela abre depois, para qualquer partida salva, pelo botão **Resultado** na lista de simulações salvas do lobby. O backtest de estratégias tem um resultado próprio, descrito em [Backtest](./backtest.md).
 
 ---
@@ -75,6 +77,8 @@ Nessas modalidades, o ranking troca a nota por duas colunas de progresso até a 
 
 Nesse ranking, a coluna de retorno aparece como Rentabilidade, e as colunas de pregões e de distância do líder saem.
 
+![Abas Geral, Rentabilidade e Risco das estatísticas](/demo/gifs/statistics.gif)
+
 ---
 
 ## Rentabilidade
@@ -96,6 +100,8 @@ O que cada número significa está em [Métricas](../referencia/metricas.md#cota
 - Volatilidade · 63 pregões: a volatilidade anual calculada só com os últimos 63 pregões (cerca de 3 meses). Mostra os períodos agitados e os calmos. Um botão alterna entre este gráfico e o da distância do pico.
 - Risco × retorno: um ponto por jogador. Para a direita é mais oscilação; para cima, mais retorno. Quanto mais para cima e para a esquerda, melhor. O ponto CDI marca o retorno de quem ficou sem oscilar.
 - A tabela traz queda máxima, volatilidade anual, Sharpe, Sortino, maior tempo abaixo do pico, pior mês e a amostra (quantos pregões entraram na conta).
+
+![O gráfico Distância do pico, com o quanto cada um dos seis jogadores está abaixo do próprio pico](/demo/screens/drawdown.png)
 
 Cada uma dessas métricas está explicada do zero, com exemplo, em [Métricas](../referencia/metricas.md#queda-máxima). Abaixo de cerca de 63 pregões, as métricas de risco mudam muito de um dia para o outro.
 
@@ -122,10 +128,14 @@ As definições e os exemplos estão em [Métricas](../referencia/metricas.md#gi
 
 O nome de um bot nas tabelas abre o cartão dele, com a estratégia, os parâmetros e quem o adicionou. O log das ordens do bot abre para todos no fim da partida; até lá o cartão mostra "Log das ordens · abre para todos no fim da partida". Depois, o botão **Ver o log das ordens** abre "O que \{bot\} fez", a lista de ordens da partida, cada uma com o motivo.
 
+![O que Cruzado fez, com as 22 ordens do bot e o motivo de cada uma](/demo/screens/bot-log.png)
+
 ---
 
 ## Retrospectivas
 
 A aba **Retrospectivas** existe só na tela de Estatísticas, durante a partida. Na virada de cada ano, ela ganha um resumo do ano que passou. Antes disso, mostra "Nada por aqui ainda", e a primeira retrospectiva chega no primeiro pregão do ano seguinte.
+
+![A retrospectiva de 2022, com o retorno do ano contra o CDI e o Ibovespa e as barras de cada mês](/demo/screens/retrospectives.png)
 
 Cada linha da lista abre o resumo do ano: o patrimônio do começo ao fim do ano, a rentabilidade comparada com o CDI e o Ibovespa, o gráfico de rentabilidade mês a mês, o melhor mês, a maior queda ou o pior mês e os aportes do ano.

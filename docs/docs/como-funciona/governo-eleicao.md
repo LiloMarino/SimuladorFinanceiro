@@ -152,6 +152,8 @@ Dois partidos estão em **empate técnico** quando as faixas de erro deles se cr
 
 O mapa do Brasil mostra o mesmo eleitorado dividido em **27 estados** e **5 regiões**. Cada estado tem a sua **mistura** dos seis grupos de eleitores: o Piauí tem mais gente que depende de auxílio, São Paulo tem mais investidores. A pesquisa e a apuração do mapa saem dessa mistura, e a soma dos estados fecha com o eleitorado do país.
 
+![O Mapa com o desempenho do POUPA por estado e o painel de São Paulo](/demo/screens/map-lenses.png)
+
 ### De onde vem a mistura
 
 Cada grupo parte de um número real por estado, de fontes públicas: o eleitorado de cada estado vem do **TSE** (Tribunal Superior Eleitoral, eleição de 2022); os beneficiários de auxílio, do **Bolsa Família** (abril de 2026, o último mês com recorte por estado); os aposentados, do **INSS** (benefícios emitidos do RGPS); os investidores, da **B3** (dezembro de 2025); e a ocupação das pessoas, do **IBGE** (PNAD Contínua). Como cada fonte tem a sua escala, os números não fecham entre si, e o jogo os ajusta.
@@ -189,7 +191,7 @@ Um partido fundado no meio do mandato fica **sem cadeira** até a eleição segu
 
 ## Partidos do computador
 
-Os três partidos do computador (UPR, MNV e ACI) **sempre estão na disputa**, ao lado dos de jogadores: com 2 jogadores a corrida tem 5 partidos, com 3 jogadores, 6. Cada um recebe o **fundo público** dele, pela mesma conta dos partidos de jogadores, e gasta esse fundo vezes a **dificuldade do computador** definida nas regras da partida: Fácil (0,5×), Normal (1×) ou Difícil (1,5×). Ex.: com o fundo de R$ 8.000, cada partido do computador gasta R$ 4.000 por mês no Fácil, R$ 8.000 no Normal e R$ 12.000 no Difícil.
+Os três partidos do computador (UPR, MNV e ACI) **sempre estão na disputa**, ao lado dos de jogadores: com 2 jogadores a corrida tem 5 partidos, com 3 jogadores, 6. Cada um recebe o **fundo público** dele, pela mesma conta dos partidos de jogadores, e gasta esse fundo vezes a **dificuldade do computador** definida nas regras da partida: Fácil (0,5×), Médio (1×) ou Difícil (1,5×). Ex.: com o fundo de R$ 8.000, cada partido do computador gasta R$ 4.000 por mês no Fácil, R$ 8.000 no Médio e R$ 12.000 no Difícil.
 
 ## Vitória política
 

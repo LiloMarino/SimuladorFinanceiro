@@ -121,6 +121,8 @@ Na preparação da partida com governo, o campo Juros escolhe quem decide a Seli
 - **Banco Central autônomo** (padrão): a Selic é a da história mais a reação do Banco Central à inflação que o governo soma. Ele decide nas reuniões do Copom, em passos de 0,25 ponto e até 1 ponto por reunião, e mantém a taxa até a seguinte. Ele não reage ao degrau de preço que um corte do imposto sobre o consumo causa: lê a inflação que sobra (gasto, dólar, juros e desemprego).
 - **Nas mãos do governo:** o presidente decide a Selic nas reuniões do Copom. Até o primeiro presidente de jogador tomar posse, o Banco Central segue decidindo como na história.
 
+![O cartão da Selic no Copom, com a Selic de hoje, o que o mercado espera, o juro real e a credibilidade](/demo/screens/selic-copom.png)
+
 **As reuniões.** O Copom se reúne 8 vezes por ano, a cada 45 dias (no dia útil seguinte quando cai em fim de semana ou feriado). O jogo não pausa: o presidente marca a decisão antes, no cartão **SELIC no Copom** da aba Contas do [Governo](../como-usar/governo.md), e pode trocar ou desmarcar até o dia da reunião. A Selic nova vale a partir do dia seguinte. Sem decisão marcada, a Selic fica onde está; nos 7 dias antes de uma reunião sem decisão, o presidente recebe uma pendência. Um presidente do computador decide como o Banco Central autônomo decidiria.
 
 **O teto por reunião.** A Selic anda em passos de 0,25 ponto e cada reunião a move no máximo 3 pontos, para cima ou para baixo, com qualquer IPCA. O presidente decide a estratégia: pode copiar a história, segurar o juro ou pisar fundo, e o custo vem do mercado, não da regra (a credibilidade, logo abaixo, cobra de quem segura o juro real abaixo da história).

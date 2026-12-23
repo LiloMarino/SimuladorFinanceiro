@@ -37,11 +37,13 @@ O cartão **Jogadores** lista quem está na sala, até 12 pessoas. Ao lado de ca
 
 Em partida nova, o host tem o botão **Adicionar bot**. No menu **⋯** de cada jogador humano, o host escolhe **Remover da sala**, e o jogo pede confirmação antes. Cada bot tem os botões **Configurar** e **Remover da sala**.
 
+![Adicionando um bot e depois um lote de quatro, que aparecem no cartão Jogadores](/demo/gifs/bots.gif)
+
 #### Adicionar bots
 
 O botão **Adicionar bot** abre um diálogo com duas abas:
 
-- **Em lote** cria vários bots de uma vez. Você informa a **Quantidade** e escolhe a **Estratégia**, a **Profissão** e a **Cor**; deixando **Sortear para cada bot**, cada um recebe uma combinação diferente. O botão final diz quantos serão criados, como **Adicionar 3 bots**.
+- **Em lote** cria vários bots de uma vez. Você informa a **Quantidade** e escolhe a **Estratégia** e a **Profissão**; a cor e a equipe são automáticas. Deixando **Sortear para cada bot**, cada um recebe uma combinação diferente. O botão final diz quantos serão criados, como **Adicionar 3 bots**.
 - **Individual** cria um bot só, com nome, estratégia, profissão, cor e saldo inicial escolhidos por você.
 
 As estratégias disponíveis estão no [catálogo de estratégias](../referencia/catalogo-de-estrategias.md). A profissão do bot só aparece quando a sala usa profissões; como elas funcionam está em [Profissões](../como-funciona/profissoes.md).
@@ -50,9 +52,13 @@ As estratégias disponíveis estão no [catálogo de estratégias](../referencia
 
 O cartão **Nova partida** é onde o host decide como a simulação será. As regras que ele muda aparecem para todos na sala.
 
+![A aba Regras das regras da partida, com nome, período, saldo inicial e aporte](/demo/screens/match-rules.png)
+
 - **Editar regras** (para o host numa partida nova) ou **Ver regras** (para os demais e para partidas salvas) abre a janela com todos os campos. Cada um está explicado em [Regras da partida](../referencia/regras-da-partida.md), que também traz os três presets prontos (Iniciante, Clássico e Realista) para começar sem preencher nada.
 - **Iniciar nova simulação** começa a partida com as regras da tela.
 - **Escolher partida salva** troca a partida nova por uma que você já jogou (ver [Simulações salvas](#simulações-salvas)). Com uma partida escolhida, o botão de iniciar vira **Continuar \{nome\}**, e ao lado fica **Trocar partida**.
+
+![A escolha do tipo de partida: Clássica, Corrida à meta, Viver de renda e os dois tipos bloqueados, com quem vence](/demo/screens/match-types.png)
 
 Nas partidas em equipes, todo jogador precisa estar numa equipe para a partida iniciar. Cada um escolhe a sua no próprio cartão, e o host tem o botão **Distribuir quem falta**, que põe cada um que ainda não escolheu na equipe com menos gente, bots incluídos.
 
@@ -69,6 +75,8 @@ O cartão **Fora da partida** reúne os atalhos que não precisam de simulação
 - **Tutoriais**, que jogam uma partida gravada, um objetivo de cada vez.
 - **Correlação entre ativos**, para ver quais ações andam juntas.
 
+![O lobby de um convidado, com Ver regras, o aviso de que espera o host iniciar e Testar estratégias bloqueado](/demo/screens/lobby-guest.png)
+
 ## Minha preparação
 
 O botão **Minha preparação**, no topo do lobby, abre o que você deixa pronto antes de a partida começar: a sua profissão, o seu partido, as suas estratégias e a sua gestora. Tudo é salvo sozinho, um instante depois de você mexer. O rodapé diz **Salvando…** e depois **Salvo automaticamente**; se algo falhar, aparece **Tentar de novo**. Não existe botão Salvar.
@@ -79,6 +87,8 @@ A janela tem quatro abas: **Profissão**, **Partido**, **Estratégias** e **Gest
 
 Com as profissões ligadas nas regras, a aba mostra a grade com as que valem para a sala. Cada cartão traz a renda em reais por mês, o que a profissão ganha e perde em relação às outras e as etiquetas **Afetado por**, que mostram como o mercado e o governo mexem naquela renda. Clicar numa profissão escolhe e salva na hora.
 
+![A aba Profissão, com os cartões das profissões, a renda de cada uma e o Servidor escolhido](/demo/screens/preparation-profession.png)
+
 Com as profissões desligadas nas regras, a aba fica desabilitada com a etiqueta **desligada nas regras**. Com uma partida salva escolhida, quem já jogou volta com a profissão que tinha, e a escolha fica travada. Quanto cada profissão rende e as regras próprias de cada uma estão em [Profissões](../como-funciona/profissoes.md).
 
 ### Partido
@@ -86,8 +96,10 @@ Com as profissões desligadas nas regras, a aba fica desabilitada com a etiqueta
 Com a expansão Governo & Política ligada numa partida nova, a aba **Partido** diz o que você faz no começo da partida, sem precisar de relógio andando. A mecânica das eleições está em [Governo](./governo.md). Aqui você escolhe entre três caminhos:
 
 - **Fundar o meu partido** usa o cartão **Meu partido**, que fica salvo no seu perfil e é reaproveitado em toda partida nova: nome, sigla, cor e as 3 bandeiras. Nele você também escolhe o candidato (você ou alguém que entrou no seu partido) e o vice. O convite do vice sai pelo botão **Convidar**, e o cartão mostra se está aguardando, aceito ou recusado; **Retirar convite** cancela.
-- **Entrar no partido de outro** lista os partidos que outros jogadores já prepararam. Você se filia ao escolhido no primeiro dia da partida.
-- **Nada por enquanto** deixa tudo como está: as decisões ficam para dentro da partida.
+- **Entrar num partido** lista os partidos que outros jogadores já prepararam. Você se filia ao escolhido no primeiro dia da partida.
+- **Sem partido** deixa tudo como está: as decisões ficam para dentro da partida.
+
+![A aba Partido, com o formulário de fundação do Partido da Poupança](/demo/screens/preparation-party.png)
 
 Quem foi convidado para vice vê "X te convidou para vice", com **Aceitar** e **Recusar**. É possível receber convites de várias chapas, e aceitar um recusa os outros. O vice vale só para aquela partida e não fica no perfil.
 
@@ -133,6 +145,8 @@ Um minijogo de "sobe ou desce?" para jogar com a sala enquanto a partida não co
 ### Como é uma rodada
 
 Cada pergunta mostra um recorte de 30 velas de um ativo e de uma época sorteados da base, terminando num padrão de vela com lado (o doji fica de fora). O ativo, a data e a escala de preço ficam escondidos: o eixo mostra só quanto o preço andou, em %, desde a primeira vela. Passar o mouse sobre o nome do padrão abre o desenho, o que ele significa e quantas vezes acertou na base. Os padrões estão em [Padrões de vela](../referencia/indicadores-tecnicos.md#padrões-de-vela).
+
+![A primeira pergunta do Desafio da vela, com o gráfico de um Engolfo de baixa e os botões Sobe e Desce](/demo/screens/candle-challenge.png)
 
 Uma rodada tem 10 perguntas, cada uma aberta por uns 8 segundos. Você responde com **▲ Sobe** ou **▼ Desce**, ou com as teclas ↑ e ↓, e pode trocar de resposta até a pergunta fechar. Enquanto está aberta, o placar mostra só quem já respondeu. Ao fechar, as 5 velas seguintes entram no gráfico, o resultado aparece em palavras, o ativo e a data são revelados e o voto de cada um surge no placar.
 

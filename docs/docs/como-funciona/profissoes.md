@@ -12,6 +12,8 @@ Esta página explica a mecânica de cada profissão. Para escolher a sua, veja a
 
 A renda é o **salário do host** vezes o múltiplo da profissão. Com salário de R$ 8.000, o Servidor, a 0,95×, recebe R$ 7.600 por mês.
 
+![A página do Servidor, com renda de R$ 7.600 por mês](/demo/screens/profession.png)
+
 | Profissão | Renda por mês | O que mexe nela |
 | --- | --- | --- |
 | CLT | 1,0× | Demissão pelo desemprego; reajuste de IPCA mais metade do crescimento do PIB; imposto de renda das pessoas |

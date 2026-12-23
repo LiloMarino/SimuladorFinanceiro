@@ -17,6 +17,8 @@ O **Jornal** conta o que acontece no mercado e no país: movimento de ações, d
 
 O item **Jornal**, no grupo **Mercado** do menu lateral, abre o **Diário do Pregão**, com a partida inteira. O selo **Diário** no cartão de uma manchete leva até ele.
 
+![O Diário do Pregão, com a manchete do dia e o arquivo por mês](/demo/screens/newspaper.png)
+
 No topo ficam a busca (**Buscar manchete, empresa ou ticker**) e as abas **Tudo** e uma por seção: **Economia**, **Empresas**, **Política** (só com Governo & Política ligado), **História** (só em partida no período real) e **Rumores** (só com Rumores ligado). A chave **Só minha carteira** deixa as manchetes das empresas que você tem, marcadas com "· na carteira".
 
 A edição de **Hoje** vem primeiro, com a manchete maior e três colunas, e os dias anteriores seguem mês a mês, com a navegação **Arquivo da partida**. Enquanto não há manchete, a página diz "Nenhuma manchete ainda"; com busca ou filtro sem resultado, "Nenhuma manchete com esse filtro".

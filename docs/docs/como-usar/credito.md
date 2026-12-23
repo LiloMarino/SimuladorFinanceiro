@@ -6,11 +6,15 @@ description: Como pedir empréstimo, o que a nota de risco decide, o consignado 
 
 A tela **Crédito** deixa você pegar dinheiro emprestado para investir e acompanhar o que deve. O empréstimo entra no caixa na hora e vira parcelas fixas, debitadas do caixa na data de cada uma.
 
+![A tela Crédito, com a dívida atual, a nota AAA e um empréstimo novo sendo montado](/demo/screens/credit.png)
+
 A dívida pesa no ranking: o **patrimônio líquido** é tudo o que você tem investido e em caixa menos o que ainda deve.
 
 ## A nota de risco
 
 Sua **nota de risco** vai de **AAA** (a melhor) até **D** e vem de uma pontuação de 0 a 100, que soma três partes.
+
+![A nota AAA, 93 de 100, com os pontos de alavancagem, volatilidade e pagamentos em dia](/demo/screens/credit-rating.png)
 
 A **alavancagem** vale até 40 pontos e mede quanto da sua riqueza é dívida. Sem dívida vale 40, e cada 10% de dívida sobre o patrimônio líquido tira 4 pontos. Ex.: R$ 100 mil de dívida com R$ 400 mil de patrimônio é 25% e dá 30 pontos. Entram na dívida o crédito, o empréstimo da compra com margem e o valor das ações vendidas a descoberto: com R$ 10 mil seus e R$ 20 mil emprestados na margem, a dívida é o dobro do patrimônio e esta parte da nota vai a zero.
 
@@ -37,6 +41,8 @@ A **Selic** é a taxa básica de juros da economia, definida pelo Banco Central 
 
 Digite o **valor**, até o limite que a sua nota permite, e escolha o **prazo**, de 6 a 60 parcelas. A tela mostra a **parcela**, o **juro total** e um aviso comparando o juro com o que a sua carteira rendeu em 12 meses.
 
+![Pedindo um empréstimo pela Carteira: valor, revisão, assinatura e o empréstimo na lista](/demo/gifs/credit.gif)
+
 O bloco **Se você assinar** mostra, de hoje para depois do empréstimo, a **dívida**, as **parcelas por mês**, a **alavancagem** (a dívida dividida pelo patrimônio) e a **sobra do limite**, com a barra do limite logo abaixo. Ex.: com R$ 30.000 de dívida, um empréstimo de R$ 50.000 leva a dívida a R$ 80.000. Clique em **Revisar e assinar**: o dinheiro cai no caixa e o juro fica travado até o fim do contrato.
 
 As parcelas seguem a **Tabela Price**: o valor é sempre o mesmo, mas no começo a maior parte é juro e, a cada mês, o juro cai e a parte que abate a dívida cresce. Ex.: R$ 50.000 em 24 parcelas a 9,25% ao ano dá parcela de **R$ 2.281,48** e **R$ 4.755,40** de juro no total.
@@ -44,6 +50,8 @@ As parcelas seguem a **Tabela Price**: o valor é sempre o mesmo, mas no começo
 ### Consignado do Servidor
 
 Quem tem a profissão Servidor ganha, ao lado do empréstimo **Comum**, a opção **Consignado**, exclusiva da conta pessoal. O consignado paga a Selic mais 2 pontos ao ano, sem depender da nota, e a parcela sai junto com o salário, na virada do mês, então nunca atrasa. A primeira parcela vem na primeira virada de mês depois de 30 dias da assinatura.
+
+![Um consignado de R$ 5.000 em 12 meses, com o valor da parcela e a margem por mês](/demo/screens/credit-payroll.png)
 
 O limite é a margem consignável: as parcelas de todos os seus consignados somam no máximo 35% do salário líquido. Ex.: com salário líquido de R$ 6.000, as parcelas somam até R$ 2.100 por mês. O consignado usa o mesmo limite de dívida do empréstimo comum. O diálogo **Assinar o consignado** mostra o custo e o efeito na margem antes de você confirmar, e a tela diz quanto de juro o consignado poupa em relação ao comum.
 

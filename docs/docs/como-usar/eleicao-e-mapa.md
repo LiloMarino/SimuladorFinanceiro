@@ -10,6 +10,8 @@ Com a expansão Governo & Política ligada (veja [Governo & Política](./governo
 
 O host escolhe nas regras da partida a data do 1º turno da primeira eleição; por padrão, é 7 de outubro do ano seguinte ao início. Dali, vem uma eleição a cada 4 anos. Se o início ou o fim da partida mudar e a data ficar fora dela, o lobby leva a eleição para o primeiro domingo de outubro do primeiro ano eleitoral dentro da partida e avisa onde ela foi parar. A votação acontece no dia útil seguinte ao domingo.
 
+![A Eleição de out 2022 em campanha, com as datas do 1º turno, do 2º turno e da posse](/demo/screens/election-calendar.png)
+
 | Marco | Quando |
 | --- | --- |
 | Abertura da campanha | 1 ano antes do 1º turno (ou no início da partida, se for depois) |
@@ -29,6 +31,8 @@ A tela **Eleição** (a página "Eleição de `<mês/ano>`") tem três abas para
 - **Suas ações**: o que você pode fazer agora, em grupos conforme o seu papel: "Decida agora", "Na campanha", "Depois da posse, se o seu partido vencer" e "Como fundador". Cada linha abre o diálogo certo; um selo conta as decisões com prazo.
 - **Corrida**: a pesquisa, o ranking e, entre os turnos, o resultado do 1º turno e a pesquisa do 2º.
 - **Campanha do `<sigla>`**: a contribuição do partido, as ações de campanha e o histórico.
+
+![Fundando um partido, fazendo uma ação de campanha e acompanhando a corrida até o resultado do 1º turno](/demo/gifs/government.gif)
 
 ## Partidos
 
@@ -59,6 +63,8 @@ Um jogador pode receber convites de vice de várias chapas ao mesmo tempo e comp
 
 A promessa é uma medida concreta com alvo que a chapa anuncia na campanha, como "imposto geral até 12%" ou "isentar o setor de energia". O fundador a monta em **Escolher promessas** (depois, **Editar promessas**), com até 3 por chapa na campanha e 4 no 2º turno. Quem promete só acrescenta: não retira nem troca depois, e voltar atrás custa rejeição. Como cada promessa atrai votos e o que acontece quando o governo cumpre ou descumpre está em [As promessas](../como-funciona/governo-eleicao.md#as-promessas); depois da posse, o andamento aparece na aba Mandato do [Governo](./governo.md).
 
+![As promessas da chapa do POUPA, com o efeito em cada grupo de eleitores e o botão Anunciar promessas](/demo/screens/party-promises.png)
+
 ## Federações
 
 Dois partidos podem se unir numa federação: uma chapa só na eleição e uma lista só no Congresso. Serve para quem, sozinho, ficaria abaixo da barreira de votos para ter cadeira. O fundador propõe a federação pelo diálogo **Propor federação** (de Suas ações), escolhendo o partido, o candidato da chapa e o nome; o fundador do partido convidado responde, e os dois lados recebem avisos em tempo real. A proposta vence em 7 dias. A federação também pode ser proposta no lobby: veja [Lobby](./lobby.md). Como a federação soma votos, divide cadeiras e orienta a bancada está em [Federações](../como-funciona/governo-eleicao.md#federações).
@@ -80,7 +86,11 @@ A tela **Mapa** divide o Brasil em 27 estados e 5 regiões e pinta cada lugar co
 | Aprovação | 5 | A aprovação do governo em cada lugar |
 | Onde vive cada grupo | 6 | Onde cada grupo de eleitores pesa mais |
 
+![O Mapa trocando de lente: quem lidera, desempenho, variação e onde vive cada grupo](/demo/gifs/map.gif)
+
 Desempenho, Variação e Rejeição usam um partido em foco, que você escolhe no próprio cartão. A lente que ainda não tem dados aparece com um cadeado, com o motivo escrito ("abre em 7 out", "precisa de 2 pesquisas"), e o cartão **Indisponíveis agora** lista todas. As teclas 1 a 6 trocam de lente e as setas esquerda e direita percorrem a linha do tempo das pesquisas.
+
+![O Mapa na lente Desempenho do POUPA, com a linha do tempo e o painel de São Paulo](/demo/screens/map-lenses.png)
 
 Um lugar listrado é um empate técnico: as faixas de erro do 1º e do 2º se cruzam (a diferença é de até duas margens), e a pesquisa não consegue dizer quem lidera. Ex.: num estado de margem de ±4, 41% contra 33% têm diferença de 8 pontos e o estado é listrado; com 42% contra 33%, o 1º lidera. Lugar pequeno recebe menos entrevistas e tem margem maior. Na apuração não existe margem: vence quem tem mais voto, e a cor é cheia. De onde vêm a mistura de eleitores por estado e a conta da margem está em [Por estado e por região](../como-funciona/governo-eleicao.md#por-estado-e-por-região).
 

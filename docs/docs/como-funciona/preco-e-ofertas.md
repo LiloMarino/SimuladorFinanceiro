@@ -10,6 +10,8 @@ Cada ativo de renda variável tem um **livro de ofertas**: a lista de quem quer 
 
 O livro tem três tipos de participante: os outros jogadores da sala, os bots e o **Mercado**. O Mercado é o participante que garante que sempre haja com quem negociar: a cada pregão ele põe ofertas no livro a partir do candle do dia (a vela com abertura, máxima, mínima, fechamento e volume daquele pregão).
 
+![O Livro de ofertas, com a melhor compra a R$ 30,66 e a melhor venda a R$ 30,69](/demo/screens/order-book.png)
+
 O ponto de partida é o **preço típico** do dia:
 
 ```

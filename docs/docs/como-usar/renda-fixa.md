@@ -51,6 +51,8 @@ A inflação encarece o que você compra, então um rendimento de 10% ao ano com
 5. Em **Quanto investir**, informe o valor. O controle **R$ | %** escolhe os atalhos: em **R$**, **+R$ 1 mil**, **+R$ 5 mil** e **+R$ 10 mil** somam ao campo e **Limpar** o zera; em **%**, **25%**, **50%**, **75%** e **Máx** (ou **Tudo**, quando a oferta não tem teto) preenchem uma fração do que dá para aplicar. Um atalho em R$ que passaria do máximo para no máximo e avisa abaixo do campo.
 6. Confira o **Resgate líquido** na data de vencimento e clique em **Investir R$ valor**.
 
+![Abrindo o CDB Nubank Liquidez Diária na lista da renda fixa e investindo R$ 3.000](/demo/gifs/fixed-income.gif)
+
 Na tela do título você acompanha o caminho do dinheiro (valor aplicado, rendimento, imposto e valor de resgate projetado), a **Rentabilidade**, o **Vencimento**, o **IR nesse prazo** e o **Equivale hoje**. O card **IR cai com o tempo** mostra a alíquota em cada faixa, para você ver quanto vale esperar. A projeção na compra supõe que o indicador fica onde está no dia da compra; como ele muda, o resultado real pode ser diferente.
 
 Depois da aplicação, o título aparece na [Carteira](./carteira.md) e, na própria tela dele, em cards com o **Aplicado**, o **Valor hoje** (bruto, antes do IR), o **Rendimento** e o **Vence em**.

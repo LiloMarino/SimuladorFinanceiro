@@ -6,6 +6,8 @@ description: Como ler a tela Economia, com os números de juros, inflação, cre
 
 A tela **Economia** (grupo Mercado do menu) mostra os números do país ao longo da partida. Ela não depende de expansão: vale na história real e no [futuro gerado](../como-funciona/futuro-gerado.md), onde o PIB e o desemprego seguem as séries do IBGE (o instituto de estatística do país). Com a expansão Governo, a partida soma a essas séries o que as medidas aprovadas e a dívida mudam, e a tela passa a mostrar também o que veio do governo e o que veio da história.
 
+![A tela Economia, com Selic, PIB, IPCA, dólar, juro real, desemprego e o gráfico de juros e inflação](/demo/screens/economy.png)
+
 Se a intensidade do governo da partida não for Real, um aviso no topo lembra o fator; ele multiplica o efeito das medidas na economia (veja [a intensidade do governo](../como-funciona/governo-medidas-e-economia.md#a-intensidade-do-governo)).
 
 ## Os números de hoje

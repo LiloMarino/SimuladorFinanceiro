@@ -41,6 +41,8 @@ O uso típico é limitar a perda: com ações compradas a R$ 40,00, uma venda st
 
 A ordem **OCO** envia duas saídas da mesma posição de uma vez: o **alvo**, que realiza o ganho quando o preço chega onde você quer, e a **proteção**, que corta a perda quando o preço cai ao limite que você aceita. Quando uma executa, a outra é cancelada.
 
+![O Alvo e proteção de 971 PETR4, com o alvo 10% acima, a proteção 7% abaixo e o resultado de cada um](/demo/screens/target-stop.png)
+
 Ex.: você comprou 100 ações a R$ 40,00. Com o alvo em R$ 45,00 e a proteção em R$ 38,00, o par fica no livro. Se o preço chega a R$ 45,00, o alvo vende as 100 com ganho de R$ 5,00 por ação e a proteção é cancelada. Se cai a R$ 38,00, a proteção vende a mercado e o alvo é cancelado: a perda fica perto de R$ 2,00 por ação (a venda a mercado pode sair um pouco abaixo do gatilho se o preço andar rápido).
 
 Há duas formas de armar o par:

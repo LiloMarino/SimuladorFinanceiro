@@ -27,6 +27,8 @@ Só no viver de renda. O card **Vida financeira** resume o mês da partida: **Sa
 
 Abaixo, a **Reserva de emergência**, em meses de despesa: por quanto tempo o que você tem de caixa e de renda fixa de liquidez diária paga as contas sem salário. A barra tem uma marca em 3 meses; abaixo disso a reserva é frágil, de 3 a 6 meses pede atenção e a partir de 6 meses é boa. Sem caixa, a despesa do mês vende sozinha a liquidez diária e o Tesouro Selic; um link leva ao Tesouro para ajustar. Caixa no cheque especial gera um alerta.
 
+![O card Vida financeira de um Servidor, com renda, despesa e a reserva em meses de despesa](/demo/screens/emergency-reserve.png)
+
 Se você perde a renda (demissão, fim do bico ou vacância), o card avisa a data. Com profissões, o card mostra também a sua profissão, o que ela sente e os números do governo que mexem na sua renda.
 
 ## Histórico

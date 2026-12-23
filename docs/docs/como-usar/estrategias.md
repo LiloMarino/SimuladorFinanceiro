@@ -6,6 +6,8 @@ description: Como ligar uma estratégia automática que compra e vende por você
 
 Uma **estratégia** é um jogador automático: uma regra que, a cada dia da partida, olha o mercado e manda as ordens de compra e venda no seu lugar. Você escolhe a regra, ajusta os parâmetros e liga. A tela **Estratégias**, no grupo **Ferramentas** do menu, reúne a lista, o ajuste e o registro do que ela fez.
 
+![Ligando a estratégia Momentum: parâmetros, confirmação e o relatório do que ela fez](/demo/gifs/strategies.gif)
+
 Quem prefere programar a própria regra fora do jogo usa o [bot pela API](./bot-pela-api.md). Para saber qual estratégia rende mais antes de ligar uma na partida, o [backtest](./backtest.md) roda várias sobre anos de mercado sem esperar o relógio. Cada estratégia, com os parâmetros, os padrões e os limites, está no [catálogo de estratégias](../referencia/catalogo-de-estrategias.md).
 
 ## Manual e automático
@@ -18,6 +20,8 @@ O cartão mostra, em cada modo:
 
 - No manual, **Você joga no manual**: escolha uma estratégia na lista e ligue.
 - No automático, **\{Estratégia\} opera por você**, com a data em que ligou, e a etiqueta **Só você vê** na conta pessoal: os outros jogadores não sabem que você está no automático.
+
+![O modo automático com o Momentum de 12 meses operando, as ordens e o resultado desde que ligou](/demo/screens/strategies-auto.png)
 
 Com o automático ligado, o cartão traz três números desde o dia em que você ligou:
 
@@ -32,6 +36,8 @@ Toda mudança de modo passa por uma confirmação, que mostra o efeito antes de 
 - **Ligar o automático?** diz que a estratégia passa a operar a partir do próximo dia da partida.
 - **Trocar de estratégia?** vale quando já há uma ligada: a nova assume e a anterior deixa de operar.
 - **Voltar ao manual?** avisa que a estratégia deixa de operar, e que o que ela já comprou continua na carteira.
+
+![A confirmação Ligar o automático?, com o aviso sobre as ordens abertas](/demo/screens/strategies-confirm.png)
 
 O diálogo lista duas linhas: **Suas ordens abertas** (nenhuma, ou quantas serão canceladas) e **Boletas** (travadas enquanto estiver ligado, ou liberadas para operar à mão). Qualquer mudança de modo cancela as ordens abertas da conta; o botão de confirmar já diz quantas, por exemplo **Voltar ao manual e cancelar 2 ordens**.
 
@@ -66,6 +72,8 @@ O formulário traz os parâmetros da estratégia com o padrão de cada um, e aju
 - **Restaurar padrão**, que volta ao padrão e, com uma prévia aberta, vira **Descartar**.
 - **Ligar esta estratégia**, que abre a confirmação.
 
+![Os parâmetros do Momentum, com a tabela do ranking e o botão Salvar parâmetros](/demo/screens/strategy-parameters.png)
+
 Com a estratégia ligada, o aviso **Vale a partir do próximo dia da partida** lembra que o ajuste salvo só vale daqui para a frente: o que ela já fez não muda. Se um ticker salvo nos parâmetros não existe na partida, a tela avisa qual é.
 
 Toda estratégia de ações escolhe os ativos por uma regra (as mais negociadas, a maior alta em 12 meses e outras) ou por uma lista sua, e pode **Alavancar**, tomando crédito para investir mais do que o patrimônio. Essas opções estão descritas no [catálogo](../referencia/catalogo-de-estrategias.md).
@@ -73,6 +81,8 @@ Toda estratégia de ações escolhe os ativos por uma regra (as mais negociadas,
 ## O que a estratégia fez
 
 O cartão **O que a estratégia fez** guarda a partida inteira: cada ordem com o motivo, e os momentos em que a estratégia ligou, desligou ou deu erro. O filtro alterna entre **Tudo**, **Ordens** e **Ligou e desligou**. As colunas são Dia, O que fez, Ativo, Qtd., Preço, Por quê e Situação, e o rodapé conta **Mostrando N de total**. Sem ordens, a tela diz **Nenhuma ordem ainda**.
+
+![A tabela O que a estratégia fez, com o motivo de cada ordem e o filtro por tipo](/demo/screens/strategy-report.png)
 
 A coluna **Por quê** é a que mais ajuda a entender a estratégia: diz, por exemplo, que a média de 50 dias cruzou acima da de 200, ou que a ação saiu da lista da regra e foi vendida.
 

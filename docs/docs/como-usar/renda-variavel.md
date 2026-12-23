@@ -43,6 +43,8 @@ Alguns detalhes da compra a mercado:
 - O campo alterna entre **Quantidade** e **Valor**. Por valor, a boleta mostra a quantidade como estimada (≈) e a compra leva o que o valor paga ao preço da execução, sem passar dele. Com **Máx**, o campo troca para **Valor** e preenche o caixa inteiro em reais, e você ainda edita antes de enviar. Os atalhos de 25% e 50% valem em reais, como parte do caixa.
 - Se o preço subir entre o clique e a execução e o caixa não pagar mais a quantidade pedida, a compra leva a maior quantidade que cabe. Só é recusada, com "Saldo insuficiente", se nem uma unidade couber.
 
+![O Livro de ofertas de um ativo, com a melhor compra, a melhor venda e a ordem a mercado](/demo/screens/order-book.png)
+
 Para a ordem só ir ao livro quando o preço tocar um nível, ligue **Esperar um gatilho (stop)** e informe o **Preço do gatilho**. Com a ordem **Limitada**, o **Preço limite depois do gatilho** vale a partir daí. O cabeçalho do card mostra o selo **Stop** ou **Stop limitada**, e a ordem fica no livro até executar ou ser cancelada.
 
 Na compra pela conta pessoal, **Comprar com margem** faz a corretora emprestar o que o caixa não cobre. O botão vira **Comprar com margem**, e o resumo mostra o caixa agora e depois, o empréstimo, os juros de um mês e o preço da chamada de margem. Como a margem e a venda a descoberto funcionam, e o que custam, está em [Venda a descoberto e compra com margem](../referencia/tipos-de-ordem.md#venda-a-descoberto-e-compra-com-margem); o acréscimo de juro sobre a Selic é definido no [lobby](../referencia/regras-da-partida.md#alavancagem).
@@ -56,6 +58,8 @@ Ações que você emprestou na Carteira não saem enquanto não voltarem: a bole
 ### Alvo e proteção
 
 Quem tem ações livres encontra no card a terceira opção de tipo, **Alvo e proteção**: a boleta mostra uma escada com o **Alvo** no alto, o preço de hoje no meio e a **Proteção** embaixo, cada um com a distância até hoje. O alvo vende quando o preço sobe até onde você quer realizar o ganho; a proteção vende quando ele cai até a perda que você aceita. Quando uma executa, a outra é cancelada.
+
+![Programando alvo e proteção para 100 PETR4 e vendo o par em Suas ordens](/demo/gifs/target-stop.gif)
 
 Há dois atalhos para chegar a esse par. Na compra e na venda a descoberto, o interruptor **Com alvo e proteção** arma o par assim que a ordem de entrada executar. E, logo depois de comprar, a faixa **Comprou N TICKER a R$ X** traz o botão **Programar saída**, que leva a boleta direto à opção. Quem está vendido a descoberto vê a mesma opção na aba **Comprar**, com a escada invertida, e a faixa **Vendeu N TICKER a R$ X** traz o mesmo atalho. Na lista **Suas ordens**, o par aparece como uma entrada só, com o selo **OCO** e o botão **Cancelar par**; o par de recompra leva o selo **Compra**.
 
