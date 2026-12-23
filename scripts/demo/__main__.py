@@ -4,10 +4,14 @@ Grava a demonstração do app: screenshots e um GIF por cena, em `docs/static/de
 Uso:
     pnpm demo                    # builda o front, grava e exporta
     pnpm demo --skip-build       # usa o front já buildado em backend/static
-    pnpm demo --scene stocks     # regrava uma cena só; o resto de docs/static/demo fica
+    pnpm demo --scene guided     # regrava uma cena só; o resto de docs/static/demo fica
+    pnpm demo --scene fund --scene guided    # regrava as cenas pedidas
     pnpm demo publish            # publica docs/static/demo no branch `demo`
     pnpm demo pull               # baixa o branch `demo` para docs/static/demo, se a pasta estiver vazia
     pnpm demo fetch-data         # baixa de novo as cotações fixas (muda as imagens)
+
+`--scene` vai direto ao bloco da cena (`BLOCKS`, em `script.py`): a que continua a partida
+de outra joga também as anteriores do bloco, sem exportá-las.
 
 Pede o ffmpeg no PATH, `POSTGRES_DEMO_DATABASE_URL` no .env e, uma vez,
 `uv run playwright install chromium`.
@@ -22,6 +26,8 @@ import os
 import shutil
 import subprocess
 import time
+from collections.abc import Collection
+from concurrent.futures import ThreadPoolExecutor
 
 from playwright.sync_api import APIRequestContext, Playwright, Route, sync_playwright
 
@@ -32,7 +38,7 @@ from scripts.demo.director import (
     DEVICE_SCALE,
     VIEWPORT,
     Director,
-    SceneRecorded,
+    Scene,
 )
 from scripts.demo.render import make_gif, render_scene
 from scripts.demo.script import SCENES, run
@@ -53,6 +59,8 @@ INVITE_URL = "http://192.168.0.10:8000"
 # As telas publicadas mostram pastas de exemplo no lugar das do computador que grava
 APP_FOLDERS = {"config": r"C:\FinSim", "logs": r"C:\FinSim\logs"}
 INDICATOR_ATTEMPTS = 5
+# O ffmpeg e o gifski já usam vários núcleos cada um
+EXPORT_WORKERS = 6
 PUBLISH_BRANCH = "demo"
 DOCS_WORKFLOW = "deploy-docs.yml"
 
@@ -152,9 +160,9 @@ def mask_folders(route: Route) -> None:
     route.fulfill(json=APP_FOLDERS)
 
 
-def record(only: str | None = None) -> Director:
+def record(only: Collection[str] = ()) -> Director:
     shutil.rmtree(WORK_DIR / "frames", ignore_errors=True)
-    if only is None:
+    if not only:
         shutil.rmtree(OUTPUT_DIR, ignore_errors=True)
     with sync_playwright() as playwright:
         with demo_server(WORK_DIR, base_database_url()) as app_url:
@@ -166,7 +174,7 @@ def record(only: str | None = None) -> Director:
             return film(playwright, app_url, only)
 
 
-def film(playwright: Playwright, app_url: str, only: str | None) -> Director:
+def film(playwright: Playwright, app_url: str, only: Collection[str]) -> Director:
     """Joga a partida do roteiro num navegador gravado pelo screencast."""
     # O idioma do navegador rege os campos nativos, como o de data
     browser = playwright.chromium.launch(args=["--lang=pt-BR"])
@@ -194,8 +202,6 @@ def film(playwright: Playwright, app_url: str, only: str | None) -> Director:
     director.start_recording()
     try:
         run(director, page)
-    except SceneRecorded:
-        pass
     except Exception:
         page.screenshot(path=WORK_DIR / "failure.png")
         print(f"A tela no momento da falha: {WORK_DIR / 'failure.png'}")
@@ -211,11 +217,17 @@ def export(director: Director) -> None:
     clips, gifs = WORK_DIR / "clips", OUTPUT_DIR / "gifs"
     clips.mkdir(parents=True, exist_ok=True)
     gifs.mkdir(parents=True, exist_ok=True)
-    for scene in (s for s in director.scenes if director.keeps(s.name)):
+
+    def export_scene(scene: Scene) -> None:
         clip = clips / f"{scene.name}.mp4"
-        print(f"Exportando {scene.name} ({scene.end - scene.start:.0f} s)")
         render_scene(director.frames, scene, clip)
         make_gif(clip, gifs / f"{scene.name}.gif")
+        print(f"Exportada {scene.name} ({scene.end - scene.start:.0f} s)")
+
+    kept = [scene for scene in director.scenes if director.keeps(scene.name)]
+    with ThreadPoolExecutor(EXPORT_WORKERS) as pool:
+        # A lista espera todas e repassa o erro da cena que falhar
+        list(pool.map(export_scene, kept))
 
 
 def git(*args: str, env: dict[str, str] | None = None) -> str:
@@ -287,7 +299,13 @@ def main() -> None:
         "command", nargs="?", choices=["record", "publish", "pull", "fetch-data"]
     )
     parser.add_argument("--skip-build", action="store_true")
-    parser.add_argument("--scene", choices=SCENES, help="regrava só esta cena")
+    parser.add_argument(
+        "--scene",
+        action="append",
+        default=[],
+        choices=SCENES,
+        help="regrava só esta cena; repita para pedir mais de uma",
+    )
     args = parser.parse_args()
 
     if args.command == "fetch-data":

@@ -9,7 +9,7 @@ foi pintado, no mesmo relógio (`time.time()`) em que as ações são anotadas.
 import base64
 import math
 import time
-from collections.abc import Generator
+from collections.abc import Callable, Collection, Generator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -58,7 +58,7 @@ class Frame:
 
 
 class SceneRecorded(Exception):  # noqa: N818 - é sinal de parada, o roteiro terminou bem
-    """A cena pedida terminou: o roteiro para aqui."""
+    """A última cena pedida do bloco terminou: o bloco para aqui."""
 
 
 @dataclass
@@ -81,9 +81,9 @@ class Director:
         cdp: CDPSession,
         frames_dir: Path,
         shots_dir: Path,
-        only: str | None = None,
+        only: Collection[str] = (),
     ):
-        """Com `only`, o roteiro roda até essa cena e só ela grava screenshots."""
+        """`only` são as cenas pedidas; vazio pede todas, e as telas entre elas."""
         self.only = only
         self.page = page
         self.cdp = cdp
@@ -92,6 +92,7 @@ class Director:
         self.frames: list[Frame] = []
         self.scenes: list[Scene] = []
         self._scene: Scene | None = None
+        self._last: str | None = None
         self._mouse = (VIEWPORT.width / 2, VIEWPORT.height / 2)
         self._recording = False
 
@@ -143,12 +144,25 @@ class Director:
             scene.end = time.time()
             self.scenes.append(scene)
             self._scene = None
-        if name == self.only:
+        if name == self._last:
             raise SceneRecorded
+
+    def play(self, scenes: Sequence[str], block: Callable[[], None]) -> None:
+        """
+        Roda um bloco do roteiro, que tem as cenas `scenes`. Com cenas pedidas, ele vai
+        até a última delas; sem, vai até o fim, com o que vem depois da última cena.
+        """
+        self._last = [s for s in scenes if self.keeps(s)][-1] if self.only else None
+        try:
+            block()
+        except SceneRecorded:
+            pass
+        finally:
+            self._last = None
 
     def keeps(self, name: str | None) -> bool:
         """A saída da cena `name` vai para o disco nesta gravação."""
-        return self.only is None or name == self.only
+        return not self.only or name in self.only
 
     def wait(self, seconds: float) -> None:
         self.page.wait_for_timeout(seconds * 1000)

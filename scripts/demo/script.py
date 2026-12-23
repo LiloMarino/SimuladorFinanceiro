@@ -2,42 +2,24 @@
 O roteiro da demonstração: uma partida do lobby ao resultado, cena por cena, e depois o
 que se joga fora dela.
 
+As cenas se agrupam em blocos (`BLOCKS`). Cada bloco começa com a sala nas regras do
+config e sem partida aberta, e por isso roda sozinho; dentro dele, uma cena continua a
+partida da anterior.
+
 Cada cena vira um MP4 e um GIF com o nome dela; as screenshots saem nos momentos em
 que a tela mostra algo que as páginas de "Como usar" querem ilustrar. Entre as cenas, o
 roteiro abre as telas que só pedem screenshot e prepara pela API as partidas seguintes.
 """
 
 import re
+from collections.abc import Callable
+from dataclasses import dataclass
 from urllib.parse import urljoin
 
 from playwright.sync_api import APIRequestContext, Locator, Page, expect
 
 from scripts.demo.director import Director
 from scripts.demo.server import demo_settings
-
-# Na ordem em que o roteiro grava
-SCENES = (
-    "lobby",
-    "stocks",
-    "fixed-income",
-    "time",
-    "strategies",
-    "statistics",
-    "closing",
-    "government",
-    "map",
-    "president",
-    "backtest",
-    "bots",
-    "future-data",
-    "correlation",
-    "treasury",
-    "credit",
-    "target-stop",
-    "fund",
-    "profession",
-    "guided",
-)
 
 # Os presets que o lobby oferece, como diferença das regras do config.toml. O último
 # gravado fica aplicado, e a cena escolhe o primeiro, o que joga as regras do config
@@ -160,10 +142,11 @@ def room_rules(api: APIRequestContext, page: Page) -> dict:
     return api.get(urljoin(page.url, "/api/simulation/settings")).json()["simulation"]
 
 
-def save_presets(page: Page) -> None:
+def save_presets(page: Page) -> dict:
     """
     Grava os presets antes do primeiro login, numa sessão à parte: o host se registra,
     grava e apaga a conta, e a cena do lobby entra como quem chega pela primeira vez.
+    Devolve as regras do config, de onde cada bloco parte.
     """
     browser = page.context.browser
     assert browser is not None
@@ -179,23 +162,61 @@ def save_presets(page: Page) -> None:
         send(api, page, "POST", "/api/presets", {"name": name, "rules": rules})
     send(api, page, "DELETE", "/api/user")
     context.close()
+    return base
 
 
-def stop_match(page: Page, changes: dict) -> dict:
-    """Encerra a partida aberta e grava as regras da sala com as mudanças."""
-    status = page.request.get(urljoin(page.url, "/api/simulation/status")).json()
-    if status["active"]:
-        send(page.request, page, "POST", "/api/simulation/stop")
+def sign_in(page: Page) -> None:
+    """Entra na sala pela API, quando a cena do lobby fica fora da gravação."""
+    nickname = demo_settings()["host"]["nickname"]
+    send(page.request, page, "POST", "/api/user/register", {"nickname": nickname})
+    page.goto(urljoin(page.url, "/lobby"))
+    page.get_by_role("button", name="Iniciar nova simulação").wait_for()
+    start_match(page)
+
+
+def prepare_account(page: Page) -> None:
+    """
+    A conquista pertence à partida em que sai, e a tela de fim lista as da partida: as
+    básicas saem na partida que abre a gravação, e as cenas jogam as seguintes, onde
+    fica para a cena do tempo a de render mais que o Ibovespa.
+    """
+    quiet_notifications(page)
+    unlock(page, "first_buy", "first_fixed_income", "empty_cash", "ace_score")
+
+
+def reset_room(page: Page, base: dict) -> None:
+    """
+    Deixa a sala como cada bloco a espera: sem partida, sem bots e nas regras `base`. O
+    nome fica o que a sala sugere, porque cada partida tem o seu.
+    """
+    api = page.request
+    if api.get(urljoin(page.url, "/api/simulation/status")).json()["active"]:
+        send(api, page, "POST", "/api/simulation/stop")
+    for player in api.get(urljoin(page.url, "/api/simulation/players")).json():
+        if player["bot"]:
+            path = f"/api/simulation/bots/{player['nickname']}"
+            send(api, page, "DELETE", path)
+    change_rules(page, {key: base[key] for key in base if key != "name"})
+
+
+def change_rules(page: Page, changes: dict) -> dict:
+    """Grava as regras da sala com as mudanças."""
     rules = room_rules(page.request, page) | changes
     send(page.request, page, "PUT", "/api/simulation/settings", rules)
     return rules
 
 
-def restart_match(page: Page, changes: dict) -> None:
-    """Encerra a partida aberta e inicia outra, com as regras da sala e as mudanças."""
-    send(
-        page.request, page, "POST", "/api/simulation/create", stop_match(page, changes)
-    )
+def start_match(page: Page, changes: dict | None = None) -> None:
+    """Inicia uma partida com as regras da sala e as mudanças."""
+    rules = change_rules(page, changes or {})
+    send(page.request, page, "POST", "/api/simulation/create", rules)
+
+
+def open_portfolio(director: Director, page: Page) -> None:
+    """A carteira da partida recém-criada, recarregada e sem avisos."""
+    director.wait(1.0)
+    page.goto(urljoin(page.url, "/portfolio"))
+    page.get_by_role("heading", name="Carteira").wait_for()
 
 
 def start_government_match(director: Director, page: Page) -> None:
@@ -203,7 +224,7 @@ def start_government_match(director: Director, page: Page) -> None:
     Uma partida própria, avançada fora de cena pela campanha até pouco antes do prazo
     de filiação, 3 de abril: a cena funda o partido e tem menos meses para correr.
     """
-    restart_match(page, GOVERNMENT_RULES | {"game_type": "CLASSIC"})
+    start_match(page, GOVERNMENT_RULES)
     page.goto(urljoin(page.url, "/election"))
     speed(page, 100).click()
     # A abertura da campanha pausa a partida sozinha
@@ -220,9 +241,8 @@ def start_government_match(director: Director, page: Page) -> None:
     page.get_by_role("button", name="Fundar partido").wait_for()
 
 
-def run(director: Director, page: Page) -> None:
-    save_presets(page)
-
+def lobby(director: Director, page: Page) -> None:
+    """O primeiro login, a escolha de um preset e o início da partida."""
     with director.scene("lobby"):
         director.fill(
             page.get_by_label("Seu nickname"),
@@ -248,17 +268,11 @@ def run(director: Director, page: Page) -> None:
         director.click(page.get_by_role("button", name="Iniciar nova simulação"))
         page.get_by_role("heading", name="Carteira").wait_for()
 
-    portfolio = page.url
-    quiet_notifications(page)
-    # A conquista pertence à partida em que sai, e a tela de fim lista as da partida:
-    # as básicas saem nesta, e as cenas jogam a seguinte, onde fica para a cena do tempo
-    # a de render mais que o Ibovespa
-    unlock(page, "first_buy", "first_fixed_income", "empty_cash", "ace_score")
-    restart_match(page, {})
-    director.wait(1.0)
-    page.goto(portfolio)
-    page.get_by_role("heading", name="Carteira").wait_for()
 
+def match(director: Director, page: Page) -> None:
+    """Da primeira compra ao resultado, e as telas de fora da partida."""
+    start_match(page)
+    open_portfolio(director, page)
     preload(
         director,
         sidebar(page, "Renda variável"),
@@ -397,19 +411,6 @@ def run(director: Director, page: Page) -> None:
     director.shot("match-result")
 
     lobby_tours(director, page)
-    government(director, page)
-    election_map(director, page)
-    president(director, page)
-    backtest(director, page)
-    bots(director, page)
-    future_data(director, page)
-    correlation(director, page)
-    treasury(director, page)
-    credit(director, page)
-    target_stop(director, page)
-    fund(director, page)
-    profession(director, page)
-    guided(director, page)
 
 
 def lobby_tours(director: Director, page: Page) -> None:
@@ -470,6 +471,13 @@ def lobby_tours(director: Director, page: Page) -> None:
     director.shot("fixed-income-bond")
 
 
+def campaign(director: Director, page: Page) -> None:
+    """Uma partida com governo: a eleição, o mapa dela e a presidência."""
+    government(director, page)
+    election_map(director, page)
+    president(director, page)
+
+
 def government(director: Director, page: Page) -> None:
     """Do partido fundado ao resultado do primeiro turno."""
     start_government_match(director, page)
@@ -527,16 +535,6 @@ def government(director: Director, page: Page) -> None:
 
 def backtest(director: Director, page: Page) -> None:
     """Três estratégias no mesmo mercado, do formulário ao relatório."""
-    config = demo_settings()["simulation"]
-    stop_match(
-        page,
-        {
-            "government_enabled": False,
-            "first_election": None,
-            "start_date": config["start_date"],
-            "end_date": config["end_date"],
-        },
-    )
     page.goto(urljoin(page.url, "/lobby"))
     preload(director, navigation(page, re.compile("Testar estratégias")))
     page.go_back()
@@ -624,7 +622,7 @@ def back_to_lobby(director: Director, page: Page) -> None:
 
 
 def bots(director: Director, page: Page) -> None:
-    """Quatro bots de uma vez na sala; saem depois, e a sala volta a ter só o host."""
+    """Quatro bots de uma vez na sala."""
     back_to_lobby(director, page)
     with director.scene("bots"):
         director.click(page.get_by_role("button", name="Adicionar bot").first)
@@ -638,11 +636,6 @@ def bots(director: Director, page: Page) -> None:
         dialog.wait_for(state="hidden")
         wait_toasts(page)
         director.wait(1.5)
-    players = page.request.get(urljoin(page.url, "/api/simulation/players")).json()
-    for player in players:
-        if player["bot"]:
-            path = f"/api/simulation/bots/{player['nickname']}"
-            send(page.request, page, "DELETE", path)
 
 
 def future_data(director: Director, page: Page) -> None:
@@ -692,10 +685,8 @@ def correlation(director: Director, page: Page) -> None:
 
 def treasury(director: Director, page: Page) -> None:
     """Título do Tesouro: a taxa travada e quanto volta no vencimento."""
-    restart_match(page, {})
-    director.wait(1.0)
-    page.goto(urljoin(page.url, "/portfolio"))
-    page.get_by_role("heading", name="Carteira").wait_for()
+    start_match(page)
+    open_portfolio(director, page)
     preload(director, sidebar(page, "Tesouro"), sidebar(page, "Carteira"))
     with director.scene("treasury"):
         director.click(sidebar(page, "Tesouro"))
@@ -723,7 +714,8 @@ def treasury(director: Director, page: Page) -> None:
 
 def credit(director: Director, page: Page) -> None:
     """Do simulador do empréstimo ao contrato assinado."""
-    to_top(page)
+    start_match(page)
+    open_portfolio(director, page)
     preload(director, sidebar(page, "Crédito"), sidebar(page, "Carteira"))
     with director.scene("credit"):
         director.click(sidebar(page, "Crédito"))
@@ -747,7 +739,8 @@ def credit(director: Director, page: Page) -> None:
 
 def target_stop(director: Director, page: Page) -> None:
     """Saída programada de PETR4: o ganho no alvo e a perda na proteção."""
-    to_top(page)
+    start_match(page)
+    open_portfolio(director, page)
     director.click(sidebar(page, "Renda variável"))
     director.click(page.get_by_role("row", name=re.compile(r"^PETR4")))
     page.locator("#order-size").fill("100")
@@ -785,10 +778,8 @@ def target_stop(director: Director, page: Page) -> None:
 
 def fund(director: Director, page: Page) -> None:
     """A gestora fundada, com nome, sigla e taxas, e listada na sala."""
-    restart_match(page, {"funds_enabled": True})
-    director.wait(1.0)
-    page.goto(urljoin(page.url, "/portfolio"))
-    page.get_by_role("heading", name="Carteira").wait_for()
+    start_match(page, {"funds_enabled": True})
+    open_portfolio(director, page)
     preload(director, sidebar(page, "Gestoras"), sidebar(page, "Carteira"))
     with director.scene("fund"):
         director.click(sidebar(page, "Gestoras"))
@@ -819,10 +810,9 @@ def fund(director: Director, page: Page) -> None:
 
 def profession(director: Director, page: Page) -> None:
     """O Locador compra um imóvel da oferta do mês."""
-    rules = stop_match(
+    rules = change_rules(
         page,
         {
-            "funds_enabled": False,
             "game_type": "FINANCIAL_INDEPENDENCE",
             "salary_mode": "PROFESSIONS",
             "monthly_salary": "5000",
@@ -832,9 +822,7 @@ def profession(director: Director, page: Page) -> None:
     send(page.request, page, "PUT", path, {"profession": "LANDLORD"})
     send(page.request, page, "POST", "/api/simulation/create", rules)
     debug(page, f"set_cash {demo_settings()['host']['nickname']} 600000")
-    director.wait(1.0)
-    page.goto(urljoin(page.url, "/portfolio"))
-    page.get_by_role("heading", name="Carteira").wait_for()
+    open_portfolio(director, page)
     preload(director, sidebar(page, "Profissão"), sidebar(page, "Renda variável"))
     with director.scene("profession"):
         director.click(sidebar(page, "Profissão"))
@@ -854,7 +842,6 @@ def profession(director: Director, page: Page) -> None:
 
 def guided(director: Director, page: Page) -> None:
     """A partida guiada começa e o primeiro objetivo se cumpre."""
-    stop_match(page, {"game_type": "CLASSIC", "salary_mode": "EQUAL"})
     back_to_lobby(director, page)
     with director.scene("guided"):
         director.click(page.get_by_role("button", name=re.compile("^Tutoriais")))
@@ -880,3 +867,46 @@ def guided(director: Director, page: Page) -> None:
         director.click(buy)
         aside.get_by_text("A partida pausou aqui").wait_for()
         director.wait(2.5)
+
+
+@dataclass(frozen=True)
+class Block:
+    """Cenas que se gravam juntas, na ordem em que `play` passa por elas."""
+
+    scenes: tuple[str, ...]
+    play: Callable[[Director, Page], None]
+
+
+# Na ordem em que o roteiro grava, depois da cena do lobby
+BLOCKS = (
+    Block(
+        ("stocks", "fixed-income", "time", "strategies", "statistics", "closing"),
+        match,
+    ),
+    Block(("government", "map", "president"), campaign),
+    Block(("backtest",), backtest),
+    Block(("bots",), bots),
+    Block(("future-data",), future_data),
+    Block(("correlation",), correlation),
+    Block(("treasury",), treasury),
+    Block(("credit",), credit),
+    Block(("target-stop",), target_stop),
+    Block(("fund",), fund),
+    Block(("profession",), profession),
+    Block(("guided",), guided),
+)
+SCENES = ("lobby", *(scene for block in BLOCKS for scene in block.scenes))
+
+
+def run(director: Director, page: Page) -> None:
+    """Grava os blocos que têm alguma das cenas pedidas."""
+    base = save_presets(page)
+    if director.keeps("lobby"):
+        lobby(director, page)
+    else:
+        sign_in(page)
+    prepare_account(page)
+    for block in BLOCKS:
+        if any(map(director.keeps, block.scenes)):
+            reset_room(page, base)
+            director.play(block.scenes, lambda play=block.play: play(director, page))
