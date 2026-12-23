@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-23):** Entrou a versão 5.2, de balanceamento da gestora e do mercado, e o jogo pela internet passou para a 5.3. Registradas as ideias de Vida e profissão, Banco, Empresas, crédito privado e opções.
+> **Última mudança (2026-12-23):** Entraram na versão 5.2, em primeiro, as correções da data da próxima reunião do Copom e das parcelas do IPCA.
 
 ## Glossário
 
@@ -54,6 +54,7 @@
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
 | [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | — | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
+| [**F457**](#f457) | Correção | Data do Copom no passado e parcelas do IPCA que não fecham | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (28 itens — clique pra expandir)</strong></summary>
@@ -103,17 +104,18 @@
 >
 > **Serve:** N23, N8, N4, N15
 >
-> **Progresso:** 0/7 concluídos
+> **Progresso:** 0/8 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ⏳ Pendente |
-| 2 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
-| 3 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
-| 4 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
-| 5 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ⏳ Pendente |
-| 6 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
-| 7 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
+| 1 | [**F457**](#f457) | Correção | Data do Copom no passado e parcelas do IPCA que não fecham | — | ⏳ Pendente |
+| 2 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ⏳ Pendente |
+| 3 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
+| 4 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
+| 5 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
+| 6 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ⏳ Pendente |
+| 7 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
+| 8 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
@@ -156,9 +158,10 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 · 1º | 5 | Médio | Bom | ⏳ |
-| [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 · 5º | 0 | Baixo | Excelente | ⏳ |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 6º | 0 | — | — | 🔍 |
+| [**F457**](#f457) | Correção | Data do Copom no passado e parcelas do IPCA que não fecham | M30 · 5.2 · 1º | 0 | Baixo | Bom | ⏳ |
+| [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 · 2º | 5 | Médio | Bom | ⏳ |
+| [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 · 6º | 0 | Baixo | Excelente | ⏳ |
+| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 7º | 0 | — | — | 🔍 |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -185,6 +188,7 @@
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
+| **F457** | Correção | Data do Copom no passado e parcelas do IPCA que não fecham | — | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -266,6 +270,14 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 - **Documentação:** o catálogo de estratégias cita a opção nova.
 
 **Aceite:** um teste em que a estratégia, com o indexador na SELIC, aplica o caixa de cada pregão no Tesouro Selic, e outro em que o rebalanceamento mantém o alvo dele.
+
+<a id="f457"></a>
+**F457 — Correções da 5.1.0: data do Copom no passado e parcelas do IPCA que não fecham.** Dois defeitos de tela vistos em 23/12/2026, numa partida com a expansão Governo. Os dois se resolvem só no front.
+
+1. **Próxima reunião do Copom no passado.** Sintoma: com a Selic nas mãos do governo e presidente do computador, o cartão "Selic no Copom" mostra "Próxima reunião 14 fev · Hoje" em 01/07/2013. Causa: até o primeiro presidente de jogador tomar posse, `selic_by_government()` é falso e nenhuma reunião acontece, então `next_selic_meeting` devolve a primeira do mandato, já passada. Conserto: em `selic-card.tsx`, o indicador "Próxima reunião" aparece só com `by_government`; o texto do cartão já diz que quem decide até lá é o Banco Central.
+2. **Parcelas do IPCA que não somam o total.** Sintoma: em "De onde vem o IPCA" as parcelas somam 6,31% e o total mostra 6,19%. Causa, pela leitura do código: `IpcaBreakdown` (`effects-card.tsx`) soma ao IPCA da história os pontos em vigor hoje, e o IPCA da partida é o acumulado de 12 meses, em que cada mês leva só a sua fração dos pontos que havia nele. Decidido em 23/12/2026: separar as duas leituras. As parcelas seguem sendo a pressão de hoje, iguais às da tabela acima; a tela mostra o IPCA atual e, à parte, quanto ele seria com essa pressão valendo o ano inteiro, com título e legenda dizendo isso.
+
+**Aceite:** a data da próxima reunião nunca é anterior à data do jogo, e todo total apresentado como soma das parcelas é igual à soma delas.
 
 ---
 
