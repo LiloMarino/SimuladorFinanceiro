@@ -31,7 +31,6 @@ from playwright.sync_api import (
 
 from backend.core.utils import PROJECT_ROOT
 from scripts.demo.__main__ import import_stocks, missing_indicators
-from scripts.demo.script import sidebar
 from scripts.demo.server import (
     base_database_url,
     build_frontend,
@@ -39,6 +38,7 @@ from scripts.demo.server import (
     demo_settings,
     recording_database,
 )
+from scripts.demo.steps import sidebar
 
 WORK_DIR = PROJECT_ROOT / "build" / "canvas"
 # O conteúdo da página, dentro da casca (menu e topbar): é o que o port copia para o canvas

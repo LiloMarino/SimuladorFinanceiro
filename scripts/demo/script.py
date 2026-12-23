@@ -2,13 +2,13 @@
 O roteiro da demonstração: uma partida do lobby ao resultado, cena por cena, e depois o
 que se joga fora dela.
 
-As cenas se agrupam em blocos (`BLOCKS`). Cada bloco começa com a sala nas regras do
-config e sem partida aberta, e por isso roda sozinho; dentro dele, uma cena continua a
-partida da anterior.
+As cenas e os álbuns se agrupam em blocos (`BLOCKS`). Cada bloco começa com a sala nas
+regras do config e sem partida aberta, e por isso roda sozinho; dentro dele, uma cena
+continua a partida da anterior.
 
 Cada cena vira um MP4 e um GIF com o nome dela; as screenshots saem nos momentos em
-que a tela mostra algo que as páginas de "Como usar" querem ilustrar. Entre as cenas, o
-roteiro abre as telas que só pedem screenshot e prepara pela API as partidas seguintes.
+que a tela mostra algo que as páginas de "Como usar" querem ilustrar. As telas que não
+pedem vídeo vêm dos álbuns (`albums.py`).
 """
 
 import re
@@ -16,10 +16,43 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import urljoin
 
-from playwright.sync_api import APIRequestContext, Locator, Page, expect
+from playwright.sync_api import Locator, Page, expect
 
+from scripts.demo.albums import (
+    funds_screens,
+    goal_screens,
+    government_screens,
+    guided_screens,
+    lobby_screens,
+    match_screens,
+    multiplayer_screens,
+    profession_screens,
+)
 from scripts.demo.director import Director
 from scripts.demo.server import demo_settings
+from scripts.demo.steps import (
+    back_to_lobby,
+    card,
+    change_rules,
+    debug,
+    government_entry,
+    guided_order,
+    navigation,
+    open_portfolio,
+    pause,
+    quiet_notifications,
+    reload_quietly,
+    reset_room,
+    room_rules,
+    send,
+    sidebar,
+    speed,
+    start_government_match,
+    start_match,
+    to_top,
+    unlock,
+    wait_toasts,
+)
 
 # Os presets que o lobby oferece, como diferença das regras do config.toml. O último
 # gravado fica aplicado, e a cena escolhe o primeiro, o que joga as regras do config
@@ -31,42 +64,6 @@ PRESETS = {
     },
 }
 
-# A expansão pede cinco anos de partida, e a eleição cai dentro das cotações
-GOVERNMENT_RULES = {
-    "government_enabled": True,
-    "start_date": "2021-01-05",
-    "end_date": "2026-01-05",
-    "first_election": "2022-10-02",
-}
-
-
-def sidebar(page: Page, name: str | re.Pattern[str]):
-    return page.get_by_role("link", name=name, exact=True)
-
-
-def navigation(page: Page, name: str | re.Pattern[str]):
-    """Os atalhos do app aparecem como botão ou como link, conforme o componente."""
-    return page.get_by_role("link", name=name).or_(
-        page.get_by_role("button", name=name)
-    )
-
-
-def speed(page: Page, factor: int):
-    """O botão do topo que retoma a partida na velocidade pedida."""
-    return page.get_by_role("button", name=f"Velocidade {factor}×")  # noqa: RUF001
-
-
-def pause(director: Director, page: Page) -> None:
-    director.click(page.get_by_role("button", name="Pausar simulação"))
-
-
-def to_top(page: Page) -> None:
-    """Na partida quem rola é o miolo ao lado do menu, e ele mantém a posição entre telas."""
-    page.evaluate(
-        "for (const el of [window, document.querySelector('[data-slot=sidebar-inset]')])"
-        " el?.scrollTo(0, 0)"
-    )
-
 
 def preload(director: Director, *targets: Locator) -> None:
     """
@@ -77,69 +74,6 @@ def preload(director: Director, *targets: Locator) -> None:
         director.click(target)
         director.wait(1.0)
     to_top(director.page)
-
-
-def wait_news(page: Page) -> None:
-    """A abertura da campanha abre no meio da tela, por cima dos alvos, e fecha sozinha."""
-    page.get_by_role("dialog", name="Edição extra do jornal").wait_for(state="hidden")
-
-
-def wait_toasts(page: Page) -> None:
-    """Os avisos flutuantes saem sozinhos; a tela fica limpa quando o último some."""
-    page.locator("[data-sonner-toast]").first.wait_for(state="detached")
-
-
-def quiet_notifications(page: Page) -> None:
-    """
-    Deixa as manchetes só no histórico do jornal e desliga o aviso da retrospectiva do
-    ano, pelos ajustes que a tela Configurações grava.
-    """
-    url = urljoin(page.url, "/api/settings")
-    settings = page.request.get(url).json()
-    news = settings["notifications"]["news"]
-    settings["notifications"]["news"] = dict.fromkeys(news, "HISTORY_ONLY")
-    settings["notifications"]["toasts"]["YEAR_REVIEW"] = False
-    send(page.request, page, "PUT", "/api/settings", settings)
-
-
-def debug(page: Page, *lines: str) -> None:
-    """Prepara o estado da partida pelos comandos do console de debug."""
-    for line in lines:
-        send(page.request, page, "POST", "/api/debug/command", {"line": line})
-
-
-def reload_quietly(director: Director, page: Page) -> None:
-    """
-    A página recarregada lê as preferências e começa sem os avisos do que foi preparado.
-    """
-    director.wait(1.0)
-    page.reload()
-
-
-def unlock(page: Page, *codes: str) -> None:
-    """As conquistas desbloqueadas fora de cena deixam o vídeo sem o aviso delas."""
-    nickname = demo_settings()["host"]["nickname"]
-    debug(page, *(f"unlock_achievement {nickname} {code}" for code in codes))
-
-
-def card(page: Page, title: str):
-    return page.locator('[data-slot="card"]').filter(has_text=title).first
-
-
-def send(
-    api: APIRequestContext,
-    page: Page,
-    method: str,
-    path: str,
-    data: dict | None = None,
-) -> None:
-    response = api.fetch(urljoin(page.url, path), method=method, data=data)
-    if not response.ok:
-        raise RuntimeError(f"{method} {path}: HTTP {response.status} {response.text()}")
-
-
-def room_rules(api: APIRequestContext, page: Page) -> dict:
-    return api.get(urljoin(page.url, "/api/simulation/settings")).json()["simulation"]
 
 
 def save_presets(page: Page) -> dict:
@@ -182,63 +116,6 @@ def prepare_account(page: Page) -> None:
     """
     quiet_notifications(page)
     unlock(page, "first_buy", "first_fixed_income", "empty_cash", "ace_score")
-
-
-def reset_room(page: Page, base: dict) -> None:
-    """
-    Deixa a sala como cada bloco a espera: sem partida, sem bots e nas regras `base`. O
-    nome fica o que a sala sugere, porque cada partida tem o seu.
-    """
-    api = page.request
-    if api.get(urljoin(page.url, "/api/simulation/status")).json()["active"]:
-        send(api, page, "POST", "/api/simulation/stop")
-    for player in api.get(urljoin(page.url, "/api/simulation/players")).json():
-        if player["bot"]:
-            path = f"/api/simulation/bots/{player['nickname']}"
-            send(api, page, "DELETE", path)
-    change_rules(page, {key: base[key] for key in base if key != "name"})
-
-
-def change_rules(page: Page, changes: dict) -> dict:
-    """Grava as regras da sala com as mudanças."""
-    rules = room_rules(page.request, page) | changes
-    send(page.request, page, "PUT", "/api/simulation/settings", rules)
-    return rules
-
-
-def start_match(page: Page, changes: dict | None = None) -> None:
-    """Inicia uma partida com as regras da sala e as mudanças."""
-    rules = change_rules(page, changes or {})
-    send(page.request, page, "POST", "/api/simulation/create", rules)
-
-
-def open_portfolio(director: Director, page: Page) -> None:
-    """A carteira da partida recém-criada, recarregada e sem avisos."""
-    director.wait(1.0)
-    page.goto(urljoin(page.url, "/portfolio"))
-    page.get_by_role("heading", name="Carteira").wait_for()
-
-
-def start_government_match(director: Director, page: Page) -> None:
-    """
-    Uma partida própria, avançada fora de cena pela campanha até pouco antes do prazo
-    de filiação, 3 de abril: a cena funda o partido e tem menos meses para correr.
-    """
-    start_match(page, GOVERNMENT_RULES)
-    page.goto(urljoin(page.url, "/election"))
-    speed(page, 100).click()
-    # A abertura da campanha pausa a partida sozinha
-    page.get_by_text("Campanha aberta").first.wait_for(timeout=120_000)
-    page.get_by_text(re.compile("Pausado")).first.wait_for()
-    wait_news(page)
-    speed(page, 100).click()
-    page.get_by_text(re.compile("fev 2022")).first.wait_for(timeout=60_000)
-    page.get_by_role("button", name="Pausar simulação").click()
-    # Caixa para a contribuição mensal do partido até o primeiro turno
-    debug(page, f"set_cash {demo_settings()['host']['nickname']} 30000")
-    unlock(page, "own_party", "doubled_capital")
-    reload_quietly(director, page)
-    page.get_by_role("button", name="Fundar partido").wait_for()
 
 
 def lobby(director: Director, page: Page) -> None:
@@ -343,7 +220,6 @@ def match(director: Director, page: Page) -> None:
         )
         pause(director, page)
     wait_toasts(page)
-    director.shot("portfolio")
 
     preload(
         director,
@@ -407,68 +283,6 @@ def match(director: Director, page: Page) -> None:
         )
         page.wait_for_url("**/match-result/**")
         page.get_by_text("Conquistas nesta partida").wait_for()
-    director.wait(1.0)
-    director.shot("match-result")
-
-    lobby_tours(director, page)
-
-
-def lobby_tours(director: Director, page: Page) -> None:
-    """Do resultado de volta ao lobby: as ferramentas de fora da partida e a corrida à meta."""
-    director.click(navigation(page, "Voltar ao lobby"))
-    page.wait_for_url("**/lobby")
-    director.wait(1.0)
-    director.shot("invite", page.locator("header").filter(has_text="Convide pelo link"))
-
-    director.click(page.get_by_role("button", name=re.compile(r"^Central de dados")))
-    page.wait_for_url("**/import-assets")
-    director.wait(2.0)
-    # A rota nova herda a rolagem do lobby; a imagem começa no topo, com as abas
-    page.evaluate("window.scrollTo(0, 0)")
-    director.shot("import-assets")
-    page.go_back()
-
-    director.click(
-        page.get_by_role("button", name=re.compile(r"^Correlação entre ativos"))
-    )
-    page.wait_for_url("**/correlation")
-    director.wait(1.0)
-    director.click(page.get_by_role("button", name="Um de cada setor").first)
-    director.wait(3.0)
-    director.shot("correlation")
-    page.go_back()
-
-    director.click(navigation(page, re.compile(r"^Conquistas")))
-    page.wait_for_url("**/achievements")
-    director.wait(2.0)
-    director.shot("achievements")
-    page.go_back()
-
-    # A corrida à meta é uma segunda partida: a página de meta não existe na Clássica
-    director.click(page.get_by_role("button", name="Editar regras"))
-    director.click(page.get_by_role("radio", name=re.compile(r"^Corrida à meta")))
-    director.wait(2.5)
-    director.click(page.get_by_role("button", name="Fechar", exact=True).last)
-    director.click(page.get_by_role("button", name="Iniciar nova simulação"))
-    page.get_by_role("heading", name="Carteira").wait_for()
-    director.click(sidebar(page, "Meta"))
-    director.click(speed(page, 100))
-    # A pausa cai no meio do ano, longe dos avisos da virada. A 100x o topo passa por um
-    # mês num piscar, e a espera aceita uma faixa deles
-    page.get_by_text(re.compile("(jun|jul|ago|set|out) 2023")).first.wait_for(
-        timeout=60_000
-    )
-    pause(director, page)
-    director.wait(1.0)
-    director.shot("goal")
-
-    # O diálogo de aplicação, com a carteira cheia da partida recém-criada
-    director.click(sidebar(page, "Renda fixa"))
-    bond = page.get_by_role("row", name=re.compile(r"^CDB")).first
-    director.click(bond.get_by_role("button", name="Investir"))
-    director.fill(page.get_by_label("Quanto investir"), "300000")
-    director.wait(1.0)
-    director.shot("fixed-income-bond")
 
 
 def campaign(director: Director, page: Page) -> None:
@@ -561,11 +375,6 @@ def backtest(director: Director, page: Page) -> None:
         director.wait(1.0)
 
 
-def government_entry(page: Page) -> Locator:
-    """A entrada do menu: o aviso de eleição do topo também é um link "Governo"."""
-    return sidebar(page, re.compile("^Governo")).first
-
-
 def election_map(director: Director, page: Page) -> None:
     """Na campanha que o governo deixou, três lentes do mapa."""
     page.keyboard.press("Escape")
@@ -613,12 +422,6 @@ def president(director: Director, page: Page) -> None:
         director.wait(1.5)
         director.click(page.get_by_role("button", name="Ver a votação").first)
         director.wait(4.0)
-
-
-def back_to_lobby(director: Director, page: Page) -> None:
-    page.goto(urljoin(page.url, "/lobby"))
-    page.get_by_role("button", name="Iniciar nova simulação").wait_for()
-    director.wait(1.0)
 
 
 def bots(director: Director, page: Page) -> None:
@@ -850,10 +653,7 @@ def guided(director: Director, page: Page) -> None:
         aside = page.get_by_role("complementary", name="Objetivos da partida guiada")
         aside.wait_for()
         director.wait(3.0)
-        hint = aside.get_by_text(re.compile("abra a .* e compre")).inner_text()
-        match = re.search(r"abra a (\w+) e compre (\d+)", hint)
-        assert match, f"o objetivo não diz a ação e a quantidade: {hint!r}"
-        ticker, quantity = match.groups()
+        ticker, quantity = guided_order(aside)
         director.click(sidebar(page, "Renda variável"))
         director.click(page.get_by_role("row", name=re.compile(f"^{ticker}")))
         order = card(page, "Nova ordem")
@@ -871,9 +671,9 @@ def guided(director: Director, page: Page) -> None:
 
 @dataclass(frozen=True)
 class Block:
-    """Cenas que se gravam juntas, na ordem em que `play` passa por elas."""
+    """Cenas e álbuns que se gravam juntos, na ordem em que `play` passa por eles."""
 
-    scenes: tuple[str, ...]
+    names: tuple[str, ...]
     play: Callable[[Director, Page], None]
 
 
@@ -894,12 +694,20 @@ BLOCKS = (
     Block(("fund",), fund),
     Block(("profession",), profession),
     Block(("guided",), guided),
+    Block(("lobby-screens",), lobby_screens),
+    Block(("match-screens",), match_screens),
+    Block(("goal-screens",), goal_screens),
+    Block(("government-screens",), government_screens),
+    Block(("funds-screens",), funds_screens),
+    Block(("profession-screens",), profession_screens),
+    Block(("guided-screens",), guided_screens),
+    Block(("multiplayer-screens",), multiplayer_screens),
 )
-SCENES = ("lobby", *(scene for block in BLOCKS for scene in block.scenes))
+NAMES = ("lobby", *(name for block in BLOCKS for name in block.names))
 
 
 def run(director: Director, page: Page) -> None:
-    """Grava os blocos que têm alguma das cenas pedidas."""
+    """Grava os blocos que têm alguma cena ou álbum pedido."""
     base = save_presets(page)
     if director.keeps("lobby"):
         lobby(director, page)
@@ -907,6 +715,6 @@ def run(director: Director, page: Page) -> None:
         sign_in(page)
     prepare_account(page)
     for block in BLOCKS:
-        if any(map(director.keeps, block.scenes)):
+        if any(map(director.keeps, block.names)):
             reset_room(page, base)
-            director.play(block.scenes, lambda play=block.play: play(director, page))
+            director.play(block.names, lambda play=block.play: play(director, page))

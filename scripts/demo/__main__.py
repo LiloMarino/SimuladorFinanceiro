@@ -6,12 +6,14 @@ Uso:
     pnpm demo --skip-build       # usa o front já buildado em backend/static
     pnpm demo --scene guided     # regrava uma cena só; o resto de docs/static/demo fica
     pnpm demo --scene fund --scene guided    # regrava as cenas pedidas
+    pnpm demo --scene funds-screens          # regrava só as telas de um álbum
     pnpm demo publish            # publica docs/static/demo no branch `demo`
     pnpm demo pull               # baixa o branch `demo` para docs/static/demo, se a pasta estiver vazia
     pnpm demo fetch-data         # baixa de novo as cotações fixas (muda as imagens)
 
-`--scene` vai direto ao bloco da cena (`BLOCKS`, em `script.py`): a que continua a partida
-de outra joga também as anteriores do bloco, sem exportá-las.
+`--scene` aceita o nome de uma cena ou de um álbum (grupo de telas de uma partida, sem
+vídeo, em `albums.py`) e vai direto ao bloco dele (`BLOCKS`, em `script.py`): a cena que
+continua a partida de outra joga também as anteriores do bloco, sem exportá-las.
 
 Pede o ffmpeg no PATH, `POSTGRES_DEMO_DATABASE_URL` no .env e, uma vez,
 `uv run playwright install chromium`.
@@ -21,7 +23,6 @@ acumula binários a cada regravação. O build dos docs as busca de lá (`pull`)
 """
 
 import argparse
-import json
 import os
 import shutil
 import subprocess
@@ -29,35 +30,24 @@ import time
 from collections.abc import Collection
 from concurrent.futures import ThreadPoolExecutor
 
-from playwright.sync_api import APIRequestContext, Playwright, Route, sync_playwright
+from playwright.sync_api import APIRequestContext, Playwright, sync_playwright
 
 from backend.core.enum import IndicatorSeries
 from backend.core.utils import PROJECT_ROOT
 from scripts.demo.data import CRYPTOS, DATA_DIR, ETFS, STOCKS, fetch_data
-from scripts.demo.director import (
-    DEVICE_SCALE,
-    VIEWPORT,
-    Director,
-    Scene,
-)
+from scripts.demo.director import Director, Scene
 from scripts.demo.render import make_gif, render_scene
-from scripts.demo.script import SCENES, run
+from scripts.demo.script import NAMES, run
 from scripts.demo.server import (
-    DEMO_DIR,
     base_database_url,
     build_frontend,
     demo_server,
     recording_database,
 )
+from scripts.demo.steps import open_context
 
 WORK_DIR = PROJECT_ROOT / "build" / "demo"
 OUTPUT_DIR = PROJECT_ROOT / "docs" / "static" / "demo"
-# O aviso "Tópico sobre esta tela" cobriria a cena
-TUTORIAL_OFF = 'localStorage.setItem("tutorial", JSON.stringify({ style: "off" }));'
-# O link de convite mostra o IP da máquina que grava; nas imagens vai um da rede local
-INVITE_URL = "http://192.168.0.10:8000"
-# As telas publicadas mostram pastas de exemplo no lugar das do computador que grava
-APP_FOLDERS = {"config": r"C:\FinSim", "logs": r"C:\FinSim\logs"}
 INDICATOR_ATTEMPTS = 5
 # O ffmpeg e o gifski já usam vários núcleos cada um
 EXPORT_WORKERS = 6
@@ -137,29 +127,6 @@ def fetch_indicator(api: APIRequestContext, series: str) -> None:
     )
 
 
-def mask_invite(route: Route) -> None:
-    response = route.fetch()
-    status = response.json()
-    if status.get("url"):
-        status["url"] = INVITE_URL
-    route.fulfill(response=response, body=json.dumps(status))
-
-
-def mask_debug(route: Route) -> None:
-    """O debug serve aos comandos do roteiro; a tela grava como sem ele."""
-    if route.request.method != "GET":
-        route.fallback()
-        return
-    response = route.fetch()
-    settings = response.json()
-    settings["debug"] = False
-    route.fulfill(response=response, body=json.dumps(settings))
-
-
-def mask_folders(route: Route) -> None:
-    route.fulfill(json=APP_FOLDERS)
-
-
 def record(only: Collection[str] = ()) -> Director:
     shutil.rmtree(WORK_DIR / "frames", ignore_errors=True)
     if not only:
@@ -178,17 +145,7 @@ def film(playwright: Playwright, app_url: str, only: Collection[str]) -> Directo
     """Joga a partida do roteiro num navegador gravado pelo screencast."""
     # O idioma do navegador rege os campos nativos, como o de data
     browser = playwright.chromium.launch(args=["--lang=pt-BR"])
-    context = browser.new_context(
-        viewport={"width": int(VIEWPORT.width), "height": int(VIEWPORT.height)},
-        device_scale_factor=DEVICE_SCALE,
-        locale="pt-BR",
-        color_scheme="light",
-    )
-    context.add_init_script(path=DEMO_DIR / "cursor.js")
-    context.add_init_script(TUTORIAL_OFF)
-    context.route("**/api/tunnel/status", mask_invite)
-    context.route("**/api/settings/folders", mask_folders)
-    context.route("**/api/settings", mask_debug)
+    context = open_context(browser)
     page = context.new_page()
     director = Director(
         page,
@@ -303,8 +260,8 @@ def main() -> None:
         "--scene",
         action="append",
         default=[],
-        choices=SCENES,
-        help="regrava só esta cena; repita para pedir mais de uma",
+        choices=NAMES,
+        help="regrava só esta cena ou álbum; repita para pedir mais de um",
     )
     args = parser.parse_args()
 

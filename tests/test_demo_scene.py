@@ -61,3 +61,19 @@ def test_missing_indicators_counts_series_of_every_kind():
 
     assert present not in missing
     assert empty in missing
+
+
+def test_album_stops_the_block_and_exports_no_gif():
+    recording = director("funds-screens")
+    steps = []
+
+    def block() -> None:
+        with recording.album("funds-screens"):
+            steps.append("funds-screens")
+        steps.append("depois do álbum")
+
+    recording.play(("funds-screens",), block)
+
+    assert steps == ["funds-screens"]
+    assert recording.scenes == []
+    assert recording.keeps("funds-screens")

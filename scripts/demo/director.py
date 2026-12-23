@@ -57,8 +57,8 @@ class Frame:
     path: Path
 
 
-class SceneRecorded(Exception):  # noqa: N818 - é sinal de parada, o roteiro terminou bem
-    """A última cena pedida do bloco terminou: o bloco para aqui."""
+class BlockRecorded(Exception):  # noqa: N818 - é sinal de parada, o roteiro terminou bem
+    """A última cena ou o último álbum pedido do bloco terminou: o bloco para aqui."""
 
 
 @dataclass
@@ -83,7 +83,7 @@ class Director:
         shots_dir: Path,
         only: Collection[str] = (),
     ):
-        """`only` são as cenas pedidas; vazio pede todas, e as telas entre elas."""
+        """`only` são as cenas e os álbuns pedidos; vazio pede todos."""
         self.only = only
         self.page = page
         self.cdp = cdp
@@ -92,6 +92,8 @@ class Director:
         self.frames: list[Frame] = []
         self.scenes: list[Scene] = []
         self._scene: Scene | None = None
+        # A cena ou o álbum em andamento, que dá destino às telas
+        self._group: str | None = None
         self._last: str | None = None
         self._mouse = (VIEWPORT.width / 2, VIEWPORT.height / 2)
         self._recording = False
@@ -134,34 +136,50 @@ class Director:
     @contextmanager
     def scene(self, name: str) -> Generator[Scene]:
         """Um trecho do vídeo, que vira um MP4 e um GIF; começa e termina parado."""
-        self.wait(0.6)
-        scene = Scene(name, time.time())
-        self._scene = scene
-        try:
-            yield scene
-        finally:
-            self.wait(1.5)
-            scene.end = time.time()
-            self.scenes.append(scene)
-            self._scene = None
-        if name == self._last:
-            raise SceneRecorded
+        with self._grouped(name):
+            self.wait(0.6)
+            scene = Scene(name, time.time())
+            self._scene = scene
+            try:
+                yield scene
+            finally:
+                self.wait(1.5)
+                scene.end = time.time()
+                self.scenes.append(scene)
+                self._scene = None
 
-    def play(self, scenes: Sequence[str], block: Callable[[], None]) -> None:
+    @contextmanager
+    def album(self, name: str) -> Generator[None]:
+        """Um grupo de telas da mesma partida, sem vídeo."""
+        with self._grouped(name):
+            yield
+
+    @contextmanager
+    def _grouped(self, name: str) -> Generator[None]:
+        """O que cena e álbum partilham: o nome das telas e a parada do bloco."""
+        self._group = name
+        try:
+            yield
+        finally:
+            self._group = None
+        if name == self._last:
+            raise BlockRecorded
+
+    def play(self, names: Sequence[str], block: Callable[[], None]) -> None:
         """
-        Roda um bloco do roteiro, que tem as cenas `scenes`. Com cenas pedidas, ele vai
-        até a última delas; sem, vai até o fim, com o que vem depois da última cena.
+        Roda um bloco do roteiro, que tem as cenas e os álbuns `names`. Com pedidos, ele
+        vai até o último deles; sem, vai até o fim.
         """
-        self._last = [s for s in scenes if self.keeps(s)][-1] if self.only else None
+        self._last = [n for n in names if self.keeps(n)][-1] if self.only else None
         try:
             block()
-        except SceneRecorded:
+        except BlockRecorded:
             pass
         finally:
             self._last = None
 
     def keeps(self, name: str | None) -> bool:
-        """A saída da cena `name` vai para o disco nesta gravação."""
+        """A saída da cena ou do álbum `name` vai para o disco nesta gravação."""
         return not self.only or name in self.only
 
     def wait(self, seconds: float) -> None:
@@ -232,9 +250,14 @@ class Director:
         self._reach(target)
 
     def shot(self, name: str, target: Locator | None = None) -> Path:
-        """Screenshot em pixels CSS, sem o cursor desenhado; com `target`, só dele."""
+        """
+        Screenshot em pixels CSS, sem o cursor desenhado; com `target`, só dele. Toda
+        tela nasce dentro de uma cena ou de um álbum.
+        """
+        if self._group is None:
+            raise RuntimeError(f"A tela {name!r} está fora de cena e de álbum")
         path = self.shots_dir / f"{name}.png"
-        if not self.keeps(self._scene.name if self._scene else None):
+        if not self.keeps(self._group):
             return path
         self.shots_dir.mkdir(parents=True, exist_ok=True)
         cursor = self.page.locator("#demo-cursor")
