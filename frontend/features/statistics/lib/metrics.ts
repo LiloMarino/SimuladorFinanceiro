@@ -189,7 +189,7 @@ export const MONTHLY_VOLUME: MetricInfo = {
   example: "Ex.: comprar R$ 5.000 e vender R$ 3.000 num mês → R$ 8.000 negociados.",
   reading: "Mostra quando cada jogador esteve mais ativo; meses vazios são meses só segurando.",
   format: (value) => displayMoney(value),
-  topic: "turnover-impact",
+  topic: "portfolio-turnover",
 };
 
 export const TRADED_VOLUME: MetricInfo = {
@@ -205,7 +205,7 @@ export const TURNOVER: MetricInfo = {
   example: "Ex.: patrimônio médio de R$ 100 mil e R$ 300 mil negociados → 3,00.",
   reading: "Não é bom nem ruim sozinho: giro alto é estratégia ativa, e cada venda com lucro paga IR.",
   format: ratio,
-  topic: "turnover-impact",
+  topic: "portfolio-turnover",
 };
 
 export const INCOME_TAX_PAID: MetricInfo = {

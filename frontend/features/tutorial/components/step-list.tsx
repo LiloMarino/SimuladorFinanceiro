@@ -42,7 +42,7 @@ export function StepList({ topic, player }: { topic: Topic; player: Player }) {
       </div>
 
       {/* Passos */}
-      <ol className="grid gap-1">
+      <ol className="grid gap-1 short:gap-px">
         {topic.steps.map((text, index) => {
           const current = index === player.step;
           return (
@@ -51,14 +51,14 @@ export function StepList({ topic, player }: { topic: Topic; player: Player }) {
                 type="button"
                 aria-current={current ? "step" : undefined}
                 className={cn(
-                  "grid w-full grid-cols-[28px_1fr] items-start gap-2.5 rounded-lg p-2 text-left transition-colors",
-                  current ? "bg-info-soft pb-4 ring-1 ring-info-border" : "hover:bg-muted/60",
+                  "grid w-full grid-cols-[28px_1fr] items-start gap-2.5 rounded-lg p-2 text-left transition-colors short:grid-cols-[24px_1fr] short:px-2.5 short:py-1 short:text-[13px] short:leading-[1.42]",
+                  current ? "bg-info-soft pb-4 short:pb-3 ring-1 ring-info-border" : "hover:bg-muted/60",
                 )}
                 onClick={() => player.jumpToStep(index)}
               >
                 <b
                   className={cn(
-                    "inline-flex size-7 items-center justify-center rounded-full text-[13px]",
+                    "inline-flex size-7 items-center justify-center rounded-full text-[13px] short:size-6 short:text-xs",
                     current
                       ? "bg-primary text-primary-foreground"
                       : index < player.step
@@ -68,7 +68,7 @@ export function StepList({ topic, player }: { topic: Topic; player: Player }) {
                 >
                   {index + 1}
                 </b>
-                <span className="pt-1">
+                <span className="pt-1 short:pt-0.5">
                   <RichText text={text} />
                 </span>
               </button>
@@ -78,7 +78,7 @@ export function StepList({ topic, player }: { topic: Topic; player: Player }) {
                   size="sm"
                   tone="info"
                   aria-label={`Andamento do passo ${index + 1}`}
-                  className="pointer-events-none absolute right-3 bottom-1.5 left-[52px] w-auto"
+                  className="pointer-events-none absolute right-3 bottom-1.5 left-[52px] w-auto short:bottom-1 short:left-[46px]"
                 />
               )}
             </li>

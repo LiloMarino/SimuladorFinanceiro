@@ -16,7 +16,7 @@ export function TopicView({ topic }: { topic: Topic }) {
   const player = usePlayer(topic, hovered || focused);
 
   return (
-    <div className="grid h-full grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-7 px-7 py-6">
+    <div className="grid h-full grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-7 px-7 py-6 short:py-4">
       {/* Palco */}
       <div
         className="min-h-0"
@@ -29,13 +29,13 @@ export function TopicView({ topic }: { topic: Topic }) {
       </div>
 
       {/* Texto */}
-      <div className="-mx-1 flex min-h-0 flex-col gap-4 overflow-y-auto px-1">
-        <div className="grid gap-1.5">
+      <div className="-mx-1 flex min-h-0 flex-col gap-4 overflow-y-auto px-1 short:gap-2">
+        <div className="grid gap-1.5 short:gap-1">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-[22px] font-bold">{topic.title}</h2>
+            <h2 className="text-[22px] font-bold short:text-xl">{topic.title}</h2>
             <Badge variant="secondary">{topic.minutes} min</Badge>
           </div>
-          <p className="text-muted-foreground">{topic.intro}</p>
+          <p className="text-muted-foreground short:text-[13px] short:leading-[1.45]">{topic.intro}</p>
         </div>
 
         {/* Passos e reprodutor */}

@@ -56,6 +56,7 @@ export const TOPIC_IDS = [
   "drawdown",
   "volatility",
   "sharpe-sortino",
+  "portfolio-turnover",
   "turnover-impact",
   "score",
   "sector-spread",

@@ -12,6 +12,15 @@ import {
   FIRST_JOB_TIMELINE,
   LOCKED_DOLLAR_TIMELINE,
   PENSION_TIMELINE,
+  BACKTEST_FUTURES_TIMELINE,
+  PORTFOLIO_TURNOVER_TIMELINE,
+  RETURN_ON_CONTRIBUTIONS_TIMELINE,
+  TURNOVER_IMPACT_TIMELINE,
+  backtestFuturesExample,
+  beatShare,
+  contributionsExample,
+  impactCostExample,
+  portfolioTurnoverExample,
   RENTAL_TIMELINE,
   SERVICE_PRICE_TIMELINE,
   WELFARE_TIMELINE,
@@ -173,6 +182,7 @@ import {
   sovereignExample,
   SEATS,
 } from "./concept-examples";
+import { BACKTEST_RUN } from "./backtest-futures-runs";
 import { findTopic } from "./topics";
 
 const points = (values: (number | null)[]) =>
@@ -1062,9 +1072,53 @@ describe("trilha Profissão", () => {
     ["primeiro emprego", FIRST_JOB_TIMELINE, 18.5, [0, 4, 8, 12]],
     ["Auxílio", WELFARE_TIMELINE, 20, [0, 4, 8, 13.5]],
     ["previdência", PENSION_TIMELINE, 18, [0, 4, 8.5, 13]],
+    ["retorno sobre o aportado", RETURN_ON_CONTRIBUTIONS_TIMELINE, 20.5, [0, 6, 10.5, 15.5]],
+    ["ler o backtest", BACKTEST_FUTURES_TIMELINE, 42, [0, 8, 14.5, 21]],
+    ["giro da carteira", PORTFOLIO_TURNOVER_TIMELINE, 22, [0, 5, 11, 17]],
+    ["custo de impacto", TURNOVER_IMPACT_TIMELINE, 22, [0, 5.2, 10.4, 16]],
   ] as const)("%s: cada passo começa na hora do roteiro", (_name, timeline, duration, starts) => {
     expect(starts.map((_, step) => timeline.find((beat) => beat.step === step)?.start)).toEqual(starts);
     expect(timeline.every((beat, index) => beat.start >= (timeline[index - 1]?.start ?? 0))).toBe(true);
     expect(timeline.at(-1)?.start).toBeLessThan(duration);
+  });
+});
+
+describe("exemplos da trilha Análise", () => {
+  it("divide o ganho por tudo o que saiu do bolso", () => {
+    const example = contributionsExample();
+    expect([example.pocket, example.worth, example.pocketAfter, example.saved]).toEqual([
+      22_000, 24_200, 23_000, 1_000,
+    ]);
+    expect(example.rate).toBeCloseTo(0.1, 6);
+    expect(example.rateAfter).toBeCloseTo(0.0957, 4);
+  });
+
+  it("conta os futuros do backtest a partir das rodadas", () => {
+    const example = backtestFuturesExample();
+    expect([example.wins, example.reference, beatShare(BACKTEST_RUN)]).toEqual([65, 64, 65]);
+    expect([example.worst, example.tenth, example.median]).toEqual([53, 122, 219]);
+    expect(Math.round(example.medianRatio * 100)).toBe(117);
+    expect([example.cdiLow, example.cdiHigh]).toEqual([152, 247]);
+    expect(example.repeats.map((pair) => pair.map(beatShare))).toEqual([
+      [65, 50],
+      [64, 62],
+    ]);
+  });
+
+  it("cobra o IR só na venda de quem gira", () => {
+    const example = portfolioTurnoverExample();
+    expect(example.turnover).toBe(3);
+    expect([example.tax, example.idle[2], example.churned[2], example.gap].map(Math.round)).toEqual([
+      1500, 121_000, 119_350, 1650,
+    ]);
+    expect([example.idleSold, example.churnedSold].map(Math.round)).toEqual([117_850, 117_723]);
+  });
+
+  it("encarece a compra seguinte e some em 20 pregões", () => {
+    const example = impactCostExample();
+    expect(example.average).toBeCloseTo(10.056, 3);
+    expect(example.push).toBeCloseTo(0.01, 6);
+    expect([example.next, example.plain, example.cost].map(Math.round)).toEqual([10_129, 10_029, 100]);
+    expect(example.waits.map((wait) => wait.cost)).toEqual([100, 60, 30, 0]);
   });
 });

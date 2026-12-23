@@ -35,3 +35,9 @@ export function sceneMoney(value: number) {
   const cents = Math.round(value * 100);
   return cents % 100 ? displayMoney(cents / 100) : displayMoneyWhole(cents / 100);
 }
+
+/** Largura do caractere da fonte mono e da fonte do texto, em 12 px. */
+export const CHAR_WIDTH = { mono: 7.3, sans: 6.4 } as const;
+
+/** A largura de uma placa de `Plate` com esse texto. */
+export const plateWidth = (text: string) => text.length * CHAR_WIDTH.mono + 10;

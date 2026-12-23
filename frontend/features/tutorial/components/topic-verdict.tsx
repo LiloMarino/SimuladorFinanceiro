@@ -7,7 +7,7 @@ type ConceptVerdict = NonNullable<Extract<Topic, { kind: "concept" }>["verdict"]
 /** O bom e o ruim do conceito: dois avisos, um para cada lado. */
 export function TopicVerdict({ verdict }: { verdict: ConceptVerdict }) {
   return (
-    <div className="mt-auto grid gap-2">
+    <div className="mt-auto grid gap-2 short:gap-1.5">
       {/* Bom */}
       <Alert variant="success" tone="strong">
         <ThumbsUp />

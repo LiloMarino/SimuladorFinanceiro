@@ -14,6 +14,8 @@
 
 /* O app só tem tema claro: `dark:` só casa sob .dark, que nada aplica */
 @custom-variant dark (&:is(.dark *));
+/* Tela baixa: o conteúdo compacta para caber sem rolagem em 1366×768 */
+@custom-variant short (@media (max-height: 800px));
 
 @theme inline {
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;

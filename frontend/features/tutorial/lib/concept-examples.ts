@@ -2,6 +2,7 @@
 
 import { crossovers, type SeriesPoint } from "@/features/variable-income/lib/crossovers";
 import { displayNumericDayMonth, parseLocalDate } from "@/shared/lib/utils/display";
+import { BACKTEST_ALL, BACKTEST_REPEATS, BACKTEST_RUN } from "./backtest-futures-runs";
 
 // Alavancagem
 
@@ -3764,4 +3765,209 @@ export const PENSION_TIMELINE = storyline(
   [4, 1, { until: 8.5 }],
   [8.5, 2, { until: 13 }],
   [13, 3, { until: 18 }],
+);
+
+// Trilha Análise: exemplos e linhas do tempo das cenas
+
+/** Retorno sobre o aportado: saldo inicial, aporte mensal, o ganho em cada fim de mês e o mês com profissão. */
+export const CONTRIBUTIONS = {
+  start: 10_000,
+  deposit: 1_000,
+  gains: [0, 100, -100, -400, 200, 600, 300, 900, 600, 900, 1_600, 1_500, 2_200],
+  salary: 5_000,
+  bills: 4_000,
+} as const;
+
+/** O ano do exemplo, o mês em que cai mais um aporte e o mês de quem tem profissão. */
+export function contributionsExample() {
+  const { start, deposit, gains, salary, bills } = CONTRIBUTIONS;
+  const months = gains.length - 1;
+  const gain = gains[months]!;
+  const pocket = start + months * deposit;
+  return {
+    months,
+    gain,
+    pocket,
+    worth: pocket + gain,
+    rate: gain / pocket,
+    pocketAfter: pocket + deposit,
+    rateAfter: gain / (pocket + deposit),
+    saved: salary - bills,
+  };
+}
+
+/** Ler o backtest: o capital posto na estratégia e o horizonte de cada futuro. */
+export const BACKTEST_FUTURES = { capital: 100_000, years: 5 } as const;
+
+/** Quantos de cada 100 futuros do bloco passaram do CDI do mesmo futuro. */
+export function beatShare({ net, cdi }: { net: readonly number[]; cdi: readonly number[] }) {
+  return Math.round((net.filter((value, i) => value > cdi[i]!).length / net.length) * 100);
+}
+
+/**
+ * Os 100 futuros do exemplo, ordenados do pior ao melhor valor final (em R$ mil), e o que a tela conta deles.
+ * `named` é a posição do futuro da primeira semente.
+ */
+export function backtestFuturesExample() {
+  const ranked = BACKTEST_RUN.net
+    .map((value, seed) => ({ value, cdi: BACKTEST_RUN.cdi[seed]!, seed }))
+    .sort((a, b) => a.value - b.value);
+  const ratios = ranked.map((future) => future.value / future.cdi).sort((a, b) => a - b);
+  const half = ranked.length / 2;
+  const repeats = [
+    [BACKTEST_REPEATS.a20, BACKTEST_REPEATS.b20],
+    [BACKTEST_REPEATS.a100, BACKTEST_REPEATS.b100],
+  ] as const;
+  return {
+    ranked,
+    named: ranked.findIndex((future) => future.seed === 0),
+    wins: ranked.filter((future) => future.value > future.cdi).length,
+    medianRatio: (ratios[half - 1]! + ratios[half]!) / 2,
+    worst: ranked[0]!.value,
+    tenth: ranked[ranked.length / 10 - 1]!.value,
+    median: ranked[half - 1]!.value,
+    cdiLow: Math.min(...BACKTEST_RUN.cdi),
+    cdiHigh: Math.max(...BACKTEST_RUN.cdi),
+    repeats,
+    referenceRuns: BACKTEST_ALL.runs,
+    /** De todos os futuros juntos, quantos em cada 100 passaram do CDI. */
+    reference: Math.round((BACKTEST_ALL.wins / BACKTEST_ALL.runs) * 100),
+  };
+}
+
+/** Giro da carteira: o negociado, o patrimônio médio e as três voltas com uma venda com lucro. */
+export const PORTFOLIO_TURNOVER = {
+  equity: 100_000,
+  traded: 300_000,
+  rise: 0.1,
+  taxRate: 0.15,
+  exemption: 20_000,
+  /** Onde cada estilo começa; o último vai até o fim da régua. */
+  styles: [
+    { name: "Segura", from: 0 },
+    { name: "Moderado", from: 0.5 },
+    { name: "Ativo", from: 2 },
+    { name: "Muito ativo", from: 4 },
+  ],
+  scaleEnd: 6,
+} as const;
+
+/** O mesmo investimento parado e girado (vendido com lucro e recomprado), antes e depois de vender tudo no fim. */
+export function portfolioTurnoverExample() {
+  const { equity, traded, rise, taxRate } = PORTFOLIO_TURNOVER;
+  const sale = equity * (1 + rise);
+  const tax = (sale - equity) * taxRate;
+  const idle = [equity, sale, sale * (1 + rise)] as const;
+  const churned = [equity, sale - tax, (sale - tax) * (1 + rise)] as const;
+  return {
+    turnover: traded / equity,
+    sale,
+    profit: sale - equity,
+    tax,
+    idle,
+    churned,
+    gap: idle[2] - churned[2],
+    idleSold: idle[2] - (idle[2] - equity) * taxRate,
+    churnedSold: churned[2] - (churned[2] - churned[1]) * taxRate,
+  };
+}
+
+/**
+ * Custo de impacto: o livro de quem vende uma ação pouco negociada, com o impacto da sala realista
+ * (k·√(quantidade ÷ volume médio), que some pela curva (1 − idade/pregões)²).
+ */
+export const IMPACT_COST = {
+  asks: [
+    { price: 10.02, size: 700 },
+    { price: 10.05, size: 600 },
+    { price: 10.08, size: 400 },
+    { price: 10.12, size: 400 },
+    { price: 10.16, size: 300 },
+    { price: 10.2, size: 200 },
+  ],
+  reference: 10,
+  volume: 8_000,
+  k: 0.02,
+  sessions: 20,
+  first: 2_000,
+  second: 1_000,
+  waits: [1, 5, 10, 20],
+} as const;
+
+/** Quanto uma ordem de `quantity` ações empurra o preço do pregão seguinte, em fração. */
+export const priceImpact = (quantity: number) => IMPACT_COST.k * Math.sqrt(quantity / IMPACT_COST.volume);
+
+/** O que sobra do empurrão `age` pregões depois de ele aparecer cheio. */
+export const impactLeft = (age: number) =>
+  age < 0 || age >= IMPACT_COST.sessions ? 0 : (1 - age / IMPACT_COST.sessions) ** 2;
+
+/** Quantas ações uma compra a mercado leva de cada oferta, da mais barata à mais cara. */
+function bookFills(quantity: number) {
+  let left = quantity;
+  return IMPACT_COST.asks.map(({ size }) => {
+    const taken = Math.min(size, left);
+    left -= taken;
+    return taken;
+  });
+}
+
+const totalCost = (fills: readonly number[], prices: readonly number[]) =>
+  fills.reduce((sum, taken, i) => sum + taken * prices[i]!, 0);
+
+/** A compra grande, a segunda compra com e sem o empurrão dela, e o que a segunda paga a mais conforme a espera. */
+export function impactCostExample() {
+  const { asks, first, second, waits } = IMPACT_COST;
+  const prices = asks.map((ask) => ask.price);
+  const firstFills = bookFills(first);
+  const secondFills = bookFills(second);
+  const push = priceImpact(first);
+  const pushed = (age: number) => prices.map((price) => cents(price * (1 + push * impactLeft(age))));
+  const plain = totalCost(secondFills, prices);
+  const next = totalCost(secondFills, pushed(0));
+  return {
+    prices,
+    firstFills,
+    secondFills,
+    push,
+    secondPush: priceImpact(second),
+    share: first / IMPACT_COST.volume,
+    average: totalCost(firstFills, prices) / first,
+    pushed: pushed(0),
+    next,
+    plain,
+    cost: next - plain,
+    waits: waits.map((session) => ({ session, cost: Math.round(totalCost(secondFills, pushed(session - 1)) - plain) })),
+  };
+}
+
+export const RETURN_ON_CONTRIBUTIONS_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 6 }],
+  [6, 1, { until: 10.5 }],
+  [10.5, 2, { until: 15.5 }],
+  [15.5, 3, { until: 20.5 }],
+);
+
+export const BACKTEST_FUTURES_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 8 }],
+  [8, 1, { until: 14.5 }],
+  [14.5, 2, { until: 21 }],
+  [21, 3, { until: 42 }],
+);
+
+export const PORTFOLIO_TURNOVER_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 5 }],
+  [5, 1, { until: 11 }],
+  [11, 2, { until: 17 }],
+  [17, 3, { until: 22 }],
+);
+
+export const TURNOVER_IMPACT_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 5.2 }],
+  [5.2, 1, { until: 10.4 }],
+  [10.4, 2, { until: 16 }],
+  [16, 3, { until: 22 }],
 );
