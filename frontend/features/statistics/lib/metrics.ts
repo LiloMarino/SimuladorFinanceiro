@@ -223,7 +223,7 @@ export const IMPACT_COST: MetricInfo = {
   label: "Custo de impacto",
   description: "Quanto as ordens grandes mexeram no preço contra o jogador",
   definition: "Em cada negócio, preço executado − preço histórico do dia. Só existe com o impacto de preço ligado.",
-  example: "Ex.: comprar 100 ações a R$ 11 com o histórico em R$ 10 → R$ 100.",
+  example: "Ex.: 1.000 ações por R$ 10.129 em vez de R$ 10.029 → R$ 100.",
   reading: "Positivo é custo; negativo, o impacto jogou a favor.",
   format: (value) => displayMoney(value),
   topic: "turnover-impact",

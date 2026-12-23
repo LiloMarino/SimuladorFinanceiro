@@ -251,8 +251,8 @@ O imposto de renda pago sobre a renda variável durante a partida. Na renda vari
 
 ### Custo de impacto
 
-Com o impacto de preço ligado, uma ordem grande move o preço contra você. O custo de impacto soma, em cada negócio a mercado, a diferença entre o preço executado e o que seria pago sem o impacto.
+Com o impacto de preço ligado, uma ordem grande move o preço dos pregões seguintes, e quem continua comprando paga mais caro. O custo de impacto soma, em cada negócio a mercado, a diferença entre o preço executado e o que seria pago sem o impacto.
 
-Exemplo: 100 ações compradas a R$ 11 quando o preço sem impacto era R$ 10 custam R$ 100 a mais.
+Exemplo: você compra 2.000 ações, 25% do volume do dia, e o preço do pregão seguinte sobe 1%. Mais 1.000 ações nesse pregão saem por R$ 10.129 em vez de R$ 10.029: R$ 100 de custo de impacto.
 
 Como ler: quanto menor, melhor. Aparece vazio quando o impacto de preço está desligado.

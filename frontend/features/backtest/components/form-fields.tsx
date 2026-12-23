@@ -85,8 +85,8 @@ export function ImpactField({ form, levels, showDescription }: ImpactFieldProps)
           <div className="flex items-center gap-1.5">
             <FieldLabel>Impacto de preço</FieldLabel>
             <InfoHint label="O que é o impacto de preço">
-              Ordem grande move o preço contra quem compra: comprar muito de uma vez paga mais caro, e o efeito some aos
-              poucos. Realista e Forte são os mesmos ajustes prontos das regras da partida.
+              Ordem grande move o preço dos pregões seguintes: comprar muito encarece a próxima compra, e o efeito some
+              aos poucos. Realista e Forte são os mesmos ajustes prontos das regras da partida.
             </InfoHint>
           </div>
           <ToggleGroup
@@ -102,7 +102,9 @@ export function ImpactField({ form, levels, showDescription }: ImpactFieldProps)
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          {showDescription && <FieldDescription>Ordem grande move o preço contra quem compra.</FieldDescription>}
+          {showDescription && (
+            <FieldDescription>Ordem grande encarece as compras dos pregões seguintes.</FieldDescription>
+          )}
         </Field>
       )}
     />

@@ -39,7 +39,7 @@ O cartão **Período e dinheiro** pede:
 - O **período**, com uma barra de cobertura que mostra de que data a que data o mercado tem dados. O padrão são 10 anos, até o fim dos dados reais. O mínimo é de 63 pregões (uns 3 meses), que é o que a nota precisa. A tela avisa se o início vem antes do primeiro dado, se o fim passa do que o mercado cobre ou se o fim vem antes do início.
 - **Saldo inicial**, com padrão de R$ 100.000,00.
 - **Aporte mensal**, com padrão de R$ 1.000,00.
-- **Impacto de preço**: **Desligado**, **Realista** (padrão) ou **Forte**. Uma ordem grande move o preço contra quem compra, e o efeito some aos poucos; **Realista** e **Forte** são os mesmos ajustes prontos das regras da partida.
+- **Impacto de preço**: **Desligado**, **Realista** (padrão) ou **Forte**. Uma ordem grande move o preço dos pregões seguintes: comprar muito encarece a próxima compra, e o efeito some aos poucos; **Realista** e **Forte** são os mesmos ajustes prontos das regras da partida.
 
 Todas jogam sem salário, despesas nem imprevistos, nas mesmas condições, e rodar de novo dá o mesmo resultado. O CDI (tracejado) e o Ibovespa (pontilhado) aparecem como **linhas de referência**, sem vaga.
 

@@ -858,7 +858,7 @@ const registry = {
       "A boleta mostra o **preço** da ação e o **total** da compra, e quanto sobra de **caixa**.",
       "Clique em **Comprar** para confirmar: a ação aparece na **Carteira**, pelo preço do dia na partida.",
     ],
-    tip: "Com impacto de preço ligado na sala, comprar muito de uma vez sai um pouco mais caro: a boleta já mostra o preço final.",
+    tip: "Com impacto de preço ligado na sala, uma compra grande encarece os pregões seguintes: comprar mais logo depois sai mais caro.",
     duration: 21.5,
     beats: [
       { start: 0, step: 0 },
