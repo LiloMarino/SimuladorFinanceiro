@@ -3,6 +3,7 @@ import { displayMoneyWhole } from "@/shared/lib/utils/display";
 import { script } from "../scripts/first-match";
 import { recording } from "../scripts/first-match.frames";
 import { GuidedEngine } from "./guided-engine";
+import { recordedResponse } from "./recorded";
 
 const { ticker, cdbUuid, frameOf } = recording;
 
@@ -56,12 +57,36 @@ describe("GuidedEngine", () => {
     expect(state().step).toBe(0);
   });
 
-  it("a prévia de 9 ações recusa e a de 10 mostra a gravada", () => {
+  it("a prévia da ordem do roteiro é igual à gravada", () => {
     const { post } = setup();
     const path = `/api/variable-income/${ticker}/order-preview`;
-    expect(post(path, buy(9))).toEqual({ status: 409, body: { message: `este tutorial pede 10 ${ticker}` } });
-    expect(post(path, { ...buy(10), leveraged: true }).status).toBe(409);
-    expect(post(path, buy(10)).status).toBe(200);
+    const recorded = recordedResponse(script.frames, 0, "/api/variable-income/{asset}/order-preview", path);
+    const answer = post(path, buy(10));
+    expect(answer.status).toBe(200);
+    const numbers = (preview: object) =>
+      Object.fromEntries(
+        Object.entries(preview).map(([key, value]) => [key, value === null ? null : Number(Number(value).toFixed(8))]),
+      );
+    expect(numbers(answer.body as object)).toEqual(numbers(recorded ?? {}));
+  });
+
+  it("a prévia acompanha o que o jogador digita, sem recusar", () => {
+    const { post } = setup();
+    const preview = (body: object) => {
+      const answer = post(`/api/variable-income/${ticker}/order-preview`, body);
+      expect(answer.status).toBe(200);
+      return answer.body;
+    };
+    expect(preview({ action: "buy", quantity: null, leveraged: false })).toMatchObject({
+      quantity: "0",
+      total: "0.00",
+      cash_after: "10000.00",
+      held_after: "0",
+    });
+    expect(preview(buy(9))).toMatchObject({ quantity: "9", total: "202.95", cash_after: "9797.05" });
+    expect(preview({ action: "buy", amount: "100", leveraged: false })).toMatchObject({ quantity: "4" });
+    expect(preview({ action: "buy", max_size: true, leveraged: false })).toMatchObject({ quantity: "443" });
+    expect(preview({ action: "sell", quantity: null, leveraged: false })).toMatchObject({ max_quantity: "0" });
   });
 
   it("a aplicação com outro valor é recusada", () => {

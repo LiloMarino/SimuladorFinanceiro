@@ -1,4 +1,7 @@
 import type { GuidedAnswer, GuidedTransport } from "@/shared/lib/guided-transport";
+import type { OrderPreviewRequest } from "@/types";
+import { previewOf } from "./order-preview";
+import { recordedResponse } from "./recorded";
 import type { GuidedObjective, GuidedScript, RecordedRoute } from "./script-types";
 
 /** Avisos do servidor real que seguem chegando durante o tutorial: o tutorial acaba quando a sala começa uma partida. */
@@ -175,13 +178,6 @@ export class GuidedEngine implements GuidedTransport {
     return undefined;
   }
 
-  private orderObjective() {
-    for (const objective of this.script.objectives) {
-      if (objective.trigger.kind === "order") return { ...objective, trigger: objective.trigger };
-    }
-    return undefined;
-  }
-
   /** A última gravação da rota que o quadro em cena já enxerga. */
   private lookup(method: RecordedRoute["method"], url: string): RecordedRoute | undefined {
     for (let index = this.snapshot.cursor; index >= 0; index -= 1) {
@@ -204,12 +200,15 @@ export class GuidedEngine implements GuidedTransport {
 
   // ----- Ações do jogador -----
 
+  /** A prévia acompanha qualquer ordem que o jogador digite; a recusa da que foge do roteiro vem ao enviar. */
   private orderPreview(ticker: string, body: Record<string, unknown>): GuidedAnswer {
-    const order = this.orderObjective();
-    if (!order || ticker !== order.trigger.ticker) return missing();
-    if (!this.fitsOrder(order.trigger, body)) return refusal(order.refusal);
-    const route = this.lookup("post", `/api/variable-income/${ticker}/order-preview`);
-    return route ? ok(route.response) : missing();
+    const recorded = recordedResponse(
+      this.script.frames,
+      this.snapshot.cursor,
+      "/api/variable-income/{asset}/order-preview",
+      `/api/variable-income/${ticker}/order-preview`,
+    );
+    return recorded ? ok(previewOf(recorded, body as OrderPreviewRequest)) : missing();
   }
 
   private submitOrder(ticker: string, body: Record<string, unknown>): GuidedAnswer {
