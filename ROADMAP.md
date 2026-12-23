@@ -256,14 +256,14 @@
 
 | ID | Tipo | Resumo | Serve | Depende de | Destrava | Status |
 | --- | --- | --- | --- | --- | --- | --- |
+| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | — | 1 | 🔍 Em avaliação |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | N34 | — | 0 | ⏳ Pendente |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | — | 0 | 🔍 Em avaliação |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | 0 | 🔍 Em avaliação |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | 0 | 🔍 Em avaliação |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | — | 0 | 🔍 Em avaliação |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | [F447](#f447) | 0 | 🔍 Em avaliação |
-| [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | 0 | 🔍 Em avaliação |
-| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | — | 0 | 🔍 Em avaliação |
+| [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | [F455](#f455) | 0 | 🔍 Em avaliação |
 | [**F456**](#f456) | Feature | Opções e futuros | N43, N41 | — | 0 | 🔍 Em avaliação |
 
 ---
@@ -283,13 +283,12 @@
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 · 6º | 0 | Baixo | Bom | ⏳ |
+| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | 1 | — | — | 🔍 |
 | [**F284**](#f284) | Feature | Ministério para o partido da base | — | 0 | Alto | Médio | ⏳ |
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | 0 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | 0 | — | — | 🔍 |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | 0 | — | — | 🔍 |
-| [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | 0 | — | — | 🔍 |
-| [**F455**](#f455) | Feature | Crédito privado: debêntures das empresas da bolsa | — | 0 | — | — | 🔍 |
 | [**F456**](#f456) | Feature | Opções e futuros | — | 0 | — | — | 🔍 |
 
 ---
@@ -417,7 +416,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 | — | Desenhar as duas variantes pela impeccable e escolher entre o resultado como edição extra e o jornal depois do diálogo |
 | **F452** | Feature | Expansão Vida e profissão, em qualquer tipo de partida | N23, N41 | D23 | — | — | Escolher o que acontece com quem fica sem dinheiro sem meta, como a nota e o ranking tratam salários diferentes e os valores padrão |
 | **F453** | Feature | Expansão Banco: fundar um banco, captar e emprestar | N23, N41 | D29 | — | [F447](#f447) | Escolher as decisões do mês, quem pega emprestado, como o banco começa e como os bancões do jogo entram no ranking |
-| **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | — | — | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
+| **F454** | Feature | Expansão Empresas: criar uma empresa que produz de verdade | N23, N41 | — | — | [F455](#f455) | Achar a menor versão que já é divertida: setores, decisões por trimestre e o que faz uma empresa vender mais que a outra |
 | **F455** | Feature | Crédito privado: debêntures das empresas da bolsa | N41 | D29 | — | — | Escolher de onde sai a nota de risco, como funciona o calote e como tratá-lo no backtest e com empresas reais |
 | **F456** | Feature | Opções e futuros | N43, N41 | — | — | — | Escolher o formato (opção da sala ou expansão), como se forma o preço e o que entra primeiro |
 
@@ -579,7 +578,7 @@ A tela só muda depois da escolha entre as duas. Em qualquer uma, a manchete fic
 - O nome dos bancões, se seguem com os nomes reais ou ganham nomes do jogo.
 
 <a id="f454"></a>
-**F454 — Expansão Empresas: criar uma empresa que produz de verdade.** Serve N23 e N41. Ideia do playtest de 23/12, inspirada no Capitalism Lab: o jogador abre uma empresa com produção, preço e funcionários, e ela pode chegar à bolsa.
+**F454 — Expansão Empresas: criar uma empresa que produz de verdade.** Serve N23 e N41. Depende do crédito privado (F455), que entrega a debênture, a nota de risco e o calote de que a empresa do jogador precisa para captar com dívida. Ideia do playtest de 23/12, inspirada no Capitalism Lab: o jogador abre uma empresa com produção, preço e funcionários, e ela pode chegar à bolsa.
 
 **O que precisa ser investigado.** Produção, estoque, preço, concorrência e funcionários são sistemas que o jogo ainda não tem, então o tamanho da obra é o maior entre as expansões cogitadas. A pergunta do card é qual a menor versão que já é divertida.
 
@@ -588,6 +587,7 @@ A tela só muda depois da escolha entre as duas. Em qualquer uma, a manchete fic
 - Poucas decisões por trimestre: preço, investimento, contratação e dividendo.
 - Um cenário que cresce com a empresa, para o resultado aparecer na tela.
 - Abertura de capital pelo caminho que a gestora já usa: oferta, livro de ordens, acionistas e assembleia.
+- **Captar com dívida ou com sócios:** a empresa do jogador emite debênture, e paga juro até o vencimento, ou vende ações, e divide o lucro e o controle. Os amigos, os bots e as gestoras compram a dívida dela, e o jogador que se endivida demais dá calote.
 - Expansão opcional, como as outras.
 
 **Em aberto.**
@@ -602,7 +602,7 @@ A tela só muda depois da escolha entre as duas. Em qualquer uma, a manchete fic
 
 **A ideia.** Uma empresa da bolsa emite uma debênture, que é um título de dívida: quem compra empresta para ela e recebe juro até o vencimento. Paga mais que um CDB porque tem mais risco: a debênture não tem FGC, e a empresa pode não pagar. Exemplo: um CDB a 100% do CDI e uma debênture a CDI + 3% ao ano, com a chance de calote subindo numa recessão.
 
-**Papéis.** Quem emite é a empresa da bolsa. Quem compra é o jogador, o bot ou a gestora, que é um fundo de investimento e só investe.
+**Papéis.** Quem emite é a empresa da bolsa. A empresa de um jogador passa a emitir na expansão Empresas (F454), com este mesmo título. Quem compra é o jogador, o bot ou a gestora, que é um fundo de investimento e só investe.
 
 **Em aberto.**
 - **De onde sai o risco de cada empresa:** uma nota simples (de AAA a B) a partir do setor, da dívida e da oscilação da ação, com o que a base tem.
