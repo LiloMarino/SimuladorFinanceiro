@@ -61,3 +61,27 @@ function useMotionNumber(value: MotionValue<number>) {
 export function useTweenNumber(target: number, seconds: number, ease: TweenEase = "easeInOut") {
   return useMotionNumber(useTween(target, seconds, ease));
 }
+
+/**
+ * Relógio de uma cena desenhada quadro a quadro: a cada trecho salta para `from` e corre até `to`, um segundo por
+ * segundo. A figura parada ou com menos movimento fica no fim do trecho.
+ */
+export function useSceneClock(from: number, to: number) {
+  const instant = useInstantMotion();
+  const value = useMotionValue(instant ? to : from);
+  const run = useEffectEvent(() => {
+    if (instant) {
+      value.jump(to);
+      return undefined;
+    }
+    value.jump(from);
+    return animate(value, to, { duration: to - from, ease: "linear" });
+  });
+
+  useEffect(() => {
+    const controls = run();
+    return () => controls?.stop();
+  }, [from]);
+
+  return useMotionNumber(value);
+}

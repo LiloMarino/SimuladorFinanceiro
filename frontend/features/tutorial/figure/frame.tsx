@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import { StillProvider } from "./motion";
 import { SWATCH, type Swatch } from "./tones";
@@ -20,15 +20,18 @@ export function Heading({ children }: { children: ReactNode }) {
 export function Part({
   lit = true,
   className,
+  style,
   children,
 }: {
   lit?: boolean | undefined;
   className?: string;
+  style?: CSSProperties;
   children: ReactNode;
 }) {
   return (
     <div
       className={cn("transition-opacity duration-300 motion-reduce:transition-none", !lit && "opacity-30", className)}
+      style={style}
     >
       {children}
     </div>

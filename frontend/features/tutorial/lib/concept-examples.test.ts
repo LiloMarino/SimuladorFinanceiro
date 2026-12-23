@@ -2,6 +2,33 @@ import { describe, expect, it } from "vitest";
 import { crossovers } from "@/features/variable-income/lib/crossovers";
 import {
   AVERAGE_PRICES,
+  BANK_TIMELINE,
+  BROKER_TIMELINE,
+  CAPITAL_TIMELINE,
+  CLT_TIMELINE,
+  LIFE_RISKS_TIMELINE,
+  PROFESSION_INCOME_TIMELINE,
+  SECTOR_TIMELINE,
+  FIRST_JOB_TIMELINE,
+  LOCKED_DOLLAR_TIMELINE,
+  PENSION_TIMELINE,
+  RENTAL_TIMELINE,
+  SERVICE_PRICE_TIMELINE,
+  WELFARE_TIMELINE,
+  firstJobExample,
+  lockedDollarExample,
+  pensionExample,
+  rentalExample,
+  servicePriceExample,
+  welfareExample,
+  bankEmployeeExample,
+  brokerRoomExample,
+  cltRegimeExample,
+  companyCapitalExample,
+  lifeCash,
+  lifeRisksExample,
+  professionIncomeExample,
+  sectorCareerExample,
   averageSignals,
   callPrice,
   gradeFor,
@@ -886,5 +913,158 @@ describe("governo: eleição e estatais", () => {
     expect(result.debt.map((value) => Math.round(value * 10) / 10)).toEqual([0, 100, 44, 54, 53.6]);
     expect(result.boost).toBeCloseTo(0.075);
     expect(Math.round(result.premium * 100)).toBe(7);
+  });
+});
+
+describe("trilha Profissão", () => {
+  const rounded = (values: readonly number[]) => values.map((value) => Math.round(value));
+
+  it("acompanha a renda do Servidor contra os preços, com e sem imposto e reajuste", () => {
+    const raised = professionIncomeExample(1, 1);
+    expect(rounded([raised.start, raised.cut, raised.inflationGain, raised.raiseGain])).toEqual([7600, -400, 304, 76]);
+    expect(rounded([raised.second.income, raised.taxLoss, raised.second.net])).toEqual([7980, 399, 7581]);
+    const last = raised.timeline[9]!;
+    expect(rounded([last.income, last.price, raised.ahead])).toEqual([11790, 10817, 973]);
+    const frozen = professionIncomeExample(0);
+    expect(Math.round(frozen.second.income)).toBe(7904);
+    expect(frozen.ahead).toBeCloseTo(0);
+  });
+
+  it("monta o caixa do ano com demissão, saúde e hora extra", () => {
+    const example = lifeRisksExample();
+    expect([example.saved, example.health, example.overtimeHealth, example.reserve]).toEqual([
+      3000, 10_000, 20_000, 18_000,
+    ]);
+    expect(example.calm[11]).toBe(38_000);
+    expect(lifeCash({ layoff: 1 })[3]).toBe(6000);
+    expect(lifeCash({ layoff: 1, health: 1 })[11]).toBe(20_000);
+    expect([example.worst[6], example.worst[11]]).toEqual([-3000, 22_000]);
+    expect(example.odds.map((odd) => odd.inHundred)).toEqual([5, 8, 15]);
+  });
+
+  it("segue a carreira do Administrador com a experiência guardada", () => {
+    const example = sectorCareerExample();
+    expect(rounded([example.first, example.step, example.moveToBank, example.moveBack])).toEqual([
+      6800, 100, 4000, 4400,
+    ]);
+    expect(rounded([example.career[14]!.income, example.career[31]!.income])).toEqual([7480, 8000]);
+    expect(example.payback).toBe(17);
+    expect(Math.round(example.studyLoss)).toBe(9600);
+  });
+
+  it("guarda o mesmo depósito no FGTS e no CDI e abre o fundo na demissão", () => {
+    const example = cltRegimeExample();
+    expect(rounded([example.monthlyDeposit, example.balance[12]!, example.balance[60]!])).toEqual([640, 7795, 41_635]);
+    expect([example.atCdi, example.cdiGap]).toEqual([51_400, 9765]);
+    expect(rounded([example.fund, example.fine, example.released])).toEqual([42_548, 17_019, 59_567]);
+    expect([example.cashAfterBill, Math.round(example.cashAfterRelease)]).toEqual([-5000, 54_567]);
+  });
+
+  it("leva a Selic à renda do Bancário e ao CDB da casa", () => {
+    const example = bankEmployeeExample();
+    expect(rounded([example.income, example.highIncome, example.perPoint, example.gain])).toEqual([
+      8800, 10_208, 352, 1408,
+    ]);
+    expect([example.treasuryLow, example.treasuryHigh, example.houseHigh].map((rate) => rate.toFixed(2))).toEqual([
+      "10.36",
+      "12.18",
+      "13.18",
+    ]);
+    expect(rounded([example.treasury, example.house, example.extra])).toEqual([14_410, 14_799, 389]);
+  });
+
+  it("paga a comissão da sala até o valor da parte fixa", () => {
+    const example = brokerRoomExample();
+    expect(example.quiet).toEqual({ share: 2500, commission: 2500, cut: 0, total: 10_900 });
+    expect(example.busy).toEqual({ share: 10_000, commission: 8400, cut: 1600, total: 16_800 });
+    expect(Math.round(example.hitRate * 100)).toBe(64);
+    expect(example.byChance).toBe(11);
+  });
+
+  it("divide o lucro da empresa e mostra o rendimento, a venda e a queda", () => {
+    const example = companyCapitalExample();
+    expect(rounded([example.paid, example.kept, example.capital, example.yielded])).toEqual([5040, 2160, 38_000, 342]);
+    expect(rounded([example.sale, example.proceeds, example.discounted, example.left])).toEqual([
+      9500, 7600, 1900, 28_500,
+    ]);
+    expect(rounded([example.lost, example.shrunk, example.cash.sold])).toEqual([342, 28_158, 12_982]);
+  });
+
+  it("troca clientes por preço no Autônomo e perde da inflação com o preço parado", () => {
+    const example = servicePriceExample();
+    expect(rounded([example.base, example.up, example.far, example.later])).toEqual([5100, 5232, 4190, 5312]);
+    expect(rounded([example.gain, example.loss])).toEqual([132, 910]);
+    expect([example.incomeGrowth.toFixed(2), example.priceGrowth.toFixed(2)]).toEqual(["0.04", "0.06"]);
+  });
+
+  it("trava o dólar do Exportador e mostra o que a trava completa e o que deixa", () => {
+    const example = lockedDollarExample();
+    expect(example.forward).toBeCloseTo(5.25);
+    expect(rounded([example.exported, example.locked, example.completed, example.missed, example.net])).toEqual([
+      6000, 6300, 4800, 4200, 600,
+    ]);
+  });
+
+  it("soma os aluguéis do Locador e os muda no reajuste e no contrato novo", () => {
+    const example = rentalExample();
+    expect(rounded(example.houses.map((house) => house.rent))).toEqual([440, 660, 880]);
+    expect(rounded([example.totalRent, example.salary, example.income, example.totalValue, example.newRent])).toEqual([
+      1980, 7920, 9900, 396_000, 850,
+    ]);
+    expect(example.raisedGain).toBeCloseTo(158.4);
+    expect(example.badVacancy).toBeCloseTo(0.07);
+  });
+
+  it("compara o salário do Recém-formado com a conta, com os degraus e só com a graduação", () => {
+    const example = firstJobExample();
+    expect(rounded([example.first, example.homeBill, example.fullBill, example.firstLeft])).toEqual([
+      3400, 1440, 2400, 1960,
+    ]);
+    expect(rounded([example.studyBill, example.atHomeEnd, example.leftBefore, example.leftAfter])).toEqual([
+      1840, 3940, 2100, 1540,
+    ]);
+    expect(rounded([example.stipend, example.shortfall, example.totalShortfall])).toEqual([1400, 1000, 24_000]);
+    expect(rounded([example.afterMasters, example.plainEnd, example.mastersEnd, example.ahead])).toEqual([
+      4555, 5200, 8800, 3600,
+    ]);
+  });
+
+  it("monta o mês do Auxílio e o que o Pé-de-Meia guarda até abrir", () => {
+    const example = welfareExample();
+    expect(rounded([example.gig, example.benefit, example.income, example.bill])).toEqual([2000, 1800, 3800, 2040]);
+    expect(rounded([example.deposit, example.saved, example.courseDeposit, example.courseSaved])).toEqual([
+      352, 8448, 152, 1824,
+    ]);
+    expect(Math.round(example.salaryLeft)).toBe(1600);
+  });
+
+  it("converte e resgata a previdência do Aposentado", () => {
+    const example = pensionExample();
+    expect(rounded([example.income, example.balance, example.balanceLeft])).toEqual([3800, 91_200, 31_200]);
+    expect(example.extra).toBeCloseTo(392.1, 1);
+    expect(rounded(example.years.map((year) => year.income))).toEqual([3800, 4850, 6190]);
+    expect(rounded(example.years.map((year) => year.extra))).toEqual([392, 500, 639]);
+    expect(rounded(example.years.map((year) => year.bill))).toEqual([3000, 3829, 4887]);
+    expect(rounded([example.earlyNet, example.lateNet])).toEqual([13_000, 18_000]);
+  });
+
+  it.each([
+    ["renda da profissão", PROFESSION_INCOME_TIMELINE, 23.5, [0, 6, 13, 18]],
+    ["demissão e saúde", LIFE_RISKS_TIMELINE, 24.5, [0, 6, 12, 19]],
+    ["experiência no setor", SECTOR_TIMELINE, 24.5, [0, 6, 13.5, 19]],
+    ["regime CLT", CLT_TIMELINE, 27, [0, 6.5, 12.5, 20]],
+    ["Bancário", BANK_TIMELINE, 24, [0, 6, 11.5, 17.5]],
+    ["sala do Corretor", BROKER_TIMELINE, 24, [0, 6, 12, 18]],
+    ["capital da empresa", CAPITAL_TIMELINE, 24, [0, 6, 12, 18]],
+    ["preço do Autônomo", SERVICE_PRICE_TIMELINE, 24, [0, 6, 12, 18]],
+    ["dólar travado", LOCKED_DOLLAR_TIMELINE, 24, [0, 6, 12, 18]],
+    ["aluguel do Locador", RENTAL_TIMELINE, 17.5, [0, 4.5, 8.5, 12.5]],
+    ["primeiro emprego", FIRST_JOB_TIMELINE, 18.5, [0, 4, 8, 12]],
+    ["Auxílio", WELFARE_TIMELINE, 20, [0, 4, 8, 13.5]],
+    ["previdência", PENSION_TIMELINE, 18, [0, 4, 8.5, 13]],
+  ] as const)("%s: cada passo começa na hora do roteiro", (_name, timeline, duration, starts) => {
+    expect(starts.map((_, step) => timeline.find((beat) => beat.step === step)?.start)).toEqual(starts);
+    expect(timeline.every((beat, index) => beat.start >= (timeline[index - 1]?.start ?? 0))).toBe(true);
+    expect(timeline.at(-1)?.start).toBeLessThan(duration);
   });
 });

@@ -26,6 +26,8 @@ interface LineRef {
 }
 
 interface LineMark {
+  /** Identidade do ponto quando o rótulo muda com ele em cena. */
+  id?: string;
   /** Índice do ponto no eixo. */
   x: number;
   value: number;
@@ -53,6 +55,7 @@ export function Lines({
   refs = [],
   marks = [],
   left = 56,
+  cursor,
 }: {
   series: readonly LineSeries[];
   /** Quantos pontos tem o eixo. */
@@ -66,6 +69,8 @@ export function Lines({
   marks?: readonly LineMark[];
   /** Espaço da escala à esquerda. */
   left?: number;
+  /** Traço vertical sobre um ponto do eixo (índice, inteiro ou não): o valor em leitura. */
+  cursor?: number | undefined;
 }) {
   const id = useId().replace(/:/g, "");
   const [setBox, { width, height }] = useElementSize<HTMLDivElement>();
@@ -188,10 +193,21 @@ export function Lines({
             );
           })}
 
+          {cursor !== undefined && (
+            <line
+              x1={x(cursor)}
+              x2={x(cursor)}
+              y1={top}
+              y2={top + plotH}
+              strokeWidth={1.5}
+              className="stroke-foreground"
+            />
+          )}
+
           {/* Pontos em destaque */}
           {marks.map((mark) => (
             <g
-              key={mark.label}
+              key={mark.id ?? mark.label}
               className={cn("transition-opacity duration-300 motion-reduce:transition-none", !mark.lit && "opacity-0")}
             >
               <circle

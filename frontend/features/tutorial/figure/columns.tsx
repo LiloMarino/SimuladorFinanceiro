@@ -5,7 +5,7 @@ import { SWATCH } from "./tones";
 
 interface ColumnSegment {
   value: number;
-  tone: "base" | "soft" | "strong" | "lost" | "danger" | "fee" | "late";
+  tone: "base" | "soft" | "strong" | "lost" | "danger" | "fee" | "late" | "market" | "gain" | "taxed";
   text?: ReactNode;
 }
 
@@ -34,7 +34,9 @@ interface ColumnsBrace {
 
 interface ColumnData extends ColumnStack {
   id: string;
-  label: string;
+  label: ReactNode;
+  /** Valor abaixo de zero, em módulo: a coluna pende da linha do zero, e a escala desce até `min`. */
+  dip?: ColumnStack & { shown?: boolean };
   /** Leitura acima da coluna. */
   note?: ReactNode;
   /** Segunda pilha ao lado da primeira, para comparar na mesma escala; abre espaço quando `shown`. */
@@ -51,21 +53,28 @@ const SEGMENT_TEXT = {
   danger: "text-white",
   fee: "text-foreground",
   late: "text-foreground",
+  market: "text-white",
+  gain: "text-white",
+  taxed: "text-foreground",
 } as const;
 
 /** Colunas empilhadas numa escala de 0 a `max`: cada peça cresce ou encolhe até o valor do trecho. */
 export function Columns({
   max,
+  min = 0,
   ticks,
   columns,
   format,
   guide,
   brace,
   dense = false,
+  live = false,
   overlay,
   below,
 }: {
   max: number;
+  /** Fundo da escala: zero, ou um valor negativo quando alguma coluna desce abaixo dele. */
+  min?: number;
   ticks: readonly number[];
   columns: readonly ColumnData[];
   format: (value: number) => string;
@@ -73,6 +82,8 @@ export function Columns({
   brace?: ColumnsBrace;
   /** Muitas colunas lado a lado: o vão entre elas encolhe para as colunas ganharem corpo. */
   dense?: boolean;
+  /** Os valores já chegam animados: a altura segue o valor no mesmo quadro que a leitura. */
+  live?: boolean;
   /** Selos e legenda por cima da área das colunas. */
   overlay?: ReactNode;
   /** Faixa sob os rótulos, na largura das colunas. */
@@ -81,7 +92,9 @@ export function Columns({
   const paired = columns.some((column) => column.side);
   // Com a leitura no topo de cada pilha, a fileira de leituras sai
   const capped = columns.some((column) => column.cap !== undefined);
-  const gap = dense ? "gap-1.5" : paired ? "gap-4" : "gap-8";
+  const crowded = columns.length > 20;
+  const gap = crowded ? "gap-px" : dense ? "gap-1.5" : paired ? "gap-4" : "gap-8";
+  const at = (value: number) => `${((value - min) / (max - min)) * 100}%`;
   const track = { gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` };
   const visible = (column: ColumnData) => (column.shown === false ? "opacity-0" : undefined);
 
@@ -112,7 +125,7 @@ export function Columns({
           <span
             key={tick}
             className="absolute right-0 translate-y-1/2 font-mono text-xs text-muted-foreground"
-            style={{ bottom: `${(tick / max) * 100}%` }}
+            style={{ bottom: at(tick) }}
           >
             {format(tick)}
           </span>
@@ -123,32 +136,39 @@ export function Columns({
       <div className={cn("relative grid", gap)} style={track}>
         <div className="pointer-events-none absolute inset-0">
           {ticks.map((tick) => (
-            <span key={tick} className="absolute inset-x-0 border-t" style={{ bottom: `${(tick / max) * 100}%` }} />
+            <span
+              key={tick}
+              className={cn("absolute inset-x-0 border-t", min < 0 && tick === 0 && "border-foreground/40")}
+              style={{ bottom: at(tick) }}
+            />
           ))}
         </div>
-        {guide && <GuideLine guide={guide} max={max} count={columns.length} />}
+        {guide && <GuideLine guide={guide} min={min} max={max} count={columns.length} />}
         {brace && <Brace brace={brace} max={max} />}
         {columns.map((column) => (
           <div key={column.id} className="relative">
             <Part
               lit={column.lit}
               className={cn(
-                "absolute inset-y-0 flex",
-                dense || paired ? "inset-x-[6%]" : "inset-x-[14%]",
+                "absolute top-0 flex",
+                crowded ? "inset-x-0" : dense || paired ? "inset-x-[6%]" : "inset-x-[14%]",
                 visible(column),
               )}
+              style={{ bottom: at(0) }}
             >
-              <Stack max={max} stack={column} className="flex-1" />
+              <Stack max={max} stack={column} live={live} className="flex-1" />
               {column.side && (
                 <Stack
                   max={max}
                   stack={column.side}
+                  live={live}
                   className={cn(
                     "transition-[flex-grow,margin,opacity] duration-700 ease-out motion-reduce:transition-none",
                     column.side.shown ? "ml-1 grow" : "grow-0 opacity-0",
                   )}
                 />
               )}
+              {column.dip && <Dip max={max} stack={column.dip} live={live} />}
             </Part>
           </div>
         ))}
@@ -162,7 +182,7 @@ export function Columns({
           <Part
             key={column.id}
             lit={column.lit}
-            className={cn("text-center text-[13px] font-semibold", visible(column))}
+            className={cn("flex justify-center text-[13px] font-semibold whitespace-nowrap", visible(column))}
           >
             {column.label}
           </Part>
@@ -180,14 +200,25 @@ export function Columns({
 }
 
 /** Os trechos empilhados de baixo para cima, com a leitura no topo. */
-function Stack({ max, stack, className }: { max: number; stack: ColumnStack; className?: string }) {
+function Stack({
+  max,
+  stack,
+  live,
+  className,
+}: {
+  max: number;
+  stack: ColumnStack;
+  live: boolean;
+  className?: string;
+}) {
   return (
     <div className={cn("flex min-w-0 basis-0 flex-col-reverse", className)}>
       {stack.segments.map((segment, index) => (
         <div
           key={index}
           className={cn(
-            "flex shrink-0 items-center justify-center overflow-hidden rounded-[3px] text-center font-mono text-xs font-semibold whitespace-nowrap shadow-[0_-2px_0_var(--background)] transition-[height] duration-700 ease-out motion-reduce:transition-none",
+            "flex shrink-0 items-center justify-center overflow-hidden rounded-[3px] text-center font-mono text-xs font-semibold whitespace-nowrap shadow-[0_-2px_0_var(--background)]",
+            !live && "transition-[height] duration-700 ease-out motion-reduce:transition-none",
             SWATCH[segment.tone],
             SEGMENT_TEXT[segment.tone],
           )}
@@ -197,7 +228,36 @@ function Stack({ max, stack, className }: { max: number; stack: ColumnStack; cla
         </div>
       ))}
       {stack.cap !== undefined && (
-        <span className="flex shrink-0 justify-center pb-0.5 font-mono text-xs font-semibold whitespace-nowrap">
+        <span className="relative z-20 flex shrink-0 justify-center pb-0.5 font-mono text-xs font-semibold whitespace-nowrap [text-shadow:0_0_2px_var(--background),0_0_3px_var(--background),0_0_4px_var(--background)]">
+          {stack.cap}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** A pilha abaixo do zero: a altura usa a mesma régua das colunas de cima. */
+function Dip({ max, stack, live }: { max: number; stack: ColumnStack & { shown?: boolean }; live: boolean }) {
+  const total = stack.segments.reduce((sum, segment) => sum + segment.value, 0);
+
+  return (
+    <div
+      className={cn(
+        "absolute inset-x-0 top-full",
+        !live && "transition-[height,opacity] duration-700 ease-out motion-reduce:transition-none",
+        stack.shown === false && "opacity-0",
+      )}
+      style={{ height: `${(total / max) * 100}%` }}
+    >
+      {stack.segments.map((segment, index) => (
+        <div
+          key={index}
+          className={cn("rounded-[3px]", SWATCH[segment.tone])}
+          style={{ height: `${(segment.value / total) * 100 || 0}%` }}
+        />
+      ))}
+      {stack.cap !== undefined && (
+        <span className="absolute inset-x-0 top-full flex justify-center font-mono text-xs font-semibold whitespace-nowrap">
           {stack.cap}
         </span>
       )}
@@ -206,7 +266,7 @@ function Stack({ max, stack, className }: { max: number; stack: ColumnStack; cla
 }
 
 /** Traço do primeiro valor ao último: o recorte avança até a última coluna com valor, sem depender de medida. */
-function GuideLine({ guide, max, count }: { guide: ColumnsGuide; max: number; count: number }) {
+function GuideLine({ guide, min, max, count }: { guide: ColumnsGuide; min: number; max: number; count: number }) {
   const points = guide.values.flatMap((value, index) => (value === undefined ? [] : [{ index, value }]));
   const last = points.at(-1);
   if (!last) return null;
@@ -220,7 +280,9 @@ function GuideLine({ guide, max, count }: { guide: ColumnsGuide; max: number; co
       style={{ clipPath: `inset(-4px ${100 - ((last.index + 0.5) / count) * 100}% -4px 0)` }}
     >
       <polyline
-        points={points.map(({ index, value }) => `${index + 0.5},${100 - (value / max) * 100}`).join(" ")}
+        points={points
+          .map(({ index, value }) => `${index + 0.5},${100 - ((value - min) / (max - min)) * 100}`)
+          .join(" ")}
         fill="none"
         vectorEffect="non-scaling-stroke"
         strokeDasharray="5 4"

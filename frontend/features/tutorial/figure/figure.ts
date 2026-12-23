@@ -18,13 +18,16 @@ import { Rows } from "./rows";
 import { Schedule } from "./schedule";
 import { ScoreBar } from "./score-bar";
 import { Seal } from "./seal";
+import { Stage } from "./stage";
 import { SvgText } from "./svg-text";
+import { Tank } from "./tank";
 import { Thermometer } from "./thermometer";
 import { Ticket } from "./ticket";
 
 /** Peças das figuras dos tópicos de conceito: eixo, escala e peças que acendem com o passo. */
 export const Figure = {
   Frame,
+  Stage,
   Heading,
   Part,
   Legend,
@@ -62,4 +65,5 @@ export const Figure = {
   MovingCandle,
   Ticket,
   Hemicycle,
+  Tank,
 };

@@ -21,6 +21,10 @@ export const SWATCH = {
   late: "bg-destructive/35",
   bot: "bg-chart-4",
   market: "bg-chart-2",
+  gain: "bg-success",
+  // O que foi tirado do topo: hachura vermelha
+  taxed:
+    "bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--destructive)_55%,transparent)_0_3px,transparent_3px_6px)]",
 } as const;
 
 export type Swatch = keyof typeof SWATCH;
@@ -31,6 +35,8 @@ export const LINE_TONES = {
   ink: { stroke: "stroke-foreground", fill: "fill-foreground" },
   muted: { stroke: "stroke-muted-foreground/60", fill: "fill-muted-foreground/60" },
   danger: { stroke: "stroke-destructive", fill: "fill-destructive" },
+  gain: { stroke: "stroke-success", fill: "fill-success" },
+  bot: { stroke: "stroke-chart-4", fill: "fill-chart-4" },
 } as const;
 
 export type LineTone = keyof typeof LINE_TONES;

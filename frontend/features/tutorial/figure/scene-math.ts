@@ -1,0 +1,37 @@
+import { backOut, easeInOut, easeOut } from "motion/react";
+import { displayMoney, displayMoneyWhole } from "@/shared/lib/utils/display";
+
+// Contas de uma cena desenhada quadro a quadro: `t` é o relógio dela, e cada movimento começa em `at` e dura `duration`
+
+export const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+export const lerp = (from: number, to: number, progress: number) => from + (to - from) * progress;
+export const linear = (t: number, at: number, duration = 0.5) => clamp((t - at) / duration);
+/** Freada nas duas pontas. */
+export const glide = (t: number, at: number, duration = 0.6) => easeInOut(linear(t, at, duration));
+/** Freada só na chegada. */
+export const settle = (t: number, at: number, duration = 0.5) => easeOut(linear(t, at, duration));
+/** Passa do ponto e volta. */
+export const overshoot = (t: number, at: number, duration = 0.55) => (t <= at ? 0 : backOut(linear(t, at, duration)));
+
+/** Valor que passa pelos pontos `[instante, valor]`, com freada em cada trecho. */
+export function track(t: number, points: readonly (readonly [number, number])[]) {
+  let [time, value] = points[0]!;
+  for (const [nextTime, nextValue] of points.slice(1)) {
+    if (t < nextTime) return lerp(value, nextValue, glide(t, time, nextTime - time));
+    [time, value] = [nextTime, nextValue];
+  }
+  return value;
+}
+
+/** Escala de um número que repica nos instantes `beats`. */
+export const kick = (t: number, ...beats: number[]) =>
+  beats.reduce((scale, at) => {
+    const progress = (t - at) / 0.5;
+    return progress > 0 && progress < 1 ? scale + 0.18 * Math.sin(Math.PI * progress) * (1 - progress * 0.5) : scale;
+  }, 1);
+
+/** Reais, com centavos só quando o valor os tem. */
+export function sceneMoney(value: number) {
+  const cents = Math.round(value * 100);
+  return cents % 100 ? displayMoney(cents / 100) : displayMoneyWhole(cents / 100);
+}

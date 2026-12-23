@@ -2962,3 +2962,806 @@ export const SOVEREIGN_TIMELINE = storyline(
   [20, 3, { seal: false }],
   [21, 3, { stage: 4 }],
 );
+
+// Trilha Profissão: contas e linhas do tempo das cenas
+
+const BASE_SALARY = 8_000;
+
+export const PROFESSION_INCOME = {
+  salary: BASE_SALARY,
+  professions: [
+    { id: "public", name: "Servidor", factor: 0.95 },
+    { id: "clt", name: "CLT", factor: 1 },
+    { id: "bank", name: "Bancário", factor: 1.1 },
+    { id: "freelance", name: "Autônomo", factor: 1.4 },
+  ],
+  inflation: 0.04,
+  raise: 0.01,
+  extraTax: 0.05,
+  years: 10,
+} as const;
+
+/**
+ * A renda do Servidor ano a ano. `raiseShare` é a fração do reajuste acima da inflação que vale (de 0 a 1) e
+ * `tax` a do imposto extra: os dois mudam aos poucos na cena.
+ */
+export function professionIncomeExample(raiseShare = 1, tax = 0) {
+  const { salary, professions, inflation, raise, extraTax, years } = PROFESSION_INCOME;
+  const start = salary * professions[0].factor;
+  const timeline = Array.from({ length: years }, (_, year) => {
+    const income = start * (1 + inflation + raise * raiseShare) ** year;
+    const lost = income * extraTax * tax;
+    return { income, price: start * (1 + inflation) ** year, net: income - lost, lost };
+  });
+  const second = timeline[1]!;
+  return {
+    start,
+    cut: start - salary,
+    inflationGain: start * inflation,
+    raiseGain: start * raise * raiseShare,
+    taxLoss: second.lost,
+    second,
+    timeline,
+    ahead: timeline[years - 1]!.income - timeline[years - 1]!.price,
+  };
+}
+
+export const PROFESSION_INCOME_TIMELINE = storyline(
+  { grow: 0, picked: false, yearly: false, years: 1, tax: 0, raise: 1, seal: 0 },
+  [0, 0],
+  [0.4, 0, { grow: 1, move: 1.6 }],
+  [2.5, 0, { picked: true, seal: 1 }],
+  [6, 1, { yearly: true, seal: 0 }],
+  [6.8, 1, { years: 2, move: 0.6 }],
+  [8.4, 1, { years: 10, move: 2.6 }],
+  [11.2, 1, { seal: 2 }],
+  [13, 2, { seal: 0 }],
+  [14, 2, { tax: 1, move: 1 }],
+  [15.4, 2, { seal: 3 }],
+  [18, 3, { tax: 0, seal: 0, move: 0.6 }],
+  [18.8, 3, { raise: 0, move: 1.6 }],
+  [20.6, 3, { seal: 4 }],
+);
+
+export const LIFE_RISKS = {
+  salary: BASE_SALARY,
+  expenses: 5_000,
+  start: 2_000,
+  /** Índice do mês sem salário (abril). */
+  layoffMonth: 3,
+  /** Índice do mês do imprevisto de saúde (julho). */
+  healthMonth: 6,
+  healthMonths: 2,
+  overtimeRate: 0.25,
+  layoffYearlyChance: 0.075,
+  neutralUnemployment: 0.09,
+  unemployment: [0.055, 0.09, 0.18],
+} as const;
+
+interface LifeRisks {
+  /** Quanto de cada evento vale, de 0 a 1: a cena o faz entrar aos poucos. */
+  layoff?: number;
+  health?: number;
+  overtime?: number;
+}
+
+/** O caixa ao fim de cada mês de um ano, com os eventos ligados. */
+export function lifeCash({ layoff = 0, health = 0, overtime = 0 }: LifeRisks = {}) {
+  const { salary, expenses, start, layoffMonth, healthMonth, healthMonths, overtimeRate } = LIFE_RISKS;
+  const bill = expenses * healthMonths;
+  return Array.from({ length: 12 }, (_, month) => {
+    let cash = start + (salary - expenses) * (month + 1);
+    if (month >= layoffMonth) cash -= salary * layoff;
+    if (month >= healthMonth) {
+      // A hora extra paga a mais dali em diante e dobra a conta da saúde
+      cash -= bill * health;
+      cash += overtime * (salary * overtimeRate * (month - healthMonth + 1) - bill * health);
+    }
+    return cash;
+  });
+}
+
+export function lifeRisksExample() {
+  const { salary, expenses, healthMonths, layoffYearlyChance, neutralUnemployment, unemployment } = LIFE_RISKS;
+  const health = expenses * healthMonths;
+  return {
+    saved: salary - expenses,
+    health,
+    overtimeHealth: health * 2,
+    reserve: salary + health,
+    calm: lifeCash(),
+    worst: lifeCash({ layoff: 1, health: 1, overtime: 1 }),
+    // A chance de demissão acompanha o desemprego da partida sobre o neutro
+    odds: unemployment.map((rate) => ({
+      rate,
+      inHundred: Math.round(layoffYearlyChance * (rate / neutralUnemployment) * 100),
+    })),
+  };
+}
+
+export const LIFE_RISKS_TIMELINE = storyline(
+  { months: 0, layoff: 0, health: 0, overtime: 0, odds: false, exempt: false, seal: 0 },
+  [0, 0],
+  [0.4, 0, { months: 12, move: 3.6 }],
+  [4.2, 0, { seal: 1 }],
+  [6, 1, { seal: 0 }],
+  [7, 1, { layoff: 1, move: 1 }],
+  [8.2, 1, { seal: 2 }],
+  [9, 1, { odds: true }],
+  [12, 2, { odds: false, seal: 0 }],
+  [12.8, 2, { health: 1, move: 1 }],
+  [13.9, 2, { seal: 3 }],
+  [15.6, 2, { overtime: 1, seal: 0, move: 1.2 }],
+  [16.9, 2, { seal: 4 }],
+  [19, 3, { overtime: 0, seal: 0, move: 0.8 }],
+  [20, 3, { exempt: true, layoff: 0, move: 1.2 }],
+  [21.3, 3, { seal: 5 }],
+);
+
+export const SECTOR_CAREER = {
+  salary: BASE_SALARY,
+  bankSalary: 8_800,
+  entry: 0.85,
+  /** Meses de casa até levar a renda inteira do setor. */
+  fullAt: 12,
+  moveShare: 0.5,
+  study: { months: 6, share: 0.8, pass: 0.18 },
+  /** Meses em que ele muda: a troca para o banco, a volta ao CLT e o começo do estudo. */
+  toBank: 14,
+  back: 31,
+  studyFrom: 37,
+  months: 42,
+} as const;
+
+export type SectorMonthKind = "clt" | "move" | "bank" | "study";
+
+/** A renda do Administrador com `served` meses de casa no setor. */
+function sectorPay(salary: number, served: number) {
+  const { entry, fullAt } = SECTOR_CAREER;
+  return salary * (entry + ((1 - entry) * Math.min(fullAt, served)) / fullAt);
+}
+
+/** A carreira mês a mês e a experiência guardada em cada setor. */
+export function sectorCareerExample() {
+  const { salary, bankSalary, moveShare, study, toBank, back, studyFrom, months, fullAt } = SECTOR_CAREER;
+  const served = { clt: 0, bank: 0 };
+  const career = Array.from({ length: months }, (_, index) => {
+    const month = index + 1;
+    let kind: SectorMonthKind;
+    let income: number;
+    if (month === toBank || month === back) {
+      // O mês da troca paga uma parte da renda do setor que ele está deixando
+      kind = "move";
+      income =
+        sectorPay(month === toBank ? salary : bankSalary, month === toBank ? served.clt : served.bank) * moveShare;
+    } else if (month >= studyFrom) {
+      kind = "study";
+      income = salary * study.share;
+    } else {
+      kind = month > toBank && month < back ? "bank" : "clt";
+      income = sectorPay(kind === "bank" ? bankSalary : salary, served[kind]);
+      served[kind] += 1;
+    }
+    return { month, kind, income, served: { ...served } };
+  });
+  // Quantos meses, contando o da troca, até o ganho acumulado alcançar o de ter ficado
+  let balance = 0;
+  let payback = 0;
+  for (let month: number = toBank; month < back && payback === 0; month++) {
+    balance += career[month - 1]!.income - sectorPay(salary, month - 1);
+    if (balance >= 0) payback = month - toBank + 1;
+  }
+  return {
+    career,
+    first: career[0]!.income,
+    step: career[1]!.income - career[0]!.income,
+    moveToBank: career[toBank - 1]!.income,
+    moveBack: career[back - 1]!.income,
+    payback,
+    studyLoss: (salary - salary * study.share) * study.months,
+    fullAt,
+  };
+}
+
+export const SECTOR_TIMELINE = storyline(
+  { month: 0, seal: 0 },
+  [0, 0],
+  [0.4, 0, { month: 13, move: 3.8 }],
+  [4.3, 0, { seal: 1 }],
+  [6, 1, { seal: 0 }],
+  [6.5, 1, { month: 14, move: 0.4 }],
+  [7.1, 1, { seal: 2 }],
+  [8, 1, { month: 30, move: 3.2 }],
+  [11.4, 1, { seal: 3 }],
+  [13.5, 2, { seal: 0 }],
+  [14, 2, { month: 31, move: 0.4 }],
+  [15.3, 2, { month: 36, move: 1.6 }],
+  [17, 2, { seal: 4 }],
+  [19, 3, { seal: 0 }],
+  [19.5, 3, { month: 42, move: 2.1 }],
+  [21.8, 3, { seal: 5 }],
+);
+
+export const CLT_REGIME = {
+  salary: BASE_SALARY,
+  deposit: 0.08,
+  yearly: 0.03,
+  /** TR do ano: perto de zero. */
+  tr: 0.0029,
+  overtimeRate: 0.25,
+  fine: 0.4,
+  health: 10_000,
+  healthMultiple: 2,
+  cash: 15_000,
+  months: 60,
+  cdiYearly: 0.12,
+} as const;
+
+/** O FGTS e o caixa de quem é CLT: o mesmo depósito guardado no fundo e no CDI. */
+export function cltRegimeExample() {
+  const { salary, deposit, yearly, tr, overtimeRate, fine, health, healthMultiple, cash, months, cdiYearly } =
+    CLT_REGIME;
+  const monthly = ((1 + yearly) * (1 + tr)) ** (1 / 12) - 1;
+  const cdiMonthly = (1 + cdiYearly) ** (1 / 12) - 1;
+  const balance = [0];
+  let cdi = 0;
+  for (let month = 1; month <= months; month++) {
+    balance.push(balance[month - 1]! * (1 + monthly) + salary * deposit);
+    cdi = cdi * (1 + cdiMonthly) + salary * deposit;
+  }
+  const overtimePay = salary * overtimeRate;
+  // O mês com hora extra deposita também sobre ela
+  const fund = balance[months]! * (1 + monthly) + (salary + overtimePay) * deposit;
+  const bill = health * healthMultiple;
+  const fineValue = fund * fine;
+  const atCdi = Math.round(cdi / 100) * 100;
+  return {
+    monthlyDeposit: salary * deposit,
+    overtimePay,
+    balance,
+    atCdi,
+    cdiGap: atCdi - Math.round(balance[months]!),
+    fund,
+    fine: fineValue,
+    bill,
+    cash,
+    cashAfterBill: cash - bill,
+    released: fund + fineValue,
+    cashAfterRelease: cash - bill + fund + fineValue,
+  };
+}
+
+export const CLT_TIMELINE = storyline(
+  { month: 0, cdi: false, overtime: 0, health: 0, cut: false, fired: false, fine: 0, open: 0, seal: 0 },
+  [0, 0],
+  [0.6, 0, { month: 12, move: 4.4 }],
+  [2.4, 0, { seal: 1 }],
+  [6.5, 1, { seal: 0 }],
+  [6.9, 1, { month: 60, move: 3.2 }],
+  [10.3, 1, { cdi: true }],
+  [12.5, 2, { cdi: false }],
+  [12.9, 2, { overtime: 1, move: 0.6 }],
+  [14.7, 2, { health: 1, move: 0.9 }],
+  [15.4, 2, { seal: 2 }],
+  [17.3, 2, { overtime: 0, cut: true, seal: 3, move: 0.5 }],
+  [20, 3, { seal: 0 }],
+  [20.5, 3, { fired: true }],
+  [21.6, 3, { fine: 1, move: 0.9 }],
+  [23, 3, { open: 1, move: 1.5 }],
+  [24.5, 3, { seal: 4 }],
+);
+
+export const BANK_EMPLOYEE = {
+  salary: 8_800,
+  neutralSelic: 12,
+  /** Quanto a renda anda a cada ponto de Selic. */
+  perPoint: 0.04,
+  years: 3,
+  housePremium: 1,
+  selic: [8, 16],
+} as const;
+
+/** A renda por mês, para uma Selic em % ao ano. */
+export function bankIncome(selic: number) {
+  const { salary, neutralSelic, perPoint } = BANK_EMPLOYEE;
+  return salary * Math.min(2, Math.max(0.5, 1 + perPoint * (selic - neutralSelic)));
+}
+
+/**
+ * O Tesouro prefixado de 3 anos, em % ao ano, sem prêmio de risco e com IPCA de 4,5%: a Selic do dia pesa
+ * 2,5 / 5,5, a taxa longa (9%) pesa o resto, e o prazo soma 0,45.
+ */
+export function prefixedRate(selic: number) {
+  const weight = 2.5 / 5.5;
+  return weight * (selic - 1) + (1 - weight) * 9 + 0.45;
+}
+
+export function houseCdbRate(selic: number) {
+  return prefixedRate(selic) + BANK_EMPLOYEE.housePremium;
+}
+
+export function bankEmployeeExample(high = 16) {
+  const { neutralSelic, years } = BANK_EMPLOYEE;
+  const invested = bankIncome(high);
+  const grown = (rate: number) => invested * (1 + rate / 100) ** years;
+  const treasury = grown(prefixedRate(high));
+  const house = grown(houseCdbRate(high));
+  return {
+    low: neutralSelic,
+    high,
+    income: bankIncome(neutralSelic),
+    highIncome: invested,
+    perPoint: bankIncome(neutralSelic + 1) - bankIncome(neutralSelic),
+    gain: invested - bankIncome(neutralSelic),
+    treasuryLow: prefixedRate(neutralSelic),
+    treasuryHigh: prefixedRate(high),
+    houseHigh: houseCdbRate(high),
+    treasury,
+    house,
+    treasuryInterest: treasury - invested,
+    houseInterest: house - invested,
+    extra: Math.round(house) - Math.round(treasury),
+  };
+}
+
+export const BANK_TIMELINE = storyline(
+  { drawn: 0, selic: 12, rates: 0, house: 0, deposit: false, result: 0, bought: false, seal: 0 },
+  [0, 0],
+  [0.3, 0, { drawn: 1, move: 1 }],
+  [1.8, 0, { selic: 16, move: 2.2 }],
+  [4.2, 0, { seal: 1 }],
+  [6, 1, { seal: 0, selic: 12, move: 0.8 }],
+  [6.9, 1, { rates: 1, move: 1 }],
+  [8.2, 1, { selic: 16, move: 2.2 }],
+  [10.6, 1, { seal: 2 }],
+  [11.5, 2, { seal: 0 }],
+  [11.8, 2, { house: 1, move: 0.9 }],
+  [13.2, 2, { deposit: true, seal: 3 }],
+  [14.2, 2, { result: 1, move: 1.6 }],
+  [16.1, 2, { seal: 4 }],
+  [17.5, 3, { seal: 0 }],
+  [18.5, 3, { selic: 12, bought: true, move: 2.2 }],
+  [21, 3, { seal: 5 }],
+);
+
+export const BROKER_ROOM = {
+  rate: 0.0005,
+  brokers: 4,
+  fixed: 8_400,
+  volumes: [20_000_000, 80_000_000],
+  volumeScale: 100_000_000,
+  report: {
+    buy: 40,
+    target: 46,
+    /** O preço pregão a pregão depois da recomendação: o último toca o alvo. */
+    prices: [40, 40.2, 40.1, 41.3, 42.5, 42.3, 43, 41.9, 40.8, 41.1, 40.5, 41.7, 41.6, 43.8, 44.1, 43.7, 45, 46.1],
+  },
+  score: { hits: 14, decided: 22, chance: 0.5 },
+} as const;
+
+/** O salário do Corretor para o volume que a sala negociou. */
+export function brokerPay(volume: number) {
+  const { rate, brokers, fixed } = BROKER_ROOM;
+  const share = (volume * rate) / brokers;
+  const commission = Math.min(share, fixed);
+  return { share, commission, cut: share - commission, total: fixed + commission };
+}
+
+export function brokerRoomExample() {
+  const { volumes, score } = BROKER_ROOM;
+  const [quiet, busy] = volumes;
+  return {
+    quiet: brokerPay(quiet),
+    busy: brokerPay(busy),
+    hitRate: score.hits / score.decided,
+    byChance: score.decided * score.chance,
+  };
+}
+
+export const BROKER_TIMELINE = storyline(
+  { volume: 0, split: false, paid: false, capped: false, report: false, path: 0, board: false, dots: 0, seal: 0 },
+  [0, 0],
+  [0.5, 0, { volume: 20_000_000, move: 1.8 }],
+  [2.6, 0, { split: true }],
+  [3.6, 0, { paid: true }],
+  [4.6, 0, { seal: 1 }],
+  [6, 1, { seal: 0 }],
+  [6.6, 1, { volume: 80_000_000, move: 2 }],
+  [9, 1, { capped: true, seal: 2 }],
+  [12, 2, { report: true, seal: 0 }],
+  [12.6, 2, { path: 17, move: 3.2 }],
+  [16, 2, { seal: 3 }],
+  [18, 3, { board: true, seal: 0 }],
+  [18.6, 3, { dots: 22, move: 2.2 }],
+  [21, 3, { seal: 4 }],
+);
+
+export const COMPANY_CAPITAL = {
+  profit: 7_200,
+  reinvested: 0.3,
+  /** Capital que a empresa já tinha antes do mês do exemplo. */
+  previous: 35_840,
+  /** O rendimento do mês com o PIB em 12 meses em +1,4% e em −1,2%. */
+  growth: { gdp: 0.014, monthly: 0.009 },
+  slump: { gdp: -0.012, monthly: -0.012 },
+  sold: 0.25,
+  discount: 0.2,
+} as const;
+
+/** O mês do Empreendedor: o lucro dividido, o rendimento do capital, a venda e a queda. */
+export function companyCapitalExample() {
+  const { profit, reinvested, previous, growth, slump, sold, discount } = COMPANY_CAPITAL;
+  const kept = profit * reinvested;
+  const capital = previous + kept;
+  const paid = profit - kept;
+  const yielded = capital * growth.monthly;
+  const sale = capital * sold;
+  const proceeds = sale * (1 - discount);
+  const left = capital - sale;
+  const lost = left * -slump.monthly;
+  return {
+    paid,
+    kept,
+    capital,
+    yielded,
+    sale,
+    proceeds,
+    discounted: sale - proceeds,
+    left,
+    lost,
+    cash: { paid, yielded: paid + yielded, sold: paid + yielded + proceeds },
+    shrunk: left - lost,
+  };
+}
+
+export const CAPITAL_TIMELINE = storyline(
+  { split: 0, yielded: 0, sale: 0, slump: 0, seal: 0 },
+  [0, 0],
+  [1, 0, { split: 1, move: 2 }],
+  [3.4, 0, { seal: 1 }],
+  [6, 1, { seal: 0 }],
+  [7.4, 1, { yielded: 1, move: 1.6 }],
+  [9.4, 1, { seal: 2 }],
+  [12, 2, { seal: 0 }],
+  [13, 2, { sale: 1, move: 1.8 }],
+  [15.2, 2, { seal: 3 }],
+  [18, 3, { seal: 0 }],
+  [19.2, 3, { slump: 1, move: 1.6 }],
+  [21, 3, { seal: 4 }],
+);
+
+// Cenas desenhadas quadro a quadro: cada trecho corre o relógio da cena de `start` até `until`, em segundos
+
+export const SERVICE_PRICE = {
+  market: 150,
+  /** O preço do mercado depois de um ano de inflação. */
+  marketNextYear: 159,
+  raised: 163.5,
+  high: 199.5,
+  clients: 34,
+  /** Clientes a mais por fração de preço abaixo do mercado. */
+  belowSlope: 25,
+  /** Acima do mercado: a fração a mais no preço, os clientes e a chance de um mês sem nenhum. */
+  curve: [
+    [0, 34, 0.02],
+    [0.09, 32, 0.03],
+    [0.21, 27, 0.06],
+    [0.33, 21, 0.11],
+  ],
+  /** Os preços que a régua mostra. */
+  range: [120, 225],
+} as const;
+
+/** Os clientes do mês e a chance de um mês sem nenhum, ao preço `price` com o mercado em `reference`. */
+export function serviceDemand(price: number, reference: number) {
+  const { clients, belowSlope, curve } = SERVICE_PRICE;
+  const deviation = price / reference - 1;
+  // A conta em ponto flutuante volta aos clientes exatos, e a renda arredonda como a do jogo
+  const exact = (value: number) => Math.round(value * 1e6) / 1e6;
+  if (deviation <= 0) return { clients: exact(clients - deviation * belowSlope), emptyChance: curve[0][2] };
+  let index = 0;
+  while (index < curve.length - 2 && deviation > curve[index + 1]![0]) index++;
+  const [from, fromClients, fromChance] = curve[index]!;
+  const [to, toClients, toChance] = curve[index + 1]!;
+  const share = (deviation - from) / (to - from);
+  return {
+    clients: exact(fromClients + (toClients - fromClients) * share),
+    emptyChance: fromChance + (toChance - fromChance) * share,
+  };
+}
+
+export function servicePriceExample() {
+  const { market, marketNextYear, raised, high } = SERVICE_PRICE;
+  const revenue = (price: number, reference: number) => price * serviceDemand(price, reference).clients;
+  const base = revenue(market, market);
+  const up = revenue(raised, market);
+  const far = revenue(high, market);
+  const later = revenue(market, marketNextYear);
+  return {
+    base,
+    up,
+    far,
+    later,
+    gain: Math.round(up) - Math.round(base),
+    loss: Math.round(base) - Math.round(far),
+    incomeGrowth: later / base - 1,
+    priceGrowth: marketNextYear / market - 1,
+  };
+}
+
+export const SERVICE_PRICE_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 6 }],
+  [6, 1, { until: 12 }],
+  [12, 2, { until: 18 }],
+  [18, 3, { until: 24 }],
+);
+
+export const LOCKED_DOLLAR = {
+  salary: 10_000,
+  share: 0.6,
+  spot: 5,
+  cdi: 0.1025,
+  fedFunds: 0.05,
+  months: 12,
+  /** O dólar de cada mês do contrato. */
+  path: [4.75, 4.5, 4.5, 4.5, 4.5, 4.75, 5.25, 5.75, 6, 6, 6, 6],
+} as const;
+
+/** A parte exportada mês a mês, com e sem a trava de toda ela. */
+export function lockedDollarExample() {
+  const { salary, share, spot, cdi, fedFunds, months, path } = LOCKED_DOLLAR;
+  const exported = salary * share;
+  const forward = spot * ((1 + cdi) / (1 + fedFunds)) ** (months / 12);
+  const perDollar = exported / spot;
+  const locked = perDollar * forward;
+  const year = path.map((dollar) => ({ dollar, open: perDollar * dollar, difference: locked - perDollar * dollar }));
+  const completed = year.reduce((sum, month) => sum + Math.max(0, month.difference), 0);
+  const missed = year.reduce((sum, month) => sum + Math.max(0, -month.difference), 0);
+  return { exported, domestic: salary - exported, forward, locked, year, completed, missed, net: completed - missed };
+}
+
+export const LOCKED_DOLLAR_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 6 }],
+  [6, 1, { until: 12 }],
+  [12, 2, { until: 18 }],
+  [18, 3, { until: 24 }],
+);
+
+export const RENTAL = {
+  roomSalary: 9_000,
+  incomeFactor: 1.1,
+  /** Fração da renda da profissão que vem dos aluguéis. */
+  rentShare: 0.2,
+  /** As partes de cada imóvel no aluguel: 1 quarto, 2 quartos e casa. */
+  weights: [2, 3, 4],
+  rentRate: 0.005,
+  igpm: 0.08,
+  vacancy: 0.05,
+  /** Desemprego sobre o neutro e queda do PIB do mês ruim. */
+  unemploymentRatio: 1.2,
+  gdpFall: 0.01,
+  relet: 0.6,
+  /** O valor da casa quando o contrato novo sai. */
+  houseValueNow: 170_000,
+} as const;
+
+export function rentalExample() {
+  const { roomSalary, incomeFactor, rentShare, weights, rentRate, igpm } = RENTAL;
+  const { vacancy, unemploymentRatio, gdpFall, houseValueNow } = RENTAL;
+  const income = roomSalary * incomeFactor;
+  const totalRent = income * rentShare;
+  const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
+  const houses = weights.map((weight) => {
+    const rent = (totalRent * weight) / weightSum;
+    return { rent, value: rent / rentRate, raised: rent * (1 + igpm) };
+  });
+  return {
+    income,
+    salary: income - totalRent,
+    totalRent,
+    totalValue: houses.reduce((sum, house) => sum + house.value, 0),
+    yearlyYield: rentRate * 12,
+    houses,
+    raisedGain: totalRent * igpm,
+    badVacancy: vacancy * unemploymentRatio + gdpFall,
+    newRent: houseValueNow * rentRate,
+  };
+}
+
+export const RENTAL_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 4.5 }],
+  [4.5, 1, { until: 8.5 }],
+  [8.5, 2, { until: 12.5 }],
+  [12.5, 3, { until: 17.5 }],
+);
+
+export const FIRST_JOB = {
+  roomSalary: 4_000,
+  startFactor: 0.85,
+  finalFactor: 1.3,
+  careerYears: 10,
+  expenses: 2_400,
+  homeDiscount: 0.4,
+  homeYears: 3,
+  tuitionShare: 0.1,
+  specializationYears: 1,
+  specializationFactor: 1.6,
+  mastersYears: 2,
+  stipendShare: 0.35,
+  mastersFactor: 2.2,
+  years: 13,
+} as const;
+
+/** Um trecho da curva: o salário sobe em linha reta de `start`, no ano `from`, até `end`, no ano `to`. */
+interface SalaryStretch {
+  from: number;
+  start: number;
+  to: number;
+  end: number;
+}
+
+function salaryOn({ from, start, to, end }: SalaryStretch, year: number) {
+  return start + ((end - start) * Math.min(year - from, to - from)) / (to - from);
+}
+
+/** O degrau concluído no ano `at`: sobe do salário do dia até o múltiplo dele, no fim do trecho antigo mais o degrau. */
+function stepStretch(previous: SalaryStretch, at: number, years: number, factor: number): SalaryStretch {
+  return {
+    from: at,
+    start: salaryOn(previous, at),
+    to: Math.max(previous.to, at) + years,
+    end: FIRST_JOB.roomSalary * factor,
+  };
+}
+
+/**
+ * O salário (ou a bolsa) no ano `year` da profissão: só com a graduação, ou com a especialização no último ano da casa
+ * dos pais e o mestrado logo depois.
+ */
+export function firstJobPay(year: number, studies: boolean) {
+  const { roomSalary, startFactor, finalFactor, careerYears, homeYears, stipendShare } = FIRST_JOB;
+  const { specializationYears, specializationFactor, mastersYears, mastersFactor } = FIRST_JOB;
+  const graduation = { from: 0, start: roomSalary * startFactor, to: careerYears, end: roomSalary * finalFactor };
+  if (!studies || year < homeYears) return salaryOn(graduation, year);
+  const done = homeYears + mastersYears;
+  if (year < done) return roomSalary * stipendShare;
+  const specialization = stepStretch(graduation, homeYears, specializationYears, specializationFactor);
+  return salaryOn(stepStretch(specialization, done, mastersYears, mastersFactor), year);
+}
+
+/** A conta do mês no ano `year`: com o desconto da casa dos pais, e a mensalidade durante a especialização. */
+export function firstJobBill(year: number) {
+  const { roomSalary, expenses, homeDiscount, homeYears, tuitionShare, specializationYears } = FIRST_JOB;
+  if (year >= homeYears) return expenses;
+  const tuition = year >= homeYears - specializationYears ? roomSalary * tuitionShare : 0;
+  return expenses * (1 - homeDiscount) + tuition;
+}
+
+export function firstJobExample() {
+  const { homeYears, specializationYears, mastersYears, years } = FIRST_JOB;
+  const first = firstJobPay(0, false);
+  const atHomeEnd = firstJobPay(homeYears, false);
+  const studyBill = firstJobBill(homeYears - specializationYears);
+  const stipend = firstJobPay(homeYears, true);
+  const shortfall = firstJobBill(homeYears) - stipend;
+  return {
+    first,
+    homeBill: firstJobBill(0),
+    studyBill,
+    fullBill: firstJobBill(homeYears),
+    firstLeft: first - firstJobBill(0),
+    atHomeEnd,
+    leftBefore: atHomeEnd - studyBill,
+    leftAfter: atHomeEnd - firstJobBill(homeYears),
+    stipend,
+    shortfall,
+    totalShortfall: shortfall * mastersYears * 12,
+    afterMasters: firstJobPay(homeYears + mastersYears, true),
+    plainEnd: firstJobPay(years, false),
+    mastersEnd: firstJobPay(years, true),
+    ahead: firstJobPay(years, true) - firstJobPay(years, false),
+  };
+}
+
+export const FIRST_JOB_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 4 }],
+  [4, 1, { until: 8 }],
+  [8, 2, { until: 12 }],
+  [12, 3, { until: 18.5 }],
+);
+
+export const WELFARE = {
+  roomSalary: 4_000,
+  gigFactor: 0.5,
+  benefitFactor: 0.45,
+  expenses: 2_400,
+  discount: 0.15,
+  depositRate: 0.2,
+  depositCap: 0.1,
+  releaseMonths: 24,
+  courseMonths: 12,
+  courseGigFactor: 0.5,
+  /** O mês do período em que o caixa fica negativo, no exemplo. */
+  negativeMonth: 14,
+} as const;
+
+export function welfareExample() {
+  const { roomSalary, gigFactor, benefitFactor, expenses, discount, depositRate, depositCap } = WELFARE;
+  const { releaseMonths, courseMonths, courseGigFactor } = WELFARE;
+  const gig = roomSalary * gigFactor;
+  const benefit = roomSalary * benefitFactor;
+  const bill = expenses * (1 - discount);
+  const deposit = (income: number) => Math.min((income - bill) * depositRate, income * depositCap);
+  const courseIncome = gig * courseGigFactor + benefit;
+  const monthly = deposit(gig + benefit);
+  const courseMonthly = deposit(courseIncome);
+  return {
+    gig,
+    benefit,
+    income: gig + benefit,
+    bill,
+    fullBill: expenses,
+    left: gig + benefit - bill,
+    deposit: monthly,
+    saved: monthly * releaseMonths,
+    courseDeposit: courseMonthly,
+    courseSaved: courseMonthly * courseMonths,
+    salary: roomSalary,
+    salaryLeft: roomSalary - expenses,
+  };
+}
+
+export const WELFARE_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 4 }],
+  [4, 1, { until: 8 }],
+  [8, 2, { until: 13.5 }],
+  [13.5, 3, { until: 20 }],
+);
+
+export const PENSION = {
+  roomSalary: 4_000,
+  incomeFactor: 0.95,
+  expenses: 3_000,
+  openingMonths: 24,
+  converted: 60_000,
+  realRate: 0.0813,
+  inflation: 0.05,
+  redeemed: 20_000,
+  /** Alíquota do resgate até 2 anos de plano e depois de 10. */
+  earlyTax: 0.35,
+  lateTax: 0.1,
+  horizons: [0, 5, 10],
+} as const;
+
+export function pensionExample() {
+  const { roomSalary, incomeFactor, expenses, openingMonths, converted, realRate } = PENSION;
+  const { inflation, redeemed, earlyTax, lateTax, horizons } = PENSION;
+  const income = roomSalary * incomeFactor;
+  const extra = converted * ((1 + realRate) ** (1 / 12) - 1);
+  const balance = income * openingMonths;
+  return {
+    income,
+    extra,
+    balance,
+    balanceLeft: balance - converted,
+    years: horizons.map((years) => {
+      const factor = (1 + inflation) ** years;
+      return { years, income: income * factor, extra: extra * factor, bill: expenses * factor };
+    }),
+    earlyNet: redeemed * (1 - earlyTax),
+    lateNet: redeemed * (1 - lateTax),
+  };
+}
+
+export const PENSION_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 4 }],
+  [4, 1, { until: 8.5 }],
+  [8.5, 2, { until: 13 }],
+  [13, 3, { until: 18 }],
+);
