@@ -40,13 +40,13 @@
 | **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F133](#f133), [F139](#f139), [F140](#f140), [F141](#f141), [F158](#f158), [F193](#f193), [F225](#f225), [F395](#f395), [F410](#f410), [F411](#f411), [F412](#f412), [F413](#f413), [F415](#f415), [F416](#f416), [F417](#f417), [F419](#f419), [F421](#f421), [F422](#f422), [F423](#f423), [F424](#f424), [F425](#f425), [F426](#f426), [F427](#f427), [F430](#f430), [F431](#f431), [F432](#f432), [F433](#f433), [F434](#f434), [F435](#f435), [F436](#f436), [F437](#f437), [F439](#f439), [F440](#f440), [F441](#f441), [F442](#f442), [F443](#f443), [F444](#f444) | — | — | — |
 | **N26** | — | Achar a causa de um erro sem vasculhar o log inteiro | — | — | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | — | — | — | — |
-| **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F428](#f428), [F429](#f429), [F430](#f430) | — | — | — |
+| **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F428](#f428), [F429](#f429), [F430](#f430), [F445](#f445) | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F227](#f227), [F284](#f284), [F431](#f431), [F438](#f438) | — | — | — |
 | **N39** | — | Chegar ao primeiro dia da partida com as próprias escolhas já feitas | — | — | — | — | — |
 | **N40** | — | Jogar partidas longas e na velocidade máxima sem a tela travar | — | — | — | — | — |
 | **N41** | — | Aprender como a economia real funciona, jogando | — | [F225](#f225), [F227](#f227), [F415](#f415) | — | — | — |
 | **N42** | — | Chegar a um estado da partida sem jogar até ele | — | — | — | — | — |
-| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F428](#f428) | — | — | — |
+| **N43** | — | Operar como numa corretora de verdade: proteger a posição e ganhar também na queda | — | [F396](#f396), [F428](#f428), [F445](#f445) | — | — | — |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.2 | — | — | — | 🔍 |
 | [**F6**](#f6) | Feature | Link de convite pela internet no lobby | M27 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.2 | — | Baixo | Bom | ⏳ |
@@ -61,6 +61,7 @@
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.2 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
+| [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | — | — | — | — | 🔍 |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (72 itens — clique pra expandir)</strong></summary>
@@ -229,6 +230,7 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | — | 0 | 🔍 Em avaliação |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | 0 | 🔍 Em avaliação |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | 0 | 🔍 Em avaliação |
+| [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | — | 0 | 🔍 Em avaliação |
 
 ---
 
@@ -248,6 +250,7 @@
 | [**F347**](#f347) | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | — | 0 | — | — | 🔍 |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | 0 | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | 0 | — | — | 🔍 |
+| [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | — | 0 | — | — | 🔍 |
 
 ---
 
@@ -336,6 +339,7 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 | **F347** | Spike | Bot treinado por neuroevolução (NEAT e EvoX) | N8, N4 | D8, D16 | — | — | (a) A combinação: NEAT sozinho, EvoX sozinho numa rede de forma fixa, ou o NEAT acha a forma e o EvoX afina os pesos das melhores, comparados no mesmo número de backtests. (b) A nota: patrimônio final ou nota geral da partida. (c) Como a rede não decorar a série: treino num período, conferência em outro, e o futuro gerado como base de treino. (d) Que ordens a rede dá: lista fixa de ativos ou carteira genérica. |
 | **F396** | Feature | Bot que opera vendido e com saída programada | N8, N43 | — | — | — | Escolher o sinal de alta e de baixa e quanto cada entrada arrisca |
 | **F397** | Melhoria | Calibração dos bots no tamanho da partida | N8, N10 | — | — | — | Medir a rodada de 10 anos e decidir em que horizonte o nível dos bots se mede |
+| **F445** | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | — | — | — | Escolher o limite de alavancagem, o que o cotista vê do risco e o que acontece se a gestora ficar devendo mais do que tem |
 
 <a id="f5"></a>
 **F5 — Spike: provider de túnel pela internet.** Origem: #77. Candidatos da issue: LocalTunnel, Playit, zrok (sugestão para entrar na comparação: Cloudflare Quick Tunnel, que não exige conta). Falta medir, para cada um: (1) **quanto o `.exe` cresce** — critério eliminatório da issue; (2) se exige conta ou cadastro (fere N1); (3) se baixa binário em runtime ou vai empacotado; (4) se passa o WebSocket do Socket.IO; se não passar, se ao menos o polling atravessa (o SSE saiu na D13, então o polling é o único fallback). O cliente oficial do LocalTunnel é Node, o que provavelmente o elimina. Sai daqui com um provider escolhido para a F6.
@@ -360,6 +364,25 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **O plano.** Medir quanto leva uma rodada de 10 anos. Se o tempo dobrar para perto de 8 h, uma rodada de otimização vem antes, no molde das que levaram o futuro de 5 anos a 17,3 s. Depois, comparar os presets e os níveis buscados em 5 e em 10 anos.
 
 **Em aberto:** se o nível dos bots passa a ser medido em 10 anos, nos dois horizontes, ou no horizonte escolhido na sala; e se a mudança justifica recalibrar todas as estratégias.
+
+<a id="f445"></a>
+**F445 — Gestora que compra com margem e vende a descoberto.** Serve N43 e N33. Pedido do uso: operando a gestora, fez falta apostar na queda e comprar com dinheiro da corretora. Hoje as duas operações são só da conta pessoal, e na boleta da gestora o campo some sem explicação; a gestora só se endivida pelo empréstimo comum, em nome dela.
+
+**O que já existe.** O livro das operações alavancadas (`LeverageDesk`, `backend/features/variable_income/leverage.py`) é por conta, e o patrimônio da gestora já soma posição vendida, garantia e empréstimo da margem (`_equity_term`, `simulation_engine.py`): a cota refletiria a operação sem conta nova.
+
+**O que muda.**
+- **Recusas:** `_ensure_can_leverage` (`simulation.py`) deixa passar a gestora, e a boleta (`canLeverage`, `order-ticket.tsx`) mostra o campo.
+- **Custo, chamada de margem e corte:** o custo diário e a chamada percorrem `_participants()`, que tem só pessoas e bots. Sem incluir as gestoras, a operação delas não pagaria aluguel nem juro e nunca seria cortada. É a parte obrigatória do card.
+- **Quem recebe o aviso:** a chamada de margem da gestora vai para quem a administra.
+- **Documentação:** as páginas de estratégias, da carteira e do catálogo de estratégias dizem que a gestora não alavanca.
+
+**Em aberto.**
+- **Limite.** Quem administra ganha taxa de performance na alta e divide a perda com os cotistas, o que empurra para a aposta maior. Proposta: um teto de alavancagem que a gestora declara, em parte do patrimônio, com o padrão em zero; subir o teto depois de ter cotistas passa pela assembleia.
+- **O que o cotista vê.** Proposta: na página da gestora, o teto declarado e quanto dele está em uso, antes de comprar a cota.
+- **Patrimônio negativo.** Uma alta forte contra a venda a descoberto pode custar mais do que a gestora tem. Falta decidir se a gestora fecha com a cota a zero e quem absorve o resto.
+- **Quem abre a operação:** só quem é gestor principal, como no empréstimo, ou também o co-gestor.
+- **Alvo e proteção na ordem de entrada:** hoje também só da conta pessoal; entra junto ou fica de fora.
+- **Fora da proposta:** o Fundo Soberano, que é dinheiro público, e a estratégia automática da gestora.
 
 ---
 
