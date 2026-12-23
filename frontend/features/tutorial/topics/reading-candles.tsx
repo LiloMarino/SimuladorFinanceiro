@@ -275,9 +275,7 @@ function Scene({ beat }: { beat: number }) {
                   />
                 ))}
               </span>
-              <span className="text-secondary-foreground">
-                O catálogo, na camada Padrões de vela, mostra os 11 que o jogo reconhece.
-              </span>
+              <span className="text-secondary-foreground">O catálogo mostra os 11 que o jogo reconhece.</span>
             </span>
           </Figure.Pin>
         </div>

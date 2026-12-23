@@ -5,6 +5,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { usePlayer } from "../hooks/usePlayer";
 import { docsUrl } from "@/shared/lib/docs-url";
 import type { Topic } from "../lib/topics";
+import { PatternCatalogButton } from "./pattern-catalog-button";
 import { StepList } from "./step-list";
 import { TopicIllustration } from "./topic-illustration";
 import { TopicVerdict } from "./topic-verdict";
@@ -52,6 +53,7 @@ export function TopicView({ topic }: { topic: Topic }) {
         ) : (
           topic.verdict && <TopicVerdict verdict={topic.verdict} />
         )}
+        {topic.patternCatalog && <PatternCatalogButton />}
         {topic.docs && (
           <a
             href={docsUrl(topic.docs)}

@@ -101,6 +101,8 @@ type TopicBase = {
   duration: number;
   /** Página da documentação que explica o modelo por trás, a partir da raiz do site; o tópico termina com o link. */
   docs?: string;
+  /** O tópico termina com o botão que abre o catálogo de padrões de vela. */
+  patternCatalog?: true;
   /** A ilustração vive num chunk à parte. */
   loadIllustration: () => Promise<{ default: ComponentType<IllustrationProps> }>;
 };
@@ -809,7 +811,7 @@ const registry = {
       "O **corpo** vai da abertura ao fechamento: verde se fechou acima da abertura, vermelho se fechou abaixo. As **sombras** vão do corpo até a máxima e a mínima. No martelo do exemplo, o preço abriu a R$ 24,60, desceu a R$ 23,40, subiu a R$ 25,10 e fechou a **R$ 25,00**.",
       "Depois de 7 pregões de queda, o martelo tem o corpo pequeno no alto e a sombra de baixo, **R$ 1,20**, com 3 vezes o corpo de R$ 0,40. Os vendedores empurraram o preço para baixo, mas os compradores o trouxeram de volta: o padrão sugere alta.",
       "Nos 5 pregões seguintes, o preço vai de R$ 25,00 a **R$ 27,60**, alta de 10,4%. São esses 5 pregões que o jogo olha para conferir se o padrão acertou.",
-      "A forma é uma regra, não uma promessa. A mesma vela depois de uma alta é o **enforcado**, que sugere baixa. O card de cada padrão no gráfico conta quantas vezes ele acertou no histórico da ação, e o **catálogo**, na camada Padrões de vela, mostra os 11 que o jogo reconhece.",
+      "A forma é uma regra, não uma promessa. A mesma vela depois de uma alta é o **enforcado**, que sugere baixa. O card de cada padrão no gráfico conta quantas vezes ele acertou no histórico da ação, e o **catálogo** mostra os 11 que o jogo reconhece: ele abre pelo botão abaixo e pela camada Padrões de vela do gráfico.",
     ],
     verdict: {
       good: "ler quem ganhou a briga do pregão e onde ela aconteceu.",
@@ -818,6 +820,7 @@ const registry = {
     duration: 22,
     beats: PATTERN_TIMELINE,
     docs: "referencia/indicadores-tecnicos",
+    patternCatalog: true,
     loadIllustration: () => import("../topics/reading-candles"),
   },
   dividends: {

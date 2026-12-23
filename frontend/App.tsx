@@ -1,4 +1,5 @@
 import { TutorialsDialog } from "@/features/guided-match/components/tutorials-dialog";
+import { TutorialDialog } from "@/features/tutorial/components/tutorial-dialog";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import MainLayout from "@/layouts/main-layout";
@@ -249,6 +250,7 @@ export default function App() {
                         </Routes>
                         <AppToaster />
                         <AchievementToaster />
+                        <TutorialDialog />
                         <TutorialsDialog />
                       </TooltipProvider>
                     </PatternCatalogProvider>

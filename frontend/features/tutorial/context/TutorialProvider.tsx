@@ -1,5 +1,4 @@
 import { useState, type PropsWithChildren } from "react";
-import { TutorialDialog } from "../components/tutorial-dialog";
 import { topicList } from "../lib/topics";
 import { TOPIC_IDS, type TopicId } from "@/shared/lib/tutorial-topic-ids";
 import { unseenTopics } from "../lib/tutorial-progress";
@@ -55,7 +54,6 @@ export function TutorialProvider({ children }: PropsWithChildren) {
       }}
     >
       {children}
-      <TutorialDialog />
     </TutorialContext.Provider>
   );
 }
