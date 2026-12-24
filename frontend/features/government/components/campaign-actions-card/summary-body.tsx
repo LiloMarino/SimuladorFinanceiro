@@ -1,6 +1,7 @@
 import { Info } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { displayDayMonth, displayPercent } from "@/shared/lib/utils/display";
+import { nextMonthLabel } from "@/shared/lib/next-month";
 import type { CampaignActionKind, CampaignPanel, CampaignTarget, VoterGroup } from "@/types";
 import {
   ACTION_INFO,
@@ -10,7 +11,6 @@ import {
   groupWord,
   nthOf,
   monthLabel,
-  nextMonthLabel,
   ratePercent,
   repairUsed,
   signed,

@@ -372,15 +372,34 @@ class StateCompanyRepository:
         )
 
     @transactional
-    def months_of(
+    def month_bounds(
         self, session: Session, company_id: int
+    ) -> tuple[date, date] | None:
+        """O primeiro e o último mês gravados da estatal; None enquanto nenhum mês fechou."""
+        first, last = session.execute(
+            select(
+                func.min(StateCompanyMonths.month), func.max(StateCompanyMonths.month)
+            ).where(StateCompanyMonths.state_company_id == company_id)
+        ).one()
+        return (first, last) if first else None
+
+    @transactional
+    def months_of(
+        self,
+        session: Session,
+        company_id: int,
+        since: date | None = None,
+        until: date | None = None,
     ) -> list[StateCompanyMonthDTO]:
-        """Os meses gravados da estatal, do mais antigo ao mais novo."""
-        rows = session.execute(
-            select(StateCompanyMonths)
-            .where(StateCompanyMonths.state_company_id == company_id)
-            .order_by(StateCompanyMonths.month)
-        ).scalars()
+        """Os meses gravados da estatal entre `since` e `until`, do mais antigo ao mais novo."""
+        query = select(StateCompanyMonths).where(
+            StateCompanyMonths.state_company_id == company_id
+        )
+        if since is not None:
+            query = query.where(StateCompanyMonths.month >= since)
+        if until is not None:
+            query = query.where(StateCompanyMonths.month <= until)
+        rows = session.execute(query.order_by(StateCompanyMonths.month)).scalars()
         return [
             StateCompanyMonthDTO(
                 state_company_id=row.state_company_id,

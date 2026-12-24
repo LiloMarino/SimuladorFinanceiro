@@ -42,7 +42,11 @@ from backend.features.state_companies.book import (
     government_shares,
     invested_by,
 )
-from backend.features.state_companies.orders import StateOrder, order_changes
+from backend.features.state_companies.orders import (
+    StateOrder,
+    order_changes,
+    order_start,
+)
 
 # Quantos movimentos o painel mostra
 MOVEMENTS_SHOWN = 20
@@ -194,6 +198,17 @@ def _offer(
     )
 
 
+def can_command(
+    company: StateCompanyDTO, *, is_president: bool, privatization_pending: bool
+) -> bool:
+    """O presidente dá ordem a uma estatal ativa e sem privatização na fila."""
+    return (
+        is_president
+        and company.status is StateCompanyStatus.ACTIVE
+        and not privatization_pending
+    )
+
+
 def build_panel(
     book: StateCompanyBook,
     *,
@@ -250,10 +265,10 @@ def build_panel(
                     else Decimal(0)
                 ),
                 treasury_dividend_12m=_treasury_12m(book, company, today),
-                can_command=(
-                    is_president
-                    and company.status is StateCompanyStatus.ACTIVE
-                    and company.ticker not in privatizing
+                can_command=can_command(
+                    company,
+                    is_president=is_president,
+                    privatization_pending=company.ticker in privatizing,
                 ),
                 privatization_measure_id=privatizing.get(company.ticker),
                 founded_on=company.founded_on,
@@ -378,6 +393,7 @@ def build_order_preview(
         name=name,
         lever=company.lever,
         can_command=can_command,
+        starts_on=order_start(today),
         order=_order_dto(current),
         cap_points=levers.IPCA_CAP_POINTS,
         other_points=others,

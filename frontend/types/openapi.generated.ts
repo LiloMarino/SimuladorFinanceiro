@@ -53,9 +53,49 @@ export interface paths {
         };
         /**
          * Obter a estatal de um ativo
-         * @description Retorna o que a tela da ação mostra de uma estatal: origem, preço, valor justo por ação, dividendos por ação, política de dividendos em vigor, beta, os meses (fundação, cada mês fechado e a venda, com preço, lucro, dividendo e o motivo) e quem tem as ações (governo, formador, outros jogadores, bots, gestoras e você). Devolve nulo quando o ativo não é de estatal da partida ou a partida não usa a expansão Governo & Política. A estatal importada traz só o preço, o provento dos 12 últimos meses e a política.
+         * @description Retorna o que a tela da ação mostra de uma estatal: origem, preço, valor justo por ação, dividendo por ação dos 12 últimos meses fechados, política de dividendos em vigor e a próxima já ordenada, beta, se quem vê pode dar ordem agora e quem tem as ações (governo, formador, outros jogadores, bots, gestoras e você). Devolve nulo quando o ativo não é de estatal da partida ou a partida não usa a expansão Governo & Política. A estatal importada traz o preço, o provento dos 12 últimos meses e a política.
          */
         get: operations["get_variable_income_state_company_api_variable_income__asset__state_company_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/variable-income/{asset}/state-company/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lucro e dividendo de um ano de uma estatal
+         * @description Retorna os meses de um ano da estatal fundada, por ação (lucro, dividendo, política, controle de preço, fração do lucro paga e o motivo), os totais do ano e do anterior e os anos que existem. Sem `year`, o do último mês fechado. Devolve nulo quando o ativo não é de estatal fundada ou nenhum mês dela fechou; ano sem resultado é erro 404.
+         */
+        get: operations["get_variable_income_state_company_months_api_variable_income__asset__state_company_months_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/variable-income/{asset}/state-company/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preço e valor justo de uma estatal desde a fundação
+         * @description Retorna, mês a mês, o último fechamento e o valor justo por ação da estatal fundada: a fundação, cada mês fechado e, na vendida, o mês da venda. Lista vazia fora da estatal fundada.
+         */
+        get: operations["get_variable_income_state_company_history_api_variable_income__asset__state_company_history_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -17447,8 +17487,9 @@ export interface components {
         };
         /**
          * StateCompanyDetailDTO
-         * @description A estatal na tela da ação: origem, preço, valor justo, dividendos, política em vigor,
-         *     os meses e quem tem as ações. A importada traz só o preço, o provento dos 12 últimos meses e a política: `months` vem vazia, e `holders`, `fair_value` e `beta`, nulos.
+         * @description A estatal na tela da ação: origem, preço, valor justo, dividendos, política em vigor e
+         *     quem tem as ações. A importada traz o preço, o provento dos 12 últimos meses e a
+         *     política: `holders`, `fair_value` e `beta` vêm nulos.
          */
         StateCompanyDetailDTO: {
             /** Ticker */
@@ -17467,14 +17508,17 @@ export interface components {
             /** Fair Value */
             fair_value: string | null;
             /** Dividends */
-            dividends: string;
+            dividends: string | null;
             dividend_policy: components["schemas"]["DividendPolicy"];
             /** Policies */
             policies: components["schemas"]["StatePolicyPayoutDTO"][];
             /** Beta */
             beta: string | null;
-            /** Months */
-            months: components["schemas"]["StateCompanyMonthDetailDTO"][];
+            /** Privatized On */
+            privatized_on: string | null;
+            /** Can Command */
+            can_command: boolean;
+            next_order: components["schemas"]["StateNextOrderDTO"] | null;
             holders: components["schemas"]["StateCompanyHoldersDTO"] | null;
         };
         /**
@@ -17497,7 +17541,7 @@ export interface components {
         };
         /**
          * StateCompanyMonthDetailDTO
-         * @description Um mês da estatal fundada na tela da ação, por ação: o que ela fechou e valeu, o que lucrou e o que pagou.
+         * @description Um mês da estatal fundada, por ação: o que lucrou, o que pagou e a ordem que valeu nele.
          */
         StateCompanyMonthDetailDTO: {
             /**
@@ -17506,15 +17550,12 @@ export interface components {
              */
             month: string;
             reason: components["schemas"]["StateMonthReason"];
-            /** Price */
-            price: string | null;
-            /** Fair Value */
-            fair_value: string | null;
             /** Profit */
             profit: string | null;
             /** Dividend */
             dividend: string | null;
             dividend_policy: components["schemas"]["DividendPolicy"] | null;
+            control: components["schemas"]["StateControl"] | null;
             /** Payout */
             payout: string | null;
         };
@@ -17584,6 +17625,22 @@ export interface components {
          */
         StateCompanyUpdateEventDTO: {
             detail: components["schemas"]["StateCompanyDetailDTO"];
+            /** Reread Months */
+            reread_months: boolean;
+        };
+        /**
+         * StateCompanyYearDTO
+         * @description Um ano de resultado da estatal fundada: os meses dele, os totais e os anos que existem.
+         */
+        StateCompanyYearDTO: {
+            /** Year */
+            year: number;
+            /** Years */
+            years: number[];
+            /** Months */
+            months: components["schemas"]["StateCompanyMonthDetailDTO"][];
+            totals: components["schemas"]["StateProfitTotalsDTO"];
+            previous: components["schemas"]["StateProfitTotalsDTO"] | null;
         };
         /**
          * StateControl
@@ -17668,6 +17725,20 @@ export interface components {
          */
         StateMovementKind: "FOUNDED" | "PRIVATIZATION_OPENED" | "PRIVATIZED" | "CONTROL_SET" | "CONTROL_RELEASED" | "DIVIDEND_POLICY_SET";
         /**
+         * StateNextOrderDTO
+         * @description A próxima mudança de política de dividendos já ordenada.
+         */
+        StateNextOrderDTO: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            dividend_policy: components["schemas"]["DividendPolicy"];
+            /** Current Payout */
+            current_payout: string | null;
+        };
+        /**
          * StateOfferDTO
          * @description A oferta de privatização aberta: preço, tamanho, o que a sala pediu e o pedido de quem vê.
          */
@@ -17719,6 +17790,11 @@ export interface components {
             lever: components["schemas"]["StateLever"] | null;
             /** Can Command */
             can_command: boolean;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
             order: components["schemas"]["StateOrderDTO"];
             /** Cap Points */
             cap_points: string;
@@ -17783,6 +17859,31 @@ export interface components {
             dividend_policy: components["schemas"]["DividendPolicy"];
             /** Payout */
             payout: string;
+        };
+        /**
+         * StatePricePointDTO
+         * @description Um mês na série de preço e valor justo por ação da estatal fundada.
+         */
+        StatePricePointDTO: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Price */
+            price: string | null;
+            /** Fair Value */
+            fair_value: string | null;
+        };
+        /**
+         * StateProfitTotalsDTO
+         * @description O lucro e o dividendo de um ano por ação, somados antes de arredondar.
+         */
+        StateProfitTotalsDTO: {
+            /** Profit */
+            profit: string;
+            /** Dividend */
+            dividend: string;
         };
         /** StateReservationRequest */
         StateReservationRequest: {
@@ -19733,6 +19834,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StateCompanyDetailDTO"] | null;
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_variable_income_state_company_months_api_variable_income__asset__state_company_months_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path: {
+                asset: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StateCompanyYearDTO"] | null;
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_variable_income_state_company_history_api_variable_income__asset__state_company_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatePricePointDTO"][];
                 };
             };
             /** @description Unprocessable Content */

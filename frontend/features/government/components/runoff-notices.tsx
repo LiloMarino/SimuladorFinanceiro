@@ -2,7 +2,7 @@ import { CalendarClock, Hourglass, Megaphone } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { displayDayMonth, displayShortDate } from "@/shared/lib/utils/display";
 import type { ElectionPanel, RunoffRace, RunoffTransfer } from "@/types";
-import { useToday } from "../hooks/useToday";
+import { useToday } from "@/shared/hooks/useToday";
 import { undecidedNow, undecidedPointsText } from "../lib/runoff";
 import { groupList } from "../lib/voters";
 

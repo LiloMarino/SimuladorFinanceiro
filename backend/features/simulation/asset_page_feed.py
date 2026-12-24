@@ -30,6 +30,7 @@ from backend.core.dto.technical_indicators import (
 )
 from backend.core.runtime.realtime import notify, subscribed_clients
 from backend.core.runtime.user_manager import UserManager
+from backend.core.utils import is_last_business_day
 from backend.features.realtime.client_requests import ClientRequests
 from backend.features.realtime.schemas import (
     IbovespaUpdateEventDTO,
@@ -258,7 +259,12 @@ class AssetPageFeed:
 
     def _publish_state_company(self, ticker: str) -> None:
         event = f"{STATE_COMPANY_EVENT}:{ticker}"
-        for client_id in subscribed_clients(event):
+        clients = subscribed_clients(event)
+        if not clients:
+            return
+        today = self._simulation.get_current_date()
+        month_closed = is_last_business_day(today)
+        for client_id in clients:
             player = UserManager.get_player(client_id)
             if player is None:
                 continue
@@ -266,7 +272,10 @@ class AssetPageFeed:
             if detail is not None:
                 notify(
                     event,
-                    StateCompanyUpdateEventDTO(detail=detail).to_json(),
+                    StateCompanyUpdateEventDTO(
+                        detail=detail,
+                        reread_months=month_closed or detail.privatized_on == today,
+                    ).to_json(),
                     to=client_id,
                 )
 

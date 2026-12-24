@@ -437,6 +437,29 @@ def test_the_order_preview_uses_the_monthly_average_when_the_month_has_no_event(
     )
 
 
+@pytest.mark.parametrize(
+    ("today", "starts_on"),
+    [
+        (date(2022, 6, 20), date(2022, 7, 1)),
+        # No último pregão o fechamento de junho já rodou
+        (date(2022, 6, 30), date(2022, 8, 1)),
+    ],
+)
+def test_the_order_preview_says_from_which_day_the_order_is_in_force(
+    database: Engine, today: date, starts_on: date
+) -> None:
+    preview = build_order_preview(
+        _imported_book(),
+        IMPORTED,
+        today=today,
+        can_command=True,
+        given={},
+        name="Petrobras",
+    )
+
+    assert preview.starts_on == starts_on
+
+
 @pytest.fixture
 def flat_economy(indicators: SetIndicator) -> None:
     indicators(

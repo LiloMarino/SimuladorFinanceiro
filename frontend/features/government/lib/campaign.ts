@@ -1,5 +1,5 @@
 import { capitalize } from "@/shared/lib/utils";
-import { displayDayMonth, displayMonthShort } from "@/shared/lib/utils/display";
+import { displayMonthShort } from "@/shared/lib/utils/display";
 import type {
   CampaignActionKind,
   CampaignBand,
@@ -11,7 +11,7 @@ import type {
   GovernmentNotice,
   VoterGroup,
 } from "@/types";
-import { GROUP_INFO, nextPollDate } from "./voters";
+import { GROUP_INFO } from "./voters";
 
 /** O nome, a frase de cada ação e como ela aparece em "no comício" e "Eventos em ago". */
 export const ACTION_INFO: Record<
@@ -138,11 +138,6 @@ export function bandOf(bands: CampaignBand[], roll: number) {
 /** O grupo em minúsculas dentro de uma frase: "aposentados", "carteira". */
 export function groupWord(group: VoterGroup) {
   return GROUP_INFO[group].short.toLowerCase();
-}
-
-/** Dia 1º do mês seguinte, quando o retorno decrescente volta a 100%. */
-export function nextMonthLabel(today: string) {
-  return displayDayMonth(nextPollDate(today));
 }
 
 export function monthLabel(today: string) {

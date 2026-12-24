@@ -2,9 +2,11 @@ import { Kpi } from "@/shared/components/kpi";
 import { MetricHint } from "@/shared/components/metric-hint";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Progress } from "@/shared/components/ui/progress";
+import { capLabel } from "@/shared/lib/state-company";
+import { BACKLOG, CONTROL_CAP } from "@/shared/lib/state-order-metrics";
 import type { StateCompaniesPanel } from "@/types";
-import { BACKLOG, CONTROL_CAP, STATE_STAKE, TREASURY_DIVIDENDS } from "../../lib/government-metrics";
-import { capBreakdown, capLabel, capUsage, stakeNote } from "../../lib/state-companies";
+import { STATE_STAKE, TREASURY_DIVIDENDS } from "../../lib/government-metrics";
+import { capBreakdown, capUsage, stakeNote } from "../../lib/state-companies";
 
 type StateCompaniesSummaryProps = { panel: StateCompaniesPanel };
 

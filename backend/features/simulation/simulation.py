@@ -185,9 +185,11 @@ from backend.core.dto.state_company import (
     StateCompaniesPanelDTO,
     StateCompanyDetailDTO,
     StateCompanyDTO,
+    StateCompanyYearDTO,
     StateFoundingPreviewDTO,
     StateOrderPreviewDTO,
     StateOrderRequest,
+    StatePricePointDTO,
     StateReservationRequest,
 )
 from backend.core.dto.statement import (
@@ -1609,6 +1611,22 @@ class Simulation:
             return None
         player_id = player.id if player is not None else None
         return self._government.state_detail(self._current_date, ticker, player_id)
+
+    @synchronized
+    def get_state_company_year(
+        self, ticker: str, year: int | None
+    ) -> StateCompanyYearDTO | None:
+        """Um ano de resultado da estatal fundada; None fora dela ou antes do primeiro mês fechado."""
+        if self._government is None:
+            return None
+        return self._government.state_year(ticker, year)
+
+    @synchronized
+    def get_state_company_history(self, ticker: str) -> list[StatePricePointDTO]:
+        """A série de preço e valor justo da estatal fundada; vazia fora dela."""
+        if self._government is None:
+            return []
+        return self._government.state_history(self._current_date, ticker)
 
     @synchronized
     def preview_state_order(

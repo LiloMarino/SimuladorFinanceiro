@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type {
-  GovernmentMeasure,
-  StateCompany,
-  StateMovement,
-  StateOffer,
-  StateOrderPreview,
-  StateRules,
-} from "@/types";
+import type { GovernmentMeasure, StateCompany, StateMovement, StateOffer, StateRules } from "@/types";
 import {
   capBreakdown,
-  capLabel,
   capUsage,
   commandChip,
   companyValue,
@@ -28,8 +20,6 @@ import {
   signedSince,
   sinceFounding,
   stakeNote,
-  stepEffect,
-  stepLabel,
   votesOnLabel,
 } from "./state-companies";
 
@@ -75,39 +65,10 @@ const offer = (partial: Partial<StateOffer>): StateOffer => ({
   ...partial,
 });
 
-describe("rótulos do controle", () => {
+describe("controlLabel", () => {
   it("o degrau sem controle e com controle", () => {
-    expect(stepLabel("NONE")).toBe("Sem controle");
-    expect(stepLabel("P10")).toBe("10%");
     expect(controlLabel("NONE")).toBe("Sem controle");
     expect(controlLabel("P20")).toBe("Segurando 20%");
-  });
-});
-
-describe("stepEffect", () => {
-  const step = (partial: Partial<StateOrderPreview["steps"][number]>): StateOrderPreview["steps"][number] => ({
-    control: "P10",
-    percent: 10,
-    held_points: "0.5",
-    credit_points: "0.25",
-    profit_cut: "0.1",
-    price_factor: "0.9",
-    dividend_factor: "0.8",
-    monthly_treasury_dividend: null,
-    blocked_reason: null,
-    ...partial,
-  });
-
-  it("combustível e energia mostram o IPCA e o corte no dividendo", () => {
-    expect(stepEffect(step({}), "FUEL")).toEqual({ main: "IPCA −0,5", dividend: "div. −20%" });
-  });
-
-  it("o banco mostra o juro do crédito, em duas casas quando precisa", () => {
-    expect(stepEffect(step({}), "BANK")).toEqual({ main: "juro −0,25", dividend: "div. −20%" });
-  });
-
-  it("sem controle não há efeito", () => {
-    expect(stepEffect(step({ control: "NONE" }), "FUEL")).toBeNull();
   });
 });
 
@@ -135,11 +96,6 @@ describe("teto do controle", () => {
   it("a barra é a razão entre o em uso e o teto", () => {
     expect(capUsage(summary)).toBeCloseTo(0.5);
     expect(capUsage({ ...summary, held_points: "3" })).toBe(1);
-  });
-
-  it("o rótulo traz o em uso e o teto", () => {
-    expect(capLabel("0.7", "1.5")).toBe("0,7 de 1,5 ponto");
-    expect(capLabel("1.5", "1.5")).toBe("1,5 de 1,5 ponto");
   });
 
   it("a divisão lista só quem segura, pelo primeiro nome", () => {

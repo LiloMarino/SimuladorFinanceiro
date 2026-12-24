@@ -12,7 +12,7 @@ import {
   displayShortDate,
 } from "@/shared/lib/utils/display";
 import type { ElectionPanel, ElectionPhase } from "@/types";
-import { useToday } from "../hooks/useToday";
+import { useToday } from "@/shared/hooks/useToday";
 import { federationOf } from "../lib/federation";
 import { affiliationNote, countdownLabel, phaseLabel } from "../lib/election";
 import { PartyMark } from "@/shared/components/party-mark";

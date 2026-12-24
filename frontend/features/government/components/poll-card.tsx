@@ -6,15 +6,7 @@ import type { ElectionPanel, ElectionParty, ElectionPoll } from "@/types";
 import { campaignEnded } from "../lib/election";
 import { raceRows, type RaceRow } from "../lib/federation";
 import { INTENTION, POLL_MARGIN, VALID_SHARE } from "../lib/election-metrics";
-import {
-  GROUP_INFO,
-  inTechnicalTie,
-  marginRange,
-  nextPollDate,
-  partyOrder,
-  pollPercent,
-  pollPoints,
-} from "../lib/voters";
+import { GROUP_INFO, inTechnicalTie, marginRange, partyOrder, pollPercent, pollPoints } from "../lib/voters";
 import { GroupPollRows } from "./group-poll-rows";
 import { PartyMark } from "@/shared/components/party-mark";
 import { PartyMarkPair } from "@/features/government/components/party-mark-pair";
@@ -22,6 +14,7 @@ import { PollChart } from "./poll-chart";
 import { PollLegend } from "./poll-legend";
 import { PromiseBadges } from "./promise-badges";
 import { partyColor } from "@/shared/lib/party-colors";
+import { nextMonthStart } from "@/shared/lib/next-month";
 
 /** A barra de hoje vai até 50 pontos: quem passa disso enche a barra. */
 const BAR_SCALE = 50;
@@ -77,7 +70,7 @@ function FirstPollPending({ panel }: { panel: ElectionPanel }) {
         Campanha aberta em {displayShortDate(panel.dates.campaign_start)}
       </span>
       <b className="text-[15px] font-semibold">
-        A primeira pesquisa sai em {displayShortDate(nextPollDate(panel.today))}
+        A primeira pesquisa sai em {displayShortDate(nextMonthStart(panel.today))}
       </b>
       <span className="max-w-md text-[13px] text-muted-foreground">Depois, uma pesquisa todo dia 1º.</span>
     </div>

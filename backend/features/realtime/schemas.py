@@ -270,6 +270,8 @@ class StateCompanyUpdateEventDTO(BaseDTO):
     """A estatal do ativo como o jogador a vê, entregue a cada dia a quem abre a página."""
 
     detail: StateCompanyDetailDTO
+    # O pregão fechou um mês ou vendeu a estatal: a tela relê o ano e a série
+    reread_months: bool
 
 
 class FixedAssetsUpdateEventDTO(BaseDTO):

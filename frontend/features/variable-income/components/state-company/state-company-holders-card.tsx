@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui
 import { StackedBar } from "@/shared/components/stacked-bar";
 import { displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import type { StateCompanyHolders } from "@/types";
-import { holderShares } from "../../lib/state-company";
+import { holderShares, sharesLabel } from "../../lib/state-company";
 
 type HolderLine = {
   key: string;
@@ -21,7 +21,7 @@ function holderLines(holders: StateCompanyHolders): HolderLine[] {
     {
       key: "government",
       label: "Governo",
-      note: `${displayQuantity(holders.government)} ações · vende só pelo Fundo Soberano`,
+      note: `${sharesLabel(holders.government)} · vende só pelo Fundo Soberano`,
       share: shares.government,
       color: "bg-expansion-government",
     },
@@ -42,7 +42,7 @@ function holderLines(holders: StateCompanyHolders): HolderLine[] {
     { key: "funds", label: "Gestoras", share: shares.funds, color: "bg-chart-4" },
     { key: "bots", label: "Bots", share: shares.bots, color: "bg-risk-base" },
   ];
-  return lines.filter((line) => line.key !== "funds" || line.share > 0);
+  return lines.filter((line) => (line.key !== "funds" && line.key !== "government") || line.share > 0);
 }
 
 /** A divisão das ações da estatal entre quem as tem, numa barra e em linhas. */

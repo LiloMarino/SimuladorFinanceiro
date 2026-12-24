@@ -24,15 +24,21 @@ import {
 import { Progress } from "@/shared/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { useSetStateOrder } from "@/shared/hooks/mutations/useSetStateOrder";
+import { useStateOrderPreview } from "@/shared/hooks/queries/useStateOrderPreview";
+import {
+  POLICY_LABEL,
+  POLICY_NOTE,
+  capLabel,
+  controlPercent,
+  pointsLabel,
+  stepEffect,
+  stepLabel,
+} from "@/shared/lib/state-company";
 import { STATE_LEVER_LABEL } from "@/shared/lib/state-lever";
-import { POLICY_LABEL } from "@/shared/lib/state-company";
-import { displayMoneyLarge, displayPercent } from "@/shared/lib/utils/display";
+import { BACKLOG, CONTROL_CAP, DIVIDEND_POLICY, PRICE_CONTROL } from "@/shared/lib/state-order-metrics";
+import { displayDayMonth, displayMoneyLarge, displayPercent } from "@/shared/lib/utils/display";
 import type { DividendPolicy, StateControl, StateLever, StateOrderPreview } from "@/types";
-import { useSetStateOrder } from "../../hooks/mutations/useSetStateOrder";
-import { useStateOrderPreview } from "../../hooks/queries/useStateOrderPreview";
-import { BACKLOG, CONTROL_CAP, DIVIDEND_POLICY, PRICE_CONTROL } from "../../lib/government-metrics";
-import { nextMonthLabel } from "../../lib/campaign";
-import { POLICY_NOTE, capLabel, controlPercent, pointsLabel, stepEffect, stepLabel } from "../../lib/state-companies";
 
 const CONTROL_TITLE: Record<StateLever, string> = {
   FUEL: "Controle do preço da gasolina",
@@ -43,20 +49,18 @@ const CONTROL_TITLE: Record<StateLever, string> = {
 type CommandStateCompanyDialogProps = {
   /** A estatal que recebe a ordem */
   ticker: string;
-  /** O dia da partida agora, para dizer desde quando a ordem vale */
-  today: string;
   onClose: () => void;
 };
 
 /** A ordem do presidente numa estatal: controle de preço em degraus e política de dividendos, pelo que cada opção faria. */
-export function CommandStateCompanyDialog({ ticker, today, onClose }: CommandStateCompanyDialogProps) {
+export function CommandStateCompanyDialog({ ticker, onClose }: CommandStateCompanyDialogProps) {
   const preview = useStateOrderPreview(ticker);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-230">
         {preview.data ? (
-          <CommandForm preview={preview.data} today={today} onClose={onClose} />
+          <CommandForm preview={preview.data} onClose={onClose} />
         ) : (
           <>
             <DialogHeader variant="divided">
@@ -94,11 +98,10 @@ export function CommandStateCompanyDialog({ ticker, today, onClose }: CommandSta
 
 type CommandFormProps = {
   preview: StateOrderPreview;
-  today: string;
   onClose: () => void;
 };
 
-function CommandForm({ preview, today, onClose }: CommandFormProps) {
+function CommandForm({ preview, onClose }: CommandFormProps) {
   const set = useSetStateOrder(preview.ticker);
   const [control, setControl] = useState<StateControl>(preview.order.control);
   const [policy, setPolicy] = useState<DividendPolicy>(preview.order.dividend_policy);
@@ -118,7 +121,7 @@ function CommandForm({ preview, today, onClose }: CommandFormProps) {
         <DialogDescription>
           {preview.ticker}
           {preview.lever && ` · ${STATE_LEVER_LABEL[preview.lever].toLowerCase()}`}. É ordem sua: vale a partir de{" "}
-          {nextMonthLabel(today)}.
+          {displayDayMonth(preview.starts_on)}.
         </DialogDescription>
       </DialogHeader>
 

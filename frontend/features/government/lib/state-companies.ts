@@ -1,9 +1,7 @@
-import { displayPoints } from "@/shared/lib/budget-metrics";
 import { STATE_LEVER_LABEL } from "@/shared/lib/state-lever";
-import { POLICY_LABEL } from "@/shared/lib/state-company";
+import { POLICY_LABEL, controlPercent, pointsLabel, pointsNumber } from "@/shared/lib/state-company";
 import { displayDayMonth, displayMoney, displayMoneyLarge, displayPercent } from "@/shared/lib/utils/display";
 import type {
-  DividendPolicy,
   GovernmentMeasure,
   StateCompaniesPanel,
   StateCompany,
@@ -11,7 +9,6 @@ import type {
   StateLever,
   StateMovement,
   StateOffer,
-  StateOrderPreview,
   StateRules,
 } from "@/types";
 import { daysUntil } from "./government";
@@ -30,46 +27,9 @@ export function leverEffect(rules: StateRules, lever: StateLever) {
   return `Segurar ${subject} baixa o IPCA: pesa cerca de ${displayPercent(rule.ipca_weight, 0)} do índice. 10% de controle tira cerca de ${tenPercent(rule.ipca_weight)}.`;
 }
 
-const CONTROL_PERCENT: Record<StateControl, number> = { NONE: 0, P5: 5, P10: 10, P15: 15, P20: 20 };
-
-export const controlPercent = (control: StateControl) => CONTROL_PERCENT[control];
-
-/** O degrau como o jogador lê: "Sem controle" ou "10%". */
-export const stepLabel = (control: StateControl) =>
-  control === "NONE" ? "Sem controle" : `${controlPercent(control)}%`;
-
 /** O controle em vigor na linha: "Sem controle" ou "Segurando 10%". */
 export const controlLabel = (control: StateControl) =>
   control === "NONE" ? "Sem controle" : `Segurando ${controlPercent(control)}%`;
-
-/** O que cada política faz com a empresa e a ação. */
-export const POLICY_NOTE: Record<DividendPolicy, string> = {
-  REINVEST: "A empresa cresce mais: em 4 anos, a ação tende a valer mais",
-  NORMAL: "Equilibra o caixa da empresa e o do Tesouro",
-  SQUEEZE: "A empresa cresce menos: em 4 anos, a ação tende a valer menos",
-};
-
-/** Uma casa decimal quando o número cabe nela (0,5; 1,0) e duas quando não (0,25; 0,75). */
-const digitsFor = (points: number) => (Number.isInteger(Math.round(points * 100) / 10) ? 1 : 2);
-
-function pointsNumber(points: number) {
-  const digits = digitsFor(points);
-  return points.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-}
-
-/** Os pontos de IPCA por extenso: "0,5 ponto", "1,5 ponto", "2,0 pontos". */
-export const pointsLabel = (points: number | string) => displayPoints(Number(points), digitsFor(Number(points)));
-
-/** O que um degrau do controle faz: o efeito no índice (ou no juro, no banco) e o corte no dividendo. */
-export function stepEffect(step: StateOrderPreview["steps"][number], lever: StateLever | null) {
-  if (step.control === "NONE") return null;
-  const bank = lever === "BANK";
-  const points = Number(bank ? step.credit_points : step.held_points);
-  return {
-    main: `${bank ? "juro" : "IPCA"} ${MINUS}${pointsNumber(points)}`,
-    dividend: `div. ${MINUS}${displayPercent(1 - Number(step.dividend_factor), 0)}`,
-  };
-}
 
 /** O efeito do controle em vigor na linha da tabela; o juro do banco é o que a linha não traz. */
 export function rowControlEffect(company: StateCompany) {
@@ -86,10 +46,6 @@ export function capUsage(summary: StateCompaniesPanel["summary"]) {
   const cap = Number(summary.cap_points);
   return cap > 0 ? Math.min(1, Number(summary.held_points) / cap) : 0;
 }
-
-/** Os pontos em uso e o teto: "0,7 de 1,5 ponto". */
-export const capLabel = (held: string | number, cap: string | number) =>
-  `${pointsNumber(Number(held))} de ${pointsLabel(cap)}`;
 
 /** Quanto cada estatal segura do teto: "Petrobras 0,5 · Luz 0,2". */
 export function capBreakdown(companies: StateCompany[]) {

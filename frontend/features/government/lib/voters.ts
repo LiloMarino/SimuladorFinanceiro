@@ -121,13 +121,6 @@ export function sortElectorate(rows: ElectorateRow[], groups: VoterGroupInfo[], 
   return [...rows].sort((a, b) => key(b) - key(a));
 }
 
-/** O dia 1º do mês seguinte a `today`: quando sai a próxima pesquisa. */
-export function nextPollDate(today: string) {
-  const [year = 0, month = 1] = today.split("-").map(Number);
-  const next = new Date(year, month, 1);
-  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-01`;
-}
-
 /** Pontos da pesquisa como porcentagem: inteiros quando há margem (o decimal está dentro do erro), uma casa sem ela. */
 export function pollPercent(points: number, margin: number) {
   return `${points.toLocaleString("pt-BR", { maximumFractionDigits: margin > 0 ? 0 : 1 })}%`;

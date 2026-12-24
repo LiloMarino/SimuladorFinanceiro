@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
 import { displayShortDate } from "@/shared/lib/utils/display";
 import type { ElectionPanel } from "@/types";
-import { useToday } from "../hooks/useToday";
+import { useToday } from "@/shared/hooks/useToday";
 import { countdownLabel } from "../lib/election";
 
 /** Antes de a campanha abrir, para quem não funda nem se filia: a página diz quando a eleição começa e quanto falta. */

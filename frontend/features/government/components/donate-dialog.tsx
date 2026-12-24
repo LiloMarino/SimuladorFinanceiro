@@ -19,7 +19,7 @@ import { displayDayMonth, displayMoney } from "@/shared/lib/utils/display";
 import { formatMoney } from "@/shared/lib/utils/format";
 import type { ElectionPanel } from "@/types";
 import { useDonate } from "../hooks/mutations/useDonate";
-import { useToday } from "../hooks/useToday";
+import { useToday } from "@/shared/hooks/useToday";
 import { countdownLabel, monthlyYield } from "../lib/election";
 import { runoffLeaderId } from "../lib/runoff";
 import { PartyMark, PersonMark } from "@/shared/components/party-mark";

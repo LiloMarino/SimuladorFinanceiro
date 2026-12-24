@@ -245,6 +245,8 @@ class StateOrderPreviewDTO(BaseDTO):
     name: str
     lever: StateLever | None
     can_command: bool
+    # De que dia vale uma ordem dada hoje
+    starts_on: date
     order: StateOrderDTO
     cap_points: Decimal
     # O que as outras estatais já seguram e o que fica represado hoje
@@ -299,22 +301,59 @@ class StatePolicyPayoutDTO(BaseDTO):
 
 
 class StateCompanyMonthDetailDTO(BaseDTO):
-    """Um mês da estatal fundada na tela da ação, por ação: o que ela fechou e valeu, o que lucrou e o que pagou."""
+    """Um mês da estatal fundada, por ação: o que lucrou, o que pagou e a ordem que valeu nele."""
 
     # Primeiro dia do mês
     month: date
     reason: StateMonthReason
+    # O que o valor justo andou no mês, por ação; None na fundação
+    profit: Decimal | None
+    # O dividendo pago a cada acionista, por ação; None na fundação
+    dividend: Decimal | None
+    # A política e o degrau de preço do mês e a fração do lucro que virou dividendo, já
+    # sem o que o preço segurado cortou; None na fundação
+    dividend_policy: DividendPolicy | None
+    control: StateControl | None
+    payout: Decimal | None
+
+
+class StateProfitTotalsDTO(BaseDTO):
+    """O lucro e o dividendo de um ano por ação, somados antes de arredondar."""
+
+    profit: Decimal
+    dividend: Decimal
+
+
+class StateCompanyYearDTO(BaseDTO):
+    """Um ano de resultado da estatal fundada: os meses dele, os totais e os anos que existem."""
+
+    year: int
+    # Os anos com mês fechado, do mais antigo ao mais novo
+    years: list[int]
+    months: list[StateCompanyMonthDetailDTO]
+    totals: StateProfitTotalsDTO
+    # None no primeiro ano
+    previous: StateProfitTotalsDTO | None
+
+
+class StatePricePointDTO(BaseDTO):
+    """Um mês na série de preço e valor justo por ação da estatal fundada."""
+
+    # Primeiro dia do mês
+    month: date
     # O último fechamento do mês; None sem pregão no mês
     price: Decimal | None
-    # O valor justo por ação no fim do mês; None depois da venda
+    # O valor justo no fim do mês; None depois da venda
     fair_value: Decimal | None
-    # O que o valor justo andou no mês, por ação; None na fundação e depois da venda
-    profit: Decimal | None
-    # O dividendo pago a cada acionista, por ação; None na fundação e depois da venda
-    dividend: Decimal | None
-    # A política em vigor no mês e a fração do lucro que ela paga; None na fundação e depois da venda
-    dividend_policy: DividendPolicy | None
-    payout: Decimal | None
+
+
+class StateNextOrderDTO(BaseDTO):
+    """A próxima mudança de política de dividendos já ordenada."""
+
+    starts_on: date
+    dividend_policy: DividendPolicy
+    # A fração do lucro que o mês em curso ainda paga; None na importada e no mês da fundação
+    current_payout: Decimal | None
 
 
 class StateCompanyHoldersDTO(BaseDTO):
@@ -332,8 +371,9 @@ class StateCompanyHoldersDTO(BaseDTO):
 
 class StateCompanyDetailDTO(BaseDTO):
     """
-    A estatal na tela da ação: origem, preço, valor justo, dividendos, política em vigor,
-    os meses e quem tem as ações. A importada traz só o preço, o provento dos 12 últimos meses e a política: `months` vem vazia, e `holders`, `fair_value` e `beta`, nulos.
+    A estatal na tela da ação: origem, preço, valor justo, dividendos, política em vigor e
+    quem tem as ações. A importada traz o preço, o provento dos 12 últimos meses e a
+    política: `holders`, `fair_value` e `beta` vêm nulos.
     """
 
     ticker: str
@@ -348,14 +388,16 @@ class StateCompanyDetailDTO(BaseDTO):
     price: Decimal | None
     # O valor justo por ação hoje; None na importada e depois da venda
     fair_value: Decimal | None
-    # O dividendo por ação: o somado desde a fundação na fundada e o dos 12 meses fechados na importada
-    dividends: Decimal
+    # O dividendo por ação dos 12 últimos meses fechados; None na fundada sem mês fechado
+    dividends: Decimal | None
     # A política de dividendos em vigor hoje
     dividend_policy: DividendPolicy
     # As políticas que o presidente pode escolher, cada uma com o payout dela
     policies: list[StatePolicyPayoutDTO]
     # Quanto da bolsa a ação acompanha (0,8 é 80% do retorno do Ibovespa da partida); None na importada
     beta: Decimal | None
-    # Do mais antigo ao mais novo: a fundação, cada mês fechado e a venda
-    months: list[StateCompanyMonthDetailDTO]
+    privatized_on: date | None
+    # Quem vê pode dar ordem agora: preside, a empresa está ativa e sem privatização na fila
+    can_command: bool
+    next_order: StateNextOrderDTO | None
     holders: StateCompanyHoldersDTO | None

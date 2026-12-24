@@ -1,10 +1,10 @@
 import { useState } from "react";
+import { CommandStateCompanyDialog } from "@/shared/components/command-state-company-dialog";
 import { CardState } from "@/shared/components/card-state";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import type { GovernmentPanel, StateCompaniesPanel } from "@/types";
 import { useStateCompanies } from "../../hooks/queries/useStateCompanies";
-import { useToday } from "../../hooks/useToday";
-import { CommandStateCompanyDialog } from "./command-state-company-dialog";
+import { useToday } from "@/shared/hooks/useToday";
 import { ContributeFundDialog } from "./contribute-fund-dialog";
 import { FoundStateCompanyDialog } from "./found-state-company-dialog";
 import { PrivatizationOfferCard } from "./privatization-offer-card";
@@ -97,9 +97,7 @@ function StateCompaniesContent({ government, state, onSeeVote }: StateCompaniesC
         onOpenChange={(open) => !open && closeDialog()}
         vigenceDays={government.vigence_days}
       />
-      {dialog?.kind === "command" && (
-        <CommandStateCompanyDialog ticker={dialog.ticker} today={today} onClose={closeDialog} />
-      )}
+      {dialog?.kind === "command" && <CommandStateCompanyDialog ticker={dialog.ticker} onClose={closeDialog} />}
       {privatizing && (
         <PrivatizeDialog company={privatizing} offerSessions={state.rules.offer_sessions} onClose={closeDialog} />
       )}

@@ -3,8 +3,16 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import ColumnElement, Subquery, delete, func, select, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import (
+    ColumnElement,
+    Subquery,
+    delete,
+    func,
+    literal_column,
+    select,
+    update,
+)
+from sqlalchemy.dialects.postgresql import distinct_on, insert
 from sqlalchemy.orm import Session
 
 from backend.core.decorators.transactional_method import transactional
@@ -905,6 +913,7 @@ class FundRepository:
         self, session: Session, simulation_id: int, stock_id: int, until: date
     ) -> dict[date, float]:
         """O último fechamento de cada mês da série da partida até `until`, pelo primeiro dia do mês."""
+        month = func.date_trunc(literal_column("'month'"), StockPriceHistory.price_date)
         rows = session.execute(
             select(StockPriceHistory.price_date, StockPriceHistory.close)
             .where(
@@ -912,7 +921,8 @@ class FundRepository:
                 StockPriceHistory.simulation_id == simulation_id,
                 StockPriceHistory.price_date <= until,
             )
-            .order_by(StockPriceHistory.price_date)
+            .ext(distinct_on(month))
+            .order_by(month, StockPriceHistory.price_date.desc())
         ).all()
         return {day.replace(day=1): close for day, close in rows}
 

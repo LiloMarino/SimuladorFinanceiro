@@ -16,7 +16,6 @@ import {
   READING_LABEL,
   type GroupSort,
   marginRange,
-  nextPollDate,
   partyOrder,
   pollPercent,
   pollPoints,
@@ -27,6 +26,7 @@ import {
 import { GroupPollBar } from "./group-poll-bar";
 import { PollLegend } from "./poll-legend";
 import { partyColor } from "@/shared/lib/party-colors";
+import { nextMonthStart } from "@/shared/lib/next-month";
 import { GroupIcon, ValueChip } from "@/shared/components/value-chip";
 
 type View = "cards" | "table";
@@ -103,7 +103,7 @@ export function ElectorateCard({ panel, party }: ElectorateCardProps) {
             <span className="text-xs text-muted-foreground">
               {campaignEnded(panel.phase)
                 ? `Campanha encerrada, sem pesquisa. Os grupos mostram onde o ${party.abbr} começou.`
-                : `A primeira pesquisa sai em ${displayShortDate(nextPollDate(panel.today))}. Até lá, os grupos mostram onde o ${party.abbr} começa.`}
+                : `A primeira pesquisa sai em ${displayShortDate(nextMonthStart(panel.today))}. Até lá, os grupos mostram onde o ${party.abbr} começa.`}
             </span>
           )}
 

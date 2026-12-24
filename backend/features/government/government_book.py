@@ -41,8 +41,10 @@ from backend.core.dto.state_company import (
     StateCompaniesPanelDTO,
     StateCompanyDetailDTO,
     StateCompanyDTO,
+    StateCompanyYearDTO,
     StateFoundingPreviewDTO,
     StateOrderPreviewDTO,
+    StatePricePointDTO,
 )
 from backend.core.enum import (
     CampaignActionKind,
@@ -3918,6 +3920,7 @@ class GovernmentBook:
         self, today: date, ticker: str, player_id: int | None
     ) -> StateCompanyDetailDTO | None:
         """A estatal na tela da ação; None quando o código não é de estatal da partida."""
+        president = self.president()
         return state_detail.build_detail(
             self._state_companies,
             ticker,
@@ -3926,6 +3929,22 @@ class GovernmentBook:
             market_price=self._market_price,
             maker_stock=self._state_market.maker_stock,
             player_id=player_id,
+            is_president=president is not None and president.id == player_id,
+            privatization_pending=self._privatization_pending(ticker),
+            given=self.state.state_orders,
+        )
+
+    def state_year(self, ticker: str, year: int | None) -> StateCompanyYearDTO | None:
+        """Um ano de resultado da estatal fundada."""
+        return state_detail.build_year(self._state_companies, ticker, year)
+
+    def state_history(self, today: date, ticker: str) -> list[StatePricePointDTO]:
+        """A série de preço e valor justo da estatal fundada."""
+        return state_detail.build_history(
+            self._state_companies,
+            ticker,
+            simulation_id=self._settings.id,
+            today=today,
         )
 
     def state_order_preview(
@@ -3938,10 +3957,12 @@ class GovernmentBook:
             ticker,
             today=today,
             can_command=(
-                self.is_president(player)
-                and company is not None
-                and company.status is StateCompanyStatus.ACTIVE
-                and not self._privatization_pending(ticker)
+                company is not None
+                and state_panel.can_command(
+                    company,
+                    is_president=self.is_president(player),
+                    privatization_pending=self._privatization_pending(ticker),
+                )
             ),
             given=self.state.state_orders,
             name=self._stock_name(ticker),

@@ -8,7 +8,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/compo
 import { cn } from "@/shared/lib/utils";
 import { displayDayMonth, displayMoneyLarge, displayNumber } from "@/shared/lib/utils/display";
 import type { GovernmentMeasure, GovernmentPanel } from "@/types";
-import { useToday } from "../../hooks/useToday";
+import { useToday } from "@/shared/hooks/useToday";
 import { shareLabel } from "../../lib/budget";
 import { daysUntil, effectiveDate } from "../../lib/government";
 import { PASS_CHANCE } from "../../lib/government-metrics";

@@ -22,7 +22,11 @@ from backend.core.dto.order_preview import (
     OrderPreviewRequest,
     TradeDTO,
 )
-from backend.core.dto.state_company import StateCompanyDetailDTO
+from backend.core.dto.state_company import (
+    StateCompanyDetailDTO,
+    StateCompanyYearDTO,
+    StatePricePointDTO,
+)
 from backend.core.dto.stock_details import StockDetailsDTO
 from backend.core.dto.technical_indicators import (
     IndicatorsRequestDTO,
@@ -161,13 +165,37 @@ def get_variable_income_details(simulation: ActiveSimulation, asset: str):
     tags=[ApiTag.VARIABLE_INCOME],
     response_model=StateCompanyDetailDTO | None,
     summary="Obter a estatal de um ativo",
-    description="Retorna o que a tela da ação mostra de uma estatal: origem, preço, valor justo por ação, dividendos por ação, política de dividendos em vigor, beta, os meses (fundação, cada mês fechado e a venda, com preço, lucro, dividendo e o motivo) e quem tem as ações (governo, formador, outros jogadores, bots, gestoras e você). Devolve nulo quando o ativo não é de estatal da partida ou a partida não usa a expansão Governo & Política. A estatal importada traz só o preço, o provento dos 12 últimos meses e a política.",
+    description="Retorna o que a tela da ação mostra de uma estatal: origem, preço, valor justo por ação, dividendo por ação dos 12 últimos meses fechados, política de dividendos em vigor e a próxima já ordenada, beta, se quem vê pode dar ordem agora e quem tem as ações (governo, formador, outros jogadores, bots, gestoras e você). Devolve nulo quando o ativo não é de estatal da partida ou a partida não usa a expansão Governo & Política. A estatal importada traz o preço, o provento dos 12 últimos meses e a política.",
 )
 def get_variable_income_state_company(
     client_id: ClientID, simulation: ActiveSimulation, asset: str
 ):
     # Quem não joga a partida vê a estatal sem posição própria
     return simulation.get_state_company_detail(UserManager.get_player(client_id), asset)
+
+
+@operation_router.get(
+    "/variable-income/{asset}/state-company/months",
+    tags=[ApiTag.VARIABLE_INCOME],
+    response_model=StateCompanyYearDTO | None,
+    summary="Lucro e dividendo de um ano de uma estatal",
+    description="Retorna os meses de um ano da estatal fundada, por ação (lucro, dividendo, política, controle de preço, fração do lucro paga e o motivo), os totais do ano e do anterior e os anos que existem. Sem `year`, o do último mês fechado. Devolve nulo quando o ativo não é de estatal fundada ou nenhum mês dela fechou; ano sem resultado é erro 404.",
+)
+def get_variable_income_state_company_months(
+    simulation: ActiveSimulation, asset: str, year: int | None = None
+):
+    return simulation.get_state_company_year(asset, year)
+
+
+@operation_router.get(
+    "/variable-income/{asset}/state-company/history",
+    tags=[ApiTag.VARIABLE_INCOME],
+    response_model=list[StatePricePointDTO],
+    summary="Preço e valor justo de uma estatal desde a fundação",
+    description="Retorna, mês a mês, o último fechamento e o valor justo por ação da estatal fundada: a fundação, cada mês fechado e, na vendida, o mês da venda. Lista vazia fora da estatal fundada.",
+)
+def get_variable_income_state_company_history(simulation: ActiveSimulation, asset: str):
+    return simulation.get_state_company_history(asset)
 
 
 @operation_router.get(

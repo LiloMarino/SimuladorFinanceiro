@@ -4,7 +4,7 @@ import type { GovernmentPanel, MeasureKind } from "@/types";
 import { useBudget } from "@/features/government/hooks/queries/useBudget";
 import { BaseCard } from "./base-card";
 import { BudgetCard } from "./budget-card";
-import { useToday } from "../hooks/useToday";
+import { useToday } from "@/shared/hooks/useToday";
 import { DebtCard } from "./debt-card";
 import { SelicCard } from "./selic-card";
 import { SpendingCard } from "./spending-card";

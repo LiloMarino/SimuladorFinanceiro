@@ -21,11 +21,12 @@ import { OrderTicket } from "../components/order-ticket";
 import type { OrderPrefill } from "../lib/order-ticket-state";
 import { PositionCard } from "../components/position-card";
 import { SovereignAccountNotice } from "../components/sovereign-account-notice";
-import { StateCompanyChartCard } from "../components/state-company/state-company-chart-card";
+import { StateCompanyHistoryCard } from "../components/state-company/state-company-history-card";
 import { StateCompanyHoldersCard } from "../components/state-company/state-company-holders-card";
+import { StateCompanyImportedCard } from "../components/state-company/state-company-imported-card";
 import { StateCompanyMetricsRow } from "../components/state-company/state-company-metrics-row";
-import { StateCompanyMonthsCard } from "../components/state-company/state-company-months-card";
 import { StateCompanyPolicyCard } from "../components/state-company/state-company-policy-card";
+import { StateCompanyYearCard } from "../components/state-company/state-company-year-card";
 import { usePendingOrders } from "../hooks/queries/usePendingOrders";
 import { useVariableIncomeStock } from "../hooks/queries/useVariableIncomeStock";
 import { useBookViewer } from "../hooks/useBookViewer";
@@ -36,6 +37,7 @@ import { usePortfolioPosition } from "../hooks/queries/usePortfolioPosition";
 import { useStateCompanyDetail } from "../hooks/queries/useStateCompanyDetail";
 import { describeOffer, typicalPrice } from "../lib/order-book";
 import { displayMoney } from "@/shared/lib/utils/display";
+import { useToday } from "@/shared/hooks/useToday";
 import type { FundDetails, Order, StateCompanyDetail, StockDetails } from "@/types";
 
 /** Carrega a gestora dona da cota e só então monta o corpo, que recebe a gestora pronta. */
@@ -113,6 +115,8 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
   const { fund: activeAccount } = useActiveAccount();
   const { data: housePicks } = useHousePicks();
   const viewer = useBookViewer();
+  const today = useToday({ today: stock.price_date });
+  const founded = stateCompany?.origin === "FOUNDED" ? stateCompany : null;
   const ownOrders = orders.filter((order) => ownsOrder(order, viewer));
 
   // Clicar numa venda prepara a compra limitada ao preço dela; numa compra, a venda
@@ -144,7 +148,9 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
           <FundMetricsRow fund={fund} viewer={fund.my_role !== "manager"} />
         </>
       )}
-      {stateCompany && <StateCompanyMetricsRow company={stateCompany} />}
+      {/* Cards do topo da estatal */}
+      {founded && <StateCompanyMetricsRow company={founded} />}
+      {stateCompany?.origin === "IMPORTED" && <StateCompanyImportedCard company={stateCompany} />}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
           {indicatorSettings ? (
@@ -176,18 +182,16 @@ function StockDetailsBody({ stock, fund, stateCompany }: StockDetailsBodyProps) 
               <FundDistributionsCard fund={fund} />
             </>
           )}
-          {stateCompany && stateCompany.months.length > 0 && (
+          {founded && (
             <>
               {/* Cards da estatal */}
-              <StateCompanyChartCard months={stateCompany.months} />
-              <StateCompanyMonthsCard months={stateCompany.months} />
+              <StateCompanyYearCard company={founded} today={today} />
+              <StateCompanyHistoryCard ticker={founded.ticker} />
+              <div className="grid items-start gap-5 md:grid-cols-2">
+                {founded.holders && <StateCompanyHoldersCard holders={founded.holders} />}
+                <StateCompanyPolicyCard company={founded} />
+              </div>
             </>
-          )}
-          {stateCompany?.holders && (
-            <div className="grid items-start gap-5 md:grid-cols-2">
-              <StateCompanyHoldersCard holders={stateCompany.holders} />
-              <StateCompanyPolicyCard policies={stateCompany.policies} dividend_policy={stateCompany.dividend_policy} />
-            </div>
           )}
           <CorporateEventsCard ticker={stock.ticker} />
           <OrderBookCard

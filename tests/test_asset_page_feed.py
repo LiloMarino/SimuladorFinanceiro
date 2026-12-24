@@ -122,7 +122,9 @@ def state_detail(ticker: str) -> StateCompanyDetailDTO:
         dividend_policy=DividendPolicy.NORMAL,
         policies=[],
         beta=None,
-        months=[],
+        privatized_on=None,
+        can_command=False,
+        next_order=None,
         holders=None,
     )
 
@@ -322,7 +324,21 @@ def test_the_state_company_goes_to_each_subscriber_of_the_asset(
     [(sid, payload)] = server.of(f"state_company_update:{TICKER}")
     assert sid == "ana"
     assert payload["detail"]["ticker"] == TICKER
+    assert payload["reread_months"] is False
     assert [user.client for user in sim.state_calls] == [ana]
+
+
+def test_the_last_session_of_the_month_asks_to_reread_the_year(
+    server: RecordingServer, feed: AssetPageFeed, sim: FakeSimulation
+):
+    open_tab(server, "ana", [f"state_company_update:{TICKER}"])
+    # 29/07/2022 é o último pregão de julho
+    sim.rows = [sim.rows[-1].model_copy(update={"price_date": date(2022, 7, 29)})]
+
+    publish(feed, sim)
+
+    [(_, payload)] = server.of(f"state_company_update:{TICKER}")
+    assert payload["reread_months"] is True
 
 
 def test_a_preview_that_stopped_fitting_goes_out_with_the_reason(

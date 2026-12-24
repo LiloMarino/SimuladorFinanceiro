@@ -2,8 +2,11 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import date
 
+from backend.core.dates import add_months, next_month_start
 from backend.core.enum import DividendPolicy, StateControl
+from backend.core.utils import is_last_business_day
 
 
 @dataclass(frozen=True)
@@ -16,6 +19,15 @@ class StateOrder:
     @property
     def is_default(self) -> bool:
         return self == StateOrder()
+
+
+def order_start(today: date) -> date:
+    """
+    De que dia vale uma ordem dada hoje: o dia 1º do mês seguinte. No último pregão o
+    fechamento do mês já rodou, e ela vale do dia 1º do outro.
+    """
+    start = next_month_start(today)
+    return add_months(start, 1) if is_last_business_day(today) else start
 
 
 @dataclass(frozen=True)

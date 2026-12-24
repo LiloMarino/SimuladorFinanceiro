@@ -73,7 +73,7 @@ Na tela do ativo, os cards que mais importam depois de comprar são:
 - **Livro de ofertas**, com as ofertas de compra e de venda abertas e o spread. Quem põe as ofertas ali e o que o spread significa estão em [Preço e ofertas](../como-funciona/preco-e-ofertas.md).
 - **Suas ordens**, com as abas **Abertas** e **Histórico**, o status de cada ordem e o botão de cancelar as que ainda estão pendentes.
 
-Ativos de empresa estatal e cotas de gestora ganham cards próprios. A estatal mostra a política de dividendos (quem escolhe é o presidente), os acionistas e o resultado mês a mês. A cota mostra a gestora, os rendimentos pagos e, quando há emissão aberta, a oferta pública em andamento; os detalhes estão em [Gestoras](./gestoras.md).
+Ativos de empresa estatal e cotas de gestora ganham cards próprios. A estatal fundada na partida mostra o valor justo, os dividendos dos 12 últimos meses, o lucro e o dividendo de um ano por vez (um seletor troca o ano, e a barra de cada mês diz por que o dividendo foi aquele), o preço contra o valor justo desde a fundação, os acionistas e a política de dividendos. A que já existia na bolsa mostra os dividendos de 12 meses e a política. Quem escolhe a política é o presidente, que a muda no botão **Mudar** da própria página. A cota mostra a gestora, os rendimentos pagos e, quando há emissão aberta, a oferta pública em andamento; os detalhes estão em [Gestoras](./gestoras.md).
 
 Quando o host liga o impacto de preço no lobby, as ordens dos jogadores movem os preços dos pregões seguintes. Como isso funciona está em [Impacto de preço](../como-funciona/preco-e-ofertas.md#impacto-de-preço).
 

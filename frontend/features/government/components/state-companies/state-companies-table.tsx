@@ -9,9 +9,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/shared/lib/utils";
 import { STATE_LEVER_LABEL } from "@/shared/lib/state-lever";
 import { POLICY_LABEL, sizeLabel } from "@/shared/lib/state-company";
+import { DIVIDEND_POLICY, PRICE_CONTROL } from "@/shared/lib/state-order-metrics";
 import { displayMoneyLarge, displayMonthSlashYear, displayPercent } from "@/shared/lib/utils/display";
 import type { GovernmentMeasure, StateCompaniesPanel, StateCompany } from "@/types";
-import { DIVIDEND_POLICY, PRICE_CONTROL, SINCE_FOUNDING, STATE_STAKE } from "../../lib/government-metrics";
+import { SINCE_FOUNDING, STATE_STAKE } from "../../lib/government-metrics";
 import {
   companyValue,
   controlLabel,

@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { useElection } from "@/shared/hooks/queries/useElection";
 import type { GovernmentPanel } from "@/types";
 import { displayMonthYear } from "@/shared/lib/utils/display";
-import { useToday } from "../hooks/useToday";
+import { useToday } from "@/shared/hooks/useToday";
 import { countdownLabel } from "../lib/election";
 import { isComputerGovernment } from "../lib/government";
 import { CountryStrip } from "./country-strip";

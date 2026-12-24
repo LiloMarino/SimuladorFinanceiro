@@ -13,6 +13,8 @@ export function useSetStateOrder(ticker: string) {
     onError: (err) => toastApiError(err),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.stateCompanies() });
+      // A página do ativo mostra a política e a ordem do mês seguinte
+      void queryClient.invalidateQueries({ queryKey: queryKeys.stateCompanyDetail(ticker), exact: true });
     },
   });
 }

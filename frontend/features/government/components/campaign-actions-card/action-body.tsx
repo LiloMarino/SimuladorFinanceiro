@@ -2,6 +2,7 @@ import { Dices } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { OptionSelect } from "@/shared/components/option-select";
 import { displayDayMonth, displayMoney, displayPercent } from "@/shared/lib/utils/display";
+import { nextMonthLabel } from "@/shared/lib/next-month";
 import type {
   CampaignAction,
   CampaignActionKind,
@@ -10,7 +11,7 @@ import type {
   ElectionPoll,
   VoterGroup,
 } from "@/types";
-import { nextMonthLabel, targetOf } from "../../lib/campaign";
+import { targetOf } from "../../lib/campaign";
 import { dayAfter } from "../../lib/runoff";
 import { PartyMark } from "@/shared/components/party-mark";
 import { ActionChoice } from "./action-choice";

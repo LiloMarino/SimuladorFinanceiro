@@ -79,6 +79,11 @@ def next_business_day(d: date) -> date:
     return d
 
 
+def is_last_business_day(d: date) -> bool:
+    """Se o próximo dia útil já cai em outro mês."""
+    return next_business_day(d).month != d.month
+
+
 def next_month_turn(d: date) -> date:
     """Primeiro dia útil do mês seguinte ao de `d`: o dia em que a partida vira de mês."""
     return next_business_day(last_day_of_month(d))

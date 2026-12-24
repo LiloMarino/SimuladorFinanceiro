@@ -1,8 +1,9 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
 import { cn } from "@/shared/lib/utils";
 import { displayPercent } from "@/shared/lib/utils/display";
+import { nextMonthLabel } from "@/shared/lib/next-month";
 import type { CampaignAction, CampaignActionKind, ElectionParty, ElectionPoll, VoterGroup } from "@/types";
-import { ACTION_INFO, monthLabel, nextMonthLabel, ratePercent } from "../../lib/campaign";
+import { ACTION_INFO, monthLabel, ratePercent } from "../../lib/campaign";
 import { GROUP_INFO } from "../../lib/voters";
 import { GroupIcon } from "@/shared/components/value-chip";
 import { GroupPollCell } from "./group-poll-cell";

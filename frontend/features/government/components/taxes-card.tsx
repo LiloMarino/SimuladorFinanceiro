@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import type { Budget, GovernmentPanel, MeasureKind } from "@/types";
 import { displayMonthYear } from "@/shared/lib/utils/display";
-import { useToday } from "../hooks/useToday";
+import { useToday } from "@/shared/hooks/useToday";
 import { shareLabel, signedShareLabel } from "../lib/budget";
 import { generalLabel, generalToday, isGeneral, isSectorBenefit, measureTarget, sectorEffect } from "../lib/government";
 import { REVENUE, TAX_PRICE, type TaxPrice } from "../lib/government-metrics";

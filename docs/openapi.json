@@ -118,7 +118,7 @@
           "Renda variável"
         ],
         "summary": "Obter a estatal de um ativo",
-        "description": "Retorna o que a tela da ação mostra de uma estatal: origem, preço, valor justo por ação, dividendos por ação, política de dividendos em vigor, beta, os meses (fundação, cada mês fechado e a venda, com preço, lucro, dividendo e o motivo) e quem tem as ações (governo, formador, outros jogadores, bots, gestoras e você). Devolve nulo quando o ativo não é de estatal da partida ou a partida não usa a expansão Governo & Política. A estatal importada traz só o preço, o provento dos 12 últimos meses e a política.",
+        "description": "Retorna o que a tela da ação mostra de uma estatal: origem, preço, valor justo por ação, dividendo por ação dos 12 últimos meses fechados, política de dividendos em vigor e a próxima já ordenada, beta, se quem vê pode dar ordem agora e quem tem as ações (governo, formador, outros jogadores, bots, gestoras e você). Devolve nulo quando o ativo não é de estatal da partida ou a partida não usa a expansão Governo & Política. A estatal importada traz o preço, o provento dos 12 últimos meses e a política.",
         "operationId": "get_variable_income_state_company_api_variable_income__asset__state_company_get",
         "security": [
           {
@@ -151,6 +151,140 @@
                     }
                   ],
                   "title": "Response Get Variable Income State Company Api Variable Income  Asset  State Company Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/variable-income/{asset}/state-company/months": {
+      "get": {
+        "tags": [
+          "Renda variável"
+        ],
+        "summary": "Lucro e dividendo de um ano de uma estatal",
+        "description": "Retorna os meses de um ano da estatal fundada, por ação (lucro, dividendo, política, controle de preço, fração do lucro paga e o motivo), os totais do ano e do anterior e os anos que existem. Sem `year`, o do último mês fechado. Devolve nulo quando o ativo não é de estatal fundada ou nenhum mês dela fechou; ano sem resultado é erro 404.",
+        "operationId": "get_variable_income_state_company_months_api_variable_income__asset__state_company_months_get",
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/StateCompanyYearDTO"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Variable Income State Company Months Api Variable Income  Asset  State Company Months Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/variable-income/{asset}/state-company/history": {
+      "get": {
+        "tags": [
+          "Renda variável"
+        ],
+        "summary": "Preço e valor justo de uma estatal desde a fundação",
+        "description": "Retorna, mês a mês, o último fechamento e o valor justo por ação da estatal fundada: a fundação, cada mês fechado e, na vendida, o mês da venda. Lista vazia fora da estatal fundada.",
+        "operationId": "get_variable_income_state_company_history_api_variable_income__asset__state_company_history_get",
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatePricePointDTO"
+                  },
+                  "title": "Response Get Variable Income State Company History Api Variable Income  Asset  State Company History Get"
                 }
               }
             }
@@ -51507,7 +51641,14 @@
             "title": "Fair Value"
           },
           "dividends": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Dividends"
           },
           "dividend_policy": {
@@ -51531,12 +51672,31 @@
             ],
             "title": "Beta"
           },
-          "months": {
-            "items": {
-              "$ref": "#/components/schemas/StateCompanyMonthDetailDTO"
-            },
-            "type": "array",
-            "title": "Months"
+          "privatized_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privatized On"
+          },
+          "can_command": {
+            "type": "boolean",
+            "title": "Can Command"
+          },
+          "next_order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StateNextOrderDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "holders": {
             "anyOf": [
@@ -51565,11 +51725,13 @@
           "dividend_policy",
           "policies",
           "beta",
-          "months",
+          "privatized_on",
+          "can_command",
+          "next_order",
           "holders"
         ],
         "title": "StateCompanyDetailDTO",
-        "description": "A estatal na tela da ação: origem, preço, valor justo, dividendos, política em vigor,\nos meses e quem tem as ações. A importada traz só o preço, o provento dos 12 últimos meses e a política: `months` vem vazia, e `holders`, `fair_value` e `beta`, nulos."
+        "description": "A estatal na tela da ação: origem, preço, valor justo, dividendos, política em vigor e\nquem tem as ações. A importada traz o preço, o provento dos 12 últimos meses e a\npolítica: `holders`, `fair_value` e `beta` vêm nulos."
       },
       "StateCompanyHoldersDTO": {
         "properties": {
@@ -51621,28 +51783,6 @@
           "reason": {
             "$ref": "#/components/schemas/StateMonthReason"
           },
-          "price": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Price"
-          },
-          "fair_value": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fair Value"
-          },
           "profit": {
             "anyOf": [
               {
@@ -51675,6 +51815,16 @@
               }
             ]
           },
+          "control": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StateControl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "payout": {
             "anyOf": [
               {
@@ -51692,15 +51842,14 @@
         "required": [
           "month",
           "reason",
-          "price",
-          "fair_value",
           "profit",
           "dividend",
           "dividend_policy",
+          "control",
           "payout"
         ],
         "title": "StateCompanyMonthDetailDTO",
-        "description": "Um mês da estatal fundada na tela da ação, por ação: o que ela fechou e valeu, o que lucrou e o que pagou."
+        "description": "Um mês da estatal fundada, por ação: o que lucrou, o que pagou e a ordem que valeu nele."
       },
       "StateCompanyOrigin": {
         "type": "string",
@@ -51909,15 +52058,66 @@
         "properties": {
           "detail": {
             "$ref": "#/components/schemas/StateCompanyDetailDTO"
+          },
+          "reread_months": {
+            "type": "boolean",
+            "title": "Reread Months"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "detail"
+          "detail",
+          "reread_months"
         ],
         "title": "StateCompanyUpdateEventDTO",
         "description": "A estatal do ativo como o jogador a vê, entregue a cada dia a quem abre a página."
+      },
+      "StateCompanyYearDTO": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/StateCompanyMonthDetailDTO"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/StateProfitTotalsDTO"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StateProfitTotalsDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "years",
+          "months",
+          "totals",
+          "previous"
+        ],
+        "title": "StateCompanyYearDTO",
+        "description": "Um ano de resultado da estatal fundada: os meses dele, os totais e os anos que existem."
       },
       "StateControl": {
         "type": "string",
@@ -52115,6 +52315,38 @@
         "title": "StateMovementKind",
         "description": "O que o painel das estatais conta nos movimentos recentes."
       },
+      "StateNextOrderDTO": {
+        "properties": {
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "dividend_policy": {
+            "$ref": "#/components/schemas/DividendPolicy"
+          },
+          "current_payout": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Payout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "starts_on",
+          "dividend_policy",
+          "current_payout"
+        ],
+        "title": "StateNextOrderDTO",
+        "description": "A próxima mudança de política de dividendos já ordenada."
+      },
       "StateOfferDTO": {
         "properties": {
           "ticker": {
@@ -52240,6 +52472,11 @@
             "type": "boolean",
             "title": "Can Command"
           },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
           "order": {
             "$ref": "#/components/schemas/StateOrderDTO"
           },
@@ -52277,6 +52514,7 @@
           "name",
           "lever",
           "can_command",
+          "starts_on",
           "order",
           "cap_points",
           "other_points",
@@ -52440,6 +52678,66 @@
         ],
         "title": "StatePolicyPayoutDTO",
         "description": "Uma política de dividendos e a fração do lucro do mês que ela paga ao acionista."
+      },
+      "StatePricePointDTO": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "fair_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fair Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "price",
+          "fair_value"
+        ],
+        "title": "StatePricePointDTO",
+        "description": "Um mês na série de preço e valor justo por ação da estatal fundada."
+      },
+      "StateProfitTotalsDTO": {
+        "properties": {
+          "profit": {
+            "type": "string",
+            "title": "Profit"
+          },
+          "dividend": {
+            "type": "string",
+            "title": "Dividend"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profit",
+          "dividend"
+        ],
+        "title": "StateProfitTotalsDTO",
+        "description": "O lucro e o dividendo de um ano por ação, somados antes de arredondar."
       },
       "StateReservationRequest": {
         "properties": {
