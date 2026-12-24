@@ -379,8 +379,8 @@ Entre duas maiores tudo segue compatível. O que só fica limpo quebrando vira c
 **Status:** ✅ Decidida
 
 **Decisão:** complementa a D21. A explicação de um conceito no jogo tem três degraus, e cada um aponta para o seguinte.
-- **Dica** (passar o mouse ou focar o ⓘ): até ~30 palavras, com o que o número é e como lê-lo ("acima de 1, a carteira usa dinheiro emprestado"). O exemplo longo e a regra do motor ficam no tópico.
-- **Tópico do Como jogar** (clicar no ⓘ): um tópico por conceito não trivial, com o exemplo numérico, a ilustração e o "Bom e ruim". O clique abre a janela direto no tópico, e a dica avisa que o clique leva a ele.
+- **Dica** (passar o mouse ou focar o ⓘ): até ~30 palavras, com o que o número é e como lê-lo ("acima de 1, a carteira usa dinheiro emprestado"). O exemplo longo fica no tópico.
+- **Tópico do Como jogar** (clicar no ⓘ): um tópico por conceito não trivial, com o exemplo numérico, a ilustração e o "Bom e ruim". O clique abre a janela direto no tópico, e a dica avisa que o clique leva a ele. O tópico ensina o conceito como ele é na vida real: a regra que existe só para equilibrar o jogo (o piso do juro do empréstimo, o preço de ranking da cota) fica na docs, e entra na dica quando ajuda o jogador a decidir.
 - **Docs** (o "Saiba mais" no fim do tópico): a fórmula, os coeficientes e a fonte, como a D21 já diz.
 - Conceito trivial (patrimônio, caixa) fica só com a dica. O ⓘ sem tópico continua mostrando só a dica, no mouse e no clique.
 

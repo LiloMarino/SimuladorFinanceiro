@@ -10,7 +10,7 @@
 >
 > **Arquivo morto:** [DECISIONS_ARCHIVE.md](DECISIONS_ARCHIVE.md) — itens encerrados saem dos dois documentos pra lá, inteiros. Consulta por ID.
 >
-> **Última mudança (2026-12-24):** Quarta leva do playtest de 23/12: a cena piloto do roteiro novo entra antes das outras cenas da 5.2, e os tutoriais de ATR, OBV, Resumo técnico e padrão de vela entram no card dos indicadores.
+> **Última mudança (2026-12-24):** Triagem do playtest de 24/12: quatro cards de tutoriais de renda fixa, crédito, gestora e análise na 5.2, e o estilo de barras com cartões banido no roteiro das cenas.
 
 ## Glossário
 
@@ -25,7 +25,7 @@
 | **N14** | — | Atualizar para uma versão nova sem perder as partidas salvas | — | [F56](#f56) | — | — | — |
 | **N15** | — | Usar uma interface agradável e coerente, à altura de um jogo | — | [F451](#f451), [F462](#f462), [F466](#f466), [F467](#f467), [F468](#f468) | — | — | — |
 | **N23** | — | Jogar com os amigos de outras formas além de cada um por si | — | [F446](#f446), [F447](#f447), [F448](#f448), [F449](#f449), [F452](#f452), [F453](#f453), [F454](#f454), [F468](#f468), [F470](#f470) | — | — | — |
-| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | — |
+| **N25** | — | Entender o que é o simulador e como se joga, sem ler um manual | — | [F395](#f395), [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F462](#f462), [F463](#f463), [F464](#f464), [F465](#f465), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477) | — | — | — |
 | **N31** | — | Saber o que está movendo o mercado da partida, como quem lê o noticiário | — | [F451](#f451) | — | — | — |
 | **N33** | — | Investir com dinheiro emprestado, pagando o juro do momento | — | [F445](#f445) | — | — | — |
 | **N34** | — | Disputar o poder de mudar as regras da economia da partida | — | [F176](#f176), [F284](#f284), [F466](#f466), [F467](#f467), [F469](#f469) | — | — | — |
@@ -63,6 +63,10 @@
 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F472**](#f472) | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 | — | Médio | Excelente | ⏳ |
+| [**F474**](#f474) | Melhoria | Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem | M30 · 5.2 | — | Baixo | Excelente | ⏳ |
+| [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | Alto | Bom | ⏳ |
+| [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
+| [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | Alto | Bom | ⏳ |
 
 <details>
 <summary><strong>Concluído / decidido / descartado (36 itens — clique pra expandir)</strong></summary>
@@ -84,7 +88,7 @@
 | **D14** | — | Como o futuro é gerado: bootstrap em blocos conjunto, com biomas e encaixe de nível | — | — | — | — | ✅ |
 | **D15** | — | Lint com oxlint, formatação com oxfmt e o TypeScript 7 com a API do 6 ao lado | — | — | — | — | ✅ |
 | **D16** | — | Estratégias do app no host, personalização pela API | — | [F347](#f347) | — | — | ✅ |
-| **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | [F458](#f458), [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | ✅ |
+| **D17** | — | Os tópicos do tutorial se animam em código, com o motion | — | [F458](#f458), [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477) | — | — | ✅ |
 | **D18** | — | Uma migration por versão; caminho antigo só cai numa major | — | — | — | — | ✅ |
 | **D19** | — | O eleitorado são grupos, cada um com apoio e rejeição por partido | — | [F176](#f176) | — | — | ✅ |
 | **D20** | — | A economia da partida é a história mais o desvio que o governo causa | — | — | — | — | ✅ |
@@ -94,8 +98,8 @@
 | **D24** | — | Os eventos são a fonte da verdade; o que é caro de derivar vira cópia gravada aos poucos | — | — | — | — | ✅ |
 | **D25** | — | Uma versão maior junta todas as quebras e remove a retrocompatibilidade | — | — | — | — | ✅ |
 | **D26** | — | O gerador sempre gera um futuro plausível | — | — | — | — | ✅ |
-| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | ✅ |
-| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473) | — | — | ✅ |
+| **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477) | — | — | ✅ |
+| **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
@@ -120,34 +124,38 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 8/24 concluídos
+> **Progresso:** 8/28 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [**F457**](#f457) | Correção | Correções da 5.1.0 | — | ✅ Concluído |
 | 2 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | — | ⏳ Pendente |
-| 3 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | [F473](#f473) | ⏳ Pendente |
-| 4 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
-| 5 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | [F473](#f473) | ⏳ Pendente |
-| 6 | [**F472**](#f472) | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | [F473](#f473) | ⏳ Pendente |
-| 7 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ✅ Concluído |
-| 8 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ✅ Concluído |
-| 9 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ✅ Concluído |
-| 10 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ✅ Concluído |
-| 11 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ✅ Concluído |
-| 12 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
-| 13 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
-| 14 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
-| 15 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
-| 16 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
-| 17 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
-| 18 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
-| 19 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
-| 20 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
-| 21 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
-| 22 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | [F460](#f460) | ⏳ Pendente |
-| 23 | [**F469**](#f469) | Feature | Partida guiada do presidente | [F461](#f461), [F466](#f466) | 🔍 Em avaliação |
-| 24 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | 🔍 Em avaliação |
+| 3 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem | — | ⏳ Pendente |
+| 4 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | [F473](#f473) | ⏳ Pendente |
+| 5 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | [F473](#f473) | ⏳ Pendente |
+| 6 | [**F471**](#f471) | Melhoria | Tutoriais de operar alavancado refeitos | [F473](#f473) | ⏳ Pendente |
+| 7 | [**F472**](#f472) | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | [F473](#f473) | ⏳ Pendente |
+| 8 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | [F473](#f473) | ⏳ Pendente |
+| 9 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | [F473](#f473) | ⏳ Pendente |
+| 10 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | [F473](#f473) | ⏳ Pendente |
+| 11 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ✅ Concluído |
+| 12 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ✅ Concluído |
+| 13 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | — | ✅ Concluído |
+| 14 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | — | ✅ Concluído |
+| 15 | [**F465**](#f465) | Melhoria | Catálogo de padrões de vela maior e à mão | — | ✅ Concluído |
+| 16 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
+| 17 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
+| 18 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | [F446](#f446) | 🔍 Em avaliação |
+| 19 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | 🔍 Em avaliação |
+| 20 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | 🔍 Em avaliação |
+| 21 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | 🔍 Em avaliação |
+| 22 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | 🔍 Em avaliação |
+| 23 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
+| 24 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
+| 25 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | 🔍 Em avaliação |
+| 26 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | [F460](#f460) | ⏳ Pendente |
+| 27 | [**F469**](#f469) | Feature | Partida guiada do presidente | [F461](#f461), [F466](#f466) | 🔍 Em avaliação |
+| 28 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | 🔍 Em avaliação |
 
 ### 5.3 — Jogo pela internet e servidor (M27)
 
@@ -190,13 +198,14 @@
 
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 4 | Médio | Excelente | ⏳ |
-| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 14º | 4 | — | — | 🔍 |
-| [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 16º | 0 | — | — | 🔍 |
-| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 17º | 0 | — | — | 🔍 |
-| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 18º | 1 | — | — | 🔍 |
-| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 19º | 2 | — | — | 🔍 |
-| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 · 22º | 2 | Médio | Bom | ⏳ |
+| [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | M30 · 5.2 · 2º | 7 | Médio | Excelente | ⏳ |
+| [**F474**](#f474) | Melhoria | Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem | M30 · 5.2 · 3º | 0 | Baixo | Excelente | ⏳ |
+| [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 · 18º | 4 | — | — | 🔍 |
+| [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 20º | 0 | — | — | 🔍 |
+| [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 21º | 0 | — | — | 🔍 |
+| [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 22º | 1 | — | — | 🔍 |
+| [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 23º | 2 | — | — | 🔍 |
+| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 · 26º | 2 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -227,6 +236,10 @@
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
 | **F472** | Melhoria | Tutoriais de médias, indicadores e padrão de vela com compra, venda e o erro na cena | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F473** | Melhoria | Cena piloto do roteiro novo: Como ler as médias móveis | N25 | D17, D27, D28 | M30 · 5.2 | — | Médio | Baixo | Alto | Excelente |
+| **F474** | Melhoria | Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem | N25 | D17, D27, D28 | M30 · 5.2 | — | Baixo | Baixo | Médio | Excelente |
+| **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
+| **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
+| **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 
 <a id="f6"></a>
 **F6 — Link de convite pela internet no lobby.** Origem: #77. Implementa o provider escolhido na F5 como subclasse de `TunnelProvider` (`start`/`stop`/`get_public_url`, a mesma interface do `lan_provider`), selecionável em `[server] provider` do TOML. O link copiável que o lobby já mostra para LAN passa a mostrar a URL pública quando o túnel está ativo. Abrir para a internet exige fechar antes a tomada do host: hoje ser host é ter o nickname do `config.toml`, e com o host desconectado qualquer jogador assume esse nickname por `/api/user/claim` e passa a poder parar a partida e apagar partidas salvas. O app gera um segredo a cada abertura e abre o navegador do host com ele; o servidor reconhece como host só a sessão que apresentou o segredo, e `/api/user/claim` recusa o nickname do host. O endereço de origem não distingue o host, porque num túnel o tráfego de fora costuma chegar ao servidor pela própria máquina. Gatilho: F5 concluída.
@@ -477,6 +490,11 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 
 **Regras da cena:** tudo o que o texto ao lado diz aparece nela; todo dia citado é apontado na hora, com uma linha até o eixo e o número do dia nele; falas curtas sobre a cena, sem cartões embaixo; o resultado conta do **primeiro** sinal. O gráfico do preço é de **velas** quando a conta usa abertura, máxima ou mínima, e de linha só quando ela usa apenas o fechamento, como aqui.
 
+**Vale para toda cena do Como jogar:**
+- O desenho nasce do conceito. O estilo de duas ou três barras paradas com cartões de número em cima ou embaixo está banido: ele encaixa qualquer conceito no mesmo molde e não ensina nenhum. Coluna continua valendo quando ela é o próprio conceito, como as parcelas da Tabela Price e o "Retorno sobre o aportado", as duas referências do que funciona.
+- O número de passos segue a explicação. Uma cena mais longa e clara vale mais do que uma curta que junta duas ideias.
+- A cena ensina o conceito da vida real. Regra que existe só para equilibrar o jogo fica na docs.
+
 **"Como ler as médias móveis"** (`reading-averages.tsx`), com a série de 70 pregões:
 - A de 3 é a curta e a de 5 é a longa: o que decide é o número de dias.
 - A curta passa para cima da longa: compra. Passa para baixo: venda.
@@ -491,6 +509,122 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **Custo:** desenho pela impeccable, com as duas variantes; a escolhida vira cena no app. Aprovada, a parte comum (marca de compra e venda, resultado, dia no eixo) vira peça de `figure/`, e as outras cenas a reaproveitam. Se for reprovada, o roteiro é corrigido aqui, e os cards das outras cenas mudam junto.
 
 **Aceite:** o estilo foi aprovado num playtest da cena no app; com o texto ao lado coberto, dá para dizer quando comprar, quando vender e quando não confiar; os resultados estão cobertos por teste.
+
+<a id="f474"></a>
+**F474 — Ajustes nos tutoriais de renda fixa, crédito e gestora que já ensinam bem.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. A animação destes tópicos foi aprovada: o card conserta o pedaço apontado e mantém o resto da cena como está. Não espera a cena piloto.
+
+1. **"Aplicar em renda fixa", o título do exemplo** (`topics/apply-fixed-income.tsx`). A cena aplica na oferta rara do mês (`STAGE_FI_RARE_OFFER`, 110% do CDI com teto de R$ 20.000 por jogador), que é exceção. Passa a usar um CDB comum, das ofertas sempre disponíveis, e a frase do teto sai do passo 1.
+2. **O mesmo tópico, voltar do passo 5 ao 4.** O passo 4 reaparece já resgatado. A cena clica em "Resgatar tudo" na boleta de verdade, e a boleta guarda esse estado quando se volta. Cada resgate remonta a sua boleta ao entrar no passo, para a cena ser sempre a mesma, venha o jogador de onde vier.
+3. **O mesmo tópico, os focos.** No fim aparecem "Seu CDB R$ 5.575,81" em cima e "R$ 5.475,04 no caixa" embaixo, e o realce vai para o número maior: o alvo é o primeiro negrito do cartão, e não o valor do caixa. A cena ganha uma fala curta por foco, na ordem da conta: quanto valia, o imposto que sai (R$ 100,77) e quanto caiu no caixa. Só a peça de que a fala trata fica acesa.
+4. **"Emissão de cotas"** (`topics/fund-issuance.tsx`). São emitidas 500 cotas e o jogador também tem 500. A emissão muda de tamanho, e a parte dele continua sendo 10% das que existem, para um número não se passar pelo outro.
+5. **"Pegar crédito"** (`topics/take-loan.tsx`). O diálogo "Revisar e assinar" passa da área da animação. Ele cabe inteiro no palco, com os botões à vista, em 1920 e em 1366×768.
+6. **"Juro do empréstimo e Tabela Price"** (`topics/loan-rate.tsx`). O passo 2, do piso "renda fixa mais cara do dia mais 0,5 ponto", sai: é regra de equilíbrio do jogo e mora na docs. Do passo 1 a cena vai direto à Tabela Price, que passa a dizer **amortização** com todas as letras: a parte da parcela que abate a dívida. Na 1ª parcela de R$ 2.402, R$ 586 são juro e R$ 1.816 amortizam; na última, R$ 28 são juro e o resto amortiza.
+7. **"Retorno sobre o aportado"**: só o texto do "Ruim"; a cena não muda. "Comparar com o retorno anual" não é um mau resultado. Entra o erro de leitura que custa caro: olhar a porcentagem sem o tempo. +10% em um ano é bom; os mesmos +10% em dez anos perdem para o CDI.
+
+**Custo:** ajuste de cena pronta, para o Sonnet. O item 3 pede conferir a cena rodando, passo a passo, para a frente e para trás.
+
+**Aceite:** ir e voltar por todos os passos de "Aplicar em renda fixa" mostra sempre a mesma cena; os números novos saem dos dados do exemplo e estão cobertos por teste.
+
+<a id="f475"></a>
+**F475 — Tutoriais de imposto, marcação a mercado, amortização e juro real com o dinheiro andando na cena.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. As cenas de IR e IOF e de quitar antes são duas ou mais barras com cartões, o estilo banido na cena piloto (F473): o conceito foi encaixado no molde, e a cena não ensina.
+
+**1. "IR e IOF da renda fixa"** (`topics/fixed-income-tax.tsx`), refeita. "Aplicar em renda fixa" explica o imposto melhor sem ser o tema dela, e o visual parte de lá: um investimento só, em reais, com o tempo andando.
+- R$ 5.000 aplicados num CDB, e o rendimento cresce dia a dia.
+- **Só o IOF primeiro.** Resgate no 10º dia: rendeu R$ 16,67, e o IOF leva 66%, **R$ 11,00**. O mesmo resgate em outros dias mostra a mordida encolhendo, de 96% no 1º dia a zero no 30º.
+- **Depois o IR, no mesmo resgate.** Ele incide junto, sobre o que o IOF deixou: 22,5% de R$ 5,67 = **R$ 1,28**. De R$ 16,67 sobram **R$ 4,39**. Fica dito que nos primeiros 30 dias os dois são cobrados.
+- **Depois do 30º dia só há IR,** e a alíquota desce com o prazo: 22,5%, 20%, 17,5% e 15%. Em um ano rendeu R$ 575,81, e o IR leva R$ 100,77.
+- Fecho: o imposto sai só do que rendeu, nunca dos R$ 5.000.
+
+**2. "Marcação a mercado"** (`topics/mark-to-market.tsx`): a cena está boa e fica. Entram dois complementos.
+- **O porquê, na cena:** o seu título promete 11,80% ao ano, e o Tesouro vende hoje um de 13,52%. Lado a lado, ninguém paga o preço cheio pelo que rende menos, e o seu só sai com desconto: R$ 23.879,32 em vez de R$ 24.998,48.
+- **O ganho,** que falta: a taxa cai para 10%, e agora é o seu que rende mais do que o novo. Ele vale **R$ 26.245,87**, R$ 1.247,39 acima da curva.
+- Uma frase liga à vida real: o preço é esta conta; o que o mercado disputa todo dia é a taxa.
+
+**3. "Quitar antes e custo da dívida"** (`topics/prepay.tsx`), refeita no visual da cena da Tabela Price, que é o que explica bem.
+- **A mesma dívida da Tabela Price:** R$ 50.000 em 24 vezes a 15% ao ano, parcela de R$ 2.402. Hoje este tópico usa outra taxa e outra parcela (R$ 2.281,48) para o mesmo empréstimo.
+- As 24 colunas voltam, cada uma dividida em juro e **amortização**, a parte que abate a dívida. Passam 12 meses.
+- **Quitar é amortizar de uma vez** o que falta: o saldo é R$ 26.744, contra 12 parcelas que somam R$ 28.824. A parte de juro das colunas que faltavam some da cena: **R$ 2.080** que não chegam a correr.
+- **Vale a pena?** O juro da dívida contra o que o dinheiro renderia aplicado: dívida de 15% com aplicação de 10%, quitar ganha; dívida mais barata que a aplicação, esperar ganha.
+- O custo médio de vários empréstimos sai da cena e fica na dica do número.
+
+**4. "Juro real e inflação"** (`topics/real-rate.tsx`), refeita com **linhas** no lugar das notas. Roteiro:
+- Selic a 10% e IPCA a 4%, duas linhas no mesmo gráfico. O **juro real** é o vão entre elas: 10 − 4 = 6.
+- A Selic sobe para 13%: meses depois, o IPCA desce, e o vão abre.
+- **O custo:** entra o gráfico do PIB. A linha pontilhada é o caminho que ele faria com a Selic parada; a cheia cresce 1,2 ponto a menos por ano. A inflação caiu à custa do crescimento.
+- **O espelho:** a Selic cai para 7%, o IPCA sobe, o vão fecha, e o PIB passa acima do pontilhado.
+- Fecho com os três gráficos (Selic, IPCA e PIB) alinhados no tempo.
+
+**Custo:** 1, 3 e 4 são desenhadas pela impeccable, com duas variantes. O item 2 vai para o Sonnet.
+
+**Aceite:** com o texto lateral coberto, dá para dizer quanto o IOF e o IR levaram de cada resgate, por que o título caiu e por que subiu, quanto se poupa ao quitar e o que a Selic faz com os preços e com o PIB; a parcela e o saldo são os mesmos nos dois tópicos do empréstimo; todo número está coberto por teste.
+
+<a id="f476"></a>
+**F476 — Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. Os roteiros têm o assunto certo, e a cena não o mostra: três delas tentam contar tudo de uma vez.
+
+**1. "Ágio e P/VP"** (novo nome; `topics/fund-premium.tsx`). Hoje são três colunas com cartões, os rótulos de baixo se sobrepõem, e um trecho hachurado de "−R$ 1.000" não diz de onde saiu. A cena passa a seguir **uma cota**:
+- **O que tem dentro:** a cota de R$ 100 aberta em R$ 60 de ações, R$ 37 de renda fixa e R$ 3 de caixa. Esse é o patrimônio por cota, o **valor justo**.
+- **O preço é outra coisa:** no mercado, a cota é negociada entre jogadores, e o preço pode ser maior ou menor. Um gráfico com as duas linhas, o patrimônio e o preço, andando no tempo.
+- **Ágio e deságio** são o vão entre elas: a R$ 110, ágio de 10%; a R$ 90, deságio de 10%.
+- **P/VP** é só a divisão do preço pelo patrimônio: 110 ÷ 100 = 1,10; 90 ÷ 100 = 0,90.
+- **O que isso custa:** quem paga R$ 110 e vê o preço voltar ao valor justo perde R$ 10 por cota, sem a gestora ter perdido nada.
+- O **preço de ranking** sai do tópico: é regra do jogo. Fica na dica do número e na docs, que já o explicam.
+
+**2. As taxas viram dois tópicos** (`topics/fund-fees.tsx`). Hoje a de administração só aparece num cartão, e quem assiste sai achando que há uma taxa só.
+- **"Taxa de administração":** 1,5% ao ano, cobrada todo mês, ganhe ou perca a gestora. Doze gotas de R$ 12,50 saem dos R$ 10.000, e no fim do ano a conta mostra quanto foi, no ano bom e no ruim. O caso de faltar caixa (a taxa a pagar) fica aqui.
+- **"Taxa de performance e marca d'água":** fica com o tanque, que explica bem. Só a parte acima da linha do CDI paga 20%; caiu e voltou, não paga de novo; só o que passa da marca paga.
+
+**3. "Rendimento da gestora"** (`topics/fund-income.tsx`), refeita, com quantos passos a explicação pedir:
+- **O lucro por cota:** a gestora lucrou R$ 20.000 e tem 10.000 cotas: R$ 2 por cota. A cota vai de R$ 100 a **R$ 102**.
+- **A distribuição sai da cota:** ela paga 95% do lucro, R$ 1,90. O dinheiro anda da cota para o seu caixa: a cota fica em **R$ 100,10**, e o caixa ganha R$ 1,90. A soma continua R$ 102: mudou de bolso, e não de tamanho.
+- **O preço no mercado** tende a cair o mesmo tanto no pregão seguinte, e pode desviar, porque ágio e deságio continuam valendo.
+- **O ano inteiro:** os rendimentos somam R$ 6 por cota, e a cota subiu R$ 8.
+- **Conclusão:** o retorno total é a soma dos dois, R$ 14 sobre R$ 100, **14%**. Olhar só o rendimento, ou só a cota, conta metade.
+
+**4. "Controle e fusão"** (`topics/fund-control.tsx`). O controle fica como está; a fusão é refeita. Dois montes de R$ 50 virando um de R$ 100 parecem dizer que o valor das cotas se soma, e não é isso.
+- **As duas gestoras na cena,** com nome e cota de valores diferentes: a que some tem 1.000 cotas de R$ 40; a que fica, 800 cotas de R$ 125. O patrimônio é que se soma: R$ 40.000 + R$ 100.000 = R$ 140.000. A cota da que fica continua em R$ 125.
+- **As suas 100 cotas** da que some valem 100 × R$ 40 = R$ 4.000. A partir daí são dois caminhos, lado a lado:
+  - **se você não votou contra,** vira cota da que fica: R$ 4.000 ÷ R$ 125 = **32 cotas**. O valor é o mesmo.
+  - **se você votou contra,** as cotas são liquidadas pelo valor justo: **R$ 4.000 no caixa**, e você sai.
+- Sem caixa para pagar quem sai, não há fusão.
+
+**Custo:** as quatro são desenhadas pela impeccable, com duas variantes. O tópico novo de taxa entra na trilha, e a dica de cada taxa aponta para o seu.
+
+**Aceite:** com o texto lateral coberto, dá para dizer por que se paga mais do que a cota vale, quanto cada taxa levou, de onde sai o rendimento e o que acontece com quem votou a favor e contra na fusão; nenhum rótulo se sobrepõe; o preço de ranking não aparece em tópico nenhum; todo número está coberto por teste.
+
+<a id="f477"></a>
+**F477 — Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. Quatro destes tópicos usam colunas paradas com cartões, o estilo banido na cena piloto (F473). "Retorno sobre o aportado", da mesma trilha, é a referência do que funciona, e a cena dele não muda.
+
+**1. "Retorno anual e acumulado"** (`topics/portfolio-returns.tsx`), refeito para responder a pergunta que o relatório deixa: por que ele mostra dois retornos?
+- Dois jogadores com as mesmas ações, que sobem 20% no ano, e os mesmos R$ 20.000 do bolso. Um põe tudo no começo; o outro põe R$ 2.000 no começo e R$ 18.000 perto do fim, quando a alta já tinha passado (faltava ir de +18% a +20%).
+- O primeiro termina com R$ 24.000 (**+20%** sobre o aportado); o segundo, com R$ 20.705 (**+3,5%**).
+- A linha da **cota** é a mesma para os dois, de 1,00 a 1,20: aporte não a move. O **acumulado** é ela, e mede a escolha dos investimentos; o "sobre o aportado" mede o bolso.
+- **Anual** é o mesmo número no ritmo de um ano: +2% em 3 meses, repetidos por quatro trimestres, dão 8,2%.
+
+**2. "Índices de Sharpe e Sortino"** (`topics/sharpe-sortino.tsx`), refeito com linhas. Duas carteiras com o mesmo retorno de 18% e CDI de 10%, uma calma e outra agitada.
+- As duas chegam ao mesmo lugar, 8 pontos acima do CDI. A pergunta é quanto cada uma balançou no caminho.
+- **Sharpe** divide o ganho pelo balanço: 8 ÷ 16 = 0,50 na agitada, 8 ÷ 8 = 1,00 na calma. O mesmo retorno, com metade do susto.
+- **Sortino** apaga da linha os dias de alta e conta só as quedas: 8 ÷ 10 = 0,80 na agitada. Subir muito num dia não é risco.
+- Como ler: abaixo de 0 perdeu para o CDI; perto de 1 é bom; acima de 2 é raro.
+
+**3. "Giro da carteira"** (`topics/portfolio-turnover.tsx`). Os anéis de "1ª, 2ª e 3ª volta" saem, porque não dizem o que é uma volta. A cena parte da negociação:
+- Você tem R$ 100 mil. Compra R$ 100 mil, vende por R$ 110 mil e recompra R$ 108,5 mil. **Tudo soma R$ 318,5 mil.** Dividido pelo patrimônio médio, perto de R$ 106 mil, o giro é **3,0**. O número da cena sai da conta feita, e não de um R$ 300 mil arredondado.
+- **Vale para a carteira toda:** as mesmas três ordens em ações diferentes dão o mesmo giro.
+- **Uma troca com motivo, e os dois finais.** Você vende a R$ 110 porque acha que vai cair, e paga R$ 1.500 de IR.
+  - **Caiu:** recompra a R$ 99 e fica com 1.096 ações no lugar de 1.000.
+  - **Não caiu:** recompra a R$ 115 e fica com 943.
+  - O empate é R$ 108,50: a ação precisa cair 1,4% só para pagar o IR.
+- **Correção na conta de hoje:** a cena compara R$ 121.000 parados com R$ 119.350 girados, e o parado ainda deve o IR dele. Vendendo os dois, sobram R$ 117.850 e R$ 117.722,50: girar à toa custa R$ 127,50, e não R$ 1.650. O IR foi adiantado, e o que decide a troca é acertar a queda.
+- A régua (segura, moderado, ativo, muito ativo) continua no fim.
+
+**4. "A nota da partida"** (`topics/score.tsx`), refeita. A nota se monta na frente do jogador, a partir de uma partida: a linha do patrimônio anda, e cada um dos quatro eixos (retorno, risco, consistência e eficiência) acende no pedaço dela que ele lê, com os seus pontos. No fim a soma, 120 + 60 + 75 + 55 = 310, e o que uma queda grande faz com o eixo de risco e com o total.
+
+**5. "De onde veio o retorno"** (`topics/return-sources.tsx`). Não foi criticado pelo nome, e usa as mesmas colunas paradas. Vira uma conta que anda: dos R$ 100.000 aportados, cada origem soma o seu pedaço (proventos, renda fixa, valorização), o imposto e o juro tiram o deles, e a carteira chega a R$ 112.480.
+
+**6. "Setores da carteira" sai** (`topics/sector-spread.tsx`): repete a Diversificação e explica pior. O número efetivo de setores fica na dica, que já traz o exemplo (70% num setor e 10% em outros três dão ~1,9), e as dicas dele e do lucro por setor passam a abrir "Diversificação".
+
+**Custo:** 1 a 5 são desenhadas pela impeccable, com duas variantes. O item 6 vai para o Sonnet.
+
+**Aceite:** com o texto lateral coberto, dá para dizer por que os dois retornos diferem, qual das duas carteiras correu menos risco, quanto deu o giro e quando a troca compensa, e o que derrubou a nota; o giro e as métricas batem com as fórmulas do relatório; todo número está coberto por teste.
 
 ---
 
