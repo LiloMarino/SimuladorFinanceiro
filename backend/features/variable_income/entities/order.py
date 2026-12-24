@@ -52,6 +52,8 @@ class Order(ABC):
     status: OrderStatus = OrderStatus.PENDING
     # Ordem enviada por uma estratégia: o aviso dela é o do registro da estratégia
     automatic: bool = False
+    # O que já executou: a sobra cancelada zera `remaining` sem entrar aqui
+    executed: Decimal = Decimal(0)
     # Soma de quantidade x preço das execuções, para o preço médio
     notional: float = 0.0
     # Ordem alavancada: a venda pode passar do que o jogador tem (venda a descoberto) e a compra

@@ -123,7 +123,8 @@ class SellTreasuryRequest(BaseModel):
 class SubmitOrderResponse(BaseModel):
     order_id: str
     status: str
-    # O que a ordem executou; na compra a mercado que parou no caixa ou no valor, menos que o pedido
+    # O que a ordem executou no envio: zero na que ficou esperando no livro, e menos que o pedido na
+    # compra a mercado que parou no caixa ou no valor
     quantity: Decimal
     # O que a execução movimentou em reais (quantidade x preço de cada fatia)
     total: Decimal
@@ -461,7 +462,7 @@ def submit_order(
     return SubmitOrderResponse(
         order_id=order.id,
         status=order.status.name,
-        quantity=order.size,
+        quantity=order.executed,
         total=round_cents(to_decimal(order.notional), ROUND_HALF_EVEN),
     )
 

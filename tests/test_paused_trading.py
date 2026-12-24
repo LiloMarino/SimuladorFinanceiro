@@ -300,8 +300,17 @@ def _submit(client: TestClient, body: dict):
     return client.post("/api/variable-income/BANK_A/orders", json=body)
 
 
+def _waiting_size(sim, client_id, response) -> Decimal:
+    """O tamanho da ordem que ficou no livro, pela resposta do envio."""
+    book = sim._engine.matching_engine.order_book
+    [order] = [
+        o for o in book.orders_of(client_id) if o.id == response.json()["order_id"]
+    ]
+    return order.size
+
+
 def test_max_limit_buy_is_sized_with_the_cash_when_the_order_arrives(paused_match):
-    _, users, client = paused_match
+    sim, users, client = paused_match
     client.cookies.set("client_id", str(users[0].client_id))
     limit = float(_preview(client, {"action": "buy", "quantity": 1})["price"]) / 2
     stale = Decimal(
@@ -334,11 +343,13 @@ def test_max_limit_buy_is_sized_with_the_cash_when_the_order_arrives(paused_matc
 
     assert result.status_code == 200, result.text
     assert result.json()["status"] == "PENDING"
-    assert Decimal(result.json()["quantity"]) == fresh
+    assert _waiting_size(sim, users[0].client_id, result) == fresh
+    # O que a resposta conta é o executado: a ordem só esperou
+    assert Decimal(result.json()["quantity"]) == Decimal(result.json()["total"]) == 0
 
 
 def test_max_sell_is_the_position_minus_the_reserved(paused_match):
-    _, users, client = paused_match
+    sim, users, client = paused_match
     client.cookies.set("client_id", str(users[0].client_id))
     assert (
         _submit(client, {"action": "buy", "type": "market", "quantity": 4}).status_code
@@ -359,7 +370,8 @@ def test_max_sell_is_the_position_minus_the_reserved(paused_match):
     )
 
     assert result.status_code == 200, result.text
-    assert Decimal(result.json()["quantity"]) == 3
+    assert _waiting_size(sim, users[0].client_id, result) == 3
+    assert Decimal(result.json()["quantity"]) == 0
     # Sem nada livre, o Máx a mercado é recusado
     nothing = _submit(client, {"action": "sell", "type": "market", "max_size": True})
     assert nothing.status_code == 422

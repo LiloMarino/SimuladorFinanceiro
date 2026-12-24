@@ -949,6 +949,8 @@ class MatchingEngine:
         # Trade bem-sucedido atualiza estados e notifica
         taker.remaining -= qty
         maker.remaining -= qty
+        taker.executed += qty
+        maker.executed += qty
         taker.notional += float(qty) * price
         maker.notional += float(qty) * price
 
