@@ -448,11 +448,12 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 <a id="f475"></a>
 **F475 — Tutoriais de imposto, marcação a mercado, amortização e juro real com o dinheiro andando na cena.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. As cenas de IR e IOF e de quitar antes são duas ou mais barras com cartões, o estilo banido na cena piloto (F473): o conceito foi encaixado no molde, e a cena não ensina.
 
-**1. "IR e IOF da renda fixa"** (`topics/fixed-income-tax.tsx`), refeita. "Aplicar em renda fixa" explica o imposto melhor sem ser o tema dela, e o visual parte de lá: um investimento só, em reais, com o tempo andando.
-- R$ 5.000 aplicados num CDB, e o rendimento cresce dia a dia.
-- **Só o IOF primeiro.** Resgate no 10º dia: rendeu R$ 16,67, e o IOF leva 66%, **R$ 11,00**. O mesmo resgate em outros dias mostra a mordida encolhendo, de 96% no 1º dia a zero no 30º.
-- **Depois o IR, no mesmo resgate.** Ele incide junto, sobre o que o IOF deixou: 22,5% de R$ 5,67 = **R$ 1,28**. De R$ 16,67 sobram **R$ 4,39**. Fica dito que nos primeiros 30 dias os dois são cobrados.
-- **Depois do 30º dia só há IR,** e a alíquota desce com o prazo: 22,5%, 20%, 17,5% e 15%. Em um ano rendeu R$ 575,81, e o IR leva R$ 100,77.
+**1. "IR e IOF da renda fixa"** (`topics/fixed-income-tax.tsx`), refeita: um investimento só, em reais, com o tempo andando. **Decidido em 24/12/2026, a partir dos desenhos:** o rendimento que cresce. O investimento é o mesmo CDB de 100% do CDI de "Aplicar em renda fixa", com o CDI a 10% ao ano, então os números são os dele, e não os de um CDB de 110%.
+- R$ 5.000 aplicados, e o rendimento cresce dia a dia sobre eles. Cada imposto é uma cor dentro do rendimento.
+- **Só o IOF primeiro.** No 10º dia rendeu R$ 15,15, e o IOF leva 66%, **R$ 10,00**. O ponto anda pelos outros dias, e a mordida encolhe de 96% no 1º dia a zero no 30º.
+- **Depois o IR, no mesmo resgate.** Ele incide junto, sobre o que o IOF deixou: 22,5% de R$ 5,15 = **R$ 1,16**. Sobram **R$ 3,99**. A conta em cima da figura diz a porcentagem e sobre qual valor: "IOF: 66% de 15,15", "IR: 22,5% de 5,15".
+- **Depois do 30º dia só há IR.** A câmera afasta para dois anos, e a alíquota desce com o prazo: 22,5%, 20%, 17,5% e 15%. A mesma conta acompanha cada degrau (90, 270, 540 e 800 dias), com o que rendeu, a porcentagem, o que o IR leva e o que fica.
+- **Em um ano** rendeu R$ 520,84, e o IR leva 17,5% disso, **R$ 91,15**.
 - Fecho: o imposto sai só do que rendeu, nunca dos R$ 5.000.
 
 **2. "Marcação a mercado"** (`topics/mark-to-market.tsx`): a cena está boa e fica. Entram dois complementos.
@@ -460,21 +461,21 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 - **O ganho,** que falta: a taxa cai para 10%, e agora é o seu que rende mais do que o novo. Ele vale **R$ 26.245,87**, R$ 1.247,39 acima da curva.
 - Uma frase liga à vida real: o preço é esta conta; o que o mercado disputa todo dia é a taxa.
 
-**3. "Quitar antes e custo da dívida"** (`topics/prepay.tsx`), refeita no visual da cena da Tabela Price, que é o que explica bem.
-- **A mesma dívida da Tabela Price:** R$ 50.000 em 24 vezes a 15% ao ano, parcela de R$ 2.402. Hoje este tópico usa outra taxa e outra parcela (R$ 2.281,48) para o mesmo empréstimo.
-- As 24 colunas voltam, cada uma dividida em juro e **amortização**, a parte que abate a dívida. Passam 12 meses.
-- **Quitar é amortizar de uma vez** o que falta: o saldo é R$ 26.744, contra 12 parcelas que somam R$ 28.824. A parte de juro das colunas que faltavam some da cena: **R$ 2.080** que não chegam a correr.
-- **Vale a pena?** O juro da dívida contra o que o dinheiro renderia aplicado: dívida de 15% com aplicação de 10%, quitar ganha; dívida mais barata que a aplicação, esperar ganha.
+**3. "Quitar antes e custo da dívida"** (`topics/prepay.tsx`), refeita no visual da cena da Tabela Price, que é o que explica bem. **Decidido em 24/12/2026, a partir dos desenhos:** as duas linhas da dívida.
+- **A mesma dívida da Tabela Price:** R$ 50.000 em 24 vezes a 15% ao ano, parcela de R$ 2.402.
+- As 24 colunas ficam pequenas em cima, cada uma dividida em juro e **amortização**, a parte que abate a dívida. Embaixo, duas linhas: a soma das parcelas que faltam e o saldo. O vão entre elas é o juro que ainda vai correr, maior no começo: quanto antes se quita, mais se poupa.
+- Passam 12 meses. Faltam 12 parcelas que somam R$ 28.824, e **quitar é amortizar de uma vez** o que falta, o saldo de R$ 26.744. A parte de juro some da cena: **R$ 2.080** que não chegam a correr.
+- **Vale a pena?** Três barras comparam o juro que a dívida cobra com o que os R$ 26.744 renderiam aplicados, já sem o imposto. A 10% ao ano rendem R$ 1.376, e quitar deixa **R$ 704** a mais; a 18%, rendem R$ 2.507, e esperar deixa **R$ 427** a mais.
 - O custo médio de vários empréstimos sai da cena e fica na dica do número.
 
-**4. "Juro real e inflação"** (`topics/real-rate.tsx`), refeita com **linhas** no lugar das notas. Roteiro:
-- Selic a 10% e IPCA a 4%, duas linhas no mesmo gráfico. O **juro real** é o vão entre elas: 10 − 4 = 6.
-- A Selic sobe para 13%: meses depois, o IPCA desce, e o vão abre.
-- **O custo:** entra o gráfico do PIB. A linha pontilhada é o caminho que ele faria com a Selic parada; a cheia cresce 1,2 ponto a menos por ano. A inflação caiu à custa do crescimento.
-- **O espelho:** a Selic cai para 7%, o IPCA sobe, o vão fecha, e o PIB passa acima do pontilhado.
-- Fecho com os três gráficos (Selic, IPCA e PIB) alinhados no tempo.
+**4. "Juro real e inflação"** (`topics/real-rate.tsx`), refeita com **linhas** no lugar das notas. **Decidido em 24/12/2026, a partir dos desenhos:** o vão entre as linhas. Roteiro:
+- Selic a 10% e IPCA a 4%, duas linhas no mesmo gráfico. O **juro real** é o vão pintado entre elas, medido ao lado: 10 − 4 = 6%.
+- A Selic sobe para 13%: meses depois, o IPCA desce a 3,1%, e o vão abre para 9,9%.
+- **O custo:** o gráfico do PIB entra embaixo só nessa hora. A linha pontilhada é o caminho que ele faria com a Selic parada; a cheia cresce 1,2 ponto a menos no ano.
+- **O espelho,** a partir do mesmo ponto: a Selic cai para 7%, o IPCA sobe a 4,9%, o vão fecha em 2,1%, e o PIB cresce 1,2 ponto a mais.
+- Fecho com os dois casos lado a lado: Selic alta segura os preços e freia o país; Selic baixa faz o inverso.
 
-**Custo:** 1, 3 e 4 são desenhadas pela impeccable, com duas variantes. O item 2 vai para o Sonnet.
+**Custo:** 1, 3 e 4 têm o desenho escolhido e são portadas dele. O item 2 vai direto para a implementação.
 
 **Aceite:** com o texto lateral coberto, dá para dizer quanto o IOF e o IR levaram de cada resgate, por que o título caiu e por que subiu, quanto se poupa ao quitar e o que a Selic faz com os preços e com o PIB; a parcela e o saldo são os mesmos nos dois tópicos do empréstimo; todo número está coberto por teste.
 
