@@ -28,7 +28,7 @@ class IssuanceEstimator:
     própria estratégia, e o formador de mercado a fração da sobra que o desempenho e o ágio pedem.
 
     A conta usa as mesmas funções da compra de verdade, com o dia da decisão (o último pregão
-    da sobra) montado a partir do que cada bot tem hoje.
+    da sobra) montado a partir do que cada bot tem hoje e o dinheiro dos investidores livre agora.
     """
 
     def __init__(
@@ -65,6 +65,7 @@ class IssuanceEstimator:
             commission_max=high[2],
             performance=reference.performance,
             premium=reference.premium,
+            pool_limited=low[3] or high[3],
         )
 
     def _bound(
@@ -76,15 +77,17 @@ class IssuanceEstimator:
         price: Decimal,
         total: Decimal,
         bias: float,
-    ) -> tuple[Decimal, Decimal, Decimal]:
-        """As cotas, o dinheiro que entra no caixa da gestora e a comissão da sobra quando todo bot tem a opinião `bias`; os bots compram antes do formador de mercado."""
+    ) -> tuple[Decimal, Decimal, Decimal, bool]:
+        """As cotas, o dinheiro que entra no caixa da gestora e a comissão da sobra quando todo bot tem a opinião `bias`, e se o dinheiro dos investidores segurou o formador de mercado; os bots compram antes dele."""
         demand = self._bot_demand(fund.ticker, reference, bias, total)
         from_issuer = max(Decimal(0), demand - self._cheaper_quotas(fund.ticker, price))
         bots = min(from_issuer, leftover)
-        maker = maker_leftover(leftover - bots, attractiveness)
+        wanted = maker_leftover(leftover - bots, attractiveness)
+        (maker,) = self._book.maker_quotas_affordable([(wanted, price)])
         # Só a compra dos bots paga comissão: o formador de mercado subscreve com caixa sintético
         commission = self._engine.offer_commission_on(bots * price)
-        return (bots + maker, (bots + maker) * price - commission, commission)
+        quotas = bots + maker
+        return (quotas, quotas * price - commission, commission, maker < wanted)
 
     def _cheaper_quotas(self, ticker: str, price: Decimal) -> Decimal:
         """As cotas à venda no livro abaixo de `price`: a compra dos bots passa por elas antes de chegar à sobra."""

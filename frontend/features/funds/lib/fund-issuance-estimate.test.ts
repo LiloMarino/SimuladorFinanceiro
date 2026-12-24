@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FundIssuanceEstimate } from "@/types";
-import { emptyEstimateReason, estimateNote, estimateRaisedText, isEmptyEstimate } from "./fund-issuance-estimate";
+import { estimateNote, estimateRaisedText, estimateReason, isEmptyEstimate } from "./fund-issuance-estimate";
 
 // O dinheiro formatado separa "R$" do valor com espaço não separável
 const plain = (text: string) => text.replaceAll(" ", " ");
@@ -14,6 +14,7 @@ const estimate = (overrides: Partial<FundIssuanceEstimate> = {}): FundIssuanceEs
   commission_max: "60",
   performance: 0.02,
   premium: 0.1,
+  pool_limited: false,
   ...overrides,
 });
 
@@ -57,18 +58,30 @@ describe("estimateNote", () => {
   });
 });
 
-describe("emptyEstimateReason", () => {
+describe("estimateReason", () => {
   it("gestora abaixo do CDI e sem ágio: diz os dois motivos", () => {
-    expect(emptyEstimateReason(empty({ performance: -0.02, premium: 0 }))).toBe(
+    expect(estimateReason(empty({ performance: -0.02, premium: 0 }))).toBe(
       "Nenhum bot acha o preço justo, e o formador de mercado só compra com a gestora acima do CDI ou a cota em ágio: a gestora rende 2 pontos abaixo do CDI e a cota não tem ágio.",
     );
   });
 
   it("desempenho igual ao CDI", () => {
-    expect(emptyEstimateReason(empty({ performance: 0, premium: 0 }))).toContain("rende o mesmo que o CDI");
+    expect(estimateReason(empty({ performance: 0, premium: 0 }))).toContain("rende o mesmo que o CDI");
   });
 
   it("com atrativo mas sem compra, o problema é o tamanho da sobra", () => {
-    expect(emptyEstimateReason(empty({ performance: 0.03, premium: 0 }))).toContain("sobra é pequena demais");
+    expect(estimateReason(empty({ performance: 0.03, premium: 0 }))).toContain("sobra é pequena demais");
+  });
+
+  it("faixa cheia sem limite não tem o que explicar", () => {
+    expect(estimateReason(estimate())).toBeNull();
+  });
+
+  it("faixa limitada pelo dinheiro dos investidores diz a causa", () => {
+    expect(estimateReason(estimate({ pool_limited: true }))).toContain("dinheiro dos investidores");
+  });
+
+  it("faixa vazia pelo limite não culpa o desempenho", () => {
+    expect(estimateReason(empty({ pool_limited: true }))).toContain("não paga nenhuma cota");
   });
 });

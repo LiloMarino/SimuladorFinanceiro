@@ -531,7 +531,7 @@ def _announce_with_photo(
 ) -> tuple[Setup, Decimal]:
     """Anuncia 200 cotas com a foto dada; Ana usa os 20 do direito dela e a sobra abre com 180."""
     setup = _issuable(memory)
-    setup.book.get(TICKER).last_close = None if photo is None else float(photo)
+    setup.book.get(TICKER).closes = [] if photo is None else [float(photo)]
     setup.book.announce_issuance(TICKER, Decimal(200))
     setup.book.subscribe_issuance(TICKER, ANA, Decimal(20))
     return setup, Decimal(180)
@@ -544,9 +544,11 @@ def _run_sessions(setup: Setup, last: int) -> None:
         setup.book.on_close(date(2020, 1, day))
 
 
-def test_announce_records_the_last_close_as_the_book_price(memory: MemoryFunds):
+def test_announce_records_the_average_of_the_closes_as_the_book_price(
+    memory: MemoryFunds,
+):
     setup = _issuable(memory)
-    setup.book.get(TICKER).last_close = 110.0
+    setup.book.get(TICKER).closes = [100.0, 110.0, 120.0]
 
     issuance = setup.book.announce_issuance(TICKER, Decimal(200))
 
@@ -554,6 +556,29 @@ def test_announce_records_the_last_close_as_the_book_price(memory: MemoryFunds):
     assert setup.book.get(TICKER).issuance == issuance
     [stored] = memory.issuances_saved[setup.book.get(TICKER).terms.id]
     assert stored.book_price == 110
+
+
+def test_one_manipulated_session_weighs_a_twentieth_of_the_book_price(
+    memory: MemoryFunds,
+):
+    setup = _issuable(memory)
+    setup.book.get(TICKER).closes = [100.0] * 19 + [200.0]
+
+    issuance = setup.book.announce_issuance(TICKER, Decimal(200))
+
+    assert issuance.book_price == 105
+
+
+def test_the_close_keeps_only_the_sessions_of_the_book_price(memory: MemoryFunds):
+    setup = _issuable(memory)
+    fund = setup.book.get(TICKER)
+    fund.closes = [float(value) for value in range(1, 21)]
+
+    setup.tick(date(2020, 1, 20))
+    setup.book.on_close(date(2020, 1, 20))
+
+    assert len(fund.closes) == 20
+    assert fund.closes[0] == 2.0
 
 
 def test_a_quota_that_never_traded_has_no_book_price(memory: MemoryFunds):
@@ -568,7 +593,7 @@ def test_the_book_price_stays_fixed_until_the_issuance_ends(memory: MemoryFunds)
     setup, _ = _announce_with_photo(memory, Decimal("110"))
     fund = setup.book.get(TICKER)
 
-    fund.last_close = 130.0
+    fund.closes = [130.0]
     setup.tick(LEFTOVER_START)
 
     assert fund.issuance is not None and fund.issuance.book_price == 110

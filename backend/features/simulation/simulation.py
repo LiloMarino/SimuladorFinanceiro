@@ -381,6 +381,7 @@ from backend.features.funds.fund_book import Fund, FundBook
 from backend.features.funds.fund_details import FundDetailsBuilder
 from backend.features.funds.fund_estimate import IssuanceEstimator
 from backend.features.funds.fund_preview import FundPreviewBuilder
+from backend.features.funds.investor_pool import InvestorPool
 from backend.features.funds.offers_panel import FundOffersBuilder
 from backend.features.government import presidency
 from backend.features.government.base_panel import build_base
@@ -840,6 +841,17 @@ class Simulation:
                 if settings.is_takeover_teams
                 else None,
                 random_seed,
+                investor_pool=InvestorPool(
+                    settings.id,
+                    self._invested_by_player,
+                    # O PIB em 4 trimestres mais o IPCA em 12 meses
+                    lambda day: (
+                        self._macro.latest(day).growth
+                        + annual_index_rate(IndicatorSeries.IPCA, day)
+                    ),
+                )
+                if settings.fund_investor_pool_enabled
+                else None,
             )
             if settings.funds_enabled
             else None
@@ -3333,6 +3345,14 @@ class Simulation:
                 self.settings.id, player_id
             )
         ]
+
+    def _invested_by_player(self) -> dict[int, Decimal]:
+        """O aportado de cada pessoa e bot da partida: o capital inicial mais o que recebeu depois."""
+        return {
+            player.id: self._portfolio_starting_cash(player.id)
+            + self._engine.contributed(player.client_id)
+            for player in self._participants()
+        }
 
     def _portfolio_starting_cash(self, player_id: int) -> Decimal:
         """O capital inicial do jogador, lido da carteira dele uma vez."""

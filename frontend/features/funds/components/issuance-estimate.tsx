@@ -2,7 +2,7 @@ import { KeyValueRow } from "@/shared/components/key-value-row";
 import { MetricLabel } from "@/shared/components/metric-hint";
 import { ISSUANCE_ESTIMATE } from "@/shared/lib/fund-metrics";
 import type { FundIssuanceEstimate } from "@/types";
-import { emptyEstimateReason, estimateNote, estimateRaisedText, isEmptyEstimate } from "../lib/fund-issuance-estimate";
+import { estimateNote, estimateRaisedText, estimateReason, isEmptyEstimate } from "../lib/fund-issuance-estimate";
 
 type IssuanceEstimateProps = {
   estimate: FundIssuanceEstimate;
@@ -10,9 +10,10 @@ type IssuanceEstimateProps = {
   decidesAt: string;
 };
 
-/** A captação que os bots e o formador de mercado devem trazer; a faixa vazia diz o que falta para eles comprarem. */
+/** A captação que os bots e o formador de mercado devem trazer, com a causa quando a faixa está vazia ou limitada. */
 export function IssuanceEstimate({ estimate, decidesAt }: IssuanceEstimateProps) {
   const empty = isEmptyEstimate(estimate);
+  const reason = estimateReason(estimate);
 
   return (
     <>
@@ -26,7 +27,7 @@ export function IssuanceEstimate({ estimate, decidesAt }: IssuanceEstimateProps)
         value={estimateRaisedText(estimate)}
         valueClassName="shrink-0 whitespace-nowrap"
       />
-      {empty && <p className="py-1.5 text-xs text-muted-foreground">{emptyEstimateReason(estimate)}</p>}
+      {reason && <p className="py-1.5 text-xs text-muted-foreground">{reason}</p>}
     </>
   );
 }

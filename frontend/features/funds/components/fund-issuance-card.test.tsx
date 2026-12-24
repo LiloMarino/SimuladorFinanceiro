@@ -21,6 +21,7 @@ const estimate = (overrides: Partial<FundIssuanceEstimate> = {}): FundIssuanceEs
   commission_max: "60",
   performance: 0.02,
   premium: 0.1,
+  pool_limited: false,
   ...overrides,
 });
 

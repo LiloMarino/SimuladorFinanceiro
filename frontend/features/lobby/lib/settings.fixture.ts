@@ -73,6 +73,7 @@ export const settings: SimulationSettingsData = {
   fund_max_performance_fee: "0.2000",
   fund_grace_months: 12,
   fund_min_market_share: "0.5000",
+  fund_investor_pool_enabled: true,
   first_election: null,
   computer_difficulty: "NORMAL",
   poll_margin: false,

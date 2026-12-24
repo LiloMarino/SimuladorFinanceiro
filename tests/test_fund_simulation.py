@@ -648,3 +648,64 @@ def test_resumed_match_reloads_the_nav_window(match, started):  # noqa: F811
     # A retomada já fecha o pregão seguinte: a janela recarregada guarda os mesmos pontos e mais um
     assert after[: len(before)] == before
     assert len(after) == len(before) + 1
+
+
+# =========================
+# Dinheiro dos investidores
+# =========================
+
+
+def _months(sim: Simulation, months: int) -> None:
+    for _ in range(months):
+        month = sim._current_date.month
+        while sim._current_date.month == month:
+            sim.next_tick()
+
+
+def _invested(sim: Simulation) -> Decimal:
+    return sum(sim._invested_by_player().values(), Decimal(0))
+
+
+def test_the_match_pool_follows_the_contributions_and_survives_the_resume(
+    started,  # noqa: F811
+):
+    sim, _ = empty_match(bots=("Cotista",))
+    assert sim._funds is not None
+    pool = sim._funds._investor_pool
+    assert pool is not None
+    # Sem crescimento, o bolso é o dobro do aportado
+    pool._economy = lambda day: Decimal(0)
+    sim.settings = sim.settings.model_copy(
+        update={"monthly_contribution": Decimal(500)}
+    )
+    _months(sim, 2)
+    EventManager.flush()
+
+    people = repository.player.participants(sim.settings.id)
+    assert {player.kind for player in people} >= {PlayerKind.BOT, PlayerKind.HUMAN}
+    assert all(sim._engine.contributed(player.client_id) != 0 for player in people)
+    assert pool.total == 2 * _invested(sim)
+    saved = repository.fund.investor_pool(sim.settings.id)
+    assert saved is not None and set(saved.counted) == {p.id for p in people}
+
+    summary = repository.simulation.get_simulation(sim.settings.id)
+    assert summary is not None
+    SimulationLoader.load(summary)
+    resumed = SimulationManager.get_active_simulation()
+    assert resumed._funds is not None
+    after = resumed._funds._investor_pool
+    assert after is not None
+    assert after.total == 2 * _invested(resumed)
+
+
+def test_with_the_rule_off_the_match_has_no_pool(started):  # noqa: F811
+    sim, _ = empty_match()
+    summary = repository.simulation.get_simulation(sim.settings.id)
+    assert summary is not None
+    off = summary.model_copy(update={"fund_investor_pool_enabled": False})
+    SimulationLoader.load(off)
+
+    resumed = SimulationManager.get_active_simulation()
+
+    assert resumed._funds is not None
+    assert resumed._funds._investor_pool is None

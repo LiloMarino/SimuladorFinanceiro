@@ -209,6 +209,17 @@ export const ISSUANCE_ESTIMATE: MetricInfo = {
   topic: "fund-issuance",
 };
 
+export const INVESTOR_MONEY: MetricInfo = {
+  label: "Dinheiro dos investidores",
+  description: "O que paga as compras de cotas novas do formador de mercado",
+  definition: "É o dinheiro de quem investe de fora da sala, dividido entre todas as gestoras.",
+  example: "Ex.: com R$ 10.000,00 livres e a cota a R$ 100,00, o formador de mercado compra no máximo 100 cotas.",
+  reading:
+    "Só o que está livre paga compra nova. Ele cresce com o que a sala aporta e com a economia, e recebe de volta os rendimentos que as gestoras pagam.",
+  format: (value) => `${value}`,
+  topic: "fund-issuance",
+};
+
 export const BUYBACK_PREMIUM_COST: MetricInfo = {
   label: "Custo do ágio",
   description: "O quanto a recompra paga acima do valor justo das cotas",

@@ -21,7 +21,7 @@ class FundReference:
     fixed_price: float | None
     # Se hoje é o último pregão da janela do preço fixo
     fixed_price_last_session: bool
-    # O fechamento da cota na sessão anterior ao anúncio da emissão; nulo = sem ágio
+    # A média dos fechamentos da cota nos 20 pregões antes do anúncio da emissão; nulo = sem ágio
     book_price: float | None = None
 
     @property

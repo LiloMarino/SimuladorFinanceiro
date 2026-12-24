@@ -15,9 +15,11 @@ import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { displayMoney, displayPercent, displayQuantity } from "@/shared/lib/utils/display";
 import { formatPositiveInteger } from "@/shared/lib/utils/format";
+import type { FundDetails } from "@/types";
 import { useOpenFundOffer } from "../hooks/mutations/useOpenFundOffer";
 import { offerControl } from "../lib/fund-math";
 import { ControlNotice } from "@/shared/components/control-notice";
+import { InvestorMoneyRow } from "./investor-money-row";
 
 type OfferDialogProps = {
   open: boolean;
@@ -29,6 +31,8 @@ type OfferDialogProps = {
   /** As cotas do gestor e o total em circulação, para a conta do controle */
   managerQuotas: number;
   totalQuotas: number;
+  /** Nulo com o limite desligado na partida */
+  investorMoney: FundDetails["investor_money"];
 };
 
 /** Oferta pública: o gestor escolhe quantas cotas novas a sala pode comprar ao patrimônio por cota, em 5 pregões. */
@@ -40,12 +44,15 @@ export function OfferDialog({
   nav,
   managerQuotas,
   totalQuotas,
+  investorMoney,
 }: OfferDialogProps) {
   const [quotasText, setQuotasText] = useState("");
   const openOffer = useOpenFundOffer(fundId);
   const quotas = Number(quotasText);
   const valid = Number.isInteger(quotas) && quotas > 0;
   const control = offerControl(managerQuotas, totalQuotas, valid ? quotas : 0);
+  const covered = investorMoney?.offer_quotas_covered;
+  const makerBuysLess = valid && covered !== null && covered !== undefined && quotas > Number(covered);
 
   const submit = () => openOffer.mutate({ quotas }, { onSuccess: () => onOpenChange(false) });
 
@@ -79,7 +86,14 @@ export function OfferDialog({
             <KeyValueRow label="Preço fixo por cota (patrimônio por cota)" value={displayMoney(nav)} />
             <KeyValueRow label="Duração" value="5 pregões" />
             <KeyValueRow label="Se vender tudo, entra" value={valid ? displayMoney(quotas * nav) : "—"} />
+            {investorMoney && <InvestorMoneyRow money={investorMoney} />}
           </div>
+          {makerBuysLess && (
+            <p className="text-xs text-muted-foreground">
+              O formador de mercado compra menos na abertura, porque o dinheiro dos investidores livre não paga a parte
+              inteira dele. A sua oferta segue normalmente.
+            </p>
+          )}
           {valid && (
             <ControlNotice
               keepsControl={control.keepsControl}

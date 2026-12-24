@@ -236,6 +236,7 @@ class FundDetailsBuilder:
                 bot_premium_limit=PREMIUM_LIMIT,
                 bot_opinion_range=OPINION_RANGE,
             ),
+            investor_money=book.investor_money(fund),
             buyback=book.buyback_of(fund),
             assembly=book.assembly_panel(
                 fund,

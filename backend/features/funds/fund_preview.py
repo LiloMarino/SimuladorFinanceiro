@@ -74,7 +74,7 @@ class FundPreviewBuilder:
             manager_rights=rights,
             manager_cost=nav * rights,
             estimate=self._estimator.estimate(
-                fund, quotas, issuance_price(nav), fund.market_close
+                fund, quotas, issuance_price(nav), fund.book_price
             ),
         )
 

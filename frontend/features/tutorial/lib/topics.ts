@@ -1446,7 +1446,7 @@ const registry = {
     steps: [
       "Você emite **800 cotas** pelo valor justo de hoje, **R$ 100**. Esse preço fica travado até o fim da emissão.",
       "Por **10 pregões**, só cotistas compram, na proporção de cada um. Com 10% da gestora, você pode levar **80**.",
-      "A sobra abre a qualquer jogador por **5 pregões**. No último chegam os bots que acham o preço justo e, com **ágio** ou lucro acima do CDI, o formador de mercado.",
+      "A sobra abre a qualquer jogador por **5 pregões**. No último chegam os bots que acham o preço justo e, com **ágio** ou lucro acima do CDI, o formador de mercado, se houver dinheiro dos investidores.",
       "O que ninguém quis **não nasce**. E 1% do que jogadores e bots pagaram, **R$ 528**, vai aos Banqueiros.",
       "Comprando as 80, você fica com 10,2%. Sem comprar, cai a **8,8%**: mesmo valor, voto menor.",
     ],

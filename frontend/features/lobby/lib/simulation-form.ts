@@ -176,6 +176,7 @@ export const createSimulationFormSchema = (heir: RoomHeir | null) =>
       // Carência em meses inteiros e mínimo de cotas no mercado em percentual
       fundGraceMonths: z.string().refine(isGraceMonths, FUND_GRACE_MONTHS_MESSAGE),
       fundMinMarketShare: z.string().refine(isMarketShare, FUND_MARKET_SHARE_MESSAGE),
+      fundInvestorPoolEnabled: z.boolean(),
       // ISO quando a data está completa; vazio com a expansão desligada
       firstElection: z.string().superRefine((value, ctx) => {
         const message = dateFieldError(value);
@@ -303,6 +304,7 @@ export function toFormValues(settings: SimulationSettingsData): SimulationFormVa
     fundMaxPerformanceFee: feeCapToField(settings.fund_max_performance_fee),
     fundGraceMonths: String(settings.fund_grace_months),
     fundMinMarketShare: feeCapToField(settings.fund_min_market_share),
+    fundInvestorPoolEnabled: settings.fund_investor_pool_enabled,
     firstElection: settings.first_election ?? "",
     computerDifficulty: settings.computer_difficulty,
     pollMargin: settings.poll_margin,
@@ -361,6 +363,7 @@ export function toSettingsBody(values: SimulationFormValues): CreateSimulationRe
     fund_max_performance_fee: feeCapToBody(values.fundMaxPerformanceFee),
     fund_grace_months: Number(values.fundGraceMonths),
     fund_min_market_share: feeCapToBody(values.fundMinMarketShare),
+    fund_investor_pool_enabled: values.fundInvestorPoolEnabled,
     first_election: values.governmentEnabled && values.firstElection ? values.firstElection : null,
     computer_difficulty: values.computerDifficulty,
     poll_margin: values.pollMargin,

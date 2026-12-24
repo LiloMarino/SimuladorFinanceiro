@@ -108,6 +108,12 @@ describe("regras da partida ↔ formulário do lobby", () => {
     expect(values.fundMinMarketShare).toBe("50");
   });
 
+  it("o limite do dinheiro dos investidores desligado volta desligado", () => {
+    const values = toFormValues({ ...settings, fund_investor_pool_enabled: false });
+    expect(values.fundInvestorPoolEnabled).toBe(false);
+    expect(toSettingsBody(values).fund_investor_pool_enabled).toBe(false);
+  });
+
   it("o corpo leva o dinheiro em centavos, truncado", () => {
     const values = { ...toFormValues(settings), startingCash: "1.234,567", monthlyContribution: "" };
     const body = toSettingsBody(values);

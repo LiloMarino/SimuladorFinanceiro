@@ -22,7 +22,7 @@ A gestora nasce fechada: só você é cotista. Para a sala poder comprar, a aba 
 
 1. **Levar da carteira.** Você leva caixa e ações da sua carteira em troca de cotas, a R$ 100,00 cada na primeira vez. O botão vira **Levar mais** depois.
 2. **Conferir as taxas.** A administração e a performance (a parte do lucro que passa do CDI) saem do patrimônio da gestora, e o diálogo mostra o teto que a sala permite.
-3. **Abrir a oferta.** Qualquer investidor compra cotas ao patrimônio por cota enquanto a oferta durar. Quando ela fecha, a cota passa a ser negociada no mercado.
+3. **Abrir a oferta.** Qualquer investidor compra cotas ao patrimônio por cota enquanto a oferta durar. Quando ela fecha, a cota passa a ser negociada no mercado. O diálogo mostra, com a regra ligada, quanto há de [dinheiro dos investidores](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) livre, de onde o formador de mercado paga a parte dele.
 
 Quem funda na aba **Gestora** da preparação do [lobby](./lobby.md) já começa a partida com a gestora pronta, e pode convidar até 3 co-gestores entre os jogadores da sala, cada um com a sua parte das taxas. Ex.: Ana funda a Aurora Gestão e convida o Caio com 20%; ele aceita na preparação e, no 1º dia, já opera a carteira da Aurora. O convidado aceita ou recusa na própria preparação; aceitar não impede de fundar a sua gestora. Convite sem resposta quando a partida começa cai.
 
@@ -36,7 +36,7 @@ Depois da oferta pública, o gestor pode pôr dinheiro novo na gestora de dois j
 
 ### Emissão pública
 
-No diálogo, o gestor escolhe a quantidade, até o total de cotas que existem hoje, e vê antes de confirmar quanto entra no caixa e o que acontece com o controle. O preço é o patrimônio por cota do dia do anúncio e não muda até o fim. Nos 10 primeiros pregões só compra quem já é cotista, até a proporção que tinha; nos 5 seguintes a sobra abre a todos, pelo livro de ofertas. Ao fim dos 15 pregões, o que ninguém comprou deixa de existir. O dinheiro entra no caixa da gestora, menos a comissão de 1% dos [Banqueiros de ofertas](./lobby.md), se a sala tiver algum; o diálogo mostra a comissão antes de confirmar.
+No diálogo, o gestor escolhe a quantidade, até o total de cotas que existem hoje, e vê antes de confirmar quanto entra no caixa, o que acontece com o controle e, com a regra ligada, quanto há de [dinheiro dos investidores](../como-funciona/gestoras.md#o-dinheiro-dos-investidores) livre. O preço é o patrimônio por cota do dia do anúncio e não muda até o fim. Nos 10 primeiros pregões só compra quem já é cotista, até a proporção que tinha; nos 5 seguintes a sobra abre a todos, pelo livro de ofertas. Ao fim dos 15 pregões, o que ninguém comprou deixa de existir. O dinheiro entra no caixa da gestora, menos a comissão de 1% dos [Banqueiros de ofertas](./lobby.md), se a sala tiver algum; o diálogo mostra a comissão antes de confirmar.
 
 Quem não compra não perde valor, mas perde peso: a parte dele no total diminui. Por isso o gestor vê um aviso de controle: com menos de 50% das cotas, os outros cotistas podem juntar mais votos que ele numa assembleia.
 

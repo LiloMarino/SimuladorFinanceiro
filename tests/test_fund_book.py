@@ -24,6 +24,7 @@ from backend.core.dto.fund import (
     FundDirectedIssuanceDTO,
     FundDistributionDTO,
     FundDTO,
+    FundInvestorPoolDTO,
     FundIssuanceDTO,
     FundIssuanceRightDTO,
     FundOfferSaleDTO,
@@ -56,6 +57,7 @@ from backend.features.funds.fund_book import (
     offer_ends_on,
     offer_session,
 )
+from backend.features.funds.investor_pool import InvestorPool
 from backend.features.funds.performance import NAV_HISTORY, PREMIUM_SESSIONS
 from backend.features.funds.ranking_price import RANKING_WINDOW
 from backend.features.market_maker.candle import close_candle
@@ -137,6 +139,7 @@ class MemoryFunds:
     distributions_saved: dict[int, list[FundDistributionDTO]] = field(
         default_factory=dict
     )
+    pools: dict[int, FundInvestorPoolDTO] = field(default_factory=dict)
     ban_lifted: dict[int, date] = field(default_factory=dict)
     openings: dict[int, int] = field(default_factory=dict)
     next_id: int = 1
@@ -349,6 +352,19 @@ class MemoryFunds:
         closes = [c.close for c in self.candles if c.price_date <= until]
         return closes[-1] if closes else None
 
+    def closes(
+        self, simulation_id: int, stock_id: int, until: date, limit: int
+    ) -> list[float]:
+        return [
+            c.close for c in self.candles if c.id == stock_id and c.price_date <= until
+        ][-limit:]
+
+    def investor_pool(self, simulation_id: int) -> FundInvestorPoolDTO | None:
+        return self.pools.get(simulation_id)
+
+    def save_investor_pool(self, simulation_id: int, pool: FundInvestorPoolDTO) -> None:
+        self.pools[simulation_id] = pool
+
     def quota_trades(
         self, simulation_id: int, stock_id: int, player_id: int, limit: int
     ) -> list[EquityEventDTO]:
@@ -504,6 +520,7 @@ def _setup(
     frozen_until: Callable[[int], date | None] | None = None,
     participants: Callable[[], list[PlayerDTO]] | None = None,
     noise: Noise = no_noise,
+    investor_pool: InvestorPool | None = None,
 ) -> Setup:
     engine = FundEngine()
     book = FundBook(
@@ -514,6 +531,7 @@ def _setup(
         frozen_until,
         participants,
         noise=noise,
+        investor_pool=investor_pool,
     )
     book.found(
         ticker=TICKER,

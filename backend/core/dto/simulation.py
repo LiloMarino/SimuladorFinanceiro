@@ -213,6 +213,9 @@ class SimulationSettingsDTO(BaseDTO):
         le=Decimal("0.90"),
         decimal_places=4,
     )
+    # O formador de mercado paga o que compra nas emissões e nas ofertas de abertura com o dinheiro
+    # dos investidores, finito e comum às gestoras; desligada, ele compra sem limite
+    fund_investor_pool_enabled: bool = True
     # Data do 1º turno da primeira eleição; as seguintes caem a cada 4 anos
     first_election: date | None = None
     computer_difficulty: ComputerDifficulty = ComputerDifficulty.NORMAL

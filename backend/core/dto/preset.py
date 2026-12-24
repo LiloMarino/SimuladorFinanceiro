@@ -48,6 +48,7 @@ RULE_GROUP_FIELDS: dict[PresetRuleGroup, tuple[str, ...]] = {
         "fund_max_performance_fee",
         "fund_grace_months",
         "fund_min_market_share",
+        "fund_investor_pool_enabled",
         "first_election",
         "computer_difficulty",
         "poll_margin",

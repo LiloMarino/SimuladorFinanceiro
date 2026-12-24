@@ -18,6 +18,7 @@ from backend.core.dto.fund import (
     FundDayDTO,
     FundDistributionDTO,
     FundDTO,
+    FundInvestorPoolDTO,
     FundIssuanceDTO,
     FundIssuanceRightDTO,
     FundOfferSaleDTO,
@@ -40,6 +41,7 @@ from backend.core.models.models import (
     FundBuybacks,
     FundDays,
     FundDistributions,
+    FundInvestorPools,
     FundIssuanceRights,
     FundIssuances,
     FundOfferSales,
@@ -838,6 +840,65 @@ class FundRepository:
             .order_by(StockPriceHistory.price_date.desc())
             .limit(1)
         ).scalar_one_or_none()
+
+    @transactional
+    def closes(
+        self,
+        session: Session,
+        simulation_id: int,
+        stock_id: int,
+        until: date,
+        limit: int,
+    ) -> list[float]:
+        """Os últimos `limit` fechamentos da cota na série da partida até `until`, do mais antigo ao mais novo."""
+        closes = session.execute(
+            select(StockPriceHistory.close)
+            .where(
+                StockPriceHistory.stock_id == stock_id,
+                StockPriceHistory.simulation_id == simulation_id,
+                StockPriceHistory.price_date <= until,
+            )
+            .order_by(StockPriceHistory.price_date.desc())
+            .limit(limit)
+        ).scalars()
+        return list(closes)[::-1]
+
+    @transactional
+    def investor_pool(
+        self, session: Session, simulation_id: int
+    ) -> FundInvestorPoolDTO | None:
+        """O bolso dos investidores da partida, ou None antes do primeiro aporte contado."""
+        row = session.get(FundInvestorPools, simulation_id)
+        if row is None:
+            return None
+        return FundInvestorPoolDTO(
+            total=row.total,
+            used=row.used,
+            returned=row.returned,
+            counted={
+                int(player_id): Decimal(amount)
+                for player_id, amount in row.counted.items()
+            },
+        )
+
+    @transactional
+    def save_investor_pool(
+        self, session: Session, simulation_id: int, pool: FundInvestorPoolDTO
+    ) -> None:
+        values = {
+            "total": pool.total,
+            "used": pool.used,
+            "returned": pool.returned,
+            "counted": {
+                str(player_id): str(amount)
+                for player_id, amount in pool.counted.items()
+            },
+        }
+        session.execute(
+            insert(FundInvestorPools)
+            .values(simulation_id=simulation_id, **values)
+            .on_conflict_do_update(index_elements=["simulation_id"], set_=values)
+        )
 
     @transactional
     def month_end_closes(

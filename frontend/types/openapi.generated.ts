@@ -7807,6 +7807,11 @@ export interface components {
              * @default 0.50
              */
             fund_min_market_share: number | string;
+            /**
+             * Fund Investor Pool Enabled
+             * @default true
+             */
+            fund_investor_pool_enabled: boolean;
             /** First Election */
             first_election?: string | null;
             /** @default NORMAL */
@@ -9918,6 +9923,7 @@ export interface components {
             offer_buyers_count: number | null;
             issuance: components["schemas"]["FundIssuanceStatusDTO"] | null;
             issuance_rules: components["schemas"]["FundIssuanceRulesDTO"];
+            investor_money: components["schemas"]["FundInvestorMoneyDTO"] | null;
             buyback: components["schemas"]["FundBuybackDTO"] | null;
             assembly: components["schemas"]["FundAssemblyPanelDTO"];
             /** Positions */
@@ -10196,6 +10202,18 @@ export interface components {
             ticker: string;
         };
         /**
+         * FundInvestorMoneyDTO
+         * @description O dinheiro dos investidores como a tela o mostra antes de emitir ou de abrir a oferta.
+         */
+        FundInvestorMoneyDTO: {
+            /** Total */
+            total: string;
+            /** Free */
+            free: string;
+            /** Offer Quotas Covered */
+            offer_quotas_covered: string | null;
+        };
+        /**
          * FundIssuanceDTO
          * @description Uma emissão de cotas novas, com o preço fixado no anúncio.
          */
@@ -10249,6 +10267,8 @@ export interface components {
             performance: number;
             /** Premium */
             premium: number;
+            /** Pool Limited */
+            pool_limited: boolean;
         };
         /** @enum {string} */
         FundIssuancePhase: "preference" | "leftover";
@@ -16261,6 +16281,11 @@ export interface components {
              * @default 0.50
              */
             fund_min_market_share: string;
+            /**
+             * Fund Investor Pool Enabled
+             * @default true
+             */
+            fund_investor_pool_enabled: boolean;
             /** First Election */
             first_election: string | null;
             /** @default NORMAL */
@@ -16777,6 +16802,11 @@ export interface components {
              * @default 0.50
              */
             fund_min_market_share: string;
+            /**
+             * Fund Investor Pool Enabled
+             * @default true
+             */
+            fund_investor_pool_enabled: boolean;
             /** First Election */
             first_election: string | null;
             /** @default NORMAL */
@@ -16945,6 +16975,11 @@ export interface components {
              * @default 0.50
              */
             fund_min_market_share: number | string;
+            /**
+             * Fund Investor Pool Enabled
+             * @default true
+             */
+            fund_investor_pool_enabled: boolean;
             /** First Election */
             first_election?: string | null;
             /** @default NORMAL */
@@ -17078,6 +17113,11 @@ export interface components {
              * @default 0.50
              */
             fund_min_market_share: string;
+            /**
+             * Fund Investor Pool Enabled
+             * @default true
+             */
+            fund_investor_pool_enabled: boolean;
             /** First Election */
             first_election: string | null;
             /** @default NORMAL */
@@ -19269,6 +19309,11 @@ export interface components {
              * @default 0.50
              */
             fund_min_market_share: number | string;
+            /**
+             * Fund Investor Pool Enabled
+             * @default true
+             */
+            fund_investor_pool_enabled: boolean;
             /** First Election */
             first_election?: string | null;
             /** @default NORMAL */

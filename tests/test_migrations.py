@@ -297,3 +297,29 @@ def test_the_new_catalog_migration_names_the_existing_match_of_each_achievement(
         )
         == "first_buy:Liga,hands_on:-"
     )
+
+
+def test_the_investor_pool_migration_turns_the_rule_off_in_the_existing_matches(
+    scratch_url: URL,
+) -> None:
+    """A partida que já existe segue com o formador de mercado sem limite; as outras regras ficam."""
+    url = scratch_url.render_as_string(hide_password=False)
+    config = alembic_config(url)
+    command.upgrade(config, "5b1e7c2d9a04")
+
+    engine = create_engine(scratch_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO simulations (name, random_seed, rules, created_at, last_simulated_at)"
+                " VALUES ('Liga', 1, jsonb_build_object('funds_enabled', true), now(), now())"
+            )
+        )
+    engine.dispose()
+
+    command.upgrade(config, "head")
+
+    assert _scalar(scratch_url, "SELECT rules FROM simulations") == {
+        "funds_enabled": True,
+        "fund_investor_pool_enabled": False,
+    }

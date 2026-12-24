@@ -33,8 +33,19 @@ function performanceText(performance: number) {
   return `a gestora rende ${POINTS_FORMAT.format(points)} ${unit} ${side} do CDI`;
 }
 
-/** O que a faixa vazia diz sobre o que falta: o desempenho sobre o CDI e o ágio, os dois motivos que levam o formador de mercado a comprar. */
-export function emptyEstimateReason(estimate: FundIssuanceEstimate) {
+/** A frase sob a faixa: por que ela está vazia, ou o que a segura; nula quando não há o que explicar. */
+export function estimateReason(estimate: FundIssuanceEstimate) {
+  if (isEmptyEstimate(estimate)) return emptyEstimateReason(estimate);
+  return estimate.pool_limited
+    ? "O formador de mercado compraria mais, mas o dinheiro dos investidores livre não dá para tudo."
+    : null;
+}
+
+/** O que a faixa vazia diz sobre o que falta: o dinheiro dos investidores, ou o desempenho sobre o CDI e o ágio, os dois motivos que levam o formador de mercado a comprar. */
+function emptyEstimateReason(estimate: FundIssuanceEstimate) {
+  if (estimate.pool_limited) {
+    return "O formador de mercado quer comprar, mas o dinheiro dos investidores livre não paga nenhuma cota, e os bots não têm caixa ou opinião para comprar.";
+  }
   const attractive = estimate.performance > 0 || estimate.premium > 0;
   if (attractive) {
     return "O formador de mercado quer comprar, mas a sobra é pequena demais para uma cota inteira, e os bots não têm caixa ou opinião para comprar.";

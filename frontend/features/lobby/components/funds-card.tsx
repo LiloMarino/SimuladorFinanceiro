@@ -1,5 +1,5 @@
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
+import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { InfoHint } from "@/shared/components/info-hint";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/shared/components/ui/input-group";
 import { Switch } from "@/shared/components/ui/switch";
@@ -20,7 +20,7 @@ type FundsCardProps = {
   onTurnOff: () => void;
 };
 
-/** O cartão "Gestoras": a chave da expansão e os tetos das taxas. */
+/** O cartão "Gestoras": a chave da expansão, os tetos das taxas e o limite do dinheiro dos investidores. */
 export function FundsCard({ form, readOnly, onTurnOff }: FundsCardProps) {
   const [enabled, managementCap, performanceCap, gameType] = useWatch({
     control: form.control,
@@ -50,7 +50,7 @@ export function FundsCard({ form, readOnly, onTurnOff }: FundsCardProps) {
         />
       </ExpansionIntro>
 
-      {/* Tetos de taxa */}
+      {/* Regras das gestoras */}
       {enabled && (
         <div className="grid gap-3.5 border-t px-4 py-3.5">
           <Controller
@@ -137,6 +137,33 @@ export function FundsCard({ form, readOnly, onTurnOff }: FundsCardProps) {
                     : `Rendeu 15% num ano de CDI a 10%? Os ${displayDecimal(performance.extraPoints)} pontos a mais são o lucro extra, e ${performanceCap}% dele vai para o gestor.`}
                 </FieldDescription>
                 <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+
+          <Controller
+            control={form.control}
+            name="fundInvestorPoolEnabled"
+            render={({ field }) => (
+              <Field orientation="horizontal">
+                <FieldContent>
+                  <FieldLabel htmlFor="rules-fundInvestorPool">
+                    Dinheiro dos investidores
+                    <InfoHint label="O que é o dinheiro dos investidores">
+                      É o dinheiro de quem investe de fora da sala, dividido entre todas as gestoras.
+                    </InfoHint>
+                  </FieldLabel>
+                  <FieldDescription>
+                    Ligado, o formador de mercado só compra cotas novas enquanto esse dinheiro der. Desligado, ele
+                    compra sem limite.
+                  </FieldDescription>
+                </FieldContent>
+                <Switch
+                  id="rules-fundInvestorPool"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={readOnly}
+                />
               </Field>
             )}
           />

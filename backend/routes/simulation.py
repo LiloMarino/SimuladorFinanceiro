@@ -160,6 +160,7 @@ class SimulationRulesRequest(BaseModel):
         le=Decimal("0.90"),
         decimal_places=4,
     )
+    fund_investor_pool_enabled: bool = True
     first_election: date | None = None
     computer_difficulty: ComputerDifficulty = ComputerDifficulty.NORMAL
     poll_margin: bool = True

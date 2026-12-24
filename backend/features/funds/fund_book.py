@@ -26,6 +26,7 @@ from backend.core.dto.fund import (
     FundDistributionDTO,
     FundDistributionPlanDTO,
     FundDTO,
+    FundInvestorMoneyDTO,
     FundIssuanceDTO,
     FundIssuancePhase,
     FundIssuanceRightDTO,
@@ -122,6 +123,7 @@ from backend.features.funds.fund_merge import (
     settle_exits,
 )
 from backend.features.funds.fund_offer import FundOffer
+from backend.features.funds.investor_pool import InvestorPool
 from backend.features.funds.performance import (
     NAV_HISTORY,
     PERFORMANCE_WINDOW,
@@ -167,6 +169,9 @@ LEFTOVER_SESSIONS = 5
 # O tamanho máximo de uma emissão, como fração das cotas em circulação no anúncio
 ISSUANCE_LIMIT = Decimal(1)
 
+# Os pregões cuja média de fechamentos é o preço de que sai o ágio da emissão
+BOOK_PRICE_SESSIONS = 20
+
 
 def nav_per_quota(
     cash: Decimal,
@@ -201,6 +206,14 @@ def _payable_column(performance: bool) -> str:
 def maker_stake(quotas: Decimal) -> Decimal:
     """As cotas que o formador subscreve na oferta de abertura: `STOCK_SHARE` do total, para baixo."""
     return Decimal(math.floor(float(quotas) * STOCK_SHARE))
+
+
+def offer_size_within(quotas: Decimal, stake: Decimal) -> Decimal:
+    """A maior oferta de abertura sobre `quotas` cotas em que a parte do formador não passa de `stake` cotas."""
+    size = max(Decimal(0), Decimal(math.floor(float(stake + 1) / STOCK_SHARE)) - quotas)
+    while size > 0 and maker_stake(quotas + size) > stake:
+        size -= 1
+    return size
 
 
 def takeover_offer_size(held: Decimal, quotas: Decimal, cap: Decimal) -> Decimal:
@@ -289,7 +302,8 @@ class Fund:
     # O prêmio do desempenho de cada pregão fechado que entra na média do preço
     premiums: dict[date, float] = field(default_factory=dict)
     nav: Decimal | None = None
-    last_close: float | None = None
+    # Os fechamentos da cota dos últimos pregões, do mais antigo ao mais novo
+    closes: list[float] = field(default_factory=list)
     # O último pregão com o desvio do preço calculado e o desvio dele, em log; nulo antes do primeiro
     deviation: tuple[date, float] | None = None
     # O relatório mensal do último fechamento de mês, guardado pelo dia da virada que o gerou
@@ -321,9 +335,20 @@ class Fund:
         return self.terms.ticker
 
     @property
+    def last_close(self) -> float | None:
+        return self.closes[-1] if self.closes else None
+
+    @property
     def market_close(self) -> Decimal | None:
         """O último fechamento da cota; nulo antes do primeiro pregão."""
         return _decimal_or_none(self.last_close)
+
+    @property
+    def book_price(self) -> Decimal | None:
+        """O preço da cota de que sai o ágio de uma emissão anunciada agora: a média simples dos fechamentos dos últimos `BOOK_PRICE_SESSIONS` pregões, ou dos que houver; nulo antes do primeiro."""
+        if not self.closes:
+            return None
+        return Decimal(str(fmean(self.closes))).quantize(Decimal("0.000001"))
 
     @property
     def listed(self) -> bool:
@@ -375,8 +400,12 @@ class FundBook:
         teams: Callable[[], dict[int, int]] | None = None,
         seed: int = 0,
         noise: Noise = seeded_noise,
+        investor_pool: InvestorPool | None = None,
     ) -> None:
         self._simulation_id = simulation_id
+        # O dinheiro dos investidores de onde o formador de mercado paga o que compra nas emissões
+        # e nas ofertas de abertura; nulo sem o limite
+        self._investor_pool = investor_pool
         # A semente da partida e o ruído diário do preço de cada cota
         self._seed = seed
         self._noise = noise
@@ -691,13 +720,13 @@ class FundBook:
             ),
         )
 
-    def _open_offer(self, ticker: str, size: Decimal) -> None:
+    def _open_offer(self, ticker: str, size: Decimal, pooled: bool = True) -> None:
         """Lista a gestora com a oferta pública de `size` cotas novas ao PL de hoje.
 
         O formador subscreve `STOCK_SHARE x (cotas + size)` ao PL de antes da subscrição e paga
         as cotas dele ao PL em dinheiro sintético, que entra no caixa da gestora: o PL por cota segue o
         mesmo e é ele que vale dali em diante, na oferta, nas ordens e na marca d'água da
-        performance.
+        performance. Com `pooled`, ele subscreve o que o dinheiro dos investidores paga.
         """
         fund = self._funds[ticker]
         nav = self._nav(fund)
@@ -707,8 +736,14 @@ class FundBook:
         account = fund.account
         account.offer_remaining = size
         stake = maker_stake(account.quotas + size)
-        account.subscribe_maker(stake, nav)
-        self._engine.credit_fund_subscription(account.client_id, stake * nav)
+        pool = self._investor_pool if pooled else None
+        if pool is not None:
+            (stake,) = pool.allot([(stake, nav)])
+        if stake > 0:
+            account.subscribe_maker(stake, nav)
+            self._engine.credit_fund_subscription(account.client_id, stake * nav)
+            if pool is not None:
+                pool.spend(stake * nav)
         fund.nav = nav
         price = Decimal(str(round(float(nav), 2)))
         offer_id = repository.fund.open_offer(
@@ -789,7 +824,8 @@ class FundBook:
         by_offer = not fund.listed
         if by_offer:
             size = takeover_offer_size(self._manager_held(fund), account.quotas, cap)
-            self._open_offer(fund.ticker, size)
+            # A oferta automática do modo fica fora do dinheiro dos investidores
+            self._open_offer(fund.ticker, size, pooled=False)
         else:
             size = excess
         fund.terms = fund.terms.model_copy(update={"takeover_offer_on": today})
@@ -925,7 +961,7 @@ class FundBook:
                 ends_on=ends_on,
                 sold=Decimal(0),
                 closed_on=None,
-                book_price=fund.market_close,
+                book_price=fund.book_price,
             ),
             rights,
         )
@@ -1195,24 +1231,70 @@ class FundBook:
             leftover = issuance.quotas - issuance.sold
             fund.account.offer_remaining = leftover if leftover > 0 else None
 
-    def _maker_buys_leftover(self, fund: Fund, today: date) -> None:
-        """No último pregão da sobra, depois dos jogadores e dos bots, o formador de mercado compra a fração da sobra que a atratividade da cota pede.
+    def maker_quotas_affordable(
+        self, claims: list[tuple[Decimal, Decimal]]
+    ) -> list[Decimal]:
+        """As cotas de cada pedido `(cotas, preço)` do formador de mercado que o dinheiro dos investidores paga; sem o limite, todas."""
+        if self._investor_pool is None:
+            return [quotas for quotas, _ in claims]
+        return self._investor_pool.allot(claims)
 
-        A atratividade é o maior entre o prêmio do desempenho e o ágio da foto; as cotas nascem
-        nas mãos do formador de mercado ao preço fixo da emissão, pagas com o caixa sintético dele.
+    def investor_money(self, fund: Fund) -> FundInvestorMoneyDTO | None:
+        """O dinheiro dos investidores como o gestor o vê antes de emitir ou de abrir a oferta; nulo sem o limite."""
+        pool = self._investor_pool
+        if pool is None:
+            return None
+        free = pool.free
+        covered = None
+        nav = None if fund.listed else self._nav(fund)
+        if nav is not None and nav > 0:
+            affordable = (free / nav).to_integral_value(rounding=ROUND_FLOOR)
+            covered = offer_size_within(fund.account.quotas, affordable)
+        return FundInvestorMoneyDTO(
+            total=pool.total, free=free, offer_quotas_covered=covered
+        )
+
+    def _leftover_claim(
+        self, fund: Fund, today: date
+    ) -> tuple[Decimal, Decimal] | None:
+        """As cotas e o preço que o formador de mercado pede no último pregão da sobra, ou nulo.
+
+        Ele compra a fração da sobra que a atratividade da cota pede: o maior entre o prêmio do
+        desempenho e o ágio da foto.
         """
-        issuance, account = fund.issuance, fund.account
-        left = account.offer_remaining
+        issuance, left = fund.issuance, fund.account.offer_remaining
         if issuance is None or fund.nav is None or not left or today < issuance.ends_on:
-            return
+            return None
         reference = self._reference(fund, fund.nav, today)
         quotas = maker_leftover(left, maker_attractiveness(reference))
-        if quotas <= 0:
+        return (quotas, issuance.price) if quotas > 0 else None
+
+    def _leftover_purchases(self, today: date) -> dict[str, Decimal]:
+        """As cotas que o formador de mercado compra em cada emissão que fecha hoje, por ticker.
+
+        As emissões do mesmo dia dividem o dinheiro dos investidores na proporção do que cada uma
+        venderia a ele.
+        """
+        claims = {
+            fund.ticker: claim
+            for fund in self._funds.values()
+            if fund.listed and (claim := self._leftover_claim(fund, today)) is not None
+        }
+        bought = self.maker_quotas_affordable(list(claims.values()))
+        return dict(zip(claims, bought, strict=True))
+
+    def _maker_buys_leftover(self, fund: Fund, quotas: Decimal) -> None:
+        """Depois dos jogadores e dos bots, as cotas que o formador de mercado compra da sobra nascem nas mãos dele ao preço fixo da emissão, pagas com o caixa sintético dele."""
+        issuance, account = fund.issuance, fund.account
+        left = account.offer_remaining
+        if issuance is None or not left or quotas <= 0:
             return
         price = issuance.price
         account.offer_remaining = left - quotas if left > quotas else None
         account.subscribe_maker(quotas, price)
         self._engine.credit_fund_subscription(account.client_id, quotas * price)
+        if self._investor_pool is not None:
+            self._investor_pool.spend(quotas * price)
         account.record_trade(quotas, price)
         self._record_offer_sale(fund.ticker, None, quotas, price)
 
@@ -2332,6 +2414,10 @@ class FundBook:
 
         Devolve as velas do dia, para o tempo real das cotas.
         """
+        if self._investor_pool is not None:
+            self._investor_pool.settle()
+        # As compras do formador saem antes do laço: as emissões do mesmo dia dividem o bolso
+        leftovers = self._leftover_purchases(today)
         candles: list[CandleDTO] = []
         for fund in self._funds.values():
             # O convite de co-gestão vence também na gestora que ainda não abriu a oferta
@@ -2341,7 +2427,7 @@ class FundBook:
             if fund.nav is None or not fund.listed:
                 continue
             self._settle_takeover(fund, today)
-            self._maker_buys_leftover(fund, today)
+            self._maker_buys_leftover(fund, leftovers.get(fund.ticker, Decimal(0)))
             trades = fund.account.take_day()
             stock = self._engine.stocks[fund.ticker]
             candle = close_candle(
@@ -2352,7 +2438,7 @@ class FundBook:
                 fund.nav,
                 idle_close=self._reference_price(fund, fund.nav, today),
             )
-            fund.last_close = candle.close
+            fund.closes = [*fund.closes, candle.close][-BOOK_PRICE_SESSIONS:]
             fund.days = [*fund.days, TradedDay(trades.quantity, trades.value)][
                 -RANKING_WINDOW:
             ]
@@ -2402,6 +2488,8 @@ class FundBook:
 
     def on_month(self, today: date) -> None:
         """Vira as taxas pedidas e cobra as do mês: administração todo mês e performance a cada semestre."""
+        if self._investor_pool is not None:
+            self._investor_pool.close_month(today)
         for fund in self._funds.values():
             self._apply_pending(fund, today)
             self._comanagers.apply_pending(fund, today)
@@ -2617,6 +2705,8 @@ class FundBook:
             # O caixa da gestora paga o total de uma vez: os cotistas e o formador
             self._engine.charge_fund_distribution(account.client_id, total)
             account.receive_yield(maker_payment)
+            if self._investor_pool is not None and maker_payment > 0:
+                self._investor_pool.receive(maker_payment)
             for client_id, amount in payments:
                 if amount > 0:
                     self._engine.pay_dividend(client_id, fund.ticker, amount)
@@ -2716,8 +2806,11 @@ class FundBook:
                 for d in days[-RANKING_WINDOW:]
             ],
             navs=cut_window([NavPoint(d.day, d.nav) for d in days]),
-            last_close=repository.fund.last_close(
-                self._simulation_id, terms.stock_id, self._engine.current_date
+            closes=repository.fund.closes(
+                self._simulation_id,
+                terms.stock_id,
+                self._engine.current_date,
+                BOOK_PRICE_SESSIONS,
             ),
             issuance=issuance,
             issuance_rights={

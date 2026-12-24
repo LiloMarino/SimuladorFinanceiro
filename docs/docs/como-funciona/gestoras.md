@@ -40,6 +40,25 @@ O dinheiro entra no caixa da gestora, menos a comissão dos Banqueiros de oferta
 
 Quem não compra não perde valor: como o preço é o patrimônio por cota do dia, o patrimônio por cota de quem ficou de fora é o mesmo antes e depois. O que diminui é a parte dele no total, e com ela o peso do voto em assembleia.
 
+### O formador de mercado nas cotas novas
+
+O formador de mercado também compra cotas novas. Na oferta pública inicial, ele subscreve 10% do total (o que já existe mais o que vai à venda), ao patrimônio por cota. Na emissão, ele chega no último pregão da sobra, depois dos jogadores e dos bots, e leva uma parte que cresce com o maior entre o ágio e o prêmio do desempenho (o dobro do que a gestora rendeu acima do CDI nos últimos 126 pregões): com 20% em um dos dois, leva a sobra inteira; com 10%, metade; sem nenhum dos dois, nada.
+
+O ágio que vale na emissão sai da média dos fechamentos dos 20 pregões antes do anúncio (com menos pregões, dos que houver), e por isso um dia isolado de preço alto pesa 1/20. Ex.: a cota, com patrimônio de R$ 100,00 por cota, fechou a R$ 100,00 em 19 pregões e a R$ 140,00 no último. A média é R$ 102,00, o ágio é de 2%, e o formador de mercado leva 10% da sobra.
+
+### O dinheiro dos investidores
+
+O que o formador de mercado paga por cotas novas sai do **dinheiro dos investidores**: o dinheiro de quem investe de fora da sala, um só para todas as gestoras da partida. A regra vem ligada e é uma das [regras da partida](../referencia/regras-da-partida.md#dinheiro-dos-investidores).
+
+- **Tamanho:** R$ 2,00 para cada R$ 1,00 que as pessoas e os bots da partida aportaram: o capital inicial mais os aportes e, com profissões, o salário menos a despesa. Quem sai da partida ou é eliminado continua contando.
+- **Crescimento:** a cada virada de mês, o que já entrou cresce 1/12 da soma do PIB em 4 trimestres (com o efeito do governo, quando houver) com o IPCA em 12 meses, sempre entre 0% e 15% ao ano. Ex.: PIB de 3% e IPCA de 5% somam 8% ao ano, cerca de 0,67% no mês. O aporte do próprio mês começa a crescer no mês seguinte.
+- **Rendimentos:** o que as gestoras pagam às cotas do formador de mercado volta a ficar livre.
+- **Falta de dinheiro:** ele compra as cotas inteiras que o dinheiro livre paga; sem nenhum, não compra. A oferta ou a emissão segue, com o resto à venda para os jogadores e os bots.
+- **Mesmo dia:** emissões que fecham juntas dividem o dinheiro livre na proporção do valor que cada uma venderia a ele. Ofertas públicas entram por ordem de chegada.
+- **Fora do limite:** comprar e vender no livro de ofertas não mexe nesse dinheiro, e a oferta automática da [aquisição hostil](../referencia/tipos-de-partida.md#aquisição-hostil) também não.
+
+Ex.: quatro participantes com R$ 10.000,00 e R$ 500,00 por mês começam com R$ 80.000,00 de dinheiro dos investidores e, só pelos aportes, chegam a R$ 320.000,00 em 5 anos.
+
 ### Emissão dirigida
 
 Na emissão dirigida, o dinheiro novo vem do gestor principal ou de um co-gestor, sem abrir a emissão à sala. O preço é o **maior entre o patrimônio por cota e o preço de ranking**. Ex.: com patrimônio por cota de R$ 100,00 e ranking de R$ 120,00, a cota sai a R$ 120,00; com ranking de R$ 90,00, sai a R$ 100,00. Como ninguém entra abaixo do patrimônio por cota, quem já tem cota não perde valor.

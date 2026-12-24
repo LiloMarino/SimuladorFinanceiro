@@ -23704,6 +23704,11 @@
             "title": "Fund Min Market Share",
             "default": "0.50"
           },
+          "fund_investor_pool_enabled": {
+            "type": "boolean",
+            "title": "Fund Investor Pool Enabled",
+            "default": true
+          },
           "first_election": {
             "anyOf": [
               {
@@ -29910,6 +29915,16 @@
           "issuance_rules": {
             "$ref": "#/components/schemas/FundIssuanceRulesDTO"
           },
+          "investor_money": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundInvestorMoneyDTO"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "buyback": {
             "anyOf": [
               {
@@ -30048,6 +30063,7 @@
           "offer_buyers_count",
           "issuance",
           "issuance_rules",
+          "investor_money",
           "buyback",
           "assembly",
           "positions",
@@ -30850,6 +30866,38 @@
         "title": "FundIdentityDTO",
         "description": "A identidade da gestora que o jogador funda, guardada no perfil: nome e sigla ficam fixos na partida."
       },
+      "FundInvestorMoneyDTO": {
+        "properties": {
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "free": {
+            "type": "string",
+            "title": "Free"
+          },
+          "offer_quotas_covered": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Quotas Covered"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "total",
+          "free",
+          "offer_quotas_covered"
+        ],
+        "title": "FundInvestorMoneyDTO",
+        "description": "O dinheiro dos investidores como a tela o mostra antes de emitir ou de abrir a oferta."
+      },
       "FundIssuanceDTO": {
         "properties": {
           "id": {
@@ -30956,6 +31004,10 @@
           "premium": {
             "type": "number",
             "title": "Premium"
+          },
+          "pool_limited": {
+            "type": "boolean",
+            "title": "Pool Limited"
           }
         },
         "additionalProperties": false,
@@ -30968,7 +31020,8 @@
           "commission_min",
           "commission_max",
           "performance",
-          "premium"
+          "premium",
+          "pool_limited"
         ],
         "title": "FundIssuanceEstimateDTO",
         "description": "A captação que bots cotistas e o formador de mercado devem trazer na sobra, entre a opinião mais pessimista e a mais otimista dos bots."
@@ -48452,6 +48505,11 @@
             "title": "Fund Min Market Share",
             "default": "0.50"
           },
+          "fund_investor_pool_enabled": {
+            "type": "boolean",
+            "title": "Fund Investor Pool Enabled",
+            "default": true
+          },
           "first_election": {
             "anyOf": [
               {
@@ -48600,6 +48658,7 @@
           "fund_max_performance_fee",
           "fund_grace_months",
           "fund_min_market_share",
+          "fund_investor_pool_enabled",
           "first_election",
           "computer_difficulty",
           "poll_margin",
@@ -49756,6 +49815,11 @@
             "title": "Fund Min Market Share",
             "default": "0.50"
           },
+          "fund_investor_pool_enabled": {
+            "type": "boolean",
+            "title": "Fund Investor Pool Enabled",
+            "default": true
+          },
           "first_election": {
             "anyOf": [
               {
@@ -49831,6 +49895,7 @@
           "fund_max_performance_fee",
           "fund_grace_months",
           "fund_min_market_share",
+          "fund_investor_pool_enabled",
           "first_election",
           "computer_difficulty",
           "poll_margin",
@@ -50152,6 +50217,11 @@
             "title": "Fund Min Market Share",
             "default": "0.50"
           },
+          "fund_investor_pool_enabled": {
+            "type": "boolean",
+            "title": "Fund Investor Pool Enabled",
+            "default": true
+          },
           "first_election": {
             "anyOf": [
               {
@@ -50378,6 +50448,11 @@
             "title": "Fund Min Market Share",
             "default": "0.50"
           },
+          "fund_investor_pool_enabled": {
+            "type": "boolean",
+            "title": "Fund Investor Pool Enabled",
+            "default": true
+          },
           "first_election": {
             "anyOf": [
               {
@@ -50449,6 +50524,7 @@
           "fund_max_performance_fee",
           "fund_grace_months",
           "fund_min_market_share",
+          "fund_investor_pool_enabled",
           "first_election",
           "computer_difficulty",
           "poll_margin",
@@ -57114,6 +57190,11 @@
             ],
             "title": "Fund Min Market Share",
             "default": "0.50"
+          },
+          "fund_investor_pool_enabled": {
+            "type": "boolean",
+            "title": "Fund Investor Pool Enabled",
+            "default": true
           },
           "first_election": {
             "anyOf": [

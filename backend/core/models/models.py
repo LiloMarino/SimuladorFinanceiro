@@ -2129,7 +2129,7 @@ class FundIssuances(Base):
     ends_on: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     # O dia em que a emissão fechou; nulo com ela aberta
     closed_on: Mapped[datetime.date | None] = mapped_column(Date)
-    # O preço de fechamento da cota na sessão anterior ao anúncio, fixo até o fim da emissão; nulo = sem ágio
+    # A média dos fechamentos da cota nos 20 pregões antes do anúncio, fixa até o fim da emissão; nulo = sem ágio
     book_price: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
 
 
@@ -2469,6 +2469,32 @@ class FundDirectedIssuances(Base):
     # O preço e o dia da liquidação; nulos enquanto a oferta espera ou se ela não liquidou
     price: Mapped[decimal.Decimal | None] = mapped_column(Numeric(20, 6))
     settled_on: Mapped[datetime.date | None] = mapped_column(Date)
+
+
+class FundInvestorPools(Base):
+    """O dinheiro dos investidores de fora da sala: um bolso por partida, comum às gestoras."""
+
+    __tablename__ = "fund_investor_pools"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["simulation_id"],
+            ["simulations.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="fund_investor_pools_simulation_id_fkey",
+        ),
+        PrimaryKeyConstraint("simulation_id", name="fund_investor_pools_pkey"),
+    )
+
+    simulation_id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=False
+    )
+    # O que entrou, o que o formador de mercado gastou e os rendimentos que voltaram a ele
+    total: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    used: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    returned: Mapped[decimal.Decimal] = mapped_column(Numeric(20, 6), nullable=False)
+    # O aportado já contado no total, `{id do jogador: valor}`, com o valor em texto
+    counted: Mapped[dict] = mapped_column(JSONB, nullable=False)
 
 
 class StateOwnedStocks(Base):

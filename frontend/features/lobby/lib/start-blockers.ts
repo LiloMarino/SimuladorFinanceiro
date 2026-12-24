@@ -41,6 +41,7 @@ const FIELD_LABELS: Record<keyof SimulationFormValues, string> = {
   fundMaxPerformanceFee: "Taxa de performance máx.",
   fundGraceMonths: "Carência",
   fundMinMarketShare: "Mínimo de cotas no mercado",
+  fundInvestorPoolEnabled: "Dinheiro dos investidores",
   firstElection: "Primeira eleição",
   computerDifficulty: "Dificuldade do computador",
   pollMargin: "Margem de erro na pesquisa",

@@ -144,7 +144,7 @@ class FundIssuanceDTO(BaseDTO):
     sold: Decimal
     # Nulo com a emissão aberta
     closed_on: date | None
-    # O fechamento da cota na sessão anterior ao anúncio; nulo = emissão sem ágio
+    # A média dos fechamentos da cota nos 20 pregões antes do anúncio; nulo = emissão sem ágio
     book_price: Decimal | None
 
 
@@ -161,6 +161,8 @@ class FundIssuanceEstimateDTO(BaseDTO):
     # O que move a compra: o desempenho da cota sobre o CDI na janela (0,03 é 3 pontos acima) e o ágio da foto sobre o PL por cota (0,10 é 10%)
     performance: float
     premium: float
+    # O formador de mercado compraria mais, e o dinheiro dos investidores livre não dá para tudo
+    pool_limited: bool
 
 
 class FundIssuanceRightDTO(BaseDTO):
@@ -758,6 +760,26 @@ class FundComanagerViewDTO(FundComanagerDTO):
 type FundRole = Literal["manager", "comanager", "viewer"]
 
 
+class FundInvestorPoolDTO(BaseDTO):
+    """O dinheiro dos investidores de fora da sala como o banco o guarda."""
+
+    # O que entrou no bolso, o que o formador de mercado gastou e os rendimentos que voltaram a ele
+    total: Decimal
+    used: Decimal
+    returned: Decimal
+    # O aportado já contado no total, por id de jogador
+    counted: dict[int, Decimal]
+
+
+class FundInvestorMoneyDTO(BaseDTO):
+    """O dinheiro dos investidores como a tela o mostra antes de emitir ou de abrir a oferta."""
+
+    total: Decimal
+    free: Decimal
+    # A maior oferta de abertura de que o formador de mercado ainda compra a parte inteira dele; nula com a cota listada
+    offer_quotas_covered: Decimal | None
+
+
 class FundIssuanceRulesDTO(BaseDTO):
     """As regras da emissão de cotas que o front explica: a janela de cada fase e como o bot valora a cota."""
 
@@ -806,6 +828,8 @@ class FundDetailsDTO(FundSummaryDTO):
     issuance: FundIssuanceStatusDTO | None
     # As regras da emissão valem com ou sem emissão aberta: o diálogo de anunciar também as explica
     issuance_rules: FundIssuanceRulesDTO
+    # Nulo com a partida sem limite para o formador de mercado
+    investor_money: FundInvestorMoneyDTO | None
     buyback: FundBuybackDTO | None
     # A troca de gestor pela assembleia dos cotistas
     assembly: FundAssemblyPanelDTO

@@ -23,6 +23,7 @@ import { useAnnounceFundIssuance } from "../hooks/mutations/useAnnounceFundIssua
 import { useFundIssuancePreview } from "../hooks/queries/useFundIssuancePreview";
 import { OFFER_COMMISSION, PREFERENCE_RIGHT } from "@/shared/lib/fund-metrics";
 import { ControlNotice } from "@/shared/components/control-notice";
+import { InvestorMoneyRow } from "./investor-money-row";
 import { IssuanceEstimate } from "./issuance-estimate";
 
 type IssuanceDialogProps = {
@@ -34,10 +35,21 @@ type IssuanceDialogProps = {
   nav: number;
   totalQuotas: number;
   rules: FundDetails["issuance_rules"];
+  /** Nulo com o limite desligado na partida */
+  investorMoney: FundDetails["investor_money"];
 };
 
 /** Emissão de cotas novas: o gestor escolhe quantas, e o preço fica fixo no patrimônio por cota de hoje. */
-export function IssuanceDialog({ open, onOpenChange, fundId, fundName, nav, totalQuotas, rules }: IssuanceDialogProps) {
+export function IssuanceDialog({
+  open,
+  onOpenChange,
+  fundId,
+  fundName,
+  nav,
+  totalQuotas,
+  rules,
+  investorMoney,
+}: IssuanceDialogProps) {
   const [quotasText, setQuotasText] = useState("");
   const quotas = Number(quotasText);
   const deferredQuotas = useDeferredValue(quotas);
@@ -105,6 +117,7 @@ export function IssuanceDialog({ open, onOpenChange, fundId, fundName, nav, tota
               label="Se vender tudo, entra no caixa"
               value={valid && preview ? displayMoney(preview.raised) : "—"}
             />
+            {investorMoney && <InvestorMoneyRow money={investorMoney} />}
             {valid && preview?.estimate && (
               <IssuanceEstimate
                 estimate={preview.estimate}
