@@ -29,6 +29,13 @@ const BAND_TONE = {
   info: "bg-info-soft text-info",
 } as const;
 
+const HIT_RING = {
+  success: "ring-success",
+  warning: "ring-warning",
+  destructive: "ring-destructive",
+  info: "ring-info",
+} as const;
+
 /** Barra de `min` a `max` com as faixas de leitura por baixo e marcadores de valor por cima; `chunks` mostra de onde veio a soma. */
 export function ScoreBar({
   min,
@@ -59,7 +66,7 @@ export function ScoreBar({
           <div key={marker.label} className="absolute -translate-x-1/2" style={{ left: position(marker.value) }}>
             <Part
               lit={marker.lit}
-              className="relative rounded-[5px] bg-foreground px-2 py-px font-mono text-[13px] font-semibold text-background after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-x-[5px] after:border-t-[5px] after:border-x-transparent after:border-t-foreground after:content-['']"
+              className="relative rounded-[5px] bg-foreground px-2 py-px whitespace-nowrap font-mono text-[13px] font-semibold text-background after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-x-[5px] after:border-t-[5px] after:border-x-transparent after:border-t-foreground after:content-['']"
             >
               {marker.label}
             </Part>
@@ -93,7 +100,7 @@ export function ScoreBar({
               className={cn(
                 "grid h-7.5 place-items-center border-r-2 border-background font-mono text-xs font-semibold first:rounded-l-[5px] last:rounded-r-[5px] last:border-r-0",
                 BAND_TONE[band.tone],
-                band.hit && "ring-2 ring-success ring-inset",
+                band.hit && cn("ring-2 ring-inset", HIT_RING[band.tone]),
               )}
               style={{ flex: band.to - band.from }}
             >

@@ -5,6 +5,7 @@
 
 import { crossovers, type SeriesPoint } from "@/features/variable-income/lib/crossovers";
 import { LONG_PERIOD, SHORT_PERIOD, simpleAverage } from "./concept-examples";
+import { signalTrades, stretch, type Signal, type Trade } from "./signal-trades";
 
 /**
  * Fechamentos de 70 pregões: de lado perto de R$ 30, a queda até R$ 24,30 (dia 30), a volta até
@@ -32,8 +33,23 @@ export const PHASES = {
   sidewaysEnd: 69,
 } as const;
 
-/** O dinheiro posto em cada trecho da leitura das médias. */
-export const READING_STAKE = 1_000;
+/** 75 pregões: de lado perto de R$ 30, duas voltas curtas, a queda até R$ 24, um fundo comprido e a volta. */
+export const WAVE_CLOSES: readonly number[] = [
+  30, 30.3, 30.1, 30.4, 30.2, 29.9, 30.1, 30.3, 30, 29.8, 30.1, 30.3, 30, 30.2, 30.4, 30.1, 29.9, 30.2, 30, 30.1, 29.5,
+  29, 28.7, 28.9, 29.4, 29.8, 30.2, 30, 30.5, 31, 31.6, 31.8, 31.3, 30.9, 30.5, 30.6, 30.2, 30.4, 30.1, 29.8, 29.2,
+  28.6, 27.8, 27, 26.4, 25.8, 25.1, 24.6, 24.2, 24.5, 24.1, 24.4, 24.7, 24.3, 24.6, 24.2, 24.5, 24.3, 24.6, 24.4, 24.2,
+  24.5, 24.7, 24.4, 24.6, 24.8, 25.4, 26.1, 26.9, 27.6, 28.4, 29.1, 29.9, 30.6, 31.2,
+];
+
+/** 100 pregões. Os 35 primeiros dão história às médias; o gráfico do MACD começa no 36º. */
+const MACD_CLOSES: readonly number[] = [
+  30.5, 30.8, 30.7, 30.3, 30.2, 30.6, 30.8, 30.6, 30.2, 30.2, 30.6, 30.8, 30.5, 30.2, 30.3, 30.7, 30.8, 30.5, 30.2,
+  30.4, 30.8, 30.8, 30.4, 30.2, 30.4, 30.8, 30.7, 30.1, 29.6, 29, 28.5, 27.9, 27.3, 26.8, 26.4, 26.1, 25.8, 25.6, 25.5,
+  25.4, 25.4, 25.7, 25.8, 26.4, 26.9, 27.2, 28, 28.5, 28.9, 29.6, 30.2, 30.5, 31.2, 31.7, 31.9, 32.4, 32.8, 32.9, 33.3,
+  33.4, 33.3, 33.6, 32.1, 31.7, 31.9, 32.5, 33.3, 33.9, 34.1, 33.7, 32.9, 32.1, 31.7, 31.9, 32.5, 33.3, 33.9, 34.1,
+  33.7, 32.9, 32.1, 31.7, 31.9, 32.5, 33.3, 33.9, 34.1, 33.7, 32.9, 32.1, 31.7, 31.9, 32.5, 33.3, 33.9, 34.1, 33.7,
+  32.9, 32.1, 31.7,
+];
 
 /**
  * A leitura do cruzamento das médias, do 20º pregão em diante, renumerado a partir do dia 1: as médias só com os dias à
@@ -46,18 +62,10 @@ export function averagesReading() {
   const long = simpleAverage(closes, LONG_PERIOD);
   const points = (values: Series): SeriesPoint[] =>
     values.flatMap((value, index) => (value === null ? [] : [{ date: String(index + 1), value }]));
-  const signals = crossovers(points(short), points(long)).map(({ date, direction }) => {
-    const day = Number(date);
-    return { day, direction, price: closes[day - 1] ?? 0 };
-  });
-  const trades = signals.flatMap((buy, index) => {
-    const sell = signals[index + 1];
-    return buy.direction === "up" && sell ? [{ buy, sell, change: sell.price / buy.price - 1 }] : [];
-  });
-  const stretch = (list: typeof trades) => {
-    const factor = list.reduce((total, trade) => total * (1 + trade.change), 1);
-    return { trades: list, change: factor - 1, money: READING_STAKE * factor };
-  };
+  const signals = crossovers(points(short), points(long));
+  const crossed = (direction: "up" | "down") => (day: number) =>
+    signals.some((signal) => signal.date === String(day) && signal.direction === direction);
+  const trades = signalTrades(closes, crossed("up"), crossed("down"));
   return { closes, short, long, trend: stretch(trades.slice(0, 1)), side: stretch(trades.slice(1)) };
 }
 
@@ -75,22 +83,84 @@ export interface Candle {
 }
 
 /** O pregão abre no fechamento anterior e a máxima e a mínima passam R$ 0,30 do corpo. */
-function candleAt(index: number): Candle {
-  const close = CLOSES[index] ?? 0;
-  const open = CLOSES[index - 1] ?? close;
-  // Na alta firme entra mais gente; o dia de alta tem mais volume que o de baixa
-  const base = index >= PHASES.rallyStart && index <= PHASES.top ? 16 : 10;
-  const volume = index === SPIKE_DAY ? SPIKE_VOLUME : round(base * (close > open ? 1.2 : 0.9), 2);
-  return {
-    open,
-    close,
-    high: round(Math.max(open, close) + 0.3, 2),
-    low: round(Math.min(open, close) - 0.3, 2),
-    volume,
-  };
+function candleAt(closes: readonly number[], index: number): Omit<Candle, "volume"> {
+  const close = closes[index] ?? 0;
+  const open = closes[index - 1] ?? close;
+  return { open, close, high: round(Math.max(open, close) + 0.3, 2), low: round(Math.min(open, close) - 0.3, 2) };
 }
 
-export const CANDLES: readonly Candle[] = CLOSES.map((_, index) => candleAt(index));
+/** Na alta firme entra mais gente; o dia de alta tem mais volume que o de baixa. */
+function volumeAt({ open, close }: Omit<Candle, "volume">, index: number) {
+  if (index === SPIKE_DAY) return SPIKE_VOLUME;
+  const base = index >= PHASES.rallyStart && index <= PHASES.top ? 16 : 10;
+  return round(base * (close > open ? 1.2 : 0.9), 2);
+}
+
+export const CANDLES: readonly Candle[] = CLOSES.map((_, index) => {
+  const candle = candleAt(CLOSES, index);
+  return { ...candle, volume: volumeAt(candle, index) };
+});
+
+export const WAVE_CANDLES = WAVE_CLOSES.map((_, index) => candleAt(WAVE_CLOSES, index));
+
+/**
+ * 49 pregões do ATR, em [abertura, máxima, mínima, fechamento]: de lado andando R$ 1,00 por dia, a alta até R$ 34, um
+ * trecho calmo e a abertura em queda do dia 47.
+ */
+const ATR_ROWS: readonly (readonly [number, number, number, number])[] = [
+  [30, 30.7, 29.7, 30.2],
+  [30.2, 30.5, 29.5, 29.8],
+  [29.8, 30.5, 29.5, 30.1],
+  [30.1, 30.3, 29.3, 29.6],
+  [29.6, 30.2, 29.2, 29.9],
+  [29.9, 30.6, 29.6, 30.4],
+  [30.4, 30.7, 29.7, 30],
+  [30, 30.7, 29.7, 30.3],
+  [30.3, 30.5, 29.5, 29.7],
+  [29.7, 30.4, 29.4, 30.1],
+  [30.1, 30.8, 29.8, 30.5],
+  [30.5, 30.8, 29.8, 30.1],
+  [30.1, 30.4, 29.4, 29.7],
+  [29.7, 30.35, 29.35, 30],
+  [30, 30.5, 29.7, 30.2],
+  [30.2, 30.4, 29.3, 29.7],
+  [29.7, 30.4, 29.4, 30.1],
+  [30.1, 30.8, 29.8, 30.6],
+  [30.6, 30.9, 29.8, 30.2],
+  [30.2, 31.1, 30, 30.8],
+  [30.8, 31.6, 30.5, 31.3],
+  [31.3, 31.6, 30.7, 31],
+  [31, 31.8, 30.7, 31.6],
+  [31.6, 32.4, 31.4, 32.1],
+  [32.1, 32.4, 31.5, 31.8],
+  [31.8, 32.7, 31.6, 32.4],
+  [32.4, 33.2, 32.1, 32.9],
+  [32.9, 33.1, 32.2, 32.6],
+  [32.6, 33.5, 32.4, 33.2],
+  [33.2, 34, 33, 33.7],
+  [33.7, 33.9, 33.2, 33.5],
+  [33.5, 34.3, 33.3, 34],
+  [34, 34.2, 33.9, 34.1],
+  [34.1, 34.2, 33.9, 34],
+  [34, 34.2, 33.9, 34.1],
+  [34.1, 34.3, 34, 34.2],
+  [34.2, 34.3, 34, 34.1],
+  [34.1, 34.3, 34, 34.2],
+  [34.2, 34.3, 34, 34.1],
+  [34.1, 34.3, 34, 34.2],
+  [34.2, 34.4, 34.1, 34.3],
+  [34.3, 34.4, 34.1, 34.2],
+  [34.2, 34.4, 34.1, 34.3],
+  [34.3, 34.4, 34.1, 34.2],
+  [34.2, 34.4, 34.1, 34.3],
+  [34.3, 34.5, 34.2, 34.4],
+  [30.5, 30.9, 29.8, 30.1],
+  [30.1, 30.6, 29.6, 29.9],
+  [29.9, 30.5, 29.5, 30.2],
+];
+
+export const ATR_CANDLES = ATR_ROWS.map(([open, high, low, close]) => ({ open, high, low, close }));
+export const ATR_CLOSES = ATR_CANDLES.map((candle) => candle.close);
 
 function round(value: number, digits: number) {
   const factor = 10 ** digits;
@@ -121,18 +191,24 @@ function seededAverage(values: Series, period: number, alpha: number): Series {
 
 const exponentialAverage = (values: Series, period: number) => seededAverage(values, period, 2 / (period + 1));
 
-/** IFR de Wilder: média dos ganhos e das perdas com peso 1/período, numa nota de 0 a 100. */
-function relativeStrength(closes: readonly number[], period = 14): Series {
+/** A média das altas e a das quedas de Wilder em cada pregão, com peso 1/período no dia mais recente. */
+function averageMoves(closes: readonly number[], period: number) {
   const alpha = 1 / period;
   let gain = 0;
   let loss = 0;
   return closes.map((close, index) => {
-    if (index === 0) return null;
     const change = close - (closes[index - 1] ?? close);
     const up = Math.max(change, 0);
     const down = Math.max(-change, 0);
     gain = index === 1 ? up : alpha * up + (1 - alpha) * gain;
     loss = index === 1 ? down : alpha * down + (1 - alpha) * loss;
+    return { gain, loss };
+  });
+}
+
+/** IFR de Wilder: a parte das altas no que o preço andou, numa nota de 0 a 100. */
+function relativeStrength(closes: readonly number[], period = 14): Series {
+  return averageMoves(closes, period).map(({ gain, loss }, index) => {
     if (index < period) return null;
     if (gain === 0 && loss === 0) return 50;
     return 100 - 100 / (1 + gain / loss);
@@ -174,7 +250,7 @@ function macdLines(closes: readonly number[], fast = 12, slow = 26, signal = 9) 
 }
 
 /** %K: onde o fechamento ficou entre a mínima e a máxima dos últimos 14 pregões; %D: média de 3 do %K. */
-function stochasticLines(candles: readonly Candle[], kPeriod = 14, dPeriod = 3) {
+function stochasticLines(candles: readonly Omit<Candle, "volume">[], kPeriod = 14, dPeriod = 3) {
   const k: Series = candles.map((candle, index) => {
     if (index + 1 < kPeriod) return null;
     const window = candles.slice(index + 1 - kPeriod, index + 1);
@@ -191,7 +267,7 @@ function stochasticLines(candles: readonly Candle[], kPeriod = 14, dPeriod = 3) 
 }
 
 /** Média de Wilder de 14 pregões da amplitude verdadeira; o primeiro pregão usa só a amplitude. */
-function averageTrueRange(candles: readonly Candle[], period = 14): Series {
+function averageTrueRange(candles: readonly Omit<Candle, "volume">[], period = 14): Series {
   const trueRange = candles.map((candle, index) => {
     const previous = candles[index - 1]?.close;
     if (previous === undefined) return candle.high - candle.low;
@@ -212,47 +288,141 @@ function volumeBalance(candles: readonly Candle[]): number[] {
 
 // O exemplo de cada tópico
 
+/** O índice do primeiro pregão no gráfico do OBV e o do MACD, e quantos pregões o voto do OBV olha para trás. */
+const OBV_FIRST = 28;
+export const OBV_LOOKBACK = 5;
+const MACD_FIRST = 35;
+
 export const RSI = relativeStrength(CLOSES);
 export const BANDS = bollingerBands(CLOSES);
 export const MACD = macdLines(CLOSES);
 export const STOCHASTIC = stochasticLines(CANDLES);
-export const ATR = averageTrueRange(CANDLES);
 export const OBV = volumeBalance(CANDLES);
 export const VOLUMES = CANDLES.map((candle) => candle.volume);
 
-/** Os pregões (índices) em que a regra vale, em sequência a partir do primeiro. */
-export function daysWhere(test: (index: number) => boolean, from = 0, to = CLOSES.length - 1) {
-  const days: number[] = [];
-  for (let index = from; index <= to; index += 1) if (test(index)) days.push(index);
-  return days;
+// As leituras das cenas: a regra de cada indicador seguida à risca
+
+const above = (values: Series, level: number) => (day: number) => (values[day - 1] ?? level) > level;
+const below = (values: Series, level: number) => (day: number) => (values[day - 1] ?? level) < level;
+
+/** O OBV do pregão 29 em diante, renumerado a partir do dia 1, com o saldo recomeçando do zero. */
+export function obvReading() {
+  const candles = CANDLES.slice(OBV_FIRST);
+  const closes = CLOSES.slice(OBV_FIRST);
+  const balance = volumeBalance(candles);
+  const against = (sign: number) => (day: number) =>
+    day > OBV_LOOKBACK && Math.sign(balance[day - 1]! - balance[day - 1 - OBV_LOOKBACK]!) === sign;
+  const trades = signalTrades(closes, against(1), against(-1));
+  return { candles, closes, balance, trend: stretch(trades.slice(0, 1)), side: stretch(trades.slice(1)) };
 }
 
-/**
- * O primeiro pregão a partir de `from` em que a linha do MACD passa para o lado pedido do sinal
- * (`up`: acima). No pregão em que o sinal nasce, a linha já conta do lado em que está.
- */
-export function macdCross(direction: "up" | "down", from = 0) {
-  const side = (value: number | null | undefined) =>
-    value === null || value === undefined ? null : direction === "up" ? value > 0 : value < 0;
-  for (let index = Math.max(from, 1); index < CLOSES.length; index += 1) {
-    if (side(MACD.histogram[index]) && !side(MACD.histogram[index - 1])) return index;
-  }
-  return null;
+/** O MACD do 36º pregão em diante, renumerado a partir do dia 1, com as médias já cheias de história. */
+export function macdReading() {
+  const full = macdLines(MACD_CLOSES);
+  const shown = (values: Series) => values.slice(MACD_FIRST);
+  const closes = MACD_CLOSES.slice(MACD_FIRST);
+  const histogram = shown(full.histogram);
+  const trades = signalTrades(closes, above(histogram, 0), below(histogram, 0));
+  return {
+    closes,
+    fast: shown(exponentialAverage([...MACD_CLOSES], 12)),
+    slow: shown(exponentialAverage([...MACD_CLOSES], 26)),
+    line: shown(full.line),
+    signal: shown(full.signal),
+    histogram,
+    trend: stretch(trades.slice(0, 1)),
+    side: stretch(trades.slice(1)),
+  };
 }
 
-/** Variação do fechamento entre dois pregões, em fração. */
-export const change = (from: number, to: number) => (CLOSES[to] ?? 0) / (CLOSES[from] ?? 1) - 1;
+/** O dia da conta do IFR: o da menor nota da queda, com os 14 pregões anteriores à vista. */
+const RSI_CALC_DAY = 30;
+
+/** Compra com o IFR abaixo de 30 e venda acima de 70; `hold` é a mesma compra levada até o topo. */
+export function rsiReading() {
+  const trades = signalTrades(CLOSES, below(RSI, 30), above(RSI, 70));
+  const { buy } = trades[0]!;
+  const top = { day: PHASES.top + 1, price: CLOSES[PHASES.top]! };
+  return {
+    rsi: RSI,
+    calc: { day: RSI_CALC_DAY, ...averageMoves(CLOSES, 14)[RSI_CALC_DAY - 1]! },
+    rule: stretch(trades),
+    hold: stretch([{ buy, sell: top, change: top.price / buy.price - 1 }]),
+  };
+}
+
+/** Duas ações que só vão e voltam, com passos de tamanhos diferentes: os últimos 14 pregões e o IFR do último. */
+export const SWINGS = [0.2, 1].map((step) => {
+  const closes = Array.from({ length: 60 }, (_, i) => (i % 2 ? 30 + step : 30));
+  return { step, closes: closes.slice(-14), rsi: relativeStrength(closes).at(-1)! };
+});
+
+/** A nota de 0 a 100 sem casas. O resto do ponto flutuante sai antes, e o meio exato sobe. */
+export const wholeNote = (value: number) => Math.round(Number(value.toFixed(6)));
+
+/** Compra com o %K abaixo de 20 e venda acima de 80: a primeira volta acerta e a segunda cai junto com o chão. */
+export function stochasticReading() {
+  const { k, d } = stochasticLines(WAVE_CANDLES);
+  const trades = signalTrades(WAVE_CLOSES, below(k, 20), above(k, 80));
+  return { k, d, hit: stretch(trades.slice(0, 1)), miss: stretch(trades.slice(1)) };
+}
+
+/** A primeira operação de cada regra sobre o mesmo preço, para pôr o IFR e o %K lado a lado. */
+export function comparisonReading() {
+  const { k } = STOCHASTIC;
+  const trades = signalTrades(CLOSES, below(k, 20), above(k, 80));
+  return { k, rsi: RSI, position: stretch(trades.slice(0, 1)), strength: rsiReading().rule };
+}
+
+/** Compra com o fechamento abaixo da faixa e venda com ele acima: uma volta que acerta e uma queda que engana. */
+export function bollingerReading() {
+  const bands = bollingerBands(WAVE_CLOSES);
+  const under = (day: number) => WAVE_CLOSES[day - 1]! < (bands.lower[day - 1] ?? -Infinity);
+  const over = (day: number) => WAVE_CLOSES[day - 1]! > (bands.upper[day - 1] ?? Infinity);
+  const trades = signalTrades(WAVE_CLOSES, under, over);
+  return { ...bands, under, over, hit: stretch(trades.slice(0, 1)), miss: stretch(trades.slice(1)) };
+}
 
 // ATR
 
-/** Os stops de uma compra no topo do exemplo: 50 centavos abaixo e a 2 ATR de distância. */
-export const TIGHT_STOP = 38;
-export const WIDE_STOP = round((CLOSES[PHASES.top] ?? 0) - 2 * (ATR[PHASES.top] ?? 0), 1);
+/** A folga curta, em reais, e a folga em vezes o ATR das duas proteções comparadas. */
+const TIGHT_ROOM = 0.5;
+export const ATR_MULTIPLE = 2;
+/** A compra no vai e vem, o topo até onde ela vai e a compra depois dos dias calmos. */
+const RULER_BUY_DAY = 14;
+const PEAK_DAY = 32;
+const CALM_BUY_DAY = 46;
 
-/** O primeiro pregão depois da compra no topo em que a mínima passa abaixo do stop; `null` se nunca passa. */
-export function stopHit(stop: number) {
-  const index = CANDLES.findIndex((candle, day) => day > PHASES.top && candle.low < stop);
-  return index === -1 ? null : index;
+const atrDay = (day: number): Signal => ({ day, price: ATR_CLOSES[day - 1]! });
+
+const trade = (buy: Signal, sell: Signal): Trade => ({ buy, sell, change: sell.price / buy.price - 1 });
+
+/**
+ * A venda pela proteção: no primeiro pregão em que a mínima toca o preço dela, e na abertura quando o pregão já abre
+ * embaixo. `null` enquanto ela nunca é tocada.
+ */
+function protectionSale(buy: Signal, stop: number): Signal | null {
+  const index = ATR_CANDLES.findIndex((candle, i) => i + 1 > buy.day && candle.low <= stop);
+  return index === -1 ? null : { day: index + 1, price: Math.min(ATR_CANDLES[index]!.open, stop) };
+}
+
+/** As duas compras da cena do ATR, cada uma com a proteção dela, arredondada para os 10 centavos. */
+export function atrReading() {
+  const atr = averageTrueRange(ATR_CANDLES);
+  const buy = atrDay(RULER_BUY_DAY);
+  const late = atrDay(CALM_BUY_DAY);
+  const tightStop = buy.price - TIGHT_ROOM;
+  const wideStop = round(buy.price - ATR_MULTIPLE * atr[buy.day - 1]!, 1);
+  const lateStop = round(late.price - ATR_MULTIPLE * atr[late.day - 1]!, 1);
+  return {
+    atr,
+    tightStop,
+    wideStop,
+    lateStop,
+    tight: stretch([trade(buy, protectionSale(buy, tightStop)!)]),
+    wide: stretch([trade(buy, atrDay(PEAK_DAY))]),
+    gap: stretch([trade(late, protectionSale(late, lateStop)!)]),
+  };
 }
 
 // Resumo técnico
@@ -322,6 +492,28 @@ export function summaryScore(index: number) {
   return { votes, buys, sells, counted, score: (buys - sells) / counted };
 }
 
+/** Os dias que a cena do resumo cita: os dois em que a nota engana e o da Compra forte que acerta. */
+const EARLY_DAY = 27;
+const EXIT_DAY = 32;
+const CALL_DAY = 37;
+
+/** A alta até o topo vista de quem comprou no dia da Compra forte e de quem saiu no dia da Venda. */
+export function summaryReading() {
+  const at = (day: number): Signal => ({ day, price: CLOSES[day - 1]! });
+  const top = at(PHASES.top + 1);
+  const call = at(CALL_DAY);
+  const exit = at(EXIT_DAY);
+  return {
+    early: at(EARLY_DAY),
+    bottom: at(PHASES.bottom + 1),
+    exit,
+    call,
+    top,
+    gained: stretch([trade(call, top)]),
+    missed: stretch([trade(exit, top)]),
+  };
+}
+
 // Padrão de vela
 
 /**
@@ -346,6 +538,23 @@ export const HAMMER_CANDLES: readonly Omit<Candle, "volume">[] = [
 
 export const HAMMER_DAY = 7;
 
+/** O martelo que erra, perto de R$ 40: a mesma queda e a mesma forma, e o preço segue caindo nos 5 pregões. */
+export const HAMMER_MISS_CANDLES: readonly Omit<Candle, "volume">[] = [
+  { open: 45.4, high: 45.6, low: 44.6, close: 44.8 },
+  { open: 44.8, high: 45, low: 43.8, close: 44 },
+  { open: 44, high: 44.2, low: 43, close: 43.2 },
+  { open: 43.2, high: 43.4, low: 42.2, close: 42.4 },
+  { open: 42.4, high: 42.6, low: 41.4, close: 41.6 },
+  { open: 41.6, high: 41.8, low: 40.7, close: 40.9 },
+  { open: 40.9, high: 41.1, low: 40.1, close: 40.3 },
+  { open: 39.8, high: 40.3, low: 38.6, close: 40.2 },
+  { open: 40.2, high: 40.4, low: 39.3, close: 39.5 },
+  { open: 39.5, high: 39.7, low: 38.8, close: 39 },
+  { open: 39, high: 39.2, low: 38.2, close: 38.4 },
+  { open: 38.4, high: 38.6, low: 37.8, close: 38 },
+  { open: 38, high: 38.2, low: 37.2, close: 37.4 },
+];
+
 /** As medidas da vela que o jogo confere para chamar de martelo. */
 export function hammerShape(candle = HAMMER_CANDLES[HAMMER_DAY]) {
   if (!candle) throw new Error("O exemplo precisa do martelo");
@@ -361,8 +570,8 @@ export function hammerShape(candle = HAMMER_CANDLES[HAMMER_DAY]) {
 }
 
 /** Tendência de queda antes do padrão: o fechamento anterior abaixo da média dos 5 fechamentos até ele. */
-export function fallingBefore(day = HAMMER_DAY) {
-  const closes = HAMMER_CANDLES.slice(day - 5, day).map((candle) => candle.close);
+export function fallingBefore(day = HAMMER_DAY, candles = HAMMER_CANDLES) {
+  const closes = candles.slice(day - 5, day).map((candle) => candle.close);
   const previous = closes.at(-1) ?? 0;
   const average = closes.reduce((sum, value) => sum + value, 0) / closes.length;
   return { previous, average, falling: previous < average };

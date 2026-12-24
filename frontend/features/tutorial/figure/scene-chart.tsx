@@ -59,15 +59,18 @@ export function SceneCandle({
   at,
   candle: [open, high, low, close],
   opacity = 1,
+  maxWidth = 16,
+  color = candleColor(close >= open),
 }: {
-  scale: PriceScale;
+  scale: Pick<PriceScale, "x" | "y" | "slot">;
   at: number;
   candle: readonly [number, number, number, number];
   opacity?: number;
+  maxWidth?: number;
+  color?: string;
 }) {
   if (opacity <= 0) return null;
-  const color = candleColor(close >= open);
-  const width = Math.min(16, scale.slot * 0.62);
+  const width = Math.min(maxWidth, scale.slot * 0.62);
   return (
     <g opacity={opacity} stroke={color} fill={color}>
       <line x1={scale.x(at)} x2={scale.x(at)} y1={scale.y(high)} y2={scale.y(low)} strokeWidth={1.5} />

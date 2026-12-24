@@ -27,6 +27,7 @@ export const TOPIC_IDS = [
   "bollinger-bands",
   "rsi",
   "stochastic",
+  "rsi-or-stochastic",
   "macd",
   "atr",
   "obv",

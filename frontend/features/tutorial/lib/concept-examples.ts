@@ -1112,6 +1112,80 @@ export const MOVING_AVERAGES_TIMELINE = storyline(
   [54, 4, { until: 68 }],
 );
 
+/** O saldo de volume: a conta, a regra, o trecho com direção, o de lado, o dia de volume fora do normal e o fecho. */
+export const OBV_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 19.55 }],
+  [19.6, 1, { until: 27.95 }],
+  [28, 2, { until: 47.35 }],
+  [47.4, 3, { until: 55.55 }],
+  [55.6, 4, { until: 74.35 }],
+  [74.4, 5, { until: 84 }],
+);
+
+export const MACD_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 14.95 }],
+  [15, 1, { until: 29.95 }],
+  [30, 2, { until: 43.95 }],
+  [44, 3, { until: 57.95 }],
+  [58, 4, { until: 69 }],
+);
+
+export const RSI_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 14.95 }],
+  [15, 1, { until: 25.95 }],
+  [26, 2, { until: 36.95 }],
+  [37, 3, { until: 48.95 }],
+  [49, 4, { until: 61.95 }],
+  [62, 5, { until: 73 }],
+);
+
+export const STOCHASTIC_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 13.95 }],
+  [14, 1, { until: 25.95 }],
+  [26, 2, { until: 35.95 }],
+  [36, 3, { until: 50.95 }],
+  [51, 4, { until: 62 }],
+);
+
+export const RSI_OR_STOCHASTIC_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 11.95 }],
+  [12, 1, { until: 23.95 }],
+  [24, 2, { until: 37.95 }],
+  [38, 3, { until: 50 }],
+);
+
+export const BOLLINGER_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 15.95 }],
+  [16, 1, { until: 26.95 }],
+  [27, 2, { until: 36.95 }],
+  [37, 3, { until: 52.95 }],
+  [53, 4, { until: 63 }],
+);
+
+export const ATR_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 13.95 }],
+  [14, 1, { until: 21.95 }],
+  [22, 2, { until: 35.95 }],
+  [36, 3, { until: 50.95 }],
+  [51, 4, { until: 60 }],
+);
+
+export const SUMMARY_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 8.95 }],
+  [9, 1, { until: 16.95 }],
+  [17, 2, { until: 25.95 }],
+  [26, 3, { until: 43.95 }],
+  [44, 4, { until: 53 }],
+);
+
 /** Preço médio. `lot1` e `lot2`: a compra em cena; `merge`: a fatia de cima desce até as duas alturas se igualarem. */
 export const AVERAGE_TIMELINE = storyline(
   { lot1: 0, lot2: 0, merging: false, merge: 0, notes: 0, sale: 0, gain: 0 },
@@ -1402,14 +1476,18 @@ export const PATTERN_NEXT = [
 /** Placar ilustrativo do card do padrão. */
 export const PATTERN_SCORE = { hits: 4, total: 9 } as const;
 
-/** `draw`: quanto do pregão do martelo já passou; `shrink`: a vela grande indo para o gráfico; `morph`: a queda virando alta. */
+/**
+ * `draw`: quanto do pregão do martelo já passou; `shrink`: a vela grande indo para o gráfico. `miss` e `missNext` contam
+ * as velas do martelo que erra, e `named` põe o nome em cada um dos dois gráficos lado a lado.
+ */
 export const PATTERN_TIMELINE = storyline(
   {
     draw: 0,
     shrink: 0,
     fall: 0,
     next: 0,
-    morph: 0,
+    miss: 0,
+    missNext: 0,
     anatomy: false,
     green: false,
     measures: false,
@@ -1417,8 +1495,9 @@ export const PATTERN_TIMELINE = storyline(
     buyers: false,
     hammer: false,
     hit: false,
-    hanged: false,
-    card: false,
+    missed: false,
+    score: false,
+    named: false,
   },
   [0, 0],
   [0.6, 0, { draw: 1, move: 3 }],
@@ -1435,9 +1514,12 @@ export const PATTERN_TIMELINE = storyline(
   [12, 2, { next: 5, move: 3.3 }],
   [15.5, 2, { hit: true }],
   [16, 3, { hit: false }],
-  [16.3, 3, { morph: 1, move: 1.2 }],
-  [17.8, 3, { hanged: true }],
-  [18.9, 3, { card: true }],
+  [16.6, 3, { miss: 8, move: 1.6 }],
+  [19.4, 3, { missNext: 5, move: 3 }],
+  [22.8, 3, { missed: true }],
+  [24.4, 3, { score: true }],
+  [28, 4],
+  [30, 4, { named: true }],
 );
 
 /** Proventos: R$ 1,40 por ação em 12 meses, em quatro pagamentos; `drop` é o preço do "e se caísse". */

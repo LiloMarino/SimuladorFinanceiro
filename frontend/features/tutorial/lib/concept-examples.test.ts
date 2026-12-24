@@ -835,7 +835,7 @@ describe("cenas da renda variável", () => {
       expect(low).toBeLessThanOrEqual(Math.min(open, close));
     }
     expect(PATTERN_RISE).toHaveLength(PATTERN_FALL.length);
-    expect(PATTERN_TIMELINE.at(-1)).toMatchObject({ step: 3, hanged: true, card: true });
+    expect(PATTERN_TIMELINE.at(-1)).toMatchObject({ step: 4, score: true, named: true });
   });
 
   it("o mesmo provento rende mais sobre o preço menor", () => {

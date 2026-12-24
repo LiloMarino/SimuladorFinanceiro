@@ -10,6 +10,9 @@ export const linear = (t: number, at: number, duration = 0.5) => clamp((t - at) 
 export const glide = (t: number, at: number, duration = 0.6) => easeInOut(linear(t, at, duration));
 /** Freada só na chegada. */
 export const settle = (t: number, at: number, duration = 0.5) => easeOut(linear(t, at, duration));
+/** De 0 a 1 ao entrar em `from`, e de volta a 0 ao sair em `to`. */
+export const during = (t: number, from: number, to: number, duration = 0.5) =>
+  settle(t, from, duration) * (1 - settle(t, to, duration));
 /** Passa do ponto e volta. */
 export const overshoot = (t: number, at: number, duration = 0.55) => (t <= at ? 0 : backOut(linear(t, at, duration)));
 
@@ -21,6 +24,23 @@ export function track(t: number, points: readonly (readonly [number, number])[])
     [time, value] = [nextTime, nextValue];
   }
   return value;
+}
+
+/** O enquadramento no instante `t`: cada medida passa pelos pontos `[instante, enquadramento]` dela. */
+export function trackFrame<K extends string>(
+  t: number,
+  frames: readonly (readonly [number, Readonly<Record<K, number>>])[],
+) {
+  const keys = Object.keys(frames[0]![1]) as K[];
+  return Object.fromEntries(
+    keys.map((key) => [
+      key,
+      track(
+        t,
+        frames.map(([time, frame]) => [time, frame[key]] as const),
+      ),
+    ]),
+  ) as Record<K, number>;
 }
 
 /** Escala de um número que repica nos instantes `beats`. */

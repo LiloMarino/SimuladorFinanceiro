@@ -31,6 +31,37 @@ export function chartScale(box: Box, cam: Camera) {
 
 export type ChartScale = ReturnType<typeof chartScale>;
 
+/** O vão entre os andares, onde mora o nome do painel. */
+const GAP = 24;
+
+/** As escalas dos dois andares: uma câmera de dias para os dois e `range`, os valores do painel. */
+export function floorScales({
+  left,
+  right,
+  top,
+  bottom,
+  share = 0.58,
+  cam,
+  range,
+}: {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  share?: number;
+  cam: Camera;
+  range: readonly [number, number];
+}) {
+  const split = top + (bottom - top) * share;
+  return {
+    price: chartScale({ left, right, top, bottom: split }, cam),
+    panel: chartScale({ left, right, top: split + GAP, bottom }, { ...cam, y0: range[0], y1: range[1] }),
+  };
+}
+
+/** A escala do gráfico no formato que as velas pedem, com um dia por posição. */
+export const candleScale = ({ X, Y }: ChartScale) => ({ x: X, y: Y, slot: X(1) - X(0) });
+
 /** O ponto do preço de um dia está dentro do trecho à vista: o que se marca nele aparece junto com ele. */
 export const inView = ({ cam }: ChartScale, day: number, value: number) =>
   day >= cam.x0 && day <= cam.x1 && value >= cam.y0 && value <= cam.y1;

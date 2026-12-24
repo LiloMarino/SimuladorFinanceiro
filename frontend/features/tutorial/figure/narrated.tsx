@@ -8,17 +8,19 @@ export type NarrationLines = readonly (readonly [number, string])[];
 
 /**
  * A cena dirigida pelo relógio: uma fala curta de cada vez, escolhida pelo instante `t`, e o desenho embaixo, que
- * recebe o tamanho medido. `label` é o texto acessível do desenho.
+ * recebe o tamanho medido. `label` é o texto acessível do desenho, e `above` são as peças de HTML entre a fala e ele.
  */
 export function Narrated({
   t,
   lines,
   label,
+  above,
   children,
 }: {
   t: number;
   lines: NarrationLines;
   label: string;
+  above?: ReactNode;
   children: (size: { width: number; height: number }) => ReactNode;
 }) {
   const [setBox, size] = useElementSize<HTMLDivElement>();
@@ -32,6 +34,7 @@ export function Narrated({
       >
         <RichText text={line} />
       </p>
+      {above}
       <div ref={setBox} className="relative min-h-0 flex-1">
         {size.width > 0 ? (
           <svg className="absolute inset-0 size-full overflow-visible" role="img" aria-label={label}>

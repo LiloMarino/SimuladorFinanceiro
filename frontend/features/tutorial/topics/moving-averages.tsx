@@ -4,14 +4,17 @@ import { displayMoney, displayMoneyWhole, displayNumber } from "@/shared/lib/uti
 import { Figure } from "../figure/figure";
 import { useSceneClock } from "../figure/motion-core";
 import { Narrated } from "../figure/narrated";
-import { clamp, glide, kick, lerp, linear, overshoot, settle, track } from "../figure/scene-math";
+import { ClosingMarkets } from "../figure/market-panel";
+import { MoneyReadout, SceneLegend } from "../figure/scene-header";
+import { clamp, glide, kick, lerp, linear, overshoot, settle, trackFrame } from "../figure/scene-math";
 import { Bounce, Plate } from "../figure/shapes";
 import { SvgText } from "../figure/svg-text";
 import { LONG_PERIOD, MOVING_AVERAGES_TIMELINE, SHORT_PERIOD } from "../lib/concept-examples";
-import { averagesReading, READING_STAKE } from "../lib/indicator-examples";
+import { averagesReading } from "../lib/indicator-examples";
+import { moneyAt, READING_STAKE } from "../lib/signal-trades";
 import type { IllustrationProps } from "../lib/topics";
 import { ChartGrid, DayDrop, PlotClip, SeriesLine, SignalMark, StretchResult } from "../figure/signal-chart";
-import { chartScale, inView, signedChange, valueAt, type Camera, type ChartScale } from "../figure/signal-scale";
+import { chartScale, inView, signedChange, valueAt, type ChartScale } from "../figure/signal-scale";
 
 const { closes, short, long, trend, side } = averagesReading();
 const TREND = trend.trades[0]!;
@@ -86,15 +89,6 @@ const FRAMING = [
   [AT.side + 1.4, { x0: SIDE_FIRST - 2.4, x1: LAST + 0.6, y0: 36.2, y1: 38.8, room: 0 }],
 ] as const;
 
-function framing(t: number) {
-  const at = (key: keyof (typeof FRAMING)[number][1]) =>
-    track(
-      t,
-      FRAMING.map(([time, frame]) => [time, frame[key]] as const),
-    );
-  return { x0: at("x0"), x1: at("x1"), y0: at("y0"), y1: at("y1"), room: at("room") };
-}
-
 /** O dia até onde o preço e as médias estão desenhados. */
 function head(t: number) {
   if (t < AT.open) return CALC + glide(t, AT.nextDay, 0.8) + glide(t, AT.crossDay, 0.8);
@@ -103,14 +97,6 @@ function head(t: number) {
     return transform(t, [AT.near + 1.4, AT.sell - 0.9, AT.sell - 0.8, AT.sell], [SELL - 2, SELL - 1, SELL - 1, SELL]);
   return lerp(SELL + 1, LAST, linear(t, AT.sideRun, AT.sideEnd - AT.sideRun));
 }
-
-/** O dinheiro no dia fracionado `day`: acompanha o preço com a compra aberta e fica parado depois da venda. */
-const moneyAt = (trades: typeof SIDE, day: number) =>
-  trades.reduce(
-    (money, { buy, sell }) =>
-      day <= buy.day ? money : (money * valueAt(closes, Math.min(day, sell.day))!) / buy.price,
-    READING_STAKE,
-  );
 
 /** O cruzamento das médias: a conta das duas, um trecho com direção, um de lado e os dois lado a lado. */
 export default function MovingAveragesIllustration({ beat, still = false }: IllustrationProps) {
@@ -149,45 +135,28 @@ const KEYS = [
 
 /** A legenda das linhas e o dinheiro de quem segue a regra. */
 function Header({ t, width }: { t: number; width: number }) {
-  const opacity = settle(t, AT.buy + 0.3, 0.3) * (1 - settle(t, B5, 0.3));
   const day = head(t);
-  const money = moneyAt(t < AT.side ? trend.trades : SIDE, day);
+  const money = moneyAt(closes, t < AT.side ? trend.trades : SIDE, day);
   const losing = t >= AT.side && t < B5 && money < READING_STAKE - 0.5;
   const winning = t < AT.side && money > READING_STAKE + 0.5;
 
   return (
     <g>
-      {KEYS.map((key) => (
-        <g key={key.label} opacity={key.at ? settle(t, key.at) : 1}>
-          <line x1={key.x} x2={key.x + 16} y1={9} y2={9} className={key.className} strokeWidth={key.width} />
-          <SvgText kind="label" x={key.x + 22} y={13}>
-            {key.label}
-          </SvgText>
-        </g>
-      ))}
-      {opacity > 0 ? (
-        <g opacity={opacity}>
-          <SvgText kind="label" x={width - 92} y={13} textAnchor="end">
-            seu dinheiro
-          </SvgText>
-          <Bounce
-            x={width - 1}
-            y={14}
-            anchor="end"
-            scale={kick(t, AT.buy + 0.3, AT.sell, AT.result)}
-            className={losing ? "fill-destructive text-[15px]" : winning ? "fill-success text-[15px]" : "text-[15px]"}
-          >
-            {displayMoneyWhole(money)}
-          </Bounce>
-        </g>
-      ) : null}
+      <SceneLegend items={KEYS.map((key) => ({ ...key, opacity: key.at ? settle(t, key.at) : 1 }))} />
+      <MoneyReadout
+        width={width}
+        money={money}
+        tone={losing ? "fill-destructive" : winning ? "fill-success" : ""}
+        scale={kick(t, AT.buy + 0.3, AT.sell, AT.result)}
+        opacity={settle(t, AT.buy + 0.3, 0.3) * (1 - settle(t, B5, 0.3))}
+      />
     </g>
   );
 }
 
 /** O gráfico único, com a câmera: a conta das médias, o trecho com direção e o de lado. */
 function Story({ t, width, height }: { t: number; width: number; height: number }) {
-  const { room, ...cam } = framing(t);
+  const { room, ...cam } = trackFrame(t, FRAMING);
   const scale = chartScale({ left: 30, right: width - 8, top: 44, bottom: height - 26 - room }, cam);
   const { X, Y, box } = scale;
   const day = head(t);
@@ -536,30 +505,30 @@ function Sums({ t, scale, base }: { t: number; scale: ChartScale; base: number }
   );
 }
 
-const MARKETS: readonly { title: string; trades: typeof SIDE; from: number; cam: Camera }[] = [
+const MARKETS = [
   { title: "Preço com direção", trades: trend.trades, from: 8, cam: { x0: 6, x1: SELL + 1, y0: 22, y1: 39.5 } },
   { title: "Preço de lado", trades: SIDE, from: SELL + 1, cam: { x0: SELL + 0.4, x1: LAST + 0.6, y0: 36, y1: 38.4 } },
 ];
 
-/** O fecho: os dois mercados andam ao mesmo tempo, com o mesmo dinheiro na largada. */
-function Markets({ t, width, height }: { t: number; width: number; height: number }) {
-  const gap = 18;
-  const panel = (width - gap) / 2;
-  const progress = clamp((t - B5 - 1) / 6.2);
+const OVERLAY = [
+  { values: long, from: LONG_PERIOD, className: "stroke-foreground" },
+  { values: short, from: SHORT_PERIOD, className: "stroke-primary" },
+];
 
+/** O fecho: os dois mercados lado a lado e a nota da terceira média. */
+function Markets({ t, width, height }: { t: number; width: number; height: number }) {
   return (
-    <g opacity={settle(t, AT.pair, 0.6)}>
-      {MARKETS.map((market, i) => (
-        <Market
-          key={market.title}
-          {...market}
-          t={t}
-          progress={progress}
-          x={i * (panel + gap)}
-          width={panel}
-          height={height}
-        />
-      ))}
+    <g>
+      <ClosingMarkets
+        t={t}
+        at={B5}
+        closes={closes}
+        overlay={OVERLAY}
+        markets={MARKETS}
+        width={width}
+        height={height}
+        foot={57}
+      />
       {/* A terceira média */}
       <g opacity={settle(t, B5 + 10.4)}>
         {FILTER.map((text, i) => (
@@ -568,89 +537,6 @@ function Markets({ t, width, height }: { t: number; width: number; height: numbe
           </SvgText>
         ))}
       </g>
-    </g>
-  );
-}
-
-function Market({
-  title,
-  trades,
-  from,
-  cam,
-  t,
-  progress,
-  x,
-  width,
-  height,
-}: (typeof MARKETS)[number] & { t: number; progress: number; x: number; width: number; height: number }) {
-  const day = lerp(from, trades.at(-1)!.sell.day, progress);
-  const scale = chartScale({ left: x + 28, right: x + width - 10, top: 124, bottom: height - 84 }, cam);
-  const money = moneyAt(trades, day);
-  const up = money >= READING_STAKE;
-  const ended = progress >= 1;
-  const tone = Math.abs(money - READING_STAKE) < 0.5 ? "" : up ? "fill-success" : "fill-destructive";
-  const bought = trades.filter((trade) => day >= trade.buy.day).length;
-  const compact = trades.length > 1;
-
-  return (
-    <g>
-      <rect
-        x={x + 0.5}
-        y={30.5}
-        width={width - 1}
-        height={height - 87}
-        rx={10}
-        className={cn("fill-card", !ended ? "stroke-border" : up ? "stroke-success/30" : "stroke-destructive/30")}
-      />
-      <SvgText kind="label" className="fill-foreground" x={x + 12} y={51}>
-        {title}
-      </SvgText>
-      <SvgText kind="label" x={x + width - 12} y={51} textAnchor="end">
-        {`${bought} ${bought === 1 ? "compra" : "compras"}`}
-      </SvgText>
-      <Bounce x={x + 12} y={78} anchor="start" kind="total" scale={kick(t, B5 + 7.2)} className={tone}>
-        {displayMoneyWhole(money)}
-      </Bounce>
-      {ended ? (
-        <Bounce x={x + width - 12} y={78} anchor="end" kind="total" scale={kick(t, B5 + 7.2)} className={tone}>
-          {signedChange(money / READING_STAKE - 1)}
-        </Bounce>
-      ) : null}
-      <ChartGrid
-        scale={scale}
-        lastDay={LAST}
-        pills={trades.flatMap((trade) => [trade.buy.day, trade.sell.day]).filter((signal) => day >= signal)}
-        compact={compact}
-      />
-      <PlotClip scale={scale}>
-        <SeriesLine scale={scale} values={closes} to={day} width={2} className="stroke-muted-foreground/80" />
-        <SeriesLine scale={scale} values={long} from={LONG_PERIOD} to={day} width={2} className="stroke-foreground" />
-        <SeriesLine scale={scale} values={short} from={SHORT_PERIOD} to={day} width={2} className="stroke-primary" />
-        {trades.map(({ buy, sell }) =>
-          day > buy.day ? (
-            <SeriesLine
-              key={buy.day}
-              scale={scale}
-              values={closes}
-              from={buy.day}
-              to={Math.min(day, sell.day)}
-              width={3.4}
-              className={up && !compact ? "stroke-success" : "stroke-destructive"}
-            />
-          ) : null,
-        )}
-      </PlotClip>
-      {trades.flatMap((trade) =>
-        (["buy", "sell"] as const).map((signal) => {
-          const { day: signalDay, price } = trade[signal];
-          return day >= signalDay ? (
-            <g key={signalDay}>
-              <DayDrop scale={scale} day={signalDay} value={price} compact={compact} />
-              <SignalMark scale={scale} day={signalDay} value={price} side={signal} size={compact ? 5.5 / 8 : 1} />
-            </g>
-          ) : null;
-        }),
-      )}
     </g>
   );
 }
