@@ -4977,6 +4977,11 @@ def how_to_play_risk_return(page: Page) -> None:
     how_to_play_topic(page, "Risco e retorno")
 
 
+def how_to_play_reading_averages(page: Page) -> None:
+    """Como ler as médias móveis no fecho: a mesma regra em dois quadros, com tendência e de lado."""
+    how_to_play_topic(page, "Como ler as médias móveis")
+
+
 def achievement_toast(page: Page) -> None:
     """
     O aviso de "Agora sou sócio": a compra de 100 PETR4 a mercado destrava a conquista no
@@ -5675,6 +5680,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "como-jogar/juros-compostos": how_to_play_compound_interest,
     "como-jogar/comprar-com-margem": how_to_play_margin_buy,
     "como-jogar/risco-e-retorno": how_to_play_risk_return,
+    "como-jogar/como-ler-as-medias": how_to_play_reading_averages,
     "conquista/aviso": achievement_toast,
     "conquista/destaque": achievement_highlight,
     "conquistas/padrao": achievements_default,
