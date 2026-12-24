@@ -507,8 +507,18 @@ export const FIB_FAILURE = [16.18, 15.8, 15, 14.4, 13.6, 13.1, 12.8] as const;
 /** O preço de um nível de correção da subida: a máxima menos a fração do caminho. */
 export const retracement = (level: number) => FIB_SWING.high - (FIB_SWING.high - FIB_SWING.low) * level;
 
-/** Marcação a mercado: R$ 20.000 num Prefixado de 5 anos a 11,80%, olhado 2 anos depois da compra, quando o título novo paga 13,52%. */
-export const MARK_TO_MARKET = { start: 20_000, term: 5, elapsed: 2, rate: 0.118, marketRate: 0.1352 } as const;
+/**
+ * Marcação a mercado: R$ 20.000 num Prefixado de 5 anos a 11,80%, olhado 2 anos depois da compra, quando o título
+ * novo paga 13,52%, e de novo como se pagasse 10%.
+ */
+export const MARK_TO_MARKET = {
+  start: 20_000,
+  term: 5,
+  elapsed: 2,
+  rate: 0.118,
+  marketRate: 0.1352,
+  lowerRate: 0.1,
+} as const;
 
 /**
  * Valor pela curva (cresce à taxa travada), valor no vencimento e preço de mercado hoje: o
@@ -932,13 +942,16 @@ export const TREASURY_BONDS_TIMELINE = (() => {
 
 // Marcação a mercado, cena animada
 
-/** O valor pela curva e o preço de mercado do título no ano `year` (fracionário) do exemplo: o preço é o vencimento descontado à taxa de hoje. */
-export function markToMarketAt(year: number) {
-  const { start, term, rate, marketRate } = MARK_TO_MARKET;
+/**
+ * O valor pela curva e o preço de mercado do título no ano `year` (fracionário) do exemplo: o preço é o vencimento
+ * descontado à taxa do título novo, `newRate`.
+ */
+export function markToMarketAt(year: number, newRate: number = MARK_TO_MARKET.marketRate) {
+  const { start, term, rate } = MARK_TO_MARKET;
   const maturity = start * (1 + rate) ** term;
   return {
     curve: start * (1 + rate) ** year,
-    market: maturity / (1 + marketRate) ** (term - year),
+    market: maturity / (1 + newRate) ** (term - year),
   };
 }
 
@@ -953,11 +966,14 @@ export function markCoverLoss() {
 }
 
 /**
- * Linha do tempo da marcação. `year` é o dia de hoje no gráfico, que anda até ele em `move` segundos, acelerando e freando; `now`: a linha de hoje;
- * `proj`: a projeção da curva até o vencimento; `maturity`: o ponto do vencimento; `back`: até que ano o preço de mercado
- * já foi descontado de trás para a frente (5 = ainda não); `comparison`: as caixas do passo 2 (0 a 2); `why`: o texto
- * da conta de mercado; `market` e `markdown`: as células e o colchete de preço e de marcação; `cards`: as peças do passo 3
- * (0 a 2) e `rows` as linhas da cobertura (0 a 3); `wait`: o aviso do Tesouro Selic no passo 4.
+ * Linha do tempo da marcação. `year` é o dia de hoje no gráfico, que anda até ele em `move` segundos, acelerando e
+ * freando; `now`: a linha de hoje; `proj`: a projeção da curva até o vencimento; `maturity`: o ponto do vencimento;
+ * `back` e `lowerBack`: até que ano o preço de mercado, à taxa de hoje e à taxa menor, já foi descontado de trás para
+ * a frente (5 = ainda não); `comparison`: as caixas do passo 2 (0 a 2) e `consequence` o que cada uma acarreta (0 a
+ * 2); `why`: o preço com desconto e a conta dele; `market` e `markdown`: as células e o colchete de preço e de
+ * marcação; `cards`: as peças do passo 3 (0 a 2) e `rows` as linhas da cobertura (0 a 3); `lower`: a taxa do título
+ * novo caiu; `gain`: o preço de mercado subiu com ela; `lesson`: o fecho do passo 4; `wait`: o aviso do Tesouro Selic
+ * no passo 5.
  */
 export const MARK_TIMELINE = (() => {
   const at = (
@@ -970,12 +986,17 @@ export const MARK_TIMELINE = (() => {
       proj: boolean;
       maturity: boolean;
       back: number;
+      lowerBack: number;
       comparison: number;
+      consequence: number;
       why: boolean;
       market: boolean;
       markdown: boolean;
       cards: number;
       rows: number;
+      lower: boolean;
+      gain: boolean;
+      lesson: boolean;
       wait: boolean;
     }>,
   ) => ({
@@ -987,19 +1008,27 @@ export const MARK_TIMELINE = (() => {
     proj: false,
     maturity: false,
     back: 5,
+    lowerBack: 5,
     comparison: 0,
+    consequence: 0,
     why: false,
     market: false,
     markdown: false,
     cards: 0,
     rows: 0,
+    lower: false,
+    gain: false,
+    lesson: false,
     wait: false,
     ...state,
   });
   const { elapsed, term } = MARK_TO_MARKET;
   const reached = { year: elapsed, now: true, proj: true, maturity: true };
-  const priced = { ...reached, back: elapsed, comparison: 2, why: true, market: true };
+  const compared = { ...reached, comparison: 2, consequence: 2 };
+  const priced = { ...compared, back: elapsed, why: true, market: true };
   const marked = { ...priced, markdown: true };
+  const fallen = { ...marked, lower: true };
+  const risen = { ...fallen, lowerBack: elapsed, gain: true, lesson: true };
   return timeline(
     at(0, 0, {}),
     at(0.6, 0, { year: elapsed, move: 2 }),
@@ -1009,18 +1038,25 @@ export const MARK_TIMELINE = (() => {
     at(5.5, 1, reached),
     at(5.9, 1, { ...reached, comparison: 1 }),
     at(6.5, 1, { ...reached, comparison: 2 }),
-    at(7.6, 1, { ...reached, comparison: 2, back: elapsed, move: 2 }),
-    at(9.6, 1, priced),
-    at(12, 2, priced),
-    at(12.3, 2, marked),
-    at(13.2, 2, { ...marked, cards: 1 }),
-    at(14.4, 2, { ...marked, cards: 2 }),
-    at(15, 2, { ...marked, cards: 2, rows: 1 }),
-    at(15.6, 2, { ...marked, cards: 2, rows: 2 }),
-    at(16.4, 2, { ...marked, cards: 2, rows: 3 }),
-    at(18.5, 3, marked),
-    at(19, 3, { ...marked, year: term, move: 4 }),
-    at(23.6, 3, { ...marked, year: term, wait: true }),
+    at(7.4, 1, { ...reached, comparison: 2, consequence: 1 }),
+    at(8.6, 1, compared),
+    at(9.6, 1, { ...compared, back: elapsed, move: 2 }),
+    at(11.6, 1, priced),
+    at(15.5, 2, priced),
+    at(15.8, 2, marked),
+    at(16.7, 2, { ...marked, cards: 1 }),
+    at(17.9, 2, { ...marked, cards: 2 }),
+    at(18.5, 2, { ...marked, cards: 2, rows: 1 }),
+    at(19.1, 2, { ...marked, cards: 2, rows: 2 }),
+    at(19.9, 2, { ...marked, cards: 2, rows: 3 }),
+    at(22, 3, marked),
+    at(22.6, 3, { ...fallen, move: 1.4 }),
+    at(24.4, 3, { ...fallen, lowerBack: elapsed, move: 2 }),
+    at(26.4, 3, { ...fallen, lowerBack: elapsed, gain: true }),
+    at(28, 3, risen),
+    at(31, 4, risen),
+    at(31.5, 4, { ...risen, year: term, move: 4 }),
+    at(36.1, 4, { ...risen, year: term, wait: true }),
   );
 })();
 
@@ -1528,6 +1564,64 @@ export function priceSchedule(principal: number, annual: number, term: number) {
   }
   return { installment, interest, amortization, balance, totalInterest: cents(paid - principal) };
 }
+
+// Quitar antes do prazo
+
+/** O empréstimo do exemplo depois de `paid` parcelas, com o dinheiro da quitação rendendo abaixo ou acima do juro dele. */
+export const PREPAY = { paid: 12, low: 0.1, high: 0.18 } as const;
+
+/**
+ * Quitar contra seguir pagando: `left` soma as parcelas que faltam, `owed` é o saldo de hoje e `saved` o juro que
+ * ainda não correu. `low` e `high` são o que o saldo rende aplicado enquanto as parcelas saem dele, e a diferença
+ * para o juro poupado.
+ */
+export function prepayExample() {
+  const { principal, term } = LOAN_RATE;
+  const schedule = priceSchedule(principal, LOAN_ANNUAL_RATE, term);
+  const installment = Math.round(schedule.installment);
+  const left = installment * (term - PREPAY.paid);
+  const owed = Math.round(schedule.balance[PREPAY.paid]!);
+  const saved = left - owed;
+  const invest = (annual: number) => {
+    const rate = monthlyRate(annual);
+    let money = schedule.balance[PREPAY.paid]!;
+    let earned = 0;
+    for (let month: number = PREPAY.paid; month < term; month += 1) {
+      earned += money * rate;
+      money = money * (1 + rate) - schedule.installment;
+    }
+    const yielded = Math.round(earned);
+    return { yielded, gap: Math.abs(yielded - saved) };
+  };
+  return { schedule, installment, left, owed, saved, low: invest(PREPAY.low), high: invest(PREPAY.high) };
+}
+
+/** As falas de cada passo de quitar antes, com os trechos parando um quadro antes do seguinte. */
+export const PREPAY_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 8.95 }],
+  [9, 1, { until: 20.95 }],
+  [21, 2, { until: 27.95 }],
+  [28, 3, { until: 34.95 }],
+  [35, 4, { until: 48.55 }],
+  [48.6, 5, { until: 59 }],
+);
+
+// IR e IOF da renda fixa
+
+/** Os resgates da cena, em dias corridos: o do 10º dia, um em cada faixa do IR e o de um ano. */
+export const TAX_DAYS = { early: 10, late: [90, 270, 540, 800], year: 366 } as const;
+
+/** Os trechos da cena do imposto, parando do mesmo jeito. */
+export const TAX_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 9.55 }],
+  [9.6, 1, { until: 15.95 }],
+  [16, 2, { until: 29.55 }],
+  [29.6, 3, { until: 42.95 }],
+  [43, 4, { until: 60.95 }],
+  [61, 5, { until: 76 }],
+);
 
 /**
  * Linha do tempo do juro do empréstimo. `interest`: o juro do 1º mês em cena; `cursor`: até qual parcela o calendário
@@ -2263,15 +2357,16 @@ export const SELIC_TIMELINE = storyline(
   [23.9, 3, { shop: 1, move: 1.6 }],
 );
 
-/** Juro real: o juro de R$ 1.000 em um ano e o que os preços levam dele. */
+/** Juro real: a Selic e o IPCA de partida e os dois rumos que a Selic toma. */
 export const REAL_RATE = {
-  amount: 1_000,
   selic: 10,
   low: 7,
   high: 13,
   ipca: 4,
   /** Pontos de IPCA que a Selic 3 pontos fora do lugar soma ou tira em um ano. */
   push: 0.9,
+  /** Crescimento do PIB em um ano com a Selic parada, em %. */
+  growth: 2,
   /** Pontos de crescimento ao ano por ponto de juro real. */
   growthPerPoint: 0.4,
 } as const;
@@ -2279,41 +2374,38 @@ export const REAL_RATE = {
 /** Parte do efeito do juro que já chegou aos preços depois de `month` meses. */
 const realRateReach = (month: number) => piecewise([0, 3, 6, 9, 12], [0, 0.15, 0.5, 0.85, 1], month);
 
-/** Reais que sobem os preços das compras de R$ 1.000: `direction` é 1 com o juro baixo e −1 com o juro alto. */
-export const realRateInflation = (month: number, direction: number) =>
-  ((REAL_RATE.ipca + direction * REAL_RATE.push * realRateReach(month)) * REAL_RATE.amount) / 100;
+/** O IPCA `month` meses depois da Selic mudar: `direction` é 1 com ela em alta, −1 em queda e 0 parada. */
+export const realRateIpca = (month: number, direction: number) =>
+  REAL_RATE.ipca - direction * REAL_RATE.push * realRateReach(month);
 
+/** O tamanho do PIB com 100 hoje (`month` 0): antes, o caminho é o de sempre; depois, segue o rumo da Selic. */
+export function realRateGdp(month: number, direction: number) {
+  const { growth, growthPerPoint, high, selic } = REAL_RATE;
+  const pace = month < 0 ? growth : growth - direction * growthPerPoint * (high - selic);
+  return 100 + (pace * Math.min(month, 12)) / 12;
+}
+
+/** Os três fins de um ano: a Selic parada, em alta e em queda, com o juro real e o crescimento ganho ou perdido. */
 export function realRateExample() {
-  const interest = (selic: number) => (REAL_RATE.amount * selic) / 100;
-  const scenario = (selic: number, direction: number) => ({
-    interest: interest(selic),
-    inflation: realRateInflation(12, direction),
-    left: interest(selic) - realRateInflation(12, direction),
-    growth: -REAL_RATE.growthPerPoint * (selic - REAL_RATE.selic),
-  });
+  const scenario = (selic: number, direction: number) => {
+    const ipca = realRateIpca(12, direction);
+    return { selic, ipca, real: selic - ipca, growth: realRateGdp(12, direction) - realRateGdp(12, 0) };
+  };
   return {
-    today: { interest: interest(REAL_RATE.selic), inflation: realRateInflation(0, 0) },
-    low: scenario(REAL_RATE.low, 1),
-    high: scenario(REAL_RATE.high, -1),
+    today: scenario(REAL_RATE.selic, 0),
+    high: scenario(REAL_RATE.high, 1),
+    low: scenario(REAL_RATE.low, -1),
   };
 }
 
-/** A Selic em cena, que a linha do tempo move. */
-const REAL_RATE_START: number = REAL_RATE.selic;
-
-/** `drop`: notas caindo na pilha. `split`: as compras levando as de baixo. Os passos 3 e 4 partem do mês 0. */
+/** Os trechos da cena do juro real, parando um quadro antes do seguinte. */
 export const REAL_RATE_TIMELINE = storyline(
-  { rate: REAL_RATE_START, drop: 0, split: 0, month: 0, direction: 0, seal: false },
-  [0, 0],
-  [0.3, 0, { drop: 1, move: 1.6 }],
-  [5.5, 1],
-  [6.1, 1, { split: 1, move: 1.4 }],
-  [12, 2, { direction: 1 }],
-  [12.2, 2, { rate: REAL_RATE.low, move: 1 }],
-  [13.6, 2, { month: 12, seal: true, move: 3.6 }],
-  [19, 3, { month: 0, direction: -1, seal: false }],
-  [19.2, 3, { rate: REAL_RATE.high, move: 1 }],
-  [20.6, 3, { month: 12, seal: true, move: 4 }],
+  { until: 0 },
+  [0, 0, { until: 9.55 }],
+  [9.6, 1, { until: 23.95 }],
+  [24, 2, { until: 35.95 }],
+  [36, 3, { until: 53.95 }],
+  [54, 4, { until: 62 }],
 );
 
 /** Dívida, em % do PIB, a partir da qual o mercado cobra prêmio de risco. */

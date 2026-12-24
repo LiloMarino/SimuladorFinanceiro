@@ -125,6 +125,7 @@ import {
   ipcaPlusRate,
   MARK_COVER,
   MARK_TIMELINE,
+  MARK_TO_MARKET,
   markCoverLoss,
   markToMarketAt,
   selicAt,
@@ -201,9 +202,14 @@ import {
   stateCompanyExample,
   sovereignExample,
   SEATS,
+  PREPAY_TIMELINE,
+  prepayExample,
+  TAX_DAYS,
+  TAX_TIMELINE,
 } from "./concept-examples";
 import { BACKTEST_RUN } from "./backtest-futures-runs";
 import { findTopic } from "./topics";
+import { stageClockAt } from "../stage/fake-fixed-income";
 
 describe("alavancagem", () => {
   it("é a dívida sobre o dinheiro do jogador: 50%, 100% e, depois da queda, 125%", () => {
@@ -703,13 +709,28 @@ describe("marcação a mercado, cena animada", () => {
     expect(MARK_COVER.daily + MARK_COVER.selic + MARK_COVER.fixed).toBe(MARK_COVER.expense);
   });
 
-  it("o hoje do gráfico anda dos 2 anos aos 5 no passo 4 e termina esperando o vencimento", () => {
-    const years = MARK_TIMELINE.filter((beat) => beat.step === 3).map((beat) => beat.year);
+  it("o hoje do gráfico anda dos 2 anos aos 5 no passo 5 e termina esperando o vencimento", () => {
+    const years = MARK_TIMELINE.filter((beat) => beat.step === 4).map((beat) => beat.year);
 
     expect(years[0]).toBe(2);
     expect(years.at(-1)).toBe(5);
     expect(years).toEqual([...years].sort((a, b) => a - b));
     expect(MARK_TIMELINE.at(-1)).toMatchObject({ wait: true, markdown: true });
+  });
+
+  it("com a taxa a 13,52% o título perde R$ 1.119,16 e a 10% ganha R$ 1.247,39", () => {
+    const high = markToMarketAt(2);
+    const low = markToMarketAt(2, MARK_TO_MARKET.lowerRate);
+
+    expect([high.curve, high.market, low.market].map((value) => value.toFixed(2))).toEqual([
+      "24998.48",
+      "23879.32",
+      "26245.87",
+    ]);
+    expect([high.market - high.curve, low.market - low.curve].map((value) => value.toFixed(2))).toEqual([
+      "-1119.16",
+      "1247.39",
+    ]);
   });
 });
 
@@ -937,11 +958,16 @@ describe("governo e economia", () => {
     expect(credibility.at(-1)).toBe(68);
   });
 
-  it("juro real: sobram R$ 60 hoje, R$ 21 com a Selic a 7% e R$ 99 a 13%", () => {
-    const { today, low, high } = realRateExample();
-    expect(today.interest - today.inflation).toBe(60);
-    expect([low.left, high.left].map(Math.round)).toEqual([21, 99]);
+  it("juro real: 6% hoje, 9,9% com a Selic a 13% e 2,1% a 7%, com o PIB 1,2 ponto para cada lado", () => {
+    const { today, high, low } = realRateExample();
+    const rounded = [today, high, low].map(({ ipca, real }) => [ipca.toFixed(1), real.toFixed(1)]);
+    expect(rounded).toEqual([
+      ["4.0", "6.0"],
+      ["3.1", "9.9"],
+      ["4.9", "2.1"],
+    ]);
     expect(high.growth).toBeCloseTo(-1.2, 10);
+    expect(low.growth).toBeCloseTo(1.2, 10);
   });
 
   it("ligações: o corte dá R$ 64 bi de PIB em 18 meses e R$ 654 bi de dívida em 48", () => {
@@ -979,7 +1005,7 @@ describe("governo e economia", () => {
 
   it.each([
     ["Selic e Copom", SELIC_TIMELINE, 27, [0, 6, 12.5, 19]],
-    ["juro real", REAL_RATE_TIMELINE, 27, [0, 5.5, 12, 19]],
+    ["juro real", REAL_RATE_TIMELINE, 62, [0, 9.6, 24, 36, 54]],
     ["ligações da economia", ECONOMY_TIMELINE, 26, [0, 6.5, 12.5, 18]],
     ["dólar", EXCHANGE_TIMELINE, 26.5, [0, 5.5, 12, 18.5]],
     ["conta do governo", PUBLIC_DEBT_TIMELINE, 27, [0, 6, 12.5, 19]],
@@ -1265,5 +1291,41 @@ describe("exemplos da trilha Análise", () => {
     expect(example.push).toBeCloseTo(0.01, 6);
     expect([example.next, example.plain, example.cost].map(Math.round)).toEqual([10_129, 10_029, 100]);
     expect(example.waits.map((wait) => wait.cost)).toEqual([100, 60, 30, 0]);
+  });
+});
+
+describe("renda fixa e crédito, cenas animadas", () => {
+  it("IR e IOF de R$ 5.000 no CDB: o que rende, o que cada imposto leva e o que fica", () => {
+    const cents = (days: number) => {
+      const { yieldAmount, iof, incomeTax, kept } = stageClockAt(days);
+      return [yieldAmount, iof, incomeTax, kept].map((value) => value.toFixed(2));
+    };
+
+    expect(cents(TAX_DAYS.early)).toEqual(["15.15", "10.00", "1.16", "3.99"]);
+    expect(TAX_DAYS.late.map(cents)).toEqual([
+      ["122.51", "0.00", "27.56", "94.95"],
+      ["378.63", "0.00", "75.73", "302.90"],
+      ["785.93", "0.00", "137.54", "648.39"],
+      ["1207.62", "0.00", "181.14", "1026.48"],
+    ]);
+    expect(cents(TAX_DAYS.year)).toEqual(["520.84", "0.00", "91.15", "429.69"]);
+  });
+
+  it("quitar antes: poupa R$ 2.080, que o dinheiro a 10% não paga e a 18% paga", () => {
+    const { installment, left, owed, saved, low, high } = prepayExample();
+
+    expect([installment, left, owed, saved]).toEqual([2402, 28_824, 26_744, 2080]);
+    expect(low).toEqual({ yielded: 1376, gap: 704 });
+    expect(high).toEqual({ yielded: 2507, gap: 427 });
+  });
+
+  it.each([
+    ["imposto", TAX_TIMELINE, 76, [0, 9.6, 16, 29.6, 43, 61]],
+    ["quitar", PREPAY_TIMELINE, 59, [0, 9, 21, 28, 35, 48.6]],
+    ["marcação", MARK_TIMELINE, 36.5, [0, 5.5, 15.5, 22, 31]],
+  ] as const)("%s: cada passo começa na hora do roteiro", (_name, timeline, duration, starts) => {
+    expect(starts.map((_, step) => timeline.find((beat) => beat.step === step)?.start)).toEqual(starts);
+    expect(timeline.every((beat, index) => beat.start >= (timeline[index - 1]?.start ?? 0))).toBe(true);
+    expect(timeline.at(-1)?.start).toBeLessThan(duration);
   });
 });

@@ -44,14 +44,14 @@ const DAY_MS = 86_400_000;
 const IOF_TABLE = [
   96, 93, 90, 86, 83, 80, 76, 73, 70, 66, 63, 60, 56, 53, 50, 46, 43, 40, 36, 33, 30, 26, 23, 20, 16, 13, 10, 6, 3,
 ];
-const IOF_FREE_DAYS = IOF_TABLE.length + 1;
+export const IOF_FREE_DAYS = IOF_TABLE.length + 1;
 /** O IR pelos dias corridos de aplicação: até o limite de cada faixa, e depois dela a alíquota final. */
-const IR_BRACKETS: readonly (readonly [number, number])[] = [
+export const IR_BRACKETS: readonly (readonly [number, number])[] = [
   [180, 0.225],
   [360, 0.2],
   [720, 0.175],
 ];
-const IR_FLOOR = 0.15;
+export const IR_FLOOR = 0.15;
 const EPSILON = 1e-7;
 
 /** Arredonda para centavos com o meio para o par, como o servidor. */
@@ -86,7 +86,8 @@ function businessDaysBetween(from: string, to: string): number {
 
 const daysBetween = (from: string, to: string) => Math.round((timeOf(to) - timeOf(from)) / DAY_MS);
 
-const iofRateAt = (daysHeld: number) => (daysHeld >= IOF_FREE_DAYS ? 0 : IOF_TABLE[Math.max(daysHeld, 1) - 1]! / 100);
+export const iofRateAt = (daysHeld: number) =>
+  daysHeld >= IOF_FREE_DAYS ? 0 : IOF_TABLE[Math.max(daysHeld, 1) - 1]! / 100;
 
 const incomeTaxRateAt = (daysHeld: number) => IR_BRACKETS.find(([maxDays]) => daysHeld <= maxDays)?.[1] ?? IR_FLOOR;
 

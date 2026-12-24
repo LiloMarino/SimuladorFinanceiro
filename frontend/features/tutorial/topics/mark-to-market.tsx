@@ -2,15 +2,22 @@ import { motion, useTransform, type MotionValue } from "motion/react";
 import { Check, Hourglass, Landmark, Lock, Receipt, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { displayMoney, displayMoneyWhole, displayNumber, displaySignedMoney } from "@/shared/lib/utils/display";
+import {
+  displayMoney,
+  displayMoneyWhole,
+  displayNumber,
+  displayPercent,
+  displaySignedMoney,
+} from "@/shared/lib/utils/display";
 import { Figure } from "../figure/figure";
-import { SPRING, useInstantMotion, useMotionFlag, useTween } from "../figure/motion-core";
+import { SPRING, SPRING_SOFT, useInstantMotion, useMotionFlag, useTween } from "../figure/motion-core";
 import { MARK_COVER, MARK_TIMELINE, MARK_TO_MARKET, markCoverLoss, markToMarketAt } from "../lib/concept-examples";
 import type { IllustrationProps } from "../lib/topics";
 
-const { term, elapsed } = MARK_TO_MARKET;
+const { term, elapsed, rate, marketRate, lowerRate } = MARK_TO_MARKET;
 const MATURITY = markToMarketAt(term).curve;
 const TODAY = markToMarketAt(elapsed);
+const TODAY_LOWER = markToMarketAt(elapsed, lowerRate);
 const YEARS = Array.from({ length: term + 1 }, (_, year) => year);
 const VALUE_MIN = 18_500;
 const VALUE_MAX = 36_500;
@@ -33,7 +40,17 @@ const PATHS = {
   curve: pathOf((year) => markToMarketAt(year).curve, 0, term),
   projection: pathOf((year) => markToMarketAt(year).curve, elapsed, term),
   market: pathOf((year) => markToMarketAt(year).market, elapsed, term),
+  lower: pathOf((year) => markToMarketAt(year, lowerRate).market, elapsed, term),
 };
+
+/** Preço de mercado no ano, entre a taxa de hoje (`gain` 0) e a taxa menor (`gain` 1). */
+function marketAt(year: number, gain: number) {
+  const high = markToMarketAt(year).market;
+  return high + (markToMarketAt(year, lowerRate).market - high) * gain;
+}
+
+const percent = (value: number) => displayPercent(value, 2, { trim: true });
+const signed = (value: number) => (value > 0.005 ? `+${displayMoney(value)}` : displaySignedMoney(value));
 
 const money = (value: number) => displayMoney(value);
 
@@ -63,7 +80,7 @@ function Cell({
   value: ReactNode;
   hint: ReactNode;
   show: boolean;
-  tone?: "negative" | "market" | undefined;
+  tone?: "negative" | "positive" | "market" | undefined;
 }) {
   return (
     <div
@@ -77,6 +94,7 @@ function Cell({
         className={cn(
           "font-mono text-sm font-semibold",
           tone === "negative" && "text-destructive",
+          tone === "positive" && "text-success",
           tone === "market" && "text-primary",
         )}
       >
@@ -144,7 +162,7 @@ function CoverRow({
   );
 }
 
-/** O valor do título pela curva, o preço de mercado de hoje e a marcação, até o vencimento. */
+/** O valor do título pela curva, o preço de mercado com a taxa em alta e em queda e a marcação, até o vencimento. */
 export default function MarkToMarketIllustration({ beat, step, still = false }: IllustrationProps) {
   return (
     <Figure.Frame still={still}>
@@ -156,34 +174,58 @@ export default function MarkToMarketIllustration({ beat, step, still = false }: 
 function Scene({ beat, step }: { beat: number; step: number }) {
   const now = MARK_TIMELINE[beat] ?? MARK_TIMELINE[0];
   const instant = useInstantMotion();
-  // Hoje, a projeção e o desconto de trás para a frente aceleram e freiam; o preço e a marcação contam do valor da curva até o seu
+  // Hoje, a projeção, o desconto de trás para a frente e a taxa do título novo aceleram e freiam; o preço e a
+  // marcação contam do valor da curva até o seu
   const year = useTween(now.year, now.move, "easeInOut");
   const projection = useTween(now.proj ? term : elapsed, now.move, "easeInOut");
   const back = useTween(now.back, now.move, "easeInOut");
+  const lowerBack = useTween(now.lowerBack, now.move, "easeInOut");
+  const newRate = useTween(now.lower ? lowerRate : marketRate, now.move, "easeInOut");
+  const gain = useTween(now.gain ? 1 : 0, 0.9, "easeInOut");
   const marketMix = useTween(now.market ? 1 : 0, 0.6);
   const markdownMix = useTween(now.markdown ? 1 : 0, 0.6);
   const atMaturity = useMotionFlag(year, (value) => value >= term - 0.01);
   const pastToday = useMotionFlag(year, (value) => value > elapsed + 0.01);
+  // Perto do vencimento o rótulo do ganho sai, e o valor do vencimento fica com o canto
+  const nearMaturity = useMotionFlag(year, (value) => value > 3.2);
   const bracket = now.markdown && !atMaturity;
+  const lowerLine = now.lowerBack < term;
+  const waiting = step === 4;
+  const yours = useMotionFlag(newRate, (value) => value < rate);
   const left = useTransform(year, (value) => `${px(value)}%`);
-  const curveTop = useTransform(year, (value) => `${py(markToMarketAt(value).curve)}%`);
-  const marketTop = useTransform([year, marketMix], ([value, mix]: number[]) => {
-    const { curve, market } = markToMarketAt(value ?? 0);
-    return `${py(curve + (market - curve) * (mix ?? 0))}%`;
+  const gapNow = useTransform([year, gain], ([value, mix]: number[]) => {
+    return marketAt(value ?? 0, mix ?? 0) - markToMarketAt(value ?? 0).curve;
   });
-  const bracketTop = curveTop;
-  const bracketHeight = useTransform([year, markdownMix], ([value, mix]: number[]) => {
-    const { curve, market } = markToMarketAt(value ?? 0);
-    return `${Math.abs(py(market) - py(curve)) * (mix ?? 0)}%`;
+  const positive = useMotionFlag(gapNow, (value) => value > 0);
+  const curveTop = useTransform(year, (value) => `${py(markToMarketAt(value).curve)}%`);
+  const marketTop = useTransform([year, marketMix, gain], ([value, mix, won]: number[]) => {
+    const { curve } = markToMarketAt(value ?? 0);
+    return `${py(curve + (marketAt(value ?? 0, won ?? 0) - curve) * (mix ?? 0))}%`;
+  });
+  const highTop = useTransform(year, (value) => `${py(markToMarketAt(value).market)}%`);
+  const bracketHeight = useTransform([year, markdownMix, gain], ([value, mix, won]: number[]) => {
+    const { curve } = markToMarketAt(value ?? 0);
+    return `${Math.abs(py(marketAt(value ?? 0, won ?? 0)) - py(curve)) * (mix ?? 0)}%`;
+  });
+  // O colchete desce da curva na perda e sobe dela no ganho
+  const bracketTop = useTransform([year, markdownMix, gain], ([value, mix, won]: number[]) => {
+    const { curve } = markToMarketAt(value ?? 0);
+    const rise = py(curve) - py(marketAt(value ?? 0, won ?? 0));
+    return `${py(curve) - Math.max(rise, 0) * (mix ?? 0)}%`;
+  });
+  const highHeight = useTransform(year, (value) => {
+    const { curve, market } = markToMarketAt(value);
+    return `${py(market) - py(curve)}%`;
   });
   const toLeft = useTransform(year, (value) => term - value);
   const curveClip = useTransform(year, (value) => `inset(-6px ${100 - px(value)}% -6px 0)`);
   const projectionClip = useTransform(projection, (value) => `inset(-6px ${100 - px(value)}% -6px 0)`);
   const backClip = useTransform(back, (value) => `inset(-6px 0 -6px ${px(value)}%)`);
-  const markdownAt = (value: number, mix: number) => {
-    const here = markToMarketAt(value);
-    return (here.market - here.curve) * mix;
-  };
+  const lowerClip = useTransform(lowerBack, (value) => `inset(-6px 0 -6px ${px(value)}%)`);
+  const markdownAt = (value: number, mix: number, won: number) =>
+    (marketAt(value, won) - markToMarketAt(value).curve) * mix;
+  const fade = "transition-opacity duration-300 ease-[cubic-bezier(0,0,0.58,1)] motion-reduce:transition-none";
+  const swap = instant ? { duration: 0 } : SPRING_SOFT;
 
   return (
     <>
@@ -214,34 +256,52 @@ function Scene({ beat, step }: { beat: number; step: number }) {
             now.market ? (
               <Figure.Live
                 bump={now.market}
-                of={[year, marketMix]}
-                format={(value, mix) => {
-                  const here = markToMarketAt(value);
-                  return money(here.curve + (here.market - here.curve) * mix);
+                of={[year, marketMix, gain]}
+                format={(value, mix, won) => {
+                  const { curve } = markToMarketAt(value);
+                  return money(curve + (marketAt(value, won) - curve) * mix);
                 }}
               />
             ) : (
               "—"
             )
           }
-          hint="o que o Tesouro paga hoje"
+          hint={
+            waiting ? (
+              <Figure.Live
+                of={[year]}
+                format={(value) => `a ${percent(marketRate)}: ${money(markToMarketAt(value).market)}`}
+              />
+            ) : (
+              "o que o Tesouro paga hoje"
+            )
+          }
         />
         <Cell
           show={now.markdown}
-          tone={atMaturity ? undefined : "negative"}
+          tone={atMaturity ? undefined : positive ? "positive" : "negative"}
           label="Marcação"
           value={
             now.markdown ? (
               <Figure.Live
                 bump={now.markdown}
-                of={[year, markdownMix]}
-                format={(value, mix) => displaySignedMoney(markdownAt(value, mix))}
+                of={[year, markdownMix, gain]}
+                format={(value, mix, won) => signed(markdownAt(value, mix, won))}
               />
             ) : (
               "—"
             )
           }
-          hint="mercado menos curva"
+          hint={
+            waiting ? (
+              <Figure.Live
+                of={[year]}
+                format={(value) => `a ${percent(marketRate)}: ${signed(markdownAt(value, 1, 0))}`}
+              />
+            ) : (
+              "mercado menos curva"
+            )
+          }
         />
       </div>
 
@@ -262,7 +322,8 @@ function Scene({ beat, step }: { beat: number; step: number }) {
           {/* Hoje */}
           <motion.div
             className={cn(
-              "absolute inset-y-0 border-l border-dashed border-muted-foreground transition-opacity duration-300 ease-[cubic-bezier(0,0,0.58,1)] motion-reduce:transition-none",
+              "absolute inset-y-0 border-l border-dashed border-muted-foreground",
+              fade,
               !now.now && "opacity-0",
             )}
             style={{ left }}
@@ -294,15 +355,28 @@ function Scene({ beat, step }: { beat: number; step: number }) {
               vectorEffect="non-scaling-stroke"
               style={{ clipPath: projectionClip }}
             />
-            <motion.path
-              d={PATHS.market}
-              fill="none"
-              className="stroke-primary"
-              strokeWidth={2}
-              strokeDasharray="6 4"
-              vectorEffect="non-scaling-stroke"
-              style={{ clipPath: backClip }}
-            />
+            <g className={cn(fade, lowerLine && "opacity-40")}>
+              <motion.path
+                d={PATHS.market}
+                fill="none"
+                className="stroke-primary"
+                strokeWidth={2}
+                strokeDasharray="6 4"
+                vectorEffect="non-scaling-stroke"
+                style={{ clipPath: backClip }}
+              />
+            </g>
+            <g className={cn(fade, !lowerLine && "opacity-0")}>
+              <motion.path
+                d={PATHS.lower}
+                fill="none"
+                className="stroke-primary"
+                strokeWidth={2}
+                strokeDasharray="6 4"
+                vectorEffect="non-scaling-stroke"
+                style={{ clipPath: lowerClip }}
+              />
+            </g>
             <motion.path
               d={PATHS.curve}
               fill="none"
@@ -311,14 +385,26 @@ function Scene({ beat, step }: { beat: number; step: number }) {
               vectorEffect="non-scaling-stroke"
               style={{ clipPath: curveClip }}
             />
-            <motion.path
-              d={PATHS.market}
-              fill="none"
-              className="stroke-primary"
-              strokeWidth={2.5}
-              vectorEffect="non-scaling-stroke"
-              style={{ clipPath: curveClip }}
-            />
+            <g className={cn(fade, lowerLine && "opacity-40")}>
+              <motion.path
+                d={PATHS.market}
+                fill="none"
+                className="stroke-primary"
+                strokeWidth={2.5}
+                vectorEffect="non-scaling-stroke"
+                style={{ clipPath: curveClip }}
+              />
+            </g>
+            <g className={cn(fade, !lowerLine && "opacity-0")}>
+              <motion.path
+                d={PATHS.lower}
+                fill="none"
+                className="stroke-primary"
+                strokeWidth={2.5}
+                vectorEffect="non-scaling-stroke"
+                style={{ clipPath: curveClip }}
+              />
+            </g>
           </svg>
 
           {/* Rótulos das linhas */}
@@ -334,39 +420,94 @@ function Scene({ beat, step }: { beat: number; step: number }) {
               {displayMoney(MATURITY)} no vencimento
             </span>
             <span
-              className="absolute -translate-x-full -translate-y-[calc(100%+10px)] text-xs whitespace-nowrap text-secondary-foreground"
+              className={cn(
+                "absolute -translate-x-full -translate-y-[calc(100%+10px)] text-xs whitespace-nowrap text-secondary-foreground",
+                fade,
+                lowerLine && "opacity-0",
+              )}
               style={{ left: `${px(3.4)}%`, top: `${py(markToMarketAt(3.4).curve)}%` }}
+            >
+              curva, 11,80% ao ano
+            </span>
+            {/* Com as duas linhas de preço, o rótulo da curva fica embaixo dela, antes de hoje */}
+            <span
+              className={cn(
+                "absolute -translate-x-full translate-y-1 pr-1.5 text-xs whitespace-nowrap text-secondary-foreground",
+                fade,
+                !lowerLine && "opacity-0",
+              )}
+              style={{ left: `${px(elapsed)}%`, top: `${py(markToMarketAt(0.6).curve)}%` }}
             >
               curva, 11,80% ao ano
             </span>
           </Figure.Reveal>
           <Figure.Reveal show={now.back < term} className="absolute inset-0">
             <span
-              className="absolute translate-y-5 font-mono text-xs font-semibold whitespace-nowrap text-primary"
+              className={cn(
+                "absolute translate-y-5 font-mono text-xs font-semibold whitespace-nowrap text-primary",
+                fade,
+                lowerLine && "opacity-50",
+              )}
               style={{ left: `${px(3)}%`, top: `${py(markToMarketAt(3).market)}%` }}
             >
-              {displayNumber(MARK_TO_MARKET.marketRate * 100)}% ao ano
+              {percent(marketRate)} ao ano
+            </span>
+          </Figure.Reveal>
+          <Figure.Reveal show={lowerLine} className="absolute inset-0">
+            <span
+              className="absolute -translate-x-full -translate-y-[calc(100%+4px)] font-mono text-xs font-semibold whitespace-nowrap text-primary"
+              style={{ left: `${px(3)}%`, top: `${py(markToMarketAt(3, lowerRate).market)}%` }}
+            >
+              {percent(lowerRate)} ao ano
             </span>
           </Figure.Reveal>
 
           {/* Marcação: o colchete entre a curva e o mercado */}
           <motion.div
             className={cn(
-              "absolute ml-2.5 w-1 border-y-2 border-r-2 border-destructive transition-opacity duration-300 ease-[cubic-bezier(0,0,0.58,1)] motion-reduce:transition-none",
+              "absolute ml-2.5 w-1 border-y-2 border-r-2",
+              positive ? "border-success" : "border-destructive",
+              fade,
               !bracket && "opacity-0",
             )}
             style={{ left, top: bracketTop, height: bracketHeight }}
           >
-            <span className="absolute top-full left-2 mt-0.5 font-mono text-xs font-semibold whitespace-nowrap text-destructive">
+            <span
+              className={cn(
+                "absolute font-mono text-xs font-semibold whitespace-nowrap",
+                fade,
+                positive
+                  ? "right-full bottom-full mr-5 mb-0.5 text-success"
+                  : "top-full left-2 mt-0.5 text-destructive",
+                positive && nearMaturity && "opacity-0",
+              )}
+            >
               marcação{" "}
               <Figure.Live
-                of={[year, markdownMix]}
-                format={(value, mix) => displaySignedMoney(markdownAt(value, mix))}
+                of={[year, markdownMix, gain]}
+                format={(value, mix, won) => signed(markdownAt(value, mix, won))}
               />
             </span>
           </motion.div>
+          {/* Na espera, a marcação à taxa de hoje encolhe junto */}
+          <motion.div
+            className={cn(
+              "absolute ml-2.5 w-1 border-y-2 border-r-2 border-destructive",
+              fade,
+              waiting && bracket ? "opacity-40" : "opacity-0",
+            )}
+            style={{ left, top: curveTop, height: highHeight }}
+          />
 
           {/* Pontos de hoje */}
+          <motion.span
+            className={cn(
+              "absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-primary bg-card",
+              fade,
+              !waiting && "opacity-0",
+            )}
+            style={{ left, top: highTop }}
+          />
           <motion.span
             className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-primary bg-card"
             initial={false}
@@ -402,6 +543,9 @@ function Scene({ beat, step }: { beat: number; step: number }) {
               <span className="text-xs text-secondary-foreground">O seu</span>
               <b className="font-mono text-sm font-semibold">11,80% ao ano</b>
               <em className="text-xs text-muted-foreground not-italic">comprado há 2 anos</em>
+              <Figure.Reveal show={now.consequence >= 2} className="text-xs font-semibold text-destructive">
+                ninguém paga o preço cheio por ele
+              </Figure.Reveal>
             </Figure.Reveal>
             <Figure.Reveal show={now.comparison >= 2} className="text-xs text-secondary-foreground">
               contra
@@ -411,10 +555,11 @@ function Scene({ beat, step }: { beat: number; step: number }) {
               className="grid rounded-lg border border-primary bg-card px-3 py-1.5"
             >
               <span className="text-xs text-secondary-foreground">O mesmo título, novo, hoje</span>
-              <b className="font-mono text-sm font-semibold text-primary">
-                {displayNumber(MARK_TO_MARKET.marketRate * 100)}% ao ano
-              </b>
-              <em className="text-xs text-muted-foreground not-italic">o que o comprador leva se comprar do Tesouro</em>
+              <b className="font-mono text-sm font-semibold text-primary">{percent(marketRate)} ao ano</b>
+              <em className="text-xs text-muted-foreground not-italic">o que o Tesouro vende hoje</em>
+              <Figure.Reveal show={now.consequence >= 1} className="text-xs font-semibold">
+                rende mais que o seu
+              </Figure.Reveal>
             </Figure.Reveal>
           </div>
           <Figure.Reveal
@@ -422,9 +567,9 @@ function Scene({ beat, step }: { beat: number; step: number }) {
             className="text-[13px] text-secondary-foreground [&_b]:font-semibold [&_b]:text-foreground"
           >
             <p>
-              Para levar o seu, o comprador só paga o preço que faz os <b>{displayMoney(MATURITY)}</b> do vencimento
-              renderem 13,52% ao ano nos {term - elapsed} anos que faltam: <b>{displayMoney(TODAY.market)}</b>. A linha
-              azul faz essa conta de trás para a frente.
+              O seu só sai com desconto: <s>{displayMoney(TODAY.curve)}</s> → <b>{displayMoney(TODAY.market)}</b>. É o
+              que faz os {displayMoney(MATURITY)} do vencimento renderem {percent(marketRate)} nos {term - elapsed} anos
+              que faltam.
             </p>
           </Figure.Reveal>
         </Figure.Reveal>
@@ -460,7 +605,50 @@ function Scene({ beat, step }: { beat: number; step: number }) {
           </Card>
         </Figure.Reveal>
 
-        <Figure.Reveal show={step === 3} className="absolute inset-0 grid grid-cols-2 content-start gap-2.5">
+        {/* E se a taxa cair? */}
+        <Figure.Reveal show={step === 3} className="absolute inset-0 grid content-start gap-2">
+          <div className="flex items-center gap-2.5">
+            <motion.div
+              layout
+              transition={swap}
+              className={cn("grid flex-1 rounded-lg border bg-card px-3 py-1.5", yours && "border-success")}
+              style={{ order: yours ? 3 : 1 }}
+            >
+              <span className="text-xs text-secondary-foreground">O seu</span>
+              <b className="font-mono text-sm font-semibold">11,80% ao ano</b>
+              <em className="text-xs text-muted-foreground not-italic">
+                {yours ? "agora é o que rende mais" : "comprado há 2 anos"}
+              </em>
+            </motion.div>
+            <span className="order-2 text-xs text-secondary-foreground">contra</span>
+            <motion.div
+              layout
+              transition={swap}
+              className={cn("grid flex-1 rounded-lg border bg-card px-3 py-1.5", !yours && "border-primary")}
+              style={{ order: yours ? 1 : 3 }}
+            >
+              <span className="text-xs text-secondary-foreground">O mesmo título, novo, hoje</span>
+              <b className="font-mono text-sm font-semibold text-primary">
+                <Figure.Live of={[newRate]} format={(value) => `${percent(value)} ao ano`} />
+              </b>
+              <em className="text-xs text-muted-foreground not-italic">
+                {yours ? "agora rende menos" : "o que o Tesouro vende hoje"}
+              </em>
+            </motion.div>
+          </div>
+          <Figure.Reveal show={now.gain} className="text-[13px] text-secondary-foreground">
+            <p>
+              O seu passa a valer <b className="font-semibold text-foreground">{displayMoney(TODAY_LOWER.market)}</b>,{" "}
+              <b className="font-semibold text-success">{signed(TODAY_LOWER.market - TODAY_LOWER.curve)}</b> acima da
+              curva.
+            </p>
+          </Figure.Reveal>
+          <Figure.Reveal show={now.lesson} className="text-[13px] font-semibold">
+            <p>O preço é esta conta. O que o mercado disputa todo dia é a taxa.</p>
+          </Figure.Reveal>
+        </Figure.Reveal>
+
+        <Figure.Reveal show={waiting} className="absolute inset-0 grid grid-cols-2 content-start gap-2.5">
           <Card
             show
             icon={<Hourglass className="size-3.5" />}
@@ -476,10 +664,11 @@ function Scene({ beat, step }: { beat: number; step: number }) {
           >
             {atMaturity ? (
               <>
-                O título paga a curva inteira: <b className="whitespace-nowrap">{displayMoney(MATURITY)}</b>.
+                Com a taxa em alta ou em queda, o título paga a curva inteira:{" "}
+                <b className="whitespace-nowrap">{displayMoney(MATURITY)}</b>.
               </>
             ) : (
-              "O preço de mercado anda para o valor do vencimento, e a marcação encolhe."
+              "Os dois preços de mercado andam para o vencimento, e as marcações encolhem."
             )}
           </Card>
           <Card show={now.wait} icon={<Landmark className="size-3.5" />} title="Tesouro Selic">
