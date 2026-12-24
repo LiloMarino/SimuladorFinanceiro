@@ -42,7 +42,6 @@
 | [**F395**](#f395) | Docs | README e docs revisados depois do jogo pela internet | M27 · 5.3 | — | Baixo | Bom | ⏳ |
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
-| [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 | — | Alto | Médio | ⏳ |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | — | — | — | 🔍 |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
 | [**F454**](#f454) | Feature | Expansão Empresas: criar uma empresa que produz de verdade | — | — | — | — | 🔍 |
@@ -55,7 +54,7 @@
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (53 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (54 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -87,6 +86,7 @@
 | **D27** | — | A dica lê o número, o Como jogar ensina o conceito | — | [F459](#f459), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478) | — | — | ✅ |
 | **D28** | — | O ensino tem quatro camadas, e o que se ensina decide a camada | — | [F458](#f458), [F459](#f459), [F460](#f460), [F461](#f461), [F469](#f469), [F470](#f470), [F471](#f471), [F472](#f472), [F473](#f473), [F474](#f474), [F475](#f475), [F476](#f476), [F477](#f477), [F478](#f478), [F479](#f479) | — | — | ✅ |
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
+| [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 | — | — | — | ✅ |
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | — | — | ✅ |
 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | — | — | ✅ |
@@ -127,7 +127,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 25/31 concluídos
+> **Progresso:** 26/31 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -156,7 +156,7 @@
 | 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | ✅ Concluído |
 | 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | ✅ Concluído |
 | 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
-| 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | ⏳ Pendente |
+| 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | — | ✅ Concluído |
 | 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | — | ✅ Concluído |
 | 28 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | [F461](#f461), [F451](#f451) | ⏳ Pendente |
 | 29 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | [F461](#f461), [F466](#f466) | ⏳ Pendente |
@@ -205,7 +205,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 · 25º | 1 | — | — | 🔍 |
-| [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 · 26º | 0 | Alto | Médio | ⏳ |
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 · 28º | 0 | Médio | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 · 29º | 0 | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 · 31º | 0 | Baixo | Bom | ⏳ |
@@ -234,7 +233,6 @@
 | **F81** | Manutenção | CORS restrito à mesma origem | — | — | M27 · 5.3 | [F6](#f6) | Baixo | Médio | Baixo | Médio |
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
-| **F445** | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | D29 | M30 · 5.2 | [F447](#f447) | Alto | Alto | Médio | Médio |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | Médio | Médio | Alto | Bom |
@@ -291,34 +289,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 
 <a id="f395"></a>
 **F395 — README e docs revisados depois do jogo pela internet.** Serve N25. Uma revisão geral do que apresenta o jogo, feita por último na versão, para mostrar o jogo pela internet e o servidor dedicado que a versão traz. A versão de Ensino já reescreve o README, regrava a demonstração e reorganiza a docs, mas sai antes do convite pela internet existir. Esta passada confere o README, a página inicial da docs, o Como usar (lobby, convite, servidor) e o Como jogar contra o jogo da versão, e atualiza o que ficou para trás: textos, capturas e a demonstração, se o lobby mudou o bastante para ela parecer antiga. Fica no fim da versão, depois de todos os outros itens.
-
-<a id="f445"></a>
-**F445 — Gestora que compra com margem e vende a descoberto.** Serve N43 e N33; condicionado por D29. Depende do dinheiro dos investidores com limite (F447), porque alavancar sobre um caixa que cresce sem limite só amplia o ciclo das emissões. Pedido do uso: operando a gestora, fez falta apostar na queda e comprar com dinheiro da corretora. Hoje as duas operações são só da conta pessoal, e na boleta da gestora o campo some sem explicação; a gestora só se endivida pelo empréstimo comum, em nome dela.
-
-**O que já existe.** O livro das operações alavancadas (`LeverageDesk`, `backend/features/variable_income/leverage.py`) é por conta, e o patrimônio da gestora já soma posição vendida, garantia e empréstimo da margem (`_equity_term`, `simulation_engine.py`): a cota refletiria a operação sem conta nova.
-
-**O que muda.**
-- **Tipo da gestora:** escolhido na fundação, ele limita quanto do patrimônio pode ficar preso em garantia: conservadora até 20%, ações até 40% e multimercado até 70%. A operação abre com 50% de garantia, então 70% sustentam uma posição de até 1,4 vez o patrimônio. Trocar o tipo depois passa pela assembleia.
-- **Dinheiro próprio em jogo:** para alavancar, o gestor e os co-gestores precisam ter juntos **10% das cotas**, em qualquer tipo, porque a taxa de performance premia a alta e a perda é dividida com os cotistas. Cada emissão dilui o fundador, então crescer e alavancar pede comprar cotas junto. Abaixo dos 10%, a operação aberta continua e nenhuma nova abre.
-- **Quem opera:** o gestor principal e o co-gestor.
-- **Recusas:** `_ensure_can_leverage` (`simulation.py`) deixa passar a gestora dentro do limite, e a boleta (`canLeverage`, `order-ticket.tsx`) mostra o campo e o quanto do limite está em uso.
-- **Custo, chamada de margem e corte:** o custo diário e a chamada percorrem `_participants()`, que tem só pessoas e bots. Sem incluir as gestoras, a operação delas não pagaria aluguel nem juro e nunca seria cortada. É a parte obrigatória do card.
-- **Quem recebe o aviso:** a chamada de margem da gestora vai para quem a administra.
-- **Documentação:** as páginas de estratégias, da carteira e do catálogo de estratégias dizem que a gestora não alavanca. A página da gestora ganha os limites com a fonte e a data-base: o art. 73 do [Anexo Normativo I da Resolução CVM 175](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/100/resol175consolid_Anexo01.pdf), que limita a garantia do fundo a 20%, 40% ou 70% do patrimônio conforme o tipo.
-
-- **Alvo e proteção na ordem de entrada** entram junto: `_ensure_can_attach_exit` (`simulation.py`) passa a aceitar a conta da gestora.
-- **O que o cotista vê** antes de comprar a cota: o tipo, o limite e quanto dele está em uso.
-- **As gestoras de uma partida salva** ficam conservadoras.
-
-**Quebra da gestora.** Uma alta forte contra a venda a descoberto pode custar mais do que a gestora tem, e hoje o jogo não tem fechamento de gestora. Com o patrimônio em zero ou menos depois do corte forçado:
-- as ordens são canceladas, as posições encerradas, e a cota sai do mercado a zero;
-- o cotista perde o que pôs e nada além, como no fundo de responsabilidade limitada, e a perda entra na apuração de IR dele como uma venda a zero;
-- a corretora absorve o que a gestora ainda devia (empréstimo, margem e taxa a pagar);
-- o jornal noticia, e a página da gestora fica só para consulta, como a da incorporada.
-
-**Fora do card:** o Fundo Soberano, que é dinheiro público, e a estratégia automática da gestora.
-
-**Aceite:** a operação da gestora paga aluguel e juro, recebe a chamada e é cortada como a pessoal; a que passa do limite do tipo ou tem menos de 10% com quem administra é recusada com o motivo; uma alta que zera o patrimônio fecha a gestora sem deixar dívida para cotista nem gestor.
 
 <a id="f469"></a>
 **F469 — Partida guiada "Ganhe a eleição".** Serve N25 e N34; condicionado por D28. O presidente é o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição. Ele vira duas partidas, com o formato e a tela da "Primeira partida": esta termina na posse, e "Governe o país" já começa presidente. Cada uma cabe em 5 a 8 minutos, e quem já sabe se eleger pula para a segunda.
@@ -546,6 +516,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 
 | ID | Tipo | Resumo | Serve | D# | Marco |
 | --- | --- | --- | --- | --- | --- |
+| **F445** | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | D29 | M30 · 5.2 |
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 |
 | **F447** | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | N23 | — | M30 · 5.2 |
 | **F448** | Melhoria | Taxa e distribuição que pesam na escolha do cotista | N23 | — | M30 · 5.2 |
@@ -571,6 +542,34 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
+
+<a id="f445"></a>
+**F445 — Gestora que compra com margem e vende a descoberto.** Serve N43 e N33; condicionado por D29. Depende do dinheiro dos investidores com limite (F447), porque alavancar sobre um caixa que cresce sem limite só amplia o ciclo das emissões. Pedido do uso: operando a gestora, fez falta apostar na queda e comprar com dinheiro da corretora. Hoje as duas operações são só da conta pessoal, e na boleta da gestora o campo some sem explicação; a gestora só se endivida pelo empréstimo comum, em nome dela.
+
+**O que já existe.** O livro das operações alavancadas (`LeverageDesk`, `backend/features/variable_income/leverage.py`) é por conta, e o patrimônio da gestora já soma posição vendida, garantia e empréstimo da margem (`_equity_term`, `simulation_engine.py`): a cota refletiria a operação sem conta nova.
+
+**O que muda.**
+- **Tipo da gestora:** escolhido na fundação, ele limita quanto do patrimônio pode ficar preso em garantia: conservadora até 20%, ações até 40% e multimercado até 70%. A operação abre com 50% de garantia, então 70% sustentam uma posição de até 1,4 vez o patrimônio. Trocar o tipo depois passa pela assembleia.
+- **Dinheiro próprio em jogo:** para alavancar, o gestor e os co-gestores precisam ter juntos **10% das cotas**, em qualquer tipo, porque a taxa de performance premia a alta e a perda é dividida com os cotistas. Cada emissão dilui o fundador, então crescer e alavancar pede comprar cotas junto. Abaixo dos 10%, a operação aberta continua e nenhuma nova abre.
+- **Quem opera:** o gestor principal e o co-gestor.
+- **Recusas:** `_ensure_can_leverage` (`simulation.py`) deixa passar a gestora dentro do limite, e a boleta (`canLeverage`, `order-ticket.tsx`) mostra o campo e o quanto do limite está em uso.
+- **Custo, chamada de margem e corte:** o custo diário e a chamada percorrem `_participants()`, que tem só pessoas e bots. Sem incluir as gestoras, a operação delas não pagaria aluguel nem juro e nunca seria cortada. É a parte obrigatória do card.
+- **Quem recebe o aviso:** a chamada de margem da gestora vai para quem a administra.
+- **Documentação:** as páginas de estratégias, da carteira e do catálogo de estratégias dizem que a gestora não alavanca. A página da gestora ganha os limites com a fonte e a data-base: o art. 73 do [Anexo Normativo I da Resolução CVM 175](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/100/resol175consolid_Anexo01.pdf), que limita a garantia do fundo a 20%, 40% ou 70% do patrimônio conforme o tipo.
+
+- **Alvo e proteção na ordem de entrada** entram junto: `_ensure_can_attach_exit` (`simulation.py`) passa a aceitar a conta da gestora.
+- **O que o cotista vê** antes de comprar a cota: o tipo, o limite e quanto dele está em uso.
+- **As gestoras de uma partida salva** ficam conservadoras.
+
+**Quebra da gestora.** Uma alta forte contra a venda a descoberto pode custar mais do que a gestora tem, e hoje o jogo não tem fechamento de gestora. Com o patrimônio em zero ou menos depois do corte forçado:
+- as ordens são canceladas, as posições encerradas, e a cota sai do mercado a zero;
+- o cotista perde o que pôs e nada além, como no fundo de responsabilidade limitada, e a perda entra na apuração de IR dele como uma venda a zero;
+- a corretora absorve o que a gestora ainda devia (empréstimo, margem e taxa a pagar);
+- o jornal noticia, e a página da gestora fica só para consulta, como a da incorporada.
+
+**Fora do card:** o Fundo Soberano, que é dinheiro público, e a estratégia automática da gestora.
+
+**Aceite:** a operação da gestora paga aluguel e juro, recebe a chamada e é cortada como a pessoal; a que passa do limite do tipo ou tem menos de 10% com quem administra é recusada com o motivo; uma alta que zera o patrimônio fecha a gestora sem deixar dívida para cotista nem gestor.
 
 <a id="f446"></a>
 **F446 — Cota de gestora que oscila todo dia.** Serve N23. Do playtest de 23/12: o preço da cota é uma linha reta, e uma compra forte deixa 20% de ágio por meses. Medido em duas partidas, o fechamento repete o do dia anterior, com volume zero, em 98% a 99% dos pregões.
