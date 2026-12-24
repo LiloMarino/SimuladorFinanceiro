@@ -53,12 +53,11 @@
 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F470**](#f470) | Feature | Partida guiada da gestora | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 | — | Alto | Bom | ⏳ |
-| [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | Alto | Bom | ⏳ |
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F480**](#f480) | Docs | Demonstração regravada para a 5.2 | M30 · 5.2 | — | Baixo | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (50 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (51 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -111,6 +110,7 @@
 | [**F473**](#f473) | Melhoria | Cena piloto do roteiro novo: Médias móveis | M30 · 5.2 | — | — | — | ✅ |
 | [**F474**](#f474) | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | M30 · 5.2 | — | — | — | ✅ |
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 | — | — | — | ✅ |
+| [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 | — | — | — | ✅ |
 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | M30 · 5.2 | — | — | — | ✅ |
 
 </details>
@@ -127,7 +127,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 22/31 concluídos
+> **Progresso:** 23/31 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -140,7 +140,7 @@
 | 7 | [**F472**](#f472) | Melhoria | Tutoriais de indicadores e padrão de vela com compra, venda e o erro na cena | — | ✅ Concluído |
 | 8 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | — | ✅ Concluído |
 | 9 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | [F473](#f473) | ⏳ Pendente |
-| 10 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | [F473](#f473) | ⏳ Pendente |
+| 10 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | — | ✅ Concluído |
 | 11 | [**F478**](#f478) | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | — | ✅ Concluído |
 | 12 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | — | ✅ Concluído |
 | 13 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | — | ✅ Concluído |
@@ -205,7 +205,6 @@
 | ID | Tipo | Resumo | Marco | Destrava | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 · 9º | 0 | Alto | Bom | ⏳ |
-| [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 · 10º | 0 | Alto | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 · 25º | 1 | — | — | 🔍 |
 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 · 26º | 0 | Alto | Médio | ⏳ |
@@ -242,7 +241,6 @@
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F476** | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
-| **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Baixo | Alto | Bom |
 | **F479** | Feature | Partida guiada "Governe o país" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F466](#f466) | Médio | Médio | Alto | Bom |
 | **F480** | Docs | Demonstração regravada para a 5.2 | N25 | — | M30 · 5.2 | — | Baixo | Baixo | Médio | Bom |
 
@@ -416,44 +414,6 @@ A assembleia fica fora: é o caso raro, e pediria concorrentes simulados.
 **Custo:** as quatro são desenhadas pela impeccable, com duas variantes. Os dois tópicos novos, o da taxa e o da fusão, entram na trilha, e a dica de cada assunto aponta para o seu.
 
 **Aceite:** com o texto lateral coberto, dá para dizer por que se paga mais do que a cota vale, quanto cada taxa levou, de onde sai o rendimento e o que acontece com quem votou a favor e contra na fusão; nenhum rótulo se sobrepõe; o preço de ranking não aparece em tópico nenhum; todo número está coberto por teste.
-
-<a id="f477"></a>
-**F477 — Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. Quatro destes tópicos usam colunas paradas com cartões, o estilo banido na cena piloto (F473). "Retorno sobre o aportado", da mesma trilha, é a referência do que funciona, e a cena dele não muda.
-
-**1. "Retorno anual e acumulado"** (`topics/portfolio-returns.tsx`), refeito para responder a pergunta que o relatório deixa: por que ele mostra dois retornos?
-- Dois jogadores com as mesmas ações, que sobem 20% no ano, e os mesmos R$ 20.000 do bolso. Um põe tudo no começo; o outro põe R$ 2.000 no começo e R$ 18.000 perto do fim, quando a alta já tinha passado (faltava ir de +18% a +20%).
-- O primeiro termina com R$ 24.000 (**+20%** sobre o aportado); o segundo, com R$ 20.705 (**+3,5%**).
-- **Decidido em 24/12/2026, a partir dos desenhos:** três andares no mesmo tempo. Em cima, o preço da cota; embaixo, o dinheiro de cada jogador. No dia do aporte, uma linha corta os três: o segundo jogador dá um salto e a cota segue igual. Os dois retornos ficam juntos na tela.
-- A linha da **cota** é a mesma para os dois, de 1,00 a 1,20: aporte não a move. O **acumulado** é ela, e mede a escolha dos investimentos; o "sobre o aportado" mede o bolso.
-- **Anual** é o mesmo número no ritmo de um ano: +2% em 3 meses, repetidos por quatro trimestres, dão 8,2%.
-
-**2. "Índices de Sharpe e Sortino"** (`topics/sharpe-sortino.tsx`), refeito com linhas. Duas carteiras com o mesmo retorno de 18% e CDI de 10%, uma calma e outra agitada.
-- **Decidido em 24/12/2026, a partir dos desenhos:** lado a lado, uma coluna por carteira, com a linha em cima, um risquinho para o quanto andou em cada dia embaixo e a conta escrita. No Sortino, os dias de alta apagam.
-- As duas chegam ao mesmo lugar, 8 pontos acima do CDI. A pergunta é quanto cada uma balançou no caminho.
-- **Sharpe** divide o ganho pelo balanço: 8 ÷ 16 = 0,50 na agitada, 8 ÷ 8 = 1,00 na calma. O mesmo retorno, com metade do susto.
-- **Sortino** apaga da linha os dias de alta e conta só as quedas: 8 ÷ 10 = 0,80 na agitada. Subir muito num dia não é risco.
-- Como ler: abaixo de 0 perdeu para o CDI; perto de 1 é bom; acima de 2 é raro.
-
-**3. "Giro da carteira"** (`topics/portfolio-turnover.tsx`). Os anéis de "1ª, 2ª e 3ª volta" saem, porque não dizem o que é uma volta. A cena parte da negociação:
-- **Decidido em 24/12/2026, a partir dos desenhos:** o preço que se divide. A mesma linha de preço se abre em dois futuros, com a linha do empate entre eles.
-- Você tem R$ 100 mil. Compra R$ 100 mil, vende por R$ 110 mil e recompra R$ 108,5 mil. **Tudo soma R$ 318,5 mil.** Dividido pelo patrimônio médio, perto de R$ 106 mil, o giro é **3,0**. O número da cena sai da conta feita, e não de um R$ 300 mil arredondado.
-- **Vale para a carteira toda:** as mesmas três ordens em ações diferentes dão o mesmo giro.
-- **Uma troca com motivo, e os dois finais.** Você vende a R$ 110 porque acha que vai cair, e paga R$ 1.500 de IR.
-  - **Caiu:** recompra a R$ 99 e fica com 1.095 ações no lugar de 1.000.
-  - **Não caiu:** recompra a R$ 115 e fica com 943.
-  - O empate é R$ 108,50: a ação precisa cair 1,4% só para pagar o IR.
-- **Correção na conta de hoje:** a cena compara R$ 121.000 parados com R$ 119.350 girados, e o parado ainda deve o IR dele. Vendendo os dois, sobram R$ 117.850 e R$ 117.722,50: girar à toa custa R$ 127,50, e não R$ 1.650. O IR foi adiantado, e o que decide a troca é acertar a queda.
-- A régua (segura, moderado, ativo, muito ativo) continua no fim.
-
-**4. "A nota da partida"** (`topics/score.tsx`), refeita. A nota se monta na frente do jogador, a partir de uma partida: a linha do patrimônio anda, e cada um dos quatro eixos (retorno, risco, consistência e eficiência) acende no pedaço dela que ele lê, com os seus pontos. No fim a soma, 122 + 59 + 75 + 54 = 310, e o que uma queda grande faz: com 33% de queda, o risco vai de 59 a 36 e o total, a 284. **Decidido em 24/12/2026, a partir dos desenhos:** quatro barras, uma por eixo, cada uma com a marca de 100, que é o bom.
-
-**5. "De onde veio o retorno"** (`topics/return-sources.tsx`). Não foi criticado pelo nome, e usa as mesmas colunas paradas. Vira uma conta que anda: dos R$ 100.000 aportados, cada origem soma o seu pedaço (proventos, renda fixa, valorização), o imposto e o juro tiram o deles, e a carteira chega a R$ 112.480. **Decidido em 24/12/2026, a partir dos desenhos:** cada origem é um degrau que começa onde o anterior parou, e o imposto desce um, na ordem do relatório.
-
-**6. "Setores da carteira" sai** (`topics/sector-spread.tsx`): repete a Diversificação e explica pior. O número efetivo de setores fica na dica, que já traz o exemplo (70% num setor e 10% em outros três dão ~1,9), e as dicas dele e do lucro por setor passam a abrir "Diversificação".
-
-**Custo:** 1 a 5 são desenhadas pela impeccable, com duas variantes. O item 6 vai para o Sonnet.
-
-**Aceite:** com o texto lateral coberto, dá para dizer por que os dois retornos diferem, qual das duas carteiras correu menos risco, quanto deu o giro e quando a troca compensa, e o que derrubou a nota; o giro e as métricas batem com as fórmulas do relatório; todo número está coberto por teste.
 
 <a id="f479"></a>
 **F479 — Partida guiada "Governe o país".** Serve N25 e N34; condicionado por D28. A segunda metade do tutorial do presidente: o jogador já começa eleito, com a promessa de aumentar o auxílio, e governa até o fim do mandato.
@@ -667,6 +627,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F473** | Melhoria | Cena piloto do roteiro novo: Médias móveis | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F474** | Melhoria | Ajustes nos tutoriais que já ensinam bem: renda fixa, crédito, gestora, CLT e Auxílio | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F475** | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | N25 | D17, D27, D28 | M30 · 5.2 |
+| **F477** | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | N25 | D17, D27, D28 | M30 · 5.2 |
 | **F478** | Melhoria | Tutorial da carreira do Recém-formado, da formatura ao doutorado | N25 | D17, D27, D28 | M30 · 5.2 |
 
 <a id="f446"></a>
@@ -1186,6 +1147,44 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 **Custo:** 1, 3 e 4 têm o desenho escolhido e são portadas dele. O item 2 vai direto para a implementação.
 
 **Aceite:** com o texto lateral coberto, dá para dizer quanto o IOF e o IR levaram de cada resgate, por que o título caiu e por que subiu, quanto se poupa ao quitar e o que a Selic faz com os preços e com o PIB; a parcela e o saldo são os mesmos nos dois tópicos do empréstimo; todo número está coberto por teste.
+
+<a id="f477"></a>
+**F477 — Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. Quatro destes tópicos usam colunas paradas com cartões, o estilo banido na cena piloto (F473). "Retorno sobre o aportado", da mesma trilha, é a referência do que funciona, e a cena dele não muda.
+
+**1. "Retorno anual e acumulado"** (`topics/portfolio-returns.tsx`), refeito para responder a pergunta que o relatório deixa: por que ele mostra dois retornos?
+- Dois jogadores com as mesmas ações, que sobem 20% no ano, e os mesmos R$ 20.000 do bolso. Um põe tudo no começo; o outro põe R$ 2.000 no começo e R$ 18.000 perto do fim, quando a alta já tinha passado (faltava ir de +18% a +20%).
+- O primeiro termina com R$ 24.000 (**+20%** sobre o aportado); o segundo, com R$ 20.705 (**+3,5%**).
+- **Decidido em 24/12/2026, a partir dos desenhos:** três andares no mesmo tempo. Em cima, o preço da cota; embaixo, o dinheiro de cada jogador. No dia do aporte, uma linha corta os três: o segundo jogador dá um salto e a cota segue igual. Os dois retornos ficam juntos na tela.
+- A linha da **cota** é a mesma para os dois, de 1,00 a 1,20: aporte não a move. O **acumulado** é ela, e mede a escolha dos investimentos; o "sobre o aportado" mede o bolso.
+- **Anual** é o mesmo número no ritmo de um ano: +2% em 3 meses, repetidos por quatro trimestres, dão 8,2%.
+
+**2. "Índices de Sharpe e Sortino"** (`topics/sharpe-sortino.tsx`), refeito com linhas. Duas carteiras com o mesmo retorno de 18% e CDI de 10%, uma calma e outra agitada.
+- **Decidido em 24/12/2026, a partir dos desenhos:** lado a lado, uma coluna por carteira, com a linha em cima, um risquinho para o quanto andou em cada dia embaixo e a conta escrita. No Sortino, os dias de alta apagam.
+- As duas chegam ao mesmo lugar, 8 pontos acima do CDI. A pergunta é quanto cada uma balançou no caminho.
+- **Sharpe** divide o ganho pelo balanço: 8 ÷ 16 = 0,50 na agitada, 8 ÷ 8 = 1,00 na calma. O mesmo retorno, com metade do susto.
+- **Sortino** apaga da linha os dias de alta e conta só as quedas: 8 ÷ 10 = 0,80 na agitada. Subir muito num dia não é risco.
+- Como ler: abaixo de 0 perdeu para o CDI; perto de 1 é bom; acima de 2 é raro.
+
+**3. "Giro da carteira"** (`topics/portfolio-turnover.tsx`). Os anéis de "1ª, 2ª e 3ª volta" saem, porque não dizem o que é uma volta. A cena parte da negociação:
+- **Decidido em 24/12/2026, a partir dos desenhos:** o preço que se divide. A mesma linha de preço se abre em dois futuros, com a linha do empate entre eles.
+- Você tem R$ 100 mil. Compra R$ 100 mil, vende por R$ 110 mil e recompra R$ 108,5 mil. **Tudo soma R$ 318,5 mil.** Dividido pelo patrimônio médio, perto de R$ 106 mil, o giro é **3,0**. O número da cena sai da conta feita, e não de um R$ 300 mil arredondado.
+- **Vale para a carteira toda:** as mesmas três ordens em ações diferentes dão o mesmo giro.
+- **Uma troca com motivo, e os dois finais.** Você vende a R$ 110 porque acha que vai cair, e paga R$ 1.500 de IR.
+  - **Caiu:** recompra a R$ 99 e fica com 1.095 ações no lugar de 1.000.
+  - **Não caiu:** recompra a R$ 115 e fica com 943.
+  - O empate é R$ 108,50: a ação precisa cair 1,4% só para pagar o IR.
+- **Correção na conta de hoje:** a cena compara R$ 121.000 parados com R$ 119.350 girados, e o parado ainda deve o IR dele. Vendendo os dois, sobram R$ 117.850 e R$ 117.722,50: girar à toa custa R$ 127,50, e não R$ 1.650. O IR foi adiantado, e o que decide a troca é acertar a queda.
+- A régua (segura, moderado, ativo, muito ativo) continua no fim.
+
+**4. "A nota da partida"** (`topics/score.tsx`), refeita. A nota se monta na frente do jogador, a partir de uma partida: a linha do patrimônio anda, e cada um dos quatro eixos (retorno, risco, consistência e eficiência) acende no pedaço dela que ele lê, com os seus pontos. No fim a soma, 122 + 59 + 75 + 54 = 310, e o que uma queda grande faz: com 33% de queda, o risco vai de 59 a 36 e o total, a 284. **Decidido em 24/12/2026, a partir dos desenhos:** quatro barras, uma por eixo, cada uma com a marca de 100, que é o bom.
+
+**5. "De onde veio o retorno"** (`topics/return-sources.tsx`). Não foi criticado pelo nome, e usa as mesmas colunas paradas. Vira uma conta que anda: dos R$ 100.000 aportados, cada origem soma o seu pedaço (proventos, renda fixa, valorização), o imposto e o juro tiram o deles, e a carteira chega a R$ 112.480. **Decidido em 24/12/2026, a partir dos desenhos:** cada origem é um degrau que começa onde o anterior parou, e o imposto desce um, na ordem do relatório.
+
+**6. "Setores da carteira" sai** (`topics/sector-spread.tsx`): repete a Diversificação e explica pior. O número efetivo de setores fica na dica, que já traz o exemplo (70% num setor e 10% em outros três dão ~1,9), e as dicas dele e do lucro por setor passam a abrir "Diversificação".
+
+**Custo:** 1 a 5 são desenhadas pela impeccable, com duas variantes. O item 6 vai para o Sonnet.
+
+**Aceite:** com o texto lateral coberto, dá para dizer por que os dois retornos diferem, qual das duas carteiras correu menos risco, quanto deu o giro e quando a troca compensa, e o que derrubou a nota; o giro e as métricas batem com as fórmulas do relatório; todo número está coberto por teste.
 
 <a id="f478"></a>
 **F478 — A carreira do Recém-formado, da formatura ao doutorado.** Serve N25; condicionado por D17, D27 e D28. Do playtest de 24/12/2026. O tópico "O primeiro emprego" (`topics/first-job.tsx`) tem um nome que não diz do que trata e para no mestrado, sem o doutorado, que é o degrau mais alto. O jogador vê o começo da carreira e não vê aonde ela chega.
