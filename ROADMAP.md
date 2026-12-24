@@ -452,10 +452,12 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 - **Ágio e deságio** são o vão entre elas: a R$ 110, ágio de 10%; a R$ 90, deságio de 10%.
 - **P/VP** é só a divisão do preço pelo patrimônio: 110 ÷ 100 = 1,10; 90 ÷ 100 = 0,90.
 - **O que isso custa:** quem paga R$ 110 e vê o preço voltar ao valor justo perde R$ 10 por cota, sem a gestora ter perdido nada.
+- **Decidido em 24/12/2026, a partir dos desenhos:** a cota se abre, encolhe para a esquerda, e o topo dela vira a linha do patrimônio. O preço anda em volta, e o vão pintado entre as duas é o ágio ou o deságio, com a compra a R$ 110 e a compra a R$ 90 na mesma linha do tempo.
 - O **preço de ranking** sai do tópico: é regra do jogo. Fica na dica do número e na docs, que já o explicam.
 
 **2. As taxas viram dois tópicos** (`topics/fund-fees.tsx`). Hoje a de administração só aparece num cartão, e quem assiste sai achando que há uma taxa só.
 - **"Taxa de administração":** 1,5% ao ano, cobrada todo mês, ganhe ou perca a gestora. Doze gotas de R$ 12,50 saem dos R$ 10.000, e no fim do ano a conta mostra quanto foi, no ano bom e no ruim. O caso de faltar caixa (a taxa a pagar) fica aqui.
+- **Decidido em 24/12/2026, a partir dos desenhos:** doze gotas. Dois tanques lado a lado, o ano bom (+12% antes da taxa) e o ruim (−12%), e uma gota sai de cada um todo mês. O ano bom paga R$ 158,71 e termina em R$ 11.033,23; o ruim paga R$ 139,85 e termina em R$ 8.668,97. Sem caixa, a parte que falta dos R$ 12,50 vira taxa a pagar, e o próximo dinheiro a quita primeiro. No fecho, a gestora precisa render cerca de 1,5 ponto acima do CDI só para empatar com ele.
 - **"Taxa de performance e marca d'água":** fica com o tanque, que explica bem. Só a parte acima da linha do CDI paga 20%; caiu e voltou, não paga de novo; só o que passa da marca paga.
 
 **3. "Rendimento da gestora"** (`topics/fund-income.tsx`), refeita, com quantos passos a explicação pedir:
@@ -463,16 +465,20 @@ O desenho pode trocar os preços do exemplo onde faltar o caso bom ou o ruim.
 - **A distribuição sai da cota:** ela paga 95% do lucro, R$ 1,90. O dinheiro anda da cota para o seu caixa: a cota fica em **R$ 100,10**, e o caixa ganha R$ 1,90. A soma continua R$ 102: mudou de bolso, e não de tamanho.
 - **O preço no mercado** tende a cair o mesmo tanto no pregão seguinte, e pode desviar, porque ágio e deságio continuam valendo.
 - **O ano inteiro:** os rendimentos somam R$ 6 por cota, e a cota subiu R$ 8.
+- **Decidido em 24/12/2026, a partir dos desenhos:** a fatia de R$ 1,90 se solta da cota e anda até o caixa, o preço no mercado cai ao lado, e um gráfico empilha os rendimentos do ano sobre a cota.
 - **Conclusão:** o retorno total é a soma dos dois, R$ 14 sobre R$ 100, **14%**. Olhar só o rendimento, ou só a cota, conta metade.
 
-**4. "Controle e fusão"** (`topics/fund-control.tsx`). O controle fica como está; a fusão é refeita. Dois montes de R$ 50 virando um de R$ 100 parecem dizer que o valor das cotas se soma, e não é isso.
+**4. "Controle e fusão" vira dois tópicos** (`topics/fund-control.tsx`). **"Controle da gestora"** fica com a cena do controle, como está; **"Fusão de gestoras"** é novo, com a cena refeita, e a dica de cada assunto aponta para o seu. Dois montes de R$ 50 virando um de R$ 100 parecem dizer que o valor das cotas se soma, e não é isso.
 - **As duas gestoras na cena,** com nome e cota de valores diferentes: a que some tem 1.000 cotas de R$ 40; a que fica, 800 cotas de R$ 125. O patrimônio é que se soma: R$ 40.000 + R$ 100.000 = R$ 140.000. A cota da que fica continua em R$ 125.
 - **As suas 100 cotas** da que some valem 100 × R$ 40 = R$ 4.000. A partir daí são dois caminhos, lado a lado:
   - **se você não votou contra,** vira cota da que fica: R$ 4.000 ÷ R$ 125 = **32 cotas**. O valor é o mesmo.
   - **se você votou contra,** as cotas são liquidadas pelo valor justo: **R$ 4.000 no caixa**, e você sai.
-- Sem caixa para pagar quem sai, não há fusão.
+- **Decidido em 24/12/2026, a partir dos desenhos:** uma pilha de patrimônio sobe em cima da outra; depois as suas 100 cotas chegam a uma bifurcação, com 32 cotas de um lado e R$ 4.000 do outro.
+- Sem caixa para pagar quem sai, não há fusão: 300 cotas pedem R$ 12.000, e as duas gestoras têm R$ 9.000.
 
-**Custo:** as quatro são desenhadas pela impeccable, com duas variantes. O tópico novo de taxa entra na trilha, e a dica de cada taxa aponta para o seu.
+**5. "Emissão de cotas"** (`topics/fund-issuance.tsx`), só as frases. O formador de mercado compra porque a gestora rendeu acima do CDI, e o ágio aumenta a quantidade: as duas legendas da cena que dão o ágio como motivo passam a dizer isso. As 136 cotas compradas continuam.
+
+**Custo:** as quatro são desenhadas pela impeccable, com duas variantes. Os dois tópicos novos, o da taxa e o da fusão, entram na trilha, e a dica de cada assunto aponta para o seu.
 
 **Aceite:** com o texto lateral coberto, dá para dizer por que se paga mais do que a cota vale, quanto cada taxa levou, de onde sai o rendimento e o que acontece com quem votou a favor e contra na fusão; nenhum rótulo se sobrepõe; o preço de ranking não aparece em tópico nenhum; todo número está coberto por teste.
 
