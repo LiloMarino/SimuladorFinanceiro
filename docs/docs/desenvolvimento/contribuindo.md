@@ -1,37 +1,36 @@
 # Contribuindo
 
-Este é um projeto **pessoal e em evolução**, mas contribuições são bem-vindas 🙂
+O simulador é um projeto de **uma pessoa só**, com um plano definido: o [roadmap](https://github.com/LiloMarino/SimuladorFinanceiro/blob/main/ROADMAP.md) diz o que entra em cada versão. Por isso a contribuição começa por uma conversa, e o código vem depois do combinado.
 
-Se você encontrou um bug, tem uma sugestão ou quer enviar código, abaixo está o fluxo esperado.
+| Você quer | Onde começa | O que acontece |
+|---|---|---|
+| Avisar de um defeito | [Issue](https://github.com/LiloMarino/SimuladorFinanceiro/issues/new/choose) | O defeito é confirmado e, se você quiser corrigir, combinamos ali mesmo |
+| Propor uma ideia ou tirar uma dúvida | [Discussion](https://github.com/LiloMarino/SimuladorFinanceiro/discussions) | A ideia entra se combinar com o roadmap |
+| Enviar código | Uma Issue já aceita | O pull request cita o número dela |
+
+**Pull request sem uma Issue aceita pode ser fechado sem revisão.** Conversar antes evita que você gaste tempo em algo que o projeto não vai usar. Correção de defeito é bem-vinda; funcionalidade nova depende do plano.
+
+## Avisar de um defeito
+
+O modelo de Issue pede quatro coisas:
+
+- **A versão**, que está na primeira linha do `app.log`.
+- **O que você fez**, passo a passo, até o defeito aparecer.
+- **O que você viu** e o que esperava ver.
+- **O log**: o `app.log` e, se houve erro, o `error.log`. No jogo, **Abrir pasta de logs**, em [Configurações](../como-usar/configuracoes.md), leva até eles; a página [Logs](./logs.md) explica cada um. Leia antes de colar: a Issue é pública, e o log traz endereços da sua rede e nomes de jogadores.
 
 ---
 
-## Issues e Discussions
+## Enviar código (pull request)
 
-Antes de qualquer mudança em código:
-
-- 🐛 **Bugs / problemas técnicos**  
-  → Abra uma **[Issue](https://github.com/LiloMarino/SimuladorFinanceiro/issues)**  
-  
-
-- 💡 **Ideias, dúvidas ou sugestões**  
-  → Use **[Discussions](https://github.com/LiloMarino/SimuladorFinanceiro/discussions)**  
-  
-
-Não precisa formalidade excessiva — contexto claro já ajuda bastante.
-
----
-
-## Enviando Código (Pull Request)
-
-Se quiser contribuir com código ou documentação:
+Com a Issue aceita, o caminho é este.
 
 ### 1. Fork e clone
 
 ```bash
 git clone https://github.com/<seu-usuario>/SimuladorFinanceiro.git
 cd SimuladorFinanceiro
-````
+```
 
 (opcional, mas recomendado)
 
@@ -59,8 +58,7 @@ Sugestões de prefixo:
 ### 3. Faça as mudanças
 
 * Mantenha a alteração **focada**
-* Evite misturar refatoração grande com feature
-* Se for algo maior, vale abrir uma Issue antes
+* Fique no que a Issue combinou; o que aparecer no caminho vira outra Issue
 
 ---
 
@@ -93,19 +91,17 @@ O commit que quebra compatibilidade (partida salva que deixa de abrir, chave do 
 
 ---
 
-### 5. Abra a Pull Request
+### 5. Abra o pull request
 
 * Base: `main`
+* Cite a Issue aceita (`Closes #123`)
 * Descreva **o que mudou** e **por quê**
-* Se existir Issue relacionada, mencione (`Closes #123`)
 
 ---
 
-## Observações
+## Prazo
 
-- O projeto é mantido por uma única pessoa, então análises de PR podem levar um tempo
-- Nem toda ideia será aceita, mas toda sugestão é válida para discussão
-- Feedback e contribuições são sempre bem-vindos
+Uma pessoa só revisa tudo, então a resposta pode demorar.
 
 ---
 

@@ -1,0 +1,42 @@
+name: Defeito
+description: Algo no simulador não funcionou como deveria
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por avisar. O projeto é de uma pessoa só, então a resposta pode demorar.
+        Quer corrigir você mesmo? Diga aqui e espere a Issue ser aceita antes de abrir o pull request.
+  - type: input
+    id: version
+    attributes:
+      label: Versão
+      description: Está na primeira linha do `app.log`. No jogo, Configurações → Abrir pasta de logs.
+      placeholder: "5.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: O que você fez
+      description: O passo a passo até o defeito aparecer.
+      placeholder: |
+        1. Abri uma partida com ...
+        2. Cliquei em ...
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: O que você viu
+      description: E o que esperava ver. Uma foto da tela ajuda.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: O `app.log` e, se houve erro, o `error.log`. Leia antes de colar, porque esta página é pública e o log traz endereços da sua rede e nomes de jogadores.
+      render: text
+    validations:
+      required: false

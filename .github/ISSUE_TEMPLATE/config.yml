@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ideia ou dúvida
+    url: https://github.com/LiloMarino/SimuladorFinanceiro/discussions
+    about: Ideias e dúvidas ficam nas Discussions. A ideia entra se combinar com o roadmap do projeto.

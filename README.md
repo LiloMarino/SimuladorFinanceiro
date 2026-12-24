@@ -90,7 +90,9 @@ pnpm dev         # backend e frontend juntos
 
 O frontend abre em `http://localhost:5173`. Configure o banco no `.env` (modelo em `example.env`) antes do primeiro `pnpm dev`. `pnpm setup`, sem o `run`, é um comando do próprio pnpm e não roda o script do projeto.
 
-O guia completo está em [Desenvolvimento](https://lilomarino.github.io/SimuladorFinanceiro/desenvolvimento/setup), e as regras para contribuir em [Contribuindo](https://lilomarino.github.io/SimuladorFinanceiro/desenvolvimento/contribuindo). Bugs vão em [Issues](../../issues) e ideias em [Discussions](../../discussions).
+O guia completo está em [Desenvolvimento](https://lilomarino.github.io/SimuladorFinanceiro/desenvolvimento/setup).
+
+Para contribuir, defeito vai em [Issue](../../issues/new/choose), ideia vai em [Discussion](../../discussions), e o código vem depois do combinado: pull request sem uma Issue aceita pode ser fechado sem revisão. As regras estão em [Contribuindo](https://lilomarino.github.io/SimuladorFinanceiro/desenvolvimento/contribuindo).
 
 ## Licença
 

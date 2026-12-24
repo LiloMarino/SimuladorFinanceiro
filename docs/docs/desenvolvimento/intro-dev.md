@@ -11,6 +11,8 @@ O Simulador Financeiro é uma aplicação full-stack que simula investimentos no
 - **Comunicação em tempo real** com Socket.IO
 - **Dados reais** de mercado via yfinance
 
+Quer contribuir? Defeito vai em Issue, ideia vai em Discussion, e o código vem depois do combinado: veja [Contribuindo](./contribuindo.md).
+
 ## Estrutura Geral
 
 ```
@@ -45,5 +47,5 @@ SimuladorFinanceiro/
 ## Recursos Úteis
 
 - [Repositório GitHub](https://github.com/LiloMarino/SimuladorFinanceiro)
-- [Issues em Aberto](https://github.com/LiloMarino/SimuladorFinanceiro/issues) — Encontre tarefas para contribuir
-- [Discussões](https://github.com/LiloMarino/SimuladorFinanceiro/discussions) — Perguntas, dúvidas e ideias
+- [Issues](https://github.com/LiloMarino/SimuladorFinanceiro/issues) — Defeitos conhecidos e o que já foi combinado
+- [Discussions](https://github.com/LiloMarino/SimuladorFinanceiro/discussions) — Ideias e dúvidas
