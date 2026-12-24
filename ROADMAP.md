@@ -43,7 +43,6 @@
 | [**F396**](#f396) | Feature | Bot que opera vendido e com saída programada | — | — | — | — | 🔍 |
 | [**F397**](#f397) | Melhoria | Calibração dos bots no tamanho da partida | — | — | — | — | 🔍 |
 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 | — | Alto | Médio | ⏳ |
-| [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F452**](#f452) | Feature | Expansão Vida e profissão, em qualquer tipo de partida | — | — | — | — | 🔍 |
 | [**F453**](#f453) | Feature | Expansão Banco: fundar um banco, captar e emprestar | — | — | — | — | 🔍 |
@@ -64,7 +63,7 @@
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (42 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (44 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -98,6 +97,7 @@
 | **D29** | — | Cada conceito real é explicado com a fonte e a data-base | — | [F445](#f445), [F453](#f453), [F455](#f455), [F466](#f466) | — | — | ✅ |
 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | M30 · 5.2 | — | — | — | ✅ |
 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | M30 · 5.2 | — | — | — | ✅ |
+| [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 | — | — | — | ✅ |
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
@@ -126,7 +126,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 14/30 concluídos
+> **Progresso:** 16/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -149,7 +149,7 @@
 | 17 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | — | ✅ Concluído |
 | 18 | [**F446**](#f446) | Melhoria | Cota de gestora que oscila todo dia | — | ✅ Concluído |
 | 19 | [**F447**](#f447) | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | — | ✅ Concluído |
-| 20 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | [F447](#f447) | ⏳ Pendente |
+| 20 | [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | — | ✅ Concluído |
 | 21 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | [F446](#f446) | ⏳ Pendente |
 | 22 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | — | ✅ Concluído |
 | 23 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | — | ✅ Concluído |
@@ -209,7 +209,6 @@
 | [**F475**](#f475) | Melhoria | Tutoriais de imposto, marcação a mercado, amortização e juro real refeitos | M30 · 5.2 · 8º | 0 | Alto | Bom | ⏳ |
 | [**F476**](#f476) | Melhoria | Tutoriais da cota da gestora refeitos: ágio, taxas, rendimento e fusão | M30 · 5.2 · 9º | 0 | Alto | Bom | ⏳ |
 | [**F477**](#f477) | Melhoria | Tutoriais de Análise refeitos: retornos, Sharpe, giro e nota | M30 · 5.2 · 10º | 0 | Alto | Bom | ⏳ |
-| [**F448**](#f448) | Melhoria | Taxa e distribuição que pesam na escolha do cotista | M30 · 5.2 · 20º | 1 | Médio | Bom | ⏳ |
 | [**F449**](#f449) | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | M30 · 5.2 · 21º | 0 | Médio | Bom | ⏳ |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 24º | 2 | Médio | Bom | ⏳ |
 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | M30 · 5.2 · 26º | 0 | Alto | Médio | ⏳ |
@@ -241,7 +240,6 @@
 | **F284** | Feature | Ministério para o partido da base | N34 | — | — | — | Alto | Médio | Médio | Médio |
 | **F395** | Docs | README e docs revisados depois do jogo pela internet | N25 | — | M27 · 5.3 | — | Baixo | Baixo | Médio | Bom |
 | **F445** | Feature | Gestora que compra com margem e vende a descoberto | N43, N33 | D29 | M30 · 5.2 | [F447](#f447) | Alto | Alto | Médio | Médio |
-| **F448** | Melhoria | Taxa e distribuição que pesam na escolha do cotista | N23 | — | M30 · 5.2 | [F447](#f447) | Médio | Médio | Alto | Bom |
 | **F449** | Melhoria | Bots compram cota de gestora pelas regras de escolha de ações | N8, N23 | — | M30 · 5.2 | [F446](#f446) | Médio | Baixo | Médio | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
@@ -334,30 +332,6 @@ Impostos, medidas por setor e SELIC seguem só com o presidente.
 **Fora do card:** o Fundo Soberano, que é dinheiro público, e a estratégia automática da gestora.
 
 **Aceite:** a operação da gestora paga aluguel e juro, recebe a chamada e é cortada como a pessoal; a que passa do limite do tipo ou tem menos de 10% com quem administra é recusada com o motivo; uma alta que zera o patrimônio fecha a gestora sem deixar dívida para cotista nem gestor.
-
-<a id="f448"></a>
-**F448 — Taxa e distribuição que pesam na escolha do cotista.** Serve N23. Depende do dinheiro dos investidores com limite (F447): com dinheiro infinito, ninguém precisa escolher entre duas gestoras. Do playtest de 23/12: cobrar menos ou distribuir mais não dá vantagem nenhuma sobre a gestora concorrente.
-
-**Hoje.** Quem compra cota sozinho (o formador na sobra da emissão e os bots da estratégia "Cotas de gestoras", `backend/features/strategy/fund_quotas.py`) olha só o desempenho contra o CDI e o ágio. A taxa entra de lado, porque reduz o rendimento: 1 ponto a mais por ano tira cerca de meio ponto na janela de 126 pregões. A distribuição é neutra, porque o desempenho soma o que foi distribuído.
-
-**A ideia: dois públicos, cada um com a sua parte do dinheiro dos investidores.**
-- **Renda:** prefere a gestora que distribui bem e com regularidade, como quem compra fundo imobiliário.
-- **Crescimento:** prefere taxa baixa e lucro reinvestido, como quem compra um ETF.
-
-Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a distribuição viram escolha de estratégia. A tela da gestora diz qual público ela atrai e o que a afasta do outro.
-
-**Decidido.**
-- **O desempenho abre a porta.** Gestora que perde do CDI na janela de 126 pregões não recebe nada, por mais barata que seja e mesmo com ágio. A que ganha tem a atratividade de hoje (`maker_attractiveness`) multiplicada por um fator de 0,5 a 1,5, um por público:
-  - **Crescimento:** 1,5 menos a média de três frações: a taxa de administração sobre o teto da sala, a de performance sobre o teto e a parte do lucro distribuída. Tudo em zero dá 1,5; tudo no máximo dá 0,5.
-  - **Renda:** 0,5 mais o rendimento dos últimos 12 meses dividido pelo CDI do período, até o máximo de 1,5, vezes a fração dos meses que pagaram. Um mês de venda grande não passa por distribuição regular. Com menos de 12 meses, valem os que existem, a partir do 3º; antes disso o fator é 1.
-- **Quanto cada público compra:** a parte dele no dinheiro × a sobra × a atratividade já multiplicada, sobre o prêmio máximo de 20%. Os dois satisfeitos compram a sobra inteira.
-- **A divisão entre os públicos muda com a SELIC,** em linha reta: 65% de renda com a SELIC a 2% ou menos, 35% a 14% ou mais. Com juro baixo, quem vivia da renda fixa procura cota que distribui; foi o que aconteceu com os fundos imobiliários quando a SELIC caiu a 2%. A página da docs traz a fonte e a data-base.
-- **Os bots da estratégia "Cotas de gestoras"** ganham o parâmetro "Público": Dona Cota segue a renda, Cotista segue o crescimento, e Caçador de Ágio continua olhando só desempenho e ágio, que é também o padrão de quem já usa a estratégia.
-- **Distribuição sustentável já está garantida:** o rendimento sai só do lucro realizado do mês (`settle_month`, `backend/features/funds/distribution.py`), então a gestora não consegue distribuir o próprio caixa.
-
-**Na tela da gestora:** qual público ela atrai mais, a frase do que afasta o outro ("a taxa de 2% ao ano, no teto da sala, afasta quem busca crescimento") e a divisão de hoje entre os dois. As fórmulas ficam na docs.
-
-**Aceite:** na partida de teste, duas gestoras com o mesmo desempenho e taxas diferentes captam valores claramente diferentes do público de crescimento, e o mesmo vale para a distribuição no público de renda.
 
 <a id="f449"></a>
 **F449 — Bots compram cota de gestora pelas regras de escolha de ações.** Serve N8 e N23. Depende da cota que oscila todo dia (F446): com o preço parado, a cota ganharia sempre a regra da menor oscilação. Do playtest de 23/12: uma gestora que paga bons dividendos deveria atrair quem segue a regra do maior dividendo.
@@ -879,6 +853,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | --- | --- | --- | --- | --- | --- |
 | **F446** | Melhoria | Cota de gestora que oscila todo dia | N23 | — | M30 · 5.2 |
 | **F447** | Melhoria | Dinheiro dos investidores com limite na emissão de cotas | N23 | — | M30 · 5.2 |
+| **F448** | Melhoria | Taxa e distribuição que pesam na escolha do cotista | N23 | — | M30 · 5.2 |
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
@@ -934,6 +909,30 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 **A medir na implementação.** O 2 é ponto de partida, e o risco é travar a gestora honesta: a medição compara 2 e 3 e fica com o menor que passa no aceite. A venda aos poucos no livro continua sem limite; a medição diz quanto dinheiro o fundador tira por ali.
 
 **Aceite:** a receita repetida na partida de teste, com o antes e o depois de duas medidas: a parte do patrimônio da gestora que veio do formador e o que o fundador recebeu em taxas. Uma gestora que só investe bem, sem o ciclo, ainda vende as primeiras emissões.
+
+<a id="f448"></a>
+**F448 — Taxa e distribuição que pesam na escolha do cotista.** Serve N23. Depende do dinheiro dos investidores com limite (F447): com dinheiro infinito, ninguém precisa escolher entre duas gestoras. Do playtest de 23/12: cobrar menos ou distribuir mais não dá vantagem nenhuma sobre a gestora concorrente.
+
+**Hoje.** Quem compra cota sozinho (o formador na sobra da emissão e os bots da estratégia "Cotas de gestoras", `backend/features/strategy/fund_quotas.py`) olha só o desempenho contra o CDI e o ágio. A taxa entra de lado, porque reduz o rendimento: 1 ponto a mais por ano tira cerca de meio ponto na janela de 126 pregões. A distribuição é neutra, porque o desempenho soma o que foi distribuído.
+
+**A ideia: dois públicos, cada um com a sua parte do dinheiro dos investidores.**
+- **Renda:** prefere a gestora que distribui bem e com regularidade, como quem compra fundo imobiliário.
+- **Crescimento:** prefere taxa baixa e lucro reinvestido, como quem compra um ETF.
+
+Duas gestoras passam a conviver ganhando públicos diferentes, e a taxa e a distribuição viram escolha de estratégia. A tela da gestora diz qual público ela atrai e o que a afasta do outro.
+
+**Decidido.**
+- **O desempenho abre a porta.** Gestora que perde do CDI na janela de 126 pregões não recebe nada, por mais barata que seja e mesmo com ágio. A que ganha tem a atratividade de hoje (`maker_attractiveness`) multiplicada por um fator de 0,5 a 1,5, um por público:
+  - **Crescimento:** 1,5 menos a média de três frações: a taxa de administração sobre o teto da sala, a de performance sobre o teto e a parte do lucro distribuída. Tudo em zero dá 1,5; tudo no máximo dá 0,5.
+  - **Renda:** 0,5 mais o rendimento dos últimos 12 meses dividido pelo CDI do período, até o máximo de 1,5, vezes a fração dos meses que pagaram. Um mês de venda grande não passa por distribuição regular. Com menos de 12 meses, valem os que existem, a partir do 3º; antes disso o fator é 1.
+- **Quanto cada público compra:** a parte dele no dinheiro × a sobra × a atratividade já multiplicada, sobre o prêmio máximo de 20%. Os dois satisfeitos compram a sobra inteira.
+- **A divisão entre os públicos muda com a SELIC,** em linha reta: 65% de renda com a SELIC a 2% ou menos, 35% a 14% ou mais. Com juro baixo, quem vivia da renda fixa procura cota que distribui; foi o que aconteceu com os fundos imobiliários quando a SELIC caiu a 2%. A página da docs traz a fonte e a data-base.
+- **Os bots da estratégia "Cotas de gestoras"** ganham o parâmetro "Público": Dona Cota segue a renda, Cotista segue o crescimento, e Caçador de Ágio continua olhando só desempenho e ágio, que é também o padrão de quem já usa a estratégia.
+- **Distribuição sustentável já está garantida:** o rendimento sai só do lucro realizado do mês (`settle_month`, `backend/features/funds/distribution.py`), então a gestora não consegue distribuir o próprio caixa.
+
+**Na tela da gestora:** qual público ela atrai mais, a frase do que afasta o outro ("a taxa de 2% ao ano, no teto da sala, afasta quem busca crescimento") e a divisão de hoje entre os dois. As fórmulas ficam na docs.
+
+**Aceite:** na partida de teste, duas gestoras com o mesmo desempenho e taxas diferentes captam valores claramente diferentes do público de crescimento, e o mesmo vale para a distribuição no público de renda.
 
 <a id="f450"></a>
 **F450 — Tesouro Selic na renda fixa automática e no rebalanceamento.** Serve N4. Do playtest de 23/12: não dá para mandar a estratégia aplicar todo o caixa no Tesouro Selic. O título já existe no jogo (`backend/features/fixed_income/treasury.py`, três anos, SELIC + 0,10 ponto), e nenhuma regra justifica a ausência dele.
