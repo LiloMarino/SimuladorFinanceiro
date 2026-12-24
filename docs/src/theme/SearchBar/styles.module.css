@@ -1,0 +1,206 @@
+/* Botão da barra de cima */
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 340px;
+  height: 38px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  background: var(--subtle);
+  color: var(--muted-foreground);
+  font: 400 14px var(--ifm-font-family-base);
+  cursor: pointer;
+}
+
+.trigger:hover {
+  border-color: var(--primary);
+}
+
+.trigger kbd {
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--background);
+  color: inherit;
+  font: 500 12px var(--ifm-font-family-monospace);
+  box-shadow: none;
+}
+
+/* Janela */
+.dialog {
+  width: 640px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 192px);
+  margin: 96px auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--body);
+  box-shadow: 0 24px 64px -12px rgb(0 0 0 / 50%);
+  overflow: hidden;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog::backdrop {
+  background: rgb(10 17 32 / 55%);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  color: var(--foreground);
+}
+
+.field svg {
+  flex-shrink: 0;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: 400 17px var(--ifm-font-family-base);
+  caret-color: var(--primary);
+}
+
+.field input::placeholder {
+  color: var(--muted-foreground);
+}
+
+/* Resultados */
+.results {
+  min-height: 0;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.group + .group {
+  margin-top: 6px;
+}
+
+.option {
+  display: block;
+  border-radius: 8px;
+  color: var(--body);
+  text-decoration: none;
+}
+
+.option:hover {
+  color: var(--body);
+  text-decoration: none;
+}
+
+.option[aria-selected="true"] {
+  background: var(--info-soft);
+}
+
+.page {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.page b {
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.page.option:hover {
+  color: var(--muted-foreground);
+}
+
+.hit {
+  margin-left: 12px;
+  padding: 7px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.hit > span:not(.excerpt) {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.excerpt {
+  display: block;
+}
+
+.option mark {
+  background: none;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.all {
+  margin-top: 6px;
+  padding: 10px 12px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.all:hover {
+  color: var(--primary);
+}
+
+.message {
+  margin: 0;
+  padding: 18px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.message:empty {
+  display: none;
+}
+
+.footer {
+  display: flex;
+  gap: 20px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.version {
+  margin-left: auto;
+}
+
+/* Tela estreita: o botão vira só a lupa e o rodapé, só a versão */
+@media (max-width: 996px) {
+  .trigger {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .triggerLabel,
+  .trigger kbd {
+    display: none;
+  }
+
+  .footer > span:not(.version) {
+    display: none;
+  }
+}
