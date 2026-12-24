@@ -36,7 +36,7 @@ Como esses indicadores são lidos dia a dia e quais são os valores da partida e
 
 O rendimento de cada dia entra no saldo e passa a render no dia seguinte. Por isso o ganho de um ano é maior que a soma simples dos dias: R$ 1.000 a 0,0551% ao dia, durante 252 dias úteis, viram R$ 1.148,91, e não R$ 1.138,85. O efeito cresce com o tempo, e é por isso que deixar o dinheiro aplicado, sem resgatar o rendimento, compensa. Numa dívida, o mesmo efeito trabalha contra você.
 
-### Inflação e retorno real
+### Inflação e poder de compra
 
 A inflação encarece o que você compra, então um rendimento de 10% ao ano com inflação de 4% não aumenta o seu poder de compra em 10%. O ganho real é a diferença entre os dois: 1,10 ÷ 1,04 = 1,0577, ou cerca de 5,8% ao ano. Se a inflação subir para 10%, o ganho real é zero: o dinheiro cresceu, mas compra o mesmo. Rendimento abaixo da inflação é perda de poder de compra, mesmo com o saldo subindo. O IPCA+ existe para travar esse ganho real.
 

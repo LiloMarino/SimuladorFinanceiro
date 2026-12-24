@@ -1,101 +1,79 @@
-import { Check, Lock, LockOpen, Receipt, TriangleAlert } from "lucide-react";
-import { motion, useTransform, type MotionValue } from "motion/react";
-import type { ReactNode } from "react";
-import { Badge } from "@/shared/components/ui/badge";
+import { Lock, LockOpen } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { displayMoneyWhole, displayNumber } from "@/shared/lib/utils/display";
 import { Figure } from "../figure/figure";
-import { useTween } from "../figure/motion-core";
+import { useSceneClock } from "../figure/motion-core";
+import { Narrated, type NarrationLines } from "../figure/narrated";
+import { CHAR_WIDTH, glide, lerp, linear, settle, track } from "../figure/scene-math";
+import { Block, Coin, Hatch, Plate, Pulse, SessionStrip } from "../figure/shapes";
+import { SvgText } from "../figure/svg-text";
 import {
-  cdbDailyRate,
   cdbValue,
   LIQUIDITY,
   LIQUIDITY_TIMELINE,
   lockedAdvantage,
   overdraftCost,
   overdraftMonthlyRate,
+  shortLoanCost,
 } from "../lib/concept-examples";
 import type { IllustrationProps } from "../lib/topics";
 
-const { months, needMonth, need, businessDaysPerMonth } = LIQUIDITY;
+const { start, cdi, daily, locked, months, needMonth, need, loanTerm } = LIQUIDITY;
 const ADVANTAGE = lockedAdvantage();
-const METER_MAX = 560;
+const DEBT_MONTHS = 2;
+const DEBT_COST = overdraftCost(DEBT_MONTHS);
+const LOAN_COST = shortLoanCost();
 const MONTHLY_RATE = displayNumber(overdraftMonthlyRate() * 100, 1);
 
-/** O saldo do CDB de liquidez diária: a conta de R$ 3.000, quando paga, sai do saldo e o resto segue rendendo. */
-function dailyValue(month: number, paid: number) {
-  const growth = (1 + cdbDailyRate(LIQUIDITY.daily)) ** (businessDaysPerMonth * Math.max(0, month - needMonth));
-  return cdbValue(LIQUIDITY.daily, month) - need * paid * growth;
-}
+/** Os instantes da cena, em segundos. */
+const AT = {
+  daily: 0.6,
+  locked: 1.8,
+  walk: 5.4,
+  extra: 8.6,
+  rewind: 11,
+  bill: 11.6,
+  redeem: 13,
+  other: 17,
+  attempt: 18,
+  negative: 19.4,
+  first: 21,
+  second: 22.8,
+  result: 25,
+  gain: 25.4,
+  debt: 26.6,
+  eaten: 28,
+  loan: 32.6,
+} as const;
 
-const percentPerDay = (share: number) => `${displayNumber(cdbDailyRate(share) * 100, 4)}%`;
+const LINES: NarrationLines = [
+  [0, "Dois CDBs para o seu dinheiro, e o caixa em R$ 0."],
+  [1.4, `São ${displayMoneyWhole(start)} em cada CDB: um você saca quando quiser, o outro só em 2 anos.`],
+  [AT.walk - 0.4, "Os dois rendem lado a lado, mês a mês."],
+  [AT.extra, `Em 2 anos, o de prazo rende ${displayMoneyWhole(ADVANTAGE)} a mais, antes do IR.`],
+  [AT.rewind, `No ${needMonth}º mês chega uma conta de ${displayMoneyWhole(need)}.`],
+  [AT.redeem - 0.2, "Com a liquidez diária, você resgata e paga no mesmo pregão."],
+  [AT.other, `Agora com o de prazo: o resgate está trancado até o mês ${months}.`],
+  [AT.negative, `A conta sai assim mesmo: o caixa vai a −${displayMoneyWhole(need)}, no cheque especial.`],
+  [AT.first - 0.4, `A dívida dura ${DEBT_MONTHS} meses, a ${MONTHLY_RATE}% ao mês.`],
+  [AT.second + 0.2, `Nos ${DEBT_MONTHS} meses, o juro soma ${displayMoneyWhole(DEBT_COST)}.`],
+  [AT.result, "Compare o juro com o que o prazo rendeu a mais."],
+  [AT.eaten + 0.6, "O cheque especial come todo o ganho do prazo."],
+  [
+    AT.loan,
+    `Se a conta apertar, um empréstimo curto sai mais barato: ${displayMoneyWhole(LOAN_COST)} em ${loanTerm} meses.`,
+  ],
+];
 
-function Lane({
-  icon,
-  tone,
-  title,
-  note,
-  rate,
-  showRate,
-  value,
-  month,
-  lossFrom,
-}: {
-  icon: ReactNode;
-  tone: string;
-  title: string;
-  note: string;
-  rate: string;
-  showRate: boolean;
-  value: ReactNode;
-  month: MotionValue<number>;
-  lossFrom?: number;
-}) {
-  return (
-    <div className="grid shrink-0 gap-2 rounded-lg border bg-card px-3 py-2">
-      <div className="flex items-center gap-2.5">
-        <span className={cn("grid size-7 shrink-0 place-items-center rounded-md", tone)}>{icon}</span>
-        <div className="grid min-w-0 flex-1 gap-0.5">
-          <b className="truncate text-[13px] font-semibold">{title}</b>
-          <span className="truncate text-xs text-secondary-foreground">{note}</span>
-        </div>
-        <div className="grid shrink-0 justify-items-end gap-0.5">
-          <b className="font-mono text-base font-semibold">{value}</b>
-          <Figure.Reveal show={showRate} className="font-mono text-xs text-secondary-foreground">
-            {rate} por pregão
-          </Figure.Reveal>
-        </div>
-      </div>
-      <Figure.Months month={month} count={months} every={6} lossFrom={lossFrom ?? Infinity} />
-    </div>
-  );
-}
-
-function Outcome({
-  show,
-  icon,
-  title,
-  value,
-  children,
-  loss,
-}: {
-  show: boolean;
-  icon: ReactNode;
-  title: string;
-  value: ReactNode;
-  children: ReactNode;
-  loss?: boolean;
-}) {
-  return (
-    <Figure.Reveal show={show} className="grid content-start gap-1 rounded-lg border bg-card px-3 py-2">
-      <b className="flex items-center gap-1.5 text-xs font-semibold text-secondary-foreground">
-        {icon}
-        {title}
-      </b>
-      <b className={cn("font-mono text-base font-semibold", loss ? "text-destructive" : "text-success")}>{value}</b>
-      <span className="text-xs text-secondary-foreground">{children}</span>
-    </Figure.Reveal>
-  );
+/** O mês do calendário: os 2 anos correm, voltam à conta do 8º mês e andam os meses da dívida. */
+function monthAt(t: number) {
+  if (t < AT.rewind) return linear(t, AT.walk, 2.8) * months;
+  if (t < AT.other) return lerp(months, needMonth, glide(t, AT.rewind, 0.6));
+  return track(t, [
+    [AT.negative, needMonth],
+    [AT.first, needMonth + 1],
+    [AT.second, needMonth + DEBT_MONTHS],
+  ]);
 }
 
 /** Dois CDBs lado a lado: o de prazo rende mais, e a conta no 8º mês mostra quanto custa não poder sacar. */
@@ -109,135 +87,343 @@ export default function LiquidityIllustration({ beat, still = false }: Illustrat
 
 function Scene({ beat }: { beat: number }) {
   const now = LIQUIDITY_TIMELINE[beat] ?? LIQUIDITY_TIMELINE[0];
-  const month = useTween(now.month, now.move, "linear");
-  const overdraft = useTween(now.overdraft, now.move, "linear");
-  const paid = useTween(now.paid ? 1 : 0, 0.6);
-  const meter = useTransform(overdraft, (value) => `${Math.min(100, (overdraftCost(value) / METER_MAX) * 100)}%`);
-  const cost = (value: number) => displayMoneyWhole(overdraftCost(value));
-  const overdue = now.step === 3;
+  const t = useSceneClock(now.start, now.until);
 
   return (
-    <>
-      {/* Título e calendário */}
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <Figure.Heading>R$ 10.000 em cada CDB, com o CDI a 10% ao ano</Figure.Heading>
-        <Figure.MonthChip month={month} />
-      </div>
+    <Narrated
+      t={t}
+      lines={LINES}
+      label={`Dois CDBs de ${displayMoneyWhole(start)}, um de liquidez diária e outro que vence em 2 anos, e o que acontece com cada um quando chega uma conta de ${displayMoneyWhole(need)} no ${needMonth}º mês`}
+    >
+      {(size) => <Cdbs t={t} {...size} />}
+    </Narrated>
+  );
+}
+
+const BOX_TOP = 92;
+const BOX_HEIGHT = 82;
+/** Onde começa o palco de baixo: o rendimento, a conta ou o resultado. */
+const STAGE = BOX_TOP + BOX_HEIGHT + 14;
+
+/** O caixa e o calendário no alto, os dois CDBs no meio e, embaixo, o que o passo explica. */
+function Cdbs({ t, width, height }: { t: number; width: number; height: number }) {
+  const gap = 10;
+  const column = (width - gap) / 2;
+  const centers = [column / 2, column + gap + column / 2] as const;
+  const month = monthAt(t);
+  const owing = t >= AT.negative;
+  const owed = owing ? need + overdraftCost(month - needMonth) : 0;
+  // Cada metade da conta do 8º mês considera um CDB de cada vez: o outro fica apagado
+  const onlyDaily = t >= AT.bill && t < AT.other;
+  const onlyLocked = t >= AT.other && t < AT.result;
+  const redeemed = t < AT.other ? need * linear(t, AT.redeem, 0.3) : 0;
+
+  return (
+    <g>
+      {/* Caixa e calendário */}
+      <rect x={0} y={0} width={width} height={50} rx={8} className={owing ? "fill-destructive-soft" : "fill-muted"} />
+      <SvgText kind="label" x={12} y={18}>
+        seu caixa
+      </SvgText>
+      <SvgText kind="total" x={12} y={41} className={cn(owing && "fill-destructive")}>
+        {owing ? `−${displayMoneyWhole(owed)}` : displayMoneyWhole(0)}
+      </SvgText>
+      <SvgText kind="strong" x={width / 2} y={30} textAnchor="middle" className={cn(owing && "fill-destructive")}>
+        {owing ? "no cheque especial" : "Todo o dinheiro está aplicado"}
+      </SvgText>
+      <SvgText kind="total" x={width - 12} y={27} textAnchor="end">
+        mês {Math.round(month)}
+      </SvgText>
+      <SvgText kind="note" x={width - 12} y={43} textAnchor="end">
+        CDI a {cdi * 100}% ao ano
+      </SvgText>
+      <SessionStrip from={8} to={width - 8} y={70} count={months} current={month} every={6} />
 
       {/* Os dois CDBs */}
-      <Lane
-        icon={<LockOpen className="size-4" />}
-        tone="bg-success/15 text-success"
-        title="Liquidez diária · 100% do CDI"
-        note={now.paid ? "depois de pagar a conta" : "resgata em qualquer pregão"}
-        rate={percentPerDay(LIQUIDITY.daily)}
-        showRate={now.rates >= 1}
-        month={month}
-        value={<Figure.Live of={[month, paid]} format={(at, done) => displayMoneyWhole(dailyValue(at, done))} />}
-      />
-      <Lane
-        icon={<Lock className="size-4" />}
-        tone="bg-warning/20 text-warning"
-        title="Vence em 2 anos · 115% do CDI"
-        note={`só sai no vencimento, no mês ${months}`}
-        rate={percentPerDay(LIQUIDITY.locked)}
-        showRate={now.rates >= 1}
-        month={month}
-        lossFrom={now.bill >= 2 ? needMonth : Infinity}
-        value={<Figure.Live of={[month]} format={(at) => displayMoneyWhole(cdbValue(LIQUIDITY.locked, at))} />}
-      />
+      <g opacity={settle(t, AT.daily) * (onlyLocked ? 0.35 : 1)}>
+        <Cdb
+          x={0}
+          width={column}
+          title="Liquidez diária"
+          share={daily}
+          value={cdbValue(daily, month) - redeemed}
+          status="saca quando quiser"
+          open
+        />
+      </g>
+      <g opacity={settle(t, AT.locked) * (onlyDaily ? 0.35 : 1)}>
+        <Cdb
+          x={column + gap}
+          width={column}
+          title="Vence em 2 anos"
+          share={locked}
+          value={cdbValue(locked, month)}
+          status={`trancado até o mês ${months}`}
+          refused={t >= AT.attempt && t < AT.result}
+        />
+      </g>
+      <Pulse t={t} at={AT.attempt} x={centers[1]} y={BOX_TOP + 68} className="stroke-destructive" />
 
-      {/* O que o prazo rende a mais */}
-      <Figure.Reveal
-        show={now.rates >= 2}
-        className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-secondary-foreground"
+      {t < AT.bill ? <Gains t={t} month={month} centers={centers} height={height} /> : null}
+      {t >= AT.bill && t < AT.result ? <Bill t={t} month={month} width={width} /> : null}
+      {t >= AT.result ? <Result t={t} width={width} height={height} /> : null}
+
+      <Coin t={t} at={AT.redeem} duration={1} from={[centers[0], BOX_TOP + 48]} to={[width / 2, STAGE + 32]}>
+        {displayMoneyWhole(need)}
+      </Coin>
+    </g>
+  );
+}
+
+/** O cartão de um CDB: o quanto do CDI ele paga, o saldo e se dá para sacar. */
+function Cdb({
+  x,
+  width,
+  title,
+  share,
+  value,
+  status,
+  open = false,
+  refused = false,
+}: {
+  x: number;
+  width: number;
+  title: string;
+  share: number;
+  value: number;
+  status: string;
+  open?: boolean;
+  refused?: boolean;
+}) {
+  const center = x + width / 2;
+  const Icon = open ? LockOpen : Lock;
+  const tone = open ? "text-success" : refused ? "text-destructive" : "text-warning";
+  return (
+    <g>
+      <rect
+        x={x + 0.5}
+        y={BOX_TOP}
+        width={width - 1}
+        height={BOX_HEIGHT}
+        rx={8}
+        className={cn("fill-card", refused ? "stroke-destructive stroke-2" : "stroke-border")}
+      />
+      <SvgText kind="title" x={center} y={BOX_TOP + 18} textAnchor="middle">
+        {title}
+      </SvgText>
+      <SvgText kind="note" x={center} y={BOX_TOP + 33} textAnchor="middle">
+        {Math.round(share * 100)}% do CDI
+      </SvgText>
+      <SvgText kind="big" x={center} y={BOX_TOP + 54} textAnchor="middle">
+        {displayMoneyWhole(value)}
+      </SvgText>
+      <Icon
+        x={center - (status.length * CHAR_WIDTH.sans) / 2 - 12}
+        y={BOX_TOP + 62}
+        width={12}
+        height={12}
+        className={tone}
+      />
+      <SvgText
+        kind="label"
+        x={center + 8}
+        y={BOX_TOP + 72}
+        textAnchor="middle"
+        className={cn(refused && "fill-destructive font-semibold")}
       >
-        No vencimento, o de prazo dá
-        <Badge variant="success" size="sm" numeric>
-          +{displayMoneyWhole(ADVANTAGE)}
-        </Badge>
-        a mais que o diário, antes do IR.
-      </Figure.Reveal>
+        {status}
+      </SvgText>
+    </g>
+  );
+}
 
-      {/* A conta e o cheque especial dividem o mesmo lugar */}
-      <div className="grid shrink-0">
-        <div className="grid gap-2.5 [grid-area:1/1]">
-          {/* A conta do 8º mês */}
-          <Figure.Reveal
-            show={now.bill >= 1 && !overdue}
-            className="flex shrink-0 items-center gap-2 rounded-lg border bg-card px-3 py-2 text-[13px]"
-          >
-            <Receipt className="size-4 shrink-0 text-destructive" />
-            <span>
-              Conta de <b className="font-mono font-semibold">{displayMoneyWhole(need)}</b> no {needMonth}º mês
-            </span>
-            <span className="ml-auto text-xs text-secondary-foreground">caixa: R$ 0</span>
-          </Figure.Reveal>
+/** O que cada CDB rendeu, em colunas do zero: a fatia que o de prazo tem a mais aparece destacada. */
+function Gains({
+  t,
+  month,
+  centers,
+  height,
+}: {
+  t: number;
+  month: number;
+  centers: readonly [number, number];
+  height: number;
+}) {
+  const bottom = height - 4;
+  const full = bottom - STAGE - 34;
+  const scale = full / (cdbValue(locked, months) - start);
+  const bar = 76;
+  const gains = [cdbValue(daily, month) - start, cdbValue(locked, month) - start] as const;
+  const level = bottom - gains[0] * scale;
+  const extra = settle(t, AT.extra);
 
-          {/* O que cada CDB faz com a conta */}
-          <div className="grid shrink-0 grid-cols-2 gap-2.5">
-            <Outcome
-              show={now.paid && !overdue}
-              icon={<Check className="size-3.5 text-success" />}
-              title="Com a liquidez diária"
-              value={`${displayMoneyWhole(need)} resgatados`}
-            >
-              no mesmo pregão: a conta está paga.
-            </Outcome>
-            <Outcome
-              show={now.bill >= 2 && !overdue}
-              icon={<Lock className="size-3.5 text-destructive" />}
-              title="Com o de prazo"
-              loss
-              value={
-                <Figure.Live
-                  of={[overdraft]}
-                  format={(spent) => `caixa −${displayMoneyWhole(need + overdraftCost(spent))}`}
-                />
-              }
-            >
-              o CDB só sai no mês {months}: o caixa fica negativo.
-            </Outcome>
-          </div>
-        </div>
-        {/* Cheque especial */}
-        <Figure.Reveal
-          show={overdue}
-          className="grid gap-1.5 self-start rounded-lg border bg-card px-3 py-2 [grid-area:1/1]"
-        >
-          <div className="flex items-center gap-2 text-[13px]">
-            <TriangleAlert className="size-4 shrink-0 text-destructive" />
-            <span>
-              Cheque especial a <b className="font-mono font-semibold">{MONTHLY_RATE}% ao mês</b>
-            </span>
-            <b className="ml-auto font-mono text-base font-semibold text-destructive">
-              <Figure.Live of={[overdraft]} format={cost} />
-            </b>
-          </div>
-          <div className="relative mb-9 h-3 rounded-full bg-muted">
-            <motion.i className="absolute inset-y-0 left-0 rounded-full bg-destructive" style={{ width: meter }} />
-            {[1, 2].map((spent) => (
-              <span
-                key={spent}
-                className="absolute -top-0.5 h-4 w-px bg-background"
-                style={{ left: `${(overdraftCost(spent) / METER_MAX) * 100}%` }}
-              >
-                <span className="absolute top-full mt-1 -translate-x-1/2 font-mono text-xs whitespace-nowrap text-secondary-foreground">
-                  {spent} {spent === 1 ? "mês" : "meses"}: {displayMoneyWhole(overdraftCost(spent))}
-                </span>
-              </span>
+  return (
+    <g opacity={settle(t, AT.walk - 0.4) * (1 - linear(t, AT.rewind, 0.4))}>
+      <path d={`M0,${bottom} H${centers[1] + centers[0]}`} className="stroke-border" />
+      {gains.map((gain, index) => {
+        const center = centers[index]!;
+        const top = bottom - gain * scale;
+        return (
+          <g key={index}>
+            <Block x={center - bar / 2} y={top} width={bar} height={bottom - top} className="fill-primary/60" />
+            <SvgText kind="note" x={center} y={top - 20} textAnchor="middle">
+              rendeu
+            </SvgText>
+            <SvgText kind="value" x={center} y={top - 6} textAnchor="middle">
+              {displayMoneyWhole(gain)}
+            </SvgText>
+          </g>
+        );
+      })}
+
+      {/* A fatia a mais do prazo */}
+      <g opacity={extra}>
+        <Block
+          x={centers[1] - bar / 2}
+          y={bottom - gains[1] * scale}
+          width={bar}
+          height={(gains[1] - gains[0]) * scale}
+          className="fill-success"
+        />
+        <path
+          d={`M${centers[0] + bar / 2},${level} H${centers[1] - bar / 2}`}
+          className="stroke-foreground/60 [stroke-dasharray:4_4]"
+        />
+        <Plate x={(centers[0] + centers[1]) / 2} y={level + 2} tone="success">
+          {`+${displayMoneyWhole(ADVANTAGE)}`}
+        </Plate>
+        <SvgText kind="note" x={(centers[0] + centers[1]) / 2} y={level + 20} textAnchor="middle">
+          a mais, antes do IR
+        </SvgText>
+      </g>
+    </g>
+  );
+}
+
+/** A conta do 8º mês e, sem o resgate, o cheque especial mês a mês. */
+function Bill({ t, month, width }: { t: number; month: number; width: number }) {
+  const center = width / 2;
+  const paid = t < AT.other ? t >= AT.redeem + 1 : t >= AT.negative;
+  const overdraft = t >= AT.negative;
+  const spent = month - needMonth;
+  const full = width - 220;
+  const rows = [
+    { label: "depois de 1 mês", cost: overdraftCost(Math.min(1, spent)), at: AT.first - 0.6 },
+    { label: `depois de ${DEBT_MONTHS} meses`, cost: overdraftCost(spent), at: AT.first + 0.4 },
+  ];
+
+  return (
+    <g opacity={settle(t, AT.bill)}>
+      <rect x={center - 100} y={STAGE} width={200} height={48} rx={8} className="fill-card stroke-border" />
+      <SvgText kind="label" x={center} y={STAGE + 18} textAnchor="middle">
+        conta do {needMonth}º mês
+      </SvgText>
+      <SvgText
+        kind="big"
+        x={center}
+        y={STAGE + 39}
+        textAnchor="middle"
+        className={paid ? "fill-success" : "fill-destructive"}
+      >
+        {displayMoneyWhole(need)} {paid ? "paga" : ""}
+      </SvgText>
+
+      {overdraft ? (
+        <g opacity={settle(t, AT.negative)}>
+          <SvgText kind="strong" x={center} y={STAGE + 70} textAnchor="middle" className="fill-destructive">
+            cheque especial: {MONTHLY_RATE}% ao mês
+          </SvgText>
+          {rows.map((row, index) => {
+            const y = STAGE + 82 + index * 24;
+            const bar = (full * row.cost) / DEBT_COST;
+            return (
+              <g key={row.label} opacity={settle(t, row.at)}>
+                <SvgText kind="label" x={104} y={y + 12} textAnchor="end">
+                  {row.label}
+                </SvgText>
+                <Block x={112} y={y} width={bar} height={16} radius={3} className="fill-destructive" />
+                <SvgText kind="value" x={118 + bar} y={y + 12}>
+                  juro {displayMoneyWhole(row.cost)}
+                </SvgText>
+              </g>
+            );
+          })}
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+/** O ganho a mais do prazo ao lado do juro das duas dívidas: o do cheque especial o come inteiro, o do empréstimo não. */
+function Result({ t, width, height }: { t: number; width: number; height: number }) {
+  const bottom = height - 36;
+  const top = STAGE + 26;
+  const bar = 76;
+  const scale = (bottom - top) / DEBT_COST;
+  const bars = [
+    {
+      center: width / 6,
+      value: ADVANTAGE,
+      at: AT.gain,
+      fill: "fill-success",
+      lines: ["o prazo rendeu", "a mais em 2 anos"],
+    },
+    {
+      center: width / 2,
+      value: DEBT_COST,
+      at: AT.debt,
+      fill: "fill-destructive",
+      lines: ["cheque especial,", `${DEBT_MONTHS} meses`],
+    },
+    {
+      center: (width * 5) / 6,
+      value: LOAN_COST,
+      at: AT.loan,
+      fill: "fill-primary",
+      lines: ["empréstimo,", `${loanTerm} meses`],
+    },
+  ];
+  const level = bottom - ADVANTAGE * scale;
+  const eaten = glide(t, AT.eaten, 0.8);
+
+  return (
+    <g>
+      <Hatch id="liquidity-eaten" tone="danger" />
+      <path d={`M0,${bottom} H${width}`} className="stroke-border" />
+      {bars.map((column) => {
+        const size = column.value * scale * settle(t, column.at, 0.8);
+        return (
+          <g key={column.fill} opacity={linear(t, column.at, 0.2)}>
+            <Block x={column.center - bar / 2} y={bottom - size} width={bar} height={size} className={column.fill} />
+            <SvgText kind="big" x={column.center} y={bottom - size - 7} textAnchor="middle">
+              {displayMoneyWhole(column.value)}
+            </SvgText>
+            {column.lines.map((line, index) => (
+              <SvgText key={line} kind="label" x={column.center} y={bottom + 16 + index * 15} textAnchor="middle">
+                {line}
+              </SvgText>
             ))}
-            <span
-              className="absolute -top-1 h-5 w-0.5 bg-success"
-              style={{ left: `${(ADVANTAGE / METER_MAX) * 100}%` }}
-            >
-              <span className="absolute top-full mt-5 -translate-x-1/2 font-mono text-xs whitespace-nowrap text-success">
-                +{displayMoneyWhole(ADVANTAGE)}: o que o prazo rende a mais
-              </span>
-            </span>
-          </div>
-        </Figure.Reveal>
-      </div>
-    </>
+          </g>
+        );
+      })}
+
+      {/* O juro do cheque especial come o ganho */}
+      <Block
+        x={width / 6 - bar / 2}
+        y={level}
+        width={bar}
+        height={(bottom - level) * eaten}
+        fill="url(#liquidity-eaten)"
+      />
+      <g opacity={settle(t, AT.debt + 0.8)}>
+        <path
+          d={`M${width / 6 + bar / 2},${level} H${width / 2 + bar / 2}`}
+          className="stroke-foreground/60 [stroke-dasharray:4_4]"
+        />
+      </g>
+      <Plate x={0} y={level - 26} anchor="start" tone="danger" opacity={settle(t, AT.eaten + 0.6)}>
+        a dívida come o ganho
+      </Plate>
+    </g>
   );
 }

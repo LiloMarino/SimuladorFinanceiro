@@ -299,8 +299,21 @@ export function pilesTotal(changed: number) {
 /** Retorno real: o rendimento descontada a inflação, (1 + rendimento) / (1 + inflação) − 1. */
 export const realReturn = (nominal: number, inflation: number) => (1 + nominal) / (1 + inflation) - 1;
 
-/** Inflação e retorno real: R$ 10.000 por um ano, com a inflação a 6% e o rendimento a 5% ou a 8%. */
-export const REAL = { start: 10_000, inflation: 0.06, low: 0.05, high: 0.08 } as const;
+/**
+ * Inflação e poder de compra: R$ 10.000 por 10 anos com a inflação a 6% ao ano, parados ou rendendo 5% ou 8% ao ano.
+ * A compra que hoje custa R$ 10.000 se divide em `units` partes iguais.
+ */
+export const REAL = { start: 10_000, inflation: 0.06, years: 10, units: 100, idle: 0, low: 0.05, high: 0.08 } as const;
+
+/** O dinheiro depois de `years` anos rendendo `rate` ao ano. */
+export const moneyAfter = (rate: number, years: number) => REAL.start * (1 + rate) ** years;
+
+/** Quanto custa, depois de `years` anos, a compra que hoje sai por `REAL.start`. */
+export const priceAfter = (years: number) => moneyAfter(REAL.inflation, years);
+
+/** Quantas partes da compra o dinheiro alcança depois de `years` anos. */
+export const unitsAfter = (rate: number, years: number) =>
+  Math.round((moneyAfter(rate, years) / priceAfter(years)) * REAL.units);
 
 /** Liquidez: dois CDBs com o CDI a 10% ao ano, por 24 meses. */
 export const LIQUIDITY = {
@@ -313,6 +326,8 @@ export const LIQUIDITY = {
   need: 3_000,
   businessDaysPerMonth: 21,
   overdraftSpread: 0.0702,
+  /** O prazo mais curto de empréstimo que o jogo oferece, em meses. */
+  loanTerm: 6,
 } as const;
 
 const CDI_DAILY = (1 + LIQUIDITY.cdi) ** (1 / (LIQUIDITY.businessDaysPerMonth * 12)) - 1;
@@ -321,9 +336,6 @@ const CDI_DAILY = (1 + LIQUIDITY.cdi) ** (1 / (LIQUIDITY.businessDaysPerMonth * 
 export function cdbValue(share: number, months: number) {
   return LIQUIDITY.start * (1 + CDI_DAILY * share) ** (LIQUIDITY.businessDaysPerMonth * months);
 }
-
-/** A taxa diária do CDI e a do CDB que paga `share` dele. */
-export const cdbDailyRate = (share: number) => CDI_DAILY * share;
 
 /** Quanto o CDB de prazo rende a mais que o de liquidez diária até o vencimento. */
 export const lockedAdvantage = () =>
@@ -336,6 +348,11 @@ export const overdraftMonthlyRate = () => (1 + LIQUIDITY.cdi) ** (1 / 12) - 1 + 
 export function overdraftCost(months: number) {
   const daily = (1 + overdraftMonthlyRate()) ** (1 / LIQUIDITY.businessDaysPerMonth) - 1;
   return LIQUIDITY.need * ((1 + daily) ** (LIQUIDITY.businessDaysPerMonth * months) - 1);
+}
+
+/** O juro do empréstimo da mesma conta, com nota A e o prazo mais curto, pela Tabela Price. */
+export function shortLoanCost() {
+  return priceSchedule(LIQUIDITY.need, LOAN_ANNUAL_RATE, LIQUIDITY.loanTerm).totalInterest;
 }
 
 /** A previsão da meta: R$ 930.000 de patrimônio numa meta de R$ 1.500.000, com R$ 120.000 de ganho nos últimos 12 meses. */
@@ -678,76 +695,9 @@ export const DIVERSIFICATION_TIMELINE = (() => {
 })();
 
 /**
- * Linha do tempo de Inflação e retorno real. `saldo` e `price`: o valor do saldo e da compra, que chegam lá em `move`
- * segundos junto do calendário de 12 meses (`month`); `grid`: os 100 quadrados da compra (1 com 5%, 2 com 8%);
- * `result`: a conta do retorno real.
- */
-export const REAL_TIMELINE = (() => {
-  const priceEnd = REAL.start * (1 + REAL.inflation);
-  const lowEnd = REAL.start * (1 + REAL.low);
-  const highEnd = REAL.start * (1 + REAL.high);
-  const at = (
-    start: number,
-    step: number,
-    state: Partial<{ saldo: number; price: number; month: number; grid: number; result: boolean; move: number }>,
-  ) => ({
-    start,
-    step,
-    saldo: REAL.start,
-    price: REAL.start,
-    month: 0,
-    grid: 0,
-    result: false,
-    move: 0,
-    ...state,
-  });
-  const low = { saldo: lowEnd, price: priceEnd, month: 12 };
-  return timeline(
-    at(0, 0, {}),
-    at(0.4, 0, { saldo: lowEnd, month: 12, move: 2.8 }),
-    at(3.5, 1, { saldo: lowEnd }),
-    at(3.9, 1, { saldo: lowEnd, price: priceEnd, month: 12, move: 2.8 }),
-    at(7, 2, { ...low, grid: 1 }),
-    at(8.8, 2, { ...low, grid: 1, result: true }),
-    at(11, 3, { price: priceEnd }),
-    at(11.4, 3, { saldo: highEnd, price: priceEnd, month: 12, move: 2.6 }),
-    at(14.2, 3, { saldo: highEnd, price: priceEnd, month: 12, grid: 2 }),
-    at(15, 3, { saldo: highEnd, price: priceEnd, month: 12, grid: 2, result: true }),
-  );
-})();
-
-/**
- * Linha do tempo de Liquidez e prazo. `month`: o calendário (0 a 24); `rates`: 1 as taxas diárias, 2 a nota da diferença;
- * `bill`: a conta de R$ 3.000 (1 chegou, 2 o caixa ficou negativo); `paid`: o CDB diário pagou a conta; `overdraft`: meses
- * de cheque especial. Cada valor chega lá em `move` segundos.
- */
-export const LIQUIDITY_TIMELINE = (() => {
-  const at = (
-    start: number,
-    step: number,
-    state: Partial<{ month: number; rates: number; bill: number; paid: boolean; overdraft: number; move: number }>,
-  ) => ({ start, step, month: 0, rates: 0, bill: 0, paid: false, overdraft: 0, move: 0, ...state });
-  const { months, needMonth } = LIQUIDITY;
-  const back = { month: needMonth, rates: 2 };
-  const paid = { ...back, bill: 1, paid: true };
-  return timeline(
-    at(0, 0, {}),
-    at(1.4, 0, { rates: 1 }),
-    at(3.5, 1, { rates: 2 }),
-    at(4.2, 1, { rates: 2, month: months, move: 3.6 }),
-    at(8, 2, { ...back, move: 1 }),
-    at(9.4, 2, { ...back, bill: 1 }),
-    at(10.6, 2, paid),
-    at(11.6, 2, { ...paid, bill: 2 }),
-    at(12.5, 3, { ...paid, bill: 2 }),
-    at(13, 3, { ...paid, bill: 2, month: needMonth + 2, overdraft: 2, move: 3 }),
-  );
-})();
-
-/**
- * Linha do tempo de A previsão da meta. `road`: até onde a barra da meta enche (fração); `hist`: o último ano de patrimônio;
- * `stairs`: os 12 ganhos mensais; `bracket`: a soma deles; `l1`, `l2` e `l3`: as previsões a R$ 10.000, R$ 12.000 e R$ 8.000
- * por mês, desenhadas em `move` segundos.
+ * Linha do tempo de A previsão da meta. `road`: até onde a barra da meta enche (fração); `close`: o gráfico de perto, no
+ * último ano; `columns`: os 12 meses desse ano em colunas; `bracket`: a soma deles; `l1`, `l2` e `l3`: as previsões a
+ * R$ 10.000, R$ 12.000 e R$ 8.000 por mês, desenhadas em `move` segundos.
  */
 export const GOAL_TIMELINE = (() => {
   const at = (
@@ -755,8 +705,8 @@ export const GOAL_TIMELINE = (() => {
     step: number,
     state: Partial<{
       road: number;
-      hist: boolean;
-      stairs: boolean;
+      close: boolean;
+      columns: boolean;
       bracket: boolean;
       l1: boolean;
       l2: boolean;
@@ -767,8 +717,8 @@ export const GOAL_TIMELINE = (() => {
     start,
     step,
     road: 0,
-    hist: false,
-    stairs: false,
+    close: false,
+    columns: false,
     bracket: false,
     l1: false,
     l2: false,
@@ -777,18 +727,18 @@ export const GOAL_TIMELINE = (() => {
     ...state,
   });
   const road = Math.floor((GOAL.worth / GOAL.target) * 100) / 100;
-  const year = { road, hist: true, stairs: true, bracket: true };
+  const lastYear = { road, close: true, columns: true };
+  const ahead = { road, columns: true };
   return timeline(
     at(0, 0, {}),
     at(0.4, 0, { road, move: 2 }),
-    at(4, 1, { road }),
-    at(4.3, 1, { road, hist: true, move: 1.5 }),
-    at(6.2, 1, { road, hist: true, stairs: true }),
-    at(7.4, 1, year),
-    at(8, 2, year),
-    at(8.3, 2, { ...year, l1: true, move: 2.6 }),
-    at(11.9, 2, { ...year, l1: true, l2: true, move: 1.3 }),
-    at(13.5, 2, { ...year, l1: true, l2: true, l3: true, move: 1.5 }),
+    at(4, 1, { road, close: true }),
+    at(4.8, 1, lastYear),
+    at(6.4, 1, { ...lastYear, bracket: true }),
+    at(8.6, 2, ahead),
+    at(9.6, 2, { ...ahead, l1: true, move: 2.6 }),
+    at(12.8, 2, { ...ahead, l1: true, l2: true, move: 1.3 }),
+    at(14.4, 2, { ...ahead, l1: true, l2: true, l3: true, move: 1.5 }),
   );
 })();
 
@@ -991,6 +941,25 @@ function storyline<S extends object>(initial: S, ...cues: [Cue<S>, ...Cue<S>[]])
   const [first, ...rest] = frames;
   return timeline(first!, ...rest);
 }
+
+/** Inflação e poder de compra. Cada trecho para um quadro antes do seguinte, como nas outras cenas com fala. */
+export const REAL_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 10.95 }],
+  [11, 1, { until: 16.95 }],
+  [17, 2, { until: 23.45 }],
+  [23.5, 3, { until: 29.95 }],
+  [30, 4, { until: 37 }],
+);
+
+/** Liquidez e prazo, com os trechos parando do mesmo jeito. */
+export const LIQUIDITY_TIMELINE = storyline(
+  { until: 0 },
+  [0, 0, { until: 10.95 }],
+  [11, 1, { until: 16.95 }],
+  [17, 2, { until: 24.95 }],
+  [25, 3, { until: 37 }],
+);
 
 /**
  * Médias móveis. Cada trecho para um quadro antes do seguinte: a fala e a câmera de um passo começam no

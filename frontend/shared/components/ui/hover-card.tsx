@@ -1,6 +1,7 @@
 "use client";
 
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
+import { termVariants } from "./variants/termVariants";
 import { cn } from "@/shared/lib/utils";
 
 function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
@@ -22,8 +23,7 @@ function HoverCardTrigger({
     <PreviewCardPrimitive.Trigger
       data-slot="hover-card-trigger"
       className={cn(
-        term &&
-          "cursor-help underline decoration-faint-foreground decoration-dotted underline-offset-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        term && termVariants({ opens: "card" }),
         term === true && "max-w-56 truncate font-semibold",
         term === "inline" && "text-left",
         chip &&

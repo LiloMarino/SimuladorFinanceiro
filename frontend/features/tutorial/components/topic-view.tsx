@@ -6,6 +6,7 @@ import { usePlayer } from "../hooks/usePlayer";
 import { docsUrl } from "@/shared/lib/docs-url";
 import type { Topic } from "../lib/topics";
 import { PatternCatalogButton } from "./pattern-catalog-button";
+import { RichText } from "./rich-text";
 import { StepList } from "./step-list";
 import { TopicIllustration } from "./topic-illustration";
 import { TopicVerdict } from "./topic-verdict";
@@ -37,7 +38,9 @@ export function TopicView({ topic }: { topic: Topic }) {
             <h2 className="text-[22px] font-bold short:text-xl">{topic.title}</h2>
             <Badge variant="secondary">{topic.minutes} min</Badge>
           </div>
-          <p className="text-muted-foreground short:text-[13px] short:leading-[1.45]">{topic.intro}</p>
+          <p className="text-muted-foreground short:text-[13px] short:leading-[1.45]">
+            <RichText text={topic.intro} />
+          </p>
         </div>
 
         {/* Passos e reprodutor */}

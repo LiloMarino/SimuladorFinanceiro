@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { useId } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
@@ -6,16 +6,12 @@ import { cn } from "@/shared/lib/utils";
 import type { Player } from "../hooks/usePlayer";
 import { formatClock } from "../lib/player";
 import type { Topic } from "../lib/topics";
-
-/** `**trecho**` vira negrito. */
-function RichText({ text }: { text: string }) {
-  return text
-    .split("**")
-    .map((part, index) => (index % 2 ? <b key={index}>{part}</b> : <Fragment key={index}>{part}</Fragment>));
-}
+import { RichText } from "./rich-text";
 
 /** Lista de passos que também é o reprodutor: botão de pausa, relógio e a barra do passo em cena. */
 export function StepList({ topic, player }: { topic: Topic; player: Player }) {
+  const id = useId();
+
   return (
     <div className="grid gap-1.5">
       {/* Controle do reprodutor */}
@@ -46,17 +42,26 @@ export function StepList({ topic, player }: { topic: Topic; player: Player }) {
         {topic.steps.map((text, index) => {
           const current = index === player.step;
           return (
-            <li key={text} className="relative">
+            <li key={text} className="group relative">
+              {/* Botão do passo, cobrindo o cartão: o texto fica por cima e só o atalho recebe o próprio clique */}
               <button
                 type="button"
                 aria-current={current ? "step" : undefined}
+                aria-labelledby={`${id}n${index} ${id}t${index}`}
                 className={cn(
-                  "grid w-full grid-cols-[28px_1fr] items-start gap-2.5 rounded-lg p-2 text-left transition-colors short:grid-cols-[24px_1fr] short:px-2.5 short:py-1 short:text-[13px] short:leading-[1.42]",
-                  current ? "bg-info-soft pb-4 short:pb-3 ring-1 ring-info-border" : "hover:bg-muted/60",
+                  "absolute inset-0 rounded-lg transition-colors",
+                  current ? "bg-info-soft ring-1 ring-info-border" : "group-hover:bg-muted/60",
                 )}
                 onClick={() => player.jumpToStep(index)}
+              />
+              <div
+                className={cn(
+                  "pointer-events-none relative grid grid-cols-[28px_1fr] items-start gap-2.5 p-2 short:grid-cols-[24px_1fr] short:px-2.5 short:py-1 short:text-[13px] short:leading-[1.42]",
+                  current && "pb-4 short:pb-3",
+                )}
               >
                 <b
+                  id={`${id}n${index}`}
                   className={cn(
                     "inline-flex size-7 items-center justify-center rounded-full text-[13px] short:size-6 short:text-xs",
                     current
@@ -68,10 +73,10 @@ export function StepList({ topic, player }: { topic: Topic; player: Player }) {
                 >
                   {index + 1}
                 </b>
-                <span className="pt-1 short:pt-0.5">
+                <span id={`${id}t${index}`} className="pt-1 short:pt-0.5">
                   <RichText text={text} />
                 </span>
-              </button>
+              </div>
               {current && (
                 <Progress
                   value={Math.round(player.progressOf(index) * 100)}

@@ -3,10 +3,10 @@ import { cn } from "@/shared/lib/utils";
 import { displayMoney, displayMoneyWhole, displayNumber } from "@/shared/lib/utils/display";
 import { Figure } from "../figure/figure";
 import { useSceneClock } from "../figure/motion-core";
+import { Narrated } from "../figure/narrated";
 import { clamp, glide, kick, lerp, linear, overshoot, settle, track } from "../figure/scene-math";
 import { Bounce, Plate } from "../figure/shapes";
 import { SvgText } from "../figure/svg-text";
-import { useElementSize } from "../figure/use-element-size";
 import { LONG_PERIOD, MOVING_AVERAGES_TIMELINE, SHORT_PERIOD } from "../lib/concept-examples";
 import { averagesReading, READING_STAKE } from "../lib/indicator-examples";
 import type { IllustrationProps } from "../lib/topics";
@@ -124,30 +124,20 @@ export default function MovingAveragesIllustration({ beat, still = false }: Illu
 function Scene({ beat }: { beat: number }) {
   const now = MOVING_AVERAGES_TIMELINE[beat] ?? MOVING_AVERAGES_TIMELINE[0];
   const t = useSceneClock(now.start, now.until);
-  const [setBox, size] = useElementSize<HTMLDivElement>();
-  const [since, line] = LINES.filter(([at]) => t >= at).at(-1) ?? LINES[0]!;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2.5 short:gap-2">
-      <p
-        className="min-h-[42px] shrink-0 text-[15px] leading-[21px] font-semibold text-balance short:min-h-[38px] short:text-sm short:leading-[19px]"
-        style={{ opacity: since === 0 ? 1 : settle(t, since, 0.3) }}
-      >
-        {line}
-      </p>
-      <div ref={setBox} className="relative min-h-0 flex-1">
-        {size.width > 0 ? (
-          <svg
-            className="absolute inset-0 size-full overflow-visible"
-            role="img"
-            aria-label={`Gráfico do preço com a média curta, de ${SHORT_PERIOD} dias, a longa, de ${LONG_PERIOD}, e as compras e vendas nos cruzamentos`}
-          >
-            <Header t={t} width={size.width} />
-            {t >= AT.pair ? <Markets t={t} {...size} /> : <Story t={t} {...size} />}
-          </svg>
-        ) : null}
-      </div>
-    </div>
+    <Narrated
+      t={t}
+      lines={LINES}
+      label={`Gráfico do preço com a média curta, de ${SHORT_PERIOD} dias, a longa, de ${LONG_PERIOD}, e as compras e vendas nos cruzamentos`}
+    >
+      {(size) => (
+        <>
+          <Header t={t} width={size.width} />
+          {t >= AT.pair ? <Markets t={t} {...size} /> : <Story t={t} {...size} />}
+        </>
+      )}
+    </Narrated>
   );
 }
 

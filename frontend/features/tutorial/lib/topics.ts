@@ -62,6 +62,7 @@ import {
   WELFARE_TIMELINE,
   MOVING_AVERAGES_TIMELINE,
 } from "./concept-examples";
+import { topicLink } from "./topic-link";
 
 /** Parte da linha do tempo da animação: a partir de `start` (s) vale o passo `step` do texto. */
 interface Beat {
@@ -299,7 +300,7 @@ const registry = {
     ],
     verdict: {
       good: "ativos de setores diferentes, que não caem juntos.",
-      bad: "cinco ações que sobem e descem juntas valem quase como uma só; o tópico Correlação mostra quais andam juntas.",
+      bad: `cinco ações que sobem e descem juntas valem quase como uma só; o tópico ${topicLink("correlation", "Correlação")} mostra quais andam juntas.`,
     },
     duration: 15,
     beats: DIVERSIFICATION_TIMELINE,
@@ -311,23 +312,23 @@ const registry = {
     group: "basics",
     track: "fundamentals",
     kind: "concept",
-    title: "Inflação e retorno real",
+    title: "Inflação e poder de compra",
     minutes: 1,
     summary: "Render 5% com inflação de 6% é perder poder de compra.",
     screens: [],
-    intro:
-      "A inflação é o aumento dos preços. O retorno real é o que sobra do rendimento depois dela: é o que mede se você ficou mais rico.",
+    intro: "A inflação é o aumento dos preços. O que importa é quanto o seu dinheiro compra.",
     steps: [
-      "Você aplica **R$ 10.000** e rende **5%** no ano: o saldo vai a **R$ 10.500**.",
-      "No mesmo ano a inflação foi de **6%**: a compra que custava R$ 10.000 passou a custar **R$ 10.600**.",
-      "Com R$ 10.500 você compra menos que antes: o **retorno real** foi de **−0,94%**, mesmo com 5% a mais na conta.",
-      "Para ganhar de verdade, o rendimento precisa passar da inflação: **8%** com inflação de 6% dá **1,89%** de retorno real.",
+      "**R$ 10.000** compram hoje **100 quadradinhos**. Com **inflação de 6% ao ano**, em 10 anos os 100 custam **R$ 17.908**.",
+      "**Parado**, compra só **56** quadradinhos.",
+      "**A 5% ao ano**, vira **R$ 16.289** e compra **91**: cresceu, e ainda compra menos.",
+      "**A 8% ao ano**, vira **R$ 21.589** e compra **121**: passou da inflação.",
+      "Descontada a inflação, é o **retorno real** por ano: **−5,66%** parado, **−0,94%** a 5% e **+1,89%** a 8%.",
     ],
     verdict: {
-      good: "rendimento acima da inflação, ou seja, retorno real positivo.",
-      bad: "dinheiro parado ou rendendo abaixo da inflação: o saldo cresce e o que ele compra encolhe.",
+      good: "rendimento acima da inflação.",
+      bad: "render abaixo da inflação e comprar menos a cada ano.",
     },
-    duration: 16,
+    duration: 37,
     beats: REAL_TIMELINE,
     docs: "como-usar/renda-fixa",
     loadIllustration: () => import("../topics/real-return"),
@@ -375,16 +376,16 @@ const registry = {
     intro:
       "Liquidez é a rapidez com que o investimento vira dinheiro na mão. Quem aceita esperar o prazo costuma receber mais por isso.",
     steps: [
-      "Dois CDBs para R$ 10.000, com o CDI a 10%: um de **liquidez diária** a 100% do CDI e outro que **vence em 2 anos** a **115% do CDI**.",
-      "Em 2 anos o de prazo rende mais: **R$ 12.451** contra **R$ 12.100**, antes do IR: **R$ 351** a mais.",
-      "No 8º mês chega uma conta de **R$ 3.000**. O diário paga no mesmo pregão; o de prazo **só sai no vencimento**, e o caixa fica em −R$ 3.000.",
-      "No **cheque especial**, a cerca de **7,8% ao mês**, dois meses de caixa negativo custam **R$ 487** de juro: mais que os **R$ 351** a mais do prazo.",
+      "Com o CDI a 10%, **R$ 10.000** num CDB de **liquidez diária** (100% do CDI) viram **R$ 12.100** em 2 anos; num de **prazo** (**115%**), **R$ 12.451**: **R$ 351** a mais, antes do IR.",
+      "No 8º mês chega uma conta de **R$ 3.000**. Com o diário, você resgata e paga na hora.",
+      "Com o de prazo, o resgate está trancado: **dois meses** de **cheque especial**, a **7,8% ao mês**.",
+      "**R$ 487** de juro comem os **R$ 351** a mais. Um **empréstimo** de 6 meses custaria **R$ 124**.",
     ],
     verdict: {
-      good: "deixar na liquidez diária o que pode faltar logo, como a reserva de emergência, e pôr no prazo o que pode esperar.",
+      good: "deixar na liquidez diária o que pode faltar logo e pôr no prazo o que pode esperar.",
       bad: "prender no prazo o dinheiro das próximas contas e cair no cheque especial.",
     },
-    duration: 17,
+    duration: 37,
     beats: LIQUIDITY_TIMELINE,
     docs: "como-usar/renda-fixa",
     loadIllustration: () => import("../topics/liquidity"),

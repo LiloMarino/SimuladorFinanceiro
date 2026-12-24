@@ -1,6 +1,7 @@
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import type { Topic } from "../lib/topics";
+import { RichText } from "./rich-text";
 
 type ConceptVerdict = NonNullable<Extract<Topic, { kind: "concept" }>["verdict"]>;
 
@@ -12,7 +13,7 @@ export function TopicVerdict({ verdict }: { verdict: ConceptVerdict }) {
       <Alert variant="success" tone="strong">
         <ThumbsUp />
         <AlertDescription>
-          <strong className="text-success">Bom:</strong> {verdict.good}
+          <strong className="text-success">Bom:</strong> <RichText text={verdict.good} />
         </AlertDescription>
       </Alert>
 
@@ -20,7 +21,7 @@ export function TopicVerdict({ verdict }: { verdict: ConceptVerdict }) {
       <Alert variant="destructive" tone="strong">
         <ThumbsDown />
         <AlertDescription>
-          <strong className="text-destructive">Ruim:</strong> {verdict.bad}
+          <strong className="text-destructive">Ruim:</strong> <RichText text={verdict.bad} />
         </AlertDescription>
       </Alert>
     </div>

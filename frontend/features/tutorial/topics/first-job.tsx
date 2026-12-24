@@ -14,10 +14,10 @@ import { cn } from "@/shared/lib/utils";
 import { displayMoneyWhole, displayNumber } from "@/shared/lib/utils/display";
 import { Figure } from "../figure/figure";
 import { useSceneClock } from "../figure/motion-core";
+import { Narrated } from "../figure/narrated";
 import { clamp, glide, kick, lerp, overshoot, settle } from "../figure/scene-math";
 import { Block, Bounce, Hatch, Plate, Rule, SvgColumn } from "../figure/shapes";
 import { SvgText } from "../figure/svg-text";
-import { useElementSize } from "../figure/use-element-size";
 import { FIRST_JOB_TIMELINE, firstJobExample } from "../lib/concept-examples";
 import type { IllustrationProps } from "../lib/topics";
 
@@ -132,29 +132,15 @@ export default function FirstJobIllustration({ beat, still = false }: Illustrati
 function Scene({ beat }: { beat: number }) {
   const now = FIRST_JOB_TIMELINE[beat] ?? FIRST_JOB_TIMELINE[0];
   const t = useSceneClock(now.start, now.until);
-  const [setBox, size] = useElementSize<HTMLDivElement>();
-  const [since, line] = LINES.filter(([at]) => t >= at).at(-1) ?? LINES[0]!;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2.5 short:gap-2">
-      <p
-        className="min-h-[42px] shrink-0 text-[15px] leading-[21px] font-semibold text-balance short:min-h-[38px] short:text-sm short:leading-[19px]"
-        style={{ opacity: since === 0 ? 1 : settle(t, since, 0.3) }}
-      >
-        {line}
-      </p>
-      <div ref={setBox} className="relative min-h-0 flex-1">
-        {size.width > 0 ? (
-          <svg
-            className="absolute inset-0 size-full overflow-visible"
-            role="img"
-            aria-label="Os degraus da carreira, da Formatura ao Doutorado, com a reserva mês a mês e a soma de tudo o que entrou em cada carreira"
-          >
-            <Career t={t} {...size} />
-          </svg>
-        ) : null}
-      </div>
-    </div>
+    <Narrated
+      t={t}
+      lines={LINES}
+      label="Os degraus da carreira, da Formatura ao Doutorado, com a reserva mês a mês e a soma de tudo o que entrou em cada carreira"
+    >
+      {(size) => <Career t={t} {...size} />}
+    </Narrated>
   );
 }
 

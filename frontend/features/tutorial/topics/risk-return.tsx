@@ -112,39 +112,37 @@ function Pill({
   );
 }
 
-/** Uma barra do retorno do ano: sobe do eixo no positivo e desce no negativo, quando o ano já passou. */
+/** A barra do retorno de um ano, com o número na ponta: sobe do eixo no ganho e desce na queda. */
 function RateBar({
   year,
   index,
   rate,
   tone,
-  label,
 }: {
   year: MotionValue<number>;
   index: number;
   rate: number;
-  tone: string;
-  label?: boolean;
+  tone: "steady" | "bumpy";
 }) {
   const passed = useMotionFlag(year, (value) => value >= index + 1 - 0.001);
   const down = rate < 0;
   return (
-    <span
-      className={cn(
-        "absolute left-0 flex w-3.5 flex-col items-center transition-transform duration-300 ease-[cubic-bezier(0,0,0.58,1)] motion-reduce:transition-none",
-        down ? "top-1/2 origin-top" : "bottom-1/2 origin-bottom flex-col-reverse",
-        !passed && "scale-y-0",
-      )}
-    >
-      <i
-        className={cn("block w-full rounded-[2px]", down ? "bg-destructive" : tone)}
-        style={{ height: Math.abs(rate) * RATE_UNIT }}
-      />
-      {label && (
-        <b className={cn("font-mono text-xs font-semibold", down ? "text-destructive" : "text-foreground")}>
+    <span className="relative w-8">
+      <span
+        className={cn(
+          "absolute inset-x-0 flex flex-col items-center transition-transform duration-300 ease-[cubic-bezier(0,0,0.58,1)] motion-reduce:transition-none",
+          down ? "top-1/2 origin-top" : "bottom-1/2 origin-bottom flex-col-reverse",
+          !passed && "scale-y-0",
+        )}
+      >
+        <i
+          className={cn("block w-6 rounded-[2px]", tone === "steady" ? "bg-primary" : "bg-risk-premium")}
+          style={{ height: Math.abs(rate) * RATE_UNIT }}
+        />
+        <b className={cn("font-mono text-xs font-semibold", tone === "steady" ? "text-primary" : "text-risk-premium")}>
           {signedPercent(rate)}
         </b>
-      )}
+      </span>
     </span>
   );
 }
@@ -278,20 +276,17 @@ function Scene({ beat, step }: { beat: number; step: number }) {
       {/* Quanto cada um rendeu no ano */}
       <div className="grid shrink-0 gap-1">
         <Figure.Heading>Quanto cada um rendeu no ano</Figure.Heading>
-        <div className="relative mr-[68px] ml-16 h-[88px]">
+        <div className="relative mr-[68px] ml-16 h-[108px]">
           <div className="absolute inset-x-0 top-1/2 border-t" />
+          {/* O par de cada ano cresce junto, quando a linha do B passa por ele */}
           {RISK_RETURNS.steady.map((rate, index) => (
             <span
-              key={`a${index}`}
-              className="absolute inset-y-0 -translate-x-full"
+              key={index}
+              className="absolute inset-y-0 flex -translate-x-1/2"
               style={{ left: `${px(index + 0.5)}%` }}
             >
-              <RateBar year={a} index={index} rate={rate} tone="bg-primary" />
-            </span>
-          ))}
-          {RISK_RETURNS.bumpy.map((rate, index) => (
-            <span key={`b${index}`} className="absolute inset-y-0" style={{ left: `${px(index + 0.5)}%` }}>
-              <RateBar year={b} index={index} rate={rate} tone="bg-risk-premium" label />
+              <RateBar year={b} index={index} rate={rate} tone="steady" />
+              <RateBar year={b} index={index} rate={RISK_RETURNS.bumpy[index] ?? 0} tone="bumpy" />
             </span>
           ))}
         </div>

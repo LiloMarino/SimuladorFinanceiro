@@ -55,7 +55,9 @@ import {
   RISK_RETURNS,
   diversifiedResult,
   realReturn,
-  cdbDailyRate,
+  moneyAfter,
+  priceAfter,
+  unitsAfter,
   cdbValue,
   DIVERSIFICATION_TIMELINE,
   DIVERSIFIED,
@@ -73,6 +75,7 @@ import {
   optionValue,
   overdraftCost,
   overdraftMonthlyRate,
+  shortLoanCost,
   lateFee,
   lateInterest,
   LATE_TIMELINE,
@@ -327,7 +330,6 @@ describe("fundamentos de investir", () => {
     expect(Math.round(cdbValue(LIQUIDITY.locked, LIQUIDITY.months))).toBe(12_451);
     expect(Math.round(cdbValue(LIQUIDITY.daily, LIQUIDITY.months))).toBe(12_100);
     expect(Math.round(lockedAdvantage())).toBe(351);
-    expect(cdbDailyRate(LIQUIDITY.locked)).toBeCloseTo(cdbDailyRate(LIQUIDITY.daily) * 1.15, 12);
   });
 
   it("liquidez: o cheque especial custa 7,8% ao mês, R$ 235 no primeiro mês e R$ 487 em dois, mais que o ganho do prazo", () => {
@@ -336,6 +338,24 @@ describe("fundamentos de investir", () => {
     expect(Math.round(overdraftCost(2))).toBe(487);
     expect(overdraftCost(2)).toBeGreaterThan(lockedAdvantage());
     expect(overdraftCost(1)).toBeLessThan(lockedAdvantage());
+  });
+
+  it("liquidez: o empréstimo de 6 meses custa R$ 124, menos que o ganho do prazo, e o cheque especial custa mais", () => {
+    expect(Math.round(shortLoanCost())).toBe(124);
+    expect(shortLoanCost()).toBeLessThan(lockedAdvantage());
+    expect(overdraftCost(2)).toBeGreaterThan(lockedAdvantage());
+  });
+
+  it("liquidez: no 8º mês o diário tem R$ 10.656 antes da conta, e o texto cita os números do exemplo", () => {
+    const { start, daily, locked, months, needMonth, need } = LIQUIDITY;
+    expect(Math.round(cdbValue(daily, needMonth))).toBe(10_656);
+    expect(Math.round(cdbValue(daily, needMonth) - need)).toBe(7_656);
+    expect(Math.round(cdbValue(daily, months) - start)).toBe(2_100);
+    expect(Math.round(cdbValue(locked, months) - start)).toBe(2_451);
+    const text = findTopic("liquidity").steps.join(" ");
+    for (const cited of ["R$ 10.000", "R$ 12.451", "R$ 12.100", "R$ 351", "R$ 3.000", "7,8%", "R$ 487", "R$ 124"]) {
+      expect(text).toContain(cited);
+    }
   });
 
   it("onde pôr o dinheiro: ações chegam a R$ 12.500 ou R$ 8.000, renda fixa a R$ 11.000, e a taxa do fundo tira R$ 224", () => {
@@ -371,17 +391,26 @@ describe("fundamentos de investir", () => {
     expect(Math.round((GOAL.worth / GOAL.target) * 100)).toBe(62);
   });
 
-  it("retorno real: o saldo de 5% perde para a inflação de 6% e o de 8% ganha", () => {
-    expect(REAL.start * (1 + REAL.low)).toBeCloseTo(10_500, 6);
-    expect(REAL.start * (1 + REAL.inflation)).toBeCloseTo(10_600, 6);
-    expect(REAL.start * (1 + REAL.high)).toBeCloseTo(10_800, 6);
+  it("poder de compra: a compra de 100 vira 56 parado, 91 a 5% e 121 a 8% em 10 anos de inflação de 6%", () => {
+    const places = [REAL.idle, REAL.low, REAL.high];
+    expect(places.map((rate) => unitsAfter(rate, 0))).toEqual([100, 100, 100]);
+    expect(places.map((rate) => unitsAfter(rate, REAL.years))).toEqual([56, 91, 121]);
+    expect(places.map((rate) => Math.round(moneyAfter(rate, REAL.years)))).toEqual([10_000, 16_289, 21_589]);
+    expect(Math.round(priceAfter(REAL.years))).toBe(17_908);
+    expect(Math.round(priceAfter(REAL.years) / REAL.units)).toBe(179);
+    expect(realReturn(REAL.idle, REAL.inflation)).toBeCloseTo(-0.0566, 4);
+
+    const steps = findTopic("real-return").steps.join(" ");
+    for (const cited of ["R$ 17.908", "**56**", "R$ 16.289", "**91**", "R$ 21.589", "**121**", "−5,66%"]) {
+      expect(steps).toContain(cited);
+    }
   });
 
   it.each([
     ["onde pôr o dinheiro", OPTIONS_TIMELINE, 4],
     ["risco e retorno", RISK_TIMELINE, 4],
     ["diversificação", DIVERSIFICATION_TIMELINE, 4],
-    ["retorno real", REAL_TIMELINE, 4],
+    ["poder de compra", REAL_TIMELINE, 5],
     ["liquidez", LIQUIDITY_TIMELINE, 4],
     ["previsão da meta", GOAL_TIMELINE, 3],
   ])("%s: a linha do tempo passa por todos os %i passos e a cena final mostra o último", (_name, timeline, steps) => {
@@ -389,15 +418,6 @@ describe("fundamentos de investir", () => {
       new Set(Array.from({ length: steps }, (_, step) => step)),
     );
     expect(timeline.at(-1)?.step).toBe(steps - 1);
-  });
-
-  it("liquidez: o relógio só volta ao mês 8 quando a conta chega, e o caixa negativo vem depois do pagamento do diário", () => {
-    const bills = LIQUIDITY_TIMELINE.filter((beat) => beat.bill > 0);
-    expect(bills.every((beat) => beat.month >= LIQUIDITY.needMonth)).toBe(true);
-    const firstPaid = LIQUIDITY_TIMELINE.findIndex((beat) => beat.paid);
-    const firstNegative = LIQUIDITY_TIMELINE.findIndex((beat) => beat.bill >= 2);
-    expect(firstNegative).toBeGreaterThan(firstPaid);
-    expect(LIQUIDITY_TIMELINE.at(-1)?.overdraft).toBe(2);
   });
 
   it("previsão da meta: as três retas aparecem uma depois da outra", () => {
