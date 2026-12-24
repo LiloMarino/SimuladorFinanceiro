@@ -3942,6 +3942,9 @@ def stock_state_owned(page: Page) -> None:
     sidebar(page, "Renda variável").click()
     page.get_by_role("row", name=re.compile(rf"^{STATE_COMPANY_TICKER}")).click()
     page.get_by_role("heading", name=re.compile(STATE_COMPANY_TICKER)).first.wait_for()
+    # A que já existia na bolsa traz os dividendos e a política num cartão só
+    expect(page.get_by_text("Dividendos em 12 meses")).to_be_visible()
+    expect(page.get_by_text("Esta estatal já existia na bolsa")).to_be_visible()
     page.locator("#order-size").fill("100")
     expect(page.get_by_text("Conferindo a ordem…")).to_be_hidden()
     page.wait_for_load_state("networkidle")
@@ -3951,41 +3954,112 @@ def stock_state_owned(page: Page) -> None:
 STATE_COMPANY_GLOB = f"**/api/variable-income/{STATE_COMPANY_TICKER}/state-company"
 
 
-def founded_state_company(body: dict | list) -> None:
+STATE_YEAR_PATTERN = re.compile(r"/state-company/months(\?year=\d+)?$")
+STATE_HISTORY_GLOB = f"{STATE_COMPANY_GLOB}/history"
+# A estatal forjada nasce em março deste ano e fecha meses até o fim do ano antes da partida
+STATE_FOUNDED_YEAR = 2015
+STATE_LAST_YEAR = 2020
+
+
+def state_month(year: int, month: int) -> dict[str, str | None]:
     """
-    Dado forjado: a estatal da tela vem fundada pelo governo há oito meses, com o histórico
-    completo. A partida da receita não fecha meses, e a importada chega sem histórico.
+    Dado forjado: o resultado de um mês por ação. Janeiro e fevereiro espremem, maio a agosto
+    seguram o preço em 10% e junho dá prejuízo.
+    """
+    row: dict[str, str | None] = {
+        "month": f"{year}-{month:02d}-01",
+        "reason": "FOUNDING",
+        "profit": None,
+        "dividend": None,
+        "dividend_policy": None,
+        "control": None,
+        "payout": None,
+    }
+    if (year, month) == (STATE_FOUNDED_YEAR, 3):
+        return row
+    squeeze = month <= 2
+    held = 5 <= month <= 8
+    loss = month == 6
+    paid = Decimal("0.80" if squeeze else "0.35" if held else "0.50")
+    profit = (
+        Decimal("-0.12")
+        if loss
+        else Decimal("0.18") + Decimal("0.02") * (year - STATE_FOUNDED_YEAR)
+    )
+    profit += Decimal("0.005") * month
+    dividend = Decimal(0) if loss else (profit * paid).quantize(Decimal("0.01"))
+    return row | {
+        "reason": "LOSS" if loss else "PAID",
+        "profit": str(profit),
+        "dividend": str(dividend),
+        "dividend_policy": "SQUEEZE" if squeeze else "NORMAL",
+        "control": "P10" if held else "NONE",
+        "payout": str(paid),
+    }
+
+
+def state_months(year: int) -> list[dict[str, str | None]]:
+    first = 3 if year == STATE_FOUNDED_YEAR else 1
+    return [state_month(year, month) for month in range(first, 13)]
+
+
+def state_totals(year: int) -> dict[str, str]:
+    months = state_months(year)
+    return {
+        key: str(sum((Decimal(m[key] or "0") for m in months), Decimal(0)))
+        for key in ("profit", "dividend")
+    }
+
+
+def answer_state_year(route: Route) -> None:
+    """O ano pedido da estatal forjada; sem ano, o último."""
+    query = parse_qs(urlparse(route.request.url).query)
+    year = int(query.get("year", [str(STATE_LAST_YEAR)])[0])
+    route.fulfill(
+        json={
+            "year": year,
+            "years": list(range(STATE_FOUNDED_YEAR, STATE_LAST_YEAR + 1)),
+            "months": state_months(year),
+            "totals": state_totals(year),
+            "previous": state_totals(year - 1) if year > STATE_FOUNDED_YEAR else None,
+        }
+    )
+
+
+def answer_state_history(route: Route) -> None:
+    """O preço oscila em volta de um valor justo que sobe devagar."""
+    months = [
+        m["month"]
+        for year in range(STATE_FOUNDED_YEAR, STATE_LAST_YEAR + 1)
+        for m in state_months(year)
+    ]
+    route.fulfill(
+        json=[
+            {
+                "month": month,
+                "price": f"{(10 + index * 0.25) * (1 + (index % 7 - 3) / 40):.2f}",
+                "fair_value": f"{10 + index * 0.25:.4f}",
+            }
+            for index, month in enumerate(months)
+        ]
+    )
+
+
+def founded_state_company(body: dict | list, *, president: bool) -> None:
+    """
+    Dado forjado: a estatal da tela vem fundada pelo governo. Com `president`, o host comanda
+    a estatal e já deu uma ordem que vale no mês seguinte.
     """
     assert isinstance(body, dict)
-    months = []
-    for index in range(8):
-        loss = index == 5
-        first = index == 0
-        months.append(
-            {
-                "month": f"2026-{index + 3:02d}-01",
-                "reason": "FOUNDING" if first else "LOSS" if loss else "PAID",
-                "price": f"{24.0 + index * 0.35:.2f}",
-                "fair_value": f"{24.6 + index * 0.1:.2f}",
-                "profit": None
-                if first
-                else "-0.40"
-                if loss
-                else f"{1.6 + index * 0.05:.2f}",
-                "dividend": None if first or loss else f"{0.8 + index * 0.04:.2f}",
-                "dividend_policy": None if first else "NORMAL",
-                "payout": None if first or loss else "0.50",
-            }
-        )
     body |= {
         "origin": "FOUNDED",
         "status": "ACTIVE",
-        "founded_on": "2026-03-01",
+        "founded_on": f"{STATE_FOUNDED_YEAR}-03-12",
         "size": "MEDIUM",
         "government_share": "0.60",
         "price": "26.80",
-        "fair_value": "25.10",
-        "dividends": "0.87",
+        "fair_value": "28.40",
+        "dividends": state_totals(STATE_LAST_YEAR)["dividend"],
         "dividend_policy": "NORMAL",
         "policies": [
             {"dividend_policy": "REINVEST", "payout": "0.25"},
@@ -3993,7 +4067,15 @@ def founded_state_company(body: dict | list) -> None:
             {"dividend_policy": "SQUEEZE", "payout": "0.80"},
         ],
         "beta": "0.8",
-        "months": months,
+        "privatized_on": None,
+        "can_command": president,
+        "next_order": {
+            "starts_on": "2021-02-01",
+            "dividend_policy": "REINVEST",
+            "current_payout": "0.50",
+        }
+        if president
+        else None,
         "holders": {
             "government": "7800000000",
             "maker": "2600000000",
@@ -4005,20 +4087,62 @@ def founded_state_company(body: dict | list) -> None:
     }
 
 
-def stock_state_company_detail(page: Page) -> None:
+def open_founded_state_company(page: Page, *, president: bool = False) -> None:
     """
-    Detalhe da estatal fundada: o cabeçalho com a origem, os cinco números, os gráficos, o
-    mês a mês, quem tem as ações e a política de dividendos. O dado da estatal é forjado sobre
-    a resposta real, porque a partida da receita não tem meses fechados.
+    A página da estatal fundada. O detalhe, os anos e a história são forjados sobre a resposta
+    real, porque a partida da receita não tem meses fechados.
     """
     fund_match(page, funds=False, government=True, state_company=True)
-    patch_get(page, STATE_COMPANY_GLOB, founded_state_company)
+    patch_get(
+        page,
+        STATE_COMPANY_GLOB,
+        lambda body: founded_state_company(body, president=president),
+    )
+    page.route(STATE_YEAR_PATTERN, answer_state_year)
+    page.route(STATE_HISTORY_GLOB, answer_state_history)
     sidebar(page, "Renda variável").click()
     page.get_by_role("row", name=re.compile(rf"^{STATE_COMPANY_TICKER}")).click()
-    page.get_by_role("heading", name=re.compile(STATE_COMPANY_TICKER)).first.wait_for()
-    page.get_by_text("Mês a mês").wait_for()
+    page.get_by_text(f"Lucro por ação em {STATE_LAST_YEAR}").wait_for()
+    page.get_by_text("Preço no fim do mês").wait_for()
     page.wait_for_load_state("networkidle")
     dismiss_topic(page)
+
+
+def stock_state_company_detail(page: Page) -> None:
+    """
+    Detalhe da estatal fundada: o cabeçalho com a origem, o valor justo, os dividendos e o
+    beta, o resultado do ano, o preço desde a fundação, quem tem as ações e a política, sem o
+    botão de mudar para quem não preside.
+    """
+    open_founded_state_company(page)
+    expect(page.get_by_text("Quem escolhe é o presidente.")).to_be_visible()
+    expect(page.get_by_role("button", name="Mudar")).to_have_count(0)
+
+
+def stock_state_company_president(page: Page) -> None:
+    """
+    A estatal vista pelo presidente, com uma ordem a caminho: "Mudar" abre o Comandar sobre a
+    própria página.
+    """
+    open_founded_state_company(page, president=True)
+    expect(page.get_by_text("A partir de 01 fev: Reinvestir.")).to_be_visible()
+    address = page.url
+    page.get_by_role("button", name="Mudar").click()
+    dialog = page.get_by_role("dialog")
+    expect(dialog).to_be_visible()
+    expect(page).to_have_url(address)
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+
+
+def stock_state_company_closed_year(page: Page) -> None:
+    """A estatal no ano da fundação, escolhido em "Anteriores": os totais trocam com o ano."""
+    open_founded_state_company(page)
+    page.get_by_role("button", name="Anteriores").click()
+    page.get_by_role("button", name=str(STATE_FOUNDED_YEAR), exact=True).click()
+    expect(page.get_by_text(f"Lucro por ação em {STATE_FOUNDED_YEAR}")).to_be_visible()
+    expect(page.get_by_text(f"Lucro por ação em {STATE_LAST_YEAR}")).to_be_hidden()
+    expect(page.get_by_text("Primeiro ano: a estatal foi fundada")).to_be_visible()
 
 
 STATE_COMPANIES_GLOB = "**/api/government/state-companies"
@@ -5974,6 +6098,8 @@ STATES: dict[str, Callable[[Page], None]] = {
     "gestoras/sem-gestora-lista": funds_room_list,
     "renda-variavel/estatal": stock_state_owned,
     "estatal/detalhe": stock_state_company_detail,
+    "estatal/detalhe-presidente": stock_state_company_president,
+    "estatal/ano-fechado": stock_state_company_closed_year,
     "estatal/fundar-sorteada": found_state_company_drawn,
     "estatal/fundar-esgotada": found_state_company_exhausted,
     "ofertas/pagina": offers_page,
