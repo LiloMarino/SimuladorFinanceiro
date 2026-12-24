@@ -1,13 +1,17 @@
 import { displayMoney, displayMoneyWhole, displayPercent } from "@/shared/lib/utils/display";
+import type { OrderPreviewRequest } from "@/types";
+import { ok, refusal } from "../lib/answers";
 import { recordedResponse } from "../lib/recorded";
-import type { GuidedObjective, GuidedScript } from "../lib/script-types";
+import type { GuidedObjective, GuidedRouteAnswer, GuidedScript } from "../lib/script-types";
 import { frames, recording } from "./first-match.frames";
+import { previewOf } from "./order-preview";
 
 const { ticker, orderQuantity, cdbUuid, frameOf } = recording;
 const investAmount = Number(recording.investAmount);
 const stockScreen = `/variable-income/${ticker}`;
 const cdbScreen = `/fixed-income/${cdbUuid}`;
 const simulationQuery = `?simulation_ids=${recording.simulationId}`;
+const investRefusal = `Este tutorial pede ${displayMoneyWhole(investAmount)} neste CDB.`;
 
 const bought = frames[frameOf.purchase]?.routes.find(
   (route) => route.method === "post" && route.path === "/api/variable-income/{asset}/orders",
@@ -32,6 +36,40 @@ const lastValue = (series: { value: string }[] | undefined) => Number(series?.at
 const portfolioReturn = lastValue(returns?.players[0]?.cumulative_return);
 const cdiReturn = lastValue(returns?.benchmarks.find((benchmark) => benchmark.series === "CDI")?.cumulative_return);
 
+const answers: GuidedRouteAnswer[] = [
+  {
+    // A prévia acompanha qualquer ordem que o jogador digite; a recusa da que foge do roteiro vem ao enviar
+    method: "post",
+    path: "/api/variable-income/{asset}/order-preview",
+    answer: ({ url, body, cursor }) => {
+      const recorded = recordedResponse(frames, cursor, "/api/variable-income/{asset}/order-preview", url.pathname);
+      return recorded ? ok(previewOf(recorded, body as OrderPreviewRequest)) : null;
+    },
+  },
+  {
+    // Só o título do roteiro abre; os demais respondem com o motivo
+    method: "get",
+    path: "/api/fixed-income/{asset_uuid}",
+    answer: ({ params }) => (params.asset_uuid === cdbUuid ? null : refusal(investRefusal)),
+  },
+  {
+    // A projeção do valor do roteiro é a gravada; outro valor mostra a de R$ 0, e a recusa vem ao aplicar
+    method: "get",
+    path: "/api/fixed-income/{asset_uuid}/projection",
+    answer: ({ url, params, cursor }) => {
+      if (params.asset_uuid !== cdbUuid) return refusal(investRefusal);
+      const wanted = Number(url.searchParams.get("amount") ?? 0) === investAmount ? investAmount : 0;
+      const recorded = recordedResponse(
+        frames,
+        cursor,
+        "/api/fixed-income/{asset_uuid}/projection",
+        `${url.pathname}?amount=${wanted}`,
+      );
+      return recorded ? ok(recorded) : null;
+    },
+  },
+];
+
 const objectives: GuidedObjective[] = [
   {
     id: "buy-stock",
@@ -40,11 +78,12 @@ const objectives: GuidedObjective[] = [
     hintInfo: "Ação não tem rendimento combinado: o preço sobe e desce a cada pregão, e pode render mais ou perder.",
     hintTopic: "risk-return",
     trigger: {
-      kind: "order",
-      ticker,
-      quantity: orderQuantity,
+      kind: "request",
+      method: "post",
+      url: `/api/variable-income/${ticker}/orders`,
+      body: { type: "market", action: "buy", quantity: orderQuantity },
       frame: frameOf.purchase,
-      refusal: `Este tutorial pede ${orderQuantity} ${ticker}.`,
+      refusal: `Este tutorial pede ${orderQuantity} ${ticker} a mercado, com margem, gatilho, alvo e proteção desligados.`,
     },
     completed: () =>
       `Comprou ${orderQuantity} ${ticker} por ${displayMoney(boughtTotal)}. O preço muda a cada pregão: aperte o play para ver para onde ele vai.`,
@@ -82,11 +121,12 @@ const objectives: GuidedObjective[] = [
     hintInfo: "O CDB rende um pouco a cada dia útil, e o rendimento de hoje também rende amanhã: são juros compostos.",
     hintTopic: "compound-interest",
     trigger: {
-      kind: "invest",
-      assetUuid: cdbUuid,
-      amount: investAmount,
+      kind: "request",
+      method: "post",
+      url: `/api/fixed-income/${cdbUuid}/buy`,
+      body: { quantity: investAmount },
       frame: frameOf.investment,
-      refusal: `Este tutorial pede ${displayMoneyWhole(investAmount)} neste CDB.`,
+      refusal: investRefusal,
     },
     completed: () =>
       `Aplicou ${displayMoneyWhole(investAmount)} no ${cdbName}, que paga ${cdbRate} do CDI. Ele rende um pouco a cada dia útil: acompanhe o saldo na Carteira.`,
@@ -158,6 +198,7 @@ export const script: GuidedScript = {
   intro:
     "Um objetivo de cada vez. O tempo só anda quando você aperta o play, e a partida pausa sozinha a cada objetivo cumprido.",
   frames,
+  answers,
   objectives,
   finish: () =>
     `Em janeiro a carteira rendeu ${displayPercent(portfolioReturn)} e o CDI ${displayPercent(cdiReturn)}. Na partida de verdade o tempo também passa só quando alguém aperta o play.`,

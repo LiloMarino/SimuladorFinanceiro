@@ -1,8 +1,7 @@
 import type { GuidedAnswer, GuidedTransport } from "@/shared/lib/guided-transport";
-import type { OrderPreviewRequest } from "@/types";
-import { previewOf } from "./order-preview";
+import { ok, refusal } from "./answers";
 import { recordedResponse } from "./recorded";
-import type { GuidedObjective, GuidedScript, RecordedRoute } from "./script-types";
+import type { GuidedObjective, GuidedScript, GuidedTrigger, RecordedRoute, SendMethod } from "./script-types";
 
 /** Avisos do servidor real que seguem chegando durante o tutorial: o tutorial acaba quando a sala começa uma partida. */
 const ROOM_EVENTS: readonly string[] = [
@@ -15,6 +14,7 @@ const ROOM_EVENTS: readonly string[] = [
 /** Intervalo entre dois pregões na velocidade 1; velocidades maiores dividem este valor. */
 const DAY_MS = 900;
 const MIN_DAY_MS = 120;
+const STATE_PATH = "/api/get-simulation-state";
 
 export type GuidedSnapshot = {
   /** Quadro em cena: o pregão que as telas mostram. */
@@ -34,11 +34,59 @@ export type GuidedSnapshot = {
 
 type Listener = () => void;
 
-const ok = (body: unknown): GuidedAnswer => ({ status: 200, body });
-const refusal = (message: string): GuidedAnswer => ({ status: 409, body: { message } });
+type RequestTrigger = Extract<GuidedTrigger, { kind: "request" }>;
+type Method = "get" | SendMethod;
+type Body = Record<string, unknown>;
+
 const missing = (): GuidedAnswer => ({ status: 404, body: { message: "Esta tela fica fora deste tutorial." } });
 
 const isEmpty = (value: unknown) => value === undefined || value === null || value === false || value === "";
+
+const isNumeric = (value: unknown) =>
+  (typeof value === "number" || typeof value === "string") && value !== "" && Number.isFinite(Number(value));
+
+const isRecord = (value: unknown): value is Body =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** O pedido bate com o esperado: número e texto do mesmo número valem igual, e campo fora do esperado vai vazio. */
+function fits(expected: unknown, actual: unknown): boolean {
+  if (isEmpty(expected)) return isEmpty(actual);
+  if (typeof expected === "number" || typeof actual === "number") {
+    return isNumeric(expected) && isNumeric(actual) && Number(expected) === Number(actual);
+  }
+  if (Array.isArray(expected)) {
+    return (
+      Array.isArray(actual) &&
+      actual.length === expected.length &&
+      expected.every((item, index) => fits(item, actual[index]))
+    );
+  }
+  if (isRecord(expected)) {
+    return (
+      isRecord(actual) &&
+      Object.keys({ ...expected, ...actual }).every((key) =>
+        key in expected ? fits(expected[key], actual[key]) : isEmpty(actual[key]),
+      )
+    );
+  }
+  return expected === actual;
+}
+
+/** Os valores dos trechos `{...}` quando o caminho é o desta rota; nulo quando é de outra. */
+function matchRoute(template: string, pathname: string) {
+  const expected = template.split("/");
+  const actual = pathname.split("/");
+  if (expected.length !== actual.length) return null;
+  const params: Record<string, string> = {};
+  for (const [index, part] of expected.entries()) {
+    const value = actual[index] ?? "";
+    if (part.startsWith("{")) params[part.slice(1, -1)] = value;
+    else if (part !== value) return null;
+  }
+  return params;
+}
+
+const parse = (path: string) => new URL(path, "http://guided.local");
 
 /**
  * A partida gravada rodando no navegador: responde às chamadas da API com o quadro em cena e anda
@@ -47,7 +95,7 @@ const isEmpty = (value: unknown) => value === undefined || value === null || val
 export class GuidedEngine implements GuidedTransport {
   private snapshot: GuidedSnapshot;
   private readonly listeners = new Set<Listener>();
-  private ticker: ReturnType<typeof setInterval> | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly script: GuidedScript;
   /** Chamado quando o servidor avisa que a sala começou uma partida: o tutorial acaba na hora. */
@@ -95,7 +143,7 @@ export class GuidedEngine implements GuidedTransport {
 
   /** Para o relógio do tutorial; chamado ao encerrar. */
   dispose() {
-    this.stopTicker();
+    this.stopClock();
     this.listeners.clear();
   }
 
@@ -108,91 +156,68 @@ export class GuidedEngine implements GuidedTransport {
   }
 
   request(path: string, init: { method: string; body: unknown }): GuidedAnswer {
-    const url = new URL(path, "http://guided.local");
-    const method = init.method.toLowerCase();
-    const body = (init.body ?? {}) as Record<string, unknown>;
+    const url = parse(path);
+    const method = init.method.toLowerCase() as Method;
+    const body = (init.body ?? {}) as Body;
+    return method === "get" ? this.get(url) : this.send(method, url, body);
+  }
 
-    if (method === "post") return this.post(url.pathname, body);
-    if (method !== "get") return missing();
-    return this.get(url);
+  check(path: string, init: { method: string; body: unknown }) {
+    const method = init.method.toLowerCase() as Method;
+    if (method === "get") return null;
+    const verdict = this.judge(method, parse(path), (init.body ?? {}) as Body);
+    return typeof verdict === "string" ? verdict : null;
   }
 
   private get(url: URL): GuidedAnswer {
-    const { pathname } = url;
-    this.visit(pathname);
-
-    if (pathname === "/api/get-simulation-state") return this.simulationState();
-
-    const projection = /^\/api\/fixed-income\/([^/]+)\/projection$/.exec(pathname);
-    if (projection) return this.projection(projection[1] ?? "", url);
-
-    // Só o título do roteiro abre; os demais respondem com o motivo
-    const asset = /^\/api\/fixed-income\/([^/]+)$/.exec(pathname);
-    const invest = this.investTrigger();
-    if (asset && invest && invest.assetUuid !== asset[1]) return refusal(invest.refusal);
-
-    const route = this.lookup("get", url.pathname + url.search) ?? this.lookupByPath("get", pathname);
-    return route ? ok(route.response) : missing();
+    this.visit(url.pathname);
+    if (url.pathname === STATE_PATH) return this.simulationState();
+    return this.declared("get", url, {}) ?? this.recorded("get", url) ?? missing();
   }
 
-  private post(pathname: string, body: Record<string, unknown>): GuidedAnswer {
-    if (pathname === "/api/set-speed") return this.setSpeed(Number(body.speed));
-
-    const preview = /^\/api\/variable-income\/([^/]+)\/order-preview$/.exec(pathname);
-    if (preview) return this.orderPreview(preview[1] ?? "", body);
-
-    const order = /^\/api\/variable-income\/([^/]+)\/orders$/.exec(pathname);
-    if (order) return this.submitOrder(order[1] ?? "", body);
-
-    const buy = /^\/api\/fixed-income\/([^/]+)\/buy$/.exec(pathname);
-    if (buy) return this.buyFixedIncome(buy[1] ?? "", body);
-
-    const indicators = this.lookupByPath("post", pathname);
-    return indicators ? ok(indicators.response) : missing();
+  private send(method: SendMethod, url: URL, body: Body): GuidedAnswer {
+    if (url.pathname === "/api/set-speed") return this.setSpeed(Number(body.speed));
+    const verdict = this.judge(method, url, body);
+    if (typeof verdict === "string") return refusal(verdict);
+    if (verdict) return this.perform(verdict.objective, verdict.trigger);
+    return this.declared(method, url, body) ?? this.recorded(method, url) ?? missing();
   }
 
   // ----- Leituras -----
 
   private simulationState(): GuidedAnswer {
-    const recorded = this.lookup("get", "/api/get-simulation-state");
+    const recorded = recordedResponse(this.script.frames, this.snapshot.cursor, STATE_PATH, STATE_PATH);
     if (!recorded) return missing();
     const { speed } = this.snapshot;
-    return ok({ ...(recorded.response as Record<string, unknown>), speed, pause_reason: speed > 0 ? null : "HOST" });
+    // A pausa que a própria partida fez vem do quadro; as demais são do host
+    const reason = recorded.pause_reason ?? "HOST";
+    return ok({ ...recorded, speed, pause_reason: speed > 0 ? null : reason });
   }
 
-  /** A projeção do valor do roteiro é a gravada; qualquer outro valor mostra a projeção de R$ 0, e a recusa vem ao aplicar. */
-  private projection(uuid: string, url: URL): GuidedAnswer {
-    const invest = this.investTrigger();
-    if (invest && invest.assetUuid !== uuid) return refusal(invest.refusal);
-    const amount = Number(url.searchParams.get("amount") ?? 0);
-    const wanted = invest && amount === invest.amount ? amount : 0;
-    const base = `/api/fixed-income/${uuid}/projection?amount=`;
-    const route = this.lookup("get", `${base}${wanted}`) ?? this.lookupByPath("get", url.pathname);
-    return route ? ok(route.response) : missing();
-  }
-
-  private investTrigger() {
-    for (const { trigger } of this.script.objectives) {
-      if (trigger.kind === "invest") return trigger;
+  /** A resposta que o roteiro calcula para esta rota. */
+  private declared(method: Method, url: URL, body: Body): GuidedAnswer | null {
+    for (const route of this.script.answers) {
+      const params = route.method === method ? matchRoute(route.path, url.pathname) : null;
+      if (params) return route.answer({ url, params, body, cursor: this.snapshot.cursor });
     }
-    return undefined;
+    return null;
   }
 
-  /** A última gravação da rota que o quadro em cena já enxerga. */
-  private lookup(method: RecordedRoute["method"], url: string): RecordedRoute | undefined {
-    for (let index = this.snapshot.cursor; index >= 0; index -= 1) {
-      const found = this.script.frames[index]?.routes.find((route) => route.method === method && route.url === url);
-      if (found) return found;
-    }
-    return undefined;
+  /**
+   * A última gravação da rota que o quadro em cena já enxerga; um pedido com parâmetros que a gravação
+   * não viu responde com a mesma rota, ignorando a query.
+   */
+  private recorded(method: Method, url: URL): GuidedAnswer | null {
+    const exact = url.pathname + url.search;
+    const found =
+      this.lookup((route) => route.method === method && route.url === exact) ??
+      this.lookup((route) => route.method === method && route.url.split("?")[0] === url.pathname);
+    return found ? ok(found.response) : null;
   }
 
-  /** Mesma rota ignorando a query, para pedidos que a gravação não viu com os mesmos parâmetros. */
-  private lookupByPath(method: RecordedRoute["method"], pathname: string): RecordedRoute | undefined {
+  private lookup(wanted: (route: RecordedRoute) => boolean): RecordedRoute | undefined {
     for (let index = this.snapshot.cursor; index >= 0; index -= 1) {
-      const found = this.script.frames[index]?.routes.find(
-        (route) => route.method === method && route.url.split("?")[0] === pathname,
-      );
+      const found = this.script.frames[index]?.routes.find(wanted);
       if (found) return found;
     }
     return undefined;
@@ -200,82 +225,52 @@ export class GuidedEngine implements GuidedTransport {
 
   // ----- Ações do jogador -----
 
-  /** A prévia acompanha qualquer ordem que o jogador digite; a recusa da que foge do roteiro vem ao enviar. */
-  private orderPreview(ticker: string, body: Record<string, unknown>): GuidedAnswer {
-    const recorded = recordedResponse(
-      this.script.frames,
-      this.snapshot.cursor,
-      "/api/variable-income/{asset}/order-preview",
-      `/api/variable-income/${ticker}/order-preview`,
+  /** A resposta gravada do gesto, no quadro dele. */
+  private gestureRecord(trigger: RequestTrigger) {
+    return this.script.frames[trigger.frame]?.routes.find(
+      (route) => route.method === trigger.method && route.url === trigger.url,
     );
-    return recorded ? ok(previewOf(recorded, body as OrderPreviewRequest)) : missing();
   }
 
-  private submitOrder(ticker: string, body: Record<string, unknown>): GuidedAnswer {
+  private sharesRoute(trigger: GuidedTrigger, method: Method, url: URL) {
+    if (trigger.kind !== "request" || trigger.method !== method) return false;
+    const record = this.gestureRecord(trigger);
+    return record !== undefined && matchRoute(record.path, url.pathname) !== null;
+  }
+
+  /**
+   * O que o envio é para o roteiro: o gesto do objetivo em curso, o motivo da recusa numa rota de gesto, ou
+   * nulo numa rota sem gesto.
+   */
+  private judge(method: SendMethod, url: URL, body: Body) {
+    if (!this.script.objectives.some(({ trigger }) => this.sharesRoute(trigger, method, url))) return null;
     const objective = this.objective;
-    if (!objective || objective.trigger.kind !== "order") {
-      return refusal(objective ? `Agora o tutorial pede: ${objective.title.toLowerCase()}.` : "Os objetivos acabaram.");
+    if (!objective) return "Os objetivos acabaram.";
+    const { trigger } = objective;
+    if (trigger.kind !== "request" || !this.sharesRoute(trigger, method, url)) {
+      return `Agora o tutorial pede: ${objective.title.toLowerCase()}.`;
     }
-    const trigger = objective.trigger;
-    if (ticker !== trigger.ticker || body.type !== "market" || !this.fitsOrder(trigger, body)) {
-      return refusal(trigger.refusal);
-    }
-    const route = this.script.frames[trigger.frame]?.routes.find(
-      (candidate) => candidate.method === "post" && candidate.url === `/api/variable-income/${ticker}/orders`,
-    );
+    return url.pathname + url.search === trigger.url && fits(trigger.body, body)
+      ? { objective, trigger }
+      : trigger.refusal;
+  }
+
+  private perform(objective: GuidedObjective, trigger: RequestTrigger): GuidedAnswer {
+    const record = this.gestureRecord(trigger);
     this.reach(trigger.frame);
     this.complete(objective);
-    return ok(route?.response ?? {});
-  }
-
-  /** O motivo de a aplicação não caber no objetivo em curso; nulo quando é a do roteiro. */
-  private investRefusal(uuid: string, body: Record<string, unknown>) {
-    const objective = this.objective;
-    if (!objective || objective.trigger.kind !== "invest") {
-      return objective ? `Agora o tutorial pede: ${objective.title.toLowerCase()}.` : "Os objetivos acabaram.";
-    }
-    const { trigger } = objective;
-    return uuid === trigger.assetUuid && Number(body.quantity) === trigger.amount ? null : trigger.refusal;
-  }
-
-  check(path: string, init: { method: string; body: unknown }) {
-    const buy = /^\/api\/fixed-income\/([^/?]+)\/buy$/.exec(path);
-    if (!buy || init.method.toLowerCase() !== "post") return null;
-    return this.investRefusal(buy[1] ?? "", (init.body ?? {}) as Record<string, unknown>);
-  }
-
-  private buyFixedIncome(uuid: string, body: Record<string, unknown>): GuidedAnswer {
-    const reason = this.investRefusal(uuid, body);
-    if (reason !== null) return refusal(reason);
-    const objective = this.objective;
-    if (!objective || objective.trigger.kind !== "invest") return refusal("Os objetivos acabaram.");
-    const { trigger } = objective;
-    this.reach(trigger.frame);
-    this.complete(objective);
-    return { status: 204, body: undefined };
-  }
-
-  /** A boleta aceita só a compra a mercado da quantidade do roteiro, sem valor, máximo, limite nem alavancagem. */
-  private fitsOrder(trigger: { quantity: number }, body: Record<string, unknown>) {
-    return (
-      body.action === "buy" &&
-      Number(body.quantity) === trigger.quantity &&
-      isEmpty(body.amount) &&
-      isEmpty(body.max_size) &&
-      isEmpty(body.limit_price) &&
-      isEmpty(body.leveraged)
-    );
+    return { status: (record && "status" in record && record.status) || 200, body: record?.response };
   }
 
   private setSpeed(speed: number): GuidedAnswer {
     if (!(speed > 0)) {
-      this.stopTicker();
+      this.stopClock();
       this.update({ speed: 0 });
       return ok({ speed: 0 });
     }
     const limit = this.playLimit();
     if (this.snapshot.cursor >= limit) {
-      this.stopTicker();
+      this.stopClock();
       // O play fecha o cartão verde também quando o tempo espera o objetivo; no fim, o cartão fica com o Encerrar
       const objective = this.objective;
       this.update({
@@ -286,7 +281,7 @@ export class GuidedEngine implements GuidedTransport {
       return ok({ speed: 0 });
     }
     this.update({ speed, notice: null, pausedByObjective: false, blocked: null });
-    this.startTicker(speed);
+    this.startClock();
     return ok({ speed });
   }
 
@@ -295,21 +290,23 @@ export class GuidedEngine implements GuidedTransport {
     const objective = this.objective;
     if (!objective) return this.snapshot.cursor;
     const { trigger } = objective;
-    if (trigger.kind === "order" || trigger.kind === "invest") return trigger.frame - 1;
+    if (trigger.kind === "request") return trigger.frame - 1;
     if (trigger.kind === "time") return trigger.frame;
     return this.snapshot.cursor;
   }
 
   // ----- Relógio -----
 
-  private startTicker(speed: number) {
-    this.stopTicker();
-    this.ticker = setInterval(() => this.tick(), Math.max(DAY_MS / speed, MIN_DAY_MS));
+  private startClock() {
+    this.stopClock();
+    const passage = this.script.frames[this.snapshot.cursor + 1]?.passage;
+    const delay = passage ? MIN_DAY_MS : Math.max(DAY_MS / this.snapshot.speed, MIN_DAY_MS);
+    this.timer = setTimeout(() => this.tick(), delay);
   }
 
-  private stopTicker() {
-    if (this.ticker !== null) clearInterval(this.ticker);
-    this.ticker = null;
+  private stopClock() {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
   }
 
   private tick() {
@@ -320,10 +317,19 @@ export class GuidedEngine implements GuidedTransport {
       this.complete(objective);
       return;
     }
-    if (next >= this.playLimit()) {
-      this.stopTicker();
+    if (next >= this.playLimit() || this.pausesMatch(next)) {
+      this.stopClock();
       this.update({ speed: 0 });
+      return;
     }
+    this.startClock();
+  }
+
+  /** O quadro em que a própria partida pausou. */
+  private pausesMatch(cursor: number) {
+    const state = this.script.frames[cursor]?.routes.find((route) => route.path === STATE_PATH);
+    const reason = state?.response && "pause_reason" in state.response ? state.response.pause_reason : null;
+    return reason !== null && reason !== "HOST";
   }
 
   private reach(cursor: number) {
@@ -343,7 +349,7 @@ export class GuidedEngine implements GuidedTransport {
 
   /** O objetivo cumprido pausa o tempo e abre o cartão do que aconteceu. */
   private complete(objective: GuidedObjective) {
-    this.stopTicker();
+    this.stopClock();
     const step = this.snapshot.step + 1;
     const finished = step >= this.script.objectives.length;
     this.update({

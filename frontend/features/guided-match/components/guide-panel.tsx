@@ -15,10 +15,11 @@ import { Progress } from "@/shared/components/ui/progress";
 import { InfoHint } from "@/shared/components/info-hint";
 import { useTutorial } from "@/shared/hooks/useTutorial";
 import { cn } from "@/shared/lib/utils";
+import { displayIsoDate } from "@/shared/lib/utils/display";
 import { setHighlightEnabled, setPanelOpen, useHighlightState } from "../lib/guided-highlight";
 import { endGuided, type GuidedSession, useGuidedSnapshot } from "../lib/guided-session";
 import type { GuidedSnapshot } from "../lib/guided-engine";
-import type { GuidedObjective } from "../lib/script-types";
+import type { GuidedObjective, GuidedScript } from "../lib/script-types";
 
 type ObjectiveRowProps = {
   objective: GuidedObjective;
@@ -26,31 +27,36 @@ type ObjectiveRowProps = {
   snapshot: GuidedSnapshot;
   /** Quadro em que o objetivo anterior fechou: a régua de pregões parte dele. */
   startFrame: number;
+  frames: GuidedScript["frames"];
 };
 
 const toggleLabel = (enabled: boolean) => (enabled ? "Ocultar o destaque" : "Mostrar onde");
 
-/** O que falta de pregões para o objetivo de tempo, como régua e texto. */
+/** O que falta para o objetivo de tempo, como régua e texto. */
 function RemainingDays({
   objective,
   snapshot,
   startFrame,
-}: Pick<ObjectiveRowProps, "objective" | "snapshot" | "startFrame">) {
+  frames,
+}: Pick<ObjectiveRowProps, "objective" | "snapshot" | "startFrame" | "frames">) {
   const { trigger } = objective;
   if (trigger.kind !== "time") return null;
   const total = Math.max(trigger.frame - startFrame, 1);
   const left = Math.max(trigger.frame - snapshot.cursor, 0);
+  // Na passagem rápida um quadro pode valer vários pregões: o texto diz a data de chegada
+  const passage = frames.slice(startFrame + 1, trigger.frame + 1).some((frame) => frame.passage);
+  const arrival = frames[trigger.frame]?.date ?? "";
   return (
     <div className="mt-2 flex items-center gap-2">
       <Progress value={((total - left) / total) * 100} size="sm" className="flex-1" />
       <span className="font-mono text-xs text-muted-foreground">
-        faltam {left} {left === 1 ? "pregão" : "pregões"}
+        {passage ? `até ${displayIsoDate(arrival)}` : `faltam ${left} ${left === 1 ? "pregão" : "pregões"}`}
       </span>
     </div>
   );
 }
 
-function ObjectiveRow({ objective, state, snapshot, startFrame }: ObjectiveRowProps) {
+function ObjectiveRow({ objective, state, snapshot, startFrame, frames }: ObjectiveRowProps) {
   const { enabled } = useHighlightState();
   const showing = enabled && state === "current";
 
@@ -79,7 +85,9 @@ function ObjectiveRow({ objective, state, snapshot, startFrame }: ObjectiveRowPr
             </>
           )}
         </p>
-        {state === "current" && <RemainingDays objective={objective} snapshot={snapshot} startFrame={startFrame} />}
+        {state === "current" && (
+          <RemainingDays objective={objective} snapshot={snapshot} startFrame={startFrame} frames={frames} />
+        )}
         {state === "current" && (
           <Button variant="link" size="xs" className="mt-2 -ml-2" onClick={() => setHighlightEnabled(!enabled)}>
             {toggleLabel(enabled)}
@@ -223,6 +231,7 @@ export function GuidePanel({ guided }: { guided: GuidedSession }) {
             snapshot={snapshot}
             state={index < snapshot.step ? "done" : index === snapshot.step ? "current" : "pending"}
             startFrame={previousFrame(script.objectives, index)}
+            frames={script.frames}
           />
         ))}
       </div>
