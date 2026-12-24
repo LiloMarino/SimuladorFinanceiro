@@ -54,7 +54,6 @@
 | [**F456**](#f456) | Feature | Opções e futuros | — | — | — | — | 🔍 |
 | [**F458**](#f458) | Melhoria | Cenas dos Fundamentos mais claras | M30 · 5.2 | — | Médio | Excelente | ⏳ |
 | [**F459**](#f459) | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | M30 · 5.2 | — | Alto | Bom | ⏳ |
-| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 | — | Médio | Bom | ⏳ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 | — | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 | — | — | — | 🔍 |
 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | M30 · 5.2 | — | — | — | 🔍 |
@@ -70,7 +69,7 @@
 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | M30 · 5.2 | — | Médio | Bom | ⏳ |
 
 <details>
-<summary><strong>Concluído / decidido / descartado (37 itens — clique pra expandir)</strong></summary>
+<summary><strong>Concluído / decidido / descartado (38 itens — clique pra expandir)</strong></summary>
 
 | ID | Tipo | Resumo | Marco | Condiciona (F#) | Esforço | Custo-benefício | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,6 +105,7 @@
 | [**F450**](#f450) | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | M30 · 5.2 | — | — | — | ✅ |
 | [**F457**](#f457) | Correção | Correções da 5.1.0 | M30 · 5.2 | — | — | — | ✅ |
 | [**F460**](#f460) | Melhoria | Partida guiada que aponta sempre o próximo passo | M30 · 5.2 | — | — | — | ✅ |
+| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 | — | — | — | ✅ |
 | [**F462**](#f462) | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | M30 · 5.2 | — | — | — | ✅ |
 | [**F463**](#f463) | Melhoria | Busca da docs numa janela centralizada | M30 · 5.2 | — | — | — | ✅ |
 | [**F464**](#f464) | Docs | Contribuição começa por Issue ou Discussion | M30 · 5.2 | — | — | — | ✅ |
@@ -126,7 +126,7 @@
 >
 > **Serve:** N23, N8, N4, N15, N25, N34, N43
 >
-> **Progresso:** 9/30 concluídos
+> **Progresso:** 10/30 concluídos
 
 | # | ID | Tipo | Resumo | Depende de | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -156,7 +156,7 @@
 | 24 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | — | 🔍 Em avaliação |
 | 25 | [**F468**](#f468) | Melhoria | Telas da gestora pelo caminho de quem compra e de quem administra | [F467](#f467) | 🔍 Em avaliação |
 | 26 | [**F445**](#f445) | Feature | Gestora que compra com margem e vende a descoberto | [F447](#f447) | ⏳ Pendente |
-| 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | [F460](#f460) | ⏳ Pendente |
+| 27 | [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | — | ✅ Concluído |
 | 28 | [**F469**](#f469) | Feature | Partida guiada "Ganhe a eleição" | [F461](#f461), [F451](#f451) | ⏳ Pendente |
 | 29 | [**F479**](#f479) | Feature | Partida guiada "Governe o país" | [F461](#f461), [F466](#f466) | ⏳ Pendente |
 | 30 | [**F470**](#f470) | Feature | Partida guiada da gestora | [F461](#f461), [F468](#f468), [F448](#f448) | ⏳ Pendente |
@@ -209,7 +209,6 @@
 | [**F451**](#f451) | Melhoria | Resultado da eleição e jornal sem disputar a tela | M30 · 5.2 · 22º | 1 | Médio | Bom | ⏳ |
 | [**F466**](#f466) | Melhoria | Medidas a caminho redesenhado, com voto mais curto | M30 · 5.2 · 23º | 1 | — | — | 🔍 |
 | [**F467**](#f467) | Melhoria | Tela da estatal revista, com o resultado por ano | M30 · 5.2 · 24º | 2 | — | — | 🔍 |
-| [**F461**](#f461) | Manutenção | Gravador da partida guiada para qualquer roteiro | M30 · 5.2 · 27º | 3 | Médio | Bom | ⏳ |
 | [**F5**](#f5) | Spike | Spike: provider de túnel pela internet | M27 · 5.3 · 1º | 2 | — | — | 🔍 |
 | [**F60**](#f60) | Feature | Modo servidor dedicado (--headless) | M27 · 5.3 · 4º | 0 | Baixo | Bom | ⏳ |
 | [**F56**](#f56) | Feature | Novidades no app | M27 · 5.3 · 5º | 0 | Baixo | Bom | ⏳ |
@@ -241,7 +240,6 @@
 | **F451** | Melhoria | Resultado da eleição e jornal sem disputar a tela | N15, N31 | — | M30 · 5.2 | — | Médio | Médio | Alto | Bom |
 | **F458** | Melhoria | Cenas dos Fundamentos mais claras | N25 | D17, D28 | M30 · 5.2 | [F473](#f473) | Médio | Baixo | Alto | Excelente |
 | **F459** | Melhoria | Tutoriais de ordens num grupo só, com stop, alvo e proteção | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
-| **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 | [F460](#f460) | Médio | Médio | Médio | Bom |
 | **F469** | Feature | Partida guiada "Ganhe a eleição" | N25, N34 | D28 | M30 · 5.2 | [F461](#f461), [F451](#f451) | Médio | Baixo | Alto | Bom |
 | **F470** | Feature | Partida guiada da gestora | N25, N23 | D28 | M30 · 5.2 | [F461](#f461), [F468](#f468), [F448](#f448) | Médio | Baixo | Alto | Bom |
 | **F471** | Melhoria | Tutoriais de operar alavancado refeitos | N25, N43 | D17, D27, D28 | M30 · 5.2 | [F473](#f473) | Alto | Médio | Alto | Bom |
@@ -481,22 +479,6 @@ O "Bom e ruim" passa a falar dos dois lados: hoje o ruim só cita a proteção p
 **Custo:** o desenho da cena 1, o do tópico novo e o dos quatro finais pela impeccable, com duas variantes; a implementação, a lista, os textos e os passos novos vão para o Sonnet.
 
 **Aceite:** o grupo Operações aparece na ordem acima; a fila, a prioridade e o preço de execução de cada cena batem com `order_book.py` e `matching_engine.py`; nenhum ⓘ abre um tópico que não existe.
-
-<a id="f461"></a>
-**F461 — Gravador da partida guiada para qualquer roteiro.** Serve N25; condicionado por D28. O roteiro já mora em dados, mas criar outro exige mexer em código: o gravador (`scripts/guided/__main__.py`) tem as ações, as regras da partida e as rotas da "Primeira partida" escritas dentro dele, e os tipos de tela e de gesto (`script-types.ts`, `guided-engine.ts`) só conhecem ordem, CDB, virar o mês e abrir uma tela.
-
-**O que muda.**
-- Cada roteiro ganha a sua receita de gravação: a partida de onde partir, as ações por pregão e as rotas que as telas leem. O gravador recebe o nome do roteiro.
-- O gesto do objetivo vira dado: a rota chamada, o corpo esperado e a recusa. Gesto novo não pede caso novo no motor.
-- **Passagem rápida do tempo:** o trecho longo da gravação guarda quadros leves (a data, a carteira e o que a receita apontar), com as telas inteiras de tempos em tempos e no fim. O jogador aperta o play e vê os meses correrem. A primeira partida ocupa 1,4 MB para um mês porque cada pregão guarda todas as telas, uns 50 KB; o quadro leve fica em uns 3 KB.
-- Os quadros carregam sob demanda, um arquivo por roteiro.
-
-**Decidido em 24/12/2026:**
-- **O tempo sempre passa à vista.** A data corre na tela depois do play, sem pular de uma vez e sem tela de passagem. Um trecho de até seis meses mostra um quadro por pregão, em uns 15 segundos; um mandato inteiro, um quadro por semana, em uns 25.
-- **O nome que o jogador digita** (partido, gestora) é o que o tutorial pede; outro nome recebe a recusa com a explicação.
-- **O motivo da pausa vem da gravação,** e o tempo para nele: é ele que abre o resultado da eleição.
-
-**Aceite:** a "Primeira partida" regravada pelo gravador novo joga igual à de hoje; um roteiro de teste com outra rota e outro gesto grava e joga sem mudança no motor.
 
 <a id="f469"></a>
 **F469 — Partida guiada "Ganhe a eleição".** Serve N25 e N34; condicionado por D28. O presidente é o fluxo que mais pede partida guiada: passa por várias telas, leva meses de jogo e só existe para quem vence a eleição. Ele vira duas partidas, com o formato e a tela da "Primeira partida": esta termina na posse, e "Governe o país" já começa presidente. Cada uma cabe em 5 a 8 minutos, e quem já sabe se eleger pula para a segunda.
@@ -1008,6 +990,7 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 | **F450** | Melhoria | Tesouro Selic na renda fixa automática e no rebalanceamento | N4 | — | M30 · 5.2 |
 | **F457** | Correção | Correções da 5.1.0 | — | — | M30 · 5.2 |
 | **F460** | Melhoria | Partida guiada que aponta sempre o próximo passo | N25 | D28 | M30 · 5.2 |
+| **F461** | Manutenção | Gravador da partida guiada para qualquer roteiro | N25 | D28 | M30 · 5.2 |
 | **F462** | Melhoria | Conquistas: topo da tela, termos explicados e comando de teste | N15, N25 | — | M30 · 5.2 |
 | **F463** | Melhoria | Busca da docs numa janela centralizada | N25 | D21 | M30 · 5.2 |
 | **F464** | Docs | Contribuição começa por Issue ou Discussion | N25 | — | M30 · 5.2 |
@@ -1083,6 +1066,22 @@ O alvo e proteção, a margem e a venda a descoberto continuam no jogo base.
 7. **Barra de rolagem no meio da tela.** É a do conteúdo, que termina onde começa o painel dos objetivos (`main-layout.tsx`). Ela fica fina e encostada numa borda do painel, para se ler como o fim do conteúdo.
 
 **Aceite:** do início ao fim da partida guiada, com o destaque ligado, há sempre um alvo aceso, e ele é um controle que o jogador pode usar naquele momento.
+
+<a id="f461"></a>
+**F461 — Gravador da partida guiada para qualquer roteiro.** Serve N25; condicionado por D28. O roteiro já mora em dados, mas criar outro exige mexer em código: o gravador (`scripts/guided/__main__.py`) tem as ações, as regras da partida e as rotas da "Primeira partida" escritas dentro dele, e os tipos de tela e de gesto (`script-types.ts`, `guided-engine.ts`) só conhecem ordem, CDB, virar o mês e abrir uma tela.
+
+**O que muda.**
+- Cada roteiro ganha a sua receita de gravação: a partida de onde partir, as ações por pregão e as rotas que as telas leem. O gravador recebe o nome do roteiro.
+- O gesto do objetivo vira dado: a rota chamada, o corpo esperado e a recusa. Gesto novo não pede caso novo no motor.
+- **Passagem rápida do tempo:** o trecho longo da gravação guarda quadros leves (a data, a carteira e o que a receita apontar), com as telas inteiras de tempos em tempos e no fim. O jogador aperta o play e vê os meses correrem. A primeira partida ocupa 1,4 MB para um mês porque cada pregão guarda todas as telas, uns 50 KB; o quadro leve fica em uns 3 KB.
+- Os quadros carregam sob demanda, um arquivo por roteiro.
+
+**Decidido em 24/12/2026:**
+- **O tempo sempre passa à vista.** A data corre na tela depois do play, sem pular de uma vez e sem tela de passagem. Um trecho de até seis meses mostra um quadro por pregão, em uns 15 segundos; um mandato inteiro, um quadro por semana, em uns 25.
+- **O nome que o jogador digita** (partido, gestora) é o que o tutorial pede; outro nome recebe a recusa com a explicação.
+- **O motivo da pausa vem da gravação,** e o tempo para nele: é ele que abre o resultado da eleição.
+
+**Aceite:** a "Primeira partida" regravada pelo gravador novo joga igual à de hoje; um roteiro de teste com outra rota e outro gesto grava e joga sem mudança no motor.
 
 <a id="f462"></a>
 **F462 — Conquistas: topo da tela, termos explicados e comando de teste.** Serve N15 e N25. Do playtest de 23/12/2026.
