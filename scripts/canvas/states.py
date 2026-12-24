@@ -5534,6 +5534,266 @@ def government_impeachment(page: Page) -> None:
     open_edition(page, IMPEACHMENT_HEADLINE[0])
 
 
+GUIDANCE_GLOB = "**/api/government/congress/guidance"
+MEASURE_GLOB = "**/api/government/measures/*"
+# As três medidas da fila forjada (título, tipo, efeito no resultado em fração do PIB, em reais
+# por ano, pontos de inflação, chance de passar) e as duas já votadas (título, tipo, Sim, Não)
+FORGED_QUEUE = (
+    (
+        "Empresas: IR de 29% sobre o lucro",
+        "CORPORATE_INCOME_TAX_RATE",
+        "-0.0045",
+        "-58000000000",
+        "0",
+        0.88,
+    ),
+    (
+        "Consumo: imposto de 30%",
+        "CONSUMPTION_TAX_RATE",
+        "0.008",
+        "103000000000",
+        "0.6",
+        0.34,
+    ),
+    (
+        "Isenção de vendas de ações acaba",
+        "STOCK_EXEMPTION",
+        "0.0002",
+        "2500000000",
+        "0",
+        0.61,
+    ),
+)
+FORGED_VOTED = (
+    ("LCI e LCA: IR de 5%", "LCI_LCA_RATE", 54, 47),
+    ("Pessoas: IR médio de 12%", "PERSONAL_INCOME_TAX_RATE", 44, 57),
+)
+
+
+def forged_vote(blocs: list[dict[str, Any]], **score: Any) -> dict[str, Any]:
+    """O placar de uma votação sobre as bancadas reais da casa; `score` é o previsto ou o apurado."""
+    return {
+        "blocs": [
+            {
+                "key": bloc["key"],
+                "abbr": bloc["abbr"],
+                "color": bloc["color"],
+                "seats": bloc["seats"],
+                "orientation": index % 2 == 0,
+                "guided": False,
+                "expected_defectors": 2,
+                "yes": None,
+                "no": None,
+                "defected": None,
+                "cause": None,
+                "cause_share": None,
+                "by_deal": False,
+            }
+            for index, bloc in enumerate(blocs)
+        ],
+        "needed": 51,
+        "yes": None,
+        "no": None,
+        "defected": None,
+        "low": None,
+        "high": None,
+        "pass_chance": None,
+        "guide": None,
+        "own_bloc": None,
+    } | score
+
+
+def forged_measure(
+    measure_id: int, title: str, kind: str, day: str, **fields: Any
+) -> dict[str, Any]:
+    return {
+        "id": measure_id,
+        "kind": kind,
+        "title": title,
+        "sector": None,
+        "segment": None,
+        "stake": None,
+        "value": "0.1",
+        "proposer": "PAS",
+        "proposed": day,
+        "status": "QUEUED",
+        "vote_date": None,
+        "vote": None,
+        "effective": None,
+        "waiting_days": None,
+        "days_left": None,
+        "impact": 1,
+        "budget_effect": "0",
+        "budget_amount": "0",
+        "inflation_effect": "0",
+        "fulfills_promise": False,
+        "can_withdraw": False,
+        "can_repropose": False,
+    } | fields
+
+
+def forge_queue(body: dict | list, *, president: bool) -> None:
+    """
+    Dado forjado: a fila e as votadas sobre a casa real, vistas pelo líder da maior bancada.
+    Presidente, ele propôs a fila, que já vem em Sim, e retira e propõe de novo; sem a
+    presidência, ainda não orientou nada.
+    """
+    assert isinstance(body, dict)
+    today = date.fromisoformat(body["today"])
+    blocs = [bloc for bloc in body["congress"]["house"]["blocs"] if bloc["seats"] > 0]
+    mine = max(blocs, key=lambda bloc: bloc["seats"])
+    queue = []
+    for index, (title, kind, effect, amount, inflation, chance) in enumerate(
+        FORGED_QUEUE
+    ):
+        vote = forged_vote(blocs, low=44, high=58, pass_chance=chance)
+        own = next(item for item in vote["blocs"] if item["key"] == mine["key"])
+        # O presidente propôs a fila: o voto da bancada dele já vem em Sim
+        if president:
+            own["guided"], own["orientation"] = True, True
+        vote["own_bloc"] = {
+            "bloc_key": mine["key"],
+            "led_by": None,
+            "leader": demo_settings()["host"]["nickname"],
+            "guided_by": None,
+        }
+        vote["guide"] = {
+            "bloc_key": mine["key"],
+            "abbr": mine["abbr"],
+            "seats": mine["seats"],
+            "deadline": body["next_vote"],
+            "led_by": None,
+            "default_orientation": own["orientation"],
+            "pulled_value": None,
+            "scenarios": [
+                {
+                    "orientation": yes,
+                    "low": 44,
+                    "high": 58,
+                    "expected_defectors": 2,
+                    "pass_chance": scenario,
+                    "cause": None,
+                    "cause_share": None,
+                }
+                for yes, scenario in (
+                    (True, min(chance + 0.08, 0.97)),
+                    (False, max(chance - 0.45, 0.03)),
+                )
+            ],
+            "yes_moves": [],
+            "by_deal": False,
+        }
+        queue.append(
+            forged_measure(
+                index + 1,
+                title,
+                kind,
+                body["today"],
+                vote=vote,
+                budget_effect=effect,
+                budget_amount=amount,
+                inflation_effect=inflation,
+                fulfills_promise=index == 0,
+                can_withdraw=president,
+            )
+        )
+    for index, (title, kind, yes, no) in enumerate(FORGED_VOTED):
+        approved = yes > no
+        queue.append(
+            forged_measure(
+                len(FORGED_QUEUE) + index + 1,
+                title,
+                kind,
+                body["today"],
+                status="APPROVED" if approved else "REJECTED",
+                vote_date=body["today"],
+                vote=forged_vote(blocs, yes=yes, no=no, defected=3),
+                effective=(today + timedelta(days=60)).isoformat()
+                if approved
+                else None,
+                can_repropose=president and not approved,
+            )
+        )
+    body["is_president"] = president
+    # Antes da primeira posse a página do governo não tem abas
+    body["computer_until_inauguration"] = False
+    body["queue"] = queue
+    body["queue_budget"] = {
+        "total": "0.0037",
+        "total_amount": "47500000000",
+        "result_now": "-0.021",
+        "result_if_passes": "-0.0173",
+    }
+
+
+def open_congress(page: Page) -> None:
+    """A aba Congresso do governo."""
+    page.goto("/government")
+    page.get_by_role("tab", name="Congresso").click()
+    page.get_by_role("heading", name="Medidas a caminho").wait_for()
+    page.wait_for_load_state("networkidle")
+    dismiss_topic(page)
+
+
+def check_row_click(page: Page) -> None:
+    """A linha inteira abre a votação: o clique fora do título cai no botão dele."""
+    row = page.get_by_role("listitem").filter(has_text="em 100").first
+    box = row.bounding_box()
+    assert box is not None
+    page.mouse.click(box["x"] + box["width"] * 0.6, box["y"] + box["height"] / 2)
+    expect(page.get_by_role("dialog")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    # A foto sai sem o contorno de foco que o diálogo devolve ao título
+    page.locator(":focus").blur()
+    page.mouse.move(0, 0)
+
+
+def congress_president(page: Page) -> None:
+    """
+    Dado forjado: o presidente que lidera a maior bancada vê o Sim do que propôs já marcado.
+    A linha abre a votação; o Retirar age sem abri-la.
+    """
+    fund_match(page, funds=False, government=True)
+    patch_get(page, GOVERNMENT_GLOB, lambda body: forge_queue(body, president=True))
+    page.route(MEASURE_GLOB, lambda route: route.fulfill(status=204))
+    open_congress(page)
+    check_row_click(page)
+    page.get_by_role("button", name="Retirar").first.click()
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    page.mouse.move(0, 0)
+
+
+def congress_leader(page: Page) -> None:
+    """
+    Dado forjado: o líder de bancada vê os dois votos sem nada marcado; o Sim orienta sem abrir
+    a votação, e o resto da linha a abre.
+    """
+    fund_match(page, funds=False, government=True)
+    patch_get(page, GOVERNMENT_GLOB, lambda body: forge_queue(body, president=False))
+    page.route(GUIDANCE_GLOB, lambda route: route.fulfill(status=204))
+    open_congress(page)
+    ballot = page.get_by_role("group", name=re.compile("^Voto do ")).first
+    expect(ballot.get_by_role("button", pressed=True)).to_have_count(0)
+    ballot.get_by_role("button", name="Sim").click()
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    check_row_click(page)
+
+
+def congress_empty(page: Page) -> None:
+    """Dado forjado: a aba Congresso sem medida nenhuma a caminho."""
+    fund_match(page, funds=False, government=True)
+
+    def panel(body: dict | list) -> None:
+        assert isinstance(body, dict)
+        body["computer_until_inauguration"] = False
+        body["queue"] = []
+
+    patch_get(page, GOVERNMENT_GLOB, panel)
+    open_congress(page)
+    expect(page.get_by_text("Nenhuma medida a caminho")).to_be_visible()
+
+
 STATES: dict[str, Callable[[Page], None]] = {
     "profissao/clt": profession_clt,
     "profissao/exportador": profession_exporter,
@@ -5745,4 +6005,7 @@ STATES: dict[str, Callable[[Page], None]] = {
     "election_first_round_runoff": election_first_round_runoff,
     "election_runoff_turnaround": election_runoff_turnaround,
     "government_impeachment": government_impeachment,
+    "congresso/presidente": congress_president,
+    "congresso/lider": congress_leader,
+    "congresso/sem-fila": congress_empty,
 }
