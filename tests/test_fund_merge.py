@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 from typing import Any, cast
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -845,6 +845,32 @@ def test_the_pending_distributions_are_paid_before_the_exit_and_the_ratio(
     assert daughter.distributions[-1].paid_on == TODAY
     assert engine.cash[BETO.client_id] - beto_cash < 200 * 10 + 200 * 5 + 120
     assert broker.get_positions(d_client) == {}
+
+
+def test_the_sovereign_fund_receives_the_distribution_and_the_quotas_of_the_merge(
+    memory: MemoryFunds,
+):
+    """Com 100 cotas da incorporada, a conta do governo recebe R$ 1.000 de rendimento e sai com cotas da incorporadora."""
+    setup = _two_funds(memory)
+    sovereign = GESTOR.model_copy(update={"id": 999, "client_id": uuid4()})
+    setup.book._sovereign_client = sovereign.client_id
+    setup.engine.cash[sovereign.client_id] = Decimal(0)
+    _give_daughter(setup, sovereign, 100)
+    daughter = setup.book.get(DAUGHTER)
+    daughter.account.quotas += 100
+    _, daughter = _propose(setup)
+    _pend_distribution(daughter, 10)
+
+    setup.book._pay_distribution(daughter, TODAY)
+
+    assert setup.engine.cash[sovereign.client_id] == 1000
+
+    _vote(setup, DAUGHTER, ANA, True)
+    _close_all_sessions(setup)
+
+    assert setup.book.is_merged(DAUGHTER)
+    assert _position(setup, sovereign, DAUGHTER) == 0
+    assert _position(setup, sovereign, MOTHER) > 0
 
 
 def test_replacing_the_manager_cancels_the_merge_of_both(memory: MemoryFunds):

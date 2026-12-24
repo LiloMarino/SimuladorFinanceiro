@@ -2100,11 +2100,7 @@ class FundBook:
         self._maker.withdraw(ticker)
         self._engine.matching_engine.cancel_ticker(ticker)
         self._finish_buyback(fund, FundBuybackState.CANCELED)
-        holders = [player.client_id for player in self.participants()]
-        holders += [c for c in self.client_ids if c != fund.account.client_id]
-        if self._sovereign_client is not None:
-            holders.append(self._sovereign_client)
-        for client_id in holders:
+        for client_id in self._holding_accounts(fund):
             self._engine.broker.write_off(client_id, ticker)
 
     def _liquidate(self, fund: Fund, today: date) -> None:
@@ -2953,13 +2949,19 @@ class FundBook:
             }
         )
 
+    def _holding_accounts(self, fund: Fund) -> list[UUID]:
+        """As contas que podem ter cota da gestora: jogadores, bots, outras gestoras e o Fundo Soberano."""
+        accounts = [player.client_id for player in self.participants()]
+        accounts += [c for c in self.client_ids if c != fund.account.client_id]
+        if self._sovereign_client is not None:
+            accounts.append(self._sovereign_client)
+        return accounts
+
     def _holders(self, fund: Fund) -> list[tuple[UUID, Decimal]]:
-        """Quem tem cota na corretora: jogadores, bots e outras gestoras, com a posição de cada um. O formador não tem posição: as cotas dele moram na conta da gestora."""
-        clients = [player.client_id for player in self.participants()]
-        clients += [c for c in self.client_ids if c != fund.account.client_id]
+        """Quem tem cota na corretora, com a posição de cada um. O formador não tem posição: as cotas dele moram na conta da gestora."""
         positions = self._engine.broker
         holders: list[tuple[UUID, Decimal]] = []
-        for client_id in clients:
+        for client_id in self._holding_accounts(fund):
             position = positions.get_positions(client_id).get(fund.ticker)
             if position is not None and position.size > 0:
                 holders.append((client_id, position.size))
