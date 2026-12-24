@@ -41,11 +41,11 @@ describe("installStageFetch", () => {
     const network = vi.fn();
     const fakeWindow = windowWithNetwork(network);
 
-    const early = await fakeWindow.fetch(`/api/fixed-income/${STAGE_FI_IDS.early}/redemption?amount=5004.39`);
-    expect(await early.json()).toMatchObject({ net_amount: "5004.39", iof: "11.00", full: true });
+    const early = await fakeWindow.fetch(`/api/fixed-income/${STAGE_FI_IDS.early}/redemption?amount=5003.99`);
+    expect(await early.json()).toMatchObject({ net_amount: "5003.99", iof: "10.00", full: true });
 
-    const late = await fakeWindow.fetch(`/api/fixed-income/${STAGE_FI_IDS.late}/redemption?amount=5475.04`);
-    expect(await late.json()).toMatchObject({ net_amount: "5475.04", iof: "0.00", income_tax: "100.77" });
+    const late = await fakeWindow.fetch(`/api/fixed-income/${STAGE_FI_IDS.late}/redemption?amount=5429.69`);
+    expect(await late.json()).toMatchObject({ net_amount: "5429.69", iof: "0.00", income_tax: "91.15" });
     expect(network).not.toHaveBeenCalled();
   });
 

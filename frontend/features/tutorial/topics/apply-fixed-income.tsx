@@ -26,13 +26,15 @@ import {
   STAGE_INDICATORS,
   stageFixedIncomePosition,
 } from "../stage/stage-data";
-import { CURSOR_ARRIVAL_MS, ClickWhen, Guide, TypeInto } from "../stage/stage-kit";
+import { CURSOR_ARRIVAL_MS, ClickWhen, Guide, StageToast, TypeInto } from "../stage/stage-kit";
 import { fitHeight } from "../stage/placement";
 import { StagePiece } from "../stage/stage-piece";
 import { TutorialStage } from "../stage/tutorial-stage";
 import { TitleClock } from "./title-clock";
 import {
+  CAPTIONS,
   CASHOUT_FINDER,
+  followBeat,
   INVEST_FIELD,
   INVEST_TEXT,
   REDEEM_FIELD,
@@ -41,12 +43,14 @@ import {
 } from "./apply-fixed-income-script";
 
 const LIST_PATH = ["Renda fixa"];
-const DETAIL_PATH = ["Renda fixa", STAGE_FI_RARE_OFFER.name];
+const DETAIL_PATH = ["Renda fixa", STAGE_FI_PERMANENT_OFFER.name];
 const PIECE_WIDTH = "w-150 max-w-[calc(100%-2rem)]";
 const PANEL_WIDTH = "w-105 max-w-[calc(100%-2rem)]";
 const WALK_WIDTH = "w-125 max-w-[calc(100%-2rem)]";
 /** A menor escala da pilha do relógio com a boleta: abaixo dela o texto fica pequeno demais, e a peça desliza até o alvo. */
 const MIN_STACK_ZOOM = 0.8;
+/** A folga que a pilha pede para crescer: maior que a diferença de altura de uma linha que quebra. */
+const ZOOM_GROWTH = 0.02;
 
 const ZERO = normalizeNumberString(formatMoney("0"));
 const TOP_RATE = Math.max(
@@ -85,6 +89,13 @@ export default function ApplyFixedIncomeIllustration({ beat, still = false }: Il
   const listing = beat < AMOUNT;
   const target = still ? undefined : TARGETS[beat];
   const guide = <Guide target={target} beat={beat} />;
+  const caption = still ? undefined : CAPTIONS[beat];
+
+  // A visita é a chave das boletas: o que foi digitado e confirmado vale enquanto o tempo anda para a frente
+  const [trail, setTrail] = useState({ beat, visit: 0 });
+  const next = followBeat(trail, beat);
+  if (next !== trail) setTrail(next);
+  const { visit } = next;
 
   return (
     <TutorialStage seed={seedStage}>
@@ -102,9 +113,10 @@ export default function ApplyFixedIncomeIllustration({ beat, still = false }: Il
         focus={target?.finder ?? null}
         className={PANEL_WIDTH}
       >
-        <StageTradePanel scenario="invest" />
+        <StageTradePanel key={visit} scenario="invest" />
         {beat >= AMOUNT && (
           <TypeInto
+            key={`type-${visit}`}
             finder={INVEST_FIELD}
             text={INVEST_TEXT}
             typing={beat === AMOUNT && !still}
@@ -124,10 +136,11 @@ export default function ApplyFixedIncomeIllustration({ beat, still = false }: Il
         className={WALK_WIDTH}
       >
         <ClockOverTicket days={clockDays(beat)} view="days">
-          <StageTradePanel scenario="early" />
+          <StageTradePanel key={visit} scenario="early" />
         </ClockOverTicket>
         {beat >= EARLY_FIELD && beat < LATE_CLOCK && (
           <TypeInto
+            key={`type-${visit}`}
             finder={REDEEM_FIELD}
             text={REDEEM_TEXT.early}
             typing={beat === EARLY_FIELD && !still}
@@ -147,10 +160,11 @@ export default function ApplyFixedIncomeIllustration({ beat, still = false }: Il
         className={WALK_WIDTH}
       >
         <ClockOverTicket days={clockDays(beat)} view="year">
-          <StageTradePanel scenario="late" />
+          <StageTradePanel key={visit} scenario="late" />
         </ClockOverTicket>
         {beat >= LATE_FIELD && (
           <TypeInto
+            key={`type-${visit}`}
             finder={REDEEM_FIELD}
             text={REDEEM_TEXT.late}
             typing={beat === LATE_FIELD && !still}
@@ -158,9 +172,14 @@ export default function ApplyFixedIncomeIllustration({ beat, still = false }: Il
             interval={150}
           />
         )}
-        {beat >= CASHOUT && !still && <ClickWhen finder={CASHOUT_FINDER} id="cashout" delay={CURSOR_ARRIVAL_MS} />}
+        {beat >= CASHOUT && !still && (
+          <ClickWhen key={`click-${visit}`} finder={CASHOUT_FINDER} id="cashout" delay={CURSOR_ARRIVAL_MS} />
+        )}
         {walkLate && guide}
       </StagePiece>
+
+      {/* Fala da conta do resgate */}
+      {caption && <StageToast key={beat}>{caption}</StageToast>}
     </TutorialStage>
   );
 }
@@ -180,7 +199,8 @@ function ClockOverTicket({ days, view, children }: { days: number; view: "days" 
     if (!body || !stageElement) return;
     const fit = () => {
       const next = Math.min(1, Math.max(MIN_STACK_ZOOM, fitHeight(stageElement.clientHeight) / body.offsetHeight));
-      setZoom((current) => (Math.abs(current - next) < 0.005 ? current : next));
+      // Crescer estreita a pilha e pode quebrar uma linha a mais, que pede encolher de novo: a folga assenta a escala
+      setZoom((current) => (next < current - 0.005 || next > current + ZOOM_GROWTH ? next : current));
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -259,7 +279,7 @@ function StageTradePanel({ scenario }: { scenario: FixedIncomeScenario }) {
   return (
     <TradePanel
       id={id}
-      offer={STAGE_FI_RARE_OFFER}
+      offer={STAGE_FI_PERMANENT_OFFER}
       position={scenario === "invest" ? undefined : stageFixedIncomePosition(scenario)}
       today={STAGE_FI_TODAY[scenario]}
       quote={quote}

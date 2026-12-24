@@ -11,6 +11,8 @@ import { WELFARE, WELFARE_TIMELINE, welfareExample } from "../lib/concept-exampl
 import type { IllustrationProps } from "../lib/topics";
 
 const MAX = 4_400;
+/** A escala do cofre no mês do depósito, para o teto ficar à vista; acumulando, ele vai até o total guardado. */
+const MONTH_SCALE = 600;
 /** Meses do calendário por linha. */
 const PER_ROW = 12;
 
@@ -30,7 +32,9 @@ function vault(t: number) {
   const example = welfareExample();
   const b = WELFARE_TIMELINE.map((cue) => cue.start);
   const at = {
-    deposit: b[1]! + 1,
+    deposit: b[1]! + 1.6,
+    yield: b[1]! + 4.2,
+    capped: b[1]! + 5.6,
     fill: b[2]! + 0.2,
     open: b[2]! + 2,
     red: b[2]! + 3.3,
@@ -45,6 +49,7 @@ function vault(t: number) {
 
   let balance = 0;
   if (t >= at.deposit + 0.7) balance = example.deposit;
+  if (t >= at.capped && t <= b[2]!) balance = lerp(example.deposit, example.yieldDeposit, glide(t, at.capped));
   if (t >= at.fill) balance = filled * example.deposit;
   if (t >= at.open) balance = example.saved * (1 - glide(t, at.open + 0.3, 0.8));
   if (course) {
@@ -96,13 +101,20 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
   const gig = example.gig * lerp(1, courseGigFactor, half) * (1 - hired);
   const benefit = example.benefit * (1 - hired);
   const salary = example.salary * hired;
-  const bill = lerp(example.bill, example.fullBill, hired);
+  // A despesa entra cheia, a tarifa social tira a parte dela, e o emprego CLT a devolve
+  const cut = glide(t, b[0]! + 2.4, 0.7);
+  const bill = lerp(lerp(example.fullBill, example.bill, cut), example.fullBill, hired);
+  const cutShown = cut * (1 - linear(t, b[1]! + 0.1, 0.4));
+  const extra = WELFARE.extraYield * (glide(t, at.yield) - glide(t, b[2]!, 0.3));
+  const wouldBe = settle(t, at.capped, 0.4) * (1 - linear(t, b[2]!, 0.3));
   const income = gig + benefit + salary;
   const shownBenefit = benefit * incomeGrown;
   const middle = x1 + column / 2;
 
-  const coins = Math.min(balance, example.saved) / example.saved;
-  const fill = coins * (jarHeight - 12);
+  const scale = lerp(MONTH_SCALE, example.saved, glide(t, b[2]!, 0.4));
+  const level = (value: number) => Math.min(value / scale, 1) * (jarHeight - 12);
+  const fill = level(balance);
+  const ceilingY = jarBase - 6 - level(example.depositCeiling);
   const cell = Math.min(15, (jarWidth - 20) / PER_ROW);
   const calendarX = jarX + (jarWidth - cell * PER_ROW) / 2;
   const calendarY = jarBase + 26;
@@ -127,7 +139,7 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
           entra no mês
         </Figure.SvgText>
         <Figure.SvgText kind="label" textAnchor="middle" x={x2 + column / 2} y={base + 16}>
-          conta que paga
+          despesa do mês
         </Figure.SvgText>
 
         {/* O que entra: benefício embaixo e bico em cima; concluído o curso, um salário só */}
@@ -158,6 +170,22 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
         <Bounce x={x2 + column / 2} y={Y(bill * billGrown) - 8} scale={kick(t, at.done + 0.8)}>
           {displayMoneyWhole(round(bill * billGrown))}
         </Bounce>
+        {/* A parte que a tarifa social tira */}
+        {cutShown > 0 ? (
+          <g opacity={cutShown}>
+            <rect
+              x={x2}
+              y={Y(example.fullBill)}
+              width={column}
+              height={Y(example.bill) - Y(example.fullBill)}
+              rx={3}
+              className="fill-none stroke-destructive [stroke-dasharray:4_3]"
+            />
+            <Figure.SvgText kind="value" x={x2 + column + 6} y={(Y(example.fullBill) + Y(example.bill)) / 2 + 4}>
+              {displayPercent(-WELFARE.discount, 0)}
+            </Figure.SvgText>
+          </g>
+        ) : null}
         {t > b[1]! + 0.1 ? (
           <g opacity={settle(t, b[1]! + 0.1, 0.5)}>
             <Block
@@ -175,8 +203,26 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
               stroke="stroke-success/30"
               scale={kick(t, b[1]! + 0.5)}
             >
-              {`sobra ${displayMoneyWhole(round(income - bill))}`}
+              {`sobra ${displayMoneyWhole(round(income - bill + extra))}`}
             </Plate>
+          </g>
+        ) : null}
+        {/* O rendimento da renda fixa, somado à sobra */}
+        {extra > 0 ? (
+          <g>
+            <Block
+              x={x2}
+              y={Y(income + extra)}
+              width={column}
+              height={Y(income) - Y(income + extra)}
+              radius={3}
+              className="fill-success/20 stroke-success"
+            />
+            {extra > WELFARE.extraYield * 0.8 ? (
+              <Figure.SvgText kind="label" textAnchor="middle" x={x2 + column / 2} y={Y(income + extra / 2) + 4}>
+                {`rende +${displayMoneyWhole(WELFARE.extraYield)}`}
+              </Figure.SvgText>
+            ) : null}
           </g>
         ) : null}
 
@@ -209,6 +255,29 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
             className="stroke-chart-3 stroke-[1.5px]"
           />
         ))}
+        {/* O teto do depósito do mês, e o que passaria dele */}
+        {t >= at.yield && t <= b[2]! ? (
+          <g opacity={settle(t, at.yield, 0.4)}>
+            <Rule from={jarX + 10} to={jarX + jarWidth - 10} y={ceilingY} className="stroke-destructive stroke-2" />
+            <Figure.SvgText kind="value" textAnchor="end" x={jarX + jarWidth - 18} y={ceilingY + 16}>
+              {`teto ${displayMoneyWhole(example.depositCeiling)}`}
+            </Figure.SvgText>
+          </g>
+        ) : null}
+        {wouldBe > 0 ? (
+          <g opacity={wouldBe}>
+            <rect
+              x={jarX + 15}
+              y={jarBase - 6 - level(example.yieldShare)}
+              width={jarWidth - 30}
+              height={level(example.yieldShare) - level(example.depositCeiling)}
+              className="fill-none stroke-chart-3 [stroke-dasharray:4_3]"
+            />
+            <Figure.SvgText kind="label" x={jarX + 18} y={jarBase - 11 - level(example.yieldShare)}>
+              {`daria ${displayMoneyWhole(example.yieldShare)}`}
+            </Figure.SvgText>
+          </g>
+        ) : null}
         <circle
           cx={jarMiddle}
           cy={jarTop + 24}
@@ -225,7 +294,7 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
           y={jarTop + jarHeight / 2 + 8}
           halo
           className="text-xl"
-          scale={kick(t, at.deposit + 0.8, at.fill + 1.6)}
+          scale={kick(t, at.deposit + 0.8, at.capped + 0.6, at.fill + 1.6)}
         >
           {displayMoneyWhole(Math.round(balance))}
         </Bounce>
@@ -277,15 +346,30 @@ function Month({ t, width: W, height: H }: { t: number; width: number; height: n
         ) : null}
       </svg>
 
-      <Figure.Pin show={t >= b[0]! + 2.2 && t < b[1]!} {...sealAt}>
+      <Figure.Pin show={t >= b[0]! + 2.4 && t <= b[1]!} {...sealAt}>
         <Badge variant="info" size="chip">
           <Store />
-          {`tarifa social: conta ${displayPercent(WELFARE.discount, 0)} menor`}
+          tarifa social: na vida real, o desconto na conta de luz
         </Badge>
       </Figure.Pin>
-      <Figure.Pin show={t >= at.deposit + 0.7 && t < b[2]!} {...sealAt}>
+      <Figure.Pin show={t >= b[1]! + 0.6 && t < at.deposit + 0.7} {...sealAt}>
+        <Badge variant="info" size="chip">
+          {`${displayPercent(WELFARE.depositRate, 0)} de ${displayMoneyWhole(example.left)} = ${displayMoneyWhole(example.deposit)}`}
+        </Badge>
+      </Figure.Pin>
+      <Figure.Pin show={t >= at.deposit + 0.7 && t < at.yield} {...sealAt}>
         <Badge variant="info" size="chip">
           dinheiro do governo: seu caixa não muda
+        </Badge>
+      </Figure.Pin>
+      <Figure.Pin show={t >= at.yield && t < at.capped + 0.6} {...sealAt}>
+        <Badge variant="info" size="chip">
+          {`com o rendimento, ${displayPercent(WELFARE.depositRate, 0)} dariam ${displayMoneyWhole(example.yieldShare)}`}
+        </Badge>
+      </Figure.Pin>
+      <Figure.Pin show={t >= at.capped + 0.6 && t <= b[2]!} {...sealAt}>
+        <Badge variant="warning" size="chip">
+          {`o teto segura: ${displayMoneyWhole(example.yieldDeposit)}, ${displayPercent(WELFARE.depositCap, 0)} da renda`}
         </Badge>
       </Figure.Pin>
       <Figure.Pin show={t >= at.open + 0.5 && t < at.red} {...sealAt}>

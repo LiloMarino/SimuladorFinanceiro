@@ -11,10 +11,8 @@ import type {
 } from "@/types";
 import {
   STAGE_FI_APPLIED,
-  STAGE_FI_CAP,
   STAGE_FI_CDI,
   STAGE_FI_IDS,
-  STAGE_FI_OFFERED_UNTIL,
   STAGE_FI_PURCHASE_DATE,
   STAGE_FI_RATE,
   stageEffectiveAnnualRate,
@@ -322,28 +320,28 @@ const offerOf = (
   };
 };
 
-/** O CDB de 100% do CDI, aberto a partida inteira: a linha fixada no topo da lista. */
+/** O CDB de 100% do CDI, aberto a partida inteira: a linha fixada no topo da lista e o título do exemplo. */
 export const STAGE_FI_PERMANENT_OFFER = offerOf({
-  asset_uuid: "stage-cdb-permanent",
+  asset_uuid: STAGE_FI_IDS.invest,
   name: "CDB Nubank Liquidez Diária",
   issuer: "Nubank",
   investment_type: "CDB",
   maturity_date: "2050-03-14",
   daily_liquidity: true,
-  pct: 1,
+  pct: STAGE_FI_RATE,
 });
 
-/** A oferta rara do mês: 110% do CDI, liquidez diária e teto de R$ 20 mil por jogador. É o título do exemplo. */
+/** A oferta rara do mês: 110% do CDI, liquidez diária e teto de R$ 20 mil por jogador. */
 export const STAGE_FI_RARE_OFFER = offerOf({
-  asset_uuid: STAGE_FI_IDS.invest,
+  asset_uuid: "stage-cdb-rare",
   name: "CDB Banco Inter Liquidez Diária",
   issuer: "Banco Inter",
   investment_type: "CDB",
   maturity_date: "2025-03-14",
   daily_liquidity: true,
-  player_cap: String(STAGE_FI_CAP),
-  offered_until: STAGE_FI_OFFERED_UNTIL,
-  pct: STAGE_FI_RATE,
+  player_cap: "20000",
+  offered_until: "2023-03-31",
+  pct: 1.1,
 });
 
 /** Ofertas do mês sem liquidez diária, para a comparação de taxa e prazo na lista. */
@@ -371,7 +369,7 @@ export const STAGE_FI_LOCKED_OFFERS: FixedIncomeOffer[] = [
 /** A aplicação de R$ 5.000 no título do exemplo, com o valor que ele tem no dia de cada resgate. */
 export function stageFixedIncomePosition(scenario: Exclude<FixedIncomeScenario, "invest">): FixedIncomePosition {
   const value = stagePositionValue(STAGE_FI_TODAY[scenario]);
-  const offer = STAGE_FI_RARE_OFFER;
+  const offer = STAGE_FI_PERMANENT_OFFER;
   return {
     asset: {
       asset_uuid: STAGE_FI_IDS[scenario],

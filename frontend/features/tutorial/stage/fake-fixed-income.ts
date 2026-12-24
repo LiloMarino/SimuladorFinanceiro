@@ -2,19 +2,15 @@ import type { FixedIncomeQuote, FixedIncomeRedemptionQuote } from "@/types";
 import { STAGE_SELIC } from "./fake-loan-quote";
 
 /**
- * Dados do exemplo de renda fixa: um CDB de 110% do CDI com liquidez diária, R$ 5.000 aplicados numa terça de
+ * Dados do exemplo de renda fixa: um CDB de 100% do CDI com liquidez diária, R$ 5.000 aplicados numa terça de
  * março de 2023, com o CDI em 10% ao ano (o CDI acompanha a SELIC do palco).
  */
 export const STAGE_FI_CDI = STAGE_SELIC;
-export const STAGE_FI_RATE = 1.1;
+export const STAGE_FI_RATE = 1;
 export const STAGE_FI_APPLIED = 5000;
 export const STAGE_FI_PURCHASE_DATE = "2023-03-14";
 /** O caixa do jogador antes de aplicar; depois da aplicação sobram R$ 25.000. */
 const STAGE_FI_CASH = 30_000;
-/** O teto por jogador da oferta rara. */
-export const STAGE_FI_CAP = 20_000;
-/** Quando o catálogo da oferta rara vira. */
-export const STAGE_FI_OFFERED_UNTIL = "2023-03-31";
 
 /** Os três momentos do exemplo: a aplicação, o resgate dez dias depois e o resgate um ano depois. */
 export type FixedIncomeScenario = "invest" | "early" | "late";
@@ -107,7 +103,7 @@ export function stagePositionValue(today: string): number {
   return STAGE_FI_APPLIED * DAILY_FACTOR ** businessDaysBetween(STAGE_FI_PURCHASE_DATE, today);
 }
 
-/** A cotação da aba "Investir": o caixa antes e depois, o teto da oferta e as faixas do IR. */
+/** A cotação da aba "Investir": o caixa antes e depois, o máximo e as faixas do IR. */
 export function fakeProjection(amount: number): FixedIncomeQuote {
   return {
     amount: money(amount),
@@ -126,7 +122,7 @@ export function fakeProjection(amount: number): FixedIncomeQuote {
     net_return_pct: null,
     cash_before: money(STAGE_FI_CASH),
     cash_after: money(STAGE_FI_CASH - amount),
-    max_amount: money(Math.min(STAGE_FI_CASH, STAGE_FI_CAP)),
+    max_amount: money(STAGE_FI_CASH),
     cap_used: "0.00",
     income_tax_brackets: [
       ...IR_BRACKETS.map(([maxDays, rate]) => ({ max_days: maxDays, rate: String(rate) })),

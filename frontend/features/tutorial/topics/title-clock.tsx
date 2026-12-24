@@ -241,7 +241,7 @@ function BiteBar({ days }: { days: number }) {
           <i className="size-2 rounded-xs bg-destructive" />
           IOF <b className="font-mono font-semibold text-foreground">{displaySignedMoney(-clock.iof)}</b>
         </span>
-        <span className="inline-flex items-center gap-1">
+        <span data-slot="clock-income-tax" className="inline-flex items-center gap-1">
           <i className="size-2 rounded-xs bg-risk-premium" />
           IR <b className="font-mono font-semibold text-foreground">{displaySignedMoney(-clock.incomeTax)}</b>
         </span>
@@ -265,8 +265,10 @@ export function TitleClock({ days, view }: { days: number; view: "days" | "year"
       <div data-slot="clock" className="grid gap-2.5 px-3">
         {/* Valor do título e data */}
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="text-[13px] font-semibold">Seu CDB</span>
-          <b className="font-mono text-base font-semibold">{displayMoney(clock.gross)}</b>
+          <span data-slot="clock-value" className="inline-flex items-baseline gap-2">
+            <span className="text-[13px] font-semibold">Seu CDB</span>
+            <b className="font-mono text-base font-semibold">{displayMoney(clock.gross)}</b>
+          </span>
           <span className="font-mono text-xs font-semibold text-success">
             {clock.yieldAmount > 0 ? `+${displayMoney(clock.yieldAmount)}` : "\u00a0"}
           </span>

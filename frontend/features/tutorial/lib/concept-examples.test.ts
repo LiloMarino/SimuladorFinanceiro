@@ -82,9 +82,9 @@ import {
   lateFee,
   lateInterest,
   LATE_TIMELINE,
+  LOAN_ANNUAL_RATE,
   LOAN_RATE,
   LOAN_RATE_TIMELINE,
-  loanAnnualRate,
   OVERDRAFT_EXTRA,
   payrollExample,
   PAYROLL_TIMELINE,
@@ -700,15 +700,15 @@ describe("cenas da renda variável", () => {
 });
 
 describe("crédito", () => {
-  it("juro do empréstimo: 15% ou o piso de 16%, parcela de R$ 2.402 em 24 vezes e R$ 1.368 em 48", () => {
-    const { principal, fixedIncome, richFixedIncome, term, longTerm } = LOAN_RATE;
-    expect(loanAnnualRate(fixedIncome)).toBeCloseTo(0.15, 10);
-    expect(loanAnnualRate(richFixedIncome)).toBeCloseTo(0.16, 10);
+  it("juro do empréstimo: 15%, parcela de R$ 2.402 em 24 vezes e R$ 1.368 em 48", () => {
+    const { principal, term, longTerm } = LOAN_RATE;
+    expect(LOAN_ANNUAL_RATE).toBeCloseTo(0.15, 10);
 
-    const short = priceSchedule(principal, 0.15, term);
-    const long = priceSchedule(principal, 0.15, longTerm);
+    const short = priceSchedule(principal, LOAN_ANNUAL_RATE, term);
+    const long = priceSchedule(principal, LOAN_ANNUAL_RATE, longTerm);
     expect(Math.round(short.installment)).toBe(2402);
     expect(Math.round(short.interest[0] ?? 0)).toBe(586);
+    expect(Math.round(short.amortization[0] ?? 0)).toBe(1816);
     expect(Math.round(short.interest.at(-1) ?? 0)).toBe(28);
     expect(Math.round(short.totalInterest)).toBe(7648);
     expect(Math.round(long.installment)).toBe(1368);
@@ -731,7 +731,7 @@ describe("crédito", () => {
   });
 
   it.each([
-    ["juro do empréstimo", LOAN_RATE_TIMELINE, 27.5, [0, 5, 10.5, 19.5]],
+    ["juro do empréstimo", LOAN_RATE_TIMELINE, 22, [0, 5, 14]],
     ["consignado", PAYROLL_TIMELINE, 25, [0, 4.5, 9, 16.5]],
     ["atraso", LATE_TIMELINE, 28, [0, 5, 12.5, 18.5]],
   ] as const)("%s: cada passo começa na hora do roteiro", (_name, timeline, duration, starts) => {
@@ -775,13 +775,13 @@ describe("fundos e gestoras", () => {
     expect([swapped, value]).toEqual([50, 5_000]);
   });
 
-  it("emissão: 415 cotas nascem, R$ 330 de comissão e 10,2% contra 9,2%", () => {
+  it("emissão: 664 cotas nascem, R$ 528 de comissão e 10,2% contra 8,8%", () => {
     const issuance = fundIssuanceExample();
-    expect([issuance.right, issuance.market, issuance.born, issuance.unsold]).toEqual([50, 85, 415, 85]);
-    expect([issuance.paid, issuance.commission, issuance.cashIn]).toEqual([41_500, 330, 41_170]);
+    expect([issuance.right, issuance.market, issuance.born, issuance.unsold]).toEqual([80, 136, 664, 136]);
+    expect([issuance.paid, issuance.commission, issuance.cashIn]).toEqual([66_400, 528, 65_872]);
     expect(issuance.shareBefore).toBe(0.1);
     expect(issuance.shareBuying).toBeCloseTo(0.102, 3);
-    expect(issuance.shareSkipping).toBeCloseTo(0.092, 3);
+    expect(issuance.shareSkipping).toBeCloseTo(0.088, 3);
   });
 
   it.each([
@@ -1045,6 +1045,8 @@ describe("trilha Profissão", () => {
     expect(rounded([example.deposit, example.saved, example.courseDeposit, example.courseSaved])).toEqual([
       352, 8448, 152, 1824,
     ]);
+    expect(rounded([example.left, example.yieldLeft, example.yieldShare])).toEqual([1760, 2060, 412]);
+    expect(rounded([example.depositCeiling, example.yieldDeposit])).toEqual([380, 380]);
     expect(Math.round(example.salaryLeft)).toBe(1600);
   });
 
@@ -1070,7 +1072,7 @@ describe("trilha Profissão", () => {
     ["dólar travado", LOCKED_DOLLAR_TIMELINE, 24, [0, 6, 12, 18]],
     ["aluguel do Locador", RENTAL_TIMELINE, 17.5, [0, 4.5, 8.5, 12.5]],
     ["primeiro emprego", FIRST_JOB_TIMELINE, 18.5, [0, 4, 8, 12]],
-    ["Auxílio", WELFARE_TIMELINE, 20, [0, 4, 8, 13.5]],
+    ["Auxílio", WELFARE_TIMELINE, 26, [0, 5, 14, 19.5]],
     ["previdência", PENSION_TIMELINE, 18, [0, 4, 8.5, 13]],
     ["retorno sobre o aportado", RETURN_ON_CONTRIBUTIONS_TIMELINE, 20.5, [0, 6, 10.5, 15.5]],
     ["ler o backtest", BACKTEST_FUTURES_TIMELINE, 42, [0, 8, 14.5, 21]],

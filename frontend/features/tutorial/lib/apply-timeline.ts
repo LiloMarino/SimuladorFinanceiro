@@ -27,8 +27,12 @@ export const LATE_FIELD = LATE_CLOCK + LATE_CLOCK_MONTHS + 1;
 export const LATE_TAXES = LATE_FIELD + 1;
 /** Clique em Resgatar tudo. */
 export const CASHOUT = LATE_TAXES + 1;
-/** A confirmação, com o dinheiro no caixa. */
-export const DONE = CASHOUT + 1;
+/** A conta do resgate, peça por peça: quanto o título valia. */
+export const DONE_VALUE = CASHOUT + 1;
+/** O imposto que sai dele. */
+export const DONE_TAX = DONE_VALUE + 1;
+/** O que caiu no caixa, na confirmação. */
+export const DONE_CASH = DONE_TAX + 1;
 
 const seconds = (value: number) => Math.round(value * 100) / 100;
 
@@ -57,4 +61,6 @@ export const APPLY_TIMELINE = [
   { start: 31.2, step: 3 },
   { start: 34.2, step: 4 },
   { start: 36.6, step: 4 },
+  { start: 39.2, step: 4 },
+  { start: 41.8, step: 4 },
 ];

@@ -1410,14 +1410,11 @@ export function barAt(path: readonly (readonly [number, number])[], time: number
 
 // Crédito
 
-/** O empréstimo do exemplo: R$ 50.000 com a Selic a 10% e nota A; a segunda taxa de renda fixa é a que puxa o piso para cima. */
+/** O empréstimo do exemplo: R$ 50.000 com a Selic a 10% e nota A. */
 export const LOAN_RATE = {
   principal: 50_000,
   selic: 0.1,
   spread: 0.05,
-  floorMargin: 0.005,
-  fixedIncome: 0.12,
-  richFixedIncome: 0.155,
   term: 24,
   longTerm: 48,
 } as const;
@@ -1427,9 +1424,8 @@ const cents = (value: number) => Math.round(value * 100) / 100;
 /** A taxa mensal equivalente à anual. */
 const monthlyRate = (annual: number) => (1 + annual) ** (1 / 12) - 1;
 
-/** O juro do empréstimo: a Selic mais o acréscimo da nota, com a renda fixa mais cara do dia mais 0,5 ponto como piso. */
-export const loanAnnualRate = (fixedIncome: number) =>
-  Math.max(LOAN_RATE.selic + LOAN_RATE.spread, fixedIncome + LOAN_RATE.floorMargin);
+/** O juro do empréstimo: a Selic mais o acréscimo da nota. */
+export const LOAN_ANNUAL_RATE = LOAN_RATE.selic + LOAN_RATE.spread;
 
 /** A Tabela Price: parcela fixa, juro sobre o que falta e o resto da parcela abatendo a dívida. `balance[n]` é a dívida depois de n parcelas. */
 export function priceSchedule(principal: number, annual: number, term: number) {
@@ -1453,9 +1449,8 @@ export function priceSchedule(principal: number, annual: number, term: number) {
 }
 
 /**
- * Linha do tempo do juro do empréstimo. `floor`: a linha da renda fixa entrou na conta; `rich`: o título caro está no dia;
- * `lifted`: o juro subiu até o piso; `interest`: o juro do 1º mês em cena; `cursor`: até qual parcela o calendário andou;
- * `long`: quantas parcelas de 48 vezes apareceram. Cada valor chega lá em `move` segundos.
+ * Linha do tempo do juro do empréstimo. `interest`: o juro do 1º mês em cena; `cursor`: até qual parcela o calendário
+ * andou; `long`: quantas parcelas de 48 vezes apareceram. Cada valor chega lá em `move` segundos.
  */
 export const LOAN_RATE_TIMELINE = (() => {
   const at = (
@@ -1465,13 +1460,10 @@ export const LOAN_RATE_TIMELINE = (() => {
       outline: boolean;
       rate: boolean;
       interest: boolean;
-      floor: boolean;
-      rich: boolean;
-      lifted: boolean;
       cursor: number;
       compare: boolean;
       long: number;
-      badge: "higher" | "shrinking" | "double" | "none";
+      badge: "shrinking" | "double" | "none";
       move: number;
     }>,
   ) => ({
@@ -1480,9 +1472,6 @@ export const LOAN_RATE_TIMELINE = (() => {
     outline: true,
     rate: true,
     interest: true,
-    floor: false,
-    rich: false,
-    lifted: false,
     cursor: 0,
     compare: false,
     long: 0,
@@ -1491,25 +1480,20 @@ export const LOAN_RATE_TIMELINE = (() => {
     ...state,
   });
   const { term, longTerm } = LOAN_RATE;
-  const floor = { floor: true };
-  const done = { floor: true, cursor: term };
+  const done = { cursor: term };
   return timeline(
     at(0, 0, { outline: false, rate: false, interest: false }),
     at(0.3, 0, { rate: false, interest: false }),
     at(0.7, 0, { interest: false, move: 0.9 }),
     at(2.5, 0, { move: 0.8 }),
-    at(5, 1, floor),
-    at(7.4, 1, { ...floor, rich: true, move: 1 }),
-    at(8.4, 1, { ...floor, rich: true, lifted: true, move: 0.7 }),
-    at(9.1, 1, { ...floor, rich: true, lifted: true, badge: "higher" }),
-    at(10.5, 2, { ...floor, move: 0.5 }),
-    at(11, 2, { ...floor, cursor: 1, move: 0.6 }),
-    at(11.9, 2, { ...floor, cursor: 2, move: 1.5 }),
-    at(13.4, 2, { ...floor, cursor: term, move: 4.2 }),
-    at(15.4, 2, { ...done, badge: "shrinking", move: 2.2 }),
-    at(19.5, 3, { ...done, compare: true }),
-    at(20.9, 3, { ...done, compare: true, long: longTerm, move: 4 }),
-    at(25.2, 3, { ...done, compare: true, long: longTerm, badge: "double" }),
+    at(5, 1, { move: 0.5 }),
+    at(5.5, 1, { cursor: 1, move: 0.6 }),
+    at(6.4, 1, { cursor: 2, move: 1.5 }),
+    at(7.9, 1, { cursor: term, move: 4.2 }),
+    at(9.9, 1, { ...done, badge: "shrinking", move: 2.2 }),
+    at(14, 2, { ...done, compare: true }),
+    at(15.4, 2, { ...done, compare: true, long: longTerm, move: 4 }),
+    at(19.7, 2, { ...done, compare: true, long: longTerm, badge: "double" }),
   );
 })();
 
@@ -2033,13 +2017,13 @@ export const FUND_CONTROL_TIMELINE = (() => {
 
 /** A emissão do exemplo: as cotas novas, quem compra cada parte e a sua posição antes dela. */
 export const FUND_ISSUANCE = {
-  quotas: 500,
+  quotas: 800,
   price: 100,
   marketPrice: 110,
   existing: 5_000,
   yours: 500,
-  othersBuy: 250,
-  botsBuy: 30,
+  othersBuy: 400,
+  botsBuy: 48,
   /** O ágio a partir do qual o Mercado leva a sobra inteira. */
   fullPremium: 0.2,
   commissionRate: 0.01,
@@ -3683,6 +3667,8 @@ export const WELFARE = {
   discount: 0.15,
   depositRate: 0.2,
   depositCap: 0.1,
+  /** O que a renda fixa rende no mês, no caso em que o depósito bate no teto. */
+  extraYield: 300,
   releaseMonths: 24,
   courseMonths: 12,
   courseGigFactor: 0.5,
@@ -3692,11 +3678,13 @@ export const WELFARE = {
 
 export function welfareExample() {
   const { roomSalary, gigFactor, benefitFactor, expenses, discount, depositRate, depositCap } = WELFARE;
-  const { releaseMonths, courseMonths, courseGigFactor } = WELFARE;
+  const { releaseMonths, courseMonths, courseGigFactor, extraYield } = WELFARE;
   const gig = roomSalary * gigFactor;
   const benefit = roomSalary * benefitFactor;
   const bill = expenses * (1 - discount);
-  const deposit = (income: number) => Math.min((income - bill) * depositRate, income * depositCap);
+  // A sobra é o quanto o caixa e a renda fixa cresceram: o rendimento conta nela, e o teto segue a renda
+  const deposit = (income: number, yielded = 0) =>
+    Math.min((income - bill + yielded) * depositRate, income * depositCap);
   const courseIncome = gig * courseGigFactor + benefit;
   const monthly = deposit(gig + benefit);
   const courseMonthly = deposit(courseIncome);
@@ -3708,6 +3696,10 @@ export function welfareExample() {
     fullBill: expenses,
     left: gig + benefit - bill,
     deposit: monthly,
+    yieldLeft: gig + benefit - bill + extraYield,
+    yieldShare: (gig + benefit - bill + extraYield) * depositRate,
+    depositCeiling: (gig + benefit) * depositCap,
+    yieldDeposit: deposit(gig + benefit, extraYield),
     saved: monthly * releaseMonths,
     courseDeposit: courseMonthly,
     courseSaved: courseMonthly * courseMonths,
@@ -3718,10 +3710,10 @@ export function welfareExample() {
 
 export const WELFARE_TIMELINE = storyline(
   { until: 0 },
-  [0, 0, { until: 4 }],
-  [4, 1, { until: 8 }],
-  [8, 2, { until: 13.5 }],
-  [13.5, 3, { until: 20 }],
+  [0, 0, { until: 5 }],
+  [5, 1, { until: 14 }],
+  [14, 2, { until: 19.5 }],
+  [19.5, 3, { until: 26 }],
 );
 
 export const PENSION = {

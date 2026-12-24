@@ -13,7 +13,7 @@ import type { IllustrationProps } from "../lib/topics";
 const { quotas, price, marketPrice, existing, yours, othersBuy, botsBuy, preferenceSessions, leftoverSessions } =
   FUND_ISSUANCE;
 const ISSUANCE = fundIssuanceExample();
-const PER_SQUARE = 5;
+const PER_SQUARE = 8;
 const SESSIONS = preferenceSessions + leftoverSessions;
 const DAYS = Array.from({ length: SESSIONS }, (_, index) => `pregão ${index + 1}`);
 

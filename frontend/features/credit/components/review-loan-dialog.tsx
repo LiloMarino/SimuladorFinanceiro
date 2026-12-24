@@ -13,6 +13,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { TradeLockNotice } from "@/shared/components/trade-lock-notice";
 import { useTradeLock } from "@/shared/hooks/useTradeLock";
+import { cn } from "@/shared/lib/utils";
 import { displayPercent, displayMoney, displayMonthName } from "@/shared/lib/utils/display";
 import { displayLeverage } from "@/shared/lib/credit-metrics";
 import type { CreditOverview, LoanQuote } from "@/types";
@@ -25,7 +26,7 @@ type ReviewLoanDialogProps = {
   onOpenChange: (open: boolean) => void;
   quote: LoanQuote;
   rating: CreditOverview["rating"];
-  /** Onde o diálogo é montado; sem ele, o corpo da página */
+  /** Onde o diálogo é montado, e o teto da altura dele; sem ele, o corpo da página e a janela */
   container?: ComponentProps<typeof DialogContent>["container"];
 };
 
@@ -45,7 +46,13 @@ export function ReviewLoanDialog({ open, onOpenChange, quote, rating, container 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent container={container} className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-130">
+      <DialogContent
+        container={container}
+        className={cn(
+          "flex flex-col sm:max-w-130",
+          container ? "max-h-[calc(100%-2rem)]" : "max-h-[calc(100dvh-2rem)]",
+        )}
+      >
         <DialogHeader variant="divided">
           <DialogTitle>Revisar o empréstimo</DialogTitle>
           <DialogDescription>Confira antes de assinar. Depois, só quitando.</DialogDescription>
